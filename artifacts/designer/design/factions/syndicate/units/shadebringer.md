@@ -31,6 +31,8 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **Smoke blocks Scan** (user, 2026-11-26; Q0167): a Radar Station's Scan shows nothing **inside** smoke (only satellites see through it). A Scan has no viewpoint, so "behind" the smoke doesn't apply to it: outside the smoke it sees normally.
 - Smoke duration and width: placeholders below.
 
+**Look** (user, 2026-11-29; Q0214): the smoke is a **light, see-through haze** (its owner can still see their own units inside it), in a **colour distinct from the Disciple's Shroud cloud** (placeholder: pale grey-white, if the Shroud cloud is not that), drawn over the ground units and under the aircraft, HP bars and effects. Placeholder until the art pass.
+
 ## Both at once
 (user, 2026-11-25) Sludge and Cover are independent toggles and **can both be on at the same time**: one pass then leaves a trail that both slows and blinds, draining the shared tank **twice as fast**.
 

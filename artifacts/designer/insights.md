@@ -30,7 +30,6 @@
 
 - Q0226: glider attack loop out of sight of its target. Non-blocking.
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
-- Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
 - Q0220: looks: Specter bomb/descent, Transport burrowing, ammo display. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends

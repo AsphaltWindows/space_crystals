@@ -28,6 +28,7 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 - **Trigger:** each mine has an **activation radius**. When an enemy unit — **infantry or vehicle** — enters it, the mine **explodes after a short delay**. **Entering = the unit's centre comes within the radius** (user, 2026-11-29; Q0210), as for ground fields. **Hover units don't set it off** (user, 2026-11-26; Q0160): HoverVehicles and HoverCraft pass over safely, as over sludge; the blast still damages a HoverVehicle caught in it.
 - **Destroyed by damage, it doesn't explode** (user, 2026-11-26; Q0160): it is simply removed.
 
+- **Set off** (user, 2026-11-29; Q0214): while its fuse burns down to the blast, a **progress bar under the mine** shows the time left, to its owner (who alone sees the mine). Placeholder look.
 - **Friendly fire:** the explosion **damages friendly units** caught in it, but friendly units **do not trigger** the mine — only enemies do.
 - **Air units** neither trigger mines nor take damage from them (the explosion is ground-only).
 - **Destroyable:** enemies can attack and kill mines (once they can see them — detection not yet designed).

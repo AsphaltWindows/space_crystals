@@ -2486,3 +2486,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0225 reversed by user: taken then dropped (0514, voids 0513).
 - Q0221: Inspire attack speed for all infantry incl. borrowed attacks (0515).
 - Q0209: Relay keys C/V, End Relay, own pointer (0516). Augmentations on borrowed attack: kept (user).
+- Q0214: mine fuse bar, see-through smoke haze, Lay Mine point / Outpost ghost (0517).
