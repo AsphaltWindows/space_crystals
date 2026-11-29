@@ -29,10 +29,10 @@ pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
         power: 0,
         site: Some(MACHINE_SHOP_SITE),
         requires: &[ObjectKind::ChopShop],
-        // Recruit staffing comes once it is enterable: none can enter it yet.
-        holds: None,
         ..StructureDef::NONE
     }),
+    // Recruit staffing comes once it is enterable: none can enter it yet.
+    hold: None,
     ..ObjectDef::NONE
 };
 
@@ -75,7 +75,7 @@ mod tests {
             "TechPrerequisite: a Chop Shop"
         );
         assert_eq!(
-            (structure.production, structure.drop_off, structure.holds),
+            (structure.production, structure.drop_off, MACHINE_SHOP.doors()),
             (None, None, None),
             "Recruits can't enter it"
         );

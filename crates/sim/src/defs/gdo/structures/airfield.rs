@@ -106,7 +106,7 @@ mod tests {
             2.0 * support.slot_offset_su >= 2.0 * hornet.max_element(),
             "apart from the next"
         );
-        assert!(structure.holds.is_none() && structure.constructs.is_empty());
+        assert!(AIRFIELD.doors().is_none() && structure.constructs.is_empty());
         assert_eq!(RECIPE, super::super::held(ObjectKind::Airfield, 250, 480));
     }
 }

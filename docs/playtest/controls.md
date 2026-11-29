@@ -759,6 +759,17 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | F | Unload | Unload All | Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Bastion (BA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues |
+| E | Hold | Hold Position | Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| F | Unload | Unload All | Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Recruitment Hall (RH)

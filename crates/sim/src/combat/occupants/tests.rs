@@ -22,10 +22,7 @@ const INFANTRY: [ObjectKind; 4] = [
 ];
 
 fn garrison_fire() -> &'static OccupantFire {
-    let structure = ObjectKind::Garrison.def().structure.as_ref();
-    structure
-        .and_then(|s| s.occupants_fire.as_ref())
-        .expect("its occupants fire")
+    ObjectKind::Garrison.def().occupants_fire().expect("its occupants fire")
 }
 
 /// A Garrison of player 1's on tile (4, 4), object 1, and one unit of each of [`INFANTRY`], objects 2 to 5.

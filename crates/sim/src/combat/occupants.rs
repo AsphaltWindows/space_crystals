@@ -1,6 +1,10 @@
-//! Occupants that fire: the units a structure holds fire from it (`StructureDef::occupants_fire`), the Garrison's
-//! (`factions/cults/structures/garrison.md`). They stay held, off the map (`crate::network::Held`), so nothing can
-//! target or hit them, and the building has no attack of its own.
+//! Occupants that fire: the units a holder holds fire from it (`HoldDef::fire`, `crate::defs::HoldDef`), a building's
+//! or a vehicle's (`systems/mechanics/garrisoning.md > Archetypes`): the Garrison's
+//! (`factions/cults/structures/garrison.md`) and the Bastion's (`factions/cults/units/bastion.md > Garrisoning`). They
+//! stay held, off the map (`crate::network::Held`), in the building (`Place::Building`) or aboard the vehicle
+//! (`Place::Carrier`), so nothing can target or hit them, and the holder has no attack of its own. A carrier whose
+//! def has no such fire, the Subterranean Transport, keeps its passengers from firing. A vehicle's occupants fire
+//! from wherever it is this tick, moving or not: the building's footprint below is the vehicle's Silhouette.
 //!
 //! - **When** ([`step`]): in phase 5e, right after the units' and the structures' own attacks: each operational
 //!   building whose occupants fire, in id order, its units in the pool's order (`Sim::held_in`: longest inside first).
@@ -43,7 +47,7 @@ use crate::vision::Vision;
 /// How the occupants of `building` fire: its type's [`OccupantFire`] while it is in operation (`Object::is_operational`:
 /// a site does nothing but cancel), `None` for anything else.
 fn fire_of(building: &Object) -> Option<&'static OccupantFire> {
-    let fire = building.def().structure.as_ref()?.occupants_fire.as_ref()?;
+    let fire = building.def().occupants_fire()?;
     building.is_operational().then_some(fire)
 }
 
@@ -57,8 +61,10 @@ pub(super) fn firing(
 ) -> Vec<ObjectId> {
     let mut inside: Vec<(ObjectId, Tick, ObjectId)> = (held.values())
         .filter_map(|held| match held.place {
-            Place::Building(building) if building < first_new => Some((building, held.since, held.object.id)),
-            Place::Building(_) | Place::Network | Place::Site(_) | Place::Carrier(_) => None,
+            Place::Building(holder) | Place::Carrier(holder) if holder < first_new => {
+                Some((holder, held.since, held.object.id))
+            }
+            Place::Building(_) | Place::Carrier(_) | Place::Network | Place::Site(_) => None,
         })
         .filter(|&(building, ..)| objects.get(&building).and_then(fire_of).is_some())
         .collect();
@@ -106,7 +112,7 @@ impl Threats {
         // went in together have ids in a row, so the building found last is tried first.
         let mut buildings: Vec<(ObjectId, Option<&'static OccupantFire>, Option<TargetDomain>)> = Vec::new();
         for held in held.values() {
-            let Place::Building(id) = held.place else {
+            let (Place::Building(id) | Place::Carrier(id)) = held.place else {
                 continue;
             };
             let i = match buildings.iter().rposition(|&(building, ..)| building == id) {
@@ -187,7 +193,7 @@ pub(super) fn step(
         let Some(held) = held.get_mut(&unit) else {
             continue;
         };
-        let Place::Building(building) = held.place else {
+        let (Place::Building(building) | Place::Carrier(building)) = held.place else {
             continue;
         };
         let Some((building, fire)) = objects.get(&building).and_then(|b| Some((b, fire_of(b)?))) else {
@@ -218,7 +224,9 @@ pub(super) fn building_of<'o>(
 ) -> Option<&'o Object> {
     match held.get(&id)?.place {
         Place::Building(building) => objects.get(&building),
-        Place::Network | Place::Site(_) | Place::Carrier(_) => None,
+        // A carrier's passenger fires only from a holder whose occupants fire.
+        Place::Carrier(carrier) => objects.get(&carrier).filter(|carrier| fire_of(carrier).is_some()),
+        Place::Network | Place::Site(_) => None,
     }
 }
 

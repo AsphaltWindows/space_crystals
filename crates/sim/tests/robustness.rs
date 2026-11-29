@@ -669,6 +669,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::Sparrow
                 | ObjectKind::HandOfHeaven
                 | ObjectKind::PrayerMobile
+                | ObjectKind::Bastion
                 | ObjectKind::CareerCampus
                 | ObjectKind::FieldEngineer
                 | ObjectKind::Arsenal

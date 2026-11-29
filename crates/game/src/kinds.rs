@@ -126,6 +126,7 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::Specter => &syndicate::specter::KIND,
         ObjectKind::Prism => &syndicate::prism::KIND,
         ObjectKind::Pilgrim => &cults::pilgrim::KIND,
+        ObjectKind::Bastion => &cults::bastion::KIND,
     }
 }
 

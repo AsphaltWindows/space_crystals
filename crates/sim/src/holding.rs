@@ -38,7 +38,7 @@ use crate::units::SU_PER_GU;
 
 /// The holding of `o`'s type ([`HoldsDef`]): `None` for anything but a building that holds units.
 pub fn holds(o: &Object) -> Option<&'static HoldsDef> {
-    o.def().structure.as_ref()?.holds.as_ref()
+    o.def().doors()
 }
 
 /// Whether objects of `kind` train the units they hold (`sim/producers/pool.rs`): the type holds units
@@ -46,7 +46,8 @@ pub fn holds(o: &Object) -> Option<&'static HoldsDef> {
 /// They are the pool buildings (`factions/cults/structures/README.md > Choosing Recruits, Release
 /// and Eject All`). Not a type that researches on its queue, the Temple, whose units staff it ([`staffed`]).
 pub fn trains(kind: ObjectKind) -> bool {
-    (kind.def().structure.as_ref()).is_some_and(|s| s.holds.is_some() && s.production.is_some() && s.research.is_none())
+    kind.def().doors().is_some()
+        && (kind.def().structure.as_ref()).is_some_and(|s| s.production.is_some() && s.research.is_none())
 }
 
 /// Whether objects of `kind` are staffed by the units inside them: tech buildings
@@ -58,8 +59,8 @@ pub fn trains(kind: ObjectKind) -> bool {
 /// them (`crate::energy`), and the A/S/D/F of either let one unit of a kind out at once
 /// (`HoldCommand::ReleaseOne`), where a pool building ([`trains`]) releases by its queue.
 pub fn staffed(kind: ObjectKind) -> bool {
-    (kind.def().structure.as_ref())
-        .is_some_and(|s| s.holds.is_some() && (s.research.is_some() || s.abilities.is_some()))
+    kind.def().doors().is_some()
+        && (kind.def().structure.as_ref()).is_some_and(|s| s.research.is_some() || s.abilities.is_some())
 }
 
 /// Whether `building` takes a unit of `kind` in (`systems/controls/commands.md > Enter`): it is a building that holds

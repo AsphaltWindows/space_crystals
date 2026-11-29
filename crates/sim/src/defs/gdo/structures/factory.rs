@@ -88,7 +88,7 @@ mod tests {
             -30,
         );
         assert_eq!(structure.requires, [ObjectKind::Barracks]);
-        assert!(structure.constructs.is_empty() && structure.holds.is_none() && structure.research.is_none());
+        assert!(structure.constructs.is_empty() && FACTORY.doors().is_none() && structure.research.is_none());
         let recipe = |kind, cost, frames, supplies| Recipe {
             kind,
             cost,

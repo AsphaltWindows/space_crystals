@@ -59,7 +59,7 @@ mod tests {
             0,
             0,
         );
-        assert!(structure.holds.is_none() && structure.site.is_none());
+        assert!(BUNKER.doors().is_none() && structure.site.is_none());
         assert_eq!(RECIPE, super::super::held(ObjectKind::Bunker, 100, 320));
     }
 }

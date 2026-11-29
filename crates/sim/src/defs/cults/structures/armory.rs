@@ -3,7 +3,7 @@
 use crate::defs::structures::{
     BuilderGoes, ExitRule, HoldsDef, ProductionDef, Recipe, SiteDef, SitePrice, StructureDef, SymmetryType,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -54,14 +54,18 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         }),
         site: Some(ARMORY_SITE),
         requires: &[ObjectKind::Storage],
+        ..StructureDef::NONE
+    }),
+    hold: Some(HoldDef {
         // `systems/controls/commands.md > Enter`.
-        holds: Some(HoldsDef {
+        doors: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
             capacity: 10,
             accepts: &[ObjectKind::Recruit],
         }),
-        ..StructureDef::NONE
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -120,7 +124,7 @@ mod tests {
             (SitePrice::Crystals(200), 480, 0.1)
         );
         assert_eq!(site.builder_goes, BuilderGoes::Outside);
-        let holds = structure.holds.expect("the Armory holds Recruits");
+        let holds = ARMORY.doors().expect("the Armory holds Recruits");
         assert_eq!(
             (holds.entrance, holds.exit),
             (SideLetter::B, ExitRule::Side(SideLetter::C))

@@ -4,7 +4,7 @@
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs, Places, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, SupplyChopperDef};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, SupplyChopperDef};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -85,6 +85,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         supply_chopper: Some(SupplyChopperDef {}),
         ..UnitDef::NONE
     }),
+    // Its passengers die with it (`systems/mechanics/carrying.md`).
+    hold: Some(HoldDef::CARRIER),
     ..ObjectDef::NONE
 };
 

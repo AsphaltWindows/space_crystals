@@ -3,7 +3,7 @@
 use crate::defs::units::{
     CarrierArchetype, CarrierDef, DockSide, LandingDef, MovementAttrs, ParadropDef, Places, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
 /// `factions/cults/units/pilgrim.md`: it flies as the Sparrow does (`movement::glider`) and lands on an own Airstrip's
@@ -62,6 +62,8 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
         }),
         ..UnitDef::NONE
     }),
+    // Its passengers die with it (`systems/mechanics/carrying.md`).
+    hold: Some(HoldDef::CARRIER),
     ..ObjectDef::NONE
 };
 

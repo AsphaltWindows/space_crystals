@@ -34,7 +34,7 @@ fn mode(app: &App) -> ClientMode {
 /// them. (The GDO's mine is in a group of its own, "GDO mines".) The Syndicate's Agent follows its Guard, and its
 /// Grenadier the Agent, in the order of the kinds, then nine more, which a map may place though no building makes them
 /// yet, each unit's second type after its first. The Cults' come between the Syndicate's and the Colonists', in
-/// `Faction::ALL`'s order: three, then five more, which a map may place, the Hand of Heaven and the Prayer-mobile
+/// `Faction::ALL`'s order: three, then seven more, which a map may place, the Hand of Heaven and the Prayer-mobile
 /// though no building makes them yet (every type is in the palette: `the_palette_lists_every_object_type_once`).
 #[test]
 fn the_palette_lists_the_units_of_each_faction() {
@@ -93,7 +93,8 @@ fn the_palette_lists_the_units_of_each_faction() {
                     ObjectKind::Sparrow,
                     ObjectKind::HandOfHeaven,
                     ObjectKind::PrayerMobile,
-                    ObjectKind::Pilgrim
+                    ObjectKind::Pilgrim,
+                    ObjectKind::Bastion
                 ]
             ),
             (

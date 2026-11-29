@@ -3,7 +3,7 @@
 use crate::defs::structures::{
     BuilderGoes, ExitRule, HoldsDef, ProductionDef, ResearchDef, SiteDef, SitePrice, StructureDef, SymmetryType,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -41,19 +41,23 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         }),
         site: Some(TEMPLE_SITE),
         requires: &[ObjectKind::Altar],
-        // `> Recruit Staffing`.
-        holds: Some(HoldsDef {
-            entrance: SideLetter::B,
-            exit: ExitRule::Side(SideLetter::C),
-            capacity: 6,
-            accepts: &[ObjectKind::Recruit],
-        }),
         // `> Research (first set)`, the four of its table in its order.
         research: Some(ResearchDef {
             techs: &Tech::ALL,
             queue: 5,
         }),
         ..StructureDef::NONE
+    }),
+    hold: Some(HoldDef {
+        // `> Recruit Staffing`.
+        doors: Some(HoldsDef {
+            entrance: SideLetter::B,
+            exit: ExitRule::Side(SideLetter::C),
+            capacity: 6,
+            accepts: &[ObjectKind::Recruit],
+        }),
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -94,7 +98,7 @@ mod tests {
         assert_eq!(ObjectKind::Temple.def().name, "Temple");
         assert_eq!(structure.requires, [ObjectKind::Altar], "TechPrerequisite: an Altar");
         assert_eq!(structure.drop_off, None);
-        let holds = structure.holds.expect("Recruits staff it");
+        let holds = TEMPLE.doors().expect("Recruits staff it");
         assert_eq!(
             (holds.entrance, holds.exit, holds.capacity, holds.accepts),
             (

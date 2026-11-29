@@ -1,0 +1,121 @@
+//! The Bastion — `factions/cults/units/bastion.md`: a Garrison vehicle. Its numbers are the design's placeholder stats
+//! (`> Garrisoning > Placeholder stats`).
+
+use crate::defs::structures::OccupantFire;
+use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
+use crate::player::Faction;
+
+/// `factions/cults/units/bastion.md`: no weapon of its own; its occupants board it as a ground carrier's passengers
+/// (`crate::carry`, `UnitDef::carries`), fire out of it while it moves (`HoldDef::fire`, `combat::occupants`), and come
+/// out where it stood when it is destroyed (`OnDestroyed::EvacuateWhereStood`).
+pub(crate) const BASTION: ObjectDef = ObjectDef {
+    kind: ObjectKind::Bastion,
+    name: "Bastion",
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
+    // Its length along its facing (`systems/units.md > Silhouette Rotation`).
+    footprint: Footprint::Silhouette { w: 72.0, h: 56.0 },
+    selectable: true,
+    // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
+    destructible: true,
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(600.0),
+    armor: Armor { point: 3.0, full: 3.0 },
+    needs_flat_ground: false,
+    unit: Some(UnitDef {
+        base: UnitBase::TrackedVehicle,
+        movement: MovementAttrs::SpeedTurnRadius {
+            track_width: 40.0,
+            acceleration: Some(0.3),
+            deceleration: Some(1.0),
+            max_speed: 3.5,
+            reverse_max_speed: 1.75,
+        },
+        rugged_terrain_defense_bonus: None,
+        turret: None,
+        attack: None,
+        // `> Produced at - Chop Shop`: one per Recruit it consumes.
+        unit_control_cost: Some(4),
+        // `> Garrisoning > Entering`: any own light infantry, which of the Cults' are the Garrison's four kinds.
+        carries: Some(CarrierDef {
+            capacity: 4,
+            places: &[Places {
+                base: UnitBase::LightInfantry,
+                places: 1,
+            }],
+            // `systems/mechanics/carrying.md > Ground carrier`: it takes them in and lets them out moving or not.
+            archetype: CarrierArchetype::Ground { loading_state: None },
+            ..CarrierDef::NONE
+        }),
+        ..UnitDef::NONE
+    }),
+    hold: Some(HoldDef {
+        doors: None,
+        // `> Garrisoning > Weapons inside`.
+        fire: Some(OccupantFire {
+            stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
+            range_bonus_gu: 1.0,
+            bonus_for: &[ObjectKind::Militant, ObjectKind::Gunner],
+        }),
+        // `> Garrisoning > Destroyed`.
+        on_destroyed: OnDestroyed::EvacuateWhereStood,
+    }),
+    ..ObjectDef::NONE
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::carry;
+
+    #[test]
+    fn the_bastion_follows_the_design() {
+        let def = ObjectKind::Bastion.def();
+        assert_eq!(
+            (def.name, def.faction, def.category),
+            ("Bastion", Some(Faction::Cults), Category::Unit)
+        );
+        assert_eq!(def.silhouette(), Some(glam::Vec2::new(72.0, 56.0)));
+        assert_eq!(
+            (def.max_hp, def.armor, def.sight_range),
+            (Some(600.0), Armor { point: 3.0, full: 3.0 }, 6.0)
+        );
+        let unit = def.unit.as_ref().expect("a unit");
+        assert_eq!(
+            (unit.base, unit.attack, unit.unit_control_cost),
+            (UnitBase::TrackedVehicle, None, Some(4))
+        );
+        let carrier = carry::def_of_kind(ObjectKind::Bastion).expect("infantry board it");
+        assert_eq!(carrier.capacity, 4);
+        for kind in [
+            ObjectKind::Recruit,
+            ObjectKind::Militant,
+            ObjectKind::Gunner,
+            ObjectKind::Disciple,
+        ] {
+            assert!(carry::takes(carrier, kind), "{kind:?} boards it");
+        }
+        assert!(!carry::takes(carrier, ObjectKind::Seeker), "a vehicle doesn't");
+        let hold = def.hold.expect("a holder");
+        assert_eq!((hold.doors, hold.on_destroyed), (None, OnDestroyed::EvacuateWhereStood));
+        let fire = def.occupants_fire().expect("its occupants fire");
+        let weapons = [
+            ObjectKind::Recruit,
+            ObjectKind::Militant,
+            ObjectKind::Gunner,
+            ObjectKind::Disciple,
+        ]
+        .map(|kind| (fire.weapon_kind(kind), fire.range_bonus(kind)));
+        assert_eq!(
+            weapons,
+            [
+                (ObjectKind::Militant, 0.0),
+                (ObjectKind::Militant, 1.0),
+                (ObjectKind::Gunner, 1.0),
+                (ObjectKind::Disciple, 0.0)
+            ]
+        );
+    }
+}

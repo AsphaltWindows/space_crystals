@@ -4,7 +4,7 @@ use crate::augmentation::AugmentOrder;
 use crate::defs::structures::{
     AugmentRecipe, BuilderGoes, ExitRule, HoldsDef, ProductionDef, SiteDef, SitePrice, StructureDef, SymmetryType,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -59,8 +59,11 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         }),
         site: Some(ALTAR_SITE),
         requires: &[ObjectKind::Storage],
+        ..StructureDef::NONE
+    }),
+    hold: Some(HoldDef {
         // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, `> Altar > Entry`.
-        holds: Some(HoldsDef {
+        doors: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
             capacity: 10,
@@ -71,7 +74,8 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
                 ObjectKind::Disciple,
             ],
         }),
-        ..StructureDef::NONE
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -114,7 +118,7 @@ mod tests {
         assert_eq!(recipe(AugmentOrder::Both), Some((50, 96)), "the sum, 6 s");
         let orders: Vec<AugmentOrder> = production.augment.iter().map(|r| r.order).collect();
         assert_eq!(orders, AugmentOrder::ALL);
-        let holds = structure.holds.expect("the Altar holds Cults infantry");
+        let holds = ALTAR.doors().expect("the Altar holds Cults infantry");
         assert_eq!(
             (holds.entrance, holds.exit, holds.capacity),
             (SideLetter::B, ExitRule::Side(SideLetter::C), 10)

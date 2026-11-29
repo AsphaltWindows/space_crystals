@@ -326,9 +326,7 @@ fn drop_off(kind: ObjectKind, grid: &mut Grid) {
 /// A hold whose one door lets everyone out at once (`sc_sim::defs::ExitRule::AtOnce`), the Garrison's: Eject All in A,
 /// the slot a pool building has it in (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).
 fn door(kind: ObjectKind, grid: &mut Grid) {
-    let exit = structure(kind)
-        .and_then(|structure| structure.holds.as_ref())
-        .map(|holds| holds.exit);
+    let exit = (kind.def().doors()).map(|holds| holds.exit);
     if matches!(exit, Some(ExitRule::AtOnce(_))) {
         grid[A] = Some(PanelCommand::EjectAll);
     }

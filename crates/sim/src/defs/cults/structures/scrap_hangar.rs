@@ -71,7 +71,7 @@ mod tests {
             "TechPrerequisite: an Airstrip"
         );
         assert_eq!(
-            (structure.production, structure.drop_off, structure.holds),
+            (structure.production, structure.drop_off, SCRAP_HANGAR.doors()),
             (None, None, None),
             "it only unlocks"
         );

@@ -34,6 +34,7 @@ impl ObjectDef {
         default_settings: None,
         energy: None,
         mine: None,
+        hold: None,
     };
 }
 
@@ -110,8 +111,6 @@ impl StructureDef {
         requires: &[],
         attack: None,
         popup: None,
-        holds: None,
-        occupants_fire: None,
         research: None,
         abilities: None,
         airfield: None,

@@ -42,7 +42,7 @@ mod runway;
 
 use glam::Vec2;
 
-use crate::defs::{ExitRule, StructureDef};
+use crate::defs::{ExitRule, ObjectDef};
 use crate::nav::NavGrid;
 use crate::object::{Object, Placement};
 use crate::paths::boxes_overlap;
@@ -196,8 +196,8 @@ pub struct Door {
 /// (`defs_are_consistent`), but for a runway's (`ExitRule::Runway`, the Airstrip's): its aircraft take off and use no
 /// doorway ([`Runway`]), so its doorway is the exit of the units it holds, which come out on the ground. `None` for a
 /// type that releases none.
-pub fn exit_rule(structure: &StructureDef) -> Option<ExitRule> {
-    match (&structure.production, structure.holds) {
+pub fn exit_rule(def: &ObjectDef) -> Option<ExitRule> {
+    match (&def.structure.as_ref()?.production, def.doors()) {
         (Some(production), Some(holds)) if matches!(production.exits, ExitRule::Runway { .. }) => Some(holds.exit),
         (Some(production), _) => Some(production.exits),
         (None, holds) => holds.map(|holds| holds.exit),
@@ -209,9 +209,7 @@ impl Doorway {
     /// ([`exit_rule`]: a producer's, or a building's that holds units; a portal's energy doorway is [`EnergyDoorway`]).
     pub fn of(building: &Object) -> Option<Doorway> {
         let placement = building.placement.as_ref()?;
-        let (ExitRule::Side(exit) | ExitRule::Sides(exit) | ExitRule::AtOnce(exit)) =
-            exit_rule(building.def().structure.as_ref()?)?
-        else {
+        let (ExitRule::Side(exit) | ExitRule::Sides(exit) | ExitRule::AtOnce(exit)) = exit_rule(building.def())? else {
             return None;
         };
         let letters = sides(building.kind, placement.orientation())?;

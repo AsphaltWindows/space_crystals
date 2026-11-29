@@ -12,6 +12,7 @@
 pub mod airstrip;
 pub mod altar;
 pub mod armory;
+pub mod bastion;
 pub mod cathedral;
 pub mod chop_shop;
 pub mod disciple;

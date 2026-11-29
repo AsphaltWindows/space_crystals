@@ -13,6 +13,11 @@
 //!   of the last two. A tile whose terrain the unit can't stand on (`nav::box_on_terrain`) is passed over, so no unit
 //!   lands on terrain it can't stand on, and none starts outside the footprint. **Placeholder (not in the design: how
 //!   the units spread over the footprint)**: the design has them spread over it, with no placement order.
+//! - **Where a vehicle stood** (`OnDestroyed::EvacuateWhereStood`; `systems/mechanics/garrisoning.md > Garrison
+//!   vehicle`; [`Sim::stood_spot`]): its passengers, longest aboard first, each on the centre of the next cell of a
+//!   grid laid over its Silhouette where it stood, as near square as the Silhouette allows, one cell per passenger.
+//!   A cell whose terrain the unit can't stand on gives way to the vehicle's centre, and a unit that can stand on
+//!   neither is removed. **Placeholder (not in the design: how the units spread over the area it occupied)**.
 //! - **Overlaps** are the movement's (`systems/units.md > Ground Collision > Units that already overlap`): units that
 //!   overlap as a unit's turn begins don't block each other (`movement::space`), and each idle one steps off another
 //!   until they are apart (`movement::separate`), from the first movement phase after the removal on.
@@ -25,8 +30,8 @@
 use glam::Vec2;
 
 use crate::defs::ObjectKind;
+use crate::defs::OnDestroyed;
 use crate::events::SimEvent;
-use crate::holding;
 use crate::ids::ObjectId;
 use crate::math;
 use crate::nav;
@@ -41,7 +46,7 @@ use crate::units::{SU_PER_GU, TilePos};
 #[derive(Clone, Debug, PartialEq)]
 pub(in crate::sim) struct Evacuation {
     building: ObjectId,
-    placement: Placement,
+    area: Area,
     /// Its units, longest inside first (`Sim::held_in`), in the order they take the footprint's tiles, but for those
     /// its finished entry consumes ([`Finished::consumed`]).
     units: Vec<ObjectId>,
@@ -53,11 +58,27 @@ pub(in crate::sim) struct Evacuation {
 /// for the doorway (`Sim::ready_to_leave`), comes out as the entry makes it (`Sim::complete`): a training's as the unit
 /// it trains, the others it reserved going into it (`Sim::train`), an augmentation order's augmented, a Release's as it
 /// is.
+/// Where an evacuation's units come out ([`Evacuation`]).
+#[derive(Clone, Debug, PartialEq)]
+enum Area {
+    /// Inside a building's former footprint.
+    Footprint(Placement),
+    /// Over the Silhouette of a vehicle where it stood: its centre, facing and half extents.
+    Stood { pos: Vec2, facing: f32, half: Vec2 },
+}
+
 #[derive(Clone, Debug, PartialEq)]
 struct Finished {
     unit: ObjectId,
     entry: QueueEntry,
     consumed: Vec<ObjectId>,
+}
+
+impl Evacuation {
+    /// Whether `unit` is among the units it lets out.
+    pub(in crate::sim) fn holds(&self, unit: ObjectId) -> bool {
+        self.units.contains(&unit)
+    }
 }
 
 impl Sim {
@@ -72,22 +93,33 @@ impl Sim {
         }
         let mut evacuations = Vec::new();
         for &id in gone {
-            let Some(placement) = (self.objects.get(&id))
-                .filter(|building| holding::holds(building).is_some())
-                .and_then(|building| building.placement)
-            else {
+            let Some(holder) = self.objects.get(&id) else {
                 continue;
             };
+            let area = match holder.def().hold.map(|hold| hold.on_destroyed) {
+                Some(OnDestroyed::EvacuateFootprint) => holder.placement.map(Area::Footprint),
+                Some(OnDestroyed::EvacuateWhereStood) => (holder.def().half_extents()).map(|half| Area::Stood {
+                    pos: holder.pos,
+                    facing: holder.facing,
+                    half,
+                }),
+                Some(OnDestroyed::Die) | None => None,
+            };
+            let Some(area) = area else {
+                continue;
+            };
+            let aboard = matches!(area, Area::Stood { .. });
             let finished = self.finished_entry(id);
             let consumed = finished.as_ref().map_or(&[][..], |finished| &finished.consumed[..]);
-            let units: Vec<ObjectId> = (self.held_in(id).into_iter())
+            let inside = if aboard { self.passengers(id) } else { self.held_in(id) };
+            let units: Vec<ObjectId> = (inside.into_iter())
                 .map(|held| held.object.id)
                 .filter(|unit| !consumed.contains(unit))
                 .collect();
             if !units.is_empty() {
                 evacuations.push(Evacuation {
                     building: id,
-                    placement,
+                    area,
                     units,
                     finished,
                 });
@@ -126,9 +158,12 @@ impl Sim {
     pub(in crate::sim) fn evacuate(&mut self, evacuations: &[Evacuation]) {
         for evacuation in evacuations {
             let building = evacuation.building;
-            let tiles: Vec<TilePos> = evacuation.placement.tiles().collect();
+            let tiles: Vec<TilePos> = match &evacuation.area {
+                Area::Footprint(placement) => placement.tiles().collect(),
+                Area::Stood { .. } => Vec::new(),
+            };
             let mut next = 0;
-            for &unit in &evacuation.units {
+            for (n, &unit) in evacuation.units.iter().enumerate() {
                 let Some(held) = self.held.get(&unit) else {
                     continue;
                 };
@@ -137,10 +172,20 @@ impl Sim {
                     .and_then(|finished| finished.entry.unit())
                     .unwrap_or(held.object.kind);
                 let facing = math::facing_vector(held.object.facing);
-                let spot = (0..tiles.len()).map(|i| (next + i) % tiles.len()).find_map(|i| {
-                    let spot = self.footprint_spot(kind, facing, &evacuation.placement, tiles[i])?;
-                    Some((i, spot))
-                });
+                let spot = match &evacuation.area {
+                    Area::Footprint(placement) => (0..tiles.len()).map(|i| (next + i) % tiles.len()).find_map(|i| {
+                        let spot = self.footprint_spot(kind, facing, placement, tiles[i])?;
+                        Some((i, spot))
+                    }),
+                    &Area::Stood {
+                        pos,
+                        facing: turned,
+                        half,
+                    } => {
+                        let cell = self.stood_spot(kind, facing, (pos, turned, half), n, evacuation.units.len());
+                        cell.map(|spot| (n, spot))
+                    }
+                };
                 let Some((tile, pos)) = spot else {
                     let consumed = finished.map_or(&[][..], |finished| &finished.consumed[..]);
                     self.remove_held(&[&[unit][..], consumed].concat());
@@ -164,6 +209,36 @@ impl Sim {
     /// terrain under the box is all ground the unit's grid lets it stand on (`nav::box_on_terrain`). The box is
     /// the bounding box of its Silhouette as it faces (`Shape::bound_half`), a Seeker's turned with it. `None`
     /// if it isn't, or `kind` is no unit.
+    /// Where the `n`-th of `count` units of a vehicle's, a unit of `kind` facing `facing`, comes out over the vehicle
+    /// that stood at `stood`, its centre, facing and half extents (module docs): the centre of its cell of the grid
+    /// over the vehicle's Silhouette, else the vehicle's centre; `None` where it can stand on neither.
+    fn stood_spot(
+        &self,
+        kind: ObjectKind,
+        facing: Vec2,
+        (pos, turned, half): (Vec2, f32, Vec2),
+        n: usize,
+        count: usize,
+    ) -> Option<Vec2> {
+        let def = kind.def();
+        let (unit, silhouette) = (def.unit.as_ref()?, def.silhouette()?);
+        let own = Shape::silhouette(kind, Vec2::ZERO, math::vector_angle(facing)).bound_half();
+        let count = count.max(1);
+        let cols = ((count as f32 * half.x / half.y.max(f32::EPSILON)).sqrt().ceil() as usize).clamp(1, count);
+        let rows = count.div_ceil(cols);
+        let (col, row) = (n % cols, n / cols);
+        let local = Vec2::new(
+            half.x * (2.0 * (col as f32 + 0.5) / cols as f32 - 1.0),
+            half.y * (2.0 * (row as f32 + 0.5) / rows as f32 - 1.0),
+        );
+        let ahead = math::facing_vector(turned);
+        let across = Vec2::new(-ahead.y, ahead.x);
+        let cell = pos + ahead * local.x + across * local.y;
+        let grid = paths::unit_grid(self.nav.nav(), unit, silhouette);
+        let stands = |spot: Vec2| grid.is_none_or(|grid| nav::box_on_terrain(grid, own, spot));
+        [cell, pos].into_iter().find(|&spot| stands(spot))
+    }
+
     fn footprint_spot(&self, kind: ObjectKind, facing: Vec2, placement: &Placement, tile: TilePos) -> Option<Vec2> {
         let def = kind.def();
         let (unit, silhouette) = (def.unit.as_ref()?, def.silhouette()?);

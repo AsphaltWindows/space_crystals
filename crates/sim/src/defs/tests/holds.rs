@@ -21,7 +21,7 @@ use crate::defs::{ExitRule, ObjectDef, ObjectKind, StructureDef};
 pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
     let name = def.name;
     if let Some(production) = structure.production.as_ref().filter(|p| !p.augment.is_empty()) {
-        let holds = (structure.holds.as_ref()).unwrap_or_else(|| panic!("{name}: augments, holds none"));
+        let holds = def.doors().unwrap_or_else(|| panic!("{name}: augments, holds none"));
         for &kind in holds.accepts {
             assert!(
                 augmentation::is_augmentable(kind),
@@ -34,10 +34,9 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             assert!(!twice, "{name} lists {:?} twice", recipe.order);
         }
     }
-    if let Some(fire) = &structure.occupants_fire {
-        let holds = structure
-            .holds
-            .as_ref()
+    if let Some(fire) = def.occupants_fire() {
+        let holds = def
+            .doors()
             .unwrap_or_else(|| panic!("{name}: its occupants fire, none inside"));
         assert!(structure.attack.is_none(), "{name}: fires itself and its occupants");
         // A kind inside fires its stand-in's attack, or its own, or nothing (Disciples and illusions don't fire from
@@ -69,7 +68,7 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             fire.range_bonus_gu
         );
     }
-    let Some(holds) = &structure.holds else {
+    let Some(holds) = def.doors() else {
         return;
     };
     let letters = structure.symmetry.letters();
@@ -123,7 +122,7 @@ fn every_exit_is_opposite_its_entrance() {
         let Some(structure) = kind.def().structure.as_ref() else {
             continue;
         };
-        let Some(holds) = &structure.holds else {
+        let Some(holds) = kind.def().doors() else {
             continue;
         };
         let letters = structure.symmetry.letters();

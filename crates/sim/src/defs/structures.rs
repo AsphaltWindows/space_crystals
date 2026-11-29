@@ -94,15 +94,6 @@ pub struct StructureDef {
     /// structure. Optional in files.
     #[serde(default)]
     pub popup: Option<PopUpDef>,
-    /// The units the type holds inside (`systems/controls/commands.md > Enter`; `crate::holding`): the side they walk
-    /// in at, the side they come out of, how many its pool holds, and the kinds it takes. `None` for a type that holds
-    /// none. Optional in files.
-    #[serde(default)]
-    pub holds: Option<HoldsDef>,
-    /// How the units it holds fire from it, for a structure whose occupants fire (`combat::occupants`): the Garrison's
-    /// (`factions/cults/structures/garrison.md > Garrisoning`). `None` for every other structure. Optional in files.
-    #[serde(default)]
-    pub occupants_fire: Option<OccupantFire>,
     /// The technologies the type researches (`crate::defs::Tech`; `core/tech_and_research.md > Research`), on its
     /// production queue (`QueueEntry::Research`): the Temple's. `None` for every other structure. Optional in files.
     #[serde(default)]
@@ -211,7 +202,7 @@ pub struct AirfieldDef {
     pub slot_offset_su: f32,
 }
 
-/// A structure type that holds units inside (`StructureDef::holds`; `crate::holding`): one capability for every such
+/// A structure type that holds units inside (`HoldDef::doors`; `crate::holding`): one capability for every such
 /// building. The Armory's (`factions/cults/structures/armory.md`); later the Altar, the Temple, the Cathedral, the
 /// Shrine, the Garrison, the Chop Shop and the Airstrip (`factions/cults/economy.md > Cults Building Mechanics >
 /// Evacuation on Destruction`), and the GDO's Bunker.

@@ -394,9 +394,7 @@ pub fn occupant_form(sim: &Sim, held: &Held) -> ObjectKind {
     let Place::Building(building) = held.place else {
         return held.object.kind;
     };
-    let fire = sim
-        .object(building)
-        .and_then(|b| b.def().structure.as_ref()?.occupants_fire.as_ref());
+    let fire = sim.object(building).and_then(|b| b.def().occupants_fire());
     fire.map_or(held.object.kind, |fire| fire.weapon_kind(held.object.kind))
 }
 

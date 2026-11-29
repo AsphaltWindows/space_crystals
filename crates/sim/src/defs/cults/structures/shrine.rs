@@ -1,7 +1,9 @@
 //! The Shrine — `factions/cults/structures/shrine.md`.
 
 use crate::defs::structures::{BuilderGoes, ExitRule, HoldsDef, SiteDef, SitePrice, StructureDef, SymmetryType};
-use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{
+    AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed,
+};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -30,14 +32,6 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         power: 0,
         site: Some(SHRINE_SITE),
         requires: &[ObjectKind::Temple],
-        // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
-        // a time.
-        holds: Some(HoldsDef {
-            entrance: SideLetter::B,
-            exit: ExitRule::Side(SideLetter::C),
-            capacity: 8,
-            accepts: &[ObjectKind::Recruit],
-        }),
         // `> Abilities`, the two of its table in the order of its keys: Health regeneration, then Energy regeneration.
         abilities: Some(&[AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration]),
         ..StructureDef::NONE
@@ -47,6 +41,18 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         max: 200.0,
         start: 0.0,
         regen: EnergyRegen::PerUnitInside(0.25),
+    }),
+    hold: Some(HoldDef {
+        // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
+        // a time.
+        doors: Some(HoldsDef {
+            entrance: SideLetter::B,
+            exit: ExitRule::Side(SideLetter::C),
+            capacity: 8,
+            accepts: &[ObjectKind::Recruit],
+        }),
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -87,7 +93,7 @@ mod tests {
         assert_eq!(ObjectKind::Shrine.def().name, "Shrine");
         assert_eq!(structure.requires, [ObjectKind::Temple], "TechPrerequisite: a Temple");
         assert_eq!((structure.production, structure.drop_off), (None, None));
-        let holds = structure.holds.expect("its ritual's Recruits");
+        let holds = SHRINE.doors().expect("its ritual's Recruits");
         assert_eq!(
             (holds.entrance, holds.exit, holds.capacity, holds.accepts),
             (

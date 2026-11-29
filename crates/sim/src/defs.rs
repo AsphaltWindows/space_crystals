@@ -17,6 +17,7 @@ mod colonists;
 mod cults;
 mod defaults;
 mod gdo;
+mod hold;
 mod leak;
 mod map;
 mod spells;
@@ -43,6 +44,7 @@ pub use cults::{CONSTRUCT_MENU, ConstructEntry, ConstructMenu, ConstructSlot, Cu
 pub use gdo::GdoRules;
 pub use gdo::PLANNED_RECIPES;
 pub use gdo::units::peacekeeper::RIOT_SHIELD_TOGGLE_TICKS;
+pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
 pub use spells::{MirageDef, ShroudDef, SpellDef};
@@ -294,6 +296,8 @@ kind_registry! {
     Prism => syndicate::units::prism::PRISM,
     /// `factions/cults/units/pilgrim.md`
     Pilgrim => cults::units::pilgrim::PILGRIM,
+    /// `factions/cults/units/bastion.md`
+    Bastion => cults::units::bastion::BASTION,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The
@@ -385,6 +389,21 @@ pub struct ObjectDef {
     /// What it does as a mine, a Deployed object (`systems/mechanics/spawned_objects.md > Deployed object`,
     /// `crate::combat::mines`): the GDO's mine's; `None` for every other type.
     pub mine: Option<MineDef>,
+    /// The units it holds inside, a building's or a vehicle's (`HoldDef`; `crate::holding`, `crate::carry`): its doors,
+    /// how they fire from it, and what becomes of them when it is destroyed. `None` for a type that holds none.
+    pub hold: Option<HoldDef>,
+}
+
+impl ObjectDef {
+    /// A building's doors for the units it holds (`HoldDef::doors`): `None` for a type that holds none, or a vehicle.
+    pub fn doors(&self) -> Option<&HoldsDef> {
+        self.hold.as_ref()?.doors.as_ref()
+    }
+
+    /// How the units it holds fire from it (`HoldDef::fire`): `None` for a type whose units don't.
+    pub fn occupants_fire(&self) -> Option<&OccupantFire> {
+        self.hold.as_ref()?.fire.as_ref()
+    }
 }
 
 /// A mine's def (`ObjectDef::mine`, `crate::combat::mines`): how it is laid, what sets it off and its blast.

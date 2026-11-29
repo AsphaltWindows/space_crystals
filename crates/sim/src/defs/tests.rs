@@ -341,10 +341,7 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
                     side(toward),
                     "{name}: a runway from end to end"
                 );
-                assert!(
-                    structure.holds.is_some(),
-                    "{name}: a runway's aircraft of no one inside"
-                );
+                assert!(def.doors().is_some(), "{name}: a runway's aircraft of no one inside");
             }
             // Over its pads: an Airfield's (`StructureDef::airfield`), whose every unit is an aircraft that
             // rearms at it (`UnitDef::ammo`); or over its centre, a Supply Tower's

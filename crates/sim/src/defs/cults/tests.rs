@@ -164,6 +164,7 @@ fn every_cults_unit_costs_the_recruits_it_takes() {
         (ObjectKind::HandOfHeaven, 3),
         (ObjectKind::PrayerMobile, 2),
         (ObjectKind::Pilgrim, 2),
+        (ObjectKind::Bastion, 4),
     ];
     let units: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
         .filter(|kind| kind.def().faction == Some(Faction::Cults) && kind.def().unit.is_some())
@@ -215,6 +216,7 @@ fn the_cults_kinds_are_every_designed_one() {
             (ObjectKind::HandOfHeaven, "Hand of Heaven"),
             (ObjectKind::PrayerMobile, "Prayer-mobile"),
             (ObjectKind::Pilgrim, "Pilgrim"),
+            (ObjectKind::Bastion, "Bastion"),
         ]
     );
     let named = |category: Category| -> BTreeSet<String> {
@@ -245,7 +247,7 @@ fn the_cults_kinds_are_every_designed_one() {
 /// The units of `factions/cults/units/` that have no kind yet, each with the slice that registers it. The list is the
 /// Director's: a new unit's design file fails `the_cults_kinds_are_every_designed_one` until its design change is
 /// triaged to a slice, and that slice removes the unit's line when it registers the kind.
-const AWAITING_THEIR_SLICE: [(&str, &str); 1] = [("Bastion", "M6-CB, design changes 0485 and 0486")];
+const AWAITING_THEIR_SLICE: [(&str, &str); 0] = [];
 
 /// The design folder of the Cults, from this crate.
 const CULTS_DESIGN: &str = concat!(

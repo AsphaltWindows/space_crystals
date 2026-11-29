@@ -3,7 +3,7 @@
 use crate::defs::structures::{
     BuilderGoes, ExitRule, HoldsDef, ProductionDef, Recipe, SiteDef, SitePrice, StructureDef, SymmetryType,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -67,19 +67,23 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
         }),
         site: Some(AIRSTRIP_SITE),
         requires: &[ObjectKind::ChopShop],
+        ..StructureDef::NONE
+    }),
+    hold: Some(HoldDef {
         // EntranceSide B (Recruits walk in); InternalRecruitCapacity counts reserved Recruits, so it bounds the
         // orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only. Its
         // aircraft take off along the runway toward C (`production`). **Placeholder (not in the design: where its
         // ejected and released Recruits come out)**: the exit doorway of side C, the end its aircraft take off
         // toward, opposite its entrance as every pool building's exit is (`factions/cults/structures/README.md >
         // Choosing Recruits, Release and Eject All`).
-        holds: Some(HoldsDef {
+        doors: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
             capacity: 10,
             accepts: &[ObjectKind::Recruit],
         }),
-        ..StructureDef::NONE
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -173,7 +177,7 @@ mod tests {
             Some(2),
             "2 Recruits"
         );
-        let holds = structure.holds.expect("its pool");
+        let holds = AIRSTRIP.doors().expect("its pool");
         assert_eq!(
             (holds.entrance, holds.exit),
             (SideLetter::B, ExitRule::Side(SideLetter::C))

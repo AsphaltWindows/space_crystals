@@ -91,11 +91,13 @@ impl Sim {
         gone.dedup();
         // A carrier takes its passengers along, who die with it (`Sim::passengers_of`, `crate::carry`): their
         // deaths told now, while it is there to say where, and they leave the game once everything else has gone.
-        let passengers = self.passengers_of(&gone);
-        self.passengers_die(&passengers);
-        // The units inside the buildings that go (`sim/holding/evacuation.rs`): first, with a finished training taken
-        // off its queue unrefunded, before the refunds below.
+        // The units inside the buildings that go, and aboard the vehicles that let them out where they stood
+        // (`sim/holding/evacuation.rs`): first, with a finished training taken off its queue unrefunded, before the
+        // refunds below. Those don't die.
+        let mut passengers = self.passengers_of(&gone);
         let evacuations = self.evacuations(&gone);
+        passengers.retain(|&id| !evacuations.iter().any(|evacuation| evacuation.holds(id)));
+        self.passengers_die(&passengers);
         // The workers gathering at a patch that goes, while it is still there to say where it was
         // (`Sim::keep_gatherers_on_spots`), and those on their way back to a drop-off that goes
         // (`Sim::reassign_drop_offs`).

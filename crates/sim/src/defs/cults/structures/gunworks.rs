@@ -30,10 +30,10 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
         power: 0,
         site: Some(GUNWORKS_SITE),
         requires: &[ObjectKind::Armory],
-        // Recruit staffing comes once it is enterable: none can enter it yet.
-        holds: None,
         ..StructureDef::NONE
     }),
+    // Recruit staffing comes once it is enterable: none can enter it yet.
+    hold: None,
     ..ObjectDef::NONE
 };
 
@@ -72,7 +72,7 @@ mod tests {
         assert_eq!(ObjectKind::Gunworks.def().name, "Gunworks");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
         assert_eq!(
-            (structure.production, structure.drop_off, structure.holds),
+            (structure.production, structure.drop_off, GUNWORKS.doors()),
             (None, None, None),
             "Recruits can't enter it"
         );

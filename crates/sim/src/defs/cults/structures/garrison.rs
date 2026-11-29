@@ -3,7 +3,7 @@
 use crate::defs::structures::{
     BuilderGoes, ExitRule, HoldsDef, OccupantFire, SiteDef, SitePrice, StructureDef, SymmetryType,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
@@ -33,7 +33,10 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
         requires: &[ObjectKind::Armory],
         // Its occupants fire, not the building (`> Garrisoning`).
         attack: None,
-        holds: Some(HoldsDef {
+        ..StructureDef::NONE
+    }),
+    hold: Some(HoldDef {
+        doors: Some(HoldsDef {
             // `core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`.
             entrance: SideLetter::B,
             exit: ExitRule::AtOnce(SideLetter::B),
@@ -47,7 +50,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
                 ObjectKind::Disciple,
             ],
         }),
-        occupants_fire: Some(OccupantFire {
+        fire: Some(OccupantFire {
             // `> Garrisoning > Weapons`: a Recruit inside attacks with the Militant's AttackAttributes; a Disciple or
             // illusion inside doesn't attack; Militants and Gunners use their own AttackAttributes: the Disciple, which
             // has no weapon of its own, has no stand-in either.
@@ -56,7 +59,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
             range_bonus_gu: 1.0,
             bonus_for: &[ObjectKind::Militant, ObjectKind::Gunner],
         }),
-        ..StructureDef::NONE
+        on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
     ..ObjectDef::NONE
 };
@@ -97,7 +100,7 @@ mod tests {
             (structure.production, structure.drop_off, structure.attack),
             (None, None, None)
         );
-        let holds = structure.holds.expect("Infantry enter the Garrison");
+        let holds = GARRISON.doors().expect("Infantry enter the Garrison");
         assert_eq!(
             (holds.entrance, holds.exit, holds.capacity),
             (SideLetter::B, ExitRule::AtOnce(SideLetter::B), 4),
@@ -110,7 +113,7 @@ mod tests {
             ObjectKind::Disciple,
         ];
         assert_eq!(holds.accepts, infantry);
-        let fire = structure.occupants_fire.expect("its occupants fire");
+        let fire = GARRISON.occupants_fire().expect("its occupants fire");
         let weapons = infantry.map(|kind| (fire.weapon_kind(kind), fire.range_bonus(kind)));
         assert_eq!(
             weapons,

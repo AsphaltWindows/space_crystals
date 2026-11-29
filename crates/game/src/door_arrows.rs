@@ -99,7 +99,7 @@ pub fn door_arrows(kind: ObjectKind, placement: &Placement) -> Vec<DoorArrow> {
         };
         return vec![arrow(Way::In, paths.entry), arrow(Way::Out, paths.exit)];
     }
-    let rule = exit_rule(structure);
+    let rule = exit_rule(kind.def());
     let is_exit = |letter: SideLetter| match rule {
         Some(ExitRule::Side(exit) | ExitRule::Sides(exit) | ExitRule::AtOnce(exit)) => letter == exit,
         // The end its aircraft take off toward (module docs: a placeholder reading), had its exit no doorway.
@@ -109,10 +109,7 @@ pub fn door_arrows(kind: ObjectKind, placement: &Placement) -> Vec<DoorArrow> {
         Some(ExitRule::Network | ExitRule::Pad) | None => false,
     };
     let mut ways: [Option<Way>; 4] = letters.map(|letter| is_exit(letter).then_some(Way::Out));
-    if let Some(entrance) = structure
-        .holds
-        .and_then(|holds| letters.iter().position(|&l| l == holds.entrance))
-    {
+    if let Some(entrance) = (kind.def().doors()).and_then(|holds| letters.iter().position(|&l| l == holds.entrance)) {
         ways[entrance] = Some(if ways[entrance].is_some() { Way::Both } else { Way::In });
     }
     let half = Vec2::new(placement.w as f32, placement.h as f32) * (SU_PER_GU / 2.0);

@@ -45,7 +45,7 @@ pub(super) fn research_is_consistent(def: &ObjectDef, structure: &StructureDef) 
             );
         }
     }
-    if let Some(holds) = &structure.holds {
+    if let Some(holds) = def.doors() {
         assert_eq!(
             holds.accepts,
             [ObjectKind::Recruit],

@@ -987,3 +987,14 @@ DefaultState
   offers [Move, HoldPosition, Stop, UnloadAll, Drop]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
+== Bastion
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, UnloadAll]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
