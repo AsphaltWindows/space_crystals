@@ -173,6 +173,9 @@
 - **A doc wrap keeps each list item's indent, and never starts a line with `1.` or `1)`**, which opens an ordered list
   mid-paragraph (a bullet does too; `3.` doesn't). Clippy stops at the first crate that fails, so its count of
   `doc_lazy_continuation` errors is a floor: `tools/lazy_items.py` lists them all, across crates and tests.
+- **A rule test's unit of reading decides what it lets through**: read per trailing comment, a def's stat table
+  (`// MaxHP 400` on each field) passes, though its lines together restate the design's table. Pick the unit from
+  the rule's intent, not from the prototype's, and say it in the brief.
 - **A comment pass's "Done when" includes `cargo fmt --all -- --check`**: deleting trailing comments leaves the
   others' alignment padding, and a spec's lines can lose their indentation; rustfmt sets both, whitespace only. A
   scan tool for the comment rule skips what the rule skips (`docs/playtest/`, the user's playtest docs): CLV5 edited
