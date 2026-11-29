@@ -30,7 +30,8 @@ fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
     assert_eq!(kind_changes(&t), [(started + FRAMES, UNIT, DEPLOYED)]);
 }
 
-/// An unshifted Deploy: a Deploy given to a driving Rig, unshifted, ends its Move.
+/// An unshifted Deploy: a Deploy given to a driving Rig, unshifted, ends its Move. Its frames count from the tick it
+/// comes to rest (`systems/mechanics/modes.md > Archetype: Deploy (an order)`).
 #[test]
 fn a_deploy_without_shift_replaces_the_move() {
     let mut t = field(RIG, |b| b);
@@ -38,7 +39,14 @@ fn a_deploy_without_shift_replaces_the_move() {
     t.run(20);
     let given = give(&mut t, &[UNIT], deploy(), false);
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (Some(deploy()), vec![]));
-    t.run_until(given + FRAMES);
+    while t.mover(UNIT.0).momentum.length() > 0.0 {
+        assert!(t.sim().tick() < given + 10, "it stops");
+        t.step();
+    }
+    let rest = t.sim().tick();
+    t.run_until(rest + FRAMES - 1);
+    assert_eq!(kind_of(&t, UNIT), RIG, "its frames run from rest");
+    t.step();
     assert_eq!(kind_of(&t, UNIT), DEPLOYED);
     assert!(t.pos(UNIT.0).x < from_home(gu(4.0), 0.0).x, "it stopped well short");
 }

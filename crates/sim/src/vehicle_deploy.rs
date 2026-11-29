@@ -15,7 +15,8 @@
 //!   that deploy into it take it ([`can_take`]: a Deploy pressed twice is no Undeploy).
 //! - **While it deploys** ([`is_deploying`]): from its start in
 //!   phase 5a (`orders::vehicle_deploy`) the unit stands where it stopped, with no goal (a vehicle with momentum brakes
-//!   to a stop first, as at any order that stops it: `Mover::stop`); it engages nothing, its turret locks nothing and
+//!   to a complete stop first, as at any order that stops it: `Mover::stop`, and its frames wait for that: the
+//!   timing, below); it engages nothing, its turret locks nothing and
 //!   picks nothing (it can't attack now, `orders::world::Unit::attrs`), so phase 5e starts no attack sequence for it, a
 //!   shot already under way landing as it would; and with an order it yields to no one and nothing pushes it
 //!   (`movement::yielding`). It stays its type until the process completes, fully attackable.
@@ -41,8 +42,12 @@
 //!   new type from that tick's first phase on, its held order first. The orders queued behind a later deploy it keeps
 //!   are checked as that one completes, against the type it makes.
 //! - **Timing** (as `docs/architecture/economy.md > Economy > Recipe timing` counts frames): a deploy of N frames given
-//!   in tick `t` to a unit with nothing before it starts in phase 5a of `t`; the unit deploys in ticks `t` to
-//!   `t + N - 1` as its old type, and is its new type from tick `t + N` on, whose step completes the deploy.
+//!   in tick `t` to a unit at rest with nothing before it starts in phase 5a of `t`; the unit deploys in ticks `t` to
+//!   `t + N - 1` as its old type, and is its new type from tick `t + N` on, whose step completes the deploy. A unit
+//!   that still has momentum (`Mover::momentum`) brakes first (`systems/mechanics/modes.md > Archetype: Deploy (an
+//!   order)`): its frames start in the tick `t + B` whose phase 5d brings its momentum to zero ([`switching`]), the
+//!   step taking no frame before, so it is its new type from tick `t + B + N` on. The same holds for a targeted deploy
+//!   whose unit arrives at its site still moving: its deploy starts on arrival, and its frames once it is at rest.
 //! - **The targeted form** (`VehicleDeploy::targeted`; `systems/mechanics/modes.md > Archetype: Deploy (an order)`,
 //!   its parameters): its order, `OrderKind::VehicleDeployAt`, names the site of the structure the unit becomes, by
 //!   its footprint's top-left tile ([`site`]). Its gate, its walk, its check on arrival and its pending site are a
@@ -267,10 +272,24 @@ pub(crate) fn begin(kind: ObjectKind) -> Progress {
     Progress::new(def_of(kind).map_or(0, |deploy| deploy.frames))
 }
 
-/// One frame of `o`'s deploy, if it deploys (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it becomes
-/// once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while frames
-/// are left or for a unit that doesn't deploy.
+/// Whether `o`'s deploy has its frames under way ([`is_deploying`] and at rest: module docs, the timing): a deploy
+/// whose unit still brakes off its momentum hasn't started them.
+pub fn switching(o: &Object) -> bool {
+    is_deploying(o) && at_rest(o)
+}
+
+/// Whether `o` carries no momentum (`Mover::momentum`): a unit without a mover never does.
+fn at_rest(o: &Object) -> bool {
+    o.mover.as_ref().is_none_or(|mover| mover.momentum == glam::Vec2::ZERO)
+}
+
+/// One frame of `o`'s deploy, if it deploys at rest (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it
+/// becomes once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while
+/// frames are left, while it still brakes (no frame taken: [`switching`]) or for a unit that doesn't deploy.
 pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
+    if !at_rest(o) {
+        return None;
+    }
     let active = o.orders.as_mut()?.current.as_mut()?;
     let (into, at) = match active.order.kind {
         OrderKind::VehicleDeploy { into } => (into, None),

@@ -3,14 +3,13 @@
 //! (`factions/gdo/units/twister.md > Mines`; `systems/mechanics/spawned_objects.md > Common rules for spawned
 //! objects`). A unit the tick's inputs teleported is exempt from both.
 //!
-//! - **Who deploys** is the defs' data alone: a unit with a deploy under way (`vehicle_deploy::is_deploying`), or of a
-//!   type that has a deploy row and can't move (`vehicle_deploy::def_of`, `vehicle_deploy::immobile`: the deployed side
-//!   of a pair, which undeploys).
-//! - **Between two ticks** in which it deploys or is deployed, it keeps its position and has no momentum. Nothing
-//!   pushes it and no carrier takes it while it deploys (`movement::yielding`); a carrier that took a deployed unit
-//!   would take it off the map, where this check doesn't look. The one move allowed: a vehicle whose deploy started
-//!   while it carried momentum brakes to a stop (`vehicle_deploy` module docs, `Mover::stop`), so it moves by at most
-//!   the momentum it carried, which shrinks each tick until it is none.
+//! - **Who stands** is the defs' data alone: a unit whose deploy has its frames under way (`vehicle_deploy::switching`),
+//!   or of a type that has a deploy row and can't move (`vehicle_deploy::def_of`, `vehicle_deploy::immobile`: the
+//!   deployed side of a pair, which undeploys). A unit that still brakes before its frames start doesn't yet
+//!   (`vehicle_deploy` module docs, the timing).
+//! - **From a tick in which it stood to the next**, if it still deploys or is deployed, it keeps its position exactly
+//!   and has no momentum. Nothing pushes it and no carrier takes it while it deploys (`movement::yielding`); a carrier
+//!   that took a deployed unit would take it off the map, where this check doesn't look.
 
 use std::collections::BTreeMap;
 
@@ -23,20 +22,29 @@ use crate::object::Object;
 use crate::sim::Sim;
 use crate::vehicle_deploy;
 
-/// Where each unit that stood still (module docs) and each mine stood the tick before, and the momentum it carried.
+/// Where each unit that stood still (module docs) and each mine stood the tick before.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Still(BTreeMap<ObjectId, Stand>);
 
 #[derive(Clone, Copy, Debug)]
 struct Stand {
     pos: Vec2,
-    momentum: Vec2,
     mine: bool,
 }
 
-/// Whether `o` deploys now or is deployed (module docs).
+/// Whether `o` is of the deployed side of a pair (module docs).
+fn deployed(o: &Object) -> bool {
+    vehicle_deploy::def_of(o.kind).is_some() && vehicle_deploy::immobile(o.kind)
+}
+
+/// Whether `o` stands (module docs): its deploy's frames under way, or deployed.
 fn stands(o: &Object) -> bool {
-    vehicle_deploy::is_deploying(o) || (vehicle_deploy::def_of(o.kind).is_some() && vehicle_deploy::immobile(o.kind))
+    vehicle_deploy::switching(o) || deployed(o)
+}
+
+/// Whether `o` still deploys or is deployed, its momentum aside: what a unit that stood is checked on.
+fn held(o: &Object) -> bool {
+    vehicle_deploy::is_deploying(o) || deployed(o)
 }
 
 fn momentum(o: &Object) -> Vec2 {
@@ -49,11 +57,7 @@ impl Still {
             .filter_map(|o| {
                 let mine = mines::def_of(o.kind).is_some();
                 (mine || stands(o)).then(|| {
-                    let stand = Stand {
-                        pos: o.pos,
-                        momentum: momentum(o),
-                        mine,
-                    };
+                    let stand = Stand { pos: o.pos, mine };
                     (o.id, stand)
                 })
             })
@@ -84,25 +88,18 @@ pub(super) fn still(sim: &Sim, before: &Still, teleported: &[ObjectId]) -> Resul
             }
             continue;
         }
-        if !stands(o) {
+        if !held(o) {
             continue;
         }
-        let (moved, carried, now) = ((o.pos - b.pos).length(), b.momentum.length(), momentum(o).length());
-        let slack = if carried > 0.0 { 1e-3 } else { 0.0 };
-        if moved > carried + slack {
+        if o.pos != b.pos {
             return fail(
                 "Y1",
-                format!(
-                    "deploys or is deployed and moved from {} to {}, carrying {carried}",
-                    b.pos, o.pos
-                ),
+                format!("deploys or is deployed and moved from {} to {}", b.pos, o.pos),
             );
         }
-        if now > 0.0 && now >= carried {
-            return fail(
-                "Y1",
-                format!("deploys or is deployed and its momentum grew from {carried} to {now}"),
-            );
+        let now = momentum(o);
+        if now != Vec2::ZERO {
+            return fail("Y1", format!("deploys or is deployed and took momentum {now}"));
         }
     }
     Ok(())

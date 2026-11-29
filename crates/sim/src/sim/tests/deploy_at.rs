@@ -111,6 +111,33 @@ fn site_rect() -> TileRect {
     TileRect::new(ORIGIN, 3, 3)
 }
 
+/// A unit that reaches its site still moving brakes to a complete stop before its frames start, as the deploy in place
+/// does (`systems/mechanics/modes.md > Archetype: Deploy (an order)`): its deploy starts on arrival, none of its frames
+/// done while it brakes, and they start in the tick its momentum reaches zero; it is the Outpost its braking time and
+/// its frames after its arrival.
+#[test]
+fn a_unit_that_arrives_still_moving_stops_before_its_frames_start() {
+    let mut t = game(&[]);
+    order(&mut t, &[UNIT], DEPLOY, false);
+    assert!(until_deploying(&mut t), "it reached the site");
+    let arrived = t.sim().tick();
+    let momentum = |t: &TestSim| t.sim().object(UNIT).unwrap().mover.as_ref().unwrap().momentum;
+    (t.sim_mut().objects.get_mut(&UNIT).unwrap().mover.as_mut().unwrap()).momentum = Vec2::new(3.0, 0.0);
+    let frames_done =
+        |t: &TestSim| vehicle_deploy::under_way(t.sim().object(UNIT).unwrap()).map(|(_, p)| p.ticks_done());
+    while momentum(&t) != Vec2::ZERO {
+        assert!(t.sim().tick() < arrived + 10, "it stops");
+        assert!(!vehicle_deploy::switching(t.sim().object(UNIT).unwrap()));
+        assert_eq!(frames_done(&t), Some(0), "it brakes, no frame done");
+        t.step();
+    }
+    let braking = t.sim().tick() - arrived;
+    assert!(braking > 0 && vehicle_deploy::switching(t.sim().object(UNIT).unwrap()));
+    assert_eq!(frames_done(&t), Some(0));
+    assert_eq!(until_outpost(&mut t), FRAMES, "its frames, from rest");
+    assert_eq!(t.sim().tick(), arrived + braking + FRAMES);
+}
+
 /// The unit drives to the site, deploys there for its frames, standing, and becomes the Outpost on the site; its
 /// damage carries over (`factions/gdo/units/prospector.md`): 200 of 300 makes 500 of 600. It stands on the footprint
 /// itself, and never counts against it.

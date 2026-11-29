@@ -32,22 +32,48 @@ fn a_deploy_takes_48_frames_and_the_rig_stays_mobile_until_the_last() {
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, at), "and stays so");
 }
 
-/// A Rig driving when its Deploy comes brakes at once, as at any order that stops it (`Mover::stop`: its Deceleration
-/// of 1 su a frame, from 4 su a frame), and then stands while its frames run; it deploys where it stopped, on time.
+/// A Rig driving at full speed when its Deploy comes first brakes to a complete stop, as at any order that stops it
+/// (`Mover::stop`: its Deceleration of 1 su a frame, from 4 su a frame), driving nowhere, none of its frames done
+/// meanwhile (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its 48 frames start in the tick its
+/// momentum reaches zero, and it deploys where it stopped, standing there throughout: the deploy takes its braking
+/// time and 48 frames from the order.
 #[test]
-fn a_driving_rig_stops_to_deploy() {
+fn a_driving_rig_stops_before_its_frames_run() {
     let mut t = field(RIG, |b| b);
     give(&mut t, &[UNIT], move_to(from_home(gu(10.0), 0.0)), false);
     t.run(40);
     assert!(t.mover(UNIT.0).momentum.length() > 3.9, "at full speed");
     let given = give(&mut t, &[UNIT], deploy(), false);
-    t.run(4);
-    let stopped = place(&t, UNIT);
-    assert!(t.mover(UNIT.0).momentum.length() < 1e-3, "stopped in four frames");
-    t.run_until(given + FRAMES - 1);
-    assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (RIG, stopped));
-    t.step();
+    while t.mover(UNIT.0).momentum.length() > 0.0 {
+        let tick = t.sim().tick();
+        assert!(tick < given + 4, "it stops in four frames");
+        assert_eq!(current(&t, UNIT), Some(deploy()), "tick {tick}");
+        assert_eq!(
+            progress(&t, UNIT),
+            Some((DEPLOYED, 0, FRAMES)),
+            "tick {tick}: it brakes, no frame done"
+        );
+        t.step();
+    }
+    let (rest, stopped) = (t.sim().tick(), place(&t, UNIT));
+    let braking = rest - given;
+    assert!(braking > 0, "it carried momentum");
+    for done in 0..FRAMES {
+        let tick = t.sim().tick();
+        assert_eq!(progress(&t, UNIT), Some((DEPLOYED, done, FRAMES)), "tick {tick}");
+        assert_eq!(
+            (kind_of(&t, UNIT), place(&t, UNIT)),
+            (RIG, stopped),
+            "tick {tick}: it stands"
+        );
+        t.step();
+    }
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, stopped));
+    assert_eq!(
+        kind_changes(&t),
+        [(given + braking + FRAMES, UNIT, DEPLOYED)],
+        "braking time and 48 frames"
+    );
 }
 
 /// Stop doesn't interrupt it: once deploying has started it always runs to completion. A Stop halfway is held like any
