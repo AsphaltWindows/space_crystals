@@ -185,7 +185,7 @@ Drones, through one command flow.
   resolves to `Resolved::Ability`, one `Command::Ability` of `Ability::SetDropOff` that only updates the
   AssignedDropOff, the orders going on; anything else is an invalid target, and the pointer over a node shows
   ReturnResources (a placeholder: the rules have no AwaitingTarget\[SetDropOffLocation\] row). The Egress Node's grid
-  (`InterfaceTemplate::EgressNode`) has F, Select Returning Drones (`PanelCommand::SelectReturningDrones`), a
+  (`InterfaceTemplate::Structure`, its `drop_off` part) has F, Select Returning Drones (`PanelCommand::SelectReturningDrones`), a
   StateOnlyTransition (`SlotPress::SelectReturningDrones`, then `ControlState::replace_selection`) that replaces the
   selection with the node's `Sim::returning_drones` (`Conditions::returning`, asked for the ActiveGroup's node:
   `instance_only`); the button shows only while there are some (`Conditions::shows`). Its label, "Drones", keeps the
@@ -304,7 +304,7 @@ Drones, through one command flow.
   point.
 - **The Garrison's panel** (`factions/cults/structures/garrison.md > Placeholder stats > Panel`: `"**A:`
   `Eject All** (everyone inside leaves); **X: Cancel construction** while being built. Right-click resolution: none"`):
-  `templates/cults/garrison.rs` (`InterfaceTemplate::Garrison`) is A `EjectAll` alone, in the Armory's slot for it,
+  `templates/cults/garrison.rs` (`InterfaceTemplate::Structure`, its `door` part) is A `EjectAll` alone, in the Armory's slot for it,
   greyed by the gate while empty (`Reject::NothingInside`); its site's panel is every site's X (`SITE_GRID`). It is
   Groupable and trains nothing, so Eject All is a common command, to every selected Garrison (`is_common`). It
   resolves no right-click (`object_right_click`: `None`, with the Beacon's and the Tunnel's); the right-click of the
@@ -317,7 +317,7 @@ Drones, through one command flow.
 - **The Temple's panel** (`factions/cults/structures/temple.md > Placeholder stats`: `"**Q** Enhanced`
   `Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of a kind [...],`
   `**V: Eject All** (staff leave), **X: Cancel** (last research)"`): `templates/cults/temple.rs`
-  (`InterfaceTemplate::Temple`) is Q and W `PanelCommand::Research(tech)` of each line's Level 1, A, S, D and F
+  (`InterfaceTemplate::Structure`, its `research` and `staff` parts) is Q and W `PanelCommand::Research(tech)` of each line's Level 1, A, S, D and F
   `PanelCommand::ReleaseOne(kind)` (Plain, Constitution, Metabolism, Both, the kind buttons' order), X
   `CancelProduction` and V `EjectAll`. **A key shows its line's next level** as the gate answers
   (`Conditions::key`, a substitution from `Sim::validate` alone has every button; the other is
@@ -337,7 +337,7 @@ Drones, through one command flow.
 - **The Shrine's panel and its casts** (`factions/cults/structures/shrine.md > Placeholder stats`: `"**Health
   regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"`; `"Targeting: AwaitingTarget, left-click` `a point
   in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All**"`): `templates/cults/shrine.rs`
-  (`InterfaceTemplate::Shrine`) is Q and W `PanelCommand::Cast(ability)`, labelled `"Health" and "Energy"` and named
+  (`InterfaceTemplate::Structure`, its `casts` and `staff` parts) is Q and W `PanelCommand::Cast(ability)`, labelled `"Health" and "Energy"` and named
   after the abilities, A, S, D and F `ReleaseOne(kind)` as the Temple's, and V `EjectAll`; no C (no rally point, a
   Placeholder) and no right-click of its own. A cast is greyed while the gate would refuse it but for its point
   (`Sim::can_cast`, `"Not enough energy"`; `conditions/probes.rs` holds the panel's probes of the gate). It is
@@ -352,10 +352,10 @@ Drones, through one command flow.
   ring of its radius on the terrain's surface, in the Cast colour over a point in vision, grey out of it; a placeholder
   look). The Recruit's Advanced Construct V is its Build, greyed `"Requires a Temple"` until one stands.
 - **The Radar Station's and the Defense System's panels**: `templates/gdo/radar_station.rs`
-  (`InterfaceTemplate::RadarStation`) is Q `PanelCommand::Cast(AreaAbility::Scan)`, "Scan", which awaits any point on
+  (`InterfaceTemplate::Structure`, its `casts` part) is Q `PanelCommand::Cast(AreaAbility::Scan)`, "Scan", which awaits any point on
   the map (`MapTarget::on_map`; `indicators/cast.rs::takes_point` colours the cursor's 6-grid-unit circle by it), greyed
   while the station cools down (`Sim::can_cast`: `Reject::CoolingDown`, "Cooling down"). Ungroupable: each press goes to
-  the one station Tabbed to. `templates/gdo/defense_system.rs` (`InterfaceTemplate::DefenseSystem`) is the Extraction
+  the one station Tabbed to. `templates/gdo/defense_system.rs` (`InterfaceTemplate::Structure`, its `constructs` part) is the Extraction
   Facility's flow for the Missile Turret: Q Build Missile Turret, then Q Place, greyed with its progress bar while
   constructed, X Cancel Construction or `Cancel Ready Turret`. It is Groupable: a group's Build and Cancels go to every
   one of its Defense Systems, its panel follows the first one's construction, and its Place places the first one's
@@ -524,9 +524,16 @@ Drones, through one command flow.
   only its kind module's row (`crates/game/src/kinds/`): its base and where its design differs from its parts, such as
   a command not in the game yet (`planned`), a command left out (`without_attacks`), one in a slot of its own
   (`slots`), a name of its own (`names`) or build menus of its own (`menus`). A new def part that brings commands edits
-  its declaration in `parts.rs` and its line in `PARTS`. The structures whose panels are designs of their own, with
-  menus or stages (the Deployment Center, the Beacon, the Tunnel, the pool buildings, the Altar, the Temple, the
-  Shrine and the others), keep their `InterfaceTemplate` variant and their grid in `templates/<faction>/`.
+  its declaration in `parts.rs` and its line in `PARTS`. A structure without menus of its own takes the `Structure`
+  base, an empty grid, and its def's parts bring its commands: a one-building constructor's Construct (`constructs`:
+  the Extraction Facility, the Defense System), an area ability's cast (`casts`: the Radar Station, the Shrine), a
+  drop-off's Select Returning Drones (`drop_off`: the Egress Node), a one-door hold's Eject All (`door`: the
+  Garrison), a staffed building's releases and Eject All (`staff`) and a research line's key (`research`: the Temple,
+  the Shrine). The structures whose panels are designs of their own keep their `InterfaceTemplate` variant and their
+  grid in `templates/<faction>/`, each variant's doc saying why: `Production` (its recipes' Trains in the design's
+  slots), `DeploymentCenter` (build menus following its stages), `Beacon` (its two Warp In menus), `Tunnel` (its
+  EjectMenu and ExpandMenu), `PoolProducer` (a KindMenu per kind of Recruit) and `Altar` (its menus of types and
+  states).
 - **The snapshot:** every kind's panel is pinned in `interface/tests/panels.snapshot.txt`
   (`interface/tests/snapshot.rs`). Bless it, `SC_BLESS=1 cargo test --workspace --lib -- snapshot::`, and check
   in its diff that only the panels meant to change did.

@@ -422,7 +422,7 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
         let template = if production.is_some_and(|production| !production.augment.is_empty()) {
             InterfaceTemplate::Altar
         } else if researches {
-            InterfaceTemplate::Temple
+            InterfaceTemplate::Structure
         } else if sc_sim::holding::trains(kind) {
             InterfaceTemplate::PoolProducer
         } else {

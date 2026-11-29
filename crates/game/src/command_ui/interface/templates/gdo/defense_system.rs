@@ -9,23 +9,11 @@
 //! Systems' placement goes to the first one, as a group of Drones' Deploy to one Drone,
 //! `systems/controls/selection.md > Groupable workers used up by a build`)**).
 
-use sc_sim::ObjectKind;
-
 use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 
-/// The Defense System's panel template: its X while it holds a turret ready is X: Cancel Ready Turret.
+/// The Defense System's panel template, the Structure base, its commands its def's parts' (`super::super::PARTS`):
+/// its X while it holds a turret ready is X: Cancel Ready Turret.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
     names: &[(PanelCommand::CancelReady, "Cancel Ready Turret")],
-    ..PanelTemplate::of(InterfaceTemplate::DefenseSystem)
+    ..PanelTemplate::of(InterfaceTemplate::Structure)
 };
-
-/// `factions/gdo/structures/defense_system.md > Placeholder stats`: Q Build Missile Turret (100 Space Crystals) starts
-/// construction and, while it constructs, becomes Q Place Missile Turret, greyed out with a running progress bar, and
-/// enters AwaitingPlacement once the turret is ready; its X, Cancel Construction (full refund) or Cancel Ready Turret
-/// (75% refund, rounded down), shows only while it constructs or holds the turret ready (`super::super::state_grid`).
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = [
-    Some(PanelCommand::Construct(ObjectKind::MissileTurret)), None, None, None,
-    None,                                                     None, None, None,
-    None,                                                     None, None, None,
-];

@@ -43,7 +43,7 @@ fn the_shrines_panel_casts_releases_and_ejects() {
             (v, command(EjectAll), Common, None),
         ]
     );
-    assert_eq!(InterfaceTemplate::of(SHRINE), Some(InterfaceTemplate::Shrine));
+    assert_eq!(InterfaceTemplate::of(SHRINE), Some(InterfaceTemplate::Structure));
     let labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
     assert_eq!(
         labels,

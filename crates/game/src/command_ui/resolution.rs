@@ -256,21 +256,15 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
         Some(InterfaceTemplate::Production | InterfaceTemplate::PoolProducer | InterfaceTemplate::Altar) => {
             Some(Resolved::Rally(rally_target(target)))
         }
-        // A constructor produces no units, and the Beacon, the Egress Node and the Tunnel have no right-click, nor has
-        // the Garrison (`factions/cults/structures/garrison.md > Placeholder stats > Panel`), nor the Temple, which
-        // researches and has no rally point either, nor the Shrine, which casts and has none either, nor the Radar
-        // Station, which scans, nor the Defense System, a constructor.
+        // A constructor produces no units, and the Beacon and the Tunnel have no right-click, nor has a structure of the
+        // Structure base: the Egress Node, the Garrison (`factions/cults/structures/garrison.md > Placeholder stats >
+        // Panel`), the Temple, which researches and has no rally point either, the Shrine, which casts and has none
+        // either, the Radar Station, which scans, and the Extraction Facility and the Defense System, constructors.
         Some(
             InterfaceTemplate::DeploymentCenter
-            | InterfaceTemplate::ExtractionFacility
-            | InterfaceTemplate::RadarStation
-            | InterfaceTemplate::DefenseSystem
+            | InterfaceTemplate::Structure
             | InterfaceTemplate::Beacon
-            | InterfaceTemplate::EgressNode
-            | InterfaceTemplate::Tunnel
-            | InterfaceTemplate::Garrison
-            | InterfaceTemplate::Temple
-            | InterfaceTemplate::Shrine,
+            | InterfaceTemplate::Tunnel,
         ) => None,
         // A unit's default command, by the sim's one rule: the BasicCombatUnit's table, and that of a unit with a panel
         // of its own: the Drone's (`factions/colonists/units/drone.md > Right-Click Resolution`), the Agent's

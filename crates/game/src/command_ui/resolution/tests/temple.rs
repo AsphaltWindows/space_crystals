@@ -27,7 +27,7 @@ fn recruits_enter_an_own_temple_which_has_no_right_click() {
     assert_eq!(right_click_display(&[militant], &temple()), D::Move);
     assert_eq!(right_click_display(&[recruit, militant], &temple()), D::Mixed);
     let selected = UnitCapabilities::of(id(4), ObjectKind::Temple, &Modes::default());
-    assert_eq!(selected.template, Some(InterfaceTemplate::Temple));
+    assert_eq!(selected.template, Some(InterfaceTemplate::Structure));
     for target in [MapTarget::ground(P), own(), enemy(), temple()] {
         assert_eq!(object_right_click(selected, &target), None, "{target:?}");
     }

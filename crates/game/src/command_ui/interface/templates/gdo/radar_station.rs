@@ -9,17 +9,7 @@
 //! It is Ungroupable: the ActiveGroup is the one station Tabbed to, whose cooldown a Scan starts. No rally point, so no
 //! C and no right-click (`crate::command_ui::resolution::object_right_click`).
 
-use sc_sim::AreaAbility;
+use super::super::{InterfaceTemplate, PanelTemplate};
 
-use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
-
-/// The Radar Station's panel template.
-pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::RadarStation);
-
-/// Its DefaultState, slot by slot (`CommandSlot::all` order): Scan in Q.
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = [
-    Some(PanelCommand::Cast(AreaAbility::Scan)), None, None, None,
-    None,                                        None, None, None,
-    None,                                        None, None, None,
-];
+/// The Radar Station's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`).
+pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Structure);

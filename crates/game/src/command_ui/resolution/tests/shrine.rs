@@ -64,7 +64,7 @@ fn recruits_enter_an_own_shrine_which_has_no_right_click() {
     assert_eq!(right_click_display(&[militant], &shrine()), D::Move);
     assert_eq!(right_click_display(&[recruit, militant], &shrine()), D::Mixed);
     let selected = UnitCapabilities::of(id(4), ObjectKind::Shrine, &Modes::default());
-    assert_eq!(selected.template, Some(InterfaceTemplate::Shrine));
+    assert_eq!(selected.template, Some(InterfaceTemplate::Structure));
     for target in [MapTarget::ground(P), own(), enemy(), shrine()] {
         assert_eq!(object_right_click(selected, &target), None, "{target:?}");
     }

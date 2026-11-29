@@ -14,23 +14,7 @@
 //! in the design: the Shrine's panel has no C)**, as the Temple's. It is Ungroupable: the ActiveGroup is the one Shrine
 //! Tabbed to, whose energy a cast spends.
 
-use sc_sim::{AreaAbility, RecruitKind};
+use super::super::{InterfaceTemplate, PanelTemplate};
 
-use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
-
-/// The Shrine's panel template.
-pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Shrine);
-
-/// Its DefaultState, slot by slot (`CommandSlot::all` order): its two casts in Q and W; the releases of one Recruit of
-/// each kind in A, S, D and F; V Eject All.
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = {
-    use AreaAbility::{EnergyRegeneration, HealthRegeneration};
-    use PanelCommand::{Cast, EjectAll, ReleaseOne};
-    use RecruitKind::{Both, Constitution, Metabolism, Plain};
-    [
-        Some(Cast(HealthRegeneration)), Some(Cast(EnergyRegeneration)), None,                     None,
-        Some(ReleaseOne(Plain)),        Some(ReleaseOne(Constitution)), Some(ReleaseOne(Metabolism)), Some(ReleaseOne(Both)),
-        None,                           None,                           None,                     Some(EjectAll),
-    ]
-};
+/// The Shrine's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`).
+pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Structure);

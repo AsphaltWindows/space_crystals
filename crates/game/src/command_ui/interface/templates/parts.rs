@@ -5,8 +5,8 @@
 //! ([`super::InterfaceTemplate::grid`]), then its parts' commands, then the exceptions of its module
 //! ([`super::PanelTemplate::slots`]).
 
-use sc_sim::defs::{DropOffChoice, SpellDef, UnitDef};
-use sc_sim::{AreaAbility, ObjectKind};
+use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, SpellDef, StructureDef, UnitDef};
+use sc_sim::{AreaAbility, ObjectKind, RecruitKind, construction, holding};
 use sc_sim::{aircraft, conversion, mirage, supply_run, surge, tether, vehicle_deploy};
 
 use super::{gdo, syndicate};
@@ -20,7 +20,7 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 20] = [
+pub const PARTS: [Part; 25] = [
     riot_shield,
     conversion,
     shroud,
@@ -41,17 +41,30 @@ pub const PARTS: [Part; 20] = [
     hold,
     paradrop,
     supply_run,
+    constructs,
+    drop_off,
+    door,
+    staff,
+    research,
 ];
 
+const Q: usize = 0;
 const W: usize = 1;
 const E: usize = 2;
 const R: usize = 3;
 const S: usize = 5;
 const D: usize = 6;
+const A: usize = 4;
 const F: usize = 7;
+const X: usize = 9;
+const V: usize = 11;
 
 fn unit(kind: ObjectKind) -> Option<&'static UnitDef> {
     kind.def().unit.as_ref()
+}
+
+fn structure(kind: ObjectKind) -> Option<&'static StructureDef> {
+    kind.def().structure.as_ref()
 }
 
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the command that turns it, in R
@@ -88,16 +101,24 @@ fn target_lock(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A unit's casts of its area abilities (`sc_sim::defs::SpellDef::Cast`), the Prayer-mobile's: Inspire in R and
-/// Suppress in F (`factions/cults/units/prayer_mobile.md > Placeholder stats`). A structure's are in its own grid (the
-/// Shrine's, the Radar Station's).
+/// A type's casts of its area abilities: a unit's spells (`sc_sim::defs::SpellDef::Cast`), the Prayer-mobile's Inspire
+/// in R and Suppress in F (`factions/cults/units/prayer_mobile.md > Placeholder stats`); and a structure's abilities
+/// (`sc_sim::defs::StructureDef::abilities`), the Radar Station's Scan in Q (`factions/gdo/structures/radar_station.md >
+/// Placeholder stats`) and the Shrine's Health and Energy regeneration in Q and W (`factions/cults/structures/shrine.md
+/// > Placeholder stats`).
 fn casts(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
-    for ability in spells.iter().filter_map(SpellDef::cast) {
+    let abilities = structure(kind).and_then(|structure| structure.abilities).unwrap_or(&[]);
+    for ability in spells
+        .iter()
+        .filter_map(SpellDef::cast)
+        .chain(abilities.iter().copied())
+    {
         let slot = match ability {
             AreaAbility::Inspire => R,
             AreaAbility::Suppress => F,
-            AreaAbility::HealthRegeneration | AreaAbility::EnergyRegeneration | AreaAbility::Scan => continue,
+            AreaAbility::Scan | AreaAbility::HealthRegeneration => Q,
+            AreaAbility::EnergyRegeneration => W,
         };
         grid[slot] = Some(PanelCommand::Cast(ability));
     }
@@ -254,4 +275,67 @@ fn supply_run(kind: ObjectKind, grid: &mut Grid) {
         grid[S] = Some(PanelCommand::DropOffSupplies);
         grid[D] = Some(PanelCommand::AttachToTower);
     }
+}
+
+/// A constructor of one building (`sc_sim::defs::StructureDef::constructs`): its Construct in Q, which its state turns
+/// into its Place and its Cancels (`super::state_grid`): the Extraction Facility's plate (`factions/gdo/economy.md >
+/// ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`), the Defense System's Missile Turret
+/// (`factions/gdo/structures/defense_system.md > Placeholder stats`). A constructor of several, the Deployment Center,
+/// has its build menus instead ([`super::InterfaceTemplate::DeploymentCenter`]).
+fn constructs(kind: ObjectKind, grid: &mut Grid) {
+    if let [recipe] = construction::recipes(kind) {
+        grid[Q] = Some(PanelCommand::Construct(recipe.kind));
+    }
+}
+
+/// A drop-off that takes loads anywhere at it (`sc_sim::defs::DropOff::Anywhere`), the Egress Node's: Select Returning
+/// Drones in F (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`).
+fn drop_off(kind: ObjectKind, grid: &mut Grid) {
+    if structure(kind).is_some_and(|structure| structure.drop_off == Some(DropOff::Anywhere)) {
+        grid[F] = Some(PanelCommand::SelectReturningDrones);
+    }
+}
+
+/// A hold whose one door lets everyone out at once (`sc_sim::defs::ExitRule::AtOnce`), the Garrison's: Eject All in A,
+/// the slot a pool building has it in (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).
+fn door(kind: ObjectKind, grid: &mut Grid) {
+    let exit = structure(kind)
+        .and_then(|structure| structure.holds.as_ref())
+        .map(|holds| holds.exit);
+    if matches!(exit, Some(ExitRule::AtOnce(_))) {
+        grid[A] = Some(PanelCommand::EjectAll);
+    }
+}
+
+/// A structure its units staff (`sc_sim::holding::staffed`), the Temple and the Shrine: the release of one Recruit of
+/// each kind in A, S, D and F, in the kind buttons' order, and Eject All in V (`factions/cults/structures/README.md >
+/// Choosing Recruits, Release and Eject All`).
+fn staff(kind: ObjectKind, grid: &mut Grid) {
+    if holding::staffed(kind) {
+        let kinds = [
+            RecruitKind::Plain,
+            RecruitKind::Constitution,
+            RecruitKind::Metabolism,
+            RecruitKind::Both,
+        ];
+        for (slot, recruit) in [A, S, D, F].into_iter().zip(kinds) {
+            grid[slot] = Some(PanelCommand::ReleaseOne(recruit));
+        }
+        grid[V] = Some(PanelCommand::EjectAll);
+    }
+}
+
+/// A structure that researches (`sc_sim::defs::StructureDef::research`), the Temple: each line's key in Q, W and on,
+/// holding the line's first level, which the panel shows as its next (`super::super::Conditions::key`), and Cancel
+/// Production in X, which takes the last research off the queue (`factions/cults/structures/temple.md > Placeholder
+/// stats`).
+fn research(kind: ObjectKind, grid: &mut Grid) {
+    let Some(research) = structure(kind).and_then(|structure| structure.research.as_ref()) else {
+        return;
+    };
+    let first_levels = research.techs.iter().filter(|tech| tech.def().requires.is_none());
+    for (slot, &tech) in first_levels.enumerate() {
+        grid[slot] = Some(PanelCommand::Research(tech));
+    }
+    grid[X] = Some(PanelCommand::CancelProduction);
 }

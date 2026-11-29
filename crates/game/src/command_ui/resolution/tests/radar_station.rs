@@ -35,7 +35,7 @@ fn a_scan_takes_any_point_on_the_map() {
         assert_eq!(target_resolution(SCAN, &off), None, "{off:?}");
         assert_eq!(pointer_display(awaiting, &station, &off), D::Inactive);
     }
-    assert_eq!(station[0].template, Some(InterfaceTemplate::RadarStation));
+    assert_eq!(station[0].template, Some(InterfaceTemplate::Structure));
     for target in [MapTarget::ground(P), own(), enemy()] {
         assert_eq!(object_right_click(station[0], &target), None, "{target:?}");
     }

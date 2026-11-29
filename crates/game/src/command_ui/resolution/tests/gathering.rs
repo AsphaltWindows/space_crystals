@@ -64,7 +64,7 @@ fn set_drop_off_takes_an_own_node() {
 #[test]
 fn the_egress_node_resolves_nothing() {
     let node = UnitCapabilities::of(id(3), ObjectKind::EgressNode, &Modes::default());
-    assert_eq!(node.template, Some(InterfaceTemplate::EgressNode));
+    assert_eq!(node.template, Some(InterfaceTemplate::Structure));
     assert_eq!(object_right_click(node, &patch()), None);
     assert_eq!(object_right_click(node, &MapTarget::ground(P)), None);
     assert_eq!(

@@ -288,5 +288,5 @@ fn the_garrison_shows_eject_all_and_its_site_its_cancel() {
     let site = Selection::new([(id(3), GroupType::unfinished(GARRISON))]);
     let on_site = panel(&site, InterfaceState::DefaultState, &Conditions::default().on_site());
     assert_eq!(shown(&on_site), [(slot(2, 1), command(CancelConstruction), Common)]);
-    assert_eq!(InterfaceTemplate::of(GARRISON), Some(InterfaceTemplate::Garrison));
+    assert_eq!(InterfaceTemplate::of(GARRISON), Some(InterfaceTemplate::Structure));
 }

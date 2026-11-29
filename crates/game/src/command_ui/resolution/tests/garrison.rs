@@ -62,7 +62,7 @@ fn the_four_kinds_enter_an_own_garrison_under_the_enter_pointer() {
     assert_eq!(preview(&[peacekeeper], garrison()), D::Move);
     assert_eq!(preview(&[militant, peacekeeper], garrison()), D::Mixed);
     let selected = UnitCapabilities::of(id(4), ObjectKind::Garrison, &Modes::default());
-    assert_eq!(selected.template, Some(InterfaceTemplate::Garrison));
+    assert_eq!(selected.template, Some(InterfaceTemplate::Structure));
     for target in [MapTarget::ground(P), own(), enemy(), garrison()] {
         assert_eq!(object_right_click(selected, &target), None, "{target:?}");
     }

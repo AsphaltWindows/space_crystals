@@ -16,22 +16,7 @@
 //! a Research to one of them, the one with the least work queued (`sc_sim::ProductionCommand::Research`), as a Train to
 //! the Barracks.
 
-use sc_sim::{RecruitKind, Tech};
+use super::super::{InterfaceTemplate, PanelTemplate};
 
-use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
-
-/// The Temple's panel template.
-pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Temple);
-
-/// Its DefaultState, slot by slot (`CommandSlot::all` order): its two lines' keys in Q and W, each holding the line's
-/// Level 1; the releases of one Recruit of each kind in A, S, D and F; X Cancel Production and V Eject All.
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = {
-    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};
-    use RecruitKind::{Both, Constitution, Metabolism, Plain};
-    [
-        Some(Research(Tech::EnhancedConstitutionL1)), Some(Research(Tech::ImprovedMetabolismL1)), None, None,
-        Some(ReleaseOne(Plain)), Some(ReleaseOne(Constitution)), Some(ReleaseOne(Metabolism)), Some(ReleaseOne(Both)),
-        None,                                         Some(CancelProduction),                     None, Some(EjectAll),
-    ]
-};
+/// The Temple's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`).
+pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Structure);

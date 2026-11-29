@@ -64,6 +64,16 @@ pub enum InterfaceTemplate {
     /// ObjectInterfaceState[SupplyChopper]`) and the Pilgrim's (`factions/cults/units/pilgrim.md > Carrying`). Its
     /// right-click is the sim's one rule, as every unit's (`crate::command_ui::resolution::unit_right_click`).
     Unit,
+    /// The base of a structure's panel without menus of its own: an empty grid, its def's parts' commands beside
+    /// ([`grid`]): the Egress Node's Select Returning Drones (`factions/colonists/economy.md > Egress Node > Egress
+    /// Node ObjectInterfaceState`), the Garrison's Eject All (`factions/cults/structures/garrison.md > Placeholder
+    /// stats > Panel`), the Radar Station's Scan (`factions/gdo/structures/radar_station.md > Placeholder stats`), the
+    /// Extraction Facility's plate and the Defense System's Missile Turret to build (`factions/gdo/economy.md >
+    /// ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`, `factions/gdo/structures/defense_system.md >
+    /// Placeholder stats`), the Shrine's casts and the Temple's research, each with its staff's releases
+    /// (`factions/cults/structures/shrine.md > Placeholder stats`, `factions/cults/structures/temple.md > Placeholder
+    /// stats`). No right-click: it has no rally point.
+    Structure,
     /// A producing structure's panel, built from its `ProductionDef` ([`production_grid`]): the Barracks'
     /// (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`) and the Colonists' portals'
     /// (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`,
@@ -71,46 +81,34 @@ pub enum InterfaceTemplate {
     /// Recruitment Hall's, whose C is its whole panel (`factions/cults/structures/recruitment_hall.md >
     /// ObjectInterfaceState[RecruitmentHall]`; it has no X). Its right-click sets the rally point
     /// (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`; the Hall's own).
+    /// Its own: its Trains come from its recipes in slots the design gives them, with its units not in the game yet
+    /// holding theirs ([`production_grid`]).
     Production,
     /// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: its DefaultState
     /// opens the build menus, whose entries construct; once a building is ready, its entry enters AwaitingPlacement.
     /// It produces no units and has no right-click.
+    /// Its own: a menu of stages, its build menus' entries following its constructor's state and its Place slot
+    /// ([`state_grid`]).
     DeploymentCenter,
-    /// `factions/gdo/economy.md > ExtractionFacility > ObjectInterfaceState[ExtractionFacility]`: its DefaultState
-    /// builds the Extraction Plate, then places it. No right-click.
-    ExtractionFacility,
     /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: its DefaultState
     /// opens the two Warp In menus, whose entries enter the Warp In's placement on the Beacon. No right-click.
+    /// Its own: two menus, every building of the design's Warp In menus in them ([`menu_grid`]).
     Beacon,
-    /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`. No right-click.
-    EgressNode,
     /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade,
     /// W Expand, E Eject, which opens the EjectMenu, and X Cancel ([`syndicate::tunnel`]). No right-click: the Tunnel
     /// produces no units.
+    /// Its own: a menu of tiles, its EjectMenu, and its ExpandMenu ([`state_grid`]).
     Tunnel,
     /// A pool building's panel, built from its `ProductionDef`: the Armory's ([`cults::armory`]). Its DefaultState
     /// picks a kind of Recruit, each opening its KindMenu, whose entries train or release one of that kind. Its
     /// right-click sets the rally point (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`).
+    /// Its own: a menu per kind of Recruit, built from its recipes ([`cults::armory::kind_menu`]).
     PoolProducer,
-    /// `factions/cults/structures/garrison.md > Placeholder stats > Panel` ([`cults::garrison`]; X is its site's,
-    /// [`SITE_GRID`]). It has no rally point and no right-click resolution.
-    Garrison,
     /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]` ([`cults::altar`]), its orders those of
     /// its `ProductionDef::augment`, with A Eject All, X Cancel Production and C Set Rally Point. Its right-click sets
     /// the rally point.
+    /// Its own: a menu of unit types, then of states, then of orders ([`cults::altar::type_menu`]).
     Altar,
-    /// `factions/cults/structures/temple.md > Placeholder stats` ([`cults::temple`]), its keys showing their line's
-    /// next level (`super::Conditions::key`). No right-click: it has no rally point.
-    Temple,
-    /// `factions/cults/structures/shrine.md > Placeholder stats` ([`cults::shrine`]). No right-click: it has no rally
-    /// point.
-    Shrine,
-    /// `factions/gdo/structures/radar_station.md > Placeholder stats` ([`gdo::radar_station`]). No right-click: it has
-    /// no rally point.
-    RadarStation,
-    /// `factions/gdo/structures/defense_system.md > Placeholder stats`: its DefaultState builds a Missile Turret, then
-    /// places it ([`gdo::defense_system`]). No right-click.
-    DefenseSystem,
 }
 
 /// The Deployment Center's build menus (`factions/gdo/structures/deployment_center.md >
@@ -248,19 +246,13 @@ impl InterfaceTemplate {
         match self {
             InterfaceTemplate::BasicCombatUnit => unit_grid(kind, BASIC_COMBAT_UNIT_GRID),
             InterfaceTemplate::Unit => unit_grid(kind, UNIT_GRID),
+            InterfaceTemplate::Structure => [None; 12],
             InterfaceTemplate::Production => production_grid(kind),
             InterfaceTemplate::DeploymentCenter => gdo::deployment_center::GRID,
-            InterfaceTemplate::ExtractionFacility => gdo::extraction_facility::GRID,
             InterfaceTemplate::Beacon => colonists::beacon::GRID,
-            InterfaceTemplate::EgressNode => colonists::egress_node::GRID,
             InterfaceTemplate::Tunnel => syndicate::tunnel::GRID,
             InterfaceTemplate::PoolProducer => cults::armory::GRID,
-            InterfaceTemplate::Garrison => cults::garrison::GRID,
             InterfaceTemplate::Altar => cults::altar::GRID,
-            InterfaceTemplate::Temple => cults::temple::GRID,
-            InterfaceTemplate::Shrine => cults::shrine::GRID,
-            InterfaceTemplate::RadarStation => gdo::radar_station::GRID,
-            InterfaceTemplate::DefenseSystem => gdo::defense_system::GRID,
         }
     }
 }

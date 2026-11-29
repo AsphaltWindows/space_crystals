@@ -50,7 +50,7 @@ fn the_temples_panel_researches_releases_and_ejects() {
             (v, command(EjectAll), Common, None),
         ]
     );
-    assert_eq!(InterfaceTemplate::of(TEMPLE), Some(InterfaceTemplate::Temple));
+    assert_eq!(InterfaceTemplate::of(TEMPLE), Some(InterfaceTemplate::Structure));
     let labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
     assert_eq!(
         labels,
