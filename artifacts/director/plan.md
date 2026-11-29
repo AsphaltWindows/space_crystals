@@ -3656,6 +3656,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0216 | **An unarmed Specter** (from SAb): (1) Attack Ground while unarmed, built refused as for every aircraft; (2) ejected with no Vault to re-arm it, built flying straight back in by the Out of ammo rule. | no: built as described | open |
 | Q0217 | **Enter while burrowed, where the Transport can't surface** (from ST2b): built as the Enter dropped with its feedback, the Transport staying underground. | no: built as the placeholder | open |
 | Q0218 | **The Specter's bomb against a single unit** (from SAc): by the AoE share rule, one 400 bomb takes about 10 HP off a lone infantry unit; intended, stats at playtest, or a different rule for the bomb? | no: built as the docs have it | open |
+| Q0219 | **An expansion under a surfacing Transport's spot** (from ST2c): does the reservation's "nothing can be built there" include an expansion placed underground beneath it? Built as no. | no: built as the placeholder | open |
 
 ## Design change entries
 Last triaged: 0464.

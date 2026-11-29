@@ -4,6 +4,9 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 You take QA screenshots of three slices that are merged, look at each yourself, and report what is right, what is wrong (bugs for the Director), and which looks are missing (questions for the Designer). You change no code: if something is broken, report it.
 
+## Start
+- **Take the code:** your worktree is fresh from master, which has the Specter's golden and the burrowing. The Prospector's client (GPb) is in the Director's gate, so `git reset --hard worktree-agent-ad17a586811cc711c`: master plus ST2c and GPb.
+
 ## How
 - **QA mode:** read `docs/architecture/qa-mode.md > QA mode`, all of it: its flags, `--commands` (debug spawns at tick 1, orders from tick 2), `--input-script` (keys, clicks, the cursor), `--player`, `--dump-state`.
 - **Build once:** `cargo build --release -q`, then run `target/release/space_crystals` directly. Each run is then quick. Use `--fast` with `--replay`.
