@@ -43,9 +43,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         turret: None,
         attack: None,
         tunnel_space_cost: Some(2),
-        // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
-        // Prism's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
-        // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // `factions/syndicate/units/prism.md`: a designer placeholder.
         separation_radius: Some(48.0),
         // `factions/syndicate/units/prism.md > Placeholder stats`: its launch is its rise out of the air exit door
         // (`Mover::rise`), its transform the unfold after it (`Mover::unfold`).
@@ -136,7 +134,7 @@ mod tests {
         assert!((turn_rate.to_degrees() - 4.0).abs() < 1e-4, "4° a frame");
         assert!((unit.movement.max_speed() - 1.0).abs() < 1e-5, "top speed 1 su/frame");
         assert_eq!((unit.turret, unit.attack), (None, None));
-        assert_eq!(unit.separation_radius, Some(48.0), "Q0181");
+        assert_eq!(unit.separation_radius, Some(48.0), "factions/syndicate/units/prism.md");
         assert!(48.0 > def.silhouette().unwrap().max_element());
         assert_eq!(
             (

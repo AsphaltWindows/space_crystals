@@ -17,7 +17,7 @@ use glam::Vec2;
 
 use crate::augmentation::Research;
 use crate::command::TunnelCommand;
-use crate::defs::ObjectKind;
+use crate::defs::{ObjectKind, UnitBase};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::math;
@@ -119,8 +119,10 @@ impl Sim {
     /// comes out, if the exit path's spot is clear for it: its box there overlaps no blocked tile, no blocking
     /// footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the map). Else the
     /// lane waits: no other spot is tried. The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and gets its
-    /// order: its rally's, or, with no rally point, a short Move straight out of Side A. One unit a tick at most: the
-    /// next would stand on it.
+    /// order: its rally's, or, with no rally point, a short Move straight out of Side A to the path's end
+    /// (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear of the path
+    /// (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`), and it parks
+    /// round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand on it.
     ///
     /// Its box is the one it has where it appears ([`exit_half`]: Syndicate vehicles
     /// out of a Tier 2+ Tunnel's Side A exit path): a vehicle's Silhouette turned to face out of Side A, so that
@@ -158,12 +160,20 @@ impl Sim {
             return;
         }
         self.events.push(SimEvent::LeftNetwork { unit, tunnel });
-        let walk_out = paths.walk_out(stand);
-        let order = entry
-            .order
-            .or_else(|| (self.map.contains_point(walk_out)).then_some(OrderKind::Move(Target::Point(walk_out))));
-        if let Some(order) = order {
+        if let Some(order) = entry.order {
             self.give_order(&[unit], order, false);
+            return;
+        }
+        // With no order: a vehicle drives clear of the path, parking round its stop point if that is taken; any other
+        // unit walks to the path's end (above).
+        let vehicle = drives_clear(kind);
+        let stop = [vehicle.then(|| paths.vehicle_stop(stand)), Some(paths.walk_out(stand))];
+        let Some(stop) = stop.into_iter().flatten().find(|&p| self.map.contains_point(p)) else {
+            return;
+        };
+        self.give_order(&[unit], OrderKind::Move(Target::Point(stop)), false);
+        if vehicle {
+            self.park_by(unit, paths.outward, paths.exit);
         }
     }
 
@@ -255,6 +265,13 @@ impl Sim {
             state.eject.remove(index);
         }
     }
+}
+
+/// Whether a unit of `kind` ejected with no order drives clear of the exit path (`factions/syndicate/tunnels.md >
+/// Tunnel Structure Sides > Side A`): a wheeled or tracked vehicle.
+fn drives_clear(kind: ObjectKind) -> bool {
+    let base = kind.def().unit.as_ref().map(|unit| unit.base);
+    matches!(base, Some(UnitBase::WheeledVehicle | UnitBase::TrackedVehicle))
 }
 
 /// The half extents, world axes, of the box of a unit of `kind` that comes out of a Tunnel facing `outward`,

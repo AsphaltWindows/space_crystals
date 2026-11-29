@@ -101,6 +101,12 @@ impl Paths {
     pub fn walk_out(&self, stand: Vec2) -> Vec2 {
         stand + self.outward * rules().tuning.tunnel.walk_out_su
     }
+
+    /// Where a wheeled or tracked vehicle that appeared at `stand` with no order drives to: `Tunnel::vehicle_clear_gu`
+    /// on from the end of its walk out ([`Paths::walk_out`]).
+    pub fn vehicle_stop(&self, stand: Vec2) -> Vec2 {
+        self.walk_out(stand) + self.outward * (rules().tuning.tunnel.vehicle_clear_gu * SU_PER_GU)
+    }
 }
 
 /// Whether an aircraft centred on `pos` is over the air door centred on `door` (module docs): within

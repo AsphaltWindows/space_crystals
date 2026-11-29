@@ -33,11 +33,9 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         },
         turret: None,
         attack: None,
-        // **Placeholder (not in the design: the Supply Chopper's UnitControlCost)**: 2, a vehicle's (the Raptor's, the
-        // Twister's, the Hornet's); `factions/gdo/overview.md > Unit Control`.
+        // `factions/gdo/units/supply_chopper.md > UnitControlCost`: a designer placeholder.
         unit_control_cost: Some(2),
-        // **Placeholder (Q0181)**: SeparationRadius 68 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
+        // `factions/gdo/units/supply_chopper.md > SeparationRadius`: a designer placeholder.
         separation_radius: Some(68.0),
         // `> Unit Transport`: landing and taking off take as long as at the Airfield (`crate::supply_run`,
         // `crate::landing`).

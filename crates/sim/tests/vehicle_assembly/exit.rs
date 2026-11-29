@@ -3,7 +3,7 @@
 //! turned with it, whichever way the Tunnel is turned; and it walks back in through the entry path. The 72 × 48 box of
 //! the Transport is the sim's own test (`sim/network/tests.rs`), since only a test can give a ground vehicle that box.
 
-use sc_sim::{MoveStatus, Rotation, math};
+use sc_sim::{Rotation, math};
 
 use super::*;
 
@@ -39,7 +39,8 @@ fn overlaps_a_unit(t: &TestSim, unit: ObjectId) -> bool {
 /// The exit spot, for a vehicle too, in the four rotations of the Tunnel (`factions/syndicate/tunnel_menus.md >
 /// EjectMenu`): a Bike ejected comes out facing out of Side A, its 56 × 32 Silhouette turned with it, so 56 su deep out
 /// of the side and 32 su along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit
-/// path's spot. It then drives 1 grid unit straight out, never turning.
+/// path's spot. It then drives straight out, never turning, to its stop point 1 grid unit and 3 more out, clear of the
+/// exit path (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`).
 #[test]
 fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
     let mut ways = Vec::new();
@@ -74,12 +75,12 @@ fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
             "{rotation:?}: clear of the Tunnel"
         );
         assert!(shape(&t, bike).gap(&footprint) < 0.1, "{rotation:?}: against the wall");
-        run_for(&mut t, 40);
+        run_for(&mut t, 100);
         let o = object(&t, bike);
-        let parked = out + paths.outward * sc_sim::SU_PER_GU;
+        let parked = out + paths.outward * (4.0 * sc_sim::SU_PER_GU);
         assert!(
             o.pos.distance(parked) < 1.0,
-            "{rotation:?}: 1 grid unit out, at {}",
+            "{rotation:?}: 4 grid units out, at {}",
             o.pos
         );
         assert!(
@@ -213,15 +214,14 @@ fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
     );
 }
 
-/// An idle wheeled or tracked vehicle doesn't make way (`systems/units.md`), so, as a question for the Director: five
-/// Bikes ejected at once with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md >
-/// EjectMenu`). The first comes out and parks 1 grid unit out, idle; the second comes out behind it once its box is off
-/// the spot, and heads for the same 1 grid unit out, which the first holds and never gives up: it stops short behind it
-/// (arrived, by the occupied-target rule), its box still over the exit path's spot. The spot never clears: the other
-/// three wait in the queue for good, in the network. Only the player can free the path, by moving the two on: then the
-/// third comes out. (The Chop Shop and the Factory have a default rally point for this; the Syndicate's Tunnels don't.)
+/// An idle wheeled or tracked vehicle doesn't make way (`systems/units.md`), so a vehicle with nowhere to go drives
+/// clear of the exit (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`): five Bikes ejected at once
+/// with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md > EjectMenu`), all come out, one
+/// by one, and cluster about 3 grid units beyond the end of the exit path: the first on the stop point, the others
+/// parked round it (`core/entities.md > Entrance and exit > Exit Doorway` point 7). None is left in the network or over
+/// the exit path's spot.
 #[test]
-fn five_bikes_ejected_with_no_order_stall_the_exit_path_after_two() {
+fn five_bikes_ejected_with_no_order_drive_clear_of_the_exit_path() {
     let mut t = assembly();
     let bikes = bikes_inside(&mut t, 5);
     let start = t.sim().tick() + 1;
@@ -230,33 +230,28 @@ fn five_bikes_ejected_with_no_order_stall_the_exit_path_after_two() {
     }
     run_for(&mut t, 600);
     let out: Vec<ObjectId> = exits(&t, T1).iter().map(|&(_, bike)| bike).collect();
-    assert_eq!(out, bikes[..2], "two come out");
-    assert_eq!((queued(&t, T1), inside(&t)), (bikes[2..].to_vec(), bikes[2..].to_vec()));
-    let (first, second) = (bikes[0], bikes[1]);
-    assert!(object(&t, first).pos.distance(BIKE_OUT - Vec2::new(0.0, 64.0)) < 1.0);
-    assert_eq!(t.status(first.0), MoveStatus::Arrived);
-    assert_eq!(
-        t.status(second.0),
-        MoveStatus::Arrived,
-        "stopped short behind the first"
+    assert_eq!(out, bikes, "all five come out");
+    assert_eq!((queued(&t, T1), inside(&t)), (Vec::new(), Vec::new()));
+    let stop = BIKE_OUT - Vec2::new(0.0, 4.0 * sc_sim::SU_PER_GU);
+    let first = object(&t, bikes[0]).pos;
+    assert!(
+        first.distance(stop) < 1.0,
+        "the first on the stop point {stop}: {first}"
     );
     let next_out = Shape::silhouette(BIKE, BIKE_OUT, -std::f32::consts::FRAC_PI_2);
-    assert!(shape(&t, second).overlaps(&next_out), "over the exit path's spot");
-    assert!(
-        shape(&t, second).gap(&shape(&t, first)) < 1.0,
-        "against the first's back"
-    );
-    // The player moves both on: the third comes out.
-    let tick = t.sim().tick() + 1;
-    t.order_at(
-        tick,
-        P1,
-        &[first, second],
-        OrderKind::Move(Target::Point(Vec2::new(926.0, 160.0))),
-        false,
-    );
-    step_until(&mut t, 120, "the third Bike comes out", |t| exits(t, T1).len() == 3);
-    assert_eq!(exits(&t, T1)[2].1, bikes[2]);
+    for &bike in &bikes {
+        let pos = object(&t, bike).pos;
+        assert!(
+            pos.distance(stop) < 2.0 * sc_sim::SU_PER_GU,
+            "{bike:?} round the stop point {stop}: {pos}; all {:?}",
+            bikes.iter().map(|&b| object(&t, b).pos).collect::<Vec<_>>()
+        );
+        assert!(
+            !shape(&t, bike).overlaps(&next_out),
+            "{bike:?} off the exit path's spot"
+        );
+        assert!(!overlaps_a_unit(&t, bike), "{bike:?} clear of every unit");
+    }
 }
 
 /// Tier and transit (`factions/syndicate/tunnels.md > Tunnel Network`), the way in being a walk to the structure's

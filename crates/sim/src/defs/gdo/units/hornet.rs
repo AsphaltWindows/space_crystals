@@ -59,8 +59,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             fall_ticks: None,
         }),
         unit_control_cost: Some(2),
-        // **Placeholder (Q0181)**: SeparationRadius 56 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
+        // `factions/gdo/units/hornet.md`: a designer placeholder.
         separation_radius: Some(56.0),
         ammo: Some(AmmoDef {
             max: 5,

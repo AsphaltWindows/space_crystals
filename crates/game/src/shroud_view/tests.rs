@@ -59,6 +59,27 @@ fn a_cloud_s_box_is_the_tiles_its_circles_touch_on_the_map() {
     assert_eq!(Area::of(&map, &[]), None);
 }
 
+/// A circle whose edge lies on tile lines, west, north, east and south: its box takes the tiles beyond each line,
+/// where the texel past the edge softens it.
+#[test]
+fn a_cloud_s_box_keeps_its_soft_edge_on_a_tile_line() {
+    let radius = 160.0;
+    let area = Area::of(&map(), &[(CENTRE, radius)]).unwrap();
+    assert_eq!(area, Area { x: 3, y: 3, w: 7, h: 7 });
+    let step = SU_PER_GU / TEXELS_PER_TILE as f32;
+    let (corner, size) = area.bounds();
+    let (west_north, east_south) = (CENTRE - (radius + step), CENTRE + (radius + step));
+    assert!(
+        corner.cmple(west_north).all(),
+        "west and north: {corner} beyond {west_north}"
+    );
+    assert!(
+        (corner + size).cmpge(east_south).all(),
+        "east and south: {} short of {east_south}",
+        corner + size
+    );
+}
+
 /// Each viewer sees the haze over the tiles of the circle they see, and nothing over the others.
 #[test]
 fn a_cloud_shows_over_the_viewer_s_visible_tiles_only() {

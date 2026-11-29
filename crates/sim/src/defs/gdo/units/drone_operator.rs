@@ -103,8 +103,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             fall_ticks: None,
         }),
         unit_control_cost: Some(0),
-        // **Placeholder (Q0181)**: SeparationRadius 32 su, its Silhouette's side and 8 su, as the Sparrow's and the
-        // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
+        // `factions/gdo/units/drone_operator.md`: a designer placeholder.
         separation_radius: Some(32.0),
         // `> Drone limits — how a drone ends` and `> Placeholder stats`.
         tether: Some(TetherDef {

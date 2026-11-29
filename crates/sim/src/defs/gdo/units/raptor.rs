@@ -46,7 +46,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             attack_type: AttackType::HeadDisjointed,
             target_domain: TargetDomain::Universal,
-            // **Placeholder (not in the design: the Raptor's TargetType)**: SingleTarget, its Damage a missile's.
+            // `factions/gdo/units/raptor.md > AttackAttributes`: homing missiles, each at one target.
             target_type: TargetType::SingleTarget,
             damage: 14.0,
             range: 6.0,

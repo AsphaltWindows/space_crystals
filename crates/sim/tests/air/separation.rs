@@ -185,3 +185,54 @@ fn two_sparrows_making_passes_on_one_target_stay_on_their_lines() {
         assert!(off <= 15.0, "{k}: {off} su off the lone Sparrow's line");
     }
 }
+
+/// The SeparationRadius of the five air kinds whose radius is their Silhouette's side and 8 su
+/// (`factions/gdo/units/hornet.md`, `factions/gdo/units/supply_chopper.md > SeparationRadius`,
+/// `factions/gdo/units/drone_operator.md`, `factions/syndicate/units/phantom.md`, `factions/syndicate/units/prism.md`):
+/// two of each, flown onto one spot, push apart until their centres are about the radius apart.
+#[test]
+fn two_of_each_air_kind_flown_onto_one_spot_end_about_their_radius_apart() {
+    let kinds = [
+        (ObjectKind::Hornet, 56.0),
+        (ObjectKind::SupplyChopper, 68.0),
+        (ObjectKind::OperatorDrone, 32.0),
+        (ObjectKind::Phantom, 52.0),
+        (ObjectKind::Prism, 48.0),
+    ];
+    for (kind, radius) in kinds {
+        let unit = kind.def().unit.as_ref().expect("a unit");
+        assert_eq!(unit.separation_radius, Some(radius), "{kind:?}");
+        let goal = Vec2::new(1280.0, 1280.0);
+        let mut t = quiet(
+            flat(40, 40)
+                .spawn(kind, Some(P1), point(1000.0, 1000.0))
+                .spawn(kind, Some(P1), point(1100.0, 1000.0))
+                .start(),
+        );
+        let ids = [1, 2];
+        for id in ids {
+            order(&mut t, 1, P1, &[id], move_to(goal.x, goal.y));
+        }
+        // The closest they come to each other, and to the spot: the one of the two that came less close.
+        let (mut crowd, mut onto) = (f32::INFINITY, [f32::INFINITY; 2]);
+        for _ in 0..16 * 40 {
+            t.step();
+            crowd = crowd.min(closest_pair(&t, &ids));
+            for (onto, id) in onto.iter_mut().zip(ids) {
+                *onto = onto.min(t.pos(id).distance(goal));
+            }
+        }
+        let apart = closest_pair(&t, &ids);
+        // A pair that pushes apart on its way in (the Hornet's two, 38 su at closest) still both reach the spot.
+        let onto = onto[0].max(onto[1]);
+        assert!(
+            onto < radius * 0.5,
+            "{kind:?}: onto one spot, the farther {onto} su off it at closest"
+        );
+        assert!(crowd < radius, "{kind:?}: crowded, {crowd} su apart at closest");
+        assert!(
+            near(apart, radius, radius * 0.05),
+            "{kind:?}: {apart} su apart, its radius {radius}"
+        );
+    }
+}

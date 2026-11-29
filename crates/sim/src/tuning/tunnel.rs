@@ -48,4 +48,9 @@ tunables! {
     /// exit door to the next's (`TunnelState::air_out`), and from one aircraft's descent into its air entry door to the
     /// next's (`TunnelState::air_in`). **Placeholder** (the design's).
     air_door_interval_ticks: Tick = 8,
+
+    /// `factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`: how far beyond the end of the exit path,
+    /// grid units, an ejected wheeled or tracked vehicle with no order drives (`network::Paths::vehicle_stop`).
+    /// A designer placeholder.
+    vehicle_clear_gu: f32 = 3.0,
 }

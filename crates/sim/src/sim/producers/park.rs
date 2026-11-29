@@ -5,8 +5,10 @@
 //!   the doorway of an exit side (`production::ExitDoor::Side`), newly made, when its rally point gives it a Move to a
 //!   point (`Sim::rally_order`): today the Factory's Raptor and Twister (`Sim::release_unit`) and the Chop Shop's
 //!   Seeker and Hand of Heaven, which its pool trains out of the Recruits it holds (`Sim::let_out`, [`Sim::park_out_of`]).
-//!   Not infantry, which yields; not a unit ejected or released unchanged; not a unit out of a portal's energy doorway,
-//!   nor one released into a Tunnel Network or onto a runway .
+//!   And the Move of a vehicle ejected out of a Tunnel's exit path with no order to its stop point clear of the path
+//!   (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `Sim::eject_next`), the path's spot its
+//!   doorway ([`Sim::park_by`]). Not infantry, which yields; not a unit ejected with an order or released unchanged;
+//!   not a unit out of a portal's energy doorway, nor one released into a Tunnel Network or onto a runway .
 //! - **Its end**: the move stays the Move to the rally point that every released unit gets, its own destination
 //!   (`orders::Order::slot`, as the magic box gives each unit of a group its own) the spot it parks on. It travels
 //!   and arrives as any Move does (`systems/controls/command_behaviors.md > MovingToLocation`), and a player's Move,
@@ -25,7 +27,8 @@
 //!   just outside the exit side, touching it: **placeholder (not in the design: a spot in the doorway's way out)**,
 //!   so that a cluster round a point near the building never stalls its doorway. And one it can get to: the straight
 //!   way there from where it came out, as wide as the vehicle and `Production::parking_lane_margin_su` more on either
-//!   side, meets no unit that takes a spot and no claimed spot (**placeholder (not in the design: a spot behind the
+//!   side, meets no unit that takes a spot (but one of its owner's on its way to a claimed spot, which drives on out
+//!   of it) and no claimed spot (**placeholder (not in the design: a spot behind the
 //!   cluster)**). A spot beyond the vehicles already parked, which it would drive into, is no spot for it: it would
 //!   meet them within 3 grid units of its spot, MovingToLocation's Occupied target location, and stop there, in
 //!   front of the cluster, as in the line toward the door that the rule does away with.
@@ -38,10 +41,10 @@
 
 use glam::Vec2;
 
-use super::release::exit_half;
 use crate::defs::{Domain, ObjectKind, UnitBase};
 use crate::ids::{ObjectId, PlayerId};
 use crate::math::{self, PI};
+use crate::object::Object;
 use crate::orders::{OrderKind, Target};
 use crate::production::{Door, ExitDoor};
 use crate::ruleset::rules;
@@ -60,8 +63,9 @@ struct Parking {
     reach: f32,
     /// Its rally point.
     point: Vec2,
-    /// The shapes of the units near the point that take spots: those of its layer that don't yield.
-    takers: Vec<Shape>,
+    /// The shapes of the units near the point that take spots: those of its layer that don't yield; each with whether
+    /// it is one of its owner's on its way to a claimed spot, which is in no way of its own (module docs, *Free*).
+    takers: Vec<(Shape, bool)>,
     /// The spots its owner's other vehicles near the point are driving to, with their reaches.
     claims: Vec<(Vec2, f32)>,
     /// The lane out of the doorway it left by: its box just outside the exit side, touching it.
@@ -74,7 +78,7 @@ struct Parking {
 impl Parking {
     /// Whether something takes the vehicle's place at `p` (module docs, *Taken*).
     fn takes(&self, p: Vec2) -> bool {
-        self.takers.iter().any(|shape| shape.distance_to(p) < self.reach)
+        self.takers.iter().any(|(shape, _)| shape.distance_to(p) < self.reach)
             || (self.claims.iter()).any(|&(at, reach)| at.distance(p) < self.reach + reach)
     }
 
@@ -126,9 +130,19 @@ impl Parking {
             Vec2::new(length / 2.0, self.across),
             way / length,
         );
-        !self.takers.iter().any(|shape| lane.overlaps(shape))
+        !(self.takers.iter()).any(|(shape, driving)| !driving && lane.overlaps(shape))
             && (self.claims.iter()).all(|&(at, reach)| lane.distance_to(at) >= reach)
     }
+}
+
+/// The spot `unit` is on its way to, the destination of its Move to a point, current or next (module docs, *Taken*).
+fn claimed(unit: &Object) -> Option<Vec2> {
+    let orders = unit.orders.as_ref()?;
+    let order = (orders.current.as_ref().map(|active| &active.order)).or_else(|| orders.queue.front())?;
+    let OrderKind::Move(Target::Point(_)) = order.kind else {
+        return None;
+    };
+    order.destination()
 }
 
 /// Whether a unit of `base` takes part in the parking (module docs): a wheeled or tracked vehicle.
@@ -142,7 +156,13 @@ impl Sim {
     /// as its own destination (`orders::Order::slot`). Nothing for any other unit or order, nor with the point free or
     /// no spot free near it.
     pub(super) fn park(&mut self, unit: ObjectId, door: &Door) {
-        let Some(spot) = self.parking_spot(unit, door) else {
+        self.park_by(unit, door.outward(), door.middle());
+    }
+
+    /// [`Sim::park`] for `unit`, just come out with its Move to a point through a doorway in the middle of a side
+    /// at `middle` that faces `outward`: an exit side's, or a Tunnel's exit path's spot (module docs).
+    pub(in crate::sim) fn park_by(&mut self, unit: ObjectId, outward: Vec2, middle: Vec2) {
+        let Some(spot) = self.parking_spot(unit, outward, middle) else {
             return;
         };
         let orders = self.objects.get_mut(&unit).and_then(|o| o.orders.as_mut());
@@ -164,7 +184,7 @@ impl Sim {
     }
 
     /// The spot of [`Sim::park`], if the unit parks.
-    fn parking_spot(&self, unit: ObjectId, door: &Door) -> Option<Vec2> {
+    fn parking_spot(&self, unit: ObjectId, outward: Vec2, middle: Vec2) -> Option<Vec2> {
         let o = self.objects.get(&unit)?;
         let def = o.def();
         let unit_def = def.unit.as_ref().filter(|u| parks(u.base))?;
@@ -178,8 +198,9 @@ impl Sim {
         let domain = unit_def.domain();
         let tuning = &rules().tuning.production;
         let near = tuning.parking_radius_gu * SU_PER_GU + reach;
-        let half = exit_half(o.kind, door);
-        let depth = door.outward().abs().dot(half);
+        // Its box out of the doorway, turned to face out of it, as every unit out of a side's is.
+        let half = Shape::silhouette(o.kind, Vec2::ZERO, math::vector_angle(outward)).bound_half();
+        let depth = outward.abs().dot(half);
         // Its half extents are half its length along its facing and half its width (`ObjectDef::half_extents`).
         let across = size.y + tuning.parking_lane_margin_su;
         // Everything between where it came out and the point's ring of spots may be in its way.
@@ -189,23 +210,30 @@ impl Sim {
             kind: o.kind,
             reach,
             point,
-            takers: self.parking_takers(unit, domain, point, near_way),
+            takers: self.parking_takers(unit, o.owner, domain, point, near_way),
             claims: self.parking_claims(unit, o.owner, domain, point, near_way),
-            lane: Shape::rect(door.spot(depth), half),
+            lane: Shape::rect(middle + outward * depth, half),
             from: o.pos,
             across,
         };
         if !parking.takes(point) {
             return None;
         }
-        let toward = point - door.middle();
-        let ahead = math::vector_angle(if toward == Vec2::ZERO { door.outward() } else { toward });
+        let toward = point - middle;
+        let ahead = math::vector_angle(if toward == Vec2::ZERO { outward } else { toward });
         parking.spot(self, ahead)
     }
 
     /// The shapes of the units of `domain` but `unit` that don't yield, within `near` and their own reach of `point`
-    /// (module docs, *Taken*).
-    fn parking_takers(&self, unit: ObjectId, domain: Domain, point: Vec2, near: f32) -> Vec<Shape> {
+    /// (module docs, *Taken*), each with whether it is `owner`'s on its way to a spot ([`claimed`]).
+    fn parking_takers(
+        &self,
+        unit: ObjectId,
+        owner: Option<PlayerId>,
+        domain: Domain,
+        point: Vec2,
+        near: f32,
+    ) -> Vec<(Shape, bool)> {
         (self.objects.values())
             .filter(|other| other.id != unit)
             .filter_map(|other| {
@@ -214,7 +242,8 @@ impl Sim {
                 let reach = def.half_extents()?.length();
                 let stands = other_unit.domain() == domain && !other_unit.yields();
                 let takes = stands && other.pos.distance(point) < near + reach;
-                takes.then(|| Shape::of(other))
+                let driving = other.owner == owner && claimed(other).is_some();
+                takes.then(|| (Shape::of(other), driving))
             })
             .collect()
     }
@@ -235,12 +264,7 @@ impl Sim {
             .filter_map(|other| {
                 let def = other.def();
                 let other_unit = def.unit.as_ref()?;
-                let orders = other.orders.as_ref()?;
-                let order = (orders.current.as_ref().map(|active| &active.order)).or_else(|| orders.queue.front())?;
-                let OrderKind::Move(Target::Point(_)) = order.kind else {
-                    return None;
-                };
-                let (at, reach) = (order.destination()?, def.half_extents()?.length());
+                let (at, reach) = (claimed(other)?, def.half_extents()?.length());
                 let stands = other_unit.domain() == domain && !other_unit.yields();
                 let claims = stands && at.distance(point) < near + reach;
                 claims.then_some((at, reach))

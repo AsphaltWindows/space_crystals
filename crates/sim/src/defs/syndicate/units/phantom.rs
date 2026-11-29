@@ -57,9 +57,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             fall_ticks: None,
         }),
         tunnel_space_cost: Some(2),
-        // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
-        // Phantom's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is
-        // (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
+        // `factions/syndicate/units/phantom.md`: a designer placeholder.
         separation_radius: Some(52.0),
         // A designer placeholder.
         air_door_ticks: 16,
@@ -124,7 +122,11 @@ mod tests {
             (5.0, 0.0, None)
         );
         assert_eq!(timings(&attack), ((2, 1, 3, 10), 16), "12 damage a second");
-        assert_eq!(unit.separation_radius, Some(52.0), "Q0181");
+        assert_eq!(
+            unit.separation_radius,
+            Some(52.0),
+            "factions/syndicate/units/phantom.md"
+        );
         assert!(52.0 > def.silhouette().unwrap().max_element());
         assert_eq!(unit.air_door_ticks, 16, "0431");
         assert_eq!(

@@ -235,7 +235,7 @@ fn a_defeated_players_network_goes_with_them() {
 /// that comes out of the exit path today: the Assault Bike with a 72 × 48 Silhouette, trained at a Vehicle Assembly
 /// into the network and ejected at the Tier 2 Tunnel, turned each of the four ways. It comes out on the exit path's
 /// spot, facing out of Side A, its box turned with it, 72 su deep out of the side and 48 su along it, its box against
-/// the wall, a sixty-fourth of a su clear of the Tunnel's footprint; then it drives 1 grid unit straight out, under
+/// the wall, a sixty-fourth of a su clear of the Tunnel's footprint; then it drives 4 grid units straight out (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`), under
 /// the invariants (the wheeled W1 and the no-overlap I1 and I2 among them).
 #[test]
 fn a_72_by_48_vehicle_comes_out_of_side_a_facing_out_its_box_turned_with_it() {
@@ -305,11 +305,11 @@ fn a_72_by_48_vehicle_comes_out_of_side_a_facing_out_its_box_turned_with_it() {
             !shape.overlaps(&footprint) && shape.gap(&footprint) < 0.1,
             "{rotation:?}: against the wall"
         );
-        t.run(40);
-        let parked = out + paths.outward * SU_PER_GU;
+        t.run(100);
+        let parked = out + paths.outward * (4.0 * SU_PER_GU);
         assert!(
             t.pos(unit.0).distance(parked) < 1.0,
-            "{rotation:?}: 1 grid unit out, at {}",
+            "{rotation:?}: 4 grid units out, its stop clear of the path, at {}",
             t.pos(unit.0)
         );
     }

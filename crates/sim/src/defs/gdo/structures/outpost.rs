@@ -13,8 +13,7 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 3, h: 3 },
     selectable: true,
     destructible: true,
-    // **Placeholder (not in the design: the Outpost's Groupable)**: true, as every GDO building that constructs
-    // nothing (only the constructors, the Deployment Center and the Extraction Facility, and the Radar Station aren't).
+    // `factions/gdo/structures/outpost.md`: a designer placeholder.
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(600.0),

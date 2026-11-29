@@ -97,12 +97,17 @@ pub struct Area {
 }
 
 impl Area {
-    /// The box of `map`'s tiles that `circles` touch; none for no circle.
+    /// The box of `map`'s tiles that `circles` touch, with their soft edges; none for no circle.
+    ///
+    /// The soft edge is the texture's linear sampling between the last texel the circle covers and the first it
+    /// doesn't, which may lie a texel outside it: each circle's box is grown by a texel on every side, so that a
+    /// circle whose edge lies on a tile line keeps its soft edge there rather than being cut flat.
     pub fn of<'a>(map: &Map, circles: impl IntoIterator<Item = &'a (Vec2, f32)>) -> Option<Area> {
+        let reach = |radius: f32| radius + SU_PER_GU / TEXELS_PER_TILE as f32;
         let (mut lo, mut hi) = (IVec2::MAX, IVec2::MIN);
         for &(at, radius) in circles {
-            lo = lo.min(((at - radius) / SU_PER_GU).floor().as_ivec2());
-            hi = hi.max(((at + radius) / SU_PER_GU).floor().as_ivec2());
+            lo = lo.min(((at - reach(radius)) / SU_PER_GU).floor().as_ivec2());
+            hi = hi.max(((at + reach(radius)) / SU_PER_GU).floor().as_ivec2());
         }
         let last = IVec2::new(map.width() as i32, map.height() as i32) - 1;
         let (lo, hi) = (lo.max(IVec2::ZERO), hi.min(last));
