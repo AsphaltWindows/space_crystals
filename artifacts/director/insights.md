@@ -225,7 +225,7 @@
 - **A golden's game may not end before its last tick** (GB, 2026-11-29): the client's playback stops at the game's end, so its replay test failed at tick 820, where a debug Remove of player 1's only building defeated it. The sim's harness now fails such a golden. A scene that removes a player's last building spawns another one far off, as the other goldens do.
 - **Carry a phase's whole list when splitting it** (MQ, 2026-11-29): MQa's brief took the plan's six soak invariants but not the original QA brief's other four checks. MQe picked them up later.
 - **Check a brief's facts against the design doc** (GB, CB, 2026-11-29): the Hornet is a HoverCraft, not a glider, and the Field Engineer builds inside its site, one to a site, ungroupable (Q0163), so its instance commands show as group commands.
-- **Big phases overrun; split them** (GB: 92, ? and 63 tool calls over three phases): the sim with its tests in one phase, then the golden and the client. A golden's tuning alone cost two Sonnet passes (CB), so give golden tuning to Opus.
+- **Big phases overrun; split them** (GB 92 tool calls of 75 and GB3 63 of 60, over three phases): the sim with its tests in one phase, then the golden and the client. A golden's tuning alone cost two Sonnet passes (CB), so give golden tuning to Opus.
 - **Smaller habits** (2026-11-29):
   - chain a plan edit and its commit with `&&`;
   - TaskStop an agent that handed back but still waits on its own background runs;
