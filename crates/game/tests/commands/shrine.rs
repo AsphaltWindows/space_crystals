@@ -224,10 +224,10 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     );
 }
 
-/// `factions/cults/structures/shrine.md > Placeholder stats`; A/S/D/F release one Recruit of a kind, V: Eject All
-/// (participants leave). At 60 energy, W awaits its point and a click on the Disciple casts there: the Disciple's
-/// energy rises by 1.5 a second, its own half and the buff's one, and the Militant beside it gets nothing (not a
-/// Disciple); Q is greyed with 10 left. A lets one Plain participant out of side C, V the others.
+/// `factions/cults/structures/shrine.md > Placeholder stats`; A/S/D/F release a Recruit, V ejects all. At 60 energy, W
+/// awaits its point and a click on the Disciple casts there: the Disciple's energy rises by 1.5 a second, its own half
+/// and the buff's one, and the Militant beside it gets nothing (not a Disciple); Q is greyed with 10 left. A lets one
+/// Plain participant out of side C, V the others.
 #[test]
 fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     use ButtonLook::Disabled;

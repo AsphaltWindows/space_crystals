@@ -1,5 +1,5 @@
 //! The build area overlay (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] >
-//! AwaitingPlacement`): the player's current GDO build area, highlighted as a semi-transparent overlay on the ground,
+//! AwaitingPlacement`): the player's current GDO build area, drawn on the ground,
 //! the build area only, one clean shape that doesn't flicker as units move. Whether a tile is valid right now shows on
 //! the ghost (`super::ghost`), never here.
 //!

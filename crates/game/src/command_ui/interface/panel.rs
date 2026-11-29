@@ -451,7 +451,7 @@ fn one_building(ty: GroupType) -> bool {
 }
 
 /// `> CommandPanel`: who a panel command goes to (`> SelectionGroup > No smart-casting`): every one of them, the whole
-/// Selection or the whole ActiveGroup, never a single member picked out. An Attack goes to every selected unit,
+/// Selection or the whole ActiveGroup, never a single member picked out. An Attack reaches every selected unit,
 /// whichever group is in focus ([`to_every_unit`]), each unit that can't attack moving instead
 /// (`super::super::resolution::unit_target_order`). Raise Shield and Lower Shield are each one type's, and so is each
 /// form's Convert, so in a selection of both types they go to the ActiveGroup (`factions/gdo/units/peacekeeper.md >

@@ -1,6 +1,5 @@
-//! The results screen (`core/game_rules.md > End of Game > Defeated before the end (no team left)`): a player whose
-//! side is all defeated while the game continues leaves for this screen and stops watching; the game goes on for
-//! the others.
+//! The results screen (`core/game_rules.md > End of Game > Defeated before the end (no team left)`): where a player
+//! whose side is all defeated leaves to, while the game continues.
 //!
 //! - **Who** ([`has_left`]): a player whose whole side, they and their allies (`Sim::allies`), was defeated while the
 //!   game went on. They left in the tick the last of their side fell, and stay on the results screen from then on,

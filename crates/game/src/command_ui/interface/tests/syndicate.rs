@@ -27,11 +27,10 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, W Expand Tunnel, E Eject, X
-/// Cancel. Q sends the Upgrade and names its price; W opens the ExpandMenu and E the EjectMenu; X cancels the Tunnel's
-/// operation, greyed while it performs none (`Reject::NoOperation`), and sends the Cancel once it does
-/// (`factions/syndicate/tunnel_menus.md > Expansions under construction`), an upgrade's too. A greyed-out button does
-/// nothing and says why.
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`. Q sends the Upgrade and names its price; W opens
+/// the ExpandMenu and E the EjectMenu; X cancels the Tunnel's operation, greyed while it performs none
+/// (`Reject::NoOperation`), and sends the Cancel once it does (`factions/syndicate/tunnel_menus.md > Expansions under
+/// construction`), an upgrade's too. A greyed-out button does nothing and says why.
 #[test]
 fn the_tunnel_has_q_upgrade_w_expand_e_eject_and_x_cancel() {
     use ButtonLook::{Common, Disabled};

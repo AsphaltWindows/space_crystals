@@ -2,10 +2,10 @@
 //! Standard Slot Assignments`): A shows whenever one of the selected units can attack, whichever group is in focus, and
 //! none when none can. Its click on an enemy has the units that can attack attack it and the others move to it, a Move
 //! on it; its click on the ground gives the whole selection one AttackMove, which the units that can't attack play as a
-//! move (`systems/controls/commands.md > AttackMove > Units that can't attack`): on ground they move to the spot (with
-//! the group, as for Attack Move). On a Colonists field (Drones and Sabre Legionnaires, the Legionnaires standing in
-//! for Militants of another faction), a Cults one (Militants, a Prayer-mobile and a Sparrow) and a GDO one (Field
-//! Engineers and Peacekeepers); and with a Barracks in focus, selected with Peacekeepers and Rocketmen.
+//! move (`systems/controls/commands.md > AttackMove > Units that can't attack`). On a Colonists field (Drones and Sabre
+//! Legionnaires, the Legionnaires standing in for Militants of another faction), a Cults one (Militants, a
+//! Prayer-mobile and a Sparrow) and a GDO one (Field Engineers and Peacekeepers); and with a Barracks in focus,
+//! selected with Peacekeepers and Rocketmen.
 
 use sc_sim::Faction;
 use sc_sim::testing::ScenarioBuilder;

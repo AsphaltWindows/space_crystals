@@ -49,8 +49,8 @@ The module is pure: it takes the `Map` and tile rectangles and knows nothing of 
   reports it too). The gate, asked about a spawn of the first unit of a class, checks it on the grid it will have
   (`NavState::fresh_grid`), and `Sim::true_grid` gives tests the ground of a class no unit of which is in the game.
   A new unit type needs nothing: its definition gives its key.
-- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`): paths are planned only
-  from what the unit's owner knows, and units collide with what is there.
+- **Path knowledge** (`paths/knowledge.rs`; `systems/controls/behaviors.md > PathKnowledge`): a unit's paths use only
+  what its owner knows, while its collisions use what is there.
   - **What a player knows** to block the ground, besides the terrain: the footprints it owns, and those of its vision's
     records (seen and not seen gone, so a structure destroyed in the fog stays a wall at its last-known position, and
     one never seen is open ground). The map's neutral objects are records from the start (*Vision > Memory*), so a field

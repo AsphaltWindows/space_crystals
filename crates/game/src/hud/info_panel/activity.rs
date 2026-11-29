@@ -1,6 +1,5 @@
 //! The InfoPanel's activity area (`core/entities.md > Object Type > InfoPanel > Default InfoPanel for structures`): for
-//! one of the local player's own structures, what it is doing (construction or production with progress, queue length,
-//! a building ready to place, and the rally point), under its HP, in a text of its own (`InfoText::Activity`, hidden
+//! one of the local player's own structures, under its HP, in a text of its own (`InfoText::Activity`, hidden
 //! while it has no line). Another player's structure has no activity area: name, owner and HP only.
 //!
 //! **The extension point** for the structures' activities: [`lines`] gives the area's lines, one capability of the

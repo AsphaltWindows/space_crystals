@@ -119,7 +119,7 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 
 /// `systems/controls/interface.md > AwaitingTarget`: a left-click on the map (a press and release of the Select action)
 /// on a valid target gives the PendingCommand's order for what is under it ([`target_order`]) to the command's
-/// recipients ([`recipients`]: the whole selection for a common command, the ActiveGroup for a group one, every
+/// recipients ([`recipients`]: the Selection, the ActiveGroup, or every
 /// selected unit for an Attack), each as [`target_orders`] has it: a unit that can't attack moves to the object of an
 /// explicit Attack, and so does one whose weapon can't hit it. A plain click then returns to DefaultState. A
 /// Shift-click queues the order and keeps the target awaited, marked queued, until Shift is let go
@@ -248,16 +248,15 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
 /// CommandPanel`).
 ///
 /// In a menu (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in multi-stage
-/// menus`) where the next step is choosing an option (a build menu, the Tunnel's EjectMenu and ExpandMenu, a KindMenu,
+/// menus`), a menu open for choosing an option (a build menu, the Tunnel's EjectMenu and ExpandMenu, a KindMenu,
 /// the Altar's AugmentMenus) the right-click is the same as in DefaultState, and the menu stays open; only in
 /// AwaitingTarget and AwaitingPlacement does a right-click cancel: a right-click anywhere, over the HUD too, then
 /// orders nothing and returns to DefaultState ([`InterfaceState::takes_map_clicks`]). A building ready to place stays
 /// ready. Escape and Back (Z) still go back one step ([`InterfaceState::back`]).
 ///
-/// A right-click on the minimap (`systems/controls/hud.md > Minimap > Using it`) is the selection's right-click on that
-/// ground point, as in the main view: the same function's ([`right_click`]) on the ground point the minimap shows there
-/// (`MapTarget::on_ground`, the designer's placeholder: ground only); in AwaitingTarget and AwaitingPlacement it
-/// cancels, as anywhere.
+/// A right-click on the minimap (`systems/controls/hud.md > Minimap > Using it`) is resolved by the same function
+/// ([`right_click`]) on the ground point the minimap shows there (`MapTarget::on_ground`, the designer's placeholder:
+/// ground only); in AwaitingTarget and AwaitingPlacement it cancels, as anywhere.
 ///
 /// A right-click none of whose orders the gate takes, one of them refused for a drone out (`Reject::DroneOut`: a Drone
 /// Operator alone, its drone launched), says so ([`CommandRefused`]), as a greyed Move does. So does one that reassigns

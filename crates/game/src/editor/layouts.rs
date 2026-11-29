@@ -6,9 +6,9 @@
 //! - **Placing from scratch**: layouts start empty; a click places the chosen object type
 //!   ([`EditorTools::layout_kind`]), turned as R, Shift+R, F and Shift+F turned it ([`super::orientation`]); a click
 //!   on an object of the layout selects it and drags it; Delete removes it.
-//! - **Validation** ([`check`]): an object goes only where its layout stays valid by the sim's rules, that faction's
-//!   normal in-game placement rules minus visibility (`core/map_editor.md > Layout validation`), so a refused spot
-//!   shows red under the cursor and says why. No visibility checks, no sight warnings.
+//! - **Validation** ([`check`]): an object goes only where its layout stays valid by the sim's rules
+//!   (`core/map_editor.md > Layout validation`), so a refused spot shows red under the cursor and says why. No
+//!   visibility checks, no sight warnings.
 //! - **Skirmish Default restriction** (`core/map_editor.md > Skirmish Default restriction`): the palette offers only
 //!   the faction's Starting Conditions, each with how many the layout may still take ([`palette`]), and what the
 //!   layout still lacks is listed ([`StartingConditions::missing`]); the Problems list says what to add where
@@ -22,8 +22,8 @@
 //!   and two plates; the Colonists' their Egress Node, Robo Portal and four Drones, placed as units at the point
 //!   clicked; the Syndicate's their Tunnel, Hideout and Agent (`factions/syndicate/tunnels.md > Tunnel > Starting
 //!   Conditions`); the Cults' their Recruitment Hall, Storage and six Recruits (`factions/cults/economy.md > Starting
-//!   Conditions`). A Syndicate layout's Tunnel goes only where its whole Tier 1 Tunnel Area is on the map and
-//!   Drillable, and its Hideout only wholly inside that area: [`check`] refuses the rest with the rule's text.
+//!   Conditions`). [`check`] refuses a Tunnel whose Tier 1 Tunnel Area leaves the map or isn't Drillable and a Hideout
+//!   outside that area, with the rule's text.
 
 pub mod check;
 pub mod problems;

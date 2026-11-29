@@ -26,23 +26,23 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   *Vehicle deploy*). `sim/kinds/tests.rs` unit-tests it. The client rebuilds the visuals of
   a changed object and keeps it selected (see *Commands, events and replays > Events*).
 - **Type and form**: a toggle, the Legionnaires' Convert or the Peacekeeper's Riot Shield, sets the state the unit works
-  toward (`"however fast R is pressed, every unit that received the presses` `ends up in the same form"`). Its **type**,
-  `Object::kind`, is that target: the press switches it at once (`Sim::use_ability`, `Ability::switched_kind`, through
-  `Sim::change_kind`, so with a `SimEvent::KindChanged`), whatever the unit is doing, a shot it waits for included. What
-  commands the unit reads the type: the gate, the default command (`orders::resolution`), the client's selection groups,
-  panel and right-click, so a second press goes to the units the first reached, as they are now. Its **form** is what it
-  has in the world now, which the mode's own state holds: a Legionnaire's weapon (`Conversion::form` while a conversion
-  is pending, else its type), a Peacekeeper's shield (`RiotShield::up`, how far up it is). What the unit does in the
-  world reads the form, each through one function: `conversion::form(o)` (what the client draws,
-  `object_render::drawn_kind`) and `combat::weapon(o)` (its AttackAttributes: 5e, the behaviours, the threat it is), and
-  `riot_shield::mode(o)`, with `allows_attack(o)`, `damage_factor(o)` and `speed_factor(o)` from it. The Modes step
-  works the form toward the type (`conversion::step`, `riot_shield::step`): at once, or after a shot under way (Firing
-  and Cooldown, `combat::mid_attack`; *Combat > Changes that wait for an attack*). Pressed again, a unit waiting takes
-  the new target and drops a change that is back to its form (`conversion::retarget`; a deferred raise never starts), a
-  conversion under way finishes and converts back, and a shield turns back from where it is. Which orders a unit takes
-  follows its type from the press, carrying them out waits for its form (`riot_shield::takes_attack_orders(kind)` for
-  the first, `allows_attack(o)` for the second). A Legionnaire's two forms share everything but the weapon, so its
-  shape, sight and speed are its type's and its form's alike.
+  toward. Its **type**, `Object::kind`, is that target: the press switches it at once (`Sim::use_ability`,
+  `Ability::switched_kind`, through `Sim::change_kind`, so with a `SimEvent::KindChanged`), whatever the unit is doing,
+  a shot it waits for included. What commands the unit reads the type: the gate, the default command
+  (`orders::resolution`), the client's selection groups, panel and right-click, so a second press goes to the units the
+  first reached, as they are now. Its **form** is what it has in the world now, which the mode's own state holds: a
+  Legionnaire's weapon (`Conversion::form` while a conversion is pending, else its type), a Peacekeeper's shield
+  (`RiotShield::up`, how far up it is). What the unit does in the world reads the form, each through one function:
+  `conversion::form(o)` (what the client draws, `object_render::drawn_kind`) and `combat::weapon(o)` (its
+  AttackAttributes: 5e, the behaviours, the threat it is), and `riot_shield::mode(o)`, with `allows_attack(o)`,
+  `damage_factor(o)` and `speed_factor(o)` from it. The Modes step works the form toward the type (`conversion::step`,
+  `riot_shield::step`): at once, or after a shot under way (Firing and Cooldown, `combat::mid_attack`; *Combat > Changes
+  that wait for an attack*). Pressed again, a unit waiting takes the new target and drops a change that is back to its
+  form (`conversion::retarget`; a deferred raise never starts), a conversion under way finishes and converts back, and a
+  shield turns back from where it is. Which orders a unit takes follows its type at once, while carrying them out waits
+  for its form (`riot_shield::takes_attack_orders(kind)` for the first, `allows_attack(o)` for the second). A
+  Legionnaire's two forms share everything but the weapon, so its shape, sight and speed are its type's and its form's
+  alike.
 - **Augmented stats** (amend it; `augmentation.rs`; `augmentation/stats.rs`; `augmentation/levels.rs`;
   `factions/cults/augmentation.md > Increments`): a unit's MaxHP, top speed and weapon are read through accessors that
   apply its Augmentations, and only through them: `Object::max_hp_with(research)`, `Object::movement(research)` and

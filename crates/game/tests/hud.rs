@@ -365,7 +365,7 @@ fn an_own_producing_barracks_shows_its_activity_to_its_owner_only() {
     assert_eq!(info(&mut app), panel("Barracks", "Player 1\nHP 300 / 300"));
 }
 
-/// A click on a plate's tile selects the plate, and its panel shows its owner the crystals left in the patch under it,
+/// The plate's panel shows its owner the crystals left in the patch under it,
 /// which go down with every load (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`); another player's plate
 /// shows its name, owner and HP only, the reduced panel of another player's structure. Player 2 (F2) sees its own
 /// plate's crystals and not player 1's, which a Generator of its own (10) beside them lets it see.

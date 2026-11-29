@@ -462,7 +462,7 @@ fn the_pointer_previews_what_a_click_would_do() {
     );
 }
 
-/// In a menu where the next step is choosing an option a right-click does its normal right-click, so the pointer
+/// In a menu open for choosing an option the pointer
 /// previews it as in DefaultState (**reading**: `systems/controls/hud.md > PointerDisplayType > Resolution Rules` lists
 /// no menu): an attack, Mixed, a producer's rally point. In AwaitingPlacement the ghost is the cursor: Inactive here.
 #[test]

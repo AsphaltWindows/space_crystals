@@ -3,9 +3,6 @@
 //!
 //! Every other plugin reads [`RenderSurface`] (what cameras render to) and [`SurfaceSize`] (its size), so none of
 //! them cares which of the three is active.
-//!
-//! A game opens in borderless full screen, F11 or Alt + Enter switches between full
-//! screen and a window, and the cursor stays in the window while it has the focus ([`window`]).
 
 pub mod window;
 

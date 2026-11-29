@@ -1,9 +1,9 @@
 //! What the local player knows of an object its orders and rally points target, as the client shows it
-//! (`core/vision.md > Explored > Targeting remembered objects`): the cursor, the command and any rally marker treat the
-//! remembered object as present until the player sees otherwise. The sim's [`TargetView`] (`sc_sim::targets`), through
-//! a [`Sight`], so that it agrees with what the world view draws: the object itself while the sight shows it, the
-//! record drawn in its place while the player remembers it. And whether an attacker is revealed to the player
-//! ([`Sight::reveals`]); its shots are drawn only over the player's Visible tiles all the same.
+//! (`core/vision.md > Explored > Targeting remembered objects`), for the markers of the cursor, the command and rally
+//! points. The sim's [`TargetView`] (`sc_sim::targets`), through a [`Sight`], so that it agrees with what the world
+//! view draws: the object itself while the sight shows it, the record drawn in its place while the player remembers it.
+//! And whether an attacker is revealed to the player ([`Sight::reveals`]); its shots are drawn only over the player's
+//! Visible tiles all the same.
 
 use sc_sim::{ObjectId, Sim, TargetView};
 

@@ -1,7 +1,7 @@
 //! The Riot Shield's two unit types in a selection (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit
-//! types`): the Peacekeepers and the Peacekeepers (Shielded) form separate SelectionGroups, the shield command goes to
-//! the ActiveGroup, and the units it turns change group at the press, also those whose raise waits for their shot. The
-//! group they join becomes the ActiveGroup (`ControlState::toggle`).
+//! types`): the Peacekeepers and the Peacekeepers (Shielded) are in separate SelectionGroups, and the shield command
+//! reaches the ActiveGroup only; the units it turns change group at the press, also those whose raise waits for their
+//! shot. The group they join becomes the ActiveGroup (`ControlState::toggle`).
 
 use sc_sim::combat::AttackPhase;
 use sc_sim::{Command, Spawn};
@@ -125,7 +125,7 @@ fn in_a_mixed_selection_r_goes_to_the_active_group() {
 /// raise its shield, some a few frames after the others. Four Peacekeepers attack an enemy Peacekeeper (Shielded),
 /// which never fires back, each a tick after the one before; R is pressed as the first fires. All four are Peacekeepers
 /// (Shielded) at the press, before the sim's tick, one group, the ActiveGroup, whose panel shows Lower Shield: the
-/// type, and so the SelectionGroup, switches at the press, even when the raise is deferred behind a shot. Those in
+/// type switches at the press, even with the raise deferred. Those in
 /// Firing or Cooldown finish their shot first, their shields still down and drawn so meanwhile. Nobody fires once its
 /// shield is on its way up.
 #[test]

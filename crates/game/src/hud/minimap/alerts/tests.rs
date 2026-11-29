@@ -20,10 +20,9 @@ fn east(at: Vec2, gu: f32) -> Vec2 {
     at + Vec2::X * gu * SU_PER_GU
 }
 
-/// A ping is throttled per area (placeholder; an area: within about 8 grid units of an earlier ping still in
-/// its 10 s), to one every 10 s: a hit 8 grid units from a ping in its 10 s, or right on it 159 ticks after it, long after it faded,
-/// makes none; one a little farther does, and so does one on the spot 160 ticks (10 s) after it. Another player's
-/// pings are their own.
+/// A ping is throttled per area, to one every 10 s: a hit 8 grid units from a ping in its 10 s, or right on it 159
+/// ticks after it, long after it faded, makes none; one a little farther does, and so does one on the spot 160 ticks
+/// (10 s) after it. Another player's pings are their own.
 #[test]
 fn an_area_pings_once_every_ten_seconds() {
     let mut alerts = MinimapAlerts::default();

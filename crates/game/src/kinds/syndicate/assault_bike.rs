@@ -2,10 +2,10 @@
 //! rectangle, turned with its facing as its Silhouette is, with its initials, `AB`, on it, and its turret's barrel,
 //! which turns within its 40°. Its mortar is like the Grenadier's grenade, a slow, dodgeable explosive projectile with
 //! area damage: drawn in flight as the grenade is ([`ShotStyle::Grenade`], `crate::combat_effects::projectiles`), a
-//! placeholder, with its blast where it lands. Its panel is the BasicCombatUnit template, which gives it Attack Ground,
-//! as every attack that can miss, and W: Reverse, as it CanReverse. The Vehicle Assembly trains it into the Tunnel
-//! Network, and a Tier 2+ Tunnel's EjectMenu lets it out, as it exits only through such Tunnels: a Tier 1 Tunnel's
-//! shows its tile greyed, with the message `This Tunnel's tier is too low`.
+//! placeholder, with its blast where it lands. Its panel is the BasicCombatUnit template, which gives it Attack Ground
+//! and, as it CanReverse, W: Reverse. The Vehicle Assembly trains it into the Tunnel Network, and a Tier 2+ Tunnel's
+//! EjectMenu lets it out, as it exits only through such Tunnels: a Tier 1 Tunnel's shows its tile greyed, with the
+//! message `This Tunnel's tier is too low`.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

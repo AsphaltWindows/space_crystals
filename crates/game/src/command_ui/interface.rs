@@ -16,19 +16,19 @@
 //!   Drone a Deploy goes to ([`deploy_recipient`]);
 //! - Here: the ObjectInterfaceState itself ([`InterfaceState`]), and whether it still holds ([`still_valid`]).
 //!
-//! The Peacekeeper's Riot Shield (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): shield down and
-//! shield up are two unit types, Peacekeeper and Peacekeeper (Shielded), which form separate SelectionGroups. The
-//! Peacekeeper's panel has Raise Shield in slot R ([`PanelCommand::RaiseShield`]), the Peacekeeper (Shielded)'s Lower
-//! Shield there ([`PanelCommand::LowerShield`]) and no Attack. Each is its type's own, so in a selection of both it
-//! goes to the ActiveGroup. A mode toggle sets a target state: the units pressed switch their type at the press, before
-//! the sim applies the command (`crate::selection::ControlState::toggle`, and
-//! `crate::sim_driver::PendingCommands::kind_of` until it does), including those whose raise waits for their shot, so
-//! they move to the other type's group at once, which becomes the ActiveGroup, and a second press reaches them all.
-//! Which orders a unit takes follows its type: a Peacekeeper (Shielded) takes no Attack (its panel alone has none,
-//! [`templates::attack_slot`]; an explicit Attack sends it to the target instead, as every unit that can't attack,
-//! `super::resolution::unit_target_order`; and a right-click on an enemy sends it after the enemy,
-//! `super::resolution::unit_right_click`), while a Peacekeeper whose shield is on its way down takes one, and the sim
-//! holds it until the shield is down. In a selection with other units, an AttackMove takes it along.
+//! The Peacekeeper's Riot Shield (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): the two states
+//! are the unit types Peacekeeper and Peacekeeper (Shielded), separate SelectionGroups. The Peacekeeper's panel has
+//! Raise Shield in slot R ([`PanelCommand::RaiseShield`]), the Peacekeeper (Shielded)'s Lower Shield there
+//! ([`PanelCommand::LowerShield`]) and no Attack. Each is its type's own, so in a selection of both it goes to the
+//! ActiveGroup. A mode toggle sets a target state: the units pressed switch their type at the press, before the sim
+//! applies the command (`crate::selection::ControlState::toggle`, and `crate::sim_driver::PendingCommands::kind_of`
+//! until it does), including those whose raise waits for their shot, so they move to the other type's group at once,
+//! which becomes the ActiveGroup, and a second press reaches them all. Which orders a unit takes follows its type: a
+//! Peacekeeper (Shielded) takes no Attack (its panel alone has none, [`templates::attack_slot`]; an explicit Attack
+//! sends it to the target instead, as every unit that can't attack, `super::resolution::unit_target_order`; and a
+//! right-click on an enemy sends it after the enemy, `super::resolution::unit_right_click`), while a Peacekeeper whose
+//! shield is on its way down takes one, and the sim holds it until the shield is down. In a selection with other units,
+//! an AttackMove takes it along.
 //!
 //! **Attack goes to everyone** (`systems/controls/interface.md > CommandPanel`): A is Attack on every unit's panel,
 //! shown whenever one of the selected units can attack, whichever group is in focus ([`templates::attack_slot`]), and
@@ -86,10 +86,10 @@
 //!
 //! The Cults' Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`) picks a unit type first, Q
 //! Recruit, W Militant, E Gunner and R Disciple, each with the count of its free units inside and greyed while there
-//! are none, opening AugmentMenu\[UnitType\]: Q Unaugmented, W Enhanced Constitution only, E Improved Metabolism only
-//! and R Fully augmented, the same, each opening AugmentMenu\[UnitType, State\], whose orders the units of the state
-//! may take queue one each and A releases one, the menu staying open; Z goes back a stage. Its A, X and C are the
-//! Armory's, and every command goes to the Altar Tabbed to.
+//! are none, opening AugmentMenu\[UnitType\] (the four augmentation states, Q to R), each opening
+//! AugmentMenu\[UnitType, State\], whose orders the units of the state may take queue one each and A releases one, the
+//! menu staying open; Z goes back a stage. Its A, X and C are the Armory's, and every command goes to the Altar Tabbed
+//! to.
 //!
 //! The Syndicate's Agent (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`) has Q Move, W Build Tunnel,
 //! A Attack, S Drop Off, D Repair and X Stop: a Laser Turret is the Tunnel's ExpandMenu's alone. W enters
@@ -100,15 +100,14 @@
 //! construction, of any type, shows X Cancel Construction alone ([`SITE_GRID`]), but its C if it will produce or
 //! release units.
 //!
-//! The Cults' Recruit (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`) has Q Move, W Basic Construct,
-//! E Advanced Construct, A Attack, S Assist Construction, D Repair and X Stop. W and E open the two Construct menus,
-//! fixed slots from the sim's table (`sc_sim::defs::CONSTRUCT_MENU`), every building in its slot, greyed with why until
-//! it can be built (its TechPrerequisite, the bank, or not in the game yet); Z goes back. An entry enters
-//! AwaitingPlacement of the building that all the selected Recruits build together ([`Builder::Recruits`]: Groupable,
-//! they are one ActiveGroup, and the group's Build is paid once); a click sends it and returns to DefaultState, a
-//! Shift-click queues it and placement stays while Shift is held, for a chain of buildings. S awaits an own site under
-//! construction, which the Recruits assist (`sc_sim::OrderKind::Assist`); D a damaged own building or vehicle, which
-//! they repair (`sc_sim::OrderKind::Repair`).
+//! The Cults' Recruit (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`)'s panel: W and E open the two
+//! Construct menus, fixed slots from the sim's table (`sc_sim::defs::CONSTRUCT_MENU`), every building in its slot,
+//! greyed with why until it can be built (its TechPrerequisite, the bank, or not in the game yet); Z goes back. An
+//! entry enters AwaitingPlacement of the building that all the selected Recruits build together ([`Builder::Recruits`]:
+//! Groupable, they are one ActiveGroup, and the group's Build is paid once); a click sends it and returns to
+//! DefaultState, a Shift-click queues it and placement stays while Shift is held, for a chain of buildings. S awaits an
+//! own site under construction, which the Recruits assist (`sc_sim::OrderKind::Assist`); D a damaged own building or
+//! vehicle, which they repair (`sc_sim::OrderKind::Repair`).
 //!
 //! The GDO's Rocketman (`factions/gdo/units/rocketman.md > Placeholder stats`) has the BasicCombatUnit's panel and R
 //! Target Lock, which awaits an enemy unit or structure the player sees, a Target Lock order on it
@@ -184,8 +183,7 @@ pub enum InterfaceState {
     /// the map's clicks to the selection.
     ExpandMenu,
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a pool building's
-    /// KindMenu\[kind\] is open: the building's production options, using Recruits of that kind, plus Release. Like a
-    /// build menu, it leaves the map's clicks to the selection.
+/// KindMenu\[kind\] is open. Like a build menu, it leaves the map's clicks to the selection.
     KindMenu(RecruitKind),
     /// `factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`: an Altar's
     /// AugmentationState tiles for the unit type chosen in its DefaultState. Like a build menu, it leaves the map's
@@ -287,8 +285,8 @@ impl InterfaceState {
 ///
 /// A selected object that transforms has the panel of its new type's unfinished group, only its Cancel: what its old
 /// type was doing ends (`crate::selection::ControlState::set_type`), and so does a target awaited for it (the panel
-/// offers no command but the Cancel), but a rally point's, on a building that will produce or release units, which
-/// offers its C.
+/// offers no command but the Cancel), but a rally point's, on a building that takes one
+/// ([`sc_sim::production::takes_rally`]), which offers its C.
 pub fn still_valid(
     interface: InterfaceState,
     selection: &Selection,

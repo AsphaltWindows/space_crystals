@@ -37,7 +37,7 @@ measures it (below).
 
 ## The Colonists
 
-The Colonists play the reference geometry of the design: 8 adjacent patches in a row, with the Egress Node centred on
+The Colonists play the reference geometry of the design: a row of 8 adjacent patches, the Egress Node centred on
 the row's long side, 2 GU from it edge to edge. They start with the Colonists' Starting Conditions: one Robo Portal,
 four Drones and 100 SC.
 
@@ -74,7 +74,7 @@ Played on, the line passes the GDO's 26.67 between 3:40 (25.90 SC/s, 23 working 
 
 - **Target 1, as the design restated it:** the Colonists lead early, from the start to about 1:40. The Colonists are
   ahead at every time of the table from 0:00 to 1:40, by 0.26, 1.43, 0.48, 0.76 and 1.05 SC/s.
-- **Target 2:** after that, the Colonists grow more slowly. Since the restatement, that follows the restated target 1,
+- **Target 2:** the growth after that. Since the restatement, that follows the restated target 1,
   so the oracle checks both readings: after 1:40, and after 2 Drones per patch (2:20) as it read before. Each working
   Drone added brings 1.30 SC/s before 1:40 and 0.83 after; 1.33 before 2:20 and 0.62 after.
 - **Target 3:** the GDO earns 26.67 for 600; the Colonists earn 22.86 at 2:20 for 900.
@@ -88,7 +88,7 @@ Played on, the line passes the GDO's 26.67 between 3:40 (25.90 SC/s, 23 working 
 | One command, SC/s | 6.91 | 12.74 | 19.23 | 25.41 | 25.38 | 25.86 | 26.37 | 29.60 | 32.00 |
 
 The design's curve is this measurement too (`factions/colonists/units/drone.md > Patch Occupancy`). The row saturates at
-about 24 working Drones, 3 per patch, for 32 SC/s. 2 per patch (16 Drones, about 25 SC/s) is the efficient point. Drones
+3 Drones per patch (24 working Drones, 32 SC/s). 2 per patch (16 Drones, about 25 SC/s) is the efficient point. Drones
 17–20 add almost nothing (about 26 at 20), a plateau the design accepts for now. The default test measures over 100 s:
 
 | Drones | Measured | Design | Delta |
@@ -212,7 +212,7 @@ numbers and answered the question: the figures measured with those numbers are t
 ## The Syndicate
 
 The Syndicate's economy check (`factions/syndicate/units/agent.md > Gathering > Space Crystals > Syndicate economy
-check`) is measured on its reference layout: one Tunnel with its crystal hatch facing a single patch, the distance
+check`) is measured on its reference layout: a single patch faced by one Tunnel's crystal hatch, the distance
 counted edge to edge from the patch to the hatch square (`sc_sim::testing::syndicate::reference_field`). The Agent mines
 for 64 frames (80 before) and unloads for 64, and Agents keep their collision.
 
@@ -244,13 +244,13 @@ saturate: 12.17 (−2.7%), 11.33 and 12.50 (re-measured; the table had been left
   another stood for 2 s before it tried again.)
 - **Rows 0 and 1** jam. With the patch that close, Agents can't pass each other between it and the hatch, and an Agent
   behind another in its lane is blocked for good (`tests/agent_gathering/trips.rs`). Income falls to one Agent's: 2 and
-  3 Agents at 0 GU, and 4 at 1 GU (3 at 1 GU too before that rule change; 9.83 with it). The design accepts this: very
-  close to the hatch, at 0 to 2 GU, they can get in each other's way and income drops.
+  3 Agents at 0 GU, and 4 at 1 GU (3 at 1 GU too before that rule change; 9.83 with it). The design accepts this, at 0
+  to 2 GU from the hatch.
 
 **The ceiling** held exactly in every game: no two deliveries at a Tunnel came less than 64 ticks apart. Four Agents at 5 and 6 GU reach exactly 12.50.
 
-**Stacked Tunnels** at 3 GU (`stacked_field`): two Tunnels on opposite sides of the field, each hatch 3 GU from its own
-patch, the two patches a free column apart, four Agents for each Tunnel. With the patches side by side, the ends of
+**Stacked Tunnels** at 3 GU (`stacked_field`): two Tunnels facing each other across the field, each hatch 3 GU from its
+own patch, the two patches a free column apart, four Agents for each Tunnel. With the patches side by side, the ends of
 their north and south faces lie as near either hatch, and some Agents delivered at the other Tunnel. An Agent now takes
 the Tunnel nearest to it at every return: a few Agents go on at the other side's patch (on its first way back an Agent
 may step round another, `docs/movement.md > 6.3`), and deliver at that side's Tunnel, so over the game five Agents
@@ -270,18 +270,21 @@ in 11.83 at best, so the Tunnel never takes in 12.5 without a break with three; 
 
 ## The Cults
 
-The Cults' economy check (`factions/cults/economy.md > Economy check`) is measured edge to edge, patch to Storage, in
-whole tiles, at ±15%. It is played on 8 patches in a row, mined from both long sides, in two scenarios: One Hall and Two
-Halls. These replace ideal mining and the realistic opening. The figures from before are at the end of this section.
-Where the design is silent, the field and the lines take the most literal reading. The code marks each one as a reading
-where the design is silent. The field's are under *The reference field*, and the lines' under *How the lines play*.
+The Cults' economy check (`factions/cults/economy.md > Economy check`) has its distance in whole tiles, at ±15%. It is
+played on 8 patches in a row, mined from both long sides, in two scenarios: One Hall and Two Halls. These replace ideal
+mining and the realistic opening. The figures from before are at the end of this section. Where the design is silent,
+the field and the lines take the most literal reading. The code marks each one as a reading where the design is silent.
+The field's are under *The reference field*, and the lines' under *How the lines play*.
 
 ### The reference field
 
 `sc_sim::testing::cults::line_field`: the 8 patches on tiles (16, 12) to (23, 12) of a flat 32 × 28 map. The near side is the south, where the Cults start. The far side is the north.
 
-- **Storage sites** (`SITES`): three a side, side by side along the row, each a 1-tile gap from it, and none past the row's ends (the design has Storages along both long sides only, none at the ends). W, unturned, faces patches 1–3 with its long side, and M faces 4–6. E is turned a quarter and faces 7–8 with its short side. Together they cover the row's 8 tiles exactly.
-- **Room**: two Recruits a patch on each side, about 2 Recruits per tile of face length, as the design has it. That is 6 at W and M and 4 at E, 16 a side and 32 in all.
+- **Storage sites** (`SITES`): three a side, side by side along the row, each a 1-tile gap from it, and none past the
+  row's ends. W, unturned, faces patches 1–3 with its long side, and M faces 4–6. E is turned a quarter and faces 7–8
+  with its short side. Together they cover the row's 8 tiles exactly.
+- **Room**: two Recruits a patch on each side, as the design has it. That is 6 at W and M and 4 at E, 16 a side and 32
+  in all.
 - **The start** (`factions/cults/economy.md > Starting Conditions`): the starting Storage on near M, the Recruitment Hall centred under the row two free rows south of the near Storages, turned so that its exit faces the row, six Recruits of the Hall's, and 0 SC.
 - **The second Hall's site** (`SECOND_HALL`): west of the row across four free columns, by the patches farthest from the starting Storage, turned so that its exit faces east. Its whole Recruitment Area is on the map and its own, so its Effectiveness is 100%.
 
@@ -344,7 +347,10 @@ a reading where the design is silent:
   on near W's patches, mining at a loss, and it is complete at 1:21.12. Before the two-sided field, ideal mining had
   every Storage from the start: it ordered the Hall at 0:40.31, built it with the 4 Recruits nearest its site, and had
   it complete at 1:09.62.
-- **One Hall replaces ideal mining** in the comparison with the GDO and the Colonists. It is 0.88 of the GDO's and 0.83 of the Colonists' by 1:30 (ideal mining's: 0.94 and 0.89), and 0.87 and 0.84 by 2:48 (0.88 and 0.86). It starts with one Storage, and the Recruits beyond its room build the next one or mine at a loss until it stands. These are the figures the design leaves open: whether about 0.9 of the GDO and the Colonists by 2:48 is acceptable, to be decided on these figures. By 0:30, 1:00, 1:30, 2:00, 2:30 and 2:48:
+- **One Hall replaces ideal mining** in the comparison with the GDO and the Colonists. It is 0.88 of the GDO's and 0.83
+  of the Colonists' by 1:30 (ideal mining's: 0.94 and 0.89), and 0.87 and 0.84 by 2:48 (0.88 and 0.86). It starts with
+  one Storage, and the Recruits beyond its room build the next one or mine at a loss until it stands. The design leaves
+  the acceptable gap open, to be decided on these figures. By 0:30, 1:00, 1:30, 2:00, 2:30 and 2:48:
 
 | Gathered since 0:00 | 0:30 | 1:00 | 1:30 | 2:00 | 2:30 | 2:48 |
 |---|---|---|---|---|---|---|
@@ -382,7 +388,8 @@ What each line builds: when it was ordered, by how many Recruits, and when it wa
 Both Cults scenarios, the GDO's reference line and the Colonists' run to 6:00 (`economy_oracle/compared.rs`), each as above on its own reference field. At each checkpoint:
 
 - **Income/s** is what the line gathered over the 160 frames before, divided by 10.
-- **Total mined** is what it gathered since 0:00, the starting bank not included: the Recruits' and the Drones' deliveries, and what the GDO's plates mined.
+- **Total mined** is what it gathered from the start, without the starting bank: the Recruits' and the Drones'
+  deliveries, and what the GDO's plates mined.
 - **Bank** is its unspent Space Crystals.
 - **Spent** is everything it paid, net of refunds ("everything spent", Generators included). These lines build nothing
   but economy.

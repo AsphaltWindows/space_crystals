@@ -118,8 +118,7 @@ fn an_augment_menu_shows_the_four_states_of_its_type() {
     assert!(!still_valid(menu, &altar, false, &conditions), "not commandable");
 }
 
-/// `> ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`: the Augmentations the selected group is missing,
-/// each in its slot, and A Release. An order and a Release go at once; one the
+/// `> ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`. An order and a Release go at once; one the
 /// gate refuses is greyed, saying why (`> Augmentation Orders`); the menu stays open with no unit of its state left.
 #[test]
 fn a_state_menu_shows_the_orders_its_units_lack_then_release() {

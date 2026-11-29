@@ -4,7 +4,7 @@
 //! ObjectInterfaceState > W: Deploy`, `factions/colonists/economy.md > Warp In > Warp In Command`,
 //! `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`): which one is placed and who builds it
 //! ([`Placing`], [`Builder`]), where its ghost stands ([`Placing::origin`]), and how the placement keys turn it
-//! ([`Placing::turned`]). A Deploy given to a group of Drones goes to one of them ([`deploy_recipient`]). An Agent's
+//! ([`Placing::turned`]). A group of Drones' Deploy has one recipient ([`deploy_recipient`]). An Agent's
 //! Build Tunnel places the Tunnel its Agent walks to and builds (`factions/syndicate/units/agent.md > Agent
 //! ObjectInterfaceState > W: Build Tunnel`), a Tunnel's ExpandMenu the expansion it builds in its Tunnel Area, and the
 //! Recruits' Construct menus the building they all build together. The ghost and the overlays that show it are
@@ -257,7 +257,7 @@ pub fn within(origin: TilePos, (w, h): (u32, u32), area: TileRect) -> TilePos {
 
 /// The Drone of the ActiveGroup that a Deploy goes to (`systems/controls/selection.md > SelectionGroup > Groupable
 /// workers used up by a build`): the first in selection order able to take it: for a plain click the first one,
-/// whose orders the Deploy replaces; for a Shift-click (`queue`) the first Drone that has no Deploy in its queue yet,
+/// whose orders the Deploy replaces; for a Shift-click (`queue`) the first Drone without a Deploy in its queue yet,
 /// one not among `deploying` ([`deploying`]). None when the ActiveGroup is no Drones, or no Drone of it can take a
 /// Shift-click's.
 pub fn deploy_recipient(selection: &Selection, queue: bool, deploying: &BTreeSet<ObjectId>) -> Option<ObjectId> {

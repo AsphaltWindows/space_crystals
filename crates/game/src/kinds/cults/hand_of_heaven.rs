@@ -10,8 +10,7 @@
 //! tracer's ([`ShotStyle::Tracer`]: the Rocketman's [`ShotStyle::Missile`] flies flat to its target's body); its blast
 //! is the ring of every blast, of its AoERadius, 96 su, in its shooter's colour (`crate::combat_effects::blasts`). Its
 //! panel is the
-//! BasicCombatUnit template plus CanTargetGround (Attack
-//! Ground, as every attack that can miss), whose Attack Ground its CanTargetGround lights, with W: Reverse, its
+//! BasicCombatUnit template plus CanTargetGround (its Attack Ground), with W: Reverse, its
 //! CanReverse. The Chop Shop builds it of three Recruits.
 
 use crate::combat_effects::ShotStyle;

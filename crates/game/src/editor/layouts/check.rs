@@ -1,6 +1,6 @@
 //! Whether an object may go into a Starting Layout where the Layout tool puts it, and the ghost that shows it under the
 //! cursor. The rules are the sim's (`sc_sim::MapDef::validate`), asked of the map as it would be: every layout is valid
-//! on its own with that faction's normal in-game placement rules minus visibility (`core/map_editor.md > Starting
+//! on its own by its faction's placement rules, visibility aside (`core/map_editor.md > Starting
 //! Layouts > Layout validation`: structures by the placement check in Layout mode, starting units by the unit-start
 //! rule) and, on a Skirmish Default map, holds only its faction's Starting Conditions (`> Skirmish Default
 //! restriction`). There are no visibility checks and no sight warnings. The editor adds its own two rules for symmetric

@@ -89,7 +89,7 @@ removes player 2's buildings and checks that player 1 wins.
   hits ping, and Space goes to that side's latest.
 - **Debug keys**: F2 and F3 above, G for the grid, P for the units' paths. F2 and F3 work while debug commands are on,
   as they are unless you start with `--no-debug`: don't use it for a hot-seat game.
-- **The end**: a player is defeated when they own no buildings, every structure counting
+- **The end**: a player with no buildings left is defeated, every structure counting
   (`core/game_rules.md > Defeat Condition`), and the last one standing wins. The game stops and shows VICTORY or
   DEFEAT, with the playtest menu under it: Restart or Quit. F2 shows the other side's.
 

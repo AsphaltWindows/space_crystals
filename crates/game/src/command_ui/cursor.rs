@@ -124,8 +124,8 @@ impl Plugin for CursorPlugin {
 
 /// `> PointerDisplayType > Resolution Rules`: from the local player's ControlState and what is under the cursor, among
 /// the objects it may select and the records of those it remembers, which it may target: the fog of war hides the
-/// others (`crate::fog`). In DefaultState each selected unit resolves the right-click for itself, with its mode (the
-/// Riot Shield), and the pointer shows the one thing they would all do, or Mixed.
+/// others (`crate::fog`). In DefaultState each unit resolves the right-click with its mode (the Riot Shield) and the
+/// pointer shows the one thing they would all do, or Mixed.
 fn update_pointer_look(
     mode: Res<ClientMode>,
     actions: Res<ActionState>,

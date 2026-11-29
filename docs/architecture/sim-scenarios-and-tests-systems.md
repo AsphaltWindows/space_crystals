@@ -99,10 +99,10 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   `factions/cults/economy.md > Economy check` on `testing::cults`'s layouts, played by a `Cults` line through the gate
   with the books balanced every tick: every target within ±15%, those out of it pinned (`OUT_OF_TOLERANCE`), and the
   seats of the reference field (8 patches in a row, mined from both long sides: about 32). Its two scenarios start from
-  the one starting Storage and add Storages as they're needed: One Hall (its 20 Recruits all mining) and Two Halls (a
+  the one starting Storage and add Storages when needed: One Hall (its 20 Recruits all mining) and Two Halls (a
   second Hall as early as affordable, then a Storage on every site; 32 mining). **The economies compared**
   (`compared.rs`): both scenarios, the GDO's reference line and the Colonists' to 6:00, each one's income over the 160
-  frames before, total mined, bank and spent at 1:30, 2:48, 4:00, 5:00 and 6:00, with bank + spent = starting bank +
+  frames before, total mined, bank and spent at five checkpoints from 1:30 to 6:00, with bank + spent = starting bank +
   total mined at each, every figure pinned (`COMPARED`), and whether Two Halls has overtaken One Hall by 4:00
   (`OVERTAKEN`).
 - **Game start tests** are `crates/sim/tests/game_start/` (each player's Starting Layout and banks, the Skirmish Default

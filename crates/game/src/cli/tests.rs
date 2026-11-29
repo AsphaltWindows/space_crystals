@@ -25,9 +25,9 @@ fn no_flags_start_the_default_game_in_a_window() {
     assert_eq!(config.scenario.setup, expected);
 }
 
-/// The game starts in borderless full screen by default (`core/camera.md > Window Mode`), on the monitor it opens on;
-/// `--windowed` opens a window of `--window-size`, and a QA run one of its fixed size and scale factor, so that
-/// screenshots keep their size (in a window with `--windowed`, else offscreen with no window).
+/// The window mode (`core/camera.md > Window Mode`): `--windowed` opens a window of `--window-size`, and a QA run one
+/// of its fixed size and scale factor, so that screenshots keep their size (in a window with `--windowed`, else
+/// offscreen with no window).
 #[test]
 fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window() {
     use bevy::window::{MonitorSelection, WindowMode};

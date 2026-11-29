@@ -62,8 +62,7 @@ pub(in crate::command_ui) fn end_queued_placement(actions: Res<ActionState>, mut
 ///   ([`Placing::origin_under`]), if `Sim::placement_check` allows it: one `ConstructionCommand::Place` to the one
 ///   constructor, and back to DefaultState (`SimEvent::PlacementRefused` when the sim refuses it as it applies,
 ///   `super::feedback`). Shift (`systems/controls/interface.md > AwaitingTarget > Shift while placing`): a GDO
-///   constructor only ever has one building ready to place, so a Shift-click places it and ends placement like a plain
-///   click.
+///   constructor has one building ready at a time, so a Shift-click ends placement as a plain one does.
 /// - **A Beacon's Warp In** (`factions/colonists/economy.md > Warp In > Warp In Command`): wherever the click is, the
 ///   ghost standing on the Beacon, if `Sim::warp_in_check` allows it: one `ConstructionCommand::WarpIn` to the Beacon,
 ///   and back to DefaultState. The bank pays as it is given: a Warp In the gate refuses (too few Space Crystals since

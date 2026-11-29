@@ -1,6 +1,5 @@
-//! Computer players (`core/game_rules.md > Computer players (playtest tool)`): a playtest tool, started from the
-//! command line, taking any player's slot. Every behavior here is a placeholder, its numbers in `tuning`
-//! (`docs/architecture/computer-players.md > Computer players`).
+//! Computer players (`core/game_rules.md > Computer players (playtest tool)`). Every behavior here is a placeholder,
+//! its numbers in `tuning` (`docs/architecture/computer-players.md > Computer players`).
 //!
 //! An [`Ai`] plays one player. Once a tick, before the step, [`Ai::think`] looks at the game as the last tick left it
 //! and gives the player's commands for the next one, as `testing`'s scripted openings do: the same commands a player

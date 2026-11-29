@@ -1,6 +1,5 @@
-//! The minimap's alerts (`systems/controls/hud.md > Minimap > Alerts`): when one of the player's units or buildings
-//! takes damage while it is off screen (outside the camera's view), a red ping shows on the minimap at that spot: a
-//! ring that shrinks and fades over about 2 s (placeholder), with no text and no sound.
+//! The minimap's alerts (`systems/controls/hud.md > Minimap > Alerts`): the ping for a hit on an own object off screen,
+//! a red ring fading over about 2 s (placeholder).
 //!
 //! - **What pings** ([`take_alerts`]): a `SimEvent::Hit` of the frame on an object of the player the minimap shows, as
 //!   that player perceives the frame's events (`crate::viewer_events`: the owner always perceives a hit on their own
@@ -10,15 +9,14 @@
 //!   nothing, since a crush is not damage: it is a `SimEvent::Crushed`, with no Hit.
 //! - **Off screen**: outside the ground the world view shows ([`super::viewed_ground`]), the rectangle the camera's
 //!   outline shows on the minimap, so that the two agree: a hit inside the outline never pings.
-//! - **How often** ([`MinimapAlerts::alert`]): at most one ping per area every 10 s (placeholder; an area is within
-//!   about 8 grid units of an earlier ping still in its 10 s): a hit within `FeedbackTuning::ping_area_gu` of a ping
-//!   made in the last `ping_throttle_ticks` makes none, though that ping faded long before.
+//! - **How often** ([`MinimapAlerts::alert`]): a hit within `FeedbackTuning::ping_area_gu` of a ping made in the last
+//!   `ping_throttle_ticks` makes none, though that ping faded long before.
 //! - **Whose**: each ping is the player's the minimap showed as it was made, and shows only to them, as the fog does:
 //!   after the debug switch, F2 (a replay's too), the other player's hits ping, and Space goes to their latest.
 //! - **Drawn** ([`place_pings`]): a UI node's round border over the minimap's image ([`PingRing`]), as the camera's
 //!   outline is, sized and faded by its age in sim ticks as drawn (`crate::combat_effects::age`, [`ring_at`]), so that
 //!   QA's held ticks show it exactly, and gone after `FeedbackTuning::ping_ticks`.
-//! - **Space** ([`jump_to_alert`]): centres the camera on the latest alert's spot, as a snap
+//! - **Space** ([`jump_to_alert`]): jumps the camera to the latest alert, as a snap
 //!   (`core/camera.md > Window Mode > Centering`). A reading: the latest ping
 //!   made, faded or not (not the latest hit, which the throttle may have kept from pinging); nothing before the first.
 //! - **A new sim** (a restart, a play-test) has none: they belong to the sim's generation (`SimRes::generation`).

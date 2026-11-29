@@ -1,6 +1,6 @@
 //! The Prayer-mobile in the client (`factions/cults/units/prayer_mobile.md > Placeholder stats`): R casts Inspire at
 //! once, from where the vehicle stands, and the Recruits round it show Inspire's mark and the cast its ring; F casts
-//! Suppress, instant and untargeted, into an arc of 90° in front of the vehicle's current facing, 5 grid units long:
+//! Suppress, instant and untargeted, into an arc in front of the vehicle:
 //! the units in its arc, the enemy's and its own alike, show Suppress's mark and the cast its wedge; with too little
 //! energy left, each is greyed and says so. The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/prayer_mobile.rs`), the casts themselves the sim's (`crates/sim/tests/prayer_mobile`).

@@ -37,8 +37,8 @@ It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
 
 ### The View
 
-`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge (`"Its knowledge
-must go through the same vision and fog layer a player's client uses"`):
+`View` is the crate's only way to read the game: the `Sim` is private to it. It gives fair knowledge
+(`core/game_rules.md > Computer players (playtest tool)`):
 - the player's own objects, banks, Power, army cap and build area, as they are;
 - other players' objects only while the player sees them (`PlayerVision::sees`, as the client draws them). A
   structure out of sight shows as the player remembers it (`vision::LastKnown`), and a unit out of sight never shows

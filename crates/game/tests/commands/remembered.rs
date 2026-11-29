@@ -1,5 +1,5 @@
 //! Right-clicks on what the player remembers and rally points by the units' own default commands: remembered structures
-//! and objects can be targeted by right-click and by targeted commands (Attack, Gather, Move to object, rally points),
+//! and objects are targets of right-clicks, of Attack, Gather and Move to object, and of rally points,
 //! but are still not selectable, and the order goes to their last-known position (`core/vision.md > Explored >
 //! Targeting remembered objects`); a rally point gives a new unit its own default right-click command on the rally
 //! target (`systems/controls/interface.md > What a rally point makes a new unit do`); and a unit right-clicked among
@@ -203,7 +203,7 @@ fn peacekeepers_right_clicked_on_a_remembered_building_attack_it() {
 }
 
 /// Peacekeepers sent at a remembered building that was destroyed out of their owner's sight walk to its last-known
-/// position and stop where they see its place empty, the way it would for a vanished target.
+/// position and stop where they see its place empty.
 #[test]
 fn peacekeepers_sent_at_a_remembered_building_destroyed_unseen_stop_where_they_see_its_place() {
     let mut app = gdo_field();

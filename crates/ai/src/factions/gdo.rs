@@ -1,6 +1,6 @@
 //! The GDO's computer player (`factions/gdo/overview.md`; `core/game_rules.md > Computer players (playtest tool)`:
 //! its behavior is a placeholder). From the GDO's Starting Conditions (`factions/gdo/economy.md >
-//! Starting Conditions`: a Deployment Center, an Extraction Facility and two plates), each tick, in this order of
+//! Starting Conditions`), each tick, in this order of
 //! priority for the bank:
 //!
 //! 1. **Placing** what is ready: a plate on the nearest free patch, a building at the nearest spot near the Deployment

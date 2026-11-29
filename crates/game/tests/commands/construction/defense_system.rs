@@ -48,11 +48,9 @@ fn defense_game(count: usize) -> App {
     app
 }
 
-/// The same for a Missile Turret at the Defense System, and its flow: idle, Q: Build Missile Turret (100 Space
-/// Crystals, starts construction); constructing, Q: Place Missile Turret, greyed out, with a running progress bar on
-/// the button; X: Cancel Construction (full refund); ready, Q: Place Missile Turret enters AwaitingPlacement (ghost
-/// within the GDO build area). Pressed early, Q says why it is greyed; a click outside the build area places nothing;
-/// one inside places the turret there, and the Defense System is idle again.
+/// The same for a Missile Turret at the Defense System, and its flow: build, place, cancel. Pressed early, Q says why
+/// it is greyed; a click outside the build area places nothing; one inside places the turret there, and the Defense
+/// System is idle again.
 #[test]
 fn the_defense_systems_q_builds_then_places_a_missile_turret() {
     use ButtonLook::{Common, Disabled, Pending};

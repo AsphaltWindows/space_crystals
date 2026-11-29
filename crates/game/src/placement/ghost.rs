@@ -1,7 +1,6 @@
 //! The placement ghost (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter] >
-//! AwaitingPlacement`): a ghost preview of the building follows the cursor, snapped to the grid, tinted green when the
-//! placement is valid and red when invalid, whether a given tile is valid right now shown per tile on it; the side
-//! labels (A/B/C/D per SymmetryType) are displayed on it and update with rotation and flipping.
+//! AwaitingPlacement`): the building's footprint at the cursor, tinted per tile by the placement check, with its side
+//! labels, which turn and flip with it.
 //!
 //! [`PlacementGhost`] holds what it shows ([`Ghost`]): the footprint where its builder puts it (`Placing::origin`:
 //! under the cursor, or on the Beacon of a Warp In), turned as the player turned it, and the check its click would
@@ -19,7 +18,7 @@
 //! - each footprint tile lies on the terrain as the terrain mesh draws it, green if it breaks no rule of its own, red
 //!   if it breaks one; every tile is red when the footprint breaks a rule as a whole (no tile in the build area; a
 //!   plate not on a patch), as the whole ghost is then invalid ([`Ghost::tile_is_green`]);
-//! - an outline around the footprint, green when the placement is valid and red when it isn't: the verdict on the
+//! - an outline around the footprint, green or red as the verdict on the
 //!   whole ghost;
 //! - an arrow at each doorway, just outside its side, in at an entrance, out at an exit, two-way at a door used both
 //!   ways, turning and flipping with the ghost (`core/entities.md > Entrance and exit (production and research
@@ -343,10 +342,10 @@ pub fn check_now(
 /// player knows (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): the footprint's
 /// tiles, the player's other sites and lingering ghosts reserved (a plain click's order replaces the group's own); a
 /// Recruitment Hall's area takes no check, so it may stand right up to the map's edge. The group is left out of the
-/// occupants: a Recruit of the order standing on the footprint doesn't make the ghost red, as it doesn't fail the
-/// order (the site waits for Recruits of the same order who stand on the footprint to step off, then starts;
-/// `sc_sim`'s `sim/builds/shared.rs`), so no warning is needed. The one place the ghost judges the Recruits'
-/// placement, so that a warning for them would go here. `None` without a Recruit that builds the kind.
+/// occupants: a Recruit of the order standing on the footprint doesn't make the ghost red, as it doesn't fail the order
+/// (the site starts once they step off; `sc_sim`'s `sim/builds/shared.rs`), so no warning is needed. The one place the
+/// ghost judges the Recruits' placement, so that a warning for them would go here. `None` without a Recruit that builds
+/// the kind.
 pub fn recruits_check(
     sim: &Sim,
     recruits: &[ObjectId],

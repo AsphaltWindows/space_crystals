@@ -1,9 +1,8 @@
-//! The Altar's panel in the client (`factions/cults/augmentation.md > Altar >
-//! ObjectInterfaceState[Altar]`): units right-clicked into it, then a three-stage selection (unit type, current
-//! AugmentationState, Augmentation to apply), each stage with its counts, its orders queued one per press, the menu
-//! staying open, and the InfoPanel showing the AugmentationQueue (`> Altar > AltarInstanceState`); a fully augmented
-//! unit's Release, X's refund, A's Eject All and the rally point. The panel as plain data is the unit tests'
-//! (`command_ui/interface/tests/altar.rs`), the augmenting itself the sim's (`altar`).
+//! The Altar's panel in the client (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`): units
+//! right-clicked into it, then the unit type, current AugmentationState and Augmentation menus, with their counts, the
+//! orders queued one per press, the menu staying open, and the InfoPanel showing the AugmentationQueue (`> Altar >
+//! AltarInstanceState`); a fully augmented unit's Release, X's refund, A's Eject All and the rally point. The panel as
+//! plain data is the unit tests' (`command_ui/interface/tests/altar.rs`), the augmenting itself the sim's (`altar`).
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
@@ -105,10 +104,10 @@ fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     assert_eq!(out(&app, RECRUIT_ID), (RECRUIT, augmented, Some(60.0), Some(60.0)));
 }
 
-/// In a menu a right-click does its normal right-click for the selection (such as setting a building's rally point),
-/// and the menu stays open (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in
-/// multi-stage menus`). In AugmentMenu\[Militant, Unaugmented\] the pointer previews the Altar's rally point, Move, and
-/// a right-click on the ground sets it there; the menu is still open, and Escape goes back one stage.
+/// In a menu a right-click is the selection's usual one (a building's rally point, say); the menu stays open
+/// (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in multi-stage menus`). In
+/// AugmentMenu\[Militant, Unaugmented\] the pointer previews the Altar's rally point, Move, and a right-click on the
+/// ground sets it there; the menu is still open, and Escape goes back one stage.
 #[test]
 fn a_right_click_in_the_augment_menu_sets_the_rally_point_and_keeps_the_menu_open() {
     let mut app = altar_game();
@@ -142,7 +141,7 @@ fn out(app: &App, id: u32) -> (ObjectKind, Augmentation, Option<f32>, Option<f32
 /// One augmentation (`> Altar > Augmentation Orders`: 25 Space Crystals, 48 frames, a placeholder), by keys: the
 /// DefaultState shows each type with its count, the Recruit's and the Gunner's greyed, saying so, and X greyed with
 /// nothing to cancel; W opens AugmentMenu\[Militant\], its Unaugmented tile 3 and the others 0; Q opens
-/// AugmentMenu\[Militant, Unaugmented\]: Q Enhanced Constitution, W Improved Metabolism, E Both, A Release, Z Back. Q
+/// AugmentMenu\[Militant, Unaugmented\]: the augment tiles, A Release, Z Back. Q
 /// queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under way and the queue;
 /// the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution, MaxHP 60
 /// (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the right-click set.
@@ -291,7 +290,7 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
     assert_eq!(buttons(&mut app)[1].3, Some(2));
 }
 
-/// R: Fully augmented, enabled when there are any, only Release possible (`> ObjectInterfaceState[Altar] >
+/// R: Fully augmented, with only Release possible (`> ObjectInterfaceState[Altar] >
 /// AugmentMenu[UnitType]`): R, R shows A Release alone, which brings the Disciple out unchanged, free, in the fourth
 /// tick of its Release (4 frames). E and Q in AugmentMenu\[Militant, Unaugmented\] queue Both and Enhanced
 /// Constitution, 75 Space Crystals, two Militants reserved; X, in DefaultState, takes back the last, refunding its 25

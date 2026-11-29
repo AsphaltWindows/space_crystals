@@ -47,11 +47,11 @@ section of its own.
   nothing). The Cults' Unit Control reserves nothing (`ArmyResource::reserves`): a Hall counts its own Recruit in
   production, and a unit trained of Recruits embodies their points (*Production > Pool buildings*). The cap is checked
   when a unit's production would start, never when it is queued (*Production*), but for the Cults', which is for display
-  only and makes nothing wait (the global total is shown only). Capacity that falls below what is used leaves the
-  units and the unit in production alone, and no new unit starts until there is room (and the design).
-  `Sim::unit_control(player)` is the GDO's used figure alone, which the HUD reads. A building counts from the tick it is
-  placed until the tick it leaves the game, that one excluded, because it is among the objects in between. Each call
-  walks the objects once.
+  only and makes nothing wait (the global total is shown only). Capacity that falls below what is used leaves the units
+  and the unit in production alone, and no new unit starts until there is room (and the design).
+  `Sim::unit_control(player)` is the GDO's used figure alone, which the HUD reads. A building counts from its placing
+  tick to its last (the leaving tick excluded), because it is among the objects in between. Each call walks the objects
+  once.
 - **Speed in fixed point**: `RATIO_ONE` (2^16) is 100 %. `PowerSummary::ratio()` is
   `min(RATIO_ONE, ⌈generated × 2^16 / consumed⌉)`, and `RATIO_ONE` without consumers. `PowerSummary::speed(kind)` is
   what a structure of that kind advances in a tick: the ratio for a consumer (negative Power), `RATIO_ONE` for any
@@ -207,23 +207,22 @@ section of its own.
   Scrap Hangar, `tests/cults_construction/tech.rs`) and each structure's `SiteDef` (price, frames,
   `BuilderGoes::Outside`) are data, so a further Cults building is a def alone: every Cults structure has its site, and
   its slice adds it to `builds`; `WorkerDef::shares_builds` is what makes a worker's Builds shared.
-  - **The ticket** (`Ticket`): a Build given to several such workers is one order they each hold, current or
-    queued, by its owner, kind, origin and orientation, derived from the orders: one ghost, one structure for the
-    price, paid once as it is given (`Sim::give_shared_build`), refunded once when its last holder drops it before its
-    site starts (re-ordered; killed; failed together), never after. The gate
-    (`Sim::check_shared_build`) takes the whole group, no `Reject::SeveralConstructors` (it stays for Drones and
-    Agents), and checks the site with the group left out (`Sim::group_build_check`).
+  - **The ticket** (`Ticket`): a Build given to several such workers is one order they each hold, current or queued, by
+    its owner, kind, origin and orientation, derived from the orders: one ghost, one structure for the price, paid once
+    as it is given (`Sim::give_shared_build`), refunded once if its last holder lets it go before the site starts
+    (re-ordered; killed; failed together), never after. The gate (`Sim::check_shared_build`) takes the whole group, no
+    `Reject::SeveralConstructors` (it stays for Drones and Agents), and checks the site with the group left out
+    (`Sim::group_build_check`).
   - **The site** starts at the first holder whose walk ends within `Construction::build_reach_su` of the footprint
     (`Sim::arrive_together`, in the arrivals' step), on the truth check (`Sim::arrival_check_without`), checked twice:
     with nobody left out it starts; else with the ticket's holders left out, any other unit on it, of any player, or its
     ground fails the whole ticket, refunded once, and nothing retries; else only its own Recruits stand on it, current
-    or queued holders (`"A Recruit` `holding this Build queued... counts as one of the order's own Recruits"`), and it
-    waits, checked again each tick, as they walk off to their spots (a walk ended on the footprint looks again,
-    `Sim::step_spots`, so none stands still there). It starts at 10% HP; every holder's Build becomes
-    `OrderKind::Assist(site)`, queued ones too. It gains a frame a tick for each unit on an Assist of it within reach
-    with its walk over (`spot_work::counts`; the design's Recruit-frames: those walking or waiting add nothing), so n
-    Recruits build n times as fast and none stall it, its progress and HP kept; complete, `SimEvent::SiteBuilt`, its
-    builders' Assists end and they go on to their queued orders or idle. X refunds 75% (`Sim::cancel_site`).
+    or queued holders, and it waits, checked again each tick, as they walk off to their spots (a walk ended on the
+    footprint looks again, `Sim::step_spots`, so none stands still there). It starts at 10% HP; every holder's Build
+    becomes `OrderKind::Assist(site)`, queued ones too. It gains a frame a tick for each unit on an Assist of it within
+    reach with its walk over (`spot_work::counts`; the design's Recruit-frames: those walking or waiting add nothing),
+    so n Recruits build n times as fast and none stall it, its progress and HP kept; complete, `SimEvent::SiteBuilt`,
+    its builders' Assists end and they go on to their queued orders or idle. X refunds 75% (`Sim::cancel_site`).
   - **The spots** (`crate::spot_work`): each worker claims its own spot as it gets the order, in its
     order's state: the part of the builders' wall nearest it (`placement::Wall`, its box `Construction::build_standoff_su` off the
     footprint), or else the nearest free part along the wall either way, clockwise first, a room (its box and the

@@ -172,8 +172,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   Assist: a damaged own building that the unit can enter is entered; `Aimed::repair` against `repair::repairs`,
   *Economy > Repair*). **Unless it is full**: the Enter row lets a building that holds units through to the Repair row
   while it has no room at the moment of the click (`Aimed::full`: `Sim::room` is 0; everyone inside counted; reserved
-  units included: `"a damaged enterable building that is **full at the moment of the click** resolves to`
-  `**Repair**"`). A unit whose type repairs nothing keeps the Enter, which ends at the door if the building is still
+  units included). A unit whose type repairs nothing keeps the Enter, which ends at the door if the building is still
   full (the normal Full-building rule), as does an Enter given while it had room.
 - **Debug spawns and teleports of units** keep the unit invariants: a box on blocked ground or across the map's edge
   is `Reject::Blocked`, one overlapping another unit of its layer `Reject::Occupied(id)`, and so is a blocking

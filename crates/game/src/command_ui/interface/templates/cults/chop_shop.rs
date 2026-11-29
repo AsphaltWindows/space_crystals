@@ -32,7 +32,7 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::PoolProducer)
 };
 
-/// Q: Build Seeker, W: Build Hand of Heaven and E: Build Prayer-mobile, in KindMenu\[`from`\].
+/// The three Chop Shop builds, Seeker, Hand of Heaven and Prayer-mobile, in KindMenu\[`from`\].
 const fn build(kind: ObjectKind, from: RecruitKind) -> (PanelCommand, &'static str) {
     let name = match kind {
         HandOfHeaven => "Build Hand of Heaven",

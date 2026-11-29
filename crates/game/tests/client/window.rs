@@ -91,10 +91,9 @@ fn a_window_that_starts_in_full_screen_leaves_it_at_the_launch_size() {
     assert_eq!(window(&app, entity).physical_size(), UVec2::new(1024, 600));
 }
 
-/// The cursor stays in the game window while the game is the active window, in full screen and
-/// in a window alike, and is freed when the game stops being the active window (Alt-Tab); clicking back into the
-/// game confines it again. Confined only once the system said the window has the focus (a new window's
-/// `Window::focused` is true before it ever had it), freed when it loses it, confined again when it gets it back.
+/// The cursor's confinement follows the focus (Alt-Tab). Confined only once the system said the window has the focus (a
+/// new window's `Window::focused` is true before it ever had it), freed when it loses it, confined again when it gets
+/// it back.
 #[test]
 fn the_cursor_is_confined_to_the_window_while_it_has_the_focus() {
     for mode in [

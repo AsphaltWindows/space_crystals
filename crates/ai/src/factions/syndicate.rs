@@ -8,9 +8,8 @@
 //!    runners' job, [`RUNNERS`] for each Tunnel on a field. An Agent the Hideout trains goes to its job by the
 //!    Hideout's rally point, and one of a field with more than [`AGENTS_PER_HATCH`] moves to a field with fewer.
 //! 2. **A Tunnel** ([`tunnels`]), paid in Supplies: once the Supplies cover the next one, a runner builds it, up to
-//!    [`TUNNELS`]. First where it adds crystal income (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//!    Non-Overlap Rule > Crystal intake and stacked Tunnels`: the Syndicate grows by adding Tunnels, paid in Supplies,
-//!    rather than by saturating one field): a crystal hatch nearer than any other hatch to patches on its side of the
+//!    [`TUNNELS`]. First where it adds crystal income (`factions/syndicate/tunnel_area_and_space.md >
+//!    Crystal intake and stacked Tunnels`): a crystal hatch nearer than any other hatch to patches on its side of the
 //!    map, of its own field or another, where every hatch keeps crystals to take in. Then toward the staging point, for
 //!    the Tunnel Space it adds (`factions/syndicate/overview.md > TheSyndicate`).
 //!

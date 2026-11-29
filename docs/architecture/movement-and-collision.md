@@ -66,22 +66,20 @@ The design is `docs/movement.md > 6` (binding), and the code is
   movement. Within one step of the goal the unit lands exactly on it. A unit without a goal moves only by its own
   sidestep (below), by braking off its momentum, or off a unit it overlaps (*Movement models*, *Idle units that
   overlap*): nothing pushes.
-- **Friendly yielding** (`yielding.rs`; `docs/movement.md > 6.6`): a moving unit
-  asks the idle unit of its owner that blocked its way to step aside. Requests are collected during the step and
-  applied after it in the order made (the lowest id that asked wins); the unit then takes one short sidestep
-  (`Mover::sidestep`, hashed state) in its own turn from the next tick on, through `World::is_free` like every
-  move. `yielding::can_yield` is the one place that says who yields (an owner, no order at all, no goal, not in an
-  attack sequence, `Mover::can_move`: the hook for units that can't move in their mode), and `yields_to` to whom
-  (its owner's units, but not the group order it arrived with). A blocked sidestep passes the request on, at most
-  `Movement::yield_chain_depth` deep. Moving units never yield or swap. A lone unit squarely in the way steps at 45° to the
-  mover's way; a unit that is only clipped, or stands in the way of a mover walking between the units of a group,
-  steps straight across it, and such a mover asks the units on both sides of its gap two steps before it reaches
-  them (`yielding::ask_ahead`): the group parts and isn't shoved along. **A pop-up turret that wants to rise asks the
-  same way** (`yielding::make_way`: `"The owner's own idle units over it are`
-  `pushed off by the idle push"`): after the units have moved, each lowered turret kept down (`popup::is_blocked`) asks
-  the units over its footprint that yield to its owner for a sidestep off it, along the axis on which they are out
-  soonest, to where their box touches its edge; the movers' requests come first, and it asks again every tick it is
-  kept down. No other unit is ever moved for it.
+- **Friendly yielding** (`yielding.rs`; `docs/movement.md > 6.6`): a moving unit asks the idle unit of its owner that
+  blocked its way to step aside. Requests are collected during the step and applied after it in the order made (the
+  lowest id that asked wins); the unit then takes one short sidestep (`Mover::sidestep`, hashed state) in its own turn
+  from the next tick on, through `World::is_free` like every move. `yielding::can_yield` is the one place that says who
+  yields (an owner, no order at all, no goal, not in an attack sequence, `Mover::can_move`: the hook for units that
+  can't move in their mode), and `yields_to` to whom (its owner's units, but not the group order it arrived with). A
+  blocked sidestep passes the request on, at most `Movement::yield_chain_depth` deep. Moving units never yield or swap.
+  A lone unit squarely in the way steps at 45° to the mover's way; a unit that is only clipped, or stands in the way of
+  a mover walking between the units of a group, steps straight across it, and such a mover asks the units on both sides
+  of its gap two steps before it reaches them (`yielding::ask_ahead`): the group parts and isn't shoved along. **A
+  pop-up turret that wants to rise asks the same way** (`yielding::make_way`): after the units have moved, each lowered
+  turret kept down (`popup::is_blocked`) asks the units over its footprint that yield to its owner for a sidestep off
+  it, along the axis on which they are out soonest, to where their box touches its edge; the movers' requests come
+  first, and it asks again every tick it is kept down. No other unit is ever moved for it.
 - **Collision exceptions** between units go in `space::blocks(mover, other)` and nowhere else. The sweeps, lane seeking
   and `World::is_free` all ask it, so a unit ignored for a move is ignored for the whole of it. It is asked last, after
   the box test (few units near a move are in its way). Three exceptions (crushing), all read off the bodies each tick,
@@ -122,8 +120,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
   for ground under them that the unit can't stand on (`Frame::blocks`; `NavGrid::is_terrain_solid`: the building lets
   the unit overlap the building; not that ground; so that the unit never stands there once the building is gone; a debug
   spawn or a map's object may cover any terrain, and a custom preset may be Buildable and not Traversible;
-  `core/entities.md > Structure Type > Exit Doorway` point 6: `"never released onto ground under it` `that it couldn't
-  stand on... Such a building **holds its finished unit** indefinitely"`), every other blocked tile does
+  `core/entities.md > Structure Type > Exit Doorway` point 6), every other blocked tile does
   (`ExitDoor::box_clear`), and it may only come out (`ExitDoor::allows`: out of a side doorway, never deeper in, and
   inside only within the exit side's span, so it leaves through that side and no other; out of an energy doorway, never
   closer to the footprint's centre). A door whose every spot lies over such ground has none (`Sim::doorway_spot`), and
@@ -214,16 +211,15 @@ The design is `docs/movement.md > 6` (binding), and the code is
     (35 su before the goal from top speed with the Drone's numbers of the design, 51 before them), and the
     last step lands exactly on the goal. No overshoot.
   - **An air HoverCraft brakes by drag alone** (`UnitBaseDef::brakes_by_drag`, the HoverCraft base's;
-    `movement::drag::Terms`; `systems/units.md > DragMovement`: `"Air units typically have high drag and high`
-    `acceleration, relying on drag alone to stop"`): it never thrusts against its motion. Without a goal it drifts,
-    `v ← v × (1 − DragRatio)`, and holds still once a tick's thrust takes all its drag leaves (**placeholder**: how it
-    comes to rest); its approach plans the same braking (`drag::braking_approach`: no braking thrust, then the tick
-    that holds it still), so it still lands on its goal. On its way it thrusts towards the step it wants, which steers
-    it. The Hornet (9 su a tick at top speed, DragRatio 0.1) drifts 80 su in 42 ticks where its thrust would stop it
-    within 60 su in 21, and begins to slow about 89 su before a goal. The ground hover units (the HoverVehicles, the
+    `movement::drag::Terms`; `systems/units.md > DragMovement`): it never thrusts against its motion. Without a goal it
+    drifts, `v ← v × (1 − DragRatio)`, and holds still once a tick's thrust takes all its drag leaves (**placeholder**:
+    how it comes to rest); its approach plans the same braking (`drag::braking_approach`: no braking thrust, then the
+    tick that holds it still), so it still lands on its goal. On its way it thrusts towards the step it wants, which
+    steers it. The Hornet (9 su a tick at top speed, DragRatio 0.1) drifts 80 su in 42 ticks where its thrust would stop
+    it within 60 su in 21, and begins to slow about 89 su before a goal. The ground hover units (the HoverVehicles, the
     Drone among them) still brake with their thrust. Of the golden games only those with an air HoverCraft moved,
     re-blessed: `gdo_drones` by its OperatorDrones' braking (its falls unchanged: only the drone sent past its leash
-    falls there) and `syndicate_air` by its Phantoms' (slice 's, merged first), from tick 736.
+    falls there) and `syndicate_air` by its Phantoms' (merged first), from tick 736.
   - **Blocked means from rest** (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): a move that
     runs into a tile or a unit goes as far as it can, and the unit's **whole velocity is then 0**, not only the part
     into the obstacle. Where the rules' step is a slide along tiles (`Moved::slid`), the unit thrusts at the step it
@@ -277,9 +273,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
   Without a goal it circles its `Mover::orbit` at IdleSpeed on 1 grid unit (`tuning::air::Air::idle_circle_gu`); with a
   point it arrives within that circle and circles the point from then on; an Attack or an Attack Ground makes a strafing
   run (`Mover::strafe`, `Pass`: toward the target, over it, on until out of range, back at full speed), set by
-  `orders::engage::close_in` and `orders::attack_ground`. **Where a pass ends** is the one range check measured from the
-  glider's edge to the target's **centre** (`Shape::distance_to`, `Strafe::range`): the loop is the same size whatever
-  the target, about 490 su for the Sparrow; firing and every other range check stay edge to edge. **A takeoff run**
+  `orders::engage::close_in` and `orders::attack_ground`. **Where a pass ends** is the one range check measured at the
+  glider's edge against the target's **centre** (`Shape::distance_to`, `Strafe::range`): the loop's size doesn't depend
+  on the target, about 490 su for the Sparrow; firing and every other range check stay edge to edge. **A takeoff run**
   (`Mover::takeoff`, `Takeoff`; hashed and saved only while set): an aircraft its building lets out flies straight along
   the runway, never turning, until its centre is past the runway's end (`Takeoff::is_over`); neither a new leg nor a
   stop ends it, so an order given meanwhile waits for the end (Placeholder (not in the design: a takeoff run cut

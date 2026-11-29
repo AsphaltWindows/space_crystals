@@ -211,7 +211,7 @@ fn drones_right_clicked_gather_move_or_follow() {
     );
 }
 
-/// Each selected unit resolves the right-click for itself (`factions/colonists/units/drone.md > Right-Click
+/// The right-click resolves per unit (`factions/colonists/units/drone.md > Right-Click
 /// Resolution`, as for the M2 units): with two Drones and a Sabre Legionnaire selected,
 /// on a patch the Drones gather and the Sabre moves there; on an enemy unit or structure the Sabre attacks it and the
 /// Drones follow the unit or go to the structure; on an own node (the Drones empty) and on the ground all three move.

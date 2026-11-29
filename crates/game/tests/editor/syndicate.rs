@@ -1,8 +1,8 @@
 //! The Syndicate's Starting Layouts in the map editor (`core/map_editor.md > Starting Layouts`,
 //! `factions/syndicate/tunnels.md > Tunnel > Starting Conditions`): on a Skirmish Default map the Layout tool's palette
-//! is their Tunnel, Hideout and Agent; a starting Tunnel goes only where its whole Tier 1 Tunnel Area is on the map and
-//! Drillable, and the Hideout only wholly inside that area, the ghost red and the status line saying the rule
-//! elsewhere; and the map plays once their layout is complete too.
+//! is their Tunnel, Hideout and Agent; the starting Tunnel's whole Tier 1 Tunnel Area must be on the map and Drillable
+//! and the Hideout inside that area, the ghost red and the status line saying the rule elsewhere; and the map plays
+//! once their layout is complete too.
 
 use bevy::prelude::App;
 use sc_sim::{

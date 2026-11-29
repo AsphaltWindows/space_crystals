@@ -301,9 +301,9 @@ fn drone_game() -> App {
     game_of(scenario)
 }
 
-/// Building placement (AwaitingPlacement) is not possible from the minimap: a left-click on it centres the camera and
-/// never places. A Drone's Deploy (W) awaits its Beacon's placement: a click on the minimap
-/// moves the camera, gives no Deploy and keeps the placement; a right-click there leaves it, as anywhere.
+/// A left-click on the minimap centres the camera and never places a building. A Drone's Deploy (W) awaits its Beacon's
+/// placement: a click on the minimap moves the camera, gives no Deploy and keeps the placement; a right-click there
+/// leaves it, as anywhere.
 #[test]
 fn in_awaiting_placement_a_minimap_click_centres_the_camera_and_places_nothing() {
     let mut app = drone_game();

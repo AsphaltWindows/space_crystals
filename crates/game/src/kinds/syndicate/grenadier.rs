@@ -2,7 +2,7 @@
 //! the Agent's. Its grenade is no laser (makes only the Syndicate's lasers red): a projectile, drawn in
 //! flight as a lobbed grenade ([`ShotStyle::Grenade`], `crate::combat_effects::projectiles`), and its
 //! blast where it lands. Its panel is the BasicCombatUnit template (`> ObjectInterfaceState:
-//! BasicCombatUnitInterfaceState`), which gives it Attack Ground, as every attack that can miss.
+//! BasicCombatUnitInterfaceState`), which gives it Attack Ground.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

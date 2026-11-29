@@ -109,7 +109,7 @@ fn the_armory_picks_a_kind_of_recruit_first() {
     assert_eq!(InterfaceTemplate::of(ARMORY), Some(InterfaceTemplate::PoolProducer));
 }
 
-/// KindMenu[kind] has the building's production options, using Recruits of that kind, plus A Release and Z back. Q
+/// KindMenu[kind] has a production option per recipe, plus A Release and Z back. Q
 /// trains a Militant of a Recruit of the kind and A releases one, both at once; W trains a Gunner, greyed while the
 /// gate refuses it for want of a Gunworks (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`:
 /// `Reject::Requires`), saying so. The menu stays open while no Recruit of its kind is left (its entries greyed by the

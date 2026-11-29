@@ -1,6 +1,5 @@
-//! The markers on a target the player remembers (`core/vision.md > Explored > Targeting remembered objects`): the
-//! cursor, the command and any rally marker treat the remembered object as present until the player sees otherwise, so
-//! they sit around the record, where it is drawn, never where the object really is.
+//! The markers on a target the player remembers (`core/vision.md > Explored > Targeting remembered objects`) sit around
+//! the record, where it is drawn, never where the object really is.
 
 use sc_sim::{ConstructionCommand, OrderKind, ProductionCommand, SU_PER_GU, SlotId, Target, deploy};
 use space_crystals::command_ui::indicators::{

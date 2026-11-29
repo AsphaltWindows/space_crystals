@@ -76,15 +76,15 @@ Read this when you work on units off the map (the held store), sites, buildings 
     **The room is judged on arrival** (`Sim::room`: capacity less everyone inside, those an order reserves and those on
     their way out included: capacity counts reserved units), not at the gate: a unit that gets there with no room loses
     its order and idles beside the building (`SimEvent::EnterFailed { full: true }`, the client's `No room inside` line;
-    a unit arriving when the building is full has its Enter end and idles beside the building (the normal Failure
-    rule)). The right-click resolves an own operational holder that takes the unit's kind to Enter (`Aimed::accepts`,
-    `Abilities::kind`; `Own Armory → Enter Armory`).
-  - **One of a kind out** (`HoldCommand::ReleaseOne(kind)`; `factions/cults/structures/README.md >
-    Choosing Recruits, Release and Eject All`, the tech buildings: pressing one sends one Recruit of that kind out of
-    the exit at once, no queue): a staffed building's (`holding::staffed`: it holds units and researches, the
-    Temple) free unit of the kind that went in first is marked ready to leave, as an Eject All marks them all
-    (`NoHolders` where none is staffed: a pool building releases by its queue; `NoRecruit(kind)` where none has one).
-    Several Temples each let one out (**Placeholder**, as Eject All goes to every one of the selection).
+    a unit arriving at a full building ends the same way (the normal Failure rule)). The right-click resolves an own
+    operational holder that takes the unit's kind to Enter (`Aimed::accepts`, `Abilities::kind`; `Own Armory → Enter
+    Armory`).
+  - **One of a kind out** (`HoldCommand::ReleaseOne(kind)`; `factions/cults/structures/README.md > Choosing Recruits,
+    Release and Eject All`, the tech buildings: one Recruit of that kind leaves at once, without a queue): a staffed
+    building's (`holding::staffed`: it holds units and researches, the Temple) free unit of the kind that went in first
+    is marked ready to leave, as an Eject All marks them all (`NoHolders` where none is staffed: a pool building
+    releases by its queue; `NoRecruit(kind)` where none has one). Several Temples each let one out (**Placeholder**, as
+    Eject All goes to every one of the selection).
   - **Out by Eject All** (`Command::Holding { objects, command: HoldCommand::EjectAll }`, gate `Sim::check_holding`:
     `Reject::NoHolders`, `Reject::NothingInside`): it marks every unit of the pool ready to leave, `Held::leaving` (the
     tick it was marked; hashed and saved only while set), and `Sim::step_holding`, in the economy phase right after
@@ -97,27 +97,24 @@ Read this when you work on units off the map (the held store), sites, buildings 
     RallyPoint with the rally's order (point 3: units leaving walk to the RallyPoint), or straight out
     to idle without one (`Sim::rally_order`). `production::exit_rule` gives a building's doorway its rule: production's,
     else the holder's.
-  - **Out by destruction** (`"evacuated units **all appear at the same time inside`
-    `its former footprint**, unharmed, spread over it. Units that overlap ignore each other until separated, and idle`
-    `ones push apart"`): in `Sim::remove_objects`, `Sim::evacuations` reads each going holder's units first, longest
+  - **Out by destruction**: in `Sim::remove_objects`, `Sim::evacuations` reads each going holder's units first, longest
     inside first (`Sim::held_in`: no placement order is taken), and takes a finished front entry off its queue
-    unrefunded (`Sim::finished_training`: `"A unit that had finished training [...] comes out **as the trained unit**,`
-    `with no refund"`); then `Sim::refund_production` refunds every other entry in full, so that the units they
-    reserved come out as Recruits, a Recruit mid-training among them. `Sim::evacuate` puts them all on the map in that
-    call, once the building has left the game and every reference to it is gone: each on the centre of the next tile
-    of the footprint, row by row from its north-west tile, west to east (`Placement::tiles`), round again past the
-    last (`Sim::footprint_spot`; Placeholder, not in the design: how they spread over it), its box moved in to lie
-    inside the footprint, a tile whose terrain the unit can't stand on passed over (`nav::box_on_terrain`, the
-    terrain alone: the grids still have the footprint until `paths::sync`). The finished training's unit is trained
-    there (`Sim::train`, its `KindChanged`), the others are as they were; each faces as it did, idles
-    and has a `SimEvent::Evacuated` after the building's `Removed`; so before the defeat check of the tick, and a
-    defeated player's evacuees turn neutral on the map with its other units. They overlap, which I1 allows in the
-    tick they come out (`invariants::overlaps::may_overlap`, *Movement and collision > Collision exceptions*), and
-    part by the movement's own rules: overlapping units ignore each other (`space::blocks`), idle ones step apart
+    unrefunded (`Sim::finished_training`); then `Sim::refund_production` refunds every other entry in full, so that the
+    units they reserved come out as Recruits, a Recruit mid-training among them. `Sim::evacuate` puts them all on the
+    map in that call, once the building has left the game and every reference to it is gone: each on the centre of the
+    next tile of the footprint, row by row from its north-west tile, west to east (`Placement::tiles`), round again past
+    the last (`Sim::footprint_spot`; Placeholder, not in the design: how they spread over it), its box moved in to lie
+    inside the footprint, a tile whose terrain the unit can't stand on passed over (`nav::box_on_terrain`, the terrain
+    alone: the grids still have the footprint until `paths::sync`). The finished training's unit is trained there
+    (`Sim::train`, its `KindChanged`), the others are as they were; each faces as it did, idles and has a
+    `SimEvent::Evacuated` after the building's `Removed`; so before the defeat check of the tick, and a defeated
+    player's evacuees turn neutral on the map with its other units. They overlap, which I1 allows in the tick they come
+    out (`invariants::overlaps::may_overlap`, *Movement and collision > Collision exceptions*), and part by the
+    movement's own rules: overlapping units ignore each other (`space::blocks`), idle ones step apart
     (`movement/separate.rs`), from the movement of the same tick on (ten Recruits in an Armory are apart within 5
-    ticks). Neutral ones don't: no unit yields that has no owner (`yielding::can_yield`), so a defeated player's
-    stay as they came out. One for which no tile of the footprint is ground it can stand on (buildable terrain it
-    can't stand on) leaves the game (`Sim::remove_held`; Placeholder, not in the design).
+    ticks). Neutral ones don't: no unit yields that has no owner (`yielding::can_yield`), so a defeated player's stay as
+    they came out. One for which no tile of the footprint is ground it can stand on (buildable terrain it can't stand
+    on) leaves the game (`Sim::remove_held`; Placeholder, not in the design).
   - **Measured** (`tests/holding_perf.rs`, ignored, release): 8 Armories with 10 Recruits each cycling through Enter
     and Eject All, a mean of 0.028 ms and a p99 of 0.071 ms a whole sim tick (the economy phase, `step_holding`
     with the rest, 0.001 ms); the tick that removes all 8 with 80 inside, 0.22 ms. `agents_perf` (the Tunnels'
@@ -143,31 +140,29 @@ Read this when you work on units off the map (the held store), sites, buildings 
     theirs, and the Gunworks and the Machine Shop (ABAC, as the Shrine) hold no one until their research is designed,
     so a right-click on one with Recruits is a Move.
   - **The Garrison** (amended it; `factions/cults/structures/garrison.md`): `HoldsDef { entrance: B, exit:
-    ExitRule::AtOnce(B), capacity: 4, accepts: Recruit, Militant, Gunner, Disciple }`, SymmetryType AAAB: `"**the door
-    on side B** (one door, entrance and` `exit)"`, entered at its middle as every entrance is (F3's
-    `holding::entry_path`; the design nearest side went with the design). It produces nothing (`defs_are_consistent`:
-    one door only for a building that doesn't), has no queue and no rally point. **`ExitRule::AtOnce(side)`** is a side
-    doorway (`production::Doorway::of`, the doorway of `ExitRule::Side`) through which everyone ready leaves together
-    (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: `"on **Eject All** they all come out **at
-    once**, ignoring collision with each other` `until they are clear of the footprint"`): `Sim::step_holding` hands
-    such a building to **`Sim::let_all_out`**, which finds every ready unit's spot first (`Sim::held_spot`, the one
-    `Sim::release_held` serves a unit let out alone by: the door's spot, half inside at the middle of side B, as far out
-    as there is room) and only then puts them all there (`Sim::come_out`), each with its `LeftBuilding`, in the pool's
-    order: all four at one spot, overlapping, in the doorway (`Mover::exit`). They walk straight out of the door, idle
-    (no rally point), passing through each other (*Movement and collision > Collision exceptions*: units that already
-    overlap), and part once clear, as idle units that overlap do (four Militants are clear of the footprint in 3 ticks
-    and apart 29 later, `tests/garrison/eject.rs`); a unit of another's still blocks them, so they wait in the doorway
-    behind it. While the doorway holds units it let out, the next Eject All waits, as a door does (spots, which
-    `ExitRule::AnySide` would have used, are not used: the design). **Its destruction** evacuates everyone
-    alive inside its former footprint, `Sim::evacuate` unchanged (*Out by destruction* above). **Its occupants fire**
-    (`StructureDef::occupants_fire`, *Combat > Units that fire from inside a building*); held off the map, they can't be
-    targeted or hit, a blast over the Garrison included (protected by how it is built), see with the Garrison's
-    SightRange (its owner's vision: no source of their own) and count toward Unit Control as on the map
+    ExitRule::AtOnce(B), capacity: 4, accepts: Recruit, Militant, Gunner, Disciple }`, SymmetryType AAAB, entered at its
+    middle as every entrance is (F3's `holding::entry_path`; the design nearest side went with the design). It produces
+    nothing (`defs_are_consistent`: one door only for a building that doesn't), has no queue and no rally point.
+    **`ExitRule::AtOnce(side)`** is a side doorway (`production::Doorway::of`, the doorway of `ExitRule::Side`) through
+    which everyone ready leaves together (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`):
+    `Sim::step_holding` hands such a building to **`Sim::let_all_out`**, which finds every ready unit's spot first
+    (`Sim::held_spot`, the one `Sim::release_held` serves a unit let out alone by: the door's spot, half inside at the
+    middle of side B, as far out as there is room) and only then puts them all there (`Sim::come_out`), each with its
+    `LeftBuilding`, in the pool's order: all four at one spot, overlapping, in the doorway (`Mover::exit`). They walk
+    straight out of the door, idle (no rally point), passing through each other (*Movement and collision > Collision
+    exceptions*: units that already overlap), and part once clear, as idle units that overlap do (four Militants are
+    clear of the footprint in 3 ticks and apart 29 later, `tests/garrison/eject.rs`); a unit of another's still blocks
+    them, so they wait in the doorway behind it. While the doorway holds units it let out, the next Eject All waits, as
+    a door does (spots, which `ExitRule::AnySide` would have used, are not used: the design). **Its destruction**
+    evacuates everyone alive inside its former footprint, `Sim::evacuate` unchanged (*Out by destruction* above). **Its
+    occupants fire** (`StructureDef::occupants_fire`, *Combat > Units that fire from inside a building*); held off the
+    map, they can't be targeted or hit, a blast over the Garrison included (protected by how it is built), see with the
+    Garrison's SightRange (its owner's vision: no source of their own) and count toward Unit Control as on the map
     (`economy/army/cults.rs` counts the held units). A unit comes out with no attack under way (`Sim::put_on_map`: the
-    design, leaving clears it). Right-click: the four kinds' on an own Garrison in operation is an Enter by
-    `RULES`'s one Enter row (an own building in operation that takes the kind in; before N8's Repair; so a damaged
-    Garrison is entered; but a full one; damaged; is the Recruits' to repair; as at every building that holds units:
-    `Aimed::full`), so no row of its own.
+    design, leaving clears it). Right-click: the four kinds' on an own Garrison in operation is an Enter by `RULES`'s
+    one Enter row (an own building in operation that takes the kind in; before N8's Repair; so a damaged Garrison is
+    entered; but a full one; damaged; is the Recruits' to repair; as at every building that holds units: `Aimed::full`),
+    so no row of its own.
 - **Expansions and a Tunnel's operation** (`sim/expansions.rs`, `tunnel/operation.rs`;
   `factions/syndicate/tunnel_menus.md > ExpandMenu`, `factions/syndicate/tunnel_menus.md > AwaitingPlacement
   (Expansion)`, `factions/syndicate/tunnel_menus.md > Expansions under construction`): a Tunnel builds an underground
@@ -204,21 +199,20 @@ Read this when you work on units off the map (the held store), sites, buildings 
   phase 5e picked one, then raised, where alone it fires (`popup::may_fire`, which `combat::step` asks: it keeps the
   target it picked and faces it meanwhile); retracting after its idle frames with no target. A phase started in tick `t`
   does its first frame in `t + 1`: a target picked in `t`, raised at the end of `t + 8`, the first shot in `t + 13`; the
-  last target in `t`, down at the end of `t + 40`. Every phase runs its full length (`"a new target during retracting
-  doesn't interrupt it"`). **Each reader asks one function**: hiding and the underground armour only while fully lowered
-  (`popup::is_lowered`: `Hiding::of`'s arm, which hides an owned turret alone, *Vision > Hidden objects*;
-  **`Object::armor()`**, which every hit meets through combat's snapshot), blocking (`popup::blocks`, below), Tunnel
-  Space (`economy::army::occupies_tunnel_region`: a cell of the region, so ¼, for every expansion in the region, a
-  turret's site from its first frame). **Blocking** (a reading): the footprint blocks from the tick the turret starts to
-  rise until it is fully lowered again, so that nothing steps under it while it rises; `paths::blocking(object)` is the
-  one test of a live object's footprint (the true grids, its owner's known ones, the gate's spawn checks),
-  `paths::remembered_blocking` a record's (a neutral turret's record, always lowered, is walked over:
-  `popup::remembered_lowered`), and `step_popups` syncs the true grids when a turret starts or stops blocking, as a
-  structure that appears or goes (*Navigation*). **Rising needs a clear footprint**: a lowered turret that wants up
-  while a ground unit's box overlaps its footprint stays `Lowered { blocked: true }`, and phase 5d of the next tick asks
-  its owner's idle units there to step off (`yielding::make_way`, *Movement and collision > Friendly yielding*); an
-  enemy or a unit with an order keeps it down. **A Tunnel's turret** is the ExpandMenu's tenth entry
-  (`StructureDef::expansion`, its one way to be built: `site`, an Agent's Build, went with the design), placed by
+  last target in `t`, down at the end of `t + 40`. Every phase runs its full length. **Each reader asks one function**:
+  hiding and the underground armour only while fully lowered (`popup::is_lowered`: `Hiding::of`'s arm, which hides an
+  owned turret alone, *Vision > Hidden objects*; **`Object::armor()`**, which every hit meets through combat's
+  snapshot), blocking (`popup::blocks`, below), Tunnel Space (`economy::army::occupies_tunnel_region`: a cell of the
+  region, so ¼, for every expansion in the region, a turret's site from its first frame). **Blocking** (a reading): the
+  footprint blocks from the tick the turret starts to rise until it is fully lowered again, so that nothing steps under
+  it while it rises; `paths::blocking(object)` is the one test of a live object's footprint (the true grids, its owner's
+  known ones, the gate's spawn checks), `paths::remembered_blocking` a record's (a neutral turret's record, always
+  lowered, is walked over: `popup::remembered_lowered`), and `step_popups` syncs the true grids when a turret starts or
+  stops blocking, as a structure that appears or goes (*Navigation*). **Rising needs a clear footprint**: a lowered
+  turret that wants up while a ground unit's box overlaps its footprint stays `Lowered { blocked: true }`, and phase 5d
+  of the next tick asks its owner's idle units there to step off (`yielding::make_way`, *Movement and collision >
+  Friendly yielding*); an enemy or a unit with an order keeps it down. **A Tunnel's turret** is the ExpandMenu's tenth
+  entry (`StructureDef::expansion`, its one way to be built: `site`, an Agent's Build, went with the design), placed by
   `Method::Expansion` with the ground a surface structure needs as well (Buildable, flat and Drillable), from Tier 1,
   its site lowered from its first frame: hidden, walked over, and taking the Tunnel's one operation. Tests: `popup.rs`'s
   (the cycle), `tests/popup/` (`cycle`, `blocking`, `hidden`, `building`, `active`: the design's and the design's
@@ -268,11 +262,10 @@ Read this when you work on units off the map (the held store), sites, buildings 
   `Sim::reclaim(tunnel)`, which a site's completion calls (`Sim::complete_site`) and an upgrade's: every neutral
   expansion wholly inside the finished Tunnel's area, at or below its tier (the Tier Requirement, `ExpansionDef::tier`:
   1 for the Hideout and the turret), becomes the Tunnel owner's, stops decaying and is hidden again, with no event: a
-  turret is active again. **No turret keeps a Syndicate player in the game** (`"losing its last Tunnel defeats the
-  Syndicate unless it owns some other structure"`): it is neutral with the Tunnel's other expansions, so the shared rule
-  (*Economy > Defeat and the end of the game*) holds as it is. Tests: `tests/losing_tunnels/` (`neutral`: every
-  expansion kind seen by every player at once, the defeat), `tests/popup/active.rs` (the turret's decay, fire and
-  reclaim).
+  turret is active again. **No turret keeps a Syndicate player in the game**: it is neutral with the Tunnel's other
+  expansions, so the shared rule (*Economy > Defeat and the end of the game*) holds as it is. Tests:
+  `tests/losing_tunnels/` (`neutral`: every expansion kind seen by every player at once, the defeat),
+  `tests/popup/active.rs` (the turret's decay, fire and reclaim).
 - **Tunnel upgrades** (`sim/upgrades.rs`; `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`;
   `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`): `TunnelCommand::Upgrade` takes a Tunnel
   to the tier above as its one operation, `Operation::Upgrading { progress, to }`. **The data** is the tier table's:
@@ -302,35 +295,34 @@ Read this when you work on units off the map (the held store), sites, buildings 
   the one tier rule (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the tier a Tunnel has; which an
   upgrade leaves until it completes). `tunnel::area::parent` derives an expansion's parent Tunnel (the owner's Tunnel
   whose Tunnel Area, `tunnel::area::of`, fully contains it; `Sim::parent_tunnel`).
-- **The air doors** (`factions/syndicate/tunnels.md > Tunnel > Look by tier`: `"Aircraft`
-  `use these doors; not the Side A paths"`): an air unit passes at Tier 3 alone (`network::uses_air_doors`), through two
-  roof points, `Paths::air_entry` and `Paths::air_exit`, `Tunnel::air_door_offset_su` from the Tunnel's centre towards
-  Side D and Side B, over the entry and the exit path's halves, turning and flipping with it (the client draws them
-  there). **In**: its Enter flies it to the entry door (`orders::enter`); once its centre is over it
-  (`network::over_door`, `Tunnel::air_door_radius_su`) the door lets it descend for its type's `UnitDef::air_door_ticks`
-  (the Phantom's 16), on the map, an air target, and it goes in (`Sim::fly_in`, `Enter::descent`).
-  **Out**: an eject queue has two lanes, its ground units out of Side A's exit path and its air units out of the exit
-  door (`Sim::eject_air`), each lane in its order and neither waiting for the other; an aircraft appears over the door,
-  inside the map (`Map::clamp_box`), its order given at once, and rises for its `air_door_ticks`, holding still
-  (`Mover::rise`, the shape of `Mover::takeoff`; hashed and saved only while set, as `Enter::descent` and the doors'
-  clocks). Each door lets one aircraft through every `Tunnel::air_door_interval_ticks` (8;
-  `TunnelState::air_out`, `TunnelState::air_in`). `network::door_lift` is how far up out of a door a unit is, which the
-  client draws (`object_render/flight.rs`). Tests: `tests/air_doors/`, the golden `syndicate_air`.
+- **The air doors** (`factions/syndicate/tunnels.md > Tunnel > Look by tier`): an air unit passes at Tier 3 alone
+  (`network::uses_air_doors`), through two roof points, `Paths::air_entry` and `Paths::air_exit`,
+  `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side D and Side B, over the entry and the exit path's
+  halves, turning and flipping with it (the client draws them there). **In**: its Enter flies it to the entry door
+  (`orders::enter`); once its centre is over it (`network::over_door`, `Tunnel::air_door_radius_su`) the door lets it
+  descend for its type's `UnitDef::air_door_ticks` (the Phantom's 16), on the map, an air target, and it goes in
+  (`Sim::fly_in`, `Enter::descent`). **Out**: an eject queue has two lanes, its ground units out of Side A's exit path
+  and its air units out of the exit door (`Sim::eject_air`), each lane in its order and neither waiting for the other;
+  an aircraft appears over the door, inside the map (`Map::clamp_box`), its order given at once, and rises for its
+  `air_door_ticks`, holding still (`Mover::rise`, the shape of `Mover::takeoff`; hashed and saved only while set, as
+  `Enter::descent` and the doors' clocks). Each door lets one aircraft through every `Tunnel::air_door_interval_ticks`
+  (8; `TunnelState::air_out`, `TunnelState::air_in`). `network::door_lift` is how far up out of a door a unit is, which
+  the client draws (`object_render/flight.rs`). Tests: `tests/air_doors/`, the golden `syndicate_air`.
 - **The Null Chamber** (`network/services.rs`; `sim/network/ejects.rs`; `factions/syndicate/structures/null_chamber.md >
   Null Chamber Exit Buff`): a Tier 2 Tunnel's expansion behind a Hideout, its service's numbers its def's
   (`StructureDef::chamber`, a `ChamberDef`: 4 slots, a 2 s turn, a 20 s buff, +2 GU of sight, a 20% reduction,
   Placeholders; `Ruleset::check` bounds the turn as a recipe). **The turns** (`services::step`, in `Sim::step_network`
   after the regeneration and before the eject queues): while a player owns a chamber in operation (not a site; one left
-  neutral serves no one), the manned units in their network (`services::manned`: the Syndicate's unit types; satellites,
-  `UnitDef::satellite`, are slice 's) take their turns first come first served, by owner, `Held::since` (the tick it
-  came in; a produced unit's, its production's) and id: the first so many whose turn isn't done, the slots of all the
-  player's chambers together, each take a tick of it (`Service::chamber`, a `Progress` of the turn's ticks), the others
-  waiting with what of theirs is done. So a unit in, or finished, in tick E takes ticks E to E+31 and may leave buffed
-  at E+32, as the transit delay lets it; a chamber finished in tick C serves in C. A turn done is kept while the unit
-  stays inside, with no chamber left too. **Side by side**: each service has a queue of its own, and a field of its own
-  in `Service` hashed under a tag of its own (the chamber's 0; the Vault's turn; is the unit's tanks); the EjectMenu
-  takes the unit inside longest, done or not. **The buff** (`Sim::leave_network`, both lanes: Side A's exit path and the
-  air exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile (`"**A finished turn
+  neutral serves no one), the manned units in their network (`services::manned`: the Syndicate's unit types, satellites
+  ( `UnitDef::satellite`)) take their turns first come first served, by owner, `Held::since` (the tick it came in; a
+  produced unit's, its production's) and id: the first so many whose turn isn't done, the slots of all the player's
+  chambers together, each take a tick of it (`Service::chamber`, a `Progress` of the turn's ticks), the others waiting
+  with what of theirs is done. So a unit in, or finished, in tick E takes ticks E to E+31 and may leave buffed at E+32,
+  as the transit delay lets it; a chamber finished in tick C serves in C. A turn done is kept while the unit stays
+  inside, with no chamber left too. **Side by side**: each service has a queue of its own, and a field of its own in
+  `Service` hashed under a tag of its own (the chamber's 0; the Vault's turn; is the unit's tanks); the EjectMenu takes
+  the unit inside longest, done or not. **The buff** (`Sim::leave_network`, both lanes: Side A's exit path and the air
+  exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile (`"**A finished turn
   always buffs**"`), holds `BuffKind::NullChamber` from that tick for 320 ticks (`buffs::hold`, a restart if it had
   one): +2 GU in its eye (`vision/sight.rs`'s `range`, `services::sight_bonus`; the acquisition reach,
   `docs/architecture/behaviours.md > Behaviours`, and the AttackMove reach rule keep the type's SightRange: "**vision

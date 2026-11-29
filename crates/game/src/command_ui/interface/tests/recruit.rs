@@ -101,13 +101,12 @@ fn the_recruit_has_q_move_w_and_e_construct_a_attack_s_assist_d_repair_and_x_sto
     ));
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Basic]: Q
-/// Recruitment Hall, W Storage, A Armory, S Gunworks, D Garrison, X Altar, and Z back. Read from a game with 250 Space
-/// Crystals: the Hall, 300, is greyed for the bank, the Armory, the Gunworks, the Garrison and the Altar for their
-/// TechPrerequisites (`Requires: Storage`, `Requires: Armory`, the Altar's `Requires: Storage`); the Storage enters its
-/// placement. Each Build shows its price. Once a Storage stands and the bank holds 300, A enters the Armory's
-/// placement, and so do Q the Hall's and X the Altar's; once an Armory stands too, S enters the Gunworks' and D the
-/// Garrison's.
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Basic]. Read
+/// from a game with 250 Space Crystals: the Hall, 300, is greyed for the bank, the Armory, the Gunworks, the Garrison
+/// and the Altar for their TechPrerequisites (`Requires: Storage`, `Requires: Armory`, the Altar's `Requires:
+/// Storage`); the Storage enters its placement. Each Build shows its price. Once a Storage stands and the bank holds
+/// 300, A enters the Armory's placement, and so do Q the Hall's and X the Altar's; once an Armory stands too, S enters
+/// the Gunworks' and D the Garrison's.
 #[test]
 fn the_basic_menu_keeps_its_slots_greying_what_cant_be_built() {
     use ButtonLook::{Back, Common, Disabled};
@@ -202,9 +201,8 @@ fn the_basic_menu_keeps_its_slots_greying_what_cant_be_built() {
     assert_eq!(menu_of(RECRUIT, GARRISON), Some(BuildMenu::Basic));
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Advanced]: A
-/// Chop Shop, S Machine Shop, D Airstrip, F Scrap Hangar; X Temple, C Cathedral, V Shrine; and Z back, every label its
-/// own. Each is greyed by the gate while its TechPrerequisite isn't met (`factions/cults/units/recruit.md >
+/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Advanced]: every
+/// label its own. Each is greyed by the gate while its TechPrerequisite isn't met (`factions/cults/units/recruit.md >
 /// Constructs`). Read from a game with 1000 Space Crystals; once an Armory, a Chop Shop, an Airstrip, an Altar and a
 /// Temple stand (spawned), A, S, D, F, X, C and V enter their buildings' placements.
 #[test]

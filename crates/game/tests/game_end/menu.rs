@@ -1,5 +1,4 @@
-//! The playtest menu at the game's end (`core/game_rules.md > Playtest menu (temporary)`: it opens when the game ends
-//! (Victory, Defeat or Draw, shown with it), and the game-end menu appears over the stopped game): under the outcome
+//! The playtest menu at the game's end (`core/game_rules.md > Playtest menu (temporary)`): under the outcome
 //! banner, Restart and Quit, and no Resume; F10 doesn't close it.
 
 use bevy::ecs::message::Messages;

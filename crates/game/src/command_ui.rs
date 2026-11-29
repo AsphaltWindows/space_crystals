@@ -65,9 +65,8 @@ pub struct OrderIssued {
     pub tick: Tick,
 }
 
-/// `systems/controls/interface.md > AwaitingTarget > Invalid target clicks`: a left-click
-/// on a target the pending command can't use, which gave nothing (no order, nor a rally point the sim would take); the
-/// target is still awaited. For the feedback ([`feedback`]).
+/// `systems/controls/interface.md > AwaitingTarget > Invalid target clicks`: the click gave nothing (no order, nor a
+/// rally point the sim would take); the target is still awaited. For the feedback ([`feedback`]).
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
 pub struct InvalidTarget {
     /// The PendingCommand.
@@ -89,7 +88,7 @@ pub struct InvalidPlacement {
 
 /// A greyed-out button pressed, or its hotkey, which issued nothing (`systems/controls/interface.md > CommandPanel >
 /// Pressing an unavailable command`); or a Warp In whose click the sim wouldn't take (the bank short since its entry
-/// was pressed). The player gets the same feedback as when an order is refused, naming the reason ([`feedback`]).
+/// was pressed). Its feedback is [`feedback`]'s, naming the reason as for a refused order.
 #[derive(Message, Copy, Clone, Debug, PartialEq)]
 pub struct CommandRefused {
     /// Why: the button's own reason (`PanelSlot::why`), or the gate's refusal.

@@ -148,7 +148,7 @@ fn layout_objects_are_placed_turned_moved_and_removed() {
 }
 
 /// `core/map_editor.md > Symmetry > Editing a symmetric map`: on a symmetric map the start positions with their faction
-/// Starting Layouts are mirrored, and building orientations are rotated or flipped to match. The overlay's ghost shows
+/// Starting Layouts are mirrored, with their buildings turned to match. The overlay's ghost shows
 /// where the images go.
 #[test]
 fn layout_images_follow_turned_and_flipped_to_match() {

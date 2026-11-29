@@ -174,8 +174,8 @@ impl ControlState {
     /// - Alt: no change; returns the view point to center the camera on (where the unit is drawn). Alt wins over
     ///   the other modifiers (placeholder: the design doesn't combine them).
     ///
-    /// Its type is the one it groups as: the unfinished buildings of a type count as another type (`> SelectionGroup >
-    /// Unfinished buildings form their own group`), so Ctrl keeps, and Ctrl + Shift removes, the finished or the
+/// Its type is the one it groups as: the unfinished buildings of a type count as another type (`> SelectionGroup`), so
+/// Ctrl keeps, and Ctrl + Shift removes, the finished or the
     /// unfinished ones of the type, as the portrait's own are (literal reading). Fewer than 2 objects left hide the
     /// panel, and none left is an empty selection (`> Edge cases`).
     pub fn click_portrait(&mut self, objects: &Selectables, id: ObjectId, roles: ClickRoles) -> Option<Vec2> {
@@ -233,12 +233,11 @@ impl ControlState {
     /// have left the group already (`super::systems::sync_control_states`). A group holds own objects only, so its
     /// recall keeps the Constraints; one that wouldn't is refused all the same. A recall resets the
     /// ObjectInterfaceState to DefaultState, also one that recalls exactly the current selection (`>
-    /// ObjectInterfaceState`). The units inside a Tunnel Network stay in their groups, and a recall selects only the
-    /// members on the map (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). Recalling an empty group
-    /// changes nothing, the ObjectInterfaceState included (a placeholder rule: the design is silent), and nor does
-    /// recalling a group none of whose members is on the map, all inside the network, on a double tap the camera
-    /// included (`factions/syndicate/tunnels.md > Tunnel Network > On entering`): selection, panel and camera
-    /// unchanged, like recalling an empty group. Says whether the group had objects to recall.
+    /// ObjectInterfaceState`). Only the members on the map are selected; the units inside a Tunnel Network stay in
+    /// their groups (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`). Recalling an empty group changes
+    /// nothing, the ObjectInterfaceState included (a placeholder rule: the design is silent), and nor does recalling a
+    /// group all inside the network, a double tap's camera included (`factions/syndicate/tunnels.md > Tunnel Network >
+    /// On entering`). Says whether the group had objects to recall.
     pub fn recall_group(&mut self, group: ControlGroup, objects: &Selectables) -> bool {
         let ids: Vec<ObjectId> = self
             .groups

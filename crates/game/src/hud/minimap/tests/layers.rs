@@ -208,7 +208,7 @@ fn hideout() -> TestSim {
     sim
 }
 
-/// Hidden objects (e.g. underground, cloaked) don't appear for players who can't see them: player 2's Hideout,
+/// A hidden object never shows for a player who can't see it: player 2's Hideout,
 /// hidden from player 1, never shows on player 1's minimap, though its tiles are Visible to them,
 /// and they keep no record of it; player 2's minimap shows it in their colour.
 #[test]

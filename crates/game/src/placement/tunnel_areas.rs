@@ -1,20 +1,19 @@
 //! The Tunnel Area display (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`): when the local player
-//! is shown a Tunnel Area on the map (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area`: a square underground
-//! build zone centered on the Tunnel).
+//! is shown a Tunnel Area on the map (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area`).
 //!
-//! - **The selected Tunnels' areas** ([`selected_areas`]): selecting one of your Tunnels shows its Tunnel Area on the
-//!   map. A reading: the area of each own Tunnel in the selection, the ActiveGroup or not (a Tunnel is Ungroupable, so
-//!   two selected are two groups), a site's too (a Tunnel under construction, whose area counts from the moment it
-//!   appears). Each at its tier now (`sc_sim::tunnel::area::of`): an own Tunnel that upgrades shows its current area,
-//!   the one its expansions lie in; the target tier's area it reserves meanwhile is a rule of the placements, not of
-//!   the display. It hides as the selection changes. Placing an expansion (from a selected Tunnel) shows that Tunnel's
-//!   area too: that placement is its Tunnel's, which stays selected all along.
-//! - **The rings of a Tunnel ghost** ([`ghost_rings`], [`rings`]): placing a Tunnel shows the ghost's Tier 1 area and
-//!   the would-be Tier 2 and Tier 3 areas, their cells that would block a later upgrade red. The Tier 1 area is the
-//!   ghost's own (`super::ghost_area`); the rings around it follow the ghost (`super::ghost`) tile by tile.
-//! - **Never an enemy's area**: neither one the player sees nor one they remember. The ghost still judges by them (it
-//!   judges enemy Tunnels by what the player knows): red over a known enemy Tunnel's area, with the reason its click
-//!   says (`crate::command_ui::feedback`).
+//! - **The selected Tunnels' areas** ([`selected_areas`]): shown on the map. A reading: the area of each own Tunnel in
+//!   the selection, the ActiveGroup or not (a Tunnel is Ungroupable, so two selected are two groups), a site's too (a
+//!   Tunnel under construction, whose area counts from the moment it appears). Each at its tier now
+//!   (`sc_sim::tunnel::area::of`): an own Tunnel that upgrades shows its current area, the one its expansions lie in;
+//!   the target tier's area it reserves meanwhile is a rule of the placements, not of the display. It hides as the
+//!   selection changes. An expansion's placement is its Tunnel's, which stays selected all along, so its area shows
+//!   then too.
+//! - **The rings of a Tunnel ghost** ([`ghost_rings`], [`rings`]): the Tier 2 and Tier 3 areas it could grow into
+//!   around the ghost, red where they would block a later upgrade. The Tier 1 area is the ghost's own
+//!   (`super::ghost_area`); the rings around it follow the ghost (`super::ghost`) tile by tile.
+//! - **Never an enemy's area**: neither one the player sees nor one they remember. The ghost still judges by them, by
+//!   what the player knows of enemy Tunnels: red over a known enemy Tunnel's area, with the reason its click says
+//!   (`crate::command_ui::feedback`).
 //! - No view modes with toggles.
 //!
 //! It shows in the game modes only. **The look**, placeholders until the art: the GDO build area's (`super::overlay`),

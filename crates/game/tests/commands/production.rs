@@ -185,8 +185,7 @@ fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     assert_eq!(look(&mut app, q()), Some(Common));
 }
 
-/// Through the panel (`> ObjectInterfaceState[Barracks]`: Q is available with fewer than 20 entries in the BuildQueue
-/// and sufficient Space Crystals; Unit Control is checked when production starts): at the Unit Control cap (200 of 200)
+/// Through the panel (`> ObjectInterfaceState[Barracks]`): at the Unit Control cap (200 of 200)
 /// Q stays available, and each press queues and pays. A Barracks whose Peacekeeper at the front has no room waits at
 /// 0%, and the player is told, by placeholders for notification: the band names the cap as the wait begins, and the
 /// Barracks' InfoPanel says what it waits for. With two Barracks selected, Q queues at both (no longer considers Unit

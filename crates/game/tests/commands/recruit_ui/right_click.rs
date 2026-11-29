@@ -1,6 +1,5 @@
-//! A right-click in the Recruits' Construct menu and in its placement. In the menu it is the Recruits' normal
-//! right-click and the menu stays open. In placement, the next step is a left-click on a location, it goes straight
-//! back to DefaultState. Escape and Z still go back one step.
+//! A right-click in the Recruits' Construct menu and in its placement: in the menu the Recruits' usual one, the menu
+//! staying open; in placement it goes straight back to DefaultState. Escape and Z still step back.
 
 use space_crystals::command_ui::Placing;
 

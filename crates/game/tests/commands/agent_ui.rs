@@ -199,7 +199,7 @@ fn click_on(app: &mut App, id: u32) {
 
 /// The Agent's commands (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): Q Move, W Build Tunnel, A
 /// Attack, S Drop Off Resources, D Repair, X Stop, and no Hold or Patrol. S, greyed, says why when pressed, that the
-/// Agent carries nothing, and does nothing. D awaits its target, a damaged own Tunnel or Laser Turret to repair
+/// Agent carries nothing, and does nothing. D awaits its target, a Tunnel or Laser Turret to repair
 /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState > DefaultState commands`), and so does A, an
 /// Attack's. W's hint names the Tunnel's price as the sim would charge it (1 Supply with one Tunnel owned), A's and D's
 /// their names alone.
@@ -321,7 +321,7 @@ fn a_build_the_bank_cant_pay_says_so_and_sends_nothing() {
 }
 
 /// Each Agent takes exactly one placement (`systems/controls/interface.md > AwaitingTarget > Shift while placing`), and
-/// placement ends at a Shift-click as at a plain one; to place with the next Agent, the player presses Tab, then W. Two
+/// placement ends at a Shift-click as at a plain one; the next Agent places after Tab, then W. Two
 /// Shift-clicks with two Agents leave two lingering ghosts with their Tier 1 areas, each paid as it was given (1, then
 /// 2: the first ghost counts). The second Agent's ghost is red where its area would overlap the first ghost's, and a
 /// Shift-click there says why and sends nothing, placement going on (the second ghost is red). A third Shift-click with

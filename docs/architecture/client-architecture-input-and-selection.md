@@ -87,23 +87,21 @@ elsewhere.
 **Selection** (`selection.rs`, `selection/`; `systems/controls/selection.md`): client UI state, never sim
 state. `ControlStates` holds every player's `ControlState`, a `Selection`, 10 control groups and the
 ObjectInterfaceState (see Commands UI); the input changes and the HUD shows the local player's (`LocalPlayer`).
-- **Model** (`selection/model.rs`): a selection is a set of object ids with the types they group as, a `GroupType`:
-  the kind, and whether the object is unfinished, not in operation (`!Object::is_operational`): a site under
-  construction (`Object::is_site`) or a transformation (`Object::is_transforming`: a Beacon a Drone
-  deploys into, a building warped in). Its SelectionGroups are derived:
-  one per `GroupType`, each by id, and one per instance of an ungroupable type (the map resources; which are never
-  selected with other objects; the Colonists' Egress Node and Beacon; the Drone is
+- **Model** (`selection/model.rs`): a selection is a set of object ids with the types they group as, a `GroupType`: the
+  kind, and whether the object is unfinished, not in operation (`!Object::is_operational`): a site under construction
+  (`Object::is_site`) or a transformation (`Object::is_transforming`: a Beacon a Drone deploys into, a building warped
+  in). Its SelectionGroups are derived: one per `GroupType`, each by id, and one per instance of an ungroupable type
+  (the map resources; which are never selected with other objects; the Colonists' Egress Node and Beacon; the Drone is
   Groupable). So a type's unfinished buildings are a group of their own, treated as though it were another type, with
-  their own panel (only Cancel), and one that completes joins the finished group (the group key is "(type,
-  finished?)"). A new dimension of the key goes into `GroupType`, which the rules, the panel (`offers`, `commands`)
-  and the HUD read; a new kind needs nothing (Peacekeeper (Shielded) is one). The groups come in one stable
-  order, by the `GroupKey`: `ObjectKind`, the finished before the unfinished, then the instance (`Selection::groups`),
-  which is the order of the SelectionPanel's portraits and of Tab and Shift + Tab (the placeholder of the design). The
-  ActiveGroup is one SelectionGroup, named by its `GroupKey`: Tab and Shift + Tab cycle it with wrap-around,
-  adding objects keeps it, and when its last member leaves the selection (dead, or no longer selectable) the next
-  group in Tab order becomes active, wrapping around (`Selection::fix_active`); no group left,
-  the selection is empty. At most `MAX_SELECTED`
-  objects (a placeholder: the order limit).
+  their own panel (only Cancel), and one that completes joins the finished group (the group key is "(type, finished?)").
+  A new dimension of the key goes into `GroupType`, which the rules, the panel (`offers`, `commands`) and the HUD read;
+  a new kind needs nothing (Peacekeeper (Shielded) is one). The groups come in one stable order, by the `GroupKey`:
+  `ObjectKind`, the finished before the unfinished, then the instance (`Selection::groups`), which is the order of the
+  SelectionPanel's portraits and of Tab and Shift + Tab (the placeholder of the design). The ActiveGroup is one
+  SelectionGroup, named by its `GroupKey`: Tab and Shift + Tab cycle it with wrap-around, adding objects keeps it, and
+  when its last member leaves the selection (dead, or no longer selectable) the next group in Tab order takes over,
+  wrapping around (`Selection::fix_active`); no group left, the selection is empty. At most `MAX_SELECTED` objects (a
+  placeholder: the order limit).
 - **Picking** (`selection/pick.rs`): `Selectables` is what the local player may select this frame (`selectable_by`: its
   own objects, others on Visible tiles; on Explored ones only a remembered Supply Delivery Station, at its record, and
   only for a GDO player, `remembered_selectable_by`, `core/vision.md > Explored Selectability`; with the fog off,

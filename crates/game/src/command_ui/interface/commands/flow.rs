@@ -31,8 +31,8 @@ impl PanelCommand {
     /// do a Tunnel's EjectMenu and its tiles, which eject from this Tunnel's Side A
     /// (`factions/syndicate/tunnel_menus.md > EjectMenu`; Ungroupable too: the one Tabbed to), and its ExpandMenu, its
     /// entries, its Upgrade and its Cancel, which read and change this Tunnel's one operation
-    /// (`factions/syndicate/tunnel_menus.md > ExpandMenu`). So does an Agent's Build, and placement never moves on to
-    /// another selected worker (`systems/controls/interface.md > AwaitingTarget > Shift while placing`). A Recruits'
+/// (`factions/syndicate/tunnel_menus.md > ExpandMenu`). So does an Agent's Build (`systems/controls/interface.md >
+/// AwaitingTarget > Shift while placing`). A Recruits'
     /// Build goes to the ActiveGroup too, which is every selected Recruit, the Recruit being Groupable, and never to
     /// the other types' units. So do a pool building's kind menus, their entries and its Eject All, which read and
     /// change its own pool, and an Altar's menus and their entries alike; and every command of a pool building goes to

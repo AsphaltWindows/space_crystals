@@ -67,9 +67,9 @@ fn the_ghost_is_green_or_red_tile_by_tile_by_the_placement_rules() {
     assert_eq!(selected(&app), [DC], "the click on the Peacekeeper selected nothing");
 }
 
-/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: the Barracks, ABAC (top A, right B, bottom A,
-/// left C). R and F are the placement keys here, not command slots, and Shift with them turns the other way: it doesn't
-/// queue anything. The Barracks goes on the map as the ghost was turned.
+/// `factions/gdo/structures/deployment_center.md > AwaitingPlacement`: the Barracks, an asymmetric footprint. R and F
+/// are the placement keys here, not command slots, and Shift with them turns the other way: it doesn't queue anything.
+/// The Barracks goes on the map as the ghost was turned.
 #[test]
 fn r_and_f_turn_the_barracks_ghost_and_its_side_letters() {
     use SideLetter::{A, B, C};

@@ -213,7 +213,7 @@ fn w_opens_the_expand_menu_nine_expansions_then_the_turret() {
     assert_eq!(tunnel_commands(&app), []);
 }
 
-/// A ghost preview of the expansion follows the cursor within the Tunnel Area, snapped to the grid
+/// The expansion's ghost stays within the Tunnel Area
 /// (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`), while the area shows
 /// (`factions/syndicate/tunnels.md > Tunnel Area display`). A Hideout can be placed under a standing Guard: the ghost
 /// is green over the Guard. East of the area the ghost stays at its edge, on the crystal patch: red, and a click there
@@ -289,10 +289,10 @@ fn an_expansion_the_bank_cant_pay_says_so() {
 }
 
 /// While the Tunnel builds a Hideout (`factions/syndicate/tunnel_menus.md > Expansions under construction`) it shows
-/// the progress (its InfoPanel's activity), its ExpandMenu's entries are greyed, as it can only perform one operation
-/// at a time, and its X is no longer greyed. The site offers only X Cancel Construction, and C Set Rally Point next to
-/// it, a Hideout being a building that will produce units; it shows its progress bar. The Tunnel's X cancels whatever
-/// operation it is running: the site goes, refunding 75% of its cost.
+/// the progress (its InfoPanel's activity), its ExpandMenu's entries are greyed (one operation at a time), and its X is
+/// no longer greyed. The site offers only X Cancel Construction, and C Set Rally Point next to it, a Hideout being a
+/// building that will produce units; it shows its progress bar. The Tunnel's X cancels the site: it goes, refunding 75%
+/// of its cost.
 #[test]
 fn the_tunnel_shows_its_operation_and_x_cancels_it() {
     use ButtonLook::{Common, Disabled};

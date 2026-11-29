@@ -1,12 +1,12 @@
 //! The Peacekeeper's Riot Shield in the command flow (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled
-//! ability)`): shield down and shield up are two unit types, the Peacekeeper and the Peacekeeper (Shielded), which form
-//! separate SelectionGroups. The Peacekeeper's button in R raises the shields, the Peacekeeper (Shielded)'s lowers them
-//! (R, a placeholder), each going to the ActiveGroup; the units switch type at the press, and their group with it. The
-//! Peacekeeper (Shielded)'s panel shows no Attack unless another selected group can attack; a right-click on an enemy
-//! has the shielded units follow it, and so does an Attack on it (where left them out), while the other units of the
-//! selection attack it. A shield that isn't down is drawn in front of its unit. The buttons' labels are short; the
-//! InfoPanel names the command under the pointer in full. The two types in a selection, and the groups the units change
-//! at the press: `groups`; a press as a target state, and the orders a unit takes while its shield turns: `target`.
+//! ability)`): the Peacekeeper and the Peacekeeper (Shielded) are two unit types, in separate SelectionGroups. The
+//! Peacekeeper's button in R raises the shields, the Peacekeeper (Shielded)'s lowers them (R, a placeholder), each
+//! going to the ActiveGroup; the units switch type at the press, and their group with it. The Peacekeeper (Shielded)'s
+//! panel shows no Attack unless another selected group can attack; a right-click on an enemy has the shielded units
+//! follow it, and so does an Attack on it (where left them out), while the other units of the selection attack it. A
+//! shield that isn't down is drawn in front of its unit. The buttons' labels are short; the InfoPanel names the command
+//! under the pointer in full. The two types in a selection, and the groups the units change at the press: `groups`; a
+//! press as a target state, and the orders a unit takes while its shield turns: `target`.
 
 mod groups;
 mod target;
@@ -217,7 +217,7 @@ fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
 }
 
 /// A right-click on an enemy unit while the shield is up makes the Peacekeeper follow that unit, not move to the
-/// clicked location, and the player must lower the shield before ordering an attack: the pointer previews a Move over
+/// clicked location; the pointer previews a Move over
 /// an enemy, and the Peacekeeper (Shielded)'s panel has no Attack.
 #[test]
 fn with_their_shields_up_peacekeepers_follow_the_enemy_they_are_sent_at() {

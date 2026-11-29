@@ -307,7 +307,7 @@ fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() 
 }
 
 /// KindMenu\[Plain\]'s Q trains a Militant of the Plain Recruit that went in first, paying 20 Space Crystals, the menu
-/// staying open so that Q can be pressed again (clicks stay in the menu so they can be repeated); the kind button's
+/// staying open so that Q can be pressed again; the kind button's
 /// count drops by the Recruits reserved. X cancels the last entry, its Recruit free again and its Space Crystals back.
 /// The Armory's A, Eject All, sends every free Recruit out (the sim's `crates/sim/tests/armory/eject.rs` keeps the
 /// reserved ones inside), greyed once none is left (`factions/cults/structures/armory.md >

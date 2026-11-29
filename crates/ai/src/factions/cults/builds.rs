@@ -2,18 +2,14 @@
 //! (`sites.rs`), built by the Recruits nearest it. Once its site has started, the next may be ordered.
 //!
 //! - **What it wants** ([`Cults::build`]), in order: a **Storage** once every seat of the field is taken and none is
-//!   under construction (`factions/cults/economy.md > Economy check`: Storages are added as they're needed, whenever
-//!   the
-//!   mining Recruits outnumber the room at the existing Storages); the **Armory** while it has none; a **Recruitment
-//!   Hall** while it has fewer than [`HALLS`]; the **Gunworks** once [`wants_gunworks`]. A rush's opening wants the
-//!   Armory alone (`super` module docs, The rush). A kind whose site isn't found
-//!   waits [`SITE_RETRY_TICKS`] before the next search, and the kinds after it go on meanwhile. The gate checks the
-//!   TechPrerequisites (`factions/cults/units/recruit.md > Constructs`): the Armory requires a Storage, the Gunworks
-//!   an Armory.
+//!   under construction (`factions/cults/economy.md > Economy check`); the **Armory** while it has none; a
+//!   **Recruitment Hall** while it has fewer than [`HALLS`]; the **Gunworks** once [`wants_gunworks`]. A rush's opening
+//!   wants the Armory alone (`super` module docs, The rush). A kind whose site isn't found waits [`SITE_RETRY_TICKS`]
+//!   before the next search, and the kinds after it go on meanwhile. The gate checks the TechPrerequisites
+//!   (`factions/cults/units/recruit.md > Constructs`): the Armory requires a Storage, the Gunworks an Armory.
 //! - **The order** (`factions/cults/economy.md > Cults Building Mechanics > Build Command`): one Build to its crew, the
 //!   [`STORAGE_BUILDERS`], [`ARMORY_BUILDERS`] or [`HALL_BUILDERS`] Recruits nearest the site that mine or wait, paid
-//!   as it is given (the building's cost is deducted when the order is given), each
-//!   seated builder's way back to its seat queued after it (Shift: every Recruit that took part
+//!   as it is given, each seated builder's way back to its seat queued after it (Shift: every Recruit that took part
 //!   stays on the field as an ordinary Recruit, free for new orders).
 //! - **Following each** ([`Cults::follow`]): done once its site is complete; lost if no Recruit holds the Build before
 //!   its site starts (the gate refunds it in full, `factions/cults/economy.md > Cults Building Mechanics > Group

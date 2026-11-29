@@ -1,9 +1,9 @@
 //! Weapon Conversion in the command flow (`factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`,
 //! `factions/colonists/units/weapon_conversion.md`): R, by hotkey or button, goes to the ActiveGroup alone, and flips
 //! its units' target form. Their type, and so their SelectionGroup, switches at the press, before the sim's next tick,
-//! also for a unit whose conversion waits for its shot; they join the other form's group, which becomes the
-//! ActiveGroup, so a second press reaches them all. R is never disabled. A unit is drawn in the form it is in, the
-//! weapon it has, until its conversion is over.
+//! also for a unit whose conversion waits for its shot; they join the other form's group, the ActiveGroup, which a
+//! second press reaches whole. R is never disabled. A unit is drawn in the form it is in, the weapon it has, until its
+//! conversion is over.
 
 use bevy::prelude::*;
 use sc_sim::conversion;
@@ -163,11 +163,10 @@ fn until(app: &mut App, wanted: fn(Option<AttackPhase>) -> bool) {
 /// R goes only to the ActiveGroup (`factions/colonists/units/weapon_conversion.md > Convert Command`). Two Sabres and a
 /// Rifle selected, the Sabres active (their group comes first), R is the Sabres' `Convert to Rifle Legionnaire`, a
 /// group command; its hotkey sends the two a Convert, an ability and no order. At the press, before the sim's tick, all
-/// three are one Rifle group, the ActiveGroup (the pressed units join the group of that form, which becomes the
-/// ActiveGroup: `factions/colonists/units/weapon_conversion.md > A toggle sets a target form`), whose R, `Convert to
-/// Sabre Legionnaire`, is common to the three; the sim has the two as Rifles from its next tick. They are drawn as the
-/// Sabres they are until their 4-frame conversion is over, and as Rifles from then. The button converts all three to
-/// Sabres, each drawn anew, and Shift with R queues nothing.
+/// three are one Rifle group, the ActiveGroup (`factions/colonists/units/weapon_conversion.md > A toggle sets a target
+/// form`), whose R, `Convert to Sabre Legionnaire`, is common to the three; the sim has the two as Rifles from its next
+/// tick. They are drawn as the Sabres they are until their 4-frame conversion is over, and as Rifles from then. The
+/// button converts all three to Sabres, each drawn anew, and Shift with R queues nothing.
 #[test]
 fn r_converts_the_active_group_and_the_other_forms_group_becomes_active() {
     let mut app = legion_game();

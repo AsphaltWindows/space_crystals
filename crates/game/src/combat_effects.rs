@@ -29,8 +29,7 @@
 //! the drawing code here is where a path crosses the viewer's Visible tiles ([`visible_spans`]) and how long each
 //! effect lasts:
 //! - **A shot** shows only along the parts of its path over tiles Visible to the player ([`visible_spans`],
-//!   [`shot_spans`]; `core/vision.md > Attacks from outside vision`), with no exception: every shot, whoever fires it
-//!   and at whatever, is drawn only over the player's Visible tiles. The attacker itself is the sim's to reveal
+//!   [`shot_spans`]; `core/vision.md > Attacks from outside vision`). The attacker itself is the sim's to reveal
 //!   (`sc_sim::vision::reveal`): revealed, it shows like any object the player sees, and its shots still come out of
 //!   the fog edge.
 //! - **A death marker** only on a Visible tile or for one of the player's own objects, and **an HP bar** only over an
@@ -233,7 +232,7 @@ fn shows(sim: &Sim, tick: Tick, ticks: u32) -> bool {
 /// aircraft's ammo pips alike: shown with its HP bar, ammo short of its maximum not counting as damage. An
 /// illusion, which has no energy of its own, shows its parent's, live, to every player who sees it
 /// (`sc_sim::Sim::energy_shown`), as a Disciple's bar would. A unit's tank bars alike, as the energy
-/// bar: shown with its HP bar, to every player who sees the unit, a tank short of full not counting as damage.
+/// bar, a tank short of full not counting as damage.
 /// A Supply Chopper's Supplies alike, while it carries some.
 /// A carrier's passenger pips alike, shown with its HP bar, but to its owner alone, and to everyone while the
 /// fog doesn't apply (Placeholder, not in the design: who sees who is aboard).

@@ -2,9 +2,9 @@
 //! last letters with its P (its `SR` is the Shrine's), drawn in flight as every air unit is
 //! (`crate::object_render::flight`). Its bomb is drawn falling as the grenade flies ([`ShotStyle::Grenade`]: an
 //! explosive projectile with its blast where it lands), a placeholder. Its panel isn't given: the BasicCombatUnit
-//! template (`systems/controls/interface.md > BasicCombatUnitInterfaceState`), which gives it Attack Ground, as every
-//! attack that can miss. The Aerospace Assembly doesn't build it yet and its single payload isn't in: it is the debug
-//! spawn's alone, and the Tunnel's EjectMenu shows its tile, greyed with a count of 0.
+//! template (`systems/controls/interface.md > BasicCombatUnitInterfaceState`), which gives it Attack Ground. The
+//! Aerospace Assembly doesn't build it yet and its single payload isn't in: it is the debug spawn's alone, and the
+//! Tunnel's EjectMenu shows its tile, greyed with a count of 0.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

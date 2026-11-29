@@ -1,5 +1,5 @@
 //! `--ai <player>[:<profile>][,<player>[:<profile>]...]`: the players computers play (`core/game_rules.md > Computer
-//! players (playtest tool)`: they are started from the command line, taking any player's slot; `crate::ai_players`).
+//! players (playtest tool)`; `crate::ai_players`).
 
 #[cfg(test)]
 mod tests;

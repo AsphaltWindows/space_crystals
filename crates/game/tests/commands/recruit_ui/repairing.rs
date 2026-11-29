@@ -43,11 +43,10 @@ fn a_right_click_on_a_damaged_storage_repairs_it() {
     assert_eq!(pointer_over(&mut app, storage_at()), Some(PointerDisplay::Move));
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution`: a damaged own building that the selection may enter is
-/// entered: Repair, unless the building can be entered by the selection: then Enter wins [...]. Repair those with D:
-/// Repair. Over player 1's Armory at half its 300 HP, the Recruits' pointer is Enter, and a right-click sends them in;
-/// D awaits a target, the pointer is Repair over the Armory, and a click on it gives the four a Repair of it, the panel
-/// back in DefaultState.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`: Enter wins over Repair for a damaged own building the
+/// selection may enter [...]. Repair those with D: Repair. Over player 1's Armory at half its 300 HP, the Recruits'
+/// pointer is Enter, and a right-click sends them in; D awaits a target, the pointer is Repair over the Armory, and a
+/// click on it gives the four a Repair of it, the panel back in DefaultState.
 #[test]
 fn a_right_click_enters_a_damaged_armory_and_d_repairs_it() {
     let mut app = recruit_game(100);

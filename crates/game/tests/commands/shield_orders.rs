@@ -1,7 +1,7 @@
 //! What a raised Riot Shield does to the orders a Peacekeeper takes (`factions/gdo/units/peacekeeper.md > Riot
 //! Shield`): a right-click on an enemy has it follow a unit or move to a structure instead of attacking while the
 //! others of the selection attack; so does an explicit Attack on an object, which goes to every selected unit (those
-//! that can't attack move to it (as a Move on that object); left it out, on its orders); an AttackMove takes it along,
+//! that can't attack follow it; left it out, on its orders); an AttackMove takes it along,
 //! walking on without firing. A Peacekeeper with its shield up is a Peacekeeper (Shielded), whose panel shows no A when
 //! no selected unit can attack. Guards stand in for the design's Rocketmen and tanks, which M1 doesn't have.
 

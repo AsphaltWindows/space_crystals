@@ -26,14 +26,14 @@ ticks spent in it. Hashed and serialized like all state.
   (`Shooter::turn_left`). Both turn through `math::turn_toward`. It matters in the tick a unit that moved comes into
   range and begins to aim. The record is transient: 5d writes it afresh and 5e of the same tick reads it, so it is
   neither hashed nor saved; it follows from the state the tick began with and the tick's inputs.
-- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **edge to edge**, the gap
-  between the attacker's shape and the target's. `Shape::of(object)` is a unit's Silhouette or a tile-based object's
-  footprint; `Shape::gap` measures between two, `Shape::distance_to` to a point (ground-location targets). A Silhouette
-  that isn't square turns with its unit's facing (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`),
-  and the gap is then the least distance from a corner of one shape to the other; square ones stay axis-aligned. Range
-  and proximity changed in `shape.rs` alone. `combat::reaches(attrs, attacker shape, elevation, target shape,
-  elevation)` is the one range check: within Range and beyond MinRange, both inclusive, with the ElevationModifier.
-  `can_attack_now(map, vision, attacker, target)` adds the rest for two objects: destructible, seen, an allowed domain.
+- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **edge to edge**.
+  `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::gap` measures between two,
+  `Shape::distance_to` to a point (ground-location targets). A Silhouette that isn't square turns with its unit's facing
+  (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), and the gap is then the least distance from a
+  corner of one shape to the other; square ones stay axis-aligned. Range and proximity changed in `shape.rs` alone.
+  `combat::reaches(attrs, attacker shape, elevation, target shape, elevation)` is the one range check: within Range and
+  beyond MinRange, both inclusive, with the ElevationModifier. `can_attack_now(map, vision, attacker, target)` adds the
+  rest for two objects: destructible, seen, an allowed domain.
 - **Vision** (`systems/combat.md > ValidTarget` 2): a sequence starts, and an aim goes on, only while the attacker's
   owner sees the target (`PlayerVision::sees_object_box`: the fog delay and a reveal count), by the vision 5f left
   at the end of the tick before. What a unit does about a target out of range or out of sight is its behaviour's; a
@@ -128,11 +128,10 @@ ticks spent in it. Hashed and serialized like all state.
   (`AbilityDef::cooldown`, seconds) starts its caster's `Object::cooldown` as it is cast, a `Progress` of its frames,
   which the economy phase advances by the owner's Power ratio, the cast's tick the first, and drops once done
   (`cooldown::step`): a station that scans in tick `t` at full Power is refused through `t + 959`
-  (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 102 s (`"Everything a
-  consumer does is slowed"`). It is not kept as a fixed tick, which the ratio couldn't slow. Hashed
-  (tag 10) and saved only while set. Each station has its own: Ungroupable, each press goes to one. Tests:
-  `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`, `power.rs`, `saves.rs`), `vision/scans.rs`'s unit
-  test and the golden `gdo_defense`.
+  (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 102 s. It is not kept as
+  a fixed tick, which the ratio couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own:
+  Ungroupable, each press goes to one. Tests: `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`,
+  `power.rs`, `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
 - **Powered weapons** (`combat/power.rs`): a structure that consumes Power and
   attacks, the Missile Turret, runs its whole attack cycle (Aim, Firing, Cooldown, Reload) at its owner's Power ratio.
   Each tick it banks the ratio (`AttackState::power_carry`, in `RATIO_ONE`s), and its phases take a tick only once a
@@ -152,11 +151,11 @@ ticks spent in it. Hashed and serialized like all state.
   model > Type and form*). The gate drops the units without another form (`Reject::LacksAbility` when none has one) and
   takes every other, whatever it is doing: a press is never refused. `Object::conversion` holds the form the unit has
   (`Conversion::form`, whose weapon it fights with, `combat::weapon`) and the frames left of the conversion under way.
-  **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's weapon
-  (`conversion::waits_to_convert`, *Changes that wait for an attack* below), and its conversion begins in the first
-  Modes step after its Cooldown's last tick; so one R converts a whole group in a fight, the mid-swing units 1 to 4
-  frames later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A
-  toggle sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form
+  **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's
+  weapon (`conversion::waits_to_convert`, *Changes that wait for an attack* below), and its conversion begins in the
+  first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 4 frames
+  later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A toggle
+  sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form
   (`conversion::retarget`); one converting finishes, then converts back (8 frames for the round trip); one converted
   converts back. A conversion cancels an Aim or a Reload, keeping the target (the new weapon starts ready), and lasts
   `CONVERT_TICKS`, 4 frames: the unit holds still and doesn't turn (`may_move`, `may_turn`; its behaviours see it can't
@@ -179,20 +178,20 @@ ticks spent in it. Hashed and serialized like all state.
   removals alike. It emits `Removed` and clears every reference to the removed: a current order naming one completes,
   queued ones are dropped, a move towards one ends `TargetLost`, an attack on one stops (an aim is cancelled, a shot
   being fired hits nothing). An order outlives its target by one rule (`Order::outlives_target`): an Attack, a Move to
-  an object or a Gather on an object its holder's owner still remembers goes on to the last-known position (`"nothing
-  about the real state leaks"`), and a Gather whose patch leaves heads for where the patch was (`Gather::spot`, see
-  *Behaviours > Gathering*); the next tick's snapshot sees such a target Remembered until its place is seen, and Gone
-  then (`sim/removal.rs::forget_seen_gone` ends what names it). `testing::dangling_references` checks that nothing else
-  names a removed object. A Tunnel taken, whatever took it, leaves its expansions neutral, destroys its unfinished ones
-  and strands the network units no remaining Tunnel lets out, once everything of the call has gone (`Sim::lost_tunnels`
-  before; `Sim::lose_tunnels` after; *Object model > Losing Tunnels*). The units inside a building that holds units come
-  out alive inside its former footprint in the same way (`Sim::evacuations` first; before the refunds; `Sim::evacuate`
-  once the building and every reference to it are gone; *Object model > Buildings that hold units*).
-- **Riot Shield** (`riot_shield.rs`; `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): shield down
-  and shield up are two unit types, `Peacekeeper` and `PeacekeeperShielded`, which carry the same `RiotShieldDef`,
-  naming both; the Barracks trains the first, and the Unit Control, a sum over the objects, is the same.
-  `Object::riot_shield` (`RiotShield { up }`) is how many ticks of the toggle time the shield is up
-  (`RiotShieldDef::toggle_ticks`, 6); the type says which way it goes (*Object model
+  an object or a Gather on an object its holder's owner still remembers goes on to the last-known position, and a Gather
+  whose patch leaves heads for where the patch was (`Gather::spot`, see *Behaviours > Gathering*); the next tick's
+  snapshot sees such a target Remembered until its place is seen, and Gone then (`sim/removal.rs::forget_seen_gone` ends
+  what names it). `testing::dangling_references` checks that nothing else names a removed object. A Tunnel taken,
+  whatever took it, leaves its expansions neutral, destroys its unfinished ones and strands the network units no
+  remaining Tunnel lets out, once everything of the call has gone (`Sim::lost_tunnels` before; `Sim::lose_tunnels`
+  after; *Object model > Losing Tunnels*). The units inside a building that holds units come out alive inside its former
+  footprint in the same way (`Sim::evacuations` first; before the refunds; `Sim::evacuate` once the building and every
+  reference to it are gone; *Object model > Buildings that hold units*).
+- **Riot Shield** (`riot_shield.rs`; `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): its two
+  states are the unit types `Peacekeeper` and `PeacekeeperShielded`, which carry the same `RiotShieldDef`, naming both;
+  the Barracks trains the first, and the Unit Control, a sum over the objects, is the same. `Object::riot_shield`
+  (`RiotShield { up }`) is how many ticks of the toggle time the shield is up (`RiotShieldDef::toggle_ticks`, 6); the
+  type says which way it goes (*Object model
   > Type and form*), and `riot_shield::mode` tells it as the design does (`ShieldMode`: Lowered, Deferred, Raising,
   Raised, Lowering). `Command::Ability` switches the type at the press, a raise that waits for a shot included
   (`Sim::change_kind` from `sim/modes.rs`: the orders; the move; the HP and the whole attack kept), and the Modes step
@@ -225,7 +224,7 @@ ticks spent in it. Hashed and serialized like all state.
   `projectiles::forget`; a homing one's flight, *HeadDisjointed and Target Lock* below), its start, the locked
   point, its arrival tick (`flight_ticks`: the distance over the attack's ProjectileSpeed, rounded up: 32 ticks for 4
   GU at 8 su per tick), and the attack's Damage, AoE radius and TargetDomain, copied at launch (the
-  TargetDomain its blast hits, `area::blast_domain`, the Rocketman's the domain of what it was fired at). The unit goes
+  TargetDomain its blast hits, `area::blast_domain`, the Rocketman's that of its target). The unit goes
   on into Cooldown and Reloading, its base free from the launch (`base_is_free`). In 5e, after every attacker has acted,
   the due projectiles land in launch order (`projectiles::land`), whether their shooter lives or not: each a
   `SimEvent::Blast` and its area's hits, put on the tick's list before the single-target hits. The store is serialized
@@ -281,17 +280,16 @@ ticks spent in it. Hashed and serialized like all state.
   `Elevation::of_object`), so a structure runs the units' phases and deals their damage, with no turn rate (it fires in
   any direction: `turn_left` infinite, it faces its target as a turret does) and no orders. In 5e, before its sequence,
   a complete structure (`Object::is_operational`: a site holds its fire, and is no threat) **picks its own target**
-  (`structures::pick`; `factions/syndicate/structures/laser_turret.md > Targeting`: `"targets like a unit holding
-  position: BaseAutoTargeting within Range...; then the closest... It` `**keeps its target** while the target stays
-  valid and in range"`): an enemy's ValidTarget within Range, threatening targets first (`TargetView::threat`;
-  `combat::threat`: an attack that can target the ground; a manned Garrison's occupants'), then the smallest gap, then
-  the lowest id; none while auto-targeting is off. Its `facing` snaps to what it fires at (`structures::face`), for the
-  client's barrel only. Its `AttackState` comes with its kind (`sim/kinds.rs`, `Capabilities`), so hashed and saved as a
-  unit's; the goldens, which have no such structure, are as they were. **A pop-up fires only while raised**
-  (`popup::may_fire`; no fire while the turret rises or retracts): lowered, rising and retracting it picks and faces
-  its target as ever and starts no sequence (an aim is cancelled, a reload runs on); **and only while active**, inside
-  its Tunnel's area: an inactive one, a neutral one among them, stays down and never fires. Its armour is
-  `Object::armor()`, the underground one while fully lowered (*Object model > The pop-up form*).
+  (`structures::pick`; `factions/syndicate/structures/laser_turret.md > Targeting`): an enemy's ValidTarget within
+  Range, threatening targets first (`TargetView::threat`; `combat::threat`: an attack that can target the ground; a
+  manned Garrison's occupants'), then the smallest gap, then the lowest id; none while auto-targeting is off. Its
+  `facing` snaps to what it fires at (`structures::face`), for the client's barrel only. Its `AttackState` comes with
+  its kind (`sim/kinds.rs`, `Capabilities`), so hashed and saved as a unit's; the goldens, which have no such structure,
+  are as they were. **A pop-up fires only while raised** (`popup::may_fire`; no fire while the turret rises or
+  retracts): lowered, rising and retracting it picks and faces its target as ever and starts no sequence (an aim is
+  cancelled, a reload runs on); **and only while active**, inside its Tunnel's area: an inactive one, a neutral one
+  among them, stays down and never fires. Its armour is `Object::armor()`, the underground one while fully lowered
+  (*Object model > The pop-up form*).
 - **Units' turrets** (`combat/turret.rs`; `orders/turret.rs`; `systems/combat.md > TurretSource`;
   `systems/controls/commands.md > TurretCommandState`): a unit whose type has TurretAttributes (`UnitDef::turret`)
   attacks from its turret (`turret::Source`). **`AttackState::turret: Option<TurretState { facing, locked }>`**: its
@@ -300,47 +298,46 @@ ticks spent in it. Hashed and serialized like all state.
   state without one, the goldens', is as it was. `AttackState::target` stays what the base's behaviour engages; the
   turret's sequence runs at `locked` (`Shooter::aimed`). **In 5e**, before the phases (`turret::step`): a lock its
   attack can't target at all is let go, then the turret turns toward an Attack Ground's location or its LockedTarget,
-  the latter only while its owner sees it (`"A` `turret turns only toward a lock its owner sees"`), by its TurnRate, a
-  full circle (`turret::full_turn`, within `Combat::facing_tolerance` of 360°) the shorter way, a limited arc only
-  within it, to its edge toward a point outside; not when the tick starts in Firing or Cooldown (their
-  TurretSourceActions are None). A sequence starts at a seen lock in range and in the arc (`turret::in_arc`, bounds
-  included), Aiming lasts until the turret faces it too and is cancelled when it leaves the arc, and an Attack Ground's
-  location takes the same arc. The base turns only in 5d: `base_is_free` holds throughout. **A hull that aims too**
-  (`turret::aims_by_hull`: a turret on a base that turns in place, the Hand of Heaven's TrackedVehicle, whose launcher
-  turns 20° in all; `factions/cults/units/hand_of_heaven.md`): its behaviour stops it in range wherever its target is
-  (`Unit::takes_aim` in `close_in` and the Attack Ground) rather than approach, which heads where its path does and at a
-  building's corner kept the target's centre out of the arc all the way in; while the target is outside the arc, it asks
-  5d to turn its hull toward it (`Unit::aim_hull`: `Mover::turn_to`, taken in the same tick, so neither saved nor
-  hashed). 5d turns a unit at rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as
-  far as its Silhouette stays free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward
-  the target, out of the contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way;
-  the spin crushes as any spin in place does. One whose turn the tiles cut where it stands and wherever that creep would
-  take it can't aim from where it stands, and repositions (*Behaviours*; `orders/aim.rs`). Only what its base engages
-  turns its hull: a lock its turret keeps on its own (on Hold, on a Move) turns none. **A base that can't turn in place
-  with a narrow turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the
-  Assault Bike's 40°, the Raptor's 60°) stops for a target in range only where the target will still be in its arc at
-  rest (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is, since
-  a unit that is stopping may not also turn); until then `close_in` keeps driving it toward the target, turning. Stopping as soon
-  as the target came into its arc, it coasted on straight, the target slipped out again, and it ended beside the target
-  and gave the Attack up. A target inside a circle it turns on, or less than a grid unit beyond its rim, it reached only
-  in contact, where it gave up or fired from within its own round's blast (the design question's readings): now it can't
-  aim from where it stands, and repositions first, straight on (a vehicle backs up only on the Reverse order) until the
-  target lies beyond by the margin and its weapon's MinRange, from where it comes round to rest beyond that
-  (*Behaviours*). An Attack Ground's location takes the same rules (under the literal rule the Bike circled a location
-  in range far out of its arc for good, halting once a lap), and the Bike's mortar has a MinRange of a grid unit, so
-  that it never fires from within its own round's blast. **In 5a**, right after the base's behaviour, the turret's own
-  (`orders/turret.rs::run`): it keeps a lock its base engages; any other it keeps only while it could fire at it from
-  where it stands (`fireable`: seen; a valid domain; Range and MinRange; the arc; `systems/controls/commands.md >
-  TurretCommandState > When a lock ends`), else lets it go; with nothing locked it scans (`World::turret_pick`:
-  `World::pick` with `Scan::Weapon` and the arc as `admit`, a Move's tick included) and locks the best. The rotation a
-  scan measures, the base's (`BaseAutoTargeting`) and the turret's alike, is from the turret's facing
-  (`Unit::aim_facing`). **Who sets the lock**: `close_in` once the target is in range and in the arc (out of the arc the
-  approach goes on, the move turning the base; a hull that aims too, in range wherever the target is), the idle and the
-  AttackMove acquisitions; a Hold's base engages nothing and leaves it to the turret's scan; a Stop clears it
-  (`orders::run::start`: Stop clears the lock), and the turret scans in the same tick; every other order leaves
-  it (`"When the base behavior does not specify a target,` `the turret retains its previous TurretCommandState"`: a Move
-  keeps a lock from an Attack, a friendly one too); the removal path clears it (`AttackState::forget`); a kind change
-  keeps it only for a type with a turret (`sim/kinds.rs`). **Not shared with the Laser Turret** (*Structures that
+  the latter only while its owner sees it, by its TurnRate, a full circle (`turret::full_turn`, within
+  `Combat::facing_tolerance` of 360°) the shorter way, a limited arc only within it, to its edge toward a point outside;
+  not when the tick starts in Firing or Cooldown (their TurretSourceActions are None). A sequence starts at a seen lock
+  in range and in the arc (`turret::in_arc`, bounds included), Aiming lasts until the turret faces it too and is
+  cancelled when it leaves the arc, and an Attack Ground's location takes the same arc. The base turns only in 5d:
+  `base_is_free` holds throughout. **A hull that aims too** (`turret::aims_by_hull`: a turret on a base that turns in
+  place, the Hand of Heaven's TrackedVehicle, whose launcher turns 20° in all;
+  `factions/cults/units/hand_of_heaven.md`): its behaviour stops it in range wherever its target is (`Unit::takes_aim`
+  in `close_in` and the Attack Ground) rather than approach, which heads where its path does and at a building's corner
+  kept the target's centre out of the arc all the way in; while the target is outside the arc, it asks 5d to turn its
+  hull toward it (`Unit::aim_hull`: `Mover::turn_to`, taken in the same tick, so neither saved nor hashed). 5d turns a
+  unit at rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette
+  stays free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the target, out of
+  the contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way; the spin crushes as
+  any spin in place does. One whose turn the tiles cut where it stands and wherever that creep would take it can't aim
+  from where it stands, and repositions (*Behaviours*; `orders/aim.rs`). Only what its base engages turns its hull: a
+  lock its turret keeps on its own (on Hold, on a Move) turns none. **A base that can't turn in place with a narrow
+  turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the Assault Bike's 40°,
+  the Raptor's 60°) stops for a target in range only where the target will still be in its arc at rest
+  (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is, since a
+  unit that is stopping may not also turn); until then `close_in` keeps driving it toward the target, turning. Stopping
+  as soon as the target came into its arc, it coasted on straight, the target slipped out again, and it ended beside the
+  target and gave the Attack up. A target inside a circle it turns on, or less than a grid unit beyond its rim, it
+  reached only in contact, where it gave up or fired from within its own round's blast (the design question's readings):
+  now it can't aim from where it stands, and repositions first, straight on (a vehicle backs up only on the Reverse
+  order) until the target lies beyond by the margin and its weapon's MinRange, from where it comes round to rest beyond
+  that (*Behaviours*). An Attack Ground's location takes the same rules (under the literal rule the Bike circled a
+  location in range far out of its arc for good, halting once a lap), and the Bike's mortar has a MinRange of a grid
+  unit, so that it never fires from within its own round's blast. **In 5a**, right after the base's behaviour, the
+  turret's own (`orders/turret.rs::run`): it keeps a lock its base engages; any other it keeps only while it could fire
+  at it from where it stands (`fireable`: seen; a valid domain; Range and MinRange; the arc;
+  `systems/controls/commands.md > TurretCommandState > When a lock ends`), else lets it go; with nothing locked it scans
+  (`World::turret_pick`: `World::pick` with `Scan::Weapon` and the arc as `admit`, a Move's tick included) and locks the
+  best. The rotation a scan measures, the base's (`BaseAutoTargeting`) and the turret's alike, is from the turret's
+  facing (`Unit::aim_facing`). **Who sets the lock**: `close_in` once the target is in range and in the arc (out of the
+  arc the approach goes on, the move turning the base; a hull that aims too, in range wherever the target is), the idle
+  and the AttackMove acquisitions; a Hold's base engages nothing and leaves it to the turret's scan; a Stop clears it
+  (`orders::run::start`: Stop clears the lock), and the turret scans in the same tick; every other order leaves it (a
+  Move keeps a lock from an Attack, a friendly one too); the removal path clears it (`AttackState::forget`); a kind
+  change keeps it only for a type with a turret (`sim/kinds.rs`). **Not shared with the Laser Turret** (*Structures that
   attack*), which has no arc and no turn rate, snaps its facing and picks by the gap in 5e: its code and its golden
   (`cults_vs_syndicate`) are as they were. Tests on test turret units (`combat/turret/testing.rs`: the Guard on a Mech's
   base, a 90°, 45° or 360° turret, a fixed gun), in `combat/turret/tests.rs` and `orders/turret/tests.rs`; the ignored
@@ -351,34 +348,31 @@ ticks spent in it. Hashed and serialized like all state.
   design: Disciples and illusions don't fire from inside, so the Disciple, which has no weapon, has no stand-in either,
   and a Garrison holding only Disciples and illusions fires nothing and is no threat), the Militant and the Gunner their
   own (`combat::weapon`) with **+1 grid unit of Range** (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon`
-  returns the attack as fired, owned, so the stand-in's is the Militant's def as it is: `"Augmentations don't change the
-  borrowed attack"`). In 5e, after every object's own attack (`occupants::firing`, then `occupants::step`, a Garrison in
-  operation from before the tick, its units by `(building, since, id)`), each unit inside runs its own `AttackState` (it
-  keeps the one it had; one whose type has none would have one made for it, none since the design) with a
-  **`Shooter::occupant`**: the Garrison's footprint, elevation, owner and vision, firing any way as a structure does,
-  its id the unit's (its hits and events name the unit). Its target is **picked as a structure's** (`structures::pick`,
-  the design's rule reused: kept while valid and in range, threatening first, then the smallest gap, then the id; none
-  while auto-targeting is off), so each picks its own. Range and MinRange are measured from the footprint, as a
-  structure's are (`targeting::reaches` on its shape), so a Gunner's MinRange of 2 counts from the edge. **Its shots
-  leave from the footprint's edge nearest the target** (`Shooter::muzzle`: the target's point clamped into the
-  footprint; a unit's or a structure's own is its centre): `SimEvent::Attacked::from`, `Missed::from`, a projectile's
-  start and the side directional armour is hit from. A hit's reveal (`vision.reveal`) names the Garrison
-  (`occupants::building_of`), which the victim then sees. **No spells from inside**: only the attack runs. **It is a
-  threat while manned** (`"enemies' target scans treat the Garrison as a threatening target while any occupant could`
-  `attack the scanner's domain"`; `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority`
-  1; the Militant stand-in included; `"An empty Garrison; or one with no weapon that can reach the scanner's` `domain;
-  is not a threat"`): **`combat::Threats::of(objects, held)`**, one pass over the held units as each snapshot is taken,
-  gives each building in operation whose units inside have an attack there the TargetDomain all of theirs cover
-  (`occupants::domain_inside`: `occupants::weapon`'s, as they fire; Ground with Air makes Universal, which no building's
-  units can mix today), and both snapshots add it to the building's own threat (`World::with_occupants` in 5a,
-  `Targets::with_occupants` in 5e), so a scan still reads one `threat` a target (tests:
-  `combat/occupants/tests/threat.rs`, the design's Verification among them, and `combat/structures/tests.rs`). Leaving
-  clears the unit's attack (`Sim::put_on_map`, a made one gone). Tests: `combat/occupants/tests.rs` (the weapons, the
-  muzzle) and `tests/garrison/fire.rs`, `tests/garrison/protection.rs` (`"A Garrison with 4 Militants fires at range
-  5"`: 4.9 grid units off the footprint hit, 5.1 never; the stand-in at 4 with an augmented Recruit's blow unchanged;
-  the Gunner's band from the edge; no fire while empty; the design's Verification, Disciples inside firing nothing and a
-  Recruit with them the Militant's attack, illusions nothing, `tests/mirage/garrison.rs`; each its own target; no damage
-  inside, a Grenadier's blasts on the footprint included).
+  returns the attack as fired, owned, so the stand-in's is the Militant's def as it is). In 5e, after every object's own
+  attack (`occupants::firing`, then `occupants::step`, a Garrison in operation from before the tick, its units by
+  `(building, since, id)`), each unit inside runs its own `AttackState` (it keeps the one it had; one whose type has
+  none would have one made for it, none since the design) with a **`Shooter::occupant`**: the Garrison's footprint,
+  elevation, owner and vision, firing any way as a structure does, its id the unit's (its hits and events name the
+  unit). Its target is **picked as a structure's** (`structures::pick`, the design's rule reused: kept while valid and
+  in range, threatening first, then the smallest gap, then the id; none while auto-targeting is off), so each picks its
+  own. Range and MinRange are measured from the footprint, as a structure's are (`targeting::reaches` on its shape), so
+  a Gunner's MinRange of 2 counts from the edge. **Its shots leave from the footprint's edge nearest the target**
+  (`Shooter::muzzle`: the target's point clamped into the footprint; a unit's or a structure's own is its centre):
+  `SimEvent::Attacked::from`, `Missed::from`, a projectile's start and the side directional armour is hit from. A hit's
+  reveal (`vision.reveal`) names the Garrison (`occupants::building_of`), which the victim then sees. **No spells from
+  inside**: only the attack runs. **It is a threat while manned** (`systems/controls/behaviors.md >
+  TurretAutonomousScanning > Target Selection Priority` 1; the Militant stand-in included):
+  **`combat::Threats::of(objects, held)`**, one pass over the held units as each snapshot is taken, gives each building
+  in operation whose units inside have an attack there the TargetDomain all of theirs cover (`occupants::domain_inside`:
+  `occupants::weapon`'s, as they fire; Ground with Air makes Universal, which no building's units can mix today), and
+  both snapshots add it to the building's own threat (`World::with_occupants` in 5a, `Targets::with_occupants` in 5e),
+  so a scan still reads one `threat` a target (tests: `combat/occupants/tests/threat.rs`, the design's Verification
+  among them, and `combat/structures/tests.rs`). Leaving clears the unit's attack (`Sim::put_on_map`, a made one gone).
+  Tests: `combat/occupants/tests.rs` (the weapons, the muzzle) and `tests/garrison/fire.rs`,
+  `tests/garrison/protection.rs` (range 5: 4.9 grid units off the footprint hit, 5.1 never; the stand-in at 4 with an
+  augmented Recruit's blow unchanged; the Gunner's band from the edge; no fire while empty; the design's Verification,
+  Disciples inside firing nothing and a Recruit with them the Militant's attack, illusions nothing,
+  `tests/mirage/garrison.rs`; each its own target; no damage inside, a Grenadier's blasts on the footprint included).
   - **Measured** (`tests/garrisons_perf.rs`, ignored, release): ten full Garrisons, forty inside, under ten waves of
     30 Peacekeepers walking down the lane between their rows (all 300 killed, 5430 shots from inside): a mean of
     0.064 ms and a p99 of 0.12 ms a whole tick, the combat phase's 0.018 ms (0.007 ms and 0.003 ms with nothing in
@@ -395,31 +389,30 @@ ticks spent in it. Hashed and serialized like all state.
   `ShroudEnded`). **`Sim::clouds`** (`shroud::Clouds`) keeps the clouds: each a connected component of the channelling
   units' circles (touching or overlapping), with its buffer and its timer, updated at the end of 5a and again at the end
   of the tick (*Tick pipeline*). **A channel's circle lingers**: a channel that ends, for any reason, its unit's death
-  included, leaves its circle where it was for `Spells::linger` ticks, 24 (`"the cloud **stays for 1.5 s (24 frames,
-  placeholder)** and keeps absorbing as usual"`; a Placeholder), a member of its cloud as any other
-  (`shroud::Member::until`, the tick it vanishes in, hashed under a sub-tag of its own only while set), which joins,
-  splits, absorbs and releases as any; a channel whose circle moves under it (a debug teleport, new rules) goes on, its
-  old circle replaced, not lingering. A cloud whose members change (a circle's vanishing, a split, a join, a new channel
-  joining it) releases its buffer over its own circles as they were, and the clouds that follow start empty. In 5e,
-  while there is a cloud, **`damage::absorb`** takes off the tick's list each hit on an object whose centre is under a
-  cloud, by an anti-ground attack (`hits_domain(Ground)`: ground and underground targets; an air unit's hits stay, a
+  included, leaves its circle where it was for `Spells::linger` ticks, 24 (a Placeholder), a member of its cloud as any
+  other (`shroud::Member::until`, the tick it vanishes in, hashed under a sub-tag of its own only while set), which
+  joins, splits, absorbs and releases as any; a channel whose circle moves under it (a debug teleport, new rules) goes
+  on, its old circle replaced, not lingering. A cloud whose members change (a circle's vanishing, a split, a join, a new
+  channel joining it) releases its buffer over its own circles as they were, and the clouds that follow start empty. In
+  5e, while there is a cloud, **`damage::absorb`** takes off the tick's list each hit on an object whose centre is under
+  a cloud, by an anti-ground attack (`hits_domain(Ground)`: ground and underground targets; an air unit's hits stay, a
   case to test), whose attack doesn't leave from under the same cloud (`damage::Origins`, where each attack left, kept
   only while there is a cloud; Placeholder: a projectile's launch point, judged as it lands), into the cloud's buffer at
   its raw damage; the first starts the 8-tick timer (`tuning::spells::Spells::release_delay`). An absorbed hit still
-  reveals its attacker to the owner of the object it was aimed at, as if it had landed (whether a direct shot, a
-  projectile or an area hit). Then **`damage::release`** turns each buffer due into one area hit:
-  `SimEvent::ShroudReleased`, which every player is told of, then a `Hit` for each object under the cloud by its overlap
-  share of the cloud's area (counted on a lattice, `shroud::lattice`), under the AoE rules (`area::share`) but without
-  directional armour; the share over empty cloud is lost, and a release reveals no one (`"The cloud's later release
-  reveals nobody"`; its attacker is the cloud's first member). Hashed under tag 3 of `Sim::state_hash` and saved only
-  while there is a cloud or a buffer waiting, so that a game without Shroud hashes as before; C1 (*Movement and
-  collision > Invariants*) holds the clouds to the channels. Without a cloud none of it runs. Tests: `tests/shroud/`
-  (absorption, the clouds, the channel, the linger after a Stop and after a death, the design's Verification step 8,
-  their state through splits and joins, a replay and a save, and what an absorbed hit and a release reveal) and the
-  golden `cults_shroud` (*Replays and golden hashes*; linger moved it, and only it: with `Spells::linger` at 0 it gives
-  its old hashes); a 3x3 building wholly under a circle, which no Disciple can stand in, is a unit test's
-  (`combat/damage/tests.rs`). The client draws the clouds (`shroud_view`, *Client architecture > Visuals*), a lingering
-  circle as any, the channelling stance (`shroud_view::stance`), and puts the spell in the Disciple's R.
+  reveals its attacker to the target's owner, as if it had landed (whether a direct shot, a projectile or an area hit).
+  Then **`damage::release`** turns each buffer due into one area hit: `SimEvent::ShroudReleased`, which every player is
+  told of, then a `Hit` for each object under the cloud by its overlap share of the cloud's area (counted on a lattice,
+  `shroud::lattice`), under the AoE rules (`area::share`) but without directional armour; the share over empty cloud is
+  lost, and a release reveals no one (its attacker is the cloud's first member). Hashed under tag 3 of `Sim::state_hash`
+  and saved only while there is a cloud or a buffer waiting, so that a game without Shroud hashes as before; C1
+  (*Movement and collision > Invariants*) holds the clouds to the channels. Without a cloud none of it runs. Tests:
+  `tests/shroud/` (absorption, the clouds, the channel, the linger after a Stop and after a death, the design's
+  Verification step 8, their state through splits and joins, a replay and a save, and what an absorbed hit and a release
+  reveal) and the golden `cults_shroud` (*Replays and golden hashes*; linger moved it, and only it: with
+  `Spells::linger` at 0 it gives its old hashes); a 3x3 building wholly under a circle, which no Disciple can stand in,
+  is a unit test's (`combat/damage/tests.rs`). The client draws the clouds (`shroud_view`, *Client architecture >
+  Visuals*), a lingering circle as any, the channelling stance (`shroud_view::stance`), and puts the spell in the
+  Disciple's R.
   - **Measured** (`tests/shroud_perf.rs`, ignored, release): eight Disciples, four clouds of two circles, over sixty
     Militants under the fire of forty (711 ticks, 236 releases, 3540 hits, none killed): over six runs, a mean of
     0.032 to 0.047 ms and a p99 of 0.067 to 0.10 ms a whole tick, the combat phase's 0.010 to 0.014 ms (p99 0.04 to
@@ -448,8 +441,7 @@ ticks spent in it. Hashed and serialized like all state.
   right-click's `Aimed::refuses_illusions`); a Garrison does, and it fires nothing there, as a Disciple doesn't;
   a buff affects it as a Disciple. **Mirroring** (`orders::run::update`): in 5a, its parent having had its turn (an
   illusion's id is above its parent's), an illusion whose parent's channel started in this phase takes a Shroud order
-  of its own in place of its orders (`"An illusion that is moving or busy when the parent starts channelling stops`
-  `and plays the animation too"`): it stands as a channel does, drains nothing and casts no circle (`shroud::member`
+  of its own in place of its orders: it stands as a channel does, drains nothing and casts no circle (`shroud::member`
   leaves it out), completes once its parent channels no more, and ends at a Stop or an order of its own. Placeholder:
   an illusion made in the tick its parent's channel starts doesn't mirror it. **How illusions end**: by death, as any
   unit; with the parent, whose removal (`Sim::remove_objects`, `Sim::remove_held`, `Sim::illusions_of`) takes them
@@ -475,7 +467,7 @@ ticks spent in it. Hashed and serialized like all state.
   yields and fires at nothing, then fires the unit's weapon at its target homing, from anywhere within LockRange (7 GU,
   edge to edge) and inside its MinRange (`target_lock::attrs`). It breaks when its target leaves LockRange or its
   owner's sight, at the start of an order given without Shift, or with its target, and the order completes in the next
-  5a; a Shift-queued order waits behind the lock and runs when it ends. Placeholders: no walk into range (a target
+  5a; a Shift-queued order runs after the lock ends. Placeholders: no walk into range (a target
   beyond LockRange or unseen breaks it at once); a locked missile whose Firing began is launched homing, whatever became
   of the lock. The gate takes it for a unit whose type has one, on an enemy object the player sees (`Reject::NotAnEnemy`
   otherwise). `TargetLock` and `Projectile::homing` are serialized and hashed only while set, so the goldens before them
@@ -488,14 +480,14 @@ ticks spent in it. Hashed and serialized like all state.
   is FullyConnected and single-target (`defs_are_consistent` checks that, the pool, and `0 < draw <= max`). A surge uses
   its `draw` of the charge, what is left if that is less, or the whole pool once Amplify marked it, and deals
   `constant × used^(2/3)` (`surge::damage`: 18.6 for a normal surge, 11.7 for the 5 an empty battery has, 86 amplified from
-  full). Each surge is one attack of the normal cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
+  full). Each surge runs the normal attack cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
   time, its aim interruptible as every weapon's (`combat/phases.rs`); the surge's hit lands in `end()` and its charge
   is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
   (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers.
-- **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay
-  (ability, deployed only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed
-  Battery) if the target Prism is reachable from each: a Prism within its reach, then Prism to Prism within
-  `RelayDef::link_range`, centre to centre. `relay::step`, right before 5e, locks each relaying unit onto its nearest
-  Prism that leads to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
-  `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its
-  units' own and spends each one's share (`Volley::surges`). No chain left ends the order. Tests: `tests/relay/`.
+- **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
+  only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
+  Prism is reachable from each: a Prism within its reach, then Prism to Prism within `RelayDef::link_range`, centre to
+  centre. `relay::step`, right before 5e, locks each relaying unit to the nearest Prism with a route to the target
+  (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from `RelayDef::attack`, the Battery's cycle) and
+  returns each armed Prism's `Feed`: its surge deals the sum of its units' own and spends each one's share
+  (`Volley::surges`). No chain left ends the order. Tests: `tests/relay/`.

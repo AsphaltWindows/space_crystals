@@ -1,9 +1,9 @@
 //! Unfinished buildings form their own SelectionGroup (`systems/controls/selection.md > SelectionGroup > Unfinished
 //! buildings form their own group`): a Bio Portal being warped in is a group apart from the finished Bio Portals
-//! selected with it, as if it were another type, with its own panel, X Cancel (`factions/colonists/economy.md > Beacon
-//! Deployment > While transforming: only Cancel`) and C Set Rally Point; the finished group trains as ever. When the
-//! Warp In completes, the portal joins the finished group. Control groups, portrait clicks and double-clicks keep
-//! working with the group key, (type, finished?).
+//! selected with it, with its own panel, X Cancel (`factions/colonists/economy.md > Beacon Deployment > While
+//! transforming: only Cancel`) and C Set Rally Point; the finished group trains as ever. When the Warp In completes,
+//! the portal joins the finished group. Control groups, portrait clicks and double-clicks keep working with the group
+//! key, (type, finished?).
 
 use space_crystals::command_ui::PanelCommand;
 use space_crystals::hud::layout::PortraitGrid;
@@ -177,7 +177,7 @@ fn two_finished_bio_portals_and_one_warping_in_are_two_groups() {
     );
 }
 
-/// When it completes, it joins the finished group. The finished group is the ActiveGroup, awaiting the target of its
+/// The finished group is the ActiveGroup, awaiting the target of its
 /// rally point (C), when the Warp In completes: it stays active, now with the new portal, and so does its
 /// ObjectInterfaceState (`systems/controls/interface.md > ObjectInterfaceState`: a change the player didn't make keeps
 /// it unless the ActiveGroup becomes empty), so the rally point the click sets goes to all three.

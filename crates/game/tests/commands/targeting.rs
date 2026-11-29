@@ -242,7 +242,7 @@ fn a_drag_while_targeting_does_nothing() {
     assert_eq!(selected(&app), [1, 2, 3, 4]);
 }
 
-/// A targeting click counts at the press point. The button goes down on the enemy, at its edge, and comes up 3 pixels
+/// The target is where the button went down. The button goes down on the enemy, at its edge, and comes up 3 pixels
 /// further, over the ground (a click, not a drag: `InputTuning::targeting_click_allowance_px`): Attack on the enemy,
 /// not AttackMove. And the button goes down on a walking enemy and comes up once it has walked away from under the
 /// cursor: Attack on it, as the press found it.

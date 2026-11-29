@@ -14,7 +14,7 @@ use sc_sim::defs::EJECT_MENU_ORDER;
 use super::super::{PanelCommand, slot_index};
 use crate::input::CommandSlot;
 
-/// The slots the tiles take, in order: Q, W, E, R, A, S, D, F, X, C, V, every slot of the grid but Back's, Z
+/// The slots the tiles take: every slot of the grid but Back's, Z
 /// (`systems/controls/interface.md > Standard Slot Assignments > Z`). The ExpandMenu's entries take them alike
 /// (`super::expand_menu`).
 pub(super) fn tile_slots() -> impl Iterator<Item = usize> {

@@ -59,9 +59,7 @@ fn a_cloud_s_box_is_the_tiles_its_circles_touch_on_the_map() {
     assert_eq!(Area::of(&map, &[]), None);
 }
 
-/// The cloud is shown to every player, over the tiles that are Visible to them, so its edge can be seen even when the
-/// Disciple can't: the haze over every tile of the circle that the viewer sees, nothing over the others; an enemy who
-/// sees only its edge sees only the edge.
+/// Each viewer sees the haze over the tiles of the circle they see, and nothing over the others.
 #[test]
 fn a_cloud_shows_over_the_viewer_s_visible_tiles_only() {
     let map = map();
@@ -96,8 +94,7 @@ fn a_cloud_shows_over_the_viewer_s_visible_tiles_only() {
     assert!(nothing.is_empty() && none.iter().all(|&b| b == 0));
 }
 
-/// Clouds are connected when their circles touch or overlap, and a connected cloud is simply one cloud: one haze, no
-/// darker where its circles overlap.
+/// Clouds whose circles touch or overlap are one cloud: one haze, no darker where they overlap.
 #[test]
 fn overlapping_circles_are_one_haze() {
     let map = map();

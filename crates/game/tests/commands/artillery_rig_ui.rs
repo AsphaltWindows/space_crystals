@@ -211,10 +211,10 @@ fn while_the_rig_deploys_r_is_greyed_and_the_info_panel_shows_the_progress() {
 
 /// Orders given while deploying (`factions/gdo/units/artillery_rig.md > Modes`): the last order given is held, and
 /// Shift-queued orders line up behind it. At that point each order is checked against the deployed unit, and one it
-/// can't carry out (a Move) is dropped with the usual unavailable-command feedback. While the Rig deploys, a
-/// right-click on the enemy gives it an Attack (it is judged as the type it becomes, which attacks), and a Shift
-/// right-click on the ground a Move queued behind it. As it deploys, the Move is dropped, `Cannot move while deployed`
-/// said in that tick, and the Attack runs.
+/// can't carry out (a Move) is dropped with the refusal's feedback. While the Rig deploys, a right-click on the enemy
+/// gives it an Attack (it is judged as the type it becomes, which attacks), and a Shift right-click on the ground a
+/// Move queued behind it. As it deploys, the Move is dropped, `Cannot move while deployed` said in that tick, and the
+/// Attack runs.
 #[test]
 fn an_attack_right_clicked_while_it_deploys_is_held_and_a_shift_move_dropped_with_feedback() {
     let mut app = rig_game();

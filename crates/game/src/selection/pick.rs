@@ -256,16 +256,15 @@ impl Selectables {
     /// `InputTuning::pick_slop_su`) contains it, the one drawn in front (a unit before a tile-based object,
     /// whose layer it is drawn above, `crate::object_render::draw_layer`; then the southernmost), then
     /// anything but a map resource, then the later id. A plate and the patch it covers are drawn as one, and
-    /// the click selects the plate: the covered patch can't be selected on its own (`factions/gdo/economy.md >
-    /// ExtractionPlate > Selecting a covered patch`).
+/// the click selects the plate, never the covered patch (`factions/gdo/economy.md >
+/// ExtractionPlate > Selecting a covered patch`).
     pub fn at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter(), view, self.slop)
     }
 
     /// The object a click at the view point `view` targets (`systems/controls/interface.md > CursorTarget`): as
     /// [`Selectables::at`] picks, among the objects the player may select and the records it may only target
-    /// (remembered structures and objects can be targeted by right-click and by targeted commands, but are still not
-    /// selectable).
+/// (remembered structures and objects: targetable, never selectable).
     pub fn target_at(&self, view: Vec2) -> Option<&Selectable> {
         pick(self.objects.iter().chain(&self.targets), view, self.slop)
     }
@@ -430,7 +429,7 @@ mod tests {
         assert_eq!(objects.at(east_of_1(0.5)), None);
     }
 
-    /// A click on a plate's tile selects the plate, never the patch it covers, whichever of them came first.
+/// A click on a plate's tile never selects the patch it covers, whichever came first.
     #[test]
     fn a_click_on_a_covered_patch_picks_its_plate() {
         let tile = Vec2::new(96.0, 96.0);

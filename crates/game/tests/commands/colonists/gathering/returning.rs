@@ -1,7 +1,6 @@
 //! The Egress Node's F, Select Returning Drones (`factions/colonists/economy.md > Egress Node > Egress Node
-//! ObjectInterfaceState`; Egress Node: F): a StateOnlyTransition that replaces the selection with all Drones whose
-//! AssignedDropOff is this Egress Node and which are currently executing a Gather command — whether mining, walking to
-//! the patch, carrying resources back, or dropping off (`sc_sim::Sim::returning_drones`), hidden while there are none.
+//! ObjectInterfaceState`; Egress Node: F): a StateOnlyTransition that selects the Drones returning to it
+//! (`sc_sim::Sim::returning_drones`), hidden while there are none.
 
 use super::*;
 use KeyCode::{KeyF, KeyX};

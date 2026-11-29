@@ -102,13 +102,13 @@ Portals > Portal Exits (energy doorway)`).
   tick, the Cults having no power, and finished, its first unit is ready to leave (`Sim::ready_to_leave`,
   `Held::leaving`), the entry waiting at 100% while the units ready before it go out first (*Object model > Buildings
   that hold units*). **Out** (`Sim::let_out`), a training's unit is the Recruit changed in kind (`Sim::train`: its id,
-  its lineage): infantry keep its damage (`transform::follow_max`) and its Augmentations, vehicles and aircraft come out
-  at full HP without them (`factions/cults/augmentation.md > Persistence`), and a load goes; the other units it reserved
-  leave the game into it, held, with no `Died` and their lineages appended, so the Halls' usage stays as it was. The
-  entry then leaves the queue, and the next starts in the next tick. A Release's unit comes out unchanged. **X** takes
-  the last entry back, refunding its Space Crystals and freeing its units into the pool (`Sim::unreserve`); a pool
-  building that leaves the game refunds every entry but a finished one, whose unit comes out as the trained unit, its
-  other units evacuated as they are (*Object model > Buildings that hold units*). **Invariant R1**
+  its lineage): infantry keep its damage (`transform::follow_max`) and its Augmentations; vehicles and aircraft are new,
+  at full HP (`factions/cults/augmentation.md > Persistence`), and a load goes; the other units it reserved leave the
+  game into it, held, with no `Died` and their lineages appended, so the Halls' usage stays as it was. The entry then
+  leaves the queue, and the next starts in the next tick. A Release's unit comes out unchanged. **X** takes the last
+  entry back, refunding its Space Crystals and freeing its units into the pool (`Sim::unreserve`); a pool building that
+  leaves the game refunds every entry but a finished one, whose unit comes out as the trained unit, its other units
+  evacuated as they are (*Object model > Buildings that hold units*). **Invariant R1**
   (`testing/invariants/reservations.rs`): only a pool building reserves, an entry each, each of its units held in its
   building and reserved once, and only the front's first may be leaving. The Gunner's recipe requires a Gunworks,
   checked as it is queued and never again (`tests/armory/gunner.rs`: losing the last Gunworks keeps the Gunners queued
@@ -267,7 +267,7 @@ Portals > Portal Exits (energy doorway)`).
   that an order Shift-queued behind it starts then and lifts it off with the ammo rearmed so far; with none it **stays
   landed**, idle, and rearms. **Any other order lifts it off** as it starts (`landing::take_off`, every aircraft's one take-off, from
   `orders::world::Unit::take_off`): its landing ends, with the ammo rearmed so far (the round under way lost), and it
-  rises for as many frames as it landed in (`Mover::rise`, slice 's), an air target; an order given while it
+  rises for as many frames as it landed in (`Mover::rise`), an air target; an order given while it
   lands rises from as low as it came (`landing::rise_from`, a placeholder). On a slot it holds fire
   (`aircraft::may_fire`). **A destroyed Airfield** takes the aircraft on it, landing or down, along
   (`Sim::landed_on`, on the removal path, each with a `Died`); one taking off escapes, unassigned as the others. L1
@@ -348,13 +348,13 @@ Portals > Portal Exits (energy doorway)`).
     a hair longer (a 64 su one 64.000008 su out of a side facing west) and would name the next size class's grid, one no
     unit walks on: the 64 × 48 Artillery Rig's case, `sim/producers/tests.rs`. **Several exit sides**
     (`ExitRule::Sides(A)`: the Recruitment Hall's four, until the design gave it one, B, so that no type has them now;
-    `core/entities.md > Structure Type > Exit Doorway`): a side whose doorway is occupied counts as blocked, and the
-    building pauses only when every eligible doorway is blocked: a door on each, tried in `Doorway::order`, the side
-    facing the rally point (the greatest cosine with the direction from the centre; of two alike, a diagonal, the
-    clockwise one), the bottom one without a rally point, then clockwise (Placeholder (not in the design: no building
-    has several exit sides now)); the unit takes the first door free of a released unit that has a spot for it. A unit
-    in the doorway is in the door whose side it is least inside of (`Doorway::door_at`), which the movement step, the
-    paths and the invariants ask.
+    `core/entities.md > Structure Type > Exit Doorway`): an occupied doorway blocks its side, and the building pauses
+    only when all its eligible doorways are blocked: a door on each, tried in `Doorway::order`, the side facing the
+    rally point (the greatest cosine with the direction from the centre; of two alike, a diagonal, the clockwise one),
+    the bottom one without a rally point, then clockwise (Placeholder (not in the design: no building has several exit
+    sides now)); the unit takes the first door free of a released unit that has a spot for it. A unit in the doorway is
+    in the door whose side it is least inside of (`Doorway::door_at`), which the movement step, the paths and the
+    invariants ask.
   - **A portal's energy doorway** (`production::EnergyDoorway`,
     `production/exit/energy.rs`; `ExitRule::Centre(&[A])`: the Robo Portal's and the Bio Portal's A sides
     point 5): a finished unit **materializes at the footprint's centre**, facing its heading
@@ -414,20 +414,19 @@ Portals > Portal Exits (energy doorway)`).
   drawn in `Sim::release_unit` (economy phase, producers in id order) **only when `n` is 2 or more**, and only by a
   portal without a rally point, in the tick it releases. A Barracks never draws, nor does a portal with a rally
   point, so the GDO goldens don't move. The Rng is hashed and saved, so replays and saves draw the same headings.
-- **Rally points** (`production/rally.rs`): `Rally::Point` or `Rally::Object { id, at }`. A released unit gets its
-  **own default right-click command** on the rally target (`systems/controls/interface.md
-  > What a rally point makes a new unit do`), at its release, from where it
-  appears (out of a portal, the centre: its path starts there), through `Sim::give_order` like a player's:
-  `Sim::rally_order` is `Sim::default_order` (`orders/resolution.rs`, the one rule of *Commands > Default orders*) on
-  the target as the owner knows it, so a Drone rallied on a patch gathers it, on an enemy unit follows it and on an
-  enemy structure moves to it (it is unarmed), a Peacekeeper attacks an enemy, and a rally on the ground is a Move
-  there. Without a rally point it walks out of the doorway and stops (out of a portal; along its
-  random heading; where it comes clear). The producer itself as the target clears the rally. A rally on an object
-  that is removed and that the owner doesn't remember resets to None (`Production::forget`). At the end of each tick
-  `rally::follow` (`Sim::follow_targets`) notes where the owner sees the object: an **enemy unit** leaving its sight
-  turns the rally into a ground rally at its last-seen position, so an enemy dying in the fog
-  changes nothing; a **structure** or a resource stays the rally out of sight, at its last-known position, until the
-  owner sees its place without it, and a rally may be set on one the owner only remembers.
+- **Rally points** (`production/rally.rs`): `Rally::Point` or `Rally::Object { id, at }`. A released unit takes its
+  **default right-click command** on the rally target (`systems/controls/interface.md > What a rally point makes a new
+  unit do`), at its release, from where it appears (out of a portal, the centre: its path starts there), through
+  `Sim::give_order` like a player's: `Sim::rally_order` is `Sim::default_order` (`orders/resolution.rs`, the one rule of
+  *Commands > Default orders*) on the target as the owner knows it, so a Drone rallied on a patch gathers there, on an
+  enemy unit follows it and on an enemy structure moves to it (it is unarmed), a Peacekeeper attacks an enemy, and a
+  rally on the ground is a Move there. Without a rally point it walks out of the doorway and stops (out of a portal;
+  along its random heading; where it comes clear). The producer itself as the target clears the rally. A rally on an
+  object that is removed and that the owner doesn't remember resets to None (`Production::forget`). At the end of each
+  tick `rally::follow` (`Sim::follow_targets`) notes where the owner sees the object: an **enemy unit** leaving its
+  sight turns the rally into a ground rally at its last-seen position, so an enemy dying in the fog changes nothing; a
+  **structure** or a resource stays the rally out of sight, at its last-known position, until the owner sees its place
+  without it, and a rally may be set on one the owner only remembers.
 - **On an unfinished building** (the rally point can be set on a building under construction or transformation, for
   every faction): a type takes one if it has one finished (`production::takes_rally`: a `ProductionDef` and no
   `ResearchDef`, so the Barracks, the portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral,
@@ -442,7 +441,7 @@ Portals > Portal Exits (energy doorway)`).
   a Storage's and a Garrison's sites), `tests/warp_in/rally.rs` (a portal kept through completion and lost with a
   cancel, an Egress Node) and `tests/expansions/building.rs` (a Hideout's site).
 - **A vehicle building's default rally point** (`core/entities.md > Entrance and exit > Exit Doorway` point 7): idle
-  wheeled and tracked vehicles don't step aside, so a building that releases them through an exit side starts with a
+  wheeled and tracked vehicles stand their ground, so a building that releases them through an exit side starts with a
   rally point straight out from the middle of that side, at a placeholder distance of 3 grid units. A def field,
   `ProductionDef::default_rally` (grid units, `None` for every other producer; `defs_are_consistent`: only with
   `ExitRule::Side`, for a type that makes a wheeled or tracked vehicle), which the Chop Shop sets to 3, so that M6's
@@ -459,7 +458,7 @@ Portals > Portal Exits (energy doorway)`).
   of side C, a right-click on the Chop Shop clearing it, one turned a quarter) and `crates/game/tests/commands/
   factory.rs` (the Factory's, 3 grid units out of side B).
 - **Parking round a taken rally point** (`sim/producers/park.rs`; `core/entities.md > Entrance and exit
-  > Exit Doorway` point 7): a vehicle released to a rally point already taken by parked vehicles parks at the nearest free spot round the point. It is the end of one move
+  > Exit Doorway` point 7): a vehicle released to a rally point where vehicles are already parked takes the nearest free spot round it. It is the end of one move
   only: the rally Move to a point of a wheeled or tracked vehicle just made and let out of an exit side's doorway, the
   Factory's (`Sim::release_unit`) and the Chop Shop's trained ones (`Sim::let_out`, `Sim::park_out_of`); not
   infantry, an ejected or released unit, a portal's, a Tunnel Network's or an aircraft. `Sim::park` gives that Move

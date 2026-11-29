@@ -19,7 +19,7 @@
 //!
 //! **The crew**: Recruits mine more than the Armory can spend (a Hall makes a Recruit every 12 seconds,
 //! the Armory turns one into a Gunner, 40 Space Crystals, every 2), and every one of them uses Unit Control, which
-//! bounds the army, since every Cults unit (miners, builders, staff and army) counts against its originating hall's
+//! bounds the army, since the Cults' units all count against their hall's
 //! capacity (`factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`). So once the bank holds
 //! more
 //! than [`BANK_HIGH`], the crew stops growing, and every [`PULL_TICKS`] a seated Recruit leaves the field for the

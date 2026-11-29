@@ -6,8 +6,7 @@
 //! - **A Storage** ([`storage`]): of the sites a tile from the field's patches, unturned or turned a quarter, the one
 //!   that adds the most seats (`field.rs`), at least [`STORAGE_SEATS`]; ties to the site nearest the anchor, then the
 //!   northernmost, the westernmost. No patch touches it, so that every patch beside it keeps its lane
-//!   (`factions/cults/units/recruit.md > Gathering`: buildings snap to whole tiles, so a patch touching a Storage
-//!   leaves no room for Recruits to work); it may stand against another Storage, as the reference field's do
+//!   (`factions/cults/units/recruit.md > Gathering`); it may stand against another Storage, as the reference field's do
 //!   (`factions/cults/economy.md > Economy check`), but a tile clear of any
 //!   other building, on open ground.
 //! - **Any other building** ([`near`]): the site nearest an anchor, unturned, with a ring of a tile of open ground

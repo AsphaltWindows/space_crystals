@@ -1,16 +1,15 @@
 //! The Tunnel's placeholder look by tier (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`; drawing only,
 //! until the art direction), over its structure body (`super::structures`), on the sides its orientation turns them to
-//! (`sc_sim::sides`). Clockwise from the top in the default orientation, A is the entrance and exit, B the crystal
+//! (`sc_sim::sides`). By default A is the entrance and exit, B the crystal
 //! hatch, C the back wall and D the Supplies hatch:
-//! - **Side A**: two paths, one for entering, one for exiting: two strips from the edge in, narrow and shaggy-looking
+//! - **Side A**: two strips from the edge in, narrow and shaggy-looking
 //!   at Tier 1 (ragged dirt), wider and well paved at Tiers 2 and 3. They lie on the half nearer B, the exit, and the
 //!   half nearer D, the entry, drawn alike, where the sim lets units out and in (`sc_sim::network::Paths`).
 //! - **Sides B and D**, each a hatch: a framed square at the edge, B's in the crystals' cyan, D's in the Supplies'
 //!   amber (the map resources' colours, `super::resources`). Side C, the back wall, has no mark. Each is drawn on its
 //!   hatch square, 1 grid square near the middle of the side: the sim's (`sc_sim::economy::drop_off::hatch_offset`),
 //!   the middle square farther from Side A, where the Agents deliver.
-//! - **Tier 3**: two horizontal circular sliding doors, one for flying units entering and one for flying units
-//!   exiting: two split discs on the roof over the matching path halves, the exit's on the half nearer B and the
+//! - **Tier 3**: two split discs on the roof over the matching path halves, the exit's on the half nearer B and the
 //!   entry's on the half nearer D, where the sim lets aircraft out and in (`sc_sim::network::Paths::air_exit`,
 //!   `Paths::air_entry`, `Tunnel::air_door_offset_su` either side of the centre, halfway between Sides A and C), each
 //!   the size of the sim's door (`Tunnel::air_door_radius_su`), clear of the paths, the hatches and the tag.

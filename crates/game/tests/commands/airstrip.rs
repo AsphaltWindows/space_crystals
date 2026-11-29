@@ -67,13 +67,12 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
     app.world().resource::<SimRes>().object(ObjectId(id)).cloned()
 }
 
-/// Training a Sparrow (`factions/cults/structures/airstrip.md > Placeholder stats`): 1 Recruit, 75 Space Crystals, 320
-/// frames (20 seconds). Selected, the Airstrip shows its door arrows, in at the middle of B and out at the middle of C,
-/// along its runway, and the pool buildings' DefaultState: each kind with its count of free Recruits inside, the kinds
-/// it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q Build Sparrow, whose hint names
-/// it and its price, A Release, Z Back. Q queues one Sparrow for 75 Space Crystals, the menu staying open; the Recruit
-/// that went in first comes out 320 frames later a Sparrow over the runway's B end, flying toward C, and its panel is
-/// the BasicCombatUnit's.
+/// Training a Sparrow (`factions/cults/structures/airstrip.md > Placeholder stats`). Selected, the Airstrip shows its
+/// door arrows, in at the middle of B and out at the middle of C, along its runway, and the pool buildings'
+/// DefaultState: each kind with its count of free Recruits inside, the kinds it has none of greyed, X greyed with
+/// nothing to cancel. Q opens KindMenu\[Plain\]: Q Build Sparrow, whose hint names it and its price, A Release, Z Back.
+/// Q queues one Sparrow for 75 Space Crystals, the menu staying open; the Recruit that went in first comes out 320
+/// frames later a Sparrow over the runway's B end, flying toward C, and its panel is the BasicCombatUnit's.
 #[test]
 fn q_q_builds_a_sparrow_that_takes_off_along_the_runway() {
     use ButtonLook::{Back, Common, Disabled};

@@ -9,13 +9,13 @@ use super::*;
 /// Mechanics and A Industrial Powerplant, greyed without a Barracks, a Factory and an Advanced Mechanics (Q says
 /// Requires a Barracks and sends nothing), E Airfield, greyed without an Advanced Mechanics (it says Requires an
 /// Advanced Mechanics and sends nothing), and R Propulsion Labs, greyed without an Airfield (it says Requires an
-/// Airfield and sends nothing). Q, or a click on its button, opens BuildMenu[Basic]: Q Generator, W Barracks, E
-/// Extraction Facility, S Arsenal and D Career Campus (both greyed: Requires a Barracks), A Radar Station and F Defense
-/// System (greyed: Requires a Generator, Requires a Radar Station), R Supply Tower greyed as not constructed yet, and Z
-/// Back. Back and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance
-/// idle)`): a right-click on the ground does the Deployment Center's, nothing, and the menu stays open. A left-click on
-/// the map selects as ever. Beside an Extraction Facility, recalled together from a control group, Tab makes that the
-/// active group: the menu closes, and Q builds a plate there, at the Extraction Facility only.
+/// Airfield and sends nothing). Q, or a click on its button, opens BuildMenu[Basic]: its Generator, Barracks,
+/// Extraction Facility, Arsenal and Career Campus (both greyed: Requires a Barracks), Radar Station and Defense System
+/// (greyed: Requires a Generator, Requires a Radar Station), R Supply Tower greyed as not constructed yet, and Z Back.
+/// Back and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`): a
+/// right-click on the ground does the Deployment Center's, nothing, and the menu stays open. A left-click on the map
+/// selects as ever. Beside an Extraction Facility, recalled together from a control group, Tab makes that the active
+/// group: the menu closes, and Q builds a plate there, at the Extraction Facility only.
 #[test]
 fn the_deployment_center_opens_its_basic_build_menu() {
     use ButtonLook::{Back, Common, Disabled, Group};
@@ -187,10 +187,9 @@ fn a_construction_is_cancelled_with_a_full_refund() {
     assert_eq!((bank(&app), constructor(&app, DC)), (1000, Constructor::Idle));
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s D, and Arsenal: 150 Space Crystals,
-/// 320 frames (20 seconds) (placeholder). Requires: player owns at least one Barracks, its S. Without a Barracks, each
-/// is greyed, says Requires a Barracks when pressed and sends nothing; with one (a debug spawn), each constructs its
-/// building for 150 Space Crystals, and the menu closes.
+/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s D, and Arsenal (placeholder stats).
+/// Requires a Barracks, its S. Without a Barracks, each is greyed, says Requires a Barracks when pressed and sends
+/// nothing; with one (a debug spawn), each constructs its building for 150 Space Crystals, and the menu closes.
 #[test]
 fn d_and_s_construct_a_career_campus_and_an_arsenal_once_a_barracks_stands() {
     for (key, at, kind, label) in [(KeyD, d(), CAREER_CAMPUS, "CC"), (KeyS, s(), ARSENAL, "AL")] {
@@ -234,11 +233,11 @@ fn constructs_once_a_barracks_stands(key: KeyCode, at: CommandSlot, kind: Object
     assert_eq!(constructor(&app, DC).current(), Some(kind));
 }
 
-/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s A, and Defense System: 150 Space
-/// Crystals, 320 frames (20 seconds) (placeholder). Requires: player owns at least one Radar Station and at least one
-/// Arsenal, its F. Without a Generator, A is greyed, says Requires a Generator when pressed and sends nothing; F says
-/// Requires a Radar Station. With a Generator (a debug spawn), A is live; with a Radar Station besides, F says Requires
-/// an Arsenal, and with an Arsenal too, it constructs a Defense System for 150 Space Crystals, and the menu closes.
+/// `factions/gdo/structures/deployment_center.md > Constructs`, BuildMenu[Basic]'s A, and Defense System (placeholder
+/// stats). Requires a Radar Station and an Arsenal, its F. Without a Generator, A is greyed, says Requires a Generator
+/// when pressed and sends nothing; F says Requires a Radar Station. With a Generator (a debug spawn), A is live; with a
+/// Radar Station besides, F says Requires an Arsenal, and with an Arsenal too, it constructs a Defense System for 150
+/// Space Crystals, and the menu closes.
 #[test]
 fn a_and_f_construct_a_radar_station_and_a_defense_system_once_their_requirements_stand() {
     use ButtonLook::{Common, Disabled};

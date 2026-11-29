@@ -14,10 +14,10 @@
 //!   owner alone reads its name as `Disciple (illusion)` (`factions/cults/units/disciple.md > Spells > Mirage`;
 //!   everyone else reads `Disciple`: the multi-object panel's group title too, [`info_text`]). A type's own section
 //!   adds to that: the Extraction Plate shows its owner the remaining Space Crystals of the patch under it
-//!   (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`), with the line the patch's own panel has, since a
-//!   covered patch can't be selected on its own (`factions/gdo/economy.md > Selecting a covered patch`). Only its
-//!   owner: anyone else gets the reduced panel, name, owner and HP, as for any other player's structure; an uncovered
-//!   patch still shows its count to everyone (`core/map.md > SpaceCrystalsPatch > InfoPanel`);
+//!   (`factions/gdo/economy.md > ExtractionPlate > InfoPanel`), with the line the patch's own panel has
+//!   (`factions/gdo/economy.md > Selecting a covered patch`). Only its owner: anyone else gets the reduced panel, name,
+//!   owner and HP, as for any other player's structure; an uncovered patch still shows its count to everyone
+//!   (`core/map.md > SpaceCrystalsPatch > InfoPanel`);
 //! - **a map resource**: `Neutral` and its state (`core/map.md > SpaceCrystalsPatch > InfoPanel`, `core/map.md >
 //!   SupplyDeliveryStation > InfoPanel`).
 //!
@@ -28,7 +28,7 @@
 //! (`sc_sim::vision::LastKnown`), so it shows none.
 //!
 //! The design doesn't say what the InfoPanel shows for two or more objects (the SelectionPanel shows them). Until it
-//! does, a placeholder: the ActiveGroup's type, how many objects are in it and how many are selected. The group of a
+//! does, a placeholder: the ActiveGroup's type with its object count and the selected count. The group of a
 //! type's unfinished buildings is named `(unfinished)`.
 //!
 //! At its foot, while the pointer is over a command button, the button's hotkey and full name ([`hint`]).
@@ -158,8 +158,8 @@ impl<'a> Shown<'a> {
 
     /// `record` as the player whose `sight` this is knows it: as last seen, except a station's NextDeliveryTime for a
     /// GDO player, who always knows the real delivery schedule, whatever it sees (`core/map.md >
-    /// SupplyDeliveryStation > InfoPanel > Explored`): the live station's, not frozen at the last sighting and not
-    /// extrapolated from it. So the countdown of a station emptied in the fog starts on the panel when it starts
+/// SupplyDeliveryStation > InfoPanel > Explored`): the live station's. The countdown of a station emptied in the fog
+/// starts on the panel when it starts
     /// (intended). Anyone else sees the last-known value (no one else can select a remembered station,
     /// `core/vision.md > Explored Selectability`). A station gone from the game (only a debug removal takes one away)
     /// keeps its last-known schedule: a placeholder, the design has no such case.

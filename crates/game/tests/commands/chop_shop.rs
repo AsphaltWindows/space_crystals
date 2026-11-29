@@ -83,7 +83,7 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 /// `factions/cults/structures/chop_shop.md > Placeholder stats`. Selected, the Chop Shop shows its door arrows, in at
 /// the middle of B and out at the middle of C, and the pool buildings' DefaultState: each kind with its count of free
 /// Recruits inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q
-/// Build Seeker, whose hint names it and its price, W Build Hand of Heaven, E Build Prayer-mobile, greyed without a
+/// Build Seeker, whose hint names it and its price, W the Hand of Heaven, E the Prayer-mobile, greyed without a
 /// Temple ([`e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile`]), A Release, Z Back. Q queues one
 /// Seeker for 75 Space Crystals, reserving two of the three Recruits, the menu staying open; with one free Recruit left
 /// Q and W are greyed, as the gate refuses them (`Reject::NoRecruit`), and Q says why when pressed, giving nothing. The

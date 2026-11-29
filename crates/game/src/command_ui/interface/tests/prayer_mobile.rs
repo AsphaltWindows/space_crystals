@@ -83,8 +83,8 @@ fn its_panel_has_no_attack_commands_and_casts_inspire_with_r_and_suppress_with_f
     assert_eq!(press(&both, f), SlotPress::Cast(SUPPRESS, AreaAbility::Suppress));
 }
 
-/// The Prayer-mobile is Ungroupable (one cast spends one vehicle's energy, as for the Disciple): two Prayer-mobiles are
-/// two groups, and a cast goes to the one Tabbed to, never to both; a Move goes to both.
+/// The Prayer-mobile is Ungroupable: two Prayer-mobiles are two groups, and a cast goes to the one Tabbed to, never to
+/// both; a Move goes to both.
 #[test]
 fn a_cast_is_issued_at_once_from_the_one_prayer_mobile_tabbed_to() {
     for cast in [INSPIRE, SUPPRESS] {

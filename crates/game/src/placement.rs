@@ -4,12 +4,12 @@
 //! ObjectInterfaceState > W: Deploy`, `factions/colonists/economy.md > Warp In > Warp In Command`), and the buildings
 //! ordered but not started. The state itself, its keys and its clicks are the command flow's
 //! (`crate::command_ui::InterfaceState::AwaitingPlacement`); this module only shows it:
-//! - [`ghost`]: a ghost preview of the building follows the cursor, snapped to the grid, green or red tile by tile as
+//! - [`ghost`]: the building's ghost, snapped to the grid under the cursor, green or red tile by tile as
 //!   the check its builder faces has it now (the Drones' as far as the player knows), with the letters of its sides. It
 //!   is the cursor over the map: no pointer shows there (`crate::command_ui::cursor`). A Warp In's ghost stands on its
 //!   Beacon instead, whatever the cursor does, and the pointer shows;
-//! - [`overlay`]: the player's current GDO build area, highlighted as a semi-transparent overlay on the ground, the
-//!   area only, redrawn only when the area or the map changes; while a GDO constructor places its building;
+//! - [`overlay`]: the player's current GDO build area as a ground overlay, redrawn only when the area or the map
+//!   changes; shown while a GDO constructor places its building;
 //! - [`ghost_area`]: the Tier 1 Tunnel Area of a Tunnel ghost, green or red as the check finds it, within the rings of
 //!   its later tiers ([`tunnel_areas`]);
 //! - [`lingering`]: the lingering build ghosts, the sites of the player's pending Deploys and Builds, a Tunnel's with

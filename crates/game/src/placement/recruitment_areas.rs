@@ -1,8 +1,7 @@
 //! The Recruitment Area display (`factions/cults/structures/recruitment_hall.md > Recruitment Area display`): as the
 //! Tunnel Area display (`super::tunnel_areas`), whose mechanics it shares (`super::area_overlay`).
 //!
-//! - **The preview of a Hall being placed** ([`ghost_preview`]): placing a Hall shows its 10x10 area: the tiles it
-//!   would claim, the tiles already claimed by your own Halls, the non-Recruitable tiles, and its Effectiveness in %,
+//! - **The preview of a Hall being placed** ([`ghost_preview`]): its area and Effectiveness,
 //!   by the sim's rule of claiming (`sc_sim::recruitment::preview`), among the Halls the local player knows of
 //!   ([`known_claimants`]), the Effectiveness as a label by the ghost:
 //!   - their own completed Halls, as they claim now;
@@ -16,12 +15,10 @@
 //!     site, so the sites, already started, rank before every ghost still pending).** Without Shift, the click
 //!     replaces the orders of the Recruits placing, whose ghosts then don't count, as in their placement check
 //!     (`sc_sim::Sim::group_build_check`).
-//! - **The claims of a selected own Hall** ([`selected_claims`]): its true claims, matching its InfoPanel's
-//!   Effectiveness and what it produces, the ones it claims in the game (`Sim::claimed_tiles`), which its InfoPanel's
-//!   Effectiveness counts (`crate::hud::info_panel`); unlike the placement preview, it may reveal where an unseen enemy
-//!   Hall took tiles. A site claims none.
-//! - **Never an enemy's area**: enemy Halls' areas are never drawn as areas of their own; their claims show only as the
-//!   tiles taken from the Hall placed.
+//! - **The claims of a selected own Hall** ([`selected_claims`]): the claims it holds in the game
+//!   (`Sim::claimed_tiles`), which its InfoPanel's Effectiveness counts (`crate::hud::info_panel`). Unlike the preview,
+//!   they may show where an unseen enemy Hall took tiles. A site claims none.
+//! - **Never an enemy's area**: an enemy Hall's claims show only as the tiles taken from the Hall placed.
 //!
 //! It shows in the game modes only. **The look**, **Placeholder (the art)**, its colours and z in one place (below),
 //! consistent with the Tunnel Area display's: the tiles tinted on the terrain's surface, by what the preview finds on

@@ -4,9 +4,8 @@ Read this when you touch the client's skeleton: kinds, the sim driver, drawing o
 
 ## Client architecture
 
-M0 builds this skeleton, so follow it. The art direction is 2.5D pixel-art sprites in the style of StarCraft 1 and Age
-of Empires 2, with the details still open in the design. Until that art exists, everything is a placeholder shape laid
-out by the same rules.
+M0 builds this skeleton, so follow it. The art direction, with its details still open, is the design's. Until that art
+exists, everything is a placeholder shape laid out by the same rules.
 
 **Kinds** (`kinds.rs`): what the client knows of each object kind beside its def, one module per kind
 (`kinds/<faction>/<object>.rs`, named as the design's file of the object is: `kinds/gdo/peacekeeper.rs` holds both
@@ -165,71 +164,69 @@ these.
   the Gunner's, to the spot it locked, hit or miss, `Tracer::target` none for a miss), drawn only along the parts of its
   path over the local player's Visible tiles (`shot_spans`, through `visible_spans`, which cuts it at every tile edge it
   crosses: a shot from the fog shows from the fog edge, one all in the fog not at all; its attacker is revealed by the
-  sim), **with no exception** (every shot, tracer or projectile, whoever fires it and at whatever, a revealed attacker's
-  at the player's own objects too; the design replaced rules that drew those whole, from the attacker to the target); a
-  tracer's look is its weapon's (`ShotStyle::of` on the form that fired, its kind's `ClientKind::shot`: the Syndicate's
-  lasers, the Guard's and the Laser Turret's, red), HP bars over damaged and selected objects (a unit's clear of its
-  silhouette's corners, a structure's along the top edge of its footprint and as wide as it), with a shield bar right
-  above for an object that has Shields (`systems/combat.md > Shields > Display`; `SHIELD_FILL`; a placeholder colour),
-  shown too while only its Shields are down, and an energy bar right under it for an object that has an energy pool
-  (`HpBar::energy`, from `sc_sim::energy::of`; `ENERGY_FILL`, a placeholder violet), shown with the HP bar alone, energy
-  short of its maximum being no damage (Placeholder), an aircraft's ammo as pips under its bars, one square per round of
-  its type's max, filled amber for each it has left (`HpBar::ammo`, from `sc_sim::aircraft`; `AMMO_FILL`, a placeholder
-  look), shown with the HP bar, a unit's tanks as thin bars under those, as wide as its HP bar, sludge's murky yellow
-  and smoke's grey, filled for what is left, lighter while its toggle is on (`HpBar::tanks`, from `sc_sim::patches`;
-  `TANK_FILLS`, a placeholder look), shown with the HP bar, a Supply Chopper's carried Supplies as teal pips under
-  those, one square per Supply, at most `SUPPLY_PIPS` (8; `HpBar::supplies`, from `sc_sim::supply_run::carried`;
-  `SUPPLY_FILL`, a placeholder look), shown with the HP bar while it carries any, a carrier's places as pips over its
-  bars, above its shield bar if any, one square per place of its capacity, filled pale for each its passengers take
-  (`HpBar::passengers`, from `sc_sim::carry::def_of` and `Sim::room`; `PASSENGER_FILL`, a placeholder look), shown with
-  the HP bar, to its owner alone with the fog on (Placeholder), a mark of each buff a unit the local player sees has, a
-  cross in a dark rim right of its HP bar's place, whether the bar shows or not, green for Health regeneration and
-  violet for Energy regeneration, in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`;
-  `buff_marks`; who sees a buff and its look are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null
-  Chamber exit buff's a pale blue diamond; the Sludge's slow a murky green chevron; downward), where a cast round its
-  caster or ahead of it was seen, for `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc
-  and Suppress's red wedge along `SimEvent::Cast::facing`, fading (`combat_effects/casts.rs`, `CastFlash`; a placeholder
-  look; under the blasts, as each shows only while its point's tile is Visible), and a fading marker for each
-  `SimEvent::Died` and `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own: Placeholder
-  (not in the design: no look of its own)), never for an object that was hidden from the local player (`shows_death`,
-  the `Hiding` its death carries: a hidden victim gets no drawing, as a Hideout under a blast; no hit is drawn
-  for any victim). Each effect keeps its event's `Sighting` (*Viewer events*): the drawing code only cuts a path to the
-  Visible tiles. It also draws the projectiles in flight (`combat_effects/projectiles.rs`, `Flight`, from
-  `SimEvent::ProjectileLaunched`): each along the straight path to its locked point at the pace of the ticks, lifted by
-  a cosmetic arc (`ARC`) over its shadow, shown while its point on the ground is over a Visible tile (`shows_flight`;
-  `core/vision.md > Attacks from outside vision`), whoever threw it, in its thrower's style as a tracer is in its
-  shooter's (`Flight::weapon`; `ShotStyle::of`: the Grenadier's `ShotStyle::Grenade`; a grenade with its fuse lit; The
-  Rocketman's `ShotStyle::Missile`; a small body in its owner's colour with a flame and a nose; flying flat from the
-  muzzle to its target's height; an aircraft's in the air; `Flight::lift`), the homing missiles drawn from the sim's
-  store where the sim steers them (`homing_missiles`, while their point on the ground is Visible), the reticle of each
-  Target Lock of the local player's units round its target while they see it (`combat_effects/locks.rs`; `lock_marks`;
-  who sees it and its look are Placeholders): an amber arc that fills clockwise over LockOnDuration outside the order's
-  marker, four ticks closing in and a faint aiming line, a red ring once locked; and the blasts
-  (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a ring the size of the area, shown while
-  the tile under its centre is Visible (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in
-  its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or
-  `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target
-  one's, of radius 0, a small puff at the height it struck (none of the game's types fires one now). One alpha-blended
-  mesh in the overlays layer, rebuilt every frame while anything shows; effects age by the sim's tick and the render
-  alpha, so screenshots stay deterministic.
-- **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`: the
-  cloud is shown to every player, over the tiles that are Visible to them, so its edge can be seen even when the
-  Disciple can't): a pale haze over each cloud's circles, one haze where they overlap, and a release's flash
-  (`SimEvent::ShroudReleased`) over the circles it went over for `look.release_ticks`, fading; both only over the local
-  player's Visible tiles (`shroud_view::texels`), so an enemy who sees a cloud's edge sees that edge. One mesh over the
-  box of tiles the clouds and the flashes cover (`shroud_view::Area`), on the terrain's surface as the fog layer's
-  is, under the air units and over the ground units (Shroud protects the ground), and one texture of
-  `TEXELS_PER_TILE` texels to a tile's edge, each as opaque as the circles cover it, so the edges are smooth. The
-  mesh is rebuilt when the box changes, the texture written in place when what it shows changes, and a new texture
-  made only when the box's size changes (*Bevy 0.20: verify, don't recall*); hidden, with nothing computed, while no
-  cloud or flash shows. A lingering circle is drawn as any, and **the channelling stance**
-  (`shroud_view/stance.rs`) marks each unit that stands channelling (`sc_sim::shroud::stands_channelling`: a Disciple
-  channelling, and its illusions mirroring it, which have no cloud) with a ring of its own at its feet, to every
-  player who sees the unit, the two alike, so that only the cloud tells them apart (the design lets a watching enemy see
-  which one is real while it channels; a placeholder for the animation). Colours
-  and lengths are placeholders. Tests: `shroud_view/tests.rs` (the texels, the stance's rings),
-  `tests/combat/shroud.rs` (each player's Visible tiles, the release's flash, the circle lingering where it
-  was after a Stop).
+  sim), **with no exception** (every shot, tracer or projectile, a revealed attacker's at the player's own objects too;
+  the design replaced rules that drew those whole, from the attacker to the target); a tracer's look is its weapon's
+  (`ShotStyle::of` on the form that fired, its kind's `ClientKind::shot`: the Syndicate's lasers, the Guard's and the
+  Laser Turret's, red), HP bars over damaged and selected objects (a unit's clear of its silhouette's corners, a
+  structure's along the top edge of its footprint and as wide as it), with a shield bar right above for an object that
+  has Shields (`systems/combat.md > Shields > Display`; `SHIELD_FILL`; a placeholder colour), shown too while only its
+  Shields are down, and an energy bar right under it for an object that has an energy pool (`HpBar::energy`, from
+  `sc_sim::energy::of`; `ENERGY_FILL`, a placeholder violet), shown with the HP bar alone, energy short of its maximum
+  being no damage (Placeholder), an aircraft's ammo as pips under its bars, one square per round of its type's max,
+  filled amber for each it has left (`HpBar::ammo`, from `sc_sim::aircraft`; `AMMO_FILL`, a placeholder look), shown
+  with the HP bar, a unit's tanks as thin bars under those, as wide as its HP bar, sludge's murky yellow and smoke's
+  grey, filled for what is left, lighter while its toggle is on (`HpBar::tanks`, from `sc_sim::patches`; `TANK_FILLS`, a
+  placeholder look), shown with the HP bar, a Supply Chopper's carried Supplies as teal pips under those, one square per
+  Supply, at most `SUPPLY_PIPS` (8; `HpBar::supplies`, from `sc_sim::supply_run::carried`; `SUPPLY_FILL`, a placeholder
+  look), shown with the HP bar while it carries any, a carrier's places as pips over its bars, above its shield bar if
+  any, one square per place of its capacity, filled pale for each its passengers take (`HpBar::passengers`, from
+  `sc_sim::carry::def_of` and `Sim::room`; `PASSENGER_FILL`, a placeholder look), shown with the HP bar, to its owner
+  alone with the fog on (Placeholder), a mark of each buff a unit the local player sees has, a cross in a dark rim right
+  of its HP bar's place, whether the bar shows or not, green for Health regeneration and violet for Energy regeneration,
+  in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look
+  are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a pale blue diamond; the
+  Sludge's slow a murky green chevron; downward), where a cast round its caster or ahead of it was seen, for
+  `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc and Suppress's red wedge along
+  `SimEvent::Cast::facing`, fading (`combat_effects/casts.rs`, `CastFlash`; a placeholder look; under the blasts, as
+  each shows only while its point's tile is Visible), and a fading marker for each `SimEvent::Died` and
+  `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own: Placeholder (not in the design: no
+  look of its own)), never for an object that was hidden from the local player (`shows_death`, the `Hiding` its death
+  carries: a hidden victim gets no drawing, as a Hideout under a blast; no hit is drawn for any victim). Each effect
+  keeps its event's `Sighting` (*Viewer events*): the drawing code only cuts a path to the Visible tiles. It also draws
+  the projectiles in flight (`combat_effects/projectiles.rs`, `Flight`, from `SimEvent::ProjectileLaunched`): each along
+  the straight path to its locked point at the pace of the ticks, lifted by a cosmetic arc (`ARC`) over its shadow,
+  shown while its point on the ground is over a Visible tile (`shows_flight`; `core/vision.md > Attacks from outside
+  vision`), whoever threw it, in its thrower's style as a tracer is in its shooter's (`Flight::weapon`; `ShotStyle::of`:
+  the Grenadier's `ShotStyle::Grenade`; a grenade with its fuse lit; The Rocketman's `ShotStyle::Missile`; a small body
+  in its owner's colour with a flame and a nose; flying flat from the muzzle to its target's height; an aircraft's in
+  the air; `Flight::lift`), the homing missiles drawn from the sim's store where the sim steers them (`homing_missiles`,
+  while their point on the ground is Visible), the reticle of each Target Lock of the local player's units round its
+  target while they see it (`combat_effects/locks.rs`; `lock_marks`; who sees it and its look are Placeholders): an
+  amber arc that fills clockwise over LockOnDuration outside the order's marker, four ticks closing in and a faint
+  aiming line, a red ring once locked; and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
+  `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
+  (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
+  (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)
+  and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target one's, of radius 0, a small puff
+  at the height it struck (none of the game's types fires one now). One alpha-blended mesh in the overlays layer,
+  rebuilt every frame while anything shows; effects age by the sim's tick and the render alpha, so screenshots stay
+  deterministic.
+- **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`): a pale haze over each
+  cloud's circles, one haze where they overlap, and a release's flash (`SimEvent::ShroudReleased`) over the circles it
+  went over for `look.release_ticks`, fading; both only over the local player's Visible tiles (`shroud_view::texels`),
+  so an enemy who sees a cloud's edge sees that edge. One mesh over the box of tiles the clouds and the flashes cover
+  (`shroud_view::Area`), on the terrain's surface as the fog layer's is, under the air units and over the ground units
+  (Shroud protects the ground), and one texture of `TEXELS_PER_TILE` texels to a tile's edge, each as opaque as the
+  circles cover it, so the edges are smooth. The mesh is rebuilt when the box changes, the texture written in place when
+  what it shows changes, and a new texture made only when the box's size changes (*Bevy 0.20: verify, don't recall*);
+  hidden, with nothing computed, while no cloud or flash shows. A lingering circle is drawn as any, and **the
+  channelling stance** (`shroud_view/stance.rs`) marks each unit that stands channelling
+  (`sc_sim::shroud::stands_channelling`: a Disciple channelling, and its illusions mirroring it, which have no cloud)
+  with a ring of its own at its feet, to every player who sees the unit, the two alike, so that only the cloud tells
+  them apart (the design lets a watching enemy see which one is real while it channels; a placeholder for the
+  animation). Colours and lengths are placeholders. Tests: `shroud_view/tests.rs` (the texels, the stance's rings),
+  `tests/combat/shroud.rs` (each player's Visible tiles, the release's flash, the circle lingering where it was after a
+  Stop).
 - **The sludge trails** (`patches_view.rs`; `factions/syndicate/units/shadebringer.md > Sludge
   (toggle)`): each sludge patch a murky disc as wide as it, with a darker rim, on the ground under the units
   (`DrawLayer::GroundDecals`, as its mesh's transform's z: alpha blending orders the blended meshes by theirs, so the

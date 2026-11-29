@@ -2,12 +2,9 @@
 //!
 //! - **Seats** ([`Field::of`]): a patch of the field with crystals left, as last seen, seats [`SEATS_ACROSS`] Recruits
 //!   for each complete Storage of the player's straight across a 1-tile gap from it
-//!   (`factions/cults/structures/storage.md`:
-//!   the best layout leaves a 1-tile gap between patch and Storage; `factions/cults/economy.md > Economy check`: full
-//!   efficiency at about 2 Recruits per tile of face length, a patch's face toward the Storage being its one
-//!   tile), and [`SEATS_AT_CORNER`] for one at its corner a tile away. Distance is measured edge to edge, patch to
-//!   Storage, in whole tiles (`factions/cults/economy.md > Economy check`). A seat is the pair; its lane is
-//!   the middle of the gap between them, where its Recruits mine and deliver.
+//!   (`factions/cults/structures/storage.md`, `factions/cults/economy.md > Economy check`), and [`SEATS_AT_CORNER`] for
+//!   one at its corner a tile away. Distance is measured edge to edge, whole tiles. A seat is the pair; its lane is the
+//!   middle of the gap between them, where its Recruits mine and deliver.
 //! - **Dealing** ([`Cults::deal`]): each Recruit without work (idle, or whose seat is gone) goes to the free seat whose
 //!   lane is nearest it, ties by the seat, while the crew is smaller than the player wants (`super` module docs, "The
 //!   crew" and "The rush"; [`Cults::pull`] takes Recruits off the field). One whose seat lies across its patch from it

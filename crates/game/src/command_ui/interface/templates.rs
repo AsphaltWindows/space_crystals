@@ -113,11 +113,11 @@ pub enum InterfaceTemplate {
 
 /// The Deployment Center's build menus (`factions/gdo/structures/deployment_center.md >
 /// ObjectInterfaceState[DeploymentCenter]`). Their idle, constructing and ready states work the same ([`state_grid`]).
-/// The Colonists' Beacon has two Warp In menus like the Deployment Center's two build menus
-/// (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`): Warp In (Basic) and Warp In (Advanced),
-/// whose entries are its own ([`menu_grid`]). So has the Cults' Recruit: BuildMenu\[Basic\] and BuildMenu\[Advanced\]
-/// (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`), the Construct menus ([`cults::construct_menu`]).
-/// The GDO's Field Engineer has one, its Construct menu ([`gdo::field_engineer`]).
+/// The Colonists' Beacon's two Warp In menus (`factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`):
+/// Warp In (Basic) and Warp In (Advanced), whose entries are its own ([`menu_grid`]). So has the Cults' Recruit:
+/// BuildMenu\[Basic\] and BuildMenu\[Advanced\] (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`), the
+/// Construct menus ([`cults::construct_menu`]). The GDO's Field Engineer has one, its Construct menu
+/// ([`gdo::field_engineer`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BuildMenu {
     /// BuildMenu\[Basic\], Q: Basic Construction.
@@ -234,7 +234,7 @@ impl InterfaceTemplate {
     /// ObjectInterfaceState`: Convert, [`grid`]). Every type that produces units has the Production template; the
     /// Egress Node has its own, its F. Whatever its type, an object that transforms shows only its Cancel
     /// ([`TRANSFORMING_GRID`], `super::panel`) and resolves no right-click
-    /// (`super::super::resolution::UnitCapabilities::of`), but a building that will produce or release units, which
+/// (`super::super::resolution::UnitCapabilities::of`), but a building that takes rally points, which
     /// adds its C and sets its rally point.
     pub fn of(kind: ObjectKind) -> Option<Self> {
         kinds::of(kind).template.interface

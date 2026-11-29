@@ -21,12 +21,12 @@ Drones, through one command flow.
   buttons; Back in Z while a target is awaited) and who receives a command (`recipients`: a common one the whole
   selection; a group one the whole ActiveGroup; by hotkey or button; never some of them; no smart-casting; apart from
   the units that can't carry it out; which the resolution leaves out; Attack every selected unit; common whichever group
-  is in focus; `to_every_unit`; the Attack command goes to every unit). A type's grid is its template's plus its own commands
-  (`grid`: in R, Raise Shield for the Peacekeeper and Lower Shield for the Peacekeeper (Shielded); Convert to Rifle
-  Legionnaire for the Sabre and Convert to Sabre Legionnaire for the Rifle, `PanelCommand::Convert` of the target form:
-  it goes only to the ActiveGroup; each its type's own, so in a selection of both it goes to the ActiveGroup). **A is
-  the selection's** (`attack_slot`, in `state_grid` and on a site's or a transforming object's panel: A is Attack on
-  every unit, shown whenever at least one selected group can attack): Attack while one of the selected units can attack
+  is in focus; `to_every_unit`; the Attack command goes to every unit). A type's grid is its template's plus its own
+  commands (`grid`: in R, Raise Shield for the Peacekeeper and Lower Shield for the Peacekeeper (Shielded); Convert to
+  Rifle Legionnaire for the Sabre and Convert to Sabre Legionnaire for the Rifle, `PanelCommand::Convert` of the target
+  form: it goes only to the ActiveGroup; each its type's own, so in a selection of both it goes to the ActiveGroup). **A
+  is the selection's** (`attack_slot`, in `state_grid` and on a site's or a transforming object's panel: A is Attack on
+  every unit, shown while any selected group can attack): Attack while one of the selected units can attack
   (`Conditions::attacks`), whichever group is in focus, and empty while none can, so that the Peacekeeper (Shielded)'s
   panel (no Attack), the Disciple's and the unarmed workers' show none on their own. A building's own A stays (a pool
   building's Eject All), and a building's empty A shows the selection's Attack (a reading: the design names units). An
@@ -48,16 +48,16 @@ Drones, through one command flow.
   `Sim::validate` refuses the `Command::Production` pressing it would send (the gate's own predicates; no copy of them:
   crystals; a full queue; nothing to cancel; never the army cap; which is checked when production starts); a toggle
   never is (a press is never refused). `command_ui/resolution.rs` has what a click resolves to, and
-  `resolution/pointer.rs` the `PointerDisplay` that previews it (split off); `interface/commands/table.rs` has every fact
-  about each command in one row (`PanelCommand::row`): its label and name, how it flows (whether it needs a target,
+  `resolution/pointer.rs` the `PointerDisplay` that previews it (split off); `interface/commands/table.rs` has every
+  fact about each command in one row (`PanelCommand::row`): its label and name, how it flows (whether it needs a target,
   belongs to one instance, queues), what it gives the sim and the building it makes; `commands/names.rs`,
-  `commands/flow.rs` and `commands/sim.rs` read it, beside `commands.rs`, the commands. `command_ui/orders.rs` has the client's
-  row of each order kind (`orders::ROWS`, read through `orders::row`): its indicator's colour and mark, which
+  `commands/flow.rs` and `commands/sim.rs` read it, beside `commands.rs`, the commands. `command_ui/orders.rs` has the
+  client's row of each order kind (`orders::ROWS`, read through `orders::row`): its indicator's colour and mark, which
   `indicators::order_color` and `indicators::indicator` read, and its pointer, `PointerDisplay::of_order`'s; where the
-  indicator stands and the outbox's finite check read the sim's payload accessors (`OrderKind::target`, `point`). A `MapTarget` is
-  what is under the cursor (`CursorTarget`, from `Selectables::target_at`: a remembered record too), with the ground
-  point there and, for an object, the target as the local player knows it (`aimed`, the sim's `Sim::aimed`). A
-  right-click resolves per unit, whichever group is active, by the sim's one rule (`unit_right_click` calls
+  indicator stands and the outbox's finite check read the sim's payload accessors (`OrderKind::target`, `point`). A
+  `MapTarget` is what is under the cursor (`CursorTarget`, from `Selectables::target_at`: a remembered record too), with
+  the ground point there and, for an object, the target as the local player knows it (`aimed`, the sim's `Sim::aimed`).
+  A right-click resolves per unit, whichever group is active, by the sim's one rule (`unit_right_click` calls
   `sc_sim::orders::resolution::resolve`, the rally point's rule too) on `UnitCapabilities` (the unit's template and the
   sim's `Abilities`: its attack's TargetDomain, whether its type takes an Attack, whether it is a worker and carries a
   load): an enemy it can attack gives Attack, a patch Gather for a Drone, anything else a Move to it, which follows a
@@ -72,22 +72,21 @@ Drones, through one command flow.
   gives `target_order`: Attack takes any destructible object, own and neutral ones too (force-attack), never an
   indestructible one; a right-click never attacks them. `unit_target_order` is the targeting click's rule for the units
   that can't attack, per unit: an explicit Attack on an object is a Move on it for them, a Peacekeeper (Shielded), a
-  Disciple or a worker without a weapon (on a target they move to it, as a Move on that object, where the design
-  left the shielded units on their orders), and a unit whose weapon can't hit the target's domain (`"it **moves to the
-  target (follows it) with the group**"`; the gate's check, `UnitCapabilities::attacks`, `sc_sim::combat::can_hit`, on
-  the domain `Sim::aimed` gives, so that a Twister follows a Hornet down on its Airfield, a ground target).
-  `target_orders` gives each recipient its order: none to a unit that can't move, which follows nothing (a deployed
-  Artillery Rig, or one deploying into one: the gate would refuse it the Move, `CannotMove`), and none at all for an
-  Attack none of them can carry out, an invalid target (`"If **no** selected unit can attack the target, the click is an
-  **invalid target**"`; an aircraft out of ammo counts among the units that can't attack, `Modes::empty`, as the gate's
-  `OutOfAmmo` has it); an AttackMove goes to every unit, shielded and unarmed ones too, which the sim walks on without
-  engaging (`systems/controls/commands.md > AttackMove > Units that can't attack`: the sim's gate drops the units that
-  can't attack from Attack only). The pointer previews the set of per-unit right-click actions: one shows its pointer,
-  several show `Mixed`; while a target is awaited, the pending command's look over a target it can use, else Inactive.
-  In a menu (a build menu, the EjectMenu and the ExpandMenu, a KindMenu, the AugmentMenus) the right-click is
-  DefaultState's, previewed as there, and the menu stays open; in AwaitingTarget and AwaitingPlacement it goes straight
-  back to DefaultState, a building ready to place staying ready (`right_click_orders`). Nothing is commandable unless
-  the whole selection is the player's, nor once the game is over (`commandable`).
+  Disciple or a worker without a weapon (they get a Move on the target, where the design left the shielded units on
+  their orders), and a unit whose weapon can't hit the target's domain (the gate's check, `UnitCapabilities::attacks`,
+  `sc_sim::combat::can_hit`, on the domain `Sim::aimed` gives, so that a Twister follows a Hornet down on its Airfield,
+  a ground target). `target_orders` gives each recipient its order: none to a unit that can't move, which follows
+  nothing (a deployed Artillery Rig, or one deploying into one: the gate would refuse it the Move, `CannotMove`), and
+  none at all for an Attack none of them can carry out, an invalid target (an aircraft out of ammo counts among the
+  units that can't attack, `Modes::empty`, as the gate's `OutOfAmmo` has it); an AttackMove goes to every unit, shielded
+  and unarmed ones too, which the sim walks on without engaging (`systems/controls/commands.md > AttackMove > Units that
+  can't attack`: the sim's gate drops the units that can't attack from Attack only). The pointer previews the set of
+  per-unit right-click actions: one shows its pointer, several show `Mixed`; while a target is awaited, the pending
+  command's look over a target it can use, else Inactive. In a menu (a build menu, the EjectMenu and the ExpandMenu, a
+  KindMenu, the AugmentMenus) the right-click is DefaultState's, previewed as there, and the menu stays open; in
+  AwaitingTarget and AwaitingPlacement it goes straight back to DefaultState, a building ready to place staying ready
+  (`right_click_orders`). Nothing is commandable unless the whole selection is the player's, nor once the game is over
+  (`commandable`).
 - **Systems** (`CommandUiSystems`): `Validate` (in `SyncSim`, after the selection's sync) ends an AwaitingTarget that no
   longer holds. `Input` (in `Actions`, after the selection's input) turns Esc, the command hotkeys
   (`InputAction::CommandSlot`), clicks on the panel (found by `CommandGrid`), left-clicks on the map while a target is
@@ -178,18 +177,17 @@ Drones, through one command flow.
   Drop-off Location`; `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`): a Drone's
   right-click is the sim's one rule, per unit like every unit's: a patch (seen or remembered) gives Gather, an own
   drop-off a carrying Drone's `DropOff` and an empty one's Move to it (no empty Drop Off), anything else a Move to it, a
-  unit followed; the pointer previews Gather as GatherResources and Drop Off as ReturnResources (`"Cursor over resource
-  (resource gatherer` `selected)", "Cursor over drop-off point (resource gatherer carrying resources)"`), so Drones that
-  would do both show Mixed. S, Set Drop-off (`PanelCommand::SetDropOff`, a common command: every selected Drone's),
-  awaits a target: an own Egress Node that isn't transforming (`drop_off_target`, the `Aimed::drop_off` the gate checks)
-  resolves to `Resolved::Ability`, one `Command::Ability` of `Ability::SetDropOff` that only updates the
-  AssignedDropOff, the orders going on; anything else is an invalid target, and the pointer over a node shows
-  ReturnResources (a placeholder: the rules have no AwaitingTarget\[SetDropOffLocation\] row). The Egress Node's grid
-  (`InterfaceTemplate::Structure`, its `drop_off` part) has F, Select Returning Drones (`PanelCommand::SelectReturningDrones`), a
-  StateOnlyTransition (`SlotPress::SelectReturningDrones`, then `ControlState::replace_selection`) that replaces the
-  selection with the node's `Sim::returning_drones` (`Conditions::returning`, asked for the ActiveGroup's node:
-  `instance_only`); the button shows only while there are some (`Conditions::shows`). Its label, "Drones", keeps the
-  full label size at 720p.
+  unit followed; the pointer previews Gather as GatherResources and Drop Off as ReturnResources
+  (`systems/controls/hud.md > PointerDisplayType`), so Drones that would do both show Mixed. S, Set Drop-off
+  (`PanelCommand::SetDropOff`, a common command: every selected Drone's), awaits a target: an own Egress Node that isn't
+  transforming (`drop_off_target`, the `Aimed::drop_off` the gate checks) resolves to `Resolved::Ability`, one
+  `Command::Ability` of `Ability::SetDropOff` that only updates the AssignedDropOff, the orders going on; anything else
+  is an invalid target, and the pointer over a node shows ReturnResources (a placeholder: the rules have no
+  AwaitingTarget\[SetDropOffLocation\] row). The Egress Node's grid (`InterfaceTemplate::Structure`, its `drop_off`
+  part) has F, Select Returning Drones (`PanelCommand::SelectReturningDrones`), a StateOnlyTransition
+  (`SlotPress::SelectReturningDrones`, then `ControlState::replace_selection`) that replaces the selection with the
+  node's `Sim::returning_drones` (`Conditions::returning`, asked for the ActiveGroup's node: `instance_only`); the
+  button shows only while there are some (`Conditions::shows`). Its label, "Drones", keeps the full label size at 720p.
 - **The Syndicate's panels** (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`;
   `factions/syndicate/tunnel_menus.md > EjectMenu`; `factions/syndicate/structures/hideout.md >
   ObjectInterfaceState[Hideout]`): `command_ui/interface/templates/syndicate/` has `tunnel.rs`
@@ -280,30 +278,27 @@ Drones, through one command flow.
   building's panel goes to the one Tabbed to, X and C too (`is_common`, `holding::trains`), where a Barracks shares them
   with the others selected; a right-click still rallies every selected producer, as each selected object resolves it for
   itself.
-- **The Cathedral's and the Disciple's panels** (`factions/cults/structures/cathedral.md > Placeholder stats`: `"Panel
-  like the Armory's [...]: **Q: Train Disciple**; **A: Release** in the kind menu"`; `factions/cults/units/disciple.md >
-  Placeholder stats`): the Cathedral's is the Armory's `TEMPLATE` (`kinds/cults/cathedral.rs`), its KindMenus' Q its one
-  recipe. The Disciple's (`templates/cults/disciple.rs`) is the BasicCombatUnit's with Shroud in R (`templates::grid`
-  puts `PanelCommand::Shroud` in the R of a type that casts it, `UnitDef::shroud`). It is an instance command
-  (`PanelCommand::instance_only`), so each press starts the channel of the one Disciple Tabbed to (`"each R press`
-  `starts one Disciple's channel; Tab to the next"`), Shift queues it (Placeholder), and it is live while the gate would
-  take it (`Conditions::of` asks `Sim::validate`: below 10 energy it greys, `"Not enough energy"`); its A is empty for
-  want of a weapon, unless an armed unit is selected with it (`attack_slot`, above). The Recruit's Advanced Construct C
-  is the Cathedral's Build, greyed `"Requires a Temple"` until one stands.
-- **The Altar's panel** (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`: `"a` `three-stage
-  selection: **unit type → current AugmentationState → Augmentation to apply**"`): `templates/cults/altar.rs`
-  (`InterfaceTemplate::Altar`) is Q, W, E and R `PanelCommand::AugmentMenu(unit)` (Recruit, Militant, Gunner, Disciple),
-  A `EjectAll`, X `CancelProduction` and C `SetRallyPoint`. A type tile counts its free units
-  (`Conditions::stored_count`, from `Sim::pool_counts_of`), greyed at 0, and enters `InterfaceState::AugmentMenu(unit)`
-  (`SlotPress::OpenAugmentMenu`): Q to R `PanelCommand::AugmentState(unit, kind)`, each with its count, greyed at 0
-  (Fully augmented too: it enables with any), entering `InterfaceState::AugmentStateMenu(unit, kind)`: each order of the
-  Altar's `ProductionDef::augment` that the kind fits, in its slot (Q Enhanced Constitution, W Improved Metabolism, E
-  Both), A `PanelCommand::ReleaseOf(unit, kind)` and Z Back, the orders and the Release greyed by the gate. Each press
-  queues one (`ProductionCommand::Augment`), the menu staying open (`still_valid`); Z goes back a stage at a time
+- **The Cathedral's and the Disciple's panels** (`factions/cults/structures/cathedral.md > Placeholder stats`;
+  `factions/cults/units/disciple.md > Placeholder stats`): the Cathedral's is the Armory's `TEMPLATE`
+  (`kinds/cults/cathedral.rs`), its KindMenus' Q its one recipe. The Disciple's (`templates/cults/disciple.rs`) is the
+  BasicCombatUnit's with Shroud in R (`templates::grid` puts `PanelCommand::Shroud` in the R of a type that casts it,
+  `UnitDef::shroud`). It is an instance command (`PanelCommand::instance_only`), so each press starts the channel of the
+  one Disciple Tabbed to, Shift queues it (Placeholder), and it is live while the gate would take it (`Conditions::of`
+  asks `Sim::validate`: below 10 energy it greys, `"Not enough energy"`); its A is empty for want of a weapon, unless an
+  armed unit is selected with it (`attack_slot`, above). The Recruit's Advanced Construct C is the Cathedral's Build,
+  greyed `"Requires a Temple"` until one stands.
+- **The Altar's panel** (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`):
+  `templates/cults/altar.rs` (`InterfaceTemplate::Altar`) is Q, W, E and R `PanelCommand::AugmentMenu(unit)` (Recruit,
+  Militant, Gunner, Disciple), A `EjectAll`, X `CancelProduction` and C `SetRallyPoint`. A type tile counts its free
+  units (`Conditions::stored_count`, from `Sim::pool_counts_of`), greyed at 0, and enters
+  `InterfaceState::AugmentMenu(unit)` (`SlotPress::OpenAugmentMenu`): Q to R `PanelCommand::AugmentState(unit, kind)`,
+  each with its count, greyed at 0 (Fully augmented too: it enables with any), entering
+  `InterfaceState::AugmentStateMenu(unit, kind)`: each order of the Altar's `ProductionDef::augment` that the kind fits,
+  in its slot, A `PanelCommand::ReleaseOf(unit, kind)` and Z Back, the orders and the Release greyed by the gate. Each
+  press queues one (`ProductionCommand::Augment`), the menu staying open (`still_valid`); Z goes back a stage at a time
   (`InterfaceState::back`). Its commands go to the Altar Tabbed to, as the Armory's, and its right-click sets the rally
   point.
-- **The Garrison's panel** (`factions/cults/structures/garrison.md > Placeholder stats > Panel`: `"**A:`
-  `Eject All** (everyone inside leaves); **X: Cancel construction** while being built. Right-click resolution: none"`):
+- **The Garrison's panel** (`factions/cults/structures/garrison.md > Placeholder stats > Panel`):
   `templates/cults/garrison.rs` (`InterfaceTemplate::Structure`, its `door` part) is A `EjectAll` alone, in the Armory's slot for it,
   greyed by the gate while empty (`Reject::NothingInside`); its site's panel is every site's X (`SITE_GRID`). It is
   Groupable and trains nothing, so Eject All is a common command, to every selected Garrison (`is_common`). It
@@ -314,9 +309,7 @@ Drones, through one command flow.
   shots are drawn from where the sim says they leave, the footprint's edge (`SimEvent::Attacked::from`), in the
   style of the weapon they fire there and their owner's colour (`combat_effects::occupant_form`, from
   `Sim::held_unit`: a held attacker is neither on the map nor dead).
-- **The Temple's panel** (`factions/cults/structures/temple.md > Placeholder stats`: `"**Q** Enhanced`
-  `Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of a kind [...],`
-  `**V: Eject All** (staff leave), **X: Cancel** (last research)"`): `templates/cults/temple.rs`
+- **The Temple's panel** (`factions/cults/structures/temple.md > Placeholder stats`): `templates/cults/temple.rs`
   (`InterfaceTemplate::Structure`, its `research` and `staff` parts) is Q and W `PanelCommand::Research(tech)` of each line's Level 1, A, S, D and F
   `PanelCommand::ReleaseOne(kind)` (Plain, Constitution, Metabolism, Both, the kind buttons' order), X
   `CancelProduction` and V `EjectAll`. **A key shows its line's next level** as the gate answers
@@ -334,17 +327,15 @@ Drones, through one command flow.
   right-click
   (`object_right_click`: `None`); a Recruit's right-click on it is the sim's Enter, under `PointerDisplay::Enter`.
   The Recruit's Advanced Construct X is its Build, greyed `"Requires an Altar"` until one stands.
-- **The Shrine's panel and its casts** (`factions/cults/structures/shrine.md > Placeholder stats`: `"**Health
-  regeneration** (hotkey Q)", "**Energy regeneration** (hotkey W)"`; `"Targeting: AwaitingTarget, left-click` `a point
-  in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All**"`): `templates/cults/shrine.rs`
-  (`InterfaceTemplate::Structure`, its `casts` and `staff` parts) is Q and W `PanelCommand::Cast(ability)`, labelled `"Health" and "Energy"` and named
-  after the abilities, A, S, D and F `ReleaseOne(kind)` as the Temple's, and V `EjectAll`; no C (no rally point, a
-  Placeholder) and no right-click of its own. A cast is greyed while the gate would refuse it but for its point
-  (`Sim::can_cast`, `"Not enough energy"`; `conditions/probes.rs` holds the panel's probes of the gate). It is
-  Ungroupable (a press casts from one Shrine): an instance command
-  (`PanelCommand::instance_only`), so each press goes to the one Shrine Tabbed to. It awaits a point (AwaitingTarget;
-  Shift casts it as a plain click does and ends the targeting, a Placeholder: a structure has no queue):
-  `MapTarget::seen` is `Sim::sees_point` at the ground under the cursor, and a click there resolves to
+- **The Shrine's panel and its casts** (`factions/cults/structures/shrine.md > Placeholder stats`):
+  `templates/cults/shrine.rs` (`InterfaceTemplate::Structure`, its `casts` and `staff` parts) is Q and W
+  `PanelCommand::Cast(ability)`, labelled `"Health" and "Energy"` and named after the abilities, A, S, D and F
+  `ReleaseOne(kind)` as the Temple's, and V `EjectAll`; no C (no rally point, a Placeholder) and no right-click of its
+  own. A cast is greyed while the gate would refuse it but for its point (`Sim::can_cast`, `"Not enough energy"`;
+  `conditions/probes.rs` holds the panel's probes of the gate). It is Ungroupable (a press casts from one Shrine): an
+  instance command (`PanelCommand::instance_only`), so each press goes to the one Shrine Tabbed to. It awaits a point
+  (AwaitingTarget; Shift casts it as a plain click does and ends the targeting, a Placeholder: a structure has no
+  queue): `MapTarget::seen` is `Sim::sees_point` at the ground under the cursor, and a click there resolves to
   `Resolved::Cast(ability, ground)` whatever stands there ("a point": a Placeholder), sent as one `Command::Cast`
   (`OrderOutbox::cast`); on a point out of vision it is an invalid target ("Invalid target", the targeting kept). The
   pointer is `PointerDisplay::Cast` (`cursor::CAST_COLOR`, a placeholder pink) where it would cast, Inactive where not,
@@ -405,18 +396,17 @@ Drones, through one command flow.
   carried Supplies show as pips under its HP bar (*Combat effects*). The Barracks' E, the Field Engineer, is greyed `Not
   enough Supplies` too without its Supply. Tests: `command_ui/interface/tests/supply_tower.rs`,
   `command_ui/resolution/tests/supply_run.rs`, `crates/game/tests/commands/construction.rs`.
-- **The Prayer-mobile's panel** (`factions/cults/units/prayer_mobile.md > Placeholder stats`:
-  `"ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands; plus **R: Inspire** and **F:`
-  `Suppress**"`): the BasicCombatUnit grid with no D (`PanelTemplate::without_attacks`; its A the selection's, absent
-  alone as an unarmed unit's), W Reverse as the Seeker's, and its spells' casts in R and F (`templates::grid`,
-  `cast_slot`), labelled `"Insp." and "Suppr."`. A cast round its caster or ahead of it needs no target
-  (`PanelCommand::needs_target` is the ability's `AbilityArea::AtPoint` alone): its press is `SlotPress::Cast`, sent
-  at once as one `Command::Cast` from the one Prayer-mobile Tabbed to (Ungroupable, an instance command), its point
-  the vehicle's position; greyed by `Sim::can_cast` (`Not enough energy`). The Chop Shop's KindMenus put its training
-  in E (`PanelTemplate::trains`, which `cults::armory::kind_menu` honours as `production_grid` does), greyed `Requires a
-  Temple`; a pool building's training names its recipe's price in its hint (`Conditions::price`, `E: Build Prayer-mobile
-  (125 Space Crystals)`). Its look is `UnitShape::Megaphone` (`object_render/units.rs`: the turned
-  Silhouette on four wheels, a megaphone over its front; a placeholder).
+- **The Prayer-mobile's panel** (`factions/cults/units/prayer_mobile.md > Placeholder stats`): the BasicCombatUnit grid
+  with no D (`PanelTemplate::without_attacks`; its A the selection's, absent alone as an unarmed unit's), W Reverse as
+  the Seeker's, and its spells' casts in R and F (`templates::grid`, `cast_slot`), labelled `"Insp." and "Suppr."`. A
+  cast round its caster or ahead of it needs no target (`PanelCommand::needs_target` is the ability's
+  `AbilityArea::AtPoint` alone): its press is `SlotPress::Cast`, sent at once as one `Command::Cast` from the one
+  Prayer-mobile Tabbed to (Ungroupable, an instance command), its point the vehicle's position; greyed by
+  `Sim::can_cast` (`Not enough energy`). The Chop Shop's KindMenus put its training in E (`PanelTemplate::trains`, which
+  `cults::armory::kind_menu` honours as `production_grid` does), greyed `Requires a Temple`; a pool building's training
+  names its recipe's price in its hint (`Conditions::price`, `E: Build Prayer-mobile (125 Space Crystals)`). Its look is
+  `UnitShape::Megaphone` (`object_render/units.rs`: the turned Silhouette on four wheels, a megaphone over its front; a
+  placeholder).
 - **The Recruit's panel** (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`):
   `templates/cults/recruit.rs` (`InterfaceTemplate::Recruit`) is Q Move, W and E `PanelCommand::BuildMenu` (named
   `"Basic Construct" and "Advanced Construct"`, `PanelTemplate::names`), A Attack, S `PanelCommand::Assist`, D

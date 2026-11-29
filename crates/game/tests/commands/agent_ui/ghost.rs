@@ -202,10 +202,9 @@ fn the_tunnel_ghost_is_judged_by_what_the_player_knows() {
 
 /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`. While player 1's Tunnel upgrades to Tier 2, their
 /// ghost is red over the Tier 2 area it reserves, (13, 12) to (22, 21), a column past its Tier 1 area, and green a tile
-/// further. There, the rings of its later tiers are red over the reserved area (cells overlapping the areas of your own
-/// other Tunnels; the reserved one, as the ghost's check counts it: a reading,
-/// `space_crystals::placement::tunnel_areas::rings`): Tier 2's column of 8 along it, Tier 3's column of 9 and the
-/// corner cell beyond. Selected, the Tunnel shows its current area, the one its expansions lie in.
+/// further. There, the rings of its later tiers are red over the reserved area (as the ghost's check counts it: a
+/// reading, `space_crystals::placement::tunnel_areas::rings`): Tier 2's column of 8 along it, Tier 3's column of 9 and
+/// the corner cell beyond. Selected, the Tunnel shows its current area, the one its expansions lie in.
 #[test]
 fn an_upgrading_tunnel_reserves_its_larger_area_against_the_ghost() {
     use WholeProblem::TunnelAreaOverlap;

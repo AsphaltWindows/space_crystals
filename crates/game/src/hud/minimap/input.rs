@@ -14,10 +14,9 @@
 //!   camera. AwaitingPlacement takes nothing from the minimap (building placement is not possible from it; the
 //!   Director's reading: a left-click there centres the camera and never places), so there, as in every other state,
 //!   the press moves the camera.
-//! - **A right-click** ([`MinimapPointer::right_click`]), at its press like the map's: the selection's right-click
-//!   on that ground point, as a right-click on ground in the main view (`systems/controls/interface.md >
-//!   RightClickResolution`), which the command flow gives (`crate::command_ui`), with the modifiers held then (Shift
-//!   queues).
+//! - **A right-click** ([`MinimapPointer::right_click`]), at its press like the map's: resolved as on ground in the
+//!   main view (`systems/controls/interface.md > RightClickResolution`), which the command flow gives
+//!   (`crate::command_ui`), with the modifiers held then (Shift queues).
 //!
 //! Nothing outside the game modes, and nothing while the results screen covers the HUD (`super::super::results`).
 

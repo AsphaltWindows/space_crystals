@@ -142,7 +142,7 @@ fn the_drone_deploys_with_w() {
 }
 
 /// A Deploy goes to one Drone of the ActiveGroup, the first in selection order: a plain click's to the first one,
-/// whatever it has; a Shift-click's to the first Drone that has no Deploy in its queue yet, none once they all have
+/// whatever it has; a Shift-click's to the first Drone without a Deploy in its queue yet, none once they all have
 /// one. Never to a Drone outside the ActiveGroup.
 #[test]
 fn a_deploy_goes_to_one_drone_in_portrait_order() {

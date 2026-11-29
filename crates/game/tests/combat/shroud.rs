@@ -1,7 +1,6 @@
-//! The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`): the
-//! cloud is shown to every player, over the tiles that are Visible to them, so its edge can be seen even when the
-//! Disciple can't; and the flash of a release; a box of another size is a new texture that the layer shows.
-//! The texels themselves are the unit tests' (`shroud_view/tests.rs`).
+//! The Shroud clouds in the client (`shroud_view`; `factions/cults/units/disciple.md > Spells > Shroud`): the cloud's
+//! haze over the viewer's Visible tiles; the flash of a release; a box of another size is a new texture that the layer
+//! shows. The texels themselves are the unit tests' (`shroud_view/tests.rs`).
 
 use std::collections::BTreeMap;
 

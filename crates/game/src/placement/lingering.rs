@@ -3,7 +3,7 @@
 //! its site, in the game modes: a Drone's Beacon, an Agent's Tunnel, the Tunnel's with its Tier 1 Tunnel
 //! Area, which it reserves too (`sc_sim::WholeProblem::TunnelAreaOverlap`,
 //! `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). A ghost goes with its
-//! order: when the deployment or the site starts, or the order is cancelled, replaced by a new one, or
+//! order: when the deployment or the site starts, or the order ends some other way, or
 //! fails. They block no one (the sim's rule: `crates/sim/tests/deploy_gate/`,
 //! `pending_sites_block_no_one`) and reserve their sites against the player's further placements, which
 //! the placement ghost shows red there (`super::ghost`). They are the local player's own: another

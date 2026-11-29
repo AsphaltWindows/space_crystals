@@ -102,21 +102,21 @@ every faction's bar fits its notes; at 4:3 a long bar (the Colonists', the GDO's
 Headless tests have no UI layout to measure, so QA screenshots check it. Tests: `tests/hud.rs` (F3 and `--no-fog`),
 `tests/replay.rs` (a playback), `tests/editor/session.rs` (a play-test's note, in the bar's row). Under the top bar, a
 placeholder notice (`hud/notices.rs`, `STATION_EMPTY_TEXT` for `feedback.notice_ticks` sim ticks) tells the local player
-that a Supply Delivery Station where their Agents gather is empty (`SimEvent::SupplyStationEmpty`: `"the owner gets a
-notification"`, notifications not designed yet). A second, under it, tells every player who hasn't left the game (below)
-of each other player defeated while it goes on, a line each (`DefeatNotice`; `defeat_text`; for `feedback.notice_ticks`
-from the defeat; `core/game_rules.md > On Defeat`); the defeat that ends the game the banner tells. At the end of the
-game a banner across the world view (`hud/outcome.rs`, placeholder look and wording) shows the local player's `Banner`:
-VICTORY for the winners, DEFEAT for everyone else, DRAW for everyone when nobody won, and DEFEATED with a spectating
-line while a defeated player watches the game go on beside an ally (never yet: the sim has no teams). A player defeated
-while the game goes on with no ally left standing has **left for the results screen** (`hud/results.rs`;
-`results::has_left`; the rule on its figures `results::left_the_game`): a placeholder, DEFEATED, their name and faction,
-the game time and tick of their defeat, and whether the game goes on, on an opaque node over everything below the top
-bar (`RESULTS_Z`), which takes the pointer, so nothing of the world shows or can be clicked. They stay there after the
-end, and the end's banner shows over the screen (`BANNER_Z`). A side that falls in the game's last tick never left. The
-screen is derived each frame from the sim and the local player, so the debug player switch and a replay's playback show
-each player's view, and the sim isn't touched. A defeated player, and everyone once the game is over, gives no commands:
-the command UI's input set doesn't run (`outcome::may_command`), and nothing is `commandable` after the end.
+that a Supply Delivery Station where their Agents gather is empty (`SimEvent::SupplyStationEmpty`, notifications not
+designed yet). A second, under it, tells every player who hasn't left the game (below) of each other player defeated
+while it goes on, a line each (`DefeatNotice`; `defeat_text`; for `feedback.notice_ticks` from the defeat;
+`core/game_rules.md > On Defeat`); the defeat that ends the game the banner tells. At the end of the game a banner
+across the world view (`hud/outcome.rs`, placeholder look and wording) shows the local player's `Banner`: VICTORY for
+the winners, DEFEAT for everyone else, DRAW for everyone when nobody won, and DEFEATED with a spectating line while a
+defeated player watches the game go on beside an ally (never yet: the sim has no teams). A player defeated while the
+game goes on with no ally left standing has **left for the results screen** (`hud/results.rs`; `results::has_left`; the
+rule on its figures `results::left_the_game`): a placeholder, DEFEATED, their name and faction, the game time and tick
+of their defeat, and whether the game goes on, on an opaque node over everything below the top bar (`RESULTS_Z`), which
+takes the pointer, so nothing of the world shows or can be clicked. They stay there after the end, and the end's banner
+shows over the screen (`BANNER_Z`). A side that falls in the game's last tick never left. The screen is derived each
+frame from the sim and the local player, so the debug player switch and a replay's playback show each player's view, and
+the sim isn't touched. A defeated player, and everyone once the game is over, gives no commands: the command UI's input
+set doesn't run (`outcome::may_command`), and nothing is `commandable` after the end.
 
 **Minimap** (`hud/minimap.rs`; `hud/minimap/`; `systems/controls/hud.md > Minimap`): a CPU-side image in the Minimap
 section, in place of its name, one texel a physical pixel, sampled nearest. `MinimapFrame` letterboxes the map in the

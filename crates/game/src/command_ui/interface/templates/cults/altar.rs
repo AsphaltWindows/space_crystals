@@ -3,7 +3,7 @@
 //! - DefaultState ([`GRID`]): the unit type tiles, each with its count, and Eject All, Cancel Production and Set Rally
 //!   Point;
 //! - AugmentMenu\[UnitType\] ([`type_menu`]): the state tiles, each with its count; Z back to DefaultState;
-//! - AugmentMenu\[UnitType, State\] ([`state_menu`]): the Augmentations the selected group is missing, each in its
+//! - AugmentMenu\[UnitType, State\] ([`state_menu`]): one tile per missing Augmentation, each in its
 //!   slot, and Release; Z back to AugmentMenu\[UnitType\]. Each click queues one order and stays in the menu so further
 //!   clicks queue more.
 //!

@@ -170,9 +170,9 @@ fn next_ping(app: &mut App) -> Ping {
     *alerts(app).pings().last().unwrap()
 }
 
-/// An object that takes damage while it is off screen (outside the camera's view) pings on the minimap at that
-/// spot: the Generator's first hit, with the camera on the map's middle, pings at its spot in the tick of the hit,
-/// and its ring shows there on the minimap. With the camera on the Generator, the same fight pings never.
+/// An own object hit off screen pings on the minimap at that spot: the Generator's first hit, with the camera on the
+/// map's middle, pings at its spot in the tick of the hit, and its ring shows there on the minimap. With the camera on
+/// the Generator, the same fight pings never.
 #[test]
 fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
     let mut app = game();
@@ -207,7 +207,7 @@ fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
     assert!(rings(&mut app).is_empty());
 }
 
-/// At most one ping per area every 10 s: the Generator, hit about once a second for 26 s off screen, pings at its
+/// A ping per area per 10 s at most: the Generator, hit about once a second for 26 s off screen, pings at its
 /// first hit, then at the first hit 10 s on, and so on; never sooner. The other Generator, 50 grid units away, hit
 /// meanwhile, pings too, within those 10 s.
 #[test]
@@ -251,7 +251,7 @@ fn a_fight_pings_once_every_ten_seconds_and_two_fights_far_apart_each_ping() {
     );
 }
 
-/// A ring that shrinks and fades over about 2 s: from the frame of its hit, the ring is smaller or as large, and
+/// The ping's ring: from the frame of its hit, the ring is smaller or as large, and
 /// clearer, every frame, then gone, `FeedbackTuning::ping_ticks` ticks on (a frame later as the frames are drawn here:
 /// between the tick before and the tick, `RenderAlpha` 0).
 #[test]
@@ -290,9 +290,9 @@ fn the_ring_shrinks_and_fades_and_is_gone_after_two_seconds() {
     assert!(alerts(&app).pings().contains(&ping), "kept for its 10 s");
 }
 
-/// Jump to the latest alert (`systems/controls/hud.md > Minimap > Alerts`): Space centres the camera on the latest
-/// alert's spot (snap, as Centering): nothing before the first ping; then the camera on the latest ping's spot, the
-/// other Generator's, hit later, as near as the camera goes (on the map's edge); and again once panned away.
+/// Jump to the latest alert (`systems/controls/hud.md > Minimap > Alerts`): Space snaps the camera to it: nothing
+/// before the first ping; then the camera on the latest ping's spot, the other Generator's, hit later, as near as the
+/// camera goes (on the map's edge); and again once panned away.
 #[test]
 fn space_centres_the_camera_on_the_latest_alert() {
     let mut app = game();

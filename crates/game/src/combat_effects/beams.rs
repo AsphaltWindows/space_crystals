@@ -1,10 +1,10 @@
-//! A Laser Battery's constant beam (`factions/syndicate/units/laser_battery.md > Attack: constant beam with
-//! surges`): from the end of its aim, while its attack sequence runs on a target its turret has locked, a thin line
-//! from the Battery to the target. The beam stays drawn between surges while the target is held ([`HeldBeams`]):
-//! through the next surge's aim at the target its last surge hit, and the tick between two sequences, while its turret
-//! still locks it. Its surges are the shots' tracers (`super::Tracer`, a surge's `SimEvent::Attacked`), brighter and
-//! thicker along the same line. Placeholder look. Like every shot it shows only over the viewer's Visible tiles
-//! (`super::visible_spans`).
+//! A Laser Battery's constant beam (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`):
+//! from the end of its aim, while its attack sequence runs on a target its turret has locked, a thin line The held
+//! beams ([`HeldBeams`]): through the next surge's aim at the target its last surge hit, and the tick between two
+//! sequences, while its turret through the next surge's aim at the target its last surge hit, and the tick between two
+//! sequences, while its turret still locks it. Its surges are the shots' tracers (`super::Tracer`, a surge's
+//! `SimEvent::Attacked`), brighter and thicker along the same line. Placeholder look. Like every shot it shows only
+//! over the viewer's Visible tiles (`super::visible_spans`).
 
 use std::collections::BTreeMap;
 

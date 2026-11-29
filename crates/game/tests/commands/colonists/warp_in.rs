@@ -57,11 +57,10 @@ fn footprint(kind: ObjectKind, orientation: BuildingOrientation) -> (TilePos, (u
     (p.origin, (p.w, p.h))
 }
 
-/// `> Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and Warp In (Advanced) in W; Basic has Q
-/// Egress Node, W Robo Portal, E Bio Portal, and A Alloy Furnace, S Essence Refinery, D Flux Reactor unavailable, Z
-/// Back. A building enters placement: the Robo Portal's 4 × 4 ghost centred on the Beacon (`> Warp In Command`), which
-/// the mouse never moves, over the HUD too; the pointer shows, the ghost isn't the cursor. Z goes back to the menu, and
-/// from the menu to DefaultState.
+/// `> Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and Warp In (Advanced) in W; Basic has the
+/// three buildings in the game and three unavailable, Z Back. A building enters placement: the Robo Portal's 4 × 4
+/// ghost centred on the Beacon (`> Warp In Command`), which the mouse never moves, over the HUD too; the pointer shows,
+/// the ghost isn't the cursor. Z goes back to the menu, and from the menu to DefaultState.
 #[test]
 fn the_beacon_opens_warp_in_basic_and_its_ghost_stands_on_the_beacon() {
     use ButtonLook::{Back, Common, Disabled, Pending, Unavailable};
@@ -131,10 +130,9 @@ fn the_beacon_opens_warp_in_basic_and_its_ghost_stands_on_the_beacon() {
     assert_eq!(constructions(&app), []);
 }
 
-/// The Bio Portal's 3 × 3 starts in a fixed default position: the extra tiles to the bottom-right; a horizontal flip
-/// moves them to the left/right, a vertical flip to the top/bottom, a 90-degree rotation to the next corner, about the
-/// Beacon's centre, as the sim derives it (`transform::warp_in_footprint`). A click anywhere confirms it: one Warp In
-/// to the Beacon, turned as the ghost was, and the Beacon becomes the building on the ghost's footprint.
+/// The Bio Portal's 3 × 3 follows the flips and rotations about the Beacon's centre, as the sim derives it
+/// (`transform::warp_in_footprint`). A click anywhere confirms it: one Warp In to the Beacon, turned as the ghost was,
+/// and the Beacon becomes the building on the ghost's footprint.
 #[test]
 fn the_bio_portal_turns_about_the_beacon_and_warps_in_where_its_ghost_was() {
     let mut app = warp_in_game(1000);
@@ -212,8 +210,7 @@ fn the_warp_in_ghost_is_red_where_a_unit_stands() {
     assert_eq!(constructions(&app), [(P1, vec![BEACON_A], robo)]);
 }
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: Q Exophysics Engine, W Skylance, E Fusion Core, R Plasma
-/// Turret, A Relay Array, S Navigation Spire, D Psionic Amplifier, F Structural Analyzer, none in the game yet: eight
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: none of its tech buildings is in the game yet: eight
 /// unavailable slots and Back. Pressing one, by hotkey or button, issues nothing and says why.
 #[test]
 fn the_advanced_menu_shows_its_eight_buildings_unavailable() {
@@ -256,7 +253,7 @@ fn the_advanced_menu_shows_its_eight_buildings_unavailable() {
     assert_eq!(constructions(&app), []);
 }
 
-/// Beacons are Ungroupable [...] Warp In applies to the Beacon the player has Tabbed to: with both Beacons selected,
+/// Beacons are Ungroupable [...] Warp In goes to the Tabbed-to Beacon: with both Beacons selected,
 /// the ghost stands on the active one only; Tab makes the other one active, which ends the placement (a player's change
 /// of the ActiveGroup), and its Warp In goes to it alone.
 #[test]
@@ -282,11 +279,11 @@ fn the_warp_in_goes_to_the_beacon_tabbed_to() {
     assert_eq!(object(&app, BEACON_B).kind, RoboPortal);
 }
 
-/// A Beacon under deployment and a building under Warp In show only the Cancel command in their CommandPanel, and a
-/// portal C Set Rally Point besides: the Robo Portal warping in shows X and C; C then a click sets its rally point, and
-/// so does a right-click, whose pointer previews Move; X cancels the Warp In, and it is a Beacon again, which has no
-/// rally point. Selected with a working Robo Portal, it is a group of its own, which stays active, with X and C, which
-/// both portals take, a common command, and Tab shows the working portal's panel.
+/// A Beacon being deployed and a building being warped in have a panel of Cancel, and a portal C Set Rally Point
+/// besides: the Robo Portal warping in shows X and C; C then a click sets its rally point, and so does a right-click,
+/// whose pointer previews Move; X cancels the Warp In, and it is a Beacon again, which has no rally point. Selected
+/// with a working Robo Portal, it is a group of its own, which stays active, with X and C, which both portals take, a
+/// common command, and Tab shows the working portal's panel.
 #[test]
 fn a_portal_warping_in_shows_cancel_and_takes_a_rally_point() {
     let mut app = warp_in_game(1000);
@@ -364,11 +361,10 @@ fn a_portal_warping_in_shows_cancel_and_takes_a_rally_point() {
     assert_eq!(selected(&app), [BEACON_A]);
 }
 
-/// (`systems/controls/interface.md > CommandPanel > Pressing an unavailable command`): a greyed-out command (e.g. Train
-/// with too few Space Crystals [...]) can still be pressed or its hotkey used; nothing is issued, and the player gets
-/// the same feedback as when an order is refused, naming the reason: the Robo Portal's Train and the Beacon's Warp In
-/// with an empty bank, and a building not in the game; and a Warp In whose click the sim refuses, the bank emptied
-/// since its entry was pressed, which leaves the placement on.
+/// (`systems/controls/interface.md > CommandPanel > Pressing an unavailable command`): pressing one issues nothing and
+/// gives the refusal's feedback: the Robo Portal's Train and the Beacon's Warp In with an empty bank, and a building
+/// not in the game; and a Warp In whose click the sim refuses, the bank emptied since its entry was pressed, which
+/// leaves the placement on.
 #[test]
 fn pressing_a_greyed_out_button_says_why() {
     let mut app = warp_in_game(0);

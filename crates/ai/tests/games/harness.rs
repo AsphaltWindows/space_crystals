@@ -4,8 +4,7 @@
 //! after every step the game is checked:
 //! - `sc_sim::testing`'s invariants ([`Invariants::check`], as the sim's pairings check them, or the rules' alone for
 //!   [`Checks::Rules`]), and no object names a removed one;
-//! - the gate takes every command a computer player gives (`core/game_rules.md > Computer players (playtest tool)`:
-//!   it issues the same commands a player can, under the same rules);
+//! - the gate takes every command a computer player gives (`core/game_rules.md > Computer players (playtest tool)`);
 //! - an AI doesn't attack a building it has never seen or scouted, apart from the known start locations
 //!   ([`Knowledge::aim`]). Every Attack's target is a building its
 //!   player knew of by then (seen or remembered: what its View showed in some tick up to this one) or its own, and

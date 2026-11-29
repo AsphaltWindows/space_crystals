@@ -179,7 +179,7 @@ pub struct UnitCapabilities {
 impl UnitCapabilities {
     /// Those of the selected object `id`, of type `kind`, whose mode and load are in `modes`. An object that isn't in
     /// operation yet resolves nothing (`factions/colonists/economy.md > Beacon Deployment > While transforming: only
-    /// Cancel`), but a building that will produce or release units, whose right-click sets its rally point as on the
+/// Cancel`), but a building that takes rally points, whose right-click sets its rally point as on the
     /// finished building. A unit that deploys resolves as the type it becomes ([`Modes::becomes`]): it holds the order,
     /// the first thing it tries once its deploy is done (`factions/gdo/units/artillery_rig.md > Modes`), so that the
     /// mobile Rig, deploying, holds an Attack on the enemy right-clicked.
@@ -318,17 +318,16 @@ pub fn move_to(target: &MapTarget) -> OrderKind {
 }
 
 /// The order one of a targeting click's recipients takes, when the click gives `kind` ([`target_order`]):
-/// `systems/controls/interface.md > CommandPanel`: an Attack (A) goes to every selected unit, even when some can't
-/// attack. A unit whose type takes no Attack (a unit without a weapon, as the gate judges it,
-/// `sc_sim::combat::takes_attack_orders`; a Peacekeeper (Shielded)) gets a Move to the object of an
-/// explicit Attack, which follows a unit (`systems/controls/command_behaviors.md > MovingToObject`); the units that
-/// take the Attack carry it out, a Peacekeeper whose shield is on its way down once it is down. Every other order goes
-/// to every recipient as it is, an AttackMove too, so that the group's units go to the spot as one group. **Reading**:
-/// the Peacekeeper (Shielded) moves to the target too, though `factions/gdo/units/peacekeeper.md > Riot Shield` still
-/// leaves it out of an explicit Attack, so it replaces the CommandPanel rule that a command goes only to objects that
-/// can carry it out. Unlike the right-click ([`unit_right_click`]), on purpose. A unit whose weapon can't hit the
-/// target, its domain `domain` ([`MapTarget::domain`]), is treated like a unit that can't attack: it moves to the
-/// target with the group ([`UnitCapabilities::attacks`]).
+/// `systems/controls/interface.md > CommandPanel`: an Attack (A) reaches every selected unit. A unit whose type takes
+/// no Attack (a unit without a weapon, as the gate judges it, `sc_sim::combat::takes_attack_orders`; a Peacekeeper
+/// (Shielded)) gets a Move to the object of an explicit Attack, which follows a unit
+/// (`systems/controls/command_behaviors.md > MovingToObject`); the units that take the Attack carry it out, a
+/// Peacekeeper whose shield is on its way down once it is down. Every other order goes to every recipient as it is, an
+/// AttackMove too, so that the group's units go to the spot as one group. **Reading**: the Peacekeeper (Shielded) moves
+/// to the target too, though `factions/gdo/units/peacekeeper.md > Riot Shield` still leaves it out of an explicit
+/// Attack, so it replaces the CommandPanel rule that a command goes only to objects that can carry it out. Unlike the
+/// right-click ([`unit_right_click`]), on purpose. A unit whose weapon can't hit the target, its domain `domain`
+/// ([`MapTarget::domain`]), takes the same Move ([`UnitCapabilities::attacks`]).
 pub fn unit_target_order(unit: UnitCapabilities, kind: OrderKind, domain: Domain) -> OrderKind {
     match kind {
         OrderKind::Attack(id) if !unit.attacks(domain) => OrderKind::Move(Target::Object(id)),

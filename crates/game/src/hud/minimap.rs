@@ -1,5 +1,5 @@
-//! The Minimap (`systems/controls/hud.md > Minimap`): the HUD Bar's leftmost section, a small view of the whole map,
-//! and how clicks on it move the camera and give orders.
+//! The Minimap (`systems/controls/hud.md > Minimap`): the HUD Bar's leftmost section, and how clicks on it move the
+//! camera and give orders.
 //!
 //! - **Where** ([`MinimapFrame`]): the whole map, its aspect kept, as large as fits in the section's content box and
 //!   centred there (letterboxed), on whole physical pixels. One tested function maps each way between a point of the
@@ -16,10 +16,9 @@
 //! - **The camera's view** as a rectangle outline, every frame, after the camera is clamped: a UI node's border
 //!   ([`CameraOutline`], [`MinimapFrame::camera_rect`]) round the ground the view shows ([`viewed_ground`]), as crisp
 //!   as a line drawn into the image and never waiting for a redraw.
-//! - **Using it** ([`input`]): a left-click or a drag centres the camera on that ground point; a right-click is the
-//!   selection's right-click on that ground point, and while a target command waits a left-click targets it, both
-//!   through the command flow's own functions for a click on the map (`crate::command_ui`, ground only: a
-//!   placeholder). Placement isn't possible from it.
+//! - **Using it** ([`input`]): a left-click or a drag centres the camera on that ground point; a right-click, and a
+//!   left-click while a target command waits, go through the command flow's own functions for a click on the map
+//!   (`crate::command_ui`, ground only: a placeholder). Placement isn't possible from it.
 //! - **Alerts** ([`alerts`], `systems/controls/hud.md > Minimap > Alerts`): a hit on one of the player's objects off
 //!   screen, outside [`viewed_ground`], pings there, a red ring over the image that shrinks and fades, at most one an
 //!   area every 10 s; Space centres the camera on the latest.

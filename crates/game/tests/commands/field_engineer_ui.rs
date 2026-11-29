@@ -199,8 +199,8 @@ fn the_field_engineers_w_reads_constr_and_the_recruits_basic() {
 /// stats`). Over player 1's Barracks at its full 300 HP the Field Engineers' pointer is Move; at half its HP it is
 /// Repair, and a right-click gives the two a Repair of it. They walk to it and restore it, paid for as it is restored
 /// (`> Abilities`: it costs half the building's price, paid gradually as HP is restored): half the Barracks' 200 Space
-/// Crystals from 0 to full, so 50 for its last 150 HP. They stop once it is full (repairers stop once the target is at
-/// full HP), and the pointer over it is Move again.
+/// Crystals from 0 to full, so 50 for its last 150 HP. They stop once it is full, and the pointer over it is Move
+/// again.
 #[test]
 fn a_right_click_on_a_damaged_barracks_repairs_it() {
     let mut app = field_engineer_game();

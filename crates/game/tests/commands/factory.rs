@@ -287,8 +287,8 @@ fn the_advanced_menus_e_constructs_an_airfield_once_an_advanced_mechanics_stands
 
 /// An Attack on a Peacekeeper is refused, with feedback. The Twister's A awaits its target; a click on player 2's
 /// Peacekeeper, which its machine gun can't hit (`TargetDomain: Air`; the gate's `Reject::CannotHit`), is an invalid
-/// target: "Invalid target", no order, the target still awaited (if no selected unit can attack the target, the click
-/// is an invalid target). Its right-click on the Peacekeeper, a unit's on a target it can't attack, follows it.
+/// target: "Invalid target", no order, the target still awaited. Its right-click on the Peacekeeper, a unit's on a
+/// target it can't attack, follows it.
 #[test]
 fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
     let mut app = factory_game(1000, 0);
@@ -309,11 +309,10 @@ fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
     assert_eq!(orders(&app), [given(&[TWISTER_ID], follow, false)]);
 }
 
-/// A unit whose weapon can't hit the clicked target's domain is treated like a unit that can't attack: it moves to the
-/// target (follows it) with the group (`systems/controls/interface.md > CommandPanel`). The Twister and a Raptor, whose
-/// missile hits the ground too, A-clicked on player 2's Peacekeeper: the Raptor's order is the Attack, the Twister's a
-/// Move on the Peacekeeper, and the Attack is done. The sim's half, the Twister keeping with its target: the sim's
-/// `factory::twister` tests.
+/// A unit that can't hit the clicked target's domain gets a Move to it (`systems/controls/interface.md >
+/// CommandPanel`). The Twister and a Raptor, whose missile hits the ground too, A-clicked on player 2's Peacekeeper:
+/// the Raptor's order is the Attack, the Twister's a Move on the Peacekeeper, and the Attack is done. The sim's half,
+/// the Twister keeping with its target: the sim's `factory::twister` tests.
 #[test]
 fn beside_a_raptor_a_twisters_attack_on_a_peacekeeper_follows_it() {
     let mut app = factory_game(1000, 0);

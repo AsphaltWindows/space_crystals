@@ -17,7 +17,7 @@ pub const MAX_SELECTED: usize = sc_sim::orders::MAX_ORDER_UNITS;
 /// What the selection groups objects by (`> SelectionGroup > Type`): their type, and whether they are
 /// finished. A building still under construction or transformation forms a SelectionGroup of its own,
 /// apart from the finished buildings of its type, with its own panel (only Cancel, `crate::command_ui`);
-/// when it completes, it joins the finished group (`> Unfinished buildings form their own group`: the
+/// it joins the finished group on completion (`> Unfinished buildings form their own group`: the
 /// group key is "(type, finished?)"). Ordered by type (`ObjectKind` order), the finished before the
 /// unfinished.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -227,8 +227,7 @@ impl Selection {
         true
     }
 
-    /// Removes an object. The ActiveGroup stays if it still has members, else the next group in Tab order becomes
-    /// active ([`Selection::fix_active`]).
+/// Removes an object. If its group empties, [`Selection::fix_active`] picks the next group in Tab order.
     pub fn remove(&mut self, id: ObjectId) -> bool {
         let removed = self.members.remove(&id).is_some();
         if removed {
@@ -383,9 +382,8 @@ impl ControlState {
     }
 
     /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units inside
-    /// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`): a unit that enters stays in
-    /// its control groups (a recall selects only the members on the map), but leaves the selection by entering a
-    /// building, transport or tunnel (`> Selection`).
+/// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), which leave the selection when
+/// they enter (`> Selection`).
     pub fn retain_on_map(
         &mut self,
         mut keep: impl FnMut(ObjectId) -> bool,

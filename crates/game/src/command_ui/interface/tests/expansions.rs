@@ -26,11 +26,11 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot)?.why.map(unavailable_text)
 }
 
-/// The Tech Tree's expansions in its order take Q, W, E, R, A, S, D, F and X (Z being Back), the Hideout in Q, the
+/// The Tech Tree's expansions in its order take the slots up to X (Z being Back), the Hideout in Q, the
 /// Optics Lab in W and the Chemical Plant in E, the Vault in R, the Vehicle Assembly in A, the Forge in S and the
 /// Aerospace Assembly in F, the Null Chamber in D, the Orbital Command in X, and the Laser Turret the tenth, C, greyed
 /// by its gate with its prerequisite while the player owns no Optics Lab. Each says what it builds and, greyed, why; Q,
-/// W, E, R, A, S, D, F and X enter their placements, and Z goes back to DefaultState.
+/// the slots up to X enter their placements, and Z goes back to DefaultState.
 #[test]
 fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     use ButtonLook::{Back, Common};

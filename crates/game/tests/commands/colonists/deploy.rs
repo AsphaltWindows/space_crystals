@@ -65,7 +65,7 @@ fn queued() -> Placing {
 
 /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > DefaultState commands`: Q Move, W Deploy, S Set
 /// Drop-off (`gathering`), X Stop. W enters AwaitingPlacement for a Beacon, the placement keys on and no pointer over
-/// the map: the ghost, 2 × 2, follows the cursor snapped to the grid, the footprint whose centre is nearest it, and
+/// the map: the ghost, 2 × 2, snapped to the grid under the cursor, the footprint whose centre is nearest it, and
 /// shows nothing over the HUD. A click sends the Drone a Deploy there, and back to DefaultState; its site lingers as a
 /// ghost.
 #[test]
@@ -143,7 +143,7 @@ fn esc_a_right_click_and_back_end_the_placement() {
     assert_eq!(selected(&app), [3, 4]);
 }
 
-/// The ghost is green if, as far as the player knows, nothing blocks the footprint: red over the player's Egress Node;
+/// The ghost is judged by what the player knows: red over the player's Egress Node;
 /// and red where it overlaps a lingering ghost, the site of a Deploy ordered (`TileProblem::Reserved`), tile by tile.
 /// The Drone whose own site it is may take it again with a plain click, which replaces its Deploy: green; with Shift
 /// held, which would queue a second one, red.
@@ -201,9 +201,8 @@ fn the_deploy_ghost_is_red_where_the_player_knows_of_a_blocker() {
 }
 
 /// `systems/controls/interface.md > AwaitingTarget > Shift while placing > Exception, Drones`: with 4 Drones selected,
-/// Shift held and 4 sites clicked, there are 4 lingering ghosts, one Drone each, and placement ends once every Drone in
-/// the group has a Deploy. Each Shift-click queues a Deploy to the next Drone in portrait order (id order) that has
-/// none yet.
+/// Shift held and 4 sites clicked, there are 4 lingering ghosts, one Drone each, and placement ends after the fourth.
+/// Each Shift-click queues a Deploy to the next Drone in portrait order (id order) that has none yet.
 #[test]
 fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
     let mut app = drone_game();
@@ -229,7 +228,7 @@ fn shift_placement_chains_through_the_group_until_every_drone_has_a_deploy() {
 }
 
 /// `systems/controls/interface.md > Shift while placing`: placement ends when Shift is released, after a Shift-click
-/// has sent a Deploy; with a single Drone, a Shift-click sends it and ends placement as before.
+/// has sent a Deploy; a single Drone's Shift-click ends placement as before.
 #[test]
 fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     let mut app = drone_game();
@@ -253,7 +252,7 @@ fn letting_go_of_shift_or_a_single_drone_ends_the_placement() {
     assert_eq!(orders(&app)[1], given(&[6], deploy_to(SITES[2]), true));
 }
 
-/// A Deploy order given to a group of Drones goes to one Drone only, the first in selection order: a plain click goes
+/// A Deploy for a group of Drones has one recipient, the first in selection order: a plain click goes
 /// to it, replacing its orders, and the other Drones are untouched. Six mining Drones, W and one click: one of them
 /// goes to deploy while five keep mining.
 #[test]
@@ -343,9 +342,9 @@ fn a_lingering_ghost_is_its_owners_until_the_deployment_starts() {
     assert_eq!(lingering(&mut app), [], "the Beacon replaces it");
 }
 
-/// `core/entities.md > Lingering build ghosts`: a ghost disappears when the order is cancelled, replaced by a new
-/// order, or fails: Stop (X) replaces Drone 3's Deploy; a unit standing on Drone 5's site when it arrives fails it
-/// (`core/entities.md > Placement Validation > Worker-Built Structures`).
+/// `core/entities.md > Lingering build ghosts`: a ghost goes with its order: Stop (X) replaces Drone 3's Deploy; a unit
+/// standing on Drone 5's site when it arrives fails it (`core/entities.md > Placement Validation > Worker-Built
+/// Structures`).
 #[test]
 fn a_lingering_ghost_goes_with_a_cancelled_or_failed_deploy() {
     let mut app = drone_game();

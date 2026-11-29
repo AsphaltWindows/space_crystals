@@ -36,7 +36,7 @@ pub enum PointerDisplay {
     /// outside, on a right-click (`factions/cults/units/recruit.md > Right-Click Resolution`) and while S awaits its
     /// target.
     Assist,
-    /// The Recruits' Repair: over a damaged own building or vehicle the selection can repair, and the Agents' over a
+/// The Recruits' Repair: over a damaged own structure or vehicle they can repair, and the Agents' over a
     /// damaged own Tunnel or Laser Turret, on a right-click and while D awaits its target. On a right-click, over a
     /// building the selection could enter only while it is full.
     Repair,

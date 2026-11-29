@@ -1,7 +1,6 @@
-//! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`), shown only to the owner
-//! while the unit is selected. Their looks are TBD: placeholders until the art, each with a shape and a colour of its
-//! own ([`GatheringMarker`]), around the target as the player knows it (`super::targets`: a patch remembered in the fog
-//! keeps its marker on its record).
+//! The gathering markers (`systems/controls/hud.md > CommandIndicators > Gathering markers`). Their looks are TBD:
+//! placeholders until the art, each with a shape and a colour of its own ([`GatheringMarker`]), around the target as
+//! the player knows it (`super::targets`: a patch remembered in the fog keeps its marker on its record).
 //!
 //! - The **Gather marker** (`systems/controls/hud.md > Indicator assignments`): four corner brackets round the source,
 //!   in the GatherResources pointer's cyan, on a worker's current Gather, and on its queued ones while Shift is held.
