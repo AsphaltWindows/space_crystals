@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-338 marks.
+337 marks.
 
 ## GDO (6)
 
@@ -254,11 +254,10 @@ data files). Regenerate it before a playtest:
 - `mirage_search_step_su = 8.0`: Placeholder (not in the design: how finely and how far a blocked illusion looks for its nearest free spot; `factions/cults/units/disciple.md > Spells > Mirage`): the spacing of the rings round the blocked spot that are searched, and of the points on each, space units (`Sim::cast_mirage`). (`crates/sim/src/tuning/spells.rs`)
 - `mirage_search_radius_gu = 3.0`: Placeholder (as `mirage_search_step_su`): how far from the blocked spot the search goes, grid units. (`crates/sim/src/tuning/spells.rs`)
 
-### Spells and energy (7)
+### Spells and energy (6)
 
 - The area (`in_area`, `AbilityDef::area`): the Shrine's a circle round the point it is cast at ( on its edge too: Placeholder (not in the design)); Inspire's a circle round its caster (within 4 grid units of the vehicle), on its edge too, as the Shrine's; Suppress's an arc ahead of its caster's facing (`crate::suppress::in_arc`). (`crates/sim/src/buffs.rs`)
 - Wherever the unit is: one inside a building keeps its buff, which goes on working there. Placeholder (not in the design: keeping the buff after leaving the area names no exception), as the energy's regeneration. (`crates/sim/src/buffs.rs`)
-- Only its own attack, its kind's: a weapon borrowed inside a building fires as its lender's (`combat::occupants`). Placeholder (not in the design). 1 for every other unit and weapon. (`crates/sim/src/buffs.rs`)
 - Wherever the unit is: a unit inside a building (a Disciple in a Garrison) regenerates too. Placeholder (not in the design: the natural regeneration names no exception). (`crates/sim/src/energy.rs`)
 - The start: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`), and one that starts below it, queued behind another order, completes in its first tick, before any drain. Placeholder (the design says only that it needs at least 10 energy to start): the channel's start is the order's, and the gate judges a queued one by the energy as it is given, as an order given at once. (`crates/sim/src/orders/shroud.rs`)
 - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's, costs none), else `Reject::NotEnoughEnergy`, and waits out no cooldown (`Object::cooldown`), else `Reject::CoolingDown`: the first such one in id order casts (each press casts from one caster: the client sends it to the one Shrine, Prayer-mobile or Radar Station of the ActiveGroup). Placeholder (not in the design: a command naming several casters) (`crates/sim/src/sim/casts.rs`)

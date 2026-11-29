@@ -3237,6 +3237,19 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   - **Tests** (`sim/tests/transport/surfacing.rs`, in `sim_air`): `an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in`, `a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one`, `an_enter_with_no_spot_to_surface_on_the_way_is_dropped_and_it_stays_underground`.
   - No new state, and no golden or `sc_ai` row moved. The placeholder in `underground.rs` is gone.
   - **Found:** a Transport that reached Side A sideways failed its Enter (`EnterFailed`): **VE** looks into it.
+- **IA (`ea93d11b`, 2026-11-29): Inspire's attack speed for every own infantry unit, borrowed attacks too (0515).** Opus, 37 tool calls of 35. The Director ran its last checks in the gate and rewrapped two doc comments.
+  - **Who:** `BuffEffect::Inspire { speed_percent }`, with no list of kinds.
+    - `buffs::attack_speed(o)` gives the factor to any infantry unit that holds the buff, read from its def (`UnitBase::is_infantry`).
+    - The cast reaches the same units as before (`Affects::Own`: the Recruit, Militant, Gunner and Disciple).
+    - The movement speed, cost, area and length are unchanged.
+  - **The borrowed attack:** `combat/occupants.rs`'s `weapon` runs the stand-in's attack through `attack_speed::frames` with the buff's factor alone, since no Augmentation changes it.
+    - A unit's own attack still takes the Augmentations' factor times Inspire's, rounded once (`combat::weapon_ref`).
+    - The placeholder is gone (the list: 337 marks).
+  - **Tests:**
+    - `tests/prayer_mobile/inspire.rs`: `a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s`. Its cycle goes from 8 ticks to 6, and a Militant with Improved Metabolism gets Inspire's factor alone.
+    - `tests/garrison/fire.rs` (in `sim_air`): `an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_ends`, a shot every 6 ticks while the buff lasts, then every 8.
+    - `a_recruit_inside_fires_the_militants_attack_unchanged` still pins the Augmentations' case.
+  - **No new state,** and no golden or `sc_ai` row moved. Its gate on `7efaebf2` had 3581 passed and one failure, master's citation test, fixed in `cc40f48a`.
 
 ## In progress
 
@@ -3344,10 +3357,10 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **SM** merged (`aada717f`) and **DS** merged (`e1c52d5a`): their Built entries.
     - **SU** (0510, the unarmed Specter's Attack Ground and its eject with no Vault): running.
     - **TE** (0511, a burrowed Transport's Enter where it can't surface): running.
-    - **GO** (Opus, budget 45, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
+    - **GO** (Opus, budget 45 + 25, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
     - **SU** and **TE** merged (`8137db4a`, `35df5ba8`) after one stacked gate: their Built entries.
-    - **GO** and **IA** (0515) running. **SD** (0514) next, after GO, both being in the unarmed Specter's code; then **VE**.
-    - **VE** (Opus, budget 45, `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
+    - **IA** (0515) merged (`ea93d11b`): its Built entry. **GO** and **VE** running. **SD** (0514) next, after GO, since both are in the aircraft's code.
+    - **VE** (Opus, budget 45 + 15, running; `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
     - **MQc2** (Sonnet, 44 tool calls of 60, merged `4202c1e0` as MQc's commit amended; brief `m6-briefs/mqc2-playtest-guide-checked.md`): the guide checked against the Built entries for the Rig, the aircraft, the Specter, the Transport, the Bunker and Tent, the Prospector, the Pilgrim, the Shadebringer and the Bastion; its citations resolve; the lists regenerated, and again by the Director after SU and TE (338 marks); the docs' test passes. Unchecked: the Prism, the Laser Battery, the Disciple, the Prayer-mobile, the Radar, the Defense System, the Drone Operator, the Supply Tower and the Vault. Its Specter section has Q0225's refusal, which 0514 changes. The guide's last pass comes after SD and IA.
     - **MQb**, the walkthrough (`qa/walkthrough/m6/`), split in two:
       - **MQb1** (Sonnet, 58 tool calls of 70, brief `m6-briefs/mqb1-walkthrough-gdo.md`) and **MQb1b** (Sonnet, 68 of 60, `m6-briefs/mqb1b-fix-gdo-scenes.md`), one commit, `9a33ac6f`, unmerged: `qa/walkthrough/m6/run.sh` and `gen_gdo.py`, eleven GDO scenes. Seven show their lines: MQb1's six, and g4, the Twister's mine laid and triggered by a Peacekeeper, which it damages (the Director checked it at full size). In each scene MQb1b looked at, the scene was at fault: g1's enemy stood in a lake; g4's Move cut the lay short; g5's Peacekeepers killed each other before the Rig's attack (now its target ring and the splash damage show, but no shell in flight); g10's cursor hid the Dragonfly. No game bug found. **Left:** g10 re-shot; g11 (the Chopper is out by tick 400; its Schedule and transport unchecked); closer shots of g2's turrets, g7's Bunker fire and g9's rearming; the Raptor's lines; a full run.
@@ -4366,5 +4379,5 @@ Last triaged: 0515.
 | 0512 **An expansion can be placed under a surfacing Transport's spot** | done: as built (the reserved spot keeps out ground units and surface buildings only); no `Placeholder (Q0219)` mark was found in the code | answers Q0219 |
 | 0513 **Unarmed Specter with no Tier 3 Tunnel: refused when given** | superseded by 0514 (the user reversed it) | answers Q0225 |
 | 0514 **Unarmed Specter with no Tier 3 Tunnel: its Attack is taken, then dropped** | queued: **SD** (Opus, `m6-briefs/sd-unarmed-specter-attack-dropped.md`), after SU merges: the gate takes an unarmed Specter's Attack and Attack Ground with no Tier 3 Tunnel; the order drops itself with the no-ammo feedback when its turn comes, and with nothing queued it circles; its A stays live in the client, with SU's missing client test | answers Q0225 |
-| 0515 **Inspire's attack speed applies to all infantry, borrowed attacks too** | queued: **IA** (Opus, `m6-briefs/ia-inspire-attack-speed-all-infantry.md`): the ×1.25 to every own infantry type in the cast, illusions as Disciples, and to an occupant's borrowed attack while the buff lasts; the combat math by `systems/combat.md > AttackSpeed` | answers Q0221 |
+| 0515 **Inspire's attack speed applies to all infantry, borrowed attacks too** | done: **IA** (`ea93d11b`): the ×1.25 to any infantry unit holding the buff, read from its def; a borrowed attack inside a building takes it too, with no Augmentation; one rounding; its tests by the Verification | answers Q0221 |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
