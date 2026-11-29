@@ -91,7 +91,7 @@ Warp In (Basic): economy and production
 ```
 Warp In (Advanced): tech and defense (each defense next to the building it requires)
 ```
-[Q] Exophysics Engine   [W] Skylance            [E] Fusion Core          [R] Plasma Turret
+[Q] Exophysics Engine   [W] Skysling            [E] Fusion Core          [R] Plasma Turret
 [A] Relay Array         [S] Navigation Spire    [D] Psionic Amplifier    [F] Structural Analyzer
 [Z] Back                [X] —                   [C] —                    [V] —
 ```
@@ -122,7 +122,7 @@ Each buildable structure has a Space Crystals (or other resource) cost and a War
 | Essence Refinery | TBD | TBD |
 | Flux Reactor | TBD | TBD |
 | Exophysics Engine | TBD | TBD |
-| Skylance | TBD (requires Exophysics Engine) | TBD |
+| Skysling | TBD (requires Exophysics Engine) | TBD |
 | Fusion Core | TBD | TBD |
 | Plasma Turret | TBD (requires Fusion Core) | TBD |
 | Relay Array | TBD | TBD |

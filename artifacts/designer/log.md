@@ -2496,3 +2496,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0227 label Cancel; Lancer attack basics (0523).
 - Lancer complete (0524).
 - Lancer renamed Slinger (0525).
+- Skylance renamed Skysling (0526).

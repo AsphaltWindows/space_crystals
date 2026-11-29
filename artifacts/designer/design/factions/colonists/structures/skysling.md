@@ -1,4 +1,6 @@
-# Skylance
+# Skysling
+
+(Named by the user, 2026-11-29; was "Skylance", renamed with the Lancer → Slinger.)
 
 Colonists anti-air defensive structure. Fires salvos of antimatter missiles at air targets.
 

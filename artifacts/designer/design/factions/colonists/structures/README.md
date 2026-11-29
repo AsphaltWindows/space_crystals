@@ -6,7 +6,7 @@ The Colonists have **no building tech tree**. Colonists buildings have no TechPr
 
 The one structural exception is the **portal upgrade line**: a Heavy Portal and a Star Portal are later construction stages of a Bio Portal, reached by upgrading it in place rather than by a separate Warp In (see Portals). They are stages of one building, not buildings with prerequisites.
 
-**Defensive structures are an exception** to the no-prerequisites rule: they may have TechPrerequisites. Since a Drone can deploy a Beacon anywhere (no spacing requirement) and any building can be Warped In onto it, prerequisite-free defenses would allow abusive tower rushes. Examples: the Skylance requires an Exophysics Engine; the Plasma Turret requires a Fusion Core.
+**Defensive structures are an exception** to the no-prerequisites rule: they may have TechPrerequisites. Since a Drone can deploy a Beacon anywhere (no spacing requirement) and any building can be Warped In onto it, prerequisite-free defenses would allow abusive tower rushes. Examples: the Skysling requires an Exophysics Engine; the Plasma Turret requires a Fusion Core.
 
 Progression is gated by the **economy** instead:
 - Advanced buildings cost advanced **refined resources** (Alloys, Essence, Flux). Obtaining those requires the right refineries to be built and more Drone working time to be committed than a lower-tech building of the same total resource cost.
@@ -20,7 +20,7 @@ Every Colonists unit is built on the homeworld and transported in through a port
 
 | Tech building | Surface support it provides | Unlocks |
 |---|---|---|
-| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger, Skylance |
+| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger, Skysling |
 | Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret |
 | Relay Array | Surface-to-surface communications, carrying control and data across the surface | Scout |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
@@ -116,8 +116,8 @@ Heavy Portal and Star Portal: assumed to work the same way; their open sides are
 - `bio_portal.md` — **Bio Portal**: Basic military production
 - `heavy_portal.md` — **Heavy Portal**: Portal upgrade stage 2
 - `star_portal.md` — **Star Portal**: Portal upgrade stage 3
-- `exophysics_engine.md` — **Exophysics Engine**: Tech building; unlocks Skylance
-- `skylance.md` — **Skylance**: Anti-air defense
+- `exophysics_engine.md` — **Exophysics Engine**: Tech building; unlocks Skysling
+- `skysling.md` — **Skysling**: Anti-air defense
 - `fusion_core.md` — **Fusion Core**: Tech building; unlocks Plasma Turret
 - `plasma_turret.md` — **Plasma Turret**: Anti-ground defense
 - `relay_array.md` — **Relay Array**: Communications tech building
