@@ -3047,6 +3047,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
 
 ## In progress
 
+- **The Director's checks owed** (2026-11-29): master's release perf binary hasn't been stored since several merges. On a quieter machine (one agent at most), build it (`target/perf/<sha>`), then run the A/Bs with `scratchpad/tools/perfab.sh`: `movement_perf` (ST2a: one collision layer fewer, a Domain check in `Hiding::of_kind`), `smoke_perf` and `vision_perf` (SC's occlusion), and `mines_perf` (GM), each against the binary before its slice (`d99caeed` for ST2a; for SC and GM, the commits before them).
 - **Before M6's slices resume** (the user, 2026-11-28: "Split out the sim tests. Do the refactor. Notify me when these are done before resuming the M6 slices"). In this order:
   1. **Finish the round in flight: done** (below): A5, A6, AQe, AQe2, CP and CP2 are merged. CP's QA pass (CPqa) waits for the panel refactor, which changes the panels it would shoot.
   2. **Measure the builds: done** (insights, "Builds, measured on a quiet machine"): an edit rebuilds the `sim` test program in 8.6 s, the client in 3 to 5 s, so Bevy's `dynamic_linking` isn't worth it.
