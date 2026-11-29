@@ -6,9 +6,8 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/units/pilgrim.md`: the Cults' paratrooper plane, a big, unarmed glider. It flies as the Sparrow does
-/// (`movement::glider`) and lands on an own Airstrip's runway (`> On the runway`, `landing::Spot::Runway`). Its numbers
-/// are the design's "Placeholder stats". The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
+/// `factions/cults/units/pilgrim.md`: it flies as the Sparrow does (`movement::glider`) and lands on an own Airstrip's
+/// runway (`> On the runway`, `landing::Spot::Runway`). The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
 pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     kind: ObjectKind::Pilgrim,
     name: "Pilgrim",
@@ -44,18 +43,15 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
         unit_control_cost: Some(2),
         // SeparationRadius: the Silhouette side plus 8.
         separation_radius: Some(104.0),
-        // `> On the runway`: it lands on an own Airstrip's runway (placeholder time), and a new Pilgrim appears landed
-        // on the runway (`LandingDef::runway`). It takes off on its run along the runway: **Placeholder (not in the
-        // design: a take-off straight up, which it never makes)**, as long as its landing.
+        // `> On the runway` (`LandingDef::runway`). Its take-off takes as long as its landing: a placeholder, since the
+        // design has no take-off straight up, which it never makes.
         landing: Some(LandingDef {
             landing_ticks: 32,
             takeoff_ticks: 32,
             runway: true,
         }),
-        // `> Carrying`: capacity, the kinds it takes (every Cults infantry type and Disciples' illusions, all
-        // LightInfantry; an illusion is a Disciple, `crate::mirage`), one place each; docked on an own Airstrip; Unload
-        // All (while landed) along the side of the runway, the design's placeholder: the long side to the left of the
-        // takeoff direction.
+        // `> Carrying`. An illusion is a Disciple (`crate::mirage`). Unload All is along the side of the runway, a
+        // placeholder.
         carries: Some(CarrierDef {
             capacity: 16,
             places: &[Places {

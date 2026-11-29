@@ -27,11 +27,11 @@ pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // BuildRadiusExtension - 0
         power: -3,                    // Power - -3
         mining: Some(MiningDef {
-            load: 10,    // MiningRate - 10 Space Crystals per 48 frames (3 seconds)
-            residual: 1, // ResidualMiningRate - 1 Space Crystal per 48 frames (3 seconds)
+            load: 10,
+            residual: 1,
             cycle_ticks: 48,
         }),
-        // Placed onto a Space Crystal Patch by an Extraction Facility, exactly over it (`placement::onto`).
+        // Placed exactly over the patch (`placement::onto`).
         onto: Some(ObjectKind::CrystalPatch),
         requires: &[], // No TechPrerequisite: none declared
         ..StructureDef::NONE

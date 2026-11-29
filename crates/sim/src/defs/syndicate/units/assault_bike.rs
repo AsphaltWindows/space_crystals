@@ -8,11 +8,8 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/assault_bike.md`: the Syndicate fast attack vehicle, the fastest wheeled vehicle in the
-/// game, with a relatively wide turning radius, armed with a mortar like the Grenadier's grenade but with slightly
-/// longer range, on a turret with a narrow turn angle. It drives by its FixedTurnRadiusMovement and fires from its
-/// turret as any wheeled unit does; the Vehicle Assembly trains it (`defs::syndicate::structures::vehicle_assembly`).
-/// Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/assault_bike.md`: it drives by its FixedTurnRadiusMovement and fires from its turret as
+/// any wheeled unit does; the Vehicle Assembly trains it (`defs::syndicate::structures::vehicle_assembly`).
 pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     kind: ObjectKind::AssaultBike,
     name: "Assault Bike",
@@ -33,7 +30,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
+        base: UnitBase::WheeledVehicle,
         // FixedTurnRadiusMovement: a wide turning radius for its speed, the fastest wheeled vehicle.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 128.0,
@@ -44,15 +41,12 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             deceleration: Some(1.0),
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a narrow TurnAngle: it can aim a little to either side of the bike's facing, but the bike must still
-        // roughly point toward its target.
         turret: Some(TurretAttrs {
             turn_angle: 40.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: DoublyDisjointed (mortar; slow projectile to the target's position at the end of Aiming; can
-            // be dodged). CanTargetGround: true (derived, `crate::combat::can_target_ground`).
+            // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: Ground (assumed)
             // TargetType AoE, its blast its TargetDomain's (`systems/combat.md > AoEDamage`), as the Grenadier's.
@@ -62,14 +56,13 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             },
             damage: 120.0,
             range: 5.0, // Range **5 grid units** (Grenadier: 4)
-            // MinRange 1 grid unit, so that it never fires close enough for its own blast to hit it (the value is a
-            // placeholder, just beyond the blast).
+            // Just beyond the blast: a placeholder.
             min_range: 1.0,
             projectile_speed: Some(8.0), // ProjectileSpeed 8 su/frame
             aim_ticks: 8,                // Aim 8
             firing_ticks: 2,             // Firing 2
             cooldown_ticks: 4,           // Cooldown 4
-            reload_ticks: 34,            // Reload 34 frames (one round per 48 frames)
+            reload_ticks: 34,
             surge: None,
         }),
         tunnel_space_cost: Some(2), // TunnelSpaceCost 2
@@ -86,10 +79,6 @@ mod tests {
     use crate::combat::can_target_ground;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 56×32 WheeledVehicle, MaxHP 100, PointArmor 1, FullArmor 1, SightRange 7, Groupable ("true (assumed)"),
-    /// TunnelSpaceCost 2; FixedTurnRadiusMovement at 12 su a frame forward, the fastest wheeled vehicle, on a turning
-    /// radius of 128 su; a 40° turret turning 8° a frame; a mortar, DoublyDisjointed at the ground, 120 damage over 48
-    /// su up to 5 grid units (the Grenadier's 4), its round at 8 su a frame, one per 48 frames, which can Attack Ground.
     #[test]
     fn the_assault_bike_follows_the_design() {
         let def = ObjectKind::AssaultBike.def();

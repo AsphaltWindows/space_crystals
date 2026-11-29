@@ -21,11 +21,10 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0), // HP - 400
-    // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: PointArmor 6, FullArmor 6
-    // × size in grid squares (a 2x2 expansion: 6 / 24), a placeholder for every expansion.
+    // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a placeholder for every
+    // expansion.
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
-    // the flatness rule doesn't apply to them.
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -49,7 +48,6 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     kind: ObjectKind::Guard,
                     cost: 125,
                     frames: 120,
-                    // Unit Prerequisite: the player owns at least one Optics Lab.
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
                 },
@@ -58,7 +56,6 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     // The Grenadier's cost and time are placeholders (`factions/syndicate/units/grenadier.md`).
                     cost: 150,
                     frames: 160,
-                    // Unit Prerequisite: the player owns at least one Chemical Plant.
                     requires: &[ObjectKind::ChemicalPlant],
                     supplies: 0,
                 },
@@ -75,8 +72,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Hideout's construction by a Tunnel (`StructureDef::expansion`): additional Hideouts can be constructed in any
-/// Tier 1+ Tunnel.
+/// The Hideout's construction by a Tunnel (`StructureDef::expansion`).
 pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,     // Tier Requirement - 1
     cost: 200,   // Cost - 200 Space Crystals

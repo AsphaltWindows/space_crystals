@@ -7,17 +7,14 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/cathedral.md`: the Tier 3 and last building of the Mystical/Human Enhancement branch,
-/// which trains Recruits into Disciples, the Cults' spell caster. Its training (`> Training`) works like the Armory's,
-/// the Armory's pool path as data (`sim/producers/pool.rs`): Recruits walk into its pool (`holds`), and it trains them
-/// into Disciples (`production`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player owns a Temple,
-/// as the Build is given (`Sim::check_build`). Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/cathedral.md`: trains Recruits into Disciples. Its pool path is the Armory's as data
+/// (`sim/producers/pool.rs`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player owns a Temple, as
+/// the Build is given (`Sim::check_build`).
 pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     kind: ObjectKind::Cathedral,
     name: "Cathedral",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Structure,
-    // "Size 2x3": 2 tall, 3 wide in the default orientation, as the Armory's.
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -32,17 +29,11 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on
-        // the left, its short sides.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Training`: it works like the Armory's: Recruits enter the Cathedral and join an internal pool; training
-        // orders are queueable and serial; queuing an order deducts its Space Crystals cost and reserves one Recruit;
-        // when the order finishes, the Recruit is consumed and the trained unit exits to the RallyPoint, out of its
-        // exit side, as the units it holds do (`holds`). Of the Recruits inside (`sim/producers/pool.rs`), so it
-        // recruits nothing; its queue is bounded by its capacity.
+        // `> Training`: of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[

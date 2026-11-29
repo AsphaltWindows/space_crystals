@@ -8,12 +8,10 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/specter.md`: the Syndicate bomber carrying a single payload. It flies as a Glider (must
-/// keep moving), but lifts off and lands vertically through a Tier 3 Tunnel's air doors. It flies by its
-/// GliderMovement, circling when idle, and drops its bomb as any DoublyDisjointed attack lands, and nothing makes one
-/// yet: the Aerospace Assembly will train it behind a Vault and a Chemical Plant, with its single payload, its fixed
-/// fall (`UnitDef::bomb_fall`), its re-arming in a Tier 3 Tunnel and its vertical lift-off and landing. Its numbers are
-/// the design's "Placeholder stats".
+/// `factions/syndicate/units/specter.md`: it flies by its GliderMovement, circling when idle, and drops its bomb as any
+/// DoublyDisjointed attack lands. Nothing makes one yet: the Aerospace Assembly will train it behind a Vault and a
+/// Chemical Plant, with its fixed fall (`UnitDef::bomb_fall`), its re-arming in a Tier 3 Tunnel and its vertical
+/// lift-off and landing.
 pub(crate) const SPECTER: ObjectDef = ObjectDef {
     kind: ObjectKind::Specter,
     name: "Specter",
@@ -34,7 +32,6 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        // UnitBase - Glider (with vertical lift-off and landing at the Tunnel air doors)
         base: UnitBase::Glider,
         // GliderMovement: its idle circle radius is every Glider's (`Air::idle_circle_gu`).
         movement: MovementAttrs::Glider {
@@ -45,16 +42,13 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             max_centripetal_acceleration: 0.5,
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a TurnAngle of 20° total, on a turret with very low range: it must be nearly over its target. Its
-        // TurnRate isn't given: **Placeholder (not in the design: the Specter's TurnRate)**, 8°/frame, as the Phantom's
-        // and the Sparrow's.
+        // Placeholder (not in the design): its TurnRate, 8°/frame, as the Phantom's and the Sparrow's.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // Can miss: the bomb falls to a locked location, so targets can dodge (DoublyDisjointed, assumed). Like
-            // every attack that can miss, it can Attack Ground (`crate::combat::can_target_ground`).
+            // DoublyDisjointed is assumed. It can Attack Ground (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: **Ground only** (user, 2026-11-25)
             // AoE damage, its blast its TargetDomain's (`systems/combat.md > AoEDamage`).
@@ -65,16 +59,15 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             damage: 400.0,
             range: 1.0, // Range 1 grid unit
             min_range: 0.0,
-            // A fixed 24-frame fall (the dodge window), not built yet (`UnitDef::bomb_fall`); until then its bomb flies
-            // as every projectile does, at a speed: **Placeholder (not in the design: a speed for the bomb)**, 64 su in
-            // 24 frames, so that a drop at its full Range of 1 grid unit falls for the design's 24 frames.
+            // The fixed fall isn't built yet (`UnitDef::bomb_fall`); until then its bomb flies at a speed. Placeholder
+            // (not in the design): 64 su in 24 frames, so that a drop at its full Range falls for the design's 24
+            // frames.
             projectile_speed: Some(SU_PER_GU / 24.0),
             aim_ticks: 4,      // Aim 4
             firing_ticks: 2,   // Firing 2
             cooldown_ticks: 4, // Cooldown 4
-            // Not given: a single payload, one bomb per sortie, re-armed inside the network (`> Placeholder stats`),
-            // which isn't built yet. Until then: **Placeholder (not in the design: a Reload for a single payload)**, a
-            // bomb every 160 frames, its re-arming time, Aim, Firing and Cooldown included.
+            // Re-arming inside the network isn't built yet (`> Placeholder stats`). Placeholder (not in the design): a
+            // bomb every 160 frames, its re-arming time.
             reload_ticks: 150,
             surge: None,
         }),
@@ -95,11 +88,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 56×56 Glider, in the air, MaxHP 140, PointArmor 1, FullArmor 1, SightRange 6, Groupable (not listed: a unit
-    /// used all together), TunnelSpaceCost 3; GliderMovement from an idle 6 su a frame to 11; a 20° turret; a bomb,
-    /// DoublyDisjointed at the ground, 400 damage over 80 su within a grid unit, which falls 24 frames at that Range
-    /// and can Attack Ground; Aim 4, Firing 2, Cooldown 4, and a bomb every 160 frames, its re-arming time, until it
-    /// has a single payload; a SeparationRadius of 64 su, more than its Silhouette.
     #[test]
     fn the_specter_follows_the_design() {
         let def = ObjectKind::Specter.def();

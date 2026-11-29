@@ -4,11 +4,8 @@ use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/scrap_hangar.md`: the Tier 3 support building of the Tech/Weaponry branch (beside the
-/// Airstrip), which unlocks production of advanced aircraft at the Airstrip (`> Unlocks`). Recruits build it from
-/// outside ([`SCRAP_HANGAR_SITE`]), once their player owns an Airstrip. It has no panel commands (it only unlocks), and
-/// no one enters it, so the Recruits' right-click on it is a Move (`Sim::aimed`). Its numbers are the design's
-/// "Placeholder stats".
+/// `factions/cults/structures/scrap_hangar.md`: Recruits build it from outside ([`SCRAP_HANGAR_SITE`]), once their
+/// player owns an Airstrip. No one enters it, so the Recruits' right-click on it is a Move (`Sim::aimed`).
 pub(crate) const SCRAP_HANGAR: ObjectDef = ObjectDef {
     kind: ObjectKind::ScrapHangar,
     name: "Scrap Hangar",

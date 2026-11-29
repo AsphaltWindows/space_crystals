@@ -322,11 +322,9 @@ order_registry! {
     /// beside a building's footprint, as an Assist, or within reach of a vehicle, which it follows ([`repair`](super::repair)), until
     /// the object is at full HP, gone or no longer its owner's, or its owner runs out of Space Crystals for it.
     Repair(target: ObjectId) => tag 13 { moves: true },
-    /// `factions/cults/units/disciple.md > Spells > Shroud`: a channeling spell: while the Disciple
-    /// channels it, its energy drains gradually, and it creates a cloud. It is an order, so that a cancel command (Stop
-    /// or any other order) ends it, and Shift-queued orders wait behind it. The unit
-    /// stands and pays its drain each tick until another order
-    /// replaces it or its energy can't pay a tick's drain ([`shroud`](super::shroud)); its cloud is `crate::shroud`'s. Only a unit
+    /// `factions/cults/units/disciple.md > Spells > Shroud`: an order, so that a cancel command ends it and
+    /// Shift-queued orders wait behind it. The unit stands and pays its drain each tick until another order replaces it
+    /// or its energy can't pay a tick's drain ([`shroud`](super::shroud)); its cloud is `crate::shroud`'s. Only a unit
     /// whose type casts Shroud takes it (`UnitDef::spells`), with the energy it needs to start (the gate).
     Shroud => tag 14 { ends_at: EndsAt::Stands, tethered_ok: true },
     /// `systems/controls/commands.md > Reverse`: the unit reverses to a target location, a point.
@@ -335,11 +333,10 @@ order_registry! {
     /// whose leg drives backwards ([`run`](super::run), `Mover::reverses`). A location-targeted movement order, so a group's takes
     /// the magic box as a Move's does ([`Order::slot`](super::Order::slot)).
     Reverse(at: Vec2) => tag 15 { to_point: true, ends_at: EndsAt::Destination, moves: true },
-    /// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: the player orders Target Lock on one enemy
-    /// unit or structure. It is an order, so that any order given without Shift breaks it, and a Shift-queued order
-    /// waits behind the lock and runs when it ends. The unit stands and locks onto this object, then fires its homing
-    /// missiles at it, until the lock breaks (`crate::combat::target_lock`), which ends the order ([`target_lock`](super::target_lock)).
-    /// Only a unit whose type has a Target Lock takes it (`UnitDef::target_lock`, the gate).
+    /// `factions/gdo/units/rocketman.md > Target Lock (targeted ability)`: an order, so that any order given without
+    /// Shift breaks it. The unit stands and locks onto this object, then fires its homing missiles at it, until the
+    /// lock breaks (`crate::combat::target_lock`), which ends the order ([`target_lock`](super::target_lock)). Only a
+    /// unit whose type has a Target Lock takes it (`UnitDef::target_lock`, the gate).
     TargetLock(target: ObjectId) => tag 16 { ends_at: EndsAt::Stands, tethered_ok: true },
     /// `factions/gdo/units/drone_operator.md > Launching and piloting`: the operator's R launches a drone from its
     /// stock; an order, untargeted and queueable, so that it waits behind
@@ -420,8 +417,7 @@ order_registry! {
     /// unit is locked in: it attacks nothing of its own, and the relay step ends the order when its chain breaks
     /// ([`relay`](super::relay)). Only a unit whose type relays takes it, if `prism` is reachable from every one of them (the gate).
     Relay { prism: ObjectId } => tag 40 { ends_at: EndsAt::Stands, tethered_ok: true },
-    /// `factions/cults/units/pilgrim.md > On the runway`: the Pilgrim, with an own Airstrip right-clicked, flies to
-    /// that Airstrip and lands on its runway: the landing step flies it there and lands it
+    /// `factions/cults/units/pilgrim.md > On the runway`: the landing step flies the unit to the Airstrip and lands it
     /// (`landing::Spot::Runway`, `sim/landing/runway.rs`); the order ends once it is down. Only a unit whose type lands
     /// on runways takes it, on a runway of its owner's (the gate).
     Land(runway: ObjectId) => tag 44 { moves: true },

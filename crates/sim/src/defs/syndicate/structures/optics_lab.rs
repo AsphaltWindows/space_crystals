@@ -5,11 +5,9 @@ use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/optics_lab.md`: the Syndicate tech building enabling the Syndicate's laser weaponry,
-/// an underground expansion that is only a prerequisite so far (it has no commands): the Hideout's Guard's
-/// (`Recipe::requires`), and the Laser Turret's (`StructureDef::requires`). Hidden from the other players while owned,
-/// walked over, and destroyed as any structure. A Tunnel builds it in its Tunnel Area ([`OPTICS_LAB_EXPANSION`]); it
-/// counts as a prerequisite once complete (`crate::tech`).
+/// `factions/syndicate/structures/optics_lab.md`: only a prerequisite so far: the Hideout's Guard's
+/// (`Recipe::requires`) and the Laser Turret's (`StructureDef::requires`). A Tunnel builds it in its Tunnel Area
+/// ([`OPTICS_LAB_EXPANSION`]); it counts as a prerequisite once complete (`crate::tech`).
 pub(crate) const OPTICS_LAB: ObjectDef = ObjectDef {
     kind: ObjectKind::OpticsLab,
     name: "Optics Lab",
@@ -27,8 +25,7 @@ pub(crate) const OPTICS_LAB: ObjectDef = ObjectDef {
     // PointArmor 6, FullArmor 24: underground expansion armour (`factions/syndicate/structures/README.md > Tunnel
     // Expansions > High armor underground`).
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
-    // the flatness rule doesn't apply to them.
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.

@@ -7,10 +7,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/garrison.md`: the Cults' defensive structure. Infantry enter the Garrison and fire from
-/// inside it; without units inside, it does not attack. Who may enter, through its one door (`StructureDef::holds`),
-/// and how they fire from it (`StructureDef::occupants_fire`, `combat::occupants`). Disciples and illusions don't fire
-/// from inside: they are only sheltered. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/garrison.md`: infantry enter it and fire from inside (`StructureDef::holds`,
+/// `StructureDef::occupants_fire`, `combat::occupants`). Disciples and illusions are only sheltered.
 pub(crate) const GARRISON: ObjectDef = ObjectDef {
     kind: ObjectKind::Garrison,
     name: "Garrison",
@@ -26,12 +24,10 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     max_hp: Some(400.0), // MaxHP 400
     armor: Armor {
         point: 2.0, // PointArmor 2
-        full: 8.0,  // FullArmor 8 (building armor rule, n = 2: sturdier as a defense)
+        full: 8.0,
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType AAAB, the door on side B (one door, entrance and exit; side placeholder): A on top, right and
-        // bottom, B on the left in the default orientation.
         symmetry: SymmetryType::AAAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -41,11 +37,8 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
         // Its occupants fire, not the building (`> Garrisoning`).
         attack: None,
         holds: Some(HoldsDef {
-            // The door on side B (one door, entrance and exit): units walk in at its middle, as at every entrance
-            // (`core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`).
+            // `core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`.
             entrance: SideLetter::B,
-            // Units leave through the door; on Eject All they all come out at once, ignoring collision with each other
-            // until they are clear of the footprint.
             exit: ExitRule::AtOnce(SideLetter::B),
             capacity: 4, // GarrisonCapacity - 4 units
             // `> Garrisoning > Who can enter`: Recruits, Militants, Gunners, Disciples, and Disciples' illusions, which
@@ -90,11 +83,6 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2×2, AAAB, MaxHP 400, PointArmor 2, FullArmor 8 (the building armour rule's n = 2), SightRange 6, Groupable,
-    /// behind an Armory, with no attack of its own. Recruits build it from outside for 150 Space Crystals in 400 frames
-    /// with one of them, from 10% HP. It holds 4 Recruits, Militants, Gunners and Disciples, in and out at its one
-    /// door, B, everyone out at once; Recruits inside fire the Militant's attack, Militants and Gunners their own with
-    /// +1 grid unit of Range, and Disciples nothing: their own attack, none.
     #[test]
     fn the_garrison_follows_the_design() {
         let structure = assert_structure(

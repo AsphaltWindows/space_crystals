@@ -8,11 +8,9 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/sparrow.md`: a small glider built at the Airstrip, with a machine-gun-style attack that hits
-/// both air and ground. It flies by its numbers (`movement::glider`, its flight rules in `orders`), keeps apart from
-/// other air units by its SeparationRadius (`movement::air`), and fires from its turret. The Airstrip trains it of a
-/// Recruit, and it takes off along the runway (`production::Runway`) and never lands again. Its numbers are the
-/// design's "Placeholder stats".
+/// `factions/cults/units/sparrow.md`: it flies by its numbers (`movement::glider`, its flight rules in `orders`), keeps
+/// apart from other air units by its SeparationRadius (`movement::air`), and fires from its turret. It takes off along
+/// the runway (`production::Runway`) and never lands again.
 pub(crate) const SPARROW: ObjectDef = ObjectDef {
     kind: ObjectKind::Sparrow,
     name: "Sparrow",
@@ -23,8 +21,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true, // Groupable true
-    // SightRange 8 grid units: its full-speed loop carries it up to about 500 su from its target, so 8 GU = 512 su
-    // keeps the target in sight through every pass and a lone Sparrow keeps strafing on an Attack.
+    // Sized so a lone Sparrow keeps its target in sight through every strafing pass.
     sight_range: 8.0,
     max_hp: Some(50.0), // MaxHP 50
     armor: Armor {
@@ -33,7 +30,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::Glider, // UnitBase - Glider (must keep moving; circles when idle; systems/units.md)
+        base: UnitBase::Glider,
         // GliderMovement: from an idle speed to its MaxSpeed, with a MaxCentripetalAcceleration of 0.5 su/frame².
         movement: MovementAttrs::Glider {
             idle_speed: 4.0,
@@ -43,17 +40,14 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             max_centripetal_acceleration: 0.5,
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a 45° total cone (22.5° to each side of its facing).
         turret: Some(TurretAttrs {
             turn_angle: PI / 4.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected (machine gun similar to the Seeker's; **cannot miss**)
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: **Universal** (air and ground)
             target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
-            // Attack: damage and range, MinRange 0, one shot every 4 frames (12 damage per second before armor).
             damage: 3.0,
             range: 3.0,
             min_range: 0.0,
@@ -66,8 +60,8 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
         }),
         // `> Produced at - Airstrip`: its 1 Recruit is its Unit Control cost.
         unit_control_cost: Some(1),
-        // SeparationRadius 48 su: it must exceed the 40 su Silhouette. Gliders push apart slowly (`systems/units.md >
-        // Air Collision`); how slowly is its Glider base's (`UnitBaseDef::separation_strength`).
+        // It must exceed the 40 su Silhouette. How slowly gliders push apart is their base's
+        // (`UnitBaseDef::separation_strength`, `systems/units.md > Air Collision`).
         separation_radius: Some(48.0),
         ..UnitDef::NONE
     }),

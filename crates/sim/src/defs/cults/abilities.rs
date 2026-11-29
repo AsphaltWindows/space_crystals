@@ -1,19 +1,15 @@
-//! The Cults' area abilities: `factions/cults/structures/shrine.md > Abilities`. Both abilities are cast on an area
-//! anywhere the player currently has vision, and spend Shrine energy. The abilities ([`AreaAbility`]) and each one's
-//! numbers ([`AbilityDef`]): data only, as the technologies are (`defs/cults/research.rs`). A structure type lists
-//! those it casts (`StructureDef::abilities`), a cast is a `Command::Cast`, and the units it reaches hold its buff for
-//! its duration (`Object::buffs`, `crate::buffs`).
+//! The Cults' area abilities (`factions/cults/structures/shrine.md > Abilities`): the abilities ([`AreaAbility`]) and
+//! each one's numbers ([`AbilityDef`]), data only, as the technologies are (`defs/cults/research.rs`).
 //!
-//! The Prayer-mobile's two are area abilities too, cast round it or ahead of it rather than at a point
-//! ([`AbilityArea`]), by a unit that lists them among its spells (`SpellDef::Cast`). Their numbers are its def's
-//! (`defs::cults::units::prayer_mobile`); what Suppress's status does is `crate::suppress`'s.
+//! A structure type lists those it casts (`StructureDef::abilities`), a cast is a `Command::Cast`, and the units it
+//! reaches hold its buff (`Object::buffs`, `crate::buffs`).
 //!
-//! The GDO's Radar Station casts one too, **Scan** (its design's, `defs::gdo::structures::radar_station`): at any
-//! point of the map, seen or not ([`AbilityArea::AnyPoint`]), for no energy but on a cooldown of its caster's
-//! ([`AbilityDef::cooldown`], `Object::cooldown`), its effect sight of its circle rather than a buff
-//! ([`BuffEffect::Sight`], `crate::vision::scans`). Its numbers are the GDO's rules' (`GdoRules::scan`, from
-//! `defs::gdo::structures::radar_station`), not the Cults': the Cults' table holds the Cults' four
-//! ([`AreaAbility::CULTS`]), and [`AreaAbility::def`] reads each ability's from its faction's rules.
+//! The Prayer-mobile's two are cast by a unit that lists them among its spells (`SpellDef::Cast`), their numbers in
+//! its def (`defs::cults::units::prayer_mobile`); what Suppress's status does is `crate::suppress`'s.
+//!
+//! The GDO's Radar Station casts Scan (`defs::gdo::structures::radar_station`): its numbers are the GDO's rules'
+//! (`GdoRules::scan`), not the Cults' table's ([`AreaAbility::CULTS`]), and [`AreaAbility::def`] reads each ability's
+//! from its faction's rules. Its effect is sight, not a buff ([`BuffEffect::Sight`], `crate::vision::scans`).
 
 use serde::{Deserialize, Serialize};
 
@@ -32,11 +28,9 @@ pub enum AreaAbility {
     HealthRegeneration,
     /// Energy regeneration (the design's name is TBD).
     EnergyRegeneration,
-    /// `factions/cults/units/prayer_mobile.md > Abilities`: buffs nearby own infantry with increased movement speed,
-    /// and Recruits also with increased attack speed.
+    /// `factions/cults/units/prayer_mobile.md > Abilities`.
     Inspire,
-    /// `factions/cults/units/prayer_mobile.md > Abilities`: a screech in an arc in front of the vehicle; affected units
-    /// temporarily can't attack (`crate::suppress`).
+    /// `factions/cults/units/prayer_mobile.md > Abilities`; its status is `crate::suppress`'s.
     Suppress,
     /// `factions/gdo/structures/radar_station.md > Placeholder stats`: a targeted ability that reveals a circle of the
     /// map for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).

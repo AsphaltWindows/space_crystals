@@ -1,9 +1,9 @@
-//! `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands` and
-//! `systems/controls/command_behaviors.md > AttackingLocation`: where a unit goes when it can't aim from where it
-//! stands. The spot's choice is left to the implementation: this module's, a placeholder throughout (the numbers are
-//! `tuning::orders::Orders`'s `aim_*`). The behaviours that close in on a target run it (`super::engage::close_in`, and
-//! `super::attack_ground` for a location: [`Mark::point`]); it reads the tiles only, as the owner knows them
-//! ([`World::plan_grid`]): units move, and yield.
+//! Where a unit goes when it can't aim from where it stands (`systems/controls/command_behaviors.md > AttackingObject >
+//! Can't aim from where it stands`, `systems/controls/command_behaviors.md > AttackingLocation`). The spot's choice is
+//! left to the implementation: this module's, a placeholder throughout (the numbers are `tuning::orders::Orders`'s
+//! `aim_*`). The behaviours that close in on a target run it (`super::engage::close_in`, and `super::attack_ground` for
+//! a location: [`Mark::point`]); it reads the tiles only, as the owner knows them ([`World::plan_grid`]): units move,
+//! and yield.
 //!
 //! - **Who can't aim from where it stands** ([`stuck`]), its mark in range. Every other unit can: infantry turns on the
 //!   spot, and a turret that turns all the way round needs no turn of its base.
@@ -27,22 +27,16 @@
 //!     just beyond a wall can be a long way round). On rings round the unit, the nearest first; along each, from the
 //!     point toward the mark on, further and further from it both ways, of two as far the clockwise one first.
 //!   - For one that can't turn in place, a spot **straight ahead** (as it drives without turning; never back, as a
-//!     vehicle reverses only on the Reverse order, `systems/units.md > UnitCollision`), from which its mark lies
-//!     outside both of its circles by the margin, and by its weapon's MinRange (`margin`: coming round at speed, it
-//!     brakes straight on): the nearest first, its way there clear of the tiles; for an order's own target, out to
+//!     vehicle never reverses unprompted, `systems/units.md > UnitCollision`), from which its mark lies outside both of
+//!     its circles by the margin, and by its weapon's MinRange (`margin`: coming round at speed, it brakes straight
+//!     on): the nearest first, its way there clear of the tiles; for an order's own target, out to
 //!     `Orders::aim_spot_far_gu`, since all along the line the mark stays within twice its MinimumTurnRadius and the
 //!     margin of it, in its sight. From there it comes round onto the mark as it closes in again.
-//!   - **None near** ([`far`]): an order's own target,
-//!     takes the nearest tile's centre within `Orders::aim_spot_far_gu`
-//!     with room to turn, its way there however long round, from which the attack of a unit that aims with its hull
-//!     reaches the mark facing it, and from which the mark of one that can't turn in place lies outside both of its
-//!     circles by the margin whatever way it faces there (twice its MinimumTurnRadius off, and the margin), a spot
-//!     outside the circles it turns on where it stands (its way there, round a loop, took its mark out of its sight). A
-//!     unit with none there either, hemmed in, does as before: the hull turns as far as it can, the wheeled base closes
-//!     in.
-//! - **The leash** ([`Leash`]): for an auto-acquired target, the spot lies within the leash too (under the normal
-//!   leash rules: IdleLeashDistance from the IdleOrigin, AttackMoveLeashDistance from
-//!   the leg's PathReference), and near; one with no spot within it disengages, as one past its leash does.
+//!   - **None near** ([`far`]): an order's own target, takes the nearest tile's centre within
+//!     `Orders::aim_spot_far_gu` with room to turn, its way there however long round. A unit with none there either,
+//!     hemmed in, does as before: the hull turns as far as it can, the wheeled base closes in.
+//! - **The leash** ([`Leash`]): for an auto-acquired target, the spot lies within the leash too, and near; one with no
+//!   spot within it disengages, as one past its leash does.
 
 use glam::Vec2;
 

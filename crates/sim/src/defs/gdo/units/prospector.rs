@@ -1,7 +1,5 @@
-//! The Prospector — `factions/gdo/units/prospector.md`: the GDO's expansion vehicle, produced at the Factory once the
-//! player owns Advanced Mechanics, a tracked vehicle that deploys into an Outpost. Its numbers are the design's
-//! "Placeholder stats". Its deploy (`> Deploy into Outpost (ability)`, which follows the vehicle deploy model) and its
-//! Factory entry ([`RECIPE`], held) are still to come; no player produces one yet.
+//! The Prospector (`factions/gdo/units/prospector.md`). Its deploy (`> Deploy into Outpost (ability)`, which follows
+//! the vehicle deploy model) and its Factory entry ([`RECIPE`], held) are still to come; no player produces one yet.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};

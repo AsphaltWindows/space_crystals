@@ -1,8 +1,6 @@
-//! The Industrial Powerplant — `factions/gdo/structures/industrial_powerplant.md`: the GDO's power generation
-//! structure, which provides power to the grid in larger quantities than the Generator. Its numbers are the design's
-//! "Placeholder stats". The Deployment Center constructs it ([`RECIPE`], in its `constructs`), behind Advanced
-//! Mechanics, and its +60 Power counts in its owner's Power summary as a Generator's +20 does
-//! (`crate::economy::power`).
+//! The Industrial Powerplant (`factions/gdo/structures/industrial_powerplant.md`). The Deployment Center constructs it
+//! ([`RECIPE`], in its `constructs`), behind Advanced Mechanics, and its power counts in its owner's Power summary as a
+//! Generator's does (`crate::economy::power`).
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -29,7 +27,7 @@ pub(crate) const INDUSTRIAL_POWERPLANT: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: 60,                    // Power **+60** (three Generators' worth, in one building)
-        // TechPrerequisite - player owns at least one Advanced Mechanics, wherever it is constructed (`crate::tech`).
+        // Counted by `crate::tech`, wherever the Advanced Mechanics is constructed.
         requires: &[ObjectKind::AdvancedMechanics],
         ..StructureDef::NONE
     }),

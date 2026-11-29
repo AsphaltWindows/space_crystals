@@ -1,26 +1,21 @@
-//! The Subterranean Transport — `factions/syndicate/units/subterranean_transport.md` — and its two unit types, above
-//! ground and burrowed (`SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are: `>
-//! Burrowing and surfacing work like vehicle deploy`: the unit changes mode only when the process completes).
+//! The Subterranean Transport (`factions/syndicate/units/subterranean_transport.md`) and its two unit types, above
+//! ground and burrowed (`SubterraneanTransportBurrowed`, as the Laser Battery's two and the Peacekeeper's are; `>
+//! Burrowing and surfacing work like vehicle deploy`).
 
 use crate::defs::units::{CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/units/subterranean_transport.md`, above ground: the Syndicate infantry transport that travels
-/// underground, and drives out of the Tunnel in its above-ground mode, behaving as a tracked vehicle. The Vehicle
-/// Assembly trains it behind a Forge, and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit
-/// base is Underground, so this type has its own Domain, Ground (`UnitDef::domain`), and with it a tracked vehicle's
-/// crushing (`UnitDef::crushes`) and standing (`UnitDef::yields`), the burrowed type keeping its base's. Burrow and
-/// Surface are still to come. Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
+/// and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit base is Underground, so this type has
+/// its own Domain, Ground (`UnitDef::domain`), and with it a tracked vehicle's crushing (`UnitDef::crushes`) and
+/// standing (`UnitDef::yields`). Burrow and Surface are still to come.
 pub(crate) const SUBTERRANEAN_TRANSPORT: ObjectDef = SUBTERRANEAN_TRANSPORT_DEF;
 
-/// `> Burrow (ability)`: the Transport underground, where it can travel under buildings and obstacles such as cliffs,
-/// across all drillable terrain (its base's nav class, `NavClass::Underground`), the above-ground type's in all but its
-/// speed. Its other handling underground isn't given: **Placeholder (not in the design: its Acceleration,
-/// Deceleration, TrackWidth and ReverseMaxSpeed underground)**, its above-ground type's. Its Domain, crushing and
-/// yielding are its DrillUnit base's (the burrowed kind keeps Underground; underground it crushes nothing), and it
-/// keeps its passengers aboard (its hold, `UnitDef::carries`), which board and leave above ground only
-/// (`crate::carry::loads`). Nothing makes one yet: burrowing is still to come.
+/// `> Burrow (ability)`: the Transport underground, its base's nav class (`NavClass::Underground`). Its handling there
+/// is the above-ground type's: a placeholder (not in the design). Its Domain, crushing and yielding are its DrillUnit
+/// base's, and it keeps its passengers aboard (`UnitDef::carries`), which board and leave above ground only
+/// (`crate::carry::loads`). Nothing makes one yet.
 pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     kind: ObjectKind::SubterraneanTransportBurrowed,
     name: "Subterranean Transport (Burrowed)",
@@ -68,7 +63,6 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
 
 /// `factions/syndicate/units/subterranean_transport.md`: its unit attributes, above ground.
 const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
-    // UnitBase DrillUnit: it exits only through Tier 2+ Tunnels like other vehicles.
     base: UnitBase::DrillUnit,
     // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder; it spins about
     // 14.3° a frame.
@@ -116,9 +110,6 @@ mod tests {
 
     use super::*;
 
-    /// A 72×48 DrillUnit, MaxHP 300, PointArmor 3, FullArmor 3, SightRange 5, Groupable (not listed: a unit used all
-    /// together), TunnelSpaceCost 3, with no turret and no attack; above ground the Laser Battery's tracked handling on
-    /// a 36 su track, spinning about 14.3° a frame.
     #[test]
     fn the_subterranean_transport_follows_the_design() {
         let def = ObjectKind::SubterraneanTransport.def();

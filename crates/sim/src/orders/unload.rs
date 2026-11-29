@@ -1,6 +1,5 @@
-//! The Unload All order's behaviour (`OrderKind::UnloadAll`),
-//! `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: Unload All happens above
-//! ground only, and the units come out around the transport (`crate::carry`).
+//! The Unload All order's behaviour (`OrderKind::UnloadAll`; `factions/syndicate/units/subterranean_transport.md >
+//! Placeholder stats`; `crate::carry`).
 //!
 //! - **It stops**: the order's start stops the carrier, as every order's but a Move to a point does
 //!   (`super::run::start`).
@@ -8,18 +7,17 @@
 //!   since behaviours bring no object onto the map: it waits for the carrier to come to rest (`Mover::momentum`: a
 //!   tracked vehicle brakes off its speed over a few ticks), then puts its passengers on the map round it and ends the
 //!   order; its queued orders go on from the next tick, as after any order that completed
-//!   (`systems/controls/commands.md > Unit Command`). So the behaviour itself never completes ([`run`]).
-//!   `systems/mechanics/carrying.md > Unloading`: **On the move, it stops first**: the passengers come out once the
-//!   carrier is at rest.
+//!   (`systems/controls/commands.md > Unit Command`). So the behaviour itself never completes ([`run`]); see also
+//!   `systems/mechanics/carrying.md > Unloading`.
 //! - **A queued Unload All** that starts with no one aboard, or with the carrier no longer one that loads, ends with no
 //!   unload: the gate judged it as it was given.
 //!
-//! **A Landing carrier's orders** (`systems/mechanics/carrying.md > Landing carrier`, `crate::carry`): its
-//! targeted Unload All (`OrderKind::UnloadAllAt`, [`run_at`]) and its Load (`OrderKind::Load`, [`run_load`]) fly it
-//! to land by Field landing, asking for it in each tick until it is on its spot (`Mover::land_at`;
-//! `systems/mechanics/aircraft_landing.md > Field landing`: a blocked spot means the nearest free spot). Down, the
-//! economy phase's steps do the rest and end the order (`Sim::step_unloads`, `Sim::step_loads`); a transport on the
-//! move stops first, which is its landing. Neither behaviour completes by itself.
+//! **A Landing carrier's orders** (`systems/mechanics/carrying.md > Landing carrier`): its targeted Unload All
+//! (`OrderKind::UnloadAllAt`, [`run_at`]) and its Load (`OrderKind::Load`, [`run_load`]) fly it to land by Field
+//! landing, asking for it in each tick until it is on its spot (`Mover::land_at`;
+//! `systems/mechanics/aircraft_landing.md`). Down, the economy phase's steps do the rest and end the order
+//! (`Sim::step_unloads`, `Sim::step_loads`); a transport on the move stops first, which is its landing. Neither
+//! behaviour completes by itself.
 
 use glam::Vec2;
 

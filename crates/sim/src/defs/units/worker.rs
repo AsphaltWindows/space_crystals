@@ -42,12 +42,10 @@ pub enum DropOffChoice {
     /// Gather to Gather, and a Set Drop-off Location command. The Drone.
     Assigned,
     /// The own drop-off that takes loads nearest to the worker where it finished mining, chosen anew as each return
-    /// starts, the earlier id among equals; no Set Drop-off command. [`Nearest`] is how "nearest" is measured.
-    /// - The Recruit, edge to edge (`factions/cults/units/recruit.md > Gathering`): at every return the Recruit takes
-    ///   its load to the own completed Storage nearest to the Recruit itself when it finishes mining.
-    /// - The Agent, in a straight line (`factions/syndicate/units/agent.md > Gathering rules`, Which Tunnel): the own
-    ///   operational Tunnel whose crystal hatch is nearest to the Agent itself when it finishes mining, chosen at every
-    ///   return, like the Recruit's Storage.
+    /// starts, the earlier id among equals. [`Nearest`] is how "nearest" is measured.
+    /// - The Recruit, edge to edge, to its Storage (`factions/cults/units/recruit.md > Gathering`).
+    /// - The Agent, in a straight line, to the crystal hatch of its Tunnel (`factions/syndicate/units/agent.md >
+    ///   Gathering rules`, Which Tunnel).
     EachReturn(Nearest),
 }
 
@@ -71,10 +69,9 @@ pub struct WorkerDef {
     /// Its loads of Supplies (`factions/syndicate/units/agent.md > Gathering > Supplies`), for a type that gathers
     /// them: the Agent. Such a worker takes a Gather on a Supply Delivery Station (`orders::gather`).
     pub supplies: Option<LoadDef>,
-    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing` and
-    /// `factions/syndicate/units/agent.md > Gathering rules`: any number of Agents may mine the same Space Crystals
-    /// patch at the same time (unlike Drones). Workers of such a type neither occupy a patch nor take one for occupied
-    /// (`orders::gather`).
+    /// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`,
+    /// `factions/syndicate/units/agent.md > Gathering rules`. Workers of such a type neither occupy a patch nor take
+    /// one for occupied (`orders::gather`).
     pub shares_patches: bool,
     /// Which drop-off a return trip heads for ([`DropOffChoice`]).
     pub drop_off: DropOffChoice,

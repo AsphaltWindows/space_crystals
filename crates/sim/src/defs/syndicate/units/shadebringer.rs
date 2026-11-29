@@ -29,7 +29,7 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
+        base: UnitBase::WheeledVehicle,
         // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
@@ -50,9 +50,7 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`): `> Placeholder stats`: how long each patch lasts, how much
-/// units are slowed and for how long after leaving it (the slow refreshes while they stay in it), the trail width, the
-/// tank's capacity, its drain while on, and its refill inside the network with a Vault; the bases it slows, `> Sludge
+/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`; `> Placeholder stats`). The bases it slows are `> Sludge
 /// (toggle)`'s.
 pub(crate) const SLUDGE_TANK: TankDef = TankDef {
     lays: PatchKind::Sludge,
@@ -64,9 +62,7 @@ pub(crate) const SLUDGE_TANK: TankDef = TankDef {
     slow: Some(SlowDef {
         by: 0.4,
         after: 2.0,
-        // `> Sludge (toggle)`: infantry and non-hover vehicles that step into sludge are slowed, Mechs like vehicles,
-        // Drill Units while on the surface (while on the ground: `patches::slows`). Not affected: hover units
-        // (HoverVehicle, HoverCraft) and air units.
+        // `> Sludge (toggle)`. Drill Units are slowed only while on the surface (`patches::slows`).
         bases: &[
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,
@@ -84,10 +80,6 @@ mod tests {
 
     use super::*;
 
-    /// A 56×40 WheeledVehicle, MaxHP 160, PointArmor 2, FullArmor 2, SightRange 6, Groupable ("true (assumed)"),
-    /// TunnelSpaceCost 2; FixedTurnRadiusMovement at 8 su a frame forward and 3 in reverse, on a turning radius of 80
-    /// su; no turret and no attack; its Sludge's tank of 100, draining 10 a second and refilled at 5, its
-    /// patches 48 su across for 10 s, slowing the ground bases but the hover ones by 40% for 2 s after.
     #[test]
     fn the_shadebringer_follows_the_design() {
         let def = ObjectKind::Shadebringer.def();

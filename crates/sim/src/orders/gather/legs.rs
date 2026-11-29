@@ -1,21 +1,18 @@
 //! A worker's legs: to its patch, or to where the patch was, and back to its drop-off (`orders::gather`).
 //!
 //! **Legs are moves to a point, not to the object**: the point nearest to the worker where it stands against a face of
-//! the target ([`approach_point`]). A move to an object is planned to the point nearest the object's **centre** that
-//! the
-//! unit can stand on, ties going to the lowest tile: always the north side of a patch in a row and of an Egress
-//! Node, wherever the worker comes from. A Drone south of a row of patches would walk round the row's end to mine
-//! from the north. The point nearest to the worker keeps trips straight and spreads workers along a face.
+//! the target ([`approach_point`]). A move to an object is planned to the point nearest the object's centre that the
+//! unit can stand on, ties going to the lowest tile: always the north side of a patch in a row and of an Egress Node,
+//! wherever the worker comes from, so a Drone south of a row of patches would walk round the row's end. The point
+//! nearest to the worker keeps trips straight and spreads workers along a face.
 //!
 //! **A leg to a patch that ends short of it** (the mover arrived as near as it gets behind units that won't move,
 //! `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, or gave up) counts as
-//! arriving there, out of reach: a patch the Drone can't get within MiningReach of (path blocked by units, structures
-//! or terrain) is treated like an occupied patch. A leg back to the drop-off that ends short is
-//! begun again after `Gathering::leg_retry_ticks`, a back-off: what stopped it is a unit that won't move, and that is
-//! rarely gone a tick later. A worker that set off again at once would ask for a path every dozen ticks and jitter
-//! against its blocker; standing, it is a unit at rest, which the units behind it route around at once. **Not an
-//! Agent's leg back to a hatch** ([`return_leg`]): that one never ends short behind standing units,
-//! and begins again at once when the mover gives it up.
+//! arriving there, out of reach: the patch is treated like an occupied one. A leg back to the drop-off that ends short
+//! is begun again after `Gathering::leg_retry_ticks`, a back-off: what stopped it is a unit that won't move, rarely
+//! gone a tick later, and a worker that set off again at once would ask for a path every dozen ticks and jitter
+//! against its blocker. Not an Agent's leg back to a hatch ([`return_leg`]): that one never ends short behind standing
+//! units, and begins again at once when the mover gives it up.
 
 use glam::Vec2;
 
@@ -125,25 +122,21 @@ pub(super) fn leg_to(state: &mut Gather, unit: &mut Unit, to: Vec2, world: &Worl
 /// short of the drop-off (module docs). The worker never gives up.
 ///
 /// To a hatch (`hatch_reach`: the worker's DropOffReach there, `None` for a drop-off that takes loads anywhere) it
-/// heads for the point nearest to it against the hatch's wall **within reach of the hatch**: in front of the square,
-/// or beside it by up to the reach, so that those waiting stand side by side along the wall and the next one is in
-/// reach when the hatch frees.
+/// heads for the point nearest to it against the hatch's wall within reach of the hatch: in front of the square, or
+/// beside it by up to the reach, so that those waiting stand side by side along the wall and the next one is in reach
+/// when the hatch frees.
 ///
-/// **The leg to a hatch presses on** (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, Waiting at the
-/// hatch): Until it is within reach it is never 'arrived': it keeps actively moving toward the hatch, steering around
-/// whatever is in its way, and is exempt from MovingToLocation's 'blocked near the target by standing units counts as
-/// arrived' rule. It waits as long as it takes; it never gives up:
-/// - the leg is exempt from the occupied-target rule (`Mover::press_on`, `movement::stuck`), so behind standing
-///   Agents it stays a unit on its way: it steers, and looks for other routes on the mover's schedule;
-/// - when the mover gives the leg up, stuck with no attempt left (`systems/controls/command_behaviors.md >
-///   MovingToLocation > Failure`), the next leg begins **at once**, for the point nearest to where the Agent is by
-///   then: out of reach it doesn't stand and wait;
-/// - `Gathering::leg_retry_ticks` is left for the one end the rule doesn't speak of: a leg that got to the end of its
-///   path out of reach, or found no path at all (the hatch walled off). Nothing is in its way to steer round, and a leg
-///   begun in every tick would only be a path request in every tick.
+/// The leg to a hatch presses on (`factions/syndicate/units/agent.md > Gathering > Gathering rules`, Waiting at the
+/// hatch):
+/// - the leg is exempt from the occupied-target rule (`Mover::press_on`, `movement::stuck`), so behind standing Agents
+///   it stays a unit on its way: it steers, and looks for other routes on the mover's schedule;
+/// - when the mover gives the leg up (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), the next
+///   leg begins at once, for the point nearest to where the Agent is by then;
+/// - `Gathering::leg_retry_ticks` is left for a leg that got to the end of its path out of reach, or found no path at
+///   all (the hatch walled off): nothing is in its way to steer round, and a leg begun in every tick would only be a
+///   path request in every tick.
 ///
-/// Only the leg to a hatch: a Drone's and a Recruit's return (`hatch_reach` `None`) are not changed by it (it is the
-/// Agent's rule; the Recruits' jam is the design's behaviour).
+/// Only the Agent's leg to a hatch: a Drone's and a Recruit's return (`hatch_reach` `None`) are not changed by it.
 pub(super) fn return_leg(state: &mut Gather, unit: &mut Unit, target: &Shape, hatch_reach: Option<f32>, world: &World) {
     let presses_on = hatch_reach.is_some();
     if state.moving && unit.mover.status != MoveStatus::Moving {

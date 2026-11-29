@@ -54,8 +54,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             surge: None,
         }),
         tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
-        // `> Gathering`: the Drone's job rules apply to Agents, with two exceptions: Agents share patches (no occupancy
-        // rule), and there is no Set Drop-off command.
+        // `> Gathering`: the Drone's job rules apply to Agents.
         worker: Some(WorkerDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
@@ -73,28 +72,24 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 // The reaches for pick-up at a station and for drop-off at the Supplies hatch, placeholders as the
                 // crystals' are.
                 pick_up_reach: 8.0, // PickUpReach: 8 space units from the station's edge (placeholder)
-                drop_off_reach: 8.0, // DropOffReach: 8 space units from the Supplies hatch on Side D (placeholder)
+                drop_off_reach: 8.0,
             }),
-            shares_patches: true, // Patch sharing: any number of Agents may mine the same patch
-            // `> Gathering rules`, Which Tunnel: the own operational Tunnel whose
-            // crystal hatch is nearest to the Agent itself (straight line) when it finishes mining, at every return.
+            shares_patches: true,
+            // `> Gathering rules`, Which Tunnel.
             drop_off: DropOffChoice::EachReturn(Nearest::StraightLine),
             // `> Gathering rules > Search radius`: the Drone's value (placeholder).
             search_radius: 6.0,
-            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; `>
-            // Gathering > Space Crystals > Close patches and traffic`: Agents keep normal collision while gathering (no
-            // pass-through).
+            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`; `> Gathering > Space
+            // Crystals > Close patches and traffic`.
             pass_through: false,
             // `> Building > Tunnel Construction Flow`: the Tunnel alone
             // (`factions/syndicate/structures/laser_turret.md >
             // Construction`: only Tunnels build turrets).
             builds: &[ObjectKind::Tunnel],
-            // `> Tunnel Construction Flow`: one Agent builds a site, from inside it: the partially-built Tunnel appears
-            // at the location with the Agent inside it.
+            // `> Tunnel Construction Flow`.
             shares_builds: false,
         }),
-        // `> Repair`: Agents can repair own Tunnels and Laser Turrets, but not expansions; Laser Turrets cost Space
-        // Crystals to repair, Tunnels are repaired for free.
+        // `> Repair`.
         repairs: Some(RepairDef {
             targets: RepairTargets::Kinds(&[
                 (ObjectKind::Tunnel, RepairPayment::Free),
@@ -115,9 +110,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 36×36 HeavyInfantry unit, MaxHP 75, PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable
-    /// false, MaxSpeed 6, no turret, with its pistol (the numbers are placeholders): FullyConnected Ranged, ground
-    /// only, single target, 5 damage at up to 2 grid units, one shot every 20 frames.
     #[test]
     fn the_agent_follows_the_design() {
         let agent = ObjectKind::Agent.def();

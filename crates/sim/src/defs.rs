@@ -323,9 +323,8 @@ pub enum Category {
     Structure,
     /// `core/map.md > Resource`: indestructible, unowned, no vision.
     Resource,
-    /// `factions/gdo/units/twister.md > Mines`: closer to a permanently deployed unit than to a structure, and not a
-    /// structure: a category of its own, with a Silhouette and neither unit nor structure attributes. The GDO's mine
-    /// (`ObjectKind::Mine`) only.
+    /// The GDO's mine (`factions/gdo/units/twister.md > Mines`): a category of its own, with a Silhouette and neither
+    /// unit nor structure attributes.
     Mine,
 }
 
@@ -454,14 +453,10 @@ impl ObjectDef {
 }
 
 impl ObjectKind {
-    /// Whether the footprints of objects of `self` and `other` may cover the same tiles. Only an Extraction Plate and
-    /// the Space Crystals Patch it stands on may (`factions/gdo/economy.md > ExtractionPlate`); every other pair of
-    /// tile-based objects is kept apart (`core/entities.md > Placement Validation > Direct Placement`), structures and
-    /// map resources included (`core/entities.md > All placement methods`), and an underground structure and a surface
-    /// one too: a surface structure and an underground expansion (any player's, including neutral ones) can never share
-    /// a tile; the placement methods follow it in both layers, the expansions' own in theirs. As two plates may not
-    /// overlap, nor two patches, a patch holds one plate at most: a plate goes only onto an uncovered patch. Units have
-    /// no footprint: this is about tile-based objects only. The pairs are those of `StructureDef::onto`, either way.
+    /// Whether the footprints of objects of `self` and `other` may cover the same tiles. The pairs are those of
+    /// `StructureDef::onto`, either way (`factions/gdo/economy.md > ExtractionPlate`; `core/entities.md > Placement
+    /// Validation > Direct Placement`, `core/entities.md > All placement methods`). A patch holds one plate at most.
+    /// Units have no footprint: this is about tile-based objects only.
     pub fn may_overlap(self, other: ObjectKind) -> bool {
         let onto = |kind: ObjectKind| kind.def().structure.as_ref().and_then(|s| s.onto);
         onto(self) == Some(other) || onto(other) == Some(self)

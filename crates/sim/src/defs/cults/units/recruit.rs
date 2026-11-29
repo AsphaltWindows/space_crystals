@@ -54,12 +54,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             reload_ticks: 1,        // ReloadDuration: 1 frame
             surge: None,
         }),
-        // Its Unit Control: the one Recruit it is (`factions/cults/overview.md > CultsResources > Unit Control`;
-        // `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`): every Cults unit (miners,
-        // builders, staff and army) counts against its originating hall's capacity.
+        // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
+        // hall's capacity.
         unit_control_cost: Some(1),
-        // `> Gathering`: Recruits gather Space Crystals and deliver them to Storage. One Gather job runs every worker;
-        // this is the Recruit's data.
+        // `> Gathering`. One Gather job runs every worker; this is the Recruit's data.
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 2,   // CarryCapacity: 2 Space Crystals per load
@@ -69,19 +67,16 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
                 drop_off_reach: 8.0, // DropOffReach: 8 space units (the design's placeholder)
             },
             supplies: None,
-            shares_patches: true, // Patch sharing: any number of Recruits may mine the same patch
-            // `> Gathering`, Which Storage: the own completed Storage nearest to the Recruit itself, edge to edge, when
-            // it finishes mining, at every return.
+            shares_patches: true,
+            // `> Gathering`, Which Storage.
             drop_off: DropOffChoice::EachReturn(Nearest::EdgeToEdge),
             // Placeholder (not in the design: the Recruit's sections name no search radius for a patch that runs out;
             // the Drone's and the Agent's are 6 grid units, themselves placeholders).
             search_radius: 6.0,
-            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only; other
-            // factions' workers (e.g. Cults Recruits) keep normal collision while mining.
+            // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only.
             pass_through: false,
-            // `> Building`: Recruits construct Cults buildings from outside the site and can assist in-progress
-            // construction; `> Constructs`, every building the design lists, in the order of their menu. A group shares
-            // one build (`factions/cults/economy.md > Build Command`).
+            // `> Building` and `> Constructs`, in the order of their menu. A group shares one build
+            // (`factions/cults/economy.md > Build Command`).
             builds: &[
                 ObjectKind::RecruitmentHall,
                 ObjectKind::Storage,

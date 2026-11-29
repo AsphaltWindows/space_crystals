@@ -1,7 +1,5 @@
-//! The First Aid Tent — `factions/gdo/structures/first_aid_tent.md`: the GDO's support structure, set up by a Field
-//! Engineer, which heals nearby infantry. Its numbers are the design's "Placeholder stats". No Field Engineer sets one
-//! up, and it heals nobody, yet: its site, its healing and its Field Engineer entry ([`RECIPE`], held) are still to
-//! come.
+//! The First Aid Tent (`factions/gdo/structures/first_aid_tent.md`). No Field Engineer sets one up, and it heals
+//! nobody, yet: its site, its healing and its Field Engineer entry ([`RECIPE`], held) are still to come.
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -28,7 +26,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 0,    // BuildRadiusExtension - 0 (does not extend the GDO build area)
+        build_radius_extension: 0,
         power: 0,                     // Power 0
         requires: &[],
         ..StructureDef::NONE

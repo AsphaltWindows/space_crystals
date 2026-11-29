@@ -1,6 +1,5 @@
-//! The Arsenal — `factions/gdo/structures/arsenal.md`: the Rocketman's Unit Prerequisite at the Barracks
-//! (`factions/gdo/structures/barracks.md > Produces`). It has no panel yet (its research is not designed; it only
-//! unlocks the Rocketman for now).
+//! The Arsenal (`factions/gdo/structures/arsenal.md`): the Rocketman's Unit Prerequisite at the Barracks. It has no
+//! panel yet.
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};

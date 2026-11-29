@@ -1,10 +1,8 @@
-//! The Drone Operator — `factions/gdo/units/drone_operator.md`: the GDO's specialist infantry, trained at the Barracks
-//! once the player owns a Career Campus, which carries explosive suicide drones, launches them one at a time and pilots
-//! them into enemies. Its drone is a kind of its own ([`OPERATOR_DRONE`]): a separate flying unit controlled directly
-//! by the player, named "Drone" as the design names it, its kind `OperatorDrone` beside the Colonists' `Drone`. Their
-//! numbers are the design's "Placeholder stats". The operator's drone stock, which Build Drone fills and Launch Drone
-//! spends (`UnitDef::stock`, `crate::stock`), the drone's explosion (its attack) and its leash and battery
-//! (`UnitDef::tether`, `crate::tether`), and the operator's Barracks entry ([`RECIPE`]).
+//! The Drone Operator (`factions/gdo/units/drone_operator.md`). Its drone is a kind of its own ([`OPERATOR_DRONE`]),
+//! named "Drone" as the design names it, its kind `OperatorDrone` beside the Colonists' `Drone`. The operator's drone
+//! stock, which Build Drone fills and Launch Drone spends (`UnitDef::stock`, `crate::stock`), the drone's explosion
+//! (its attack) and its leash and battery (`UnitDef::tether`, `crate::tether`), and the operator's Barracks entry
+//! ([`RECIPE`]).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -59,9 +57,8 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: the drone (designer placeholders): UnitBase HoverCraft;
-/// Unit Control 0 (it is spent like ammunition); no armour; Groupable (several drones can be flown as one group); an
-/// air unit. Its explosion, its attack, used once, and its leash and battery (`> Drone limits — how a drone ends`).
+/// The operator's drone (`factions/gdo/units/drone_operator.md > Placeholder stats`). Its explosion is its attack, used
+/// once, and its leash and battery are `> Drone limits — how a drone ends`.
 pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::OperatorDrone,
     name: "Drone",
@@ -85,12 +82,10 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             drag_ratio: 0.1,
             turn_rate: 10.0 * PI / 180.0,
         },
-        // `> Launching and piloting`, Detonation: the drone behaves like a combat unit with a melee-range attack that
-        // it can use only once: the attack is its explosion. It takes normal Attack orders and attacks like any melee
-        // unit; using its attack destroys it (`crate::combat`: the blast is centred on the drone).
+        // `> Launching and piloting`, Detonation: using the attack destroys the drone (`crate::combat`: the blast is
+        // centred on it).
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee), // "melee range"
-            // The explosion targets ground units only (TargetDomain: Ground): the drone cannot attack air units.
             target_domain: TargetDomain::Ground,
             target_type: TargetType::AoE {
                 radius: 48.0 / SU_PER_GU,
@@ -109,7 +104,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             reload_ticks: 0,
             surge: None,
         }),
-        unit_control_cost: Some(0), // **Unit Control 0** (it is spent like ammunition)
+        unit_control_cost: Some(0),
         // **Placeholder (Q0181)**: SeparationRadius 32 su, its Silhouette's side and 8 su, as the Sparrow's and the
         // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
         separation_radius: Some(32.0),

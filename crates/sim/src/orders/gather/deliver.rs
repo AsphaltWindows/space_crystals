@@ -20,14 +20,10 @@ use super::site::{Site, site};
 use super::{Claims, Flow};
 
 /// The drop-off of `owner` nearest to `pos`, for a load of either resource: by its centre, or by the centre of its
-/// crystal hatch for one with hatches (`factions/syndicate/units/agent.md > Gathering rules`:
-/// the own operational Tunnel whose crystal hatch is nearest to the Agent itself (straight line)
-/// when it finishes mining, a tie going to the earlier id, however many other Agents already use it;
-/// for Supplies, "nearest" is measured to the crystal hatch,
-/// the same measure as for crystals); the lowest id among equals (`economy::drop_off::nearest`, as
-/// `Sim::nearest_drop_off`). The Agent's `pos` is its own centre as each of its returns starts, where it finished
-/// mining (at every return, like the Recruit's Storage: [`to_drop_off`]); a
-/// Drone's, where it is as it gets its Gather (`super::begin`) or as a return starts without one.
+/// crystal hatch for one with hatches (`factions/syndicate/units/agent.md > Gathering rules`), Supplies measured to
+/// that hatch too; the lowest id among equals (`economy::drop_off::nearest`, as `Sim::nearest_drop_off`). The Agent's
+/// `pos` is its own centre as each of its returns starts ([`to_drop_off`]); a Drone's, where it is as it gets its
+/// Gather (`super::begin`) or as a return starts without one.
 pub(super) fn nearest_drop_off<'a>(world: &'a World, pos: Vec2, owner: Option<PlayerId>) -> Option<&'a View> {
     owner?;
     let own = (world.drop_offs()).filter(|(node, _)| node.owner == owner);
@@ -35,17 +31,13 @@ pub(super) fn nearest_drop_off<'a>(world: &'a World, pos: Vec2, owner: Option<Pl
 }
 
 /// Which Storage a Recruit takes its load to (`factions/cults/units/recruit.md > Gathering`, Which Storage), for a
-/// worker that chooses at each return edge to edge (`Nearest::EdgeToEdge`: the Recruit): the own completed Storage
-/// nearest to the Recruit itself (edge to edge) when it finishes mining, `worker` being its shape as its return starts
-/// ([`to_drop_off`]), the gap measured to where the drop-off takes Space Crystals; a tie goes to the Storage with the
-/// earlier id (built first), the first of equals in id order. Only those that take loads now are looked at
-/// (`World::drop_offs`: a completed Storage).
+/// worker that chooses at each return edge to edge (`Nearest::EdgeToEdge`). `worker` is its shape as its return starts
+/// ([`to_drop_off`]); the gap is measured to where the drop-off takes Space Crystals, a tie going to the earlier id.
+/// Only those that take loads now are looked at (`World::drop_offs`: a completed Storage).
 ///
-/// **At the end of a face**: a Recruit mining an end patch from its own face's side is nearer that face's Storage, so
-/// it stays with its face: that holds while its Silhouette stands wholly over its own face's Storage. Of two Storages
-/// side by side under a row, a Recruit whose Silhouette reaches over both (one that came along the lane from the
-/// neighbouring face and stopped as it came within MiningReach) is as near both, edge to edge, and the earlier id takes
-/// its load. That is the literal reading, built as it reads and checked in (`tests/recruit_gathering/storages.rs`).
+/// At the end of a face, a Recruit whose Silhouette reaches over two Storages side by side (one that came along the
+/// lane from the neighbouring face and stopped within MiningReach) is as near both, and the earlier id takes its load:
+/// the literal reading, checked in `tests/recruit_gathering/storages.rs`.
 fn nearest_to_worker<'a>(world: &'a World, worker: &Shape, owner: Option<PlayerId>) -> Option<&'a View> {
     owner?;
     (world.drop_offs())
@@ -108,12 +100,10 @@ pub(super) fn to_drop_off(
     };
     let node = match *kind {
         OrderKind::DropOff(node) => own_drop_off(node),
-        // `factions/colonists/units/drone.md > Assigned Drop-off`: the return trip's destination is read from
-        // AssignedDropOff. For a drop-off that is gone (`factions/colonists/units/drone.md > Drop-off gone`): without
-        // one as the trip starts, the nearest own Egress Node becomes it; with none, the worker idles holding its load.
-        // One destroyed on the way was replaced as it went, or left none (`Sim::reassign_drop_offs`): the leg takes the
-        // one it reads. An Agent's or a Recruit's Gather begins without one (`super::begin`), and each of its returns
-        // takes the nearest as it starts (above).
+        // `factions/colonists/units/drone.md > Assigned Drop-off`, `factions/colonists/units/drone.md > Drop-off gone`.
+        // A drop-off destroyed on the way was replaced as it went, or left none (`Sim::reassign_drop_offs`): the leg
+        // takes the one it reads. An Agent's or a Recruit's Gather begins without one (`super::begin`), and each of its
+        // returns takes the nearest as it starts.
         _ => {
             let nearest = || nearest_drop_off(world, pos, owner).map(|node| node.id);
             if let Some(chosen) = chosen {
@@ -163,17 +153,15 @@ pub(super) fn to_drop_off(
     at_hatch(state, unit, (node.id, side), since, world, claims)
 }
 
-/// `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`: only one Agent may drop off resources at a side
-/// at a time; `factions/syndicate/units/agent.md > Gathering > Gathering rules`, `Waiting at the hatch`:
-/// an Agent waits only once it is within reach of the hatch, while another drops off; the
-/// first to arrive within reach delivers next. It waits as long as it takes; it never gives up. (Out of reach
-/// it is on its leg, which presses on: `legs::return_leg`.)
+/// `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`; `factions/syndicate/units/agent.md > Gathering >
+/// Gathering rules`, `Waiting at the hatch`. Out of reach the Agent is on its leg, which presses on
+/// (`legs::return_leg`).
 ///
-/// The worker is within reach of `hatch`, waiting there since `since`, or just arrived. It unloads if nobody does
-/// there (as phase 5a began, `World::hatch_busy`, or since, [`Claims`]) and it is the first in the line
+/// The worker is within reach of `hatch`, waiting there since `since`, or just arrived. It unloads if nobody does there
+/// (as phase 5a began, `World::hatch_busy`, or since, [`Claims`]) and it is the first in the line
 /// (`World::first_in_line`: of those within reach as the phase began, the one that arrived first, the lowest id among
-/// equals; one that arrives in this tick goes behind them all). The line is derived from the workers' orders each
-/// tick, so a worker whose order ends leaves it at once.
+/// equals; one that arrives in this tick goes behind them all). The line is derived from the workers' orders each tick,
+/// so a worker whose order ends leaves it at once.
 fn at_hatch(
     state: &mut Gather,
     unit: &mut Unit,
@@ -199,13 +187,11 @@ fn at_hatch(
 pub(super) fn delivered(kind: OrderKind, state: &mut Gather) -> Flow {
     state.node = None;
     match kind {
-        // Back to the patch where it last successfully mined, which the order names; or to where
-        // it was, if it is gone.
+        // The patch where it last successfully mined, which the order names; or where it was, if it is gone.
         OrderKind::Gather(_) if !state.ending => {
             state.enter(GatherPhase::ToPatch);
             Flow::Next
         }
-        // The Gather ran out of patches: the Drone delivers its load and the order is complete.
         _ => Flow::Done,
     }
 }

@@ -1,11 +1,8 @@
-//! The Rocketman — `factions/gdo/units/rocketman.md`: GDO missile infantry, trained at the Barracks once its owner has
-//! an Arsenal (`factions/gdo/structures/barracks.md > Produces`). It fires missiles at both ground and air targets;
-//! normally its missiles fly to where the target was when it fired, so they can be dodged: its normal attack is
-//! DoublyDisjointed (`systems/combat.md > DoublyDisjointed`, `crate::combat::projectiles`), with a MinRange, whose
-//! rules are the behaviours' (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
+//! The Rocketman (`factions/gdo/units/rocketman.md`). Its normal attack is DoublyDisjointed (`systems/combat.md >
+//! DoublyDisjointed`, `crate::combat::projectiles`), with a MinRange whose rules are the behaviours'
+//! (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
 //! `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`). Its missiles, normal and locked,
-//! burst as area damage (`crate::combat::area`) in the domain of what they were fired at. Its numbers are the design's
-//! "Placeholder stats".
+//! burst as area damage (`crate::combat::area`) in the domain of what they were fired at.
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetLockDef, TargetType, UnitBase, UnitDef,
@@ -44,19 +41,14 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: Some(AttackAttrs {
-            // DoublyDisjointed: the missile travels to where the target was at the end of Aiming, so targets can dodge;
-            // it can also be fired at the ground.
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Universal,
-            // TargetType AoE: the missile bursts at the spot it flies to (`systems/combat.md > AoEDamage`; friendly
-            // fire applies), and keeps the domain of what it was fired at: fired at an air unit it hits only air units;
-            // fired at a ground unit or the ground, only ground (and underground) objects.
+            // `systems/combat.md > AoEDamage`. The blast keeps the domain of what the missile was fired at.
             target_type: TargetType::AoE {
                 radius: 32.0 / SU_PER_GU,
                 blast: BlastDomain::Target,
             },
-            // Normal attack: the damage is a total over the AoERadius (designer placeholder); roughly 30 to a 64x40
-            // vehicle hit square-on, 20 to a 40x40 Sparrow, 7 to a 24x24 infantry unit, before armor.
+            // The damage is a total over the AoERadius (designer placeholder).
             damage: 40.0,
             range: 6.0,
             min_range: 2.0,
@@ -68,8 +60,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             surge: None,
         }),
         unit_control_cost: Some(1), // UnitControlCost 1
-        // Target Lock: locked missiles use the same Damage, radius and timings, homing; they are area damage too,
-        // bursting on the target (`crate::combat::target_lock::attrs`: its weapon's, homing).
+        // Locked missiles are area damage too (`crate::combat::target_lock::attrs`: its weapon's, homing).
         target_lock: Some(TargetLockDef {
             lock_on_ticks: 48,
             lock_range: 7.0,
@@ -85,9 +76,6 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 6, Groupable, Unit Control 1; the
-    /// Peacekeeper's movement at 3 su a frame; a dodgeable missile at ground and air, bursting over 32 su in the
-    /// domain of what it was fired at, 40 damage from 2 to 6 grid units at 16 su a frame, one every 32 frames.
     #[test]
     fn the_rocketman_follows_the_design() {
         let def = ObjectKind::Rocketman.def();
@@ -139,9 +127,7 @@ mod tests {
         );
     }
 
-    /// Target Lock: the LockRange is a bit longer than the normal missile Range. Locked missiles use the same Damage,
-    /// radius and timings, homing, and are area damage too: the lock's attack is the normal one's, homing
-    /// (`crate::combat::target_lock::attrs`).
+    /// The lock's attack is the normal one's, homing (`crate::combat::target_lock::attrs`).
     #[test]
     fn the_rocketmans_target_lock_follows_the_design() {
         let unit = ObjectKind::Rocketman.def().unit.as_ref().unwrap();
@@ -160,11 +146,9 @@ mod tests {
         assert_eq!(timings(&locked), timings(&normal), "the same timings");
     }
 
-    /// The area damage shares, roughly 30 to a 64x40 vehicle hit square-on, 20 to a 40x40 Sparrow and 7 to a 24x24
-    /// infantry unit, before armor, by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
-    /// AoEDamage`) of a burst on the centre of each: 7.16 to the Rocketman's own 24 × 24 silhouette, wholly inside;
-    /// 19.9 to the Sparrow's 40 × 40, wholly inside too (its corners 28.3 su out); 29.6 to the Hand of Heaven's 64 ×
-    /// 40, whose ends the circle just touches, its sides cut off.
+    /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
+    /// AoEDamage`) of a burst on the centre of each: 7.16 to the Rocketman's own 24 × 24, 19.9 to the Sparrow's 40 × 40
+    /// (its corners 28.3 su out), 29.6 to the Hand of Heaven's 64 × 40, whose ends the circle just touches.
     #[test]
     fn a_burst_deals_the_designs_shares_before_armour() {
         let attack = ObjectKind::Rocketman.def().unit.as_ref().unwrap().attack.unwrap();

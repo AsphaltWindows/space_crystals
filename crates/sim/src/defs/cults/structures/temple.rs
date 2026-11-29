@@ -7,12 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/temple.md`: Tier 2 of the Mystical/Human Enhancement branch, which researches
-/// technologies for the Cults. Research follows the shared rules in `core/tech_and_research.md > Research`, including
-/// the Cults exception: research only progresses while Recruits are staffing the building. Its numbers and its site
-/// are its design's "Placeholder stats"; its research (`> Research (first set)`, `StructureDef::research`) runs on its
-/// queue (`production`), staffed by the Recruits it holds (`holds`, `> Recruit Staffing`;
-/// `sim/producers/research.rs`). Recruits build it from outside ([`TEMPLE_SITE`]).
+/// `factions/cults/structures/temple.md`: researches the Cults' technologies (`core/tech_and_research.md > Research`).
+/// Its research (`> Research (first set)`, `StructureDef::research`) runs on its queue (`production`), staffed by the
+/// Recruits it holds (`holds`, `> Recruit Staffing`; `sim/producers/research.rs`). Recruits build it from outside
+/// ([`TEMPLE_SITE`]).
 pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Temple,
     name: "Temple",
@@ -31,7 +29,6 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for its staff.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -47,8 +44,7 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         }),
         site: Some(TEMPLE_SITE),
         requires: &[ObjectKind::Altar], // TechPrerequisite - player owns at least one Altar
-        // `> Recruit Staffing`: Recruits enter the Temple to staff its research, and only Recruits can; EntranceSide B,
-        // ExitSide C, staff leave one at a time.
+        // `> Recruit Staffing`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),

@@ -8,11 +8,9 @@ use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprin
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/prayer_mobile.md`: a Cults energy-based caster vehicle, a wheeled vehicle carrying a
-/// megaphone, with no weapon (a pure caster). Its numbers are the design's "Placeholder stats". Its movement is data,
-/// it has an energy pool (`> Energy`, `crate::energy`) and two abilities (`> Abilities`: Inspire and Suppress, each
-/// cast at once by a `Command::Cast`, `crate::buffs`), and it is produced at the Chop Shop, where its TechPrerequisite
-/// is its recipe's (`> TechPrerequisite`, `Recipe::requires`).
+/// `factions/cults/units/prayer_mobile.md`: a pure caster. Its energy (`> Energy`, `crate::energy`) feeds its two
+/// abilities (`> Abilities`, each cast at once by a `Command::Cast`, `crate::buffs`); its TechPrerequisite is its
+/// recipe's at the Chop Shop (`> TechPrerequisite`, `Recipe::requires`).
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
     name: "Prayer-mobile",
@@ -24,7 +22,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // **Groupable false** (one cast spends one vehicle's energy, as for the Disciple)
+    // Not groupable, as the Disciple.
     groupable: false,
     sight_range: 7.0,    // SightRange 7 grid units
     max_hp: Some(150.0), // MaxHP 150
@@ -66,10 +64,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `> Placeholder stats` and `> Abilities`: Inspire (hotkey R, instant, no target): every own infantry unit (Recruit,
-/// Militant, Gunner, Disciple) within range of the vehicle gets a MaxSpeed bonus for a time; Recruits also attack
-/// faster for the same time. It stacks with augmentation (different sources add up); recasting on units that are
-/// already inspired restarts the duration, and Inspire doesn't stack with itself (`crate::buffs`).
+/// `> Placeholder stats` and `> Abilities`: Inspire. Stacking and recasting are `crate::buffs`'s.
 pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     name: "Inspire",
     cost: 75.0,
@@ -91,9 +86,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     cooldown: 0.0,
 };
 
-/// `> Placeholder stats` and `> Abilities`: Suppress (hotkey F, instant, no target): an arc in front of the vehicle's
-/// current facing; units whose centre is inside can't attack for a time. It affects every unit in the arc, enemies and
-/// own alike, like friendly fire, and air units, but not buildings (`crate::suppress`).
+/// `> Placeholder stats` and `> Abilities`: Suppress (`crate::suppress`).
 pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     name: "Suppress",
     cost: 100.0,
@@ -112,9 +105,6 @@ mod tests {
 
     use super::*;
 
-    /// A 56×40 WheeledVehicle, MaxHP 150, PointArmor 1, FullArmor 1, SightRange 7, not Groupable; the Seeker's
-    /// FixedTurnRadiusMovement but 6 su a frame forward; no weapon and no turret; Unit Control 2, the Recruits it is
-    /// made of; a pool of 200 energy from 50, +0.5 a second, and its two spells, Inspire and Suppress.
     #[test]
     fn the_prayer_mobile_follows_the_design() {
         let def = ObjectKind::PrayerMobile.def();

@@ -20,16 +20,12 @@ crate::tuning::tunables! {
     cells_per_tunnel_space: u32 = 4,
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the EjectMenu's unit types, in the order they
-/// take the grid's slots, that is Agent Q, Guard W, Grenadier E. That is `factions/syndicate/units/README.md > Files`,
-/// the order used by the Tunnel's EjectMenu: Agent, Guard, Grenadier, then the vehicles and aircraft in
-/// production-building order, the Assault Bike, the Shadebringer, the Laser Battery and the Subterranean Transport,
-/// then the Phantom, the Specter and the Prism, Q to C. Each Syndicate unit joins the list with its kind, so that the
-/// client's menu needs no edit, and each keeps its tile greyed with a count of 0 while none is inside. A test checks
-/// that it lists every Syndicate unit once, but a unit's second type, the Laser Battery (Deployed) and the
-/// Subterranean Transport (Burrowed), which never enter the network: a deployed Battery can't move
-/// (`factions/syndicate/units/laser_battery.md > Deploy (ability)`), and a burrowed Transport surfaces before it
-/// drives in (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`).
+/// The EjectMenu's unit types, in the order they take the grid's slots (`factions/syndicate/tunnel_menus.md > Tunnel
+/// ObjectInterfaceState`; `factions/syndicate/units/README.md > Files`). Each Syndicate unit joins the list with its
+/// kind, so that the client's menu needs no edit. A test checks that it lists every Syndicate unit once, except a
+/// unit's second type, the Laser Battery (Deployed) and the Subterranean Transport (Burrowed), which never enter the
+/// network (`factions/syndicate/units/laser_battery.md > Deploy (ability)`;
+/// `factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`).
 pub const EJECT_MENU_ORDER: &[ObjectKind] = &[
     ObjectKind::Agent,
     ObjectKind::Guard,
@@ -73,12 +69,9 @@ impl ExpandEntry {
     }
 }
 
-/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the ExpandMenu's entries, in the order they
-/// take the grid's slots (the Tech Tree table's order), the one table of its slots (the client's menu reads it).
-/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: every expansion is always listed, each holding its slot, so no
-/// hotkey ever moves; ones not available (tier, prerequisite, or not yet in the build) are greyed. The Laser Turret is
-/// always the tenth slot. Those no Tunnel builds yet are [`ExpandEntry::Planned`]. Tests check it against the table,
-/// and that it lists every type a Tunnel builds, once.
+/// The ExpandMenu's entries, in the order they take the grid's slots, the one table of them (the client's menu reads
+/// it; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, `> ExpandMenu`). Those no Tunnel builds yet
+/// are [`ExpandEntry::Planned`]. Tests check it against the table, and that it lists every type a Tunnel builds, once.
 pub const EXPAND_MENU: &[ExpandEntry] = &[
     ExpandEntry::Kind(ObjectKind::Hideout),
     ExpandEntry::Kind(ObjectKind::OpticsLab),

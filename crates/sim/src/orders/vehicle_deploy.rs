@@ -1,7 +1,5 @@
-//! The vehicle deploy order's behaviour (`OrderKind::VehicleDeploy`): the behaviour in
-//! `orders/vehicle_deploy.rs`, holding still with no auto-targeting (`factions/gdo/units/artillery_rig.md > Modes`):
-//! switching modes takes time, and the unit can neither move nor attack while switching. The model is
-//! `crate::vehicle_deploy`'s.
+//! The vehicle deploy order's behaviour (`OrderKind::VehicleDeploy`; `factions/gdo/units/artillery_rig.md > Modes`).
+//! The model is `crate::vehicle_deploy`'s.
 //!
 //! - **It stops**: the order's start stops the unit, as every order's but a Move to a point does (`super::run::start`),
 //!   and disengages what it attacked. Its state counts the frames of its type's deploy ([`begin`]), which the step
@@ -9,7 +7,7 @@
 //!   kind, so the order never completes by itself ([`run`]).
 //! - **It stands, and attacks nothing**, for every tick of its deploy: nothing gives it a goal, and it can't attack now
 //!   (`super::world::Unit::may_attack`), so its turret drops what it locked and picks nothing (`super::turret`), and
-//!   phase 5e starts no attack sequence for it. With an order it has no idle auto-targeting, and never yields.
+//!   phase 5e starts no attack sequence for it. It never yields.
 
 use super::state::Behaviour;
 use super::steps::{Run, Steps};

@@ -7,13 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/chop_shop.md`: the Tier 2 major building of the Tech/Weaponry branch, a scavenger's
-/// garage where Recruits are turned into vehicles. Its numbers, its site and its pool, and its production: the Seeker,
-/// trained of two pooled Recruits as the Armory trains a Militant of one (one pool path for every such building,
-/// `sim/producers/pool.rs`), which drives out of the exit doorway on side C; the Hand of Heaven of three (`>
-/// Production`), its recipe after the Seeker's, in the panel's order; and the Prayer-mobile of two, its recipe after
-/// the Hand of Heaven's, once its player owns a Temple. Recruits build it (`factions/cults/units/recruit.md >
-/// Constructs`) once their player owns an Armory. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/chop_shop.md`: trains Recruits into the Seeker, the Hand of Heaven and the Prayer-mobile,
+/// in the panel's order, the Prayer-mobile once its player owns a Temple. Recruits build it
+/// (`factions/cults/units/recruit.md > Constructs`) once their player owns an Armory. One pool path serves every such
+/// building (`sim/producers/pool.rs`).
 pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
     kind: ObjectKind::ChopShop,
     name: "Chop Shop",
@@ -33,18 +30,12 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: A on top and bottom, B on the right, C on
-        // the left in the default orientation.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Production`: it works like the Armory (`factions/cults/structures/armory.md > Training`): Recruits enter
-        // and join an internal pool; orders are queueable and serial; queuing an order deducts its Space Crystals cost
-        // and reserves the vehicle's number of Recruits from the pool (an order can only be queued if enough unreserved
-        // Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint. Of the
-        // Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; out of its exit side, C, as its pool's
-        // units are; its queue bounded by its capacity.
+        // `> Production` (`factions/cults/structures/armory.md > Training`): of the Recruits inside
+        // (`sim/producers/pool.rs`), so it recruits nothing.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
@@ -79,10 +70,8 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             ],
             recruitment: None,
             augment: &[],
-            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: idle wheeled and tracked vehicles don't
-            // step aside, so a vehicle stopping just outside the exit would block the next one. Every building that
-            // releases wheeled or tracked vehicles through an exit side therefore starts with a RallyPoint straight out
-            // from the middle of its exit side (placeholder distance).
+            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: the RallyPoint straight out from the
+            // middle of the exit side keeps an idle vehicle from blocking the next one.
             default_rally: Some(3),
         }),
         site: Some(CHOP_SHOP_SITE),

@@ -5,21 +5,15 @@ use crate::ids::{ObjectId, PlayerId};
 use crate::shape::Shape;
 use crate::sides::SideLetter;
 
-/// `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`: the patches claimed so far in this
-/// tick's phase 5a, each with the worker that claimed it and its owner: one that starts mining it, or one that sets off
-/// for it, a free patch it found (the lowest-id Drone whose check sees the patch free claims it).
-/// Scratch of one phase, never state.
-///
-/// And the hatches a worker began to unload at in this tick (`factions/syndicate/tunnels.md > Tunnel > SymmetryType -
-/// ABCD`: only one Agent may drop off at a side at a time), as `(drop-off, side)`: of two workers that
-/// come to a free hatch in one tick, the one with the lower id unloads.
-///
-/// And the station of each pick-up that began in this tick (`factions/syndicate/units/agent.md > Gathering >
-/// Supplies`: a pick-up starts only if a Supply remains that no running pick-up has
-/// claimed): each claims one of its Supplies, so the lowest ids get the last ones.
-///
-/// And the spots at the stations that workers set off for in this tick, as `(station, the worker's Silhouette there)`
-/// (`station::spot`): of workers sent together, each heads for a spot the ones before it left free.
+/// What this tick's phase 5a has claimed so far, scratch of one phase, never state:
+/// - the patches (`factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`), each with the worker
+///   that claimed it and its owner, so the lowest-id Drone whose check sees a patch free claims it;
+/// - the hatches a worker began to unload at, as `(drop-off, side)` (`factions/syndicate/tunnels.md > Tunnel >
+///   SymmetryType - ABCD`): of two workers at a free hatch in one tick, the lower id unloads;
+/// - the station of each pick-up that began (`factions/syndicate/units/agent.md > Gathering > Supplies`), each claiming
+///   one of its Supplies, so the lowest ids get the last ones;
+/// - the spots at the stations that workers set off for, as `(station, the worker's Silhouette there)`
+///   (`station::spot`), so each worker of a group heads for a spot the ones before it left free.
 #[derive(Debug, Default)]
 pub(crate) struct Claims(
     Vec<(ObjectId, ObjectId, Option<PlayerId>)>,

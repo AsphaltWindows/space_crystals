@@ -9,8 +9,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/colonists/units/rifle_legionnaire.md`: the ranged form of the Legionnaire, not directly produced, reached
-/// only by converting a Sabre Legionnaire.
+/// `factions/colonists/units/rifle_legionnaire.md`: the ranged form of the Legionnaire, reached only by conversion.
 pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     kind: ObjectKind::RifleLegionnaire,
     name: "Rifle Legionnaire",

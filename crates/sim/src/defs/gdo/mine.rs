@@ -1,9 +1,6 @@
-//! The GDO's mine — `factions/gdo/units/twister.md > Mines`: what a Twister lays. A mine is closer to a permanently
-//! deployed unit than to a structure: it is not a structure and it can be selected by its owner, like a unit. It is an
-//! object of a category of its own ([`Category::Mine`]), with a Silhouette and neither unit nor structure attributes,
-//! so that it neither moves nor collides, nor counts as a building. Its numbers are the design's "Placeholder stats".
-//! Its trigger and its blast (activation radius, delay, explosion damage and radius), its hiding and its Unit Control
-//! of 0 are in the design's numbers.
+//! The GDO's mine (`factions/gdo/units/twister.md > Mines`), what a Twister lays. It is an object of a category of its
+//! own ([`Category::Mine`]), with a Silhouette and neither unit nor structure attributes, so that it neither moves nor
+//! collides, nor counts as a building.
 
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;

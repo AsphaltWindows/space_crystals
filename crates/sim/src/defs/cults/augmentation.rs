@@ -7,8 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Increments;
 
-/// `factions/cults/augmentation.md > Increments`: what one increment does. Increments can be negative; a negative
-/// increment applies the opposite effect.
+/// What one increment does (`factions/cults/augmentation.md > Increments`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IncrementEffects {

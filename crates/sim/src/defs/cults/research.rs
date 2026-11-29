@@ -1,8 +1,7 @@
-//! The Cults' research: `factions/cults/structures/temple.md > Research (first set)`. Each Augmentation has its own
-//! two-level improvement line, and each level raises the effect of that Augmentation for every unit that has it,
-//! including units already augmented. The technologies ([`Tech`]), the two lines they form ([`ResearchLine`]) and each
-//! one's numbers ([`TechDef`]): data only. The Temple offers them (`StructureDef::research`), a player holds the
-//! completed ones (`Player::techs`), and the amounts of the Augmentations follow them (`augmentation::Levels::of`).
+//! The Cults' research (`factions/cults/structures/temple.md > Research (first set)`): the technologies ([`Tech`]),
+//! the two lines they form ([`ResearchLine`]) and each one's numbers ([`TechDef`]), data only. The Temple offers them
+//! (`StructureDef::research`), a player holds the completed ones (`Player::techs`), and the Augmentations' amounts
+//! follow them (`augmentation::Levels::of`).
 
 use serde::{Deserialize, Serialize};
 
@@ -10,10 +9,8 @@ use crate::augmentation::{Augmentation, Level};
 use crate::defs::ObjectKind;
 use crate::hash::{StateHash, StateHasher};
 
-/// A technology (`core/tech_and_research.md > Research`): a player pays for it once at the structure, and it then
-/// applies to that player's eligible objects. The four of the Temple's table, each line's two levels, a chain of
-/// separate technologies, each requiring the previous level (`core/tech_and_research.md > Research > Shared Rules`).
-/// Its numbers are its [`TechDef`] ([`Tech::def`]). In files by its name, hashed by its place in the list.
+/// A technology (`core/tech_and_research.md > Research`). Its numbers are its [`TechDef`] ([`Tech::def`]). In files by
+/// its name, hashed by its place in the list.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Tech {
     EnhancedConstitutionL1,
@@ -118,9 +115,8 @@ pub struct TechDef {
     /// Space Crystals, deducted when the technology is queued (`core/tech_and_research.md > Research > Shared Rules`),
     /// refunded in full by a cancel or the structure's destruction.
     pub cost: u32,
-    /// Its BaseResearchTime, frames: the time with exactly 1 Recruit inside (`core/tech_and_research.md > Faction
-    /// Exceptions > Cults — research is staffed by Recruits`), which scales down linearly with the number of Recruits
-    /// inside.
+    /// Its BaseResearchTime in frames (`core/tech_and_research.md > Faction Exceptions > Cults — research is staffed by
+    /// Recruits`).
     pub frames: u32,
     /// The technology it requires, the previous level of its line (`core/tech_and_research.md > Research > Shared
     /// Rules`), which must have completed before it can be queued (`core/tech_and_research.md > Tech Prerequisites >

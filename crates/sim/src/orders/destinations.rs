@@ -1,21 +1,15 @@
-//! Group destinations by StarCraft's **magic box** — `systems/controls/commands.md > Group Destinations (Magic
-//! Box)`, `docs/movement.md > 6.4`.
+//! Group destinations by StarCraft's magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`,
+//! `docs/movement.md > 6.4`).
 //!
 //! When one location-targeted order (Move to a point, AttackMove, Patrol) goes to several units, each unit's own
-//! destination is decided here, once, as the command applies (phase 4), for a Shift-queued order too, and stored in
-//! the unit's order (`Order::slot`). A unit carries it out alone whenever the order's turn comes, and nothing
-//! recomputes it then (destinations are resolved when the order is given), so the group's shape
-//! appears at each destination although its units start their legs at different times.
-//! - The **box** is the bounding rectangle of the units' full Silhouettes, their collision
-//!   boxes, so a straight line of units has a real box. The group's centre is the box's centre.
-//! - A click **inside** the box, its edges included, makes the group **converge**: every unit goes to the clicked
-//!   point itself, and those the crowd blocks stop by the occupied target rule (`docs/movement.md > 6.5`, rule 1).
-//! - A click **outside** the box **keeps the arrangement**: the group moves by the vector from its centre to the
-//!   click, so each unit goes to its position plus that vector and the group arrives in the shape it had.
-//! - A **Shift-queued** order takes each unit's position, for the box and for its offset, where the unit will be
-//!   when the order starts: at its **planned end** ([`planned_end`]). So `to X, then back`
-//!   brings a line back as the line, and after a queued converge the group moves on as the blob it will be.
-//! - There is no formation movement: each unit travels to its destination at its own speed.
+//! destination is decided here, once, as the command applies (phase 4), for a Shift-queued order too, and stored in the
+//! unit's order (`Order::slot`). A unit carries it out alone whenever its turn comes, and nothing recomputes it then.
+//! - The box is the bounding rectangle of the units' full Silhouettes, so a straight line of units has a real box.
+//! - A click inside the box, its edges included, makes the group converge: every unit goes to the clicked point itself,
+//!   and those the crowd blocks stop by the occupied target rule (`docs/movement.md > 6.5`, rule 1).
+//! - A click outside the box moves each unit by the vector from the group's centre to the click.
+//! - A Shift-queued order takes each unit's position, for the box and for its offset, where the unit will be when the
+//!   order starts: at its planned end ([`planned_end`]).
 //!
 //! An offset destination the unit can't reach becomes the reachable point nearest to it
 //! (`systems/controls/command_behaviors.md > MovingToLocation > Unreachable target location`): the map's edge clamps it

@@ -4,11 +4,9 @@ use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/machine_shop.md`: the Tier 2 support building of the Tech/Weaponry branch (beside the
-/// Chop Shop), which researches upgrades for vehicles and aircraft. Recruits build it from outside
-/// ([`MACHINE_SHOP_SITE`]), once their player owns a Chop Shop. Its research isn't designed (`> Research`), and until
-/// it is, it has no panel commands and Recruits can't enter it: it holds no one, so the Recruits' right-click on it is
-/// a Move (`Sim::aimed`), and its panel is none. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/machine_shop.md`: Recruits build it from outside ([`MACHINE_SHOP_SITE`]), once their
+/// player owns a Chop Shop. Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click
+/// on it is a Move (`Sim::aimed`), and its panel is none.
 pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
     kind: ObjectKind::MachineShop,
     name: "Machine Shop",
@@ -27,14 +25,13 @@ pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for the staffing that comes with
-        // its research.
+        // Its sides, for the staffing that comes with its research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(MACHINE_SHOP_SITE),
-        requires: &[ObjectKind::ChopShop], // TechPrerequisite - player owns at least one Chop Shop
+        requires: &[ObjectKind::ChopShop],
         // Recruit staffing comes once it is enterable: none can enter it yet.
         holds: None,
         ..StructureDef::NONE

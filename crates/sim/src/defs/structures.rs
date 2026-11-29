@@ -158,10 +158,8 @@ pub struct ChamberDef {
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AirfieldDef {
     /// The most aircraft assigned to it, those in its production queue counting (`factions/gdo/structures/airfield.md >
-    /// Aircraft Support`; `systems/mechanics/aircraft_landing.md > Assigned base`): it can't queue another aircraft if
-    /// its assignments plus the aircraft already in its production queue would exceed it. It has as many landing slots
-    /// (`crate::landing::slots`), one per possible assignment, so all of its aircraft can be landed at the same time,
-    /// at most the placeholder layout's 4 (`Ruleset::check`).
+    /// Aircraft Support`; `systems/mechanics/aircraft_landing.md > Assigned base`). It has as many landing slots
+    /// (`crate::landing::slots`), one per possible assignment, at most the placeholder layout's 4 (`Ruleset::check`).
     pub capacity: u32,
     /// The frames an aircraft takes to land on one of its slots, and to take off from it
     /// (`systems/mechanics/aircraft_landing.md > Assigned base`; `crate::landing`).
@@ -184,13 +182,12 @@ pub struct HoldsDef {
     /// (`crate::holding::entry_path`). Of a type whose every side has one letter (AAAA), the first side so lettered
     /// clockwise from the top.
     pub entrance: SideLetter,
-    /// How the units come out (`ExitSide`): the exit rule of a producing structure, the one vocabulary for how a
-    /// structure releases units. An exit side (`defs_are_consistent`): the units come out one at a time through the
-    /// exit doorway in its middle (`factions/cults/structures/armory.md > ExitSide - opposite short side (C)`;
-    /// `core/entities.md > Structure Type > Exit Doorway`; `production::Doorway`). A type that also produces releases
-    /// by the same rule (`ProductionDef::exits`). The Garrison's one door (entrance and exit), which everyone inside
-    /// leaves by at once on Eject All (`factions/cults/structures/garrison.md`; `core/entities.md > Entrance and exit
-    /// (production and research buildings)`), is a rule of its own (`ExitRule::AtOnce`), on its entrance side.
+    /// How the units come out (`ExitSide`): the one exit vocabulary of a producing structure (`defs_are_consistent`).
+    /// The doorway is in the middle of the side (`factions/cults/structures/armory.md > ExitSide - opposite short side
+    /// (C)`; `core/entities.md > Structure Type > Exit Doorway`; `production::Doorway`). A type that also produces
+    /// releases by the same rule (`ProductionDef::exits`). The Garrison's one door is a rule of its own
+    /// (`ExitRule::AtOnce`), on its entrance side (`factions/cults/structures/garrison.md`; `core/entities.md >
+    /// Entrance and exit (production and research buildings)`).
     pub exit: ExitRule,
     /// How many units it holds (`factions/cults/structures/armory.md > InternalRecruitCapacity - 10`), those a queued
     /// order reserved and the one in training counted, so that it bounds the queue of a producer that holds units too.
@@ -255,10 +252,9 @@ pub enum SitePrice {
     /// starting, and a site cancelled, refund the price as it is once they are gone, not counting itself
     /// (`factions/syndicate/tunnels.md > Upgrade Costs`).
     SuppliesPerOwned,
-    /// A fixed price in Space Crystals: the Cults' buildings' (`factions/cults/economy.md > Cults Building Mechanics`),
-    /// the Storage's 100 for one. Paid as the order is given, as an Agent's Tunnel is: an order that goes before its
-    /// site starts gives back the current top price, all of it, the price having no scaling. A cancelled site gives
-    /// back 75% of the building's Space Crystals cost, rounded down (`factions/cults/economy.md > Cancel Construction`;
+    /// A fixed price in Space Crystals (`factions/cults/economy.md > Cults Building Mechanics`), paid as the order is
+    /// given, as an Agent's Tunnel is: an order that goes before its site starts gives back all of the price, which has
+    /// no scaling. A cancelled site gives back part of it (`factions/cults/economy.md > Cancel Construction`;
     /// `construction::site::BuildPrice::cancelled`).
     Crystals(u32),
 }
@@ -270,8 +266,7 @@ pub enum BuilderGoes {
     /// Construction Flow`), available for redeployment from any Tunnel.
     Network,
     /// Nowhere: its builders build it from outside and stay on the field (`factions/cults/economy.md > Cults Building
-    /// Mechanics`): on completion, all Recruits that participated remain as ordinary Recruits, free to be issued new
-    /// orders. Its site's builder is `construction::site::Builder::Recruits`.
+    /// Mechanics`). Its site's builder is `construction::site::Builder::Recruits`.
     Outside,
 }
 
@@ -283,8 +278,7 @@ pub enum DropOff {
     /// DropOffReach is measured to the Egress Node's edge).
     Anywhere,
     /// At a hatch on one of its sides, one for each resource (`factions/syndicate/tunnels.md > Tunnel > SymmetryType -
-    /// ABCD`): each resource is delivered to its own hatch, one grid square long near the middle of its side, and only
-    /// one Agent may drop off at a side at a time. `crate::economy::drop_off` has the square.
+    /// ABCD`). `crate::economy::drop_off` has the square.
     Hatches {
         /// The side of the Space Crystals' hatch.
         crystals: SideLetter,
@@ -304,9 +298,8 @@ impl DropOff {
     }
 }
 
-/// `factions/syndicate/tunnels.md > Tunnel > Tiers`: each tier increases HP and Tunnel Area radius, and unlocks
-/// higher-tier buildings and unit transit. One Tunnel type with a tier, not a type per tier. The tiers' PointArmor and
-/// FullArmor are the same (1 and 16): the type's (`ObjectDef::armor`).
+/// `factions/syndicate/tunnels.md > Tunnel > Tiers`. One Tunnel type with a tier, not a type per tier. The tiers' armor
+/// is the same (`ObjectDef::armor`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TunnelDef {
     /// Tier 1, the base, first: tier `n` is `tiers[n - 1]` ([`TunnelDef::tier`]).

@@ -7,10 +7,8 @@ use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetD
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/laser_turret.md`: the Syndicate defensive structure, capable of attacking both ground
-/// and air units. A pop-up (`> Pop-up turret`): underground and hidden while it has no target, up and firing at one;
-/// raised, it blocks movement like any building (`> Pop-up rules`). It has no commands: it picks its own targets
-/// (`combat::structures`).
+/// `factions/syndicate/structures/laser_turret.md`: a pop-up (`> Pop-up turret`, `> Pop-up rules`). It has no commands:
+/// it picks its own targets (`combat::structures`).
 pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserTurret,
     name: "Laser Turret",
@@ -25,8 +23,8 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,    // SightRange: 6 grid units
     max_hp: Some(300.0), // HP: 300
-    // Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1 (`factions/syndicate/structures/README.md`'s
-    // n = 1 for a 1x1 structure). The underground armour is the pop-up's (`LASER_TURRET_POPUP`).
+    // `factions/syndicate/structures/README.md`'s n = 1 for a 1x1 structure. The underground armour is the pop-up's
+    // (`LASER_TURRET_POPUP`).
     armor: Armor { point: 1.0, full: 1.0 },
     // `> Pop-up turret`: it needs ground that is Buildable, flat and Drillable, to be able to rise: a surface
     // structure's flat ground (`core/map.md > Elevation > Structures only on flat terrain`), and an expansion's
@@ -43,9 +41,7 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
         underground: false,
         // No worker builds it.
         site: None,
-        // Constructed by a Tunnel only, within its own Tunnel Area, via the ExpandMenu.
         expansion: Some(LASER_TURRET_EXPANSION),
-        // TechPrerequisite: the player owns at least one Optics Lab, anywhere in the Tunnel Network.
         requires: &[ObjectKind::OpticsLab],
         attack: Some(LASER_TURRET_ATTACK),
         popup: Some(LASER_TURRET_POPUP),
@@ -54,8 +50,7 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// `factions/syndicate/structures/laser_turret.md`'s placeholder AttackAttributes: a FullyConnected red laser (instant,
-/// cannot miss), TargetDomain Universal, SingleTarget.
+/// `factions/syndicate/structures/laser_turret.md`'s placeholder AttackAttributes.
 pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     // FullyConnected; its Range of 5 grid units makes it the Ranged subtype (`systems/combat.md > FullyConnected >
     // Melee` is adjacent contact).
@@ -74,9 +69,7 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
 };
 
 /// The Laser Turret's construction by a Tunnel (`StructureDef::expansion`;
-/// `factions/syndicate/structures/laser_turret.md > Construction`): from the Tunnel's ExpandMenu, placed within that
-/// Tunnel's Tunnel Area like an expansion. It uses the Tunnel's single operation slot, and is paid when placed, like an
-/// expansion; cancelling the site refunds 75%.
+/// `factions/syndicate/structures/laser_turret.md > Construction`). It takes the Tunnel's one operation slot.
 pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
     // `> Pop-up turret`: from Tier 1 (no Tier Requirement), which a reclaiming Tunnel meets too (`> When its Tunnel is
     // lost`).

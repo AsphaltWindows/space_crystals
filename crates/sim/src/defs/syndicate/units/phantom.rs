@@ -9,12 +9,9 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/phantom.md`: the Syndicate hovering aircraft, whose red laser hits both air and ground; it
-/// is relatively manoeuvrable, comparable to the Guard but somewhat squishier for its cost, and faster. It flies by its
-/// DragMovement and fires from its turret as any HoverCraft does. The Aerospace Assembly trains it behind an Optics
-/// Lab, into the Tunnel Network, and it comes out of a Tier 3 Tunnel's air exit door and goes in by its air entry door
-/// (`crate::network`), rising and descending there for [`UnitDef::air_door_ticks`]. Its numbers are the design's
-/// "Placeholder stats".
+/// `factions/syndicate/units/phantom.md`: it flies by its DragMovement and fires from its turret as any HoverCraft
+/// does. The Aerospace Assembly trains it behind an Optics Lab; it comes out of a Tier 3 Tunnel's air exit door and
+/// goes in by its air entry door (`crate::network`), rising and descending there for [`UnitDef::air_door_ticks`].
 pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     kind: ObjectKind::Phantom,
     name: "Phantom",
@@ -33,10 +30,8 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        // UnitBase - HoverCraft (enters and exits only through Tier 3 Tunnels' air doors)
         base: UnitBase::HoverCraft,
-        // HoverCraft (DragMovement; designer placeholder): relatively manoeuvrable, with more drag and more sideways
-        // thrust than the Hornet, so it starts, stops and strafes quicker.
+        // DragMovement, a designer placeholder.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.78,
             omni_directional_acceleration: 0.3,
@@ -50,8 +45,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected (laser like other Syndicate lasers: instant, cannot miss); its Range of 5 grid
-            // units makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
+            // Its Range makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
             target_type: TargetType::SingleTarget,
@@ -71,8 +65,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         // Phantom's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is
         // (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
         separation_radius: Some(52.0),
-        // At the air doors (a designer placeholder): it descends into the entry door and rises out of the exit door, as
-        // a Hornet lands and takes off at the Airfield, and it can be hit during both as an air unit.
+        // A designer placeholder.
         air_door_ticks: 16,
         ..UnitDef::NONE
     }),
@@ -87,11 +80,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 44×44 HoverCraft, in the air, MaxHP 70, PointArmor 1, FullArmor 1, SightRange 8, Groupable, TunnelSpaceCost
-    /// 2; DragMovement to a top speed of 9 su a frame, turning 10° a frame; a 75° turret turning 8° a frame; a
-    /// red laser that can't miss, at air and ground, 12 damage up to 5 grid units every 16 frames, 12 a second before
-    /// armor; its SeparationRadius a placeholder of 52 su, more than its Silhouette; 16 frames to rise out of
-    /// an air door and to descend into one.
     #[test]
     fn the_phantom_follows_the_design() {
         let def = ObjectKind::Phantom.def();

@@ -1,7 +1,5 @@
-//! The Radar Station — `factions/gdo/structures/radar_station.md`: the GDO's reconnaissance structure, with an ability
-//! to scan and grant vision of an area on the map on a cooldown. Its numbers are the design's "Placeholder stats". It
-//! has a Scan ([`SCAN`], `AreaAbility::Scan`), whose numbers are the GDO's rules' (`GdoRules::scan`), and a Deployment
-//! Center entry ([`RECIPE`]).
+//! The Radar Station (`factions/gdo/structures/radar_station.md`). Its Scan ([`SCAN`], `AreaAbility::Scan`) has the
+//! GDO's rules' numbers (`GdoRules::scan`), and it has a Deployment Center entry ([`RECIPE`]).
 
 use crate::defs::cults::abilities::{AbilityArea, AbilityDef, Affects, AreaAbility, BuffEffect};
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
@@ -17,7 +15,7 @@ pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
     footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
     selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
     destructible: true,
-    // Not groupable: each Scan press scans from one station, as the Shrine does.
+    // Not groupable, as the Shrine.
     groupable: false,
     sight_range: 8.0,    // SightRange 8 grid units
     max_hp: Some(300.0), // MaxHP 300
@@ -49,12 +47,12 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// `> Placeholder stats`: Scan (hotkey Q, targeted at any point on the map): reveals a circle for a time, free, on a
-/// cooldown of each Radar Station's own (`GdoRules::scan`; `crate::vision::scans`, `Object::cooldown`).
+/// Scan (`> Placeholder stats`). Its cooldown is each Radar Station's own (`GdoRules::scan`; `crate::vision::scans`,
+/// `Object::cooldown`).
 pub(crate) const SCAN: AbilityDef = AbilityDef {
     name: "Scan",
     cost: 0.0,                   // free
-    area: AbilityArea::AnyPoint, // targeted: left-click any point on the map
+    area: AbilityArea::AnyPoint,
     radius: 6.0,                 // a circle of radius 6 grid units
     // A scan is sight, not a buff: it reaches no unit.
     affects: Affects::Own(&[]),

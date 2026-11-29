@@ -12,7 +12,6 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     name: "Barracks",
     faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
     category: Category::Structure,
-    // Size - 2x3 grid units (2 tall, 3 wide in the default orientation).
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true,    // `core/entities.md > Object Type > Selectable - true`
     destructible: true,  // Destructible - true
@@ -25,7 +24,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        symmetry: SymmetryType::ABAC, // SymmetryType - ABAC (top A, right B, bottom A, left C)
+        symmetry: SymmetryType::ABAC,
         build_radius_extension: 2,    // BuildRadiusExtension - 2 grid units
         power: -30,                   // Power - -30
         production: Some(ProductionDef {
@@ -75,7 +74,6 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// `> Size - 2x3 grid units (2 tall, 3 wide in the default orientation)`.
     #[test]
     fn the_barracks_follows_the_design() {
         super::super::assert_stat_block(

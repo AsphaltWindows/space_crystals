@@ -14,9 +14,7 @@ use crate::math;
 use crate::ruleset::rules;
 use crate::units::gu;
 
-/// Which enemies a scan takes. Never one inside the unit's MinRange (`systems/controls/behaviors.md >
-/// BaseAutoTargeting > Targets inside MinRange`: auto-targeting skips enemies inside the weapon's
-/// MinRange and picks one it can hit).
+/// Which enemies a scan takes. Never one inside the unit's MinRange (`systems/controls/behaviors.md > BaseAutoTargeting`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scan {
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
@@ -37,7 +35,7 @@ pub(crate) struct Candidate<'v> {
 }
 
 /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle` (Acquisition reach): how far a
-/// [`Scan::Sight`] reaches, one radius per unit type, from the unit's centre to the target's edge (the nearest point of
+/// [`Scan::Sight`] reaches, one radius per unit type, centre to target edge (the nearest point of
 /// its shape, `Shape::distance_to`, the boundary included). The radius is the larger of:
 /// - the type's SightRange less `tuning::orders::Orders::acquisition_sight_inset_gu`;
 /// - its weapon's Range plus half its Silhouette's shorter side: the hull reaches that far from its centre every way,
@@ -45,11 +43,9 @@ pub(crate) struct Candidate<'v> {
 ///
 /// The sight part never takes a buff: the type's SightRange (a sight buff widens vision only,
 /// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`). The weapon part reads the attack's
-/// current effective Range (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`): the attrs
-/// `combat::weapon` makes, with research and buffs, so a range bonus moves it too. **The ElevationModifier**
-/// (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an attack does, ranged
-/// attacks only (`combat::max_range`; `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
-/// Acquisition reach).
+/// current effective Range: the attrs `combat::weapon` makes, with research and buffs, so a range bonus moves it too.
+/// The ElevationModifier (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an
+/// attack does, ranged attacks only (`combat::max_range`).
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Acquisition<'a> {
     attrs: &'a AttackAttrs,
@@ -93,9 +89,8 @@ impl<'a> Acquisition<'a> {
 
 /// The 45° step (`Orders::rotation_step`) of a rotation of `rotation` radians, 0 to π (either direction): 0 for 0° to
 /// 45°, 1 for over 45° to 90°, 2 for over 90° to 135°, 3 for over 135° to 180°. Targets in one step count as needing
-/// equal rotation. **The bounds**: the design's steps (0–45°, 45–90°, 90–135°, 135–180°) share their bounds; a
-/// placeholder reading takes each step up to its upper bound, so a target exactly 45° off is in the first step, with
-/// those dead ahead.
+/// equal rotation. The design's steps share their bounds; a placeholder reading takes each step up to its upper bound,
+/// so a target exactly 45° off is in the first step, with those dead ahead.
 pub(crate) fn rotation_step(rotation: f32) -> u8 {
     let bounds = [
         rules().tuning.orders.rotation_step,
@@ -134,9 +129,8 @@ impl World<'_> {
         view.shape.distance_to(at) <= gu(elevation::sight_range(kind.def().sight_range, source, view.elevation))
     }
 
-    /// The angle a unit at `pos` whose attack faces `facing` ([`Unit::aim_facing`]: its own facing, or its turret's)
-    /// would turn to face `view`, radians, 0 to π (unit facing for infantry, turret angle for
-    /// turret units).
+    /// The angle a unit at `pos` whose attack faces `facing` ([`Unit::aim_facing`]) would turn to face `view`, radians,
+    /// 0 to π.
     fn rotation(pos: Vec2, facing: f32, view: &View) -> f32 {
         let to = view.pos - pos;
         if to == Vec2::ZERO {
@@ -248,14 +242,10 @@ impl World<'_> {
         best.map(|(.., id)| id)
     }
 
-    /// `systems/controls/behaviors.md > TurretAutonomousScanning`: the target the turret `turret` of `unit`
-    /// locks when it has none (selects the best available target from ValidTarget enemies within weapon range and
-    /// turret arc, Algorithm steps 1 to 3): the best by [`World::pick`]'s priority (threatening first, then the
-    /// least rotation from the turret's facing in 45° steps, then the closest) among the enemies within Range and
-    /// within the arc (`combat::turret::in_arc`), never one inside MinRange ([`Scan::Weapon`];
-    /// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: auto-targeting skips enemies
-    /// inside the weapon's MinRange and picks one it can hit; with none, it does nothing). None: the turret stays
-    /// inactive (step 5).
+    /// `systems/controls/behaviors.md > TurretAutonomousScanning`: the target the turret `turret` of `unit` locks when
+    /// it has none: the best by [`World::pick`]'s priority among the enemies within Range and within the arc
+    /// (`combat::turret::in_arc`), never one inside MinRange ([`Scan::Weapon`]; `systems/controls/behaviors.md >
+    /// BaseAutoTargeting > Targets inside MinRange`). None: the turret stays inactive.
     pub(crate) fn turret_pick(&self, unit: &Unit, turret: &TurretAttrs) -> Option<ObjectId> {
         let (pos, facing) = (unit.pos, unit.facing);
         self.pick(unit, Scan::Weapon, false, |c| {

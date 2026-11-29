@@ -13,8 +13,7 @@ use crate::units::Tick;
 /// the tests that wait it out.
 pub const TRANSIT_DELAY_TICKS: Tick = TUNNEL_DEF.transit_delay;
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the upgrade duration (a placeholder) to Tier 2 and
-/// to Tier 3, the same as construction.
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the duration is a placeholder.
 const UPGRADE_FRAMES: u32 = 480;
 
 /// `factions/syndicate/tunnels.md > Tunnel > Tiers`, its table column by column, each tier with its upgrade
@@ -56,23 +55,19 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
     // `> Tunnel Network > Transit delay`: after a unit enters the network, a small delay (a placeholder) before it can
     // exit. Flat, not by distance.
     transit_delay: 32,
-    // `> Tunnel Network > Regeneration inside`: every unit inside the Tunnel Network slowly regenerates HP, a share of
-    // its MaxHP per second (a placeholder).
+    // `> Tunnel Network > Regeneration inside`: a placeholder.
     regen_per_second: 0.01,
 };
 
 /// The Tunnel's construction on its site by an Agent (`StructureDef::site`; `> Constructed by - Agent`).
 pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
-    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: the cost is the current Tunnels owned (all
-    // tiers count), in Supplies; lingering Tunnel ghosts count as Tunnels owned, likewise a Tunnel under construction.
+    // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`.
     price: SitePrice::SuppliesPerOwned,
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`.
     frames: 480,
-    // `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: the Tunnel starts at 10% HP
-    // (ConstructionHP Rule).
+    // `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow` (ConstructionHP Rule).
     start_hp: 0.1,
-    // `factions/syndicate/units/agent.md > Tunnel Construction Flow`: if construction completes, the Tunnel becomes
-    // operational and the Agent is inside the Tunnel Network.
+    // `factions/syndicate/units/agent.md > Tunnel Construction Flow`.
     builder_goes: BuilderGoes::Network,
 };
 

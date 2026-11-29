@@ -97,11 +97,10 @@ const fn slot(menu: ConstructMenu, row: u8, column: u8, entry: ConstructEntry) -
     }
 }
 
-/// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: the slots of the two
-/// Construct menus, the one table of them (the client's menus read it). Every building keeps its key and is greyed
-/// until its TechPrerequisite is met, so no hotkey ever moves. A building the Recruits don't build yet is a
-/// [`ConstructEntry::Planned`]; none is now. Tests check it against the design's lines, and that it lists every type
-/// the Recruits build, once.
+/// The slots of the two Construct menus (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState >
+/// DefaultState commands`), the one table of them: the client's menus read it. A building the Recruits don't build yet
+/// is a [`ConstructEntry::Planned`]. Tests check it against the design and that it lists every type the Recruits
+/// build, once.
 pub const CONSTRUCT_MENU: &[ConstructSlot] = {
     use ConstructEntry::Kind;
     use ConstructMenu::{Advanced, Basic};

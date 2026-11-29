@@ -7,16 +7,14 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/armory.md`: the training building where Recruits are converted into combat units. Its
-/// pool of Recruits (`> InternalRecruitCapacity - 10`, `> Eject All`) is its `holds` (`crate::holding`), its training
-/// (`> Training`) its `production`, of the Recruits inside (`sim/producers/pool.rs`), and Recruits build it from
-/// outside ([`ARMORY_SITE`]), its TechPrerequisite checked as the Build is given (`Sim::check_build`).
+/// `factions/cults/structures/armory.md`: its pool of Recruits is its `holds` (`crate::holding`), its training its
+/// `production` (`sim/producers/pool.rs`), and Recruits build it from outside ([`ARMORY_SITE`]), its TechPrerequisite
+/// checked as the Build is given (`Sim::check_build`).
 pub(crate) const ARMORY: ObjectDef = ObjectDef {
     kind: ObjectKind::Armory,
     name: "Armory",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Structure,
-    // Size - 2x3 grid units (2 tall, 3 wide in the default orientation)
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true,   // `core/entities.md > Object Type > Selectable - true`
     destructible: true, // Destructible - true
@@ -29,15 +27,11 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType - ABAC (top A, right B, bottom A, left C): `> EntranceSide - one short side (B)`, `> ExitSide -
-        // opposite short side (C)`.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Training`: training is queueable and serial, and the trained unit exits from the exit side
-        // (`> ExitSide - opposite short side (C)`), as the units it holds do (`holds`). Of the Recruits inside
-        // (`sim/producers/pool.rs`), so it recruits nothing.
+        // `> Training`: of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             // In the KindMenus' order (`> ObjectInterfaceState[Armory]`).
@@ -67,8 +61,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
         site: Some(ARMORY_SITE),
         // TechPrerequisite - player owns at least one Storage
         requires: &[ObjectKind::Storage],
-        // `> EntranceSide - one short side (B)`, `> ExitSide - opposite short side (C)`, `> InternalRecruitCapacity -
-        // 10`, and `systems/controls/commands.md > Enter`: Recruits only, to be trained.
+        // `systems/controls/commands.md > Enter`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),

@@ -207,10 +207,8 @@ pub enum GatherPhase {
     /// On its way to the order's patch, or to its spot ([`Gather::spot`]).
     ToPatch,
     /// At an occupied patch with no other patch free, or as close as it got to a patch it can't reach, since tick
-    /// `since` (`factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`): it waits right at the
-    /// patch it tried to mine, within MiningReach, as close as it can get, and mines it as soon as it frees up.
-    /// It looks again every `tuning::gathering::Gathering::recheck_ticks`, in the ticks
-    /// that are multiples of it.
+    /// `since` (`factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`). It looks again every
+    /// `tuning::gathering::Gathering::recheck_ticks`, in the ticks that are multiples of it.
     Waiting { since: Tick },
     /// Mining the order's patch, which it occupies: `done` of MiningDuration frames
     /// (`economy::gathering::step` counts them and takes the load).

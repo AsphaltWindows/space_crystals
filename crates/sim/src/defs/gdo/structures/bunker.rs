@@ -1,7 +1,5 @@
-//! The Bunker — `factions/gdo/structures/bunker.md`: the GDO's field defensive structure, built by a Field Engineer.
-//! Infantry garrison inside and fire out. Its numbers are the design's "Placeholder stats". No Field Engineer builds
-//! one, and it holds nobody, yet: its site, its garrison (`> Garrison`, firing out) and its Field Engineer entry
-//! ([`RECIPE`], held) are still to come.
+//! The Bunker (`factions/gdo/structures/bunker.md`). No Field Engineer builds one, and it holds nobody, yet: its site,
+//! its garrison (`> Garrison`) and its Field Engineer entry ([`RECIPE`], held) are still to come.
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -27,9 +25,7 @@ pub(crate) const BUNKER: ObjectDef = ObjectDef {
     // terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAB, // SymmetryType AAAB with **one door on side B** (as the Cults Garrison)
-        // BuildRadiusExtension - 0 (does not extend the GDO build area, so Field Engineers cannot use Bunkers to
-        // expand)
+        symmetry: SymmetryType::AAAB,
         build_radius_extension: 0,
         power: 0, // Power 0
         requires: &[],

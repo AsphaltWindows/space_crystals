@@ -57,7 +57,6 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
     // Silhouette - 36x36 space units (square)
     assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
-    // MaxHP - 70, MaxShields - 10, PointArmor - 0, FullArmor - 0, SightRange - 5 grid units
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
         (Some(70.0), Some(10.0), Armor { point: 0.0, full: 0.0 }, 5.0),

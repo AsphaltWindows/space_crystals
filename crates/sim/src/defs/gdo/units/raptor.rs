@@ -1,10 +1,7 @@
-//! The Raptor — `factions/gdo/units/raptor.md`: the GDO's light missile vehicle, produced at the Factory, a
-//! Humvee-like wheeled vehicle with a missile launcher turret, like a Rocketman whose missiles are always homing. It
-//! does not carry infantry. Its numbers are the design's "Placeholder stats", its movement, its turret and its homing
-//! missile among them. The Factory trains it ([`RECIPE`], the first of the Factory's `production`): it drives on
-//! FixedTurnRadiusMovement (`crate::movement::wheeled`), fires from its turret (`crate::combat::turret`), whose 60° arc
-//! makes it stop in range by the turret rule (`orders::engage`'s `rests_in_arc`), and its missile is a HeadDisjointed
-//! homing one (`crate::combat::projectiles`).
+//! The Raptor (`factions/gdo/units/raptor.md`). The Factory trains it ([`RECIPE`], the first of the Factory's
+//! `production`): it drives on FixedTurnRadiusMovement (`crate::movement::wheeled`), fires from its turret
+//! (`crate::combat::turret`), whose 60° arc makes it stop in range by the turret rule (`orders::engage`'s
+//! `rests_in_arc`), and its missile is a HeadDisjointed homing one (`crate::combat::projectiles`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -35,7 +32,6 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        // UnitBase - WheeledVehicle (fast, fixed turn radius, can reverse, directional armor)
         base: UnitBase::WheeledVehicle,
         // FixedTurnRadiusMovement: very fast forward.
         movement: MovementAttrs::FixedTurnRadius {
@@ -46,7 +42,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        // TurnAngle: a 60° full arc (±30° from the vehicle's facing), a placeholder, deliberately narrow.
+        // A placeholder, deliberately narrow.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
             turn_rate: 10.0 * PI / 180.0,

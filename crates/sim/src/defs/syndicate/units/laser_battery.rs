@@ -10,12 +10,9 @@ use crate::defs::{Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef,
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/laser_battery.md`: the Syndicate laser vehicle running on a battery. Treaded. It fires a
-/// red laser (FullyConnected: instant, cannot miss) at fairly long range, ground only while mobile. Its turret has
-/// relatively little mobility. It drives by its SpeedTurnRadiusMovement and fires from its turret as any tracked unit
-/// does; its battery, its surges' damage by the charge they use and Amplify are in `crate::surge` and `crate::energy`,
-/// and the Vehicle Assembly trains it behind an Optics Lab (`LASER_BATTERY_RECIPE`). Its numbers are the design's
-/// "Placeholder stats".
+/// `factions/syndicate/units/laser_battery.md`: it drives by its SpeedTurnRadiusMovement and fires from its turret as
+/// any tracked unit does. Its battery, its surges' damage by the charge they use and Amplify are in `crate::surge` and
+/// `crate::energy`; the Vehicle Assembly trains it behind an Optics Lab (`LASER_BATTERY_RECIPE`).
 pub(crate) const LASER_BATTERY: ObjectDef = LASER_BATTERY_DEF;
 
 /// `> Deploy (ability)`: the deployed type cannot move, its turret gets 360° rotation, and it can only target air
@@ -57,8 +54,8 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     ..LASER_BATTERY_DEF
 };
 
-/// The damage of a normal surge: it is proportional to the charge used^(2/3), 4 × 10^(2/3) for a normal surge of 10,
-/// [`SURGE`]'s of its draw (`crate::surge::damage`), which each surge computes from the charge it uses.
+/// The damage of a normal surge: 4 × 10^(2/3), [`SURGE`]'s of its draw (`crate::surge::damage`), which each surge
+/// computes from the charge it uses.
 const SURGE_DAMAGE: f32 = 18.566_355;
 
 /// `> Placeholder stats`: a normal surge uses 10 charge (twice one interval's charge), and its damage is 4 ×
@@ -88,9 +85,8 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     range: 8.0,             // Range **8 grid units**
     min_range: 0.0,         // Not listed: none
     projectile_speed: None, // FullyConnected: no projectile
-    // The attack cycle is the surge interval, 16 frames, with a designer placeholder phase split: each surge is one
-    // attack of the normal cycle, its aim inside the interval (`> Attack: constant beam with surges`). The armed
-    // Prism's attack takes the same four (`super::prism`).
+    // The attack cycle is the surge interval, with a designer placeholder phase split (`> Attack: constant beam with
+    // surges`). The armed Prism's attack takes the same four (`super::prism`).
     aim_ticks: 2,
     firing_ticks: 2,
     cooldown_ticks: 2,
@@ -125,7 +121,7 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
 
 /// `factions/syndicate/units/laser_battery.md`: its unit attributes, mobile.
 const LASER_BATTERY_UNIT: UnitDef = UnitDef {
-    base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle (exits only through Tier 2+ Tunnels)
+    base: UnitBase::TrackedVehicle,
     // SpeedTurnRadiusMovement: it spins about 15.6° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 33.0,
@@ -135,8 +131,6 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
         reverse_max_speed: 2.25,
     },
     rugged_terrain_defense_bonus: None, // only LightInfantry has it
-    // Turret: a mobile TurnAngle of 30° total, deployed 360°: it can only aim within a cone ahead of the hull, so the
-    // tank must roughly face its target (like the Assault Bike).
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
         turn_rate: 6.0 * PI / 180.0,
@@ -158,10 +152,6 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::timings;
 
-    /// A 64×44 TrackedVehicle, MaxHP 220, PointArmor 3, FullArmor 3, SightRange 7, Groupable (assumed), TunnelSpaceCost
-    /// 3; SpeedTurnRadiusMovement at 4.5 su a frame on a 33 su track, spinning about 15.6° a frame; a 30° turret
-    /// turning 6° a frame; a red laser that can't miss, at the ground, up to 8 grid units, aiming 8 frames, a normal
-    /// surge's 4 × 10^(2/3) damage, about 18.6, every 16 frames once engaged.
     #[test]
     fn the_laser_battery_follows_the_design() {
         let def = ObjectKind::LaserBattery.def();

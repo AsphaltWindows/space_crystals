@@ -47,14 +47,12 @@ pub enum MovementModel {
 /// Which one a base takes is data, here.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ContactStep {
-    /// The step is at 90° to its heading (straight sideways), and its length is the unit's own width (the size of its
-    /// Silhouette across its heading), so it clears the lane it was in.
+    /// The step is straight sideways, one body width long.
     Sideways,
     /// The move turned 45° to the side, else one tick's step along the blocker's face.
     Diagonal,
-    /// WheeledVehicles instead turn and graze around the obstacle: no step aside, a unit that can't turn in place
-    /// steers along the blocker's face and grazes past it, its side committed as a contact step's is
-    /// (`movement::collide::contact`).
+    /// WheeledVehicles turn and graze around the obstacle instead: a unit that can't turn in place steers along the
+    /// blocker's face, its side committed as a contact step's is (`movement::collide::contact`).
     Graze,
 }
 
@@ -78,9 +76,7 @@ pub struct UnitBaseDef {
     pub base: UnitBase,
     /// `> Domain`. A unit type may have its own (`UnitDef::domain`), which every reader asks (`UnitDef::domain()`).
     pub domain: Domain,
-    /// `> CanHaveTurret`: units of this base can carry a turret. Whether one actually has one is its own
-    /// TurretAttributes' ([`super::UnitDef::has_turret`]): the HoverVehicle base can, and the Drone, built on it, has
-    /// none.
+    /// `> CanHaveTurret`. Whether a unit has one is its own TurretAttributes' ([`super::UnitDef::has_turret`]).
     pub can_have_turret: bool,
     /// `> DirectionalArmor`.
     pub directional_armor: bool,
@@ -88,9 +84,7 @@ pub struct UnitBaseDef {
     pub rugged_terrain: bool,
     /// `> Crushable` (`systems/units.md > UnitCollision > Crushing`).
     pub crushable: bool,
-    /// `systems/units.md > UnitCollision > Crushing`: units whose UnitBase can crush (TrackedVehicle, Mech, and a
-    /// DrillUnit in its above-ground mode; never underground) crush enemy units whose UnitBase has Crushable = true
-    /// (Light Infantry) (`movement::crush`). False for the DrillUnit, which underground never crushes: its above-ground
+    /// `systems/units.md > UnitCollision > Crushing` (`movement::crush`). False for the DrillUnit: its above-ground
     /// type crushes by its own flag (`UnitDef::crushes`), which every reader asks (`UnitDef::crushes()`).
     #[serde(default)]
     pub crushes: bool,
@@ -332,7 +326,7 @@ const MECH: UnitBaseDef = UnitBaseDef {
     can_turn_in_place: true,
     can_reverse: false,
     movement_model: MovementModel::TurnRate,
-    // Mechs turn to face the side, then step sideways the same way. No Mech unit exists; the turn first isn't built.
+    // No Mech unit exists; the turn first isn't built.
     contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
@@ -376,8 +370,7 @@ const GLIDER: UnitBaseDef = UnitBaseDef {
     movement_model: MovementModel::Glider,
     contact_step: ContactStep::Diagonal, // An air base: ground collision never reaches it.
     yields: true,
-    // `systems/units.md > Air Collision`: gliders push apart slowly, with a much weaker repulsion than other air units,
-    // a third of the HoverCraft strength (a placeholder), so they drift apart gradually, mostly while circling.
+    // `systems/units.md > Air Collision`: a third of the HoverCraft strength (a placeholder).
     separation_strength: Some(1.0 / 3.0),
     transit: Transit::Air,
     brakes_by_drag: false,

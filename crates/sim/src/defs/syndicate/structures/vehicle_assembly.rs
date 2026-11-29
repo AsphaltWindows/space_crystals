@@ -5,12 +5,10 @@ use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, Str
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/vehicle_assembly.md`: the Syndicate production building that assembles Syndicate
-/// ground vehicles, an underground expansion behind a Chemical Plant, and the Forge's prerequisite. A Tier 2 Tunnel
-/// builds it ([`VEHICLE_ASSEMBLY_EXPANSION`], its ExpandMenu entry its kind), and its production is the Hideout's
-/// (`ExitRule::Network`: into the Tunnel Network, out of a Tier 2+ Tunnel's Side A), the Assault Bike its first recipe,
-/// the Shadebringer its second and the Subterranean Transport its third; the Laser Battery's is in its panel slot. Its
-/// numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/vehicle_assembly.md`: a Tier 2 Tunnel builds it ([`VEHICLE_ASSEMBLY_EXPANSION`], its
+/// ExpandMenu entry its kind), and its production is the Hideout's (`ExitRule::Network`): the Assault Bike its first
+/// recipe, the Shadebringer its second and the Subterranean Transport its third; the Laser Battery's is in its panel
+/// slot. It is the Forge's prerequisite.
 pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::VehicleAssembly,
     name: "Vehicle Assembly",
@@ -25,8 +23,8 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(600.0),                     // MaxHP 600
-    armor: Armor { point: 6.0, full: 54.0 }, // PointArmor 6, FullArmor 54 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
+    armor: Armor { point: 6.0, full: 54.0 },
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -50,7 +48,6 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
         }),
         underground: true, // Entity Type - Structure Type (Underground)
         expansion: Some(VEHICLE_ASSEMBLY_EXPANSION),
-        // TechPrerequisite - player owns at least one Chemical Plant (anywhere in the Tunnel Network)
         requires: &[ObjectKind::ChemicalPlant],
         ..StructureDef::NONE
     }),

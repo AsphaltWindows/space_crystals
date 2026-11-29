@@ -30,7 +30,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        symmetry: SymmetryType::ABAC, // SymmetryType ABAC (exit side B, like the Barracks)
+        symmetry: SymmetryType::ABAC,
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -30,                   // Power -30
         // Production as the Barracks: the Barracks' queue, refunds and rally point (`crate::production`), out of the
@@ -44,9 +44,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
             recipes: &[raptor::RECIPE, twister::RECIPE, artillery_rig::RECIPE],
             recruitment: None,
             augment: &[],
-            // `core/entities.md > Entrance and exit > Exit Doorway` point 7: a building that releases wheeled or
-            // tracked vehicles through an exit side starts with a RallyPoint straight out from the middle of its exit
-            // side (placeholder distance).
+            // `core/entities.md > Entrance and exit > Exit Doorway` point 7.
             default_rally: Some(3),
         }),
         // TechPrerequisite - player owns at least one Barracks, wherever it is constructed (`crate::tech`).

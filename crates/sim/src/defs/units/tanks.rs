@@ -11,8 +11,7 @@ use super::UnitBase;
 /// place in [`PatchKind::ALL`] is its tank's in a unit's `patches::Tanks`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum PatchKind {
-    /// `> Sludge (toggle)`: a trail of sludge on the ground in its wake, which slows the units that step into it
-    /// ([`SlowDef`]).
+    /// `> Sludge (toggle)`: the trail slows the units that step into it ([`SlowDef`]).
     Sludge,
     /// `> Cover (toggle)`: a stack or wall of smoke in its wake, which blocks sight; not built yet.
     Smoke,
@@ -53,15 +52,14 @@ pub struct TankDef {
 }
 
 /// A patch's slow (`TankDef::slow`, `crate::patches`): `factions/syndicate/units/shadebringer.md > Sludge (toggle)` and
-/// `> Placeholder stats`: units are slowed after leaving the patch, and the slow refreshes while they stay in it.
+/// `> Placeholder stats`.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SlowDef {
     /// The share of its top speeds a slowed unit loses.
     pub by: f32,
     /// How long it stays slowed after it leaves the patch, seconds.
     pub after: f32,
-    /// The bases it slows, while on the ground: infantry and non-hover vehicles, Mechs like vehicles, Drill Units while
-    /// on the surface and unaffected while underground; not hover units (HoverVehicle, HoverCraft) and air units.
+    /// The bases it slows, while on the ground (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`).
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub bases: &'static [UnitBase],
 }

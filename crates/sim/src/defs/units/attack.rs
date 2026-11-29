@@ -57,13 +57,10 @@ pub enum TargetType {
 /// Which objects an area attack's blast hits, by their domain (`systems/combat.md > AoEDamage`; `combat::area`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BlastDomain {
-    /// The attack's TargetDomain: `systems/combat.md > AoEDamage`: AoE only affects units whose domain matches the
-    /// attack's TargetDomain, a Universal blast every domain. Every area attack's but the Rocketman's.
+    /// The attack's TargetDomain (`systems/combat.md > AoEDamage`). Every area attack's but the Rocketman's.
     Attack,
-    /// The domain of what it was fired at, fixed as it is fired: `factions/gdo/units/rocketman.md > AttackAttributes
-    /// (normal attack)`: it keeps the domain of what it was fired at: fired at an air unit it hits only air units;
-    /// fired at a ground unit or the ground, only ground (and underground) objects. The Rocketman's rule, not
-    /// AoEDamage's.
+    /// Fixed as it is fired (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`). The Rocketman's
+    /// rule, not AoEDamage's.
     Target,
 }
 
@@ -94,8 +91,7 @@ pub struct AttackAttrs {
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >
-/// Battery`, `factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): the damage per surge is
-/// proportional to the charge used^(2/3).
+/// Battery`, `factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SurgeDef {
     /// Points of energy a normal surge uses if the pool holds them, else whatever is left.
@@ -108,9 +104,8 @@ pub struct SurgeDef {
 /// ([`UnitDef::target_lock`]). Its locked missiles are its weapon's, homing (`combat::target_lock`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TargetLockDef {
-    /// LockOnDuration, ticks: the Rocketman aims at the target continuously for it.
+    /// LockOnDuration, ticks.
     pub lock_on_ticks: u32,
-    /// LockRange, grid units, measured as a Range is (`systems/combat.md > Range Measurement`): locking succeeds only
-    /// if the target stays within it, and locked missiles can be fired from anywhere within it.
+    /// LockRange, grid units, measured as a Range is (`systems/combat.md > Range Measurement`).
     pub lock_range: f32,
 }

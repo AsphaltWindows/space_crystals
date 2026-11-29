@@ -7,10 +7,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/recruitment_hall.md`: the Cults' starting structure, which automatically produces
-/// Recruits from the surrounding population of Recruitable terrain. Its production, its Recruitment Area and its Unit
-/// Control (`> RecruitmentHall > RecruitmentArea`, `> RecruitmentHall > Production Behavior`, `> RecruitmentHall >
-/// Unit Control Tracking`) are `crate::recruitment`'s, and Recruits build it from outside ([`RECRUITMENT_HALL_SITE`]).
+/// `factions/cults/structures/recruitment_hall.md`: its production, Recruitment Area and Unit Control are
+/// `crate::recruitment`'s, and Recruits build it from outside ([`RECRUITMENT_HALL_SITE`]).
 pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     kind: ObjectKind::RecruitmentHall,
     name: "Recruitment Hall",
@@ -33,16 +31,13 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> RecruitmentHall > Production Behavior`: it automatically and continuously produces Recruits at no resource
-        // cost until LocalUnitControlUsage reaches LocalUnitControlCapacity.
+        // `> RecruitmentHall > Production Behavior`.
         production: Some(ProductionDef {
-            // Produced Recruits come out of the exit side (B) one at a time through the Exit Doorway and move to its
-            // rally point.
             exits: ExitRule::Side(SideLetter::B),
             recipes: &[Recipe {
                 kind: ObjectKind::Recruit,
                 cost: 0,
-                frames: 192, // BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit, at 100% effectiveness
+                frames: 192,
                 requires: &[],
                 supplies: 0,
             }],
@@ -62,8 +57,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
 
 /// The Recruitment Hall's construction by Recruits (`StructureDef::site`; `factions/cults/economy.md > Cults Building
 /// Mechanics`). Its production starts once it is complete (`Sim::start_functions`), so it claims its tiles from that
-/// tick (`Production::completed_at`; `factions/cults/structures/recruitment_hall.md > RecruitmentHall >
-/// TileClaiming`): the hall that was constructed first has priority.
+/// tick (`Production::completed_at`; `factions/cults/structures/recruitment_hall.md > RecruitmentHall > TileClaiming`).
 pub(crate) const RECRUITMENT_HALL_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).

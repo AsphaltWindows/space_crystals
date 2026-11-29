@@ -4,10 +4,8 @@ use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/forge.md`: the Syndicate facility for developing advanced alloys and materials, an
-/// underground expansion behind a Vehicle Assembly, and a prerequisite only: the Subterranean Transport's and the
-/// Aerospace Assembly's. A Tier 2 Tunnel builds it ([`FORGE_EXPANSION`], its ExpandMenu entry its kind), and it does
-/// nothing but stand, and regenerate as every expansion does. Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/forge.md`: a prerequisite only, of the Subterranean Transport and the Aerospace
+/// Assembly. A Tier 2 Tunnel builds it ([`FORGE_EXPANSION`], its ExpandMenu entry its kind).
 pub(crate) const FORGE: ObjectDef = ObjectDef {
     kind: ObjectKind::Forge,
     name: "Forge",
@@ -22,8 +20,8 @@ pub(crate) const FORGE: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
-    armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
+    armor: Armor { point: 6.0, full: 24.0 },
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -33,7 +31,6 @@ pub(crate) const FORGE: ObjectDef = ObjectDef {
         production: None,  // No commands for now (prerequisite only)
         underground: true, // Entity Type - Structure Type (Underground)
         expansion: Some(FORGE_EXPANSION),
-        // TechPrerequisite - player owns at least one Vehicle Assembly (anywhere in the Tunnel Network)
         requires: &[ObjectKind::VehicleAssembly],
         ..StructureDef::NONE
     }),

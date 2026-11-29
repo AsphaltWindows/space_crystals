@@ -1,8 +1,6 @@
-//! The Hornet — `factions/gdo/units/hornet.md`: the GDO's air-to-ground attack aircraft, produced at the Airfield, a
-//! HoverCraft (a chopper) that fires air-to-ground missiles. Its numbers are the design's "Placeholder stats", its
-//! DragMovement and its missile among them. It carries a limited ammo and reloads at its assigned Airfield
-//! (`> AttackAttributes`, `crate::aircraft`), and the Airfield trains it ([`RECIPE`]). It rearms there
-//! (`crate::landing`), and its missile bursts at the spot it flies to.
+//! The Hornet (`factions/gdo/units/hornet.md`). It reloads at its assigned Airfield (`> AttackAttributes`,
+//! `crate::aircraft`), which trains it ([`RECIPE`]), and rearms there (`crate::landing`). Its missile is an area
+//! attack.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -32,9 +30,8 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HoverCraft, // UnitBase - HoverCraft (can hover in place, turns in place)
-        // HoverCraft movement (DragMovement, as the HoverCraft base; designer placeholder): high drag and high thrust,
-        // like the Supply Chopper.
+        base: UnitBase::HoverCraft,
+        // As the Supply Chopper's (designer placeholder).
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.8,
             omni_directional_acceleration: 0.1,
@@ -43,14 +40,10 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         },
         turret: None,
         attack: Some(AttackAttrs {
-            // DoublyDisjointed: not homing, the missile flies to where the target was, so it can be dodged; it can
-            // Attack Ground.
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
-            // TargetType AoE, as the Rocketman's: the missile bursts at the spot it flies to (`systems/combat.md >
-            // AoEDamage`; friendly fire applies), hitting ground (and underground) objects only, as an air-to-ground
-            // weapon. If nothing is in the circle, it bursts harmlessly: its TargetDomain's blast
-            // (`BlastDomain::Attack`), always the ground's.
+            // As the Rocketman's (`systems/combat.md > AoEDamage`). With nothing in the circle it bursts harmlessly, in
+            // its TargetDomain's blast (`BlastDomain::Attack`), always the ground's.
             target_type: TargetType::AoE {
                 radius: 32.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
@@ -152,10 +145,9 @@ mod tests {
         assert_eq!(RECIPE, recipe);
     }
 
-    /// The area damage shares, roughly 30 to a 64x40 vehicle hit square-on and 7 to a 24x24 infantry unit, before
-    /// armor, by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md > AoEDamage`) of a burst
-    /// on the centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.06 to a Peacekeeper's 24 × 24,
-    /// wholly inside.
+    /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
+    /// AoEDamage`) of a burst on the centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.06 to a
+    /// Peacekeeper's 24 × 24, wholly inside.
     #[test]
     fn a_burst_deals_its_shares_before_armour() {
         let attack = ObjectKind::Hornet.def().unit.as_ref().unwrap().attack.unwrap();

@@ -1,103 +1,73 @@
-//! A worker's job — `factions/colonists/units/drone.md > Gathering`, `factions/colonists/units/drone.md > Patch
-//! Occupancy (one Drone per patch)`, `systems/mechanics/gathering.md > Last load of a patch`,
-//! `systems/mechanics/gathering.md > Interrupted mining`, `systems/mechanics/gathering.md > Other orders keep the
-//! load`, `systems/mechanics/gathering.md > Gather while carrying a load`, `systems/mechanics/gathering.md > Drop Off
-//! order`, `systems/mechanics/gathering.md > When a Gather ends` and `factions/colonists/units/drone.md > Assigned
-//! Drop-off`. `systems/controls/commands.md` and `systems/controls/behaviors.md` define no Gather or Drop Off, so the
-//! Drone's own sections are the spec.
+//! A worker's job (`factions/colonists/units/drone.md > Gathering`, `factions/colonists/units/drone.md > Patch
+//! Occupancy (one Drone per patch)`, `factions/colonists/units/drone.md > Assigned Drop-off`,
+//! `systems/mechanics/gathering.md`). The commands and behaviours docs define no Gather or Drop Off, so the Drone's own
+//! sections are the spec.
 //!
-//! **One job for every worker type** (`factions/syndicate/units/agent.md >
-//! Gathering > Gathering rules`: the Drone's job rules apply to Agents, with two exceptions:
-//! Agents share patches (no occupancy rule), and there is no Set Drop-off command). The differences are data: the
-//! worker's `WorkerDef` (its loads, `shares_patches`, `drop_off`, `pass_through`) and its drop-off's rule
-//! (`defs::DropOff`: anywhere at an Egress Node, at the crystal hatch of a Tunnel, `economy::drop_off`). The text
-//! below says "Drone" where the Drone's sections are quoted; it holds for the Agent but for:
+//! **One job for every worker type** (`factions/syndicate/units/agent.md > Gathering > Gathering rules`). The
+//! differences are data: the worker's `WorkerDef` (its loads, `shares_patches`, `drop_off`, `pass_through`) and its
+//! drop-off's rule (`defs::DropOff`: anywhere at an Egress Node, at the crystal hatch of a Tunnel,
+//! `economy::drop_off`). The text below says "Drone" where the Drone's sections apply; it holds for the Agent but for:
 //! - **patches are shared**: an Agent neither occupies a patch nor takes one for occupied (`search::taken`), so it
 //!   mines on arrival, and waits only short of a patch it can't get to;
-//! - **which Tunnel**: the own operational Tunnel whose crystal hatch
-//!   is **nearest to the Agent itself** (straight line) when it finishes mining. It is chosen at every
-//!   return, like the Recruit's Storage, so a new Tunnel is used at once; a Tunnel lost during a return means
-//!   picking the nearest again: a Gather begins without an AssignedDropOff ([`begin`]) and each return takes the one
-//!   nearest to the Agent as it starts (`DropOffChoice::EachReturn(Nearest::StraightLine)`,
-//!   `deliver::nearest_drop_off`), by its crystal hatch whatever the load;
-//! - **the hatch** (`deliver::at_hatch`, phase **AtHatch**): DropOffReach is measured to the 1-square hatch, which
-//!   takes one Agent at a time; those within reach wait in the order they came. One that isn't within reach doesn't
-//!   wait: its leg presses on, exempt from the occupied-target rule, and begins again at once when the mover gives
-//!   it up, for ever (`legs::return_leg`).
+//! - **which Tunnel**: chosen at every return; a Gather begins without an AssignedDropOff ([`begin`]) and each return
+//!   takes the nearest as it starts (`DropOffChoice::EachReturn(Nearest::StraightLine)`, `deliver::nearest_drop_off`),
+//!   by its crystal hatch whatever the load;
+//! - **the hatch** (`deliver::at_hatch`, phase AtHatch): DropOffReach is measured to the 1-square hatch, which takes
+//!   one Agent at a time; those within reach wait in the order they came. One that isn't within reach doesn't wait: its
+//!   leg presses on (`legs::return_leg`).
 //!
 //! **Recruits** (`factions/cults/units/recruit.md > Gathering`, `factions/cults/structures/storage.md`) are data on the
-//! same job: they share patches as Agents do (any number of Recruits may mine the same Space Crystals patch at the same
-//! time), deliver anywhere at a Storage, any number at once, and keep normal collision. **Which Storage**
-//! (`deliver::nearest_to_worker`): at every return the Recruit takes its load to the own completed Storage nearest to
-//! the Recruit itself (edge to edge) when it finishes mining, chosen as each return starts, the earlier id among
-//! equals; with none, the Recruit idles holding its load.
+//! same job: they share patches as Agents do, deliver anywhere at a Storage, and keep normal collision. Which Storage:
+//! `deliver::nearest_to_worker`; with none, the Recruit idles holding its load.
 //!
 //! One behaviour runs both orders: `OrderKind::Gather(patch)` and `OrderKind::DropOff(node)`. Its phases
 //! (`state::GatherPhase`):
-//! - **ToPatch**: a leg to the order's patch. On arrival the worker **claims** the patch if it is free and starts
-//!   Mining. At a patch it can't mine, occupied or out of reach, it looks round (below) and goes to another, or
-//!   waits. A worker that carries a load goes to the patch all the same, and on arrival skips mining (it doesn't
-//!   occupy the patch) and returns to deliver as if it had just mined the load there.
-//! - **Waiting**: right at the patch it tried to mine, within MiningReach, or as close as it got to a patch it can't
-//!   reach. It mines the patch as soon as it frees, and looks round again every
-//!   `Gathering::recheck_ticks`, all waiting workers in the same ticks: it goes to a patch that has freed up meanwhile,
-//!   and one that couldn't get to its patch tries again (carrying on as soon as the way clears). It never gives up
-//!   for good.
+//! - **ToPatch**: a leg to the order's patch. On arrival the worker claims the patch if it is free and starts Mining.
+//!   At a patch it can't mine, occupied or out of reach, it looks round (below) and goes to another, or waits. A worker
+//!   that carries a load goes to the patch all the same, and on arrival goes to deliver it.
+//! - **Waiting**: at the patch it tried to mine, or as close as it got to a patch it can't reach. It looks round again
+//!   every `Gathering::recheck_ticks`, all waiting workers in the same ticks: it goes to a patch that has freed up
+//!   meanwhile, and one that couldn't get to its patch tries again. It never gives up for good.
 //! - **Mining** and **DroppingOff**: the timed work, which the economy phase counts (`economy::gathering::step`).
-//!   Mining that stops before its 32 frames are done, whatever stops it, collects nothing, and the patch frees at
-//!   once: the frames are the order's state, and go with it.
-//! - **ToDropOff**: a leg to its AssignedDropOff, read again every tick, so that Set Drop-off Location redirects
-//!   a trip already in progress (`factions/colonists/units/drone.md > Assigned Drop-off`); for a Drop Off order, to
-//!   the order's own drop-off. Without a drop-off as the return starts, the worker assigns the nearest of its owner's,
-//!   and with none it idles holding its load. The removal path replaces one lost on the way
-//!   .
-//! - **Delivered**: the load is in the bank. A Gather goes back to its patch, the one where it last mined;
-//!   the order follows the worker from patch to patch. A Drop Off order is complete: an
-//!   explicit Drop Off is only a delivery; the gate never gives one to a worker without a load.
+//!   Mining that stops before its 32 frames are done collects nothing, and the patch frees at once: the frames are the
+//!   order's state, and go with it.
+//! - **ToDropOff**: a leg to its AssignedDropOff, read again every tick, so that Set Drop-off Location redirects a trip
+//!   already in progress; for a Drop Off order, to the order's own drop-off. Without a drop-off as the return starts,
+//!   the worker assigns the nearest of its owner's, and with none it idles holding its load.
+//! - **Delivered**: the load is in the bank. A Gather goes back to its patch, the one where it last mined; the order
+//!   follows the worker from patch to patch. A Drop Off order is complete; the gate never gives one to a worker without
+//!   a load.
 //!
-//! **Occupancy** (`factions/colonists/units/drone.md > Patch Occupancy`):
-//! a patch is taken while a worker of any player mines it (as phase 5a began, `World::patch_mined`), once a
-//! worker with a lower id has claimed it in this tick ([`Claims`]), and, for every other worker, while a worker waits
-//! at it within MiningReach (`World::waited_at`), which mines it as soon as it frees. Of several workers waiting at a
-//! patch the lowest id gets it: the behaviours run in id order, and the first to see the patch free claims it. A worker
-//! on its way doesn't occupy anything, but one that sets off for a free patch it found claims it for that tick, so
-//! that no other worker's look in the same tick sends it there too.
+//! **Occupancy**: a patch is taken while a worker of any player mines it (as phase 5a began, `World::patch_mined`),
+//! once a worker with a lower id has claimed it in this tick ([`Claims`]), and, for every other worker, while a worker
+//! waits at it within MiningReach (`World::waited_at`). The behaviours run in id order, so the first to see a patch
+//! free claims it. A worker on its way doesn't occupy anything, but one that sets off for a free patch it found claims
+//! it for that tick, so that no other worker's look in the same tick sends it there too.
 //!
-//! **Looking round** (`search::search`): within the worker's search radius
-//! (`WorkerDef::search_radius`) around itself, among the patches its owner knows that no plate covers, the nearest
-//! free one it can reach.
+//! **Looking round** (`search::search`): within the worker's search radius (`WorkerDef::search_radius`) around itself,
+//! among the patches its owner knows that no plate covers, the nearest free one it can reach.
 //!
-//! **What the worker goes by**: its patch as its owner knows it, as every order on an object
-//! does (`site`).
+//! **What the worker goes by**: its patch as its owner knows it, as every order on an object does (`site`).
 //!
-//! **A patch that is gone** — depleted, or under a plate
-//! gone for the Drones, exactly like a patch that — is treated like an occupied one. A worker that was
-//! there, waiting or mining it (which collects nothing) or carrying away the load that emptied it, looks round at
-//! once. One on its way to it keeps going to where it was (`state::Gather::spot`), and one carrying a load back
-//! goes there after its drop-off, and looks round there, the search radius centred on the field. With no free
-//! patch it goes to the nearest patch left and waits there (while only occupied patches remain, the Drone keeps
-//! gathering); with none at all, the Gather ends.
+//! **A patch that is gone** (depleted, or under a plate) is treated like an occupied one. A worker that was there,
+//! waiting or mining it, or carrying away the load that emptied it, looks round at once. One on its way keeps going to
+//! where it was (`state::Gather::spot`), and one carrying a load back goes there after its drop-off, and looks round
+//! there, the search radius centred on the field.
 //!
-//! **When a Gather ends**: only then. The worker delivers any load it carries first
-//! (`state::Gather::ending`), then the order is complete: the next queued order starts, or the worker idles. Orders
-//! Shift-queued behind a Gather wait for that, a Deploy as much as any.
+//! **When a Gather ends** (`state::Gather::ending`): the worker delivers any load it carries first, then the order is
+//! complete. Orders Shift-queued behind a Gather wait for that, a Deploy as much as any.
 //!
 //! **Arriving.** MiningReach and DropOffReach are gaps between the worker's Silhouette and the target's edge. The
 //! behaviour measures them itself, each tick, on the snapshot's positions, and stops the worker when it is within
 //! reach.
 //!
-//! **Legs** (`legs`) are moves to a point, not to the object. One that ends short of its patch counts as arriving
-//! there, out of reach; one back to the drop-off that ends short is begun again after
-//! `tuning::gathering::Gathering::leg_retry_ticks`; an Agent's leg back to a hatch doesn't end short behind standing
-//! units (`legs::return_leg`).
+//! **Legs** (`legs`): see its module docs.
 //!
-//! **Collision** (`factions/colonists/units/drone.md > Gathering Drones pass through each
-//! other`): Drones on a Gather job don't collide with each other, whoever owns them ([`on_gather_job`]; the
-//! exception itself is `movement::space::blocks`). They collide with everything else, and having an order they
-//! never yield (`systems/units.md > UnitCollision > Ground Collision > Who yields`). So Drones wait, mine and
-//! deliver inside each other, and the patch's occupancy is the only limit. A Drone whose job ends while it is
-//! inside another follows `systems/units.md > Units that already overlap`: the two ignore each other until they are
-//! apart.
+//! **Collision** (`factions/colonists/units/drone.md > Gathering Drones pass through each other`): Drones on a Gather
+//! job don't collide with each other, whoever owns them ([`on_gather_job`]; the exception itself is
+//! `movement::space::blocks`). They collide with everything else, and having an order they never yield
+//! (`systems/units.md > UnitCollision > Ground Collision > Who yields`). A Drone whose job ends while it is inside
+//! another follows `systems/units.md > Units that already overlap`.
 
 mod claims;
 mod deliver;
@@ -122,11 +92,10 @@ use deliver::{delivered, nearest_drop_off, to_drop_off};
 use patch::{mine, to_patch, wait};
 use site::note_spot;
 
-/// `factions/colonists/units/drone.md > Gathering Drones pass through each other`: whether
-/// `o` is a Drone **on a Gather job**: a worker of a type that passes through its like (`WorkerDef::pass_through`,
-/// Drones only) whose current order is a Gather or a Drop Off. That is every step of the job:
-/// travelling to the pick-up point, mining, waiting at an occupied patch, carrying the load and delivering it.
-/// An order still queued doesn't count, and neither does a load carried without an order.
+/// Whether `o` is a Drone on a Gather job (`factions/colonists/units/drone.md > Gathering Drones pass through each
+/// other`): a worker of a type that passes through its like (`WorkerDef::pass_through`, Drones only) whose current
+/// order is a Gather or a Drop Off. An order still queued doesn't count, and neither does a load carried without an
+/// order.
 pub(crate) fn on_gather_job(o: &Object) -> bool {
     let passes = || {
         let worker = o.kind.def().unit.as_ref().and_then(|unit| unit.worker);
@@ -137,16 +106,12 @@ pub(crate) fn on_gather_job(o: &Object) -> bool {
 }
 
 /// The state a Gather or a Drop Off order starts with, for `unit`, a worker (`orders::start`).
-/// - `factions/colonists/units/drone.md > Assigned Drop-off > Auto-assignment`: a Drone with no AssignedDropOff
-///   is ordered to Gather, it automatically assigns the nearest Egress Node.
-/// - `systems/mechanics/gathering.md > Gather while carrying a load`: a worker that carries a
-///   load goes straight to the new pick-up point all the same.
-/// - `systems/mechanics/gathering.md > Drop Off order`: straight to the order's drop-off.
-/// - For a worker without a lasting AssignedDropOff, that chooses at every return (`DropOffChoice::EachReturn`): the
-///   Gather begins without one, and each return takes the one nearest to the worker as it starts
-///   (`deliver::to_drop_off`): the Agent's Tunnel (`factions/syndicate/units/agent.md >
-///   Gathering rules`: it is chosen at every return, like the Recruit's Storage) and the Recruit's Storage
-///   .
+/// - `factions/colonists/units/drone.md > Assigned Drop-off > Auto-assignment`.
+/// - `systems/mechanics/gathering.md > Gather while carrying a load`, `systems/mechanics/gathering.md > Drop Off
+///   order`.
+/// - For a worker that chooses at every return (`DropOffChoice::EachReturn`), the Agent and the Recruit
+///   (`factions/syndicate/units/agent.md > Gathering rules`): the Gather begins without a drop-off, and each return
+///   takes the nearest as it starts (`deliver::to_drop_off`).
 pub(super) fn begin(kind: OrderKind, unit: &mut Unit, world: &World) -> Gather {
     let (pos, owner) = (unit.pos, unit.owner);
     let keeps =

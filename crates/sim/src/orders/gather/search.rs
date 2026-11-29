@@ -17,15 +17,12 @@ pub(super) struct Found {
     pub any: Option<ObjectId>,
 }
 
-/// `> Patch Occupancy > Search radius`: the patches `unit` looks at are within a
-/// radius around itself (`WorkerDef::search_radius`, centre to centre), those its owner knows (currently
-/// visible, or remembered from earlier sight, as its owner knows them: `World::known_patches_near`; a Drone never finds
-/// a patch hidden in fog, but the map's are known from the start) and not covered
-/// by a structure, all but `except`, the one it comes from. The nearest unoccupied patch to itself is the nearest
-/// centre to centre, the lowest id among equals, of those not taken that it can reach; a unit treats a
-/// patch it can't reach like an occupied one (`World::reachable`, by the grids its owner knows; a wall of units shows
-/// only when a leg ends short of the patch). A patch in sight is taken as [`taken`] says; one out of it only if
-/// another of its owner's workers claimed it in this tick: what others do there, the owner doesn't see.
+/// `> Patch Occupancy > Search radius`: the patches `unit` looks at are within a radius around itself
+/// (`WorkerDef::search_radius`, centre to centre), those its owner knows (`World::known_patches_near`) and not covered
+/// by a structure, all but `except`, the one it comes from. The nearest unoccupied patch is the nearest centre to
+/// centre, the lowest id among equals, of those not taken that it can reach (`World::reachable`, by the grids its owner
+/// knows; a wall of units shows only when a leg ends short of the patch). A patch in sight is taken as [`taken`] says;
+/// one out of it only if another of its owner's workers claimed it in this tick.
 pub(super) fn search(world: &World, claims: &Claims, unit: &Unit, def: &WorkerDef, except: Option<ObjectId>) -> Found {
     let radius = gu(def.search_radius);
     // (distance squared, id) of the nearest free patch, and (out of reach, distance squared, id) of the nearest.

@@ -517,8 +517,7 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     } else {
         assert!(speed.is_finite() && speed > 0.0, "{name}: max speed {speed}");
     }
-    // `systems/units.md > TurretAttributes`: only present on units whose UnitBase has CanHaveTurret = true, which may
-    // still have no turret: the HoverVehicle can carry one, and the Drone has none.
+    // `systems/units.md > TurretAttributes`.
     assert!(
         unit.turret.is_none() || base.can_have_turret,
         "{name}: a turret on a base that can't carry one"

@@ -7,11 +7,9 @@ use crate::defs::{
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/disciple.md`: the Cults' spell caster, trained from a single Recruit at the Cathedral. It has
-/// its own energy pool, which it spends on its spells and which regenerates naturally over time (`> Energy`,
-/// `crate::energy`), which the Cathedral trains it with (`factions/cults/structures/cathedral.md > Training`), and two
-/// spells: Shroud (`> Spells > Shroud`, `crate::shroud`) and Mirage (`> Spells > Mirage`, `crate::mirage`). Its numbers
-/// are the design's "Placeholder stats".
+/// `factions/cults/units/disciple.md`: the Cults' spell caster, trained at the Cathedral
+/// (`factions/cults/structures/cathedral.md > Training`). Its energy (`> Energy`, `crate::energy`) feeds its spells:
+/// Shroud (`> Spells > Shroud`, `crate::shroud`) and Mirage (`> Spells > Mirage`, `crate::mirage`).
 pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Disciple,
     name: "Disciple",
@@ -21,7 +19,6 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    // Not groupable: each R press starts one Disciple's channel; Tab goes to the next.
     groupable: false,
     sight_range: 6.0,   // SightRange - 6 grid units
     max_hp: Some(40.0), // MaxHP - 40
@@ -32,8 +29,6 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry, // UnitBase - LightInfantry
-        // UnitBaseAttributes[LightInfantry]: as the Militant (TurnRate 180°/frame, infinite acceleration, MaxSpeed 4
-        // space units/frame, RuggedTerrainDefenseBonus 50%)
         movement: MovementAttrs::TurnRate {
             turn_rate: PI,
             acceleration: None,
@@ -42,8 +37,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None, // TurretAttributes - None
-        // AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP
-        // and speed parts of increments. To confirm with the user.)
+        // Placeholder: no weapon; for Augmentation it counts as armed. To confirm with the user.
         attack: None,
         // `> Trained at - Cathedral`: its Unit Control cost is the Recruits it consumes, here one
         // (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
@@ -51,8 +45,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         // `factions/cults/units/disciple.md > AttackAttributes`: for Augmentation it is armed.
         augmentable: Some(Augmentable { unarmed: false }),
         spells: &[
-            // `> Spells > Shroud`; Shroud numbers - cloud radius 3 grid units around the Disciple; drains 5
-            // energy per second; [...] needs at least 10 energy to start
+            // `> Spells > Shroud`.
             SpellDef::Shroud(ShroudDef {
                 radius: 3.0,
                 drain: 5.0,
@@ -69,7 +62,6 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         ],
         ..UnitDef::NONE
     }),
-    // Energy - MaxEnergy 200; starts at 50; regenerates 0.5 per second
     energy: Some(EnergyDef {
         max: 200.0,
         start: 50.0,

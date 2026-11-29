@@ -4,9 +4,8 @@ use crate::defs::structures::{BuilderGoes, DropOff, SiteDef, SitePrice, Structur
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/storage.md`: the drop-off point for Space Crystals collected by Recruits, and the
-/// Armory's TechPrerequisite (`factions/cults/structures/armory.md`). Recruits build it from outside
-/// ([`STORAGE_SITE`]). It has no ObjectInterfaceState (info display only).
+/// `factions/cults/structures/storage.md`: the Cults' drop-off point, and the Armory's TechPrerequisite. Recruits build
+/// it from outside ([`STORAGE_SITE`]).
 pub(crate) const STORAGE: ObjectDef = ObjectDef {
     kind: ObjectKind::Storage,
     name: "Storage",
@@ -23,8 +22,6 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
     armor: Armor { point: 1.0, full: 6.0 },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAB (long sides alike, short sides alike): two orientations, its long sides north and south or
-        // east and west.
         symmetry: SymmetryType::ABAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,

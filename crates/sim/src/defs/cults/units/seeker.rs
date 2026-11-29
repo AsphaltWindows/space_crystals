@@ -8,12 +8,9 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/seeker.md`: the Cults' light vehicle, a wheeled ATV/buggy built at the Chop Shop, with a
-/// machine-gun turret that fires low damage at a high rate, cannot miss, and rotates 360°. Its Silhouette turns with
-/// its facing, it drives by its FixedTurnRadiusMovement and backs up on a Reverse (`movement::wheeled`), and it fires
-/// from its turret. The Chop Shop trains it of two Recruits, and it drives out of the exit doorway on side C at full
-/// HP, the Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`). Its numbers are the design's
-/// "Placeholder stats".
+/// `factions/cults/units/seeker.md`: its Silhouette turns with its facing, it drives by its FixedTurnRadiusMovement and
+/// backs up on a Reverse (`movement::wheeled`), and it fires from its turret. It leaves the Chop Shop at full HP, the
+/// Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`).
 pub(crate) const SEEKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Seeker,
     name: "Seeker",
@@ -56,7 +53,6 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal, // TargetDomain: **Universal** (ground and air)
             target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
-            // Attack: damage and range, MinRange 0, one shot every 4 frames (12 damage per second before armor).
             damage: 3.0,
             range: 4.0,
             min_range: 0.0,
@@ -82,10 +78,6 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::timings;
 
-    /// A 56×40 WheeledVehicle, MaxHP 120, PointArmor 1, FullArmor 1, SightRange 6, Groupable; FixedTurnRadiusMovement
-    /// (a turning radius of a grid unit, 8 su a frame forward and 3 in reverse); a turret that turns all the way round,
-    /// 12° a frame; a machine gun that can't miss, at ground and air, 3 damage up to 4 grid units, a shot every 4
-    /// frames; Unit Control 2, the Recruits it is made of.
     #[test]
     fn the_seeker_follows_the_design() {
         let def = ObjectKind::Seeker.def();

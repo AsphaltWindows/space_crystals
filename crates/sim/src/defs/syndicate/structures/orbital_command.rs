@@ -4,9 +4,8 @@ use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/orbital_command.md`: the Syndicate facility allowing for control and coordination of
-/// orbital forces, an underground expansion behind an Aerospace Assembly, and a prerequisite only: the Prism's. A Tier
-/// 3 Tunnel builds it ([`ORBITAL_COMMAND_EXPANSION`]). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/orbital_command.md`: a prerequisite only, the Prism's. A Tier 3 Tunnel builds it
+/// ([`ORBITAL_COMMAND_EXPANSION`]).
 pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     kind: ObjectKind::OrbitalCommand,
     name: "Orbital Command",
@@ -21,8 +20,8 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
-    armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
+    armor: Armor { point: 6.0, full: 24.0 },
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -32,7 +31,6 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
         production: None,  // No commands for now (prerequisite only)
         underground: true, // Entity Type - Structure Type (Underground)
         expansion: Some(ORBITAL_COMMAND_EXPANSION),
-        // TechPrerequisite - player owns at least one Aerospace Assembly (anywhere in the Tunnel Network)
         requires: &[ObjectKind::AerospaceAssembly],
         ..StructureDef::NONE
     }),

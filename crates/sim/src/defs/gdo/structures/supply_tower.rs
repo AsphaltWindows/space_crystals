@@ -1,7 +1,5 @@
-//! The Supply Tower — `factions/gdo/economy.md > SupplyTower`: the GDO's supply collection structure, the drop-off
-//! point for supplies gathered by Supply Choppers. It produces Supply Choppers and comes with one free Supply Chopper
-//! when placed. Its numbers are the design's. The Deployment Center constructs it ([`RECIPE`]), it produces Supply
-//! Choppers (`> Produces`), comes with one, attached, and takes their Supplies (`crate::supply_run`).
+//! The Supply Tower (`factions/gdo/economy.md > SupplyTower`). The Deployment Center constructs it ([`RECIPE`]); it
+//! produces Supply Choppers (`> Produces`), comes with one, attached, and takes their Supplies (`crate::supply_run`).
 
 use crate::defs::gdo::units::supply_chopper;
 use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
@@ -29,7 +27,7 @@ pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 1,    // BuildRadiusExtension - 1 grid unit
         power: -15,                   // Power - -15
-        // TechPrerequisite - player owns at least one Radar Station, wherever it is constructed (`crate::tech`).
+        // Counted by `crate::tech`, wherever the Radar Station is constructed.
         requires: &[ObjectKind::RadarStation],
         // `> Produces`: the Supply Chopper. **Placeholder (not in the design: where a new chopper appears)**: in the
         // air over the tower's centre (`ExitRule::Pad` with no Airfield's slots, `Sim::release_onto_slot`), its spot
@@ -48,9 +46,8 @@ pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// Its part in the supply loop (`SupplyTowerDef`): `> On Placement`, one Supply Chopper is spawned on the tower at no
-/// additional cost and automatically attached to it; one landing spot, at its centre (**Placeholder (not in the
-/// design: where on the tower a chopper lands)**).
+/// Its part in the supply loop (`SupplyTowerDef`; `> On Placement`). Its one landing spot, at its centre, is a
+/// placeholder: the design doesn't say where on the tower a chopper lands.
 pub(crate) const SUPPLY_LOOP: SupplyTowerDef = SupplyTowerDef {
     chopper: ObjectKind::SupplyChopper,
     spot_offset_su: [0.0, 0.0],

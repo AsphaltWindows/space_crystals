@@ -128,16 +128,15 @@ impl Order {
         self.kind.target()
     }
 
-    /// The one rule for an order that names an object no longer in the game: whether
-    /// this order goes on naming its target ([`Order::target`]) once the target has left the game. `state` is its
-    /// behaviour's if it is the current order; `remembered`, whether its holder's owner remembers the target out of
-    /// its sight (`PlayerVision::remembered_record`). The removal path (`Sim::remove_objects`), the end of the tick
-    /// (`Sim::follow_targets`) and `testing::dangling_references` all go by it; every other reference to an object
-    /// that is gone goes with the object.
+    /// The one rule for an order that names an object no longer in the game: whether this order goes on naming its
+    /// target ([`Order::target`]) once the target has left the game. `state` is its behaviour's if it is the current
+    /// order; `remembered`, whether its holder's owner remembers the target out of its sight
+    /// (`PlayerVision::remembered_record`). The removal path (`Sim::remove_objects`), the end of the tick
+    /// (`Sim::follow_targets`) and `testing::dangling_references` all go by it; every other reference to an object that
+    /// is gone goes with the object.
     /// - **Remembered** (`core/vision.md > Explored > Targeting remembered objects`): an Attack, a Move to an object
-    ///   and a Gather go by what their holder's owner knows of the
-    ///   target (`world::World::known`): to its last-known position, as if it stood, until the owner sees its place.
-    ///   Then each ends the way it would for a vanished target.
+    ///   and a Gather go by what their holder's owner knows of the target (`world::World::known`): to its last-known
+    ///   position, as if it stood, until the owner sees its place. Then each ends as for a vanished target.
     /// - **A Gather on its way to a spot** (`state::Gather::spot`: where its patch is or was, as its owner last knew
     ///   it): it goes on there and looks round, whatever its owner knows now. That is how a Gather ends for a vanished
     ///   target, a patch that ran out or one seen gone.

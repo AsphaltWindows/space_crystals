@@ -1,12 +1,9 @@
-//! The Artillery Rig — `factions/gdo/units/artillery_rig.md`: the GDO's artillery vehicle, produced at the Factory;
-//! requires Advanced Mechanics. It has two modes: it cannot attack while mobile and must deploy to fire long-range area
-//! artillery. `> Modes`: two unit types, Artillery Rig and Artillery Rig (Deployed), with separate SelectionGroups, a
-//! kind each ([`ARTILLERY_RIG`], [`ARTILLERY_RIG_DEPLOYED`]), as the Peacekeeper's two. Their numbers are the design's
-//! "Placeholder stats". The deployed kind is immobile by its def: the mobile kind's SpeedTurnRadiusMovement with
-//! MaxSpeed and ReverseMaxSpeed 0, so it neither drives nor turns its hull, and aims with its turret. Deploying and
-//! undeploying are the vehicle deploy model's (`crate::vehicle_deploy`), from a row on each type
-//! (`UnitDef::vehicle_deploy`): the mobile Rig's Deploy leads into the deployed one, whose Undeploy leads back. The
-//! Factory trains it ([`RECIPE`]).
+//! The Artillery Rig (`factions/gdo/units/artillery_rig.md > Modes`): two unit kinds, a kind each ([`ARTILLERY_RIG`],
+//! [`ARTILLERY_RIG_DEPLOYED`]), as the Peacekeeper's two. The deployed kind is immobile by its def: the mobile kind's
+//! SpeedTurnRadiusMovement with MaxSpeed and ReverseMaxSpeed 0, so it neither drives nor turns its hull, and aims with
+//! its turret. Deploying and undeploying are the vehicle deploy model's (`crate::vehicle_deploy`), from a row on each
+//! type (`UnitDef::vehicle_deploy`): the mobile Rig's Deploy leads into the deployed one, whose Undeploy leads back.
+//! The Factory trains it ([`RECIPE`]).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -86,18 +83,14 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             turn_rate: 3.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // TailDisjointed: the target location is locked at the end of Aiming and the blast lands there at the end
-            // of Firing (no tracking projectile). It can also be fired at a ground location.
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
-            // TargetType: AoE with friendly fire: the blast damages friendly units too, in its TargetDomain's domain,
-            // Ground (`systems/combat.md > AoEDamage`), as the Hand of Heaven's.
+            // `systems/combat.md > AoEDamage`; as the Hand of Heaven's.
             target_type: TargetType::AoE {
                 radius: 64.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            // Deployed attack: the damage is a total over the circle (AoEDamage); FiringDuration is the shell's flight,
-            // the gap in which targets can leave the locked area.
+            // The damage is a total over the circle (AoEDamage).
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,

@@ -1,10 +1,7 @@
-//! The Twister — `factions/gdo/units/twister.md`: the GDO's vehicle produced at the Factory, a little slower than the
-//! Raptor, which mounts a machine gun on a fully rotating turret for anti-air defense and lays hidden mines. Its
-//! numbers are the design's "Placeholder stats", its machine gun among them. The Factory trains it ([`RECIPE`], the
-//! second of the Factory's `production`), for its Space Crystals and a Supply (the gate's
-//! `Reject::InsufficientSupplies` without it); its machine gun, on a turret that turns all the way round, hits air
-//! units only (`systems/combat.md > ValidTarget` 3). Its mines (`factions/gdo/units/twister.md > Mines`; the mine is a
-//! kind of its own, `ObjectKind::Mine`) are still to come.
+//! The Twister (`factions/gdo/units/twister.md > Mines`). The Factory trains it ([`RECIPE`], the second of the
+//! Factory's `production`), for its Space Crystals and a Supply (the gate's `Reject::InsufficientSupplies` without it).
+//! Its machine gun hits air units only (`systems/combat.md > ValidTarget` 3). The mine is a kind of its own
+//! (`ObjectKind::Mine`); laying them is still to come.
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
@@ -36,7 +33,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle (a little slower than the Raptor)
+        base: UnitBase::WheeledVehicle,
         // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,

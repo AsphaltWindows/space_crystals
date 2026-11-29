@@ -1,6 +1,4 @@
-//! The Outpost — `factions/gdo/structures/outpost.md`: the GDO's expansion structure, created when a Prospector
-//! deploys. Its only function is to provide a build radius. Its numbers are the design's "Placeholder stats". Nothing
-//! constructs it (the Deployment Center doesn't build it), and no Prospector deploys into one yet.
+//! The Outpost (`factions/gdo/structures/outpost.md`). Nothing constructs it, and no Prospector deploys into one yet.
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -31,8 +29,7 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 6,    // **BuildRadiusExtension 6 grid units**
         power: -10,                   // Power - −10 (placeholder)
-        // `factions/gdo/structures/README.md > GDOBuildArea`: seeded by each Deployment Center's and each Outpost's
-        // BuildRadiusExtension.
+        // `factions/gdo/structures/README.md > GDOBuildArea`.
         seeds_build_area: true,
         // It provides only the build radius: it constructs nothing, produces no units and is no drop-off.
         requires: &[],

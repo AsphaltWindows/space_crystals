@@ -37,35 +37,31 @@ pub(super) fn walk_to_remembered(unit: &mut Unit, walking: &mut bool, spot: Vec2
     unit.mover.status != MoveStatus::Moving
 }
 
-/// `> MovingToObject`: one tick of a Move to the object `id`, as the unit's owner knows it ([`World::known`]).
-/// Returns whether the behaviour is complete.
+/// `> MovingToObject`: one tick of a Move to the object `id`, as the unit's owner knows it ([`World::known`]). Returns
+/// whether the behaviour is complete.
 ///
-/// **Proximity** (`> Proximity`): a gap of at most `Orders::proximity_su` between the unit's
-/// Silhouette and the object's shape, edge to edge.
+/// **Proximity** (`> Proximity`): a gap of at most `Orders::proximity_su` between the unit's Silhouette and the
+/// object's shape, edge to edge.
 ///
-/// **A static object** (`> Completion`: a structure, a map resource): complete within proximity. The move also
-/// ends, and the order with it, at the reachable point nearest to an object the unit can't get to (`>
-/// MovingToLocation > Unreachable target location`), when the unit is stuck within 3 grid units of it behind units
-/// that aren't moving (Blocked near the target; `movement::stuck`), and when it fails
-/// (`> Failure`). Out of the owner's sight, it is where the owner remembers it: the unit walks
-/// to its last-known position ([`walk_to_remembered`]) and on to the object once the owner sees it; once the owner
-/// sees its place without it, the order ends (the way it would for a vanished target: `Sim::follow_targets`).
+/// **A static object** (`> Completion`: a structure, a map resource): complete within proximity. The move also ends,
+/// and the order with it, at the reachable point nearest to an object the unit can't get to (`> MovingToLocation >
+/// Unreachable target location`), when the unit is stuck near it behind units that aren't moving
+/// (Blocked near the target; `movement::stuck`), and when it fails (`> Failure`). Out of the owner's sight, the unit
+/// walks to the object's last-known position ([`walk_to_remembered`]) and on to the object once the owner sees it; once
+/// the owner sees its place without it, the order ends (`Sim::follow_targets`).
 ///
-/// **A unit: Follow**. The behaviour never completes on reaching it: within proximity the
-/// unit stops and waits, and when the target moves out of proximity it follows again. Stuck within 3 grid units
-/// behind units that aren't moving, it waits there, with no re-route, until the target moves on. It ends when
-/// - the target dies (the removal path completes the order) or **leaves the map**: entering a transport, a
-///   building or the Tunnel Network doesn't exist yet. **The hook**: such an object will be gone from
-///   `World::get`, or carry a flag this function reads where it looks the target up;
+/// **A unit: Follow**. The behaviour never completes on reaching it. Stuck within 3 grid units behind units that aren't
+/// moving, it waits there, with no re-route, until the target moves on. It ends when
+/// - the target dies (the removal path completes the order) or leaves the map: entering a carrier or a building doesn't
+///   exist yet. The hook: such an object will be gone from `World::get`, or carry a flag this function reads where it
+///   looks the target up;
 /// - the move fails (`> Failure`);
-/// - the target **goes out of the owner's vision** (the same as AttackingObject > Target lost from vision): the order
-///   completes at once and the unit stops where it is, or goes on to its next queued order. The fog delay of the tiles
-///   that just left sight counts as seen (`World::sees`). A unit out of sight as the order begins (queued behind
+/// - the target goes out of the owner's vision (as in AttackingObject > Target lost from vision): the fog delay of the
+///   tiles that just left sight counts as seen (`World::sees`). A unit out of sight as the order begins (queued behind
 ///   others) ends it at once the same way. The player's own units are always seen.
 ///
-/// **Itself** (`systems/controls/commands.md > Move`: Following itself = Stop): a unit whose
-/// Move names itself, one of the units a right-click on it ordered, stops: its order ends at once, as if it had
-/// arrived. Queued, the step ends as soon as it starts, and the next one follows. The others follow it.
+/// **Itself** (`systems/controls/commands.md > Move`): a unit whose Move names itself, one of the units a right-click
+/// on it ordered, stops: its order ends at once. Queued, the step ends as soon as it starts, and the next one follows.
 pub(super) fn approach(unit: &mut Unit, id: ObjectId, state: &mut Approach, world: &World) -> bool {
     if id == unit.id {
         unit.halt();
@@ -161,14 +157,13 @@ impl Leg {
         }
     }
 
-    /// What the path of the leg's own move, `mover`'s, makes of the reference
-    /// ([`Leg::reference`]). The first path of the leg is the reference (the path planned when the AttackMove
-    /// started); the path planned when the unit resumes after a fight is only the walking path ([`Leg::walking`]):
-    /// the walking path is re-planned, the leash line isn't; and a path that then takes the place of the walking
-    /// path, while the move goes on, is a re-route: the move found its way blocked (stuck behind units, or an obstacle
-    /// its owner didn't know of, `paths`), and the new path, the detour, is the reference from now on (replaced on a
-    /// blockage re-route). So is the path a debug teleport makes the unit plan again. A new reference undoes the
-    /// rejections judged by the old one ([`Leg::set_reference`]).
+    /// What the path of the leg's own move, `mover`'s, makes of the reference ([`Leg::reference`]). The first path of
+    /// the leg is the reference (the path planned when the AttackMove started); the path planned when the unit resumes
+    /// after a fight is only the walking path ([`Leg::walking`]), re-planned while the leash line isn't. A path that
+    /// takes the place of the walking path while the move goes on is a re-route: the move found its way blocked (stuck
+    /// behind units, or an obstacle its owner didn't know of, `paths`), and the detour is the reference from now on. So
+    /// is the path a debug teleport makes the unit plan again. A new reference undoes the rejections judged by the old
+    /// one ([`Leg::set_reference`]).
     fn follow_path(&mut self, mover: &Mover) {
         if mover.path_state != PathState::Ready {
             return;
@@ -194,37 +189,27 @@ impl Leg {
     }
 }
 
-/// `> AttackMovingToLocation`: one tick of a leg. `group` is the order group of a leg ordered as one (for the
-/// shared path field and for yielding, `docs/movement.md > 5.5`, `docs/movement.md > 6.6`).
+/// `> AttackMovingToLocation`: one tick of a leg. `group` is the order group of a leg ordered as one (for the shared
+/// path field and for yielding, `docs/movement.md > 5.5`, `docs/movement.md > 6.6`).
 ///
 /// 1. MovingToLocation towards the leg's destination.
 /// 2. While moving, the unit scans for ValidTarget enemies in its acquisition reach ([`World::pick`]) and switches to
-///    AttackingObject on the one it acquires ([`close_in`]); a unit with a turret locks it on that enemy
-///    (for turret units, the lock is set to the current target). **But only if it is a chase the unit
-///    can finish**
-///    (the reach rule, [`acquire`]): an enemy within weapon range is always taken; one out of
-///    range only if the path to a firing position stays within the leash of the PathReference and keeps the target
-///    within the unit's SightRange ([`reach::judge`]). Otherwise the unit doesn't take it and walks on.
-/// 3. While engaged ([`pursue`], the leash limits chasing only): a target within weapon range
-///    is always fought. Out of range, the unit goes after it only within AttackMoveLeashDistance of the
-///    PathReference ([`Leg::reference`], [`Leg::follow_path`]); a target it could only reach beyond the leash is
-///    let go. Let go, destroyed or no longer a ValidTarget (out of sight: its AttackingObject completes): the unit
-///    disengages and resumes MovingToLocation from where it is, with a new walking path; the
-///    PathReference stays.
-///    **There is no memory of the targets it let go**: each is judged again like any other enemy by the
-///    reach rule in step 2, so it is not re-taken while the chase still can't be finished.
+///    AttackingObject on the one it acquires ([`close_in`]), locking its turret on it, but only for a chase it can
+///    finish (the reach rule, [`acquire`], [`reach::judge`]). Otherwise it walks on.
+/// 3. While engaged ([`pursue`], the leash limits chasing only): a target within weapon range is always fought. Out of
+///    range, the unit goes after it only within AttackMoveLeashDistance of the PathReference ([`Leg::reference`],
+///    [`Leg::follow_path`]). Let go, destroyed or no longer a ValidTarget (out of sight: its AttackingObject
+///    completes): the unit disengages and resumes MovingToLocation from where it is, with a new walking path; the
+///    PathReference stays. Each target let go is judged anew by the reach rule in step 2.
 /// 4. Arrived: the leg is over. `> Failure`: as MovingToLocation.
 ///
 /// Further:
-/// - **A chase the unit gives up** (a chase given up by the Failure
-///   rule puts the enemy in the reach rule's rejected set; [`Closing::GaveUp`]: its move failed by `>
-///   MovingToLocation > Failure`, because the way is blocked by own units, which the path check can't see, or it stands
-///   as near as it gets). The enemy is judged again only on the design's change triggers
-///   (`orders::reach`), and fought as always once within weapon range. It takes the place of the 32-tick retry an
-///   idle unit has, by which units behind their own side in a corridor took the target again
-///   and again and never finished their leg.
-/// - **A target inside the unit's MinRange** is let go at once, too close to hit: the scan
-///   picks a hittable one instead.
+/// - **A chase the unit gives up** ([`Closing::GaveUp`]: its move failed by `> MovingToLocation > Failure`, because the
+///   way is blocked by own units, which the path check can't see, or it stands as near as it gets). The enemy is judged
+///   again only on the design's change triggers (`orders::reach`), and fought as always once within weapon range. It
+///   takes the place of the 32-tick retry an idle unit has, by which units behind their own side in a corridor took the
+///   target again and again and never finished their leg.
+/// - **A target inside the unit's MinRange** is let go at once: the scan picks a hittable one instead.
 pub(super) fn march(
     unit: &mut Unit,
     leg: &mut Leg,
@@ -272,15 +257,14 @@ pub(super) fn march(
     LegStatus::Running
 }
 
-/// `> AttackMovingToLocation` 2: the enemy the unit takes this tick, if any, and the judgement
-/// it goes after it by (`None` for one within its weapon range). The candidates are judged in target-priority order
-/// ([`World::pick`]): the best one that is within weapon range, or whose chase the unit can finish, is taken.
+/// `> AttackMovingToLocation` 2: the enemy the unit takes this tick, if any, and the judgement it goes after it by
+/// (`None` for one within its weapon range). The candidates are judged in target-priority order ([`World::pick`]).
 /// - One whose rejection stands ([`Leg::rejects`]), or that the PathReference rules out by itself
 ///   ([`reach::near_route`], or the unit standing beyond the leash), is passed over at no cost.
-/// - Any other out of range is judged by a path ([`reach::judge`]), and rejected if the unit can't finish the chase:
-///   a rejection its own movement re-checks too, from where it stands ([`Judged::by_reach`]).
-/// - Once the unit's paths for the tick are spent ([`Verdict::Later`]), the candidates not yet judged wait for the
-///   next tick, and the best within weapon range is taken now (an enemy within weapon range is always taken).
+/// - Any other out of range is judged by a path ([`reach::judge`]), and rejected if the unit can't finish the chase: a
+///   rejection its own movement re-checks too, from where it stands ([`Judged::by_reach`]).
+/// - Once the unit's paths for the tick are spent ([`Verdict::Later`]), the candidates not yet judged wait for the next
+///   tick, and the best within weapon range is taken now.
 fn acquire<'w>(
     unit: &Unit,
     attrs: &AttackAttrs,
@@ -388,13 +372,11 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
 
 /// `> Patrolling`: one tick. Returns whether the Patrol is over.
 ///
-/// The unit attack-moves ([`march`]) to and fro between the PatrolOrigin, where it was when the Patrol started
-/// executing, and the PatrolDestination, and never completes on its own, except by `> Failed
-/// legs`: a leg that fails counts as arrived and the unit turns around; after
-/// `Orders::patrol_failed_legs` failed legs in a row the Patrol ends and the unit goes idle. Unreachable or crowded
-/// endpoints end a leg as arrived, and fighting on the way isn't a failure. Each leg takes its targets by
-/// AttackMove's reach rule (and Patrol, which uses AttackMove's scanning), and starts with no
-/// rejections of the leg before.
+/// The unit attack-moves ([`march`]) to and fro between the PatrolOrigin and the PatrolDestination, and never completes
+/// on its own, except by `> Failed legs`: a leg that fails counts as arrived and the unit turns around; after
+/// `Orders::patrol_failed_legs` failed legs in a row it ends the Patrol, and an unreachable or crowded endpoint also
+/// ends a leg as arrived, and fighting on the way isn't a failure. Each leg takes its targets by AttackMove's reach
+/// rule, and starts with no rejections of the leg before.
 pub(super) fn patrol(unit: &mut Unit, state: &mut Patrol, group: PathGroup, world: &World, reach: &mut Reach) -> bool {
     // A leg that ends starts the next one in the same tick.
     for _ in 0..2 {
@@ -493,8 +475,8 @@ impl Steps for kinds::AttackMove {
     }
 }
 
-/// `systems/controls/command_behaviors.md > Patrolling` 1: the origin is where the unit is as the Patrol starts
-/// executing; for a queued Patrol, where the order before it ended.
+/// `systems/controls/command_behaviors.md > Patrolling` 1: for a queued Patrol, the origin is where the order before it
+/// ended.
 impl Steps for kinds::Patrol {
     fn start(&self, order: &Order, click: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {
         unit.mover.stop();

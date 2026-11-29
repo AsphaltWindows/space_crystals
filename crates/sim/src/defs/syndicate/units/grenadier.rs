@@ -8,11 +8,10 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/grenadier.md`: the Syndicate's explosives infantry, produced at the Hideout behind a
-/// Chemical Plant (its recipe there, `defs::syndicate::structures::hideout`, with its TechPrerequisite). Its grenade is
-/// a DoublyDisjointed area attack: a projectile to where the target stood at the end of its Aiming, whose blast hits
-/// whatever is there when it lands (`crate::combat::projectiles`, `crate::combat::area`); and, like every attack that
-/// can miss, it can Attack Ground (`systems/combat.md > AttackType`). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/grenadier.md`: produced at the Hideout behind a Chemical Plant (its recipe there,
+/// `defs::syndicate::structures::hideout`, with its TechPrerequisite). Its grenade is a DoublyDisjointed area attack
+/// (`crate::combat::projectiles`, `crate::combat::area`) and it can Attack Ground
+/// (`systems/combat.md > AttackType`).
 pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     kind: ObjectKind::Grenadier,
     name: "Grenadier",
@@ -41,15 +40,10 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
         turret: None,                       // Not listed: it throws from its base, as every infantry attacks
-        // AttackAttributes: the explosive grenade, a slow projectile that flies to where the target was when the
-        // Grenadier finished aiming and explodes there, dealing moderate-high area damage. Ground only.
         attack: Some(AttackAttrs {
-            // AttackType: DoublyDisjointed (slow projectile to the target's position at the end of Aiming; can be
-            // dodged)
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: Ground
-            // TargetType: AoE (moderate-high damage); AoE radius: 40 space units (0.625 grid units); its blast hits
-            // the ground, its TargetDomain (`systems/combat.md > AoEDamage`).
+            // `systems/combat.md > AoEDamage`.
             target_type: TargetType::AoE {
                 radius: 40.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
@@ -79,9 +73,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
-    /// The stat block (placeholders): a 36×36 HeavyInfantry unit (assumed, like all Syndicate infantry), MaxHP 70,
-    /// PointArmor 1, FullArmor 1, SightRange 5, TunnelSpaceCost 1, Groupable (assumed), TurnRateMovement at 180° per
-    /// frame with infinite acceleration and deceleration and a MaxSpeed of 5 space units per frame, no turret.
     #[test]
     fn the_grenadier_follows_the_design() {
         let def = ObjectKind::Grenadier.def();

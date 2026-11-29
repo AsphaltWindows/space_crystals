@@ -1,8 +1,6 @@
-//! Advanced Mechanics — `factions/gdo/structures/advanced_mechanics.md`: the GDO's vehicle upgrade structure, which
-//! unlocks the Prospector (expansion vehicle) and the Artillery Rig at the Factory. Its numbers are the design's
-//! "Placeholder stats"; it has no panel (its upgrades are not designed). The Deployment Center constructs it
+//! Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md`). The Deployment Center constructs it
 //! ([`RECIPE`], in its `constructs`), behind a Factory; it is the TechPrerequisite of the Industrial Powerplant, and of
-//! the Factory's Prospector and Artillery Rig (`crate::defs::PLANNED_RECIPES`).
+//! the Factory's Prospector and Artillery Rig (`crate::defs::PLANNED_RECIPES`). It has no panel.
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};

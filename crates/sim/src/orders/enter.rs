@@ -1,32 +1,28 @@
-//! A unit's walk into a Tunnel or a building that holds units — `systems/controls/commands.md > Enter`,
-//! `factions/syndicate/tunnels.md > Tunnel Network > Walking in` (`crate::network`), and the same walk into an Armory's
-//! entrance doorway (`crate::holding`; `core/entities.md > Entrance and exit (production and research buildings)`).
+//! A unit's walk into a Tunnel or a building that holds units (`systems/controls/commands.md > Enter`,
+//! `factions/syndicate/tunnels.md > Tunnel Network > Walking in`, `crate::network`; the same walk into an Armory's
+//! entrance doorway, `crate::holding`, `core/entities.md > Entrance and exit (production and research buildings)`).
 //!
-//! Units walk in through the entry path at their normal speed, one behind another, with no fixed hold time per unit.
-//! The walk is a plain move to the entry path's spot (`network::EntryPath::stand`), by the movement every unit has: the
-//! units of a line follow each other to the one spot, and nothing here orders them, looks for another spot or holds a
-//! unit (`systems/controls/behaviors.md > Core principle: predictable, not optimal`). If the way is genuinely blocked,
-//! the normal Failure rule applies.
+//! The walk is a plain move to the entry path's spot (`network::EntryPath::stand`), by the movement every unit has:
+//! nothing here orders the units of a line, looks for another spot or holds a unit
+//! (`systems/controls/behaviors.md > Core principle: predictable, not optimal`).
 //!
 //! **An air unit** flies to the centre of the Tunnel's air entry door instead (`network::EntryPath::air_door`,
-//! `factions/syndicate/tunnels.md > Tunnel > Look by tier`), by the movement every air unit has. Once its centre is
-//! over the door (`network::over_door`), the door lets it descend in its turn (`Sim::step_entries`), and it flies on to
-//! the door's centre as it does. Aircraft collide with nothing, so no Failure rule ends its flight: one that comes to
-//! rest off the door before its descent (pushed off by the air units' soft separation while it waits its turn,
-//! `movement::air`, or given up by the stuck rule while they keep it off) flies back to it. **Placeholder (not in the
-//! design: an aircraft waiting its turn at the entry door)**.
+//! `factions/syndicate/tunnels.md > Tunnel > Look by tier`). Once its centre is over the door (`network::over_door`),
+//! the door lets it descend in its turn (`Sim::step_entries`). Aircraft collide with nothing, so no Failure rule ends
+//! its flight: one that comes to rest off the door before its descent (pushed off by the air units' soft separation
+//! while it waits its turn, `movement::air`, or given up by the stuck rule while they keep it off) flies back to it.
+//! **Placeholder (not in the design: an aircraft waiting its turn at the entry door)**.
 //!
-//! **A carrier** (`crate::carry`, the Subterranean Transport): the unit walks up to it, from any side, after
-//! it as it moves, until it is within Proximity of it (`Orders::proximity_su`, edge to edge, as a Move to an object
-//! ends, `systems/controls/command_behaviors.md > MovingToObject > Proximity`), where it boards. A walk that arrived as
-//! near as it gets goes after the carrier again if the carrier has moved since its path was planned
-//! (`Mover::planned_target`), as a chase does (`orders::engage`). **Placeholder (not in the design: boarding within
-//! Proximity, from any side)**.
+//! **A carrier** (`crate::carry`, the Subterranean Transport): the unit walks up to it, from any side, after it as it
+//! moves, until it is within Proximity of it (`Orders::proximity_su`; `systems/controls/command_behaviors.md >
+//! MovingToObject > Proximity`), where it boards. A walk that arrived as near as it gets goes after the carrier again
+//! if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`).
+//! **Placeholder (not in the design: boarding within Proximity, from any side)**.
 //!
 //! The behaviour only walks, and never completes the order itself: the step right after phase 5a does
-//! (`Sim::step_entries`), by taking the unit off the map once it has walked in, or by ending the order of a unit
-//! whose walk ended short of the path or whose target no longer suits it, with the events and the removal a
-//! behaviour may not make.
+//! (`Sim::step_entries`), by taking the unit off the map once it has walked in, or by ending the order of a unit whose
+//! walk ended short of the path or whose target no longer suits it, with the events and the removal a behaviour may not
+//! make.
 
 use glam::Vec2;
 

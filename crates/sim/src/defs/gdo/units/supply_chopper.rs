@@ -1,8 +1,6 @@
-//! The Supply Chopper — `factions/gdo/units/supply_chopper.md`: the GDO's supply transport air unit, an unarmed
-//! hovercraft that collects supplies from Supply Delivery Stations and delivers them to Supply Towers. Its numbers are
-//! the design's. The Supply Tower produces it ([`RECIPE`]); it carries Supplies, from the stations to the towers, and
-//! lands on both (`crate::supply_run`). It is a Landing carrier too (`factions/gdo/units/supply_chopper.md > Unit
-//! Transport`, `crate::carry`).
+//! The Supply Chopper (`factions/gdo/units/supply_chopper.md`). The Supply Tower produces it ([`RECIPE`]); it carries
+//! Supplies from the stations to the towers and lands on both (`crate::supply_run`). It is a Landing carrier too
+//! (`factions/gdo/units/supply_chopper.md > Unit Transport`, `crate::carry`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs, Places, UnitBase, UnitDef};
@@ -51,9 +49,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
             takeoff_ticks: 16,
             runway: false,
         }),
-        // `> Cargo`: each infantry unit (Light or Heavy) takes one of the 4 places; any one vehicle fits: 4 places, a
-        // vehicle of any base (`Transit::Vehicles`) taking all 4. `> Unit Transport`: Carrying, Landing carrier, with
-        // Load among its inputs.
+        // `> Cargo` and `> Unit Transport`. A vehicle of any base (`Transit::Vehicles`) takes all 4 places.
         carries: Some(CarrierDef {
             capacity: 4,
             places: &[

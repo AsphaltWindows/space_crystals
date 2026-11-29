@@ -30,10 +30,9 @@ pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -20,                   // Power -20
-        // TechPrerequisite - player owns at least one Radar Station and at least one Arsenal, wherever it is
-        // constructed (`crate::tech`).
+        // Counted by `crate::tech`, wherever the buildings are constructed.
         requires: &[ObjectKind::RadarStation, ObjectKind::Arsenal],
-        // `## Constructs: - Missile Turret: 100 Space Crystals, 240 frames (15 seconds) (placeholder)`.
+        // `## Constructs`.
         constructs: &[missile_turret::RECIPE],
         ..StructureDef::NONE
     }),

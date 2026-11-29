@@ -4,12 +4,10 @@ use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/gunworks.md`: the Tier 2 support building of the Tech/Weaponry branch, which unlocks
-/// Gunner training at the Armory (the Gunner's TechPrerequisite): the Armory's Gunner recipe requires one
-/// (`defs::cults::structures::armory`), as `crate::tech` counts it. Recruits build it from outside
-/// ([`GUNWORKS_SITE`]). Its research isn't designed (`> Research`), and until it is, it has no panel commands and
-/// Recruits can't enter it: it holds no one, so the Recruits' right-click on it is a Move (`Sim::aimed`), and its panel
-/// is none. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/structures/gunworks.md`: the Armory's Gunner recipe requires one
+/// (`defs::cults::structures::armory`), as `crate::tech` counts it. Recruits build it from outside ([`GUNWORKS_SITE`]).
+/// Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click on it is a Move
+/// (`Sim::aimed`), and its panel is none.
 pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunworks,
     name: "Gunworks",
@@ -28,8 +26,7 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the Armory: its sides, for the staffing that comes with
-        // its research.
+        // Its sides, for the staffing that comes with its research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,

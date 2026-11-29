@@ -1,10 +1,7 @@
-//! The Airfield — `factions/gdo/structures/airfield.md`: the GDO's aircraft production structure, which constructs
-//! aircraft and provides a landing/reloading zone for them. Its numbers are the design's "Placeholder stats". It trains
-//! the Hornet (`> Produces (so far)`), and supports at most 4 aircraft (`> Aircraft Support`, `AirfieldDef`;
-//! `crate::aircraft`). Its aircraft land on its 4 landing slots and rearm there, a new one appearing landed on a free
-//! slot (`ExitRule::Pad`, `crate::landing`), and the Deployment Center constructs it ([`RECIPE`], behind Advanced
-//! Mechanics). It trains the Dragonfly too, behind Propulsion Labs, which lands on its slots and takes off from them
-//! vertically.
+//! The Airfield (`factions/gdo/structures/airfield.md`). It supports at most 4 aircraft (`> Aircraft Support`,
+//! `AirfieldDef`; `crate::aircraft`). Its aircraft land on its 4 landing slots and rearm there, a new one appearing
+//! landed on a free slot (`ExitRule::Pad`, `crate::landing`). The Deployment Center constructs it ([`RECIPE`], behind
+//! Advanced Mechanics). The Dragonfly, behind Propulsion Labs, lands on its slots and takes off from them vertically.
 
 use crate::defs::gdo::units::{dragonfly, hornet};
 use crate::defs::structures::{AirfieldDef, ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
@@ -32,7 +29,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
         power: -30,                   // Power -30
-        // TechPrerequisite - player owns at least one Advanced Mechanics, wherever it is constructed (`crate::tech`).
+        // Counted by `crate::tech`, wherever the Advanced Mechanics is constructed.
         requires: &[ObjectKind::AdvancedMechanics],
         // `> Produces (so far)`: the Hornet, and the Dragonfly (behind Propulsion Labs, its Unit Prerequisite), in the
         // design's order.

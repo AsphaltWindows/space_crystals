@@ -5,11 +5,9 @@ use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprin
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/shrine.md`: Tier 3 of the Mystical/Human Enhancement branch (sibling of the Cathedral).
-/// Recruits gather inside the Shrine and take part in a ritual that charges it with energy, which it spends on area
-/// abilities that support Cults infantry. Its numbers and its site are its design's "Placeholder stats"; its ritual
-/// (`> Ritual Participation`: the Recruits it holds, `holds`), its energy (`> Energy`, `energy`, `crate::energy`) and
-/// its abilities (`> Abilities`, `abilities`, `crate::buffs`). Recruits build it from outside ([`SHRINE_SITE`]).
+/// `factions/cults/structures/shrine.md`: Recruits it holds (`holds`) take part in its ritual (`> Ritual
+/// Participation`), which charges its energy (`> Energy`, `energy`, `crate::energy`), spent on its abilities
+/// (`> Abilities`, `abilities`, `crate::buffs`). Recruits build it from outside ([`SHRINE_SITE`]).
 pub(crate) const SHRINE: ObjectDef = ObjectDef {
     kind: ObjectKind::Shrine,
     name: "Shrine",
@@ -29,8 +27,6 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC, EntranceSide B, ExitSide C, like the production and research buildings; participants leave
-        // one at a time: its sides, `holds`'.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -49,8 +45,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         abilities: Some(&[AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration]),
         ..StructureDef::NONE
     }),
-    // `> Energy` and `> Placeholder stats`: MaxEnergy, the start, and the regeneration per Recruit inside; with no
-    // Recruits inside, the Shrine does not regenerate energy.
+    // `> Energy` and `> Placeholder stats`.
     energy: Some(EnergyDef {
         max: 200.0,
         start: 0.0,

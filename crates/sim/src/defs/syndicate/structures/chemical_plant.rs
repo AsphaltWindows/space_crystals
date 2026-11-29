@@ -4,11 +4,9 @@ use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/chemical_plant.md`: the Syndicate tech building enabling the Syndicate's explosives
-/// and propulsion technologies, an underground expansion that is only a prerequisite (it has no commands): the
-/// prerequisite of the Grenadier and the Vehicle Assembly, each naming it in its `requires`. Hidden from the other
-/// players while owned, walked over, and destroyed as any structure. A Tunnel builds it in its Tunnel Area
-/// ([`CHEMICAL_PLANT_EXPANSION`]); it counts as a prerequisite once complete (`crate::tech`).
+/// `factions/syndicate/structures/chemical_plant.md`: only a prerequisite, of the Grenadier and the Vehicle Assembly,
+/// each naming it in its `requires`. A Tunnel builds it in its Tunnel Area ([`CHEMICAL_PLANT_EXPANSION`]); it counts as
+/// a prerequisite once complete (`crate::tech`).
 pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
     kind: ObjectKind::ChemicalPlant,
     name: "Chemical Plant",
@@ -26,8 +24,7 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
     // PointArmor 6, FullArmor 24: underground expansion armour (`factions/syndicate/structures/README.md > Tunnel
     // Expansions > High armor underground`).
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles;
-    // the flatness rule doesn't apply to them.
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.

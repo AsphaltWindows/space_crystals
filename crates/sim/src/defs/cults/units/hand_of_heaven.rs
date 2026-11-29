@@ -8,20 +8,13 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/cults/units/hand_of_heaven.md`: the Cults' long-range, mobile, semi-ballistic missile platform, built at
-/// the Chop Shop, a shoot-and-scoot unit. It drives by the tread law of SpeedTurnRadiusMovement (`crate::movement`),
-/// and its launcher turns within its arc at its rate (`crate::combat::turret`). The Chop Shop builds it of three
-/// Recruits (`crate::defs::cults::structures::chop_shop`). Its hull aims it: to aim at most targets the vehicle must
-/// stop and turn its hull to face them, as its turret and its TrackedVehicle base say
-/// (`crate::combat::turret::aims_by_hull`): a target in range but outside the launcher's arc stops it, and phase 5d
-/// spins its hull toward the target at its SpinRate until the target is inside the arc, then it aims and fires
-/// (`crate::orders::engage`, `crate::movement`); on Hold its base engages nothing, and its launcher keeps to its arc
-/// (`systems/controls/command_behaviors.md > HoldingPosition` 2). Its base is free all through its attack sequence, as
-/// every turret unit's is (`crate::combat::base_is_free`), so a Move drives it off as soon as its missile is away,
-/// during its Cooldown and Reload. Its missile is a DoublyDisjointed area attack, as the Grenadier's grenade is
-/// (`crate::combat::projectiles`, `crate::combat::area`): the missile has no homing, it flies to where the target was
-/// at the end of Aiming, so targets can dodge; it can also be fired at the ground. It can't be shot down in flight,
-/// which needs no code: no attack targets a projectile. Its numbers are the design's "Placeholder stats".
+/// `factions/cults/units/hand_of_heaven.md`: built at the Chop Shop (`crate::defs::cults::structures::chop_shop`). It
+/// aims by its hull (`crate::combat::turret::aims_by_hull`): a target outside the launcher's arc stops it, and phase 5d
+/// spins its hull toward the target until it is inside the arc (`crate::orders::engage`, `crate::movement`). Its base
+/// is free all through its attack sequence, as every turret unit's is (`crate::combat::base_is_free`). Its missile is
+/// an area attack, as the Grenadier's grenade is (`crate::combat::projectiles`, `crate::combat::area`); no attack
+/// targets a projectile, so nothing shoots it down. On Hold its launcher keeps to its arc
+/// (`systems/controls/command_behaviors.md > HoldingPosition` 2).
 pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     kind: ObjectKind::HandOfHeaven,
     name: "Hand of Heaven",
@@ -34,7 +27,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,     // Groupable true
-    sight_range: 7.0,    // SightRange 7 grid units (it needs spotters for its full range)
+    sight_range: 7.0,
     max_hp: Some(200.0), // MaxHP 200
     armor: Armor {
         point: 2.0, // PointArmor 2
@@ -52,15 +45,12 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             reverse_max_speed: 2.5,
         },
         rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a TurnAngle of 20° total, so the launcher barely turns, and to aim at most targets the vehicle must
-        // stop and turn its hull to face them.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 4.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: **DoublyDisjointed** (user, 2026-11-27: **no homing**). CanTargetGround: true (derived,
-            // `crate::combat::can_target_ground`).
+            // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
             target_domain: TargetDomain::Ground, // TargetDomain: **Ground** only (user, 2026-11-27)
             // TargetType: area damage (AoE), with an AoERadius of 96 su (1.5 GU).
@@ -72,11 +62,11 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             damage: 600.0,
             range: 14.0,                 // Range **14 grid units**
             min_range: 4.0,              // MinRange **4 grid units**
-            projectile_speed: Some(8.0), // ProjectileSpeed **8 su/frame** (a full-range shot flies about 7 s)
+            projectile_speed: Some(8.0),
             aim_ticks: 48,               // AimDuration **48** frames (3 s)
             firing_ticks: 2,             // FiringDuration 2
             cooldown_ticks: 4,           // CooldownDuration **4**
-            reload_ticks: 96,            // ReloadDuration **96** (6 s): one missile per 150 frames, about 9.4 s
+            reload_ticks: 96,
             surge: None,
         }),
         // `> Produced at - Chop Shop`: its 3 Recruits are its Unit Control cost.
@@ -96,11 +86,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::timings;
 
-    /// A 64×40 TrackedVehicle, MaxHP 200, PointArmor 2, FullArmor 2, SightRange 7, Groupable; SpeedTurnRadiusMovement
-    /// up to 5 su a frame on treads 30 su apart, backing up at 2.5, spinning 1/3 radian (about 19°) a frame; a launcher
-    /// that turns 20° in all, 4° a frame; a DoublyDisjointed missile, so it can target the ground, ground only, 600
-    /// damage over a circle of 1.5 grid units, from 4 to 14 grid units, at 8 su a frame, one every 150 frames (Aim 48,
-    /// Fire 2, Cooldown 4, Reload 96); it never deploys; Unit Control 3, the Recruits it is made of.
     #[test]
     fn the_hand_of_heaven_follows_the_design() {
         let def = ObjectKind::HandOfHeaven.def();

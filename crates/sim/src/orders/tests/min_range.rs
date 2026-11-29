@@ -106,8 +106,8 @@ fn a_mobile_unit_backs_off_from_a_target_inside_its_min_range_then_fires() {
 }
 
 /// The back-off is a walk to a point. When its target leaves the game, the removal path ends the order, and the walk
-/// ends at the unit's next turn in 5a (`orders::engage::idle`): the behavior completes, and the unit stops where it
-/// is (`systems/controls/command_behaviors.md > MovingToObject > Completion`). It doesn't walk on to the end of its
+/// ends at the unit's next turn in 5a (`orders::engage::idle`): the behavior completes, and the unit stops
+/// (`systems/controls/command_behaviors.md > MovingToObject > Completion`). It doesn't walk on to the end of its
 /// back-off without an order, as a walk to a last seen position once did (`behaviours_soak`'s seed 17; that walk is
 /// removed, and so is the stop it gave in `sim/removal.rs::forget`).
 #[test]

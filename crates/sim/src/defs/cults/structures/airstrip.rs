@@ -7,11 +7,8 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/airstrip.md`: a Tier 3 major building of the Tech/Weaponry branch, a makeshift runway
-/// where Recruits are turned into aircraft. Its numbers, its site and its pool, and its production: the Sparrow,
-/// trained of a pooled Recruit as at the Armory, which takes off from the Airstrip along its runway
-/// (`ExitRule::Runway`). Its numbers are the design's "Placeholder stats". The Pilgrim, an Advanced aircraft
-/// (`factions/cults/structures/airstrip.md > Production`), is the second recipe; the airship/zeppelin is not here.
+/// `factions/cults/structures/airstrip.md`: its numbers, site and pool, and its production, the Sparrow and the
+/// Pilgrim, which take off along its runway (`ExitRule::Runway`).
 pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
     kind: ObjectKind::Airstrip,
     name: "Airstrip",
@@ -33,19 +30,14 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
     },
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
-        // SymmetryType ABAC with the short sides B and C: A on top and bottom, B on the right, C on the left.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Production`: it works like the Armory: Recruits enter an internal pool, orders are serial and
-        // queueable and reserve the aircraft's number of Recruits, which are consumed on completion. A finished
-        // aircraft is placed directly on the runway and takes off along it toward C (the exception to
-        // exit-opposite-entrance): over its B end, the end the Recruits walk in at, toward C (`ExitRule::Runway`).
-        // Of the Recruits inside (`sim/producers/pool.rs`), so it recruits nothing; its queue is bounded by its
-        // capacity.
+        // `> Production`: works like the Armory, of the Recruits inside (`sim/producers/pool.rs`). The aircraft takes
+        // off along the runway (`ExitRule::Runway`) instead of out of the opposite side.
         production: Some(ProductionDef {
-            // `> Production`: one Pilgrim on a runway at a time (`systems/mechanics/aircraft_landing.md > Runway`).
+            // `systems/mechanics/aircraft_landing.md > Runway`.
             exits: ExitRule::Runway {
                 from: SideLetter::B,
                 toward: SideLetter::C,
@@ -77,7 +69,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         site: Some(AIRSTRIP_SITE),
-        requires: &[ObjectKind::ChopShop], // TechPrerequisite - player owns at least one Chop Shop
+        requires: &[ObjectKind::ChopShop],
         // EntranceSide B (Recruits walk in); InternalRecruitCapacity counts reserved Recruits, so it bounds the
         // orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only. Its
         // aircraft take off along the runway toward C (`production`). **Placeholder (not in the design: where its

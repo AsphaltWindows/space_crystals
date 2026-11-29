@@ -30,10 +30,9 @@ pub struct ProductionDef {
     /// producer. Optional in files.
     #[serde(default, deserialize_with = "crate::defs::leak::slice")]
     pub augment: &'static [AugmentRecipe],
-    /// The RallyPoint it starts with, so many grid units straight out from the middle of its exit side, where it lies
-    /// once placed (`crate::production::default_rally`): `core/entities.md > Entrance and exit > Exit Doorway` point 7.
-    /// Only a type with one exit side (`ExitRule::Side`) has one (`defs_are_consistent`). `None` for every other
-    /// producer. Optional in files.
+    /// The RallyPoint it starts with, straight out from its exit side's middle (`crate::production::default_rally`;
+    /// `core/entities.md > Entrance and exit > Exit Doorway` point 7). Only a type with one exit side
+    /// (`ExitRule::Side`) has one (`defs_are_consistent`). `None` for every other producer. Optional in files.
     #[serde(default)]
     pub default_rally: Option<u32>,
 }
@@ -93,9 +92,8 @@ pub enum ExitRule {
     /// (`core/entities.md > Exit Doorway`). It stays in the network, or comes out of the parent Tunnel's exit path for
     /// a rally point on the surface. The Hideout's.
     Network,
-    /// One door, the only side its SymmetryType letters so, with its doorway in its middle as [`ExitRule::Side`] has,
-    /// which is the building's entrance too: the Garrison's B (`factions/cults/structures/garrison.md`). Everyone it
-    /// lets out leaves at once, ignoring collision with each other until they are clear of the footprint
+    /// One door, which is the building's entrance too: the Garrison's B (`factions/cults/structures/garrison.md`), its
+    /// doorway in the middle as [`ExitRule::Side`] has. Everyone it lets out leaves at once
     /// (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`; `Sim::step_holding`). Only for a
     /// building that holds units and produces none (`defs_are_consistent`).
     AtOnce(SideLetter),
@@ -135,9 +133,9 @@ pub struct Recipe {
     /// (`StructureDef::requires`), which holds wherever it is built. Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires: &'static [ObjectKind],
-    /// Supplies, on top of the Space Crystals (`factions/gdo/overview.md > Supplies`): paid with the Space Crystals at
-    /// the moment of queueing (the order needs enough of both), and refunded with them on cancel. 0 for none. The GDO's
-    /// units that cost Supplies and aren't in the game yet keep their recipes held (`crate::defs::PLANNED_RECIPES`).
+    /// Supplies on top of the Space Crystals (`factions/gdo/overview.md > Supplies`): paid and refunded with them. 0
+    /// for none. The GDO's units that cost Supplies and aren't in the game yet keep their recipes held
+    /// (`crate::defs::PLANNED_RECIPES`).
     pub supplies: u32,
 }
 

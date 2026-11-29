@@ -7,17 +7,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/gunner.md`: the Cults' heavier-hitting combat infantry, trained from a Recruit at the Armory,
-/// which shares the Militant's physical profile but trades air targeting and attack speed for a longer-range,
-/// harder-hitting ground attack that can miss. The first kind with a MinRange: a target nearer than 2 grid units is too
-/// close to fire at (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
-/// `crate::orders`). The Armory trains it of a Recruit for a player who owns a Gunworks (the Armory's recipe requires
-/// one).
-///
-/// Its attack is TailDisjointed (`crate::combat::phases`): the target's position is locked at the end of Aiming and the
-/// shot lands there at the end of Firing, so a target that moves during the Firing phase is missed, and whatever unit
-/// stands at the spot then is hit instead (any owner). It may attack the ground (`crate::orders::attack_ground`), and
-/// keeps firing there until another order.
+/// `factions/cults/units/gunner.md`: its MinRange is the first in the game
+/// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, `crate::orders`). The Armory's
+/// recipe requires a Gunworks. Its attack is TailDisjointed (`crate::combat::phases`) and may target the ground
+/// (`crate::orders::attack_ground`).
 pub(crate) const GUNNER: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunner,
     name: "Gunner",

@@ -29,8 +29,7 @@ use serde::{Deserialize, Serialize};
 use super::{MirageDef, ObjectKind, Recipe, ShroudDef, SpellDef, SupplyChopperDef};
 use crate::nav::NavClass;
 
-/// `systems/units.md > TurretAttributes`: only on units whose base can carry a turret (`UnitBaseDef::can_have_turret`),
-/// and a unit of such a base may still have none.
+/// `systems/units.md > TurretAttributes`; see `UnitBaseDef::can_have_turret`.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TurretAttrs {
     /// `systems/units.md > TurnAngle`: the full arc, radians, at most a full turn.
@@ -81,9 +80,8 @@ pub struct UnitDef {
     pub turret: Option<TurretAttrs>,
     /// `systems/units.md > AttackAttributes`: `None` for units that can't attack.
     pub attack: Option<AttackAttrs>,
-    /// `factions/gdo/overview.md > Unit Control`, a unit's `UnitControlCost`: GDO units, and the Cults', whose cost is
-    /// the number of Recruits consumed to produce it (`factions/cults/structures/recruitment_hall.md > Unit Control
-    /// Tracking`): 1 for each infantry unit.
+    /// `factions/gdo/overview.md > Unit Control`, a unit's `UnitControlCost`. A Cults unit's cost is the Recruits
+    /// consumed to produce it (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
     pub unit_control_cost: Option<u32>,
     /// `factions/syndicate/tunnels.md`, a unit's `TunnelSpaceCost`: Syndicate units only.
     pub tunnel_space_cost: Option<u32>,
@@ -100,9 +98,8 @@ pub struct UnitDef {
     pub deploy: Option<Recipe>,
     /// `factions/colonists/units/drone.md > Gathering`: `None` for units that gather nothing.
     pub worker: Option<WorkerDef>,
-    /// `factions/cults/augmentation.md > Eligibility`: the four Cults infantry types, Recruit, Militant, Gunner and
-    /// Disciple. `None` for every other type: a unit whose kind changes to one loses its Augmentations
-    /// (`Sim::change_kind`). What they do: `crate::augmentation`.
+    /// `factions/cults/augmentation.md > Eligibility`. `None` for every other type: a unit whose kind changes to one
+    /// loses its Augmentations (`Sim::change_kind`). What they do: `crate::augmentation`.
     #[serde(default)]
     pub augmentable: Option<Augmentable>,
     /// What it repairs (`crate::repair`): the Recruit and the Field Engineer their owner's buildings and vehicles, the
@@ -116,9 +113,7 @@ pub struct UnitDef {
     /// that casts none. Optional in files: none.
     #[serde(default, deserialize_with = "super::leak::slice")]
     pub spells: &'static [SpellDef],
-    /// `systems/units.md > Air Collision > SeparationRadius`: the distance at which air-to-air repulsion activates, per
-    /// unit type, circular, space units (`movement::air`). Only air units have one; `None` for every other type.
-    /// Optional in files: none.
+    /// `systems/units.md > Air Collision > SeparationRadius` (`movement::air`). `None` for every other type.
     #[serde(default)]
     pub separation_radius: Option<f32>,
     /// Its Target Lock (`factions/gdo/units/rocketman.md > Target Lock`, `combat::target_lock`): the
@@ -152,15 +147,12 @@ pub struct UnitDef {
     /// on Supply Towers and Supply Delivery Stations. `None` for every other type.
     pub supply_chopper: Option<SupplyChopperDef>,
     /// Its own Domain, in place of its base's (read through [`UnitDef::domain()`]): the Subterranean Transport's
-    /// above-ground type, a DrillUnit (`systems/units.md > DrillUnit`) that drives out of the Tunnel in its
-    /// above-ground mode, behaving as a tracked vehicle (`factions/syndicate/units/subterranean_transport.md >
-    /// Above-ground mode`): Ground. `None` for every other type, the Transport's burrowed one among them, which has its
-    /// base's.
+    /// above-ground type (`systems/units.md > DrillUnit`; `factions/syndicate/units/subterranean_transport.md >
+    /// Above-ground mode`). `None` for every other type, the burrowed one among them.
     pub domain: Option<Domain>,
     /// Whether its moves crush, in place of its base's `UnitBaseDef::crushes` (read through [`UnitDef::crushes()`]):
-    /// the Transport's above-ground type, which crushes enemy Light Infantry like any tracked vehicle
-    /// (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`); underground it crushes nothing, its
-    /// burrowed type its base's. `None` for every other type.
+    /// the Transport's above-ground type (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`).
+    /// `None` for every other type.
     pub crushes: Option<bool>,
     /// Whether it yields, in place of its base's `UnitBaseDef::yields` (read through [`UnitDef::yields()`]): the
     /// Transport's above-ground type stands as a TrackedVehicle does: it doesn't yield and doesn't take the idle
@@ -277,12 +269,11 @@ pub enum CarrierArchetype {
     /// its Unload All is targeted (`OrderKind::UnloadAllAt`). `load`: whether it takes the Load input
     /// (`OrderKind::Load`).
     Landing { load: bool },
-    /// `systems/mechanics/carrying.md > Docked carrier`: an aircraft that loads and unloads only while it is docked:
-    /// down, by its own landing rules, on a structure of its owner's of a kind `on` lists (`carry::docked`). The gate
-    /// refuses an Enter onto it, and its Unload All, while it isn't (`Reject::NotDocked`), and a unit on its way to it
-    /// stops once it isn't (`Sim::board`). Its Unload All is untargeted (`OrderKind::UnloadAll`), and the one order
-    /// that doesn't take it off (`landing::take_off`): everyone comes out along the structure's side `side`
-    /// (`carry::side_spots`).
+    /// `systems/mechanics/carrying.md > Docked carrier`: loads and unloads only while docked, down on a structure of
+    /// its owner's of a kind `on` lists (`carry::docked`). The gate refuses an Enter onto it, and its Unload All, while
+    /// it isn't (`Reject::NotDocked`), and a unit on its way to it stops once it isn't (`Sim::board`). Its Unload All
+    /// is untargeted (`OrderKind::UnloadAll`), and the one order that doesn't take it off (`landing::take_off`):
+    /// everyone comes out along the structure's side `side` (`carry::side_spots`).
     Docked {
         #[serde(deserialize_with = "super::leak::slice")]
         on: &'static [ObjectKind],
@@ -392,10 +383,8 @@ pub struct VehicleDeploy {
 /// `factions/cults/augmentation.md > Increments`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Augmentable {
-    /// Whether the unit is unarmed: infantry whose attack is an unarmed melee attack, currently only the Recruit. It
-    /// gets the whole of each increment. The others are armed: they receive only the MaxHP part of Constitution
-    /// increments and only the movement-speed part of Metabolism increments (the Militant and the Gunner; the Disciple,
-    /// which has no weapon, counts as armed for Augmentation: `factions/cults/units/disciple.md > AttackAttributes`).
+    /// Whether the unit is unarmed: currently only the Recruit. The Disciple, which has no weapon, counts as armed for
+    /// Augmentation (`factions/cults/units/disciple.md > AttackAttributes`).
     pub unarmed: bool,
 }
 

@@ -5,11 +5,9 @@ use crate::defs::structures::{ChamberDef, ExpansionDef, StructureDef, SymmetryTy
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/null_chamber.md`: a shielded dome that works like a Faraday cage against imprinting,
-/// an underground expansion behind a Hideout. A Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its ExpandMenu
-/// entry its kind), and while its owner has one, the manned units in their network take their turns in it and leave
-/// buffed ([`NULL_CHAMBER_SERVICE`], `network::services`). It has no commands. Its numbers are the design's
-/// "Placeholder stats".
+/// `factions/syndicate/structures/null_chamber.md`: a Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its
+/// ExpandMenu entry its kind), and the manned units in its owner's network take their turns in it
+/// ([`NULL_CHAMBER_SERVICE`], `network::services`). It has no commands.
 pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     kind: ObjectKind::NullChamber,
     name: "Null Chamber",
@@ -24,8 +22,8 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
-    armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
+    armor: Armor { point: 6.0, full: 24.0 },
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -34,7 +32,6 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
         power: 0,
         underground: true, // Entity Type - Structure Type (Underground)
         expansion: Some(NULL_CHAMBER_EXPANSION),
-        // TechPrerequisite - player owns at least one Hideout (anywhere in the Tunnel Network)
         requires: &[ObjectKind::Hideout],
         chamber: Some(NULL_CHAMBER_SERVICE),
         ..StructureDef::NONE
@@ -55,8 +52,8 @@ pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
 /// The Null Chamber's service of the network (`StructureDef::chamber`, `network::services`): `> Placeholder stats`, the
 /// exit buff and the throughput. The buff's Detection isn't built (`network::services`).
 const NULL_CHAMBER_SERVICE: ChamberDef = ChamberDef {
-    slots: 4,       // each Null Chamber buffs 4 units at a time
-    turn: 2.0,      // each buff taking 2 s inside before the unit can leave buffed
+    slots: 4,
+    turn: 2.0,
     duration: 20.0, // duration 20 s
     sight: 2.0,     // +2 grid units SightRange
     reduction: 0.2, // 20% damage-taken reduction

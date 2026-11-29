@@ -92,7 +92,6 @@ mod tests {
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
         // Silhouette - 36x36 space units (square)
         assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
-        // MaxHP - 20, MaxShields - 10, PointArmor - 0, FullArmor - 0, SightRange - 5 grid units
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(20.0), Some(10.0), Armor { point: 0.0, full: 0.0 }, 5.0)
@@ -105,8 +104,6 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::HoverVehicle, Some(1))
         );
-        // UnitBaseAttributes[HoverVehicle]: TurnRate 45 degrees/frame, ForwardAcceleration 0.9 space units/frame²,
-        // OmniDirectionalAcceleration 0.3 space units/frame², DragRatio 0.15 per frame.
         assert_eq!(
             unit.movement,
             MovementAttrs::Drag {
@@ -117,7 +114,6 @@ mod tests {
             }
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        // MaxSpeed equilibrium = (0.9 + 0.3) / 0.15 = 8 space units/frame: exactly, in f32 too.
         assert_eq!(unit.movement.max_speed(), 8.0);
         assert_eq!(unit.movement.turn_rate(), Some(PI / 4.0));
         // TurretAttributes - None, AttackAttributes - None (unarmed)

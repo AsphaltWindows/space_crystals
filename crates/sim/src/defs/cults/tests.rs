@@ -25,12 +25,8 @@ pub(super) fn timings(attack: &AttackAttrs) -> ((u32, u32, u32, u32), u32) {
     (t, t.0 + t.1 + t.2 + t.3)
 }
 
-/// The body the Cults' three infantry units share, as each of their stat blocks gives it
-/// (`factions/cults/units/recruit.md`, `factions/cults/units/militant.md`, `factions/cults/units/gunner.md`): a
-/// LightInfantry unit, 24×24 space units, MaxHP 40, PointArmor 0, FullArmor 0, SightRange 5, Destructible and
-/// Groupable, no turret, TurnRate 180 degrees a frame with infinite acceleration and deceleration, MaxSpeed 4,
-/// RuggedTerrainDefenseBonus 50%; a Unit Control cost of 1, and none of the other factions' costs nor abilities. Its
-/// AttackAttributes.
+/// The body the Cults' three infantry units share (`factions/cults/units/recruit.md`,
+/// `factions/cults/units/militant.md`, `factions/cults/units/gunner.md`); returns its AttackAttributes.
 pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     let def = kind.def();
     assert_eq!(

@@ -14,20 +14,18 @@ use crate::object::Object;
 use crate::shroud::{self, Member};
 use crate::{aircraft, combat, conversion, riot_shield, tether};
 
-/// Phase 5a (`docs/movement.md > 4`): for every unit before `first_new`, in id order, complete the current order
-/// if its behaviour is done, start queued orders until one is still running, and run that behaviour, or the idle
-/// one, for the tick; then its turret's behaviour, if it has a turret (`turret`). The behaviours write the
-/// unit's goal (`Mover::goal`), the target its attack engages (`AttackState::target`) and its turret's LockedTarget,
-/// and read `Mover::status`, which phase 5d set last tick. Everything they read of other objects comes from one
-/// snapshot, `world`, taken from `objects` just before: the positions the last tick left and the vision of its phase
-/// 5f. Returns the units that channel Shroud as the phase leaves them, in id order, for their clouds
+/// Phase 5a (`docs/movement.md > 4`): for every unit before `first_new`, in id order, complete the current order if its
+/// behaviour is done, start queued orders until one is still running, and run that behaviour, or the idle one, for the
+/// tick; then its turret's behaviour, if it has a turret (`turret`). The behaviours write the unit's goal
+/// (`Mover::goal`), the target its attack engages (`AttackState::target`) and its turret's LockedTarget, and read
+/// `Mover::status`, which phase 5d set last tick. Everything they read of other objects comes from one snapshot,
+/// `world`, taken from `objects` just before: the positions the last tick left and the vision of its phase 5f. Returns
+/// the units that channel Shroud as the phase leaves them, in id order, for their clouds
 /// (`crate::shroud::Clouds::update`).
 ///
-/// An illusion mirrors its parent's channel (`crate::mirage`): when the parent Disciple starts channelling
-/// Shroud, its illusions play the same channelling animation, the parent, made before it, having had its turn:
-/// a channel that started in this phase gives the illusion a Shroud order of its own, in place of its orders (an
-/// illusion that is moving or busy when the parent starts channelling stops and plays the animation too), which ends
-/// when its parent channels no more (`super::shroud`). Placeholder (not in the design): an illusion made in the tick its
+/// An illusion mirrors its parent's channel (`crate::mirage`): a channel that started in this phase gives the illusion
+/// a Shroud order of its own, in place of its orders, which ends when its parent channels no more (`super::shroud`),
+/// the parent, made before it, having had its turn. Placeholder (not in the design): an illusion made in the tick its
 /// parent starts channelling, which has no turn in it, doesn't mirror that channel.
 pub(crate) fn update(
     objects: &mut BTreeMap<ObjectId, Object>,
@@ -154,18 +152,11 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
     // any order lifts it off, in 16 frames:`crate::landing::take_off`): it is an air target from here on, and
     // the order runs from here too, its rise holding it still meanwhile (`Mover::rise`).
     unit.take_off(order.kind);
-    // `systems/controls/command_behaviors.md > AttackingObject`: the attack engages the order's target; every other
-    // order disengages it (interrupting an attack being aimed, `systems/combat.md > Aiming`) and whatever the unit had
-    // acquired by itself.
-    // An Attack Ground engages its location instead (`systems/controls/command_behaviors.md >
-    // AttackingLocation`).
-    // A Stop also clears the turret's LockedTarget (`systems/controls/command_behaviors.md >
-    // StoppingBehavior` 2: the lock is cleared and the turret falls back to autonomous scanning;
-    // `systems/controls/commands.md > TurretCommandState > When a lock ends`:
-    // Stop clears the lock, and the turret then scans, and may pick the same enemy again, in this very tick,
-    // the unit idle by then: `update`'s `turret::run`); every other order leaves it as it is
-    // (`systems/controls/commands.md > TurretCommandState`: a base behavior that specifies no target leaves the
-    // turret's previous TurretCommandState; commands that set no target leave the lock alone).
+    // `systems/controls/command_behaviors.md > AttackingObject`, `> AttackingLocation`, `> StoppingBehavior` 2;
+    // `systems/controls/commands.md > TurretCommandState`, `> When a lock ends`. The attack engages the order's target
+    // and an Attack Ground its location; every other order disengages it, and whatever the unit had acquired by itself.
+    // A Stop also clears the turret's LockedTarget, and the turret then scans in this very tick (`update`'s
+    // `turret::run`), the unit idle by then; every other order leaves it as it is.
     match order.kind {
         OrderKind::AttackGround(at) => unit.engage_ground(at),
         OrderKind::Attack(id) => unit.engage(Some(id)),
@@ -175,9 +166,8 @@ pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour 
         }
         _ => unit.engage(None),
     }
-    // `factions/gdo/units/rocketman.md > Target Lock`: the lock (or the locking in progress) breaks when
-    // the Rocketman is given any order: every order's start ends a Target Lock under way, and a Target Lock's
-    // begins its own (`target_lock`).
+    // `factions/gdo/units/rocketman.md > Target Lock`: every order's start ends a Target Lock under way, and a Target
+    // Lock's begins its own (`target_lock`).
     match order.kind {
         OrderKind::TargetLock(target) => target_lock::start(unit, target),
         _ => unit.end_target_lock(),

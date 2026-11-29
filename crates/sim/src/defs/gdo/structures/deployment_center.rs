@@ -29,8 +29,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
         build_radius_extension: 12,   // BuildRadiusExtension - 12 grid units
         power: 30,                    // Power - +30
-        // `factions/gdo/structures/README.md > GDOBuildArea`: seeded by each Deployment Center's and each Outpost's
-        // BuildRadiusExtension.
+        // `factions/gdo/structures/README.md > GDOBuildArea`.
         seeds_build_area: true,
         // Constructs: the buildings in the game, each with its cost and time, in the design's order, each behind its
         // own TechPrerequisite (`StructureDef::requires`) where it has one.
@@ -72,13 +71,11 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 supplies: 0,
             },
             factory::RECIPE,
-            // Radar Station: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             radar_station::RECIPE,
             advanced_mechanics::RECIPE,
             airfield::RECIPE,
             propulsion_labs::RECIPE,
             industrial_powerplant::RECIPE,
-            // Defense System: 150 Space Crystals, 320 frames (20 seconds) (placeholder).
             defense_system::RECIPE,
         ],
         requires: &[], // No TechPrerequisite: none declared

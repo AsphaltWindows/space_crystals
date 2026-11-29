@@ -9,12 +9,10 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/syndicate/units/prism.md`: the Syndicate's satellite, an unmanned orbital unit whose function, for now, is
-/// only laser relay, very slow by default. It drifts by its DragMovement as any HoverCraft flies, and has no attack of
-/// its own (an armed Prism attacks with its relaying Batteries' surges). The Aerospace Assembly trains it behind an
-/// Orbital Command; it launches out of a Tier 3 Tunnel's air exit door and unfolds
-/// (`factions/syndicate/units/prism.md > Launch`), has its thrust charges (`crate::thrust`) and never goes back into
-/// the network (`factions/syndicate/units/prism.md > One way only`). Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/units/prism.md`: it drifts by its DragMovement as any HoverCraft flies, and has no attack of its
+/// own (an armed Prism attacks with its relaying Batteries' surges). The Aerospace Assembly trains it behind an Orbital
+/// Command; it launches out of a Tier 3 Tunnel's air exit door (`> Launch`), has its thrust charges (`crate::thrust`)
+/// and never goes back into the network (`> One way only`).
 pub(crate) const PRISM: ObjectDef = ObjectDef {
     kind: ObjectKind::Prism,
     name: "Prism",
@@ -37,8 +35,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         // UnitBase - HoverCraft (Air domain; `factions/syndicate/structures/aerospace_assembly.md`)
         base: UnitBase::HoverCraft,
-        // A very slow drift (DragMovement, designer placeholder). The thrust charges below are separate bursts, not
-        // part of this.
+        // DragMovement, a designer placeholder. The thrust charges below are separate bursts.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.05,
             omni_directional_acceleration: 0.05,
@@ -75,9 +72,7 @@ pub(crate) const PRISM_THRUST: ThrustDef = ThrustDef {
 };
 
 /// The Prism's relay (`crate::relay`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`),
-/// with its `> Placeholder stats`. Armed, it targets enemies in its own range at will, ground or air, and attacks at
-/// roughly the Batteries' own attack frequency: their surge interval and its split, its surges theirs
-/// (`crate::relay::Feed`). Its beam is theirs, reflected: FullyConnected, which cannot miss.
+/// with its `> Placeholder stats`. Its surges are the Batteries' (`crate::relay::Feed`).
 pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
     link_range: 8.0,
     attack: AttackAttrs {

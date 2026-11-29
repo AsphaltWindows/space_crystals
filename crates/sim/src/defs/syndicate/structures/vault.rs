@@ -4,11 +4,9 @@ use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType, VaultDef
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/vault.md`: the Syndicate's equipment storage warehouse for re-arming Syndicate
-/// forces, an underground expansion, the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's. A Tier
-/// 1 Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the units in
-/// its owner's network, two units at a time ([`VAULT_SERVICE`], `network::services`): a Vault re-arms and recharges
-/// units anywhere in the Tunnel Network. Its numbers are the design's "Placeholder stats".
+/// `factions/syndicate/structures/vault.md`: the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's.
+/// A Tier 1 Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the
+/// units in its owner's network ([`VAULT_SERVICE`], `network::services`).
 pub(crate) const VAULT: ObjectDef = ObjectDef {
     kind: ObjectKind::Vault,
     name: "Vault",
@@ -23,8 +21,8 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),                     // MaxHP 400
-    armor: Armor { point: 6.0, full: 24.0 }, // PointArmor 6, FullArmor 24 (underground expansion, n = 6)
-    // `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area) may be placed on sloped tiles.
+    armor: Armor { point: 6.0, full: 24.0 },
+    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -33,7 +31,6 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
         power: 0,
         underground: true, // Entity Type - Structure Type (Underground)
         expansion: Some(VAULT_EXPANSION),
-        // TechPrerequisite - player owns at least one Hideout (anywhere in the Tunnel Network)
         requires: &[ObjectKind::Hideout],
         vault: Some(VAULT_SERVICE),
         ..StructureDef::NONE

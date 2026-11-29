@@ -62,12 +62,8 @@ fn first_lock(attrs: TurretAttrs, enemies: &[Enemy]) -> Option<u32> {
     locked(&t, UNIT).map(|id| id.0)
 }
 
-/// Plan U1's acceptance: the scan's order (`systems/controls/behaviors.md > TurretAutonomousScanning > Target
-/// Selection Priority`), its design's example among them: an enemy at max range straight ahead and an adjacent
-/// enemy 5° to the side are in the same step, so the adjacent one is chosen. Threatening targets first (a
-/// Peacekeeper's attack targets the ground, the turret unit's domain; a Drone has none), then the least rotation in
-/// 45° steps, a step up to its upper bound, then the closest, then the lowest id; only within Range (turret remains
-/// inactive) and within the arc (Algorithm 1: within Range and within TurnAngle arc). The test gun reaches 192 su.
+/// Plan U1's acceptance: the scan's order (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection
+/// Priority`). The adjacent enemy 5° to the side beats one at max range straight ahead. The test gun reaches 192 su.
 #[test]
 fn a_turret_s_scan_takes_the_threatening_then_the_least_rotation_then_the_closest() {
     let (drone, peacekeeper) = (ObjectKind::Drone, ObjectKind::Peacekeeper);
@@ -136,10 +132,10 @@ fn a_turret_s_scan_takes_the_threatening_then_the_least_rotation_then_the_closes
     }
 }
 
-/// `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2: the least turret
-/// rotation from the turret's current facing, not the base's. A 360° turret holding position locks a Drone due
-/// south and turns to it; two more come, one straight ahead of the base (nearer) and one 10° from the turret (far).
-/// Once the first is gone, the turret takes the one 10° from it: from the base's facing, the other would need less.
+/// `systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2. A 360° turret holding
+/// position locks a Drone due south and turns to it; two more come, one straight ahead of the base (nearer) and one 10°
+/// from the turret (far). Once the first is gone, the turret takes the one 10° from it: from the base's facing, the
+/// other would need less.
 #[test]
 fn a_turret_s_scan_measures_the_rotation_from_the_turret() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -159,11 +155,8 @@ fn a_turret_s_scan_measures_the_rotation_from_the_turret() {
     assert!(gap(&t, UNIT, ahead) < gap(&t, UNIT, beside));
 }
 
-/// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`: the
-/// turret's scan skips enemies inside the weapon's MinRange and picks one it can hit; with none, it does nothing
-/// (`combat::inside_min_range`, through `combat::within_range`). With a MinRange of 1.5 grid units, a turret holding
-/// position locks the enemy beyond it, which needs more rotation and is farther, never the one inside it; once that
-/// one is gone, it locks nothing and fires no more.
+/// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange` (`combat::inside_min_range`, through
+/// `combat::within_range`).
 #[test]
 fn a_turret_s_scan_skips_the_enemies_inside_its_min_range() {
     let gun = AttackAttrs { min_range: 1.5, ..GUN };
@@ -202,14 +195,10 @@ fn a_and_b() -> (TestSim, ObjectId, ObjectId) {
     (field(32, at, &enemies), ObjectId(2), ObjectId(3))
 }
 
-/// Plan U1's acceptance, the retention rule (`systems/controls/commands.md > TurretCommandState`): When the base
-/// behavior does not specify a target, the turret retains its previous TurretCommandState. If the turret has no
-/// assigned target, it falls back to autonomous target scanning. The turret, locked on A by an Attack
-/// (`systems/controls/command_behaviors.md > AttackingObject` 3), keeps A through a Move that specifies no target,
-/// though its scan would take B (as it does holding position, unlocked), and fires at A all the while A is within its
-/// reach. Once A is out of range, it lets go and falls back to its scan, which takes B
-/// (`systems/controls/commands.md > TurretCommandState > When a lock ends`): when neither holds, the turret
-/// drops the lock and scans for a new target in the same tick. The unit drives on all the while.
+/// Plan U1's acceptance, the retention rule (`systems/controls/commands.md > TurretCommandState > When a lock ends`;
+/// `systems/controls/command_behaviors.md > AttackingObject` 3). The turret, locked on A by an Attack, keeps A through
+/// a Move, though its scan would take B (as it does holding position, unlocked), and fires at A while A is within its
+/// reach. Once A is out of range, it lets go and its scan takes B. The unit drives on all the while.
 #[test]
 fn a_turret_keeps_its_target_through_an_order_without_one_and_then_scans() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -316,10 +305,8 @@ fn an_attack_locks_the_turret_on_its_target() {
     assert_eq!(locked(&t, UNIT), Some(south));
 }
 
-/// `systems/controls/command_behaviors.md > HoldingPosition` 2: for turret units the TurretCommandState is unchanged,
-/// and the turret keeps scanning and engaging targets within range and arc. Holding position, the unit's
-/// turret fires at an enemy 60° off, in range, and leaves one beyond its range alone; the base engages nothing and
-/// neither moves nor turns.
+/// `systems/controls/command_behaviors.md > HoldingPosition` 2. Holding position, the unit's turret fires at an enemy
+/// 60° off, in range, and leaves one beyond its range alone; the base engages nothing and neither moves nor turns.
 #[test]
 fn a_turret_holding_position_scans_and_fires_while_its_base_stands() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);

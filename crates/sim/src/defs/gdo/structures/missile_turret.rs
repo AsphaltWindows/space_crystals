@@ -31,8 +31,8 @@ pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
         build_radius_extension: 0,    // BuildRadiusExtension 0
         power: -10,                   // Power −10
         requires: &[],                // TechPrerequisite - None
-        // Targeting as the Laser Turret's (BaseAutoTargeting, closest, keeps its target): a structure's own pick
-        // (`crate::combat::structures`). No pop-up: it stands raised, firing from its first tick.
+        // The targeting is a structure's own pick (`crate::combat::structures`), as the Laser Turret's. No pop-up: it
+        // fires from its first tick.
         attack: Some(MISSILE_TURRET_ATTACK),
         ..StructureDef::NONE
     }),

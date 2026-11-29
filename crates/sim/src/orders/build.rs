@@ -1,8 +1,7 @@
-//! A worker's walk to the site of what it builds (`core/entities.md > Placement Validation > Worker-Built Structures`:
-//! one walk and one arrival for every worker build): a Drone's Deploy (`crate::deploy`): the Drone walks to the centre
-//! of the Beacon's footprint and starts deploying when it gets there, and a Build order (`OrderKind::Build`: an Agent's
-//! Tunnel, `crate::construction::site`). The walk is a move to the footprint's centre; the behaviour only decides when
-//! it is over, and never completes the order itself: the step right after phase 5a does (`Sim::step_deployments`), by
+//! A worker's walk to the site of what it builds (`core/entities.md > Placement Validation > Worker-Built Structures`):
+//! a Drone's Deploy (`crate::deploy`) and a Build order (`OrderKind::Build`: an Agent's Tunnel,
+//! `crate::construction::site`). The walk is a move to the footprint's centre; the behaviour only decides when it is
+//! over, and never completes the order itself: the step right after phase 5a does (`Sim::step_deployments`), by
 //! starting the deployment or the site, or by failing the order, with the events and the changes of the game that a
 //! behaviour may not make.
 //!
@@ -76,10 +75,8 @@ pub fn footprint(kind: ObjectKind, origin: TilePos, orientation: BuildingOrienta
 }
 
 /// A worker-build order to `site` starts (`orders::start`): `unit` heads for the footprint's centre. A worker that
-/// shares builds (`WorkerDef::shares_builds`, the Recruit) stands instead, until the spots' step right
-/// after this phase gives it its own spot beside the footprint and sends it there (`crate::spot_work`:
-/// each builder walks to its own spot, so a group doesn't converge on one point;
-/// the part of the footprint closest to it, or the nearest free part along the wall).
+/// shares builds (`WorkerDef::shares_builds`, the Recruit) stands instead, until the spots' step right after this phase
+/// gives it its own spot and sends it there (`crate::spot_work`).
 pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
     if !shares_builds(unit.kind) {
         unit.mover.go_to(MoveGoal::Point(site.center()), None, tick);
@@ -87,18 +84,15 @@ pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
     SiteWalk::default()
 }
 
-/// One tick of the walk to `site`. It is over once the move ended, whatever its outcome: at the centre, at the
-/// reachable point nearest to it, or stopped within 3 grid units of it behind units that won't move
-/// (`MoveStatus::Arrived`), or given up (`Failed`); the arrival then sees whether the worker overlaps the footprint
-/// ([`on_site`]). It is also over when the worker, still on its way, is stopped by a blocker on the way while already
-/// overlapping the footprint: it found no way forward for `Movement::jammed_ticks` in a row, the
-/// movement's own notion of a unit at a standstill (`docs/movement.md > 6.3`), or it began the contact step
-/// round a unit in its way (`Mover::step_aside`), which would take it a whole width off the
-/// footprint. Never complete (module docs).
+/// One tick of the walk to `site`. It is over once the move ended, whatever its outcome (`MoveStatus::Arrived` includes
+/// stopping within 3 grid units of the centre behind units that won't move; `Failed`); the arrival then sees whether
+/// the worker overlaps the footprint ([`on_site`]). It is also over when the worker, stopped by a blocker while already
+/// overlapping the footprint, found no way forward for `Movement::jammed_ticks` in a row (`docs/movement.md > 6.3`), or
+/// began the contact step round a unit in its way (`Mover::step_aside`). Never complete (module docs).
 ///
-/// A worker that shares builds walks to its own spot, and its walk is over while it has one and its move there
-/// has ended, whatever the outcome: the arrivals' step sees whether it stands within reach of the footprint's edge
-/// (`sim/builds/shared.rs`), and the spots' step may send it on again (`crate::spot_work`).
+/// A worker that shares builds walks to its own spot, and its walk is over while it has one and its move there has
+/// ended: the arrivals' step sees whether it stands within reach of the footprint's edge (`sim/builds/shared.rs`), and
+/// the spots' step may send it on again (`crate::spot_work`).
 pub(super) fn run(site: &Placement, state: &mut SiteWalk, unit: &mut Unit) -> bool {
     let ended = unit.mover.status != MoveStatus::Moving;
     if shares_builds(unit.kind) {

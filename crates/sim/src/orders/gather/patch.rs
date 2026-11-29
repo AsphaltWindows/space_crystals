@@ -63,9 +63,7 @@ pub(super) fn to_patch(
         state.enter(GatherPhase::Mining { done: 0 });
         return Flow::Stay;
     }
-    // `factions/colonists/units/drone.md > Patch Occupancy`: a Drone arriving at an occupied patch goes to the
-    // nearest unoccupied patch to itself instead (item 1; and item 3: one sent on that finds that patch taken
-    // too starts over from there), and so it does at a patch it can't reach. With none, it waits.
+    // `factions/colonists/units/drone.md > Patch Occupancy`: items 1 and 3. A patch it can't reach counts as occupied.
     if let Some(other) = search(world, claims, unit, def, Some(patch.id)).free {
         go_on(kind, state, (unit.id, unit.owner), other, !def.shares_patches, claims);
         return Flow::Next;
@@ -86,21 +84,19 @@ pub(super) fn wait(
 ) -> Flow {
     let patch = match site(*kind, state, unit, world) {
         Site::Patch(patch) => patch,
-        // Drones already waiting at it look for another patch right away, and so do those at a plate that is gone.
         Site::Gone(_) => return find_another(kind, state, unit, def, world, claims),
         Site::Station(station) => return wait_at_station(state, unit, def, since, station, world, claims),
         Site::Nowhere => return end(state, unit),
     };
-    // It mines it as soon as it frees up; the lowest id of those waiting there. Not one out of
-    // its owner's sight.
+    // The lowest id of those waiting there mines it as it frees up. Not one out of its owner's sight.
     let in_reach = unit.shape().gap(&patch.shape) <= def.crystals.pick_up_reach;
     if in_reach && patch.seen && !taken(world, claims, def, patch.id, unit.id, true) {
         claim(claims, def, patch.id, unit);
         state.enter(GatherPhase::Mining { done: 0 });
         return Flow::Stay;
     }
-    // It re-checks at intervals for a nearby patch that has freed up, and goes there if one has. All of
-    // them in the same ticks (`Gathering::recheck_ticks`); not in the tick it began to wait, when it just looked.
+    // All of them re-check in the same ticks (`Gathering::recheck_ticks`), not in the tick it began to wait, when it
+    // just looked.
     if since == world.tick || !world.tick.is_multiple_of(rules().tuning.gathering.recheck_ticks) {
         return Flow::Stay;
     }
@@ -108,8 +104,7 @@ pub(super) fn wait(
         go_on(kind, state, (unit.id, unit.owner), other, !def.shares_patches, claims);
         return Flow::Next;
     }
-    // Short of a patch it couldn't get to, it tries again, carrying on as soon as the way clears. Not while
-    // its owner's grids say there is no way: nothing but a change to them can open one.
+    // Not while its owner's grids say there is no way: nothing but a change to them can open one.
     if !in_reach && world.reachable(unit, &patch.shape) {
         state.enter(GatherPhase::ToPatch);
         return Flow::Next;
@@ -117,9 +112,8 @@ pub(super) fn wait(
     Flow::Stay
 }
 
-/// Mining, or a pick-up at a station, whose frames the economy phase counts. A patch that is gone for the workers
-/// stops it, and the worker looks round at once (a Drone in the middle of mining it is
-/// interrupted and collects nothing). Stations never go.
+/// Mining, or a pick-up at a station, whose frames the economy phase counts. A patch that is gone for the workers stops
+/// it, and the worker looks round at once. Stations never go.
 pub(super) fn mine(
     kind: &mut OrderKind,
     state: &mut Gather,
@@ -135,10 +129,9 @@ pub(super) fn mine(
     }
 }
 
-/// The worker is where its patch was, and the patch is gone for the workers (module docs: a depleted patch is
-/// treated like an occupied one, so the redirect rule applies). It goes to the nearest free
-/// patch it can reach; with none free, to the nearest patch left, where it will wait (if only occupied
-/// patches remain, the Drone keeps gathering, waiting at one); with none at all, the Gather ends ([`end`]).
+/// The worker is where its patch was, and the patch is gone for the workers (so the redirect rule applies). It goes to
+/// the nearest free patch it can reach; with none free, to the nearest patch left, where it will wait; with none at
+/// all, the Gather ends ([`end`]).
 pub(super) fn find_another(
     kind: &mut OrderKind,
     state: &mut Gather,
@@ -183,8 +176,7 @@ pub(super) fn go_on(
     }
 }
 
-/// (`systems/mechanics/gathering.md > When a Gather ends`): no patch is left within the worker's
-/// search radius. It first delivers any load it carries, then becomes idle (or starts its next queued order).
+/// `systems/mechanics/gathering.md > When a Gather ends`: no patch is left within the worker's search radius.
 pub(super) fn end(state: &mut Gather, unit: &Unit) -> Flow {
     if !loaded(unit) {
         return Flow::Done;

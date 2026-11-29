@@ -1,49 +1,36 @@
-//! Attack Ground — `systems/controls/commands.md > AttackGround`, `systems/controls/command_behaviors.md >
-//! AttackingLocation`: a unit attacks a location as it attacks an object, with
-//! the location for its target. It walks into range and stands, and phase 5e aims at the location and fires
-//! (`combat::phases`).
+//! Attack Ground (`systems/controls/commands.md > AttackGround`, `systems/controls/command_behaviors.md >
+//! AttackingLocation`): a unit attacks a location as it attacks an object, with the location for its target. Phase 5e
+//! aims at the location and fires (`combat::phases`).
 //!
 //! - **Engaged** (`AttackState::location`): from the order's start (`orders::run::start`) for as long as it runs, but
-//!   while the unit backs off from it (below). No one needs to see the location.
-//! - **In range** (`combat::reaches_point`: from the unit's shape to the point, `systems/combat.md > Range
-//!   Measurement`), and for a unit with a turret within its arc
-//!   (`combat::turret::in_arc`): the unit stops, and phase 5e aims and fires. Its turret's LockedTarget
-//!   stays as it was (the turret fires at the location, not a unit): the
-//!   turret aims at the location while the order runs (`combat::turret::step`). A unit that aims with its
-//!   hull as well (`combat::turret::aims_by_hull`: the Hand of Heaven) stops in range wherever the location is
-//!   (`Unit::takes_aim`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`), as for a target object
-//!   (`engage::close_in`). A unit that can't turn in place stops only where the location will be in its arc
-//!   at rest (`engage::rests_in_arc`, as for a target object).
-//! - **Out of range**: MovingToLocation, to the point itself; the walk ends in range, where this behaviour stops it.
-//!   It starts once the attack sequence lets the unit move (`combat::may_move`), as an Attack's approach does. A walk
-//!   that ends out of range gives up, and the order completes (`systems/controls/command_behaviors.md > Failure`).
-//! - **Can't aim from where it stands** (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`):
-//!   as for an explicit Attack (`engage::close_in`), a
-//!   unit in range that can't aim from where it stands (`aim::stuck`), or whose walk ended in range with the location
-//!   out of its arc, moves to a spot from which it can (`aim::spot`, the location its mark, `aim::Mark::point`, with
-//!   no leash; `AttackGround::repositioning`), and fires from there. On its way it stops as soon as it can fire, and
-//!   goes on though its way pass inside MinRange, since the spot lies beyond it. With no spot it does as before: it
-//!   walks on, and gives up as near as it gets; a move to its spot that fails gives the order up.
-//! - **Inside its MinRange** (as for a target object: `systems/controls/command_behaviors.md >
-//!   AttackingObject > Target inside MinRange`): an Attack's own rule, and code (`engage::too_close`). The
-//!   unit backs off straight away from the location to MinRange + 1 grid unit,
-//!   letting go of the location meanwhile, and fires from
-//!   there. One that can't move, or whose back-off ended with the location still inside (cornered, or blocked behind;
-//!   the location never moves), gives the order up with the `Target too close` feedback
+//!   while the unit backs off from it.
+//! - **In range** (`combat::reaches_point`), and for a unit with a turret within its arc (`combat::turret::in_arc`):
+//!   the unit stops, and phase 5e aims and fires. Its turret's LockedTarget stays as it was: the turret aims at the
+//!   location while the order runs (`combat::turret::step`). A unit that aims with its hull as well
+//!   (`combat::turret::aims_by_hull`) stops in range wherever the location is (`Unit::takes_aim`), and asks phase 5d to
+//!   turn its hull toward it (`Unit::aim_hull`), as for a target object (`engage::close_in`). A unit that can't turn in
+//!   place stops only where the location will be in its arc at rest (`engage::rests_in_arc`).
+//! - **Out of range**: MovingToLocation, to the point itself, once the attack sequence lets the unit move
+//!   (`combat::may_move`). A walk that ends out of range gives up, and the order completes
+//!   (`systems/controls/command_behaviors.md > Failure`).
+//! - **Can't aim from where it stands** (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`): as
+//!   for an explicit Attack (`engage::close_in`), the unit moves to a spot from which it can (`aim::spot`, the location
+//!   its mark, `aim::Mark::point`, with no leash; `AttackGround::repositioning`), and fires from there. On its way it
+//!   goes on though its way pass inside MinRange, since the spot lies beyond it. A move to its spot that fails gives
+//!   the order up.
+//! - **Inside its MinRange** (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`): code
+//!   in `engage::too_close`. The unit lets go of the location while it backs off, and one that can't move, or whose
+//!   back-off ended with the location still inside, gives the order up with the `Target too close` feedback
 //!   (`AttackGround::too_close`, then `Sim::step_too_close`'s `SimEvent::LocationTooClose`).
-//! - **It keeps firing**: the order repeats its attack cycle at the location until the player gives another order (or
-//!   Stop), so queued orders after it never start on their own. Its sequences follow one another at the location
-//!   (`combat::phases`), and the order never completes by itself, but by the Failure rules above, or once the unit
-//!   can't attack the location any more: no attack in hand (a Riot Shield up), or a weapon that can't target the
-//!   ground, whose location phase 5e lets go of. A projectile already launched lands whatever becomes of the order
-//!   (`combat::projectiles`). (A Specter's Attack Ground follows its ammo rules,
-//!   `factions/syndicate/units/specter.md`.)
-//! - The point is the one clicked, with no snapping and no group destinations: every unit given
-//!   the order fires at it.
+//! - **It never completes by itself**: queued orders after it never start on their own. It ends by the Failure rules,
+//!   or once the unit can't attack the location any more: no attack in hand (a Riot Shield up), or a weapon that can't
+//!   target the ground, whose location phase 5e lets go of. A projectile already launched lands whatever becomes of
+//!   the order (`combat::projectiles`). A Specter's Attack Ground follows its ammo rules
+//!   (`factions/syndicate/units/specter.md`).
+//! - The point is the one clicked, with no snapping and no group destinations.
 //! - **A Glider strafes it** (`systems/controls/command_behaviors.md > AttackingLocation`, GliderMovement exception):
-//!   its move is a strafing run at the point (`Mover::strafe`, `movement::glider`) out to its attack's Range, and phase
-//!   5e fires while the point is within Range and its turret's arc. It never stops, backs off nor gives up: only
-//!   another order ends it, or its weapon letting go of the location.
+//!   its move is a strafing run at the point (`Mover::strafe`, `movement::glider`), and phase 5e fires while the point
+//!   is within Range and its turret's arc.
 
 use glam::Vec2;
 

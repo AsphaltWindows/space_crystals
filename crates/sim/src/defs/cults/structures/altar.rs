@@ -8,17 +8,14 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/augmentation.md > Altar`: the place where Cults infantry consume Space Crystals and augment their
-/// flesh with them. It works like the Armory: it holds an internal pool of units, processes a serial queue of orders,
-/// and sends finished units out to its RallyPoint: the Armory's pool (`holds`, `crate::holding`) and queue
-/// (`production`), the queue's entries its augmentation orders (`ProductionDef::augment`, `QueueEntry::Augment`) and
+/// `factions/cults/augmentation.md > Altar`. It works like the Armory: its pool (`holds`, `crate::holding`) and queue
+/// (`production`), the queue's entries being augmentation orders (`ProductionDef::augment`, `QueueEntry::Augment`) and
 /// Releases, of the units inside (`sim/producers/pool.rs`). Recruits build it from outside ([`ALTAR_SITE`]).
 pub(crate) const ALTAR: ObjectDef = ObjectDef {
     kind: ObjectKind::Altar,
     name: "Altar",
     faction: Some(Faction::Cults), // Faction - TheCults
     category: Category::Structure,
-    // Size - 2x3 (placeholder): 2 tall, 3 wide in the default orientation, as the Armory's.
     footprint: Footprint::Tiles { w: 3, h: 2 },
     selectable: true,   // `core/entities.md > Object Type > Selectable - true`
     destructible: true, // Destructible - true
@@ -37,9 +34,8 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        // `> Altar > Augmentation Orders`: orders are queueable and serial, and the unit automatically exits from the
-        // exit side and moves to the RallyPoint, as the units it holds do (`holds`). It trains no unit and recruits
-        // none: its entries are its orders (and Releases), each of one unit inside.
+        // `> Altar > Augmentation Orders`: it trains no unit and recruits none, its entries are its orders (and
+        // Releases), each of one unit inside.
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[],
@@ -67,9 +63,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
         }),
         site: Some(ALTAR_SITE),
         requires: &[ObjectKind::Storage], // TechPrerequisite - player owns at least one Storage
-        // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, and `> Altar > Entry`: any
-        // Cults infantry can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, in the order
-        // of the type tiles of `> Altar > ObjectInterfaceState[Altar]`.
+        // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, `> Altar > Entry`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
             exit: ExitRule::Side(SideLetter::C),
@@ -101,11 +95,6 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
-    /// not Groupable, behind a Storage. The four Cults infantry types walk in at its short side B and come out of the
-    /// opposite one, C, and it holds 10 of them. Its orders come out of C too: Enhanced Constitution and Improved
-    /// Metabolism, 25 Space Crystals and 48 frames each, and Both, 50 and 96; it trains no unit and recruits none.
-    /// Recruits build it from outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_altar_follows_the_design() {
         let structure = assert_structure(

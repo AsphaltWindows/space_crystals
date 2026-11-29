@@ -75,10 +75,9 @@ pub(super) struct Gathering {
     /// (`economy::drop_off`): what a worker's scan for one looks at, on a return without a drop-off. (The patches it
     /// looks round among are its owner's records, [`World::known_patches_near`].)
     drop_offs: Vec<(u32, Points)>,
-    /// The Supply Delivery Stations, in id order, each with the Supplies it holds that no pick-up under way has
-    /// claimed as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`): a pick-up
-    /// starts only if a Supply remains that no running pick-up has claimed. Derived from the
-    /// workers' orders, as a patch's occupancy is.
+    /// The Supply Delivery Stations, in id order, each with the Supplies it holds that no pick-up under way has claimed
+    /// as the phase began (`factions/syndicate/units/agent.md > Gathering > Supplies`). Derived from the workers'
+    /// orders, as a patch's occupancy is.
     stations: Vec<(ObjectId, u32)>,
     /// The hatches a worker was unloading at as the phase began, as `(drop-off, side)`, sorted: a side takes one
     /// Agent's drop-off at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`). Derived from the

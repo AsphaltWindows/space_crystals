@@ -16,9 +16,8 @@ pub const RIOT_SHIELD_TOGGLE_TICKS: u32 = PEACEKEEPER_RIOT_SHIELD.toggle_ticks;
 const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
     lowered: ObjectKind::Peacekeeper,
     raised: ObjectKind::PeacekeeperShielded,
-    damage_factor: 0.5, // Incoming damage is halved, a 50% pre-armor reduction
-    // `> Toggle time`: raising and lowering the shield takes a short time, so it cannot be flicked on and off between
-    // enemy shots (placeholder).
+    damage_factor: 0.5,
+    // A placeholder.
     toggle_ticks: 6,
 };
 
@@ -38,7 +37,7 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
             turn_rate: PI,
             acceleration: None,
             deceleration: None,
-            max_speed: 2.0, // MaxSpeed is halved (4 → 2 space units/frame)
+            max_speed: 2.0,
         },
         ..PEACEKEEPER_UNIT
     }),

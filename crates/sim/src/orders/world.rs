@@ -214,8 +214,8 @@ impl<'a> Unit<'a> {
     }
 
     /// The direction its attack faces, from which a scan measures the rotation a target needs
-    /// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`: unit facing for infantry,
-    /// turret angle for turret units): its turret's, on its own facing (`combat::turret::aim_facing`), else its own.
+    /// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`): its turret's, on its own
+    /// facing (`combat::turret::aim_facing`), else its own.
     pub fn aim_facing(&self) -> f32 {
         let turret = self.attack.as_ref().and_then(|attack| attack.turret);
         combat::turret::aim_facing(turret, self.facing)
@@ -235,11 +235,10 @@ impl<'a> Unit<'a> {
         self.in_arc(at) || self.unit_def().is_some_and(combat::turret::aims_by_hull)
     }
 
-    /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward
-    /// `at` while `at` is outside its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
-    /// `movement::turn_in_place`), as infantry turns toward its target (Orientation = Maintaining (or Turning toward
-    /// target for infantry), `systems/controls/command_behaviors.md > AttackingObject` 3). Within the arc, its turret
-    /// turns the rest of the way.
+    /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward `at`
+    /// while `at` is outside its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
+    /// `movement::turn_in_place`), as infantry turns toward its target (`systems/controls/command_behaviors.md >
+    /// AttackingObject` 3). Within the arc, its turret turns the rest of the way.
     pub fn aim_hull(&mut self, at: Vec2) {
         if !self.in_arc(at) && self.unit_def().is_some_and(combat::turret::aims_by_hull) {
             self.mover.turn_to = Some(at);
