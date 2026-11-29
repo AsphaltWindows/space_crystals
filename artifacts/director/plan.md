@@ -2990,6 +2990,15 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
   - **The guard:** `object::tests::no_full_object_literal_outside_the_constructor` fails on a line `fuse: None,` outside `object.rs`. Any full literal names every field, so it holds while `fuse` is a field.
   - **The effect:** a new piece of object state is one field and one line in the constructor, where GMa's `fuse` was 12 edits.
 
+- **SC (the sim) The Shadebringer's Cover: smoke blocks sight** (SCa, Opus, 89 tool calls of 100; SCa2, Opus, 49 of 50; finished by the Director: the golden blessed, the snapshot and the controls doc, fmt, an unused constant; merged as `70f4a079`). Gate: 3463 tests and the seed sweep green; fmt and clippy fixed after it.
+  - **Cover live** from the shared tank: `ToggleDef { lays: Smoke, drain: 10.0 }`; `FieldDef::blocks_sight`, true on SMOKE. The client's Shadebringer F is the live toggle.
+  - **The occlusion** (`vision/smoke.rs`, `vision/sight.rs`): phase 5f copies the smoke into cells of 4 GU with a revision each (`Vision::see_smoke`); `Eye::smoke` is the newest revision it could reach, so an eye far from smoke is never stamped again for it. An eye whose centre is in smoke sees nothing; a tile is hidden when the line to its centre meets a disc (grazing counts, the Director's choice); satellites ignore smoke.
+  - **The Scan** (`vision/scans.rs`) leaves out the tiles whose centre is in smoke; the attacker's reveal is unchanged (0433).
+  - **Placeholders:** Q0212 point 1 (blind in its own smoke) at `stamp`'s early return; point 2 (seen by a clear tile at the edge) in the `vision.rs` doc. A parked Shadebringer renews its last patch, as the sludge does.
+  - **The golden** `syndicate_smoke`: final hash 11688753714517708108 at tick 400; 42 goldens now.
+  - **Not run yet:** `smoke_perf` and `vision_perf`'s A/B (the Director runs them once the machine is quieter).
+  - **Handoff for SCb:** draw the smoke from `sim.patches()` filtered on `PatchKind::Smoke`; the fog's shadow is the player's tiles that aren't Visible; `patches_view` draws the sludge only.
+
 ## In progress
 
 - **Before M6's slices resume** (the user, 2026-11-28: "Split out the sim tests. Do the refactor. Notify me when these are done before resuming the M6 slices"). In this order:
