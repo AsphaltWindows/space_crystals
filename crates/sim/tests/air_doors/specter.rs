@@ -482,3 +482,15 @@ fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
         Err(Reject::OutOfAmmo)
     );
 }
+
+/// A Guard inside the Specter's turning circle at full speed, 230 su from it and well off its heading: ordered to
+/// attack it, the Specter still flies over it and drops its bomb, turning tighter at a lower speed if it must
+/// (`systems/units.md > GliderMovement`).
+#[test]
+#[ignore = "bug: a Specter whose target lies inside its turning circle orbits it and never drops its bomb"]
+fn a_target_inside_its_turning_circle_is_bombed() {
+    let guard = Vec2::new(574.0, 520.0);
+    let mut t = bomb_run(guard);
+    let (_, _, to, _) = drop_on(&mut t, OrderKind::Attack(TARGET));
+    assert!(to.distance(guard) < 1.0, "locked on the Guard: {to}");
+}

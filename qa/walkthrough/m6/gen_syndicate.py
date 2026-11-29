@@ -147,10 +147,12 @@ s.write()
 
 # s9: the Specter's bombing run: Attack Ground (D) across a line of GDO units
 s = sc("s9_specter")
-sp = s.spawn("Specter", 300, 300)
+# It comes in at (650, 520), heading east at the line: a target inside its turning circle it never reaches
+# (crates/sim/tests/air_doors/specter.rs, the ignored test of a target inside its turning circle)
+sp = s.spawn("Specter", 30, 520)
 for i in range(4):
     pk(s, 1000 + 60 * i, 520)
-s.click(2, 300, 300); s.key(5, "D"); s.click(8, 1100, 520)
+s.click(2, 30, 520); s.key(5, "D"); s.click(8, 1100, 520); away(s, 10)
 s.write()
 
 # ---- the Cults (player 1 Cults, player 2 GDO) ----
@@ -217,12 +219,16 @@ s.write()
 
 # c4: the Disciple's Shroud (R) and Mirage (F)
 s = sc("c4_disciple")
-d = s.spawn("Disciple", 500, 500)
-s.spawn("Militant", 560, 500)
-e = [pk(s, 1100, 500), pk(s, 1100, 560)]
+# The Disciple at (720, 500), the Peacekeepers out of its reach and theirs
+d = s.spawn("Disciple", 100, 500)
+s.spawn("Militant", 160, 500)
+e = [pk(s, 1500, 500), pk(s, 1500, 560)]
 s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
-s.click(2, 500, 500); s.key(5, "R")
-s.key(200, "F")
+s.click(2, 100, 500); away(s, 3); s.key(5, "R")
+# Shroud drains the energy Mirage needs: X (Stop) ends the channel, and F comes once the energy is back over Mirage's
+# cost, with some to spare (crates/sim/src/defs/cults/units/disciple.rs)
+s.key(14, "X")
+s.key(190, "F")
 s.write()
 
 # c5: the Prayer-mobile's Inspire (R) over Militants

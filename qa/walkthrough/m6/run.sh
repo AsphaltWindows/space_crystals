@@ -85,7 +85,8 @@ run g12_raptor --factions gdo,gdo -- 30:01-first 65:02-second 100:03-third 165:0
 # s6_transport:  01-loaded the Transport with three Guards inside; 02-burrowed; 03-surfacing; 04-unloaded
 # s7_orbital:    01-panel the Aerospace Assembly's E Train Prism; 02-prism the Prism launched; s7b_prism: 01-panel Thrust; 02-thrust the Prism thrusting
 # s8_relay:      01-locked the Batteries' Relay lines to the Prism; 02-fire the Relayed beams on the Peacekeepers
-# s9_specter:    01-panel the Specter's panel; 02-run the bombing run's bombs; 03-after
+# s9_specter:    01-panel the Specter's panel; 02-run its bomb falling on the line, the Specter past it; 03-blast
+#                the bomb's blast at 1100; 04-after the three Peacekeepers it hit with their health down
 run s1_vehicle --factions syndicate,gdo -- 6:01-panel 10:02-bike 420:03-out
 run s2_laser --factions syndicate,gdo -- 6:01-panel 130:02-deployed 400:03-fire
 run s3_shade --factions syndicate,gdo -- 8:01-panel 60:02-sludge 220:03-cover
@@ -95,7 +96,7 @@ run s6_transport --factions syndicate,gdo -- 180:01-loaded 260:02-burrowed 380:0
 run s7_orbital --factions syndicate,gdo -- 10:01-panel 600:02-prism
 run s7b_prism --factions syndicate,gdo -- 8:01-panel 140:02-thrust
 run s8_relay --factions syndicate,gdo -- 30:01-locked 330:02-fire
-run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
+run s9_specter --factions syndicate,gdo -- 10:01-panel 54:02-run 66:03-blast 200:04-after
 
 # ---- MQb2: the Cults (player 1 Cults against GDO) ----
 # c1_bastion_req:   01-greyed the Chop Shop's Plain menu, R Build Bastion greyed "Requires a Machine Shop"
@@ -103,13 +104,13 @@ run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
 # c2_bastion_ride:  01-selected the Bastion with its riders; 02-fire the riders firing while it moves; 03-eject F Eject All, the riders out
 # c2b_bastion_dies: 01-attack the Rocketmen on it; 02-out its riders alive where it stood
 # c3_pilgrim:       01-panel the Airstrip's Plain menu with W Build Pilgrim; 02-pilgrim the Pilgrim queued; 03-loaded; 04-drop the paradrop
-# c4_disciple:      01-shroud R Shroud, the cloud and its soft edge; 02-mirage F Mirage
+# c4_disciple:      01-shroud R Shroud, the cloud and its soft edge; 02-mirage F Mirage, the Disciple's four illusions
 # c5_prayer:        01-panel the Prayer-mobile's panel; 02-inspire R Inspire on the Militants
 run c1_bastion_req --factions cults,gdo -- 125:01-greyed
 run c1b_bastion_built --factions cults,gdo -- 125:01-menu 130:02-queued
 run c2_bastion_ride --factions cults,gdo -- 110:01-selected 244:02-fire 310:03-eject
 run c2b_bastion_dies --factions cults,gdo -- 140:01-attack 500:02-out
 run c3_pilgrim --factions cults,gdo -- 125:01-panel 130:02-pilgrim 300:03-loaded 420:04-drop
-run c4_disciple --factions cults,gdo -- 10:01-shroud 210:02-mirage
+run c4_disciple --factions cults,gdo -- 10:01-shroud 200:02-mirage
 run c5_prayer --factions cults,gdo -- 8:01-panel 830:02-inspire
 echo "the screenshots are in $out"
