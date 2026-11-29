@@ -141,7 +141,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2 |
 | `factions/colonists/structures/star_portal.md` | Portal upgrade stage 3 |
 | `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling |
-| `factions/colonists/structures/skysling.md` | Anti-air defense |
+| `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
 | `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret |
 | `factions/colonists/structures/plasma_turret.md` | Anti-ground defense |
 | `factions/colonists/structures/relay_array.md` | Communications tech building |

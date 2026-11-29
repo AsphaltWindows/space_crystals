@@ -2498,3 +2498,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Lancer renamed Slinger (0525).
 - Skylance renamed Skysling (0526).
 - Q0228: smoke shown where it would be seen but for smoke (0527).
+- Skysling: air only, 5-missile salvo (0528).

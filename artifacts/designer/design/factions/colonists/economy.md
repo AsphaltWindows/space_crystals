@@ -122,7 +122,7 @@ Each buildable structure has a Space Crystals (or other resource) cost and a War
 | Essence Refinery | TBD | TBD |
 | Flux Reactor | TBD | TBD |
 | Exophysics Engine | TBD | TBD |
-| Skysling | TBD (requires Exophysics Engine) | TBD |
+| Skysling | 150 Space Crystals (requires Exophysics Engine; placeholder) | 400 frames (25 seconds) (placeholder) |
 | Fusion Core | TBD | TBD |
 | Plasma Turret | TBD (requires Fusion Core) | TBD |
 | Relay Array | TBD | TBD |

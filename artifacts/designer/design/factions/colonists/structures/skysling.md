@@ -8,4 +8,14 @@ Colonists anti-air defensive structure. Fires salvos of antimatter missiles at a
 ## Faction - Colonists
 ## TechPrerequisite - player owns at least one Exophysics Engine (defensive structures are the exception to the Colonists' no-prerequisites rule — see Tech Model)
 
-TargetDomain (presumably Air), salvo details (missiles per attack, damage, range, timing), Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, and ObjectInterfaceState: TBD. A "salvo" is a **multi-hit attack** (systems/combat.md > Multi-hit attacks; 2026-11-29). Earlier note: "Salvo" — several projectiles per attack — is not yet defined in systems/combat.md. Warp In cost/time: see Warp In > Constructs List.
+## AttackAttributes (user, 2026-11-29):
+- **Air only** (TargetDomain Air): the Colonists' anti-air tower; the Plasma Turret covers the ground.
+- **Salvo = a multi-hit attack** (systems/combat.md > Multi-hit attacks): **HitCount 5** antimatter missiles per attack cycle, all at one target (the Slinger fires 3).
+- AttackType: **HeadDisjointed** (homing, can't miss), like the Slinger's missiles (designer reading: "the same kind, bigger"). SingleTarget.
+- Targeting as the Laser Turret's (BaseAutoTargeting; closest; keeps its target).
+
+**Placeholder stats** (designer, 2026-11-29, user's standing permission; tune in the numbers pass):
+- Size **2x2**; SymmetryType AAAA; MaxHP **200**; MaxShields **50**; PointArmor **2**, FullArmor **8** (Building armor rule, n = 2); SightRange **7 grid units**; Groupable true.
+- Attack: Damage **8 per missile** (40 per salvo); **HitInterval 2 frames**; Range **7 grid units**; ProjectileSpeed **18 su/frame**; **Aim 2, Firing 10** (deliveries at end − 8, −6, −4, −2, end), **Cooldown 2, Reload 18**: a 32-frame (2 s) cycle, about 20 damage per second before armor.
+- Warp In: **150 Space Crystals, 400 frames (25 s)** (Constructs List).
+- ObjectInterfaceState: as other Colonists defenses (no commands beyond selection; TBD with the Plasma Turret).
