@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-three small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-five small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -48,7 +48,9 @@
 //! Vehicle Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in
 //! a ring, into the Tunnel and out loaded, and dying with its two passengers), `syndicate_burrow.rs` (a loaded
 //! Transport burrowing, driving under a Factory and through cliffs unseen by their owner, and surfacing on a plateau
-//! to unload), `dragonflies.rs` (Propulsion Labs
+//! to unload), `syndicate_specter.rs` (a Specter bombing a Militant that a Guard has shot down, flying its queued
+//! Move unarmed, then home through a Tier 3 Tunnel's air door to re-arm inside, and out again armed),
+//! `dragonflies.rs` (Propulsion Labs
 //! constructed and the Airfield's Dragonfly trained, four Dragonflies landing on its slots by their landing approach, a
 //! raid on four Sparrows with a missile each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a
 //! Supply Tower's free chopper on its schedule, a trained one attached to a Tower without one, sharing a station with
@@ -86,6 +88,7 @@ mod syndicate_null_chamber;
 mod syndicate_relay;
 mod syndicate_sludge;
 mod syndicate_smoke;
+mod syndicate_specter;
 mod syndicate_transport;
 mod syndicate_vehicles;
 mod temple;
@@ -424,4 +427,9 @@ fn golden_gdo_airlift() {
 #[test]
 fn golden_gdo_supplies() {
     golden("gdo_supplies", supplies::gdo_supplies);
+}
+
+#[test]
+fn golden_syndicate_specter() {
+    golden("syndicate_specter", syndicate_specter::syndicate_specter);
 }
