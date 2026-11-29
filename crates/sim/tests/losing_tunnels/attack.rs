@@ -1,6 +1,5 @@
-//! Attacking a neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`): neutral expansions can be attacked
-//! only with an explicit Attack (`systems/controls/commands.md > Attack`); auto-targeting never picks own or neutral
-//! objects.
+//! Attacking a neutral expansion (`factions/syndicate/tunnels.md > Losing Tunnels`, `systems/controls/commands.md >
+//! Attack`).
 
 use sc_sim::{Command, DebugCommand, Target, Vec2};
 

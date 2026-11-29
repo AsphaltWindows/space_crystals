@@ -250,8 +250,8 @@ fn remembered_generator() -> TestSim {
     t
 }
 
-/// A rally point on an enemy structure stays on it after it leaves sight, and a new unit gets its own default
-/// right-click command on it. Set while the scout sees the Generator, the rally stays on it, at its last-known
+/// A rally point on an enemy structure stays on it after it leaves sight (`systems/controls/interface.md > What a rally
+/// point makes a new unit do`). Set while the scout sees the Generator, the rally stays on it, at its last-known
 /// position, once nobody sees it; set on it while it is out of sight, the same. The Peacekeeper trained then gets
 /// Attack, walks there and, once it sees the Generator, shoots it.
 #[test]
@@ -307,12 +307,10 @@ fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_i
     }
 }
 
-/// Nothing about the real state leaks: any rally marker treats the remembered object as present until the player sees
-/// otherwise. The Generator is destroyed in the fog right after the rally is set on it: the rally stays on it, and the
-/// Peacekeeper trained walks to it with its Attack exactly as it does in a game where the Generator stands, tick by
-/// tick, until it sees the Generator's place. Then, in the game where it is gone, the rally resets to None (the order
-/// ends the way it would for a vanished target) and the unit stops where it is, its order over; where it stands, the
-/// unit goes on with its Attack.
+/// Nothing about the real state leaks. The Generator is destroyed in the fog right after the rally is set on it: the
+/// rally stays on it, and the Peacekeeper trained walks to it with its Attack exactly as it does in a game where the
+/// Generator stands, tick by tick, until it sees the Generator's place. Then, in the game where it is gone, the rally
+/// resets to None and the unit stops where it is, its order over; where it stands, the unit goes on with its Attack.
 #[test]
 fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
     let generator = ObjectId(3);

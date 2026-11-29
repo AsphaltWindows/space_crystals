@@ -5,12 +5,11 @@ use super::*;
 use sc_sim::Target;
 
 /// Press R on the parent: the illusions play the channelling animation, but only the parent has a cloud. Stop one
-/// illusion: it alone stops. Stop the parent: all of them stop. An illusion that is moving or busy when the parent
-/// starts channelling stops and plays the animation too. The east illusion walks off; the Disciple, back to 10 energy,
-/// channels: in that tick all five stand channelling (`sc_sim::shroud::stands_channelling`, what the client draws as
-/// the stance), the walker stopped where it was, and the one cloud is the Disciple's. A Stop to the north illusion
-/// stops it alone; a Stop to the Disciple ends its channel, and its illusions stop with it, in that tick. A walk of the
-/// south one's own then is its own.
+/// illusion: it alone stops. Stop the parent: all of them stop. The east illusion walks off; the Disciple, back to 10
+/// energy, channels: in that tick all five stand channelling (`sc_sim::shroud::stands_channelling`, what the client
+/// draws as the stance), the walker stopped where it was, and the one cloud is the Disciple's. A Stop to the north
+/// illusion stops it alone; a Stop to the Disciple ends its channel, and its illusions stop with it, in that tick. A
+/// walk of the south one's own then is its own.
 #[test]
 fn the_illusions_mirror_the_channel_without_a_cloud_and_stop_alone_or_with_it() {
     let mut t = lone();
@@ -66,10 +65,10 @@ fn the_illusions_mirror_the_channel_without_a_cloud_and_stop_alone_or_with_it() 
 }
 
 /// Cast Mirage: all five Disciples show the same energy. Channel Shroud on the parent: all five bars drain together.
-/// Stop the channel: all five regenerate together. An illusion's energy bar and InfoPanel always show its parent's
-/// current energy, live. What each of the five shows (`Sim::energy_shown`, which the bar and the InfoPanel read), every
-/// tick: the Disciple's own pool, the same on all five, after the cast; falling every tick of the channel, the drain of
-/// 5 a second over the regeneration of 0.5; and rising every tick once a Stop has ended it.
+/// Stop the channel: all five regenerate together. What each of the five shows (`Sim::energy_shown`, which the bar and
+/// the InfoPanel read), every tick: the Disciple's own pool, the same on all five, after the cast; falling every tick
+/// of the channel, the drain of 5 a second over the regeneration of 0.5; and rising every tick once a Stop has ended
+/// it.
 #[test]
 fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
     let mut t = lone();

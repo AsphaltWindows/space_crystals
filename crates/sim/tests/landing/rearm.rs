@@ -1,7 +1,5 @@
-//! Rearming (`systems/mechanics/aircraft_landing.md > Assigned base`): rearming an aircraft takes RearmTimePerAmmo ×
-//! missing ammo; after it, the aircraft stays landed at the Airfield; an order during rearming takes it off at once
-//! with the ammo rearmed so far. The timers advance by the speed ratio (generated ÷ consumed, capped at 100%), as
-//! production does, the rearm among them.
+//! Rearming (`systems/mechanics/aircraft_landing.md > Assigned base`). The timers advance by the speed ratio (generated
+//! ÷ consumed, capped at 100%), as production does, the rearm among them.
 
 use sc_sim::PowerSummary;
 

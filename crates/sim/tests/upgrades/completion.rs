@@ -77,12 +77,11 @@ fn the_damage_stays_through_the_upgrade() {
     assert_eq!(hp(&t, T1), (Some(damaged + 200.0), Some(800.0)));
 }
 
-/// Reclaiming happens the moment the covering Tunnel, or its upgrade, finishes (`factions/syndicate/tunnels.md > Losing
-/// Tunnels`). Player 1 loses [`T1`]: its Hideout (2), on (8, 8) to (9, 9), turns neutral. Player 1's Tunnel 4, spawned
-/// on (11, 8) to (14, 11), covers only the Hideout's east column with its Tier 1 area, (9, 6) to (16, 13): the Hideout
-/// stays neutral, and decays, through the upgrade (a Tunnel that is mid-upgrade counts at its current, pre-upgrade,
-/// tier). Its Tier 2 area, (8, 5) to (17, 14), covers it all: in the tick the upgrade completes the Hideout is player
-/// 1's again, and decays no more.
+/// Reclaiming by a covering Tunnel's upgrade (`factions/syndicate/tunnels.md > Losing Tunnels`). Player 1 loses [`T1`]:
+/// its Hideout (2), on (8, 8) to (9, 9), turns neutral. Player 1's Tunnel 4, spawned on (11, 8) to (14, 11), covers
+/// only the Hideout's east column with its Tier 1 area, (9, 6) to (16, 13): the Hideout stays neutral, and decays,
+/// through the upgrade. Its Tier 2 area, (8, 5) to (17, 14), covers it all: in the tick the upgrade completes the
+/// Hideout is player 1's again, and decays no more.
 #[test]
 fn an_upgrade_now_covering_a_neutral_expansion_takes_it_back_as_it_completes() {
     let scenario = base()

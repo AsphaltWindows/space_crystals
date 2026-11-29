@@ -1,7 +1,6 @@
-//! What a Scan shows (`factions/gdo/structures/radar_station.md > Placeholder stats`: Scan, hotkey Q, targeted at any
-//! point on the map, reveals a circle of radius 6 grid units for 8 seconds (128 frames); `sc_sim::vision::scans`),
-//! where it can be cast, and what it doesn't show: what is hidden, as a Scan shows hidden objects no more than other
-//! sight does.
+//! What a Scan shows (`factions/gdo/structures/radar_station.md > Placeholder stats`; `sc_sim::vision::scans`), where
+//! it can be cast, and what it doesn't show: what is hidden, as a Scan shows hidden objects no more than other sight
+//! does.
 
 use sc_sim::OrderKind;
 

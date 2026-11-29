@@ -1,9 +1,8 @@
 use super::*;
 
-/// R, click a point 10 GU away: it thrusts 3 GU toward it, and as far for a point 1 grid unit away (always the full 3
-/// grid units whatever the distance): fired in its tick's orders phase, the burst moves the Prism 12 su a tick for 16
-/// ticks, the order ends in the tick after, and the Prism stays where the burst left it, at rest, nothing of the burst
-/// in its velocity or momentum.
+/// R, click a point 10 GU away: it thrusts 3 GU toward it, and as far for a point 1 grid unit away: fired in its tick's
+/// orders phase, the burst moves the Prism 12 su a tick for 16 ticks, the order ends in the tick after, and the Prism
+/// stays where the burst left it, at rest, nothing of the burst in its velocity or momentum.
 #[test]
 fn a_thrust_moves_it_three_grid_units_toward_its_point_whatever_its_distance() {
     for far in [10.0, 1.0] {
@@ -194,9 +193,9 @@ fn a_stop_or_a_new_order_releases_the_claims_and_the_burst_runs_its_course() {
     }
 }
 
-/// Thrust again mid-burst: the second thrust starts when the first ends (`factions/syndicate/units/prism.md >
-/// Placeholder stats`). Given without Shift, it replaces the first's order but not its burst, claims a charge, and
-/// waits for the burst to end before it spends it, so that each carries the Prism its full 3 GU.
+/// Thrust again mid-burst (`factions/syndicate/units/prism.md > Placeholder stats`). Given without Shift, it replaces
+/// the first's order but not its burst, claims a charge, and spends it once the burst has ended, so that each carries
+/// the Prism its full 3 GU.
 #[test]
 fn a_thrust_given_mid_burst_starts_when_the_burst_ends() {
     let mut t = started(field().spawn(PRISM, Some(P1), point(640.0, 640.0)));

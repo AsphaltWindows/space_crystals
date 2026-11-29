@@ -142,10 +142,9 @@ fn the_rocketman_requires_an_arsenal_of_its_owner() {
     assert_eq!(crystals(t.sim()), BANK - ROCKETMAN_COST);
 }
 
-/// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): units already queued
-/// or in production continue and complete normally; new ones cannot be queued until the player again owns a qualifying
-/// prerequisite structure. Two Rocketmen queued, the first in production, and then the only Arsenal destroyed: the
-/// Barracks is refused a third (W greyed again), and both queued ones come out, for 100 Space Crystals each.
+/// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). Two Rocketmen queued,
+/// the first in production, and then the only Arsenal destroyed: the Barracks is refused a third (W greyed again), and
+/// both queued ones come out, for 100 Space Crystals each.
 #[test]
 fn rocketmen_queued_before_the_arsenal_is_lost_come_out() {
     let mut t = gdo(|scenario| scenario.spawn(ARSENAL, Some(P1), tile(8, 7)));

@@ -1,7 +1,6 @@
-//! A Tunnel's Laser Turret (`factions/syndicate/structures/laser_turret.md > Construction`): from the Tunnel's
-//! ExpandMenu, placed within that Tunnel's Tunnel Area like an expansion, using the Tunnel's single operation slot; the
-//! only one there is, as only Tunnels build turrets; and what a turret takes of Tunnel Space (`> Pop-up turret`: ¼
-//! Tunnel Space, subject to the rounding rule).
+//! A Tunnel's Laser Turret (`factions/syndicate/structures/laser_turret.md > Construction`): the placement, the
+//! operation slot (the only one there is, as only Tunnels build turrets) and what a turret takes of Tunnel Space
+//! (`> Pop-up turret`, subject to the rounding rule).
 
 use sc_sim::tunnel::Operation;
 use sc_sim::{ConstructionCommand, PlacementProblem, TileProblem, WholeProblem};
@@ -27,10 +26,9 @@ fn building(t: &TestSim) -> ObjectId {
     }
 }
 
-/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: the ExpandMenu also offers the Laser Turret (once the player owns
-/// an Optics Lab), for 100 Space Crystals (no Supplies). The gate's answers short of the placement (`Sim::can_expand`,
-/// which the menu greys its tenth slot by), and the placement's: inside the Tunnel's area, on ground that is Buildable,
-/// flat and Drillable, clear of every structure, a unit over it or not.
+/// `factions/syndicate/tunnel_menus.md > ExpandMenu`: the menu's Laser Turret slot and its price. The gate's answers
+/// short of the placement (`Sim::can_expand`, which the menu greys its tenth slot by), and the placement's: inside the
+/// Tunnel's area, on the ground it needs, clear of every structure, a unit over it or not.
 #[test]
 fn the_tunnel_builds_it_behind_an_optics_lab_inside_its_area() {
     // No Optics Lab: the Tunnel alone.
@@ -148,8 +146,8 @@ fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
     assert_eq!(crystals(&t, P1), 900);
 }
 
-/// Cancelling the site refunds 75% (like an expansion; `factions/syndicate/structures/laser_turret.md > Construction`):
-/// by the Tunnel's X, and by the site's own Cancel Construction; the slot is free again.
+/// Cancelling the site (`factions/syndicate/structures/laser_turret.md > Construction`): by the Tunnel's X, and by the
+/// site's own Cancel Construction; the slot is free again.
 #[test]
 fn cancelling_its_site_refunds_75() {
     let mut t = started(base(), 1000);
@@ -174,9 +172,8 @@ fn cancelling_its_site_refunds_75() {
     assert_eq!(gate(&t, P1, expand(8, 8)), Ok(()));
 }
 
-/// A turret takes a cell of its Tunnel's tunnel-region like an expansion, so it reduces Tunnel Space
-/// (`factions/syndicate/structures/laser_turret.md > Pop-up turret`; `factions/syndicate/tunnel_area_and_space.md >
-/// Tunnel Space`): four pop-ups take 1.
+/// A turret's Tunnel Space (`factions/syndicate/structures/laser_turret.md > Pop-up turret`;
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`): four pop-ups take 1.
 ///
 /// The Tunnel's 48 cells less the Optics Lab's 4 leave 44, Tunnel Space 11. A Tunnel's turret takes its cell as its
 /// site starts, like an expansion: 43 cells, 10. Three more turrets: 40 cells, still 10: four took 1. A fifth: 39, 9. A

@@ -1,9 +1,8 @@
 //! AttackMove's reach rule, re-checked by the unit's own movement (`systems/controls/command_behaviors.md >
-//! AttackMovingToLocation > Algorithm` 2, Re-checking a rejected enemy): a rejection by the reach rule is judged again
-//! once the unit itself has moved a meaningful distance since it judged that enemy (placeholder 1 GU; so the same
-//! situation always gets the same response) (`tuning::orders::Orders::rejudge_self_su`). Failure-rule and fog
-//! rejections keep triggers: the corridor tests of `attack_move_reach.rs` and `attack_behind_friends/no_room.rs` hold
-//! as they were. The rest of the reach rule is `attack_move_reach.rs`'s.
+//! AttackMovingToLocation > Algorithm` 2, Re-checking a rejected enemy; placeholder 1 GU,
+//! `tuning::orders::Orders::rejudge_self_su`). Failure-rule and fog rejections keep triggers: the corridor tests of
+//! `attack_move_reach.rs` and `attack_behind_friends/no_room.rs` hold as they were. The rest of the reach rule is
+//! `attack_move_reach.rs`'s.
 
 use sc_sim::orders::state::{Judged, Leg};
 use sc_sim::orders::{Behaviour, JUDGE_PATHS_PER_TICK};
@@ -257,13 +256,12 @@ fn count_judgements(t: &mut TestSim) -> Counted {
     counted
 }
 
-/// A unit that has moved a meaningful distance since it judged an enemy (placeholder 1 GU) judges it again. The Guard
-/// of `attack_move_reach.rs`'s walk past the Drone attack-moves east along a wall, past an unarmed Drone of player 2
-/// across it, in its sight and out of its Range; the way round the wall leaves its sight of the Drone at once. It
-/// rejects the Drone, then, tick by tick ([`count_judgements`]): while it stands less than a grid unit from where it
-/// judged, it plans no path for the Drone; once it stands a grid unit or more from there, exactly one, and rejects
-/// the Drone again from where it stands. So it judges the Drone again for each grid unit it walks with the Drone in
-/// its reach, 3 times as measured, and arrives.
+/// A re-judging after the unit's own movement (placeholder 1 GU). The Guard of `attack_move_reach.rs`'s walk past the
+/// Drone attack-moves east along a wall, past an unarmed Drone of player 2 across it, in its sight and out of its
+/// Range; the way round the wall leaves its sight of the Drone at once. It rejects the Drone, then, tick by tick
+/// ([`count_judgements`]): while it stands less than a grid unit from where it judged, it plans no path for the Drone;
+/// once it stands a grid unit or more from there, exactly one, and rejects the Drone again from where it stands. So it
+/// judges the Drone again for each grid unit it walks with the Drone in its reach, 3 times as measured, and arrives.
 #[test]
 fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let mut t = ScenarioBuilder::new(WALL)

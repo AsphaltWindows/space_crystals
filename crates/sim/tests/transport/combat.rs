@@ -1,8 +1,6 @@
-//! The surfaced Transport in a fight (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`): it
-//! drives out of the Tunnel in its above-ground mode, behaving as a tracked vehicle, and crushes enemy Light Infantry
-//! like any tracked vehicle; its type's Domain, Ground, is over its DrillUnit base's: a ground unit that ground attacks
-//! hit and anti-air ones can't, on the ground layer, crushing as a tracked vehicle does; its passengers fire nothing
-//! (passengers don't fire out).
+//! The surfaced Transport in a fight (`factions/syndicate/units/subterranean_transport.md > Above-ground mode`). Its
+//! type's Domain, Ground, is over its DrillUnit base's: a ground unit that ground attacks hit and anti-air ones can't,
+//! on the ground layer. Its passengers fire nothing.
 
 use super::*;
 
@@ -143,10 +141,9 @@ fn driven_through_enemy_recruits_it_crushes_them() {
     assert!((2..7).all(|n| t.sim().object(id(n)).is_none()));
 }
 
-/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): own crushable units remain hard obstacles and
-/// crushers must path around them. Two of player 1's own Recruits holding one behind the other on its way east
-/// (holding, they don't make way) stop it, and it goes round them and gets where it was sent. Nobody is crushed, and
-/// the Recruits never move.
+/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`). Two of player 1's own Recruits holding one
+/// behind the other on its way east (holding, they don't make way) stop it, and it goes round them and gets where it
+/// was sent. Nobody is crushed, and the Recruits never move.
 #[test]
 fn its_own_infantry_on_its_way_stop_it_and_it_goes_round_them() {
     let scenario = field()

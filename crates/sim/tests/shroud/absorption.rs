@@ -1,8 +1,5 @@
-//! What a cloud absorbs and what its release does (`super`; `factions/cults/units/disciple.md > Spells > Shroud`):
-//! anti-ground damage aimed at objects under the cloud goes into the shared buffer instead of hitting its target. The
-//! buffer is released 0.5 s (8 frames, a placeholder) after the first hit it absorbs, as one area hit over the whole
-//! connected cloud. Each ground object under it takes its share by overlap area (`systems/combat.md > AoEDamage`), with
-//! armor applied once per release; the share falling on empty cloud area is lost.
+//! What a cloud absorbs and what its release does (`super`; `factions/cults/units/disciple.md > Spells > Shroud`;
+//! `systems/combat.md > AoEDamage`).
 
 use sc_sim::popup::PopUp;
 use sc_sim::{Target, TilePos};
@@ -48,10 +45,9 @@ fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_8_ticks_later()
     assert_eq!((buffer(&t, 1), t.sim().clouds().list()[0].release_at), (0.0, None));
 }
 
-/// Attackers under the cloud do full damage: under the same connected cloud as its target, so units fighting inside the
-/// cloud (e.g. melee) deal full damage to each other, while fire from outside is spread. Player 2's Militant under
-/// player 1's cloud (3, 120 su from the Disciple) hits player 1's Militant (2) there for its full 4, nothing into the
-/// buffer; its fellow outside (4) only into the buffer.
+/// Attackers under the cloud do full damage. Player 2's Militant under player 1's cloud (3, 120 su from the Disciple)
+/// hits player 1's Militant (2) there for its full 4, nothing into the buffer; its fellow outside (4) only into the
+/// buffer.
 #[test]
 fn fire_from_under_the_same_cloud_hits_in_full() {
     let mut t = quiet(
@@ -125,12 +121,11 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     assert_eq!((hp(&t, 2), hits_on(&t, 2).len()), (before, 1));
 }
 
-/// A release's shares take pre-armor reductions, armor and minimum damage, but not directional armor: a release has no
-/// direction. Player 2's Hand of Heaven, firing at the ground on the centre of player 1's Scrap Hangar, which it
-/// doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose centre is under
-/// the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly under the cloud,
-/// facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its share less its
-/// FullArmor of 1, times 1, not the rear's 1.25.
+/// A release's shares against armor. Player 2's Hand of Heaven, firing at the ground on the centre of player 1's Scrap
+/// Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose
+/// centre is under the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly
+/// under the cloud, facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its
+/// share less its FullArmor of 1, times 1, not the rear's 1.25.
 #[test]
 fn a_release_has_no_direction() {
     let hangar = 1;
@@ -167,11 +162,9 @@ fn a_release_has_no_direction() {
     assert_eq!(hp(&t, 3), 150.0 - expected);
 }
 
-/// Syndicate units underground, expansions and lowered turrets under a cloud are protected like ground objects, and
-/// take their share of releases, as ground area damage hits them. Player 1's pop-up Laser Turret, lowered in its
-/// Tunnel's area, takes a grenade of player 2's without a cloud, its share of the 100 less its underground armour (6 by
-/// the part of it in the blast); under one, nothing at the blast, its share whole in the buffer, and the area minimum
-/// at the release.
+/// A lowered pop-up turret under a cloud. Player 1's pop-up Laser Turret, lowered in its Tunnel's area, takes a grenade
+/// of player 2's without a cloud, its share of the 100 less its underground armour (6 by the part of it in the blast);
+/// under one, nothing at the blast, its share whole in the buffer, and the area minimum at the release.
 #[test]
 fn a_lowered_turret_is_protected_and_takes_its_share() {
     let turret = 3;

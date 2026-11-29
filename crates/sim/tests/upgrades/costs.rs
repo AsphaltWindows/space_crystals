@@ -1,7 +1,5 @@
-//! The prices and the refunds (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): the upgrade is paid
-//! when it is ordered; an upgrade to Tier 2 costs 2 + 2 x (number of T2+ Tunnels owned), to Tier 3 3 + 3 x (number of
-//! T3 Tunnels owned); higher-tier Tunnels count toward lower-tier cost calculations; upgrades in progress count;
-//! refunds are the current top price; and the books, over random orders.
+//! The prices and the refunds (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`), and the books, over
+//! random orders.
 
 use sc_sim::{Rng, Sim};
 
@@ -54,8 +52,7 @@ fn tier_2_costs_2_then_4_and_tier_3_costs_3_then_6() {
     );
 }
 
-/// Higher-tier Tunnels count toward lower-tier cost calculations: a Tier 3 Tunnel counts in the Tier 2 price, and in
-/// the Tier 3 price; a Tier 2 Tunnel in the Tier 2 price only.
+/// A Tier 3 Tunnel counts in the Tier 2 price, and in the Tier 3 price; a Tier 2 Tunnel in the Tier 2 price only.
 #[test]
 fn a_tier_3_tunnel_counts_in_the_tier_2_price() {
     let mut t = started(four(), 100);
@@ -70,7 +67,7 @@ fn a_tier_3_tunnel_counts_in_the_tier_2_price() {
     assert_eq!(supplies(&t, P1), 94);
 }
 
-/// Two upgrades started together cost 2 and 4, not 2 each: in one tick, in the order the commands came.
+/// Two upgrades in one tick cost 2 and 4, in the order the commands came.
 #[test]
 fn two_upgrades_started_together_cost_2_and_4() {
     let mut t = started(four(), 100);
@@ -158,12 +155,11 @@ struct Coverage {
     idle: u32,
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the Supplies paid for what the player still has
-/// always equal the formula's total, so the order of starting and cancelling can't gain or lose Supplies. For each seed
-/// of a fixed list, 50 commands from player 1, each an Upgrade or an X on one of [`four`]'s Tunnels drawn at random, a
-/// random wait of up to 6 seconds after each: some the gate refuses (the price, an operation under way, the top tier,
-/// nothing to cancel), which changes nothing; upgrades complete. After every tick the Supplies spent less those
-/// refunded equal the formula's total for the tiers player 1's Tunnels hold or upgrade to ([`total`]).
+/// The books of `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`. For each seed of a fixed list, 50
+/// commands from player 1, each an Upgrade or an X on one of [`four`]'s Tunnels drawn at random, a random wait of up to
+/// 6 seconds after each: some the gate refuses (the price, an operation under way, the top tier, nothing to cancel),
+/// which changes nothing; upgrades complete. After every tick the Supplies spent less those refunded equal the
+/// formula's total for the tiers player 1's Tunnels hold or upgrade to ([`total`]).
 #[test]
 fn the_books_balance_whatever_the_order_of_starts_and_cancels() {
     const SEEDS: [u64; 6] = [1, 2, 3, 5, 8, 13];

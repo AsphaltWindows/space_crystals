@@ -223,10 +223,9 @@ fn four_drones_gather_for_five_minutes_without_a_hitch() {
 /// income approaches the Economy Targets table, and the soak (§3.3 H): 24 Drones on 8 patches for 5 minutes. No
 /// deadlock: every Drone delivers at least once every 30 s. Sent by one right-click and dealt out over the patches
 /// alike.
-/// - The income is 27.4 Space Crystals per second sent by one right-click and 31.4 dealt out, against the design's
-///   Colonists fully saturated = 32 per second (24 working Drones) (`factions/gdo/economy.md > Reference check`;
-///   module docs: with the current numbers 24 Drones dealt out nearly keep 8 patches mined without a break, where
-///   before they gave 26).
+/// - The income is 27.4 Space Crystals per second sent by one right-click and 31.4 dealt out, against the design's 32
+///   per second (`factions/gdo/economy.md > Reference check`; module docs: with the current numbers 24 Drones dealt out
+///   nearly keep 8 patches mined without a break, where before they gave 26).
 /// - Every Drone delivers at least once every 30 s, dealt out as well (module docs, the second finding).
 /// - No Space Crystal is lost or made, every Drone still has its job, no state names an object that is gone, and the
 ///   invariants hold in the crowd (`TestSim`, every tick).

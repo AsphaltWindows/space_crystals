@@ -1,8 +1,4 @@
-//! Which Storage a Recruit delivers to (`factions/cults/units/recruit.md > Gathering`, Which Storage): at every return
-//! the Recruit takes its load to the own completed Storage nearest to the Recruit itself (edge to edge) when it
-//! finishes mining, so a new Storage is used at once. Tie: the Storage with the earlier id (built first). If the
-//! Storage is lost during a return, the replacement is again the one nearest the Recruit (the shared drop-off rule).
-//! With no completed Storage, the Recruit idles holding its load.
+//! Which Storage a Recruit delivers to (`factions/cults/units/recruit.md > Gathering`, Which Storage).
 
 use super::*;
 
@@ -58,8 +54,8 @@ fn remove(t: &mut TestSim, n: u32) {
     t.debug_at(now + 1, DebugCommand::Remove { id: id(n) });
 }
 
-/// Nearest to the Recruit itself (edge to edge) when it finishes mining: the Recruit mines at the patch's east face,
-/// nearer to Storage 3, and delivers there, although Storage 2 is the nearer to the patch.
+/// Nearest to the Recruit itself, not to the patch: the Recruit mines at the patch's east face, nearer to Storage 3,
+/// and delivers there, although Storage 2 is the nearer to the patch.
 #[test]
 fn the_storage_nearest_to_the_recruit_edge_to_edge_takes_the_load() {
     let mut t = two_storages().start();
@@ -249,12 +245,12 @@ fn on_adjacent_patches_a_recruit_on_the_end_patch_of_a_face_delivers_to_its_own_
     }
 }
 
-/// Tie: the Storage with the earlier id (built first). On [`adjacent_faces`], a Recruit that mines patch 4, the west
-/// end of face B, from the lane with its Silhouette reaching over face A's Storage is as near to it as to face B's, its
-/// own: the gap to each is the lane's alone, edge to edge. It takes its load to the earlier of the two: face A's with
-/// the Storages numbered from the west, face B's numbered from the east. So a Recruit that comes along the lane from
-/// the face to the west and stops as it comes within MiningReach, short of the middle of its patch's face, may not stay
-/// with its own face: the test above holds for a Recruit that mines in front of its own face's Storage.
+/// The tie on distance. On [`adjacent_faces`], a Recruit that mines patch 4, the west end of face B, from the lane with
+/// its Silhouette reaching over face A's Storage is as near to it as to face B's, its own: the gap to each is the
+/// lane's alone, edge to edge. It takes its load to the earlier of the two: face A's with the Storages numbered from
+/// the west, face B's numbered from the east. So a Recruit that comes along the lane from the face to the west and
+/// stops as it comes within MiningReach, short of the middle of its patch's face, may not stay with its own face: the
+/// test above holds for a Recruit that mines in front of its own face's Storage.
 #[test]
 fn a_recruit_as_near_two_storages_takes_its_load_to_the_earlier() {
     // Faces A's and B's Storages, and the earlier of the two.

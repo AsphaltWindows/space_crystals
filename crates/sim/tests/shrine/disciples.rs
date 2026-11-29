@@ -1,9 +1,7 @@
 //! Energy regeneration, the Shrine's W (`factions/cults/structures/shrine.md > Abilities`,
-//! `factions/cults/structures/shrine.md > Placeholder stats`): it increases Own Disciples' energy regeneration by +1
-//! per second for 20 seconds (50 energy, radius 4 grid units), beside the Disciple's own
-//! (`factions/cults/units/disciple.md > Placeholder stats > Energy`: MaxEnergy 200; starts at 50; regenerates 0.5 per
-//! second) and Shroud's drain (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`: 5 energy per
-//! second, its own regeneration continuing while channelling).
+//! `factions/cults/structures/shrine.md > Placeholder stats`), beside the Disciple's own
+//! (`factions/cults/units/disciple.md > Placeholder stats > Energy`) and Shroud's drain
+//! (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`).
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::{Sim, TickInputs};

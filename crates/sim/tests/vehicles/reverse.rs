@@ -1,8 +1,7 @@
 //! Reverse: W drives it backwards at up to 3 su/frame, turning at |v| / r (`systems/controls/commands.md > Reverse`,
-//! `systems/controls/command_behaviors.md > ReversingToLocation`: the same as MovingToLocation, except the plan uses
-//! Reversing(path) instead of Moving(path); the Seeker's ReverseMaxSpeed 3 su a frame and ReverseAcceleration 0.5).
-//! Only units that can back up take the order (CanReverse = true): the gate drops the others, and refuses it if none
-//! can.
+//! `systems/controls/command_behaviors.md > ReversingToLocation`; the Seeker's ReverseMaxSpeed 3 su a frame and
+//! ReverseAcceleration 0.5). Only units that can back up take the order (CanReverse = true): the gate drops the others,
+//! and refuses it if none can.
 
 use sc_sim::mover::Locomotion;
 use sc_sim::{Command, PlayerCommand, Reject};

@@ -1,9 +1,7 @@
-//! AttackMove's reach rule (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2): an
-//! attack-moving unit fights what it can reach, without leaving its route or losing sight of the enemy. An enemy within
-//! weapon range is always taken; one out of range only if the path to a firing position stays within the leash of the
-//! PathReference and keeps the target within the unit's SightRange. There is no memory of the enemies passed over: a
-//! rejection only saves judging again while nothing it depends on has changed (`orders::reach`), the unit's own
-//! movement included (its tests are `attack_move_own_movement.rs`'s). The leash itself is `attack_move_leash.rs`'s.
+//! AttackMove's reach rule (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm` 2). There is
+//! no memory of the enemies passed over: a rejection only saves judging again while nothing it depends on has changed
+//! (`orders::reach`), the unit's own movement included (its tests are `attack_move_own_movement.rs`'s). The leash
+//! itself is `attack_move_leash.rs`'s.
 
 mod scene;
 
@@ -101,7 +99,7 @@ fn two_drones_across_two_walls_are_judged_and_passed() {
     assert!(seen.never_back && attack_ticks(&t, 1).is_empty());
 }
 
-/// An enemy within weapon range is always taken, a rejected one too. The Drone of
+/// A rejected enemy that comes within weapon range. The Drone of
 /// [`a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way`], rejected, steps up to the wall as the Guard
 /// passes it: 40 su, less than the distance that has it judged again, so the rejection stands. Now within the Guard's
 /// Range across the wall, it is taken at once and shot.
@@ -128,10 +126,9 @@ fn a_rejected_enemy_that_comes_within_weapon_range_is_taken() {
     assert_eq!(pos(&t, 1), to, "and it went on");
 }
 
-/// Dropped targets leave no memory: the same enemy, or an identical one swapped in unseen, gets the same response. The
-/// Drone the Guard passed over is taken out of the game and an identical one put in its place: the Guard
-/// judges the new one as it judged the first, by a path of its own, and passes it too. Then the same in the
-/// open: a Drone the Guard can reach is taken, and so is the identical one that takes its place.
+/// Dropped targets leave no memory. The Drone the Guard passed over is taken out of the game and an identical one put
+/// in its place: the Guard judges the new one as it judged the first, by a path of its own, and passes it too. Then the
+/// same in the open: a Drone the Guard can reach is taken, and so is the identical one that takes its place.
 #[test]
 fn an_identical_enemy_swapped_in_gets_the_same_response() {
     let (mut t, to) = past_the_drone();
@@ -171,10 +168,9 @@ fn an_identical_enemy_swapped_in_gets_the_same_response() {
     assert_eq!(pos(&t, 1), centre(29, 1));
 }
 
-/// Re-checking a rejected enemy happens only when something relevant changes, i.e. the enemy moves a meaningful
-/// distance. The rejected Drone moves 30 su along the wall: nothing is planned for it. It moves on, to 100 su from
-/// where it was judged: it is judged again, by one path, and rejected where it stands now. Then the Drone moves into
-/// the open within reach, and the Guard engages it.
+/// A re-judging only when something relevant changes. The rejected Drone moves 30 su along the wall: nothing is planned
+/// for it. It moves on, to 100 su from where it was judged: it is judged again, by one path, and rejected where it
+/// stands now. Then the Drone moves into the open within reach, and the Guard engages it.
 #[test]
 fn an_enemy_is_judged_again_once_it_has_moved_a_grid_unit() {
     let (mut t, _) = past_the_drone();

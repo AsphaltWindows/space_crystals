@@ -5,11 +5,9 @@
 use super::*;
 
 /// Footprints (`core/entities.md > Placement Validation > Warp In`): a 4 × 4 Robo Portal centred on a 2 × 2 Beacon
-/// needs its ring of 12 tiles clear: all footprint tiles must be Buildable, flat and unoccupied, except for the
-/// Beacon's own footprint. A ground unit of any player (a ground unit of any player on the footprint makes those tiles
-/// invalid; air and underground units, which never block, don't exist yet), a patch or a structure on the ring refuses
-/// it, with that tile's problem, and the sim says so (`SimEvent::PlacementRefused`, the Beacon as the constructor); the
-/// Beacon's own tiles are ignored, even when the check is shown the Beacon.
+/// needs its ring of 12 tiles clear. A ground unit of any player, a patch or a structure on the ring refuses it, with
+/// that tile's problem, and the sim says so (`SimEvent::PlacementRefused`, the Beacon as the constructor); the Beacon's
+/// own tiles are ignored, even when the check is shown the Beacon.
 #[test]
 fn a_robo_portal_needs_its_ring_of_twelve_tiles_clear() {
     let footprint: Vec<TilePos> = (5..9).flat_map(|y| (7..11).map(move |x| at(x, y))).collect();
@@ -197,13 +195,12 @@ fn a_warp_in_footprint_is_derived_from_its_beacon_and_its_orientation() {
     );
 }
 
-/// As in Direct Placement, every footprint tile must be Visible to the player (`core/entities.md > Placement
-/// Validation > Warp In`): if any footprint tile is not Visible (test setup), it's red regardless of what stands there.
-/// Beacon 7, which a debug spawn puts down in the tick of the Warp In, hasn't looked around yet: the check takes the
-/// sight the latest tick left (`Sim::warp_in_check`), and player 1 then sees none of the Robo Portal's footprint around
-/// it. The gate refuses it with Direct Placement's visibility problem ([`TileProblem::NotVisible`]), every tile's only
-/// one: player 2's Peacekeeper 6 standing on the footprint, out of player 1's sight, shows as nothing else, so the
-/// check gives nothing away. A tick later the Beacon sees its surroundings: the Peacekeeper's tile alone is refused, as
+/// Visibility of the footprint, as in Direct Placement (`core/entities.md > Placement Validation > Warp In`). Beacon 7,
+/// which a debug spawn puts down in the tick of the Warp In, hasn't looked around yet: the check takes the sight the
+/// latest tick left (`Sim::warp_in_check`), and player 1 then sees none of the Robo Portal's footprint around it. The
+/// gate refuses it with Direct Placement's visibility problem ([`TileProblem::NotVisible`]), every tile's only one:
+/// player 2's Peacekeeper 6 standing on the footprint, out of player 1's sight, shows as nothing else, so the check
+/// gives nothing away. A tick later the Beacon sees its surroundings: the Peacekeeper's tile alone is refused, as
 /// occupied ([`TileProblem::Unit`]), and the Egress Node, on the Beacon's own tiles, warps in.
 #[test]
 fn a_warp_in_needs_every_tile_visible() {

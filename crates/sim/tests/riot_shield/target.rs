@@ -1,7 +1,5 @@
-//! A toggle sets a target state (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`): pressing R flips
-//! the Peacekeeper's target (shield up or down), and the unit works to reach it. The type, and so the SelectionGroup,
-//! switches at the press, including when the raise is deferred behind a shot. The orders the unit takes meanwhile
-//! follow its type (`> During the toggle > Orders given during the toggle`).
+//! A toggle sets a target state (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`; `> During the
+//! toggle > Orders given during the toggle`).
 
 use super::*;
 
@@ -92,11 +90,10 @@ fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
     }
 }
 
-/// However fast the button is pressed, every unit that received the presses ends up in the same state (`> Two unit
-/// types`): R pressed on fighting Peacekeepers on irregular ticks, twice in a tick too, sends Raise Shield to the group
-/// while it is of the Peacekeeper's type and Lower Shield while it is the Shielded one's, as its panel shows. The five
-/// are of one type at every tick, and once the shields are done, theirs are all up after an odd count of presses, all
-/// down after an even one.
+/// However fast the button is pressed (`> Two unit types`): R pressed on fighting Peacekeepers on irregular ticks,
+/// twice in a tick too, sends Raise Shield to the group while it is of the Peacekeeper's type and Lower Shield while it
+/// is the Shielded one's, as its panel shows. The five are of one type at every tick, and once the shields are done,
+/// theirs are all up after an odd count of presses, all down after an even one.
 #[test]
 fn spam_r_on_fighting_peacekeepers_all_end_in_the_state_of_the_presses_parity() {
     for presses in [[7, 7, 8, 10, 11, 11, 12].as_slice(), [7, 8, 8, 9, 12, 13].as_slice()] {
@@ -133,11 +130,10 @@ fn spam_r_on_fighting_peacekeepers_all_end_in_the_state_of_the_presses_parity() 
 
 /// Press R on shielded Peacekeepers, then right-click an enemy at once: they finish lowering (6 frames) and then
 /// attack, with no second click needed. Lowered in tick 5, the three are Peacekeepers from the press, whose default
-/// command against player 2's Peacekeeper 4 is an Attack (`Sim::default_order`, the right-click's rule; an explicit
-/// Attack or a right-click on an enemy is accepted and held), and the gate takes an explicit Attack too (the panel's
-/// Attack must not silently skip the unit). Ordered in tick 6, units 1 and 2 by the right-click and unit 3 by the
-/// Attack, they hold their fire until their shields are down at the end of tick 5 + T − 1, then shoot, their orders as
-/// given.
+/// command against player 2's Peacekeeper 4 is an Attack (`Sim::default_order`, the right-click's rule), and the gate
+/// takes an explicit Attack too (the panel's Attack must not silently skip the unit). Ordered in tick 6, units 1 and 2
+/// by the right-click and unit 3 by the Attack, they hold their fire until their shields are down at the end of tick 5
+/// + T − 1, then shoot, their orders as given.
 #[test]
 fn lowered_then_ordered_to_attack_at_once_they_attack_once_the_shield_is_down() {
     let mut t = spawned(

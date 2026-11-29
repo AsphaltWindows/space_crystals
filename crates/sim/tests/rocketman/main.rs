@@ -33,9 +33,9 @@ const ARSENAL: ObjectKind = ObjectKind::Arsenal;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
 
 /// A missile's burst on a Sparrow's centre, as a locked one lands (`factions/gdo/units/rocketman.md > AttackAttributes
-/// (normal attack)`: Damage 40 total over an AoERadius of 32 su): all of the Sparrow's 40 × 40 Silhouette inside the
-/// circle, its share 40 × 1600 / (π × 32²) ≈ 19.9 (`systems/combat.md > AoEDamage`), which its FullArmor 0 leaves
-/// whole, against its MaxHP 50 (`factions/cults/units/sparrow.md`): three bring it down.
+/// (normal attack)`): all of the Sparrow's 40 × 40 Silhouette inside the circle, its share 40 × 1600 / (π × 32²) ≈ 19.9
+/// (`systems/combat.md > AoEDamage`), which its FullArmor 0 leaves whole, against its MaxHP 50
+/// (`factions/cults/units/sparrow.md`): three bring it down.
 const BURST: f32 = 40.0 * 1600.0 / (std::f32::consts::PI * 32.0 * 32.0);
 const SPARROW_HP: f32 = 50.0;
 

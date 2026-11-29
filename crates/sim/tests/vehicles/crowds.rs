@@ -1,8 +1,6 @@
 //! Crowds: eight Seekers cross a field of idle own infantry, with no overlap and within a time bound; infantry idle in
 //! its path step aside, and an idle Seeker bumped by infantry stays put (`systems/units.md > UnitCollision > Ground
-//! Collision > Who yields > Vehicles`: an idle vehicle doesn't yield, it can't take a sidestep and stands like a unit
-//! on Hold Position; own idle infantry yield to a moving vehicle as to any unit). The invariants (I1: no overlap) hold
-//! every tick.
+//! Collision > Who yields > Vehicles`). The invariants (I1: no overlap) hold every tick.
 
 use super::*;
 

@@ -243,7 +243,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
     }
 }
 
-/// A/S/D/F release one Recruit of a kind: one of kind `kind`.
+/// One Recruit of kind `kind` released from the buildings.
 fn release_one(buildings: &[ObjectId], kind: RecruitKind) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),

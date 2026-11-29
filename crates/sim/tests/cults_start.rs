@@ -193,8 +193,8 @@ fn gap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> i32 {
 
 /// `dev_skirmish`'s Cults layout follows the design, in either slot:
 /// - the Hall's Recruitment Area is all on the map and Recruitable, and no other Hall's
-///   (`factions/cults/structures/recruitment_hall.md > Effectiveness`, the map design guideline: a hall on fully
-///   Recruitable terrain with no competing halls reaches 100% effectiveness), with the Cults in both slots;
+///   (`factions/cults/structures/recruitment_hall.md > Effectiveness`, the map design guideline), with the Cults in
+///   both slots;
 /// - the Storage stands a 1-tile gap from the nearest patches of its field (`factions/cults/structures/storage.md`),
 ///   five of the eight, and touches none;
 /// - the Recruits stand beside the Storage, within 2 grid units of its footprint, and at least 2 grid units from the
@@ -335,14 +335,12 @@ fn an_incomplete_cults_layout_lists_what_it_lacks() {
     );
 }
 
-/// A Hall may be placed anywhere its 4x4 footprint fits on the map, including right at the edge
-/// (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`), and the map's validation
-/// (`core/map_editor.md > Starting Layouts > Layout validation`) accepts one whose area leaves the map:
+/// A Hall at the map's edge (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`), and the map's
+/// validation (`core/map_editor.md > Starting Layouts > Layout validation`) accepts one whose area leaves the map:
 /// `dev_skirmish`'s starting Hall moved to (12, 0), flush against the north edge, and so its image flush against the
-/// south edge, validate, and a game of the Cults in both slots starts with them. The part of its area that lies off the
-/// map yields no Recruitable tiles, and Effectiveness still divides by the full 100 tiles: each Hall claims the 70
-/// tiles of its area on the map, 70%, and provides 14 Unit Control (20 × 70%), its six Recruits using 6; its seventh
-/// Recruit gains 70 tiles a frame.
+/// south edge, validate, and a game of the Cults in both slots starts with them. Off-map tiles yield none: each Hall
+/// claims the 70 tiles of its area on the map, 70%, and provides 14 Unit Control (20 × 70%), its six Recruits using 6;
+/// its seventh Recruit gains 70 tiles a frame.
 #[test]
 fn a_layout_hall_flush_against_the_map_edge_is_valid() {
     let mut map = scenarios::dev_skirmish_map();

@@ -276,8 +276,8 @@ fn a_follower_blocked_near_its_target_waits_without_re_routing() {
     assert_eq!(t.status(1), MoveStatus::Moving);
 }
 
-/// Following an enemy (a Move on it) that goes out of the owner's vision: the behavior completes, and the unit stops
-/// where it is, in the next tick (behaviours read the vision of the tick before). A Move never engages.
+/// Following an enemy (a Move on it) that goes out of the owner's vision: the unit stops where it is, in the next tick
+/// (behaviours read the vision of the tick before). A Move never engages.
 #[test]
 fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(&open()).start();

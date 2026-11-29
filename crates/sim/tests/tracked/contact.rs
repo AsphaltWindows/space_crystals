@@ -1,7 +1,6 @@
-//! The contact step of a turned Silhouette (`systems/units.md > UnitCollision > Ground Collision`): for infantry, hover
-//! vehicles and TrackedVehicles, the step is at 90° to its heading (straight sideways), and its length is the unit's
-//! own width (the size of its Silhouette across its heading). The step goes straight along the face the turned shape
-//! met, by that shape's own extent along it (`mover::StepAside::end`), where a box steps along an axis.
+//! The contact step of a turned Silhouette (`systems/units.md > UnitCollision > Ground Collision`), its direction and
+//! length. The step goes straight along the face the turned shape met, by that shape's own extent along it
+//! (`mover::StepAside::end`), where a box steps along an axis.
 
 use sc_sim::math::{self, PI};
 use sc_sim::{MoveStatus, SpawnAt, Vec2};

@@ -43,10 +43,10 @@ fn spawn(kind: ObjectKind, x: i32, y: i32) -> DebugCommand {
     }
 }
 
-/// `factions/syndicate/units/prism.md > One way only`: it is the only unit that can't get back into the Tunnel Network,
-/// even by a Tier 3 Tunnel, which lets air units through. Ordered in alone, it is refused (`Reject::OneWay`), and its
-/// right-click on the Tunnel is a Move to it, as for a unit the tier doesn't let through, where a Guard's is an Enter.
-/// Ordered in with the Guard, the Guard goes in and the Prism ignores the order: the Move it was on goes on.
+/// `factions/syndicate/units/prism.md > One way only`, even at a Tier 3 Tunnel, which lets air units through. Ordered
+/// in alone, it is refused (`Reject::OneWay`), and its right-click on the Tunnel is a Move to it, as for a unit the
+/// tier doesn't let through, where a Guard's is an Enter. Ordered in with the Guard, the Guard goes in and the Prism
+/// ignores the order: the Move it was on goes on.
 #[test]
 fn a_prism_is_not_let_back_in() {
     let mut t = at_tier_3(|scenario| {

@@ -13,8 +13,8 @@
 //!   shot fired into it then, and releases its buffer as it vanishes;
 //! - `state`: a replay with clouds splitting and merging reproduces the hash; the clouds saved and loaded, and hashed
 //!   only while there are any;
-//! - `reveals`: an absorbed shot or blast reveals its unseen attacker to the owner of the object
-//!   it was aimed at for 1.5 s, the damage buffered; the release reveals nobody.
+//! - `reveals`: an absorbed shot or blast reveals its unseen attacker to the aimed-at object's owner for 1.5 s, the
+//!   damage buffered; the release reveals nobody.
 //!
 //! The clouds' bookkeeping on its own and the release over one circle that holds a 3x3 building wholly are the sim's
 //! unit tests (`shroud/tests.rs`, `shroud/lattice.rs`, `combat/damage/tests.rs`). Every `TestSim` game runs under the
@@ -37,8 +37,7 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 const MILITANT: ObjectKind = ObjectKind::Militant;
 /// A cloud's radius, space units: 3 grid units around the Disciple.
 const RADIUS: f32 = 192.0;
-/// How long a channel's circle stays once it ends, ticks: the cloud stays for 1.5 s (24 frames, a placeholder;
-/// `sc_sim::tuning::spells`' `linger`).
+/// How long a channel's circle stays once it ends, ticks (`sc_sim::tuning::spells`' `linger`).
 const LINGER: Tick = 24;
 
 fn point(x: f32, y: f32) -> SpawnAt {

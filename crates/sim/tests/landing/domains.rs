@@ -1,8 +1,5 @@
-//! Landed aircraft are ground targets (`systems/mechanics/aircraft_landing.md > Assigned base`): once an aircraft has
-//! touched down, it can be attacked by ground-targeting weapons, and air-only weapons can't hit it; once it takes off
-//! it is an air target again. During landing and take-off (16 frames each) it is an air target: anti-air can hit it
-//! until it has fully landed, and again from the moment it starts to take off (`sc_sim::landing::down`,
-//! `combat::object_domain`).
+//! Landed aircraft are ground targets (`systems/mechanics/aircraft_landing.md > Assigned base`). During landing and
+//! take-off (16 frames each) the aircraft is an air target (`sc_sim::landing::down`, `combat::object_domain`).
 
 use super::*;
 

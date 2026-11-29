@@ -1,7 +1,6 @@
 //! The Rocketman's missiles, normal and locked, burst as area damage (`factions/gdo/units/rocketman.md >
-//! AttackAttributes (normal attack)`: Damage 40 total over an AoERadius of 32 su; `systems/combat.md > AoEDamage`),
-//! keeping the domain of what they were fired at. Units are spawned directly, with auto-targeting off, so that nobody
-//! fights but on orders.
+//! AttackAttributes (normal attack)`; `systems/combat.md > AoEDamage`), keeping the domain of what they were fired at.
+//! Units are spawned directly, with auto-targeting off, so that nobody fights but on orders.
 
 use std::collections::BTreeMap;
 
@@ -81,8 +80,8 @@ fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
 
 /// A missile fired at a Sparrow that flies on bursts harmlessly; a ground unit under that spot is not hit. Player 2's
 /// Sparrow (2) flies south past player 1's Rocketman (1), in its Range, and the Rocketman attacks it: its missile flies
-/// to where the Sparrow was at the end of Aiming and bursts there, in the air, the domain of what it was fired at, with
-/// the Sparrow long gone. Player 2's Militant (3), spawned on that spot as the missile flies, is not hit: nothing is.
+/// to where the Sparrow was at the end of Aiming and bursts there, in the air, with the Sparrow long gone. Player 2's
+/// Militant (3), spawned on that spot as the missile flies, is not hit: nothing is.
 #[test]
 fn a_missile_at_a_sparrow_that_flies_on_bursts_harmlessly() {
     let mut t = field(30, 20)

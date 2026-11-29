@@ -1,6 +1,4 @@
-//! The Tunnel expansions' regeneration (`factions/syndicate/structures/README.md > Tunnel Expansions`): a completed
-//! expansion regenerates HP gradually while it is part of a Tunnel system (its Tunnel is alive), at a placeholder rate
-//! of 1% of MaxHP per second, always on, including during combat.
+//! The Tunnel expansions' regeneration (`factions/syndicate/structures/README.md > Tunnel Expansions`).
 
 use super::*;
 
@@ -33,11 +31,10 @@ fn a_hideout_regenerates_no_more_once_its_tunnel_is_gone() {
     }
 }
 
-/// Always on, including during combat: expansions are hit by area damage over them (`systems/combat.md > AoEDamage`),
-/// so player 2's Grenadier, north of the Hideout within its Range of 4 and beyond the turret's of 5, throws its
-/// grenades at the ground over it (an AttackGround: the Hideout is hidden from player 2, and nobody fights by
-/// themselves here). Until the first blast the Hideout is full; from then on it regains its 0.25 HP in every tick
-/// without a blast.
+/// Regeneration during combat: area damage lands on an expansion (`systems/combat.md > AoEDamage`), so player 2's
+/// Grenadier, north of the Hideout within its Range of 4 and beyond the turret's of 5, throws its grenades at the
+/// ground over it (an AttackGround: the Hideout is hidden from player 2, and nobody fights by themselves here). Until
+/// the first blast the Hideout is full; from then on it regains its 0.25 HP in every tick without a blast.
 #[test]
 fn a_hideout_regenerates_under_fire() {
     let mut t = syndicate();

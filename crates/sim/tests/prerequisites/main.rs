@@ -234,11 +234,9 @@ fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
     assert_eq!(guards_inside(&t), 1, "a Guard in the Tunnel Network");
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: units already queued or in production
-/// continue and complete normally when a prerequisite is lost; new ones cannot be queued until the player again owns a
-/// qualifying prerequisite structure; it is checked only when the unit is queued. Two Guards queued at the Hideout, the
-/// first in production, and then the only Optics Lab destroyed. The Hideout refuses a third Guard, and both queued ones
-/// are trained. A new Optics Lab, once complete, lets it take Guards again.
+/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`. Two Guards queued at the Hideout, the first
+/// in production, and then the only Optics Lab destroyed. The Hideout refuses a third Guard, and both queued ones are
+/// trained. A new Optics Lab, once complete, lets it take Guards again.
 #[test]
 fn guards_queued_before_the_lab_is_lost_are_trained() {
     let mut t = started(base().spawn(OPTICS_LAB, Some(P1), tile(2, 6)), 1000); // 4
@@ -291,9 +289,8 @@ fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
 /// The Chemical Plant (`factions/syndicate/structures/chemical_plant.md`), the ExpandMenu's E: it is built as the
 /// Optics Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from
 /// then on it counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]).
-/// Each expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: building
-/// an expansion permanently converts part of a Tunnel's unused tunnel-region into occupied space), from the click: from
-/// the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
+/// Each expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), from
+/// the click: from the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
 #[test]
 fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     let mut t = started(base(), 1000);
@@ -315,10 +312,9 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     assert_eq!((bank(&t), tunnel_space(&t)), ((700, 10), (1, 9)));
 }
 
-/// The Grenadier is available only if the player owns at least one Chemical Plant
-/// (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`,
-/// `factions/syndicate/structures/hideout.md > Produces`). Without one the gate refuses the Grenadier for want of it
-/// (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is a site too
+/// The Grenadier's prerequisite (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`,
+/// `factions/syndicate/structures/hideout.md > Produces`). Without a Chemical Plant the gate refuses the Grenadier for
+/// want of it (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is a site too
 /// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the plant is
 /// complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and 160 ticks
 /// later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md > Tunnel
@@ -402,9 +398,8 @@ fn the_prerequisite_comes_before_the_bank() {
 }
 
 /// `core/tech_and_research.md > Tech Prerequisites > Counting Rule` and `factions/syndicate/structures/README.md >
-/// Tunnel Expansions > Expansion Requirements` (a requirement satisfied by a fully constructed structure anywhere in
-/// the Tunnel Network, the player's own): player 2's complete Optics Lab, in its Tunnel's area, lets player 2's Hideout
-/// train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
+/// Tunnel Expansions > Expansion Requirements`: player 2's complete Optics Lab, in its Tunnel's area, lets player 2's
+/// Hideout train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
 #[test]
 fn an_enemys_or_a_neutral_lab_does_not_count() {
     let scenario = base()

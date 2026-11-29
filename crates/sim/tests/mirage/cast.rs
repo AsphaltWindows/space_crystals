@@ -6,10 +6,10 @@ use sc_sim::{Augmentation, DebugCommand};
 
 /// Select a Disciple with at least 50 energy and press F: four illusions appear north, east, south and west of it, and
 /// energy drops by 50, as far as the sim goes. The Disciple starts at its 50 (`> Placeholder stats`) and casts in
-/// tick 1. Its illusions (2 to 5) come in that tick, each after its `Spawned` and before the `SimEvent::Mirage`, 1 grid
-/// unit from the Disciple's centre (centre to centre), north, east, south and west, while the Disciple stays where it
-/// is: Disciples of its player's, facing its way, linked to it, idle, with no energy of their own. Its energy is 50
-/// below a game without the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`.
+/// tick 1. Its illusions (2 to 5) come in that tick, each after its `Spawned` and before the `SimEvent::Mirage`, a grid
+/// unit away (centre to centre) north, east, south and west, while the Disciple stays where it is: Disciples of its
+/// player's, facing its way, linked to it, idle, with no energy of their own. Its energy is 50 below a game without
+/// the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`.
 #[test]
 fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
     let mut without = lone();
@@ -54,11 +54,10 @@ fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
     assert_eq!(validate(&t, P1, mirage(&[1])), Err(Reject::NotEnoughEnergy));
 }
 
-/// Each illusion starts with the Disciple's current HP, and has its MaxHP and speed (augmentations included); it can't
-/// be augmented, but copies the parent's augmented stats when created. A Disciple with both Augmentations (a debug
-/// command: EnhancedConstitution's MaxHP, ImprovedMetabolism's speed, `factions/cults/augmentation.md`), shot by player
-/// 2's Militant to 8 HP under its MaxHP, casts: each illusion has its HP, its MaxHP and its top speed, all above a
-/// plain Disciple's but the HP.
+/// The illusions' stats at creation (`factions/cults/units/disciple.md > Spells > Mirage`): a Disciple with both
+/// Augmentations (a debug command: EnhancedConstitution's MaxHP, ImprovedMetabolism's speed,
+/// `factions/cults/augmentation.md`), shot by player 2's Militant to 8 HP under its MaxHP, casts: each illusion has its
+/// HP, its MaxHP and its top speed, all above a plain Disciple's but the HP.
 #[test]
 fn an_illusion_starts_with_its_parent_s_hp_max_hp_and_speed_augmentations_included() {
     let mut t = quiet(
@@ -108,11 +107,11 @@ fn an_illusion_starts_with_its_parent_s_hp_max_hp_and_speed_augmentations_includ
     }
 }
 
-/// A blocked spot puts that illusion at the nearest free spot (`sc_sim::mirage`; a placeholder, as the design doesn't
-/// say how finely and how far it looks: rings 8 su apart round the spot, out to 3 grid units, each from the point
-/// straight on from the Disciple). A Mountain on tile (11, 10), east of the Disciple, covers the east spot: no point
-/// within 44 su of it fits an illusion's 24 × 24 box, so the first ring with a free point is the sixth, 48 su out, and
-/// its first point, straight on east, is free. The others take their spots.
+/// The nearest free spot for a blocked one (`sc_sim::mirage`; a placeholder, as the design doesn't say how finely and
+/// how far it looks: rings 8 su apart round the spot, out to 3 grid units, each from the point straight on from the
+/// Disciple). A Mountain on tile (11, 10), east of the Disciple, covers the east spot: no point within 44 su of it fits
+/// an illusion's 24 × 24 box, so the first ring with a free point is the sixth, 48 su out, and its first point,
+/// straight on east, is free. The others take their spots.
 #[test]
 fn a_blocked_spot_puts_its_illusion_at_the_nearest_free_one() {
     let mut rows = vec![".".repeat(20); 20];
@@ -159,11 +158,10 @@ fn the_gate_wants_50_energy_and_no_illusion_casts() {
     assert_eq!(illusions(&t, 1), [6, 7, 8, 9], "the new set alone");
 }
 
-/// Press F while the parent channels: the channel ends, the old illusions vanish and four new ones appear. Casting
-/// Mirage ends the Disciple's channel (the cloud then lingers as usual); a Disciple never has more than one set. The
-/// Disciple, back to 51 energy, channels, its illusions mirroring it, and casts again two ticks on: its channel ends in
-/// that tick (`SimEvent::ShroudEnded`) and its cloud lingers; its old illusions leave the game with no death, before
-/// the new ones come to the same spots; it is idle.
+/// Press F while the parent channels (`factions/cults/units/disciple.md > Spells > Mirage`): the channel ends, the old
+/// illusions vanish and four new ones appear. The Disciple, back to 51 energy, channels, its illusions mirroring it,
+/// and casts again two ticks on: its channel ends in that tick (`SimEvent::ShroudEnded`) and its cloud lingers; its old
+/// illusions leave the game with no death, before the new ones come to the same spots; it is idle.
 #[test]
 fn f_while_channelling_ends_the_channel_and_replaces_the_set() {
     let mut t = lone();

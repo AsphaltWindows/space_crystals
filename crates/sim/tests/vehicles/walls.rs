@@ -1,10 +1,6 @@
 //! Walls and Terrain: pressed against a wall at an angle, it creeps along and scrapes free; Rugged tiles are impassable
-//! (`NavClass::Ground`). `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: a unit pressed against
-//! an obstacle restarts from 0 every frame, so it moves at single-frame-acceleration speed. It creeps, but it keeps
-//! making its turn while the blocked part of each step is discarded. It gradually scrapes around the obstacle until it
-//! is free, then accelerates normally. This matters most for units that can't turn in place (WheeledVehicle: turning
-//! needs forward motion), which would otherwise jam against walls. The invariants (I2: never into a wall) hold every
-//! tick.
+//! (`NavClass::Ground`). The rule is `systems/units.md > UnitCollision > Collision Response (Un-sticking)`. The
+//! invariants (I2: never into a wall) hold every tick.
 
 use sc_sim::DebugCommand;
 

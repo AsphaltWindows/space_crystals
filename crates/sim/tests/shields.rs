@@ -298,11 +298,11 @@ fn warping_portal() -> TestSim {
     t
 }
 
-/// During a transformation Shields regenerate normally up to the current maximum, and the current value moves with the
-/// maximum's change each frame: undamaged, the portal's Shields are its interpolated maximum all the way, 15 at 50%, 20
-/// at the end. Emptied at 50%, each tick they regenerate 0.25, up to the maximum then, and follow its rise of 1/64 a
-/// frame, so they gain 17/64 a tick until they meet it, 60 ticks on, and from then on stay exactly at it, never above.
-/// Every value is a whole number of 64ths, so the arithmetic is exact.
+/// Shields during a transformation: they regenerate, and the current value moves with the maximum's change each frame:
+/// undamaged, the portal's Shields are its interpolated maximum all the way, 15 at 50%, 20 at the end. Emptied at 50%,
+/// each tick they regenerate 0.25, up to the maximum then, and follow its rise of 1/64 a frame, so they gain 17/64 a
+/// tick until they meet it, 60 ticks on, and from then on stay exactly at it, never above. Every value is a whole
+/// number of 64ths, so the arithmetic is exact.
 #[test]
 fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     let mut t = warping_portal();

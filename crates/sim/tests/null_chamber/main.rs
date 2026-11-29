@@ -35,8 +35,8 @@ const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const CHAMBER: ObjectKind = ObjectKind::NullChamber;
 
-/// `factions/syndicate/structures/null_chamber.md > Placeholder stats`: each Null Chamber buffs 4 units at a time, each
-/// buff taking 2 s (32 ticks) inside before the unit can leave buffed; the duration is 20 s, 320.
+/// `factions/syndicate/structures/null_chamber.md > Placeholder stats`: the chamber's slots; a turn takes 2 s (32
+/// ticks) and the buff lasts 20 s, 320.
 const SLOTS: usize = 4;
 const TURN: Tick = 32;
 const DURATION: Tick = 320;

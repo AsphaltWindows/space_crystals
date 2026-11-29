@@ -58,9 +58,9 @@ fn illusions_go_into_a_garrison_and_fire_nothing_from_it() {
     assert_eq!(t.sim().held_in(GARRISON).len(), 4, "they stay inside");
 }
 
-/// An illusion inside a Garrison when it ends simply vanishes (`factions/cults/units/disciple.md > Spells > Mirage`):
-/// with the illusions inside, player 2's Militant (7) kills the Disciple outside, and in that tick its illusions leave
-/// the game from inside, with no death and no way out (`SimEvent::LeftBuilding`): the Garrison is empty.
+/// An illusion in a Garrison when its Disciple dies (`factions/cults/units/disciple.md > Spells > Mirage`): with the
+/// illusions inside, player 2's Militant (7) kills the Disciple outside, and in that tick its illusions leave the game
+/// from inside, with no death and no way out (`SimEvent::LeftBuilding`): the Garrison is empty.
 #[test]
 fn illusions_inside_vanish_with_their_parent() {
     let mut t = garrisoned(false);

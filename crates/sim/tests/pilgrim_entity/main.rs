@@ -134,7 +134,7 @@ fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
     assert!(sc_sim::landing::down(o), "it appears landed");
 }
 
-/// `> Landed`: Recruits can repair it while it is landed, and not in the air.
+/// `> Landed`: repair by Recruits, landed and in the air.
 #[test]
 fn recruits_repair_a_damaged_pilgrim_landed_and_not_in_the_air() {
     let scenario = base(false)

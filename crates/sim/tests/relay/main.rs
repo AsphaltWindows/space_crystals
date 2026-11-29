@@ -153,8 +153,7 @@ fn a_prism_8_gu_away_centre_to_centre_is_in_reach_and_one_8_1_gu_away_is_not() {
     assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "8.1 GU");
 }
 
-/// Each Battery locks onto its nearest Prism that leads to the target (`> The relay`): a nearer Prism that isn't on a
-/// chain to it is passed over for a farther one that is.
+/// Each Battery picks the farther Prism that leads to the target over a nearer one off the chain (`> The relay`).
 #[test]
 fn the_battery_locks_onto_its_nearest_prism_that_leads_to_the_target() {
     let (on, end) = (ObjectId(3), ObjectId(4));

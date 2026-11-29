@@ -1,7 +1,5 @@
-//! The Shrine's energy (`factions/cults/structures/shrine.md > Energy`, `> Placeholder stats`; `crate::energy`):
-//! regeneration is proportional to the number of Recruits inside (0.25 per second per Recruit, a placeholder, 2 per
-//! second when full), and with no Recruits inside the Shrine does not regenerate energy; MaxEnergy 200, and it starts
-//! at 0.
+//! The Shrine's energy (`factions/cults/structures/shrine.md > Energy`, `> Placeholder stats`; `crate::energy`): 0.25
+//! per second per Recruit, a placeholder, 2 per second when full; MaxEnergy 200, and it starts at 0.
 
 use super::*;
 
@@ -50,8 +48,8 @@ fn eight_recruits_charge_2_a_second_so_the_first_q_waits_37_5_s_and_200_takes_10
     assert_eq!(energy(&t, S1), 200 * ONE);
 }
 
-/// With no Recruits inside, the Shrine does not regenerate energy, and it starts at 0: a Shrine with no one inside
-/// stays at 0; two Recruits charge it 2048 a tick, one 1024; once both are out, it keeps what it has.
+/// A Shrine with no one inside stays at 0: two Recruits charge it 2048 a tick, one 1024; once both are out, it keeps
+/// what it has.
 #[test]
 fn with_no_recruits_inside_it_keeps_its_energy_and_it_starts_at_0() {
     let mut t = base().start();

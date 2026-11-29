@@ -1,6 +1,5 @@
-//! A defeated player's research (`core/game_rules.md > On Defeat`): the research is kept, frozen at the moment of
-//! defeat, and keeps applying to their former units, so nothing changes on them: a unit that turns neutral keeps the
-//! amounts it had (`sc_sim::Object::kept_research`), in a save too.
+//! A defeated player's research (`core/game_rules.md > On Defeat`): a unit that turns neutral keeps the amounts it had
+//! (`sc_sim::Object::kept_research`), in a save too.
 
 use sc_sim::{GameSetup, Sim, Slot};
 

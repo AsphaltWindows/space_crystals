@@ -1,6 +1,5 @@
-//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`: the unit can rotate in place by spinning treads in
-//! opposite directions, at SpinRate = 2 × MaxSpeed ÷ TrackWidth radians per frame), and a spin that a wall blocks
-//! (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`: SpinRate = 2 × MaxSpeed ÷ TrackWidth radians per
+//! frame), and a spin that a wall blocks (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
 
 use sc_sim::math::PI;
 use sc_sim::testing::ScenarioBuilder;
@@ -65,13 +64,11 @@ fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off(
     assert!(start.x > goal.x);
 }
 
-/// At a wall, a blocked spin stops at contact (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`):
-/// overlap caused by the rotation itself (a corner sweeping into a wall) follows the same principle, the blocked part
-/// is discarded and the unit never ends up overlapping. A Hand of Heaven facing east along a wall that its side almost
-/// touches, sent to a point behind it on the far side, spins to turn round: its corner sweeps into the wall, and the
-/// spin stops where it meets it, short of SpinRate, its Silhouette never in the wall (invariant I2). It doesn't freeze
-/// there (blocked units don't freeze; they creep and turn out of the contact): in the same tick it takes the rules'
-/// step away from the wall as it is, spins on once it is free, and arrives.
+/// At a wall, a blocked spin stops at contact (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+/// A Hand of Heaven facing east along a wall that its side almost touches, sent to a point behind it on the far side,
+/// spins to turn round: its corner sweeps into the wall, and the spin stops where it meets it, short of SpinRate, its
+/// Silhouette never in the wall (invariant I2). It doesn't freeze there: in the same tick it takes the rules' step away
+/// from the wall as it is, spins on once it is free, and arrives.
 #[test]
 fn a_spin_a_wall_blocks_stops_at_contact() {
     let map = ["............", "............", "............", "MMMMMMMMMMMM"].join("\n");

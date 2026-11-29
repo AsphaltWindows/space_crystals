@@ -212,7 +212,7 @@ fn a_jump_over_unwalkable_ground_lands_at_the_nearest_walkable_spot() {
     assert!(at.distance(from) <= 128.0 + 1.0, "near: {at} from {from}");
 }
 
-/// A Drop with no passengers just flies to the spot; a Recruit has no Drop.
+/// With no passengers a Drop only flies to the spot; a Recruit has no Drop.
 #[test]
 fn a_drop_with_no_one_aboard_flies_to_the_spot_and_circles_there() {
     let mut t = game(&map(None), 1);
@@ -272,7 +272,7 @@ fn a_falling_disciple_casts_no_mirage_until_it_lands() {
     assert!(mirage(&t).is_ok(), "landed, it casts: {:?}", mirage(&t).err());
 }
 
-/// Any order (a Move, a Drop, etc.) makes it take off along the runway: no one jumps during the run.
+/// A Move, a Drop or any other order makes it take off along the runway: no one jumps during the run.
 #[test]
 fn a_drop_given_docked_takes_off_along_the_runway_and_drops_after_the_run() {
     let mut t = loaded(&map(None), 2);

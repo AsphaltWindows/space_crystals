@@ -1,7 +1,4 @@
-//! Blocking (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): a raised turret blocks movement like any
-//! building. A lowered one never blocks (units walk over it like an expansion). Rising needs a clear footprint: it
-//! can't rise while any unit stands over it. The owner's own idle units over it are pushed off by the idle push; any
-//! other unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear.
+//! Blocking (`factions/syndicate/structures/laser_turret.md > Pop-up rules`).
 //!
 //! The reading built (`sc_sim::popup`): the footprint blocks from the tick the turret starts to rise until it is fully
 //! lowered again.
@@ -43,9 +40,9 @@ fn a_lowered_popup_is_walked_over() {
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED));
 }
 
-/// A raised turret blocks movement like any building: with an enemy in its range the turret is up, its tile blocked on
-/// the true grids, and the same walk goes round it: the Agent's box never overlaps the tile (invariant I2 checks it
-/// every tick too), and it takes longer.
+/// A raised turret blocks like any building: with an enemy in its range the turret is up, its tile blocked on the true
+/// grids, and the same walk goes round it: the Agent's box never overlaps the tile (invariant I2 checks it every tick
+/// too), and it takes longer.
 #[test]
 fn a_raised_popup_blocks_a_walker() {
     let mut t = lowered(with_turret().spawn(AGENT, Some(P1), SpawnAt::Point(NORTH)));
@@ -137,9 +134,9 @@ fn an_enemy_standing_over_it_keeps_it_down_and_isnt_shot() {
     assert_eq!(shots(&t, POPUP), [rose + 13]);
 }
 
-/// Any other unit over it (an enemy, or an own unit with an order) keeps it underground until the spot is clear:
-/// player 1's Agent on Hold Position over the turret is never pushed, and the turret stays down with an enemy in its
-/// range. With a Stop the Agent is idle, is pushed off, and the turret rises.
+/// A unit over the turret that is not an owner's idle one: player 1's Agent on Hold Position over the turret is never
+/// pushed, and the turret stays down with an enemy in its range. With a Stop the Agent is idle, is pushed off, and the
+/// turret rises.
 #[test]
 fn an_own_unit_with_an_order_keeps_it_down() {
     let mut t = lowered(with_turret());

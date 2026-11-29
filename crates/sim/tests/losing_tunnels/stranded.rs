@@ -1,8 +1,5 @@
-//! Stranded units (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`): whenever a Tunnel is destroyed,
-//! any unit inside the Tunnel Network that can no longer exit through any remaining Tunnel (no remaining Tunnel's tier
-//! is sufficient for its unit base category) is destroyed; a Tunnel still under construction does not count as an exit.
-//! And the free rebuild (`factions/syndicate/tunnels.md > Losing Tunnels > Defeat`): a Syndicate player who survives
-//! this way can rebuild with a surviving Agent, and with no Tunnels owned a new Tunnel costs 0 Supplies.
+//! Stranded units (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`) and the free rebuild
+//! (`factions/syndicate/tunnels.md > Losing Tunnels > Defeat`).
 
 use sc_sim::{Command, DebugCommand, Vec2};
 
@@ -18,10 +15,9 @@ fn spawn(kind: ObjectKind, owner: PlayerId, at: SpawnAt) -> Command {
     })
 }
 
-/// If the last Tier 2+ Tunnel is destroyed, every vehicle inside the network is destroyed, while infantry survive (they
-/// can still exit through Tier 1 Tunnels). Player 1's Tunnel 1 is at Tier 2, its Tunnel 3 at Tier 1; a vehicle (a Drone
-/// of player 1's, as in `tests/tunnel_network`) and a Guard go in at Tunnel 1, which is then destroyed: the Drone goes,
-/// in that tick, the Guard stays.
+/// The last Tier 2+ Tunnel destroyed, with vehicles and infantry inside. Player 1's Tunnel 1 is at Tier 2, its Tunnel 3
+/// at Tier 1; a vehicle (a Drone of player 1's, as in `tests/tunnel_network`) and a Guard go in at Tunnel 1, which is
+/// then destroyed: the Drone goes, in that tick, the Guard stays.
 #[test]
 fn the_last_tier_2_tunnel_lost_strands_the_vehicles_and_not_the_infantry() {
     let mut t = base()
@@ -69,11 +65,10 @@ fn with_barracks() -> TestSim {
     with_structure(ObjectKind::Barracks)
 }
 
-/// If the last Tunnel of all is destroyed and the player is not defeated (they still own Laser Turrets, or a custom
-/// scenario), every unit inside the network is destroyed, and a Tunnel under construction is no exit: player 1's Agent
-/// builds a Tunnel far east, and its Guard is in the network when its only Tunnel in operation falls. The Guard goes in
-/// that tick; the Agent, held at its site, stays there and comes into the network when the site completes. Player 1
-/// lives on by its Barracks.
+/// The last Tunnel of all destroyed with the player not defeated (they still own Laser Turrets, or a custom scenario):
+/// player 1's Agent builds a Tunnel far east, and its Guard is in the network when its only Tunnel in operation falls.
+/// The Guard goes in that tick; the Agent, held at its site, stays there and comes into the network when the site
+/// completes. Player 1 lives on by its Barracks.
 #[test]
 fn the_last_tunnel_lost_strands_every_unit_in_the_network_though_a_site_stands() {
     let mut t = with_barracks();

@@ -1,8 +1,6 @@
-//! The trail (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): while on, the Shadebringer leaves a trail
-//! of sludge on the ground in its wake. Each patch of sludge lasts X seconds and then disappears; the sludge is spread
-//! behind it, so laying the trail doesn't slow it; each patch lasts X = 10 s, and the trail width is 48 su (`>
-//! Placeholder stats`). A Shadebringer with a toggle on drops a patch behind its motion (its rear edge, or its front
-//! when it reverses) each time it has moved 24 su since the last. The trail is a chain of discs.
+//! The trail (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`, `> Placeholder stats`). A Shadebringer with
+//! a toggle on drops a patch behind its motion (its rear edge, or its front when it reverses) each time it has moved 24
+//! su since the last. The trail is a chain of discs.
 
 use std::collections::BTreeMap;
 

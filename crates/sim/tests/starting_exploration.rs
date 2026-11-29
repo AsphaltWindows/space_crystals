@@ -1,10 +1,8 @@
-//! The game option `SimConfig::start_explored` (`core/vision.md > Starting exploration`), when on, starts the map
-//! explored, the fog of war still on. Every tile starts Explored for every player, and each remembers the terrain and
-//! the neutral objects as they are at the start (the patches with their starting amounts, the Supply Delivery Stations:
-//! their records), never a player's objects, so bases still have to be scouted; from there memory works as ever. With
-//! it off the map starts Unexplored, as before, and the replays recorded before the option existed replay as recorded.
-//! The sim's default is off, so that the goldens and the tests don't move; the client turns it on for the games it
-//! launches (`crates/game/src/cli.rs`).
+//! The game option `SimConfig::start_explored` (`core/vision.md > Starting exploration`), the fog of war still on. The
+//! start's records are the patches with their starting amounts and the Supply Delivery Stations, never a player's
+//! objects, so bases still have to be scouted. With it off the map starts Unexplored, as before, and the replays
+//! recorded before the option existed replay as recorded. The sim's default is off, so that the goldens and the tests
+//! don't move; the client turns it on for the games it launches (`crates/game/src/cli.rs`).
 //!
 //! Every `TestSim` checks the invariants after each tick, V1 among them.
 

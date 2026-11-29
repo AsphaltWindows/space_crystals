@@ -117,9 +117,8 @@ fn min_range() {
     assert!(combat::within_range(&attrs, gu(5.0), high, level));
 }
 
-/// `systems/combat.md > ValidTarget` 3: Ground attacks target Ground (and surfaced Underground) units, Air attacks
-/// Air units, Universal attacks anything. Every M1 unit is a ground unit; the Peacekeeper's attack is Ground, the
-/// Guard's laser rifle Universal.
+/// `systems/combat.md > ValidTarget` 3. Every M1 unit is a ground unit; the Peacekeeper's attack is Ground, the Guard's
+/// laser rifle Universal.
 #[test]
 fn target_domain() {
     use Domain::{Air, Ground, Underground};

@@ -1,7 +1,5 @@
-//! What the gate refuses of a cast, and which Shrine casts (`factions/cults/structures/shrine.md > Abilities`: both
-//! abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy; `> Placeholder
-//! stats`: Groupable is false, so each press casts from one Shrine, and targeting is AwaitingTarget, a left-click on a
-//! point in vision; `sim/casts.rs`), and the Shrine's TechPrerequisite (the player owns at least one Temple).
+//! What the gate refuses of a cast, and which Shrine casts (`factions/cults/structures/shrine.md > Abilities`, `>
+//! Placeholder stats`; `sim/casts.rs`), and the Shrine's TechPrerequisite.
 
 use super::*;
 

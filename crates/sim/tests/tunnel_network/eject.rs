@@ -30,10 +30,9 @@ fn guards_inside(t: &mut TestSim, count: u32) -> Vec<ObjectId> {
     guards
 }
 
-/// Ejected units come out of the half of Side A nearer the crystal hatch. In each of the Tunnel's 8 orientations (both
-/// turn and flip with the Tunnel) a Guard goes in by the half nearer Side D and comes out on the half nearer Side B,
-/// its box against the wall, then walks 1 grid unit straight out and idles (an eject without a rally: the Guard stops 1
-/// GU out).
+/// The exit spot on Side A, by the crystal hatch. In each of the Tunnel's 8 orientations (both turn and flip with the
+/// Tunnel) a Guard goes in by the half nearer Side D and comes out on the half nearer Side B, its box against the wall,
+/// then walks 1 grid unit straight out and idles (an eject without a rally: the Guard stops 1 GU out).
 #[test]
 fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
     for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {
@@ -92,10 +91,9 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
     }
 }
 
-/// Ejecting 10 Guards: they stream out continuously, with no minimum gap, as the exit rate is set by unit speed and
-/// size. Each Guard appears on the exit spot as soon as the one before has walked off it: 36 su at 5 su a tick, 8
-/// ticks, while the way out is free. With no rally point each walks about 1 grid unit straight out of Side A and idles,
-/// so the later ones find the earlier ones standing there, which step aside for them (friendly yielding): the stream
+/// Ejecting 10 Guards: they stream out continuously, with no minimum gap. Each Guard appears on the exit spot as soon
+/// as the one before has walked off it: 36 su at 5 su a tick, 8 ticks, while the way out is free. With no rally point
+/// the later ones find the earlier ones standing 1 GU out, which step aside for them (friendly yielding): the stream
 /// goes on, a little slower.
 #[test]
 fn ten_guards_stream_out_of_the_exit_path() {
@@ -132,7 +130,6 @@ fn ten_guards_stream_out_of_the_exit_path() {
     assert!(inside(&t).is_empty());
 }
 
-/// If the exit spot is blocked (by any unit or structure), the next unit waits until it clears; no other spot is tried.
 /// A unit parked on the exit spot holds the queue until it moves; one parked elsewhere along Side A doesn't.
 #[test]
 fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
@@ -181,8 +178,7 @@ fn the_unit_inside_longest_comes_out_first() {
     assert_eq!(inside(&t), [id(2)]);
 }
 
-/// `> EjectMenu`: each click reserves a specific unit (the tile's count drops at the click); the queue can't be
-/// cancelled; if the Tunnel is destroyed with a queue, the queued units stay in the network.
+/// The EjectMenu's queue (`> EjectMenu`).
 #[test]
 fn a_click_reserves_a_unit_and_a_destroyed_tunnel_frees_it() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2

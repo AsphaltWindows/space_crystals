@@ -169,12 +169,11 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 }
 
 /// Chasing an enemy at the edge of sight doesn't drop to the last-seen position on a one-tick gap: Attack and Follow
-/// keep their target on tiles that just left sight visible for the fog delay, 0.5 s. Across
-/// the distances [`handover`] tries, the gap between the scout's sight leaving the Guard's tile and the chaser's own
-/// reaching it runs from none to more than the delay. While it lasts at most `FOG_DELAY_TICKS`, the Guard stays
-/// Visible all through it, and neither an Attack nor a Follow loses it: with no delay, each of those gaps would have
-/// ended the order. A longer gap keeps the Guard the target for the delay's 8 ticks, and loses it in the tick after:
-/// the order ends there, and the chaser stops where it is.
+/// keep their target through the fog delay, 0.5 s. Across the distances [`handover`] tries, the gap between the scout's
+/// sight leaving the Guard's tile and the chaser's own reaching it runs from none to more than the delay. While it
+/// lasts at most `FOG_DELAY_TICKS`, the Guard stays Visible all through it, and neither an Attack nor a Follow loses
+/// it: with no delay, each of those gaps would have ended the order. A longer gap keeps the Guard the target for the
+/// delay's 8 ticks, and loses it in the tick after: the order ends there, and the chaser stops where it is.
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);

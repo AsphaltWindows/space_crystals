@@ -1,8 +1,5 @@
-//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> Abilities`): hotkey R, instant, no target;
-//! every own infantry unit within 4 grid units of the vehicle gets +1.5 su/frame MaxSpeed for 10 s, and Recruits also
-//! attack 25% faster (their attack cycle × 0.75) for the same time. It stacks with augmentation (e.g. Improved
-//! Metabolism): different sources add up; recasting on units that are already inspired restarts the duration, and
-//! Inspire doesn't stack with itself. The cycle's frames saved come off its FiringDuration (`sc_sim::buffs::inspired`).
+//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> Abilities`). The cycle's frames saved come
+//! off its FiringDuration (`sc_sim::buffs::inspired`).
 
 use sc_sim::defs::AttackAttrs;
 use sc_sim::{Augmentation, DebugCommand, OrderKind, RecruitKind, SpawnAt, Target, TilePos};

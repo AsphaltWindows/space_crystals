@@ -1,8 +1,8 @@
 //! Rocketmen can shoot down a Sparrow, and a circling Sparrow can sometimes dodge the normal missile while a locked one
-//! can't (`factions/gdo/units/rocketman.md > Target Lock`: every missile it fires at that target is homing, and the
-//! projectile cannot miss), with Sparrows (`factions/cults/units/sparrow.md`) spawned directly. A Sparrow is a Glider:
-//! it must keep moving, and circles when idle, so the normal missile (`systems/combat.md > DoublyDisjointed`), which
-//! flies to where its target stood at the end of Aiming, lands where the Sparrow no longer is.
+//! can't (`factions/gdo/units/rocketman.md > Target Lock`), with Sparrows (`factions/cults/units/sparrow.md`) spawned
+//! directly. A Sparrow is a Glider: it must keep moving, and circles when idle, so the normal missile
+//! (`systems/combat.md > DoublyDisjointed`), which flies to where its target stood at the end of Aiming, lands where
+//! the Sparrow no longer is.
 
 use sc_sim::TargetView;
 

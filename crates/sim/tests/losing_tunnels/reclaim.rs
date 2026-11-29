@@ -1,10 +1,6 @@
-//! Reclaiming (`factions/syndicate/tunnels.md > Losing Tunnels`): a Tunnel built whose Tunnel Area fully covers a
-//! neutral expansion, and whose tier meets the expansion's Tier Requirement, takes the expansion over for its owner,
-//! the original Syndicate player or an enemy one, and it stops decaying; this happens the moment the covering Tunnel
-//! finishes, and a Tunnel under construction reclaims nothing. A neutral expansion partly inside an own Tunnel Area
-//! still blocks its cells until reclaimed: nothing can be built there, and they count as occupied for that Tunnel's
-//! Tunnel Space. A reclaimed expansion is hidden again, and an enemy's record of it drops when the enemy sees its tiles
-//! again: through the per-player view, events included.
+//! Reclaiming (`factions/syndicate/tunnels.md > Losing Tunnels`). It happens the moment the covering Tunnel finishes,
+//! and a Tunnel under construction reclaims nothing. An enemy's record of a reclaimed expansion drops when the enemy
+//! sees its tiles again: through the per-player view, events included.
 
 use sc_sim::targets::TargetView;
 use sc_sim::{Command, DebugCommand, TileProblem, TunnelCommand};

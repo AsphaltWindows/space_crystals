@@ -1,6 +1,5 @@
-//! The tread law at speed (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): maxTurnRate = SpinRate × (1
-//! − |v| ÷ MaxSpeed), on a tightest radius of (TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|); the Reverse order uses the
-//! same law with the speed's size |v|, and reverse is capped at ReverseMaxSpeed.
+//! The tread law at speed (`systems/units.md > SpeedTurnRadiusMovement > The turning law`), also for the Reverse order,
+//! which takes the speed's size and is capped at ReverseMaxSpeed.
 
 use sc_sim::{MoveStatus, SpawnAt, Vec2};
 

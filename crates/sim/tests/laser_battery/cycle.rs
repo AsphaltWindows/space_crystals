@@ -1,5 +1,5 @@
-//! Each surge is one attack of the normal cycle (`factions/syndicate/units/laser_battery.md > Attack: constant beam
-//! with surges`): Aim 2 + Firing 2 + Cooldown 2 + Reload 10, 16 frames.
+//! The surge's cycle (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): Aim 2 +
+//! Firing 2 + Cooldown 2 + Reload 10, 16 frames.
 
 use sc_sim::AttackPhase;
 

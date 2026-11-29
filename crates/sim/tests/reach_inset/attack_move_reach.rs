@@ -119,15 +119,14 @@ const LEDGE: &str = "
     0000000011111
 ";
 
-/// An enemy out of weapon range is taken only if the path to a firing position keeps the target within the unit's
-/// SightRange, with the ElevationModifier where the unit would stand (`core/vision.md > ElevationModifier`). A
-/// Peacekeeper (24 × 24 su, SightRange 5, Range 4) on level 1 attack-moves south-west, down off the ledge at x = 512,
-/// past an unarmed Drone (36 × 36 su) on level 0 diagonally ahead: from higher ground the Drone is within its
-/// SightRange (6 grid units from its centre) and out of its Range (5 from its edge). Its path comes to a firing
-/// position 8 su before it steps down to level 0, where the Drone is beyond its SightRange (5). The path keeps the
-/// Drone in sight up to the firing position, so the Peacekeeper takes it at once, and fires from level 1. From each of
-/// 16 starts a space unit apart along the diagonal, so that the firing position falls anywhere between two of the
-/// points a walk in steps of a quarter tile would test.
+/// The firing position's keep-in-sight check (`core/vision.md > ElevationModifier`). A Peacekeeper (24 × 24 su,
+/// SightRange 5, Range 4) on level 1 attack-moves south-west, down off the ledge at x = 512, past an unarmed Drone (36
+/// × 36 su) on level 0 diagonally ahead: from higher ground the Drone is within its SightRange (6 grid units from its
+/// centre) and out of its Range (5 from its edge). Its path comes to a firing position 8 su before it steps down to
+/// level 0, where the Drone is beyond its SightRange (5). The path keeps the Drone in sight up to the firing position,
+/// so the Peacekeeper takes it at once, and fires from level 1. From each of 16 starts a space unit apart along the
+/// diagonal, so that the firing position falls anywhere between two of the points a walk in steps of a quarter tile
+/// would test.
 #[test]
 fn a_firing_position_just_before_a_step_down_to_lower_ground_is_found() {
     // On the inset at 0 (`reach_inset/main.rs`): a firing position before a step down does not depend on the reach.

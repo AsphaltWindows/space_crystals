@@ -183,12 +183,10 @@ fn longest_gap(t: &TestSim, recruits: &[u32], from: Tick, to: Tick) -> (Tick, u3
     worst
 }
 
-/// One face of a Storage and the patches in front of it (`factions/cults/structures/storage.md`: the best layout leaves
-/// a 1-tile gap between patch and Storage, and each 2-tile face supports roughly 4–5 Recruits at full efficiency):
-/// Storage 1 turned a quarter on tiles (10, 5) to (11, 7), so that its south face is one of its short sides, 2 tiles;
-/// `patches` patches (ids from 2) in a row facing its south face, `gap` tiles from it, from tile (10 + `shift`, 8 +
-/// `gap`) eastwards (`shift` 0 and two patches: the whole face); the `recruits` (ids after the patches') in a row
-/// farther south.
+/// One face of a Storage and the patches in front of it (`factions/cults/structures/storage.md`): Storage 1 turned a
+/// quarter on tiles (10, 5) to (11, 7), so that its south face is one of its short sides, 2 tiles; `patches` patches
+/// (ids from 2) in a row facing its south face, `gap` tiles from it, from tile (10 + `shift`, 8 + `gap`) eastwards
+/// (`shift` 0 and two patches: the whole face); the `recruits` (ids after the patches') in a row farther south.
 fn face(recruits: u32, gap: i32, patches: u32, shift: i32) -> TestSim {
     faced(tile(10, 5), Rotation::R90, recruits, gap, patches, shift)
 }
@@ -238,10 +236,9 @@ fn at_work(mut t: TestSim, recruits: u32, patches: u32) -> (TestSim, Vec<u32>) {
     (t, ids)
 }
 
-/// An 8-patch field with three Storages (`factions/cults/structures/storage.md`: an efficient crystal field takes more
-/// Storages, 3–4 for an 8-patch field): patches 1 to 8 in a row on tiles (4, 3) to (11, 3); Storages 9, 10 and 11 `gap`
-/// tiles south of the row, unturned on columns 4-6, 7-9 and 10-12; the `recruits` (ids from 12) in rows farther south,
-/// dealt to the patches in turn and sent in tick 1.
+/// An 8-patch field with three Storages (`factions/cults/structures/storage.md`): patches 1 to 8 in a row on tiles (4,
+/// 3) to (11, 3); Storages 9, 10 and 11 `gap` tiles south of the row, unturned on columns 4-6, 7-9 and 10-12; the
+/// `recruits` (ids from 12) in rows farther south, dealt to the patches in turn and sent in tick 1.
 fn field_at_work(recruits: u32, gap: i32) -> (TestSim, Vec<u32>) {
     let mut builder = flat(20, 20);
     for x in 0..8 {

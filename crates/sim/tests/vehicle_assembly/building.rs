@@ -1,8 +1,6 @@
-//! A Tunnel builds the Vehicle Assembly (`factions/syndicate/structures/vehicle_assembly.md`: Tier Requirement 2, a
-//! Chemical Plant anywhere in the Tunnel Network as TechPrerequisite, 3x3, MaxHP 600, PointArmor 6, FullArmor 54
-//! (underground expansion, n = 6), 250 Space Crystals, 480 frames; `factions/syndicate/tunnel_menus.md > Expansions
-//! under construction`), and it regenerates (`factions/syndicate/structures/README.md > Tunnel Expansions`: a
-//! placeholder rate of 1% of MaxHP per second, always on, including during combat).
+//! A Tunnel builds the Vehicle Assembly (`factions/syndicate/structures/vehicle_assembly.md`;
+//! `factions/syndicate/tunnel_menus.md > Expansions under construction`), and it regenerates
+//! (`factions/syndicate/structures/README.md > Tunnel Expansions`).
 
 use std::f32::consts::PI;
 
@@ -10,8 +8,7 @@ use sc_sim::tunnel::Operation;
 
 use super::*;
 
-/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 250 Space Crystals; Build Time 480 frames
-/// (30 seconds).
+/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: the price and the build time.
 const PRICE: u32 = 250;
 const FRAMES: Tick = 480;
 /// What the Vehicle Assembly regenerates in a tick: 1% of its 600 HP a second, of 16 ticks.
@@ -29,12 +26,10 @@ fn hp(t: &TestSim, id: ObjectId) -> f32 {
     object(t, id).hp.expect("destructible")
 }
 
-/// Expand is refused at Tier 1 and without a Chemical Plant (`factions/syndicate/tunnel_menus.md > ExpandMenu`:
-/// expansion types whose Tier Requirement exceeds this Tunnel's tier are visible but greyed out, and the
-/// TechPrerequisite, if any, is satisfied anywhere in the Tunnel Network): with the bank and the place, a Tier 1 Tunnel
-/// is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one without a Chemical Plant for the Plant
-/// ([`Reject::Requires`]); with the Plant at Tier 2 it is taken, and 249 Space Crystals are too few. Sent anyway, a
-/// refused Expand starts nothing and costs nothing.
+/// Expand is refused at Tier 1 and without a Chemical Plant (`factions/syndicate/tunnel_menus.md > ExpandMenu`): with
+/// the bank and the place, a Tier 1 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one
+/// without a Chemical Plant for the Plant ([`Reject::Requires`]); with the Plant at Tier 2 it is taken, and 249 Space
+/// Crystals are too few. Sent anyway, a refused Expand starts nothing and costs nothing.
 #[test]
 fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
     let tier_1 = started(plant(), 1);

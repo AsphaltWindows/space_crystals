@@ -1,8 +1,7 @@
 //! The Shrine's doors and its participants (`factions/cults/structures/shrine.md > Ritual Participation`,
-//! `factions/cults/structures/shrine.md > Placeholder stats`): Recruits enter the Shrine by right-click to take part in
-//! the ritual; only Recruits can participate, they are not consumed, and Evacuation on Destruction applies. The Shrine
-//! has an entrance side B and an exit side C, like the production and research buildings, and participants leave one at
-//! a time; Recruit capacity 8; A/S/D/F release one Recruit of a kind and V is Eject All
+//! `factions/cults/structures/shrine.md > Placeholder stats`): Recruits enter the Shrine by right-click; only Recruits
+//! can participate, they are not consumed, and Evacuation on Destruction applies. The Shrine has an entrance side B and
+//! an exit side C, like the production and research buildings; Recruit capacity 8; Release and Eject All
 //! (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`). And its destruction
 //! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): everyone inside is evacuated
 //! alive, the Recruits powering the Shrine included.
@@ -59,12 +58,11 @@ fn the_recruits_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     }
 }
 
-/// A/S/D/F release one of a kind (`HoldCommand::ReleaseOne`; `factions/cults/structures/README.md > Choosing Recruits,
-/// Release and Eject All`: pressing one sends one Recruit of that kind out of the exit at once, with no queue). Of a
-/// Plain, an Enhanced Constitution, another Plain and an Improved Metabolism Recruit inside, A sends the first Plain
-/// one out of side C in its own tick, and A again the second; a third A, with no Plain one left, is refused
-/// (`Reject::NoRecruit`), as F is with none with Both. S sends the Enhanced Constitution one, and the Improved
-/// Metabolism one stays, charging.
+/// Release one of a kind (`HoldCommand::ReleaseOne`; `factions/cults/structures/README.md > Choosing Recruits, Release
+/// and Eject All`). Of a Plain, an Enhanced Constitution, another Plain and an Improved Metabolism Recruit inside, A
+/// sends the first Plain one out of side C in its own tick, and A again the second; a third A, with no Plain one left,
+/// is refused (`Reject::NoRecruit`), as F is with none with Both. S sends the Enhanced Constitution one, and the
+/// Improved Metabolism one stays, charging.
 #[test]
 fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     use RecruitKind::{Both, Constitution, Metabolism, Plain};

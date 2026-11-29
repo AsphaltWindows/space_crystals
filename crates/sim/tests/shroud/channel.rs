@@ -1,8 +1,5 @@
 //! What ends a channel and what starts one (`super`; `orders/shroud.rs`; `factions/cults/units/disciple.md >
-//! Placeholder stats > Shroud numbers`): only the Disciple's death, a cancel command (Stop or any other order), or
-//! running out of energy ends the channel, and taking damage does not. It drains 5 energy per second, its own
-//! regeneration continues while channelling, so the net drain is 4.5/s, about 44 s from full; it needs at least 10
-//! energy to start.
+//! Placeholder stats > Shroud numbers`).
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::{Command, PlayerCommand, Reject, Sim, Target, TickInputs};
@@ -31,8 +28,7 @@ fn energy(sim: &Sim) -> u32 {
 /// The Disciple (1) under its own cloud, shot by player 2's Militant (2) from outside it, takes the releases' shares
 /// and channels on; a Move ends its channel in the tick it is given. The Militant fires every 8 ticks, so a shot lands
 /// in each release's tick, before it, and goes with it: a release every 16 ticks, two shots in each. The cloud lingers
-/// where it was as the Disciple walks off, and vanishes 24 ticks after the Move: the cloud stays for 1.5 s (24 frames,
-/// a placeholder) where it was, as the Disciple may walk away meanwhile.
+/// where it was as the Disciple walks off, and vanishes 24 ticks after the Move.
 #[test]
 fn damage_doesnt_end_the_channel_and_a_new_order_does() {
     let mut t = quiet(

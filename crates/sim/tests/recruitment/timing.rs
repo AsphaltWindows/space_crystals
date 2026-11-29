@@ -7,10 +7,9 @@ use sc_sim::{DebugCommand, ObjectId, Target, Vec2};
 use super::*;
 
 /// At 100% a Hall goes from 6 to 20 Recruits in 2688 ticks, then makes none
-/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`:
-/// a starting hall fills in 14 × 12 s). A Hall on open Plane claims its 100 tiles and makes a Recruit every 192 ticks
-/// from tick 1, the k-th in tick 192 k, each of its lineage; at 20 it stops, nothing in production, and the HUD shows
-/// 20/20. A Recruit counts toward LocalUnitControlUsage from the start of its production.
+/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`).
+/// A Hall on open Plane claims its 100 tiles and makes a Recruit every 192 ticks from tick 1, the k-th in tick 192 k,
+/// each of its lineage; at 20 it stops, nothing in production, and the HUD shows 20/20.
 #[test]
 fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
     let hall = ObjectId(1);
@@ -150,9 +149,8 @@ fn a_third_water(x: i32, y: i32) -> bool {
 }
 
 /// A Hall with 33 claimed tiles stops at 6 Recruits, and the HUD shows 6
-/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: LocalUnitControlCapacity is rounded down
-/// everywhere, production and HUD). Its Recruits take 582 ticks each, ⌈19200 / 33⌉, and walk off west to the rally
-/// point.
+/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Its Recruits take 582 ticks each, ⌈19200 / 33⌉,
+/// and walk off west to the rally point.
 #[test]
 fn a_hall_with_33_tiles_stops_at_6_and_the_hud_shows_6() {
     let hall = ObjectId(1);

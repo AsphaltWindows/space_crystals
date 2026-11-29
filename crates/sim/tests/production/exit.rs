@@ -118,7 +118,7 @@ fn units_leave_through_side_b_in_all_eight_orientations() {
 }
 
 /// The units come out even when 10 earlier units with no rally crowd the exit, and the invariant harness finds no
-/// overlap. Own idle units outside step aside for the unit walking out.
+/// overlap.
 #[test]
 fn a_crowd_of_idle_units_in_front_of_the_doorway_makes_way() {
     let mut t = base().start();
@@ -370,11 +370,10 @@ fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId,
     (t, unit, gone)
 }
 
-/// `> Exit Doorway`: the unit walks out toward its RallyPoint (or straight out of the exit side if there is none). The
-/// design doesn't say what happens when the building is destroyed meanwhile; the reading built: a unit walking out with
-/// no goal stands where it is, as one that has walked out does. A unit with no rally point, whose Barracks is destroyed
-/// as it walks out, comes to rest in that tick, part way out, and stays there, idle, for the 100 ticks after, every
-/// invariant holding in each (I7: a unit without a goal is at rest).
+/// `> Exit Doorway`. The design doesn't say what happens when the building is destroyed meanwhile; the reading built: a
+/// unit walking out with no goal stands where it is, as one that has walked out does. A unit with no rally point, whose
+/// Barracks is destroyed as it walks out, comes to rest in that tick, part way out, and stays there, idle, for the 100
+/// ticks after, every invariant holding in each (I7: a unit without a goal is at rest).
 #[test]
 fn a_unit_walking_out_with_no_rally_point_stands_when_its_barracks_is_destroyed() {
     let (mut t, unit, gone) = destroyed_while_walking_out(None);

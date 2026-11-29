@@ -84,9 +84,9 @@ fn a_building_being_warped_in_keeps_providing_beacon_capacity() {
     assert_eq!(available(&t), Some(5), "destroyed mid-Warp-In: 5 fewer");
 }
 
-/// A Beacon under deployment and a building under Warp In are structures and keep their owner undefeated
-/// (`core/game_rules.md > Defeat Condition`): player 1's only structure, a Beacon warping in an Egress Node, keeps them
-/// in the game all the way through the Warp In and after it.
+/// Structures under transformation keep their owner undefeated (`core/game_rules.md > Defeat Condition`): player 1's
+/// only structure, a Beacon warping in an Egress Node, keeps them in the game all the way through the Warp In and
+/// after it.
 #[test]
 fn a_building_being_warped_in_keeps_its_owner_undefeated() {
     let mut t = colonists(ScenarioBuilder::new(&flat(24, 16)))
@@ -141,10 +141,10 @@ fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
     }
 }
 
-/// Destroyed mid-Warp-In (`factions/colonists/economy.md > Vulnerability`: the Beacon is destroyed along with it): the
-/// object is removed through the normal path with no refund, and its owner, for whom it was the last structure, stays
-/// in the game until then and is defeated in the same tick (`core/game_rules.md > Defeat Condition`): player 2's
-/// Peacekeepers destroy player 1's only structure, a Beacon warping in an Egress Node.
+/// Destroyed mid-Warp-In (`factions/colonists/economy.md > Vulnerability`): the object is removed through the normal
+/// path with no refund, and its owner, for whom it was the last structure, stays in the game until then and is
+/// defeated in the same tick (`core/game_rules.md > Defeat Condition`): player 2's Peacekeepers destroy player 1's only
+/// structure, a Beacon warping in an Egress Node.
 #[test]
 fn a_destroyed_warp_in_is_lost_and_its_last_structure_defeats_its_owner() {
     let mut builder = colonists(ScenarioBuilder::new(&flat(24, 16)))

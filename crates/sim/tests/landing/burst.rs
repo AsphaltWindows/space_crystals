@@ -1,14 +1,13 @@
-//! The Hornet's missile (`factions/gdo/units/hornet.md > AttackAttributes`) bursts at the spot it flies to
-//! (`systems/combat.md > AoEDamage`; friendly fire applies), hitting ground (and underground) objects only, as an
-//! air-to-ground weapon; with nothing in the circle it bursts harmlessly. Its damage is 45 total over an AoERadius of
-//! 32 su. The tests go point by point, with a Hornet landed on its slot among the ground objects.
+//! The Hornet's missile bursting at the spot it flies to (`factions/gdo/units/hornet.md > AttackAttributes`,
+//! `systems/combat.md > AoEDamage`). The tests go point by point, with a Hornet landed on its slot among the ground
+//! objects.
 
 use sc_sim::math::PI;
 use sc_sim::{Faction, math};
 
 use super::*;
 
-/// Damage 45 total over an AoERadius of 32 su.
+/// The missile's damage (`factions/gdo/units/hornet.md > AttackAttributes`).
 const DAMAGE: f32 = 45.0;
 const RADIUS: f32 = 32.0;
 

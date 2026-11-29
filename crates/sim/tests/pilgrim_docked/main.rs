@@ -144,7 +144,7 @@ fn sixteen_board_a_docked_pilgrim_and_a_seventeenth_stays_outside_idle() {
     assert!(is_docked(&t), "it doesn't take off by itself");
 }
 
-/// Who boards: every Cults infantry type (Recruits, Militants, Gunners, Disciples) and Disciples' illusions (an
+/// Who boards: the four Cults infantry types (Recruits, Militants, Gunners, Disciples) and Disciples' illusions (an
 /// illusion is an object of a Disciple's kind, `crate::mirage`): each boards; a vehicle (a Seeker) and an infantry unit
 /// of another faction's (a Guard, Heavy Infantry) aren't taken, nor is an Enter by another player's Recruit.
 #[test]
@@ -220,8 +220,8 @@ fn units_on_their_way_stop_idle_when_it_takes_off() {
     assert!(aboard(&t).is_empty());
 }
 
-/// Unload All (while landed) goes along the side of the runway (a placeholder: the long side to the left of the takeoff
-/// direction): everyone comes out south of the Airstrip, along its length, and the Pilgrim stays docked.
+/// Unload All (while landed) goes along the side of the runway (placeholder): everyone comes out south of the Airstrip,
+/// along its length, and the Pilgrim stays docked.
 #[test]
 fn an_unload_all_while_docked_lets_everyone_out_along_the_runways_left_side() {
     let recruits = ids(4, 6);

@@ -163,11 +163,10 @@ fn one_of_two_tunnels_falls_its_hideout_turns_neutral_its_work_lost_its_queue_re
     assert_eq!(inside(&t, P1), [id(4)]);
 }
 
-/// Its Tunnel destroyed mid-build, the unfinished expansion is destroyed, with no refund (`factions/syndicate/
-/// tunnel_menus.md > Expansions under construction`; `Builder::Tunnel`). In [`two_tunnels`], [`T1`] builds a second
-/// Hideout in its area, paying 200 of player 1's 1000 Space Crystals, and falls halfway: the site leaves the game in
-/// that tick with it, as a removal and not a cancel (no `SimEvent::ExpansionCancelled`), refunding nothing, while the
-/// finished Hideout [`H1`] turns neutral.
+/// Its Tunnel destroyed mid-build (`factions/syndicate/tunnel_menus.md > Expansions under construction`;
+/// `Builder::Tunnel`). In [`two_tunnels`], [`T1`] builds a second Hideout in its area, paying 200 of player 1's 1000
+/// Space Crystals, and falls halfway: the site leaves the game in that tick with it, as a removal and not a cancel (no
+/// `SimEvent::ExpansionCancelled`), refunding nothing, while the finished Hideout [`H1`] turns neutral.
 #[test]
 fn a_hideout_under_construction_falls_with_its_tunnel_with_no_refund() {
     let mut t = two_tunnels();
@@ -203,15 +202,15 @@ fn a_hideout_under_construction_falls_with_its_tunnel_with_no_refund() {
     assert_eq!(owner(&t, H1), None, "the finished Hideout turns neutral");
 }
 
-/// Neutral expansions are no longer hidden, for every expansion building of the destroyed Tunnel, its lowered pop-up
-/// turrets included (`factions/syndicate/tunnels.md > Losing Tunnels`): [`base`]'s Tunnel with one of each expansion
-/// kind a Tunnel builds in its area (`sc_sim::tunnel::is_expansion`, with its `StructureDef::expansion`): the Hideout,
-/// an Optics Lab, a Chemical Plant, a Laser Turret, lowered, a Vehicle Assembly (9), a Forge (10) and an Aerospace
-/// Assembly (11), whose 3 × 3 needs the Tier 3 area, a Null Chamber (12) and a Vault (13), and an Orbital Command (14)
-/// (the Tunnel set to Tier 3, and the six spawned in its area, in tick 1); player 1's second Tunnel (3), far east,
-/// keeps it in the game. Player 2's two Guards see all their tiles, and none of them while player 1 owns them. In the
-/// tick the Tunnel falls every one of them is neutral, hidden from nobody, seen by both players and remembered by both,
-/// neutral: player 1 by the sight its lost Tunnel leaves over them in that tick.
+/// Visibility of the neutral expansions (`factions/syndicate/tunnels.md > Losing Tunnels`): [`base`]'s Tunnel with one
+/// of each expansion kind a Tunnel builds in its area (`sc_sim::tunnel::is_expansion`, with its
+/// `StructureDef::expansion`): the Hideout, an Optics Lab, a Chemical Plant, a Laser Turret, lowered, a Vehicle
+/// Assembly (9), a Forge (10) and an Aerospace Assembly (11), whose 3 × 3 needs the Tier 3 area, a Null Chamber (12)
+/// and a Vault (13), and an Orbital Command (14) (the Tunnel set to Tier 3, and the six spawned in its area, in tick
+/// 1); player 1's second Tunnel (3), far east, keeps it in the game. Player 2's two Guards see all their tiles, and
+/// none of them while player 1 owns them. In the tick the Tunnel falls every one of them is neutral, hidden from
+/// nobody, seen by both players and remembered by both, neutral: player 1 by the sight its lost Tunnel leaves over
+/// them in that tick.
 #[test]
 fn every_expansion_of_a_lost_tunnel_is_seen_by_every_player_at_once() {
     let mut t = base()
@@ -282,10 +281,9 @@ fn every_expansion_of_a_lost_tunnel_is_seen_by_every_player_at_once() {
     }
 }
 
-/// Losing its last Tunnel defeats the Syndicate unless it owns some other structure (`factions/syndicate/tunnels.md >
-/// Losing Tunnels`): player 1's only structures are its Tunnel and a Laser Turret in its area, which kept it in the
-/// game before. The Tunnel destroyed, the turret turns neutral with it, and player 1 is defeated in that tick: player 2
-/// wins.
+/// Defeat on the last Tunnel (`factions/syndicate/tunnels.md > Losing Tunnels`): player 1's only structures are its
+/// Tunnel and a Laser Turret in its area, which kept it in the game before. The Tunnel destroyed, the turret turns
+/// neutral with it, and player 1 is defeated in that tick: player 2 wins.
 #[test]
 fn a_turret_keeps_no_syndicate_player_in_the_game() {
     let mut t = ScenarioBuilder::new(&flat(48, 24))

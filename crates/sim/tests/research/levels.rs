@@ -1,10 +1,6 @@
-//! The levels and the duplicates (`core/tech_and_research.md > Research > Shared Rules`: no duplicates, and a
-//! multi-level research line is a chain of separate technologies, each requiring the previous level;
-//! `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`: prerequisites are checked only when a
-//! technology is queued, and losing a prerequisite structure afterwards never cancels research already queued or in
-//! progress; `factions/cults/structures/temple.md > Recruit Staffing`: a Level 2 can't be queued until its Level 1 has
-//! completed, and its Cathedral prerequisite is checked only when it is queued), checked in the order of
-//! `Sim::plan_research`.
+//! The levels and the duplicates (`core/tech_and_research.md > Research > Shared Rules`;
+//! `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`;
+//! `factions/cults/structures/temple.md > Recruit Staffing`), checked in the order of `Sim::plan_research`.
 
 use sc_sim::ResearchLine;
 

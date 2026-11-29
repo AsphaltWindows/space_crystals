@@ -1,9 +1,7 @@
 //! A unit stuck half out of a portal's energy doorway (`factions/colonists/structures/README.md > Portals > Portal
-//! Exits (energy doorway)`): it walks out as far as there is room and stays there, half out at the edge of the
-//! footprint, and is a normal unit there (selectable, attackable, able to attack). A Sabre Legionnaire that can't get
-//! out of its Bio Portal auto-targets an enemy in its reach and hits it, carries out an explicit Attack on one, and an
-//! enemy's Attack on it hits it; it stays in its doorway all along. (A click on it selects it: the client's
-//! `selection::draw_order`.)
+//! Exits (energy doorway)`). A Sabre Legionnaire that can't get out of its Bio Portal auto-targets an enemy in its
+//! reach and hits it, carries out an explicit Attack on one, and an enemy's Attack on it hits it; it stays in its
+//! doorway all along. (A click on it selects it: the client's `selection::draw_order`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{

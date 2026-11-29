@@ -25,8 +25,7 @@ pub(super) struct Removal {
     /// Its footprint's corners, in space units.
     min: Vec2,
     max: Vec2,
-    /// The units inside, and what each comes out as: its own kind, or the trained one of the finished front entry (a
-    /// unit that had finished training and was waiting for the doorway comes out as the trained unit, with no refund).
+    /// The units inside, and what each comes out as: its own kind, or the trained one of the finished front entry.
     pub(super) units: Vec<(ObjectId, ObjectKind)>,
     /// The refunds owed, the kind of each entry not finished, the step's own Trains among them, and its price
     /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: orders are cancelled with a

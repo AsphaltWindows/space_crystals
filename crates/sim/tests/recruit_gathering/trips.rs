@@ -1,7 +1,5 @@
 //! One Recruit's trips against the design's formula (`factions/cults/units/recruit.md > Gathering > Expected
-//! throughput`): with a 24 su Silhouette and 8 su reach on each side, a Recruit walks 24 su (6 frames) each way, so a
-//! round trip is 22 frames (6 + 8 mining + 6 + 2 drop-off) ≈ 1.45 SC/s per Recruit. Nothing is tuned to it: the trips
-//! are pinned as measured.
+//! throughput`). Nothing is tuned to it: the trips are pinned as measured.
 
 use super::*;
 

@@ -54,9 +54,8 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// With no rally, a trained Agent appears in the network, and units produced inside the network have no delay: they can
-/// exit as soon as they are produced. The Agent costs 100 Space Crystals and takes 240 frames; it never appears at the
-/// Hideout.
+/// With no rally, a trained Agent appears in the network, and can be ejected at once. The Agent costs 100 Space
+/// Crystals and takes 240 frames; it never appears at the Hideout.
 #[test]
 fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     let mut t = training(hideout_base());
@@ -84,10 +83,9 @@ fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     assert_eq!(t.pos(3), EXIT);
 }
 
-/// Produced units rallied into the network have no delay either (`factions/syndicate/tunnels.md > Tunnel Network`):
-/// this includes produced units rallied into the Tunnel Network (rally point on a Tunnel, so they stay inside), which
-/// can be ejected at once. Rallied on player 1's other Tunnel, the Agent stays inside, held as produced there, not as
-/// walked in, and an Eject in the next tick, at the parent Tunnel, takes it out in that tick: no transit delay.
+/// Units produced and rallied into the network (`factions/syndicate/tunnels.md > Tunnel Network`). Rallied on player
+/// 1's other Tunnel, the Agent stays inside, held as produced there, not as walked in, and an Eject in the next tick,
+/// at the parent Tunnel, takes it out in that tick: no transit delay.
 #[test]
 fn a_unit_rallied_into_the_network_can_be_ejected_at_once() {
     let other = id(3);
@@ -109,9 +107,8 @@ fn a_unit_rallied_into_the_network_can_be_ejected_at_once() {
     assert_eq!(t.pos(4), EXIT);
 }
 
-/// `structures/README.md > Rally Point Behavior`: with the rally point set on the surface, the unit auto-ejects from
-/// the parent Tunnel (Side A) and moves to the rally point. It comes out of the exit path in the tick it is finished,
-/// and walks there.
+/// `structures/README.md > Rally Point Behavior`: a rally point on the surface. The unit comes out of the exit path in
+/// the tick it is finished, and walks there.
 #[test]
 fn a_surface_rally_sends_the_unit_out_of_the_parent_tunnel() {
     let rally = Vec2::new(500.0, 300.0);
@@ -180,8 +177,7 @@ fn a_rally_on_an_expansion_is_the_surface_spot_above_it() {
     assert_eq!(t.pos(4), Vec2::new(704.0, 960.0), "it stands over the other Hideout");
 }
 
-/// Auto-ejected units join the parent Tunnel's exit queue in order with manual ejects, first come, first served. While
-/// waiting they don't appear in the EjectMenu.
+/// Auto-ejected units in the parent Tunnel's exit queue, and the EjectMenu while they wait.
 #[test]
 fn auto_ejected_units_share_the_exit_queue_with_manual_ejects() {
     let rally = Vec2::new(500.0, 300.0);
@@ -238,9 +234,8 @@ fn a_hideout_without_a_parent_tunnel_releases_into_the_network() {
     assert_eq!(t.sim().parent_tunnel(H1), Some(T1));
 }
 
-/// `structures/README.md > Rally Point Behavior`: the unit's default right-click action at the rally target applies,
-/// e.g. an Agent rallied on a crystal patch gathers. The Agent comes out of the parent Tunnel with a Gather on the
-/// patch, mines it and delivers at the Tunnel's crystal hatch.
+/// `structures/README.md > Rally Point Behavior`: a rally on a crystal patch. The Agent comes out of the parent Tunnel
+/// with a Gather on the patch, mines it and delivers at the Tunnel's crystal hatch.
 #[test]
 fn an_agent_rallied_on_a_patch_comes_out_and_gathers() {
     // A patch (3) on tile (19, 11), east of the Tunnel's Side B.

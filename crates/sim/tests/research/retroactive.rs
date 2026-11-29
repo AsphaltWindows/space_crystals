@@ -1,13 +1,7 @@
-//! A completed level changes everyone (`factions/cults/augmentation.md > Research applies to everyone`): Temple
-//! research is retroactive, so when a level completes, every unit that has that Augmentation gets the new amounts at
-//! once, along with units augmented later. HP follows the MaxHP rule (`factions/cults/augmentation.md > Increments`):
-//! if MaxHP goes up, HP rises by the same amount; if MaxHP goes down, HP is unchanged, unless it is now above the new
-//! MaxHP, in which case it becomes the new MaxHP. The amounts are those of `factions/cults/augmentation.md >
-//! Augmentation Effects`: Enhanced Constitution gives +2 Constitution / −1 Metabolism at Level 1 and +4 Constitution /
-//! −2 Metabolism at Level 2, Improved Metabolism +2 Metabolism / −1 Constitution and +4 Metabolism / −2 Constitution; a
-//! Constitution increment is +10 MaxHP and +1 melee Damage (unarmed units only), a Metabolism increment +0.5 space
-//! units/frame MaxSpeed, and for an unarmed unit also −1 frame of FiringDuration (a negative increment adds 1 frame).
-//! Every stat is read through the accessors, at its owner's research levels (`Sim::research`).
+//! A completed level changes everyone (`factions/cults/augmentation.md > Research applies to everyone`). HP follows the
+//! MaxHP rule (`factions/cults/augmentation.md > Increments`), and the amounts are those of
+//! `factions/cults/augmentation.md > Augmentation Effects`. Every stat is read through the accessors, at its owner's
+//! research levels (`Sim::research`).
 
 use sc_sim::{AugmentOrder, combat};
 
@@ -87,12 +81,11 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
 }
 
 /// Improved Metabolism Level 1 lowers the MaxHP of every unit with Improved Metabolism, from −1 Constitution to −2, and
-/// HP above the new MaxHP becomes it (40/40 → 10/10; 8/40 → 8/10): an Improved Metabolism Recruit at full HP goes from
-/// 30/30 to 20/20, one hurt to 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a Recruit
-/// with Both from 50/50 (+1 Constitution) to 40/40 (+0), its MaxSpeed 1 higher (+3 Metabolism for +1); an Improved
-/// Metabolism Militant, armed, from 30/30 to 20/20 and 1 su a frame faster, its weapon unchanged (armed infantry
-/// receive only the MaxHP part of Constitution increments and only the movement-speed part of Metabolism increments).
-/// An Enhanced Constitution Recruit, of the other line, doesn't change.
+/// HP above the new MaxHP becomes it: an Improved Metabolism Recruit at full HP goes from 30/30 to 20/20, one hurt to
+/// 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a Recruit with Both from 50/50 (+1
+/// Constitution) to 40/40 (+0), its MaxSpeed 1 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
+/// from 30/30 to 20/20 and 1 su a frame faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
+/// line, doesn't change.
 #[test]
 fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too() {
     let (mut t, _) = staffed(6);

@@ -17,9 +17,9 @@ use sc_sim::{
 const FRAMES: Tick = 480;
 
 /// The skirmish's opening line without the Optics Lab, its starting Tunnel upgrading once the Supplies cover it: the
-/// starting Supply builds the second Tunnel, and its builder's first two Supplies pay for the upgrade, 2 + 2 x (number
-/// of T2+ Tunnels owned) = 2 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). The starting Tunnel's
-/// Tier 2 area, (3, 3) to (12, 12), lies on the map, on Plane, clear of the second's.
+/// starting Supply builds the second Tunnel, and its builder's first two Supplies pay for the upgrade
+/// (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). The starting Tunnel's Tier 2 area, (3, 3) to (12,
+/// 12), lies on the map, on Plane, clear of the second's.
 #[test]
 fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
     let line = BuildOrder::new(SYNDICATE).track(vec![Order::new(ObjectKind::Hideout, ObjectKind::Agent); AGENTS]);

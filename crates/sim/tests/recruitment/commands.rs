@@ -92,8 +92,8 @@ fn the_recruits_walk_to_the_rally_point() {
     assert!(t.sim().tick() < 2 * FRAMES + 300, "in tick {}", t.sim().tick());
 }
 
-/// A rally point on a Space Crystals patch makes each new Recruit gather from it (`systems/controls/interface.md > What
-/// a rally point makes a new unit do`; `factions/cults/units/recruit.md > Gathering`), delivering at the Storage.
+/// A rally point on a Space Crystals patch: each new Recruit gathers from it (`factions/cults/units/recruit.md >
+/// Gathering`; `systems/controls/interface.md > What a rally point makes a new unit do`), delivering at the Storage.
 #[test]
 fn a_rally_on_a_patch_makes_new_recruits_gather() {
     let (hall, patch) = (ObjectId(1), ObjectId(3));

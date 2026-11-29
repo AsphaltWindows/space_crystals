@@ -1,11 +1,5 @@
-//! Staffing (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`): a
-//! Cults research building only makes research progress while Recruits are inside it. Each Cults technology's
-//! BaseResearchTime is the research time with exactly 1 Recruit inside; the effective time scales down linearly with
-//! the number of Recruits inside, 2 Recruits halving it and 3 reducing it to a third, limited only by the building's
-//! staffing capacity. Staffing Recruits are not used up by research. If no Recruits are inside, the in-progress
-//! technology pauses at its current progress (no decay) until Recruits return, and queued research waits likewise. And
-//! the queue (`core/tech_and_research.md > Research > Shared Rules`): a research structure researches one technology at
-//! a time, additional technologies are queued behind it and processed in queue order.
+//! Staffing (`core/tech_and_research.md > Research > Faction Exceptions > Cults — research is staffed by Recruits`) and
+//! the queue (`core/tech_and_research.md > Research > Shared Rules`).
 
 use super::*;
 
@@ -129,10 +123,10 @@ fn a_research_queued_behind_another_waits_for_it() {
     assert_eq!(t.sim().production_status(T1), None, "nothing left");
 }
 
-/// A Cults research building only makes research progress while Recruits are inside it: with three Recruits inside, a
-/// Release of one (`HoldCommand::ReleaseOne`) takes it off the staff in the command's tick, before it is out, so the
-/// research makes two frames in that tick; a Recruit walking in staffs from the tick it is inside. A Temple without a
-/// queue does nothing with its staff.
+/// Staffing counts from the tick a Recruit is inside: with three Recruits inside, a Release of one
+/// (`HoldCommand::ReleaseOne`) takes it off the staff in the command's tick, before it is out, so the research makes
+/// two frames in that tick; a Recruit walking in staffs from the tick it is inside. A Temple without a queue does
+/// nothing with its staff.
 #[test]
 fn a_recruit_staffs_from_the_tick_it_is_inside_until_it_is_on_its_way_out() {
     let (mut t, order) = staffed(3);

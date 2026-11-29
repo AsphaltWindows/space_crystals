@@ -1,8 +1,8 @@
 //! Attacks from outside vision (`core/vision.md > Attacks from outside vision`): an attacker its victim's owner doesn't
 //! see is revealed to that player for [`REVEAL_TICKS`] after each shot, so one that keeps firing stays Visible. Only
-//! the attacker is revealed, not its tiles; while revealed it is a normal visible object: it can be ordered as a
-//! target, and auto-targeting picks it. The reveals are hashed, saved and replayed. `TestSim` checks V1 after every
-//! tick.
+//! the attacker is revealed, not its tiles. A revealed attacker can be ordered as a target, and auto-targeting picks
+//! it.
+//! The reveals are hashed, saved and replayed. `TestSim` checks V1 after every tick.
 
 use sc_sim::orders::{Auto, Behaviour};
 use sc_sim::testing::{ScenarioBuilder, TestSim};

@@ -67,8 +67,8 @@ const BANK: u32 = 5000;
 const SIDE_A: Vec2 = Vec2::new(896.0, 640.0);
 const EXIT_SPOT: Vec2 = Vec2::new(926.0, 640.0);
 const ENTRY_SPOT: Vec2 = Vec2::new(866.0, 640.0);
-/// Where a Bike appears on [`base`]'s exit path (at the exit path's spot just outside Side A): facing north, out of
-/// Side A, its 56 su length along its facing, its box against the wall.
+/// Where a Bike appears on [`base`]'s exit path: facing north, out of Side A, its 56 su length along its facing, its
+/// box against the wall.
 const BIKE_OUT: Vec2 = Vec2::new(926.0, 640.0 - BIKE_LENGTH / 2.0 - 1.0 / 64.0);
 
 fn flat(w: usize, h: usize) -> String {

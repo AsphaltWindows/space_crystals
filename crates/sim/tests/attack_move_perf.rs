@@ -1,7 +1,7 @@
-//! Timings of AttackMove's reach rule (`orders::reach`; large armies attack-moving past many unreachable targets make
-//! its cost matter): 100 Guards attack-move along a river 3 tiles wide with enemies standing on the far bank, in their
-//! sight and out of their Range: 100 unarmed Drones, or 30 Generators (each rejection is judged again for every grid
-//! unit the unit walks with it in its sight, which is to be revisited if too expensive). Ignored by default:
+//! Timings of AttackMove's reach rule (`orders::reach`): 100 Guards attack-move along a river 3 tiles wide with enemies
+//! standing on the far bank, in their sight and out of their Range: 100 unarmed Drones, or 30 Generators (each
+//! rejection is judged again for every grid unit the unit walks with it in its sight, which is to be revisited if too
+//! expensive). Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test perf attack_move_perf -- --ignored --nocapture --test-threads=1

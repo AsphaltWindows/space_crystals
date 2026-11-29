@@ -1,8 +1,8 @@
-//! Each station's cooldown (`factions/gdo/structures/radar_station.md > Placeholder stats`: 60 seconds (960 frames);
-//! free; each Radar Station has its own cooldown; `sc_sim::cooldown`), and the gate's part: Groupable is false, so each
-//! Scan press scans from one station, as the Shrine does, and Q, Tab, Q scans two places. The client sends each press
-//! to the ActiveGroup's one station (its own tests, `crates/game/tests/commands/radar_station.rs`); the gate scans from
-//! the first station named that is ready.
+//! Each station's cooldown (`factions/gdo/structures/radar_station.md > Placeholder stats`; `sc_sim::cooldown`), and
+//! the gate's part: Groupable is false, so a Scan press scans from one station and Q, Tab, Q scans two places. The
+//! client sends each press to the ActiveGroup's one station (its own tests,
+//! `crates/game/tests/commands/radar_station.rs`);
+//! the gate scans from the first station named that is ready.
 
 use super::*;
 

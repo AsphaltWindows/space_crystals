@@ -1,9 +1,8 @@
 //! A portal whose way out is blocked (`factions/colonists/structures/README.md > Portals > Portal Exits (energy
-//! doorway)`): the unit that can't get out stays half out at the edge of the footprint, a normal unit; the next one
-//! reaches 100% and waits inside until the first has left the doorway, and is refunded if the portal is destroyed. And
-//! invariants I1 and I2 around the energy doorway: negative tests, in the way of `tests/invariants_overlap.rs` (the
-//! movement step never breaks them, so they put a unit where it must not be by editing a saved state, and ask the
-//! checker).
+//! doorway)`): the next unit reaches 100% and waits inside until the first has left the doorway, and is refunded if the
+//! portal is destroyed. And invariants I1 and I2 around the energy doorway: negative tests, in the way of
+//! `tests/invariants_overlap.rs` (the movement step never breaks them, so they put a unit where it must not be by
+//! editing a saved state, and ask the checker).
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::testing::{TestSim, dangling_references};
@@ -109,10 +108,10 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     assert!(t.pos(second.0).distance(EAST) < 100.0, "{}", t.pos(second.0));
 }
 
-/// A waiting unit is refunded if the portal is destroyed, like any producer's: the ringed portal holds its second Drone
-/// at 100%, the third queued behind it. Destroyed, it refunds both, and frees the Beacon Capacity the waiting Drone
-/// took when its production started; the 5 the portal provided go with it. The Drone half out of it is an ordinary unit
-/// where it stood.
+/// The refund on the portal's destruction, as for any producer: the ringed portal holds its second Drone at 100%, the
+/// third queued behind it. Destroyed, it refunds both, and frees the Beacon Capacity the waiting Drone took when its
+/// production started; the 5 the portal provided go with it. The Drone half out of it is an ordinary unit where it
+/// stood.
 #[test]
 fn a_destroyed_portal_refunds_the_unit_waiting_at_100_percent() {
     let mut t = ringed(3);

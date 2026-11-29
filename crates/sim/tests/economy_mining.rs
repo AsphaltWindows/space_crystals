@@ -159,9 +159,8 @@ fn a_ratio_change_keeps_the_cycle_s_progress() {
     assert_eq!(t.sim().power(P1).ratio(), RATIO_ONE);
 }
 
-/// And depletion: the loads are 10 while the patch holds 10, then what is left, then the residual
-/// 1 forever; the patch stays under its plate with 0 left, and `PatchDepleted` comes once, with the load that emptied
-/// it.
+/// And depletion: the loads are 10 while the patch holds 10, then what is left, then the residual 1 forever; the patch
+/// stays under its plate, emptied, and `PatchDepleted` comes once, with the load that emptied it.
 #[test]
 fn a_patch_pays_ten_then_the_rest_then_the_residual() {
     // The patch's starting amount, the six loads it pays, and the cycle whose load empties it.

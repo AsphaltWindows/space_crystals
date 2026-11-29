@@ -214,10 +214,8 @@ fn dev_skirmish_validates_with_either_faction_in_either_slot() {
     assert_eq!(Sim::try_new(&Scenario::new(map)).err(), Some(expected.to_vec()));
 }
 
-/// Capacity: with 10 available and 4
-/// used, 7 Drones queue at the Robo Portal, all paid; each takes its 1 as its production starts, one at a time, so that
-/// six come out and the 7th waits at 0% once they fill the 10. Queuing a unit needs only its cost in resources (paid
-/// when queued) and a free queue slot; it does not check or reserve Beacon Capacity.
+/// Capacity: with 10 available and 4 used, 7 Drones queue at the Robo Portal, all paid; each takes its 1 as its
+/// production starts, one at a time, so that six come out and the 7th waits at 0% once they fill the 10.
 #[test]
 fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     let mut t = TestSim::new(dev_skirmish_as([COLONISTS, GDO]));
@@ -294,9 +292,8 @@ fn group_production_queues_past_the_capacity() {
     );
 }
 
-/// `factions/colonists/overview.md > Beacon Capacity > Over capacity`: when buildings are lost and the
-/// capacity falls below what is used, the units stay, units already in production finish, and no new unit starts
-/// production until there is room again: the Drones queued behind wait at 0%.
+/// `factions/colonists/overview.md > Beacon Capacity > Over capacity`: when buildings are lost and the capacity falls
+/// below what is used, the units stay and units already in production finish: the Drones queued behind wait at 0%.
 #[test]
 fn units_and_the_drone_in_production_outlast_a_fall_in_capacity() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 16].join("\n"))

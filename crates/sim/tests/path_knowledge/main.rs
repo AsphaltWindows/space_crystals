@@ -1,5 +1,5 @@
-//! Path knowledge (`systems/controls/behaviors.md > PathKnowledge`): paths are planned only from what the unit's owner
-//! knows, units collide with what is really there, and a unit re-routes when its owner discovers an obstacle.
+//! Path knowledge (`systems/controls/behaviors.md > PathKnowledge`): units collide with what is really there, and a
+//! unit re-routes when its owner discovers an obstacle.
 //!
 //! The maps here are 40 × 20 with a mountain wall along column 25, a gap in it at rows 6 and 7 and open ground at
 //! its south end, rows 18 and 19: the gap is the short way east, the south end the long one.

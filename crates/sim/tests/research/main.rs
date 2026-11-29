@@ -49,9 +49,8 @@ const EC2: Tech = Tech::EnhancedConstitutionL2;
 const IM1: Tech = Tech::ImprovedMetabolismL1;
 const IM2: Tech = Tech::ImprovedMetabolismL2;
 
-/// `factions/cults/structures/temple.md > Recruit Staffing`: research (BaseResearchTime = with 1 Recruit) of Enhanced
-/// Constitution L1 and Improved Metabolism L1 costs 100 SC and 960 frames (60 s) each; L2 of each costs 150 SC and 1440
-/// frames (90 s).
+/// `factions/cults/structures/temple.md > Recruit Staffing`: the prices and times of the levels, at BaseResearchTime
+/// (1 Recruit): L1 of each line costs 100 SC and 960 frames, L2 150 SC and 1440 frames.
 const L1_PRICE: u32 = 100;
 const L1_FRAMES: Tick = 960;
 const L2_PRICE: u32 = 150;
@@ -208,7 +207,7 @@ fn eject_all(buildings: &[ObjectId]) -> Command {
     }
 }
 
-/// A/S/D/F release one Recruit of a kind: one of kind `kind`.
+/// One Recruit of kind `kind` released from the buildings.
 fn release_one(buildings: &[ObjectId], kind: RecruitKind) -> Command {
     Command::Holding {
         objects: buildings.to_vec(),

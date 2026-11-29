@@ -1,7 +1,6 @@
-//! A vehicle's repair by its real recipe (the Chop Shop's Seeker: 2 Recruits, 75 Space Crystals, 320 frames;
-//! `factions/cults/units/recruit.md > Repair`: vehicle repair costs a share of its Space Crystals only, not the
-//! Recruits it consumed): from 0 to full in half its 320 frames with one Recruit, for half its 75 Space Crystals, so a
-//! Recruit restores 120 / 160 = 0.75 HP a tick and a crystal buys 120 / 37.5 = 3.2 HP.
+//! A vehicle's repair by its real recipe (the Chop Shop's Seeker; `factions/cults/units/recruit.md > Repair`): from 0
+//! to full in half its 320 frames with one Recruit, for half its 75 Space Crystals, so a Recruit restores 120 / 160 =
+//! 0.75 HP a tick and a crystal buys 120 / 37.5 = 3.2 HP.
 
 use super::*;
 

@@ -1,10 +1,9 @@
 //! FixedTurnRadiusMovement in a game (`systems/units.md > FixedTurnRadiusMovement`, `systems/units.md >
 //! WheeledVehicle`, `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md >
 //! UnitCollision > Ground Collision`), played through the gate with the Seeker (`factions/cults/units/seeker.md`: 56 ×
-//! 40 su, its Silhouette turning with its facing; MinimumTurnRadius 64 su, ForwardMaxSpeed 8, ForwardAcceleration 1,
-//! ReverseMaxSpeed 3, ReverseAcceleration 0.5, Deceleration 1). The model's numbers alone are
-//! `movement/wheeled/tests.rs`. `TestSim` checks the invariants after every tick, the wheeled invariant W1 among them
-//! (`testing/invariants/momentum.rs`): a vehicle turns at most by the speed it has, never in place.
+//! 40 su, its Silhouette turning with its facing). The model's numbers alone are `movement/wheeled/tests.rs`. `TestSim`
+//! checks the invariants after every tick, the wheeled invariant W1 among them (`testing/invariants/momentum.rs`): a
+//! vehicle turns at most by the speed it has, never in place.
 //!
 //! One test binary:
 //! - `speed`: from rest to full speed in its 8th tick, a Stop's 8 ticks and 28 su, braking onto its goal;

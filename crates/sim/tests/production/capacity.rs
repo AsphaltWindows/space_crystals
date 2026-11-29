@@ -134,9 +134,9 @@ fn deploy(t: &mut TestSim, drone: ObjectId, origin: TilePos) -> Tick {
 
 /// GDO near the 200 cap: queue more Peacekeepers than fit: all queue (crystals paid); those that fit start, the next
 /// one waits at 0% with a notification; kill a unit and it starts. At 198 of 200, two of three Barracks start and the
-/// third waits, notified once; the HUD's figure counts the two in production (it includes in-production units, not
-/// merely queued ones). A unit removed (a debug removal stands for a kill) makes room, and the waiting Barracks starts
-/// in that tick. When two wait for one room, the lower id takes it: the step serves the producers in id order.
+/// third waits, notified once; the HUD's figure counts the two in production. A unit removed (a debug removal stands
+/// for a kill) makes room, and the waiting Barracks starts in that tick. When two wait for one room, the lower id takes
+/// it: the step serves the producers in id order.
 #[test]
 fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     let mut t = three_barracks_and(198);

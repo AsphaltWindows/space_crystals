@@ -295,9 +295,8 @@ fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
 }
 
 /// `factions/colonists/units/drone.md`: it moves by DragMovement (`tests/movement_drag/` has the model's own tests).
-/// From rest it gains 1.2 space units/frame in its first frame and approaches the equilibrium `(ForwardAcceleration +
-/// OmniDirectionalAcceleration) / DragRatio` = (0.9 + 0.3) / 0.15 = 8 space units/frame without ever passing it; a
-/// Peacekeeper moves 4 from its first frame.
+/// From rest it gains 1.2 space units/frame in its first frame and approaches its equilibrium speed, 8 space
+/// units/frame, without ever passing it; a Peacekeeper moves 4 from its first frame.
 #[test]
 fn a_drone_accelerates_to_eight_space_units_a_frame() {
     let mut t = ScenarioBuilder::new(&flat(24, 5))

@@ -32,7 +32,7 @@ const P2: PlayerId = PlayerId(2);
 const RIG: ObjectKind = ObjectKind::ArtilleryRig;
 const DEPLOYED: ObjectKind = ObjectKind::ArtilleryRigDeployed;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
-/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: Deploy 48 frames (3 s), Undeploy 48 frames.
+/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: the deploy and undeploy frames.
 const FRAMES: Tick = 48;
 /// [`field`]'s unit, the first object.
 const UNIT: ObjectId = ObjectId(1);

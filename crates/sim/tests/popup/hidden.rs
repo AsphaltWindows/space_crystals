@@ -1,6 +1,5 @@
 //! What the other player sees of a pop-up turret, and its armour (`factions/syndicate/structures/laser_turret.md >
-//! Pop-up rules`): it is hidden only while fully lowered, which is when it is invisible to enemies without detection
-//! and has its underground armor; while rising, raised and retracting it is visible and has its raised armor.
+//! Pop-up rules`).
 
 use sc_sim::defs::Armor;
 use sc_sim::vision::VisibilityState;
@@ -109,9 +108,9 @@ fn its_armour_is_the_underground_one_only_while_fully_lowered() {
     assert_eq!(object(&t, POPUP).armor(), underground, "down again");
 }
 
-/// Sight is 6 grid units in both forms (`factions/syndicate/structures/laser_turret.md > Pop-up rules`), so a lowered
-/// turret notices enemies by itself and rises: lowered, it sees a tile 6 grid units away and none 7 away, with nothing
-/// else of its owner's near.
+/// Sight is 6 grid units in both forms (`factions/syndicate/structures/laser_turret.md > Pop-up rules`): lowered, the
+/// turret sees a tile 6 grid units away and none 7 away, with nothing else of its owner's near, and rises for an enemy
+/// there.
 #[test]
 fn lowered_it_sees_six_grid_units() {
     let t = lowered(with_turret());

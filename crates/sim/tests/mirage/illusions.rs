@@ -55,12 +55,12 @@ fn illusions_use_no_unit_control_and_reveal_the_map_as_a_disciple_does() {
     assert_eq!(illusion_sees, disciple_sees);
 }
 
-/// Shoot an illusion: it loses twice the HP a real Disciple would (illusions take double damage from all sources,
-/// Shroud releases included). Player 2's Militants, each south east of its target, 2.5 grid units both ways, shoot the
-/// Disciple and its east illusion: 4 a hit off the Disciple, 8 off the illusion. Then the Disciple, back to 10 energy,
-/// channels, its illusions mirroring it under its cloud, and the first Militant shoots it again from outside the cloud:
-/// the release's share is the area minimum, 0.5, on the Disciple (`tests/shroud`'s `absorption`), and twice that, 1, on
-/// each illusion.
+/// Shoot an illusion: it loses twice the HP a real Disciple would (`factions/cults/units/disciple.md > Spells >
+/// Mirage`). Player 2's Militants, each south east of its target, 2.5 grid units both ways, shoot the Disciple and its
+/// east illusion: 4 a hit off the Disciple, 8 off the illusion. Then the Disciple, back to 10 energy, channels, its
+/// illusions mirroring it under its cloud, and the first Militant shoots it again from outside the cloud: the release's
+/// share is the area minimum, 0.5, on the Disciple (`tests/shroud`'s `absorption`), and twice that, 1, on each
+/// illusion.
 #[test]
 fn an_illusion_takes_double_damage_a_release_s_share_too() {
     let mut t = quiet(
@@ -107,10 +107,10 @@ fn an_illusion_takes_double_damage_a_release_s_share_too() {
     }
 }
 
-/// Illusions can't be augmented at the Altar themselves (`sc_sim::mirage`). Player 1's Altar (1), as the Altar tests
-/// have it (tiles (12, 10) to (14, 11), its entrance east), and their Disciple east of it: the gate refuses an Enter of
-/// its illusions' into the Altar, `Reject::NotAccepted`, and takes one of the Disciple's and theirs, which the
-/// Disciple alone carries out. It goes in; its illusions stay on the map, with no Enter of their own.
+/// The Altar's gate for illusions (`sc_sim::mirage`). Player 1's Altar (1), as the Altar tests have it (tiles (12, 10)
+/// to (14, 11), its entrance east), and their Disciple east of it: the gate refuses an Enter of its illusions' into the
+/// Altar, `Reject::NotAccepted`, and takes one of the Disciple's and theirs, which the Disciple alone carries out. It
+/// goes in; its illusions stay on the map, with no Enter of their own.
 #[test]
 fn the_altar_refuses_illusions() {
     let mut t = quiet(
@@ -212,10 +212,10 @@ fn the_shrine_heals_illusions() {
     assert_eq!(hp(&t, 2), 40.0, "capped at its MaxHP");
 }
 
-/// Kill the parent: all its illusions vanish (an illusion lasts until it dies, its parent dies, or the parent casts
-/// Mirage again). Player 2's two Militants kill the east illusion first: 8 a hit, its 40 HP in five, and it dies as any
-/// unit does (`SimEvent::Died`), the others staying. Then they kill the Disciple: in the tick it dies its three other
-/// illusions leave the game with it, with no death.
+/// Kill the parent (`factions/cults/units/disciple.md > Spells > Mirage`): all its illusions vanish. Player 2's two
+/// Militants kill the east illusion first: 8 a hit, its 40 HP in five, and it dies as any unit does (`SimEvent::Died`),
+/// the others staying. Then they kill the Disciple: in the tick it dies its three other illusions leave the game with
+/// it, with no death.
 #[test]
 fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     let mut t = quiet(

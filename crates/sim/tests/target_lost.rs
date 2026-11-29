@@ -1,7 +1,5 @@
-//! A target lost from vision: `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 6, if TargetObject
-//! is no longer visible to the unit's owner (it went into the fog of war), the behavior completes at once, exactly as
-//! when the target is destroyed. The unit stops where it is and is idle, or goes on to its next queued order if it has
-//! one; and `> MovingToObject`, a Follow same as AttackingObject > Target lost from vision.
+//! A target lost from vision (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 6, and
+//! `> MovingToObject`, a Follow like `AttackingObject > Target lost from vision`).
 //!
 //! Here: the queued order after an Attack and after a Follow; a structure the fog covers while an Attack on it runs,
 //! which the player may order again; AttackMove, which resumes its leg; an idle unit whose own target leaves its sight;
@@ -215,8 +213,8 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
 /// AttackMovingToLocation` 3). A Guard attack-moves east and goes after an unarmed Drone ahead of it, in its sight but
 /// out of its Range; the Drone vanishes into the fog (set far off), and the Guard lets go of it at once and walks on
 /// along its leg. Set back on its way, within its Range, the Drone is taken again and fought; the Guard then goes on to
-/// its destination. (Out of its Range, it is judged like any other enemy by the reach rule once it has moved,
-/// `orders::reach`, `attack_move_reach.rs`.)
+/// its destination. (Out of its Range, the reach rule judges it once it has moved, `orders::reach`,
+/// `attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     let to = v(2400.0, 300.0);

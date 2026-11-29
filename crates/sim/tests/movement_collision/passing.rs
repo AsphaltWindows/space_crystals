@@ -94,10 +94,9 @@ fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
     assert!(done >= 177);
 }
 
-/// The contact step (`systems/units.md > UnitCollision > Ground Collision`) is at 90° to the unit's heading (straight
-/// sideways), and its length is the unit's own width, so it clears the lane it was in. An Agent (36 su wide, 6 su a
-/// tick) walks east at an enemy's Agent, which stands and never yields: in contact it steps straight south, its Right,
-/// for six ticks, 36 su in all and not a step forward, then walks on past it and arrives.
+/// The contact step's direction and length (`systems/units.md > UnitCollision > Ground Collision`). An Agent (36 su
+/// wide, 6 su a tick) walks east at an enemy's Agent, which stands and never yields: in contact it steps straight
+/// south, its Right, for six ticks, 36 su in all and not a step forward, then walks on past it and arrives.
 #[test]
 fn a_blocked_agent_steps_fully_sideways_by_its_own_width() {
     let mut t = ScenarioBuilder::new(OPEN).start();

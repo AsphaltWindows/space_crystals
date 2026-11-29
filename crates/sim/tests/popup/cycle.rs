@@ -1,13 +1,9 @@
-//! The pop-up's cycle (`factions/syndicate/structures/laser_turret.md`, its placeholder stats and `> Pop-up turret`):
-//! it rises in 8 frames (already facing its target); retracts after 32 frames with no target, taking 8 frames; a new
-//! target during retracting doesn't interrupt it: it finishes retracting, then rises; it can't fire while rising or
-//! retracting. While it has no target it stays underground; when an enemy comes into range it rises to the surface
-//! already facing the target and fires; it retracts once it has no target.
+//! The pop-up's cycle (`factions/syndicate/structures/laser_turret.md`, its placeholder stats and `> Pop-up turret`).
 
 use super::*;
 
-/// A turret that a game starts with inside its owner's Tunnel Area is lowered from its first tick (it is always a
-/// hidden pop-up turret, with no upright form): with nothing to shoot at it stays underground, and never fires.
+/// A turret that a game starts with inside its owner's Tunnel Area is lowered from its first tick (it has no upright
+/// form): with nothing to shoot at it stays underground, and never fires.
 #[test]
 fn it_is_underground_from_the_start_and_stays_there_with_no_target() {
     let mut t = with_turret().start();
@@ -76,11 +72,11 @@ fn it_rises_in_8_ticks_at_an_enemy_in_range_fires_and_retracts_32_ticks_after_it
     assert_eq!(shots(&t, POPUP), fired, "it fired at nothing meanwhile");
 }
 
-/// A new target during retracting doesn't interrupt it: it finishes retracting, then rises; it can't fire while rising
-/// or retracting. Player 2's first Guard brings the turret up and is taken off the map (a debug removal) before it
-/// fires: from that tick the turret has no target, and 32 ticks later it retracts. A second Guard comes in range three
-/// frames into the retraction: the turret goes all the way down, starts to rise in the tick it is down, never lowered
-/// in between, so that its footprint blocks all along, and fires 13 ticks after that.
+/// A new target during the retraction (`factions/syndicate/structures/laser_turret.md > Pop-up turret`). Player 2's
+/// first Guard brings the turret up and is taken off the map (a debug removal) before it fires: from that tick the
+/// turret has no target, and 32 ticks later it retracts. A second Guard comes in range three frames into the
+/// retraction: the turret goes all the way down, starts to rise in the tick it is down, never lowered in between, so
+/// that its footprint blocks all along, and fires 13 ticks after that.
 #[test]
 fn a_target_seen_while_it_retracts_waits_for_it_to_go_down_and_come_up_again() {
     let mut t = lowered(with_turret());

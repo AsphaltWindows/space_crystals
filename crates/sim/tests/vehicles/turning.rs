@@ -1,7 +1,6 @@
 //! Turning and Behind it: a 90° turn at full speed follows a 64 su arc, within 2 su; ordered to a point behind it, it
-//! loops forward and never turns in place (`systems/units.md > FixedTurnRadiusMovement`: the unit cannot turn in place
-//! and turns at a fixed minimum radius regardless of speed), and a point inside its turning circle (e.g. just behind
-//! it) is reached by a forward loop (`systems/units.md > UnitCollision > Ground Collision > Who yields > Vehicles`).
+//! loops forward and never turns in place (`systems/units.md > FixedTurnRadiusMovement`; `systems/units.md >
+//! UnitCollision > Ground Collision > Who yields > Vehicles`).
 
 use super::*;
 

@@ -1,5 +1,4 @@
-//! Its energy (`factions/cults/units/prayer_mobile.md > Placeholder stats`): MaxEnergy 200; starts at 50; regenerates
-//! 0.5 per second; Inspire costs 75 energy, Suppress 100.
+//! Its energy (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
 
 use super::*;
 

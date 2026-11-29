@@ -47,12 +47,11 @@ fn hugged() -> TestSim {
     t
 }
 
-/// MinRange 2: ordered to attack the Peacekeeper inside its MinRange, the Rocketman backs off until the target is
-/// outside MinRange, then attacks, its Attack running all the while: every missile it fires in 10 seconds leaves from 2
-/// grid units off or more, at the Peacekeeper, which stands; the first from 3 grid units off (MinRange + 1 grid unit).
-/// Ordered instead to lock onto it, it stands where it is and fires at it from there, 1 grid unit off, its missiles
-/// homing: locked homing missiles can be fired at any distance up to LockRange, even inside the normal attack's
-/// MinRange.
+/// MinRange 2: ordered to attack the Peacekeeper inside its MinRange, the Rocketman steps back out of it and then
+/// attacks, its Attack running all the while: every missile it fires in 10 seconds leaves from 2 grid units off or
+/// more, at the Peacekeeper, which stands; the first from 3 grid units off (MinRange + 1 grid unit). Ordered instead to
+/// lock onto it, it stands where it is and fires at it from there, 1 grid unit off, its missiles homing (the lock's
+/// range is LockRange).
 #[test]
 fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands() {
     let mut t = hugged();
@@ -95,10 +94,10 @@ fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands
     assert!(!hits_on(&t, 2).is_empty(), "and hits");
 }
 
-/// Auto-targeting skips enemies inside the weapon's MinRange and picks one it can hit: player 1's Rocketman (1) on
-/// Hold, which keeps it where it stands, and two Peacekeepers of player 2 on Hold, one (2) 1 grid unit east of its
-/// edge, inside its MinRange, the other (3) 5 grid units west of it, within its Range of 6 and beyond the Peacekeeper's
-/// of 4; auto-targeting on. The Rocketman fires only at the farther one, though the nearer one shoots it.
+/// Auto-targeting and MinRange: player 1's Rocketman (1) on Hold, which keeps it where it stands, and two Peacekeepers
+/// of player 2 on Hold, one (2) 1 grid unit east of its edge, inside its MinRange, the other (3) 5 grid units west of
+/// it, within its Range of 6 and beyond the Peacekeeper's of 4; auto-targeting on. The Rocketman fires only at the
+/// farther one, though the nearer one shoots it.
 #[test]
 fn auto_targeting_skips_an_enemy_inside_min_range() {
     let at = Vec2::new(600.0, 320.0);

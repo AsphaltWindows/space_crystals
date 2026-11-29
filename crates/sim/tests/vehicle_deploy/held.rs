@@ -1,8 +1,5 @@
 //! The orders given while a unit deploys (`factions/gdo/units/artillery_rig.md > Modes > Orders given while
-//! deploying`): the last order given (without Shift; each new one replaces the previous) is held, and it is the first
-//! thing the unit tries once deployment finishes. Shift-queued orders line up behind it as usual. At that point each
-//! order is checked against the deployed unit: one it can't carry out (e.g. a Move, since a deployed unit can't move)
-//! is dropped with the usual unavailable-command feedback, and the next one is tried.
+//! deploying`). A Move, which a deployed unit can't carry out, is skipped for the next order.
 
 use super::*;
 

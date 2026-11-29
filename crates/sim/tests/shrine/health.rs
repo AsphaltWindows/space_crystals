@@ -1,10 +1,4 @@
-//! Health regeneration, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`): it
-//! grants Own Cults infantry health regeneration (+2 HP/s, a placeholder; Cults infantry have no natural regeneration)
-//! for 15 s (75 energy, radius 4 grid units). The effect is a buff applied to units at the moment of casting:
-//! qualifying units inside the area when the ability is cast receive the buff for its duration and keep it even if they
-//! leave the area; units that enter the area afterward do not receive it; only the caster's own units are affected. A
-//! unit is affected when its centre is inside the circle. Recasting on units that already have the effect restarts its
-//! duration; effects of the same ability don't stack.
+//! Health regeneration, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`).
 
 use super::*;
 
@@ -103,9 +97,8 @@ fn the_heal_stops_at_the_max_hp_with_augmentations_and_leaving_the_circle_keeps_
     assert_eq!((buffs(&t, leaver), buffs(&t, goer)), (vec![], vec![]));
 }
 
-/// Recasting on units that already have the effect restarts its duration; effects of the same ability don't stack: a
-/// second Q 40 ticks after the first, on a Recruit at 4 HP, restarts its buff, which ends 240 ticks after the recast;
-/// it heals 0.125 a tick all along, never twice that, 35 HP in all.
+/// A recast on units that already have the effect: a second Q 40 ticks after the first, on a Recruit at 4 HP, restarts
+/// its buff, which ends 240 ticks after the recast; it heals 0.125 a tick all along, never twice that, 35 HP in all.
 #[test]
 fn a_recast_restarts_the_buff_and_the_rates_never_add() {
     let (mut t, _) = manned(8);

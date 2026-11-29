@@ -32,7 +32,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HORNET: ObjectKind = ObjectKind::Hornet;
 
-/// `factions/gdo/units/hornet.md > AttackAttributes`: Ammo 5 missiles; RearmTimePerAmmo 32 frames (5 missiles in 10 s).
+/// The Hornet's ammunition and rearm time (`factions/gdo/units/hornet.md > AttackAttributes`).
 const AMMO: u32 = 5;
 const REARM: Tick = 32;
 /// `factions/gdo/structures/airfield.md > Aircraft Support`: landing and take-off take 16 frames (1 s) each.

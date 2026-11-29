@@ -357,9 +357,8 @@ fn ledge() -> String {
 /// A scan finds a structure whose nearest tile is in reach, however far its centre lies: a Peacekeeper on high ground
 /// (its acquisition reach there its Range, 5 over lower ground, plus half its width: 332 su) takes an enemy Deployment
 /// Center the centre of whose nearest tile lies exactly that far from its own centre (`systems/controls/behaviors.md >
-/// BaseAutoTargeting > Active during Idle`: from the unit's centre to the target's edge, the boundary included), the
-/// Deployment Center's centre 6.7 grid units away (`World::pick`'s cells hold candidates by their centres). Its own eye
-/// shows it the Deployment Center.
+/// BaseAutoTargeting > Active during Idle`, the boundary included), the Deployment Center's centre 6.7 grid units away
+/// (`World::pick`'s cells hold candidates by their centres). Its own eye shows it the Deployment Center.
 #[test]
 fn a_scan_reaches_a_large_structure_by_its_nearest_tile() {
     let mut t = ScenarioBuilder::new(&ledge())

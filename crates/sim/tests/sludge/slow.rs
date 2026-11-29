@@ -1,8 +1,5 @@
-//! The slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): infantry and non-hover vehicles that step
-//! into sludge are slowed by Y% for Z seconds; hover units (HoverVehicle, HoverCraft) and air units are not affected;
-//! it affects everyone; if the Shadebringer drives back over sludge (its own or another Shadebringer's), it is slowed
-//! like any other vehicle. Units are slowed by Y = 40% for Z = 2 s after leaving it, and the slow refreshes while they
-//! stay in it (`> Placeholder stats`); a unit is in sludge when its centre is inside the trail.
+//! The slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`, `> Placeholder stats`). A unit is in sludge
+//! when its centre is inside the trail.
 
 use super::*;
 
@@ -62,11 +59,10 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
     assert_eq!(slow_until(&t, pk), None);
 }
 
-/// If the Shadebringer drives back over sludge (its own or another Shadebringer's), it is slowed like any other
-/// vehicle: it drives east to (1000, 800) laying its trail, its Sludge switched off once it has parked, and backs up
-/// over its trail (`OrderKind::Reverse`) to (700, 800). From the tick its centre is in the trail it holds the slow, and
-/// backs up at 1.8 su a tick at most, 0.6 of its ReverseMaxSpeed of 3; past the patches that have gone, and 2 s on, at
-/// 3. In the same game with its Sludge never on it backs up at 3 all the way.
+/// The Shadebringer on its own sludge: it drives east to (1000, 800) laying its trail, its Sludge switched off once it
+/// has parked, and backs up over its trail (`OrderKind::Reverse`) to (700, 800). From the tick its centre is in the
+/// trail it holds the slow, and backs up at 1.8 su a tick at most, 0.6 of its ReverseMaxSpeed of 3; past the patches
+/// that have gone, and 2 s on, at 3. In the same game with its Sludge never on it backs up at 3 all the way.
 #[test]
 fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     let run = |sludge_on: bool| {

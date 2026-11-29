@@ -7,11 +7,10 @@ use sc_sim::{DebugCommand, ObjectId};
 use super::*;
 
 /// Overlapping Halls: the second takes the freed tiles in the same tick, and its capacity rises
-/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`: if multiple halls contest a newly freed tile, the
-/// one that was built first claims it). Hall 1's area is tiles (5, 5) to (14, 14), Hall 2's (11, 5) to (20, 14): Hall
-/// 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2), has the 40 they share. Hall 1
-/// gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's Recruit in production counts, and
-/// Hall 1's goes with it.
+/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Hall 1's area is tiles (5, 5) to (14, 14), Hall
+/// 2's (11, 5) to (20, 14): Hall 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2),
+/// has the 40 they share. Hall 1 gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's
+/// Recruit in production counts, and Hall 1's goes with it.
 #[test]
 fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
     let (first, second) = (ObjectId(1), ObjectId(2));
@@ -122,11 +121,10 @@ fn a_lost_recruit_restarts_a_full_hall() {
     assert_eq!(unit_control(&t, P1), (20, 20));
 }
 
-/// A Cults unit no Hall made (placed by a custom map or spawned by a debug command) is an orphan from the start
-/// (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): it counts its whole cost as orphaned Unit
-/// Control; the Hall recruits up to its capacity all the same, and the HUD shows the sum
-/// (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`), the Hall's Recruit in production
-/// included.
+/// A Cults unit no Hall made is an orphan from the start (`factions/cults/structures/recruitment_hall.md > Unit Control
+/// Tracking`): it counts its whole cost as orphaned Unit Control; the Hall recruits up to its capacity all the same,
+/// and the HUD shows the sum (`factions/cults/structures/recruitment_hall.md > Cults Unit Control HUD Display`), the
+/// Hall's Recruit in production included.
 #[test]
 fn units_no_hall_made_are_orphaned_points() {
     let hall = ObjectId(1);

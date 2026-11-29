@@ -1,8 +1,6 @@
 //! More Recruits than a face holds: they starve one another, and that is the design's behaviour
-//! (`factions/cults/units/recruit.md > Gathering`: if more Recruits work one face than it has lanes, they can block
-//! each other head-on for a long time, and the player's answer is more Storages). The two tests pin that starvation:
-//! the focused repro, and the measurements by layout and count, which are slow and ignored. Within what the design says
-//! a face holds, nothing jams (`crowds`).
+//! (`factions/cults/units/recruit.md > Gathering`). The two tests pin that starvation: the focused repro, and the
+//! measurements by layout and count, which are slow and ignored. Within what a face holds, nothing jams (`crowds`).
 //!
 //! **What happens** (traced with four Recruits on one patch a tile from the Storage, [`face`] with one patch):
 //! 1. A patch's 64 su face holds two lanes of 24 su Recruits, and the gap of one tile is one Recruit's walk long
@@ -107,8 +105,8 @@ struct Run {
 /// check's 10 seconds without a delivery:
 /// - never within a face's lanes, two Recruits a patch, at any gap;
 /// - a tile from the Storage, always with more than a face holds: from 4 Recruits on one patch, and from 6 on two, the
-///   whole face (`factions/cults/structures/storage.md`: each 2-tile face supports roughly 4–5 Recruits at full
-///   efficiency), and from 12 on the field, where one stands for minutes (module docs).
+///   whole face (`factions/cults/structures/storage.md`), and from 12 on the field, where one stands for minutes
+///   (module docs).
 ///
 /// A tile from the Storage, more Recruits than a face holds also bring less: 8 less than the face's best. At 2 and 3
 /// tiles crowds only slow down: 8 bring more than 4 on every face.

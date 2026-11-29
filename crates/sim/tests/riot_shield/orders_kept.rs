@@ -11,12 +11,10 @@ fn orders_of(t: &TestSim, id: u32) -> (Option<OrderKind>, Vec<OrderKind>) {
     (current, orders.queue.iter().map(|order| order.kind).collect())
 }
 
-/// Raising the shield is a mode switch, not an order (`> Riot Shield > Orders are kept`). An explicit Attack is on hold
-/// behind it: while the shield is up it follows the target, and when the shield is lowered it resumes attacking that
-/// target (it stops firing and follows the target; lower it: it shoots that target again). Raised while still aiming,
-/// nothing is fired (`systems/combat.md > Aiming`: interruptible); raised while reloading, the shot fired before stays
-/// the only one. The Guard walks past it, and the Peacekeeper follows it with the Attack still its order and nothing
-/// engaged; lowered in tick 300, it engages the Guard again and hits it.
+/// Raising the shield keeps an explicit Attack (`> Riot Shield > Orders are kept`). Raised while still aiming, nothing
+/// is fired (`systems/combat.md > Aiming`: interruptible); raised while reloading, the shot fired before stays the only
+/// one. The Guard walks past it, and the Peacekeeper follows it with the Attack still its order and nothing engaged;
+/// lowered in tick 300, it engages the Guard again and hits it.
 #[test]
 fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered() {
     for (raised, early) in [(3, vec![]), (8, vec![(4, 9.0)])] {
@@ -66,10 +64,9 @@ fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered(
     }
 }
 
-/// For AttackMove, while the shield is up it only moves; once lowered it engages along the way again. A Peacekeeper
-/// attack-moves past a Guard on Hold Position (which can't reach it) with its shield raised: it walks on without
-/// engaging; lowered in tick 120 with the Guard in sight and on its leash, it engages the Guard and hits it, still on
-/// its AttackMove.
+/// An AttackMove under the shield. A Peacekeeper attack-moves past a Guard on Hold Position (which can't reach it) with
+/// its shield raised: it walks on without engaging; lowered in tick 120 with the Guard in sight and on its leash, it
+/// engages the Guard and hits it, still on its AttackMove.
 #[test]
 fn an_attack_move_behind_a_raised_shield_only_moves_and_engages_once_lowered() {
     let mut t = spawned(

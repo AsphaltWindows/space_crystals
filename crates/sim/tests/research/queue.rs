@@ -1,9 +1,6 @@
-//! A research's cost (`core/tech_and_research.md > Research > Shared Rules`): the cost is deducted when the technology
-//! is queued; cancelling a queued or in-progress technology refunds its full cost (the standard X: Cancel Upgrade slot
-//! removes the last entry in the research queue); if a research structure is destroyed, all of its in-progress and
-//! queued research is cancelled, with a full refund of each, the same as cancelling; and the staff of a Temple
-//! destroyed come out (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). One queue
-//! engine: the research is an entry of the Temple's production queue.
+//! A research's cost and its cancelling (`core/tech_and_research.md > Research > Shared Rules`), and the staff of a
+//! Temple destroyed coming out (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`).
+//! One queue engine: the research is an entry of the Temple's production queue.
 
 use super::*;
 

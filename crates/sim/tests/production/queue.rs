@@ -124,7 +124,7 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
         "design change 0143: the unit in production, not the 19 queued"
     );
 
-    // X: Cancel Production removes the last entry from the BuildQueue and refunds its full cost to the player.
+    // X: Cancel Production.
     let cancel = production(&[BARRACKS], ProductionCommand::CancelProduction);
     t.at(3, P1, cancel.clone());
     t.run(1);
@@ -152,9 +152,9 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
 }
 
 /// At 199 of 200 two Peacekeepers queue, both paid, though only one fits; the first starts, and the HUD shows 200/200
-/// from then on, its Unit Control counting from that moment, through production and for as long as the unit lives; the
-/// second waits at the front once the first is out. Cancelled, it is refunded in full and frees nothing, having taken
-/// nothing. (A Peacekeeper's UnitControlCost is 1.) The waits and their notification: `capacity.rs`.
+/// from then on; the second waits at the front once the first is out. Cancelled, it is refunded in full and frees
+/// nothing, having taken nothing. (A Peacekeeper's UnitControlCost is 1.) The waits and their notification:
+/// `capacity.rs`.
 #[test]
 fn unit_control_is_taken_when_production_starts() {
     let mut builder = base();

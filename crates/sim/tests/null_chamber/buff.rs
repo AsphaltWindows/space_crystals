@@ -128,11 +128,11 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
 /// a Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which the buffed
 /// one's owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another straight
 /// ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5 grid units
-/// from the Shadebringer's edge. Scans measure SightRange from the unit's centre, to the target's edge
-/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`), so a lone Guard engages at the same
-/// distance buffed and unbuffed: the same with a Shadebringer of player 1's beyond each target, spotting it for both,
-/// and without. The one ahead lies where the unbuffed eye sees it before the scan reaches it: the sight point of the
-/// nearest tile it covers, (32, 3), lies 10 su short of its west edge, 26 su off the lane.
+/// from the Shadebringer's edge. Scans reach the target by its edge (`systems/controls/behaviors.md >
+/// BaseAutoTargeting > Active during Idle`), so a lone Guard engages at the same distance buffed and unbuffed: the same
+/// with a Shadebringer of player 1's beyond each target, spotting it for both, and without. The one ahead lies where
+/// the unbuffed eye sees it before the scan reaches it: the sight point of the nearest tile it covers, (32, 3), lies 10
+/// su short of its west edge, 26 su off the lane.
 #[test]
 fn a_buffed_guard_on_attack_move_sees_farther_but_engages_where_an_unbuffed_one_does() {
     let spotted = engagement(true);
@@ -250,7 +250,7 @@ fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
     assert!(after.iter().all(|&&(.., damage)| damage == PLAIN_HIT), "{hits:?}");
 }
 
-/// Refresh: exiting the Tunnel Network again instantly resets the buff to full duration. The buffed Guard goes back in,
+/// Refresh (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`): the buffed Guard goes back in,
 /// keeping its buff inside, takes its turn again from the tick it goes in and comes out with the buff restarted, 20 s
 /// from then: one buff, not two. Then in again with no chamber left: no new turn, and it comes out with the buff it
 /// had, which ends at its own end.
@@ -283,9 +283,8 @@ fn leaving_again_restarts_the_buff_and_leaving_without_a_new_turn_keeps_the_old_
     assert_eq!(buff_until(&t, guard), None, "at its own end");
 }
 
-/// The buff needs the player to own at least one Null Chamber anywhere in the Tunnel Network: without one of its
-/// owner's, a Guard 3 s inside takes no turn and leaves unbuffed, seeing 5 grid units, a hit taking it as ever; player
-/// 2's chamber (the Syndicate too, with its own Tunnel) serves player 2's network only.
+/// A Guard 3 s inside without a Null Chamber of its owner's takes no turn and leaves unbuffed, seeing 5 grid units, a
+/// hit taking it as ever; player 2's chamber (the Syndicate too, with its own Tunnel) serves player 2's network only.
 #[test]
 fn without_a_chamber_of_its_owner_s_a_guard_leaves_unbuffed() {
     let scenario = ScenarioBuilder::new(&flat(64, 24))
@@ -310,8 +309,8 @@ fn without_a_chamber_of_its_owner_s_a_guard_leaves_unbuffed() {
 }
 
 /// A Phantom, manned, comes in by a Tier 3 Tunnel's air entry door, takes its turn as a Guard does, and leaves buffed
-/// by the air exit door: every manned Syndicate unit that exits the Tunnel Network through any Tunnel gets the buff.
-/// Over the door, rising, with its buff for 20 s from the tick it comes out, its eye seeing 8 + 2 grid units.
+/// by the air exit door. Over the door, rising, with its buff for 20 s from the tick it comes out, its eye seeing 8 + 2
+/// grid units.
 #[test]
 fn a_phantom_out_of_the_air_exit_door_leaves_buffed() {
     let mut t = started(with_chamber(), 3);

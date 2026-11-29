@@ -1,6 +1,5 @@
 //! **No way round** (`systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`;
-//! `docs/movement.md > 6.5`, rule 2). An attacker whose way to its target is blocked by its own side, with no way round
-//! (a corridor, a passage the front rank fills):
+//! `docs/movement.md > 6.5`, rule 2). The attacker with no way round (a corridor, a passage the front rank fills):
 //! - **farther than 3 grid units from the target**, follows the Failure rule (`systems/controls/command_behaviors.md >
 //!   MovingToLocation > Failure`): its attempts at a way round are the leg's three, and it gives up when it is still
 //!   stuck `STUCK_TICKS` after the last, about 7 s after its last progress, as any stuck unit does. An Attack then
@@ -372,9 +371,8 @@ fn sabres(formation: Formation, spacing: f32, y: f32, attack: bool) -> TestSim {
 /// Attack and an AttackMove, in three layouts. The front rank strikes; the Sabres behind it, within 3 grid units of the
 /// building and out of range, give it up (an Attack completes; an AttackMove walks on). Idle after an Attack, each of
 /// them takes it up again by itself before the building falls. On an AttackMove the chase given up is one the unit
-/// can't finish (an AttackMove treats it as a failed chase): it walks on along its leg, and engages the building again
-/// on its order only where it strikes it, within weapon range. None of them waits behind the others
-/// ([`assert_failure_rule`]).
+/// can't finish: it walks on along its leg, and engages the building again on its order only where it strikes it,
+/// within weapon range. None of them waits behind the others ([`assert_failure_rule`]).
 #[test]
 fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.

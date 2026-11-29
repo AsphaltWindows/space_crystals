@@ -186,8 +186,8 @@ fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_po
     assert_eq!(t.pos(exit.unit.0), point);
 }
 
-/// A Drone goes straight toward the RallyPoint if that direction is open, every direction for the Robo Portal. An
-/// object's rally point is where its owner last saw it (an own Egress Node: Move to it).
+/// A Drone's exit toward the RallyPoint, in every direction for the Robo Portal. An object's rally point is where its
+/// owner last saw it (an own Egress Node: Move to it).
 #[test]
 fn each_drone_heads_straight_for_its_rally_point() {
     let cases = [
@@ -347,11 +347,10 @@ fn with_no_rally_point_the_heading_is_random_by_the_seed() {
     assert_ne!(run(2), first, "another seed");
 }
 
-/// If the rally direction isn't open, or the way out in that direction is blocked, the unit tries to go around: the
-/// nearest open direction in which it can get out. Two Egress Nodes flush against the east side (x 1024..1152, y
-/// 384..640) wall it off from a rally point due east. A Drone's box swept out of the centre clears them only at 56.25°
-/// from east or more (11.25° steps): the southern of those two first (clockwise), and from there it walks round the
-/// nodes to the point. With a rally point nothing is drawn.
+/// The detour round blocked exits. Two Egress Nodes flush against the east side (x 1024..1152, y 384..640) wall it off
+/// from a rally point due east. A Drone's box swept out of the centre clears them only at 56.25° from east or more
+/// (11.25° steps): the southern of those two first (clockwise), and from there it walks round the nodes to the point.
+/// With a rally point nothing is drawn.
 #[test]
 fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off() {
     let mut t = robo_portal()
@@ -404,10 +403,10 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }
 
-/// Each new unit gets its own default right-click command on the rally target (`systems/controls/interface.md > What a
-/// rally point makes a new unit do`): the Drone, unarmed, a Move to the enemy structure
-/// (`factions/colonists/units/drone.md > Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for
-/// where the enemy was seen. The enemy is a GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
+/// Each new unit's default right-click command on the rally target (`systems/controls/interface.md > What a rally point
+/// makes a new unit do`): the Drone, unarmed, a Move to the enemy structure (`factions/colonists/units/drone.md >
+/// Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for where the enemy was seen. The enemy is a
+/// GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
 #[test]
 fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     // The Generator on tiles (18, 7) to (19, 8): its centre (1216, 512). The Drone south of it.

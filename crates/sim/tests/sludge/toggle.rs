@@ -1,8 +1,6 @@
-//! The Sludge's toggle (`factions/syndicate/units/shadebringer.md > Charges and recharging`: each charge is a tank that
-//! drains while its toggle is on, and when a tank runs empty, that ability switches off; `> Placeholder stats`: a
-//! toggle can be switched on with any charge left in its tank, and toggles follow the mode-switch rule, keeping orders
-//! and not queueable). A Shadebringer with a toggle on that isn't moving keeps laying its effect where it stands (and
-//! keeps draining), and an empty tank switches its toggle off.
+//! The Sludge's toggle (`factions/syndicate/units/shadebringer.md > Charges and recharging`; `> Placeholder stats`).
+//! Standing still with a toggle on, a Shadebringer lays its patch in place and keeps draining; an empty tank switches
+//! the toggle off.
 
 use super::*;
 
@@ -65,12 +63,12 @@ fn a_parked_shadebringer_lays_where_it_stands_until_its_tank_is_empty_and_its_pa
     );
 }
 
-/// A toggle can be switched on with any charge left in its tank, and switched off at any press: switched on in tick 2
-/// and off in tick 159, the tank has 3 ticks of its charge left, with which the press switches it on again, where it
-/// stands: its patch there is laid again, not a second; 3 ticks on it is empty, and off. A press to switch it on goes
-/// to the units of a group with a charge left, refused for the group if none has ([`Reject::TankEmpty`]); one to switch
-/// it off goes to every unit with the tank, empty or not. Neither goes to a unit without the tank
-/// ([`Reject::LacksAbility`]: a Guard), and nor does the Cover's (F), which no unit has yet.
+/// Switching on with a charge left, and off at any press: switched on in tick 2 and off in tick 159, the tank has 3
+/// ticks of its charge left, with which the press switches it on again, where it stands: its patch there is laid again,
+/// not a second; 3 ticks on it is empty, and off. A press to switch it on goes to the units of a group with a charge
+/// left, refused for the group if none has ([`Reject::TankEmpty`]); one to switch it off goes to every unit with the
+/// tank, empty or not. Neither goes to a unit without the tank ([`Reject::LacksAbility`]: a Guard), and nor does the
+/// Cover's (F), which no unit has yet.
 #[test]
 fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
     let mut t = started(
@@ -135,9 +133,8 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
     }
 }
 
-/// Toggles follow the mode-switch rule (keep orders, not queueable): a Shadebringer driving east on its Move, switched
-/// on and later off, keeps its order and its way all the while, laying its trail between the two presses and none
-/// after; it arrives at its goal.
+/// The mode-switch rule: a Shadebringer driving east on its Move, switched on and later off, keeps its order and its
+/// way all the while, laying its trail between the two presses and none after; it arrives at its goal.
 #[test]
 fn the_toggle_keeps_the_shadebringer_s_orders() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));

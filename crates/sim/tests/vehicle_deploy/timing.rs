@@ -1,5 +1,5 @@
-//! How long a deploy takes, and what the unit does meanwhile (`factions/gdo/units/artillery_rig.md > Modes`): the unit
-//! can neither move nor attack while switching, and it stays the mobile type until the process completes.
+//! How long a deploy takes, and what the unit does meanwhile (`factions/gdo/units/artillery_rig.md > Modes`): it stays
+//! the mobile type until the process completes.
 
 use super::*;
 
@@ -88,10 +88,10 @@ fn undeploying_takes_48_frames_too() {
     assert!(t.pos(UNIT.0).distance(goal) < 8.0, "it drives: {}", t.pos(UNIT.0));
 }
 
-/// The unit can neither move nor attack while switching: a deployed Rig that shells a Peacekeeper by itself
-/// (auto-targeting on once it has deployed), told to undeploy halfway through the aim of its next shell, fires no more:
-/// its aim is given up, and its turret, with an order that names no target, scans for nothing while it undeploys, the
-/// Peacekeeper still in range and firing at it. Undeployed, it has no attack.
+/// A deployed Rig that shells a Peacekeeper by itself (auto-targeting on once it has deployed), told to undeploy
+/// halfway through the aim of its next shell, fires no more: its aim is given up, and its turret, with an order that
+/// names no target, scans for nothing while it undeploys, the Peacekeeper still in range and firing at it. Undeployed,
+/// it has no attack.
 #[test]
 fn a_rig_that_undeploys_fires_no_new_shell() {
     let mut t = deployed(|b| b.spawn(PK, Some(P2), SpawnAt::Point(east_of_rig(4.0))));

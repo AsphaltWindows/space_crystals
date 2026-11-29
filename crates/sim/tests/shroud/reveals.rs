@@ -1,7 +1,5 @@
-//! What an absorbed hit reveals (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals): an absorbed hit,
-//! whether a direct shot, a projectile or an area hit, counts as landing on the object it was aimed at. It reveals the
-//! attacker to that object's owner for the usual 1.5 s. The cloud's later release reveals nobody (`core/vision.md >
-//! Attacks from outside vision`).
+//! What an absorbed hit reveals (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals;
+//! `core/vision.md > Attacks from outside vision`).
 //!
 //! The games are played on [`step`]: player 1's Disciple channels on low ground in the west, with player 1's Militant
 //! under its cloud, and player 2 fires at the Militant from the high ground in the east, beyond player 1's sight.

@@ -1,10 +1,6 @@
-//! The Laser Turret is always a hidden pop-up turret, and is only active inside its Tunnel's area
-//! (`factions/syndicate/structures/laser_turret.md`). When its Tunnel is lost (`> When its Tunnel is lost`) it behaves
-//! exactly like the Tunnel's other expansions: it becomes neutral, visible to everyone, keeps its high underground
-//! armor (a raised turret retracts at once; it never fires again while neutral), and slowly decays. A new Tunnel whose
-//! area covers it reclaims it like an expansion (Tier 1 suffices), and it is active again. Active is derived, never
-//! stored (`Sim::is_active_turret`): a turret with a parent Tunnel, the expansions' rule (`tunnel::area::parent`: an
-//! own Tunnel in operation whose current area fully contains it).
+//! The Laser Turret's activity (`factions/syndicate/structures/laser_turret.md`, `> When its Tunnel is lost`). Active
+//! is derived, never stored (`Sim::is_active_turret`): a turret with a parent Tunnel, the expansions' rule
+//! (`tunnel::area::parent`: an own Tunnel in operation whose current area fully contains it).
 
 use sc_sim::defs::Armor;
 

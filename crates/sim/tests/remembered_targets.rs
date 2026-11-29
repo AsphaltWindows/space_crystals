@@ -1,10 +1,8 @@
 //! Orders on remembered objects (`core/vision.md > Explored > Targeting remembered objects`): a structure the player
 //! saw, out of its sight now, is a target of a right-click (its default order, `Sim::default_order`) and of Attack and
-//! Move. The order goes to the object's last-known position. Once the units see the place, the order carries on if the
-//! object stands, and ends the way it would for a vanished target if it doesn't: the unit stops there and takes its
-//! next queued order or idles. Nothing about the real state leaks: until the place is seen, the units walk the same,
-//! tick by tick, whether or not the object still stands, and the gate takes the same orders. (Rally points on
-//! remembered structures: `production/rally.rs`; the gate's rule for each kind of target: `behaviours_gate.rs`.)
+//! Move. Until the place is seen, the units walk the same, tick by tick, whether or not the object still stands, and
+//! the gate takes the same orders. (Rally points on remembered structures: `production/rally.rs`; the gate's rule for
+//! each kind of target: `behaviours_gate.rs`.)
 //!
 //! Every `TestSim` checks the invariants I1–I7 and V1 after each tick.
 

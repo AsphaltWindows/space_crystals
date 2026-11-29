@@ -1,7 +1,6 @@
 //! The Supply Tower in the game: `factions/gdo/structures/deployment_center.md > Constructs` (a Supply Tower costs 150
-//! Space Crystals and 320 frames (20 seconds), a placeholder, and requires that the player owns at least one Radar
-//! Station), `factions/gdo/economy.md > SupplyTower > On Placement` and `factions/gdo/economy.md > SupplyTower >
-//! Produces`.
+//! Space Crystals and 320 frames, a placeholder), `factions/gdo/economy.md > SupplyTower > On Placement` and
+//! `factions/gdo/economy.md > SupplyTower > Produces`.
 
 use sc_sim::ProductionCommand;
 
@@ -35,11 +34,9 @@ fn the_deployment_center_constructs_a_tower_once_a_radar_station_stands() {
     assert_eq!(banks(&t, P1).0, 5000 - TOWER_COST);
 }
 
-/// `factions/gdo/economy.md > SupplyTower > On Placement`: one Supply Chopper is spawned on the tower at no additional
-/// cost (included in the tower's construction cost), and is automatically attached to the tower: placed 320 frames
-/// after its Construct, the Tower comes with a Supply Chopper of player 1's in the same tick, down on its spot (its
-/// centre, a placeholder), attached to it, idle, at full HP, carrying nothing; the bank paid the Tower's 150 alone. It
-/// stays there.
+/// `factions/gdo/economy.md > SupplyTower > On Placement`: placed 320 frames after its Construct, the Tower comes with
+/// a Supply Chopper of player 1's in the same tick, down on its spot (its centre, a placeholder), attached to it, idle,
+/// at full HP, carrying nothing; the bank paid the Tower's 150 alone. It stays there.
 #[test]
 fn placing_a_tower_brings_its_free_attached_chopper() {
     let mut t = base(|b| b);

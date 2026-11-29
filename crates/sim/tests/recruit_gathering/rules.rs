@@ -3,8 +3,7 @@
 
 use super::*;
 
-/// Patch sharing (`factions/cults/units/recruit.md > Gathering`): any number of Recruits may mine the same Space
-/// Crystals patch at the same time, unlike Drones; and any number may drop off at a Storage simultaneously
+/// Patch sharing (`factions/cults/units/recruit.md > Gathering`) and simultaneous drop-offs at a Storage
 /// (`factions/cults/structures/storage.md`). Two Recruits side by side in the gap between a Storage and two patches: on
 /// one patch they mine it together, and on a patch each they unload at the Storage in the same ticks. The patch has no
 /// occupancy, and the Storage no line. (On a patch each they start on a tile's centre, and their stops fall exactly on
@@ -55,8 +54,8 @@ fn recruits_mine_one_patch_together_and_unload_together() {
 }
 
 /// Only Drones pass through each other while gathering (`factions/colonists/units/drone.md > Gathering Drones pass
-/// through each other`); other factions' workers (e.g. Cults Recruits) keep normal collision while mining, so Recruits
-/// mining a patch still bump into each other. Five Recruits on one face never stand inside each other.
+/// through each other`); Recruits mining a patch still bump into each other. Five Recruits on one face never stand
+/// inside each other.
 #[test]
 fn gathering_recruits_keep_their_collision() {
     let (mut t, recruits) = face_at_work(5, 1, 2, 0);
@@ -77,10 +76,9 @@ fn gathering_recruits_keep_their_collision() {
     assert!(deliveries(&t).len() > 100, "and they work");
 }
 
-/// `factions/cults/units/recruit.md > Right-Click Resolution:` a right-click on a Space Crystal patch is Gather and on
-/// an own Storage (carrying Space Crystals) Drop off resources. A Recruit keeps its load through another order
-/// (`systems/mechanics/gathering.md > Other orders keep the load`), and a Drop Off order on a Storage is only a
-/// delivery, to that Storage, whichever is nearer.
+/// `factions/cults/units/recruit.md > Right-Click Resolution:` the Recruit's Gather and Drop Off clicks. A Recruit
+/// keeps its load through another order (`systems/mechanics/gathering.md > Other orders keep the load`), and a Drop Off
+/// order on a Storage is only a delivery, to that Storage, whichever is nearer.
 #[test]
 fn a_drop_off_order_delivers_the_load_at_its_storage() {
     // Patch 1; Storage 2 a tile south of it; Storage 3 far to the east; Recruit 4.

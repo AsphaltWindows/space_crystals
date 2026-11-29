@@ -11,9 +11,8 @@ fn validate(t: &TestSim, player: PlayerId, command: Command) -> Result<(), Rejec
     t.sim().validate(&PlayerCommand { player, command })
 }
 
-/// A unit leaves the map once it has walked into the Tunnel (`factions/syndicate/tunnels.md > Walking in`). A Guard
-/// ordered to Enter walks to the entry path, the half of Side A nearer Side D, and leaves the map into its owner's
-/// network, with its id.
+/// Walking in (`factions/syndicate/tunnels.md > Walking in`). A Guard ordered to Enter walks to the entry path, the
+/// half of Side A nearer Side D, and leaves the map into its owner's network, with its id.
 #[test]
 fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     let mut t = base().start();
@@ -80,9 +79,8 @@ fn entering_ends_the_attacks_and_follows_on_the_unit() {
     assert_eq!(t.status(4), MoveStatus::TargetLost);
 }
 
-/// Entering clears the unit's orders, queued ones included, and with no rally point a unit walks about 1 grid unit
-/// straight out of Side A and idles (`factions/syndicate/tunnel_menus.md > EjectMenu`): a Guard with a Move queued
-/// behind its Enter comes out without it.
+/// Entering clears the unit's orders, queued ones included (`factions/syndicate/tunnel_menus.md > EjectMenu`): a Guard
+/// with a Move queued behind its Enter comes out without it.
 #[test]
 fn entering_clears_the_orders_queued_ones_included() {
     let mut t = base().start();
@@ -104,15 +102,14 @@ fn entering_clears_the_orders_queued_ones_included() {
     assert!(held.object.orders.as_ref().unwrap().is_idle());
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject(T1, GUARD));
     run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 40);
-    // It walked 1 grid unit straight out of Side A from the exit spot, and idles there.
+    // It walked 1 grid unit out from the exit spot, and idles there.
     assert_eq!(t.pos(2), EXIT + Vec2::new(0.0, -64.0));
     assert!(t.sim().object(id(2)).unwrap().orders.as_ref().unwrap().is_idle());
 }
 
-/// The gate (`systems/controls/commands.md > Enter`: any Syndicate unit, when the target Tunnel's tier is sufficient
-/// for the unit's base category), the tiers (a test unit with a vehicle base, a Drone owned by the Syndicate test
-/// player, is refused Enter at a Tier 1 Tunnel, and allowed at Tier 2), and the default command, which is Enter exactly
-/// where the gate takes it.
+/// The gate (`systems/controls/commands.md > Enter`), the tiers (a test unit with a vehicle base, a Drone owned by the
+/// Syndicate test player, is refused Enter at a Tier 1 Tunnel, and allowed at Tier 2), and the default command, which
+/// is Enter exactly where the gate takes it.
 #[test]
 fn the_gate_takes_an_enter_by_the_tunnels_owner_and_tier() {
     let mut t = base().spawn(HIDEOUT, Some(P1), tile(16, 11)).start(); // 2
@@ -178,8 +175,7 @@ fn the_gate_takes_an_enter_by_the_tunnels_owner_and_tier() {
     assert_eq!(inside(&t), [guard, drone]);
 }
 
-/// `factions/syndicate/tunnels.md > Walking in > Target Tunnel gone or unsuitable`: if the Tunnel a unit is heading for
-/// is destroyed, or its tier doesn't suit the unit, the Enter order ends and the unit idles.
+/// `factions/syndicate/tunnels.md > Walking in > Target Tunnel gone or unsuitable`.
 #[test]
 fn a_tunnel_gone_or_unsuitable_ends_the_order() {
     let mut t = base().spawn(TUNNEL, Some(P1), tile(22, 2)).start(); // 2, to keep player 1 in the game
@@ -212,8 +208,8 @@ fn a_tunnel_gone_or_unsuitable_ends_the_order() {
     assert!(inside(&t).is_empty());
 }
 
-/// No special waiting rule: if the way is genuinely blocked, the normal Failure rule applies, and the unit gives up
-/// after about 7 s and idles. A Guard whose entry path is walled off by units on Hold gives up, and stays on the map.
+/// No special waiting rule. A Guard whose entry path is walled off by units on Hold gives up (the normal Failure rule,
+/// after about 7 s), and stays on the map.
 #[test]
 fn a_blocked_entry_follows_the_failure_rule() {
     let mut t = base().start();

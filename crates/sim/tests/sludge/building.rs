@@ -89,9 +89,8 @@ fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_o
 
 /// The Vehicle Assembly trains it (W, with a Vault): without a Vault the Train is refused for it
 /// ([`Reject::Requires`]); with one, paid at the click, the Shadebringer comes into the game 320 frames on inside the
-/// network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and off (a toggle
-/// can be switched on with any charge: full, **Placeholder (not in the design: a new Shadebringer's charges)**).
-/// Ejected, it switches its Sludge on at once.
+/// network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and off
+/// (**Placeholder (not in the design: a new Shadebringer's charges)**). Ejected, it switches its Sludge on at once.
 #[test]
 fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_320_frames() {
     let assembly = (ObjectKind::VehicleAssembly, ASSEMBLY_AT);

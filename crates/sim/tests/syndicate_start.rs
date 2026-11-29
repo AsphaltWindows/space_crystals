@@ -105,8 +105,8 @@ fn a_syndicate_player_starts_with_their_starting_conditions() {
 
 /// The layout's geometry: in either slot, the Tunnel's Side A (the entrance) faces the open map, south in slot 1, and
 /// its Side D (the Supplies hatch) the middle of the map, east in slot 1; its crystal hatch, on Side B
-/// (`tunnel::hatch_square`, of the side's two middle squares, the one farther from Side A), lies 3 grid units edge to
-/// edge from the field's nearest patches, straight across three free columns, and no patch is closer.
+/// (`tunnel::hatch_square`: one of the side's two middle squares), lies 3 grid units edge to edge from the field's
+/// nearest patches, straight across three free columns, and no patch is closer.
 #[test]
 fn the_crystal_hatch_faces_the_field_three_grid_units_away() {
     let sim = Sim::new(&dev_skirmish_as([SYNDICATE, SYNDICATE]));

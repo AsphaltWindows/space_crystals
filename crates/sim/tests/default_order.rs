@@ -349,8 +349,8 @@ fn the_rule_on_abilities_and_targets() {
         assert_eq!(resolve(armed(TargetDomain::Ground), Aim::Object(site)), follow);
     }
     // A damaged own building or vehicle, complete, that the unit's type repairs (`factions/cults/units/recruit.md >
-    // Right-Click Resolution`; `factions/syndicate/units/agent.md > Right-Click Resolution`): Repair, loaded or not,
-    // unless the building can be entered by the selection, when Enter wins; a Move to it for any other unit.
+    // Right-Click Resolution`; `factions/syndicate/units/agent.md > Right-Click Resolution`): Repair, loaded or not;
+    // Enter wins when the selection can enter the building; a Move to it for any other unit.
     let repair = OrderKind::Repair(ObjectId(5));
     let damaged = |kind| Aimed {
         repair: Some(kind),
@@ -428,8 +428,7 @@ fn the_rule_on_abilities_and_targets() {
         );
     }
     // An illusion (`sc_sim::mirage`) enters a Garrison as a Disciple does, and follows an Altar, which a Disciple
-    // enters: Illusions can't be augmented at the Altar themselves (`factions/cults/units/disciple.md > Spells >
-    // Mirage`).
+    // enters (`factions/cults/units/disciple.md > Spells > Mirage`).
     let disciple = Abilities {
         kind: ObjectKind::Disciple,
         worker: false,

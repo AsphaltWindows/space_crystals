@@ -1,7 +1,6 @@
-//! A rally point on a building under Warp In: a building that will produce or release units can have its RallyPoint set
-//! while it is still under construction or transformation, for every faction, Colonists portals warping in among them:
-//! a portal takes one and keeps it when it completes; a cancelled Warp In takes it away with the portal; an Egress
-//! Node, which produces nothing, takes none.
+//! A rally point on a building under Warp In, for every faction, Colonists portals warping in among them: a portal
+//! takes one and keeps it when it completes; a cancelled Warp In takes it away with the portal; an Egress Node, which
+//! produces nothing, takes none.
 
 use sc_sim::Rally;
 
@@ -62,10 +61,9 @@ fn a_portal_warping_in_takes_a_rally_point_and_keeps_it() {
     panic!("no Drone at the rally point by tick {}", t.sim().tick());
 }
 
-/// A Warp In cancelled before it completes (`factions/colonists/economy.md > Cancel Warp In`: the structure reverts to
-/// being a normal, fully-functional Beacon) takes the rally point away with the portal: a Beacon has none, and takes
-/// none. An Egress Node warping in, a building that produces nothing, takes none either ([`Reject::NoProducers`]), as
-/// it takes none complete.
+/// A Warp In cancelled before it completes (`factions/colonists/economy.md > Cancel Warp In`) takes the rally point
+/// away with the portal: a Beacon has none, and takes none. An Egress Node warping in, a building that produces
+/// nothing, takes none either ([`Reject::NoProducers`]), as it takes none complete.
 #[test]
 fn a_cancelled_warp_in_loses_its_rally_point_and_an_egress_node_takes_none() {
     let mut t = base().start();

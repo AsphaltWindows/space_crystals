@@ -1,8 +1,8 @@
 //! The Gunner's TailDisjointed attack in play (`factions/cults/units/gunner.md > AttackAttributes`;
-//! `systems/combat.md > TailDisjointed`), with its own numbers, through the gate: the target's position is locked at
-//! the end of Aiming and the shot lands there at the end of Firing, so a target that moves during the Firing phase is
-//! missed, and whatever unit stands at the spot then is hit instead (any owner); and its Attack Ground, which keeps
-//! firing at the location until another order (`systems/controls/command_behaviors.md > AttackingLocation`).
+//! `systems/combat.md > TailDisjointed`), with its own numbers, through the gate: a target that moves away during the
+//! Firing phase is missed, and a unit of any owner standing on the locked spot is hit instead; and its Attack Ground,
+//! which keeps firing at the location until another order (`systems/controls/command_behaviors.md >
+//! AttackingLocation`).
 //!
 //! Its Firing lasts 4 frames: a Peacekeeper walking across the line of fire, 16 su in those frames against its
 //! Silhouette's 12 su half-width, is missed, and a target that stands still is hit by every shot. The other tests take
@@ -131,9 +131,9 @@ fn duel() -> (TestSim, Vec2) {
     (t, there)
 }
 
-/// Acceptance, a Gunner's shot hits a target that stands still: the spot is locked where the Peacekeeper stands at the
-/// end of Aiming, and the shot lands there at the end of Firing, four frames on, on the Peacekeeper still there: 16
-/// less its PointArmor 1. Its event runs from the Gunner to the spot. One shot a cycle.
+/// Acceptance, a Gunner's shot hits a target that stands still: the spot is locked where the Peacekeeper stands, and
+/// the shot lands there four frames on, on the Peacekeeper still there: 16 less its PointArmor 1. Its event runs from
+/// the Gunner to the spot. One shot a cycle.
 #[test]
 fn a_shot_at_a_target_that_stands_still_hits_it() {
     let (mut t, there) = duel();

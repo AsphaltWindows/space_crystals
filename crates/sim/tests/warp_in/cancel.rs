@@ -3,10 +3,9 @@
 
 use super::*;
 
-/// Cancelling refunds 75% of the building's resource cost, rounded down, and the structure reverts to being a normal,
-/// fully-functional Beacon, with no HP/Shields loss (`> Cancel Warp In`): 75 → 56, 250 → 187 (the Robo Portal's cost),
-/// 150 → 112 ([`Refund::Ready`]). The Beacon returns on its old tiles, at its full 120 HP, the same object, and can
-/// warp in again.
+/// Cancelling a Warp In (`> Cancel Warp In`): 75 → 56, 250 → 187 (the Robo Portal's cost), 150 → 112
+/// ([`Refund::Ready`]). The Beacon returns on its old tiles, at its full 120 HP, the same object, and can warp in
+/// again.
 #[test]
 fn a_cancel_refunds_75_percent_and_the_beacon_returns() {
     for (b, refund) in BUILDINGS.into_iter().zip([56, 187, 112]) {

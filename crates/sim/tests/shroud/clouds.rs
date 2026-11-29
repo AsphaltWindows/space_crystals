@@ -1,8 +1,5 @@
 //! Which circles are one cloud, and when the buffers go (`super`; `factions/cults/units/disciple.md > Spells >
-//! Shroud`): clouds are connected when their circles touch or overlap, and a connected cloud is simply one cloud. If
-//! the channel ends or the connected cloud splits, the buffer is released immediately over the cloud as it was. When
-//! clouds join (e.g. a new cloud forms between two others), each joining cloud releases its buffer immediately over its
-//! own area as it was, and the joined cloud then starts buffering together with a fresh buffer.
+//! Shroud`).
 
 use super::*;
 
@@ -92,14 +89,12 @@ fn a_disciple_channelling_between_two_clouds_makes_both_release_at_once_then_the
     assert_eq!(circles, &all, "together");
 }
 
-/// Stop on one of a joined pair releases the shared buffer at once over both circles, as the linger has it: when the
-/// channel ends, the cloud stays for 1.5 s (24 frames, a placeholder) and keeps absorbing as usual, and if a cloud
-/// vanishes (at the end of its linger) or the connected cloud splits, the buffer is released immediately over the cloud
-/// as it was. Disciples 1 and 2, 5 GU apart, are one cloud, and player 2's Militant (4) shoots player 1's (3) under 1's
-/// circle once, in tick `shot` (a first game, without the Stop, finds it). A Stop to 2, 20 ticks before the shot, ends
-/// its channel; its circle lingers where it was, the cloud as it was, and the shot is absorbed as without the Stop. 2's
-/// circle vanishes 4 ticks after the shot, and the shared buffer goes in that tick, over both circles, not 8 ticks
-/// after the shot. The cloud of 1 alone goes on, empty.
+/// Stop on one of a joined pair releases the shared buffer at once over both circles. Disciples 1 and 2, 5 GU apart,
+/// are one cloud, and player 2's Militant (4) shoots player 1's (3) under 1's circle once, in tick `shot` (a first
+/// game, without the Stop, finds it). A Stop to 2, 20 ticks before the shot, ends its channel; its circle lingers where
+/// it was, the cloud as it was, and the shot is absorbed as without the Stop. 2's circle vanishes 4 ticks after the
+/// shot, and the shared buffer goes in that tick, over both circles, not 8 ticks after the shot. The cloud of 1 alone
+/// goes on, empty.
 #[test]
 fn stop_on_one_of_a_joined_pair_releases_the_shared_buffer_over_both_circles_as_its_circle_vanishes() {
     let game = |stop: Option<Tick>| {

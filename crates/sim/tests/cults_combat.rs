@@ -21,8 +21,8 @@ const HALF: f32 = 12.0;
 const RANGE_GU: f32 = 5.0;
 /// `factions/cults/units/gunner.md > AttackAttributes`: "MinRange: 2".
 const MIN_RANGE_GU: f32 = 2.0;
-/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: a unit backs off to MinRange + 1
-/// grid unit (never beyond Range), every unit: 3 grid units for the Gunner.
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: the back-off distance, every
+/// unit's: 3 grid units for the Gunner.
 const BACK_OFF_GU: f32 = MIN_RANGE_GU + 1.0;
 
 /// 16 × 10 open tiles.
@@ -154,12 +154,10 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     assert!(attacks(&t, gunner, target).len() >= 2);
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: a unit that can't back off
-/// (cornered, or blocked behind) gives up the order with the `Target too close` feedback, like an immobile unit. The
-/// Gunner stands with its back to the map's west edge, and a Peacekeeper of player 2 hugs
-/// it from the east (auto-targeting off). Ordered to attack it, the Gunner backs off as far as the edge lets it, and
-/// fails the order there with a `SimEvent::TargetTooClose`, its one feedback; it never fires, and stays where it
-/// stopped.
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`. The Gunner stands with its back
+/// to the map's west edge, and a Peacekeeper of player 2 hugs it from the east (auto-targeting off). Ordered to attack
+/// it, the Gunner backs off as far as the edge lets it, and fails the order there with a `SimEvent::TargetTooClose`,
+/// its one feedback; it never fires, and stays where it stopped.
 #[test]
 fn a_cornered_gunner_fails_its_attack_with_target_too_close() {
     let (gunner, target) = (ObjectId(1), ObjectId(2));
@@ -287,11 +285,10 @@ fn a_gunner_backs_off_from_a_location_inside_its_min_range_then_fires() {
     assert_eq!(current(&t, gunner), Some(OrderKind::AttackGround(at)));
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` for a location: a unit that can't
-/// back off (cornered, or blocked behind) gives up the order with the `Target too close` feedback. The Gunner stands
-/// with its back to the map's west edge, and is ordered to attack the ground 8 su off its
-/// edge. It backs off as far as the edge lets it, and gives the order up there with a `SimEvent::LocationTooClose`, its
-/// one feedback; it never fires, and stays where it stopped.
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange` for a location. The Gunner stands
+/// with its back to the map's west edge, and is ordered to attack the ground 8 su off its edge. It backs off as far as
+/// the edge lets it, and gives the order up there with a `SimEvent::LocationTooClose`, its one feedback; it never
+/// fires, and stays where it stopped.
 #[test]
 fn a_cornered_gunner_gives_up_its_attack_ground_with_target_too_close() {
     let gunner = ObjectId(1);

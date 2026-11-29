@@ -1,8 +1,7 @@
-//! The side a Recruit leaves its Hall by (`factions/cults/structures/recruitment_hall.md`: the Hall has one exit side,
-//! B, and Recruits come out of it one at a time through the Exit Doorway, `core/entities.md > Structure Type > Exit
-//! Doorway`). The Hall at tile (8, 8), unturned, covers x and y 512 to 768: its side B is the west side
-//! (`sc_sim::sides`: the letters run clockwise from the top), whose middle is (512, 640), where a Recruit appears half
-//! inside, facing west.
+//! The side a Recruit leaves its Hall by (`factions/cults/structures/recruitment_hall.md`, `core/entities.md >
+//! Structure Type > Exit Doorway`). The Hall at tile (8, 8), unturned, covers x and y 512 to 768: its side B is the
+//! west side (`sc_sim::sides`: the letters run clockwise from the top), whose middle is (512, 640), where a Recruit
+//! appears half inside, facing west.
 
 use sc_sim::{BuildingOrientation, DebugCommand, ObjectId, Target, Vec2};
 
@@ -74,10 +73,9 @@ fn recruits_come_out_of_side_b_wherever_the_rally_point_is() {
     }
 }
 
-/// The Hall pauses while its one doorway is occupied (`core/entities.md > Structure Type > Exit Doorway`): the next
-/// unit can only appear once the doorway is free. Water right against side B keeps its first Recruit in the doorway for
-/// good, fully inside (terrain right against the exit side leaves the first unit stuck in the doorway), and the second
-/// waits inside, finished: no other side takes it.
+/// The Hall pauses while its one doorway is occupied (`core/entities.md > Structure Type > Exit Doorway`). Water right
+/// against side B keeps its first Recruit in the doorway for good, fully inside, and the second waits inside, finished:
+/// no other side takes it.
 #[test]
 fn the_hall_pauses_while_its_doorway_is_occupied() {
     let map = with_water(30, 20, |x, y| x == 7 && (8..=11).contains(&y));
@@ -98,11 +96,10 @@ fn the_hall_pauses_while_its_doorway_is_occupied() {
 /// Robustness fuzz seed 155: a Hall debug-spawned over Cliffs, side B's middle on one of them with another right
 /// against it outside, has no doorway spot for its Recruit. Half inside, the Recruit's box would overlap the Cliff
 /// outside; fully inside, the one under the Hall, and the doorway lets a unit overlap the building, not ground under it
-/// that it can't stand on (`ExitDoor::box_clear`; `core/entities.md > Structure Type > Exit Doorway`): only the
-/// releasing building lets a unit overlap its footprint this way, and a unit is never released onto ground under it
-/// that it couldn't stand on. So the Hall holds its finished Recruit as behind an occupied doorway, and its removal
-/// leaves nobody on the Cliffs. A Recruit that came out fully inside would be stuck in the doorway over the Cliff, and
-/// stand on it once the Hall was gone: `TestSim`'s I2 fails in the removal's tick.
+/// that it can't stand on (`ExitDoor::box_clear`; `core/entities.md > Structure Type > Exit Doorway`). So the Hall
+/// holds its finished Recruit as behind an occupied doorway, and its removal leaves nobody on the Cliffs. A Recruit
+/// that came out fully inside would be stuck in the doorway over the Cliff, and stand on it once the Hall was gone:
+/// `TestSim`'s I2 fails in the removal's tick.
 #[test]
 fn no_recruit_comes_out_over_ground_it_cant_stand_on_under_its_hall() {
     // Cliffs on tiles (7, 9) and (7, 10), against side B's middle, and on (8, 9) and (8, 10), under it. Player 1

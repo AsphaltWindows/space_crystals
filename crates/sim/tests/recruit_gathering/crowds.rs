@@ -1,8 +1,6 @@
-//! Crowds under normal collision, within what the design says a layout holds (`factions/cults/structures/storage.md`:
-//! the best layout leaves a 1-tile gap between patch and Storage, and each 2-tile face supports roughly 4–5 Recruits at
-//! full efficiency; an efficient crystal field takes more Storages, 3–4 for an 8-patch field), and the lanes of a 3x2
-//! Storage's long side. Each runs for 5 minutes with the jam check: no Recruit goes 10 seconds without a delivery. More
-//! Recruits than that on a face: `jam`.
+//! Crowds under normal collision, within what a layout holds (`factions/cults/structures/storage.md`), and the lanes of
+//! a 3x2 Storage's long side. Each runs for 5 minutes with the jam check: no Recruit goes 10 seconds without a
+//! delivery. More Recruits than that on a face: `jam`.
 
 use super::*;
 
@@ -66,15 +64,15 @@ fn four_and_five_recruits_on_one_two_tile_face_work_without_a_jam() {
 
 /// Recruits mining a patch facing a long side use three lanes' worth of room. Read as a face's lanes, a lane a tile of
 /// its length with room for two Recruits side by side, one going in and one out (`factions/cults/units/recruit.md >
-/// Gathering`), which is the Economy check's full efficiency at about 2 Recruits per tile of face length, ~6 on a
-/// 3-tile face and ~4 on a 2-tile face (`factions/cults/economy.md`): six Recruits on the three patches a tile from a
-/// Storage's long side work at the rate of six alone, 7.94 Space Crystals per second of 8.00, as four do on the two
-/// patches facing a short side, 5.29 of 5.33, and none goes 10 seconds without a load (a seventh on the long side
-/// brings 87% of seven alone, a fifth on the short side 82%). Read for one patch, the more literal reading: the patch
-/// facing the long side's middle tile, with the side reaching a tile past it either way, gives three Recruits three
-/// lanes, one partly beside the patch, in front of a patch face that holds two side by side: they bring 94% of three
-/// alone, 3.77. On the patch at the end of a short side, where the Storage stops at the patch's edge on the side they
-/// come from, the three share the patch's width and bring 87%, 3.48.
+/// Gathering`), which is the Economy check's full efficiency, ~6 on a 3-tile face and ~4 on a 2-tile face
+/// (`factions/cults/economy.md`): six Recruits on the three patches a tile from a Storage's long side work at the rate
+/// of six alone, 7.94 Space Crystals per second of 8.00, as four do on the two patches facing a short side, 5.29 of
+/// 5.33, and none goes 10 seconds without a load (a seventh on the long side brings 87% of seven alone, a fifth on the
+/// short side 82%). Read for one patch, the more literal reading: the patch facing the long side's middle tile, with
+/// the side reaching a tile past it either way, gives three Recruits three lanes, one partly beside the patch, in front
+/// of a patch face that holds two side by side: they bring 94% of three alone, 3.77. On the patch at the end of a short
+/// side, where the Storage stops at the patch's edge on the side they come from, the three share the patch's width and
+/// bring 87%, 3.48.
 #[test]
 fn recruits_mining_a_patch_facing_a_long_side_use_three_lanes() {
     let full = |count: u32| count as f32 * ALONE[0];

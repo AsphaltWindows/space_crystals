@@ -80,8 +80,7 @@ fn six_guards_with_one_chamber_four_are_done_after_2_s_and_all_six_after_4_s() {
 }
 
 /// Ejected at 3 s, four leave buffed and two unbuffed. Each ejected by its own Tunnel, the six come out together: the
-/// four done leave buffed for 20 s, the two half way through their turns unbuffed (a unit that leaves before its turn
-/// leaves unbuffed).
+/// four done leave buffed for 20 s, the two half way through their turns unbuffed.
 #[test]
 fn six_guards_ejected_at_3_s_four_leave_buffed_and_two_unbuffed() {
     let (mut t, guards, came_in) = six_guards();

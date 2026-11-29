@@ -1,8 +1,6 @@
-//! The Tunnel Network (`factions/syndicate/structures/vault.md`: a Vault re-arms and recharges units anywhere in the
-//! Tunnel Network; `> Placeholder stats`: each Vault re-arms or recharges 2 units at a time, others wait their turn
-//! (network-wide, first come first served), and Shadebringer tanks refill at 5 per second each): a unit's Vault turn,
+//! The Tunnel Network's Vault (`factions/syndicate/structures/vault.md`, `> Placeholder stats`): a unit's Vault turn,
 //! Null Chamber turn (and any repair) run at the same time in separate queues, and the EjectMenu keeps taking the unit
-//! inside the network longest. Entering the Tunnel Network switches both toggles off.
+//! inside the network longest. Both toggles go off on entering.
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::network::Place;

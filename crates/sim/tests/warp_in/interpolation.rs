@@ -4,10 +4,9 @@
 
 use super::*;
 
-/// Interpolation (`> Warp In > HP/Shields Interpolation`): MaxHP and MaxShields at 0, 25, 50 and 100% of the WarpInTime
-/// follow Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress, and the HP of an undamaged building stays at its
-/// maximum: a Robo Portal at 50% has 360 HP and 15 Shields. 0% is the Beacon itself; the command's tick is the first
-/// frame.
+/// Interpolation (`> Warp In > HP/Shields Interpolation`): MaxHP and MaxShields at 0, 25, 50 and 100% of the
+/// WarpInTime, and the HP of an undamaged building stays at its maximum: a Robo Portal at 50% has 360 HP and 15
+/// Shields. 0% is the Beacon itself; the command's tick is the first frame.
 #[test]
 fn hp_and_shields_interpolate_by_the_formulas() {
     for Building { kind, frames, .. } in BUILDINGS {

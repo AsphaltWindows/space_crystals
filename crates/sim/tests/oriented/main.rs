@@ -1,6 +1,5 @@
-//! Oriented Silhouettes (`systems/units.md > UnitCollision > Silhouette Rotation`: collision, crushing, range
-//! measurement and proximity all use the rotated shape), played through the gate with the Seeker, 56 × 40 su
-//! (`factions/cults/units/seeker.md`), one test binary:
+//! Oriented Silhouettes (`systems/units.md > UnitCollision > Silhouette Rotation`), played through the gate with the
+//! Seeker, 56 × 40 su (`factions/cults/units/seeker.md`), one test binary:
 //! - `range`: Range is measured to a turned target's edge: a Militant fires at a Seeker facing north from 4 grid units
 //!   off its long side and off its short side, and not from 6 su further (`systems/combat.md > AttackAttributes >
 //!   Range Measurement`);

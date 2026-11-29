@@ -57,14 +57,14 @@ fn attack_ticks(t: &TestSim, attacker: u32) -> Vec<Tick> {
         .collect()
 }
 
-/// A fight doesn't replace the PathReference (the walking path is re-planned, the leash line isn't), so fights can't
-/// drag the unit progressively off course. A Guard attack-moves east along y = 200 and goes after a Peacekeeper that
-/// runs south, until it would have to leave the leash, 6 grid units off the route, to keep after it: it lets go (once
-/// the way to a firing position on the Peacekeeper, judged again for every grid unit it runs, leaves the leash; so up
-/// to a grid unit short of the leash) and walks on from where it stands, by a new path back towards the route. An
-/// unarmed enemy Drone stands a little farther south, in the Guard's reach there but out of its Range, and it could get
-/// into range of it within 6 grid units of that new path, though not of the route: it leaves the Drone alone. The
-/// Peacekeeper, still in its sight as it walks back, isn't taken again: the bait at the leash is taken once.
+/// The leash is held against the PathReference (`systems/controls/command_behaviors.md > AttackMovingToLocation >
+/// Algorithm`). A Guard attack-moves east along y = 200 and goes after a Peacekeeper that runs south, until it would
+/// have to leave the leash, 6 grid units off the route, to keep after it: it lets go (once the way to a firing position
+/// on the Peacekeeper, judged again for every grid unit it runs, leaves the leash; so up to a grid unit short of the
+/// leash) and walks on from where it stands, by a new path back towards the route. An unarmed enemy Drone stands a
+/// little farther south, in the Guard's reach there but out of its Range, and it could get into range of it within 6
+/// grid units of that new path, though not of the route: it leaves the Drone alone. The Peacekeeper, still in its sight
+/// as it walks back, isn't taken again: the bait at the leash is taken once.
 #[test]
 fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() {
     let open = "................................\n".repeat(24);

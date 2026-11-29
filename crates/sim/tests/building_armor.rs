@@ -1,10 +1,7 @@
 //! Every faction's buildings against the building armor rule (`core/entities.md > Structure Type > Building armor
-//! rule`): a building's armor should generally be PointArmor n, FullArmor n x (its size in grid squares), for some n
-//! chosen per building, with exceptions possible. The Syndicate's expansions have a placeholder of their own
-//! (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`): n = 6 for every expansion,
-//! i.e. PointArmor 6, FullArmor 6 x size in grid squares (a 2x2 expansion: 6 / 24). It reads the defs only
-//! (`ObjectKind::ALL`, `ObjectKind::def`), so a new building is held to the rule as it is added; a map resource
-//! (`Category::Resource`) is no building.
+//! rule`). The Syndicate's expansions have a placeholder of their own (`factions/syndicate/structures/README.md >
+//! Tunnel Expansions > High armor underground`). It reads the defs only (`ObjectKind::ALL`, `ObjectKind::def`), so a
+//! new building is held to the rule as it is added; a map resource (`Category::Resource`) is no building.
 
 use sc_sim::{Category, Footprint, ObjectKind};
 

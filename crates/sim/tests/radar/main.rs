@@ -33,7 +33,7 @@ const SCAN: AreaAbility = AreaAbility::Scan;
 const RADAR: ObjectKind = ObjectKind::RadarStation;
 const GENERATOR: ObjectKind = ObjectKind::Generator;
 
-/// `> Placeholder stats`: a circle of radius 6 grid units for 8 seconds (128 frames); cooldown 60 seconds (960 frames).
+/// `factions/gdo/structures/radar_station.md > Placeholder stats`: the Scan's radius and duration, and the cooldown.
 const RADIUS: i32 = 6;
 const SCAN_TICKS: Tick = 128;
 const COOLDOWN_TICKS: Tick = 960;

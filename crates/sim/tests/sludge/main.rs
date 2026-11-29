@@ -39,16 +39,15 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const VAULT: ObjectKind = ObjectKind::Vault;
 
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, in fixed point (`sc_sim::patches`, 65 536 to a unit
-/// of charge): tanks hold 100 each; they drain 10 per second while on (10 s of use from full) and refill 5 per second
-/// inside the network with a Vault; a tick's of each.
+/// of charge): the tanks' capacity, drain and refill, a tick's of each.
 const CAPACITY: u32 = 100 << 16;
 const DRAIN: u32 = (10 << 16) / 16;
 const REFILL: u32 = (5 << 16) / 16;
 /// The ticks a full tank lasts on, and fills from empty: 10 s and 20 s.
 const FULL_USE: Tick = 160;
 const FULL_FILL: Tick = 320;
-/// Each patch lasts X = 10 s, in ticks; the trail width is 48 su, the radius of its discs; units are slowed by Y = 40%
-/// for Z = 2 s after leaving it: the share of speed left and the ticks after.
+/// Each patch's life in ticks; the trail's width, 48 su, which is the radius of its discs; the slow's share of speed
+/// left and its ticks after leaving the trail.
 const LIFE: Tick = 160;
 const RADIUS: f32 = 24.0;
 const SLOWED: f32 = 0.6;

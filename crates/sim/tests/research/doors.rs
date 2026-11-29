@@ -1,8 +1,7 @@
-//! The Temple's doors and its staff (`factions/cults/structures/temple.md > Recruit Staffing`): the Temple has an
-//! entrance side B and an exit side C, like the Armory; staff leave one at a time; its Recruit staffing capacity is 6;
-//! the panel's A/S/D/F release one Recruit of a kind and V is Eject All (staff leave); Recruits enter by right-click
-//! (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: at a tech building, pressing one
-//! sends one Recruit of that kind out of the exit at once, with no queue); and only Recruits can staff research.
+//! The Temple's doors and its staff (`factions/cults/structures/temple.md > Recruit Staffing`;
+//! `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): the Temple has an entrance side B
+//! and an exit side C, like the Armory; its Recruit staffing capacity is 6; Recruits enter by right-click, and only
+//! Recruits can staff research.
 
 use super::*;
 

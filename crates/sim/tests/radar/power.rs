@@ -65,11 +65,10 @@ fn at_30_generated_for_51_consumed_the_cooldown_takes_1632_ticks() {
     assert_eq!(generator, Some(c + 239), "the Deployment Center at full speed");
 }
 
-/// Build a Generator back to positive: all return to full speed at once, and durations already running stretch from
-/// that moment on (they progress at the ratio each frame). The station scans in tick 2, at 30/51, while the Deployment
-/// Center builds a Generator. Its cooldown takes 38 551 a tick until the Generator is placed, then 64 251 a tick at
-/// 50/51, still short, until the second Generator is placed; from that tick on, at 70/51, a whole tick each, and it is
-/// over a whole number of ticks later, what was left of it at full speed.
+/// Build a Generator back to positive: all return to full speed at once. The station scans in tick 2, at 30/51, while
+/// the Deployment Center builds a Generator. Its cooldown takes 38 551 a tick until the Generator is placed, then 64
+/// 251 a tick at 50/51, still short, until the second Generator is placed; from that tick on, at 70/51, a whole tick
+/// each, and it is over a whole number of ticks later, what was left of it at full speed.
 #[test]
 fn generators_that_bring_the_power_back_give_the_cooldown_full_speed_at_once() {
     let mut t = started(short());
