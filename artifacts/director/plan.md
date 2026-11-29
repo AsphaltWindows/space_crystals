@@ -4037,7 +4037,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0228 | **The smoke shows only over Visible tiles, and its own tiles are never Visible** (from MQb8's s3 shot): so it shows in fragments at its edges, to its owner too. Show it over the tiles it hides to whoever would see them but for it, everywhere, to its owner only, or as built? | no: as built | open |
 
 ## Design change entries
-Last triaged: 0524.
+Last triaged: 0526.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4533,5 +4533,7 @@ Last triaged: 0524.
 | 0521 **Multi-hit attacks: several deliveries in one Firing phase** | queued: **MH** (Opus), a combat mechanic: HitCount deliveries in Firing, HitInterval apart, the last at its end; each its own damage event; one target per sequence, deliveries wasted if it dies. No current unit uses it, and the Lancer's and Skylance's values are TBD, so it waits for them, or is built earlier with a test def | — |
 | 0522 **Attack upgrades, like armour, apply once per damage instance** | queued with 0521 (**MH**): when attack upgrades are built, their bonus is added per delivery. Nothing to do now: every attack is single-hit, and no attack upgrade is designed (`defs/gdo/structures/arsenal.rs`). Its Verification goes into MH's tests. Outside M6, as 0521 is (the Colonists' Lancer and Skylance) | — |
 | 0523 **Stop Relaying is labelled "Cancel"; the Lancer's salvo; the attack-speed reading confirmed** | done in part: the label "Cancel", by the Director (the hint "Stop Relaying"; the test `interface/tests/relay.rs`; the guide). The Lancer's salvo (3 homing missiles, HeadDisjointed, Universal) and the HitInterval under attack speed go to **MH** with 0521, outside M6 | answers Q0227 |
-| 0524 **The Lancer: light all-rounder infantry with a 3-missile homing salvo** | queued, after M6 (the Colonists' content): **MH** first (0521, 0522: multi-hit attacks), then a Lancer slice, an entity assembly (Sonnet): the Bio Portal's Lancer, needing an Exophysics Engine, which isn't built yet (`factions/colonists/structures/exophysics_engine.md`). Its Verification goes into that slice's tests | — |
+| 0524 **The Lancer (the Slinger since 0525): light all-rounder infantry with a 3-missile homing salvo** | queued, after M6 (the Colonists' content): **MH** first (0521, 0522: multi-hit attacks), then a Lancer slice, an entity assembly (Sonnet): the Bio Portal's Lancer, needing an Exophysics Engine, which isn't built yet (`factions/colonists/structures/exophysics_engine.md`). Its Verification goes into that slice's tests | — |
+| 0525 **Lancer renamed Slinger** | done (`4e01fa89`, the Director): the Bio Portal's W is a planned entry, so its name and hint in the client, the tests, the panel snapshot and the docs, and the citation of `factions/colonists/units/slinger.md`; its tag is now SLR (SR is the Shrine's, SL the Sabre Legionnaire's). Verification: the Bio Portal's button and hint read "Slinger" (`commands::portals`, `controls.md`). The queued unit (0524) is the Slinger. |
+| 0526 **Skylance renamed Skysling** | done (`4e01fa89`, the Director): a planned entry of the Beacon's Warp In menu, so its name and hint in the client, the tests, the panel snapshot and the docs; its tag stays SK. Verification: the Warp In menu's entry and hint read "Skysling" (`commands::colonists::warp_in`, `controls.md`). |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
