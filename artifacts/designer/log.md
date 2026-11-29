@@ -2484,3 +2484,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0219: expansions allowed under surfacing spot (0512). Q0225 received.
 - Q0225: refused when given (0513).
 - Q0225 reversed by user: taken then dropped (0514, voids 0513).
+- Q0221: Inspire attack speed for all infantry incl. borrowed attacks (0515).
