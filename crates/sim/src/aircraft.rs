@@ -1,6 +1,6 @@
-//! Aircraft that rearm at an Airfield — `factions/gdo/structures/airfield.md > Aircraft Support`: GDO aircraft carry
-//! limited ammo and rearm at an Airfield. A unit whose type has ammo (`UnitDef::ammo`, the Hornet) holds an
-//! [`AircraftState`]: the rounds it has left, and the Airfield it is assigned to, its base.
+//! Aircraft that rearm at an Airfield — `factions/gdo/structures/airfield.md > Aircraft Support`. A unit whose type has
+//! ammo (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is
+//! assigned to, its base.
 //!
 //! - **Ammo**: full as it comes into the game ([`fresh`], `Sim::new_object`). Each shot spends a round as it is fired
 //!   or launched (`combat::phases`, phase 5e), and with none left the unit can't attack ([`armed`]), whatever weapon
@@ -19,7 +19,7 @@
 //! - **The return** (`systems/mechanics/aircraft_landing.md > Assigned base`): when an aircraft runs out of ammo, it
 //!   automatically flies back to its assigned Airfield: its last round gone, it gets a Return to Base
 //!   (`OrderKind::ReturnToBase`) once phase 5e's dead are removed, which replaces its orders and which any order
-//!   replaces in turn (`Sim::send_home`), the orders queued behind the one it ran out in dropped. An unassigned
+//!   replaces in turn (`Sim::send_home`). An unassigned
 //!   aircraft has no base: it doesn't return automatically, and Return to Base is unavailable until it is reassigned.
 //! - **The landing**: its flight home ends as it is down on a landing slot of its base, where it rearms and
 //!   stays ([`AircraftState::landing`], `crate::landing`) unless an order queued behind the flight lifts it off,

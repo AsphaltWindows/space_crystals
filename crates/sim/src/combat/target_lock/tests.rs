@@ -87,7 +87,7 @@ fn order_lock(t: &mut TestSim, tick: Tick, target: ObjectId) {
 }
 
 /// Its order starts the lock, which counts a tick each phase 5e and is locked in the 48th, the Rocketman standing all
-/// the while and firing nothing; then every missile it fires at that target is homing: its first leaves at the end of
+/// the while and firing nothing; then its first missile leaves at the end of
 /// the first sequence that starts then (Aim 6, Firing 2), and hits; the next one a cycle (32 ticks) later.
 #[test]
 fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {

@@ -8,7 +8,7 @@
 //!   objects are those of their faction's Starting Layout at their slot (`Scenario::start_objects`), the Cults'
 //!   starting units with their layout's Recruitment Hall as their lineage (`factions/cults/economy.md > Starting
 //!   Conditions`).
-//! - **Skirmish Default restriction**: on a Skirmish Default map a layout holds only its faction's Starting Conditions
+//! - **On a Skirmish Default map** a layout holds only its faction's Starting Conditions
 //!   objects, at most as many of each kind as they do ([`ScenarioProblem::LayoutExtra`]), and every faction's layout is
 //!   complete at every start ([`ScenarioProblem::LayoutMissing`]).
 //! - **Outdated layouts** (`core/map_editor.md > Outdated layouts`) are derived, never stored, so the map format stays

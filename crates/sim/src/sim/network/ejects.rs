@@ -1,17 +1,14 @@
 //! Leaving the Tunnel Network (`crate::network`): the gate's rules for a Tunnel's commands, its eject
 //! queue, and the network's step of the economy phase (regeneration, the services, then the eject queues).
 //!
-//! **Ejecting** ([`Sim::step_network`], `factions/syndicate/tunnel_menus.md > EjectMenu`):
-//! each Tunnel's queue lets its first unit out when the exit path's spot is clear: Each unit appears at the
-//! exit path's spot just outside Side A. If that spot is blocked (by any unit or structure), the next unit waits until
-//! it clears; no other spot is tried. No minimum gap is left between two units:
-//! the exit rate is set by unit speed and size, by the unit before walking off the spot.
+//! **Ejecting** ([`Sim::step_network`], `factions/syndicate/tunnel_menus.md > EjectMenu`): each Tunnel's queue lets its
+//! first unit out when the exit path's spot is clear; if it is blocked the next unit waits, and no other spot is tried.
+//! The exit rate follows unit speed and size.
 //!
 //! **Two lanes** (an eject entry for an air kind releases from the air exit door on its own lane, one per 8 frames,
 //! beside the ground lane, and the queue keeps its order within each lane): a queue's ground units
 //! come out of Side A's exit path, one after another as above, and its air units out of the Tier 3 air exit door, one
-//! every `Tunnel::air_door_interval_ticks` (**Air units** leave through the Tier 3 **air exit door**, in parallel
-//! with ground units). Neither lane waits for the other.
+//! every `Tunnel::air_door_interval_ticks` ). Neither lane waits for the other.
 //!
 //! **Buffed** ([`Sim::leave_network`], `network::services`): a unit whose Null Chamber turn is done comes out
 //! of either lane with the Null Chamber exit buff, while its owner owns a chamber.
@@ -68,8 +65,7 @@ impl Sim {
         }
     }
 
-    /// Held unit `unit` joins the end of `tunnel`'s eject queue, to come out with `order` (`> EjectMenu`: ejected units
-    /// are queued, and auto-ejected ones join the same queue in order with manual ejects, first come, first served).
+    /// Held unit `unit` joins the end of `tunnel`'s eject queue, to come out with `order` (`> EjectMenu`).
     pub(in crate::sim) fn queue_eject(&mut self, tunnel: ObjectId, unit: ObjectId, order: Option<OrderKind>) {
         if !self.held.contains_key(&unit) {
             return;
@@ -119,13 +115,12 @@ impl Sim {
             .map(|(i, &entry)| (i, entry))
     }
 
-    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the first unit of `tunnel`'s ground lane
-    /// ([`Sim::lane_front`]) comes out, if the exit path's spot is clear for it: its box there overlaps no blocked
-    /// tile, no blocking footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the
-    /// map). Else the lane waits: no other spot is tried. The unit appears facing out of Side A
-    /// (`SimEvent::LeftNetwork`) and gets its order: its rally's, or, with no rally point, a unit
-    /// walks about 1 grid unit straight out of Side A and idles (a blocked walk follows the normal Failure rule), a
-    /// Move there. One unit a tick at most: the next would stand on it.
+    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the first unit of `tunnel`'s ground lane ([`Sim::lane_front`])
+    /// comes out, if the exit path's spot is clear for it: its box there overlaps no blocked tile, no blocking
+    /// footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the map). Else the
+    /// lane waits: no other spot is tried. The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and gets its
+    /// order: its rally's, or, with no rally point, a short Move straight out of Side A. One unit a tick at most: the
+    /// next would stand on it.
     ///
     /// Its box is the one it has where it appears ([`exit_half`]: Syndicate vehicles
     /// out of a Tier 2+ Tunnel's Side A exit path): a vehicle's Silhouette turned to face out of Side A, so that
@@ -172,18 +167,15 @@ impl Sim {
         }
     }
 
-    /// The first unit of `tunnel`'s air lane ([`Sim::lane_front`]) comes out of its air exit door, if the door
-    /// is free (`factions/syndicate/tunnel_menus.md > EjectMenu`: **Air units** leave through the Tier 3 **air exit
-    /// door**, in parallel with ground units; since aircraft don't collide, the door has its own **exit rate: one
-    /// aircraft per 8 frames (0.5 s)**, [`TunnelState::door_free`]). It appears over the door, facing out of Side A as
-    /// every unit out of a Tunnel does, and the door is taken for its interval (`TunnelState::air_out`); it rises out
-    /// of it for its type's `UnitDef::air_door_ticks` (it **rises** out of the exit door over **16
-    /// frames (1 s)**, and it can be hit during both **as an air unit**), holding still on the map meanwhile
-    /// (`Mover::rise`), and gets its order at once, as a runway's aircraft does (`Mover::takeoff`): its rally's, which
-    /// it starts on once risen. With none it stays over the door: **Placeholder (not in the design:
-    /// an aircraft out of the air doors with no rally point hovers where it rose)**, as aircraft never block the way
-    /// out. A type that unfolds (`UnitDef::unfold_ticks`) unfolds once risen, its orders held until then
-    /// (`Mover::unfold`; `factions/syndicate/units/prism.md > Launch`).
+    /// The first unit of `tunnel`'s air lane ([`Sim::lane_front`]) comes out of its air exit door, if the door is free
+    /// (`factions/syndicate/tunnel_menus.md > EjectMenu`; [`TunnelState::door_free`]). It appears over the door, facing
+    /// out of Side A as every unit out of a Tunnel does, and the door is taken for its interval
+    /// (`TunnelState::air_out`); it rises out of it for its type's `UnitDef::air_door_ticks` (an air target meanwhile),
+    /// holding still on the map meanwhile (`Mover::rise`), and gets its order at once, as a runway's aircraft does
+    /// (`Mover::takeoff`): its rally's, which it starts on once risen. With none it stays over the door: **Placeholder
+    /// (not in the design: an aircraft out of the air doors with no rally point hovers where it rose)**, as aircraft
+    /// never block the way out. A type that unfolds (`UnitDef::unfold_ticks`) unfolds once risen, its orders held until
+    /// then (`Mover::unfold`; `factions/syndicate/units/prism.md > Launch`).
     ///
     /// A HoverCraft stays inside the map (`systems/units.md > Air Collision > Map edge`, `Map::clamp_box`): it
     /// appears at the point nearest the door's centre where its box, facing out, lies on the map

@@ -484,7 +484,7 @@ pub enum SimEvent {
     ShroudEnded {
         disciple: ObjectId,
     },
-    /// A cloud's buffer, `damage`, was released as one area hit over the whole connected cloud, over the
+    /// A cloud's buffer, `damage`, was released as a single area hit, over the
     /// circles `circles` (centres and radii, space units; as the cloud was, for one that ended). Its shares follow as
     /// [`SimEvent::Hit`]s. Every player sees it over their Visible tiles, as the cloud.
     ShroudReleased {

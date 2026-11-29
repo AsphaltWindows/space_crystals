@@ -1,19 +1,17 @@
-//! The vehicle deploy model: a unit of a pair of types
-//! becomes the pair's other type in place, by an order that takes its type's frames and can't be cancelled. The
-//! Artillery Rig's Deploy and Undeploy (`factions/gdo/units/artillery_rig.md > Modes`): deploy is an order, not a mode
-//! switch. With a mode switch the unit's type changes instantly and the unit catches up in its own time. With
-//! deployment, the deploying process is what actually changes the unit: it stays the mobile type until the process
-//! completes. Kept apart from the toggles (`crate::toggle`: the Riot Shield, a Weapon Conversion), from a
-//! transformation (`crate::transform`) and from the Drone's Deploy (`crate::deploy`: a Drone becomes a Beacon
-//! immediately and the transformation can be cancelled).
+//! The vehicle deploy model: a unit of a pair of types becomes the pair's other type in place, by an order that takes
+//! its type's frames and can't be cancelled. The Artillery Rig's Deploy and Undeploy
+//! (`factions/gdo/units/artillery_rig.md > Modes`): deploy is an order, not a mode switch. With a mode switch the
+//! unit's type changes instantly and the unit catches up in its own time. With deployment, the deploying process is
+//! what actually changes the unit: it stays the mobile type until the process completes. Kept apart from the toggles
+//! (`crate::toggle`: the Riot Shield, a Weapon Conversion), from a transformation (`crate::transform`) and from the
+//! Drone's Deploy (`crate::deploy`: a Drone turns into a Beacon at once, cancellably).
 //!
 //! - **Data, not code**: each type of a pair has a row, `UnitDef::vehicle_deploy` ([`VehicleDeploy`]: the type it
 //!   becomes, `into`, and its frames). Nothing here names a type: the Artillery Rig's two rows make it deploy (48
 //!   frames into the Artillery Rig (Deployed)) and undeploy (48 frames back); the Laser Battery and the Transport are a
 //!   row on each of their types.
 //! - **The order** (`OrderKind::VehicleDeploy`, the panel's R, Deploy when mobile and Undeploy when deployed): it is
-//!   queueable: Shift-Deploy waits until the earlier orders are done (e.g. move here, then deploy). Without Shift
-//!   it replaces the current orders and starts at once. It names the type the unit becomes, so that only the units
+//!   queueable with Shift. It names the type the unit becomes, so that only the units
 //!   that deploy into it take it ([`can_take`]: a Deploy pressed twice is no Undeploy).
 //! - **While it deploys** ([`is_deploying`]; the unit can neither move nor attack while switching): from its start in
 //!   phase 5a (`orders::vehicle_deploy`) the unit stands where it stopped, with no goal (a vehicle with momentum brakes
@@ -22,10 +20,9 @@
 //!   shot already under way landing as it would; and with an order it yields to no one and nothing pushes it
 //!   (`movement::yielding`). It stays its type until the process completes, fully attackable.
 //! - **Not cancellable**: once deploying has started it always runs to completion; Stop doesn't interrupt it. An order
-//!   given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): the last order given (without Shift; each
-//!   new one replaces the previous) is held, and it is the first thing the unit tries once deployment finishes.
-//!   Shift-queued orders line up behind it as usual. A Stop is held as any order: it takes the held orders off, and the
-//!   deploy goes on.
+//!   given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): the last order given without Shift is held
+//!   and it is the first thing the unit tries once deployment finishes. Shift-queued orders line up behind it as usual.
+//!   A Stop is held as any order: it takes the held orders off, and the deploy goes on.
 //! - **The gate** (`Sim::check_order`): it skips its per-unit capability filters for a deploying unit; its target
 //!   checks still apply. Orders arriving during deploying are stored, not executed or rejected; when deploying
 //!   completes, they are validated against the deployed type. A unit that deploys takes an

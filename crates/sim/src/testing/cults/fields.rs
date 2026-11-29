@@ -1,18 +1,15 @@
-//! The reference layouts of the Cults' economy check (`factions/cults/economy.md > Economy check`), where distance is
-//! measured edge to edge, patch to Storage, in whole tiles. The layouts are only a benchmark: nothing in the game
-//! assumes them.
+//! The reference layouts of the Cults' economy check (`factions/cults/economy.md > Economy check`), measured edge to
+//! edge in whole tiles. The layouts are only a benchmark: nothing in the game assumes them.
 //!
-//! **The reference field**: 8 patches in a contiguous line, mined from both long sides, seating about 32 Recruits at
-//! full efficiency (8 tiles × 2 sides × about 2 per tile), with Storages along both long sides only and none at the
-//! ends. The patches are on tiles (16, 12) to (23, 12), objects 1 to 8 from the west ([`LINE`]).
-//! Each long side has three Storage sites ([`SITES`]), side by side, each a 1-tile gap from the line
+//! **The reference field**: 8 patches in a line, mined from both long sides, with Storages along both long sides only
+//! and none at the ends. The patches are on tiles (16, 12) to (23, 12), objects 1 to 8 from the west ([`LINE`]). Each
+//! long side has three Storage sites ([`SITES`]), side by side, each a 1-tile gap from the line
 //! (`factions/cults/structures/storage.md`): W, unturned, its long side facing patches 1 to 3; M facing 4 to 6; and E,
-//! turned a quarter, its short side facing 7 and 8. The three
-//! cover the line's 8 tiles exactly, so that each tile of each side has a Storage across its gap, and nothing stands
-//! past the line's ends: the literal reading of 8 tiles × 2 sides with none at the ends (the layout's distances are not
-//! in the design). The **near side** is the south, where the Cults start ([`line_field`]): the starting Hall, turned
-//! to face the line, and the starting Storage on near M. The **far side** is the north, which the Recruits reach round
-//! the line's ends.
+//! turned a quarter, its short side facing 7 and 8. The three cover the line's 8 tiles exactly, so that each tile of
+//! each side has a Storage across its gap, and nothing stands past the line's ends: the literal reading of 8 tiles × 2
+//! sides with none at the ends (the layout's distances are not in the design). The **near side** is the south, where
+//! the Cults start ([`line_field`]): the starting Hall, turned to face the line, and the starting Storage on near M.
+//! The **far side** is the north, which the Recruits reach round the line's ends.
 //!
 //! [`face_field`] is one face of a Storage, for the check's per-Recruit and per-face figures; [`full_line`] the field
 //! with every Storage standing, for the seats it holds.

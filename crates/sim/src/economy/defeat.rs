@@ -167,8 +167,7 @@ pub(crate) fn step(
 ///
 /// The rest follows from having no owner: from phase 5f of this tick on the units are no one's eyes, so their vision
 /// counts for no one; they are never auto-targeted and never acquire a target themselves (`systems/combat.md >
-/// ValidTarget`: auto-targeting never picks neutral objects); any player can destroy them with an explicit Attack
-/// order; and they block movement and never step aside (only own idle units yield).
+/// ValidTarget`).
 fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], tick: Tick) {
     for o in objects.values_mut() {
         if !o.owner.is_some_and(|owner| defeated.contains(&owner)) {

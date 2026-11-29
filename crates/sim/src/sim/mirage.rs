@@ -45,7 +45,7 @@ impl Sim {
             orders.current = None;
         }
         let (kind, owner, pos, facing, hp, augmentation) = (o.kind, o.owner, o.pos, o.facing, o.hp, o.augmentation);
-        // the old set vanishes and a new set of 4 appears; a Disciple never has more than one set.
+        // the old set vanishes with the recast.
         let (old, held) = self.illusions_of(&[caster]);
         self.remove_objects(&old);
         self.remove_held(&held);

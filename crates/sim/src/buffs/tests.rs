@@ -54,8 +54,7 @@ fn a_unit_is_in_the_circle_by_its_centre() {
     );
 }
 
-/// Only the caster's own units are affected, of the types the ability affects, and only those in the circle; recasting
-/// on units that already have the effect restarts its duration, and effects of the same ability don't stack.
+/// Only the caster's own units are affected, of the types the ability affects, and only those in the circle.
 #[test]
 fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_restarts_it() {
     let mut objects = objects(&[

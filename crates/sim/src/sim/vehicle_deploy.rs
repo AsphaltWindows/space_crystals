@@ -27,12 +27,11 @@ impl Sim {
 
     /// Unit `id`'s deploy is done (`factions/gdo/units/artillery_rig.md > Modes`): it becomes an Artillery Rig
     /// (Deployed) (type and SelectionGroup) when deploying finishes: its deploy order ends, and it becomes a unit of
-    /// type `into` (`Sim::change_kind`, with its `SimEvent::KindChanged`: the same object, its orders and its move kept,
-    /// its attack the new type's). Then each order is checked against the deployed unit: one it can't carry out (e.g.
-    /// **Move**, since a deployed unit can't move) is **dropped** with the usual unavailable-command feedback [...], and
-    /// the next one is tried: each of its queue, in order, by the gate's rule (`vehicle_deploy::can_take`), the target
-    /// of an Attack as its owner knows it; each it drops with a `SimEvent::OrderDropped`. Phase 5a starts the first
-    /// one it keeps, the held order if it holds one.
+    /// type `into` (`Sim::change_kind`, with its `SimEvent::KindChanged`: the same object, its orders and its move
+    /// kept, its attack the new type's). Then each order is checked against the deployed unit: one it can't carry out
+    /// is dropped, and the next one is tried: each of its queue, in order, by the gate's rule
+    /// (`vehicle_deploy::can_take`), the target of an Attack as its owner knows it; each it drops with a
+    /// `SimEvent::OrderDropped`. Phase 5a starts the first one it keeps, the held order if it holds one.
     ///
     /// GP's site arm goes here: a deploy whose type it becomes is a structure would place it on
     /// its site (a placement for `change_kind`) and drop the unit's orders, which a structure doesn't take.

@@ -176,15 +176,14 @@ impl Sim {
 
     /// The first spot of `rows` round the footprint `at` where unit `id` fits now, that no other unit's claim among
     /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs): the search
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: each Recruit walks to the
-    /// **part of the footprint closest to it**; if that part is taken (blocked), it **wall-hugs** along the footprint
-    /// until it reaches a part where it can work), along each row's wall in turn (`placement::Wall::hug`): row 0 the
-    /// builders' wall, each next one a [`room`] twice over further out. Along it, the point nearest the unit first,
-    /// then further and further from there both ways, `tuning::construction::Construction::hug_step_su` at a time, of
-    /// two as far the clockwise one first (**Placeholder (not in the design: the way along the wall, and how finely it
-    /// is searched)**: the nearest part either way, shorter way first, with a
-    /// fixed tie-break). A spot fits by the rule of every unit put on the map (`Sim::check_unit_fits`), the unit
-    /// itself aside: on the map, its box clear of blocked tiles, of blocking footprints and of the units of its layer.
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`), along each row's wall in
+    /// turn (`placement::Wall::hug`): row 0 the builders' wall, each next one a [`room`] twice over further out. Along
+    /// it, the point nearest the unit first, then further and further from there both ways,
+    /// `tuning::construction::Construction::hug_step_su` at a time, of two as far the clockwise one first
+    /// (**Placeholder (not in the design: the way along the wall, and how finely it is searched)**: the nearest part
+    /// either way, shorter way first, with a fixed tie-break). A spot fits by the rule of every unit put on the map
+    /// (`Sim::check_unit_fits`), the unit itself aside: on the map, its box clear of blocked tiles, of blocking
+    /// footprints and of the units of its layer.
     ///
     /// A unit claims its spot as it gets the order, not on arrival (**Placeholder (not in the design: when a builder
     /// claims its part of the wall)**), so that the units of a group, those

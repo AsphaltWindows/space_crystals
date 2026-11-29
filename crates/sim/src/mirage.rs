@@ -1,14 +1,11 @@
 //! The Disciple's Mirage and its illusions: `factions/cults/units/disciple.md > Spells > Mirage`.
 //!
-//! - **The cast** (`Ability::Mirage`, `Sim::cast_mirage`): an instant spell: the Disciple creates 4 illusions of
-//!   itself, in the commands phase, for its cost (`MirageDef::cost`), which the gate asks it to
-//!   have (`Reject::NotEnoughEnergy`). Casting it cancels Shroud: casting Mirage ends the Disciple's channel (the
-//!   cloud then lingers as usual): its current order, if it is a Shroud, ends there, and the orders queued behind it
-//!   go on from the tick's phase 5a, as after any channel that ends. Its other orders stay, as any ability leaves
-//!   them.
-//! - **Where** ([`compass`], `Sim::cast_mirage`): one on each side of the Disciple, north, east, south and west, the
-//!   Disciple staying where it is, 1 grid unit from the Disciple's centre, centre to centre (`MirageDef::offset`).
-//!   A blocked spot puts that illusion at the nearest free spot: where the illusion fits by the rule of every
+//! - **The cast** (`Ability::Mirage`, `Sim::cast_mirage`): it makes its illusions in the commands phase, for its cost
+//!   (`MirageDef::cost`), which the gate asks it to have (`Reject::NotEnoughEnergy`). Casting it ends a Shroud channel
+//!   (the cloud lingers): a Shroud as its current order ends there, and the orders queued behind it go on from the
+//!   tick's phase 5a, as after any channel that ends. Its other orders stay, as any ability leaves them.
+//! - **Where** ([`compass`], `Sim::cast_mirage`): one per compass point, at the distance (`MirageDef::offset`).
+//!   A blocked spot moves its illusion to the nearest free one: where it fits by the rule of every
 //!   unit put on the map (`Sim::check_unit_fits_facing`: on the map, its box clear of blocked tiles, of blocking
 //!   footprints and of the units of its layer, its parent and the illusions placed before it among them), the first
 //!   free point of the rings round the spot, from the nearest out, each ring's points from the one straight on from
@@ -16,39 +13,32 @@
 //!   two spots as near it takes, and what becomes of an illusion with no free spot near)**: the rings
 //!   `Spells::mirage_search_step_su` apart out to `Spells::mirage_search_radius_gu`, and an illusion with no free spot
 //!   within them isn't made.
-//! - **An illusion** is an object of its parent's kind with a link to it, [`Object::illusion_of`], seen by enemies
-//!   exactly like a Disciple, on the map and when selected, so that whatever shows a
-//!   Disciple to an enemy (the map, the InfoPanel, the computer players' `View`, every event but its owner's
-//!   `SimEvent::Mirage`) shows a Disciple of an illusion. It starts with the Disciple's current HP, and has its
-//!   MaxHP and speed (augmentations included): its HP and its Augmentations are its parent's as it is made, which
-//!   its MaxHP and its speed follow (`Object::max_hp_with`, `Object::max_speed`), and it faces its parent's way. It
-//!   starts idle. **Placeholder (not in the design: what else of its parent's it has)**: nothing more, no buff its
+//! - **An illusion** is an object of its parent's kind with a link to it, [`Object::illusion_of`], so that whatever
+//!   shows a Disciple to an enemy (the map, the InfoPanel, the computer players' `View`, every event but its owner's
+//!   `SimEvent::Mirage`) shows a Disciple of an illusion. Its HP and its Augmentations are its parent's as it is made,
+//!   which its MaxHP and its speed follow (`Object::max_hp_with`, `Object::max_speed`), and it faces its parent's way.
+//!   It starts idle. **Placeholder (not in the design: what else of its parent's it has)**: nothing more, no buff its
 //!   parent holds.
 //! - **What the link makes of it**, each read where its rule is:
-//!   - illusions take double damage from all sources, Shroud releases included ([`damage_taken`],
+//!   - illusions take double damage, Shroud releases included ([`damage_taken`],
 //!     `combat::damage::apply`: the HP a hit takes, after every step of `systems/combat.md > DamageModifierOrder`);
 //!   - they use no Unit Control (`recruitment::Lineages::of`);
-//!   - they have no energy of their own, and an illusion's energy bar and InfoPanel always show its parent's current
-//!     energy, live: no `Object::energy`, and [`shown_energy`];
+//!   - they have no energy of their own, and their energy bar and InfoPanel show the parent's: no `Object::energy`, and
+//!     [`shown_energy`];
 //!   - they have no spells: illusions can't cast (the gate's `Reject::IllusionsCantCast`);
-//!   - illusions can't be augmented at the Altar themselves: a building that augments the units inside it
-//!     (`ProductionDef::augment`: the Altar) doesn't take one in ([`admitted`]); illusions may enter a Garrison, but
-//!     don't fire from it, as Disciples don't: a Disciple has no weapon, and no stand-in's
-//!     in a Garrison (`OccupantFire::stand_in`), so neither has an illusion;
-//!   - Shroud mirroring: when the parent Disciple starts channelling Shroud, its illusions play the same
-//!     channelling animation, but make no cloud (`orders::run::update`): each illusion takes a Shroud order of
-//!     its own, in place of whatever it did (an illusion that is moving or busy when the parent starts channelling
-//!     stops and plays the animation too: the designer's reading), which drains nothing and casts no cloud
-//!     (`shroud::member`), and ends as the parent's channel does, or by an order of its own (each illusion's animation
-//!     can be cancelled individually, as the channel is: Stop or another order).
-//!   - other effects: the Shrine's health regeneration works on them, as they are own Cults infantry: a buff affects
+//!   - the Altar won't augment them: a building that augments the units inside it (`ProductionDef::augment`: the Altar)
+//!     doesn't take one in ([`admitted`]); they may enter a Garrison but, as Disciples, don't fire from it: a Disciple
+//!     has no weapon, and no stand-in's in a Garrison (`OccupantFire::stand_in`), so neither has an illusion;
+//!   - Shroud mirroring: its illusions follow the parent's channel with no cloud (`orders::run::update`): each illusion
+//!     takes a Shroud order of its own, in place of whatever it did (even a moving or busy illusion: the designer's
+//!     reading), which drains nothing and casts no cloud (`shroud::member`), and ends as the parent's channel does, or
+//!     by an order of its own (Stop or another order cancels one illusion's channel).
+//!   - other effects: the Shrine's health regeneration reaches them as own Cults infantry: a buff affects
 //!     an illusion as it does a Disciple (`AreaAbility::affects`), the Shrine's Energy regeneration too, which does
 //!     nothing for it.
-//! - **How illusions end**: an illusion lasts until it dies, its parent dies, or the parent casts Mirage
-//!   again (the old set vanishes and a new set of 4 appears; a Disciple never has more than one set). An illusion
-//!   inside a Garrison when it ends simply vanishes: an illusion dies as any unit does; its parent's removal takes its
-//!   illusions along, on the map and held, with no death (`Sim::remove_objects`, `Sim::remove_held`), and so does a
-//!   recast, before its new set comes.
+//! - **How illusions end**: an illusion ends when its parent dies or recasts Mirage, or when it dies as any unit does
+//!   (even inside a Garrison); its parent's removal takes its illusions along, on the map and held, with no death
+//!   (`Sim::remove_objects`, `Sim::remove_held`), and so does a recast, before its new set comes.
 
 use crate::sim::capabilities as cap;
 use glam::Vec2;
@@ -113,7 +103,7 @@ pub fn shown_energy<'a>(o: &Object, parent: impl FnOnce(ObjectId) -> Option<&'a 
 }
 
 /// Whether a building of `kind` refuses illusions (module docs): one that augments the units inside it
-/// (`ProductionDef::augment`, the Altar's: illusions can't be augmented at the Altar themselves).
+/// (`ProductionDef::augment`, the Altar's: the Altar's).
 pub fn refuses_illusions(kind: ObjectKind) -> bool {
     (kind.def().structure.as_ref())
         .and_then(|structure| structure.production)

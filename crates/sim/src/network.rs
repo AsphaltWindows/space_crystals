@@ -1,8 +1,6 @@
 //! The Tunnel Network — `factions/syndicate/tunnels.md > Tunnel Network`, `factions/syndicate/tunnels.md > Tunnel >
 //! SymmetryType - ABCD` (Side A's paths), `factions/syndicate/tunnel_menus.md > EjectMenu`;
-//! `systems/controls/commands.md > Enter`. The Tunnel Network is the collective of all Tunnels owned by a
-//! Syndicate player. Units inside it travel between Tunnels freely, but enter or exit it only through a Tunnel whose
-//! tier is sufficient for their unit base category.
+//! `systems/controls/commands.md > Enter`. A Syndicate player's Tunnels share one network.
 //!
 //! - **Units off the map**: a unit inside the network is not among the sim's objects. It is
 //!   [`Held`] in one store beside them (`Sim::held`), with its id, at a [`Place`]. So every system that walks the
@@ -17,10 +15,9 @@
 //!   `TunnelDef::transit_delay` has passed, from any Tunnel; a unit produced inside has none ([`Held::may_exit`]).
 //!   These two numbers are the Tunnel Network's, so the Tunnel type's: every Tunnel is one, at any tier
 //!   ([`rules`]).
-//! - **Side A's two paths** ([`Paths`], `network/paths.rs`): the exit path is the half
-//!   of Side A nearer the crystal hatch (Side B), the entry path the half nearer the Supplies hatch (Side D). Both
-//!   turn and flip with the Tunnel. Each has one fixed spot on the side's line, `Tunnel::path_offset_su` from its
-//!   middle, where the client draws the path (`object_render::tunnel`).
+//! - **Side A's two paths** ([`Paths`], `network/paths.rs`): the exit path is Side A's Side B half, the entry path its
+//!   Side D half. Each turns and flips with the Tunnel and has one fixed spot on the side's line,
+//!   `Tunnel::path_offset_su` from its middle, where the client draws the path (`object_render::tunnel`).
 //! - **The air doors** ([`Paths::air_entry`], [`Paths::air_exit`]): an air unit goes in and
 //!   comes out only through the two doors on a Tier 3 Tunnel's roof, never by Side A's paths
 //!   (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; [`uses_air_doors`]). It rises out of the exit door,
@@ -28,9 +25,9 @@
 //!   `UnitDef::air_door_ticks`, on the map meanwhile, an air target; each door lets one aircraft
 //!   through every `Tunnel::air_door_interval_ticks` (`TunnelState::air_out`, `TunnelState::air_in`), beside the ground
 //!   lane (`sim/network/ejects.rs`, `sim/network/entries.rs`).
-//! - **Which Tunnels** ([`admits`]): one whose tier's Transit lists the unit's base, at the tier it had before the
-//!   upgrade began while it upgrades (`TunnelState::tier` is that tier until an upgrade completes): an air unit at
-//!   Tier 3, through the air doors.
+//! - **Which Tunnels** ([`admits`]): one whose tier's Transit lists the unit's base, at its pre-upgrade tier while it
+//!   upgrades (`TunnelState::tier` is that tier until an upgrade completes): an air unit at Tier 3, through the air
+//!   doors.
 //! - **The services** ([`services`]): the manned units inside take their turns in their
 //!   owner's Null Chambers ([`Held::service`]), and leave the network buffed once their turn is done.
 //!
@@ -84,7 +81,7 @@ pub enum Place {
     /// All), and dies with it (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`). The
     /// carrier is on the map, or held itself in its owner's Tunnel Network
     /// (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`), where its
-    /// passengers still aren't in the network: only the Transport regenerates and takes a Null Chamber turn.
+    /// passengers still aren't in the network: the carrier alone gets the services.
     Carrier(ObjectId),
 }
 

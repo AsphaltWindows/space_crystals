@@ -1,5 +1,5 @@
 //! The rules of the Starting Layouts, whoever plays (`core/map_editor.md > Starting Layouts`): every layout of every
-//! slot and faction is valid on its own, by that faction's normal in-game placement rules, minus visibility, and on a
+//! slot and faction is valid on its own, by the placement rules without visibility, and on a
 //! Skirmish Default map it holds exactly its faction's Starting Conditions. Layouts of different factions may overlap.
 //! The layouts of the players of one game must also keep apart from each other, which `Scenario::start_objects` checks
 //! when it starts.

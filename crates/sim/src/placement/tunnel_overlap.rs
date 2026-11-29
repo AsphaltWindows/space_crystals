@@ -4,9 +4,9 @@
 //!
 //! - **Which Tunnels**: every Tunnel among the occupants, whoever owns it, a site included, at its tier as the check
 //!   knows it (`Occupant::tier`): its tier in a game on the truth ([`super::Mode::Arrival`]); in [`super::Mode::Known`]
-//!   the caller gives what the player knows, so the ghost judges enemy Tunnels by their remembered position and their
-//!   tier as last seen, and the real check on arrival uses the truth, so a build can fail on arrival because an enemy
-//!   Tunnel was upgraded unseen. A Tunnel of a map or of a Starting Layout counts at the base tier, where it starts.
+//!   the caller gives what the player knows, so the ghost judges enemy Tunnels as remembered and the arrival check by
+//!   the truth: a build can fail on arrival after an unseen enemy upgrade. A Tunnel of a map or of a Starting Layout
+//!   counts at the base tier, where it starts.
 //! - **Upgrades**: a Tunnel that upgrades holds the target tier's area from the upgrade's start
 //!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`), in truth and for its owner, whose ghosts are red
 //!   over it; another player's ghost judges it at its tier (`Occupant::as_seen`), and the arrival by the truth.

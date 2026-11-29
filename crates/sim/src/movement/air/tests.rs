@@ -70,7 +70,7 @@ fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radiu
     assert_eq!(SEPARATION_PUSH_SU, 2.0);
 }
 
-/// Gliders push apart slowly, with a much weaker repulsion than other air units: a third of the HoverCraft strength.
+/// Gliders push apart slowly, with a third of the HoverCraft repulsion.
 /// Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a
 /// space unit a tick each while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last
 /// few su close by a third each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.

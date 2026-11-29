@@ -51,7 +51,7 @@ impl Map {
     }
 
     /// `core/map.md > Elevation > Terrain height at a point`: the height at `p` (space units), interpolated
-    /// bilinearly from the corners of the tile containing it, so it is continuous across tile edges. Flat tiles
+    /// bilinearly from the corners of its tile, so it is continuous across tile edges. Flat tiles
     /// give their level exactly. A point off the map takes the height of the nearest point on it, and a
     /// non-finite coordinate counts as 0.
     pub fn height_at(&self, p: Vec2) -> f32 {

@@ -1,10 +1,8 @@
-//! Power — `factions/gdo/overview.md > GDOResources > Power`: each GDO building has a static Power value, positive for
-//! generators and negative for consumers, and the player's total is their sum. When it is negative, the consumers work
-//! slower, at the speed ratio.
+//! Power — `factions/gdo/overview.md > GDOResources > Power`: the player's total is the sum of its buildings' Power
+//! values.
 //!
-//! Derived from the objects, never stored: a structure counts from the tick it is placed until the tick it is
-//! destroyed, simply because it is among the objects in between. The tick of its placement counts and the tick of its
-//! destruction doesn't: the economy phase runs after the tick's commands and deaths.
+//! Derived from the objects, never stored: a structure counts while it is among the objects. The tick of its placement
+//! counts and the tick of its destruction doesn't: the economy phase runs after the tick's commands and deaths.
 
 use std::collections::BTreeMap;
 

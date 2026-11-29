@@ -174,10 +174,9 @@ pub struct Object {
     /// command spawned among them. Optional in files, left out of them and hashed only while set, as [`Object::stock`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tether: Option<Tether>,
-    /// The drone an operator has out (`crate::tether`), whose [`Object::tether`] names it: only one drone can be
-    /// active at a time per operator, and the operator can't move while it has
-    /// a drone active (`combat::may_move`). `None` while it has none out, and for every other object. Optional in
-    /// files, left out of them and hashed only while set, as [`Object::stock`].
+    /// The drone an operator has out (`crate::tether`), whose [`Object::tether`] names it: an operator with one out
+    /// can't move (`combat::may_move`). `None` while it has none out, and for every other object. Optional in files,
+    /// left out of them and hashed only while set, as [`Object::stock`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drone: Option<ObjectId>,
     /// The wait after a cast of an ability with a cooldown (`AbilityDef::cooldown`), under
@@ -262,10 +261,10 @@ impl Object {
         self.kind.def()
     }
 
-    /// Where the object counts as being for vision, targeting, the grids and selection: its position, which
-    /// only a Glider's leaves the map (`systems/units.md > Air Collision`), clamped onto the map, to the nearest point
-    /// of the nearest edge tile (`Map::clamp_point`): a Glider outside the map edge stays visible and attackable as if
-    /// it were at the nearest edge tile. Only the movement and the client's drawing read the true position.
+    /// Where the object counts as being for vision, targeting, the grids and selection: its position, which only a
+    /// Glider's leaves the map (`systems/units.md > Air Collision`), clamped onto the map, to the nearest point of the
+    /// nearest edge tile (`Map::clamp_point`): so a Glider off the map is still seen and attacked. Only the movement
+    /// and the client's drawing read the true position.
     pub fn map_pos(&self, map: &Map) -> Vec2 {
         map.clamp_point(self.pos)
     }

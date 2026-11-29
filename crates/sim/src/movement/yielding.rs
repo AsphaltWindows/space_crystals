@@ -70,10 +70,10 @@ fn in_attack_sequence(o: &Object) -> bool {
 ///   deployed Artillery Rig) by `movement`, its movement numbers (`Object::movement`).
 /// - It isn't already taking a sidestep: one short sidestep per request.
 /// - It isn't walking out of a portal's energy doorway: that walk is its only move until it is out (`doorway::emerge`).
-/// - Its base yields: not a WheeledVehicle, and not a TrackedVehicle. Own idle infantry yield to a moving vehicle: who
-///   asks doesn't matter. Its type's own flag over its base's (`UnitDef::yields`): nor the Subterranean Transport above
-///   ground, a DrillUnit that stands as a TrackedVehicle.
-/// - It doesn't hold still for its drone: it stands like a unit on Hold Position.
+/// - Its base yields: not a WheeledVehicle, and not a TrackedVehicle. Who asks doesn't matter. Its type's own flag over
+///   its base's (`UnitDef::yields`): nor the Subterranean Transport above ground, a DrillUnit that stands as a
+///   TrackedVehicle.
+/// - It doesn't hold still for its drone: it is as firm as Hold Position.
 /// - It isn't on a landing spot (`Object::landing`): an aircraft down on open ground stands in the ground layer as an
 ///   obstacle that never moves (`landing::blocks_ground`; `systems/mechanics/aircraft_landing.md > Landed aircraft
 ///   (every archetype)`).

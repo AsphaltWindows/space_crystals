@@ -6,28 +6,25 @@
 //!   becomes the Beacon, so each takes exactly one placement (`systems/controls/interface.md > Shift while
 //!   placing`), and with Shift it is queued like any order (`systems/controls/commands.md > Unit Command`).
 //! - **The gate** (`Sim::deploy_check`, `Mode::Known`): the placement check of `core/entities.md > Placement
-//!   Validation > Worker-Built Structures` on what the
-//!   player knows: its own objects, the others it sees, and its records of the structures and resources out of its
-//!   sight. Units hidden in the fog don't count, and never-explored tiles pass: the order can be given even where the
-//!   area isn't visible; the real check happens on arrival. The player's pending Deploys reserve their sites against
-//!   its further placements, Deploy and Warp In alike (`core/entities.md > Lingering build ghosts`;
-//!   `TileProblem::Reserved`). They are derived from the order queues (`Sim::pending_builds`), never stored, so a
-//!   site is free again once its order is gone, whatever ended it: the deployment started, a cancel, a new order in
-//!   its place, a failure.
-//! - **The walk** (`orders::build`, phase 5a): the Drone heads for the footprint's centre and is
-//!   there once its move ends. If it is stopped by a blocker on the way while already overlapping the footprint, it
-//!   starts deploying from where it stands (stopped: it found no way forward for
-//!   `tuning::movement::Movement::jammed_ticks` in a row, the movement's own notion of a unit at a standstill); if it
-//!   stops without overlapping the footprint, the order fails.
+//!   Validation > Worker-Built Structures` on what the player knows: its own objects, the others it sees, and its
+//!   records of the structures and resources out of its sight. Units hidden in the fog don't count, and never-explored
+//!   tiles pass. The player's pending Deploys reserve their sites against its further placements, Deploy and Warp In
+//!   alike (`core/entities.md > Lingering build ghosts`; `TileProblem::Reserved`). They are derived from the order
+//!   queues (`Sim::pending_builds`), never stored, so a site is free again once its order is gone, whatever ended it:
+//!   the deployment started, a cancel, a new order in its place, a failure.
+//! - **The walk** (`orders::build`, phase 5a): the Drone heads for the footprint's centre and is there once its move
+//!   ends. If a blocker stops it while it overlaps the footprint, it deploys where it stands (stopped: it found no way
+//!   forward for `tuning::movement::Movement::jammed_ticks` in a row, the movement's own notion of a unit at a
+//!   standstill); stopped short of the footprint, it fails.
 //! - **The arrival** (`Sim::step_deployments`, right after phase 5a, before 5b claims the footprint; in id order, so
 //!   that of two Drones arriving at overlapping sites in one tick the lower id deploys and the other finds its site
 //!   taken): the Drone is on its site ([`on_site`]), and the check passes again, on the truth (`Mode::Arrival`, with no
 //!   visibility requirement), the Drone left out (`Method::WorkerBuilt`: the building worker itself doesn't count).
-//!   Then the Drone becomes the Beacon on its footprint, wherever it stood (the Beacon always appears on the footprint
-//!   the ghost showed), the same object (`Sim::change_kind`, the footprint claimed immediately), transforming from the
-//!   Drone (`crate::Transform`, with no `from_placement`) for [`DEPLOYMENT_FRAMES`], its first in this tick
-//!   (`docs/architecture/economy.md > Economy > Recipe timing`). Otherwise the order fails: the Drone stands, its next
-//!   queued order starts in the next tick, if it has one, and `SimEvent::DeployFailed` says why.
+//!   Then the Drone becomes the Beacon on its footprint, wherever it stood, the same object (`Sim::change_kind`, the
+//!   footprint claimed immediately), transforming from the Drone (`crate::Transform`, with no `from_placement`) for
+//!   [`DEPLOYMENT_FRAMES`], its first in this tick (`docs/architecture/economy.md > Economy > Recipe timing`).
+//!   Otherwise the order fails: the Drone stands, its next queued order starts in the next tick, if it has one, and
+//!   `SimEvent::DeployFailed` says why.
 //! - **The transformation** is the Warp In's (`crate::transform`): its HP interpolates from the Drone's 20 to the
 //!   Beacon's 120, damage staying taken, and it completes one way
 //!   (`factions/colonists/economy.md > Completion`). Its only command is Cancel Deployment,

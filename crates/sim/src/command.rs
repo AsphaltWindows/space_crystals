@@ -91,9 +91,8 @@ pub enum Command {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TunnelCommand {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: ejects one unit of `kind` from this Tunnel's Side A, the
-    /// one that has been inside the network longest among those free to leave.
-    /// The click reserves that unit on the Tunnel's eject queue, and it comes out of the exit path once the
-    /// units queued before it are out and the exit spot is clear.
+    /// longest-held of those free to leave. The click reserves that unit on the Tunnel's eject queue, and it comes out
+    /// of the exit path once the units queued before it are out and the exit spot is clear.
     Eject { kind: ObjectKind },
     /// `factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`: the Tunnel builds an expansion of `kind`
     /// with the top-left tile of its footprint at `origin`, turned by `orientation`, in its Tunnel Area, as its one

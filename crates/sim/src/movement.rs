@@ -503,7 +503,7 @@ pub(crate) fn step(
 }
 
 /// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: the hull
-/// aim of `combat::turret::aims_by_hull`: the vehicle must stop and turn its hull to face them,
+/// aim of `combat::turret::aims_by_hull`: the vehicle stops and turns its hull toward them,
 /// `factions/cults/units/hand_of_heaven.md > TurretAttributes`) turns toward it in place and does nothing else this
 /// tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or creeping out
 /// of a contact as its spin toward its way does), or by its TurnRate for another model ([`turn_rate`]), as far as its

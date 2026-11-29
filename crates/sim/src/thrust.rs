@@ -1,9 +1,9 @@
-//! A unit's thrusts (`factions/syndicate/units/prism.md > Movement`): a few charges, each giving a quick burst of
-//! displacement in a chosen direction, which never come back. A unit whose type has thrusts (`UnitDef::thrust`, a
-//! `ThrustDef`) has them from the start, none spent ([`Thrust`], `Object::thrust`).
+//! A unit's thrusts (`factions/syndicate/units/prism.md > Movement`): its charges, which never come back. A unit whose
+//! type has thrusts (`UnitDef::thrust`, a `ThrustDef`) has them from the start, none spent ([`Thrust`],
+//! `Object::thrust`).
 //!
 //! - **The order** (`OrderKind::Thrust`, [`run`]; `factions/syndicate/units/prism.md > Placeholder stats`): a point
-//!   clicked, toward which the unit thrusts the full 3 grid units whatever the distance. It queues
+//!   clicked, toward which the unit thrusts. It queues
 //!   with Shift, and each thrust spends its charge as it starts; each given or queued claims one of the charges left
 //!   till then, its orders' Thrusts that haven't spent theirs
 //!   ([`claimed`]), so that one its orders drop releases its claim. The gate refuses it, queued or not, to a unit

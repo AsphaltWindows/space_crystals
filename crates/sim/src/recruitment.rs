@@ -5,13 +5,12 @@
 //! lineages (`Object::lineage`). A Hall stores only the tick it was completed (`Production::completed_at`); its
 //! production is `crate::production`'s, in an automatic mode (`sim/recruitment.rs`).
 //!
-//! - **The Recruitment Area** ([`area`], `factions/cults/structures/recruitment_hall.md > RecruitmentArea`): the
-//!   square of `RecruitmentDef::area` tiles a side centred on the
-//!   footprint. The area may extend past the map edge: a Hall stands wherever its footprint fits
-//!   (`crate::placement` has no rule of its area), and the part of its area that lies off the map yields no
-//!   Recruitable tiles ([`recruitable`]), while those tiles count among the area's all the same
-//!   (`factions/cults/structures/recruitment_hall.md > Effectiveness`): a Hall flush against the edge, 3 of its 10
-//!   rows off the map, has 70% at most, one in a corner 49%.
+//! - **The Recruitment Area** ([`area`], `factions/cults/structures/recruitment_hall.md > RecruitmentArea`): the square
+//!   of `RecruitmentDef::area` tiles a side centred on the footprint. A Hall stands wherever its footprint fits
+//!   (`crate::placement` has no rule of its area); the part of its area off the map gives no Recruitable tiles
+//!   ([`recruitable`]), while those tiles count among the area's all the same
+//!   (`factions/cults/structures/recruitment_hall.md > Effectiveness`): a Hall flush against the edge, 3 of its 10 rows
+//!   off the map, has 70% at most, one in a corner 49%.
 //! - **The claims** ([`Claims`], `factions/cults/structures/recruitment_hall.md > TileClaiming`): each Recruitable
 //!   tile of an area goes to the first of the Halls whose area has it, in
 //!   the order they were completed; of Halls completed in the
@@ -23,8 +22,8 @@
 //!   ([`winners`], [`preview`]): each competitor ranked, a tile to the least by (rank, distance, id).
 //! - **Effectiveness and capacity** ([`Capacity`], `factions/cults/structures/recruitment_hall.md > Effectiveness`,
 //!   `factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`): the claimed tiles over the
-//!   area's, and BaseUnitControlCapacity times that, rounded down everywhere (33 claimed tiles of 100 gives 6.6, so
-//!   6): a Hall produces while its usage is below the rounded figure.
+//!   area's, and BaseUnitControlCapacity times that, rounded down everywhere (33 of 100 gives 6.6, so 6): a Hall
+//!   produces while its usage is below the rounded figure.
 //! - **Usage** ([`Lineages`], `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): each entry of a
 //!   unit's lineage is a point of Unit Control at the Hall it names, a Hall's LocalUnitControlUsage being the entries
 //!   that name it over every unit, those held off the map included, and its Recruit in production. An entry whose Hall
@@ -180,8 +179,7 @@ pub struct Capacity {
 
 impl Capacity {
     /// The capacity of a Hall of `def` that claims `claimed` tiles (`factions/cults/structures/recruitment_hall.md >
-    /// BaseUnitControlCapacity - 20`): at reduced effectiveness, capacity and production time scale linearly, so at 50%
-    /// effectiveness the capacity is 10.
+    /// BaseUnitControlCapacity - 20`): so at 50% effectiveness the capacity is 10.
     pub fn of(def: &RecruitmentDef, claimed: u32) -> Capacity {
         Capacity::reduced(
             u64::from(def.capacity) * u64::from(claimed),
@@ -276,8 +274,8 @@ impl Lineages {
         for o in objects {
             if def_of(o.kind).is_some() {
                 halls.insert(o.id);
-                // The Recruit in production counts toward LocalUnitControlUsage from the start of
-                // its production: a Hall's queue is its one Recruit, which starts as it is queued.
+                // A Hall's queue is its one Recruit, which starts as it is queued, so it counts toward
+                // LocalUnitControlUsage at once.
                 let producing = (o.production.iter().flat_map(|p| &p.queue))
                     .filter_map(|entry| entry.unit())
                     .map(|kind| ArmyResource::CultsUnitControl.cost_of(kind))

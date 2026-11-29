@@ -1,24 +1,16 @@
 //! Buffs: an area ability's effect on the units it reached as it was cast, for its
-//! duration (`factions/cults/structures/shrine.md > Abilities`): the effect is a buff applied to units at the moment
-//! of casting: qualifying units inside the area when the ability is cast receive the buff for its duration and keep
-//! it even if they leave the area. Units that enter the area afterward do not receive it. Only the caster's own units
-//! are affected. The Prayer-mobile's Inspire and Suppress are buffs too
-//! (`factions/cults/units/prayer_mobile.md > Abilities`): a cast that spends energy and buffs the
-//! infantry around it at that moment for a set duration, Suppress's the status of a unit that can't attack
-//! (`crate::suppress`).
+//! duration (`factions/cults/structures/shrine.md > Abilities`). The Prayer-mobile's Inspire and Suppress are buffs too
+//! (`factions/cults/units/prayer_mobile.md > Abilities`). Suppress's status lives in `crate::suppress`.
 //!
 //! - **The state**: `Object::buffs`, at most one [`Buff`] of each ability (of each [`BuffKind`]), with the tick
 //!   it ends at. Hashed and saved only while a unit has one.
-//! - **The cast** ([`give`]; `Command::Cast`, applied in the commands phase): the units inside the
-//!   area when the ability is cast are where the last tick left them: every unit on the map that the ability takes
-//!   in (`AbilityDef::affects`: the caster's owner's of the types it affects, or, Suppress's, every unit), whose centre
-//!   is in its area, gets its buff for the ability's duration from the tick of the cast; one that has it already has it
-//!   restarted (effects of the same ability don't stack). Units
-//!   inside a building or a Tunnel Network aren't in the area, and the caster isn't in its own. The area
-//!   ([`in_area`], `AbilityDef::area`): the Shrine's a circle round the point it is cast at (a unit is affected when
-//!   its centre is inside; on its edge too: **Placeholder (not in the design)**); Inspire's a circle
-//!   round its caster (within 4 grid units of the vehicle), on its edge too, as the Shrine's; Suppress's an arc
-//!   ahead of its caster's facing (`crate::suppress::in_arc`). Both are where the last tick left the caster.
+//! - **The cast** ([`give`]; `Command::Cast`, applied in the commands phase): every unit), whose centre is in its area,
+//!   gets its buff for the ability's duration from the tick of the cast; one that has it already has it restarted
+//!   (effects of the same ability don't stack). Units inside a building or a Tunnel Network aren't in the area, and the
+//!   caster isn't in its own. The area ([`in_area`], `AbilityDef::area`): the Shrine's a circle round the point it is
+//!   cast at ( on its edge too: **Placeholder (not in the design)**); Inspire's a circle round its caster (within 4
+//!   grid units of the vehicle), on its edge too, as the Shrine's; Suppress's an arc ahead of its caster's facing
+//!   (`crate::suppress::in_arc`). Both are where the last tick left the caster.
 //! - **The effects** ([`step`]): every tick the buff lasts, its own included, right after the energy pools
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline`), so that the dead never heal: Health regeneration adds its
 //!   HP a tick, 0.125 (exact in an `f32`, as the Shields' 0.25), up to the unit's MaxHP with its Augmentations
@@ -87,12 +79,10 @@ impl StateHash for Buff {
 pub enum BuffKind {
     /// An area ability's effect, for the ability's duration (`AreaAbility::duration`).
     Area(AreaAbility),
-    /// Every manned Syndicate unit that exits the Tunnel Network through any Tunnel receives a temporary buff that
-    /// wears off over time, for the Null Chamber's duration (`ChamberDef::duration`).
+    /// The exit buff, for the Null Chamber's duration (`ChamberDef::duration`).
     NullChamber,
-    /// Infantry and non-hover vehicles that step into sludge are slowed for a time
-    /// (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): held while in a sludge patch and for the slow's
-    /// time after (`SlowDef::after`, `patches::slow`).
+    /// The sludge slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): held while in a sludge patch and
+    /// for the slow's time after (`SlowDef::after`, `patches::slow`).
     Sludge,
 }
 

@@ -34,12 +34,11 @@ impl Sim {
     }
 
     /// The aircraft whose last round went in this tick's phase 5e (`emptied`, `combat::step`) fly home by themselves
-    /// (`systems/mechanics/aircraft_landing.md > Assigned base`, an automatic return when out of ammo: it flies to its
-    /// base, lands and rearms): each that is still in the game with a base gets a Return to Base in place of its
-    /// orders, which any other order replaces in turn. It replaces all the aircraft's orders: those queued behind the
-    /// one it ran out in are dropped; an order Shift-queued behind the return itself starts as it lands
-    /// (`orders::air_base`). One killed in the tick, or unassigned by its Airfield's fall in it, gets nothing: an
-    /// unassigned aircraft can't rearm or return until reassigned. After the removal of the dead.
+    /// (`systems/mechanics/aircraft_landing.md > Assigned base`): each that is still in the game with a base gets a
+    /// Return to Base in place of its orders, which any other order replaces in turn. It replaces all the aircraft's
+    /// orders; an order Shift-queued behind the return itself starts as it lands (`orders::air_base`). One killed in
+    /// the tick, or unassigned by its Airfield's fall in it, gets nothing: an unassigned aircraft does neither until
+    /// reassigned. After the removal of the dead.
     pub(super) fn send_home(&mut self, emptied: &[ObjectId]) {
         for &id in emptied {
             if self.objects.get(&id).and_then(aircraft::base_of).is_some() {

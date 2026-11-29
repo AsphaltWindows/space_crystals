@@ -3,11 +3,10 @@
 //! (`factions/cults/structures/armory.md > Training`). One path for every such type, its numbers its def's, so that
 //! the Cathedral, the Chop Shop and the Airstrip reuse it as data.
 //!
-//! - **The units an order uses** ([`Sim::free_units`]): those of its kind (`crate::augmentation`:
-//!   Plain, Constitution, Metabolism or Both) in the pool, neither reserved nor on their way out (`Sim::pool`), those
-//!   that entered first (`factions/cults/structures/armory.md > Training`: an order reserves the matching unit(s)
-//!   that **entered the building first** (first in, first trained)); at the Altar, which holds four types, of its type
-//!   too ([`Sim::free_units_of`]).
+//! - **The units an order uses** ([`Sim::free_units`]): those of its kind (`crate::augmentation`: Plain, Constitution,
+//!   Metabolism or Both) in the pool, neither reserved nor on their way out (`Sim::pool`), those that entered first
+//!   (`factions/cults/structures/armory.md > Training`); at the Altar, which holds four types, of its type too
+//!   ([`Sim::free_units_of`]).
 //! - **Queuing** (`ProductionCommand::TrainFrom`, `ProductionCommand::Release`; the gate is `sim/producers.rs`'s): an
 //!   order pays its Space Crystals, a Release nothing, and reserves its units at once (`Production::reserved`): as
 //!   many as the unit's Unit Control cost (`QueueEntry::units_reserved`), one for a Release. Without enough free units
@@ -51,9 +50,8 @@ impl Sim {
         self.free_where(building, |o| o.augmentation.kind() == kind)
     }
 
-    /// The free units of type `unit` and kind `kind` in `building`'s pool, longest inside first: those an
-    /// Altar's order or Release for them takes, in that order (`factions/cults/augmentation.md > Altar > Augmentation
-    /// Orders`: reserves one unit of the selected type and AugmentationState from StoredUnits).
+    /// The free units of type `unit` and kind `kind` in `building`'s pool, longest inside first: those an Altar's order
+    /// or Release for them takes, in that order (`factions/cults/augmentation.md > Altar > Augmentation Orders`).
     pub fn free_units_of(&self, building: ObjectId, unit: ObjectKind, kind: RecruitKind) -> Vec<ObjectId> {
         self.free_where(building, |o| o.kind == unit && o.augmentation.kind() == kind)
     }
@@ -66,16 +64,14 @@ impl Sim {
     }
 
     /// How many free units of each kind `building`'s pool has, in `RecruitKind::ALL`'s order: what the DefaultState's
-    /// kind buttons count (Each kind's button shows the count inside (unreserved); it is
-    /// greyed if there are none).
+    /// kind buttons count.
     pub fn pool_counts(&self, building: ObjectId) -> [u32; 4] {
         self.counts_where(building, |_| true)
     }
 
-    /// How many free units of type `unit` of each kind `building`'s pool has, in `RecruitKind::ALL`'s order:
-    /// what an Altar's AugmentMenu\[UnitType\] counts (`factions/cults/augmentation.md > Altar >
-    /// ObjectInterfaceState[Altar]`: Each tile shows the count of unreserved units of that type and state in
-    /// StoredUnits; disabled if there are none), and their sum its DefaultState's tile of the type.
+    /// How many free units of type `unit` of each kind `building`'s pool has, in `RecruitKind::ALL`'s order: what an
+    /// Altar's AugmentMenu\[UnitType\] counts (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`),
+    /// and their sum its DefaultState's tile of the type.
     pub fn pool_counts_of(&self, building: ObjectId, unit: ObjectKind) -> [u32; 4] {
         self.counts_where(building, |o| o.kind == unit)
     }
@@ -122,19 +118,15 @@ impl Sim {
         }
     }
 
-    /// `factions/cults/structures/armory.md > Training`: When an order finishes training, its reserved Recruit is
-    /// consumed and the trained unit exits from the exit side. Unit `unit`, just out in the doorway
+    /// `factions/cults/structures/armory.md > Training`: unit `unit`, just out in the doorway
     /// (`Sim::step_holding`), becomes a `kind`, the same object (`Sim::change_kind`: its id and its
     /// lineage), and the units `consumed`, the others its entry reserved, still held, leave the game into it, without
     /// a death, their lineages joining its own (`Object::lineage`: one entry per Recruit
     /// consumed, so that the Halls' usage stays as it was).
-    /// - **HP** (`> Training`): infantry trained from a Recruit keep the Recruit's damage (the missing HP carries
-    ///   over); vehicles and aircraft come out at full HP (`transform::follow_max`: the HP moves with the MaxHP, the
-    ///   damage staying). The MaxHP before and after are the unit's with its Augmentations
+    /// - **HP** (`> Training`): infantry keep the Recruit's damage, vehicles and aircraft start whole
+    ///   (`transform::follow_max`). The MaxHP before and after are the unit's with its Augmentations
     ///   (`Object::max_hp_with`): a Constitution Recruit's 60, a vehicle's own.
-    /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them (a trained unit
-    ///   inherits its Recruit's AugmentationState unchanged), the others lose them (when augmented Recruits are
-    ///   consumed to produce a vehicle).
+    /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them, the others lose them.
     /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Recruit
     ///   consumed by training loses it).
     pub(in crate::sim) fn train(&mut self, unit: ObjectId, kind: ObjectKind, consumed: &[ObjectId]) {
@@ -166,12 +158,10 @@ impl Sim {
         }
     }
 
-    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: When an order finishes, the unit's
-    /// AugmentationState is updated (its amounts follow the current research level; see Augmentation > Research
-    /// applies to everyone). Unit `unit`, just out ([`Sim::complete`]), gains the Augmentations `order` applies
-    /// (`AugmentOrder::onto`), its HP following its MaxHP (`augmentation::set`: a rise
-    /// keeps its damage, a fall caps its HP). Its owner's levels are read whenever its stats are, so none is stamped
-    /// on it (Temple research is **retroactive**).
+    /// `factions/cults/augmentation.md > Altar > Augmentation Orders`: unit `unit`, just out ([`Sim::complete`]), gains
+    /// the Augmentations `order` applies (`AugmentOrder::onto`), its HP following its MaxHP (`augmentation::set`: a
+    /// rise keeps its damage, a fall caps its HP). Its owner's levels are read whenever its stats are, so none is
+    /// stamped on it (Temple research is **retroactive**).
     pub(in crate::sim) fn augment(&mut self, unit: ObjectId, order: AugmentOrder) {
         let research = Research::new(&self.players);
         if let Some(o) = self.objects.get_mut(&unit) {

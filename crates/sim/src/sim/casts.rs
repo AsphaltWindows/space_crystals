@@ -11,11 +11,9 @@
 //! - one of those is in operation (`Object::is_operational`), not a site, else [`Reject::UnderConstruction`];
 //! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's,
 //!   costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown (`Object::cooldown`), else
-//!   [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from one Shrine; the client sends
-//!   a press to the one Shrine of the ActiveGroup, which is Ungroupable; the Prayer-mobile is too, not Groupable (one
-//!   cast spends one vehicle's energy, as for the Disciple), and the Radar Station (user, 2026-11-26: each Scan press
-//!   scans from one station, as the Shrine; Q, Tab, Q scans two places)). **Placeholder (not in the design: a command
-//!   naming several casters)**;
+//!   [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from one caster: the client sends
+//!   it to the one Shrine, Prayer-mobile or Radar Station of the ActiveGroup). **Placeholder (not in the design: a
+//!   command naming several casters)**;
 //! - its point is finite, else [`Reject::OffMap`], and, for an ability cast at a point (the Shrine's), on the map,
 //!   else [`Reject::OffMap`], and the player sees it now, as the last tick left their vision
 //!   (`factions/cults/structures/shrine.md > Abilities`): the point must be one the player currently has vision of, as

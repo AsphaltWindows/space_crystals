@@ -20,8 +20,8 @@ impl Sim {
         };
         match checked {
             Checked::Order { units, kind, queue } => {
-                // `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: a command given to an
-                // attached Supply Chopper breaks its attachment to the tower (`sim/supply_run.rs`).
+                // `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: an attached Supply Chopper loses
+                // its attachment to a command (`sim/supply_run.rs`).
                 self.detach(&units);
                 self.give_order(&units, kind, queue);
             }

@@ -12,29 +12,27 @@
 //!   and what a kind does by itself checks [`Object::is_transforming`] (a drop-off at an Egress Node, `sim/workers.rs`;
 //!   a building counts for tech only once complete, `core/tech_and_research.md`). Its only command is the cancel.
 //! - **The maxima** ([`Object::max_hp`], [`Object::max_shields`]): `factions/colonists/economy.md > Warp In >
-//!   HP/Shields Interpolation`: HP = Beacon MaxHP + (Building MaxHP - Beacon MaxHP) x progress, and the same for
-//!   Shields, with progress the frames elapsed over WarpInTime ([`Transform::interpolate`]). The formulas set the
-//!   maxima, and each frame the current HP rises by what its maximum rises ([`follow_max`]: damage
-//!   is carried through unchanged, not scaled, the damage taken before the transformation started included). The
-//!   current Shields (`crate::shields`) follow their maximum the same way, and regenerate up to it.
+//!   HP/Shields Interpolation`: the HP and Shields interpolate with progress, with progress the frames elapsed over
+//!   WarpInTime ([`Transform::interpolate`]). The formulas set the maxima, and each frame the current HP rises by what
+//!   its maximum rises ([`follow_max`]: damage is carried through unchanged, not scaled, the damage taken before the
+//!   transformation started included). The current Shields (`crate::shields`) follow their maximum the same way, and
+//!   regenerate up to it.
 //! - **The step** (`Sim::step_transforms`, in the economy phase after construction;
 //!   `docs/architecture/tick-pipeline.md > Tick pipeline`): each transformation advances one frame a tick
 //!   ([`Transform::advance`] by `RATIO_ONE`: the Colonists have no power), its first in the tick of its command, as a
 //!   construction's (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a WarpInTime of
 //!   `N` frames is complete at the end of tick `t + N - 1`, and the building works from tick `t + N`. Completion
 //!   clears `Object::transform` and turns its functions on, with a `SimEvent::TransformCompleted`.
-//! - **The commands**: `ConstructionCommand::WarpIn` names one Beacon, a building and its
-//!   orientation, no position: the footprint is derived from the Beacon ([`warp_in_footprint`]:
-//!   centred on it, an odd-sized building's extras at the bottom-right, turned and flipped about its centre). The
-//!   Beacon pays the building's cost at once (`factions/colonists/economy.md > Constructs List`) and becomes the
-//!   building on that footprint, where the placement check allows the Warp In method
-//!   (`crate::placement::Method::WarpIn`: every tile Visible; the Beacon's own
-//!   tiles consumed, the others clear of ground units of any player); `ConstructionCommand::CancelTransform` goes
-//!   to every transforming object it names (`factions/colonists/economy.md > Cancel Warp In`): it refunds 75% of the
-//!   building's resource cost (rounded down), and the structure reverts to a normal, fully-functional Beacon on
-//!   its old tiles, keeping the fraction of its HP it had, at least 1 ([`keep_fraction`]),
-//!   with a `SimEvent::TransformCancelled`. Both apply in the commands phase, before phase 5b brings the
-//!   grids up to date with the footprint.
+//! - **The commands**: `ConstructionCommand::WarpIn` names one Beacon, a building and its orientation, no position: the
+//!   footprint is derived from the Beacon ([`warp_in_footprint`]: centred on it, an odd-sized building's extras at the
+//!   bottom-right, turned and flipped about its centre). The Beacon pays the building's cost at once
+//!   (`factions/colonists/economy.md > Constructs List`) and becomes the building on that footprint, where the
+//!   placement check allows the Warp In method (`crate::placement::Method::WarpIn`: every tile Visible; the Beacon's
+//!   own tiles consumed, the others clear of ground units of any player); `ConstructionCommand::CancelTransform` goes
+//!   to every transforming object it names (`factions/colonists/economy.md > Cancel Warp In`): it refunds part of the
+//!   cost and reverts the structure to a Beacon on its old tiles, keeping the fraction of its HP it had, at least 1
+//!   ([`keep_fraction`]), with a `SimEvent::TransformCancelled`. Both apply in the commands phase, before phase 5b
+//!   brings the grids up to date with the footprint.
 //! - **Destroyed** (`factions/colonists/economy.md > Vulnerability`): the normal removal path, with no refund: the
 //!   Beacon and the cost are both lost.
 //!   Nothing it holds back is paid for, so the refunds of a destroyed producer or constructor find nothing to give
@@ -71,8 +69,8 @@ pub struct Transform {
     /// Cancel Warp In`).
     pub paid: u32,
     /// The load the Drone of a deployment carried as it began (`factions/colonists/economy.md > Beacon Deployment >
-    /// Deploying with a load`; `crate::deploy`): it stays with the deploying object and is lost when deployment
-    /// completes; on cancel the Drone returns still carrying it. 0 for a Warp In. Optional in files.
+    /// Deploying with a load`; `crate::deploy`): kept for a cancel, lost at completion. 0 for a Warp In. Optional in
+    /// files.
     #[serde(default)]
     pub load: u32,
 }
@@ -200,11 +198,10 @@ pub fn follow_max(current: f32, before: f32, after: f32) -> f32 {
     if followed > 0.0 { followed } else { current.min(after) }
 }
 
-/// The current value that a cancel leaves of `current` out of `max`, on the restored maximum `restored`: the same
-/// fraction of HP and Shields the transforming object had at cancel time, original_max × current_before ÷ max_before,
-/// at most `restored`: an undamaged object is exactly at its old maximum again, a
-/// damaged one keeps the damage in proportion. HP keeps at least 1 more
-/// (`tuning::construction::Construction::min_hp_after_cancel`); the Shields take the fraction as it is
+/// The current value that a cancel leaves of `current` out of `max`, on the restored maximum `restored`: the fraction
+/// the transforming object had at cancel time, original_max × current_before ÷ max_before, at most `restored`: an
+/// undamaged object is exactly at its old maximum again, a damaged one keeps the damage in proportion. HP keeps at
+/// least 1 more (`tuning::construction::Construction::min_hp_after_cancel`); the Shields take the fraction as it is
 /// (`crate::shields`).
 pub fn keep_fraction(current: f32, max: f32, restored: f32) -> f32 {
     if max > 0.0 {

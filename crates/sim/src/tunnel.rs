@@ -42,21 +42,20 @@ pub const BASE_TIER: u8 = 1;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TunnelState {
     pub tier: u8,
-    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the units waiting to come
-    /// out of this Tunnel's exit path, first come, first served: those a player's Eject reserved and those a surface
-    /// rally point sends out by themselves, each held in its owner's network (`crate::network`). It goes with the
-    /// Tunnel: if the Tunnel is destroyed with a queue, the queued units stay in the network. Left out of files and
-    /// of the hash while empty.
+    /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the units waiting to come out of this Tunnel's exit path,
+    /// first come, first served: those a player's Eject reserved and those a surface rally point sends out by
+    /// themselves, each held in its owner's network (`crate::network`). It goes with the Tunnel: . Left out of files
+    /// and of the hash while empty.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub eject: Vec<Eject>,
-    /// The operation the Tunnel performs, if any ([`Operation`]): a Tunnel can only perform one operation
-    /// at a time (`factions/syndicate/tunnels.md > Construction and Upgrade Rules`). Left out of files and of the
-    /// hash while `None`.
+    /// The operation the Tunnel performs, if any ([`Operation`]): one operation at a time
+    /// (`factions/syndicate/tunnels.md > Construction and Upgrade Rules`). Left out of files and of the hash while
+    /// `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<Operation>,
-    /// The tick the last aircraft came out of the Tunnel's air exit door (`crate::network`): the door has its own exit
-    /// rate, one aircraft per 8 frames: the next comes out
-    /// `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files and of the hash while `None`.
+    /// The tick the last aircraft came out of the Tunnel's air exit door (`crate::network`): the door has its own
+    /// interval: the next comes out `Tunnel::air_door_interval_ticks` after it at the soonest. Left out of files and of
+    /// the hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub air_out: Option<Tick>,
     /// The tick the last aircraft began its descent into the Tunnel's air entry door (the same rate as the exit door):
@@ -86,12 +85,10 @@ impl TunnelState {
         last.is_none_or(|last| tick >= last.saturating_add(interval))
     }
 
-    /// The tier whose Tunnel Area the Tunnel holds against the others: its tier, but during an upgrade the
-    /// target tier's: from the start of the upgrade, the larger Tunnel Area of the target tier counts against other
-    /// placements (Tunnel Area Non-Overlap Rule), so nothing placed during the upgrade can make the finished area
-    /// overlap (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`). Transit, the exits, Tunnel Space and
-    /// reclaiming read the tier itself: until the upgrade has fully finished, a Tunnel only
-    /// accepts, and only lets out, units supported by the tier it had before the upgrade began.
+    /// The tier whose Tunnel Area the Tunnel holds against the others: its tier, but during an upgrade the target
+    /// tier's: the target tier's larger area is held from the upgrade's start (`factions/syndicate/tunnels.md > Cost
+    /// Scaling > Upgrade Costs`). Transit, the exits, Tunnel Space and reclaiming read the tier itself: the old tier
+    /// serves transit until the upgrade finishes.
     pub fn reserved_tier(&self) -> u8 {
         let to = self.operation.and_then(Operation::upgrade_to);
         to.map_or(self.tier, |to| to.max(self.tier))
@@ -105,11 +102,11 @@ pub fn def_of(kind: ObjectKind) -> Option<&'static TunnelDef> {
 
 /// Whether objects of `kind` are a Tunnel's expansion buildings (`factions/syndicate/tunnels.md > Losing Tunnels`):
 /// what a lost Tunnel leaves neutral and a new one takes back (`sim/tunnels.rs`), and what occupies tunnel-region
-/// (`economy::army`). The underground structures (`StructureDef::underground`: the Hideout, the
-/// Optics Lab, the Chemical Plant), and the pop-up Laser Turret (`StructureDef::popup`), a Tunnel expansion in all
-/// but name that behaves exactly like the Tunnel's other expansions when its Tunnel is lost
-/// (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`) and occupies 1 grid unit of that
-/// Tunnel's tunnel-region, like an expansion (`factions/syndicate/structures/laser_turret.md > Pop-up turret`).
+/// (`economy::army`). The underground structures (`StructureDef::underground`: the Hideout, the Optics Lab, the
+/// Chemical Plant), and the pop-up Laser Turret (`StructureDef::popup`), a Tunnel expansion in all but name that
+/// behaves exactly like the Tunnel's other expansions when its Tunnel is lost
+/// (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`) and takes Tunnel Region as an expansion
+/// does (`factions/syndicate/structures/laser_turret.md > Pop-up turret`).
 pub fn is_expansion(kind: ObjectKind) -> bool {
     (kind.def().structure.as_ref()).is_some_and(|structure| structure.underground || structure.popup.is_some())
 }
@@ -400,7 +397,7 @@ mod tests {
         assert_ne!(hash(out), hash(later));
     }
 
-    /// One aircraft per 8 frames (0.5 s), the same rate for the air entry door: a door an aircraft passed in tick 40
+    /// the same interval for the air entry door: a door an aircraft passed in tick 40
     /// lets the next through from tick 48; one none has passed, at once.
     #[test]
     fn an_air_door_lets_one_aircraft_through_every_8_frames() {

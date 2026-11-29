@@ -89,7 +89,7 @@ pub enum VisibilityState {
     /// `core/vision.md > Explored`: seen before, not now. Terrain shows, structures and resources in their last-known
     /// state, enemy units not at all.
     Explored,
-    /// `core/vision.md > Visible`: within the SightRange of one of the player's units or structures now. Everything
+    /// `core/vision.md > Visible`: in sight of the player now. Everything
     /// shows.
     Visible,
 }
@@ -281,10 +281,10 @@ impl Vision {
         }
     }
 
-    /// `core/vision.md > Starting exploration`: every tile starts Explored for
-    /// every player instead of Unexplored. The sim calls it at the start of a game that starts explored
-    /// (`SimConfig::start_explored`, `Sim::settle_start`), before [`Vision::seed`] gives every player its records of
-    /// the neutral objects and the first look: Explored is history, so it is hashed and saved as any explored tile is.
+    /// `core/vision.md > Starting exploration`: every tile starts explored for everyone. The sim calls it at the start
+    /// of a game that starts explored (`SimConfig::start_explored`, `Sim::settle_start`), before [`Vision::seed`] gives
+    /// every player its records of the neutral objects and the first look: Explored is history, so it is hashed and
+    /// saved as any explored tile is.
     pub(crate) fn explore_all(&mut self) {
         for player in &mut self.players {
             player.explore_all();

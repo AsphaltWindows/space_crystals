@@ -65,12 +65,11 @@ pub struct Player {
     /// defeated player stays defeated (`core/game_rules.md > On Defeat`). Optional in files.
     #[serde(default)]
     pub defeated_at: Option<Tick>,
-    /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules`: on completion
-    /// a technology applies to all of that player's eligible objects): the Temple's (`crate::defs::Tech`), whose levels
-    /// the amounts of the Augmentations follow (`augmentation::Levels::of`). Empty as a game starts; a research that
-    /// completes adds its technology (`Sim::complete_research`) and nothing takes one away: completed research is
-    /// permanent, and losing the structure afterward does not revoke it. Optional in files and left out of them while
-    /// empty, and hashed only while not empty (`crate::hash`).
+    /// The technologies the player has completed (`core/tech_and_research.md > Research > Shared Rules`): the Temple's
+    /// (`crate::defs::Tech`), whose levels the amounts of the Augmentations follow (`augmentation::Levels::of`). Empty
+    /// as a game starts; a research that completes adds its technology (`Sim::complete_research`) and nothing takes one
+    /// away: completed research is permanent. Optional in files and left out of them while empty, and hashed only while
+    /// not empty (`crate::hash`).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub techs: BTreeSet<Tech>,
 }

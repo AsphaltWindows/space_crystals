@@ -172,8 +172,7 @@ fn the_four_cults_infantry_types_can_be_augmented() {
     }
 }
 
-/// `factions/cults/augmentation.md > Increments`: up, the HP rises as much (25/40 → 45/60, a full unit stays full);
-/// down, it is unchanged unless above the new MaxHP (40/40 → 10/10; 8/40 → 8/10). A transformation's rule is the same
+/// `factions/cults/augmentation.md > Increments`. A transformation's rule is the same
 /// going up and keeps the damage going down, where this one doesn't: 35/40 → 5/10 there, 10/10 here.
 #[test]
 fn hp_follows_max_hp_by_the_augmentation_rule() {

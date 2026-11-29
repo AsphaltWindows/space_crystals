@@ -113,8 +113,8 @@ fn died(t: &TestSim, id: ObjectId) -> Option<Tick> {
         .find_map(|(tick, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id).then_some(*tick))
 }
 
-/// 24 − 1 = 23 a shot against its 80 HP and PointArmor 1, one shot every 24 ticks (Aim 4, Firing 1,
-/// Cooldown 3, Reload 16): each a red laser from the turret's centre to the Guard's.
+/// 24 − 1 = 23 a shot against its 80 HP and PointArmor 1, one shot every 24 ticks : each a red laser from the turret's
+/// centre to the Guard's.
 #[test]
 fn a_turret_kills_a_guard_in_four_shots() {
     let guard = ObjectId(2);

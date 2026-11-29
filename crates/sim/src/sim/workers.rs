@@ -51,7 +51,7 @@ impl Sim {
     /// The workers among `units` that take a Gather on `target`, which the gate let through
     /// ([`Sim::check_gather`]): every worker for a patch; for a Supply Delivery Station, as `player` knows it, those of
     /// a type that gathers Supplies (`WorkerDef::supplies`: the Agent; `factions/syndicate/units/agent.md > Unit
-    /// Commands`: Gather by right-click on a Space Crystals patch or Supply Delivery Station). The others
+    /// Commands`: Gather by right-click). The others
     /// ignore it ([`Reject::NoWorkers`] if none is left).
     pub(crate) fn gatherers_among(
         &self,
@@ -121,8 +121,7 @@ impl Sim {
     }
 
     /// `factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, F: Select Returning
-    /// Drones — all those whose AssignedDropOff is this Egress Node and which are executing a Gather
-    /// command, whether mining, walking to the patch, carrying resources back or dropping off, in id order.
+    /// Drones — all the Drones assigned to this Egress Node that are on a Gather, in id order.
     pub fn returning_drones(&self, node: ObjectId) -> Vec<ObjectId> {
         self.objects
             .values()
@@ -165,16 +164,14 @@ impl Sim {
         }
     }
 
-    /// The removal path, before the objects `gone` (sorted) leave
-    /// (`factions/colonists/units/drone.md > Assigned Drop-off > Destroyed mid-trip`): if its drop-off is destroyed
-    /// while the Drone is already on its way there, it switches at once to the nearest own Egress Node (or idles
-    /// holding its load if there is none). How the loss is detected is the Director's choice; the aim is
-    /// to avoid performance cost: the destruction reassigns, once, and the return leg never checks that its drop-off
-    /// still stands. Each worker on its way back to a drop-off among `gone` ([`returning_to`]) takes its owner's
-    /// nearest to where it is, by the rule of a return trip that starts without one
-    /// (`factions/colonists/units/drone.md > Drop-off gone`; [`Sim::nearest_drop_off`]), or none if none is left: its
-    /// return leg then goes on as one that starts without one, and with none to take the worker idles holding its load
-    /// (`orders::gather`).
+    /// The removal path, before the objects `gone` (sorted) leave (`factions/colonists/units/drone.md > Assigned
+    /// Drop-off > Destroyed mid-trip`): a Drone on its way to a destroyed drop-off takes the nearest own Egress Node.
+    /// The return leg doesn't check for the loss, to save the cost: the destruction reassigns, once, and the return leg
+    /// never checks that its drop-off still stands. Each worker on its way back to a drop-off among `gone`
+    /// ([`returning_to`]) takes its owner's nearest to where it is, by the rule of a return trip that starts without
+    /// one (`factions/colonists/units/drone.md > Drop-off gone`; [`Sim::nearest_drop_off`]), or none if none is left:
+    /// its return leg then goes on as one that starts without one, and with none to take the worker idles holding its
+    /// load (`orders::gather`).
     ///
     /// The worker turns when it did while the leg checked every tick: in the first phase 5a after the loss, in the
     /// tick of a removal by a command and in the next one for a death in phase 5e. Only the assignment shows sooner

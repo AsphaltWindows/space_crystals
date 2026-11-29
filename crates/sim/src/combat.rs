@@ -26,8 +26,8 @@
 //!   (`orders::engage`: it closes in, or its Attack completes and it stops where it is).
 //! - **Attacks from outside vision** (`core/vision.md`): each hit reveals its attacker to the
 //!   owner of the object hit, if that player didn't see it (`vision::reveal`), once the tick's hits are applied.
-//! - **Range** (`systems/combat.md > Range Measurement`): edge to edge, the gap between the
-//!   attacker's shape and the target's (`shape`); [`reaches`] is the one check.
+//! - **Range** (`systems/combat.md > Range Measurement`): edge to edge, the gap of the two shapes (`shape`);
+//!   [`reaches`] is the one check.
 //!
 //! - **Riot Shield** (`factions/gdo/units/peacekeeper.md > Riot Shield`, `riot_shield`): only a Peacekeeper whose
 //!   shield is all the way down attacks (`riot_shield::allows_attack`): one whose shield is up or on its way, or
@@ -53,11 +53,11 @@
 //!   of Firing the effect strikes the locked spot (`phases`): whatever stands there then, whoever owns it, so a target
 //!   that has left it is missed (`SimEvent::Missed`). The base stays held through Firing and Cooldown, as for a
 //!   FullyConnected attack.
-//! - **Area damage** (`systems/combat.md > AoEDamage`): a landing projectile's blast hits whatever
-//!   stands in its circle, whoever owns it, by the exact overlap of each object's shape ([`area`]), the one path of
-//!   every area attack. Each object hit takes its share as a [`Hit`] on the tick's list; each one damaged reveals the
-//!   shooter, if it is still alive, to its owner: when the damage lands, not at the throw, so a dodged projectile
-//!   reveals nothing (`core/vision.md > Attacks from outside vision`).
+//! - **Area damage** (`systems/combat.md > AoEDamage`): a landing projectile's blast hits whatever stands in its
+//!   circle, whoever owns it, by the exact overlap of each object's shape ([`area`]), the one path of every area
+//!   attack. Each object hit takes its share as a [`Hit`] on the tick's list; each one damaged reveals the shooter, if
+//!   it is still alive, to its owner: at the landing, so a dodged projectile reveals nothing (`core/vision.md > Attacks
+//!   from outside vision`).
 //!
 //! - **Structures that attack** ([`structures`]): the Laser Turret
 //!   (`factions/syndicate/structures/laser_turret.md`), whose attack is its def's (`StructureDef::attack`). It runs the
@@ -313,7 +313,7 @@ impl AttackState {
         {
             turret.locked = None;
         }
-        // The lock, or the locking in progress, breaks when the target dies.
+        // The target's death breaks the lock.
         if self.target_lock.is_some_and(|lock| is_gone(lock.target)) {
             self.target_lock = None;
         }
@@ -374,7 +374,7 @@ pub(crate) fn base_is_free(kind: ObjectKind, state: Option<&AttackState>) -> boo
         return true;
     };
     let unit = kind.def().unit.as_ref();
-    // The attack source is the turret if the unit has one (its TurretAttributes), else the base.
+    // The turret if the unit has one, else the base.
     let turret = unit.is_some_and(|unit| unit.has_turret());
     let launched = state.phase == Some(AttackPhase::Cooldown)
         && unit

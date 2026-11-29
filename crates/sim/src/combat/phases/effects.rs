@@ -66,7 +66,7 @@ pub(super) fn strike(
     events: &mut Vec<SimEvent>,
 ) {
     if let TargetType::AoE { radius, .. } = shooter.attrs.target_type {
-        // In the domain of what it was fired at, for an attack whose blast takes it (`area::blast_domain`).
+        // In the target's domain, for an attack whose blast takes it (`area::blast_domain`).
         let aimed = target.and_then(|id| targets.get(id)).map(|t| t.domain);
         let blast = Blast {
             attacker: shooter.id,

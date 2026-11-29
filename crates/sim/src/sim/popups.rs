@@ -7,8 +7,8 @@
 //! - **after 5e**, where a turret picks its target (`combat::structures`), so that a turret starts to rise in the tick
 //!   it finds one, and after the tick's deaths, so that a turret whose Tunnel is lost in the tick is down at its end
 //!   (the removal path lowers a turret it leaves neutral at once: `sim/tunnels.rs`);
-//! - **after 5d**, so that the footprint-clear test (it can't rise while any unit stands
-//!   over it) reads where the units stand as the tick ends: no unit moves again before the footprint blocks;
+//! - **after 5d**, so that the footprint-clear test (a unit over it keeps it down) reads where the units stand as the
+//!   tick ends: no unit moves again before the footprint blocks;
 //! - **before 5f**, so that a turret is seen from the tick it starts to rise, and hidden from the tick it is down.
 //!
 //! **Navigation** follows as for any structure that appears or goes (`paths::sync`: the true grids here, each

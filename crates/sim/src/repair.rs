@@ -1,6 +1,5 @@
-//! Repair: several repairers on one target repair faster, scaling linearly (2 repairers = twice the rate), as
-//! construction does (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`). One
-//! mechanism for every repairer, whose rules are here:
+//! Repair: several repairers on one target scale linearly, as construction does (`factions/cults/units/recruit.md >
+//! Repair`, `factions/syndicate/units/agent.md > Repair`). One mechanism for every repairer, whose rules are here:
 //!
 //! - **Who repairs what** is the repairer's def (`UnitDef::repairs`, [`payment`]): the Recruit its owner's buildings
 //!   and vehicles, for Space Crystals, and so does the Field Engineer (`factions/gdo/units/field_engineer.md >
@@ -9,10 +8,9 @@
 //!   they can't stop, told by the unit's movement, not its name. No one repairs a Tunnel's expansions, the underground
 //!   structures (`factions/syndicate/structures/README.md > Tunnel Expansions`: they regenerate instead; their
 //!   regeneration is `sim/expansions.rs`'s).
-//! - **The terms** ([`terms`]) follow from what built the target: **Placeholder rate and cost**: repairing from 0 to
-//!   full HP takes half the target's build time with one repairer, and costs half its price in the resource it was
-//!   bought with, paid gradually as HP is restored (`tuning::repair`). The build is a worker's site (`SiteDef`: a
-//!   Cults building's, and the Tunnel's, whose rate uses its construction time at every Tier), a Tunnel's expansion's
+//! - **The terms** ([`terms`]) follow from what built the target: **Placeholder rate and cost**: the numbers are
+//!   `tuning::repair`'s, in the resource the target was bought with. The build is a worker's site (`SiteDef`: a Cults
+//!   building's, and the Tunnel's, whose rate uses its construction time at every Tier), a Tunnel's expansion's
 //!   (`ExpansionDef`: the Laser Turret's, which only Tunnels build), or an entry of a list that makes it (`Recipe`: a
 //!   producer's for a unit, a vehicle's price for this counting its Space Crystals only, not the Recruits it consumed;
 //!   a constructor's or a Beacon's for a building). A kind with none of these has no terms, and isn't repaired.
@@ -26,7 +24,7 @@
 //! - **The order** (`OrderKind::Repair`, `orders::repair`) takes the repairer to a building's edge or to a vehicle, and
 //!   **the step** (`Sim::step_repairs`, after the sites' in the economy phase) restores HP for each repairer at work,
 //!   derived each tick as a site's builders are (`crate::spot_work`): `n` repairers restore `n` × MaxHP / the repair's
-//!   frames a tick, up to the MaxHP. It ends at full HP: repairers stop once the target is at full HP.
+//!   frames a tick, up to the MaxHP. It ends at full HP.
 //! - **Payment**, in whole crystals and with no state of its own ([`step_of`], [`top_of_step`]): a repair's price
 //!   spread over the MaxHP makes steps of MaxHP / price HP, the HP from 0 up to `hp` taking ceil(`hp` × price / MaxHP)
 //!   of them. A repair that takes HP from one step into a later one pays a crystal for each step it enters, so that

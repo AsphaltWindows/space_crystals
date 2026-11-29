@@ -88,15 +88,13 @@ pub enum ProductionCommand {
         from: RecruitKind,
         order: AugmentOrder,
     },
-    /// An Altar's Release in its AugmentMenu\[UnitType, State\] (a free no-op, 4 frames, placeholder; the unit walks
-    /// out unchanged): a Release, as [`ProductionCommand::Release`]'s, of
-    /// the unit of type `kind` and kind `from` inside that entered first. The Armory's names the kind alone: it holds
-    /// Recruits only.
+    /// An Altar's Release in its AugmentMenu\[UnitType, State\] (a placeholder no-op): a Release, as
+    /// [`ProductionCommand::Release`]'s, of the unit of type `kind` and kind `from` inside that entered first. The
+    /// Armory's names the kind alone: it holds Recruits only.
     ReleaseOf { kind: ObjectKind, from: RecruitKind },
     /// A Temple's Q and W (`factions/cults/structures/temple.md > Placeholder stats`): pay for `tech` and add it to
     /// the research queue (`core/tech_and_research.md > Research > Shared Rules` 2 and 3). With several Temples, one
-    /// takes it, the one with the least work queued: a technology can't be queued or in progress at more than one
-    /// structure at the same time (4).
+    /// takes it, the one with the least work queued.
     Research(Tech),
 }
 
@@ -180,7 +178,7 @@ pub struct ProductionStatus {
     pub total: u32,
     /// The unit is finished and waits inside, because the exit doorway is occupied
     /// (`core/entities.md > Structure Type > Exit Doorway`, point 3), or, at a pool producer, behind the units ready
-    /// before it: units sharing the exit doorway come out in the order they are ready.
+    /// before it.
     pub waiting: bool,
     /// The army cap whose room the unit waits for at 0% ([`Production::blocked`]): its owner's
     /// Unit Control or Beacon Capacity. `None` while it is in production or about to start.

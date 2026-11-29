@@ -4,14 +4,12 @@
 //! implemented once. Each keeps its own state, in its own `Object` field, hashed as before.
 //!
 //! - **The press** ([`pressed`]): a unit with two forms, a type each, switches its type at the press to the form the
-//!   press asks for, the other one for a Convert (the press flips the unit's target form), the raised or the
-//!   lowered type for a raise or a lowering of the shield: the unit's type, and so its SelectionGroup, switches at the
-//!   press to the target form. A press for the type the unit has already changes nothing.
-//! - **The work** ([`toward`]): the unit then works to get itself into that form: the Modes step takes the unit's own
+//!   press asks for, the other one for a Convert (the press flips the unit's target form), the raised or the lowered
+//!   type for a raise or a lowering of the shield: the type is the target form from the press. A press for the type the
+//!   unit has already changes nothing.
+//! - **The work** ([`toward`]): the Modes step takes the unit's own
 //!   state (the form it fights with, how far up its shield is) toward its type, a tick at a time. A change that hasn't
-//!   begun waits while the unit is Firing or in Cooldown (`combat::mid_attack`): it is deferred, not rejected: the shot
-//!   finishes, then the shield starts rising immediately. So however fast R is pressed, every unit that received the
-//!   presses ends up in the same form.
+//!   begun waits while the unit is Firing or in Cooldown (`combat::mid_attack`): it is deferred, not rejected.
 
 use crate::combat;
 use crate::defs::ObjectKind;

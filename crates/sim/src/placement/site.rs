@@ -83,9 +83,9 @@ pub enum Mode<'a> {
     /// A worker's check of its site on arrival (`core/entities.md > Worker-Built Structures`; `core/entities.md >
     /// Lingering build ghosts`): the truth, with no sight rule.
     Arrival,
-    /// An object of a Starting Layout (`core/map_editor.md > Starting Layouts > Layout validation`): the faction's
-    /// normal in-game placement rules, minus visibility, as nothing is visible in the editor. The build area to reach
-    /// is the layout's own ([`BuildArea::of_layout`]).
+    /// An object of a Starting Layout (`core/map_editor.md > Starting Layouts > Layout validation`): the ordinary
+    /// placement rules without visibility, which the editor lacks. The build area to reach is the layout's own
+    /// ([`BuildArea::of_layout`]).
     Layout,
 }
 

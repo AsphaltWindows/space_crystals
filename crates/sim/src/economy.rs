@@ -48,8 +48,7 @@ use crate::player::Player;
 
 /// The economy phase of one tick, after the deaths of phase 5e: a building destroyed in this tick
 /// counts for nothing in it, one placed by this tick's commands counts already (`factions/gdo/overview.md >
-/// GDOResources > Power > When a building's Power counts`: from the tick it is placed until the tick it is
-/// destroyed). In order:
+/// GDOResources > Power > When a building's Power counts`). In order:
 /// 1. every player's power, from the structures present ([`PowerSummary`]);
 /// 2. the constructors (`crate::construction::step`), then the producers, each at its speed
 ///    ([`PowerSummary::speed`]), and the casters' cooldowns (`crate::cooldown::step`), and

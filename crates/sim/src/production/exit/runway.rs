@@ -9,7 +9,7 @@
 //!   runway's B end facing C at IdleSpeed and speeds up along the runway. It
 //!   appears with its silhouette wholly over the runway, against the `from` end, centred across it: **Placeholder (not
 //!   in the design: where over the end it appears)**, read from `factions/cults/structures/airstrip.md > Placeholder
-//!   stats`, where a finished aircraft is placed directly on the runway.
+//!   stats`, which places a finished aircraft on the runway.
 //! - **The run** ([`Runway::takeoff`], `Mover::takeoff`): it flies straight along the runway, speeding up toward its
 //!   MaxSpeed, until its centre is past the `toward` end; then it goes where its order sends it, as any Glider
 //!   (`movement::glider`). **Placeholder (not in the design: where the run ends)**.

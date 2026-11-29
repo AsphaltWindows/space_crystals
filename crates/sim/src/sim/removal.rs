@@ -25,17 +25,14 @@ impl Sim {
     /// `MoveStatus::TargetLost`; an attack on one stops (`combat::AttackState::forget`).
     ///
     /// A plate takes its patch along if that is depleted, in the same tick (`factions/gdo/economy.md >
-    /// ExtractionPlate > On destruction`: the patch is removed from the map; a debug removal stands for a
-    /// destruction), which opens its tile; a patch with crystals left stays, uncovered. A plate
-    /// whose patch is removed from under it (a debug command) mines nothing from then on. An operator takes its
-    /// drone along, which falls without exploding (`factions/gdo/units/drone_operator.md > Drone limits — how a drone
-    /// ends`: the operator dying is one way; `Sim::drones_of`), and an operator whose drone goes is free. An
-    /// Airfield's aircraft are unassigned as it goes (`crate::aircraft`), and those landed on it, landing or
-    /// down, die with it (an aircraft landed on a destroyed building is destroyed with it;
-    /// `Sim::landed_on`, `crate::landing`), one taking off from it escaping, unassigned. A Disciple takes its
-    /// illusions along, which vanish with no death, those held in a building too (`factions/cults/units/disciple.md >
-    /// Spells > Mirage`: an illusion ends when it dies, when its parent dies, or when the parent casts Mirage
-    /// again. An illusion inside a Garrison when it ends simply vanishes; `Sim::illusions_of`).
+    /// ExtractionPlate > On destruction`: the patch is removed from the map; a debug removal stands for a destruction),
+    /// which opens its tile; a patch with crystals left stays, uncovered. A plate whose patch is removed from under it
+    /// (a debug command) mines nothing from then on. An operator takes its drone along, which falls without exploding
+    /// (`factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`: the operator dying is one way;
+    /// `Sim::drones_of`), and an operator whose drone goes is free. An Airfield's aircraft are unassigned as it goes
+    /// (`crate::aircraft`), and those landed on it, landing or down, die with it (`Sim::landed_on`, `crate::landing`),
+    /// one taking off from it escaping, unassigned. A Disciple takes its illusions along, which vanish with no death,
+    /// those held in a building too (`factions/cults/units/disciple.md > Spells > Mirage`; `Sim::illusions_of`).
     ///
     /// A producer's whole queue is refunded as if cancelled, a finished unit waiting inside for the doorway included
     /// (`Sim::refund_production`); of the army cap it frees what its unit in production
@@ -153,12 +150,11 @@ impl Sim {
 
     /// The end of the tick, on the vision it leaves (`Sim::step`, after `Vision::remember`): the orders and rally
     /// points that name an object follow what their owner knows of it.
-    /// - An object a player remembered, and whose place it now sees without it
-    ///   (`PlayerVision::seen_gone`), is gone to that player: its orders that name it end as for a
-    ///   vanished target (the unit stops and takes its next queued order or idles: the current one completes
-    ///   where the unit is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes
-    ///   on to its spot instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`).
-    ///   An object that still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
+    /// - An object a player remembered, and whose place it now sees without it (`PlayerVision::seen_gone`), is gone to
+    ///   that player: its orders that name it end as for a vanished target (the current one completes where the unit
+    ///   is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes on to its spot
+    ///   instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`). An object that
+    ///   still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
     /// - A rally point on an enemy unit turns into a ground rally point once the unit leaves its
     ///   owner's sight (`production::rally::follow`).
     pub(super) fn follow_targets(&mut self) {

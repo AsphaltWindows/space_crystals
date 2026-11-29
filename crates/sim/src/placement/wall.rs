@@ -6,7 +6,7 @@
 //!   footprint's edge: a rectangle, the footprint grown on each side by half the unit's box and the margin, whose
 //!   corners are diagonally off the footprint's. Its points are counted along it from the middle of its east side,
 //!   clockwise on screen (+y is south), as the spots round a footprint are. [`Wall::out`] is the same loop further out.
-//! - **The search** ([`Wall::hug`]): the point of the wall nearest the unit (the part of the footprint closest to it),
+//! - **The search** ([`Wall::hug`]): the point of the wall nearest the unit,
 //!   then further and further along the wall from there, both ways a step at a time, of two as far the clockwise one
 //!   first, until the two ways meet halfway round: the nearest part along the wall either way, the shorter way first.
 //! - **The way round** ([`Wall::next_corner`], [`Wall::row_of`]): a unit walks to its point along a wall further out,

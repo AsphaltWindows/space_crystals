@@ -132,10 +132,9 @@ fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
     assert_eq!(sim.held_unit(healthy).unwrap().object.hp, Some(40.0));
 }
 
-/// `factions/cults/structures/armory.md > Training`: vehicles and aircraft come out at full HP, and
-/// `factions/cults/augmentation.md > Persistence`: augmented Recruits consumed to produce a vehicle lose their
-/// Augmentations, while infantry keep theirs (`factions/cults/structures/armory.md > Training`: the trained unit
-/// inherits the Recruit's AugmentationState unchanged). A test def makes the Militant a wheeled vehicle: the hurt
+/// `factions/cults/structures/armory.md > Training`: the HP rule, and `factions/cults/augmentation.md > Persistence`:
+/// augmented Recruits consumed to produce a vehicle lose their Augmentations, while infantry keep theirs
+/// (`factions/cults/structures/armory.md > Training`). A test def makes the Militant a wheeled vehicle: the hurt
 /// Recruit with Enhanced Constitution comes out of it at full HP, with no augmentation; as infantry, with its damage
 /// and its augmentation.
 #[test]
@@ -192,12 +191,11 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
     );
 }
 
-/// `factions/cults/structures/README.md > Cults Vehicles`: a trained unit's Unit Control cost equals the number of
-/// Recruits consumed: a unit of Unit Control cost 2, a test def's Militant, reserves the two
-/// Plain Recruits that entered first, and comes out of the first, the second leaving the game into it with no death
-/// (`SimEvent::Removed`, no `Died`), its lineage joining the product's: one entry for each Recruit consumed, so the
-/// Unit Control counted is the same before and after. A third Recruit stays inside.
-/// With one Plain Recruit free, the order is refused for want of a second (`Reject::NoRecruit`).
+/// `factions/cults/structures/README.md > Cults Vehicles`: a unit of Unit Control cost 2, a test def's Militant,
+/// reserves the two Plain Recruits that entered first, and comes out of the first, the second leaving the game into it
+/// with no death (`SimEvent::Removed`, no `Died`), its lineage joining the product's: one entry for each Recruit
+/// consumed, so the Unit Control counted is the same before and after. A third Recruit stays inside. With one Plain
+/// Recruit free, the order is refused for want of a second (`Reject::NoRecruit`).
 #[test]
 fn a_unit_of_two_recruits_consumes_both_with_both_lineages() {
     let _two = TestDef::unit(ObjectKind::Militant, |unit| unit.unit_control_cost = Some(2));

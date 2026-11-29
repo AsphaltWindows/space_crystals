@@ -1,18 +1,15 @@
 //! Rally points — `factions/gdo/structures/barracks.md > RallyPoint behavior`,
 //! `systems/controls/interface.md > Production Building Default Right-Click`,
-//! `systems/controls/interface.md > Rally points on enemy objects`, `systems/controls/interface.md >
-//! What a rally point makes a new unit do`.
+//! `systems/controls/interface.md > Rally points on enemy objects`.
 //!
-//! - **The new unit's order**: a unit that spawns with a rally point set always gets its own default right-click
-//!   command resolved against the rally target. That is `Sim::rally_order`, the unit's default order
-//!   (`orders::resolution`) on the target as its owner knows it: a Drone rallied on a patch gathers it and one rallied
-//!   on an enemy follows it (it is unarmed), a Peacekeeper rallied on an enemy attacks it. With no rally point the
+//! - **The new unit's order**: `Sim::rally_order` gives it the unit's default order
+//!   (`orders::resolution`) on the target as its owner knows it. With no rally point the
 //!   unit spawns with no command.
 //! - **On an object** ([`follow`], at the end of each tick): an enemy unit leaving its owner's sight turns the rally
 //!   into a ground rally at its last-seen position; a structure (or a resource) stays the rally out of sight, at its
 //!   last-known position, until its owner sees its place without it.
-//! - **On an unfinished building**: a building that will produce or release units takes its rally point while it is
-//!   still under construction or transformation, and keeps it when it completes.
+//! - **On an unfinished building**: a producing or releasing building takes its rally point already under construction
+//!   or transformation, and keeps it.
 //! - **A vehicle building's default**: a building whose type says so (`ProductionDef::default_rally`: the Chop Shop's,
 //!   the Factory's) starts with a rally point straight out of its exit side, its site from its placement on; an
 //!   ordinary rally point, which the rally commands move or clear.
@@ -64,10 +61,10 @@ pub fn takes_rally(kind: ObjectKind) -> bool {
 
 /// The RallyPoint `building` starts with as it comes into the game (`Sim::new_object`), a site from the start of its
 /// construction: `core/entities.md > Entrance and exit > Exit Doorway` point 7, a vehicle building starts with a
-/// RallyPoint straight out from the middle of its exit side (placeholder distance), set at placement so that it exists
-/// during construction. Its type's `ProductionDef::default_rally` grid units out of the middle of its exit side, as its
-/// placement turns and flips that side ([`Door::spot`](super::Door::spot)); `None` for a type without one. It is an
-/// ordinary rally point: the rally commands move it or clear it, as for any other.
+/// RallyPoint outside its exit side (placeholder distance), set at placement so that it exists during construction. Its
+/// type's `ProductionDef::default_rally` grid units out of the middle of its exit side, as its placement turns and
+/// flips that side ([`Door::spot`](super::Door::spot)); `None` for a type without one. It is an ordinary rally point:
+/// the rally commands move it or clear it, as for any other.
 ///
 /// Placeholder (not in the design: a spot off the map, or on ground a vehicle can't stand on): the point of the map
 /// nearest to it (`Map::clamp_point`), so that it is one the gate would take (`Sim::check_production`: a rally point
@@ -85,16 +82,15 @@ pub fn is_enemy(player: Option<PlayerId>, target: &Object) -> bool {
 }
 
 /// `systems/controls/interface.md > Rally points on enemy objects`, at the end of each tick, on the vision the tick
-/// leaves: a rally point on an enemy object follows that object only while the owner can see it, and turns into a
-/// ground rally point at its last-seen position once the object leaves the owner's sight. While the owner sees the
-/// object, the rally notes where it is.
+/// leaves: a rally point on an enemy object follows that object only while the owner can see it, and becomes a ground
+/// point at its last-seen position when it leaves sight. While the owner sees the object, the rally notes where it is.
 ///
 /// It is narrowed to enemy units: an object the owner remembers (a structure or a resource) stays the rally out of
 /// sight, at its last-known position, destroyed or not, until the owner sees its place without it
 /// (`Sim::follow_targets` resets it then, before this runs). So when an object is removed, a rally still on it is one
 /// whose owner saw it at the end of the tick before, or one on an own or neutral object: those reset to None
-/// (`Production::forget`); one on a remembered object stays; and an enemy dying unseen in the fog doesn't change the
-/// rally point, which is a ground point by then, or still on the remembered structure.
+/// (`Production::forget`); one on a remembered object stays; and an enemy that dies unseen leaves the rally point as it
+/// is, a ground point by then, or still on the remembered structure.
 pub(crate) fn follow(objects: &mut BTreeMap<ObjectId, Object>, vision: &Vision) {
     let mut changed: Vec<(ObjectId, Rally)> = Vec::new();
     for o in objects.values() {

@@ -48,11 +48,11 @@ impl Sim {
 
     /// Drone `drone` is at the end of its walk to the site at `origin` (`factions/colonists/economy.md > Deploy
     /// Command`). If it overlaps the footprint ([`on_site`]) and the site is valid on the truth
-    /// ([`Sim::arrival_check`]), it deploys there ([`Sim::start_deployment`]). Otherwise the order is cancelled and
-    /// the Drone stops and idles (`factions/colonists/economy.md > Placement`): its current order ends, and its queued
-    /// ones go on (the next one starts in the next tick, as after an order that completed:
-    /// `systems/controls/commands.md > Unit Command`), with a `SimEvent::DeployFailed` whose problems are the arrival
-    /// check's, none if the Drone stopped short of the footprint.
+    /// ([`Sim::arrival_check`]), it deploys there ([`Sim::start_deployment`]). Otherwise the order fails and the Drone
+    /// stops (`factions/colonists/economy.md > Placement`): its current order ends, and its queued ones go on (the next
+    /// one starts in the next tick, as after an order that completed: `systems/controls/commands.md > Unit Command`),
+    /// with a `SimEvent::DeployFailed` whose problems are the arrival check's, none if the Drone stopped short of the
+    /// footprint.
     pub(super) fn arrive(&mut self, drone: ObjectId, origin: TilePos) {
         let Some(o) = self.objects.get(&drone) else {
             return;
@@ -107,9 +107,9 @@ impl Sim {
     }
 
     /// [`Sim::arrival_check`] with every unit of `left_out` left out of the occupants, and nobody with none. A group's
-    /// Build checks its site twice (`sim/builds/shared.rs`: the site waits for Recruits of the same order on the
-    /// footprint to step off, and only other units fail it): with its holders left out, whether anything else blocks
-    /// it, and with nobody left out, whether it can start now.
+    /// Build checks its site twice (`sim/builds/shared.rs`: the Recruits of the same order on the footprint don't fail
+    /// it, only other units do): with its holders left out, whether anything else blocks it, and with nobody left out,
+    /// whether it can start now.
     pub(super) fn arrival_check_without(
         &self,
         left_out: &[ObjectId],

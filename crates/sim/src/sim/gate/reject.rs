@@ -71,10 +71,8 @@ pub enum Reject {
     /// production starts (`Production::blocked`), and M2's `UnitControlCap` went with the check at queue time.
     InsufficientCrystals,
     /// The player's Supplies don't cover a Build order's price (`factions/syndicate/tunnels.md > Cost Scaling >
-    /// Construction Cost`: The order is refused, with feedback, if the player can't pay;
-    /// `Sim::build_price`), or a unit's (`Recipe::supplies`; `factions/gdo/structures/barracks.md >
-    /// ObjectInterfaceState[Barracks]`: Only available if the player has sufficient Space Crystals and
-    /// Supplies).
+    /// Construction Cost`; `Sim::build_price`), or a unit's (`Recipe::supplies`; `factions/gdo/structures/barracks.md >
+    /// ObjectInterfaceState[Barracks]`: only with sufficient Space Crystals and Supplies).
     InsufficientSupplies,
     /// Cancel Production: no producer has anything queued.
     NothingQueued,
@@ -144,9 +142,8 @@ pub enum Reject {
     /// `combat::can_target_ground`).
     CannotTargetGround,
     /// None of the units an Attack names has a weapon that can hit its target, an object of a domain no weapon of
-    /// theirs targets (`systems/combat.md > ValidTarget` 3: Ground attacks hit Ground and surfaced Underground units,
-    /// Air attacks Air units, Universal attacks any unit; `combat::domain_allows`): a Twister's anti-air machine gun at
-    /// a Peacekeeper.
+    /// theirs targets (`systems/combat.md > ValidTarget` 3; `combat::domain_allows`): a Twister's anti-air machine gun
+    /// at a Peacekeeper.
     CannotHit(ObjectId),
     /// The Tunnel performs an operation already (`factions/syndicate/tunnels.md > Construction and Upgrade
     /// Rules`: a Tunnel performs one operation at a time; `tunnel::Operation`).
@@ -188,8 +185,7 @@ pub enum Reject {
     NothingInside,
     /// The target of an Assist is no site of the player's that its builders build from outside
     /// (`factions/cults/economy.md > Assist Construction Command`; `factions/cults/economy.md > Cults Building
-    /// Mechanics > Group construction rules`: an Assist targets only a building already under construction, not a ghost
-    /// whose order hasn't started).
+    /// Mechanics > Group construction rules`).
     NotASite(ObjectId),
     /// None of the buildings a TrainFrom or a Release names has enough free units of this kind inside: the unit's Unit
     /// Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md > Choosing
@@ -215,8 +211,7 @@ pub enum Reject {
     /// technology leaves every research menu).
     Researched(Tech),
     /// The technology is queued or in progress at a structure of the player's (`core/tech_and_research.md >
-    /// Research > Shared Rules` 4: a technology cannot be queued or in progress at more than one structure at the same
-    /// time): what the Temple's key shows as In progress.
+    /// Research > Shared Rules` 4): what the Temple's key shows as In progress.
     ResearchUnderWay(Tech),
     /// The player hasn't completed this technology, the previous level of the one a Research names
     /// (`core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`: a next level is queued only once the
@@ -309,9 +304,8 @@ pub enum Reject {
     /// resolution`: Left-click own SupplyTower).
     NotASupplyTower(ObjectId),
     /// The Supply Tower has a chopper attached that isn't among the units of the order
-    /// (`factions/gdo/units/supply_chopper.md > AwaitingTarget[DropOffSupplies] resolution`: Left-click own
-    /// SupplyTower with no attached chopper"; `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: "When a
-    /// Supply Tower has an attached Supply Chopper, no other Supply Chopper may land on it).
+    /// (`factions/gdo/units/supply_chopper.md > AwaitingTarget[DropOffSupplies] resolution`; `factions/gdo/economy.md >
+    /// SupplyTower > Landing and Attachment`).
     TowerTaken(ObjectId),
     /// None of the Supply Towers of a Schedule Deliveries has a chopper attached
     /// (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`: available only with an attached

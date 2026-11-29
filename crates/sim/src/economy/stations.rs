@@ -6,10 +6,10 @@
 //! DeliveryInterval has run while it is empty, are the sim's (`Sim::update_supply_stations`).
 //!
 //! - **A pick-up** is timed work, PickUpDuration, as mining is (`super::gathering::step`), and any number of workers
-//!   pick up at once, as at patches. A pick-up starts only if a Supply remains that no running pick-up has claimed: the
+//!   pick up at once, as at patches. It starts only when an unclaimed Supply remains: the
 //!   job claims a Supply as its pick-up starts, from the stations' unclaimed Supplies as phase 5a began and the claims
 //!   of the tick (`orders::world::World::unclaimed_supplies`, `orders::gather`).
-//! - **A Supply leaves the station when the pick-up ends** ([`take`]): in the economy phase, in the pick-up's last
+//! - **The take** ([`take`]): in the economy phase, in the pick-up's last
 //!   frame, as the worker takes its load. A pick-up interrupted before that takes nothing, and the station keeps the
 //!   Supply it had claimed.
 //! - **An empty station** (point 3, [`notify_empty`]): the pick-up that takes its last Supply notifies the owners of

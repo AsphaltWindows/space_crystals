@@ -171,10 +171,9 @@ impl Sim {
     /// The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: Recruits selected,
     /// a left click on a building in progress): the player knows of it (`Sim::check_target_known`; it always sees its
     /// own), and it is a site of the player's that its builders build from outside (`Object::is_built_from_outside`,
-    /// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: an Assist targets only a
-    /// building already under construction, never a ghost whose order hasn't started), else [`Reject::NotASite`]. The
-    /// units of `units` that assist a site of its kind take it (`construction::site::assists`), else
-    /// [`Reject::NoWorkers`].
+    /// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`: an Assist never targets a
+    /// ghost), else [`Reject::NotASite`]. The units of `units` that assist a site of its kind take it
+    /// (`construction::site::assists`), else [`Reject::NoWorkers`].
     pub(crate) fn check_assist(
         &self,
         player: PlayerId,
@@ -195,12 +194,11 @@ impl Sim {
     }
 
     /// The gate for a Repair of `target` (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: D, a
-    /// targeted command: left-click a damaged own building or vehicle; `factions/syndicate/units/agent.md > Agent
-    /// ObjectInterfaceState`: a damaged own Tunnel or Laser Turret): the player knows of it (`Sim::check_target_known`;
-    /// it always sees its own), and the units of `units` that can repair it now take it (`Sim::can_repair`: an object
-    /// of the player's, complete and below its MaxHP, of a kind their type repairs), else [`Reject::CantRepair`]: a
-    /// site, an object at full HP, another player's or nobody's (a Laser Turret whose Tunnel is lost), a glider, a
-    /// Tunnel's expansion.
+    /// targeted command; `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: a damaged own Tunnel or
+    /// Laser Turret): the player knows of it (`Sim::check_target_known`; it always sees its own), and the units of
+    /// `units` that can repair it now take it (`Sim::can_repair`: an object of the player's, complete and below its
+    /// MaxHP, of a kind their type repairs), else [`Reject::CantRepair`]: a site, an object at full HP, another
+    /// player's or nobody's (a Laser Turret whose Tunnel is lost), a glider, a Tunnel's expansion.
     pub(crate) fn check_repair(
         &self,
         player: PlayerId,
@@ -215,13 +213,12 @@ impl Sim {
         Ok(repairing)
     }
 
-    /// The gate for a Target Lock on `target` (`factions/gdo/units/rocketman.md > Target Lock`: the player orders it on
-    /// one enemy unit; it can target structures (user, 2026-11-26) as well as units): the player knows of it
-    /// (`Sim::check_target_known`, as an Attack's target), and it is destructible ([`Reject::NotAttackable`]) and
-    /// another player's ([`Reject::NotAnEnemy`]), as the player knows it (a remembered one by its record,
-    /// `Sim::aimed`). The units of `units` whose type has a Target Lock (`UnitDef::target_lock`) take it, else
-    /// [`Reject::LacksAbility`]. Nothing asks whether the target is within LockRange: a lock on one beyond it breaks at
-    /// once (`crate::combat::target_lock`).
+    /// The gate for a Target Lock on `target` (`factions/gdo/units/rocketman.md > Target Lock`: units and structures):
+    /// the player knows of it (`Sim::check_target_known`, as an Attack's target), and it is destructible
+    /// ([`Reject::NotAttackable`]) and another player's ([`Reject::NotAnEnemy`]), as the player knows it (a remembered
+    /// one by its record, `Sim::aimed`). The units of `units` whose type has a Target Lock (`UnitDef::target_lock`)
+    /// take it, else [`Reject::LacksAbility`]. Nothing asks whether the target is within LockRange: a lock on one
+    /// beyond it breaks at once (`crate::combat::target_lock`).
     pub(crate) fn check_target_lock(
         &self,
         player: PlayerId,

@@ -33,20 +33,18 @@ pub(in crate::sim) fn exit_half(kind: ObjectKind, door: &Door) -> Vec2 {
 }
 
 impl Sim {
-    /// `core/entities.md > Structure Type > Exit Doorway`: `producer`'s finished unit comes into
-    /// the game in its exit doorway with the order its rally point gives (`factions/gdo/structures/barracks.md >
-    /// RallyPoint behavior`); or it stays inside, finished, while the doorway is occupied: the next unit can only
-    /// appear once the doorway is free. While a unit still stands in it, the building pauses. The doorway is occupied
-    /// while a unit this building released (`Mover::exit`) is still in it. Out of a side doorway the unit appears half
-    /// inside the middle of the exit side, facing out ([`Sim::doorway_spot`]), and a wheeled or tracked vehicle
-    /// whose rally point is taken parks at the free spot nearest it (`Sim::park`); out of a
-    /// portal's energy doorway, at the
-    /// centre, facing the heading it leaves along (`production::EnergyDoorway::release`, which
-    /// draws from the sim's Rng only with no rally point and two or more ways out to choose from). A building with
-    /// several exit sides releases it through the first door in its order whose doorway is free and has a spot for it
-    /// (`production::Doorway::order`), and holds it while none has. A Recruitment
-    /// Hall's Recruit is of its lineage (`Object::lineage`: each Recruit is tracked to the Recruitment
-    /// Hall that produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
+    /// `core/entities.md > Structure Type > Exit Doorway`: `producer`'s finished unit comes into the game in its exit
+    /// doorway with the order its rally point gives (`factions/gdo/structures/barracks.md > RallyPoint behavior`); or
+    /// it stays inside, finished, while the doorway is occupied: the doorway holds one unit at a time, and the building
+    /// pauses meanwhile. The doorway is occupied while a unit this building released (`Mover::exit`) is still in it.
+    /// Out of a side doorway the unit appears half inside the middle of the exit side, facing out
+    /// ([`Sim::doorway_spot`]), and a wheeled or tracked vehicle whose rally point is taken parks at the free spot
+    /// nearest it (`Sim::park`); out of a portal's energy doorway, at the centre, facing the heading it leaves along
+    /// (`production::EnergyDoorway::release`, which draws from the sim's Rng only with no rally point and two or more
+    /// ways out to choose from). A building with several exit sides releases it through the first door in its order
+    /// whose doorway is free and has a spot for it (`production::Doorway::order`), and holds it while none has. A
+    /// Recruitment Hall's Recruit is of its lineage (`Object::lineage`: each Recruit is tracked to the Recruitment Hall
+    /// that produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
     pub(super) fn release_unit(&mut self, producer: ObjectId) {
         let Some(building) = self.objects.get(&producer) else {
             return;

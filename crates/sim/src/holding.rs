@@ -11,24 +11,21 @@
 //!   and that aren't on their way out, longest inside first (`Sim::pool`): the Armory's StoredRecruits
 //!   (`factions/cults/structures/armory.md > ArmoryInstanceState`).
 //! - **Entering** (`systems/controls/commands.md > Enter`; the Armory and the Cathedral take Recruits only, up to the
-//!   building's internal capacity): the Enter order and entry path, one rule with the Tunnel's
-//!   (`network::EntryPath`, `network::admits`). The entry path is the doorway
-//!   at the middle of the entrance side ([`entry_path`]; `core/entities.md > Entrance and exit (production and
-//!   research buildings)`): a unit goes in once its box is within reach of that
-//!   middle (`EntryPath::reached`), and nowhere else along the side. The building takes a unit of a kind it accepts
-//!   ([`admits`]) once it is in operation (`factions/cults/structures/README.md > Entering pool buildings`: a building
-//!   under construction can't be entered; a right-click on it Assists). A unit that reaches the entry path goes in if
-//!   the building has room (`Sim::room`: every unit inside counts, those its orders reserved included, so that the
-//!   queue can never exceed the capacity); with none, the unit's Enter ends and it idles beside the building (the
-//!   normal Failure rule).
+//!   building's internal capacity): the Enter order and entry path, one rule with the Tunnel's (`network::EntryPath`,
+//!   `network::admits`). The entry path is the entrance side's doorway ([`entry_path`]; `core/entities.md > Entrance
+//!   and exit (production and research buildings)`): a unit goes in once its box is within reach of that middle
+//!   (`EntryPath::reached`), and nowhere else along the side. The building takes a unit of a kind it accepts
+//!   ([`admits`]) once it is in operation (`factions/cults/structures/README.md > Entering pool buildings`). A unit
+//!   that reaches the entry path goes in if the building has room (`Sim::room`: every unit inside counts, those its
+//!   orders reserved included, so that the queue can never exceed the capacity); with none, the unit's Enter ends and
+//!   it idles beside the building.
 //! - **Eject All** (`factions/cults/structures/armory.md > Eject All`): the pool comes out through the building's exit
 //!   doorway, one at a time (`core/entities.md > Structure Type > Exit Doorway`, `production::Doorway`), each once the
 //!   one before it is out of the doorway, and walks to the building's rally point, straight out of it without one
 //!   (`sim/holding.rs`).
-//! - **Evacuation** (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): the
-//!   evacuated units all appear at the same time inside its former footprint, unharmed, spread over it: as the
-//!   building leaves the game, every unit inside it comes out on the
-//!   footprint's tiles, idle, the units that overlap parted by the movement (`sim/holding/evacuation.rs`).
+//! - **Evacuation** (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): as the
+//!   building leaves the game, every unit inside it comes out on the footprint's tiles, idle, the units that overlap
+//!   parted by the movement (`sim/holding/evacuation.rs`).
 
 use glam::Vec2;
 

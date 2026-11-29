@@ -40,9 +40,9 @@
 //! (`WorkerDef::supplies`: the Agent) picks one up at a Supply Delivery Station (`super::stations`): its timed work
 //! there is a pick-up, PickUpDuration, which takes the Supply from the station as it ends, and its delivery pays the
 //! Supplies bank, DropOffDuration after it began at the Tunnel's Supplies hatch. What a load is of is the worker's
-//! [`Worker::resource`]. **Switching resources**: an Agent carrying Space Crystals that is ordered to gather Supplies
-//! goes straight to the station, and the old load goes when the new pick-up or mining ends, with the new load: one
-//! interrupted before that keeps it.
+//! [`Worker::resource`]. **Switching resources**: an Agent ordered to gather Supplies while it carries Space Crystals
+//! goes to the station, and the old load goes when the new pick-up or mining ends, with the new load: one interrupted
+//! before that keeps it.
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;

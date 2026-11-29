@@ -4,18 +4,16 @@
 //! a Weapon Conversion (`conversion`). A mode isn't an order (`docs/architecture/tick-pipeline.md > Tick pipeline`): an
 //! ability leaves the units' orders as they are.
 //!
-//! **A toggle sets a target state** (`factions/colonists/units/weapon_conversion.md >
-//! A toggle sets a target form`, `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`; the rule is
-//! `crate::toggle`'s): the Legionnaires' Convert and the Peacekeeper's Riot Shield switch the unit's type at the press
-//! (a unit's type, and so its SelectionGroup, switches at the press to the target form, even when the raise is
-//! deferred behind a shot), through [`Sim::change_kind`] ([`Ability::switched_kind`]), and leave what the unit has
-//! in the world, its weapon or its shield, to the mode's own state, which the Modes step then works toward the type
-//! (`docs/architecture/object-model-state.md > Object model > Type and form`). So the type is what the player commands, and a press reaches the
-//! units as they are now, so every unit that received the presses ends up in the same form however fast R is pressed.
-//! A unit Firing or in Cooldown (`combat::mid_attack`: the phases that can't be interrupted) finishes them first (the
-//! press is deferred, not rejected: the shot finishes, then the shield starts rising at once): the first Modes step
-//! after its Cooldown's last tick, before the Reloading that followed has run a
-//! tick, starts its conversion, or its shield up, as a press in that tick would.
+//! **A toggle sets a target state** (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`,
+//! `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`; the rule is `crate::toggle`'s): the
+//! Legionnaires' Convert and the Peacekeeper's Riot Shield switch the unit's type at the press, through
+//! [`Sim::change_kind`] ([`Ability::switched_kind`]), and leave what the unit has in the world, its weapon or its
+//! shield, to the mode's own state, which the Modes step then works toward the type
+//! (`docs/architecture/object-model-state.md > Object model > Type and form`). So the type is what the player commands,
+//! and a press reaches the units as they are now. A unit Firing or in Cooldown (`combat::mid_attack`: the phases that
+//! can't be interrupted) finishes them first (the press is deferred, not rejected): the first Modes step after its
+//! Cooldown's last tick, before the Reloading that followed has run a tick, starts its conversion, or its shield up, as
+//! a press in that tick would.
 //!
 //! **A tank's toggle** (`Ability::Sludge`, `Ability::Cover`; `crate::patches`) switches no type: it sets the
 //! tank's toggle at the press, which nothing defers, the unit having no attack (a toggle keeps the unit's orders and

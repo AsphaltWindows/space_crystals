@@ -6,34 +6,28 @@
 //!   whose type has tanks (`UnitDef::tanks`) has them from the start, full: **Placeholder (not in the design: a new
 //!   Shadebringer's charges)**. In fixed point, [`RATIO_ONE`] to a unit of charge, so that they drain and fill
 //!   exactly: a tank of 100 holds 6 553 600, drains 40 960 a tick (10 per second, 160 ticks from full) and fills
-//!   20 480 a tick (5 per second inside the network with a Vault, 320 ticks from empty; `network::services`).
-//! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). A toggle can be switched
-//!   on with any charge left in its tank, and is refused with none (`Reject::TankEmpty`). A toggle keeps orders and
-//!   isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the unit's
-//!   orders be. On, a tank drains every tick, whether its unit moves or not, and an empty tank switches its toggle
-//!   off. Entering the Tunnel Network switches both toggles off: the unit comes out with both off
+//!   20 480 a tick (5 per second in a Vault network, 320 ticks from empty; `network::services`).
+//! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). A toggle is refused with
+//!   an empty tank (`Reject::TankEmpty`). A toggle keeps orders and isn't queueable: a press applies in the commands
+//!   phase of its tick (`Sim::use_ability`) and leaves the unit's orders be. On, a tank drains every tick, whether its
+//!   unit moves or not, and an empty tank switches its toggle off. A unit comes out of the Tunnel Network with both off
 //!   ([`Tanks::switch_off`], `Sim::take_off_map`).
-//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): while on, the Shadebringer leaves a trail
-//!   of sludge on the ground in its wake, each patch lasting a while and then disappearing. A chain of
-//!   discs ([`Patch`]), each as wide as the trail (`TankDef::width`), laid at the point behind
-//!   the unit's motion where the tick's move left it: its rear edge, or its front while it backs up ([`trail_point`]),
-//!   so that laying the trail doesn't slow it; a new disc each time that point has moved the patches' spacing from
-//!   the last one (`tuning::patches::Patches::spacing`). Until then the last disc is laid again, its life starting
-//!   over, as is the disc where it stands when switched on again: a Shadebringer with a toggle on that isn't moving
-//!   keeps laying its effect where it stands (and keeps draining), so that a parked one holds its spot until
-//!   its tank is empty, and its last patch lasts its life after that. A patch lasts its tank's `TankDef::life`: laid
-//!   in a tick, it is on the ground at the end of that tick and of the 159 after it, and gone in the next one's step.
-//! - **The slow** ([`slow`], in phase 5d before the units move): infantry and non-hover vehicles that step into
-//!   sludge are slowed for a time, Mechs and Drill Units on the surface too, and it affects everyone. A unit of a
-//!   base sludge slows (`SlowDef::bases`), on the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's
-//!   base is underground, and the Subterranean Transport above ground has its own, Ground, its burrowed type its
-//!   base's; Drill Units are slowed while on the surface and unaffected underground), whose centre is in a sludge
-//!   patch where the last tick left it (on its edge too, as the Shrine's area: **Placeholder (not in the design)**),
-//!   holds the sludge's slow (`BuffKind::Sludge`) for the slow's time after (`SlowDef::after`; the slow refreshes
-//!   while the unit stays in it). While it holds it, its top speeds are 0.6 of what they would be
-//!   ([`speed_factor`], `Object::movement`), from the tick it stepped in to the 32nd after it left. The Shadebringer
-//!   is no exception: driving back over sludge, its own or another Shadebringer's, it is slowed like any other
-//!   vehicle.
+//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): a chain of discs ([`Patch`]), each as wide
+//!   as the trail (`TankDef::width`), laid at the point behind the unit's motion where the tick's move left it: its
+//!   rear edge, or its front while it backs up ([`trail_point`]), so that laying the trail doesn't slow it; a new disc
+//!   each time that point has moved the patches' spacing from the last one (`tuning::patches::Patches::spacing`). Until
+//!   then the last disc is laid again, its life starting over, as is the disc where it stands when switched on again: a
+//!   parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
+//!   its life after that. A patch lasts its tank's `TankDef::life`: laid in a tick, it is on the ground at the end of
+//!   that tick and of the 159 after it, and gone in the next one's step.
+//! - **The slow** ([`slow`], in phase 5d before the units move): a unit of a base sludge slows (`SlowDef::bases`), on
+//!   the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean
+//!   Transport above ground has its own, Ground, its burrowed type its base's), whose centre is in a sludge patch where
+//!   the last tick left it (on its edge too, as the Shrine's area: **Placeholder (not in the design)**), holds the
+//!   sludge's slow (`BuffKind::Sludge`) for the slow's time after (`SlowDef::after`; the slow refreshes while the unit
+//!   stays in it). While it holds it, its top speeds are 0.6 of what they would be ([`speed_factor`],
+//!   `Object::movement`), from the tick it stepped in to the 32nd after it left. A Shadebringer is slowed by sludge
+//!   too, its own included.
 //! - **The store**: `Sim::patches`, history, hashed and saved only while there is a patch (Sim tag 4). The patches
 //!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), so that a lookup at a point reads the
 //!   cells round it alone.

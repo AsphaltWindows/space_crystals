@@ -141,10 +141,10 @@ fn a_legionnaire_changes_its_weapon_and_carries_on_with_its_order() {
     assert_eq!(shots.first(), Some(&(sabre, pk, 9.0)), "the Rifle Legionnaire fired");
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: They share everything
-/// except what the shield changes, the weapon included, so a Peacekeeper that becomes a Peacekeeper (Shielded) and
-/// back keeps its attack as it was, the reload under way with it, unlike a Legionnaire's new weapon; and it keeps its
-/// shield where it was, and its speed factor, which `riot_shield::settle` sets after a toggle.
+/// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the weapon is shared, so a Peacekeeper that
+/// becomes a Peacekeeper (Shielded) and back keeps its attack as it was, the reload under way with it, unlike a
+/// Legionnaire's new weapon; and it keeps its shield where it was, and its speed factor, which `riot_shield::settle`
+/// sets after a toggle.
 #[test]
 fn the_shields_two_types_keep_the_weapon_and_the_shield_as_they_were() {
     let mut sim = sim(&[(ObjectKind::Peacekeeper, P1, SpawnAt::Point(Vec2::new(300.0, 300.0)))]);
@@ -445,11 +445,10 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
     }
 }
 
-/// `factions/cults/augmentation.md > Persistence`): a unit keeps its Augmentations through
-/// a change to a kind that can have them, its HP within that kind's MaxHP with them (a Recruit with Enhanced
-/// Constitution at 55 of its 60 is a Militant at 55 of 60, not held to the Militant's own 40), and loses them through a
-/// change to any other (if augmented Recruits are consumed to produce a vehicle, their Augmentations are lost): as
-/// a Seeker, it has none, its HP at most the Seeker's MaxHP.
+/// `factions/cults/augmentation.md > Persistence`): a unit keeps its Augmentations through a change to a kind that can
+/// have them, its HP within that kind's MaxHP with them (a Recruit with Enhanced Constitution at 55 of its 60 is a
+/// Militant at 55 of 60, not held to the Militant's own 40), and loses them through a change to any other as a Seeker,
+/// it has none, its HP at most the Seeker's MaxHP.
 #[test]
 fn a_unit_keeps_its_augmentations_only_as_a_kind_that_can_have_them() {
     let mut sim = sim(&[(ObjectKind::Recruit, P1, SpawnAt::Point(Vec2::new(200.0, 200.0)))]);

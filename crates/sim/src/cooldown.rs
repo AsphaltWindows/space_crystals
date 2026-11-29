@@ -9,11 +9,10 @@
 //!   its caster's speed, as the constructors' progress (`crate::construction`): the timers advance each frame by the
 //!   speed ratio (generated ÷ consumed, capped at 100%), as production does, and producers (Deployment Center,
 //!   Generators) are still never slowed (`factions/gdo/overview.md > GDOResources > Power`;
-//!   `economy::PowerSummary::speed`). Once done it is dropped, and
-//!   the caster casts again from the next tick. So a cast in tick `t` at full Power waits ticks `t` to `t + 959` and
-//!   may cast again in tick `t + 960`; at about 59% Power (30 generated, 51 consumed, a speed of 38551 of 65536) the
-//!   wait takes 1632 ticks, 102 s; a wait under way goes on at the speed of each tick (durations already running
-//!   stretch from that moment on), so a Generator that brings the Power back up gives it full speed at once.
+//!   `economy::PowerSummary::speed`). Once done it is dropped, and the caster casts again from the next tick. So a cast
+//!   in tick `t` at full Power waits ticks `t` to `t + 959` and may cast again in tick `t + 960`; at about 59% Power
+//!   (30 generated, 51 consumed, a speed of 38551 of 65536) the wait takes 1632 ticks, 102 s; a wait under way goes on
+//!   at the speed of each tick, so a Generator that brings the Power back up gives it full speed at once.
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;

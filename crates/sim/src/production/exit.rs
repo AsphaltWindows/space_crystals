@@ -92,8 +92,8 @@ impl Frame {
     /// stands where it couldn't once the building is gone: the ground a holder's evacuation puts its units on too
     /// (`nav::box_on_terrain`). A fuzz seed (155) left a Recruit on a Cliff that a debug-spawned Hall had covered; a
     /// map's custom presets can make Buildable ground that isn't Traversible (`core/map.md > Tile`). A leaving unit is
-    /// never released onto ground under its building that it couldn't stand on: such a building holds its finished unit
-    /// indefinitely, as an occupied doorway, and placement doesn't prevent it (point 6 of the same section).
+    /// never released onto ground under its building that it couldn't stand on: such a building keeps its finished unit
+    /// waiting in an occupied doorway; placement doesn't prevent it (point 6 of the same section).
     fn blocks(&self, grid: &NavGrid, t: TilePos) -> bool {
         if self.covers(t) {
             grid.is_terrain_solid(t)
@@ -324,8 +324,8 @@ impl Door {
         middle
     }
 
-    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is half inside the
-    /// building, at the middle of the exit side; minus the unit's half extent is fully inside, against the side.
+    /// The point in the doorway whose centre lies `out` space units outside the exit side: 0 is the exit side's middle,
+    /// half in; minus the unit's half extent is fully inside, against the side.
     pub fn spot(&self, out: f32) -> Vec2 {
         self.middle() + self.outward() * out
     }

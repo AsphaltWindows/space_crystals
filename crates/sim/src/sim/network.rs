@@ -75,11 +75,10 @@ impl Sim {
         counts
     }
 
-    /// The unit an Eject of `kind` would bring out for `player` now (`factions/syndicate/tunnel_menus.md > EjectMenu`,
-    /// of the chosen type, the one that has been inside the network longest), among those free
-    /// to leave: in the network, not reserved, and past the transit delay (a unit produced inside
-    /// has none). Ties by id. Else why not: [`Reject::NotInNetwork`] with no free unit of the kind at all,
-    /// [`Reject::InTransit`] while all of them only just walked in.
+    /// The unit an Eject of `kind` would bring out for `player` now (`factions/syndicate/tunnel_menus.md > EjectMenu`),
+    /// the longest-held, among those free to leave: in the network, not reserved, and past the transit delay (a unit
+    /// produced inside has none). Ties by id. Else why not: [`Reject::NotInNetwork`] with no free unit of the kind at
+    /// all, [`Reject::InTransit`] while all of them only just walked in.
     pub fn next_out(&self, player: PlayerId, kind: ObjectKind) -> Result<ObjectId, Reject> {
         let reserved = self.reserved();
         let free = || {
@@ -108,8 +107,7 @@ impl Sim {
     /// orders, attacks and follows on it end, and rallies on it reset; no `Died`, no `Removed`, no refund). Its own
     /// orders, queued ones included, its move and its attack are cleared (it is idle
     /// inside); what it carries stays (an Agent keeps its load), and so do its HP and its modes, but its
-    /// tanks' toggles, which go off (`crate::patches`: Entering the Tunnel Network switches both
-    /// toggles off: it comes out with both off). `entered` says whether it walked in, for the transit delay
+    /// tanks' toggles, which go off (`crate::patches`). `entered` says whether it walked in, for the transit delay
     /// (`Held::entered`). Returns whether there was such an object.
     ///
     /// Call it before 5b (a step right after 5a), as a change of kind: the grids hold no unit, but the movement,
@@ -180,8 +178,7 @@ impl Sim {
         true
     }
 
-    /// The held units `ids` leave the game (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: any
-    /// unit inside the Tunnel Network that can no longer exit through any remaining Tunnel is destroyed;
+    /// The held units `ids` leave the game (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`);
     /// each with a `SimEvent::Removed`, in id order; an eject queue that reserved one lets it go.
     /// A Disciple's illusions go with it, those held too and those on the map after it, through the removal
     /// path (`Sim::illusions_of`, `crate::mirage`). A carrier's passengers go with it (`crate::carry`), above
@@ -207,8 +204,7 @@ impl Sim {
     /// Defeat-time cleanup, right after the defeat check: the units held for a defeated player
     /// leave the game ([`Sim::remove_held`]). A defeated player owns no structure (`core/game_rules.md > Defeat
     /// Condition`), so no Tunnel, and nothing inside their network could ever come out
-    /// (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`: with no Tunnel left, every unit inside the
-    /// network is destroyed; a player who lives on is another case). Their units on the map become
+    /// (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`). Their units on the map become
     /// neutral instead (`core/game_rules.md > On Defeat`, `economy::defeat`).
     pub(super) fn clear_defeated_networks(&mut self) {
         if self.held.is_empty() {

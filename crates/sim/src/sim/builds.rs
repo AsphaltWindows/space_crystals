@@ -4,17 +4,14 @@
 //!
 //! - **The lingering build ghosts** ([`Sim::pending_builds`], `core/entities.md > Placement Validation > Lingering
 //!   build ghosts`): every worker's build order, current or queued. Derived from the orders, so a ghost goes with its
-//!   order: when construction actually starts, or when the order is cancelled, replaced by a new order, or fails.
+//!   order: when construction starts, or the order ends some other way.
 //! - **The price** ([`Sim::build_price`], `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`): the
-//!   number of Tunnels owned (all tiers count), in Supplies, and Lingering Tunnel ghosts count as
-//!   Tunnels owned for the price of further orders, so two orders given in a row cost 1 and 2 (likewise a Tunnel under
-//!   construction counts). It is paid when the ghost is placed: an order pays as it is given ([`Sim::pay_build`],
-//!   from `Sim::give_order`), and the gate refuses one the player can't pay ([`Sim::check_build`]). An order cancelled,
-//!   replaced, or failed before construction starts is refunded at the current top price
-//!   ([`Sim::refund_builds`]), which is the current construction price, not counting itself
-//!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): the price once it has gone. So the Supplies
-//!   paid for what the player still has always equal the formula's total, so the order of starting and cancelling
-//!   can't gain or lose Supplies (the same).
+//!   number of Tunnels owned (all tiers count), in Supplies, and Lingering Tunnel ghosts count as owned for further
+//!   orders. It is paid when the ghost is placed: an order pays as it is given ([`Sim::pay_build`], from
+//!   `Sim::give_order`), and the gate refuses one the player can't pay ([`Sim::check_build`]). An order cancelled,
+//!   replaced, or failed before construction starts is refunded at the current top price ([`Sim::refund_builds`]),
+//!   which is the current construction price, not counting itself (`factions/syndicate/tunnels.md > Cost Scaling >
+//!   Upgrade Costs`): the price once it has gone. So starting and cancelling in any order can't gain or lose Supplies.
 //! - **A price in Space Crystals** (`SitePrice::Crystals`): a Cults building's, by the same rules with no
 //!   scaling, its current top price being its price. Every price is in its def's resource ([`BuildPrice`]), and so
 //!   is every refund of it; an order that replaces Builds counts only the refunds in its own resource toward its price.
@@ -205,7 +202,7 @@ impl Sim {
     ///   Prerequisites > Check Timing`: checked only when construction is started, the moment the order is paid, so the
     ///   worker's arrival doesn't check it again (`Sim::arrive_to_build`), and a prerequisite lost on the way stops
     ///   nothing.
-    /// - **The price**: the order is refused, with feedback, if the player can't pay
+    /// - **The price**: the player must be able to pay
     ///   ([`Reject::InsufficientSupplies`], or [`Reject::InsufficientCrystals`] for a price in Space Crystals): the
     ///   price once the Build orders it replaces have gone ([`Sim::build_price`]), out of the bank and their refunds
     ///   in its resource ([`Sim::replacing`]).
@@ -319,8 +316,7 @@ impl Sim {
     /// Crystals comes back whole, having no scaling.
     ///
     /// A group's Build once, by the first of its holders among `dropped`, and only once none holds it any more
-    /// ([`Sim::refundable`], `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): the
-    /// cost is refunded only once no Recruit of the group still holds the order.
+    /// ([`Sim::refundable`], `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`).
     pub(super) fn refund_builds(&mut self, dropped: &[Dropped]) {
         let dropped = self.refundable(dropped, &[]);
         for (i, d) in dropped.iter().enumerate() {
@@ -391,8 +387,7 @@ impl Sim {
     /// If it overlaps the footprint ([`on_site`]) and the site is valid on the truth ([`Sim::arrival_check`]), its site
     /// starts there (`Sim::start_site`). Otherwise the order fails: it ends, the worker stops and idles, and its queued
     /// orders go on from the next tick (as for a Drone, `Sim::arrive`), with a `SimEvent::BuildFailed` whose problems
-    /// are the arrival check's, none if it stopped short of the footprint; and the order is refunded (If the order
-    /// fails before construction starts, it is refunded at the current top price).
+    /// are the arrival check's, none if it stopped short of the footprint; and the order is refunded.
     fn arrive_to_build(
         &mut self,
         worker: ObjectId,
@@ -407,9 +402,9 @@ impl Sim {
             orientation,
         });
         let reached = site.filter(|(_, site)| site::builds(o.kind, kind) && on_site(o.kind, o.pos, site));
-        // No TechPrerequisite here (an Armory's Storage): `core/tech_and_research.md > Tech Prerequisites >
-        // Check Timing`, checked only at the moment construction is **started** (queued at the constructor,...),
-        // which for a worker's Build is the order, paid as it is given (`Sim::check_build`).
+        // No TechPrerequisite here (an Armory's Storage): `core/tech_and_research.md > Tech Prerequisites > Check
+        // Timing`, checked when construction starts, which for a worker's Build is the order, paid as it is given
+        // (`Sim::check_build`).
         let problems = match reached {
             Some(_) => self.arrival_check(Some(worker), kind, origin, orientation),
             None => PlacementCheck::default(),

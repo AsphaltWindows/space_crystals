@@ -1,5 +1,4 @@
-//! Energy: the pool an object's spells spend (`factions/cults/units/disciple.md > Energy`: the Disciple has its own
-//! energy pool, which it spends on its spells, and which regenerates naturally over time).
+//! Energy: the pool an object's spells spend (`factions/cults/units/disciple.md > Energy`).
 //!
 //! - **The def**: `ObjectDef::energy`, an [`EnergyDef`] in points, as the design gives them: the maximum, the start and
 //!   how it regenerates ([`EnergyRegen`]), so many points a second (the Disciple's MaxEnergy 200, start 50 and 0.5 per

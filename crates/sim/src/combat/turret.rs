@@ -1,13 +1,5 @@
-//! Units' turrets. A unit with TurretAttributes attacks from its turret: it turns independently to aim, while the unit
-//! base is free to move and turn during all attack phases (`systems/combat.md > TurretSource`; `super::base_is_free`).
-//! Its state is a [`TurretState`] (`AttackState::turret`).
-//!
-//! - **Its facing** ([`TurretState::facing`]) is relative to the base's: `systems/units.md > TurretAttributes`. The
-//!   base's own turn (phase 5d) carries the turret, and the turret's facing stays within ±TurnAngle/2.
-//! - **Its LockedTarget** ([`TurretState::locked`], `systems/controls/commands.md > TurretCommandState`) is what it
-//!   engages. The base's behaviours set it where the design does, and the turret's own behaviour scans for one while
-//!   nothing is locked, a Move's included (phase 5a, `orders::turret`).
-//! - **It turns** ([`step`]) in phase 5e, before the attack phases (`super::phases`), toward what it aims at
+//! Units' turrets. A unit with TurretAttributes attacks from its turret: its base is free meanwhile (`super::phases`),
+//! toward what it aims at
 //!   (`systems/controls/action_channels.md > TurretTurning`): at most its TurnRate, the shorter way round for a
 //!   full circle, never out of its arc. Not in Firing nor in Cooldown (`systems/combat.md > AttackPhase`: their
 //!   TurretSourceActions are None), and with nothing to aim at it holds its facing

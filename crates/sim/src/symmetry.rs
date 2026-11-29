@@ -23,7 +23,7 @@ pub enum Symmetry {
     None,
     /// Rotational, 180° (two-fold).
     Rotate180,
-    /// Rotational, 90° (four-fold). Only possible on a square map.
+    /// Rotation by 90°, for square maps.
     Rotate90,
     /// Mirror on the horizontal axis: the top and bottom halves mirror each other.
     MirrorHorizontalAxis,
@@ -240,9 +240,8 @@ impl MapTransform {
         (TilePos::new(corner(x, w2), corner(y, h2)), w2, h2)
     }
 
-    /// The image of a building's placement (`core/map_editor.md > Symmetry > Editing a symmetric map`: building
-    /// orientations are rotated or flipped to match). A rotation keeps the building's flips and adds to its
-    /// rotation; a mirror gives the equivalent rotation and horizontal flip.
+    /// The image of a building's placement (`core/map_editor.md > Symmetry > Editing a symmetric map`). A rotation
+    /// keeps the building's flips and adds to its rotation; a mirror gives the equivalent rotation and horizontal flip.
     pub fn placement(self, p: &Placement) -> Placement {
         let (origin, w, h) = self.footprint(p.origin, p.w, p.h);
         let (rotation, flip_h, flip_v) = if self.orientation.mirrors() {

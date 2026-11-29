@@ -278,12 +278,11 @@ pub struct Mover {
     #[serde(default, skip_serializing_if = "is_zero_index")]
     pub detour_end: u16,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
-    /// from MovingToLocation's rule that being blocked near the target by standing units counts as arrived: blocked
-    /// near its goal by units that won't move, the unit doesn't count as `Arrived` (`movement::stuck`, rule 1); it
-    /// keeps actively moving toward the hatch, steering around whatever is in its way, and looks for other routes as
-    /// any stuck unit does. A property of one leg: the behaviour sets it after [`Mover::go_to`] ([`Mover::press_on`];
-    /// only `orders::gather`'s leg back to a hatch does), and the next leg begins without it. Left out of files and of
-    /// the hash while unset (`mover/hash.rs`).
+    /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
+    /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
+    /// does. A property of one leg: the behaviour sets it after [`Mover::go_to`] ([`Mover::press_on`]; only
+    /// `orders::gather`'s leg back to a hatch does), and the next leg begins without it. Left out of files and of the
+    /// hash while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub presses_on: bool,
     /// The contact step (`systems/units.md > UnitCollision > Ground Collision`): the step
@@ -298,9 +297,9 @@ pub struct Mover {
     /// exception: a Move completes there, and with nothing queued the Glider keeps circling there, as when idle), else
     /// the point of the map nearest to where it was when its goal ended or it was stopped
     /// (`factions/cults/units/sparrow.md > Flight rules`: on Stop it circles where it is), which the movement step
-    /// notes in its next turn; out of a runway whose building has no rally point, the point past the runway's end that
-    /// it circles, 2 grid units past the runway's C end (`production::Runway::circle_point`). A new leg and a stop
-    /// clear it. Always `None` for the other models. Left out of files and of the hash while `None` (`mover/hash.rs`).
+    /// notes in its next turn; out of a runway whose building has no rally point, the point past the runway's C end
+    /// (`production::Runway::circle_point`). A new leg and a stop clear it. Always `None` for the other models. Left
+    /// out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub orbit: Option<Vec2>,
     /// A Glider's strafing run at its goal ([`Strafe`], [`Mover::strafe`]). A new leg and a stop end it. Left
@@ -319,19 +318,18 @@ pub struct Mover {
     /// stop ends it. Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub touchdown: Option<Touchdown>,
-    /// `systems/controls/command_behaviors.md > ReversingToLocation`: identical to MovingToLocation except the
-    /// plan uses Reversing locomotion instead of Moving: this leg is driven backwards, on the Reverse order
-    /// (`orders::OrderKind::Reverse`; `movement::wheeled`). A property of one leg, as `presses_on` is: the behaviour
-    /// sets it after [`Mover::go_to`] ([`Mover::reverse`]); a new leg and a stop end it. Only a unit that takes the
-    /// order has it (`defs::UnitDef::can_reverse`). Left out of files and of the hash while unset (`mover/hash.rs`).
+    /// `systems/controls/command_behaviors.md > ReversingToLocation`: this leg is driven backwards, on the Reverse
+    /// order (`orders::OrderKind::Reverse`; `movement::wheeled`). A property of one leg, as `presses_on` is: the
+    /// behaviour sets it after [`Mover::go_to`] ([`Mover::reverse`]); a new leg and a stop end it. Only a unit that
+    /// takes the order has it (`defs::UnitDef::can_reverse`). Left out of files and of the hash while unset
+    /// (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub reverses: bool,
-    /// An aircraft's rise out of a Tier 3 Tunnel's air exit door (`crate::network`): it rises out of the exit door over
-    /// 16 frames (`UnitDef::air_door_ticks`): the ticks of it done. It
-    /// holds still meanwhile, keeping its goal ([`Mover::rises`], `movement::step`), an air unit on the map that may be
-    /// hit and may fire, and the movement step clears it in its last tick, in which the unit moves. Neither a new leg
-    /// nor a stop ends it, as neither ends a takeoff run ([`Takeoff`]). Left out of files and of the hash while `None`
-    /// (`mover/hash.rs`).
+    /// An aircraft's rise out of a Tier 3 Tunnel's air exit door (`crate::network`): the ticks done of its
+    /// `UnitDef::air_door_ticks` frames. It holds still meanwhile, keeping its goal ([`Mover::rises`],
+    /// `movement::step`), an air unit on the map that may be hit and may fire, and the movement step clears it in its
+    /// last tick, in which the unit moves. Neither a new leg nor a stop ends it, as neither ends a takeoff run
+    /// ([`Takeoff`]). Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rise: Option<Progress>,
     /// An aircraft's unfold after its rise out of the air exit door, for a type that unfolds (`UnitDef::unfold_ticks`;
@@ -348,8 +346,8 @@ pub struct Mover {
     pub approach: Option<Approach>,
     /// A point its behaviour asks the unit to turn toward in place in this tick, standing: the OrientationChannel's
     /// Turning (`systems/controls/action_channels.md > OrientationChannel`). The hull aim of a unit whose turret's arc
-    /// is narrower than its targets need (`combat::turret::aims_by_hull`, the Hand of Heaven: the vehicle must stop and
-    /// turn its hull to face them), which so turns toward its target as infantry does
+    /// is narrower than its targets need (`combat::turret::aims_by_hull`, the Hand of Heaven: the vehicle stops and
+    /// turns its hull toward them), which so turns toward its target as infantry does
     /// (`systems/controls/command_behaviors.md > AttackingObject` 3), set by `orders::engage::close_in` and
     /// `orders::attack_ground` in phase 5a. Phase 5d takes it from every unit in the same tick, and turns a unit at
     /// rest with no goal (`movement::turn_in_place`), so it is never set between ticks: neither saved nor hashed

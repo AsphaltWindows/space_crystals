@@ -1,10 +1,7 @@
 //! What a player knows of the objects its orders target — `core/vision.md > Explored > Targeting remembered objects`.
 //!
-//! Remembered objects (structures, resource patches and other objects shown in their last-known state in Explored
-//! areas) can be targeted by right-click and by targeted commands (Attack, Gather, Move to object, rally points), even
-//! though they are not selectable. The order goes to the object's last-known position. Nothing about the real state
-//! leaks: the cursor, the command and any rally marker treat the remembered object as present until the player sees
-//! otherwise.
+//! A remembered object can be targeted though it isn't selectable, and the order goes to its last-known position;
+//! nothing about the real state leaks (`core/vision.md > Explored > Targeting remembered objects`).
 //!
 //! One view ([`TargetView`]) serves everything that resolves such a target: the gate (`Sim::validate`), the default
 //! right-click command (`orders::resolution`, `Sim::default_order`), the behaviours of the orders that name an object
@@ -79,10 +76,9 @@ pub(crate) fn view(sight: Option<&PlayerVision>, player: PlayerId, id: ObjectId,
 
 /// For `record`, an object the player whose vision is `sight` remembers out of its sight, judged by what the player
 /// knows: whether it is a Space Crystals patch with no mining structure on it that the player knows of (so that the
-/// patch then counts as gone for the Drones). That is
-/// none of its records of the others' structures (`PlayerVision::records_on`), and none of its own (`own_cover`: a
-/// player always knows its own objects). The gate (`Sim::aimed`) and the workers (`orders::world::World::known_patch`)
-/// both go by it.
+/// Drones count it gone). That is none of its records of the others' structures (`PlayerVision::records_on`), and none
+/// of its own (`own_cover`: a player always knows its own objects). The gate (`Sim::aimed`) and the workers
+/// (`orders::world::World::known_patch`) both go by it.
 pub(crate) fn remembered_gatherable(sight: &PlayerVision, record: &LastKnown, own_cover: bool) -> bool {
     let is_patch = matches!(record.resource, Some(ResourceState::CrystalPatch { .. }));
     let mines = |kind: ObjectKind| kind.def().structure.as_ref().is_some_and(|s| s.mining.is_some());

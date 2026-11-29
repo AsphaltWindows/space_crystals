@@ -124,13 +124,12 @@ impl Sim {
         (self.objects.values()).any(|o| o.owner == Some(player) && o.extractor.is_some_and(|e| e.patch == id))
     }
 
-    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`: right-click
-    /// Space Crystal patch: a patch the player sees or remembers, Gather among the targeted
-    /// commands): `player` knows of patch `id` ([`Sim::check_target_known`]), and takes it to be a Space Crystals
-    /// patch with no mining structure on it (Drones can't gather a patch covered by a plate),
-    /// as it knows it: a remembered one by its record ([`Reject::NotGatherable`]). Or a Supply Delivery Station
-    /// (`factions/syndicate/units/agent.md > Unit Commands`: Gather — right-click Space Crystals patch or Supply
-    /// Delivery Station), which only the workers that gather Supplies take (`Sim::gatherers_among`).
+    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`: right-click Space
+    /// Crystal patch: a patch the player sees or remembers, Gather among the targeted commands): `player` knows of
+    /// patch `id` ([`Sim::check_target_known`]), and takes it to be a Space Crystals patch with no mining structure on
+    /// it (a plate-covered patch is out), as it knows it: a remembered one by its record ([`Reject::NotGatherable`]).
+    /// Or a Supply Delivery Station (`factions/syndicate/units/agent.md > Unit Commands`), which only the workers that
+    /// gather Supplies take (`Sim::gatherers_among`).
     pub(in crate::sim) fn check_gather_target(&self, player: PlayerId, id: ObjectId) -> Result<(), Reject> {
         self.check_target_known(player, id)?;
         if !self
@@ -165,11 +164,10 @@ impl Sim {
     }
 
     /// The order unit `unit` gets as it leaves its producer, whose rally point is `rally`
-    /// (`systems/controls/interface.md > What a rally point makes a new unit do`): its own default right-click
-    /// command resolved against the rally target, as the unit's owner knows the target ([`Sim::default_order`]). A
-    /// rally on an object its owner knows nothing of any more (a unit gone out of its sight since the end of the last
-    /// tick, before the rally turned into a ground rally) is one on the ground where the rally
-    /// shows.
+    /// (`systems/controls/interface.md > What a rally point makes a new unit do`): its default order on the rally
+    /// target, as the unit's owner knows the target ([`Sim::default_order`]). A rally on an object its owner knows
+    /// nothing of any more (a unit gone out of its sight since the end of the last tick, before the rally turned into a
+    /// ground rally) is one on the ground where the rally shows.
     pub(in crate::sim) fn rally_order(&self, unit: ObjectId, rally: Rally) -> Option<OrderKind> {
         self.rally_order_of(self.objects.get(&unit)?, rally)
     }
@@ -196,8 +194,7 @@ impl Sim {
         Some(Rally::Object { id, at })
     }
 
-    /// The gate's rule for an object target (a remembered object can be targeted by right-click and by every targeted
-    /// command: Attack, Gather, Move to object, rally points): `player` sees object
+    /// The gate's rule for an object target (a remembered object is targetable like a seen one): `player` sees object
     /// `id` or remembers it ([`Sim::target_view`]). An object the player knows nothing of is
     /// [`Reject::UnknownObject`] if there is no such object and [`Reject::NotVisible`] if there is, as before the
     /// answer.

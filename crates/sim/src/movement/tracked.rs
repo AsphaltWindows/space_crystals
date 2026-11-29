@@ -3,9 +3,9 @@
 //! (`Mover::momentum`) and replaces only the part of a unit's tick: path following, lane seeking, the rules after the
 //! sweep, yielding and stuck detection are shared with every model (`super::follow`).
 //!
-//! **The tread law** (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): forward speed is the average of
-//! the treads', turning comes from their difference, and each tread's top speed is MaxSpeed. Stopped, it spins at
-//! **SpinRate = 2 × MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at most **SpinRate × (1 − |v| ÷ MaxSpeed)**
+//! **The tread law** (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): forward speed is the treads'
+//! average and turning their difference, each tread topping out at MaxSpeed. Stopped, it spins at **SpinRate = 2 ×
+//! MaxSpeed ÷ TrackWidth** a tick; at speed `v` it turns at most **SpinRate × (1 − |v| ÷ MaxSpeed)**
 //! ([`Tracked::rate`]), on a tightest radius of `(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|)`, which is `|v|` over that
 //! rate; at MaxSpeed it can't turn at all. Backing up it turns by the same law with `|v|`. Turning costs no speed by
 //! itself. `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls Stationary and

@@ -81,7 +81,7 @@ pub fn check_reserving(
             if !preset.is_some_and(|preset| preset.drillable) {
                 found[i] |= TileProblem::NotDrillable.bit();
             }
-            // A Tunnel's Laser Turret is placed within that Tunnel's Tunnel Area like an expansion
+            // A Tunnel's Laser Turret goes in that Tunnel's area as an expansion does
             // (`factions/syndicate/structures/laser_turret.md > Construction`), and is a surface structure once it
             // rises (`factions/syndicate/structures/laser_turret.md > Pop-up turret`): it needs ground that is
             // Buildable, flat and Drillable, so that it can rise (`core/map.md > Elevation > Structures only on flat

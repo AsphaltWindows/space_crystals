@@ -16,9 +16,8 @@
 //!    (8 su per tick for the Drone, 4 on Rugged).
 //! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle, the blocked
 //!    part is dropped and the velocity is set to 0 (`systems/units.md > UnitCollision > Collision Response
-//!    (Un-sticking)`): all of it, not only the part into the obstacle. A unit pressed against an obstacle restarts from
-//!    0 every frame, so it moves at single-frame-acceleration speed, and gradually scrapes around the obstacle until
-//!    it is free, then accelerates normally. A unit it passes through is no obstacle.
+//!    (Un-sticking)`): all of it, not only the part into the obstacle. So a unit pressed against an obstacle creeps
+//!    along it at one tick's acceleration. A unit it passes through is no obstacle.
 //!
 //! **What the unit wants** is the step a unit without momentum would take ([`Drag::drive`]): the shared rules
 //! turn the way to the steering waypoint into a step of the **approach speed** (lane steps, slides, steps around

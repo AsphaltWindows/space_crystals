@@ -65,10 +65,9 @@ fn the_shadebringer_is_the_one_type_with_tanks() {
     );
 }
 
-/// Infantry and non-hover vehicles that step into sludge are slowed, Mechs and Drill Units on the surface
-/// too, and hover units and air units are not: by base and domain, of the kinds there are on their bases' Domains. A
-/// Drill Unit's base is underground, where it is unaffected: the burrowed Subterranean Transport's; above ground, by
-/// its type's own Domain, the Transport is slowed.
+/// The sludge slows by base and domain: infantry, non-hover vehicles, Mechs and surfaced Drill Units, not hover or air
+/// units. A Drill Unit's base is underground, where it is unaffected: the burrowed Subterranean Transport's; above
+/// ground, by its type's own Domain, the Transport is slowed.
 #[test]
 fn sludge_slows_the_ground_units_but_hover_units_and_aircraft() {
     let slowed = |base: UnitBase| {
@@ -249,8 +248,7 @@ fn each_toggle_switches_its_own_tank() {
     assert_eq!(Ability::Mirage.toggle(), None);
 }
 
-/// Entering the Tunnel Network switches both toggles off: both go off and their trails end, each tank keeping its
-/// charge.
+/// Entering the network ends both trails, each tank keeping its charge.
 #[test]
 fn entering_the_network_switches_both_toggles_off() {
     let on = |used| Tank {

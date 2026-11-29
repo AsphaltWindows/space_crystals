@@ -9,15 +9,14 @@
 //!   may put a plate anywhere) has no extractor and mines nothing, not even the residual rate, and so does a plate
 //!   whose patch a debug command removed (the removal path drops the link, `Sim::remove_objects`) and a plate
 //!   without an owner, which has no bank to pay.
-//! - **Cycles** (`factions/gdo/economy.md > Paid in lumps`): a plate pays its whole load at once at the end of each
-//!   48-frame cycle. The cycle advances by the owner's power ratio each tick (`factions/gdo/economy.md >
-//!   PowerPenalty`; the ratio in [`crate::economy::RATIO_ONE`]s), the remainder carried over into the next cycle, so
-//!   the lumps come less often at negative power and stay the same size. A new plate first pays 48 frames after it is
-//!   placed: like every system, mining starts in the tick after the one that made the pair
-//!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`), so a plate placed in tick `t` first pays in
-//!   tick `t + 48`.
+//! - **Cycles** (`factions/gdo/economy.md > Paid in lumps`): a plate pays its load in one lump per 48-frame cycle. The
+//!   cycle advances by the owner's power ratio each tick (`factions/gdo/economy.md > PowerPenalty`; the ratio in
+//!   [`crate::economy::RATIO_ONE`]s), the remainder carried over into the next cycle, so the lumps come less often at
+//!   negative power and stay the same size. A new plate first pays 48 frames after it is placed: like every system,
+//!   mining starts in the tick after the one that made the pair (`docs/architecture/tick-pipeline.md > Tick pipeline >
+//!   Spawn tick`), so a plate placed in tick `t` first pays in tick `t + 48`.
 //! - **Loads**: 10 while the patch holds 10, then what is left (`factions/gdo/economy.md > Last
-//!   partial load`: 5 of a 1505 patch), then the residual 1 forever: the patch stays under its plate with 0 left
+//!   partial load`: 5 of a 1505 patch), then the residual 1 forever: the patch stays empty
 //!   (`factions/gdo/economy.md > Depleted patch under a plate`, GDO's exception to `core/map.md > SpaceCrystalsPatch`),
 //!   which `SimEvent::PatchDepleted` announces.
 //! - **On destruction** (`factions/gdo/economy.md > On destruction`): the patch of a plate that leaves the game is

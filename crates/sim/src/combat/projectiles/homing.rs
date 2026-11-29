@@ -20,7 +20,7 @@
 //!   Placeholder (not in the design): the missile flies on to where its target last stood and lands there, hitting
 //!   nothing, as a FullyConnected shot at a target destroyed before it lands hits nothing (`systems/combat.md >
 //!   FullyConnected > Hit timing and overkill`). The Rocketman's locked missile, area damage, bursts there all the
-//!   same, in the domain of what it was fired at, fixed as it left: harmlessly, or on whatever of that domain is there.
+//!   same, in the target's domain, fixed as it left: harmlessly, or on whatever of that domain is there.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};

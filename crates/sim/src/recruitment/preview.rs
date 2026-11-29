@@ -1,6 +1,6 @@
 //! The placement preview of a Recruitment Hall. A pure function of the Halls it is given ([`Preview::of`]), by the
-//! game's rule of claiming (`super::winners`), so that the two can't drift apart. Display only: a Hall claims nothing
-//! until it is complete, and the game's claims are [`super::Claims`]'s.
+//! game's rule of claiming (`super::winners`), so that the two can't drift apart. Display only: the game's claims are
+//! [`super::Claims`]'s.
 //!
 //! - **The claimants** ([`Claimant`]), in the order they claim ([`Rank`]): the completed Halls first, as they claim now
 //!   (`factions/cults/structures/recruitment_hall.md > TileClaiming`: completed first, a tie to the nearer centre, then

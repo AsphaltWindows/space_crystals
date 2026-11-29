@@ -6,8 +6,7 @@
 //! the gap between them. A unit's shape is its Silhouette (`systems/units.md > Unit > Silhouette`), a structure's
 //! or map resource's its footprint.
 //!
-//! **Oriented Silhouettes** (`systems/units.md > UnitCollision > Silhouette Rotation`: a unit's Silhouette rotates
-//! with its facing; collision, crushing, range measurement and proximity all use the rotated shape). A Silhouette that
+//! **Oriented Silhouettes** (`systems/units.md > UnitCollision > Silhouette Rotation`). A Silhouette that
 //! isn't square (`ObjectDef::silhouette_turns`: the Cults' vehicles) turns with its unit's facing: its length (`w`)
 //! lies along the facing, its width (`h`) across it, so facing east it is wide and flat. A square one stays an
 //! axis-aligned rectangle: turned, it would differ by at most a few space units, while every golden and every

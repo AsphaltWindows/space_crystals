@@ -2,22 +2,17 @@
 //! Subterranean Transport first (`factions/syndicate/units/subterranean_transport.md`). A type has it by its def
 //! (`UnitDef::carries`, [`CarrierDef`]): its places, and the bases it takes with the places a unit of each takes.
 //!
-//! - **Aboard** (`crate::network`): a passenger is held off the map at `network::Place::Carrier`,
-//!   as a unit inside a building is: no object of the map, with its id, its HP and its load, its orders cleared. It
-//!   goes wherever its carrier goes, on the map or into its owner's Tunnel Network
-//!   (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`), and nothing else
-//!   lets it out: they only come out when the transport unloads (on the
-//!   surface), and can't be ejected from a Tunnel on their own (`Sim::network` leaves them out, so the EjectMenu lists
-//!   the carrier alone). They always keep counting against the Tunnel Space cap, aboard or not, inside the network
-//!   or on the surface, as every held unit does (`Sim::army_cap`).
-//! - **Not in the network themselves** (`factions/syndicate/units/subterranean_transport.md`): only the Transport
-//!   regenerates and takes a Null Chamber turn; its passengers don't regenerate and come out unbuffed when it
-//!   unloads: a passenger regenerates nothing (`Held::regenerate`) and takes no Null Chamber turn
-//!   (`network::services`, which serves the network's units), while its carrier, in the network, does both.
-//! - **Loading** ([`loads`]; `factions/syndicate/units/subterranean_transport.md > Above-ground mode`): in this mode
-//!   infantry can be loaded into it, and it can unload them: a carrier takes units in, and lets them out,
-//!   while it is a ground object (`combat::object_domain`): the Transport's above-ground type, a Ground unit by its own
-//!   Domain (`UnitDef::domain`), not its burrowed one.
+//! - **Aboard** (`crate::network`): a passenger is held off the map at `network::Place::Carrier`, as a unit inside a
+//!   building is: no object of the map, with its id, its HP and its load, its orders cleared. It goes wherever its
+//!   carrier goes, on the map or into its owner's Tunnel Network (`factions/syndicate/units/subterranean_transport.md >
+//!   Entering the Tunnel Network loaded`), and nothing else lets it out (`Sim::network` leaves passengers out, so the
+//!   EjectMenu lists the carrier alone). They count toward the cap like any held unit (`Sim::army_cap`).
+//! - **Not in the network themselves** (`factions/syndicate/units/subterranean_transport.md`): a passenger regenerates
+//!   nothing (`Held::regenerate`) and takes no Null Chamber turn (`network::services`, which serves the network's
+//!   units), while its carrier, in the network, does both.
+//! - **Loading** ([`loads`]; `factions/syndicate/units/subterranean_transport.md > Above-ground mode`): a carrier takes
+//!   units in, and lets them out, while it is a ground object (`combat::object_domain`): the Transport's above-ground
+//!   type, a Ground unit by its own Domain (`UnitDef::domain`), not its burrowed one.
 //! - **Boarding** ([`admits`]; `factions/syndicate/units/subterranean_transport.md > Placeholder stats`): the Enter
 //!   order on a carrier, with infantry selected; it must be above ground
 //!   (`orders::enter`), by the one rule of every way in (`network::admits`). Its owner's units of a base it takes
@@ -37,8 +32,7 @@
 //!   (`Sim::check_unit_fits`: clear of blocked tiles, of footprints and of the units of its layer, those that came out
 //!   before it included), so none overlaps another. Idle, as an evacuated unit is
 //!   (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`), with a
-//!   `SimEvent::Unloaded` (`systems/mechanics/carrying.md > Unloading`): on the move, it stops first; passengers come
-//!   out on the nearest free spots around the carrier; with no free spot a passenger stays aboard: the rings
+//!   `SimEvent::Unloaded` (`systems/mechanics/carrying.md > Unloading`). The rings are
 //!   `Holding::unload_gap_su` apart, `Holding::unload_rings` of them, the
 //!   nearest first, and a passenger for whom none of them has a spot stays aboard, for the next Unload All.
 //! - **Death** (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`): if it is
@@ -161,7 +155,7 @@ pub fn lands(def: &CarrierDef) -> bool {
 }
 
 /// Whether a carrier whose hold is `def` takes the Load input (`OrderKind::Load`; `systems/mechanics/carrying.md >
-/// Loading`): only where the archetype or carrier gives it.
+/// Loading`).
 pub fn loads_by_order(def: &CarrierDef) -> bool {
     matches!(def.archetype, CarrierArchetype::Landing { load: true })
 }

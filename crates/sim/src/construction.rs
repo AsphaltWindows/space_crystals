@@ -138,22 +138,20 @@ pub enum ConstructionCommand {
     /// `X: Cancel Ready Building` (the Extraction Facility's `X: Cancel Ready Plate`): refunds 75% of the cost (rounded
     /// down), clears ReadyToPlace.
     CancelReady,
-    /// `AwaitingPlacement > Left-click`: places the building at the ghost's position and rotation, clears
-    /// ReadyToPlace: the ready building, with the top-left tile of its footprint at `origin`, turned by
-    /// `orientation` (`core/entities.md > Structure Type`; optional in files, unturned by default). Only where the
-    /// placement check allows it when the command applies; one constructor places one building.
+    /// `AwaitingPlacement > Left-click`: places the ready building, with the top-left tile of its footprint at
+    /// `origin`, turned by `orientation` (`core/entities.md > Structure Type`; optional in files, unturned by default).
+    /// Only where the placement check allows it when the command applies; one constructor places one building.
     Place {
         origin: TilePos,
         #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
         orientation: BuildingOrientation,
     },
-    /// `factions/colonists/economy.md > Warp In > Warp In Command` (`crate::transform`): left-click
-    /// confirms the footprint and begins the transformation; the Beacon is consumed and begins transforming in place
-    /// into the selected building: a `kind` from the Beacon's Constructs List, turned by `orientation` (optional in
-    /// files, unturned by default). No position: the footprint follows from the Beacon and the orientation
-    /// (`crate::transform::warp_in_footprint`). One Beacon, not transforming, while the bank
-    /// covers the cost, which it pays at once, and where the placement check allows the Warp In when the command
-    /// applies (`crate::placement::Method::WarpIn`: every tile Visible, every tile but the Beacon's own clear).
+    /// `factions/colonists/economy.md > Warp In > Warp In Command` (`crate::transform`): the Beacon transforms in place
+    /// into a `kind` from the Beacon's Constructs List, turned by `orientation` (optional in files, unturned by
+    /// default). No position: the footprint follows from the Beacon and the orientation
+    /// (`crate::transform::warp_in_footprint`). One Beacon, not transforming, while the bank covers the cost, which it
+    /// pays at once, and where the placement check allows the Warp In when the command applies
+    /// (`crate::placement::Method::WarpIn`: every tile Visible, every tile but the Beacon's own clear).
     WarpIn {
         kind: ObjectKind,
         #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]

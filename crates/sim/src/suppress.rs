@@ -1,34 +1,30 @@
-//! Suppress, the Prayer-mobile's screech — `factions/cults/units/prayer_mobile.md > Abilities`: a screech in an arc in
-//! front of it, whose affected units temporarily can't attack;
-//! `factions/cults/units/prayer_mobile.md > Placeholder stats`: an arc of 90° total in front of the vehicle's
-//! current facing, 5 grid units long; units whose centre is inside can't attack for 4 s. The driver aims it by
-//! pointing the vehicle. Its numbers are its def's (`defs::cults::units::prayer_mobile::SUPPRESS`).
+//! Suppress, the Prayer-mobile's screech — `factions/cults/units/prayer_mobile.md > Abilities`: its screech;
+//! `factions/cults/units/prayer_mobile.md > Placeholder stats`. Its numbers are its def's
+//! (`defs::cults::units::prayer_mobile::SUPPRESS`).
 //!
 //! - **The status**: `suppressed until tick T`, a buff (`Object::buffs`, `crate::buffs`: at most one, until its tick,
 //!   hashed and saved only while a unit has one), which the cast (`Command::Cast`, in the commands phase) gives every
-//!   unit whose centre is in its arc ([`in_arc`]): it affects every unit in the arc, enemies and own alike, air units
-//!   included, and not buildings. It lasts 64 ticks, the cast's own included, and the
-//!   Buffs step ends it after its last (`docs/architecture/tick-pipeline.md > Tick pipeline`). A unit already
-//!   suppressed has it restarted by a recast: **Placeholder (not in the design)**, as Inspire's recast restarts the
-//!   duration. The vehicle isn't in its own arc, and has no weapon anyway.
+//!   unit whose centre is in its arc ([`in_arc`]): it affects units only, own and enemy, air included. It lasts 64
+//!   ticks, the cast's own included, and the Buffs step ends it after its last (`docs/architecture/tick-pipeline.md >
+//!   Tick pipeline`). A unit already suppressed has it restarted by a recast: **Placeholder (not in the design)**, as
+//!   Inspire's recast restarts the duration. The vehicle isn't in its own arc, and has no weapon anyway.
 //! - **The arc** ([`in_arc`]): from the vehicle's centre along its facing, as the last tick left them, 45° to each
 //!   side, bounds included, out to 5 grid units from its centre, the edge included: **Placeholder (not in the design:
 //!   the bounds)**, as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). A unit is in it by
 //!   its centre, air units by where they count as being (`Object::pos`).
-//! - **What it stops** (weapon attacks and abilities that use a weapon): a unit that holds fire ([`holds_fire`]) starts
-//!   no attack sequence (`combat::phases::run`), on the map or firing from inside a building (`combat::occupants`: one
-//!   suppressed outside that goes in stays so there), so it fires nothing, shot, projectile or strike. A Rocketman's
-//!   Target Lock can be maintained, but no missile can be fired while suppressed: its lock goes on counting, and holds
-//!   or breaks as it would (`combat::target_lock`); locked, it engages its target, and its first missile's sequence
-//!   starts once the status is over. It keeps the target its behaviour engages, its orders and its auto-targeting: it
-//!   stands in range, or goes on chasing, and attacks once the status is over (the behaviours don't read the status:
-//!   the attack waits, as a raised pop-up's would).
+//! - **What it stops**: a unit that holds fire ([`holds_fire`]) starts no attack sequence (`combat::phases::run`), on
+//!   the map or firing from inside a building (`combat::occupants`: one suppressed outside that goes in stays so
+//!   there), so it fires nothing, shot, projectile or strike. A Rocketman's Target Lock is kept, but fires nothing: its
+//!   lock goes on counting, and holds or breaks as it would (`combat::target_lock`); locked, it engages its target, and
+//!   its first missile's sequence starts once the status is over. It keeps the target its behaviour engages, its orders
+//!   and its auto-targeting: it stands in range, or goes on chasing, and attacks once the status is over (the
+//!   behaviours don't read the status: the attack waits, as a raised pop-up's would).
 //! - **An attack under way** as it is suppressed: **Placeholder (not in the design: an Aiming cancelled or paused, and
 //!   a Firing that has begun)**: an aim is cancelled, as a new command cancels one (`systems/combat.md > Aiming`), and
 //!   a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not
 //!   interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. A
 //!   pop-up turret that retracts does the same (`crate::popup`). The sequence's next aim waits for the status's end.
-//! - **What it doesn't stop**: other abilities (e.g. a Disciple's Shroud) are unaffected: the unit moves, takes and
+//! - **What it doesn't stop**: other abilities go on: the unit moves, takes and
 //!   carries out its orders, channels Shroud, raises or lowers a Riot Shield, converts, casts, and builds, gathers and
 //!   repairs. Its weapon's numbers are as they were.
 

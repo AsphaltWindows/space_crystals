@@ -1,11 +1,10 @@
 //! GliderMovement — `systems/units.md > GliderMovement`
 //!
 //! A Glider's tick ([`Glider::fly`]) takes the place of a unit's tick along its path. It collides with nothing
-//! (`systems/units.md > Air Collision`: they ignore terrain and do not collide with ground units or structures; its
-//! soft separation from other air units comes after every unit has moved, `super::air`), it flies straight at what it
-//! heads for (its path is the straight line, `paths::serve`), and it never stands, waits, yields or is held by its
-//! attack: its base is free while its turret fires (`combat::base_is_free`), and one without a turret couldn't stop
-//! either.
+//! (`systems/units.md > Air Collision`; its soft separation from other air units comes after every unit has moved,
+//! `super::air`), it flies straight at what it heads for (its path is the straight line, `paths::serve`), and it never
+//! stands, waits, yields or is held by its attack: its base is free while its turret fires (`combat::base_is_free`),
+//! and one without a turret couldn't stop either.
 //!
 //! - **Its speed** is the length of its momentum (`Mover::momentum`), which it carries from tick to tick as a
 //!   DragMovement unit does, along its facing. It stays between IdleSpeed and MaxSpeed and changes by at most its
@@ -34,8 +33,7 @@
 //! - **A strafing run** (`Mover::strafe`, [`Pass`]): it flies at its goal at MaxSpeed and never arrives. Once the goal
 //!   is behind it (more than 90° off its heading) it has passed it, and holds its course until the goal's centre is
 //!   farther than the run's range from its Silhouette's edge; then it turns back toward the goal at MaxSpeed, its
-//!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again. The loop is the same
-//!   size whatever the target. Only this check measures to the centre: its fire, and every other range check, measure
+//!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again.  Only this check measures to the centre: its fire, and every other range check, measure
 //!   edge to edge (`systems/combat.md > Range Measurement`). A run begins as a turn toward the goal, wherever the goal
 //!   is.
 //! - **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from

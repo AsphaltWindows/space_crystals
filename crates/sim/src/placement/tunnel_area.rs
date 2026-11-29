@@ -1,7 +1,7 @@
 //! The placement rules of the Tunnel Area, on the geometry of `crate::tunnel::area`:
 //!
 //! - **The area rule** ([`area_rule`]; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule >
-//!   Drillable area`): a Tunnel can only be placed if every cell of its Tunnel Area is on the map and Drillable. It is
+//!   Drillable area`): every cell of a Tunnel's area must be on the map and Drillable. It is
 //!   checked for every kind with a tier table, at the base tier's radius (a Tunnel is placed at Tier 1), in every
 //!   [`Mode`], so that the Starting Layouts, the editor and the Agent's ghost and arrival check to come share it.
 //!   [`Mode::Layout`], [`Mode::Arrival`] and [`Mode::Command`] judge by the truth; [`Mode::Known`] counts an

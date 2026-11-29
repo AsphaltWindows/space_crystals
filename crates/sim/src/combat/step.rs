@@ -236,14 +236,13 @@ pub(crate) fn step(
         dead.push(id);
     }
     dead.sort_unstable();
-    // (`core/vision.md > Attacks from outside vision`): a blast reveals its attacker as a shot
-    // does, here, when its damage lands, not at the throw; only to the owners of the objects it damaged (every hit
-    // takes something, its minimum at least, so a blast that hits nothing, a dodged grenade, reveals nobody); and only
-    // if the attacker is still alive: one that died during the flight is out of the game. One killed in this tick, by
-    // its own blast too, leaves with the tick's dead, unseen. A unit firing from inside a building reveals the building
-    // (`occupants::building_of`). (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals): the
-    // hits a cloud absorbed (`damage::absorb`) reveal as the tick's own do, and a release's (`hits[own..]`,
-    // `damage::release`) none.
+    // (`core/vision.md > Attacks from outside vision`): a blast reveals its attacker as a shot does, here, when its
+    // damage lands, not at the throw; to the owners of the objects it damaged (every hit takes something, so a dodged
+    // blast reveals nobody); and only if the attacker is still alive: one that died during the flight is out of the
+    // game. One killed in this tick, by its own blast too, leaves with the tick's dead, unseen. A unit firing from
+    // inside a building reveals the building (`occupants::building_of`). (`factions/cults/units/disciple.md > Spells >
+    // Shroud`, Reveals): the hits a cloud absorbed (`damage::absorb`) reveal as the tick's own do, and a release's
+    // (`hits[own..]`, `damage::release`) none.
     for hit in hits[..own].iter().chain(&absorbed) {
         let victim = objects.get(&hit.target).and_then(|o| o.owner);
         let attacker = (objects.get(&hit.attacker)).or_else(|| occupants::building_of(objects, held, hit.attacker));

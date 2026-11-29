@@ -1,16 +1,12 @@
 //! Parking round a taken rally point: `core/entities.md > Entrance and exit > Exit Doorway` point 7: a newly released
-//! vehicle whose rally point is already taken by parked vehicles
-//! **parks at the nearest free spot around the point** (the free spot nearest the point where it fits), not in a line
-//! behind the last one back toward the door. Applies to the rally move of a newly released vehicle, at any rally
-//! distance (the default or one the player set). Infantry yield and are unaffected.
+//! vehicle parks at the nearest free spot by a taken rally point, at any rally distance.
 //!
 //! - **Which move** ([`Sim::park`]): the rally move of a wheeled or tracked vehicle that a building releases through
 //!   the doorway of an exit side (`production::ExitDoor::Side`), newly made, when its rally point gives it a Move to a
 //!   point (`Sim::rally_order`): today the Factory's Raptor and Twister (`Sim::release_unit`) and the Chop Shop's
 //!   Seeker and Hand of Heaven, which its pool trains out of the Recruits it holds (`Sim::let_out`, [`Sim::park_out_of`]).
 //!   Not infantry, which yields; not a unit ejected or released unchanged; not a unit out of a portal's energy doorway,
-//!   nor one released into a Tunnel Network or onto a runway (Aircraft and units released underground (e.g.
-//!   Syndicate Tunnels) are not covered by this rule).
+//!   nor one released into a Tunnel Network or onto a runway .
 //! - **Its end**: the move stays the Move to the rally point that every released unit gets, its own destination
 //!   (`orders::Order::slot`, as the magic box gives each unit of a group its own) the spot it parks on. It travels
 //!   and arrives as any Move does (`systems/controls/command_behaviors.md > MovingToLocation`), and a player's Move,
@@ -18,11 +14,11 @@
 //! - **Taken** ([`Parking::takes`]): within the vehicle's reach of the point, the half diagonal of its Silhouette (the
 //!   circle its box lies in whichever way it faces, since it comes to rest facing the way its drive there leaves it:
 //!   **placeholder reading**), stands a unit of its layer that doesn't yield, a wheeled or tracked vehicle of any owner
-//!   (`UnitBaseDef::yields`: idle wheeled and tracked vehicles don't step aside), or lies a spot
-//!   another of its owner's vehicles is driving to, the destination of its Move to a point, within the two reaches:
-//!   that vehicle's claim, so that two vehicles never head for one spot, whatever order sent the other there
-//!   (**placeholder (not in the design: two vehicles on their way to one spot)**, as a builder's claim on its spot,
-//!   `sim/spot_work.rs`). Own infantry, which steps aside for a vehicle (point 4), takes nothing.
+//!   (`UnitBaseDef::yields`), or lies a spot another of its owner's vehicles is driving to, the destination of its Move
+//!   to a point, within the two reaches: that vehicle's claim, so that two vehicles never head for one spot, whatever
+//!   order sent the other there (**placeholder (not in the design: two vehicles on their way to one spot)**, as a
+//!   builder's claim on its spot, `sim/spot_work.rs`). Own infantry, which steps aside for a vehicle (point 4), takes
+//!   nothing.
 //! - **Free**: a spot nothing takes, where the vehicle fits by the rule of every unit put on the map
 //!   (`Sim::check_unit_fits_facing`: on the map, its box clear of blocked tiles, of blocking footprints and of the
 //!   units of its layer), in four facings 45° apart, and off the lane out of the doorway it left by, the box it has

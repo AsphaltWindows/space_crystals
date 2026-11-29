@@ -7,32 +7,29 @@
 //! - **The gate** ([`Sim::check_expand`], `TunnelCommand::Expand`): the Tunnel is its player's and in operation
 //!   (`Sim::check_tunnel`), performs no operation (a Tunnel performs one operation at a time,
 //!   `factions/syndicate/tunnels.md > Construction and Upgrade Rules`), and builds the kind (`StructureDef::expansion`)
-//!   at its tier (its Tier Requirement is at or below this Tunnel's tier, `factions/syndicate/tunnel_menus.md >
+//!   at its tier (its Tier Requirement is met, `factions/syndicate/tunnel_menus.md >
 //!   ExpandMenu`); its TechPrerequisite holds (anywhere in the Tunnel Network, `Sim::check_requires`:
 //!   [`Reject::Requires`]), and the bank pays its cost. These are [`Sim::can_expand`], which the ExpandMenu greys its
 //!   entries by. Then the placement, by the truth (`Sim::expansion_truth`), reported to the player as a Place's is
 //!   (`SimEvent::PlacementRefused`), the Tunnel its constructor.
-//! - **The start** ([`Sim::start_expansion`]): the cost is paid when the ghost is placed, Tunnel Space is used once
-//!   construction has started, and today placing the ghost starts construction at once: the site
-//!   comes into the game as the command applies, its owner's, which Tunnel Space counts from then on
-//!   (`economy::army`, an underground structure in the Tunnel Area), at 10% of its MaxHP (the ConstructionHP Rule
-//!   applies to every expansion (starts at 10%, grows with progress)), its functions held back as a transforming
-//!   building's are (`sim/transform.rs`: a Hideout trains nothing yet). Hidden from the other players as any owned
-//!   underground structure (`vision::hidden_from`).
+//! - **The start** ([`Sim::start_expansion`]): the cost is paid when the ghost is placed, construction starts at once:
+//!   the site comes into the game as the command applies, its owner's, which Tunnel Space counts from then on
+//!   (`economy::army`, an underground structure in the Tunnel Area), at 10% of its MaxHP (the ConstructionHP Rule), its
+//!   functions held back as a transforming building's are (`sim/transform.rs`: a Hideout trains nothing yet). Hidden
+//!   from the other players as any owned underground structure (`vision::hidden_from`).
 //! - **The frames**: the sites' step (`sim/sites.rs`): one a tick from the next tick on, the HP following the maximum
 //!   (damage taken stays).
 //! - **Completion** ([`Sim::complete_expansion`]): its functions start, as a new object of its kind has them (a Hideout
 //!   trains Agents into the Tunnel Network), and the Tunnel's operation is over.
-//! - **Cancel** ([`Sim::cancel_expansion`]): while building, the expansion offers only **X Cancel Construction**,
-//!   refunding **75%** of its cost (rounded down). The Tunnel's X cancels whatever operation it is running
-//!   (`TunnelCommand::Cancel`, [`Sim::cancel_operation`]; `economy::Refund::Expansion`).
+//! - **Cancel** ([`Sim::cancel_expansion`]): the expansion offers only Cancel Construction, refunding part of its cost;
+//!   the Tunnel's own cancel ends its operation (`TunnelCommand::Cancel`, [`Sim::cancel_operation`];
+//!   `economy::Refund::Expansion`).
 //! - **Its site gone** any other way (destroyed, a debug removal): the Tunnel's operation ends with it (the removal
-//!   path's reference cleanup, `sim/removal.rs`), with no refund. **Its Tunnel destroyed mid-build**: the
-//!   unfinished expansion is destroyed with no refund, in the same removal (`sim/tunnels.rs`).
+//!   path's reference cleanup, `sim/removal.rs`), with no refund. **Its Tunnel destroyed mid-build**: the expansion
+//!   goes with it, unrefunded, in the same removal (`sim/tunnels.rs`).
 //! - **Eject** goes on meanwhile: it isn't an operation.
-//! - **Regeneration** ([`Sim::regenerate_expansions`]): expansions aren't repaired, they regenerate: a completed
-//!   expansion **regenerates HP gradually** while it is part of a Tunnel system (its Tunnel is alive). Placeholder rate
-//!   (designer): **1% of MaxHP per second**, always on, **including during combat**
+//! - **Regeneration** ([`Sim::regenerate_expansions`]): expansions aren't repaired, they regenerate while their Tunnel
+//!   is alive, in combat too. Placeholder rate (designer): 1% of MaxHP a second
 //!   (`factions/syndicate/structures/README.md > Tunnel Expansions`).
 
 use super::Sim;
@@ -162,8 +159,8 @@ impl Sim {
             o.hp = o.max_hp();
             hold_back(o);
             // A turret's site is lowered from its first frame, as every turret is (`Sim::new_object`): the site is
-            // hidden like an expansion under construction (`factions/syndicate/structures/laser_turret.md >
-            // Construction`), and it completes lowered (`popup`).
+            // hidden as an expansion site is (`factions/syndicate/structures/laser_turret.md > Construction`), and it
+            // completes lowered (`popup`).
             debug_assert!(popup::def_of(kind).is_none() || o.popup == Some(PopUp::LOWERED));
         }
         if let Some(state) = self.objects.get_mut(&tunnel).and_then(|o| o.tunnel.as_mut()) {

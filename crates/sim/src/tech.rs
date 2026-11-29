@@ -3,29 +3,25 @@
 //! constructor's list one of its own (`Recipe::requires`: a unit's Unit Prerequisite, a "Requires" clause): structure
 //! types its player must own, each at least once.
 //!
-//! - **What counts** ([`counts`]; `core/tech_and_research.md > Tech Prerequisites > Counting Rule`): a structure only
-//!   counts toward a TechPrerequisite once it is fully constructed and present on the map: an object of the
-//!   player's that is in operation (`Object::is_operational`): not a site (a Syndicate expansion must have finished
-//!   construction, a worker's building alike), nor transforming (a Colonists building: the Warp In transformation
-//!   must have completed). A GDO building ready in its constructor's slot is no object yet, and doesn't count. A
-//!   neutral expansion is no one's, so it counts for no player. For the Syndicate, any fully constructed structure of
-//!   its own anywhere in the Tunnel Network satisfies it (`factions/syndicate/structures/README.md > Tunnel
-//!   Expansions > Expansion Requirements`), whichever Tunnel built it.
-//! - **When** (`core/tech_and_research.md > Tech Prerequisites > Check Timing`): checked only at the moment
-//!   construction is started (queued at the constructor, Warp In begun, expansion construction begun, etc.), and a
-//!   unit's only when the unit is queued (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): by
-//!   the command gate ([`Sim::check_requires`]), for a Train (`sim/producers.rs`), a constructor's Construct
-//!   (`sim/construction.rs`), a Warp In (`sim/transform.rs`), an Expand (`Sim::can_expand`) and a worker's Build
-//!   (`sim/builds.rs`, as the order is given and paid). A refusal names the first type missing, [`Reject::Requires`],
-//!   which the panel greys the entry with: options whose TechPrerequisite is not met are unavailable in the build
-//!   menu.
+//! - **What counts** ([`counts`]; `core/tech_and_research.md > Tech Prerequisites > Counting Rule`): a structure counts
+//!   toward a TechPrerequisite once it is: an object of the player's that is in operation (`Object::is_operational`):
+//!   not a site (a Syndicate expansion must have finished construction, a worker's building alike), nor transforming (a
+//!   Colonists building). A GDO building ready in its constructor's slot is no object yet, and doesn't count. A neutral
+//!   expansion is no one's, so it counts for no player. For the Syndicate, any fully constructed structure of its own
+//!   anywhere in the Tunnel Network satisfies it (`factions/syndicate/structures/README.md > Tunnel Expansions >
+//!   Expansion Requirements`), whichever Tunnel built it.
+//! - **When** (`core/tech_and_research.md > Tech Prerequisites > Check Timing`): checked when construction starts
+//!   (queued at the constructor, Warp In begun, expansion begun), and a unit's when it is queued
+//!   (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): by the command gate
+//!   ([`Sim::check_requires`]), for a Train (`sim/producers.rs`), a constructor's Construct (`sim/construction.rs`), a
+//!   Warp In (`sim/transform.rs`), an Expand (`Sim::can_expand`) and a worker's Build (`sim/builds.rs`, as the order is
+//!   given and paid). A refusal names the first type missing, [`Reject::Requires`], which the panel greys the entry
+//!   with.
 //! - **Losing one** (`core/tech_and_research.md > Tech Prerequisites > Losing a Prerequisite`,
-//!   `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`): losing a prerequisite never cancels
-//!   or disables anything already started or finished. Nothing checks again, so units already queued or in
-//!   production continue and complete normally, constructions already started continue, and already-completed
-//!   structures that required it keep functioning normally, counting for the types that require them as before
-//!   ([`counts`] looks at no prerequisite of their own); only new ones are refused. An order given and paid whose work
-//!   hasn't started, a builder on its way to its site or a Build queued behind another order, goes on as started.
+//!   `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`): nothing checks again, so only new
+//!   orders are refused: what is queued, started or done goes on, and a completed structure counts for the types that
+//!   require it as before ([`counts`] looks at no prerequisite of its own); An order given and paid whose work hasn't
+//!   started, a builder on its way to its site or a Build queued behind another order, goes on as started.
 //!   `tech/tests/losing.rs` is the table of these cases, every faction's.
 
 use crate::defs::{ObjectKind, Recipe};

@@ -1,16 +1,14 @@
-//! Unit stocks — `factions/gdo/units/drone_operator.md > Drone Stock`: the Drone Operator starts with 1 drone when
-//! trained and holds a maximum of 1; Build Drone is one of its abilities: once its drone has been used, it
-//! purchases/builds a replacement. A unit whose type has a stock (`UnitDef::stock`) holds a
-//! [`Stock`]: how many items it has, and the purchase under way.
+//! Unit stocks — `factions/gdo/units/drone_operator.md > Drone Stock`: the Drone Operator's stock and its Build Drone
+//! purchase. A unit whose type has a stock (`UnitDef::stock`) holds a [`Stock`]: how many items it has, and the
+//! purchase under way.
 //!
 //! - **The start**: its type's `start` items as it comes into the game ([`fresh`], `Sim::new_object`).
 //! - **Buying** (`Ability::Buy`, the operator's F; `sim/drones.rs`): its type's price in Space Crystals is paid at the
-//!   press, through the bank's checked spend, and the purchase takes its type's frames, one in each
-//!   economy phase from that of the press on, at full speed whatever the Power: units draw none ([`step`]). Then
-//!   the stock holds one more. It keeps the unit's orders, as a Riot Shield or a Convert does. Refused while the stock
-//!   is full, while a purchase runs, and while the unit's drone is out: Build Drone can start only once the operator's
-//!   drone has ended (detonated, fallen or lost with the leash, battery) ([`refusal`]). So the stock never passes its
-//!   type's max.
+//!   press, through the bank's checked spend, and the purchase takes its type's frames, one in each economy phase from
+//!   that of the press on, at full speed whatever the Power: units draw none ([`step`]). Then the stock holds one more.
+//!   It keeps the unit's orders, as a Riot Shield or a Convert does. Refused while the stock is full, while a purchase
+//!   runs, and while the unit's drone is out: Build Drone waits for the operator's drone to end ([`refusal`]). So the
+//!   stock never passes its type's max.
 //! - **Spending** is an order: the operator's Launch (`OrderKind::Launch`, `crate::tether`), and Lay Mine.
 //!
 //! No type of the design gains or loses a stock by a change of kind: `Sim::change_kind` keeps it.

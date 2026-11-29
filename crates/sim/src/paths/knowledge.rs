@@ -1,5 +1,4 @@
-//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge`: paths are
-//! planned only from what the unit's owner knows, so pathing never leaks hidden information.
+//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge`: pathing never leaks hidden information.
 //!
 //! What a player knows to stand in the way, besides the terrain ([`known_blockers`]):
 //!

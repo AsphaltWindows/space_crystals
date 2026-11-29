@@ -1,7 +1,7 @@
 //! The seats of a [`Cults`] line (`testing::cults`'s module docs, 1 and 2): its groups, the room at its Storages, and
 //! the Storages it builds as they're needed.
 //!
-//! **Room** is the design's full efficiency at about 2 Recruits per tile of face length: a group that faces a
+//! **Room** is the design's full efficiency per tile of face length: a group that faces a
 //! Storage ([`Seats::facing`]) seats as many Recruits as the line deals it, two to a patch on the reference field, and
 //! its seats are room while its Storage stands. **When a Storage is needed** (not in the design; the literal
 //! reading of the economy check): whenever the player's Recruits outnumber the room at the

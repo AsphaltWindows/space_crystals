@@ -20,12 +20,12 @@ impl Sim {
     ///   knows it, else [`Reject::NotAStation`].
     /// - **Drop Off Supplies** and **Attach to Tower** (`factions/gdo/units/supply_chopper.md >
     ///   AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/supply_chopper.md >
-    ///   AwaitingTarget[AttachToTower] resolution`: Left-click own SupplyTower with no attached chopper): on a Supply
+    ///   AwaitingTarget[AttachToTower] resolution`): on a Supply
     ///   Tower of the player's in operation ([`supply_run::is_tower`]), else [`Reject::NotASupplyTower`], that has no
     ///   chopper attached but one of `units` ([`Reject::TowerTaken`]: the one attached is given the order, which
     ///   breaks its attachment, `Sim::apply_command`). A chopper with units aboard takes none of the three
     ///   ([`Reject::CarriesUnits`]). A Drop Off goes to the choppers that carry Supplies, else
-    ///   [`Reject::NothingToDeliver`] (Drop Off Supplies Only available if chopper is carrying supplies).
+    ///   [`Reject::NothingToDeliver`].
     pub(crate) fn check_supply_run(
         &self,
         player: PlayerId,
@@ -66,11 +66,10 @@ impl Sim {
     }
 
     /// The gate for a Schedule Deliveries of `towers` from `station` (`factions/gdo/economy.md > SupplyTower >
-    /// ObjectInterfaceState[SupplyTower]`: **S: Schedule Deliveries** Only available if tower has an attached
-    /// chopper"; `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`: "Left-click
-    /// SupplyDeliveryStation: sets ScheduledSDS to the clicked station): the player's Supply Towers in operation
-    /// among `towers` that have a chopper attached take it, the others ignore it ([`Reject::NoChopperAttached`] if
-    /// none is left), on a station the player knows, as it knows it ([`Reject::NotAStation`]).
+    /// ObjectInterfaceState[SupplyTower]`; `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries]
+    /// resolution`): the player's Supply Towers in operation among `towers` that have a chopper attached take it, the
+    /// others ignore it ([`Reject::NoChopperAttached`] if none is left), on a station the player knows, as it knows it
+    /// ([`Reject::NotAStation`]).
     pub(super) fn check_schedule(
         &self,
         player: PlayerId,

@@ -15,8 +15,7 @@
 //!   its target's spot and a landing there; the economy phase picks up, drops off and repairs (`economy::supply_run`).
 //! - **Landing and taking off** take the chopper's own times (`UnitDef::landing`, `LandingDef`) each
 //!   (`factions/gdo/units/supply_chopper.md > Unit Transport`), as an aircraft's do (`crate::landing`): an air target
-//!   while landing and taking off, a ground target while down. Any order but its own on the spot lifts it off
-//!   ([`take_off`]).
+//!   in flight and a ground target down. Any order but its own on the spot lifts it off ([`take_off`]).
 //! - **The schedule** (`Object::schedule`, `Sim::step_schedules`): a tower's Scheduled Supply Delivery Station
 //!   (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`).
 

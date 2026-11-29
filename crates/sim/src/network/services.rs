@@ -15,16 +15,15 @@
 //! - **Side by side**: each service has its queue and its turn of its own in [`Service`], so that a unit's turn at one
 //!   never waits for its turn at another. The EjectMenu still takes the unit inside longest, done or not. The Vault's
 //!   queue is a pass of its own ([`vaults`]), before the chamber's.
-//! - **The Vault** ([`vaults`]): it re-arms and recharges units anywhere in the Tunnel Network, 2 units at a time per
-//!   Vault, the others waiting their turn (`factions/syndicate/structures/vault.md > Placeholder stats`). While a
-//!   player owns a Vault in operation, the units in their network with a tank that isn't full (`patches::Tanks`) take
-//!   their turns in the chamber's order, by the tick each came in, ties by id: the first so many, the Vaults' slots
-//!   together ([`VaultDef::slots`]), each have every tank of theirs filled a tick's refill (`TankDef::refill`,
-//!   `patches::refill`), the others wait. A unit's tanks are its turn: it has no other state, its turn done once they
-//!   are full, and over when it leaves, however full. Nothing drains a held unit's tank (its toggles went off as it
-//!   came in), so the units waiting keep their order, the first come first served. **Placeholder (not in the design:
-//!   how a turn shares a slot)**: a slot serves a whole unit, both its tanks at once. A Specter's re-arming joins the
-//!   queue.
+//! - **The Vault** ([`vaults`]): it serves 2 units at a time per Vault, the others waiting
+//!   (`factions/syndicate/structures/vault.md > Placeholder stats`). While a player owns a Vault in operation, the
+//!   units in their network with a tank that isn't full (`patches::Tanks`) take their turns in the chamber's order, by
+//!   the tick each came in, ties by id: the first so many, the Vaults' slots together ([`VaultDef::slots`]), each have
+//!   every tank of theirs filled a tick's refill (`TankDef::refill`, `patches::refill`), the others wait. A unit's
+//!   tanks are its turn: it has no other state, its turn done once they are full, and over when it leaves, however
+//!   full. Nothing drains a held unit's tank (its toggles went off as it came in), so the units waiting keep their
+//!   order, the first come first served. **Placeholder (not in the design: how a turn shares a slot)**: a slot serves a
+//!   whole unit, both its tanks at once. A Specter's re-arming joins the queue.
 //! - **The buff** ([`leaves_buffed`], [`buff`]): a unit whose turn is done, out of Side A's exit path or a Tier 3
 //!   Tunnel's air exit door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it
 //!   comes out, whatever became of its owner's chambers since its turn was done, one it held already restarted. One out

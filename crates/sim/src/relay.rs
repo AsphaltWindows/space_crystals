@@ -23,8 +23,8 @@
 //!   `combat::step`). It takes no order but a Stop, which ends the relay, or another Relay ([`allows`],
 //!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
 //!   [`Reject::NoRelayTarget`]).
-//! - **Ranges** are measured centre to centre, and each relaying unit locks onto its nearest Prism that leads to the
-//!   target (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
+//! - **Ranges** are measured centre to centre, and each relaying unit takes the nearest Prism that leads to the target
+//!   (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
 //! - **Cost**: [`step`] passes once over the objects. The search runs only for the players with a relay.
 
 use crate::sim::capabilities as cap;
@@ -220,8 +220,7 @@ pub(crate) fn check(
 }
 
 /// The gate's Amplify (`Sim::check_ability`): of `units`, which have it, a relaying unit takes it only while the Prism
-/// it relays to has an active target (available while relaying if the target Prism has an active target); the
-/// others always. [`Reject::NoRelayTarget`] if none takes it.
+/// it relays to has an active target; the others always. [`Reject::NoRelayTarget`] if none takes it.
 pub(crate) fn check_amplify(
     objects: &BTreeMap<ObjectId, Object>,
     units: Vec<ObjectId>,

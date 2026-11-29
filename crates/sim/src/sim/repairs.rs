@@ -8,22 +8,19 @@
 //!   Tunnel is lost is nobody's), or no longer complete. One whose object left the game ended in
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
-//!   up to the MaxHP: several repairers on one target repair faster, scaling linearly (2 repairers = twice the
-//!   rate), as construction does (`factions/cults/units/recruit.md > Repair`). Those that repair it for free first,
-//!   then those that pay (**Placeholder (not in the design: free and paying repairers on one object)**, which no
-//!   faction has yet: the Agent's free Tunnel is no one else's to repair).
+//!   up to the MaxHP: several repairers on one target scale linearly (`factions/cults/units/recruit.md > Repair`).
+//!   Those that repair it for free first, then those that pay (**Placeholder (not in the design: free and paying
+//!   repairers on one object)**, which no faction has yet: the Agent's free Tunnel is no one else's to repair).
 //! - **The price** (`repair::step_of`): the HP the paying repairers restore costs the crystals of the steps of the
 //!   repair's price it enters, taken from the owner's bank as it is restored (paid as HP is restored, not at once). A
 //!   bank short of them pays what it holds, the HP going no further than the top of the last step paid for
 //!   (`repair::top_of_step`): the bank never goes below 0.
-//! - **The end** (`factions/cults/units/recruit.md > Repair`: repairers **stop once the target is
-//!   at full HP**; if the player **runs out of Space Crystals** mid-repair, the order **ends** (they stop; a free
-//!   Tunnel repair never runs out)): at full HP, the current Repair of every unit on the object ends; when its
-//!   owner's bank can't pay for the next step, that of every unit that pays for it does, those still on their way
-//!   included (**Placeholder (not in the design: whether the repairers on their way stop too)**: the order ends for
-//!   all who pay). Their queued orders go on from the next tick (`orders::update`). A Repair given while the bank is
-//!   empty is taken, and ends as soon as it needs a crystal (**Placeholder (not in the design: a Repair ordered with
-//!   no crystals)**: the gate doesn't judge the bank, which may fill on the way).
+//! - **The end** (`factions/cults/units/recruit.md > Repair`): at full HP, the current Repair of every unit on the
+//!   object ends; when its owner's bank can't pay for the next step, that of every unit that pays for it does, those
+//!   still on their way included (**Placeholder (not in the design: whether the repairers on their way stop too)**: the
+//!   order ends for all who pay). Their queued orders go on from the next tick (`orders::update`). A Repair given while
+//!   the bank is empty is taken, and ends as soon as it needs a crystal (**Placeholder (not in the design: a Repair
+//!   ordered with no crystals)**: the gate doesn't judge the bank, which may fill on the way).
 
 use std::collections::BTreeMap;
 

@@ -105,8 +105,8 @@ fn a_hall_claims_the_recruitable_tiles_of_its_area() {
 
 /// `factions/cults/structures/recruitment_hall.md > TileClaiming`: of two Halls whose areas overlap, the one completed
 /// first keeps the shared tiles, whoever owns it. Of two completed in the same tick, as a map's are, each shared tile
-/// goes to the Hall whose centre is nearer: the shared columns split down the middle, 3 each. The claims follow the
-/// completion ticks, not the ids.
+/// goes to the nearer Hall: the shared columns split down the middle, 3 each. The claims follow the completion ticks,
+/// not the ids.
 #[test]
 fn the_first_hall_completed_claims_the_shared_tiles() {
     // Areas x 5..=14 and 9..=18: 6 columns of 10 tiles shared, the centres at x 10 and 14.

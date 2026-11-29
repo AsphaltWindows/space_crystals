@@ -4,16 +4,14 @@
 //! (`combat::damage::absorb`, `combat::damage::release`).
 //!
 //! - **A cloud**: the cloud is centred on the Disciple, a circle of its type's radius (3 grid units around the
-//!   Disciple, `defs::ShroudDef::radius`) around each unit that channels ([`Member`]). Clouds are connected when their
-//!   circles touch or overlap; a connected cloud is simply one cloud: a [`Cloud`] is a connected component of the
-//!   circles, found by union-find over the channelling units in id order ([`Clouds::update`]).
+//!   Disciple, `defs::ShroudDef::radius`) around each unit that channels ([`Member`]). Circles that touch or overlap
+//!   form one cloud: a [`Cloud`] is a connected component of the circles, found by union-find over the channelling
+//!   units in id order ([`Clouds::update`]).
 //! - **When**: the clouds follow the channels as phase 5a leaves them, where every channel starts and where a new order
 //!   or a dry pool ends one (`Sim::step`, [`Clouds::update`]), so that a cloud protects from the tick its channel
 //!   starts; and again at the end of the tick, for the channels that ended after 5a: a unit killed in 5e, or a
 //!   defeated player's units, whose orders the defeat clears ([`Clouds::settle`]).
-//! - **The linger**: when the channel ends, by the Disciple's death or for any other reason, the cloud stays for 1.5 s
-//!   (24 frames, placeholder) and keeps absorbing as usual. It stays where it was (the Disciple may walk away
-//!   meanwhile). When it vanishes, its buffer is released as below: a channel that ends leaves its circle where it
+//! - **The linger**: a channel that ends leaves its circle where it
 //!   was, a lingering member ([`Member::until`]), `Spells::linger` ticks after the tick of its end, and the first
 //!   update from then on drops it, in 5a or at the end of a tick. Meanwhile it is a member as any other: its cloud
 //!   goes on, absorbs, releases on its timer, joins what touches it (a new channel next to a lingering cloud joins it
@@ -23,19 +21,14 @@
 //!   ends with its channel.
 //! - **Matching**: a cloud whose members are exactly a new cloud's (the same units, in the same channels, where they
 //!   stood, lingering or not: [`Member::is`]) is that cloud, its buffer and its timer carried on. Every other one ends:
-//!   if a cloud vanishes (at the end of its linger) or the connected cloud splits, the buffer is released immediately
-//!   over the cloud as it was; and when clouds join (e.g. a new cloud forms between two others), each joining cloud
-//!   releases its buffer immediately over its own area as it was, and the joined cloud then starts buffering together
-//!   with a fresh buffer. So a cloud that loses a member (its linger over), splits, joins another, or that a new
-//!   channel joins, releases its buffer over its own circles as they were, in the next phase 5e
-//!   ([`Clouds::take_releases`]), and the clouds that follow it start empty.
-//! - **The buffer**: anti-ground damage aimed at objects under the cloud goes into the shared buffer instead of
-//!   hitting its target, each hit's raw damage ([`Clouds::absorb`]); the buffer is released 0.5 s (8 frames,
-//!   placeholder) after the first hit it absorbs (each connected cloud keeps its own timer), as one area hit over the
-//!   whole connected cloud, and empties; the next absorbed hit starts the timer again ([`Cloud::release_at`],
+//!   a cloud that loses a member (its linger over), splits, joins another, or that a new channel joins, releases its
+//!   buffer over its own circles as they were, in the next phase 5e ([`Clouds::take_releases`]), and the clouds that
+//!   follow it start empty.
+//! - **The buffer**: anti-ground hits on objects under the cloud go into the buffer as raw damage ([`Clouds::absorb`]);
+//!   the buffer is released as one area hit over the whole cloud after the first absorbed hit (each connected cloud has
+//!   its own timer), and the timer restarts with the next absorbed hit ([`Cloud::release_at`],
 //!   `tuning::spells::Spells::release_delay`).
-//! - **Under the cloud**: an object is under a cloud when its centre is inside the cloud's area (this decides whose
-//!   damage is absorbed and which attackers fire from under it). Shares of a release still go by overlap area
+//! - **Under the cloud**: an object is under a cloud by its centre. Shares of a release go by overlap area
 //!   ([`Clouds::over`]: a circle's edge counts as inside, as touching circles join). The release's areas are counted on
 //!   a lattice ([`lattice`]).
 //! - **State**: `Sim::clouds`, history (the buffers, the timers), hashed and saved only while there is a cloud or a
@@ -103,8 +96,7 @@ impl Member {
 }
 
 /// The channel `o` has now, if it channels Shroud: its current order is a Shroud and its type casts it (module docs).
-/// Not an illusion's, whose order only mirrors its parent's channel (`crate::mirage`): its illusions play the same
-/// channelling animation, but make no cloud.
+/// Not an illusion's, whose order only mirrors its parent's channel and makes no cloud (`crate::mirage`).
 pub fn member(o: &Object) -> Option<Member> {
     let ActiveOrder { order, since, .. } = o.orders.as_ref()?.current.as_ref()?;
     if order.kind != OrderKind::Shroud || crate::mirage::is_illusion(o) {
@@ -122,8 +114,7 @@ pub fn member(o: &Object) -> Option<Member> {
 
 /// Whether `o` stands channelling: its current order is a Shroud. A Disciple that channels, and an illusion
 /// that mirrors its parent's channel, which makes no cloud ([`member`]): the stance the client draws alike for both
-/// (`factions/cults/units/disciple.md > Spells > Mirage`), so that a watching enemy can tell which one is real while
-/// it channels.
+/// (`factions/cults/units/disciple.md > Spells > Mirage`).
 pub fn stands_channelling(o: &Object) -> bool {
     (o.orders.as_ref())
         .and_then(|orders| orders.current.as_ref())

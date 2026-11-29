@@ -105,9 +105,8 @@ impl Slot {
     }
 }
 
-/// `core/map_editor.md > Starting Layouts`: the starting objects of each faction at one start position. At game
-/// start, only the layout of the faction the slot's player picked is used. Serialized as an object with a list per
-/// faction, named like [`Faction`].
+/// `core/map_editor.md > Starting Layouts`: the starting objects of each faction at one start position. Only the layout
+/// of the slot's faction is used. Serialized as an object with a list per faction, named like [`Faction`].
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "PascalCase")]
 pub struct StartingLayouts {

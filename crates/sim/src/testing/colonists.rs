@@ -11,7 +11,7 @@
 //!      one as it comes out (unless it deploys): to the patch the fewest of the player's Drones gather now, by their
 //!      orders, the earlier of the line's patches first.
 //! 2. **Rally points**: each portal of a kind the line rallies gets its rally point once it can produce, the starting
-//!    ones at the start and a warped-in one once it is complete. A Drone rallied on a patch gathers it.
+//!    ones at the start and a warped-in one once it is complete.
 //! 3. **Deploying**: a Drone a portal releases deploys, at the first of the line's sites that the deploy check takes,
 //!    when the room it leaves under the player's Beacon Capacity is at most 1 ([`room`]): the next Drone takes that 1
 //!    as it starts, and the one after it needs this Beacon. The Drone frees its 1 as it starts deploying and its Beacon
@@ -305,7 +305,7 @@ pub const FIELD_SITES: [TilePos; 8] = [
 
 /// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Reference geometry` with player 1 playing the
 /// Colonists: 8 adjacent patches in a row at tiles (4, 3) to (11, 3), ids 1 to 8 from the west; the Egress Node (id 9)
-/// on tiles (7, 6) to (8, 7), on the row's long side, centred along it, with 2 grid units of open ground between its
+/// on tiles (7, 6) to (8, 7), on the row's long side, with 2 grid units of open ground between its
 /// edge and the middle patches' (128 space units); the Robo Portal (id 10) on tiles (6, 11) to (9, 14), 3 tiles south
 /// of the node, out of the Drones' way; and `drones` Drones (ids 11 on) in blocks beside the node, west and east of it
 /// in turn, as `tests/gathering_soak.rs` stands them. With the four Drones of the Starting Conditions

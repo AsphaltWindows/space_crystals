@@ -9,7 +9,7 @@ fn of(kind: ObjectKind) -> Option<(f32, Option<f32>)> {
     terms(kind).map(|terms| (terms.frames, terms.price))
 }
 
-/// Repairing from 0 to full HP takes half the target's build time with one repairer, and costs half its price
+/// Repair takes half the build time and costs half the price
 /// (`factions/cults/units/recruit.md > Repair`), by what built it: a site, an expansion's build, a recipe.
 #[test]
 fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
@@ -17,7 +17,7 @@ fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
     assert_eq!(of(ObjectKind::Armory), Some((240.0, Some(100.0))));
     assert_eq!(of(ObjectKind::Storage), Some((160.0, Some(50.0))));
     assert_eq!(of(ObjectKind::RecruitmentHall), Some((720.0, Some(150.0))));
-    // A Tunnel's rate uses its construction time, 480 frames, at every Tier; its price is in Supplies, so no repairer
+    // A Tunnel's rate uses its 480-frame construction time at every Tier; its price is in Supplies, so no repairer
     // that pays repairs it.
     assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
     // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.

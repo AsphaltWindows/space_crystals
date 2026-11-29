@@ -98,7 +98,7 @@ fn each_legionnaire_converts_to_its_other_form() {
 
 /// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a press flips the type, and the
 /// unit keeps the form it has, and its weapon, until its conversion ends; pressed again before its conversion started,
-/// it just takes the new target, and if that is its current weapon again it doesn't convert at all.
+/// it only changes the target.
 /// The weapon is the form's (`combat::weapon`) whatever the type. A unit without another form holds none.
 #[test]
 fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {

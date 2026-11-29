@@ -3,30 +3,25 @@
 //! `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`,
 //! `factions/cults/economy.md > Assist Construction Command`. Two rules, each written once over an
 //! order and its target, not for one order alone, so that every order worked so reuses them: a group's Build, an
-//! Assist, and a Repair (`crate::repair`: several repairers on one target repair faster, scaling linearly, as
-//! construction does):
+//! Assist, and a Repair (`crate::repair`: several repairers on one target scale linearly):
 //!
 //! - **The claim of a spot** ([`work_of`], [`Claim`]): each unit working at a footprint walks to its own spot beside
 //!   it, which its order's state holds (`orders::state::SiteWalk::spot`, `orders::state::SpotWork::spot`) and which no
 //!   other unit of its owner working at the same footprint may take: the claims are derived from the orders, never
 //!   stored apart. The spots' step (`Sim::step_spots`) gives each unit without one, those nearest the footprint first,
-//!   the first free spot of the search (`placement::Wall`): each Recruit walks to the part of the footprint
-//!   closest to it; if that part is taken (blocked), it wall-hugs along the footprint until it reaches a part
-//!   where it can work. The search runs along the builders' wall,
-//!   `tuning::construction::Construction::build_standoff_su` off the footprint, so that builders stand a little off it
-//!   and off each other; once that wall is full, along a wall further out, where a unit waits and doesn't count, the
-//!   row next to the builders left free as the way round them. A unit walks round the footprint to its spot, never
-//!   over it. Every `tuning::construction::Construction::respot_ticks`, a unit whose walk is over within reach takes
-//!   the place where it stands as its spot, and one whose walk is over out of reach looks again along the builders'
-//!   wall and walks to the free spot it finds.
+//!   the first free spot of the search (`placement::Wall`): the nearest part of the footprint first, then along its
+//!   wall. The search runs along the builders' wall, `tuning::construction::Construction::build_standoff_su` off the
+//!   footprint, so that builders stand a little off it and off each other; once that wall is full, along a wall further
+//!   out, where a unit waits and doesn't count, the row next to the builders left free as the way round them. A unit
+//!   walks round the footprint to its spot, never over it. Every `tuning::construction::Construction::respot_ticks`, a
+//!   unit whose walk is over within reach takes the place where it stands as its spot, and one whose walk is over out
+//!   of reach looks again along the builders' wall and walks to the free spot it finds.
 //! - **The count of those at work** ([`counts`], [`at_work`]): the units whose current order works at a target,
-//!   standing within `tuning::construction::Construction::build_reach_su` of its edge with their walk over. A
-//!   building needs a fixed number of Recruit-frames (BaseConstructionTime with 1 Recruit), and every frame each
-//!   Recruit that is building during that frame adds 1; Recruits still walking, waiting for a spot or doing anything
-//!   else add nothing. The count is derived in each tick, so that n of them give exactly n times one's rate. A site
-//!   built from outside gains a frame for each (`sim/sites.rs`), and a repaired object its share of HP for each
-//!   repairer (`sim/repairs.rs`). The edge is a footprint's, or a unit's Silhouette for a vehicle's repairers, which
-//!   work at no spot but follow the vehicle (`orders::repair`).
+//!   standing within `tuning::construction::Construction::build_reach_su` of its edge with their walk over. Each
+//!   building Recruit adds one frame a tick toward BaseConstructionTime. The count is derived in each tick, so that n
+//!   of them give exactly n times one's rate. A site built from outside gains a frame for each (`sim/sites.rs`), and a
+//!   repaired object its share of HP for each repairer (`sim/repairs.rs`). The edge is a footprint's, or a unit's
+//!   Silhouette for a vehicle's repairers, which work at no spot but follow the vehicle (`orders::repair`).
 //!
 //! Where a unit works ([`WorkAt`]) is a footprint: a group's Build's, before its site starts (its ticket's,
 //! `sim/builds/shared.rs`), or a structure's (an Assist's site, a Repair's building). An order on a structure that no
@@ -100,8 +95,7 @@ pub(crate) fn spot_mut(o: &mut Object) -> Option<&mut Option<Vec2>> {
 
 /// Whether `order`, carried by `unit`, works at `target` (module docs): an Assist at a site of the same owner's that
 /// its builders build from outside (`Object::is_built_from_outside`; `factions/cults/economy.md >
-/// Cults Building Mechanics > Group construction rules`: Assist targets only a building already under
-/// construction, not a ghost whose order hasn't started); a Repair at an object that `unit` can repair now
+/// Cults Building Mechanics > Group construction rules`); a Repair at an object that `unit` can repair now
 /// (`repair::can_repair`: its owner's, complete and damaged, of a kind its type repairs; damaged below its
 /// MaxHP at its owner's levels in `research`). The orders that work at no target suit none.
 pub fn suits(order: OrderKind, unit: &Object, target: &Object, research: Research) -> bool {

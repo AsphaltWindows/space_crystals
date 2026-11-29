@@ -2,7 +2,7 @@
 //!
 //! 1. **Materializing**: a finished unit appears at the portal's **centre** ([`EnergyDoorway::centre`]) and moves
 //!    straight out along its heading (`Mover::exit_heading`) until its box is clear of the footprint
-//!    (`movement::doorway::emerge`). It passes through its own portal's footprint; nothing else can.
+//!    (`movement::doorway::emerge`).
 //! 2. **Open directions** ([`EnergyDoorway::is_open`]): a direction is open if the ray from the centre along it leaves
 //!    the footprint through an **open side**, one that the exit rule letters (`ExitRule::Centre`: the A sides),
 //!    wherever that side faces once the portal is placed (`crate::sides::sides`). The Robo Portal (AAAA): every

@@ -54,12 +54,12 @@ impl Oriented {
 /// 1. **Gathering Drones** (`systems/units.md > UnitCollision > Ground Collision > Exception, gathering Drones`): two
 ///    Drones on a Gather job ([`Body::gathers`]) pass through each other, of any player.
 /// 2. **Units that already overlap** (`systems/units.md > Units that already overlap`): two units whose boxes overlap
-///    as the mover's turn begins ignore each other until they have separated; from then on, normal collision applies
-///    between them, and nothing is pushed apart. It is read off the two boxes each tick and no pair is remembered:
-///    [`overlaps`] is the predicate of invariant I1, so a pair is ignored exactly while I1 would name it. Only rule 1
-///    ever lets two boxes come to overlap, so the pairs this rule covers are those rule 1 left behind (a Drone whose
-///    job ended inside another) and they only ever part. While it lasts, either may move freely through the other,
-///    deeper in too. An idle one moves off by itself; nothing moves a unit that has a command.
+///    as the mover's turn begins ignore each other until they separate, and nothing is pushed apart. It is read off the
+///    two boxes each tick and no pair is remembered: [`overlaps`] is the predicate of invariant I1, so a pair is
+///    ignored exactly while I1 would name it. Only rule 1 ever lets two boxes come to overlap, so the pairs this rule
+///    covers are those rule 1 left behind (a Drone whose job ended inside another) and they only ever part. While it
+///    lasts, either may move freely through the other, deeper in too. An idle one moves off by itself; nothing moves a
+///    unit that has a command.
 ///
 /// 3. **Crushing** (`systems/units.md > UnitCollision > Crushing`): a crusher whose move this tick crushes
 ///    ([`Body::crushes`]: Moving, Reversing or Stopping, or turning in place) passes through the crushable units of its

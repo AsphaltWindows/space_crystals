@@ -3,16 +3,14 @@
 //! (ability)`). Shaped by the def: an attack with a [`SurgeDef`] (`AttackAttrs::surge`) on a type with an energy pool;
 //! nothing here names a type.
 //!
-//! - **A surge** is the attack's hit at the end of its Firing (`combat::phases`, a FullyConnected one, which can't
-//!   miss). It uses the def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked
-//!   it ([`used`]), and deals `constant × used^(2/3)` ([`damage`]: the damage per surge is proportional to the charge
-//!   used^(2/3)). Its charge is spent with the tick's hits (`combat::step`), before the energy step regenerates the
-//!   pool, so the pool charges every tick, attacking or not.
-//! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`: each surge is one attack of
-//!   the normal cycle): Aim + Firing + Cooldown + Reload, each surge aiming again (`combat::phases`), its Aiming
-//!   interruptible as every weapon's. A new target is aimed at as any attack's is, so its first surge comes one cycle
-//!   after the last at the old one, plus any turn. So an empty pool fires just as often, each surge using what
-//!   regenerated since the last (`> Battery`).
+//! - **A surge** is the attack's hit at the end of its Firing (`combat::phases`, a FullyConnected one). It uses the
+//!   def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked it ([`used`]), and
+//!   deals `constant × used^(2/3)` ([`damage`]). Its charge is spent with the tick's hits (`combat::step`), before the
+//!   energy step regenerates the pool, so the pool charges every tick, attacking or not.
+//! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`): Aim + Firing + Cooldown +
+//!   Reload, each surge aiming again (`combat::phases`), its Aiming interruptible as every weapon's. A new target is
+//!   aimed at as any attack's is, so its first surge comes one cycle after the last at the old one, plus any turn. So
+//!   an empty pool fires just as often, each surge using what regenerated since the last (`> Battery`).
 //! - **Amplify** (`Ability::Amplify`): marks the unit's next surge to use the whole pool (`Object::amplified`); it
 //!   does not fire at once. An ability, so not queueable, its orders kept; the gate gives it to the units whose attack
 //!   has surges ([`has`]), in either mode. A change of kind keeps the mark while the new type's attack has surges

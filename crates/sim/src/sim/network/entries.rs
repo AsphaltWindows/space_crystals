@@ -4,16 +4,15 @@
 //! ([`Sim::board`], `crate::carry`).
 //!
 //! **Entering** ([`Sim::step_entries`], `factions/syndicate/tunnels.md > Tunnel Network > Walking in`): right after 5a,
-//! in id order, each unit whose Enter order's walk brought it into the entry path leaves the map. There is no fixed
-//! hold time per unit: a unit goes in in the tick it gets there, however many went before it, so an army files in
-//! about as fast as it can walk in single file. An order whose target is gone or no longer suits the unit ends, and
+//! in id order, each unit whose Enter order's walk brought it into the entry path leaves the map. A unit goes in in the
+//! tick it gets there, however many went before it. An order whose target is gone or no longer suits the unit ends, and
 //! so does one whose walk ended short of the path (the normal Failure rule applies), or that got to a building's path
 //! with its pool full (`factions/cults/structures/README.md > Entering pool buildings`: its Enter ends and the unit
 //! idles beside the building, by the normal Failure rule), with a `SimEvent::EnterFailed`.
 //!
 //! **Descending** ([`Sim::fly_in`]): an air unit goes in by a Tier 3 Tunnel's air entry
 //! door instead, once its centre is over the door (`orders::enter`): it descends into it for its
-//! type's `UnitDef::air_door_ticks` (16 frames, 1 s, and it can be hit during both as an air unit), on the map
+//! type's `UnitDef::air_door_ticks` (an air target), on the map
 //! meanwhile, and leaves the map once the descent is over. The door lets one aircraft begin its descent every
 //! `Tunnel::air_door_interval_ticks` (one aircraft per 8 frames, the same rate as the exit door), the first in id
 //! order of those over it, so that two may be descending at once, as two may be rising out of the exit door.
@@ -34,21 +33,19 @@ use crate::tunnel::TunnelState;
 use crate::{carry, holding, mirage};
 
 impl Sim {
-    /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`: an order to enter an own
-    /// structure that can hold units), given `units`, the player's units that take orders. The target is the player's
-    /// ([`Reject::NotOwned`]), and a Tunnel in operation ([`Reject::NotATunnel`]: only a Syndicate unit whose base
-    /// category the Tunnel's tier allows), or a building that holds units and isn't under construction
-    /// ([`Reject::UnderConstruction`]: it can't be entered while it is). The units it lets in take the order
-    /// ([`network::lets_in`]), the others ignore it; none is [`Reject::NoTransit`] at a Tunnel and
-    /// [`Reject::NotAccepted`] at a building. A building's room is judged as a unit gets there, not here. Any unit of
-    /// the target's owner may enter, whatever faction its type belongs to: only a debug game has others. An illusion
-    /// doesn't go into a building that augments (`mirage::admitted`: Illusions can't be augmented at the Altar
-    /// themselves). Or the target is a carrier that loads now ([`Reject::NotATunnel`] otherwise: `carry::loads`, the
-    /// Subterranean Transport above ground, it must be above ground), which the units of a base it takes board, the
-    /// carrier itself ignoring it; none is [`Reject::NotAccepted`]. Its room is judged as a unit gets to it, as a
-    /// building's is. A unit whose type is one way ignores it at a Tunnel (`network::one_way`;
-    /// `factions/syndicate/units/prism.md > One way only`), and an order whose units are all one way is
-    /// [`Reject::OneWay`] there.
+    /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`), given `units`, the player's
+    /// units that take orders. The target is the player's ([`Reject::NotOwned`]), and a Tunnel in operation
+    /// ([`Reject::NotATunnel`]: only a Syndicate unit whose base category the Tunnel's tier allows), or a building that
+    /// holds units and isn't under construction ([`Reject::UnderConstruction`]: it can't be entered while it is). The
+    /// units it lets in take the order ([`network::lets_in`]), the others ignore it; none is [`Reject::NoTransit`] at a
+    /// Tunnel and [`Reject::NotAccepted`] at a building. A building's room is judged as a unit gets there, not here.
+    /// Any unit of the target's owner may enter, whatever faction its type belongs to: only a debug game has others. An
+    /// illusion doesn't go into a building that augments (`mirage::admitted`). Or the target is a carrier that loads
+    /// now ([`Reject::NotATunnel`] otherwise: `carry::loads`, the Subterranean Transport above ground, it must be above
+    /// ground), which the units of a base it takes board, the carrier itself ignoring it; none is
+    /// [`Reject::NotAccepted`]. Its room is judged as a unit gets to it, as a building's is. A unit whose type is one
+    /// way ignores it at a Tunnel (`network::one_way`; `factions/syndicate/units/prism.md > One way only`), and an
+    /// order whose units are all one way is [`Reject::OneWay`] there.
     pub(crate) fn check_enter(
         &self,
         player: PlayerId,
@@ -122,14 +119,13 @@ impl Sim {
         self.land_carriers(&carriers);
     }
 
-    /// The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing
-    /// carrier`), as the boardings of `entries` (each a unit and the carrier its Enter was onto) leave them, in id
-    /// order: one with a unit of its owner's still on its way to board it that it has room for ([`Sim::room`]) drops
-    /// its orders ([`interrupt`]) and lands where it is (**Enter** makes it land **where it is**; Field landing,
-    /// `Mover::land_at`), unless it is on a spot or still rising from one; one landed in the field with no
-    /// order, whose last such unit boarded or was turned away in this step, takes off by itself (**takes off by
-    /// itself** once loading or unloading is done, `landing::lift_off`). A unit landed in the field for any other
-    /// reason stays down. Here, before the landing step, which takes the call in this tick.
+    /// The Landing carriers before `first_new` (`crate::carry`; `systems/mechanics/carrying.md > Landing carrier`), as
+    /// the boardings of `entries` (each a unit and the carrier its Enter was onto) leave them, in id order: one with a
+    /// unit of its owner's still on its way to board it that it has room for ([`Sim::room`]) drops its orders
+    /// ([`interrupt`]) and lands where it is (Field landing, `Mover::land_at`), unless it is on a spot or still rising
+    /// from one; one landed in the field with no order, whose last such unit boarded or was turned away in this step,
+    /// takes off by itself (`landing::lift_off`). A unit landed in the field for any other reason stays down. Here,
+    /// before the landing step, which takes the call in this tick.
     fn land_carriers(&mut self, entries: &[(ObjectId, ObjectId)]) {
         let mut wanted: Vec<ObjectId> = Vec::new();
         for &(unit, carrier) in entries {
@@ -178,8 +174,8 @@ impl Sim {
     /// Unit `unit`, an air unit (`network::uses_air_doors`), is on an Enter order to `target` in `state`
     /// (module docs, `orders::enter`):
     /// - **The target doesn't suit it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]: a Tunnel
-    ///   in operation at Tier 3, the tier it had before an upgrade under way): the Enter order ends and the unit
-    ///   idles (`SimEvent::EnterFailed`), where it is, descending or not.
+    ///   in operation at Tier 3, the tier it had before an upgrade under way): the order fails
+    ///   (`SimEvent::EnterFailed`), the unit staying where it is, descending or not.
     /// - **It descends**: one more tick of its descent; the descent over, it goes into the network
     ///   (`SimEvent::EnteredNetwork`).
     /// - **Its centre is over the air entry door** (`network::over_door`, at its `network::door_spot`) **and the door
@@ -253,10 +249,9 @@ impl Sim {
     ///   ([`Sim::room`]), on its way or at the end of its walk alike, so a line never pauses. With no room, the order
     ///   ends as below, `full`.
     /// - **The target doesn't suit it** (`factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel
-    ///   gone or unsuitable`), **or its walk ended short of the path** (the normal Failure rule;
-    ///   the occupied-target rule's arrival behind standing units is such an end too): the Enter order ends and the
-    ///   unit idles (`SimEvent::EnterFailed`). Its queued orders go on from the next tick, as after any order that
-    ///   ends.
+    ///   gone or unsuitable`), **or its walk ended short of the path** (the normal Failure rule; the occupied-target
+    ///   rule's arrival behind standing units is such an end too): the order fails (`SimEvent::EnterFailed`). Its
+    ///   queued orders go on from the next tick, as after any order that ends.
     /// - Otherwise it walks on.
     fn arrive_at_entry(&mut self, unit: ObjectId, target: ObjectId, walked: bool) {
         let Some(o) = self.objects.get(&unit) else {
@@ -292,11 +287,10 @@ impl Sim {
     ///   to edge, from any side): it boards (`SimEvent::Boarded`), off the map at the carrier
     ///   (`network::Place::Carrier`), if the carrier has room for it ([`Sim::room`]: as many places free as it takes,
     ///   `carry::places`), on its way or at the end of its walk alike. With no room, the order ends as below, `full`,
-    ///   as at a full building (a unit arriving when the building is full has its Enter
-    ///   **end** and idles beside the building): **Placeholder (not in the design: a unit that gets to a full
+    ///   as at a full building: **Placeholder (not in the design: a unit that gets to a full
     ///   Transport)**.
     /// - **The carrier doesn't suit it, or its walk ended short of it** (the normal Failure rule,
-    ///   as at an entry path): the Enter ends and the unit idles (`SimEvent::EnterFailed`).
+    ///   as at an entry path): the order fails (`SimEvent::EnterFailed`).
     /// - Otherwise it walks on, after the carrier.
     ///
     /// A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit

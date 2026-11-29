@@ -1,32 +1,30 @@
 //! The Peacekeeper's Riot Shield — `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`.
 //!
-//! **Two unit types** (`factions/gdo/units/peacekeeper.md > Two unit types`): shield down and shield up are two unit
-//! types, **Peacekeeper** and **Peacekeeper (Shielded)**, like the Sabre and Rifle Legionnaire. They share everything
-//! except what the shield changes. Raising or lowering the shield switches the unit's type. Both carry the same
+//! **Two unit types** (`factions/gdo/units/peacekeeper.md > Two unit types`): the two states are the unit types
+//! **Peacekeeper** and **Peacekeeper (Shielded)**, switched by raising or lowering the shield. Both carry the same
 //! [`RiotShieldDef`], which names them (`RiotShieldDef::lowered`, `::raised`). So the client groups the two apart
 //! (`factions/gdo/units/peacekeeper.md > In a selection, the two types form separate SelectionGroups`) and gives each
 //! its own command: Raise Shield on the Peacekeeper, Lower Shield on the Peacekeeper (Shielded), whose panel has no
 //! Attack.
 //!
-//! **A toggle sets a target state** (`factions/gdo/units/peacekeeper.md > Two unit types`): pressing R flips the
-//! Peacekeeper's target (shield up or down), and the unit works to reach it. The type, and so the SelectionGroup,
-//! switches at the press, including when the raise is deferred behind a shot. This is the rule of
-//! `crate::toggle`. As a Legionnaire's (`crate::conversion`), a Peacekeeper's type is the state it works toward, and
-//! its shield the state it is in (`docs/architecture/object-model-state.md > Object model > Type and form`): its type
-//! is the way the shield goes, and what commands the unit reads; its shield is how far up it is ([`RiotShield`]), and
-//! what it does in the world, the speed, the attack and the damage taken, reads the two together ([`mode`]).
+//! **A toggle sets a target** (`factions/gdo/units/peacekeeper.md > Two unit types`): the rule of `crate::toggle`: the
+//! type switches at the press. As a Legionnaire's (`crate::conversion`), a Peacekeeper's type is the state it works
+//! toward, and its shield the state it is in (`docs/architecture/object-model-state.md > Object model > Type and
+//! form`): its type is the way the shield goes, and what commands the unit reads; its shield is how far up it is
+//! ([`RiotShield`]), and what it does in the world, the speed, the attack and the damage taken, reads the two together
+//! ([`mode`]).
 //!
 //! A **mode**, not an order. The player raises and lowers it with an ability command (`Command::Ability`), which
 //! applies at once and leaves the unit's orders alone (`Sim::use_ability`), so the shield goes up while the unit walks,
 //! holds or stands idle. A mode isn't a task (`systems/units.md > UnitCollision > Ground Collision > Friendly
 //! yielding`): an idle unit with its shield up still yields, at its shielded speed.
 //!
-//! **Orders are kept** (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`):
-//! toggling never clears the command queue, and an order the unit can't carry out while shielded is on hold, not
-//! dropped. An explicit Attack follows its target while the shield is up and attacks it again once it is down
-//! (`orders::engage::attack`); an AttackMove or a Patrol only moves meanwhile, and engages along the way again once it
-//! is down (`orders::travel::march`: the scans find nothing while the unit may not attack). **Not queueable**: the
-//! toggle always applies at once; the command has no queue flag.
+//! **Orders are kept** (`factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept`): toggling never clears the
+//! command queue, and an order the unit can't carry out while shielded waits. An explicit Attack follows its target
+//! while the shield is up and attacks it again once it is down (`orders::engage::attack`); an AttackMove or a Patrol
+//! only moves meanwhile, and engages along the way again once it is down (`orders::travel::march`: the scans find
+//! nothing while the unit may not attack). **Not queueable**: the toggle always applies at once; the command has no
+//! queue flag.
 //!
 //! - **State**: a unit whose type has a [`RiotShieldDef`] has a [`RiotShield`] (`Object::riot_shield`): how far up
 //!   the shield is, in ticks of the toggle time (progress 0..1 with a direction), the direction being the unit's type.
@@ -34,22 +32,19 @@
 //!   its shield down; a Peacekeeper (Shielded) put in the game as one (a map's or a debug spawn) with its shield up.
 //!   Hashed and serialized like all state.
 //! - **Toggling** (`Sim::use_ability`, `sim/modes.rs`): the unit becomes the type the command asks for at once, with
-//!   the tick's commands (`Sim::change_kind`: the same object, its HP, orders, move and attack
-//!   kept; the weapon is the same, so a shot or a reload goes on), and its shield then works toward it from where it
-//!   is: pressing the toggle again mid-way reverses from the current point (halfway up, lowering takes only the half
-//!   it already moved). Raising a shield that is up or on its way up changes nothing, nor
-//!   does lowering one that is down or on its way down. The Modes step takes the shield one tick on ([`step`]), after
-//!   the commands and before phase 5a, so a toggle in tick `t` from all the way down (or up) has the shield all the
-//!   way up (or down) at the end of tick `t + toggle_ticks − 1`, and every phase of that tick already sees it so.
-//! - **Pressed mid-attack** (`factions/gdo/units/peacekeeper.md > During the toggle`): pressed during the Firing or
-//!   Cooldown phase (not interruptible), the raise is deferred: the shot finishes, then the shield starts rising
-//!   immediately, as for the Legionnaires' Convert. The unit is a Peacekeeper (Shielded) from
-//!   the press on, its shield down ([`ShieldMode::Deferred`]) while it is Firing or in Cooldown
+//!   the tick's commands (`Sim::change_kind`: the same object, its HP, orders, move and attack kept; the weapon is the
+//!   same, so a shot or a reload goes on), and its shield then works toward it from where it is: a second press mid-way
+//!   reverses from the current point. Raising a shield that is up or on its way up changes nothing, nor does lowering
+//!   one that is down or on its way down. The Modes step takes the shield one tick on ([`step`]), after the commands
+//!   and before phase 5a, so a toggle in tick `t` from all the way down (or up) has the shield all the way up (or down)
+//!   at the end of tick `t + toggle_ticks − 1`, and every phase of that tick already sees it so.
+//! - **Pressed mid-attack** (`factions/gdo/units/peacekeeper.md > During the toggle`): pressed during Firing or
+//!   Cooldown, the raise is deferred behind the shot, as for the Legionnaires' Convert. The unit is a Peacekeeper
+//!   (Shielded) from the press on, its shield down ([`ShieldMode::Deferred`]) while it is Firing or in Cooldown
 //!   (`combat::mid_attack`): its shot lands, and the first Modes step after its Cooldown's last tick starts the shield
-//!   up. The raise leaves the weapon alone: the Reloading that the Cooldown's end began goes on behind the shield.
-//!   Lower pressed while a raise is still deferred: the target flips back to shield down, so the waiting raise is
-//!   dropped and the shield never starts rising: the unit is a Peacekeeper again, its shield down, its shot going on.
-//!   A lowering never waits: a shield off the ground has no shot to wait for (its unit doesn't attack).
+//!   up. The raise leaves the weapon alone: the Reloading that the Cooldown's end began goes on behind the shield. A
+//!   lower pressed while a raise is deferred drops the raise: the unit is a Peacekeeper again, its shield down, its
+//!   shot going on. A lowering never waits: a shield off the ground has no shot to wait for (its unit doesn't attack).
 //! - **Effects** (`factions/gdo/units/peacekeeper.md > Riot Shield`;
 //!   `factions/gdo/units/peacekeeper.md > During the toggle`), from the shield's state:
 //!   - **Half speed** from the start of a raise to the end of a lowering: the unit moves at the Peacekeeper
@@ -64,15 +59,14 @@
 //!     which cancels an aim (`combat::step`; Firing and Cooldown run on, so a shot already fired lands). An Attack
 //!     order the unit has goes on as a follow meanwhile (above), and attacks once the shield is down.
 //!   - Incoming damage × `RiotShieldDef::damage_factor` (halved), a pre-armor multiplier from every direction
-//!     (`combat::pre_armor_multiplier`, `systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`]), only
-//!     once the shield is fully up; a half-raised shield gives none.
-//! - **Orders given during the toggle** (`factions/gdo/units/peacekeeper.md > During the toggle`): which orders the
-//!   unit accepts follows its new type from the press; carrying them out waits for the toggle to finish
-//!   ([`takes_attack_orders`]). A Peacekeeper (Shielded),
-//!   its shield up or on its way up, takes no Attack order (the gate, `Sim::validate`, `Reject::CannotAttack`), and a
-//!   right-click on an enemy makes it follow (`orders::resolution::Abilities`). A Peacekeeper whose shield is on its
-//!   way down takes both, accepted and held, and the attack starts as soon as the shield is fully down: its Attack
-//!   follows the target until then (`orders::engage::attack`, as behind a raised shield).
+//!     (`combat::pre_armor_multiplier`, `systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`]), only with
+//!     the shield fully up.
+//! - **Orders given during the toggle** (`factions/gdo/units/peacekeeper.md > During the toggle`): which orders it
+//!   takes follows its type at once; carrying them out waits for the toggle ([`takes_attack_orders`]). A Peacekeeper
+//!   (Shielded), its shield up or on its way up, takes no Attack order (the gate, `Sim::validate`,
+//!   `Reject::CannotAttack`), and a right-click on an enemy makes it follow (`orders::resolution::Abilities`). A
+//!   Peacekeeper whose shield is on its way down takes both, holding them, and attacks when the shield is down: its
+//!   Attack follows the target until then (`orders::engage::attack`, as behind a raised shield).
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
@@ -172,12 +166,10 @@ pub fn allows_attack(o: &Object) -> bool {
     mode(o).is_none_or(|mode| mode == ShieldMode::Lowered)
 }
 
-/// Whether a unit of type `kind` takes Attack orders (module docs: which orders the unit
-/// accepts follows its new type from the press): every type but a Riot Shield's raised one, the Peacekeeper
-/// (Shielded). A Peacekeeper takes them while its shield is on its way down too,
-/// and attacks once it is all the way down ([`allows_attack`]). The gate (`Sim::validate`), the default command
-/// (`orders::resolution::Abilities`) and the client's panel and right-click ask it, through
-/// `combat::takes_attack_orders`, which also wants a weapon.
+/// Whether a unit of type `kind` takes Attack orders (module docs): every type but a Riot Shield's raised one, the
+/// Peacekeeper (Shielded). A Peacekeeper takes them while its shield is on its way down too, and attacks once it is all
+/// the way down ([`allows_attack`]). The gate (`Sim::validate`), the default command (`orders::resolution::Abilities`)
+/// and the client's panel and right-click ask it, through `combat::takes_attack_orders`, which also wants a weapon.
 pub fn takes_attack_orders(kind: ObjectKind) -> bool {
     def_of_kind(kind).is_none_or(|def| kind != def.raised)
 }

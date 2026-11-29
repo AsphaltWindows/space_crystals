@@ -144,7 +144,7 @@ fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were()
     );
 }
 
-/// When the channel ends, by the Disciple's death or for any other reason, the cloud goes on, its buffer and its timer
+/// When the channel ends, the cloud goes on, its buffer and its timer
 /// with it, absorbing and releasing on its timer, until the update 24 ticks after the end, which drops it, its buffer
 /// released over its circle as it was.
 #[test]

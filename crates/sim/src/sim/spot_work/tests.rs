@@ -1,8 +1,7 @@
 //! The spots' step in a game, with test defs (`defs::test_defs`) for what the design's types can't show: a site that
 //! lasts as long as a test needs, for the Recruits waiting further out and moving in as room frees (only Recruits
-//! standing at a spot count; those still walking, waiting for a spot or doing anything else add nothing), and the
-//! oblong footprints with ABAC lettering, 2 × 3 and 2 × 4, at all four rotations (the ten Cults
-//! buildings to come are data alone).
+//! standing at a spot count), and the oblong footprints with ABAC lettering, 2 × 3 and 2 × 4, at all four rotations
+//! (the ten Cults buildings to come are data alone).
 
 use glam::Vec2;
 

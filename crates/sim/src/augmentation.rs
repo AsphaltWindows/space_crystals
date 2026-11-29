@@ -1,14 +1,12 @@
 //! A Cults infantry unit's Augmentations (`factions/cults/augmentation.md > AugmentationState (per unit instance)`:
 //! EnhancedConstitution and ImprovedMetabolism), the four kinds of units that the buildings
 //! holding them choose by them (`factions/cults/structures/README.md > Choosing Recruits, Release
-//! and Eject All`: Plain (unaugmented), Constitution (Enhanced Constitution only), Metabolism (Improved Metabolism
-//! only) and Both), and what they do.
+//! and Eject All`), and what they do.
 //!
-//! - **The state**: which Augmentations a unit has ([`Augmentation`]), and its kind
-//!   ([`Augmentation::kind`]). A unit keeps it inside a building and through a change to another augmentable kind,
-//!   such as its training into infantry (`factions/cults/augmentation.md > Persistence`: a trained unit inherits its
-//!   Recruit's AugmentationState unchanged), and loses it through a change to any other (if augmented Recruits are
-//!   consumed to produce a vehicle, their Augmentations are lost; `Sim::change_kind`).
+//! - **The state**: which Augmentations a unit has ([`Augmentation`]), and its kind ([`Augmentation::kind`]). A unit
+//!   keeps it inside a building and through a change to another augmentable kind, such as its training into infantry
+//!   (`factions/cults/augmentation.md > Persistence`), and loses it through a change to any other (
+//!   `Sim::change_kind`).
 //! - **The amounts**: from its owner's current research levels, read whenever a
 //!   stat is ([`Research`], [`Levels`]; `levels.rs`). No research yet: every amount is the table's "No research"
 //!   column until the Temple.
@@ -164,7 +162,7 @@ pub enum RecruitKind {
 }
 
 impl RecruitKind {
-    /// The four, in the order of their buttons: Q Plain, W Constitution, E Metabolism, R Both.
+    /// The four, in the order of their buttons.
     pub const ALL: [RecruitKind; 4] = [
         RecruitKind::Plain,
         RecruitKind::Constitution,

@@ -1,6 +1,5 @@
-//! The operator's drone on its leash — `factions/gdo/units/drone_operator.md > Launching and piloting`: the drone is
-//! a separate flying unit controlled directly by the player; only one drone can be active at a time per operator; the
-//! Drone Operator can't move while it has a drone active.
+//! The operator's drone on its leash — `factions/gdo/units/drone_operator.md > Launching and piloting`: the drone is a
+//! separate flying unit the player controls.
 //!
 //! - **The launch** (`OrderKind::Launch`, `orders::launch`): the step right after phase 5a takes a drone out of the
 //!   operator's stock (`crate::stock`) and spawns it over the operator (launching doesn't change the selection), a unit
@@ -25,13 +24,12 @@
 //!   Falling is instant: the drone leaves the game in the tick its end comes,
 //!   with a `SimEvent::DroneFell` saying why and a `SimEvent::Died`, before phase 5e, so it attacks nothing then.
 //!   Placeholder (not in the design: which end comes first when two come in one tick): the order above.
-//! - **Its explosion on enemies** is its attack, a melee-range attack that it can use only once (`combat`: a
+//! - **Its explosion on enemies** is its attack, a melee-range attack that it uses once (`combat`: a
 //!   FullyConnected area attack bursts round its attacker, and a tethered unit's spends it, `UnitDef::tether`): the
 //!   drone leaves with phase 5e's dead, with a `SimEvent::Died`.
 //!
 //! Every end frees the operator: the removal path clears its `Object::drone` (`Sim::forget_references`), and its
-//! Build Drone may start only once the operator's drone has ended (`crate::stock`). There is no recall: once
-//! launched, a drone is spent.
+//! Build Drone waits for it (`crate::stock`). There is no recall.
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;

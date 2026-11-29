@@ -1,8 +1,7 @@
 //! Tiles, tile presets and terrain heights — `core/map.md`.
 //!
-//! A `W × H` map has `W × H` tiles, each a [`TilePreset`], and `(W + 1) × (H + 1)` corner heights
-//! (`core/map.md > Elevation`): adjacent tiles share their corners, so the terrain is continuous. Height queries
-//! (interpolation, flatness, slope) are in `map/height.rs`.
+//! A `W × H` map has `W × H` tiles, each a [`TilePreset`], and `(W + 1) × (H + 1)` corner heights (`core/map.md >
+//! Elevation`). Height queries (interpolation, flatness, slope) are in `map/height.rs`.
 //!
 //! # Text formats
 //!
@@ -102,8 +101,7 @@ pub const MAX_ELEVATION: u8 = 16;
 /// it reserve huge amounts of memory; validation rejects bigger maps built in code.
 pub const MAX_MAP_SIDE: u32 = 256;
 
-/// `core/map.md > Elevation > Maximum slope`: on a Traversible tile, the four corner heights differ by at most 1
-/// level. Steeper tiles must be non-Traversible (cliffs).
+/// `core/map.md > Elevation > Maximum slope`: the limit on a tile's corner heights, past which a tile is a cliff.
 pub const MAX_TRAVERSIBLE_SLOPE: u8 = 1;
 
 /// Text symbols of the default presets, in [`TilePresetId`] order (see the module docs).
@@ -174,8 +172,7 @@ impl TilePresetId {
     }
 }
 
-/// `core/map.md > TilePlacement`: a preset at a location. Its height comes from the map's corner heights
-/// (`core/map.md > Elevation`), not from the tile.
+/// `core/map.md > TilePlacement`: a preset at a location; its height is the map's (`core/map.md > Elevation`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Tile {
     pub preset: TilePresetId,

@@ -116,14 +116,12 @@ impl Sim {
         o.transform = Some(Transform::new(from, from_placement, recipe));
     }
 
-    /// Object `id` gives up its transformation (`factions/colonists/economy.md > Cancel Warp In`: Cancelling refunds
-    /// 75% of the building's resource cost (rounded down), and the structure reverts to being a normal,
-    /// fully-functional Beacon (no HP/Shields loss)): its owner gets back [`Refund::Ready`] of what it paid, with a
-    /// `SimEvent::TransformCancelled`; it turns back into what it was where it stood ([`Sim::change_kind`]: its old
-    /// footprint, or for a unit where it is), its capabilities as that kind's; and it keeps the
-    /// fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`), and the
-    /// same fraction of its Shields, with no minimum.
-    /// Nothing for an object that isn't an owned one transforming.
+    /// Object `id` gives up its transformation (`factions/colonists/economy.md > Cancel Warp In`): its owner gets back
+    /// [`Refund::Ready`] of what it paid, with a `SimEvent::TransformCancelled`; it turns back into what it was where
+    /// it stood ([`Sim::change_kind`]: its old footprint, or for a unit where it is), its capabilities as that kind's;
+    /// and it keeps the fraction of its HP it had, at least 1 ([`keep_fraction`], `Construction::min_hp_after_cancel`),
+    /// and the same fraction of its Shields, with no minimum. Nothing for an object that isn't an owned one
+    /// transforming.
     pub(super) fn cancel_transform(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get(&id) else {
             return;

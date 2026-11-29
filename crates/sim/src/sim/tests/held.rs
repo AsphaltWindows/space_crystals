@@ -95,8 +95,7 @@ fn a_launch_holds_the_units_orders_until_it_has_unfolded() {
     assert!(matches!(current(&t), Some(OrderKind::Move(_))), "the Move carries on");
 }
 
-/// `systems/mechanics/aircraft_landing.md > Runway`: a run always finishes, and an order given during it waits
-/// for its end and then carries on.
+/// `systems/mechanics/aircraft_landing.md > Runway`: an order given during a run waits for its end.
 #[test]
 fn a_take_off_run_holds_the_units_orders_until_its_end() {
     let mut t = one(ObjectKind::Sparrow);

@@ -206,7 +206,7 @@ fn damage_is_carried_through_unchanged() {
     }
 }
 
-/// A cancel restores the old maxima with the same fraction of HP and Shields (a deploy cancelled at 90/120 leaves a
+/// A cancel restores the old maxima keeping the fraction of HP and Shields (a deploy cancelled at 90/120 leaves a
 /// Drone at 15/20, a Warp In at 50% HP a Beacon at 60/120). The minimum of 1 HP ([`MIN_HP_AFTER_CANCEL`]) is the
 /// cancel's (`tests/warp_in/`).
 #[test]

@@ -60,9 +60,9 @@
 //!   [`WholeProblem::TunnelAreaOverlap`], `placement/tunnel_overlap.rs`), [`Mode::Known`] judging other players'
 //!   Tunnels by what the player knows of them. Map and debug spawns don't take the check, so they are exempt.
 //!
-//! **A Recruitment Hall's area has no rule** (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`):
-//! its footprint's rules alone, in every mode. The part of its area that lies off the map yields no Recruitable
-//! tiles (`crate::recruitment`); Tunnel Areas keep their own on-map rule.
+//! **A Recruitment Hall's area has no rule** (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`): its
+//! footprint's rules alone, in every mode. Its area off the map gives no Recruitable tiles (`crate::recruitment`); a
+//! Tunnel Area keeps its own on-map rule.
 //!
 //! **The files**: [`Site`], [`Mode`], [`Method`] and [`Occupant`] in `site.rs`; the problems in `problems.rs`; the
 //! check in `check.rs`, its footprint's tiles in `footprint.rs`; the Tunnel Area's rules in `tunnel_area.rs` and
@@ -232,13 +232,12 @@ impl Sim {
     }
 
     /// The check of a worker build's order, worker `o` building a `kind` at `origin` turned by `orientation`, as far as
-    /// its owner knows ([`check_reserving`] with [`Method::WorkerBuilt`] in [`Mode::Known`]): it
-    /// is green if, as far as the player knows, nothing blocks the footprint. The occupants are the owner's
-    /// objects, the others it sees, and its records of the structures and resources out of its sight
-    /// (`Sim::known_occupants`), the worker left out, on the owner's sight as the latest tick
-    /// left it. The sites of the owner's pending worker builds are reserved, those of `o`'s own
-    /// orders but for an order `queued` with Shift: without, the new order replaces them. `None` for an object
-    /// without an owner.
+    /// its owner knows ([`check_reserving`] with [`Method::WorkerBuilt`] in [`Mode::Known`]): green when nothing known
+    /// blocks the footprint. The occupants are the owner's objects, the others it sees, and its records of the
+    /// structures and resources out of its sight (`Sim::known_occupants`), the worker left out, on the owner's sight as
+    /// the latest tick left it. The sites of the owner's pending worker builds are reserved, those of `o`'s own orders
+    /// but for an order `queued` with Shift: without, the new order replaces them. `None` for an object without an
+    /// owner.
     fn worker_check(
         &self,
         o: &Object,

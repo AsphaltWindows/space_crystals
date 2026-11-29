@@ -61,7 +61,7 @@ impl Sim {
     ///   ([`Reject::CannotConstruct`], [`Reject::Requires`], [`Reject::ConstructorBusy`],
     ///   [`Reject::InsufficientCrystals`]);
     /// - **Cancel Construction**: each one constructing, and each of the player's sites among `objects` (`sim/sites.rs`,
-    ///   a site's only command is X Cancel Construction); with no site, as without
+    ///   a site takes only Cancel Construction); with no site, as without
     ///   them: [`Reject::NotConstructing`] if no constructor is constructing;
     /// - **Cancel Ready Building**: each one holding a building ready, else [`Reject::NothingReady`];
     /// - **Place**: one constructor ([`Reject::SeveralConstructors`]) holding a building ready
@@ -315,10 +315,10 @@ impl Sim {
         }
     }
 
-    /// (`factions/gdo/structures/deployment_center.md > Cancellation`: a Deployment Center destroyed while constructing
-    /// or holding a ready building is refunded as if cancelled): each constructor among the objects `gone`, which are
-    /// leaving the game, gives its owner back what cancelling would ([`construction::refund`]). For destructions and
-    /// debug removals alike: the removal path is the one way out of the game.
+    /// (`factions/gdo/structures/deployment_center.md > Cancellation`: a destroyed Deployment Center is refunded as if
+    /// cancelled): each constructor among the objects `gone`, which are leaving the game, gives its owner back what
+    /// cancelling would ([`construction::refund`]). For destructions and debug removals alike: the removal path is the
+    /// one way out of the game.
     pub(super) fn refund_constructors(&mut self, gone: &[ObjectId]) {
         for &id in gone {
             self.cancel_construction(id);

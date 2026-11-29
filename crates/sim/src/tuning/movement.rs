@@ -103,17 +103,17 @@ tunables! {
 
 // Stuck units and their repaths.
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a stuck unit looks for another route at
-    /// most 3 times per order leg (`docs/movement.md > 5.6`).
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a stuck unit tries another route a limited
+    /// number of times per order leg (`docs/movement.md > 5.6`).
     max_repaths: u8 = 3,
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 1.5 s (24 frames)
-    /// without getting any closer to its target (`docs/movement.md > 6.5`).
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 24 frames without
+    /// progress (`docs/movement.md > 6.5`).
     stuck_ticks: Tick = 24,
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a stuck unit waits 0.5 s, 1 s and 2 s
-    /// before its first, second and third attempt at another route (`docs/movement.md > 5.6`). An attempt after the
-    /// third, if [`Movement::max_repaths`] allows more, waits as long as the third.
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a stuck unit waits before each attempt at
+    /// another route (`docs/movement.md > 5.6`). An attempt after the third, if [`Movement::max_repaths`] allows more,
+    /// waits as long as the third.
     repath_waits: [Tick; 3] = [8, 16, 32],
 
     /// `docs/movement.md > 6.5`: a stuck unit that isn't in contact with a unit this very tick waits this many ticks

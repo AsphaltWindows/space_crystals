@@ -89,8 +89,8 @@ impl SpawnSettings {
             Self::CrystalPatch { starting_amount } => ResourceState::CrystalPatch {
                 remaining: starting_amount,
             },
-            // `core/map.md > SupplyDeliveryStation > StartingSupplies`: a station starting at 0 begins its first
-            // countdown at game start; a stocked one only once it is emptied.
+            // `core/map.md > SupplyDeliveryStation > StartingSupplies`: an empty station starts its first countdown at
+            // once, a stocked one when emptied.
             Self::SupplyDeliveryStation {
                 starting_supplies,
                 delivery_size,

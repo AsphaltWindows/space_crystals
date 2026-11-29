@@ -11,9 +11,8 @@
 //!   target (`super::phases::Shooter::muzzle`).
 //! - **Targets**: each unit inside picks its own target by the structures' own pick (`super::structures::pick`, as the
 //!   Laser Turret does: `factions/syndicate/structures/laser_turret.md > Targeting`): it keeps its target while valid
-//!   and in range, else the threatening first, then the closest, then the lowest id. Among the enemies the player sees
-//!   within their (bonus) range: its owner's vision, which the building's SightRange is part of, and to which the units
-//!   inside add nothing, being off the map.
+//!   and in range, else the threatening first, then the closest, then the lowest id. Sight is its owner's vision, which
+//!   the building's SightRange is part of, and to which the units inside add nothing, being off the map.
 //! - **Weapons** ([`weapon`]): a stand-in's attack for the kinds that fire another kind's, as the stand-in type's def
 //!   has it, else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an armed unit's as it
 //!   is), with the Range bonus of its kind. No spells are used from inside: an attack is all they use. A Disciple or

@@ -3,7 +3,7 @@
 //! which side it takes, and the step to that side.
 //!
 //! **The contact step**: for infantry, hover vehicles and TrackedVehicles it is at 90° to the unit's heading (straight
-//! sideways), and its length is the unit's own width, so it clears the lane it was in. Which step a base takes is data
+//! sideways), one unit width long, so it clears its lane. Which step a base takes is data
 //! on its def (`defs::ContactStep`, [`World::contact`]). The technical decisions, each the simplest predictable rule:
 //! - **Straight sideways is along the blocker's face.** Boxes are axis-aligned: for a unit that meets a face
 //!   squarely that is 90° to its heading; for one that leans, the quarter turn of its heading leans into the blocker
@@ -110,14 +110,14 @@ impl World<'_> {
     ///   `Movement::avoid_commit_ticks` and its sidestep is tried. A blocker that itself moves along its face is passed
     ///   **behind**: once `avoid_until` has passed, the side switches (and commits) to the one the blocker comes
     ///   from; stepping the way it goes would keep the two side by side.
-    /// - **The near side**, for a unit with momentum (`near_side`), and for every unit whose base
-    ///   takes the contact step (`ContactStep::Sideways`), at a blocker that stands: it goes round
-    ///   on the side of the blocker's middle it is on, the shorter way, whatever its lean, and `avoid_side` only
-    ///   decides when it is dead in the middle. Seen from that side it never changes: a step aside doesn't turn
-    ///   it back, as the lean does when the target is close behind the blocker (the target then lies back across
-    ///   the face, and the unit stepped to and fro for good). A unit that stops within the tick loses a few steps
-    ///   that way; one with momentum loses all its speed at each turn, and never got round. If that side is shut,
-    ///   it takes the other and keeps to it for `Movement::avoid_commit_ticks`, like a head-on unit.
+    /// - **The near side**, for a unit with momentum (`near_side`), and for every unit whose base takes the contact
+    ///   step (`ContactStep::Sideways`), at a blocker that stands: it takes the side of the blocker's middle it is on,
+    ///   the shorter way, whatever its lean, and `avoid_side` only decides when it is dead in the middle. Seen from
+    ///   that side it never changes: a step aside doesn't turn it back, as the lean does when the target is close
+    ///   behind the blocker (the target then lies back across the face, and the unit stepped to and fro for good). A
+    ///   unit that stops within the tick loses a few steps that way; one with momentum loses all its speed at each
+    ///   turn, and never got round. If that side is shut, it takes the other and keeps to it for
+    ///   `Movement::avoid_commit_ticks`, like a head-on unit.
     #[expect(
         clippy::too_many_arguments,
         reason = "one unit's move, and how its model goes round a blocker"

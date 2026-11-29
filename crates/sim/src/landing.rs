@@ -14,13 +14,12 @@
 //! (`orders::air_base`), lands on one of its Airfield's slots, rearms there, and stays landed until an order lifts it
 //! off.
 //!
-//! - **The slots** ([`slots`]): an Airfield has 4 landing slots, one per possible assignment, so all of its
-//!   aircraft can be landed at the same time: as many as its capacity (`AirfieldDef::capacity`), at the centres of
-//!   its footprint's quarters (`AirfieldDef::slot_offset_su`; **Placeholder (Q0189 point 4)**:
-//!   `factions/gdo/structures/airfield.md > Aircraft Support`). Who is on which is derived each tick, never stored
-//!   ([`claims`]): the aircraft on the Airfield, landing or down, and
-//!   those taking off over it, each keep the free slot nearest it, in id order; then those flying home to it, in id
-//!   order, each take the lowest free one.
+//! - **The slots** ([`slots`]): an Airfield has 4 landing slots, one per possible assignment, as many as its capacity
+//!   (`AirfieldDef::capacity`), at the centres of its footprint's quarters (`AirfieldDef::slot_offset_su`;
+//!   **Placeholder (Q0189 point 4)**: `factions/gdo/structures/airfield.md > Aircraft Support`). Who is on which is
+//!   derived each tick, never stored ([`claims`]): the aircraft on the Airfield, landing or down, and those taking off
+//!   over it, each keep the free slot nearest it, in id order; then those flying home to it, in id order, each take the
+//!   lowest free one.
 //! - **The landing** (`Sim::step_landings`, right after phase 5a): an aircraft flying home flies on to its slot (over
 //!   the Airfield's centre while none is free), and once it has come to rest over it
 //!   (`tuning::air::Air::landing_reach_su`) it lands there, in its Airfield's
@@ -31,7 +30,7 @@
 //!   stays on its slot while others fly in beside it or over it.
 //! - **Its domain** (`combat::object_domain`): a landed aircraft is a ground target, so air-only weapons
 //!   (TargetDomain Air) can't hit it; during landing and take-off it is an air target, so anti-air can hit it until
-//!   it has fully landed, and again from the moment it starts to take off: a
+//!   it has fully landed, and again from take-off on: a
 //!   ground target only while it is down ([`down`]), for every reader of its domain (the scans, ValidTarget, the
 //!   blasts, the gate's `Reject::CannotHit`, the right-click).
 //! - **Rearming** ([`rearm`], in the economy phase): a round every
@@ -41,22 +40,20 @@
 //!   production does), as Scan's cooldown does (`crate::cooldown`), whatever its
 //!   order: its flight home is over once it is down (`orders::air_base`). After rearming it stays landed.
 //! - **The take-off** ([`take_off`], as an order starts in phase 5a: `orders::world::Unit::take_off`): any order lifts
-//!   it off but its flight home to the Airfield it is on, and the
-//!   order runs: its landing ends, and it rises for as many frames as it landed in (the rise of an aircraft out of an
-//!   air door, `Mover::rise`, which holds it still and lets it move in its last frame), an air target
-//!   meanwhile. An order during rearming makes the aircraft take off at once with the ammo rearmed so far: the round
-//!   under way is lost. So does an order queued behind its flight home, which starts
-//!   in the tick after it is down (`systems/mechanics/aircraft_landing.md > Assigned base`).
-//!   **Placeholder (not in the design: an order given while an aircraft lands)**: it rises again from as low as it
-//!   has come ([`rise_from`]).
+//!   it off but its flight home to the Airfield it is on, and the order runs: its landing ends, and it rises for as
+//!   many frames as it landed in (the rise of an aircraft out of an air door, `Mover::rise`, which holds it still and
+//!   lets it move in its last frame), an air target meanwhile. An order during rearming makes the aircraft take off at
+//!   once, keeping the ammo rearmed so far: the round under way is lost. So does an order queued behind its flight
+//!   home, which starts in the tick after it is down (`systems/mechanics/aircraft_landing.md > Assigned base`).
+//!   **Placeholder (not in the design: an order given while an aircraft lands)**: it rises again from as low as it has
+//!   come ([`rise_from`]).
 //! - **New aircraft** (`Sim::release_onto_slot`, `ExitRule::Pad`): they appear landed on a free slot; they take off
 //!   for the Airfield's rally point, and with no rally point they stay landed: the first
 //!   slot that no aircraft takes ([`claims`]), down, its rally point's order lifting it off in its first tick. With
 //!   none free it waits inside, finished (`systems/mechanics/aircraft_landing.md > Assigned base`).
-//! - **A destroyed Airfield** (`Sim::remove_objects`): aircraft landed on it are destroyed with it, and don't
-//!   take off by themselves. An aircraft still landing (not yet down) counts as landed and is
-//!   destroyed; one already taking off escapes. They are unassigned as every other of its
-//!   aircraft (`crate::aircraft`).
+//! - **A destroyed Airfield** (`Sim::remove_objects`): it destroys the aircraft landed on it. An aircraft still landing
+//!   (not yet down) counts as landed and is destroyed; one already taking off escapes. They are unassigned as every
+//!   other of its aircraft (`crate::aircraft`).
 //! - **On a slot it holds fire** (`aircraft::may_fire`; `systems/mechanics/aircraft_landing.md > Landed aircraft
 //!   (every archetype)`): landing or down, it attacks
 //!   nothing and threatens no one's scans (`combat::threat`); it fights again once it lifts off.
@@ -268,8 +265,7 @@ pub fn down(o: &Object) -> bool {
     of(o).is_some_and(|landing| landing.descent.done())
 }
 
-/// Whether `o` is down on open ground (`Spot::Field`), from the end of its landing to the start of its take-off, which
-/// ends its landing ([`lift_off`]): an obstacle to ground units as a ground unit of its Silhouette, a standing one in
+/// Whether `o` is down on open ground (`Spot::Field`), until [`lift_off`] ends it: a standing obstacle in
 /// the ground layer that never steps aside (`movement::scratch::obstacle_layer`, `movement::yielding::can_yield`;
 /// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`).
 /// Landing, taking off or on a structure's spot, it blocks nothing.

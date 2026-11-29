@@ -4,42 +4,31 @@
 //! (`tunnel::Operation::Upgrading`).
 //!
 //! - **The price** ([`Sim::upgrade_price`]; one function, [`Sim::price_to`], for the order and every refund):
-//!   Upgrade to Tier 2 costs 2 + 2 x (number of T2+ Tunnels owned), to Tier 3 costs 3 + 3 x (number of T3
-//!   Tunnels owned), the target tier's rule (`defs::UpgradeDef`), counting the owner's other Tunnels whose tier, or the
-//!   tier they upgrade to, is the target or above: higher-tier Tunnels count toward lower-tier costs, and
-//!   upgrades in progress count, so two upgrades started together cost 2 and 4, not 2 each. Never the Tunnel
-//!   itself, so that the same function gives the price the upgrade would cost if ordered right now, not counting
-//!   itself, which is what a cancel refunds. A site is at Tier 1 and never counts.
+//!   By the target tier's rule (`defs::UpgradeDef`), counting the owner's other Tunnels whose tier, or the
+//!   tier they upgrade to, is the target or above, upgrades in progress included. Never the Tunnel
+//!   itself, so that a cancel refunds what the function gives. A site is at Tier 1 and never counts.
 //! - **The gate** ([`Sim::can_upgrade`], `TunnelCommand::Upgrade`), in order: the Tunnel is the player's and in
 //!   operation, as for every Tunnel command; a tier above its own is in its table ([`Reject::TopTier`]: Unavailable
 //!   if already Tier 3); it performs no operation ([`Reject::OperationUnderWay`]: or if currently performing an
 //!   operation); the bank pays the price ([`Reject::InsufficientSupplies`]). Then the truth ([`Sim::upgrade_blocked`],
-//!   [`Reject::UpgradeBlocked`]): its area at the target tier lies wholly on the map and on Drillable cells  (An
-//!   **upgrade** is likewise blocked if the larger area would include a non-Drillable or off-map
-//!   cell; 3 tiles to the map's edge for Tier 2, 4 for Tier 3), and overlaps no other Tunnel's area, whoever
-//!   owns it, a site's included, each as it holds it, another upgrade's reserved area included (**Upgrades** are
-//!   blocked by any Tunnel's area, own or enemy (the upgrade check uses the truth; the upgrading Tunnel's owner learns
-//!   that something blocks it). The refusal never says what blocks it.
+//!   [`Reject::UpgradeBlocked`]): its area at the target tier lies wholly on the map and on Drillable cells  (3 tiles to the map's edge for Tier 2, 4 for Tier 3), and overlaps no other Tunnel's area, whoever
+//!   owns it, a site's included, each as it holds it, another upgrade's reserved area included (the upgrade check uses
+//!   the truth). The refusal never says what blocks it.
 //! - **The start** ([`Sim::start_upgrade`]): paid when the upgrade is ordered. From then on the Tunnel holds its
 //!   area at the target tier against every other placement and upgrade (the future area is reserved:
 //!   `tunnel::TunnelState::reserved_tier`, `placement::Occupant::of`), while its tier stays the one it had: transit,
-//!   the exits, Tunnel Space and reclaiming read it (until the upgrade has fully finished, a Tunnel
-//!   only accepts, and only lets out, units supported by the tier it had **before** the upgrade began;
-//!   `factions/syndicate/tunnels.md > Losing Tunnels`: a Tunnel that is mid-upgrade counts at its current
-//!   (pre-upgrade) tier).
+//!   the exits, Tunnel Space and reclaiming read it (`factions/syndicate/tunnels.md > Losing Tunnels`).
 //! - **The frames** ([`Sim::step_upgrades`], in the economy phase right after the sites): one a tick, from the tick
 //!   the command applies, as a recipe's (`docs/architecture/economy.md > Economy > Recipe timing`): the Tunnel exists already, so
 //!   an upgrade of 480 frames ordered in tick `t` completes at the end of `t + 479` (30 s). A Tunnel that came into
 //!   the game in the tick starts on it in the next (the spawn-tick rule).
-//! - **Completion** ([`Sim::complete_upgrade`]): the Tunnel is at the target tier (`Sim::set_tier`): max HP rises
-//!   (600 → 800 → 1000) and current HP rises by the same amount, and its area, Tunnel
-//!   Space and transit are the tier's. Then it takes back the neutral expansions its new area covers, the moment the
-//!   covering Tunnel, or its upgrade, finishes (`Sim::reclaim`). A Laser
-//!   Turret's conversion follows from the areas, with no call.
+//! - **Completion** ([`Sim::complete_upgrade`]): the Tunnel is at the target tier (`Sim::set_tier`): max HP and current
+//!   HP rise (600 → 800 → 1000), and its area, Tunnel Space and transit are the tier's. Then it takes back the neutral
+//!   expansions its new area covers, (`Sim::reclaim`). A Laser Turret's conversion follows from the areas, with no
+//!   call.
 //! - **Cancel** ([`Sim::cancel_upgrade`], the Tunnel's X): the operation slot is free again, and the owner gets the
-//!   price back that the upgrade would cost now, not counting itself, so that the Supplies paid
-//!   for what the player still has always equal the formula's total, whatever the order of starts and cancels.
-//! - **Destroyed mid-upgrade** (`Sim::remove_objects`): the Supplies paid for the upgrade are lost. The operation
+//!   price back that the upgrade would cost now, not counting itself.
+//! - **Destroyed mid-upgrade** (`Sim::remove_objects`): the upgrade's price is lost. The operation
 //!   goes with the Tunnel, and the removal path leaves its expansions neutral by its current area (`sim/tunnels.rs`).
 
 use super::Sim;
@@ -296,8 +285,7 @@ mod tests {
         assert_eq!(hp(&sim), (Some(700.0), Some(800.0)));
     }
 
-    /// The price rule (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): 2 + 2 x (number of T2+
-    /// Tunnels owned) and 3 + 3 x (number of T3 Tunnels owned), saturating.
+    /// The price rule (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): saturating.
     #[test]
     fn the_price_is_the_base_and_as_much_again_per_tunnel() {
         let tier_2 = upgrade_def(ObjectKind::Tunnel, 2).expect("an upgrade reaches Tier 2");

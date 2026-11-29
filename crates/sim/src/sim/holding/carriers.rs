@@ -193,8 +193,7 @@ impl Sim {
     /// (`carry::loads`: a hand-edited save's, or a Docked carrier not docked as a queued one starts) ends it
     /// with no unload. A Landing carrier on a targeted one waits until it is down in the field
     /// (`landing::Spot::Field`), then ends it, unloads and takes off by itself
-    /// (`systems/mechanics/carrying.md > Landing carrier`: then **takes off by itself** once loading or unloading is
-    /// done; `landing::lift_off`).
+    /// (`systems/mechanics/carrying.md > Landing carrier`; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
         let unloading: Vec<ObjectId> = (self.objects.range(..first_new))
             .filter(|(_, o)| unload::unloading(o))
@@ -228,13 +227,12 @@ impl Sim {
         }
     }
 
-    /// The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`: it flies to the unit,
-    /// lands beside it, and the unit walks in), in the economy phase: each carrier before `first_new` on a Load, in id
-    /// order. Down in the field (`landing::Spot::Field`), it sends its unit onto it, once: an Enter, in place of the
-    /// unit's orders (`Orders::give`), which boards it as any Enter does (`Sim::board`). The order ends, the carrier
-    /// taking off by itself (`landing::lift_off`), once the unit is off the map (aboard, or out of the game), or is no
-    /// longer on its way after it was sent (`carry::boarding`: it got there with no room, or its owner ordered it
-    /// otherwise).
+    /// The Loads (`orders::unload`, `systems/mechanics/carrying.md > Landing carrier`), in the economy phase: each
+    /// carrier before `first_new` on a Load, in id order. Down in the field (`landing::Spot::Field`), it sends its unit
+    /// onto it, once: an Enter, in place of the unit's orders (`Orders::give`), which boards it as any Enter does
+    /// (`Sim::board`). The order ends, the carrier taking off by itself (`landing::lift_off`), once the unit is off the
+    /// map (aboard, or out of the game), or is no longer on its way after it was sent (`carry::boarding`: it got there
+    /// with no room, or its owner ordered it otherwise).
     pub(in crate::sim) fn step_loads(&mut self, first_new: ObjectId) {
         let loading: Vec<(ObjectId, ObjectId, bool)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {

@@ -18,7 +18,7 @@ tunables! {
     attack_move_leash_gu: f32 = 6.0,
 
     /// `systems/controls/command_behaviors.md > MovingToObject > Proximity`: "within proximity" is
-    /// a gap of at most 8 space units between the unit's Silhouette and the object's shape, edge to edge.
+    /// at most 8 space units from the unit's Silhouette to the object's shape, edge to edge.
     proximity_su: f32 = 8.0,
 
     /// `systems/controls/command_behaviors.md > Patrolling > Failed legs`: this many failed legs
@@ -46,10 +46,9 @@ tunables! {
     /// a unit backs off from a target inside it, grid units (`orders::engage::too_close`).
     back_off_gu: f32 = 1.0,
 
-    /// `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`: a unit that can't
-    /// bring its weapon to bear from where it stands looks for a spot it can on rings round it this far apart, at
-    /// points this far apart along each, space units (`orders::aim`). Placeholder (not in the design: how finely the
-    /// unit looks for its spot).
+    /// `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`: a unit that must
+    /// move to attack looks for a spot it can on rings round it this far apart, at points this far apart along each,
+    /// space units (`orders::aim`). Placeholder (not in the design: how finely the unit looks for its spot).
     aim_spot_step_su: f32 = 16.0,
 
     /// How far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the

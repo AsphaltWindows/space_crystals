@@ -38,9 +38,9 @@ impl Sim {
     }
 
     /// The GDO's Unit Control `player` uses at the end of the latest tick (`factions/gdo/overview.md > Unit Control`):
-    /// the UnitControlCost of their GDO units and of their producers' GDO units in production (the
-    /// HUD's used count includes in-production units, not merely queued ones), out of `GdoRules::unit_control_cap`.
-    /// A GDO player's [`Sim::army_cap`] `used`. Another faction's unit costs none of it (`economy::army`).
+    /// the UnitControlCost of their GDO units and of their producers' GDO units in production (in-production units
+    /// count, queued ones don't), out of `GdoRules::unit_control_cap`. A GDO player's [`Sim::army_cap`] `used`. Another
+    /// faction's unit costs none of it (`economy::army`).
     pub fn unit_control(&self, player: PlayerId) -> u32 {
         let held = self.held.values().map(|held| &held.object);
         economy::army::unit_control_used(self.objects.values().chain(held), player)

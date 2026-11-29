@@ -13,7 +13,7 @@
 //!    so does a Recruit the game sends on to another patch, so that the seats bound how many Recruits the line has
 //!    gathering (a seat is the Recruit's, not its Gather's, so a Recruit sent on leaves no seat free behind it).
 //!    With no seat free the Recruit stays where it is, spare. The seats are the line's to choose; the economy check's
-//!    are the design's, about 2 Recruits per tile of face length (`factions/cults/units/recruit.md > Gathering`; the
+//!    are the design's, the room per tile of face (`factions/cults/units/recruit.md > Gathering`; the
 //!    player's answer is more Storages). Nothing is dealt while the player has no completed Storage to deliver to
 //!    (`factions/cults/units/recruit.md > Gathering`). On the reference field (`seats.rs`) a group faces the Storage it
 //!    is the room of ([`Seats::facing`]), may wait until that is complete ([`Seats::waiting`]), and sends its Recruits
@@ -70,7 +70,7 @@ pub use seats::Seats;
 pub enum Crew {
     /// Every Recruit of the player's that mines at a loss or not at all: seated in a group whose Storage is not
     /// complete yet ([`Seats::facing`]: its seats have no room), or spare. The second Hall is built by the non-optimal
-    /// Recruits, those on the patches farthest from the starting Storage, and each Storage by Recruits taken off
+    /// Recruits, those farthest from the starting Storage, and each Storage by Recruits taken off
     /// mining (`seats.rs`). The Build waits until there is one.
     Far,
     /// The `n` Recruits gathering nearest to the site's centre (fewer if there are fewer), ties by id.

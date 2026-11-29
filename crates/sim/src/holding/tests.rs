@@ -34,10 +34,9 @@ fn armory(rotation: Rotation, flip_h: bool) -> Object {
     armory.expect("the Armory").clone()
 }
 
-/// `core/entities.md > Entrance and exit (production and research buildings)`: the entrance is a doorway at the middle
-/// of the entrance side. Unturned, the Armory covers tiles 4..7 across and 4..6 down, so its B, the right side, is the
-/// line x = 448, its middle at y = 320. A Recruit against the side further along it than the doorway's reach is not in
-/// it, nor is one against another side.
+/// `core/entities.md > Entrance and exit (production and research buildings)`: Unturned, the Armory covers tiles 4..7
+/// across and 4..6 down, so its B, the right side, is the line x = 448, its middle at y = 320. A Recruit against the
+/// side further along it than the doorway's reach is not in it, nor is one against another side.
 #[test]
 fn the_entry_path_is_the_middle_of_side_b() {
     let path = entry_path(&armory(Rotation::R0, false)).unwrap();

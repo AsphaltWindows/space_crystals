@@ -6,11 +6,11 @@
 //!   on (`Sim::step_drops`), longest aboard first, then ends the order: with none left it circles where it is. One with
 //!   nothing aboard just flies there. A passenger with nowhere on the map to land (below) stays aboard, for a later
 //!   Drop: a map the design doesn't have.
-//! - **The landing spot**: below where it jumped (the carrier's point, on the map); if that ground isn't walkable for
-//!   it, the nearest walkable spot, here the nearest where it fits as every unit put on the map does
-//!   (`Sim::check_unit_fits_facing`: those fallen before it in the way), wherever on the map that is
-//!   (`sim/holding/drops.rs`, `nearest_spot`). **Placeholder (not in the design: where a falling unit is while it
-//!   falls)**: on that spot from its jump, held still there (`movement`), so that nothing takes it meanwhile.
+//! - **The landing spot**: below where it jumped (the carrier's point, on the map); else the nearest spot where it fits
+//!   as every unit put on the map does (`Sim::check_unit_fits_facing`: those fallen before it in the way), wherever on
+//!   the map that is (`sim/holding/drops.rs`, `nearest_spot`). **Placeholder (not in the design: where a falling unit
+//!   is while it falls)**: on that spot from its jump, held still there (`movement`), so that nothing takes it
+//!   meanwhile.
 //! - **The fall** ([`Fall`], `Object::fall`): for `ParadropDef::fall` frames it is an air target
 //!   (`combat::object_domain`) with its normal HP and armour, and can't act: its orders are held
 //!   (`Object::holds_orders`; `orders::run` runs none) and start the tick after it lands (`Sim::step_falls`), and

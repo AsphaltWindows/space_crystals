@@ -3,8 +3,7 @@
 //! building (`factions/colonists/economy.md > Warp In`), a Legionnaire pressed to convert its weapon
 //! (`factions/colonists/units/weapon_conversion.md`; its type switches at the press) and a
 //! Peacekeeper raising or lowering its Riot Shield each stay the same object, with the same `ObjectId`, so
-//! selections, control groups, rally points and the fog's records keep it (the Drone unit itself transforms into the
-//! Beacon in place).
+//! selections, control groups, rally points and the fog's records keep it.
 //!
 //! [`Sim::change_kind`] is the one place an object's kind changes. `capabilities::fresh` is what an object of a
 //! kind starts with, for a new object (`Sim::insert_object`) and a changed one alike, so the two can't drift apart.
@@ -34,11 +33,9 @@ impl Sim {
     ///   itself (`factions/colonists/economy.md > Beacon Deployment > HP/Shields Interpolation`), and a Weapon
     ///   Conversion's forms have the same maxima (`crate::conversion`). A conversion or a transformation under way is
     ///   its caller's to end.
-    /// - **Its Augmentations** (`factions/cults/augmentation.md > Persistence`): kept
-    ///   through a change to a kind that can have them (`augmentation::is_augmentable`: a trained unit inherits its
-    ///   Recruit's AugmentationState unchanged), lost through a change to any other (if augmented Recruits are
-    ///   consumed to produce a vehicle, their Augmentations are lost). The new kind's MaxHP that its HP stays within
-    ///   is the one with those it keeps (`Object::max_hp_with`).
+    /// - **Its Augmentations** (`factions/cults/augmentation.md > Persistence`): kept through a change to a kind that
+    ///   can have them (`augmentation::is_augmentable`), lost through a change to any other. The new kind's MaxHP that
+    ///   its HP stays within is the one with those it keeps (`Object::max_hp_with`).
     /// - **Capabilities**, rebuilt from the new kind's definition (`capabilities::of_kind`, each capability's
     ///   `Capability::on_change_kind`): one the old kind had with
     ///   the same definition keeps its state, the others start as on a new object, and those the new kind lacks go. So

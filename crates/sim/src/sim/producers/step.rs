@@ -1,9 +1,6 @@
 //! The producers' step of the economy phase (`docs/architecture/tick-pipeline.md > Tick pipeline`), with the start
-//! check of unit capacity (`factions/gdo/overview.md > GDOResources > Unit Control`;
-//! `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`): when a unit
-//! reaches the front of the queue and production is about to start, it needs free capacity (available minus used)
-//! at least its cost; short of that the building **waits** with the unit at the front (0%
-//! progress) and starts by itself once there is room.
+//! check of unit capacity (`factions/gdo/overview.md > GDOResources > Unit Control`; `factions/colonists/overview.md >
+//! Beacon Capacity > Reserved when production starts`): the start check is made as a unit is about to start.
 //!
 //! - **Which units**: a unit at 0% at the front of its queue, whether it has just reached the front or waits there.
 //!   A unit in production (`Production::in_production`) is never checked again: it always finishes
@@ -15,8 +12,7 @@
 //!   worked out once a step for each player who has a unit to start, and the units that start are added as they do
 //!   ([`Room`]), so that one room is given once.
 //! - **Who is served first** when several producers wait for the same room: id order, the order of the step, lowest
-//!   id first (`factions/gdo/overview.md > Unit Control`: waiting buildings are served in a fixed internal order,
-//!   the oldest building first, for every faction's cap). A group `Train` picks the producer with the least work
+//!   id first (`factions/gdo/overview.md > Unit Control`). A group `Train` picks the producer with the least work
 //!   queued at queue time (`Sim::plan_training`), where the crystals decide.
 //! - **The notification** (a blocked queue raises one, not yet designed): placeholder, a
 //!   `SimEvent::ProductionWaiting` in the tick a wait begins, once until the unit starts or leaves the queue, and

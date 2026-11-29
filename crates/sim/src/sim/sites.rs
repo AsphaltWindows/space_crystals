@@ -3,30 +3,26 @@
 //! Agent's Tunnel (`factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`), the one structure an
 //! Agent builds (Agents no longer build the Laser Turret, which only Tunnels build).
 //!
-//! - **The start** ([`Sim::start_site`], from the arrivals' step right after phase 5a, `sim/builds.rs`):
-//!   Construction begins with the partially-built Tunnel at the location and the Agent inside it. The Tunnel
-//!   starts at 10% HP (ConstructionHP Rule), and the Agent is untargetable throughout construction. The
-//!   structure comes into the game on its footprint, which phase 5b claims, at the rule's maximum HP; the Agent leaves
-//!   the map for it (`Sim::take_off_map`, `network::Place::Site`), and keeps its load, in the site
-//!   and in the network. The site is a new object, so its first frame is the next tick's
-//!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`): the maximum is 10% at the end of the arrival's tick and the
-//!   whole after the site's frames.
+//! - **The start** ([`Sim::start_site`], from the arrivals' step right after phase 5a, `sim/builds.rs`): The
+//!   ConstructionHP Rule gives its starting HP. The structure comes into the game on its footprint, which phase 5b
+//!   claims, at the rule's maximum HP; the Agent leaves the map for it (`Sim::take_off_map`, `network::Place::Site`),
+//!   and keeps its load. The site is a new object, so its first frame is the next tick's
+//!   (`docs/architecture/tick-pipeline.md > Tick pipeline > Spawn tick`): the maximum is 10% at the end of the
+//!   arrival's tick and the whole after the site's frames.
 //! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick (the Agent must
 //!   be present for the whole construction, `factions/syndicate/tunnels.md > Construction Time`: one Agent builds at
 //!   one speed), the HP following the maximum: the ConstructionHP formula gives it, and damage taken stays
 //!   (`transform::follow_max`).
-//! - **Completion**: the Tunnel becomes operational and the Agent is inside the Tunnel Network, available for
-//!   redeployment from any Tunnel. Its functions wait for this (`Object::is_operational`); the Agent goes on to the
-//!   network, free to leave at once (it walked into no Tunnel: no transit delay, `Held::entered`; the Agent that
-//!   completes a Tunnel can be ejected at once, `factions/syndicate/tunnels.md >
-//!   Tunnel Network`).
+//! - **Completion**: the Tunnel is operational and the Agent in the network. Its functions wait for this
+//!   (`Object::is_operational`); the Agent goes on to the network, free to leave at once (it walked into no Tunnel: no
+//!   transit delay, `Held::entered`; the Agent that completes a Tunnel can be ejected at once,
+//!   `factions/syndicate/tunnels.md > Tunnel Network`).
 //! - **Cancel** ([`Sim::cancel_site`], `ConstructionCommand::CancelConstruction` on the site: It does nothing but
 //!   Cancel): the site goes, refunded at the current top price (construction and
 //!   upgrade cancels refund the current top price), and the Agent comes out.
-//! - **Destruction** (`Sim::remove_objects`): The Agent survives and emerges at the location. The Tunnel is lost and
-//!   any Supplies spent are lost.
+//! - **Destruction** (`Sim::remove_objects`): The Tunnel and its Supplies are lost.
 //!
-//! Wherever the site goes, the Agent comes out at the centre of the footprint, now free, and then idles:
+//! Wherever the site goes, the Agent comes out at the footprint's centre, free, and idles:
 //! the removal path's rule for a unit held at a removed object
 //! ([`Sim::site_builders`], [`Sim::release_builders`]).
 //!
@@ -64,8 +60,8 @@ impl Sim {
             orders.current = None;
         }
         // A surface site, which every player may see, its worker inside off the map and so seen by none
-        // (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: enemies see the site,
-        // like any surface structure, but not the Agent inside it).
+        // (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: the site is visible, the Agent
+        // inside it is not).
         let id = self.insert_object(kind, Some(owner), site.center(), Some(site), None);
         if let Some(o) = self.objects.get_mut(&id) {
             o.construction = Some(Construction::new(def, Builder::Held(worker)));
