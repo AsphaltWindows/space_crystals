@@ -1,13 +1,9 @@
-//! Kinds through the gate: the Syndicate's six other expansions and its seven other units, with the Laser Battery's and
-//! the Subterranean Transport's second types, are in the game, and no player makes one, each kept out until its slice,
-//! but the Vehicle Assembly and the Assault Bike (`tests/vehicle_assembly`), the Forge, the Aerospace Assembly and the
-//! Phantom (`tests/air_doors`), the Null Chamber (`tests/null_chamber`), the Vault and the Shadebringer
-//! (`tests/sludge`), and the Subterranean Transport above ground (`tests/transport`), and the Orbital Command and the
-//! Prism, are live. No building trains one of the other units, the Vehicle Assembly training the Assault Bike, the
-//! Shadebringer and the Transport alone and the Aerospace Assembly the Phantom and the Prism alone; no Tunnel ejects
-//! one, none being inside; and only the debug spawn, with debug commands on, makes one, each then an object of its kind
-//! that works, a unit moving when ordered to. A deployed Laser Battery, immobile by its def, stays where it is when
-//! ordered to move, and its move ends.
+//! Kinds through the gate that no building trains: the burrowed Subterranean Transport, which the surfaced type's
+//! Burrow makes (`tests/transport`), and the deployed Laser Battery, which its Deploy makes (`tests/laser_battery`).
+//! No building trains the burrowed Transport, where the Hideout, the Vehicle Assembly and the Aerospace Assembly train
+//! their units; no Tunnel ejects one, none being inside (an Enter surfaces it first); and the debug spawn makes one, an
+//! object of its kind that moves when ordered to. A deployed Laser Battery, immobile by its def, stays where it is
+//! when ordered to move, and its move ends.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -19,10 +15,9 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 
-/// The two unit types still out of play, each unit's second type after its first
-/// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type, the Assault Bike, the
-/// Phantom, the Shadebringer, the Subterranean Transport above ground and the Prism.
-const UNITS: [ObjectKind; 1] = [ObjectKind::SubterraneanTransportBurrowed];
+/// The unit types no building trains whose tests are here: the burrowed Transport, made by Burrow
+/// (`factions/syndicate/units/subterranean_transport.md > Burrow (ability)`).
+const UNTRAINED: [ObjectKind; 1] = [ObjectKind::SubterraneanTransportBurrowed];
 
 /// Player 1's Tunnel in [`full_base`], on tiles (4, 8) to (7, 11), at Tier 3: its area is (0, 4) to (11, 15).
 const T1: ObjectId = ObjectId(1);
@@ -99,15 +94,14 @@ fn full_base() -> TestSim {
     t
 }
 
-/// Producing (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): no building trains one of the
-/// four. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's prerequisite and
-/// 10 000 Space Crystals, a Train of each is refused as no producer's recipe ([`Reject::CannotProduce`]), where the
-/// Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the Shadebringer's and the Subterranean
-/// Transport's, and the Aerospace Assembly the Phantom's, the Specter's, behind the Vault and the Chemical Plant, and
-/// the Prism's, behind the Orbital Command; the burrowed Transport's, a type no one trains, is refused everywhere as no
-/// producer's recipe.
+/// Producing (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): no building trains the burrowed
+/// Transport. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's
+/// prerequisite and 10 000 Space Crystals, a Train of it is refused everywhere as no producer's recipe
+/// ([`Reject::CannotProduce`]), where the Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the
+/// Shadebringer's and the Subterranean Transport's, and the Aerospace Assembly the Phantom's, the Specter's, behind the
+/// Vault and the Chemical Plant, and the Prism's, behind the Orbital Command.
 #[test]
-fn no_building_trains_one_of_the_new_units() {
+fn no_building_trains_the_burrowed_transport() {
     let t = full_base();
     let train = |objects: Vec<ObjectId>, kind: ObjectKind| Command::Production {
         objects,
@@ -149,7 +143,7 @@ fn no_building_trains_one_of_the_new_units() {
         Ok(()),
         "the Aerospace Assembly's Specter"
     );
-    for kind in UNITS {
+    for kind in UNTRAINED {
         assert_eq!(
             gate(&t, train(every.clone(), kind)),
             Err(Reject::CannotProduce(kind)),
@@ -168,13 +162,14 @@ fn no_building_trains_one_of_the_new_units() {
     }
 }
 
-/// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects one of the four, none being in the
-/// network. At the Tier 3 Tunnel, which lets vehicles through and aircraft by its air doors, each Eject
+/// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects a burrowed Transport, none being in
+/// the network: it surfaces to go in (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network
+/// loaded`). At the Tier 3 Tunnel, which lets vehicles through and aircraft by its air doors, each Eject
 /// is refused as none inside ([`Reject::NotInNetwork`]: its tile's count is 0).
 #[test]
-fn no_tunnel_ejects_one_of_the_new_units() {
+fn no_tunnel_ejects_a_burrowed_transport() {
     let t = full_base();
-    for kind in UNITS {
+    for kind in UNTRAINED {
         let eject = Command::Tunnel {
             tunnel: T1,
             command: TunnelCommand::Eject { kind },
@@ -183,19 +178,18 @@ fn no_tunnel_ejects_one_of_the_new_units() {
     }
 }
 
-/// Where [`only_the_debug_spawn_makes_one`] spawns each of the four on a flat 64 × 16 map: at the centre of a tile of
+/// Where [`the_debug_spawn_makes_one_that_moves`] spawns each on a flat 64 × 16 map: at the centre of a tile of
 /// row 9, 4 tiles apart.
 fn spawn_at(i: usize) -> SpawnAt {
     SpawnAt::Point(TilePos::new(2 + 4 * i as i32, 9).center())
 }
 
-/// The editor's debug spawn makes each of the four (`DebugCommand::Spawn`), and nothing else does: with debug
-/// commands off, the gate refuses each ([`Reject::DebugDisabled`]); on, each comes into the game, player 1's, of its
-/// kind at its full MaxHP. Each unit but the deployed Laser Battery then moves when ordered to: 200 frames on, it is
-/// nearer its goal, 4 grid units south, by a grid unit at least.
+/// The editor's debug spawn makes each (`DebugCommand::Spawn`): with debug commands off, the gate refuses each
+/// ([`Reject::DebugDisabled`]); on, each comes into the game, player 1's, of its kind at its full MaxHP. Each then
+/// moves when ordered to: 200 frames on, it is nearer its goal, 4 grid units south, by a grid unit at least.
 #[test]
-fn only_the_debug_spawn_makes_one() {
-    let kinds: Vec<ObjectKind> = UNITS.to_vec();
+fn the_debug_spawn_makes_one_that_moves() {
+    let kinds: Vec<ObjectKind> = UNTRAINED.to_vec();
     let scenario = || {
         ScenarioBuilder::new(&flat(64, 16))
             .faction(P1, Faction::Syndicate)
@@ -218,10 +212,10 @@ fn only_the_debug_spawn_makes_one() {
     assert_eq!(spawned, expected);
 
     let mobile: Vec<(ObjectId, Vec2)> = (t.sim().objects())
-        .filter(|o| o.mover.is_some() && o.kind != ObjectKind::LaserBatteryDeployed)
+        .filter(|o| o.mover.is_some())
         .map(|o| (o.id, o.pos + Vec2::new(0.0, gu(4.0))))
         .collect();
-    assert_eq!(mobile.len(), UNITS.len());
+    assert_eq!(mobile.len(), UNTRAINED.len());
     for &(id, goal) in &mobile {
         t.order_at(2, P1, &[id], OrderKind::Move(Target::Point(goal)), false);
     }

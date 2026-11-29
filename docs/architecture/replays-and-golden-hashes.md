@@ -43,8 +43,8 @@ unchecked.
   `cults.rs`, `garrison.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
   `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`, `defense.rs`, `factory.rs`,
   `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`, `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`,
-  `syndicate_transport.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): forty-three games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `syndicate_transport.rs`, `syndicate_burrow.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
+  `harness.rs`): forty-four games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
@@ -55,7 +55,7 @@ unchecked.
   `gdo_anti_air` (below), `cults_vehicles` (below), `hand_of_heaven` (below), `cults_prayer_mobile` (below),
   `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `syndicate_air`
   (below), `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
-  `syndicate_sludge` (below), `syndicate_transport` (below), `gdo_dragonflies` (below) and `gdo_supplies` (below), are
+  `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `gdo_dragonflies` (below) and `gdo_supplies` (below), are
   blessed as replays with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another,
   `area_attacks`, is a unit test (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`):
   grenades in flight, blasts over a hidden Hideout and a group, an Attack Ground. Its file is

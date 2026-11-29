@@ -13,6 +13,9 @@
 //! - `burrowing`: Burrow and Surface, 48 frames each; underground it is hidden from the enemy, hurt by a blast and
 //!   no target, and drives under buildings and cliffs and through expansions and its own; Surface is refused over a
 //!   building, Rugged ground and a unit, at the gate or as it starts, and allowed over an expansion and on a plateau;
+//! - `surfacing`: its spot reserved while it surfaces, a Guard held back at its edge; an Enter while burrowed surfaces
+//!   it where it is, then it drives in, and refused there, both are dropped; an Unload All held while it burrows is
+//!   dropped, and one held while it surfaces runs once it is up, its passengers aboard throughout;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.
@@ -24,6 +27,7 @@ mod death;
 mod network;
 mod production;
 mod saves;
+mod surfacing;
 mod unloading;
 
 use sc_sim::buffs::BuffKind;

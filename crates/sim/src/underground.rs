@@ -18,6 +18,18 @@
 //!   the reason); a Surface that starts later, Shift-queued or held, is judged as its first frame is taken
 //!   (`Sim::step_vehicle_deploys`): refused, its order ends with a `SimEvent::OrderDropped`, the usual feedback, and
 //!   the unit stays underground where it is, neither waiting nor moved.
+//! - **Reserved while surfacing** (`systems/units.md > UnitCollision > Underground Collision`): from the frame its
+//!   check passes until it is up ([`reserves`]), the unit stands in the ground layer as an obstacle that never moves
+//!   (`movement::scratch::obstacle_layer`), its Silhouette the surfaced type's, so that a ground unit can't move
+//!   onto its spot and is held back at its edge. A refused Surface reserves nothing.
+//! - **An Enter while burrowed** (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network
+//!   loaded`): an Enter onto a Tunnel given to a unit that is underground when the order runs puts a Surface of its
+//!   own ahead of it, one order with it (`Sim::surface_ahead`); it never enters from below. Refused where it is, the
+//!   Surface's Enter is dropped with it, the usual feedback for each, and the unit stays underground: Placeholder (not
+//!   in the design: what an Enter does whose Surface is refused).
+//! - **Held orders** are the deploy model's (`crate::vehicle_deploy`): each is checked against the type the unit
+//!   becomes, so an Unload All given while it burrows is dropped (`carry::loads`: above ground only), and one given
+//!   while it surfaces runs once it is up. Its passengers stay aboard throughout.
 
 use crate::defs::{Domain, ObjectKind};
 use crate::object::Object;
@@ -42,6 +54,13 @@ pub fn surfaces(kind: ObjectKind, into: ObjectKind) -> bool {
 /// Transport's Burrow does. The client names an R by it.
 pub fn surfaces_into(into: ObjectKind) -> bool {
     !is_underground(into) && vehicle_deploy::def_of(into).is_some_and(|deploy| is_underground(deploy.into))
+}
+
+/// Whether `o` is surfacing with its spot reserved (module docs): its current order is a Surface whose first frame is
+/// done, Surface's check passed (`Sim::step_vehicle_deploys`), until it is up. The ground units collide with it as an
+/// obstacle (`movement::scratch::obstacle_layer`).
+pub fn reserves(o: &Object) -> bool {
+    vehicle_deploy::under_way(o).is_some_and(|(into, progress)| progress.ticks_done() > 0 && surfaces(o.kind, into))
 }
 
 /// The type `o` surfaces into, if its current order is a Surface none of whose frames is done yet: the one its

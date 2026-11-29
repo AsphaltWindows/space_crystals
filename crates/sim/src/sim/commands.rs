@@ -122,9 +122,21 @@ impl Sim {
                 self.drop_orders(*id);
             }
             let price = self.price_of_order(*id, kind);
+            // An Enter onto a Tunnel while burrowed surfaces first (`Sim::surface_ahead`).
+            let surface = self.surface_ahead(*id, kind);
             // A full queue drops the order for this unit only.
-            let given = (self.objects.get_mut(id).and_then(|o| o.orders.as_mut()))
-                .is_some_and(|orders| orders.give(Order { kind, group, slot }, queue));
+            let given =
+                (self.objects.get_mut(id).and_then(|o| o.orders.as_mut())).is_some_and(|orders| match surface {
+                    Some(surface) => {
+                        let ahead = Order {
+                            kind: surface,
+                            group,
+                            slot: None,
+                        };
+                        orders.give(ahead, queue) && orders.give(Order { kind, group, slot }, true)
+                    }
+                    None => orders.give(Order { kind, group, slot }, queue),
+                });
             if let (true, Some((player, price))) = (given, price) {
                 self.pay_build(player, price);
             }

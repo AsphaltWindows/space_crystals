@@ -46,7 +46,9 @@
 //! shooting a Peacekeeper down, and the chain broken by a Prism destroyed),
 //! `syndicate_transport.rs` (a
 //! Vehicle Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in
-//! a ring, into the Tunnel and out loaded, and dying with its two passengers), `dragonflies.rs` (Propulsion Labs
+//! a ring, into the Tunnel and out loaded, and dying with its two passengers), `syndicate_burrow.rs` (a loaded
+//! Transport burrowing, driving under a Factory and through cliffs unseen by their owner, and surfacing on a plateau
+//! to unload), `dragonflies.rs` (Propulsion Labs
 //! constructed and the Airfield's Dragonfly trained, four Dragonflies landing on its slots by their landing approach, a
 //! raid on four Sparrows with a missile each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a
 //! Supply Tower's free chopper on its schedule, a trained one attached to a Tower without one, sharing a station with
@@ -78,6 +80,7 @@ mod shroud;
 mod supplies;
 mod syndicate;
 mod syndicate_air;
+mod syndicate_burrow;
 mod syndicate_lasers;
 mod syndicate_null_chamber;
 mod syndicate_relay;
@@ -401,6 +404,11 @@ fn golden_syndicate_relay() {
 #[test]
 fn golden_syndicate_transport() {
     golden("syndicate_transport", syndicate_transport::syndicate_transport);
+}
+
+#[test]
+fn golden_syndicate_burrow() {
+    golden("syndicate_burrow", syndicate_burrow::syndicate_burrow);
 }
 
 #[test]

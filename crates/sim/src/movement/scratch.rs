@@ -47,9 +47,10 @@ pub(super) fn layer_of(domain: Domain) -> Option<usize> {
 
 /// The layer unit `o`, of type `unit`, is an obstacle in for the others: its type's Domain's ([`layer_of`]), but the
 /// ground's for an aircraft down on open ground (`landing::blocks_ground`;
-/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`). Its own moves keep its type's layer.
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`), and for an underground unit while it
+/// surfaces, its spot reserved (`underground::reserves`). Its own moves keep its type's layer.
 pub(super) fn obstacle_layer(o: &Object, unit: &UnitDef) -> Option<usize> {
-    if crate::landing::blocks_ground(o) {
+    if crate::landing::blocks_ground(o) || crate::underground::reserves(o) {
         return layer_of(Domain::Ground);
     }
     layer_of(unit.domain())

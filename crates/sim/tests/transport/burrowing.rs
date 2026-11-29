@@ -5,18 +5,18 @@
 use super::*;
 
 /// `> Placeholder stats`: Burrow and Surface take 48 frames each.
-const FRAMES: Tick = 48;
+pub(super) const FRAMES: Tick = 48;
 
-fn burrow() -> OrderKind {
+pub(super) fn burrow() -> OrderKind {
     OrderKind::VehicleDeploy { into: BURROWED }
 }
 
-fn surface() -> OrderKind {
+pub(super) fn surface() -> OrderKind {
     OrderKind::VehicleDeploy { into: TRANSPORT }
 }
 
 /// Gives player 1's `command` in the next tick, which runs; the gate takes it. That tick.
-fn give(t: &mut TestSim, command: Command) -> Tick {
+pub(super) fn give(t: &mut TestSim, command: Command) -> Tick {
     assert_eq!(gate(t, P1, command.clone()), Ok(()), "{command:?}");
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, command);
@@ -37,7 +37,7 @@ fn unknown_to(t: &TestSim, player: PlayerId, n: u32) -> bool {
 }
 
 /// The orders of unit `n` dropped so far.
-fn dropped(t: &TestSim, n: u32) -> Vec<OrderKind> {
+pub(super) fn dropped(t: &TestSim, n: u32) -> Vec<OrderKind> {
     let drop = |(_, e): &(Tick, SimEvent)| match *e {
         SimEvent::OrderDropped { unit, order } if unit == id(n) => Some(order),
         _ => None,
@@ -119,7 +119,7 @@ fn underground_it_drives_under_buildings_and_cliffs_and_through_expansions_and_i
 }
 
 /// A burrowed Transport (1) of player 1 at (`x`, `y`) on `map` with `more` after it; player 2 plays the GDO.
-fn burrowed_on(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
+pub(super) fn burrowed_on(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     let scenario = ScenarioBuilder::new(map)
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Gdo)
