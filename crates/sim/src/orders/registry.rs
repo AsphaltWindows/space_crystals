@@ -424,8 +424,9 @@ order_registry! {
     /// `factions/gdo/units/twister.md > Mines`: Lay Mine, the Twister's R, at this point, space units, anywhere on the
     /// map: the unit drives there, stops for its mine's laying frames and lays a mine from its stock where it stands
     /// ([`lay_mine`](super::lay_mine), `crate::combat::mines`). Queueable. Only a unit whose stock holds mines takes
-    /// it, with one in stock (the gate). Each of them: Placeholder (Q0210 point 1).
-    LayMine(at: Vec2) => tag 45 { ends_at: EndsAt::Destination, moves: true },
+    /// it, with one in stock (the gate). A location order, so a group's takes the magic box as a Move's does
+    /// ([`Order::slot`](super::Order::slot)), and each unit lays where it stops.
+    LayMine(at: Vec2) => tag 45 { to_point: true, ends_at: EndsAt::Destination, moves: true },
     /// `systems/mechanics/modes.md > Archetype: Deploy (an order)`, its targeted form (`crate::vehicle_deploy`): the
     /// unit drives to the site of the structure of type `into` whose footprint's top-left tile is `origin`, checks it
     /// on arrival as a worker-built structure's, then deploys there for its type's frames, standing, and becomes that

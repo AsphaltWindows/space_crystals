@@ -1,7 +1,7 @@
 //! Group destinations by StarCraft's magic box (`systems/controls/commands.md > Group Destinations (Magic Box)`,
 //! `docs/movement.md > 6.4`).
 //!
-//! When one location-targeted order (Move to a point, AttackMove, Patrol) goes to several units, each unit's own
+//! When one location-targeted order (Move to a point, AttackMove, Patrol, Reverse, Lay Mine) goes to several units, each unit's own
 //! destination is decided here, once, as the command applies (phase 4), for a Shift-queued order too, and stored in the
 //! unit's order (`Order::slot`). A unit carries it out alone whenever its turn comes, and nothing recomputes it then.
 //! - The box is the bounding rectangle of the units' full Silhouettes, so a straight line of units has a real box.

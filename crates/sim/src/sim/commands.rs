@@ -85,8 +85,9 @@ impl Sim {
     }
 
     /// `systems/controls/commands.md > Unit Command`: one order for each of `units` (checked: unique existing
-    /// units), sharing a new order group. A location order (Move to a point, AttackMove, Patrol) gives each unit of a
-    /// group its own destination by the magic box (`> Group Destinations (Magic Box)`, `docs/movement.md > 6.4`),
+    /// units), sharing a new order group. A location order (Move to a point, AttackMove, Patrol, Reverse, Lay Mine)
+    /// gives each unit of a group its own destination by the magic box (`> Group Destinations (Magic Box)`,
+    /// `docs/movement.md > 6.4`),
     /// resolved here, at the click, and kept in the unit's order; a Shift-queued one builds the
     /// box where the units' earlier orders leave them. Orders only fill queues here; phase 5a
     /// starts them. An order given without Shift replaces the unit's, a Build among them refunded, and a Build is paid

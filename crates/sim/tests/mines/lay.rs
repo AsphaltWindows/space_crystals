@@ -95,3 +95,113 @@ fn only_a_unit_carrying_mines_lays_one() {
     assert_eq!(gate(t.sim(), P1, lay(&[1, 2], HOME, false)), Err(Reject::LacksAbility));
     t.step();
 }
+
+/// Twisters 1, 2 and 3 in a line, north to south, 96 su apart, from [`HOME`].
+fn three_in_a_line() -> TestSim {
+    field(TWISTER, |builder| {
+        (1..3).fold(builder, |builder, k| {
+            builder.spawn(TWISTER, Some(P1), SpawnAt::Point(from_home(0.0, 96.0 * k as f32)))
+        })
+    })
+}
+
+/// Where `n`'s Lay Mine sends it: its current order's destination, else its first queued one's.
+fn lay_destination(sim: &Sim, n: u32) -> Option<Vec2> {
+    let orders = object(sim, n).orders.as_ref()?;
+    let order = (orders.current.as_ref().map(|active| &active.order)).or(orders.queue.front())?;
+    matches!(order.kind, OrderKind::LayMine(_)).then(|| order.destination())?
+}
+
+/// Runs until `count` mines are in the game, each one laid where one of `layers` stands as it comes; their centres.
+fn laid_by(t: &mut TestSim, layers: &[u32], count: usize) -> Vec<Vec2> {
+    let mut seen = mines(t.sim()).len();
+    while mines(t.sim()).len() < count {
+        assert!(t.sim().tick() < 1200, "{} mines by tick 1200", mines(t.sim()).len());
+        t.step();
+        let now = mines(t.sim());
+        for &(_, _, at) in &now[seen..] {
+            let stands = layers.iter().any(|&n| t.pos(n) == at);
+            assert!(stands, "the mine at {at} is where a layer stands");
+        }
+        seen = now.len();
+    }
+    mines(t.sim()).into_iter().map(|(_, _, at)| at).collect()
+}
+
+/// Three Twisters in a line (1, 2, 3, 96 su apart) lay a mine each well ahead of them, east of the line's middle:
+/// outside the box, so each is given its own point at the click, the click plus its offset, and the three mines lie in
+/// a line with the same spacing, each by its Twister's point.
+#[test]
+fn a_line_clicked_ahead_lays_a_line_of_mines() {
+    let mut t = three_in_a_line();
+    let click = from_home(640.0, 96.0);
+    next(&mut t, P1, lay(&[1, 2, 3], click, false));
+    let spots: Vec<Option<Vec2>> = (1..=3).map(|n| lay_destination(t.sim(), n)).collect();
+    let expected: Vec<Option<Vec2>> = (0..3).map(|k| Some(from_home(640.0, 96.0 * k as f32))).collect();
+    assert_eq!(spots, expected, "stored at the click");
+    let mut laid = laid_by(&mut t, &[1, 2, 3], 3);
+    laid.sort_by(|a, b| a.y.total_cmp(&b.y));
+    for (at, spot) in laid.iter().zip(&expected) {
+        assert!(at.distance(spot.unwrap()) < 32.0, "{at} by its point {spot:?}");
+    }
+    for pair in laid.windows(2) {
+        let step = pair[1] - pair[0];
+        assert!(
+            (step - Vec2::new(0.0, 96.0)).length() < 16.0,
+            "the same spacing: {laid:?}"
+        );
+    }
+    assert!((1..=3).all(|n| stock(t.sim(), n).count == 2));
+}
+
+/// The same line given Lay Mine on the middle Twister's point: inside the box, so all three converge on the click, as
+/// the same group's Move there does. Each lays where it stops, which is where that Move leaves it: three mines round
+/// the point, none on another.
+#[test]
+fn a_group_clicked_among_itself_lays_where_a_move_stops_it() {
+    let click = from_home(0.0, 96.0);
+    let mut moved = three_in_a_line();
+    next(&mut moved, P1, move_to(&[1, 2, 3], click, false));
+    moved.run(300);
+    let stops: Vec<Vec2> = (1..=3).map(|n| moved.pos(n)).collect();
+
+    let mut t = three_in_a_line();
+    next(&mut t, P1, lay(&[1, 2, 3], click, false));
+    let spots: Vec<Option<Vec2>> = (1..=3).map(|n| lay_destination(t.sim(), n)).collect();
+    assert_eq!(spots, [Some(click); 3], "the clicked point itself");
+    let laid = laid_by(&mut t, &[1, 2, 3], 3);
+    for (n, stop) in (1..=3).zip(&stops) {
+        assert!(
+            t.pos(n).distance(*stop) < 1.0,
+            "#{n} lays where the Move stops it: {laid:?}, {stops:?}"
+        );
+    }
+    assert!(laid.contains(&click), "the one standing on the point lays there");
+    for (i, a) in laid.iter().enumerate() {
+        for b in &laid[i + 1..] {
+            assert!(a.distance(*b) >= 32.0, "not stacked: {laid:?}");
+        }
+    }
+}
+
+/// Twister 3 lays its three mines where it stands first. Then the line's Lay Mine ahead of it: the gate leaves 3 out,
+/// so it lays none and stays put, and 1 and 2 lay theirs.
+#[test]
+fn a_twister_with_no_mine_left_takes_no_part() {
+    let mut t = three_in_a_line();
+    let start = t.pos(3);
+    next(&mut t, P1, lay(&[3], start, false));
+    for _ in 0..2 {
+        next(&mut t, P1, lay(&[3], start, true));
+    }
+    laid_by(&mut t, &[3], 3);
+    assert_eq!(stock(t.sim(), 3).count, 0);
+    t.step();
+    next(&mut t, P1, lay(&[1, 2, 3], from_home(640.0, 96.0), false));
+    assert_eq!(lay_destination(t.sim(), 3), None, "no Lay Mine for 3");
+    laid_by(&mut t, &[1, 2], 5);
+    t.run(40);
+    assert_eq!(mines(t.sim()).len(), 5);
+    assert_eq!(t.pos(3), start, "it stayed put");
+    assert_eq!((stock(t.sim(), 1).count, stock(t.sim(), 2).count), (2, 2));
+}

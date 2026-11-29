@@ -1,7 +1,10 @@
 //! The Lay Mine order's behaviour (`OrderKind::LayMine`), `factions/gdo/units/twister.md > Mines`: a unit lays a mine
 //! from its stock (`crate::stock`) at a point, anywhere on the map.
 //!
-//! - **The drive**: the unit heads for the point, as a Move to it does ([`run`]).
+//! - **The drive**: the unit heads for its own destination, as a Move to the point does: a group's is the magic box's
+//!   (`systems/controls/commands.md > Group Destinations (Magic Box)`, `Order::slot`), given at the click, so a group
+//!   outside the box lays its mines in its own shape, and one converging lays them where the crowd stops each unit
+//!   ([`run`]).
 //! - **The stop**: once its move has ended, arrived or not, it stands for its mine's laying frames
 //!   (`MineDef::lay_frames`, `Behaviour::LayMine`).
 //! - **The lay** is the step right after phase 5a (`Sim::step_lays`, `crate::combat::mines`), since behaviours bring
@@ -12,12 +15,12 @@
 use glam::Vec2;
 
 use super::state::Behaviour;
-use super::steps::{OrderGate, Run, Steps, head_for};
+use super::steps::{OrderGate, Run, Steps, path_group};
 use super::world::{Unit, World};
 use super::{Order, OrderKind, kinds};
 use crate::combat::mines;
 use crate::ids::ObjectId;
-use crate::mover::MoveStatus;
+use crate::mover::{MoveGoal, MoveStatus};
 use crate::object::Object;
 use crate::sim::Reject;
 use crate::units::Tick;
@@ -51,8 +54,10 @@ impl Steps for kinds::LayMine {
         gate.sim.check_lay_mine(units)
     }
 
+    /// The unit heads for its own destination, the group's path field anchored on the clicked point.
     fn start(&self, order: &Order, at: Vec2, unit: &mut Unit, world: &World) -> Behaviour {
-        head_for(order, Some(at), unit, world);
+        let goal = MoveGoal::Point(order.slot.unwrap_or(at));
+        unit.mover.go_to(goal, Some(path_group(order, at)), world.tick);
         Behaviour::LayMine { until: None }
     }
 
