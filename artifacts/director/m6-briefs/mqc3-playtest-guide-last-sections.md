@@ -13,7 +13,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 2. **The latest changes,** in their sections and in the known issues:
    - **IA (Inspire):** its ×1.25 attack speed now goes to every own infantry unit in the cast, and to the attack a Recruit borrows inside a building. Its Built entry is in the index.
    - **VE:** a vehicle given an Enter into a Tunnel goes in from any side, also one that drove up along the Tunnel's face. If the guide has a known issue about it, remove it. Its Built entry is in the index.
-   - **GO:** the Specter's orbit is fixed. A glider whose target lies inside its turning circle flies on until the target is outside it, then turns in. Remove the orbit from the known issues. Its Built entry is in the index.
+   - **GO** (being merged; this summary is all you need): the Specter's orbit is fixed. A glider whose target on the ground lies inside its turning circle flies on until the target is outside it, then turns in. An airborne target, or a fast one, it turns in on as before. Remove the orbit from the known issues.
    - **A new known issue (Q0226, open):** a lone Specter attacking a close target off its heading can be carried out of sight of the target by its loop, and its Attack then ends. Attacking from farther off, head on, or with another unit's vision of the target works.
    - **The questions list:** add Q0226.
    - **Leave the Specter's Q0225 line as it is.** SD is changing that behaviour now (an unarmed Specter's Attack with no Tier 3 Tunnel is taken, then dropped), and the Director updates the line once SD lands.
