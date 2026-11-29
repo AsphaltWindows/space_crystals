@@ -28,7 +28,8 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
    - If a def field means nothing for the cloud (a piece's life), say how you resolved it.
    - If the hash tags of the existing patch kinds would change, don't do this step, and say why.
 4. **Each field's effect stays its own:** sludge's slow, smoke's sight and the cloud's buffer. Don't merge them.
-5. **The client:** no change but renames. `Sight::shows_field` stays the one rule for who sees a field. An open design question (Q0228) may change that rule later, so keep it in one place.
+5. **One small check, apart from the fields:** since RP (`crates/sim/src/pool.rs`), a tank's def says how it refills (`defs::Refill`), but only the Vault's service refills a tank (`network/services.rs`, `refill_tanks`). So a tank def with another refill, from a data file, is taken and does nothing. Refuse it in `crates/sim/src/ruleset/check.rs` with a message that names the def, and add a test beside the check's others (`ruleset/check/tests.rs`).
+6. **The client:** no change but renames. `Sight::shows_field` stays the one rule for who sees a field. An open design question (Q0228) may change that rule later, so keep it in one place.
 
 ## Behaviour unchanged
 - **The hash:** every golden passes without re-blessing. `Patch`, `Patches` and `Clouds` hash the same bytes as today.
