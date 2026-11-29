@@ -157,6 +157,9 @@ impl Sim {
         self.step_landings(first_new);
         // The Attacks 5a found a unit can't carry out, its target too close, fail.
         self.step_too_close(first_new);
+        // The unarmed aircraft that rearm in their network fly home with their Attacks, or drop them, and the idle ones
+        // fly home (`sim/aircraft.rs`): after the failed Attacks; the flights begin in the next 5a.
+        self.step_unarmed(first_new);
         // The Launches 5a started launch their drones (`sim/drones.rs`, `crate::tether`): before 5b, so that a
         // drone has its grid from its first tick; it moves and attacks from the next one, as every new object.
         self.step_launches(first_new);

@@ -183,7 +183,9 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
             {
                 return Err(Reject::CannotHit(id));
             }
-            if !aircraft::armed(o) {
+            // One that rearms in its network flies home with it, if it has a Tunnel to go to: the gate's own rule
+            // (`Sim::check_attack`).
+            if !aircraft::armed(o) && !aircraft::unarmed_in_network(o) {
                 return Err(Reject::OutOfAmmo);
             }
         }

@@ -293,6 +293,16 @@ fn strafe(
 ///   unit doesn't acquire that target for `Orders::give_up_retry_ticks`. A queued order that starts instead resets it
 ///   (`orders::update`).
 pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, auto: &mut Auto, world: &World) -> bool {
+    // Out of ammo with its Attack standing, it flies home to rearm (`AttackOrder::home`): the order ends only as its
+    // target is destroyed (the removal path) or as it goes in, which wipes its orders (`Sim::step_entries`).
+    if let Some(home) = &mut state.home {
+        if !std::mem::replace(&mut home.flying, true) {
+            unit.engage(None);
+            home.entry = super::enter::begin(home.tunnel, unit, world);
+        }
+        super::enter::run(home.tunnel, &mut home.entry, unit, world);
+        return false;
+    }
     let target = match world.known(unit.owner, id) {
         Known::Seen(target) => target,
         Known::Remembered { position } if !state.seen => {

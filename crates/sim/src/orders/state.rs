@@ -105,6 +105,22 @@ pub struct AttackOrder {
     /// bear on the target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repositioning: Option<Vec2>,
+    /// The unit is out of ammo and rearms in its network, so the Attack standing means flying home to rearm
+    /// (`factions/syndicate/units/specter.md > Attack orders and ammo`): the Tunnel it flies to and its flight there,
+    /// an Enter's (`orders::enter`). Set by the step right after phase 5a (`Sim::step_unarmed`); its descent and its
+    /// going in are the entries' (`Sim::step_entries`), and going in wipes its orders. Left out of files and of the
+    /// hash while `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub home: Option<Home>,
+}
+
+/// [`AttackOrder::home`]: the Tunnel an unarmed unit flies home to with its Attack standing, whether its flight
+/// there has begun, and the flight and descent as an Enter's.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Home {
+    pub tunnel: ObjectId,
+    pub flying: bool,
+    pub entry: Enter,
 }
 
 /// `> MovingToObject`: the state of a Move to an object. A followed unit that goes out of the owner's sight ends it
@@ -441,7 +457,8 @@ impl Behaviour {
     /// The objects the state refers to, besides the order's own target.
     pub(crate) fn targets(&self) -> Vec<ObjectId> {
         match self {
-            Behaviour::Plain | Behaviour::Attack(_) | Behaviour::Approach(_) => Vec::new(),
+            Behaviour::Plain | Behaviour::Approach(_) => Vec::new(),
+            Behaviour::Attack(state) => state.home.iter().map(|home| home.tunnel).collect(),
             Behaviour::AttackMove(leg) => leg.targets().collect(),
             Behaviour::Patrol(patrol) => patrol.leg.targets().collect(),
             Behaviour::Hold { target } => target.iter().copied().collect(),
@@ -457,7 +474,13 @@ impl Behaviour {
     /// carries on without it in its next tick.
     pub(crate) fn forget(&mut self, is_gone: &impl Fn(ObjectId) -> bool) {
         match self {
-            Behaviour::Plain | Behaviour::Attack(_) | Behaviour::Approach(_) | Behaviour::Deploy(_) => {}
+            Behaviour::Plain | Behaviour::Approach(_) | Behaviour::Deploy(_) => {}
+            // Its Tunnel gone, the step right after phase 5a finds it another (`Sim::step_unarmed`).
+            Behaviour::Attack(state) => {
+                if state.home.is_some_and(|home| is_gone(home.tunnel)) {
+                    state.home = None;
+                }
+            }
             Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) | Behaviour::Assist(_) => {}
             Behaviour::Repair(_)
             | Behaviour::VehicleDeploy(_)

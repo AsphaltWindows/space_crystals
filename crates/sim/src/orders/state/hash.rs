@@ -69,6 +69,7 @@ impl StateHash for AttackOrder {
             backing_off,
             too_close,
             repositioning,
+            home,
         } = self;
         chasing.hash(h);
         // In the place of the last-seen position and the walk there, which are gone.
@@ -94,6 +95,22 @@ impl StateHash for AttackOrder {
         if let Some(spot) = repositioning {
             h.tag(5);
             spot.hash(h);
+        }
+        // The same way.
+        if let Some(Home {
+            tunnel,
+            flying,
+            entry: Enter { walked, descent },
+        }) = home
+        {
+            h.tag(6);
+            tunnel.hash(h);
+            flying.hash(h);
+            walked.hash(h);
+            if let Some(descent) = descent {
+                h.tag(1);
+                descent.hash(h);
+            }
         }
     }
 }

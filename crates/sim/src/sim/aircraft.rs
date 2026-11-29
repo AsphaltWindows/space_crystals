@@ -7,10 +7,12 @@ use glam::Vec2;
 
 use crate::aircraft;
 use crate::defs::Rearm;
+use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::network::{self, Paths};
 use crate::object::Object;
 use crate::orders::OrderKind;
+use crate::orders::state::{AttackOrder, Behaviour, Enter, Home};
 use crate::sim::Sim;
 
 impl Sim {
@@ -55,12 +57,93 @@ impl Sim {
             };
             let home = match aircraft::def_of(o.kind).map(|def| def.rearm) {
                 Some(Rearm::Assigned) => aircraft::base_of(o).map(|_| OrderKind::ReturnToBase),
+                // Its Attack standing, it flies home with it, its queue after it (`Sim::rearm_for_attack`).
+                Some(Rearm::Network { .. }) if attacking(o) => {
+                    self.rearm_for_attack(id, false);
+                    continue;
+                }
                 Some(Rearm::Network { .. }) => self.network_base(o).map(OrderKind::Enter),
                 None => None,
             };
             if let Some(kind) = home {
                 self.give_order(&[id], kind, false);
             }
+        }
+    }
+
+    /// The step right after phase 5a, after the failed Attacks (`sim/too_close.rs`): each aircraft from before this
+    /// tick (`first_new`) out of ammo that rearms in its network (`aircraft::unarmed_in_network`), in id order, by
+    /// `factions/syndicate/units/specter.md > Attack orders and ammo`, with its Out of ammo rule:
+    /// - **On an Attack or an Attack Ground** not yet flying home: it flies home with it ([`Sim::rearm_for_attack`]),
+    ///   or without a Tunnel to rearm in drops it (`SimEvent::OrderDropped`) and goes on to its next order.
+    /// - **Idle** (no order, none queued): an Enter into its [`Sim::network_base`]; with none it circles.
+    ///
+    /// One whose process holds its orders (`Object::holds_orders`) waits for its end.
+    pub(super) fn step_unarmed(&mut self, first_new: ObjectId) {
+        let mut attacks = Vec::new();
+        let mut idle = Vec::new();
+        for (&id, o) in self.objects.range(..first_new) {
+            if o.aircraft.is_none() || !aircraft::unarmed_in_network(o) || o.holds_orders() {
+                continue;
+            }
+            let Some(orders) = &o.orders else {
+                continue;
+            };
+            match &orders.current {
+                Some(_) if attacking(o) => attacks.push(id),
+                None if orders.queue.is_empty() => idle.push(id),
+                _ => {}
+            }
+        }
+        for id in attacks {
+            self.rearm_for_attack(id, true);
+        }
+        for id in idle {
+            if let Some(tunnel) = self.objects.get(&id).and_then(|o| self.network_base(o)) {
+                self.give_order(&[id], OrderKind::Enter(tunnel), false);
+            }
+        }
+    }
+
+    /// Aircraft `id`, out of ammo and rearming in its network, holds an Attack (`factions/syndicate/units/specter.md >
+    /// Attack orders and ammo`): carrying it out means rearming first, so it flies to its [`Sim::network_base`] with
+    /// the Attack standing (`AttackOrder::home`) and its queue kept behind it: the Attack ends as its target is
+    /// destroyed, the next order starting, and going in wipes them all. An Attack Ground, whose location is never
+    /// destroyed, gets the Enter in place of its orders. With no such Tunnel the attack is dropped, with its
+    /// `SimEvent::OrderDropped` if `feedback`, and the next order starts in the next phase 5a.
+    pub(super) fn rearm_for_attack(&mut self, id: ObjectId, feedback: bool) {
+        let base = self.objects.get(&id).and_then(|o| self.network_base(o));
+        let Some(o) = self.objects.get_mut(&id) else {
+            return;
+        };
+        let Some(active) = o.orders.as_mut().and_then(|orders| orders.current.as_mut()) else {
+            return;
+        };
+        let order = active.order.kind;
+        match (order, &mut active.state, base) {
+            (OrderKind::Attack(_), Behaviour::Attack(state), Some(tunnel)) => {
+                state.home = Some(Home {
+                    tunnel,
+                    flying: false,
+                    entry: Enter::default(),
+                });
+                return;
+            }
+            (OrderKind::AttackGround(_), _, Some(tunnel)) => {
+                self.give_order(&[id], OrderKind::Enter(tunnel), false);
+                return;
+            }
+            (OrderKind::Attack(_) | OrderKind::AttackGround(_), _, None) => {}
+            _ => return,
+        }
+        if let Some(orders) = &mut o.orders {
+            orders.current = None;
+        }
+        if let Some(mover) = &mut o.mover {
+            mover.stop();
+        }
+        if feedback {
+            self.events.push(SimEvent::OrderDropped { unit: id, order });
         }
     }
 
@@ -90,6 +173,18 @@ impl Sim {
         }
         nearest.map(|(_, id)| id)
     }
+}
+
+/// Whether `o`'s current order is an Attack on an object not yet flying home (`AttackOrder::home`), or an Attack
+/// Ground.
+fn attacking(o: &Object) -> bool {
+    let active = o.orders.as_ref().and_then(|orders| orders.current.as_ref());
+    active.is_some_and(|active| {
+        matches!(
+            (active.order.kind, &active.state),
+            (OrderKind::Attack(_), Behaviour::Attack(AttackOrder { home: None, .. })) | (OrderKind::AttackGround(_), _)
+        )
+    })
 }
 
 #[cfg(test)]

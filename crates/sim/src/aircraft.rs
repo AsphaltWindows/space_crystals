@@ -70,6 +70,13 @@ pub fn armed(o: &Object) -> bool {
     o.aircraft.is_none_or(|aircraft| aircraft.ammo > 0)
 }
 
+/// Whether `o` is out of ammo and rearms in its network (`Rearm::Network`; `systems/mechanics/aircraft_landing.md >
+/// Rearming archetypes > Network base`): an Attack it is given or holds means flying home first
+/// (`factions/syndicate/units/specter.md > Attack orders and ammo`, `Sim::step_unarmed`).
+pub fn unarmed_in_network(o: &Object) -> bool {
+    !armed(o) && def_of(o.kind).is_some_and(|def| matches!(def.rearm, crate::defs::Rearm::Network { .. }))
+}
+
 /// Whether `o` may fire for its ammo and where it is: it is [`armed`], and it isn't on a spot, such as an
 /// Airfield's slot,
 /// landing or down (`crate::landing`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`):

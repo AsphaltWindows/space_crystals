@@ -125,8 +125,19 @@ impl Sim {
         if ordered.is_empty() {
             return Err(Reject::CannotHit(id));
         }
-        // Nor an aircraft out of ammo (`crate::aircraft::armed`): of them, those with ammo left.
-        self.armed_among(ordered)
+        // Nor an aircraft out of ammo (`crate::aircraft::armed`): of them, those with ammo left, and those that rearm in
+        // their network with a Tunnel to rearm in, which fly home first (`factions/syndicate/units/specter.md > Attack
+        // orders and ammo`, `Sim::step_unarmed`).
+        let rearms = |id: &ObjectId| {
+            (self.objects.get(id)).is_some_and(|o| aircraft::unarmed_in_network(o) && self.network_base(o).is_some())
+        };
+        let taking: Vec<ObjectId> = (ordered.into_iter())
+            .filter(|id| self.objects.get(id).is_some_and(aircraft::armed) || rearms(id))
+            .collect();
+        if taking.is_empty() {
+            return Err(Reject::OutOfAmmo);
+        }
+        Ok(taking)
     }
 
     /// `systems/controls/commands.md > AttackGround`, only for units whose AttackType has CanTargetGround: those units

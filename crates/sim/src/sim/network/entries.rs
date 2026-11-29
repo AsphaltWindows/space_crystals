@@ -23,8 +23,9 @@ use crate::economy::RATIO_ONE;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::{self, EntryPath, Paths, Place};
+use crate::orders::ActiveOrder;
 use crate::orders::OrderKind;
-use crate::orders::state::{Behaviour, Enter};
+use crate::orders::state::{AttackOrder, Behaviour, Enter};
 use crate::progress::Progress;
 use crate::ruleset::rules;
 use crate::shape::Shape;
@@ -100,6 +101,10 @@ impl Sim {
                 match (active.order.kind, &active.state) {
                     (OrderKind::Enter(target), Behaviour::Enter(state)) => {
                         Some((id, target, *state, network::uses_air_doors(o.kind)))
+                    }
+                    // An unarmed aircraft's flight home with its Attack standing (`AttackOrder::home`).
+                    (OrderKind::Attack(_), Behaviour::Attack(AttackOrder { home: Some(home), .. })) if home.flying => {
+                        Some((id, home.tunnel, home.entry, true))
                     }
                     _ => None,
                 }
@@ -228,10 +233,10 @@ impl Sim {
         let active = (self.objects.get_mut(&unit))
             .and_then(|o| o.orders.as_mut())
             .and_then(|orders| orders.current.as_mut());
-        if let Some(active) = active
-            && let Behaviour::Enter(state) = &mut active.state
-        {
-            state.descent = Some(descent);
+        match active.map(|active| &mut active.state) {
+            Some(Behaviour::Enter(state)) => state.descent = Some(descent),
+            Some(Behaviour::Attack(AttackOrder { home: Some(home), .. })) => home.entry.descent = Some(descent),
+            _ => {}
         }
     }
 
@@ -330,8 +335,18 @@ impl Sim {
         let Some(o) = self.objects.get_mut(&unit) else {
             return;
         };
-        if let Some(orders) = &mut o.orders {
-            orders.current = None;
+        // An unarmed aircraft's flight home with its Attack standing goes on to another Tunnel, or drops the Attack
+        // without one (`Sim::step_unarmed`).
+        match o.orders.as_mut().and_then(|orders| orders.current.as_mut()) {
+            Some(ActiveOrder {
+                state: Behaviour::Attack(state),
+                ..
+            }) => state.home = None,
+            _ => {
+                if let Some(orders) = &mut o.orders {
+                    orders.current = None;
+                }
+            }
         }
         if let Some(mover) = &mut o.mover {
             mover.stop();

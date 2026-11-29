@@ -49,7 +49,7 @@ use crate::defs::{ObjectKind, Transit, TunnelDef};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::object::Object;
-use crate::orders::state::{Behaviour, Enter};
+use crate::orders::state::{AttackOrder, Behaviour, Enter};
 use crate::units::Tick;
 use crate::{regeneration, tunnel};
 
@@ -220,11 +220,21 @@ pub fn door_lift(o: &Object) -> Option<f32> {
     if let Some(rise) = o.mover.as_ref().and_then(|mover| mover.rise) {
         return Some(rise.ratio());
     }
+    let descent = entry(o)?.1.descent?;
+    Some(1.0 - descent.ratio())
+}
+
+/// The Tunnel or carrier unit `o` is on its way into and its Enter's state: an Enter's, or an unarmed aircraft's
+/// flight home with its Attack standing (`AttackOrder::home`), once begun.
+pub fn entry(o: &Object) -> Option<(ObjectId, &Enter)> {
     let active = o.orders.as_ref()?.current.as_ref()?;
-    match active.state {
-        Behaviour::Enter(Enter {
-            descent: Some(descent), ..
-        }) => Some(1.0 - descent.ratio()),
+    match (active.order.kind, &active.state) {
+        (crate::orders::OrderKind::Enter(target), Behaviour::Enter(state)) => Some((target, state)),
+        (crate::orders::OrderKind::Attack(_), Behaviour::Attack(AttackOrder { home: Some(home), .. }))
+            if home.flying =>
+        {
+            Some((home.tunnel, &home.entry))
+        }
         _ => None,
     }
 }

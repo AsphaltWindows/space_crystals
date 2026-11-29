@@ -17,9 +17,8 @@ use crate::ids::ObjectId;
 use crate::landing::{self, Landing, Queue, Spot, User};
 use crate::math;
 use crate::mover::{Approach, MoveGoal, MoveStatus, Mover};
+use crate::network;
 use crate::object::Object;
-use crate::orders::OrderKind;
-use crate::orders::state::Behaviour;
 use crate::paths::{blocking, box_overlaps_rect};
 use crate::production::QueueEntry;
 use crate::progress::Progress;
@@ -317,13 +316,12 @@ impl Sim {
     }
 }
 
-/// The Tunnel `o` descends into by its air entry door, if its Enter's descent is under way (`Enter::descent`).
+/// The Tunnel `o` descends into by its air entry door, if its Enter's descent is under way (`Enter::descent`,
+/// `network::entry`).
 fn descends_into(o: &Object) -> Option<ObjectId> {
-    let active = o.orders.as_ref()?.current.as_ref()?;
-    match (active.order.kind, &active.state) {
-        (OrderKind::Enter(tunnel), Behaviour::Enter(state)) if state.descent.is_some() => Some(tunnel),
-        _ => None,
-    }
+    network::entry(o)
+        .filter(|(_, state)| state.descent.is_some())
+        .map(|(tunnel, _)| tunnel)
 }
 
 /// A Glider's flight home to an Airfield centred on `centre`, as the landing step leaves it in `tick` (module

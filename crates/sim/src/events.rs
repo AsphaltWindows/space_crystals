@@ -538,7 +538,9 @@ pub enum SimEvent {
     },
     /// `unit`'s vehicle deploy completed in this tick, and its type can't carry out `order`, which was held or
     /// queued behind it (`crate::vehicle_deploy`; `factions/gdo/units/artillery_rig.md > Modes`): the order is
-    /// dropped from its queue, with the usual unavailable-command feedback. After its `KindChanged`.
+    /// dropped from its queue, with the usual unavailable-command feedback. After its `KindChanged`. Or `unit` is
+    /// out of ammo with no Tunnel to rearm in, and drops the Attack `order` as it would start (`Sim::step_unarmed`;
+    /// `factions/syndicate/units/specter.md > Attack orders and ammo`).
     OrderDropped {
         unit: ObjectId,
         order: OrderKind,

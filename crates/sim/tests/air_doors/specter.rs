@@ -28,7 +28,12 @@ fn ammo(o: &Object) -> u32 {
 /// [`base`] at Tier 3 with player 1's Vault ([`VAULT`]); player 1's Specter ([`BOMBER`]) spawned at (500, 300) and
 /// player 2's Guard ([`TARGET`]) at `guard`, in tick 2, which has run.
 fn bomb_run(guard: Vec2) -> TestSim {
-    let mut t = started(base().spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(VAULT_AT)), 3);
+    bomb_run_at(3, guard)
+}
+
+/// [`bomb_run`] with the Tunnel at `tier`.
+fn bomb_run_at(tier: u8, guard: Vec2) -> TestSim {
+    let mut t = started(base().spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(VAULT_AT)), tier);
     t.spawn_unit_at(2, SPECTER, P1, Vec2::new(500.0, 300.0));
     t.spawn_unit_at(2, GUARD, P2, guard);
     run_checked(&mut t, 2);
@@ -261,4 +266,177 @@ fn the_aerospace_assembly_trains_a_specter_behind_a_vault_and_a_chemical_plant()
     assert_eq!(tick, start + SPECTER_FRAMES - 1);
     let held = t.sim().held_unit(specter).expect("in the network");
     assert_eq!((held.object.kind, ammo(&held.object)), (SPECTER, 1));
+}
+
+/// Where the Shift-queued Move after the Attack sends [`BOMBER`], and where it bombs the ground away from the Guard.
+const MOVE_TO: Vec2 = Vec2::new(1500.0, 1000.0);
+const GROUND: Vec2 = Vec2::new(500.0, 1000.0);
+
+fn queued(units: &[ObjectId], kind: OrderKind) -> Command {
+    Command::Order {
+        units: units.to_vec(),
+        kind,
+        queue: true,
+    }
+}
+
+fn move_to() -> OrderKind {
+    OrderKind::Move(Target::Point(MOVE_TO))
+}
+
+/// [`BOMBER`]'s current order, if it is on the map with one.
+fn current(t: &TestSim) -> Option<OrderKind> {
+    let o = t.sim().object(BOMBER)?;
+    Some(o.orders.as_ref()?.current.as_ref()?.order.kind)
+}
+
+/// The ticks run until `done` holds: [`BOMBER`]'s current orders on the way, each once in a row.
+fn orders_until(t: &mut TestSim, done: impl Fn(&TestSim) -> bool) -> Vec<OrderKind> {
+    let mut seen = Vec::new();
+    while !done(t) {
+        assert!(t.sim().tick() < 4000, "{seen:?}");
+        step_checked(t);
+        if let Some(kind) = current(t)
+            && seen.last() != Some(&kind)
+        {
+            seen.push(kind);
+        }
+    }
+    seen
+}
+
+/// In tick 3, [`BOMBER`] is ordered to `first` and Shift-queued `then`; it drops its bomb: the launch, which has run.
+fn drop_then(t: &mut TestSim, first: OrderKind, then: &[OrderKind]) -> (Tick, Vec2, Vec2, Tick) {
+    t.at(3, P1, order(&[BOMBER], first));
+    for &kind in then {
+        t.at(3, P1, queued(&[BOMBER], kind));
+    }
+    while launches(t, BOMBER).is_empty() {
+        assert!(t.sim().tick() < 800, "it drops its bomb");
+        step_checked(t);
+    }
+    launches(t, BOMBER)[0]
+}
+
+/// Player 1's Guard, spawned in tick 3 beside [`TARGET`], keeps it in its owner's sight while [`BOMBER`] is away.
+fn spotted(t: &mut TestSim) {
+    t.spawn_unit_at(3, GUARD, P1, GUARD_AT + Vec2::new(0.0, 100.0));
+}
+
+fn went_in(t: &TestSim) -> bool {
+    entries(t, T1).iter().any(|&(_, unit)| unit == BOMBER)
+}
+
+/// [`BOMBER`] inside, as it is held: idle, its orders gone.
+fn idle_inside(t: &TestSim) -> bool {
+    let held = t.sim().held_unit(BOMBER).expect("inside");
+    held.object
+        .orders
+        .as_ref()
+        .is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty())
+}
+
+/// The doc's example (`factions/syndicate/units/specter.md > Attack orders and ammo`), its bomb destroying the
+/// target: an Attack, then a Shift-queued Move. The target destroyed during the fall, the Attack is done, and it
+/// flies the Move unarmed, then home, idle and unarmed, where it goes in.
+#[test]
+fn its_target_destroyed_it_flies_the_queued_move_unarmed_then_home() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, ..) = drop_then(&mut t, OrderKind::Attack(TARGET), &[move_to()]);
+    t.debug_at(tick + 1, DebugCommand::Remove { id: TARGET });
+    let seen = orders_until(&mut t, went_in);
+    assert_eq!(
+        seen,
+        [move_to(), OrderKind::Enter(T1)],
+        "the Attack done as its target is destroyed"
+    );
+    assert!(idle_inside(&t));
+}
+
+/// Its run along the Move: it gets to the Move's point unarmed before it heads home.
+#[test]
+fn it_flies_the_move_unarmed() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, ..) = drop_then(&mut t, OrderKind::Attack(TARGET), &[move_to()]);
+    t.debug_at(tick + 1, DebugCommand::Remove { id: TARGET });
+    orders_until(&mut t, |t| current(t) == Some(OrderKind::Enter(T1)));
+    let o = object(&t, BOMBER);
+    assert!(o.pos.distance(MOVE_TO) < 400.0, "at the Move's point: {}", o.pos);
+    assert_eq!(ammo(o), 0, "unarmed");
+}
+
+/// The doc's example, its target surviving (the bomb missed): the Attack still stands, so it flies home with it,
+/// never flying the Move, and goes in, its orders wiped. Rearmed, it stays inside: rearming never resumes the attack.
+#[test]
+fn its_target_surviving_it_never_flies_the_move_and_stays_inside_rearmed() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, _, to, _) = drop_then(&mut t, OrderKind::Attack(TARGET), &[move_to()]);
+    t.debug_at(
+        tick + 1,
+        DebugCommand::SetPosition {
+            id: TARGET,
+            pos: to + Vec2::new(0.0, 200.0),
+        },
+    );
+    let seen = orders_until(&mut t, went_in);
+    assert_eq!(seen, [OrderKind::Attack(TARGET)], "home with its Attack");
+    assert!(t.sim().object(TARGET).is_some(), "it survived");
+    assert!(idle_inside(&t), "its orders wiped");
+    let inside = t.sim().tick();
+    run_checked(&mut t, inside + REARM + 200);
+    assert!(exits(&t, T1).is_empty(), "it stays inside");
+    assert_eq!(ammo(&t.sim().held_unit(BOMBER).expect("inside").object), 1, "rearmed");
+    assert!(idle_inside(&t));
+}
+
+/// Ordered to attack while unarmed, with a Tier 3 Tunnel: the gate takes the Attack, and it flies home to rearm with
+/// it standing; going in wipes the Attack and the Move queued after it.
+#[test]
+fn ordered_to_attack_unarmed_it_flies_home_and_going_in_wipes_its_orders() {
+    let mut t = bomb_run(GUARD_AT);
+    spotted(&mut t);
+    let (_, _, _, lands_at) = drop_then(&mut t, OrderKind::AttackGround(GROUND), &[]);
+    run_checked(&mut t, lands_at);
+    assert_eq!(ammo(object(&t, BOMBER)), 0);
+    assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))), Ok(()));
+    let at = lands_at + 1;
+    t.at(at, P1, order(&[BOMBER], OrderKind::Attack(TARGET)));
+    t.at(at, P1, queued(&[BOMBER], move_to()));
+    let seen = orders_until(&mut t, went_in);
+    assert_eq!(seen, [OrderKind::Attack(TARGET)], "home with its Attack");
+    assert!(t.sim().object(TARGET).is_some());
+    assert!(idle_inside(&t), "the Attack and the Move wiped");
+}
+
+/// Unarmed with no Tier 3 Tunnel (the Tunnel at Tier 2): the gate refuses an Attack (out of ammo, as any aircraft's),
+/// and one queued behind its bomb is dropped as it would start, with its feedback; the Move queued after it runs, and
+/// then it circles where it is, idle.
+#[test]
+fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
+    let mut t = bomb_run_at(2, GUARD_AT);
+    spotted(&mut t);
+    let (_, _, _, lands_at) = drop_then(
+        &mut t,
+        OrderKind::AttackGround(GROUND),
+        &[OrderKind::Attack(TARGET), move_to()],
+    );
+    let seen = orders_until(&mut t, |t| t.sim().tick() > lands_at + 600);
+    assert_eq!(seen, [move_to()], "the Attack dropped as it would start");
+    let dropped: Vec<SimEvent> = (t.events().iter())
+        .filter(|(_, e)| matches!(e, SimEvent::OrderDropped { .. }))
+        .map(|(_, e)| e.clone())
+        .collect();
+    assert_eq!(
+        dropped,
+        [SimEvent::OrderDropped {
+            unit: BOMBER,
+            order: OrderKind::Attack(TARGET)
+        }]
+    );
+    assert_eq!(current(&t), None, "idle, circling");
+    assert!(object(&t, BOMBER).pos.distance(MOVE_TO) < 400.0);
+    assert_eq!(
+        gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))),
+        Err(Reject::OutOfAmmo)
+    );
 }
