@@ -160,6 +160,9 @@ impl Sim {
         // The Launches 5a started launch their drones (`sim/drones.rs`, `crate::tether`): before 5b, so that a
         // drone has its grid from its first tick; it moves and attacks from the next one, as every new object.
         self.step_launches(first_new);
+        // The Lay Mines whose laying 5a ended lay their mines (`sim/mines.rs`, `orders::lay_mine`), and those with an
+        // empty stock end: as the launches, before 5b.
+        self.step_lays(first_new);
         // The clouds follow the channels as 5a leaves them (`crate::shroud`): a channel that
         // started in it protects in this tick's 5e; one that ended lingers, and a circle whose linger is over
         // vanishes, its cloud's buffer released there.
@@ -211,6 +214,9 @@ impl Sim {
         // their leash; before 5e, so that a drone that falls attacks nothing in the tick, and the blast of one past its
         // leash lands in it.
         self.step_tethers(first_new);
+        // The mines (`sim/mines.rs`, `combat::mines`): the enemy units where 5d left them set their fuses off, and those
+        // whose fuse runs out leave, their blasts landing in 5e.
+        self.step_mines(first_new);
         // The patches whose time is over go, and the Shadebringers with a toggle on lay their trails where 5d
         // left them and drain (`patches::lay`): after the crushed left, who lay nothing; before 5f, which shows them.
         patches::lay(&mut self.objects, &mut self.patches, first_new, self.tick);

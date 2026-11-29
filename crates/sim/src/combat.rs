@@ -86,6 +86,7 @@ mod answer;
 mod area;
 mod damage;
 mod hash;
+pub mod mines;
 mod occupants;
 mod phases;
 mod power;

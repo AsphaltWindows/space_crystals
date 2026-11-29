@@ -1,12 +1,12 @@
 //! The Twister (`factions/gdo/units/twister.md > Mines`). The Factory trains it ([`RECIPE`], the second of the
 //! Factory's `production`), for its Space Crystals and a Supply (the gate's `Reject::InsufficientSupplies` without it).
 //! Its machine gun hits air units only (`systems/combat.md > ValidTarget` 3). The mine is a kind of its own
-//! (`ObjectKind::Mine`); laying them is still to come.
+//! (`ObjectKind::Mine`), which it carries in its stock (`crate::stock`) and lays (`OrderKind::LayMine`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
-    UnitDef,
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, PurchaseRule, StockDef, TargetDomain, TargetType,
+    TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
@@ -47,8 +47,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             // AttackType FullyConnected (Ranged): a machine-gun type weapon.
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Air,
-            // **Placeholder (not in the design: the Twister's TargetType)**: SingleTarget, a machine gun's (the
-            // Seeker's and the Sparrow's).
+            // `factions/gdo/units/twister.md > AttackAttributes`.
             target_type: TargetType::SingleTarget,
             // Machine gun: damage and range, one shot every 4 frames (16 damage per second before armor).
             damage: 4.0,
@@ -62,6 +61,15 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             surge: None,
         }),
         unit_control_cost: Some(2),
+        // `factions/gdo/units/twister.md > Mines`.
+        stock: Some(StockDef {
+            item: ObjectKind::Mine,
+            max: 3,
+            start: 3,
+            price: 25,
+            frames: 80,
+            purchase: PurchaseRule::Queued,
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -85,7 +93,7 @@ mod tests {
     /// The placeholder stats: a WheeledVehicle, 52×36, MaxHP 140, armour 2/2, SightRange 6, Unit Control 2; up to 8 su
     /// a frame, slower than the Raptor, on its turn radius; a full turret turning 12° a frame; a machine gun at air
     /// only, 4 damage up to 6 grid units every 4 frames. Its Factory entry, 125 Space Crystals and 1 Supply in 320
-    /// frames, is live.
+    /// frames, is live. Its stock of mines.
     #[test]
     fn the_twister_follows_the_design() {
         let unit = super::super::assert_stat_block(
@@ -115,6 +123,19 @@ mod tests {
         assert_eq!(
             (attack.damage, attack.range, cycle(&attack)),
             (4.0, 6.0, ((1, 1, 1, 1), 4))
+        );
+        let stock = StockDef {
+            item: ObjectKind::Mine,
+            max: 3,
+            start: 3,
+            price: 25,
+            frames: 80,
+            purchase: PurchaseRule::Queued,
+        };
+        assert_eq!(
+            unit.stock,
+            Some(stock),
+            "3 mines, the first 3 free, 25 SC and 80 frames each, queued"
         );
         let recipe = Recipe {
             kind: ObjectKind::Twister,

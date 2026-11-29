@@ -306,6 +306,27 @@ impl Sim {
         Ok(stocked)
     }
 
+    /// The gate for a Lay Mine (`crate::orders::lay_mine`): the units of `units` whose stock holds mines take it
+    /// (`combat::mines::carried`), else [`Reject::LacksAbility`]; of them those with a mine in stock, else
+    /// [`Reject::StockEmpty`]. A queued Lay Mine is judged as it is given, as a Launch is.
+    pub(crate) fn check_lay_mine(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+        let layers: Vec<&Object> = (units.iter())
+            .filter_map(|id| self.objects.get(id))
+            .filter(|o| crate::combat::mines::carried(o.kind).is_some())
+            .collect();
+        if layers.is_empty() {
+            return Err(Reject::LacksAbility);
+        }
+        let stocked: Vec<ObjectId> = (layers.into_iter())
+            .filter(|o| o.stock.is_some_and(|stock| stock.count >= 1))
+            .map(|o| o.id)
+            .collect();
+        if stocked.is_empty() {
+            return Err(Reject::StockEmpty);
+        }
+        Ok(stocked)
+    }
+
     /// The gate for a Thrust at `at` (`crate::thrust`), queued or not: the units of `units` whose type has thrusts take
     /// it (`thrust::thrusts`), else [`Reject::LacksAbility`]; of them those with a charge left
     /// (`thrust::charges_left`),

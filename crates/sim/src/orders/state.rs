@@ -405,6 +405,11 @@ pub enum Behaviour {
         next: Option<crate::units::Tick>,
         skipped: u32,
     },
+    /// A unit's Lay Mine (`super::lay_mine`): once its drive has ended, the tick its laying is done, which the step right
+    /// after phase 5a lays the mine in (`Sim::step_lays`).
+    LayMine {
+        until: Option<crate::units::Tick>,
+    },
 }
 
 impl Leg {
@@ -444,6 +449,7 @@ impl Behaviour {
             Behaviour::Deploy(_) | Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) => Vec::new(),
             Behaviour::Assist(_) | Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) => Vec::new(),
             Behaviour::Thrust { .. } | Behaviour::Load { .. } | Behaviour::Drop { .. } => Vec::new(),
+            Behaviour::LayMine { .. } => Vec::new(),
         }
     }
 
@@ -457,7 +463,8 @@ impl Behaviour {
             | Behaviour::VehicleDeploy(_)
             | Behaviour::Thrust { .. }
             | Behaviour::Load { .. }
-            | Behaviour::Drop { .. } => {}
+            | Behaviour::Drop { .. }
+            | Behaviour::LayMine { .. } => {}
             Behaviour::AttackMove(leg) => leg.forget(is_gone),
             Behaviour::Patrol(patrol) => patrol.leg.forget(is_gone),
             Behaviour::Hold { target } => {

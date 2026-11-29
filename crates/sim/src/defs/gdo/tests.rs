@@ -134,7 +134,8 @@ fn the_gdo_kinds_are_every_designed_one() {
 /// The kinds of [`NEW`] that are live, each with the kind whose list makes it: the Barracks' Drone Operator, and its
 /// drone, which the operator's stock launches (`UnitDef::stock`); the Deployment Center's Radar Station and Defense
 /// System, and the Defense System's Missile Turret; the Deployment Center's Factory, Advanced Mechanics and Industrial
-/// Powerplant, and the Factory's Raptor and Twister; the Airfield's Hornet; the Factory's Artillery Rig, and each of
+/// Powerplant, and the Factory's Raptor and Twister, and the Twister's mine, which its stock lays (`UnitDef::stock`,
+/// `ObjectDef::mine`); the Airfield's Hornet; the Factory's Artillery Rig, and each of
 /// its two types, which the other's vehicle deploy leads into (`UnitDef::vehicle_deploy`); the Deployment Center's
 /// Airfield; the Deployment Center's Propulsion Labs and the Airfield's Dragonfly; the Deployment Center's Supply
 /// Tower, and the Supply Tower's Supply Chopper, which it produces and comes with (`StructureDef::supply_tower`).
@@ -149,6 +150,7 @@ const LIVE: &[(ObjectKind, ObjectKind)] = &[
     (ObjectKind::DeploymentCenter, ObjectKind::IndustrialPowerplant),
     (ObjectKind::Factory, ObjectKind::Raptor),
     (ObjectKind::Factory, ObjectKind::Twister),
+    (ObjectKind::Twister, ObjectKind::Mine),
     (ObjectKind::Airfield, ObjectKind::Hornet),
     (ObjectKind::Factory, ObjectKind::ArtilleryRig),
     (ObjectKind::ArtilleryRig, ObjectKind::ArtilleryRigDeployed),
@@ -207,9 +209,8 @@ fn made() -> Vec<(ObjectKind, ObjectKind)> {
 
 /// No live list makes a kind of [`NEW`] until it is live ([`LIVE`]: no `constructs`, `production`, `builds` or menu
 /// entry goes live with the kinds), and the entries that will are held, each once, in [`PLANNED_RECIPES`]: a GDO
-/// maker's, for a kind of [`NEW`], every one of them but those made live, the Outpost (deployed of a Prospector,
-/// `factions/gdo/units/prospector.md`) and the mine (laid by a Twister), which no recipe makes. Each live kind is made
-/// by its maker's list.
+/// maker's, for a kind of [`NEW`], every one of them but those made live and the Outpost (deployed of a Prospector,
+/// `factions/gdo/units/prospector.md`), which no recipe makes. Each live kind is made by its maker's list.
 #[test]
 fn no_new_kind_is_made_yet() {
     for (maker, kind) in made() {
@@ -240,7 +241,7 @@ fn no_new_kind_is_made_yet() {
     let unmade: Vec<ObjectKind> = (NEW.iter().copied())
         .filter(|kind| !held.contains(kind) && !live.contains(kind))
         .collect();
-    let others = [ObjectKind::Outpost, ObjectKind::Mine];
+    let others = [ObjectKind::Outpost];
     assert_eq!(unmade, others);
 }
 

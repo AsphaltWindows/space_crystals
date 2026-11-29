@@ -20,6 +20,8 @@ mod factory;
 #[path = "field_engineer/main.rs"]
 mod field_engineer;
 mod gdo_kinds;
+#[path = "mines/main.rs"]
+mod mines;
 #[path = "riot_shield/main.rs"]
 mod riot_shield;
 #[path = "rocketman/main.rs"]

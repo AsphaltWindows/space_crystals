@@ -54,6 +54,7 @@ fn unit(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Object
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     }
 }
 

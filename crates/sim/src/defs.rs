@@ -382,6 +382,27 @@ pub struct ObjectDef {
     /// `Object::energy` (`crate::energy`). Optional in files.
     #[serde(default)]
     pub energy: Option<EnergyDef>,
+    /// What it does as a mine, a Deployed object (`systems/mechanics/spawned_objects.md > Deployed object`,
+    /// `crate::combat::mines`): the GDO's mine's; `None` for every other type.
+    pub mine: Option<MineDef>,
+}
+
+/// A mine's def (`ObjectDef::mine`, `crate::combat::mines`): how it is laid, what sets it off and its blast.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MineDef {
+    /// How long its layer stands still to lay it, frames (`OrderKind::LayMine`).
+    pub lay_frames: u32,
+    /// How near an enemy unit's shape comes to its centre to set it off, space units.
+    pub trigger_radius: f32,
+    /// From its trigger to its blast, frames.
+    pub delay: u32,
+    /// Its blast's Damage, the total over the circle (`systems/combat.md > AoEDamage`).
+    pub damage: f32,
+    /// Its blast's AoERadius, space units.
+    pub radius: f32,
+    /// The bases of the units that pass over it without setting it off.
+    #[serde(deserialize_with = "crate::defs::leak::slice")]
+    pub passed_by: &'static [crate::defs::units::UnitBase],
 }
 
 /// An object type's armour: `systems/units.md > Unit > PointArmor`, `systems/units.md > FullArmor` for units, and the

@@ -112,6 +112,7 @@ pub(crate) static CAPABILITIES: &[&dyn Capability] = &[
     &crate::surge::AmplifiedCapability,
     &crate::relay::RelayCapability,
     &crate::paradrop::FallCapability,
+    &crate::combat::mines::FuseCapability,
 ];
 
 /// A new object `id` of `kind` with its core state and every capability its kind starts with.
@@ -201,6 +202,7 @@ fn bare(
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     }
 }
 

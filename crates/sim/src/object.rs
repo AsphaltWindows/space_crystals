@@ -254,6 +254,11 @@ pub struct Object {
     /// Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fall: Option<crate::paradrop::Fall>,
+    /// A mine's fuse once it is set off (`crate::combat::mines`): the tick it blasts in. `None` for every other object,
+    /// and for a mine not set off. Optional in files and left out of them while `None`, and hashed only while set,
+    /// under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fuse: Option<crate::units::Tick>,
 }
 
 impl Object {

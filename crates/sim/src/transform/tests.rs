@@ -70,6 +70,7 @@ fn object(kind: ObjectKind, transform: Option<Transform>) -> Object {
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     }
 }
 

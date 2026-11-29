@@ -267,7 +267,7 @@ macro_rules! order_registry {
     };
 }
 
-// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (44 is the highest
+// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (45 is the highest
 // now); a tag is never reused. A kind's name is how replays store it.
 order_registry! {
     /// `systems/controls/commands.md > Move`.
@@ -421,6 +421,11 @@ order_registry! {
     /// (`landing::Spot::Runway`, `sim/landing/runway.rs`); the order ends once it is down. Only a unit whose type lands
     /// on runways takes it, on a runway of its owner's (the gate).
     Land(runway: ObjectId) => tag 44 { moves: true },
+    /// `factions/gdo/units/twister.md > Mines`: Lay Mine, the Twister's R, at this point, space units, anywhere on the
+    /// map: the unit drives there, stops for its mine's laying frames and lays a mine from its stock where it stands
+    /// ([`lay_mine`](super::lay_mine), `crate::combat::mines`). Queueable. Only a unit whose stock holds mines takes
+    /// it, with one in stock (the gate). Each of them: Placeholder (Q0210 point 1).
+    LayMine(at: Vec2) => tag 45 { ends_at: EndsAt::Destination, moves: true },
 }
 
 #[cfg(test)]
@@ -480,6 +485,7 @@ pub(super) mod tests {
             OrderKind::DropOffSupplies(ObjectId(12)),
             OrderKind::AttachToTower(ObjectId(12)),
             OrderKind::Thrust(Vec2::new(70.0, 80.0)),
+            OrderKind::LayMine(Vec2::new(90.0, 100.0)),
             OrderKind::Relay { prism: ObjectId(14) },
             OrderKind::Land(ObjectId(15)),
         ]

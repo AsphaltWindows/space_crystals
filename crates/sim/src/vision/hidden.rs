@@ -4,6 +4,7 @@
 //!   Hideout so far) that has an owner is hidden from every other player. Its owner always knows it, and a neutral one
 //!   is hidden from nobody. It is a rule over objects, not over structure types: the DrillUnits underground will add an
 //!   arm for units, and detection a "revealed" term, here.
+//! - **A mine** (`ObjectDef::mine`): hidden the same way, by its type, until detection exists.
 //! - **A lowered pop-up turret**: hidden the same way while it is fully lowered, and seen like any structure while it
 //!   rises, stands raised or retracts; a neutral one, always lowered, is hidden from nobody, as a neutral expansion.
 //!   [`Hiding::of`] reads its state; [`Hiding::of_kind`], which has only a kind, never hides a turret.
@@ -56,7 +57,9 @@ impl Hiding {
     /// turret's while fully lowered does (`factions/syndicate/structures/laser_turret.md > Pop-up rules`), holds there
     /// too.
     pub fn of_kind(kind: ObjectKind, owner: Option<PlayerId>) -> Self {
-        let underground = (kind.def().structure.as_ref()).is_some_and(|structure| structure.underground);
+        let def = kind.def();
+        // A mine (`ObjectDef::mine`, `factions/gdo/units/twister.md > Mines`), as an underground structure.
+        let underground = (def.structure.as_ref()).is_some_and(|structure| structure.underground) || def.mine.is_some();
         Self {
             owner: owner.filter(|_| underground),
         }

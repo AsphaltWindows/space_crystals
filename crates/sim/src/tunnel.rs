@@ -282,6 +282,7 @@ mod tests {
             amplified: false,
             relay: None,
             fall: None,
+            fuse: None,
         }
     }
 

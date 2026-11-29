@@ -144,6 +144,7 @@ fn target(kind: crate::defs::ObjectKind, shields: f32) -> Object {
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     }
 }
 

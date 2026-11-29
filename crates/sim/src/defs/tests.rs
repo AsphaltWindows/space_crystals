@@ -591,14 +591,17 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
             "{name} deploys into {deploy:?}"
         );
     }
-    // A stock holds units of its own faction, a tethered one (`crate::stock`, `crate::tether`: the Drone
-    // Operator's drones), starting with at most its max; a purchase takes time, short enough for its progress in fixed
+    // A stock holds objects of its own faction, tethered units (`crate::stock`, `crate::tether`: the Drone
+    // Operator's drones) or mines (`ObjectDef::mine`: the Twister's), starting with at most its max; a purchase takes time, short enough for its progress in fixed
     // point (`crate::progress`), and costs crystals. A tethered unit has a leash and a battery, and an attack, its end.
     if let Some(stock) = unit.stock {
         let item = stock.item.def();
         let tethered = item.unit.as_ref().is_some_and(|unit| unit.tether.is_some());
         assert!(
-            tethered && item.faction == def.faction && stock.start <= stock.max && stock.max >= 1,
+            (tethered || item.mine.is_some())
+                && item.faction == def.faction
+                && stock.start <= stock.max
+                && stock.max >= 1,
             "{name}: its stock {stock:?}"
         );
         assert!(

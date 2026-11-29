@@ -62,6 +62,7 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     }
 }
 

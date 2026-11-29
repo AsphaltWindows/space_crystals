@@ -230,6 +230,13 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::Around),
         pointer: PointerDisplay::Enter,
     },
+    // A Twister's Lay Mine (`sc_sim::orders::lay_mine`): its point marked as a Drop's, and Move (**Placeholder (not in
+    // the design: `systems/controls/hud.md > Indicator assignments` has no row for it)**).
+    Row {
+        kind: "LayMine",
+        indicator: look(MOVE_COLOR, Mark::At),
+        pointer: PointerDisplay::Move,
+    },
 ];
 
 /// The row of `kind`'s order kind.

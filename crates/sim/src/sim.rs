@@ -487,6 +487,7 @@ mod holding;
 mod kinds;
 mod landing;
 mod load;
+mod mines;
 mod mirage;
 mod modes;
 mod navigation;

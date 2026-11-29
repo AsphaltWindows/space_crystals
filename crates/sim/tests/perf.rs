@@ -11,6 +11,7 @@ mod cults_perf;
 mod drones_perf;
 mod garrisons_perf;
 mod holding_perf;
+mod mines_perf;
 mod movement_perf;
 #[path = "nav_perf/main.rs"]
 mod nav_perf;

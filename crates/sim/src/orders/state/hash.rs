@@ -350,6 +350,11 @@ impl StateHash for Behaviour {
                 next.hash(h);
                 skipped.hash(h);
             }
+            // A new tag, 33, the Director's, hashed only while a unit is on a Lay Mine.
+            Behaviour::LayMine { until } => {
+                h.tag(33);
+                until.hash(h);
+            }
         }
     }
 }

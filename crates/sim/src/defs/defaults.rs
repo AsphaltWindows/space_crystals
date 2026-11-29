@@ -33,6 +33,7 @@ impl ObjectDef {
         structure: None,
         default_settings: None,
         energy: None,
+        mine: None,
     };
 }
 

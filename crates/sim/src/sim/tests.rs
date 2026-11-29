@@ -82,6 +82,7 @@ fn insert_unit(sim: &mut Sim, pos: Vec2) -> ObjectId {
         amplified: false,
         relay: None,
         fall: None,
+        fuse: None,
     };
     sim.objects.insert(id, unit);
     // Its grid, as every unit in the game has (`paths`).
