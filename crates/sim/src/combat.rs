@@ -198,7 +198,7 @@ pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<Attac
     if o.augmentation.is_none() && o.buffs.is_empty() {
         return Some(attrs);
     }
-    let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o, attrs));
+    let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
     let augmented = augmentation::augmented(o, attrs, research);
     Some(slot.insert(attack_speed::frames(&augmented, factor)))
 }

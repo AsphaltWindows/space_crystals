@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Research;
 use crate::combat::attack_speed::SpeedFactor;
-use crate::defs::{AbilityArea, AreaAbility, AttackAttrs, BuffEffect, ObjectKind};
+use crate::defs::{AbilityArea, AreaAbility, BuffEffect, ObjectKind};
 use crate::energy;
 use crate::hash::{StateHash, StateHasher};
 use crate::hp_restoration::regeneration::{Rate, regenerate};
@@ -276,22 +276,17 @@ pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
         .fold(SpeedFactor::ONE, SpeedFactor::times)
 }
 
-/// `o`'s buffs' attack-speed factor for `own`, the weapon in hand before its Augmentations (`systems/combat.md >
-/// AttackSpeed`): an Inspire's, for a unit of a type the buff speeds up (`BuffEffect::Inspire`'s `faster_attacks`,
-/// the Recruit), which multiplies after its Augmentations' (`combat::weapon`). Only its own attack, its kind's: a
-/// weapon borrowed inside a building fires as its lender's (`combat::occupants`). **Placeholder (not in the
-/// design)**. 1 for every other unit and weapon.
-pub(crate) fn attack_speed(o: &Object, own: &AttackAttrs) -> SpeedFactor {
-    let theirs = o.def().unit.as_ref().and_then(|unit| unit.attack.as_ref());
-    if theirs != Some(own) {
+/// `o`'s buffs' attack-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, for an infantry unit (its
+/// type's unit base, `UnitBase::is_infantry`; `factions/cults/units/prayer_mobile.md > Placeholder stats`), on
+/// whatever attack it fires: its own, after its Augmentations' (`combat::weapon`), and one borrowed inside a
+/// building, which no Augmentation changes (`combat::occupants`). 1 for every other unit.
+pub(crate) fn attack_speed(o: &Object) -> SpeedFactor {
+    if !o.def().unit.as_ref().is_some_and(|unit| unit.base.is_infantry()) {
         return SpeedFactor::ONE;
     }
     (o.buffs.iter())
         .filter_map(|buff| match buff.ability.effect() {
-            Some(&BuffEffect::Inspire {
-                speed_percent,
-                faster_attacks,
-            }) if faster_attacks.contains(&o.kind) => Some(SpeedFactor::percent(speed_percent.into())),
+            Some(&BuffEffect::Inspire { speed_percent }) => Some(SpeedFactor::percent(speed_percent.into())),
             _ => None,
         })
         .fold(SpeedFactor::ONE, SpeedFactor::times)

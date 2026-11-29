@@ -73,10 +73,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
         ObjectKind::Gunner,
         ObjectKind::Disciple,
     ]),
-    effect: BuffEffect::Inspire {
-        speed_percent: 25,
-        faster_attacks: &[ObjectKind::Recruit],
-    },
+    effect: BuffEffect::Inspire { speed_percent: 25 },
     duration: 10.0,
     cooldown: 0.0,
 };
@@ -185,13 +182,7 @@ mod tests {
             ObjectKind::Disciple,
         ];
         assert_eq!(inspire.affects, Affects::Own(&INFANTRY));
-        assert_eq!(
-            inspire.effect,
-            BuffEffect::Inspire {
-                speed_percent: 25,
-                faster_attacks: &[ObjectKind::Recruit],
-            }
-        );
+        assert_eq!(inspire.effect, BuffEffect::Inspire { speed_percent: 25 });
         let suppress = AreaAbility::Suppress.def();
         assert_eq!(
             (suppress.name, suppress.cost, suppress.radius, suppress.duration),

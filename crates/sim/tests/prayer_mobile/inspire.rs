@@ -94,20 +94,21 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
-/// - the Militant moves at 5, 25% faster, and keeps its attack (Aim 2, Firing 2, Cooldown 1, Reload 3), as only
-///   Recruits get the attack speed;
+/// - the Militant moves at 5, 25% faster, and attacks faster too, as every infantry unit does: its cycle of 8 (Aim 2,
+///   Firing 2, Cooldown 1, Reload 3) becomes 6, 8 ÷ 1.25 rounded;
 /// - the Plain Recruit moves at 5, and its cycle of 12 becomes 10, its phases 2/6/1/1 (`systems/combat.md >
 ///   AttackSpeed`);
 /// - the Improved Metabolism one (+2 increments, `factions/cults/augmentation.md`) moves at 5.2, and at 6.5 inspired,
 ///   the buff's factor after its own; its cycle of 9 becomes 7, 12 ÷ (1.3 × 1.25) rounded;
 /// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing;
 /// - at Improved Metabolism Level 2 (+6), the Recruit moves at 7.6, and 9.5 inspired; and an Improved Metabolism
-///   Militant (8), armed, keeps its attack, inspired or not (`factions/cults/augmentation.md > Increments`).
+///   Militant (8), armed, keeps its attack uninspired (`factions/cults/augmentation.md > Increments`), and has the
+///   plain Militant's inspired one, the buff's factor alone.
 ///
 /// A recast 80 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as
 /// they were: they outlast the first cast's 10 s, and end with the second's.
 #[test]
-fn a_militant_gets_the_speed_only_and_a_recast_restarts_the_10_s() {
+fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     let mut t = versus(Faction::Cults, 30, 20)
         .spawn(PRAYER_MOBILE, Some(P1), SpawnAt::Point(Vec2::new(800.0, 640.0)))
         .spawn(MILITANT, Some(P1), SpawnAt::Point(Vec2::new(800.0, 540.0)))
@@ -158,10 +159,19 @@ fn a_militant_gets_the_speed_only_and_a_recast_restarts_the_10_s() {
     }
     let inspired = |t: &TestSim| {
         assert_eq!(top_speed(t, militant), 5.0);
-        assert_eq!(weapon(t, militant), militant_before.1, "a Militant's attack as it was");
+        let militant_now = weapon(t, militant);
+        assert_eq!(
+            (cycle(&militant_before.1), cycle(&militant_now)),
+            (8, 6),
+            "a Militant's cycle ÷ 1.25, rounded"
+        );
+        assert_eq!(
+            (militant_now.damage, militant_now.range),
+            (militant_before.1.damage, militant_before.1.range)
+        );
         assert_eq!(top_speed(t, metabolism), 6.5, "5.2 × 1.25");
         assert_eq!(at_l2(t, metabolism).0, 9.5, "7.6 × 1.25");
-        assert_eq!(at_l2(t, id(8)).1, militant_before.1, "an armed unit's attack as it was");
+        assert_eq!(at_l2(t, id(8)).1, militant_now, "an armed unit's: Inspire's alone");
         assert_eq!(cycle(&weapon(t, metabolism)), 7, "12 ÷ 1.625, rounded");
         let plain_now = weapon(t, plain);
         assert_eq!(top_speed(t, plain), 5.0);

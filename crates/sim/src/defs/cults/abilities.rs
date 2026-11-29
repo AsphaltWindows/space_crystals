@@ -119,14 +119,10 @@ pub enum BuffEffect {
     Health { per_second: f32 },
     /// So many energy points a second, beside the unit's own regeneration, up to its MaxEnergy (`crate::energy`).
     Energy { per_second: f32 },
-    /// Inspire's: `speed_percent` faster movement (`Object::movement`), and for a unit of a type in `faster_attacks`
-    /// a faster attack by as much (`combat::weapon`), each after its Augmentations' (`systems/combat.md >
-    /// AttackSpeed`, `crate::buffs::movement_speed`).
-    Inspire {
-        speed_percent: i32,
-        #[serde(deserialize_with = "crate::defs::leak::slice")]
-        faster_attacks: &'static [ObjectKind],
-    },
+    /// Inspire's: `speed_percent` faster movement (`Object::movement`), and for an infantry unit a faster attack by as
+    /// much, whatever attack it fires (`crate::buffs::attack_speed`), each after its Augmentations'
+    /// (`systems/combat.md > AttackSpeed`, `crate::buffs::movement_speed`).
+    Inspire { speed_percent: i32 },
     /// Suppress's: the unit starts no attack while it lasts (`crate::suppress`).
     HoldFire,
     /// Scan's: no buff, its [`AbilityDef::affects`] taking in no one; its circle is Visible to its caster's

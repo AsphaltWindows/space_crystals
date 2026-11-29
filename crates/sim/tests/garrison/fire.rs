@@ -164,6 +164,76 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
     }
 }
 
+/// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire speeds up whatever attack an infantry unit
+/// fires, the Militant's that a Recruit borrows inside included. Player 1's Prayer-mobile (2) inspires the Recruit
+/// beside it, holding position by the door, which then goes in, and fires at player 2's Storage (3), 1 grid unit east
+/// of the footprint: a shot every 6 ticks while its buff lasts (the Militant's cycle of 8 ÷ 1.25, rounded,
+/// `systems/combat.md > AttackSpeed`), and every 8 once it is over.
+#[test]
+fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_ends() {
+    let mut t = base()
+        .spawn(
+            ObjectKind::PrayerMobile,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(640.0, 600.0)),
+        )
+        .spawn(ObjectKind::Storage, Some(P2), tile(15, 10))
+        .start();
+    let (pm, storage) = (id(2), id(3));
+    let [unit] = column(&mut t, 1, &[RECRUIT], DOOR - Vec2::new(60.0, 0.0))[..] else {
+        unreachable!()
+    };
+    t.order_at(2, P1, &[unit], OrderKind::Hold, false);
+    let pool = |t: &TestSim| t.sim().object(pm).and_then(|o| o.energy).expect("a pool");
+    while pool(&t) < 75 * sc_sim::energy::ONE {
+        assert!(t.sim().tick() < 4800, "charging");
+        t.step();
+    }
+    let cast = t.sim().tick() + 1;
+    let at = t.sim().object(pm).expect("on the map").pos;
+    let ability = sc_sim::AreaAbility::Inspire;
+    t.at(
+        cast,
+        P1,
+        Command::Cast {
+            casters: vec![pm],
+            ability,
+            at,
+        },
+    );
+    t.run_until(cast);
+    let until = cast + 160;
+    let buffs = |t: &TestSim| {
+        t.sim()
+            .object(unit)
+            .map(|o| o.buffs.iter().map(|b| b.until).collect::<Vec<_>>())
+    };
+    assert_eq!(buffs(&t), Some(vec![until]), "inspired for 10 s");
+    t.at(cast + 1, P1, enter(&[unit], G1));
+    while inside(&t, G1).is_empty() {
+        assert!(t.sim().tick() < cast + 60, "going in");
+        step_checked(&mut t);
+    }
+    run_checked(&mut t, until + 120);
+    let hits: Vec<Tick> = (hits_on(&t, storage).into_iter())
+        .filter(|&(_, attacker, _)| attacker == unit)
+        .map(|(tick, ..)| tick)
+        .collect();
+    let gaps = |from: Tick, to: Tick| -> Vec<Tick> {
+        let within: Vec<Tick> = hits.iter().copied().filter(|tick| (from..to).contains(tick)).collect();
+        within.windows(2).map(|w| w[1] - w[0]).collect()
+    };
+    let (inspired, plain) = (gaps(cast, until), gaps(until + 8, until + 120));
+    assert!(
+        inspired.len() >= 10 && inspired.iter().all(|&gap| gap == 6),
+        "inspired: {hits:?}"
+    );
+    assert!(
+        plain.len() >= 10 && plain.iter().all(|&gap| gap == 8),
+        "after: {hits:?}"
+    );
+}
+
 /// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: Militants and Gunners use their own
 /// AttackAttributes, the Gunner's TailDisjointed shot
 /// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 6), measured from the Garrison's edge
