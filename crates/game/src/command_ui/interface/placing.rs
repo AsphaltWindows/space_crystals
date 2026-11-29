@@ -48,9 +48,9 @@ pub enum Builder {
     },
     /// The Prospectors of the ActiveGroup, one of which each click sends to deploy into an Outpost at the site
     /// (`factions/gdo/units/prospector.md`; `core/entities.md > Worker-Built Structures`: the ghost under the cursor,
-    /// `Sim::vehicle_deploy_check`, `OrderKind::VehicleDeployAt`; [`deploy_at_recipient`]). **Placeholder (not in the
-    /// design: a group of Prospectors)**: the Drones' rule, a plain click to the first and a Shift-click to the first
-    /// with no deploy queued.
+    /// `Sim::vehicle_deploy_check`, `OrderKind::VehicleDeployAt`; [`deploy_at_recipient`]). A group follows the Drones'
+    /// rule (`systems/controls/interface.md > AwaitingTarget[CommandType]`): a plain click to the first and a
+    /// Shift-click to the first with no deploy queued.
     Prospectors {
         /// A Shift-click has sent a deploy and a Prospector of the group has none yet, while Shift is held, as for
         /// [`Builder::Drones`].
@@ -290,8 +290,8 @@ pub fn deploy_recipient(selection: &Selection, queue: bool, deploying: &BTreeSet
 }
 
 /// The Prospector of the ActiveGroup that a deploy into `into` goes to: the Drones' rule ([`deploy_recipient`]), for
-/// the Prospectors (**Placeholder (not in the design: a group of Prospectors)**). None when the ActiveGroup deploys
-/// into no `into` at a site, or no Prospector of it can take a Shift-click's.
+/// the Prospectors (`systems/controls/selection.md > No smart-casting`). None when the ActiveGroup deploys into no
+/// `into` at a site, or no Prospector of it can take a Shift-click's.
 pub fn deploy_at_recipient(
     selection: &Selection,
     into: ObjectKind,

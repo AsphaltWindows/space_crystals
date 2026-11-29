@@ -42,7 +42,8 @@ Design change 0508 (`artifacts/designer/changes/0508-deploy-starts-after-a-full-
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-Named by the Director at launch.
+- **MQb5**, a QA pass: `qa/walkthrough/m6/` only. Its Rig scene (g5) deploys from a standstill.
+- **The Director's gate** on SM (where the Shadebringer's smoke is laid: `patches.rs`, the vision's docs, the smoke tests and the `syndicate_smoke` golden). Keep out of them.
 
 ## Don't
 - **The footprint's blocking** during a targeted deploy: as built (0505), and DF's fix of the enemy's paths, merged before you.

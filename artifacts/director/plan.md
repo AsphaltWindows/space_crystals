@@ -3805,7 +3805,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0212 | **Smoke** (from SCa): (1) is a Shadebringer blind in its own Cover, since it stands in its newest piece of smoke; (2) is a unit whose centre is in smoke seen through a clear tile it stands on | no: built as the docs read, blind, and seen by its tiles (`Placeholder (Q0212 point N)`) | answered (0506: the smoke laid clear behind; the edge as built; SM) |
 | Q0213 | **An air unit descending through an air door when its Tunnel is destroyed** (from R6): dies with it, as a landing aircraft does (the landing doc, 0474), or idles on the map as the Phantom did since SD (the tunnels doc's "heading for" rule)? | no: R6 built dies, for every air unit at a door; the Phantom's test changed | answered (0501: it dies with its Tunnel, as R6 built it; Verification 2's test in MQe) |
 | Q0214 | **Looks the design doesn't give** (from GMb, SCb and R7): (1) a mine set off, built red until the blast; (2) the smoke, built as a near-opaque grey disc over the ground units, no fade; (3) the order indicators of Lay Mine and Deploy into Outpost, built in the Move colour. | no: built as the placeholders named | open |
-| Q0215 | **Several Prospectors selected** (for GPb): who takes Deploy into Outpost, and what Shift-placement does. Built by the Drones' rule (the first in selection order; each Shift-click the next without a deploy). | no: built as the placeholder | open |
+| Q0215 | **Several Prospectors selected** (for GPb): who takes Deploy into Outpost, and what Shift-placement does. Built by the Drones' rule (the first in selection order; each Shift-click the next without a deploy). | no: built as the placeholder | answered (0509: option 1, as built; the marks removed) |
 | Q0216 | **An unarmed Specter** (from SAb): (1) Attack Ground while unarmed, built refused as for every aircraft; (2) ejected with no Vault to re-arm it, built flying straight back in by the Out of ammo rule. | no: built as described | open |
 | Q0217 | **Enter while burrowed, where the Transport can't surface** (from ST2b): built as the Enter dropped with its feedback, the Transport staying underground. | no: built as the placeholder | open |
 | Q0218 | **The Specter's bomb against a single unit** (from SAc): by the AoE share rule, one 400 bomb takes about 10 HP off a lone infantry unit; intended, stats at playtest, or a different rule for the bomb? | no: built as the docs have it | answered (0502: intended, as built; the Verification's test in MQe) |
@@ -3817,7 +3817,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0224 | **Discovering an obstacle that can't be seen** (from DF): does a unit blocked by an unseen structure (in smoke) learn it by bumping into it, or give up its Move as built? | no: as built, by sight only | open |
 
 ## Design change entries
-Last triaged: 0508.
+Last triaged: 0509.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4298,4 +4298,5 @@ Last triaged: 0508.
 | 0506 **Smoke is laid clear behind the Shadebringer; a unit at the smoke's edge is seen by its tiles** | in progress: **SM** running (Opus, budget 35, `m6-briefs/sm-smoke-laid-clear.md`): each piece 60 su behind a driving Shadebringer's centre, so Cover doesn't blind it while it drives. Point 2 as built; the smoke's confirmed placeholder marks removed (`b5ceee5c`) | answers Q0212 |
 | 0507 **The Drone Operator's V cancels Build Drone** | done: as built (SQ, `6f78f048`, with its test of a cancelled build refunded); the code cites the doc for the key (`b5ceee5c`) | answers Q0223 |
 | 0508 **A moving vehicle comes to a complete stop before its deploy starts** | queued: **DS** (Opus, next free slot, DF merged; `m6-briefs/ds-deploy-after-a-full-stop.md`): the frames start at rest; Y1 strict | answers Q0222 |
+| 0509 **A group of Prospectors deploys by the Drones' rule** | in progress: as built (GPb, `bddf54df`); the placeholder marks in `command_ui/interface/placing.rs` replaced by doc citations; its client test `shift_clicks_go_one_to_each_prospector_and_end_the_placement` extended to three Prospectors, by its Verification, to run after SM's gate | answers Q0215 |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
