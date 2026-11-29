@@ -43,8 +43,11 @@ S6b2 built most of its brief and stopped at its budget with a WIP commit: two te
 - **Commit early:** once it is green, commit, and amend as you go. If the budget message comes before then, commit as WIP anyway.
 
 ## Running beside you
-- **S6b1b** (attack speed, Metabolism and Inspire; Mirage): `combat/attack_speed.rs`, `buffs.rs`, `orders/mirage.rs`.
-- **R9b** (the seed sweep on R9's branch): it may touch the Transport's movement. If both of you find the same bug, say so.
+- **In the Director's gate,** stacked; your branch doesn't hold them:
+  - a fix to the debug gate's spawn checks: `in_layer` (`sim/gate/debug.rs`) now sees a surfacing unit's reserved spot;
+  - R9, one garrison holder: `defs/hold.rs`, `combat/occupants.rs`, `holding.rs`, the Bastion;
+  - S6b1, attack speed and Mirage: `combat/attack_speed.rs`, `buffs.rs`, `orders/mirage.rs`.
+- **GB** (the Field Engineer builds the Bunker and the First Aid Tent): the GDO's defs for those three, the client's GDO templates, the panel snapshot and the controls doc.
 
 ## Don't
 - **S6b1's parts,** and R9's.

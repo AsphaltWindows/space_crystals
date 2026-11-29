@@ -2,6 +2,12 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work", "M6 in the ruleset's form (T101): your checklist" and "Goldens". Their rules on reading, tests, comments, budget and handoff apply. **Your budget is 75 tool calls, a hard limit.**
 
+## Start
+- **Take R9's work:** your worktree is fresh from master, so `git reset --hard 4bf37141`. That is master plus two commits still in the Director's merge gate:
+  - `Fix: a debug spawn's checks see a surfacing unit's reserved spot`;
+  - R9, one garrison holder.
+- If the gate finds a failure in them, the Director fixes it and rebases your work at the merge.
+
 ## Why
 - **The design:** read these as they stand:
   - `factions/gdo/structures/bunker.md`, all of it: its Garrison, its entry rule for a shielded Peacekeeper, its Placement and its Placeholder stats;
@@ -10,7 +16,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
   - `core/entities.md > Placement Validation > Worker-Built Structures`.
 - **The plan:** `artifacts/director/m6-plan.md`: `#### GB: The Bunker and the First Aid Tent` (its Goal and Acceptance), and `### T99. The Field Engineer's buildings`.
   - **This brief wins where they differ.** The plan's D38 is superseded by the Bunker doc: a shielded Peacekeeper lowers its shield on entering (Q0164), then fires like any occupant. Its HealDef and `heal.rs` are done (R8 below).
-- **The refactors before you,** in `artifacts/director/plan.md`'s Built entries "R8 …" and "R9 …":
+- **The refactors before you:** R8's Built entry in `artifacts/director/plan.md` ("R8 …"), and R9's brief, `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/r9-the-garrison-holder.md`, since R9 has no Built entry yet:
   - **R8:** a unit builds through `UnitDef::builds` and `shares_builds`, with no `WorkerDef`. The First Aid Tent's `heals` is live in its def: own and allied infantry, 3 GU, 2 HP/s. Its step, in `hp_restoration/healing.rs`, already heals only units on the map, and only once the structure is complete.
   - **R9:** a garrison is `ObjectDef::hold: Option<HoldDef { doors, fire, on_destroyed }>` (`defs/hold.rs`). Its handoff for you: the Bunker is a `hold` row with doors, fire and `EvacuateFootprint`; the shield-lowering on entry is your exception.
 
@@ -69,8 +75,8 @@ New state hashes only while present. A new tag takes the next above the highest 
 
 ## Running beside you
 Check `git log --oneline -10 master` at your start, and `artifacts/director/plan.md > In progress`.
-- **S6b1b** (attack speed, Metabolism and Inspire; Mirage): `combat/attack_speed.rs`, `buffs.rs`, `orders/mirage.rs`, the client's Shift+F.
-- **S6b2** (the Tunnel's exit; def marks; the Shroud's edge): `sim/network/ejects.rs`, the GDO's and Syndicate's def modules (marks only), `shroud_view.rs`.
+- **S6b1** (attack speed, Metabolism and Inspire as percentages; Mirage), in the Director's gate on top of R9: `combat/attack_speed.rs`, `buffs.rs`, `orders/mirage.rs`, the client's Shift+F. Your branch doesn't hold it.
+- **S6b2b** (the Tunnel's exit; the Shroud's edge): `sim/network/ejects.rs`, `sim/producers/park.rs`, an air separation test, `shroud_view.rs`.
 
 ## Don't
 - **CB's parts:** the Bastion and the Chop Shop.
