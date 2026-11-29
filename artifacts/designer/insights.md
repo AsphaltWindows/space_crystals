@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0225: unarmed Specter, no Tier 3 Tunnel: Attack refused or taken-and-dropped. Non-blocking.
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
 - Q0209: Relay keys, Stop Relaying label, indicator/pointer. Non-blocking.
 - Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
