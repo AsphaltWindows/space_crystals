@@ -277,7 +277,7 @@ fn a_number_that_isnt_finite_is_named() {
 /// (`UnitBaseDef::brakes_by_drag`) are structure.
 #[test]
 fn ammo_and_an_airfield_are_structure_and_their_numbers_live() {
-    use crate::defs::{AirfieldDef, AmmoDef, ExitRule, StructureDef};
+    use crate::defs::{AirfieldDef, AmmoDef, ExitRule, Rearm, StructureDef};
     use crate::sides::SideLetter;
     let builtin = Ruleset::builtin();
     let changed = |change: &dyn Fn(&mut Ruleset)| {
@@ -311,8 +311,20 @@ fn ammo_and_an_airfield_are_structure_and_their_numbers_live() {
     let ammo = AmmoDef {
         max: 5,
         rearm_ticks_per_ammo: 32,
+        rearm: Rearm::Assigned,
     };
     assert_eq!(changed(&|r| unit(r).ammo = Some(ammo)), change("Peacekeeper", "ammo"));
+    // The rearming archetype is structure, and so is the service it names.
+    let network = |service| Rearm::Network { service };
+    assert_eq!(
+        changed(&|r| hornet(r).ammo.as_mut().unwrap().rearm = network(ObjectKind::Vault)),
+        change("Hornet", "rearm")
+    );
+    let mut vault = Ruleset::builtin();
+    hornet(&mut vault).ammo.as_mut().unwrap().rearm = network(ObjectKind::Vault);
+    let mut chamber = vault.clone();
+    hornet(&mut chamber).ammo.as_mut().unwrap().rearm = network(ObjectKind::NullChamber);
+    assert_eq!(vault.structural_diff(&chamber), change("Hornet", "service"));
     assert_eq!(
         changed(&|r| airfield(r).airfield = None),
         change("Airfield", "airfield")

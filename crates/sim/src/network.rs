@@ -39,7 +39,7 @@ pub mod services;
 
 #[cfg(test)]
 pub(crate) use paths::WALL_CLEARANCE;
-pub use paths::{EntryPath, Paths, door_spot, over_door};
+pub use paths::{EntryPath, Paths, at_air_door, door_spot, glides, over_door};
 pub use services::Service;
 
 use serde::{Deserialize, Serialize};

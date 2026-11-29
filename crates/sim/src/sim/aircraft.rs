@@ -1,10 +1,15 @@
-//! The aircraft that rearm at an Airfield, in the game (`crate::aircraft`): a Rebase,
+//! The aircraft that rearm, in the game (`crate::aircraft`): a Rebase,
 //! applied as it is given ([`Sim::rebase`]); and the return of the aircraft whose last round went in phase 5e
 //! ([`Sim::send_home`]). An Airfield's new aircraft, landed on a free slot and assigned to it, and the
 //! landings are `sim/landing.rs`'s (`Sim::release_onto_slot`, `Sim::step_landings`).
 
+use glam::Vec2;
+
 use crate::aircraft;
+use crate::defs::Rearm;
 use crate::ids::ObjectId;
+use crate::network::{self, Paths};
+use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::sim::Sim;
 
@@ -33,17 +38,59 @@ impl Sim {
         fits
     }
 
-    /// The aircraft whose last round went in this tick's phase 5e (`emptied`, `combat::step`) fly home by themselves
-    /// (`systems/mechanics/aircraft_landing.md > Assigned base`): each that is still in the game with a base gets a
-    /// Return to Base in place of its orders, which any other order replaces in turn. It replaces all the aircraft's
-    /// orders; an order Shift-queued behind the return itself starts as it lands (`orders::air_base`). One killed in
-    /// the tick, or unassigned by its Airfield's fall in it, gets nothing: an unassigned aircraft does neither until
-    /// reassigned. After the removal of the dead.
+    /// The aircraft whose last round went in this tick's phase 5e (`emptied`, `combat::step`) fly home by themselves,
+    /// each by its rearming archetype (`AmmoDef::rearm`), still in the game; one killed in the tick gets nothing. After
+    /// the removal of the dead.
+    /// - **Assigned base** (`systems/mechanics/aircraft_landing.md > Assigned base`): one with a base gets a Return to
+    ///   Base in place of its orders, which any other order replaces in turn. An order Shift-queued behind the return
+    ///   itself starts as it lands (`orders::air_base`). One unassigned, by its Airfield's fall in the tick or before,
+    ///   gets nothing until reassigned.
+    /// - **Network base** (`systems/mechanics/aircraft_landing.md > Network base`): an Enter into the nearest Tunnel it
+    ///   can land in ([`Sim::network_base`]), in place of its orders; with none it gets nothing, and circles where it is
+    ///   as a Glider at rest does (`movement::glider`).
     pub(super) fn send_home(&mut self, emptied: &[ObjectId]) {
         for &id in emptied {
-            if self.objects.get(&id).and_then(aircraft::base_of).is_some() {
-                self.give_order(&[id], OrderKind::ReturnToBase, false);
+            let Some(o) = self.objects.get(&id) else {
+                continue;
+            };
+            let home = match aircraft::def_of(o.kind).map(|def| def.rearm) {
+                Some(Rearm::Assigned) => aircraft::base_of(o).map(|_| OrderKind::ReturnToBase),
+                Some(Rearm::Network { .. }) => self.network_base(o).map(OrderKind::Enter),
+                None => None,
+            };
+            if let Some(kind) = home {
+                self.give_order(&[id], kind, false);
             }
         }
     }
+
+    /// The structure aircraft `o` lands into to rearm in its network (`systems/mechanics/aircraft_landing.md > Network
+    /// base`): of its owner's Tunnels that let it in by their air doors (`network::lets_in`, `network::uses_air_doors`),
+    /// the one whose air entry door's spot (`network::door_spot`) is nearest its centre, ties to the lower id. None for
+    /// an aircraft that uses no air doors, or with no such Tunnel.
+    pub(super) fn network_base(&self, o: &Object) -> Option<ObjectId> {
+        if o.owner.is_none() || !network::uses_air_doors(o.kind) {
+            return None;
+        }
+        let half = o.def().half_extents().unwrap_or(Vec2::ZERO);
+        let mut nearest: Option<(f32, ObjectId)> = None;
+        for tunnel in self.objects.values() {
+            if tunnel.owner != o.owner || tunnel.tunnel.is_none() || network::lets_in(tunnel, o.kind).is_err() {
+                continue;
+            }
+            let Some(paths) = Paths::of_object(tunnel) else {
+                continue;
+            };
+            let far = o
+                .pos
+                .distance_squared(network::door_spot(&self.map, paths.air_entry, half));
+            if nearest.is_none_or(|(best, _)| far < best) {
+                nearest = Some((far, tunnel.id));
+            }
+        }
+        nearest.map(|(_, id)| id)
+    }
 }
+
+#[cfg(test)]
+mod tests;

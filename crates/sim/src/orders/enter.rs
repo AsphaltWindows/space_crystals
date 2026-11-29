@@ -9,7 +9,9 @@
 //! **An air unit** flies to the centre of the Tunnel's air entry door instead (`network::EntryPath::air_door`,
 //! `factions/syndicate/tunnels.md > Tunnel > Look by tier`). Once its centre is over the door (`network::over_door`),
 //! the door lets it descend in its turn (`Sim::step_entries`). Aircraft collide with nothing, so no Failure rule ends
-//! its flight: one that comes to rest off the door before its descent (pushed off by the air units' soft separation
+//! its flight. A Glider flies its landing approach to the door instead (`Mover::approach_to`), and its descent begins
+//! once it has stopped over it (`systems/mechanics/aircraft_landing.md > Vertical`). One that comes to rest off the
+//! door before its descent (pushed off by the air units' soft separation
 //! while it waits its turn, `movement::air`, or given up by the stuck rule while they keep it off) flies back to it.
 //! **Placeholder (not in the design: an aircraft waiting its turn at the entry door)**.
 //!
@@ -50,7 +52,7 @@ pub(super) fn begin(target: ObjectId, unit: &mut Unit, world: &World) -> Enter {
     if let Some(goal) = carrier_goal(target, world) {
         unit.mover.go_to(goal, None, world.tick);
     } else if let Some(door) = air_door(target, unit, world) {
-        unit.mover.go_to(MoveGoal::Point(door), None, world.tick);
+        fly_to_door(unit, door, world.tick);
     } else if let Some(path) = world.entry_path(target)
         && unit.kind.def().silhouette().is_some()
     {
@@ -81,12 +83,23 @@ pub(super) fn run(target: ObjectId, state: &mut Enter, unit: &mut Unit, world: &
     match air_door(target, unit, world) {
         None => state.walked = true,
         Some(door) => {
-            if state.descent.is_none() && !network::over_door(door, unit.pos) {
-                unit.mover.go_to(MoveGoal::Point(door), None, world.tick);
+            if state.descent.is_none() && !network::at_air_door(unit.kind, unit.pos, Some(unit.mover), door) {
+                fly_to_door(unit, door, world.tick);
             }
         }
     }
     false
+}
+
+/// `unit`'s flight to the air entry door's centre `door`: a plain move, or a Glider's landing approach
+/// (`Mover::approach_to`), which slows to IdleSpeed and stops over the door, as at an Airfield's slot
+/// (`systems/mechanics/aircraft_landing.md > Vertical`).
+fn fly_to_door(unit: &mut Unit, door: Vec2, tick: crate::units::Tick) {
+    if network::glides(unit.kind) {
+        unit.mover.approach_to(door, tick);
+    } else {
+        unit.mover.go_to(MoveGoal::Point(door), None, tick);
+    }
 }
 
 /// The goal of the walk of an Enter on `target`, if it is a carrier (`carry::def_of_kind`): the carrier

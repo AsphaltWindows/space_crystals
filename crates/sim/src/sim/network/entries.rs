@@ -178,8 +178,8 @@ impl Sim {
     ///   (`SimEvent::EnterFailed`), the unit staying where it is, descending or not.
     /// - **It descends**: one more tick of its descent; the descent over, it goes into the network
     ///   (`SimEvent::EnteredNetwork`).
-    /// - **Its centre is over the air entry door** (`network::over_door`, at its `network::door_spot`) **and the door
-    ///   is free**
+    /// - **Its centre is over the air entry door** (`network::at_air_door`, at its `network::door_spot`: a Glider
+    ///   stopped over it at its approach's end) **and the door is free**
     ///   ([`TunnelState::door_free`]): its descent begins, and the door is taken for its interval
     ///   (`TunnelState::air_in`). A type that takes no time at the doors (`UnitDef::air_door_ticks` 0) goes in at
     ///   once.
@@ -208,7 +208,8 @@ impl Sim {
         }
         let half = o.def().half_extents().unwrap_or(Vec2::ZERO);
         let door = network::door_spot(&self.map, paths.air_entry, half);
-        if !network::over_door(door, o.pos) || !TunnelState::door_free(tunnel.air_in, self.tick) {
+        let at_door = network::at_air_door(o.kind, o.pos, o.mover.as_ref(), door);
+        if !at_door || !TunnelState::door_free(tunnel.air_in, self.tick) {
             return;
         }
         let ticks = o.def().unit.as_ref().map_or(0, |unit| unit.air_door_ticks);

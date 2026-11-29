@@ -18,6 +18,8 @@ use crate::landing::{self, Landing, Queue, Spot, User};
 use crate::math;
 use crate::mover::{Approach, MoveGoal, MoveStatus, Mover};
 use crate::object::Object;
+use crate::orders::OrderKind;
+use crate::orders::state::Behaviour;
 use crate::paths::{blocking, box_overlaps_rect};
 use crate::production::QueueEntry;
 use crate::progress::Progress;
@@ -296,9 +298,14 @@ impl Sim {
     /// aircraft still **landing** (not yet down) counts as landed and is destroyed; one already **taking off**
     /// escapes). One taking off has no landing any more (`landing::take_off`): it flies on, unassigned as the
     /// Airfield's other aircraft are.
+    ///
+    /// The same for an aircraft descending through a Tunnel's air entry door (`Enter::descent`, `Sim::step_entries`)
+    /// when the Tunnel goes (`systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`); one rising out
+    /// of its air exit door (`Mover::rise`) has no Enter, and escapes.
     pub(super) fn landed_on(&mut self, ids: &[ObjectId]) -> Vec<ObjectId> {
         let landed: Vec<ObjectId> = (self.objects.values())
-            .filter(|o| landing::at(o).is_some_and(|at| ids.contains(&at)) && !ids.contains(&o.id))
+            .filter(|o| (landing::at(o).or_else(|| descends_into(o))).is_some_and(|at| ids.contains(&at)))
+            .filter(|o| !ids.contains(&o.id))
             .map(|o| o.id)
             .collect();
         for id in &landed {
@@ -307,6 +314,15 @@ impl Sim {
             }
         }
         landed
+    }
+}
+
+/// The Tunnel `o` descends into by its air entry door, if its Enter's descent is under way (`Enter::descent`).
+fn descends_into(o: &Object) -> Option<ObjectId> {
+    let active = o.orders.as_ref()?.current.as_ref()?;
+    match (active.order.kind, &active.state) {
+        (OrderKind::Enter(tunnel), Behaviour::Enter(state)) if state.descent.is_some() => Some(tunnel),
+        _ => None,
     }
 }
 

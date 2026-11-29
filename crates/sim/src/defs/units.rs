@@ -335,6 +335,23 @@ pub struct AmmoDef {
     /// (`systems/mechanics/aircraft_landing.md > Assigned base`; the Hornet's, `factions/gdo/units/hornet.md >
     /// Placeholder stats`).
     pub rearm_ticks_per_ammo: u32,
+    /// Where it rearms: its rearming archetype (`systems/mechanics/aircraft_landing.md > Rearming archetypes`).
+    pub rearm: Rearm,
+}
+
+/// An aircraft's rearming archetype (`AmmoDef::rearm`; `systems/mechanics/aircraft_landing.md > Rearming archetypes`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Rearm {
+    /// At the one Airfield it is assigned to (`systems/mechanics/aircraft_landing.md > Assigned base`): it flies home
+    /// and lands on a slot (`OrderKind::ReturnToBase`, `crate::landing`).
+    Assigned,
+    /// Inside its owner's network, which it lands into by a Tunnel's air door, by the network service of the structure
+    /// type `service` (`systems/mechanics/aircraft_landing.md > Network base`; `crate::network::services`). The one
+    /// service that rearms is the Vault's queue (`StructureDef::vault`): a type without one rearms no one.
+    Network {
+        /// The structure type whose service rearms it.
+        service: ObjectKind,
+    },
 }
 
 /// A unit's stock (`crate::stock`): items it carries, buys one at a time and spends one at a time. The Drone

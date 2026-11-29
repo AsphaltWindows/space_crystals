@@ -125,11 +125,10 @@ fn an_order_during_the_descent_ends_it() {
     assert!(entries(&t, T1).is_empty() && inside(&t).is_empty());
 }
 
-/// `factions/syndicate/tunnels.md > Tunnel Network > Walking in > Target Tunnel gone or unsuitable`: a Phantom
-/// descending when its Tunnel is destroyed (player 1 lives on by a second Tunnel, far east) stays on the map, idle, at
-/// the height of any air unit, and never goes in.
+/// `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`: a Phantom descending when its Tunnel is
+/// destroyed (player 1 lives on by a second Tunnel, far east) is destroyed with it, and never goes in.
 #[test]
-fn a_phantom_descending_into_a_lost_tunnel_idles_on_the_map() {
+fn a_phantom_descending_into_a_destroyed_tunnel_dies_with_it() {
     let mut t = started(hangar_scenario().spawn(TUNNEL, Some(P1), tile(30, 10)), 3);
     let phantom = phantom_at(&mut t, Vec2::new(700.0, 500.0));
     t.at(3, P1, order(&[phantom], OrderKind::Enter(T1)));
@@ -137,9 +136,6 @@ fn a_phantom_descending_into_a_lost_tunnel_idles_on_the_map() {
     let fell = t.sim().tick() + 1;
     t.debug_at(fell, DebugCommand::Remove { id: T1 });
     run_checked(&mut t, fell + DOOR_FRAMES);
-    let o = object(&t, phantom);
-    assert_eq!(o.owner, Some(P1), "player 1 lives on");
-    assert!(o.orders.as_ref().unwrap().is_idle(), "{:?}", o.orders);
-    assert_eq!(lift(&t, phantom), None);
+    assert!(t.sim().object(phantom).is_none(), "destroyed with its Tunnel");
     assert!(inside(&t).is_empty() && entries(&t, T1).is_empty());
 }

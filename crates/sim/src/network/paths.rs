@@ -11,6 +11,7 @@ use glam::Vec2;
 
 use crate::defs::ObjectKind;
 use crate::map::Map;
+use crate::mover::Mover;
 use crate::object::{Object, Placement};
 use crate::ruleset::rules;
 use crate::sides::{DIRECTIONS, SideLetter, sides};
@@ -107,6 +108,18 @@ impl Paths {
 pub fn over_door(door: Vec2, pos: Vec2) -> bool {
     let radius = rules().tuning.tunnel.air_door_radius_su;
     pos.distance_squared(door) <= radius * radius
+}
+
+/// Whether an aircraft of `kind` centred on `pos`, its mover `mover`, is at the air entry door centred on `door` for
+/// its descent to begin (`Sim::step_entries`): [`over_door`], and a Glider stopped over it at its landing approach's end
+/// (`Mover::is_over`; `systems/mechanics/aircraft_landing.md > Vertical`).
+pub fn at_air_door(kind: ObjectKind, pos: Vec2, mover: Option<&Mover>, door: Vec2) -> bool {
+    over_door(door, pos) && (!glides(kind) || mover.is_some_and(Mover::is_over))
+}
+
+/// Whether a unit of `kind` is a Glider, which flies a landing approach to an air entry door (`orders::enter`).
+pub fn glides(kind: ObjectKind) -> bool {
+    kind.def().unit.as_ref().is_some_and(|unit| unit.glides())
 }
 
 /// Where at the air door centred on `door` an aircraft whose box has the half extents `half` comes out or goes in: the

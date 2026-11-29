@@ -23,7 +23,11 @@
 //!   tanks are its turn: it has no other state, its turn done once they are full, and over when it leaves, however
 //!   full. Nothing drains a held unit's tank (its toggles went off as it came in), so the units waiting keep their
 //!   order, the first come first served. **Placeholder (not in the design: how a turn shares a slot)**: a slot serves a
-//!   whole unit, both its tanks at once. A Specter's re-arming joins the queue.
+//!   whole unit, both its tanks at once.
+//! - **Rearming at the Vault** ([`rearms`]): an aircraft that rearms in the network (`Rearm::Network`) and is missing
+//!   ammo waits in the same queue, by the same order, and takes a slot as a tank does; one with both needs takes one
+//!   slot for both. Its turn's round under way is [`Service::rearm`] (`systems/mechanics/aircraft_landing.md > Network
+//!   base`, `factions/syndicate/structures/vault.md > Placeholder stats`).
 //! - **The buff** ([`leaves_buffed`], [`buff`]): a unit whose turn is done, out of Side A's exit path or a Tier 3
 //!   Tunnel's air exit door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it
 //!   comes out, whatever became of its owner's chambers since its turn was done, one it held already restarted. One out
@@ -42,8 +46,9 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::{Held, Place};
+use crate::aircraft;
 use crate::buffs::{self, BuffKind};
-use crate::defs::{ChamberDef, ObjectKind, VaultDef};
+use crate::defs::{AmmoDef, ChamberDef, ObjectKind, Rearm, VaultDef};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -62,13 +67,18 @@ pub struct Service {
     /// with only another service's turn (the Vault's) saves without it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chamber: Option<Progress>,
+    /// Its Vault turn's round under way, for an aircraft that rearms in the network ([`rearms`]): the ticks done of
+    /// its type's `AmmoDef::rearm_ticks_per_ammo`, a round of ammo added as they are all done. `None` while it isn't
+    /// rearming a round. Optional in files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rearm: Option<Progress>,
 }
 
 impl Service {
     /// Whether it has no turn, under way or done: no service has taken the unit in yet.
     pub fn is_none(&self) -> bool {
-        let Service { chamber } = self;
-        chamber.is_none()
+        let Service { chamber, rearm } = self;
+        chamber.is_none() && rearm.is_none()
     }
 
     /// Whether its Null Chamber turn is done: the unit leaves the network buffed while its owner owns a chamber.
@@ -79,11 +89,15 @@ impl Service {
 
 impl StateHash for Service {
     fn hash(&self, h: &mut StateHasher) {
-        let Service { chamber } = self;
+        let Service { chamber, rearm } = self;
         // Each turn only while there is one, under a tag of its own: a service added beside it leaves these bytes be.
         if let Some(turn) = chamber {
             h.tag(0);
             turn.hash(h);
+        }
+        if let Some(round) = rearm {
+            h.tag(1);
+            round.hash(h);
         }
     }
 }
@@ -219,12 +233,46 @@ fn waits_for_vault(held: &Held) -> bool {
         Place::Network => true,
         Place::Site(_) | Place::Building(_) | Place::Carrier(_) => false,
     };
-    inside && held.object.tanks.is_some_and(|tanks| tanks.any_used())
+    inside && (held.object.tanks.is_some_and(|tanks| tanks.any_used()) || rearms(&held.object).is_some())
+}
+
+/// The ammo of `o`'s type, if `o` is an aircraft that rearms in the network at the Vault's queue (`Rearm::Network`,
+/// its service a structure type with a Vault's, `StructureDef::vault`) and is missing a round
+/// (`systems/mechanics/aircraft_landing.md > Network base`).
+pub(crate) fn rearms(o: &Object) -> Option<AmmoDef> {
+    let def = aircraft::def_of(o.kind)?;
+    let Rearm::Network { service } = def.rearm else {
+        return None;
+    };
+    vault_of(service)?;
+    o.aircraft.is_some_and(|state| state.ammo < def.max).then_some(def)
+}
+
+/// One tick of `held`'s Vault turn at rearming, if it rearms ([`rearms`]): a tick of its round, which adds a round of
+/// ammo once it is done, so that the turn takes `AmmoDef::rearm_ticks_per_ammo` × the missing ammo
+/// (`systems/mechanics/aircraft_landing.md > Rearming archetypes`). A type that takes no time is full at once.
+fn rearm(held: &mut Held) {
+    let Some(def) = rearms(&held.object) else {
+        held.service.rearm = None;
+        return;
+    };
+    let Some(state) = held.object.aircraft.as_mut() else {
+        return;
+    };
+    if def.rearm_ticks_per_ammo == 0 {
+        state.ammo = def.max;
+        return;
+    }
+    let round = (held.service.rearm).get_or_insert(Progress::new(def.rearm_ticks_per_ammo));
+    if round.step(RATIO_ONE) {
+        state.ammo += 1;
+        held.service.rearm = None;
+    }
 }
 
 /// The Vaults' tick (module docs): of each player's units in their network that wait for their Vault turn, the
 /// first come, as many as the slots of the player's Vaults in operation among `objects`, have their tanks refilled a
-/// tick's worth (`patches::refill_tanks`).
+/// tick's worth (`patches::refill_tanks`) and their ammo rearmed a tick's worth ([`rearm`]).
 fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>) {
     // The cheap checks first, as the chambers': a unit waiting, then a Vault.
     if !held.values().any(waits_for_vault) {
@@ -251,8 +299,10 @@ fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, He
             continue;
         }
         left -= 1;
+        // A unit with both needs takes one slot for both.
         if let Some(held) = held.get_mut(&id) {
             patches::refill_tanks(&mut held.object);
+            rearm(held);
         }
     }
 }

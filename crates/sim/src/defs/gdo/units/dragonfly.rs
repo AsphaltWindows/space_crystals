@@ -6,7 +6,7 @@
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AmmoDef, AttackAttrs, AttackType, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
+    AmmoDef, AttackAttrs, AttackType, MovementAttrs, Rearm, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
@@ -58,6 +58,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
         ammo: Some(AmmoDef {
             max: 1,
             rearm_ticks_per_ammo: 64,
+            rearm: Rearm::Assigned,
         }),
         ..UnitDef::NONE
     }),
@@ -120,7 +121,8 @@ mod tests {
             unit.ammo,
             Some(AmmoDef {
                 max: 1,
-                rearm_ticks_per_ammo: 64
+                rearm_ticks_per_ammo: 64,
+                rearm: Rearm::Assigned
             })
         );
         let recipe = Recipe {
