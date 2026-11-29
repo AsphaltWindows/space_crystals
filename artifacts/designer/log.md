@@ -2476,3 +2476,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0210: Lay Mine by magic box; centre trigger; hard to clear (0503).
 - Q0208: stock purchases like production queue, V cancel (0504).
 - Q0211: deploy footprint blocks during switch (0505). Q0222 received.
+- Q0212 smoke laid clear/edge by tiles (0506); Q0223 V cancel on Drone Operator (0507).
