@@ -10,8 +10,8 @@ use sc_sim::defs::PatchKind;
 use sc_sim::patches::trail_point;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
-    VisibilityState,
+    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick,
+    TilePos, Vec2, VisibilityState,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -247,4 +247,121 @@ fn a_laser_battery_firing_from_behind_smoke_is_revealed_after_each_hit() {
     }
     assert!(hits.len() >= 2, "it kept firing: {hits:?}");
     assert!(t.sim().patches().count(sc_sim::defs::PatchKind::Smoke) > 0);
+}
+
+/// A wall across the whole map with a one-tile gap, its smoke laid over the gap by a Shadebringer of player 2's that
+/// drives through it, and then a Missile Turret of player 2's put in the gap, which no unit of player 1 sees: a Militant
+/// of player 1's ordered through the gap bumps into the turret, learns nothing from that, plans straight through it again
+/// and bumps again until its re-plans run out, and its Move fails, about 104 ticks after its first bump (measured here
+/// from the order, which the unit's first bump follows within a few ticks). Its box never overlaps the turret's tile
+/// (`systems/controls/behaviors.md > PathKnowledge`).
+#[test]
+#[ignore = "bug: a unit bumping into a structure it cannot see in a sealed gap has not failed its Move 186 ticks after its order, when its smoke ends and it sees the structure (expected: failed at about 104)"]
+fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fails() {
+    const WALL_X: usize = 20;
+    const GAP_ROW: usize = 11;
+    let rows: Vec<String> = (0..24)
+        .map(|y| {
+            (0..64)
+                .map(|x| if x == WALL_X && y != GAP_ROW { 'M' } else { '.' })
+                .collect()
+        })
+        .collect();
+    let row_y = (GAP_ROW as f32 + 0.5) * 64.0;
+    let wall_x = WALL_X as f32 * 64.0;
+    let (layer, militant, turret) = (ObjectId(1), ObjectId(2), ObjectId(3));
+    let mut t = ScenarioBuilder::new(&rows.join("\n"))
+        .faction(P1, Faction::Syndicate)
+        .faction(P2, Faction::Syndicate)
+        .spawn(
+            ObjectKind::Shadebringer,
+            Some(P2),
+            SpawnAt::Point(Vec2::new(wall_x - 200.0, row_y)),
+        )
+        .spawn(
+            ObjectKind::Militant,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(wall_x - 700.0, row_y)),
+        )
+        .start();
+    t.without_auto_targeting();
+    t.run_until(1);
+    t.at(2, P2, press(layer, Ability::Cover { on: true }));
+    t.at(2, P2, order(layer, move_to(wall_x + 300.0, row_y)));
+    t.run_until(2);
+    while t.sim().object(layer).unwrap().pos.x < wall_x + 150.0 {
+        assert!(t.sim().tick() < 400, "the layer drives through the gap");
+        t.step();
+    }
+    // The turret and a Militant of player 1's appear in the smoke, and the Militant is sent through at once.
+    let at = t.sim().tick() + 1;
+    t.debug_at(
+        at,
+        DebugCommand::Spawn {
+            kind: ObjectKind::MissileTurret,
+            owner: Some(P2),
+            at: SpawnAt::Tile(TilePos::new(WALL_X as i32, GAP_ROW as i32)),
+            orientation: Default::default(),
+        },
+    );
+    t.debug_at(
+        at,
+        DebugCommand::Spawn {
+            kind: ObjectKind::Militant,
+            owner: Some(P1),
+            at: SpawnAt::Point(Vec2::new(wall_x - 100.0, row_y)),
+            orientation: Default::default(),
+        },
+    );
+    let ordered = at + 1;
+    t.at(ordered, P1, order(militant, move_to(wall_x + 600.0, row_y)));
+    t.run_until(ordered);
+    assert_eq!(t.sim().object(turret).unwrap().kind, ObjectKind::MissileTurret);
+    assert!(
+        t.sim()
+            .patches()
+            .covers(PatchKind::Smoke, t.sim().object(turret).unwrap().pos),
+        "in smoke"
+    );
+
+    // The tile's bounds, and the Militant's half-extents.
+    let (lo, hi) = (
+        Vec2::new(wall_x, GAP_ROW as f32 * 64.0),
+        Vec2::new(wall_x + 64.0, (GAP_ROW + 1) as f32 * 64.0),
+    );
+    let half = t
+        .sim()
+        .object(militant)
+        .unwrap()
+        .def()
+        .half_extents()
+        .expect("a unit has a box");
+    let mut failed = None;
+    for tick in ordered..ordered + 500 {
+        t.step();
+        let p = t.sim().object(militant).unwrap().pos;
+        assert!(
+            !(p.x - half.x < hi.x && p.x + half.x > lo.x && p.y - half.y < hi.y && p.y + half.y > lo.y),
+            "tick {tick}: its box overlaps the turret's tile: unit at {p} (half {half}), tile {lo} to {hi}"
+        );
+        assert!(
+            !sees(&t, P1, turret),
+            "tick {tick} (ordered {ordered}): the turret is seen: unit at {p}, covered {}, layer {}",
+            t.sim()
+                .patches()
+                .covers(PatchKind::Smoke, t.sim().object(turret).unwrap().pos),
+            t.sim().object(layer).unwrap().pos
+        );
+        failed = (t.events().iter())
+            .find_map(|(at, e)| matches!(*e, SimEvent::MoveFailed { unit } if unit == militant).then_some(*at));
+        if failed.is_some() {
+            break;
+        }
+    }
+    let failed = failed.expect("its Move fails");
+    assert!(
+        (90..=130).contains(&(failed - ordered)),
+        "about 104 ticks: {}",
+        failed - ordered
+    );
 }

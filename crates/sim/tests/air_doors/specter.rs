@@ -576,14 +576,37 @@ fn unarmed_with_no_tier_3_tunnel_an_attack_queued_behind_a_move_is_dropped_as_it
 }
 
 /// A Guard inside the Specter's turning circle at full speed, 230 su from it and well off its heading: ordered to
-/// attack it, the Specter keeps its MaxSpeed, flies on until the Guard lies outside its turning circle, then turns in,
-/// flies over it and drops its bomb (`systems/units.md > GliderMovement`).
+/// attack it, the Specter flies on until the Guard lies outside its turning circle, then turns in. That loop carries it
+/// beyond its sight of the Guard, which no unit of its owner sees, so its Attack ends there, unfinished, and no bomb is
+/// dropped (`systems/controls/command_behaviors.md > AttackingObject`, `systems/units.md > GliderMovement`).
 #[test]
-#[ignore = "pending a design question: its loop at MaxSpeed carries it some 460 su from the Guard, out of its sight, \
-            and the Attack ends there (`systems/controls/command_behaviors.md > AttackingObject`)"]
-fn a_target_inside_its_turning_circle_is_bombed() {
+fn a_lone_specter_loses_a_target_inside_its_turning_circle_during_its_loop_and_drops_no_bomb() {
     let guard = Vec2::new(574.0, 520.0);
     let mut t = bomb_run(guard);
-    let (_, _, to, _) = drop_on(&mut t, OrderKind::Attack(TARGET));
+    t.at(3, P1, order(&[BOMBER], OrderKind::Attack(TARGET)));
+    run_checked(&mut t, 200);
+    assert!(launches(&t, BOMBER).is_empty(), "no bomb: {:?}", launches(&t, BOMBER));
+    assert_eq!(ammo(object(&t, BOMBER)), 1, "still armed");
+    let orders = object(&t, BOMBER).orders.as_ref().expect("a unit has orders");
+    assert!(
+        !matches!(
+            orders.current.as_ref().map(|c| c.order.kind),
+            Some(OrderKind::Attack(_))
+        ),
+        "its Attack has ended: {orders:?}"
+    );
+}
+
+/// The same run with a Militant of the Specter's owner standing near the Guard, out of the bomb's reach, keeps the
+/// Guard in its owner's vision: the Specter completes its loop and bombs the Guard
+/// (`systems/controls/command_behaviors.md > AttackingObject`, `systems/units.md > GliderMovement`).
+#[test]
+fn a_specter_whose_target_an_ally_spots_completes_its_loop_and_bombs_it() {
+    let guard = Vec2::new(574.0, 520.0);
+    let mut t = bomb_run(guard);
+    t.spawn_unit_at(3, ObjectKind::Militant, P1, guard + Vec2::new(0.0, 160.0));
+    let (_, _, to, lands_at) = drop_on(&mut t, OrderKind::Attack(TARGET));
     assert!(to.distance(guard) < 1.0, "locked on the Guard: {to}");
+    run_checked(&mut t, lands_at);
+    assert_eq!(hits_on(&t, TARGET).len(), 1, "{:?}", hits_on(&t, TARGET));
 }
