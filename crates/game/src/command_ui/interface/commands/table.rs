@@ -234,7 +234,11 @@ impl PanelCommand {
             C::ReturnToBase => Row::new("Base", "Return to Base")
                 .queues()
                 .gives(Order(OrderKind::ReturnToBase)),
-            C::Buy(kind) => Row::new(short_label(kind), named("Build", kind)).gives(Gives::Ability(Ability::Buy)),
+            C::Buy(kind) => Row::new(
+                short_label(kind),
+                named(if kind.def().mine.is_some() { "Buy" } else { "Build" }, kind),
+            )
+            .gives(Gives::Ability(Ability::Buy)),
             C::VehicleDeploy(into) => {
                 let (label, name) = match vehicle_deploy::immobile(into) {
                     true => ("Deploy", "Deploy"),
@@ -261,6 +265,7 @@ impl PanelCommand {
                 .queues()
                 .gives(Order(OrderKind::UnloadAll)),
             C::UnloadAllAt => Row::new("Unload", "Unload All").target().queues(),
+            C::LayMine => Row::new("Lay", "Lay Mine").target().queues(),
             C::Drop => Row::new("Drop", "Paradrop").target().queues(),
             C::PickUpSupplies => Row::new("PickUp", "Pick Up Supplies").target().queues(),
             C::DropOffSupplies => Row::new("Drop", "Drop Off Supplies").target().queues(),

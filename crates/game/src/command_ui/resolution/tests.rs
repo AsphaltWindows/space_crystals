@@ -200,6 +200,9 @@ fn clicks_resolve_by_what_is_under_the_cursor() {
         Some(OrderKind::AttackGround(P))
     );
     assert_eq!(left(PanelCommand::AttackGround, enemy()), None);
+    // A Lay Mine's click on the ground gives the order there, on nothing else.
+    assert_eq!(left(PanelCommand::LayMine, ground), Some(OrderKind::LayMine(P)));
+    assert_eq!(left(PanelCommand::LayMine, enemy()), None);
     assert_eq!(left(PanelCommand::AttackGround, own()), None);
 }
 

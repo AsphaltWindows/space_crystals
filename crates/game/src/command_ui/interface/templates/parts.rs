@@ -5,6 +5,7 @@
 //! ([`super::InterfaceTemplate::grid`]), then its parts' commands, then the exceptions of its module
 //! ([`super::PanelTemplate::slots`]).
 
+use sc_sim::combat::mines;
 use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, SpellDef, StructureDef, UnitDef};
 use sc_sim::{AreaAbility, ObjectKind, RecruitKind, construction, holding};
 use sc_sim::{aircraft, conversion, mirage, supply_run, surge, tether, vehicle_deploy};
@@ -126,14 +127,22 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A stock whose item is on a leash (`sc_sim::defs::UnitDef::stock`, `sc_sim::defs::UnitDef::tether`), the Drone
-/// Operator's: Launch Drone and Build Drone ([`gdo::drone_operator`]).
+/// A stock of an item the unit uses from R, bought from F (`sc_sim::defs::UnitDef::stock`): a leashed item's, the Drone
+/// Operator's Launch Drone and Build Drone ([`gdo::drone_operator`]); a mine's (`sc_sim::combat::mines::carried`), the
+/// Twister's Lay Mine and Buy Mine (`factions/gdo/units/twister.md > Mines`).
 fn stock(kind: ObjectKind, grid: &mut Grid) {
-    let stock = unit(kind).and_then(|unit| unit.stock);
-    if let Some(stock) = stock.filter(|stock| tether::def_of(stock.item).is_some()) {
-        grid[gdo::drone_operator::LAUNCH_SLOT] = Some(PanelCommand::Launch);
-        grid[gdo::drone_operator::BUY_SLOT] = Some(PanelCommand::Buy(stock.item));
-    }
+    let Some(stock) = unit(kind).and_then(|unit| unit.stock) else {
+        return;
+    };
+    let used = if tether::def_of(stock.item).is_some() {
+        PanelCommand::Launch
+    } else if mines::carried(kind).is_some() {
+        PanelCommand::LayMine
+    } else {
+        return;
+    };
+    grid[gdo::drone_operator::LAUNCH_SLOT] = Some(used);
+    grid[gdo::drone_operator::BUY_SLOT] = Some(PanelCommand::Buy(stock.item));
 }
 
 /// An aircraft with ammo (`sc_sim::aircraft::def_of`), the Hornet: Return to Base in F (`factions/gdo/units/hornet.md

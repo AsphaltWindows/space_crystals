@@ -26,6 +26,7 @@ mod supply_tower;
 mod syndicate;
 mod temple;
 mod transport;
+mod twister;
 mod unfinished;
 
 use sc_sim::defs::AttackType;

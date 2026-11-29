@@ -725,13 +725,13 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Planned(LayMine) [Lay] "Lay Mine" Unavailable why=NotYet -> Nothing
+  R LayMine [Lay] "Lay Mine" Common -> AwaitTarget(LayMine)
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
-  F Planned(BuyMine) [Buy] "Buy Mine" Unavailable why=NotYet -> Nothing
+  F Buy(Mine) [ME] "Buy Mine" Disabled why=Refused(StockFull) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Planned(LayMine), Planned(BuyMine)]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Buy(Mine), LayMine]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Prospector

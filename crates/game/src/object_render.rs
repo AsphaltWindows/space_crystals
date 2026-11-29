@@ -120,6 +120,8 @@ struct MeshKey {
     /// as one ([`illusion_color`]; `factions/cults/units/disciple.md > Spells > Mirage`). The debug player
     /// switch (F2) changes it, which makes the visual anew.
     illusion: bool,
+    /// Whether the object is a mine that is set off (`Object::fuse`), drawn in [`FUSED_COLOR`] until it blasts.
+    fused: bool,
 }
 
 impl MeshKey {
@@ -140,6 +142,7 @@ impl MeshKey {
             tunnel: TunnelLook::of(kind, tunnel, placement),
             lowered: false,
             illusion: false,
+            fused: false,
         }
     }
 
@@ -157,6 +160,7 @@ impl MeshKey {
             site: object.is_site(),
             lowered: sc_sim::popup::is_lowered(object),
             illusion: object.owner == Some(viewer) && sc_sim::mirage::is_illusion(object),
+            fused: object.fuse.is_some(),
             ..Self::of(drawn_kind(object), object.owner, placement, object.tunnel.clone())
         }
     }
@@ -343,6 +347,7 @@ fn visual_mesh(key: MeshKey) -> Mesh {
         tunnel,
         lowered,
         illusion,
+        fused,
     } = key;
     let color = match (transforming, site, illusion) {
         (true, ..) => transforming_color(player_color(owner)),
@@ -371,6 +376,7 @@ fn visual_mesh(key: MeshKey) -> Mesh {
             mesh.into_mesh()
         }
         None if kind.def().unit.is_some() => units::unit_mesh(kind, color, units::body_turns(kind)),
+        None if fused => units::unit_mesh(kind, FUSED_COLOR, true),
         None => object_mesh(kind, owner),
     }
 }
@@ -384,6 +390,10 @@ const TRANSFORMING_TINT: Srgba = Srgba::rgb(0.62, 0.96, 1.0);
 pub fn transforming_color(color: Color) -> Color {
     color.to_srgba().mix(&TRANSFORMING_TINT, 0.5).into()
 }
+
+/// The colour of a mine that is set off. Placeholder (not in the design, which gives a mine no look:
+/// `factions/gdo/units/twister.md > Mines`; the art direction).
+pub const FUSED_COLOR: Color = Color::srgb(1.0, 0.15, 0.1);
 
 /// The pale lilac that an own illusion's colour turns towards.
 const ILLUSION_TINT: Srgba = Srgba::rgb(0.93, 0.86, 1.0);

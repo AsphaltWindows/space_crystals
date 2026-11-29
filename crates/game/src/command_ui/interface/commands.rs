@@ -288,6 +288,10 @@ pub enum PanelCommand {
     /// left-click gives every carrier of the ActiveGroup a Drop there (`sc_sim::OrderKind::Drop`). Shift queues it.
     /// Greyed only for a unit with no Paradrop (`sc_sim::Reject::LacksAbility`): an empty Pilgrim may Drop.
     Drop,
+    /// The Twister's R (`factions/gdo/units/twister.md > Mines`): awaits a point anywhere, where a left-click gives
+    /// every Twister of the ActiveGroup a Lay Mine there (`sc_sim::OrderKind::LayMine`). Shift queues it. Greyed while
+    /// the gate would refuse it (`sc_sim::Reject::StockEmpty`).
+    LayMine,
     /// A Supply Chopper's Pick Up Supplies (`factions/gdo/units/supply_chopper.md >
     /// ObjectInterfaceState[SupplyChopper]`): awaits a Supply Delivery Station, where a left-click gives the recipients
     /// a Pick Up Supplies order (`sc_sim::OrderKind::PickUpSupplies`; `factions/gdo/units/supply_chopper.md >

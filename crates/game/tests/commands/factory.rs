@@ -442,23 +442,23 @@ fn a_twister_follows_a_hornet_down_on_its_airfield_and_attacks_it_in_the_air() {
     assert_eq!(orders(&app)[given_before..], [attack]);
 }
 
-/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`): its mines aren't in the game yet, so R
-/// and F hold their slots, greyed (`Lay` and `Buy`), and say `Not available yet` when pressed, sending nothing.
+/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`): R Lay Mine is live with its stock full, and
+/// F Buy Mine is greyed for the full stock, sending nothing.
 #[test]
-fn a_twisters_r_and_f_its_mines_are_not_available_yet() {
-    use ButtonLook::Unavailable;
+fn a_twisters_r_lays_mines_and_f_is_greyed_for_a_full_stock() {
+    use ButtonLook::{Common, Disabled};
     let mut app = factory_game(1000, 0);
     select_units(&mut app, &[TWISTER_ID]);
-    let planned = |planned| PanelButton::Command(PanelCommand::Planned(planned));
-    let r = (slot(0, 3), planned(Planned::LayMine), Unavailable, "Lay");
-    let f = (slot(1, 3), planned(Planned::BuyMine), Unavailable, "Buy");
+    let r = (slot(0, 3), PanelButton::Command(PanelCommand::LayMine), Common, "Lay");
+    let f = (
+        slot(1, 3),
+        PanelButton::Command(PanelCommand::Buy(ObjectKind::Mine)),
+        Disabled,
+        "ME",
+    );
     let shown = buttons(&mut app);
     assert!(shown.contains(&r) && shown.contains(&f), "{shown:?}");
-    tap(&mut app, &[], KeyR);
-    assert_eq!(said(&app), Some(NOT_YET_TEXT));
     pause(&mut app);
     tap(&mut app, &[], KeyCode::KeyF);
-    assert_eq!(said(&app), Some(NOT_YET_TEXT));
     assert_eq!(orders(&app), []);
-    assert_eq!(interface(&app), InterfaceState::DefaultState);
 }

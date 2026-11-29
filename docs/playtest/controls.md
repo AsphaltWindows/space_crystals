@@ -212,11 +212,11 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
-| R | Lay | Lay Mine | greyed: "Not available yet" |
+| R | Lay | Lay Mine | click a target; Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
-| F | Buy | Buy Mine | greyed: "Not available yet" |
+| F | ME | Buy Mine |  |
 | X | Stop | Stop | Shift queues |
 
 #### Prospector (PR)

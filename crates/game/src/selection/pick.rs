@@ -168,7 +168,7 @@ impl BoxTier {
     /// The tier of an object. Allies have no tier of their own in the design; they count as another player's, like
     /// enemies (there are none yet).
     pub fn of(object: &Selectable) -> Self {
-        let unit = object.category() == Category::Unit;
+        let unit = matches!(object.category(), Category::Unit | Category::Mine);
         match (object.relation, unit) {
             (Relation::Neutral, _) => BoxTier::Neutral,
             (Relation::Own, true) => BoxTier::OwnUnits,
@@ -386,6 +386,25 @@ mod tests {
         // Allies count with the enemies.
         let ally = object(10, unit, Relation::Ally, at(200.0));
         assert_eq!(BoxTier::of(&ally), BoxTier::EnemyUnits);
+    }
+
+    /// `systems/controls/selection.md > Priority tiers`: a mine is selected like a unit, so a box over own
+    /// Peacekeepers and own mines takes them all, and over an own mine and an own building takes the mine.
+    #[test]
+    fn a_box_takes_own_mines_with_the_own_units() {
+        use sc_sim::ObjectKind as K;
+        let at = |x: f32| Vec2::new(x, 100.0);
+        let all = [
+            object(1, K::Peacekeeper, Relation::Own, at(100.0)),
+            object(2, K::Mine, Relation::Own, at(150.0)),
+            object(3, K::SupplyDeliveryStation, Relation::Own, at(200.0)),
+        ];
+        let boxed = |keep: &[u32]| {
+            let objects = all.iter().copied().filter(|o| keep.contains(&o.id.0)).collect();
+            Selectables::from_objects(objects).in_box(Rect::new(0.0, 0.0, 400.0, 200.0))
+        };
+        assert_eq!(boxed(&[1, 2, 3]), vec![ObjectId(1), ObjectId(2)]);
+        assert_eq!(boxed(&[2, 3]), vec![ObjectId(2)]);
     }
 
     #[test]
