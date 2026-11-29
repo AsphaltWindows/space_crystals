@@ -200,7 +200,9 @@ fn target_is_occupied(
 ///    80 ticks after its last progress and fails at 104 (`tuning::movement::Movement::give_up_ticks`, 6.5 s).
 ///
 /// A unit due for 4 or 5 that touches no unit in this tick (it stepped around one) waits up to
-/// `Movement::stuck_grace_ticks` to meet its blocker again, so that rules 1 and 4 can see it.
+/// `Movement::stuck_grace_ticks` to meet its blocker again, so that rules 1 and 4 can see it. A unit whose step ran
+/// into a tile and got it nowhere waits no grace: its blocker is the tile, perhaps a structure its owner doesn't know
+/// of (`systems/controls/behaviors.md > PathKnowledge`), and no unit will turn up.
 #[expect(
     clippy::too_many_arguments,
     reason = "one unit's move and what the step knows of the object it heads for"
@@ -265,7 +267,9 @@ pub(super) fn after_move(
         return false;
     }
     let due = mover.recovery_due();
-    if tick < due || (blocker.is_none() && tick < due.saturating_add(tuning.stuck_grace_ticks)) {
+    // Stopped dead by a tile, the unit is up against terrain, not stepping round a unit: no grace.
+    let stepped_round = blocker.is_none() && !(moved.slid && !moved.forward);
+    if tick < due || (stepped_round && tick < due.saturating_add(tuning.stuck_grace_ticks)) {
         return false;
     }
     if mover.repaths_left == 0 {

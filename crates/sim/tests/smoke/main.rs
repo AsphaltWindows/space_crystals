@@ -252,11 +252,13 @@ fn a_laser_battery_firing_from_behind_smoke_is_revealed_after_each_hit() {
 /// A wall across the whole map with a one-tile gap, its smoke laid over the gap by a Shadebringer of player 2's that
 /// drives through it, and then a Missile Turret of player 2's put in the gap, which no unit of player 1 sees: a Militant
 /// of player 1's ordered through the gap bumps into the turret, learns nothing from that, plans straight through it again
-/// and bumps again until its re-plans run out, and its Move fails, about 104 ticks after its first bump (measured here
-/// from the order, which the unit's first bump follows within a few ticks). Its box never overlaps the turret's tile
+/// and bumps again until its re-plans run out, and its Move fails, 104 ticks after its first bump (measured here from the
+/// order, which the first bump follows by about 20 ticks: 125 in all). Its box never overlaps the turret's tile
 /// (`systems/controls/behaviors.md > PathKnowledge`).
+///
+/// The Militant sent is the one put 100 su west of the gap with the turret, the fourth object; the one the scenario
+/// starts with stands 700 su off, and would reach the gap only after the smoke has gone.
 #[test]
-#[ignore = "bug: a unit bumping into a structure it cannot see in a sealed gap has not failed its Move 186 ticks after its order, when its smoke ends and it sees the structure (expected: failed at about 104)"]
 fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fails() {
     const WALL_X: usize = 20;
     const GAP_ROW: usize = 11;
@@ -269,7 +271,7 @@ fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fa
         .collect();
     let row_y = (GAP_ROW as f32 + 0.5) * 64.0;
     let wall_x = WALL_X as f32 * 64.0;
-    let (layer, militant, turret) = (ObjectId(1), ObjectId(2), ObjectId(3));
+    let (layer, militant, turret) = (ObjectId(1), ObjectId(4), ObjectId(3));
     let mut t = ScenarioBuilder::new(&rows.join("\n"))
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Syndicate)
