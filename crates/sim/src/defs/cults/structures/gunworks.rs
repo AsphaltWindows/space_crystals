@@ -11,20 +11,17 @@ use crate::player::Faction;
 pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunworks,
     name: "Gunworks",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 4.0,  // FullArmor 4
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 4.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         // Its sides, for the staffing that comes with its research.
         symmetry: SymmetryType::ABAC,
@@ -32,7 +29,7 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         site: Some(GUNWORKS_SITE),
-        requires: &[ObjectKind::Armory], // TechPrerequisite - player owns at least one Armory
+        requires: &[ObjectKind::Armory],
         // Recruit staffing comes once it is enterable: none can enter it yet.
         holds: None,
         ..StructureDef::NONE

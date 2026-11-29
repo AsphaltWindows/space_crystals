@@ -13,65 +13,62 @@ use crate::player::Faction;
 pub(crate) const AGENT: ObjectDef = ObjectDef {
     kind: ObjectKind::Agent,
     name: "Agent",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 }, // Silhouette - 36x36
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    selectable: true,
     // Not listed for the Agent; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: false,   // Groupable - false
-    sight_range: 5.0,   // SightRange - 5
-    max_hp: Some(75.0), // MaxHP - 75
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 1.0,  // FullArmor - 1
-    },
+    groupable: false,
+    sight_range: 5.0,
+    max_hp: Some(75.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HeavyInfantry, // UnitBase - HeavyInfantry
+        base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,      // TurnRate: 180 degrees/frame
-            acceleration: None, // Acceleration: infinite
-            deceleration: None, // Deceleration: infinite
-            max_speed: 6.0,     // MaxSpeed: 6 space units/frame
+            turn_rate: PI,
+            acceleration: None,
+            deceleration: None,
+            max_speed: 6.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // TurretAttributes - None
+        rugged_terrain_defense_bonus: None,
+        turret: None,
         // The pistol: one shot every 20 frames, a third of a Guard's damage per second (the numbers are placeholders).
         attack: Some(AttackAttrs {
-            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged), // FullyConnected (Ranged; instant hit)
-            target_domain: TargetDomain::Ground,                                    // TargetDomain: Ground
-            target_type: TargetType::SingleTarget,                                  // TargetType: SingleTarget
-            damage: 5.0,                                                            // Damage: 5
-            range: 2.0,                                                             // Range: 2 grid units
-            min_range: 0.0,                                                         // MinRange: 0
-            projectile_speed: None,                                                 // FullyConnected: no projectile
-            aim_ticks: 3,                                                           // AimDuration: 3 frames
-            firing_ticks: 1,                                                        // FiringDuration: 1 frame
-            cooldown_ticks: 2,                                                      // CooldownDuration: 2 frames
-            reload_ticks: 14,                                                       // ReloadDuration: 14 frames
+            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
+            target_domain: TargetDomain::Ground,
+            target_type: TargetType::SingleTarget,
+            damage: 5.0,
+            range: 2.0,
+            min_range: 0.0,
+            projectile_speed: None,
+            aim_ticks: 3,
+            firing_ticks: 1,
+            cooldown_ticks: 2,
+            reload_ticks: 14,
             surge: None,
         }),
-        tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
+        tunnel_space_cost: Some(1),
         // `> Gathering`: the Drone's job rules apply to Agents.
         worker: Some(WorkerDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
-                carry_capacity: 50, // CarryCapacity: 50 Space Crystals per load
+                carry_capacity: 50,
                 pick_up_ticks: 64,
-                drop_off_ticks: 64,  // DropOffDuration: 64 frames (4 seconds)
-                pick_up_reach: 8.0,  // MiningReach: 8 space units (placeholder)
-                drop_off_reach: 8.0, // DropOffReach: 8 space units, to the crystal hatch (placeholder)
+                drop_off_ticks: 64,
+                pick_up_reach: 8.0,
+                drop_off_reach: 8.0,
             },
             // `> Gathering > Supplies`, and the rules at a station.
             supplies: Some(LoadDef {
-                carry_capacity: 1,  // CarryCapacity: 1 Supply per trip
-                pick_up_ticks: 48,  // PickUpDuration: 48 frames (3 seconds)
-                drop_off_ticks: 48, // DropOffDuration: 48 frames (3 seconds)
+                carry_capacity: 1,
+                pick_up_ticks: 48,
+                drop_off_ticks: 48,
                 // The reaches for pick-up at a station and for drop-off at the Supplies hatch, placeholders as the
                 // crystals' are.
-                pick_up_reach: 8.0, // PickUpReach: 8 space units from the station's edge (placeholder)
+                pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
             }),
             shares_patches: true,

@@ -11,23 +11,19 @@ use crate::player::Faction;
 pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     kind: ObjectKind::Pilgrim,
     name: "Pilgrim",
-    faction: Some(Faction::Cults), // Faction - TheCults
-    category: Category::Unit,      // Entity Type - Unit
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
     footprint: Footprint::Silhouette { w: 96.0, h: 96.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true, // "Groupable true"
+    groupable: true,
     sight_range: 8.0,
-    max_hp: Some(600.0), // "MaxHP **600**"
-    armor: Armor {
-        point: 2.0, // "PointArmor 2"
-        full: 2.0,  // "FullArmor 2"
-    },
+    max_hp: Some(600.0),
+    armor: Armor { point: 2.0, full: 2.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::Glider, // UnitBase - Glider (GliderMovement, as the Sparrow)
-        // GliderMovement: slower than the Sparrow. Its idle circle radius is every Glider's (`Air::idle_circle_gu`).
+        base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
             idle_speed: 3.0,
             max_speed: 7.0,
@@ -35,8 +31,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
             deceleration: Some(0.3),
             max_centripetal_acceleration: 0.25,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // AttackAttributes - None (unarmed)
+        rugged_terrain_defense_bonus: None,
         turret: None,
         attack: None,
         // `> Produced at - Airstrip (consumes **2 Recruits** [...]; Unit Control cost 2, one per Recruit)`.

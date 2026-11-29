@@ -235,11 +235,24 @@ impl Block {
         self.starts.iter().any(|&(start, _)| start == at)
     }
 
-    /// The part of `joined` that the offset `at` is in, numbered from 0: a comment after code is a part of its own, and
-    /// the comment lines between two such are one.
-    pub(super) fn part_of(&self, at: usize) -> usize {
-        let line = self.starts.iter().rposition(|&(start, _)| start <= at).unwrap_or(0);
-        (1..=line).filter(|&i| self.trailing[i] || self.trailing[i - 1]).count()
+    /// The comments after code, each run of consecutive lines as one text, with the line (from 1) of its first.
+    pub(super) fn trailing_texts(&self) -> Vec<(usize, String)> {
+        let mut found: Vec<(usize, String)> = Vec::new();
+        for (i, &(start, line)) in self.starts.iter().enumerate() {
+            if !self.trailing[i] {
+                continue;
+            }
+            let stop = self.starts.get(i + 1).map_or(self.joined.len(), |&(next, _)| next);
+            let text = self.joined[start..stop].trim();
+            match found.last_mut() {
+                Some((_, joined)) if i > 0 && self.trailing[i - 1] && self.starts[i - 1].1 + 1 == line => {
+                    joined.push(' ');
+                    joined.push_str(text);
+                }
+                _ => found.push((line, text.to_string())),
+            }
+        }
+        found
     }
 }
 

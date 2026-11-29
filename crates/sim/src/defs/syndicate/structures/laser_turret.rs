@@ -12,17 +12,17 @@ use crate::player::Faction;
 pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserTurret,
     name: "Laser Turret",
-    faction: Some(Faction::Syndicate),          // `factions/syndicate/`
-    category: Category::Structure,              // Entity Type - Structure Type (pop-up)
-    footprint: Footprint::Tiles { w: 1, h: 1 }, // Size - 1x1
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 1, h: 1 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: `core/entities.md > Object Type > Groupable` makes only casters and the workers used up by a build
     // Ungroupable.
     groupable: true,
-    sight_range: 6.0,    // SightRange: 6 grid units
-    max_hp: Some(300.0), // HP: 300
+    sight_range: 6.0,
+    max_hp: Some(300.0),
     // `factions/syndicate/structures/README.md`'s n = 1 for a 1x1 structure. The underground armour is the pop-up's
     // (`LASER_TURRET_POPUP`).
     armor: Armor { point: 1.0, full: 1.0 },
@@ -35,7 +35,7 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        production: None, // no commands
+        production: None,
         // Raised, a surface structure that blocks movement like any building on its footprint (`> Pop-up rules`). No
         // underground structure by its type: it is underground while lowered, by its state (`crate::popup`).
         underground: false,
@@ -55,16 +55,16 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     // FullyConnected; its Range of 5 grid units makes it the Ranged subtype (`systems/combat.md > FullyConnected >
     // Melee` is adjacent contact).
     attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-    target_domain: TargetDomain::Universal, // TargetDomain Universal
-    target_type: TargetType::SingleTarget,  // SingleTarget
-    damage: 24.0,                           // Damage 24
-    range: 5.0,                             // Range 5 grid units
-    min_range: 0.0,                         // MinRange 0
-    projectile_speed: None,                 // FullyConnected: no projectile
-    aim_ticks: 4,                           // Aim 4
-    firing_ticks: 1,                        // Firing 1
-    cooldown_ticks: 3,                      // Cooldown 3
-    reload_ticks: 16,                       // Reload 16 frames
+    target_domain: TargetDomain::Universal,
+    target_type: TargetType::SingleTarget,
+    damage: 24.0,
+    range: 5.0,
+    min_range: 0.0,
+    projectile_speed: None,
+    aim_ticks: 4,
+    firing_ticks: 1,
+    cooldown_ticks: 3,
+    reload_ticks: 16,
     surge: None,
 };
 

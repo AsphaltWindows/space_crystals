@@ -9,27 +9,24 @@ use crate::player::Faction;
 pub(crate) const SCRAP_HANGAR: ObjectDef = ObjectDef {
     kind: ObjectKind::ScrapHangar,
     name: "Scrap Hangar",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(450.0), // MaxHP 450
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(450.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
+        symmetry: SymmetryType::AAAA,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(SCRAP_HANGAR_SITE),
-        requires: &[ObjectKind::Airstrip], // TechPrerequisite - player owns at least one Airstrip
+        requires: &[ObjectKind::Airstrip],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE

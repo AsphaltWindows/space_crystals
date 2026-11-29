@@ -14,26 +14,21 @@ use crate::player::Faction;
 pub(crate) const SEEKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Seeker,
     name: "Seeker",
-    faction: Some(Faction::Cults), // Faction - TheCults
-    category: Category::Unit,      // Entity Type - Unit
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
     // Silhouette 56x40 space units (length x width): its length along its facing (`systems/units.md > Silhouette
     // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(120.0), // MaxHP 120
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(120.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle
-        // FixedTurnRadiusMovement: a minimum turn radius of a grid unit, with forward and reverse speeds and
-        // accelerations.
+        base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
             forward_acceleration: Some(1.0),
@@ -42,21 +37,19 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a TurnAngle of 360°.
+        rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 12.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected (machine gun; cannot miss)
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Universal, // TargetDomain: **Universal** (ground and air)
-            target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
+            target_domain: TargetDomain::Universal,
+            target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 4.0,
             min_range: 0.0,
-            projectile_speed: None, // FullyConnected: no projectile
+            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,

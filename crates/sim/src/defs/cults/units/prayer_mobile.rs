@@ -14,25 +14,22 @@ use crate::player::Faction;
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
     name: "Prayer-mobile",
-    faction: Some(Faction::Cults), // Faction - TheCults
-    category: Category::Unit,      // Entity Type - Unit
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
     // Silhouette 56x40 space units, the Seeker's, its length along its facing (`systems/units.md > Silhouette
     // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not groupable, as the Disciple.
     groupable: false,
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(150.0), // MaxHP 150
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    sight_range: 7.0,
+    max_hp: Some(150.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::WheeledVehicle, // UnitBase - WheeledVehicle
+        base: UnitBase::WheeledVehicle,
         // FixedTurnRadiusMovement as the Seeker, but with a lower ForwardMaxSpeed (`factions/cults/units/seeker.md`).
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
@@ -42,9 +39,9 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // a pure caster: nothing to turn
-        attack: None,                       // AttackAttributes - None (pure caster)
+        rugged_terrain_defense_bonus: None,
+        turret: None,
+        attack: None,
         // `> Produced at - Chop Shop`: its 2 Recruits are its Unit Control cost.
         unit_control_cost: Some(2),
         // `> Placeholder stats`: Inspire and Suppress, each cast at once with no target, from where the vehicle stands
@@ -82,7 +79,6 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
         faster_attacks: &[ObjectKind::Recruit],
     },
     duration: 10.0,
-    // None: `> Placeholder stats` gives none.
     cooldown: 0.0,
 };
 

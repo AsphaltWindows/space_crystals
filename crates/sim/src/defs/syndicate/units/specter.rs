@@ -15,25 +15,21 @@ use crate::units::SU_PER_GU;
 pub(crate) const SPECTER: ObjectDef = ObjectDef {
     kind: ObjectKind::Specter,
     name: "Specter",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 56.0, h: 56.0 }, // Silhouette 56x56 space units
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 56.0, h: 56.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
     // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(140.0), // MaxHP 140
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    sight_range: 6.0,
+    max_hp: Some(140.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
-        // GliderMovement: its idle circle radius is every Glider's (`Air::idle_circle_gu`).
         movement: MovementAttrs::Glider {
             idle_speed: 6.0,
             max_speed: 11.0,
@@ -41,7 +37,7 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
+        rugged_terrain_defense_bonus: None,
         // Placeholder (not in the design): its TurnRate, 8°/frame, as the Phantom's and the Sparrow's.
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
@@ -50,28 +46,28 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // DoublyDisjointed is assumed. It can Attack Ground (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground, // TargetDomain: **Ground only** (user, 2026-11-25)
+            target_domain: TargetDomain::Ground,
             // AoE damage, its blast its TargetDomain's (`systems/combat.md > AoEDamage`).
             target_type: TargetType::AoE {
                 radius: 80.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             damage: 400.0,
-            range: 1.0, // Range 1 grid unit
+            range: 1.0,
             min_range: 0.0,
             // The fixed fall isn't built yet (`UnitDef::bomb_fall`); until then its bomb flies at a speed. Placeholder
             // (not in the design): 64 su in 24 frames, so that a drop at its full Range falls for the design's 24
             // frames.
             projectile_speed: Some(SU_PER_GU / 24.0),
-            aim_ticks: 4,      // Aim 4
-            firing_ticks: 2,   // Firing 2
-            cooldown_ticks: 4, // Cooldown 4
+            aim_ticks: 4,
+            firing_ticks: 2,
+            cooldown_ticks: 4,
             // Re-arming inside the network isn't built yet (`> Placeholder stats`). Placeholder (not in the design): a
             // bomb every 160 frames, its re-arming time.
             reload_ticks: 150,
             surge: None,
         }),
-        tunnel_space_cost: Some(3), // TunnelSpaceCost 3
+        tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.
         separation_radius: Some(64.0),
         ..UnitDef::NONE

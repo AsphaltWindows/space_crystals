@@ -12,62 +12,57 @@ use crate::player::Faction;
 pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
     kind: ObjectKind::DeploymentCenter,
     name: "Deployment Center",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 4, h: 4 }, // Size - 4x4 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: false,                           // Groupable - false
-    sight_range: 6.0,                           // SightRange - 6 grid units
-    max_hp: Some(1000.0),                       // MaxHP - 1000
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 16.0, // FullArmor - 16
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    footprint: Footprint::Tiles { w: 4, h: 4 },
+    selectable: true,
+    destructible: true,
+    groupable: false,
+    sight_range: 6.0,
+    max_hp: Some(1000.0),
+    armor: Armor { point: 1.0, full: 16.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 12,   // BuildRadiusExtension - 12 grid units
-        power: 30,                    // Power - +30
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 12,
+        power: 30,
         // `factions/gdo/structures/README.md > GDOBuildArea`.
         seeds_build_area: true,
-        // Constructs: the buildings in the game, each with its cost and time, in the design's order, each behind its
-        // own TechPrerequisite (`StructureDef::requires`) where it has one.
         constructs: &[
             Recipe {
                 kind: ObjectKind::Generator,
-                cost: 100,   // Generator: 100 Space Crystals,
-                frames: 240, // 240 frames (15 seconds)
+                cost: 100,
+                frames: 240,
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::Barracks,
-                cost: 200,   // Barracks: 200 Space Crystals,
-                frames: 160, // 160 frames (10 seconds)
+                cost: 200,
+                frames: 160,
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::ExtractionFacility,
-                cost: 200,   // Extraction Facility: 200 Space Crystals,
-                frames: 320, // 320 frames (20 seconds)
+                cost: 200,
+                frames: 320,
                 requires: &[],
                 supplies: 0,
             },
             supply_tower::RECIPE,
             Recipe {
                 kind: ObjectKind::Arsenal,
-                cost: 150,     // Arsenal: 150 Space Crystals,
-                frames: 320,   // 320 frames (20 seconds) (placeholder).
-                requires: &[], // Requires: player owns at least one Barracks (the Arsenal's own)
+                cost: 150,
+                frames: 320,
+                requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::CareerCampus,
-                cost: 150,     // Career Campus: 150 Space Crystals,
-                frames: 320,   // 320 frames (20 seconds) (placeholder).
-                requires: &[], // Requires: player owns at least one Barracks (the Career Campus's own)
+                cost: 150,
+                frames: 320,
+                requires: &[],
                 supplies: 0,
             },
             factory::RECIPE,
@@ -78,7 +73,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
             industrial_powerplant::RECIPE,
             defense_system::RECIPE,
         ],
-        requires: &[], // No TechPrerequisite: none declared
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE

@@ -12,21 +12,18 @@ use crate::player::Faction;
 pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
     kind: ObjectKind::SupplyChopper,
     name: "Supply Chopper",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 60.0, h: 60.0 }, // Silhouette - 60x60 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                                    // Destructible - true
-    groupable: true,                                       // Groupable - true
-    sight_range: 5.0,                                      // SightRange - 5 grid units
-    max_hp: Some(150.0),                                   // MaxHP - 150
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 1.0,  // FullArmor - 1
-    },
+    footprint: Footprint::Silhouette { w: 60.0, h: 60.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(150.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HoverCraft, // UnitBase - HoverCraft
+        base: UnitBase::HoverCraft,
         // `> UnitBaseAttributes[HoverCraft]`: the DragMovement numbers.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
@@ -34,8 +31,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
             drag_ratio: 0.1,
             turn_rate: 10.0 * PI / 180.0,
         },
-        turret: None, // TurretAttributes - None
-        attack: None, // AttackAttributes - None
+        turret: None,
+        attack: None,
         // **Placeholder (not in the design: the Supply Chopper's UnitControlCost)**: 2, a vehicle's (the Raptor's, the
         // Twister's, the Hornet's); `factions/gdo/overview.md > Unit Control`.
         unit_control_cost: Some(2),

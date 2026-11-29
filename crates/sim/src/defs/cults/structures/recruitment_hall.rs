@@ -12,21 +12,17 @@ use crate::sides::SideLetter;
 pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     kind: ObjectKind::RecruitmentHall,
     name: "Recruitment Hall",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 4, h: 4 }, // Size - 4x4 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
+    footprint: Footprint::Tiles { w: 4, h: 4 },
+    selectable: true,
+    destructible: true,
     groupable: true,
-    sight_range: 6.0,     // SightRange - 6 grid units
-    max_hp: Some(1000.0), // MaxHP - 1000
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 16.0, // FullArmor - 16
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 6.0,
+    max_hp: Some(1000.0),
+    armor: Armor { point: 1.0, full: 16.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        // SymmetryType - AAAB, with the exit on B (the side is a placeholder).
         symmetry: SymmetryType::AAAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -41,15 +37,12 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
             }],
-            recruitment: Some(RecruitmentDef {
-                area: 10,
-                capacity: 20, // BaseUnitControlCapacity - 20
-            }),
+            recruitment: Some(RecruitmentDef { area: 10, capacity: 20 }),
             augment: &[],
             default_rally: None,
         }),
         site: Some(RECRUITMENT_HALL_SITE),
-        requires: &[], // TechPrerequisite - None
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -63,7 +56,7 @@ pub(crate) const RECRUITMENT_HALL_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(300),
     frames: 1440,
-    start_hp: 0.1, // `> RecruitmentHall > ConstructionHP Rule - applies`
+    start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };
 

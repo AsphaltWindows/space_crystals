@@ -34,7 +34,9 @@ stop and tell the Director. Don't pick one of them on your own.
     phase, change number, question number or plan reference (`crates/sim/tests/design_citations/history.rs`), and no
     copy of the design (`crates/sim/tests/design_citations/copies.rs`): no run of 10 words or more that the design
     holds in the same order, quote marks or not, and no quote of 3 words or more in a code span with 4 of them in a
-    row from the design. A citation and a string literal of the code (text the game shows) are not copies.
+    row from the design. Comments after code on consecutive lines read as one text. A citation and a string literal of
+    the code (text the game shows) are not copies. In a file that holds a kind's `ObjectDef` literal, a comment after
+    code is a citation or a `Placeholder (...)` mark, never a stat (`copies.rs`).
 - Never invent design silently. Report any gap that no open question covers, and any unclear or contradictory rule
   (see *Working as an implementing agent*).
 
@@ -158,7 +160,7 @@ One kind is its own files, and one line in each registry. The long version, with
 
 1. **Def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of the
    object. Its doc comment cites that file. It holds the kind's `ObjectDef` (ending `..ObjectDef::NONE`, with its
-   `UnitDef` or `StructureDef`), every number the design gives the object, each cited, and the object's tests. What
+   `UnitDef` or `StructureDef`), every number the design gives the object, restated by no comment (the module doc cites the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the object's tests. What
    the type does differently is a field of its def that the logic reads, never a `match` on its kind. Add its line
    at the **end** of `kind_registry!` in `defs.rs`: the state hash numbers kinds in that order, and maps and replays
    name them by their serialized names, which must not change. A rule of its faction goes in `defs/<faction>.rs`.

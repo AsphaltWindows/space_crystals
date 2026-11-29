@@ -12,35 +12,32 @@ use crate::sides::SideLetter;
 pub(crate) const GARRISON: ObjectDef = ObjectDef {
     kind: ObjectKind::Garrison,
     name: "Garrison",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and when the Garrison
     // is destroyed, everyone inside comes out alive (`> Garrisoning`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(400.0), // MaxHP 400
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 8.0,
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(400.0),
+    armor: Armor { point: 2.0, full: 8.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(GARRISON_SITE),
-        requires: &[ObjectKind::Armory], // TechPrerequisite - player owns at least one Armory
+        requires: &[ObjectKind::Armory],
         // Its occupants fire, not the building (`> Garrisoning`).
         attack: None,
         holds: Some(HoldsDef {
             // `core/entities.md > Entrance and exit (production and research buildings)`, `holding::entry_path`.
             entrance: SideLetter::B,
             exit: ExitRule::AtOnce(SideLetter::B),
-            capacity: 4, // GarrisonCapacity - 4 units
+            capacity: 4,
             // `> Garrisoning > Who can enter`: Recruits, Militants, Gunners, Disciples, and Disciples' illusions, which
             // are Disciples (`crate::mirage`).
             accepts: &[

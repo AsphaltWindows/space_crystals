@@ -24,7 +24,7 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
             track_width: 36.0,
             acceleration: Some(0.4),
             deceleration: Some(1.0),
-            max_speed: 3.5, // underground MaxSpeed 3.5
+            max_speed: 3.5,
             reverse_max_speed: 2.25,
         },
         domain: None,
@@ -39,23 +39,20 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
 const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     kind: ObjectKind::SubterraneanTransport,
     name: "Subterranean Transport",
-    faction: Some(Faction::Syndicate), // Faction - TheSyndicate
-    category: Category::Unit,          // Entity Type - Unit
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
     // Silhouette 72x48 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 72.0, h: 48.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
     // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
-    sight_range: 5.0,    // SightRange 5 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 3.0, // PointArmor 3
-        full: 3.0,  // FullArmor 3
-    },
+    sight_range: 5.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 3.0, full: 3.0 },
     needs_flat_ground: false,
     unit: Some(SUBTERRANEAN_TRANSPORT_UNIT),
     ..ObjectDef::NONE
@@ -73,10 +70,10 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
         max_speed: 4.5,
         reverse_max_speed: 2.25,
     },
-    rugged_terrain_defense_bonus: None, // only LightInfantry has it
-    turret: None,                       // Not listed: it has no attack
+    rugged_terrain_defense_bonus: None,
+    turret: None,
     attack: None,
-    tunnel_space_cost: Some(3), // TunnelSpaceCost 3
+    tunnel_space_cost: Some(3),
     // Above ground as a TrackedVehicle: a ground unit, which crushes and stands as one.
     domain: Some(Domain::Ground),
     crushes: Some(true),

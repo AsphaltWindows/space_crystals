@@ -8,27 +8,24 @@ use crate::player::Faction;
 pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     kind: ObjectKind::Outpost,
     name: "Outpost",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3 (the Prospector deploys in place)
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     destructible: true,
     // **Placeholder (not in the design: the Outpost's Groupable)**: true, as every GDO building that constructs
     // nothing (only the constructors, the Deployment Center and the Extraction Facility, and the Radar Station aren't).
     groupable: true,
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(600.0), // MaxHP 600
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
+    sight_range: 6.0,
+    max_hp: Some(600.0),
+    armor: Armor { point: 1.0, full: 9.0 },
     // Placement on any Buildable terrain (where the Prospector deploys): a building's, on flat ground (`core/map.md >
     // Elevation > Structures only on flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 6,    // **BuildRadiusExtension 6 grid units**
-        power: -10,                   // Power - −10 (placeholder)
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 6,
+        power: -10,
         // `factions/gdo/structures/README.md > GDOBuildArea`.
         seeds_build_area: true,
         // It provides only the build radius: it constructs nothing, produces no units and is no drop-off.

@@ -10,26 +10,25 @@ use crate::player::Faction;
 pub(crate) const VAULT: ObjectDef = ObjectDef {
     kind: ObjectKind::Vault,
     name: "Vault",
-    faction: Some(Faction::Syndicate),          // `factions/syndicate/`
-    category: Category::Structure,              // Entity Type - Structure Type (Underground)
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
     // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
-    max_hp: Some(400.0), // MaxHP 400
+    max_hp: Some(400.0),
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        underground: true, // Entity Type - Structure Type (Underground)
+        underground: true,
         expansion: Some(VAULT_EXPANSION),
         requires: &[ObjectKind::Hideout],
         vault: Some(VAULT_SERVICE),
@@ -40,9 +39,9 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
 
 /// The Vault's construction by a Tunnel (`StructureDef::expansion`).
 pub(crate) const VAULT_EXPANSION: ExpansionDef = ExpansionDef {
-    tier: 1,     // Tier Requirement - 1
-    cost: 150,   // Cost 150 Space Crystals
-    frames: 400, // Build Time 400 frames (25 seconds)
+    tier: 1,
+    cost: 150,
+    frames: 400,
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
     // expansion.
     start_hp: 0.1,

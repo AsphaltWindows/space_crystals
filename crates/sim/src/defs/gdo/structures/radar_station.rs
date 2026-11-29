@@ -10,25 +10,21 @@ use crate::player::Faction;
 pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
     kind: ObjectKind::RadarStation,
     name: "Radar Station",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     destructible: true,
     // Not groupable, as the Shrine.
     groupable: false,
-    sight_range: 8.0,    // SightRange 8 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 4.0,  // FullArmor 4
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 8.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 4.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
-        power: -20,                   // Power -20
-        // TechPrerequisite - player owns at least one Generator, wherever it is constructed (`crate::tech`).
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 2,
+        power: -20,
         requires: &[ObjectKind::Generator],
         // Scan, cast from the station (`Command::Cast`).
         abilities: Some(&[AreaAbility::Scan]),
@@ -51,14 +47,14 @@ pub(crate) const RECIPE: Recipe = Recipe {
 /// `Object::cooldown`).
 pub(crate) const SCAN: AbilityDef = AbilityDef {
     name: "Scan",
-    cost: 0.0, // free
+    cost: 0.0,
     area: AbilityArea::AnyPoint,
-    radius: 6.0, // a circle of radius 6 grid units
+    radius: 6.0,
     // A scan is sight, not a buff: it reaches no unit.
     affects: Affects::Own(&[]),
-    effect: BuffEffect::Sight, // reveals a circle
-    duration: 8.0,             // for 8 seconds (128 frames)
-    cooldown: 60.0,            // cooldown 60 seconds (960 frames)
+    effect: BuffEffect::Sight,
+    duration: 8.0,
+    cooldown: 60.0,
 };
 
 #[cfg(test)]

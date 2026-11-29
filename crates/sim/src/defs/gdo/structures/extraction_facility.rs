@@ -8,28 +8,25 @@ use crate::player::Faction;
 pub(crate) const EXTRACTION_FACILITY: ObjectDef = ObjectDef {
     kind: ObjectKind::ExtractionFacility,
     name: "Extraction Facility",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size - 3x3 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: false,                           // Groupable - false
-    sight_range: 3.0,                           // SightRange - 3 grid units
-    max_hp: Some(500.0),                        // MaxHP - 500
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 9.0,  // FullArmor - 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
+    destructible: true,
+    groupable: false,
+    sight_range: 3.0,
+    max_hp: Some(500.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 2,    // BuildRadiusExtension - 2 grid units
-        power: -15,                   // Power - -15
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 2,
+        power: -15,
         // Constructs
         constructs: &[Recipe {
             kind: ObjectKind::ExtractionPlate,
-            cost: 75,    // Extraction Plate: 75 Space Crystals,
-            frames: 400, // 400 frames (25 seconds)
+            cost: 75,
+            frames: 400,
             requires: &[],
             supplies: 0,
         }],

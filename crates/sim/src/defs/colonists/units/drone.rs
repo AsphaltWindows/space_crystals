@@ -22,49 +22,44 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
 pub(crate) const DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::Drone,
     name: "Drone",
-    faction: Some(Faction::Colonists),                     // Faction - Colonists
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 }, // Silhouette - 36x36 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                                    // Destructible - true
+    faction: Some(Faction::Colonists),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    selectable: true,
+    destructible: true,
     groupable: true,
-    sight_range: 5.0,        // SightRange - 5 grid units
-    max_hp: Some(20.0),      // MaxHP - 20
-    max_shields: Some(10.0), // MaxShields - 10
-    armor: Armor {
-        point: 0.0, // PointArmor - 0
-        full: 0.0,  // FullArmor - 0
-    },
+    sight_range: 5.0,
+    max_hp: Some(20.0),
+    max_shields: Some(10.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HoverVehicle, // UnitBase - HoverVehicle
+        base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
             omni_directional_acceleration: 0.3,
             drag_ratio: 0.15,
-            turn_rate: PI / 4.0, // TurnRate: 45 degrees/frame
+            turn_rate: PI / 4.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // TurretAttributes - None: the HoverVehicle base can carry a turret (CanHaveTurret), and the Drone has none:
-        // it is unarmed.
+        rugged_terrain_defense_bonus: None,
         turret: None,
-        attack: None,                    // AttackAttributes - None (unarmed)
-        beacon_capacity_cost: Some(1),   // BeaconCapacityCost - 1
-        deploy: Some(BEACON_DEPLOYMENT), // > Deploying
+        attack: None,
+        beacon_capacity_cost: Some(1),
+        deploy: Some(BEACON_DEPLOYMENT),
         // `> Gathering`
         worker: Some(WorkerDef {
             crystals: LoadDef {
-                carry_capacity: 8,   // CarryCapacity: 8 per load
-                pick_up_ticks: 32,   // MiningDuration: 32 frames
-                drop_off_ticks: 2,   // DropOffDuration: 2 frames
-                pick_up_reach: 8.0,  // MiningReach: 8 space units (the design's placeholder)
-                drop_off_reach: 8.0, // DropOffReach: 8 space units (the design's placeholder)
+                carry_capacity: 8,
+                pick_up_ticks: 32,
+                drop_off_ticks: 2,
+                pick_up_reach: 8.0,
+                drop_off_reach: 8.0,
             },
             supplies: None,
-            shares_patches: false,             // > Patch Occupancy (one Drone per patch)
-            drop_off: DropOffChoice::Assigned, // > Assigned Drop-off
-            search_radius: 6.0,                // `> Patch Occupancy > Search radius` (a placeholder)
+            shares_patches: false,
+            drop_off: DropOffChoice::Assigned,
+            search_radius: 6.0,
             pass_through: true,
             // It deploys instead (`deploy`).
             builds: &[],
@@ -90,16 +85,13 @@ mod tests {
     fn the_drone_follows_the_design() {
         let def = ObjectKind::Drone.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        // Silhouette - 36x36 space units (square)
         assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(20.0), Some(10.0), Armor { point: 0.0, full: 0.0 }, 5.0)
         );
-        // Destructible - true, Groupable - true
         assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
-        // UnitBase - HoverVehicle, BeaconCapacityCost - 1
         assert_eq!(
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::HoverVehicle, Some(1))
@@ -116,7 +108,6 @@ mod tests {
         assert_eq!(unit.movement.model(), MovementModel::Drag);
         assert_eq!(unit.movement.max_speed(), 8.0);
         assert_eq!(unit.movement.turn_rate(), Some(PI / 4.0));
-        // TurretAttributes - None, AttackAttributes - None (unarmed)
         assert_eq!((unit.turret, unit.attack), (None, None));
         assert!(def.structure.is_none());
     }

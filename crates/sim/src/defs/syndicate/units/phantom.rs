@@ -15,19 +15,16 @@ use crate::player::Faction;
 pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     kind: ObjectKind::Phantom,
     name: "Phantom",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 44.0, h: 44.0 }, // Silhouette 44x44 space units
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 44.0, h: 44.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
-    sight_range: 8.0,   // SightRange 8 grid units
-    max_hp: Some(70.0), // MaxHP 70
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    sight_range: 8.0,
+    max_hp: Some(70.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,
@@ -38,8 +35,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             drag_ratio: 0.12,
             turn_rate: 10.0 * PI / 180.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        // Turret: a moderate TurnAngle, 75° total, the total cone, 30 to 45° to each side of its facing.
+        rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 75.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
@@ -47,20 +43,19 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // Its Range makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
+            target_domain: TargetDomain::Universal,
             target_type: TargetType::SingleTarget,
-            // Laser: one shot every 16 frames (12 damage per second before armor).
             damage: 12.0,
             range: 5.0,
-            min_range: 0.0,         // Not listed: none
-            projectile_speed: None, // FullyConnected: no projectile
+            min_range: 0.0,
+            projectile_speed: None,
             aim_ticks: 2,
             firing_ticks: 1,
             cooldown_ticks: 3,
             reload_ticks: 10,
             surge: None,
         }),
-        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
+        tunnel_space_cost: Some(2),
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
         // Phantom's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is
         // (the Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).

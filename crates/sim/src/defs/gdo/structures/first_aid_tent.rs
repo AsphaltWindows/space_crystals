@@ -9,25 +9,22 @@ use crate::player::Faction;
 pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     kind: ObjectKind::FirstAidTent,
     name: "First Aid Tent",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(200.0), // MaxHP 200
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 4.0,  // FullArmor 4
-    },
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(200.0),
+    armor: Armor { point: 1.0, full: 4.0 },
     // Any Buildable terrain, like the Bunker: a building's, on flat ground (`core/map.md > Elevation > Structures only
     // on flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
+        symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
-        power: 0, // Power 0
+        power: 0,
         requires: &[],
         ..StructureDef::NONE
     }),

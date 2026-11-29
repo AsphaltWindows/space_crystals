@@ -17,14 +17,14 @@ pub(crate) const SUPPLY_DELIVERY_STATION: ObjectDef = ObjectDef {
     name: "Supply Delivery Station",
     faction: None,
     category: Category::Resource,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size - 2x2
+    footprint: Footprint::Tiles { w: 2, h: 2 },
     selectable: true,
     destructible: false,
     groupable: false,
     sight_range: 0.0,
     max_hp: None,
     armor: Armor::NONE,
-    needs_flat_ground: true, // `core/map.md > Elevation > Map resources only on flat terrain`
+    needs_flat_ground: true,
     default_settings: Some(SpawnSettings::SupplyDeliveryStation {
         starting_supplies: DEFAULT_STARTING_SUPPLIES,
         delivery_size: DEFAULT_DELIVERY_SIZE,

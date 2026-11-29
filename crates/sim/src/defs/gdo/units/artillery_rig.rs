@@ -19,21 +19,18 @@ use crate::units::SU_PER_GU;
 pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     kind: ObjectKind::ArtilleryRig,
     name: "Artillery Rig",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
     // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(180.0), // MaxHP 180
-    armor: Armor {
-        point: 3.0, // PointArmor 3
-        full: 3.0,  // FullArmor 3
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(180.0),
+    armor: Armor { point: 3.0, full: 3.0 },
     needs_flat_ground: false,
     unit: Some(ARTILLERY_RIG_UNIT),
     ..ObjectDef::NONE
@@ -41,7 +38,7 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
 
 /// The mobile Rig's unit attributes, which the deployed one's are made from.
 const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
-    base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle
+    base: UnitBase::TrackedVehicle,
     // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
@@ -52,7 +49,7 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     },
     attack: None,
     turret: None,
-    unit_control_cost: Some(3), // UnitControlCost 3
+    unit_control_cost: Some(3),
     // `> Modes`, `> Placeholder stats`: the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when
     // deploying finishes.
     vehicle_deploy: Some(VehicleDeploy {
@@ -84,7 +81,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::TailDisjointed,
-            target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
+            target_domain: TargetDomain::Ground,
             // `systems/combat.md > AoEDamage`; as the Hand of Heaven's.
             target_type: TargetType::AoE {
                 radius: 64.0 / SU_PER_GU,
@@ -94,7 +91,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,
-            projectile_speed: None, // TailDisjointed: no projectile
+            projectile_speed: None,
             aim_ticks: 16,
             firing_ticks: 16,
             cooldown_ticks: 8,

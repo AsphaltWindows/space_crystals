@@ -18,21 +18,18 @@ use crate::units::SU_PER_GU;
 pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     kind: ObjectKind::DroneOperator,
     name: "Drone Operator",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // "LightInfantry 24x24"
-    selectable: true,            // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
     destructible: true,
-    groupable: true,    // Groupable true
-    sight_range: 6.0,   // SightRange 6 grid units
-    max_hp: Some(45.0), // MaxHP 45
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(45.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // "LightInfantry"
+        base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration and deceleration,
         // RuggedTerrainDefenseBonus 50%), as the Peacekeeper's.
         movement: MovementAttrs::TurnRate {
@@ -43,7 +40,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None,
-        unit_control_cost: Some(1), // UnitControlCost 1
+        unit_control_cost: Some(1),
         // `> Drone Stock`.
         stock: Some(StockDef {
             item: ObjectKind::OperatorDrone,
@@ -62,19 +59,19 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
 pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::OperatorDrone,
     name: "Drone",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Air unit 24x24
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
     selectable: true,
     // The drone can be shot down.
     destructible: true,
-    groupable: true,    // **Groupable true**
-    sight_range: 5.0,   // SightRange 5
-    max_hp: Some(30.0), // MaxHP 30
-    armor: Armor::NONE, // PointArmor 0, FullArmor 0
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(30.0),
+    armor: Armor::NONE,
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HoverCraft, // UnitBase **HoverCraft**
+        base: UnitBase::HoverCraft,
         // DragMovement, as the Supply Chopper's.
         movement: MovementAttrs::Drag {
             forward_acceleration: 0.9,
@@ -85,17 +82,16 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
         // `> Launching and piloting`, Detonation: using the attack destroys the drone (`crate::combat`: the blast is
         // centred on it).
         attack: Some(AttackAttrs {
-            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee), // "melee range"
+            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::AoE {
                 radius: 48.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            damage: 150.0, // Damage **150** total
-            // Range: melee, a reach of 8 su, a placeholder.
+            damage: 150.0,
             range: MELEE_CONTACT_GU,
             min_range: 0.0,
-            projectile_speed: None, // FullyConnected: no projectile
+            projectile_speed: None,
             // **Placeholder (not in the design: the explosion's timings)**: an Aim of 2 frames, the Recruit's, and its
             // blast at the end of a 1-frame Firing. The drone is gone then, so its Cooldown and Reload never run.
             aim_ticks: 2,

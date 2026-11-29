@@ -55,17 +55,14 @@ pub(super) fn assert_structure(
 pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     let def = kind.def();
     assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-    // Silhouette - 36x36 space units (square)
     assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
         (Some(70.0), Some(10.0), Armor { point: 0.0, full: 0.0 }, 5.0),
         "{kind:?}"
     );
-    // Destructible - true, Groupable - true
     assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
     let unit = def.unit.as_ref().unwrap();
-    // UnitBase - HeavyInfantry, BeaconCapacityCost - 2
     assert_eq!(
         (unit.base, unit.beacon_capacity_cost),
         (UnitBase::HeavyInfantry, Some(2))
@@ -82,7 +79,6 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
         },
         "{kind:?}"
     );
-    // TurretAttributes - None
     assert_eq!(unit.turret, None, "{kind:?}");
     assert!(def.structure.is_none());
     unit.attack.expect("a Legionnaire fights")

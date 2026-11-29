@@ -11,50 +11,47 @@ use crate::player::Faction;
 pub(crate) const GUARD: ObjectDef = ObjectDef {
     kind: ObjectKind::Guard,
     name: "Guard",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 }, // Silhouette - 36x36
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    selectable: true,
     // Not listed for the Guard; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`:
     // destructible types only).
     destructible: true,
-    groupable: true,    // Groupable - true
-    sight_range: 5.0,   // SightRange - 5 (grid units, `core/scale.md > GridUnit`)
-    max_hp: Some(80.0), // MaxHP - 80
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 1.0,  // FullArmor - 1
-    },
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(80.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HeavyInfantry, // UnitBase - HeavyInfantry
+        base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,      // TurnRate: 180 degrees/frame
-            acceleration: None, // Acceleration: infinite
-            deceleration: None, // Deceleration: infinite
-            max_speed: 5.0,     // MaxSpeed: 5 space units/frame
+            turn_rate: PI,
+            acceleration: None,
+            deceleration: None,
+            max_speed: 5.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // TurretAttributes - None
+        rugged_terrain_defense_bonus: None,
+        turret: None,
         // The laser rifle: one shot every 24 frames, instant hit; the numbers are placeholders.
         attack: Some(AttackAttrs {
             // FullyConnected (laser; instant hit, cannot miss); its Range of 3 grid units makes it the Ranged subtype
             // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Universal, // TargetDomain: Universal (ground and air)
-            target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
-            damage: 18.0,                           // Damage: 18 (placeholder)
-            range: 3.0,                             // Range: 3 grid units
-            min_range: 0.0,                         // MinRange: 0
-            projectile_speed: None,                 // FullyConnected: no projectile
-            aim_ticks: 4,                           // AimDuration: 4 frames (placeholder)
-            firing_ticks: 1,                        // FiringDuration: 1 frame (placeholder)
-            cooldown_ticks: 3,                      // CooldownDuration: 3 frames (placeholder)
-            reload_ticks: 16,                       // ReloadDuration: 16 frames (placeholder)
+            target_domain: TargetDomain::Universal,
+            target_type: TargetType::SingleTarget,
+            damage: 18.0,
+            range: 3.0,
+            min_range: 0.0,
+            projectile_speed: None,
+            aim_ticks: 4,
+            firing_ticks: 1,
+            cooldown_ticks: 3,
+            reload_ticks: 16,
             surge: None,
         }),
-        tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
+        tunnel_space_cost: Some(1),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

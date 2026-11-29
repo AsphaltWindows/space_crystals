@@ -14,24 +14,20 @@ use crate::player::Faction;
 pub(crate) const SPARROW: ObjectDef = ObjectDef {
     kind: ObjectKind::Sparrow,
     name: "Sparrow",
-    faction: Some(Faction::Cults),                         // Faction - TheCults
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 }, // Silhouette 40x40 space units
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true, // Groupable true
+    groupable: true,
     // Sized so a lone Sparrow keeps its target in sight through every strafing pass.
     sight_range: 8.0,
-    max_hp: Some(50.0), // MaxHP 50
-    armor: Armor {
-        point: 0.0, // PointArmor 0
-        full: 0.0,  // FullArmor 0
-    },
+    max_hp: Some(50.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
-        // GliderMovement: from an idle speed to its MaxSpeed, with a MaxCentripetalAcceleration of 0.5 su/frame².
         movement: MovementAttrs::Glider {
             idle_speed: 4.0,
             max_speed: 10.0,
@@ -39,19 +35,19 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
+        rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: PI / 4.0,
             turn_rate: 8.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Universal, // TargetDomain: **Universal** (air and ground)
-            target_type: TargetType::SingleTarget,  // TargetType: SingleTarget
+            target_domain: TargetDomain::Universal,
+            target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 3.0,
             min_range: 0.0,
-            projectile_speed: None, // FullyConnected: no projectile
+            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,

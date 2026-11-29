@@ -14,44 +14,39 @@ use crate::player::Faction;
 pub(crate) const RECRUIT: ObjectDef = ObjectDef {
     kind: ObjectKind::Recruit,
     name: "Recruit",
-    faction: Some(Faction::Cults),                         // Faction - TheCults
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette - 24x24 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                                    // Destructible - true
-    groupable: true,                                       // Groupable - true (user, 2026-11-24)
-    sight_range: 5.0,                                      // SightRange - 5 grid units
-    max_hp: Some(40.0),                                    // MaxHP - 40
-    armor: Armor {
-        point: 0.0, // PointArmor - 0
-        full: 0.0,  // FullArmor - 0
-    },
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(40.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // UnitBase - LightInfantry
+        base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,      // TurnRate: 180 degrees/frame
-            acceleration: None, // Acceleration: infinite
-            deceleration: None, // Deceleration: infinite
-            max_speed: 4.0,     // MaxSpeed: 4 space units/frame
+            turn_rate: PI,
+            acceleration: None,
+            deceleration: None,
+            max_speed: 4.0,
         },
-        rugged_terrain_defense_bonus: Some(0.5), // RuggedTerrainDefenseBonus: 50%
-        turret: None,                            // TurretAttributes - None
+        rugged_terrain_defense_bonus: Some(0.5),
+        turret: None,
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected (Melee)
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee),
-            target_domain: TargetDomain::Ground,   // TargetDomain: Ground
-            target_type: TargetType::SingleTarget, // TargetType: SingleTarget
-            damage: 3.0,                           // Damage: 3
-            // Range: melee (adjacent contact): a reach of 8 su, a placeholder.
+            target_domain: TargetDomain::Ground,
+            target_type: TargetType::SingleTarget,
+            damage: 3.0,
             range: MELEE_CONTACT_GU,
-            min_range: 0.0,         // none listed: contact is as near as a target gets
-            projectile_speed: None, // FullyConnected: no projectile
-            aim_ticks: 2,           // AimDuration: 2 frames
-            firing_ticks: 8,        // FiringDuration: 8 frames
-            cooldown_ticks: 1,      // CooldownDuration: 1 frame
-            reload_ticks: 1,        // ReloadDuration: 1 frame
+            min_range: 0.0,
+            projectile_speed: None,
+            aim_ticks: 2,
+            firing_ticks: 8,
+            cooldown_ticks: 1,
+            reload_ticks: 1,
             surge: None,
         }),
         // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
@@ -60,11 +55,11 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         // `> Gathering`. One Gather job runs every worker; this is the Recruit's data.
         worker: Some(WorkerDef {
             crystals: LoadDef {
-                carry_capacity: 2,   // CarryCapacity: 2 Space Crystals per load
-                pick_up_ticks: 8,    // MiningDuration: 8 frames
-                drop_off_ticks: 2,   // DropOffDuration: 2 frames
-                pick_up_reach: 8.0,  // MiningReach: 8 space units (the design's placeholder)
-                drop_off_reach: 8.0, // DropOffReach: 8 space units (the design's placeholder)
+                carry_capacity: 2,
+                pick_up_ticks: 8,
+                drop_off_ticks: 2,
+                pick_up_reach: 8.0,
+                drop_off_reach: 8.0,
             },
             supplies: None,
             shares_patches: true,

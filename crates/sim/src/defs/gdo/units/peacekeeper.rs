@@ -48,18 +48,15 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
 const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
     kind: ObjectKind::Peacekeeper,
     name: "Peacekeeper",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette - 24x24 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                                    // Destructible - true
-    groupable: true,                                       // Groupable - true
-    sight_range: 5.0,                                      // SightRange - 5 grid units
-    max_hp: Some(50.0),                                    // MaxHP - 50
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 1.0,  // FullArmor - 1
-    },
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(50.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(PEACEKEEPER_UNIT),
     ..ObjectDef::NONE
@@ -67,33 +64,33 @@ const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
 
 /// `factions/gdo/units/peacekeeper.md`: its unit attributes, the Shielded type's but for its MaxSpeed.
 const PEACEKEEPER_UNIT: UnitDef = UnitDef {
-    base: UnitBase::LightInfantry, // UnitBase - LightInfantry
+    base: UnitBase::LightInfantry,
     // UnitBaseAttributes[LightInfantry]
     movement: MovementAttrs::TurnRate {
-        turn_rate: PI,      // TurnRate: 180 degrees/frame
-        acceleration: None, // Acceleration: infinite
-        deceleration: None, // Deceleration: infinite
-        max_speed: 4.0,     // MaxSpeed: 4 space units/frame
+        turn_rate: PI,
+        acceleration: None,
+        deceleration: None,
+        max_speed: 4.0,
     },
-    rugged_terrain_defense_bonus: Some(0.5), // RuggedTerrainDefenseBonus: 50%
-    turret: None,                            // TurretAttributes - None
+    rugged_terrain_defense_bonus: Some(0.5),
+    turret: None,
     attack: Some(AttackAttrs {
         // FullyConnected; its Range of 4 grid units makes it the Ranged subtype (`systems/combat.md >
         // FullyConnected > Melee` is adjacent contact).
         attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-        target_domain: TargetDomain::Ground,   // TargetDomain: Ground
-        target_type: TargetType::SingleTarget, // TargetType: SingleTarget
-        damage: 10.0,                          // Damage: 10
-        range: 4.0,                            // Range: 4 grid units
-        min_range: 0.0,                        // MinRange: 0
-        projectile_speed: None,                // FullyConnected: no projectile
-        aim_ticks: 2,                          // AimDuration: 2 frames
-        firing_ticks: 1,                       // FiringDuration: 1 frame
-        cooldown_ticks: 2,                     // CooldownDuration: 2 frames
-        reload_ticks: 12,                      // ReloadDuration: 12 frames
+        target_domain: TargetDomain::Ground,
+        target_type: TargetType::SingleTarget,
+        damage: 10.0,
+        range: 4.0,
+        min_range: 0.0,
+        projectile_speed: None,
+        aim_ticks: 2,
+        firing_ticks: 1,
+        cooldown_ticks: 2,
+        reload_ticks: 12,
         surge: None,
     }),
-    unit_control_cost: Some(1), // UnitControlCost - 1
+    unit_control_cost: Some(1),
     riot_shield: Some(PEACEKEEPER_RIOT_SHIELD),
     ..UnitDef::NONE
 };
@@ -115,7 +112,6 @@ mod tests {
         assert_eq!(peacekeeper.faction, Some(Faction::Gdo));
         let pk = peacekeeper.unit.as_ref().unwrap();
         assert_eq!(pk.base, UnitBase::LightInfantry);
-        // TurnRateMovement: 180°/tick, so every turn completes within a tick.
         let MovementAttrs::TurnRate {
             turn_rate,
             acceleration,

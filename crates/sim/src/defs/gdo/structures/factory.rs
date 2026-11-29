@@ -16,23 +16,20 @@ use crate::sides::SideLetter;
 pub(crate) const FACTORY: ObjectDef = ObjectDef {
     kind: ObjectKind::Factory,
     name: "Factory",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(500.0), // MaxHP 500
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(500.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
-        build_radius_extension: 2, // BuildRadiusExtension 2 grid units
-        power: -30,                // Power -30
+        build_radius_extension: 2,
+        power: -30,
         // Production as the Barracks: the Barracks' queue, refunds and rally point (`crate::production`), out of the
         // doorway in the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s
         // `exit_half`).
@@ -47,7 +44,6 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7.
             default_rally: Some(3),
         }),
-        // TechPrerequisite - player owns at least one Barracks, wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],
         ..StructureDef::NONE
     }),

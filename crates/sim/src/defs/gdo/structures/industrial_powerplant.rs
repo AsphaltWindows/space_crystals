@@ -10,23 +10,20 @@ use crate::player::Faction;
 pub(crate) const INDUSTRIAL_POWERPLANT: ObjectDef = ObjectDef {
     kind: ObjectKind::IndustrialPowerplant,
     name: "Industrial Powerplant",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(600.0), // MaxHP 600
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(600.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
-        power: 60,                    // Power **+60** (three Generators' worth, in one building)
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 2,
+        power: 60,
         // Counted by `crate::tech`, wherever the Advanced Mechanics is constructed.
         requires: &[ObjectKind::AdvancedMechanics],
         ..StructureDef::NONE

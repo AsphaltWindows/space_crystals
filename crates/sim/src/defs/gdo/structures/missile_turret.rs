@@ -13,24 +13,21 @@ use crate::player::Faction;
 pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
     kind: ObjectKind::MissileTurret,
     name: "Missile Turret",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 1, h: 1 }, // Size 1x1
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 1, h: 1 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(250.0), // MaxHP 250
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 2.0,  // FullArmor 2
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(250.0),
+    armor: Armor { point: 2.0, full: 2.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 0,    // BuildRadiusExtension 0
-        power: -10,                   // Power −10
-        requires: &[],                // TechPrerequisite - None
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 0,
+        power: -10,
+        requires: &[],
         // The targeting is a structure's own pick (`crate::combat::structures`), as the Laser Turret's. No pop-up: it
         // fires from its first tick.
         attack: Some(MISSILE_TURRET_ATTACK),
@@ -51,17 +48,17 @@ pub(crate) const RECIPE: Recipe = Recipe {
 /// `> Placeholder stats`: HeadDisjointed (homing missiles, cannot miss; `systems/combat.md > HeadDisjointed`),
 /// TargetDomain Universal, SingleTarget.
 pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
-    attack_type: AttackType::HeadDisjointed, // homing missiles, cannot miss
-    target_domain: TargetDomain::Universal,  // TargetDomain Universal
-    target_type: TargetType::SingleTarget,   // SingleTarget
-    damage: 18.0,                            // Damage 18
-    range: 6.0,                              // Range 6 grid units
-    min_range: 0.0,                          // MinRange 0
-    projectile_speed: Some(16.0),            // ProjectileSpeed 16 su/frame
-    aim_ticks: 4,                            // Aim 4
-    firing_ticks: 2,                         // Firing 2
-    cooldown_ticks: 4,                       // Cooldown 4
-    reload_ticks: 14,                        // Reload 14 frames
+    attack_type: AttackType::HeadDisjointed,
+    target_domain: TargetDomain::Universal,
+    target_type: TargetType::SingleTarget,
+    damage: 18.0,
+    range: 6.0,
+    min_range: 0.0,
+    projectile_speed: Some(16.0),
+    aim_ticks: 4,
+    firing_ticks: 2,
+    cooldown_ticks: 4,
+    reload_ticks: 14,
     surge: None,
 };
 

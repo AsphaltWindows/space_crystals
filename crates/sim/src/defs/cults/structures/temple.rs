@@ -14,20 +14,17 @@ use crate::sides::SideLetter;
 pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Temple,
     name: "Temple",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(450.0), // MaxHP 450
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(450.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
@@ -43,7 +40,7 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         site: Some(TEMPLE_SITE),
-        requires: &[ObjectKind::Altar], // TechPrerequisite - player owns at least one Altar
+        requires: &[ObjectKind::Altar],
         // `> Recruit Staffing`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,

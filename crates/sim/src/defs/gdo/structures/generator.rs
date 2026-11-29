@@ -8,23 +8,20 @@ use crate::player::Faction;
 pub(crate) const GENERATOR: ObjectDef = ObjectDef {
     kind: ObjectKind::Generator,
     name: "Generator",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size - 2x2 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 3.0,                           // SightRange - 3 grid units
-    max_hp: Some(350.0),                        // MaxHP - 350
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 4.0,  // FullArmor - 4
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 3.0,
+    max_hp: Some(350.0),
+    armor: Armor { point: 1.0, full: 4.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 1,    // BuildRadiusExtension - 1 grid unit
-        power: 20,                    // Power - +20
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 1,
+        power: 20,
         // No TechPrerequisite (`factions/gdo/structures/deployment_center.md > Constructs`: no "Requires")
         requires: &[],
         ..StructureDef::NONE

@@ -11,28 +11,25 @@ use crate::sides::SideLetter;
 pub(crate) const SHRINE: ObjectDef = ObjectDef {
     kind: ObjectKind::Shrine,
     name: "Shrine",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`), and Evacuation on
     // Destruction applies (`> Ritual Participation`).
     destructible: true,
-    groupable: false,    // each press casts from one Shrine
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 4.0,  // FullArmor 4
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: false,
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 4.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
         site: Some(SHRINE_SITE),
-        requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
+        requires: &[ObjectKind::Temple],
         // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
         // a time.
         holds: Some(HoldsDef {

@@ -9,7 +9,7 @@ use crate::player::Faction;
 pub(crate) const MINE: ObjectDef = ObjectDef {
     kind: ObjectKind::Mine,
     name: "Mine",
-    faction: Some(Faction::Gdo), // the GDO's Twister lays it
+    faction: Some(Faction::Gdo),
     category: Category::Mine,
     footprint: Footprint::Silhouette { w: 16.0, h: 16.0 },
     selectable: true,

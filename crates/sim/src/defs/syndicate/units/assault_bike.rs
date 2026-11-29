@@ -13,25 +13,21 @@ use crate::units::SU_PER_GU;
 pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     kind: ObjectKind::AssaultBike,
     name: "Assault Bike",
-    faction: Some(Faction::Syndicate), // Faction - TheSyndicate
-    category: Category::Unit,          // Entity Type - Unit
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
     // Silhouette 56x32 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 32.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable - true (assumed)
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(100.0), // MaxHP 100
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(100.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // FixedTurnRadiusMovement: a wide turning radius for its speed, the fastest wheeled vehicle.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 128.0,
             forward_acceleration: Some(1.0),
@@ -40,7 +36,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
+        rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 40.0 * PI / 180.0,
             turn_rate: 8.0 * PI / 180.0,
@@ -48,24 +44,24 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground, // TargetDomain: Ground (assumed)
+            target_domain: TargetDomain::Ground,
             // TargetType AoE, its blast its TargetDomain's (`systems/combat.md > AoEDamage`), as the Grenadier's.
             target_type: TargetType::AoE {
                 radius: 48.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             damage: 120.0,
-            range: 5.0, // Range **5 grid units** (Grenadier: 4)
+            range: 5.0,
             // Just beyond the blast: a placeholder.
             min_range: 1.0,
-            projectile_speed: Some(8.0), // ProjectileSpeed 8 su/frame
-            aim_ticks: 8,                // Aim 8
-            firing_ticks: 2,             // Firing 2
-            cooldown_ticks: 4,           // Cooldown 4
+            projectile_speed: Some(8.0),
+            aim_ticks: 8,
+            firing_ticks: 2,
+            cooldown_ticks: 4,
             reload_ticks: 34,
             surge: None,
         }),
-        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
+        tunnel_space_cost: Some(2),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

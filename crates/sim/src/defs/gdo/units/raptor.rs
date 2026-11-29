@@ -15,25 +15,21 @@ use crate::player::Faction;
 pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     kind: ObjectKind::Raptor,
     name: "Raptor",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
     // Silhouette 48x32 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 48.0, h: 32.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(110.0), // MaxHP 110
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(110.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // FixedTurnRadiusMovement: very fast forward.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -48,12 +44,10 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             turn_rate: 10.0 * PI / 180.0,
         }),
         attack: Some(AttackAttrs {
-            // HeadDisjointed: homing missiles that track the target and cannot miss.
             attack_type: AttackType::HeadDisjointed,
             target_domain: TargetDomain::Universal,
             // **Placeholder (not in the design: the Raptor's TargetType)**: SingleTarget, its Damage a missile's.
             target_type: TargetType::SingleTarget,
-            // Attack: one missile per 32 frames.
             damage: 14.0,
             range: 6.0,
             min_range: 0.0,
@@ -64,7 +58,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             reload_ticks: 22,
             surge: None,
         }),
-        unit_control_cost: Some(2), // UnitControlCost 2
+        unit_control_cost: Some(2),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

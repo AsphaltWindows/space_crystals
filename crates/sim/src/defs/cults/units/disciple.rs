@@ -13,22 +13,19 @@ use crate::player::Faction;
 pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Disciple,
     name: "Disciple",
-    faction: Some(Faction::Cults),                         // Faction - TheCults
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette - 24x24 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: false,
-    sight_range: 6.0,   // SightRange - 6 grid units
-    max_hp: Some(40.0), // MaxHP - 40
-    armor: Armor {
-        point: 0.0, // PointArmor - 0
-        full: 0.0,  // FullArmor - 0
-    },
+    sight_range: 6.0,
+    max_hp: Some(40.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // UnitBase - LightInfantry
+        base: UnitBase::LightInfantry,
         movement: MovementAttrs::TurnRate {
             turn_rate: PI,
             acceleration: None,
@@ -36,8 +33,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
             max_speed: 4.0,
         },
         rugged_terrain_defense_bonus: Some(0.5),
-        turret: None, // TurretAttributes - None
-        // Placeholder: no weapon; for Augmentation it counts as armed. To confirm with the user.
+        turret: None,
         attack: None,
         // `> Trained at - Cathedral`: its Unit Control cost is the Recruits it consumes, here one
         // (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).

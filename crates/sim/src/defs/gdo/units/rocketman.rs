@@ -16,21 +16,18 @@ use crate::units::SU_PER_GU;
 pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     kind: ObjectKind::Rocketman,
     name: "Rocketman",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette 24x24 space units
-    selectable: true,            // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
     destructible: true,
-    groupable: true,    // Groupable true
-    sight_range: 6.0,   // SightRange 6 grid units
-    max_hp: Some(45.0), // MaxHP 45
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(45.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // UnitBase LightInfantry
+        base: UnitBase::LightInfantry,
         // Movement as the Peacekeeper, but slower (heavier kit): UnitBaseAttributes[LightInfantry] (TurnRate
         // 180°/frame, infinite acceleration and deceleration, RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::TurnRate {
@@ -59,7 +56,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             reload_ticks: 8,
             surge: None,
         }),
-        unit_control_cost: Some(1), // UnitControlCost 1
+        unit_control_cost: Some(1),
         // Locked missiles are area damage too (`crate::combat::target_lock::attrs`: its weapon's, homing).
         target_lock: Some(TargetLockDef {
             lock_on_ticks: 48,

@@ -14,21 +14,18 @@ use crate::sides::SideLetter;
 pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
     kind: ObjectKind::ChopShop,
     name: "Chop Shop",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not groupable: Cults production buildings aren't.
     groupable: false,
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(450.0), // MaxHP 450
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 9.0,  // FullArmor 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(450.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
@@ -39,8 +36,6 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::C),
             recipes: &[
-                // The Seeker: its 2 Recruits are the Seeker's Unit Control cost (`QueueEntry::units_reserved`;
-                // `factions/cults/units/seeker.md`). It has no TechPrerequisite of its own.
                 Recipe {
                     kind: ObjectKind::Seeker,
                     cost: 75,
@@ -75,7 +70,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             default_rally: Some(3),
         }),
         site: Some(CHOP_SHOP_SITE),
-        requires: &[ObjectKind::Armory], // TechPrerequisite - player owns at least one Armory
+        requires: &[ObjectKind::Armory],
         // EntranceSide B, ExitSide C, like the Armory; InternalRecruitCapacity counts reserved Recruits, so it bounds
         // the orders queued: the pool buildings' rule; Recruits enter and join an internal pool (`> Production`).
         holds: Some(HoldsDef {

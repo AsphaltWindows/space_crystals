@@ -15,50 +15,47 @@ use crate::units::SU_PER_GU;
 pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     kind: ObjectKind::Grenadier,
     name: "Grenadier",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 }, // Silhouette - 36x36
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    selectable: true,
     // Not listed for the Grenadier; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,    // Groupable - true (assumed)
-    sight_range: 5.0,   // SightRange - 5
-    max_hp: Some(70.0), // MaxHP - 70
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 1.0,  // FullArmor - 1
-    },
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(70.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::HeavyInfantry, // UnitBase - HeavyInfantry (assumed, like all Syndicate infantry)
+        base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,      // TurnRate: 180 degrees/frame
-            acceleration: None, // Acceleration: infinite
-            deceleration: None, // Deceleration: infinite
-            max_speed: 5.0,     // MaxSpeed: 5 space units/frame
+            turn_rate: PI,
+            acceleration: None,
+            deceleration: None,
+            max_speed: 5.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // Not listed: it throws from its base, as every infantry attacks
+        rugged_terrain_defense_bonus: None,
+        turret: None,
         attack: Some(AttackAttrs {
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground, // TargetDomain: Ground
+            target_domain: TargetDomain::Ground,
             // `systems/combat.md > AoEDamage`.
             target_type: TargetType::AoE {
                 radius: 40.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            damage: 100.0,               // Damage: 100 (total over the circle)
-            range: 4.0,                  // Range: 4 grid units
-            min_range: 0.0,              // MinRange: 0
-            projectile_speed: Some(8.0), // ProjectileSpeed: 8 space units/frame
-            aim_ticks: 6,                // AimDuration: 6 frames
-            firing_ticks: 2,             // FiringDuration: 2 frames
-            cooldown_ticks: 4,           // CooldownDuration: 4 frames
-            reload_ticks: 28,            // ReloadDuration: 28 frames
+            damage: 100.0,
+            range: 4.0,
+            min_range: 0.0,
+            projectile_speed: Some(8.0),
+            aim_ticks: 6,
+            firing_ticks: 2,
+            cooldown_ticks: 4,
+            reload_ticks: 28,
             surge: None,
         }),
-        tunnel_space_cost: Some(1), // TunnelSpaceCost - 1
+        tunnel_space_cost: Some(1),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

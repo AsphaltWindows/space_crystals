@@ -14,48 +14,42 @@ use crate::player::Faction;
 pub(crate) const GUNNER: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunner,
     name: "Gunner",
-    faction: Some(Faction::Cults),                         // Faction - TheCults
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette - 24x24 space units (square)
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                                    // Destructible - true
-    groupable: true,                                       // Groupable - true
-    sight_range: 5.0,                                      // SightRange - 5 grid units
-    max_hp: Some(40.0),                                    // MaxHP - 40
-    armor: Armor {
-        point: 0.0, // PointArmor - 0
-        full: 0.0,  // FullArmor - 0
-    },
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(40.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // UnitBase - LightInfantry
+        base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,      // TurnRate: 180 degrees/frame
-            acceleration: None, // Acceleration: infinite
-            deceleration: None, // Deceleration: infinite
-            max_speed: 4.0,     // MaxSpeed: 4 space units/frame
+            turn_rate: PI,
+            acceleration: None,
+            deceleration: None,
+            max_speed: 4.0,
         },
-        rugged_terrain_defense_bonus: Some(0.5), // RuggedTerrainDefenseBonus: 50%
-        turret: None,                            // TurretAttributes - None
+        rugged_terrain_defense_bonus: Some(0.5),
+        turret: None,
         attack: Some(AttackAttrs {
             // AttackType: TailDisjointed (`systems/combat.md > AttackType`): the shot lands where the target was when
             // Aiming ended. CanTargetGround: true (derived, `crate::combat::can_target_ground`).
             attack_type: AttackType::TailDisjointed,
-            target_domain: TargetDomain::Ground,   // TargetDomain: Ground
-            target_type: TargetType::SingleTarget, // TargetType: SingleTarget
-            damage: 16.0,                          // Damage: 16
-            range: 5.0,                            // Range: 5 grid units
-            min_range: 2.0,                        // MinRange: 2 (grid units)
+            target_domain: TargetDomain::Ground,
+            target_type: TargetType::SingleTarget,
+            damage: 16.0,
+            range: 5.0,
+            min_range: 2.0,
             // No projectile: visually still an instant gunshot (`systems/combat.md > AttackType`).
             projectile_speed: None,
-            aim_ticks: 4, // AimDuration: 4 frames
-            // FiringDuration: 4 frames, long enough for a walking infantry unit to step off the spot.
+            aim_ticks: 4,
             firing_ticks: 4,
-            // CooldownDuration: 6 frames, so that the rate of fire is the same as with a shorter FiringDuration
-            // (designer placeholder).
             cooldown_ticks: 6,
-            reload_ticks: 8, // ReloadDuration: 8 frames
+            reload_ticks: 8,
             surge: None,
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the

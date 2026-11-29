@@ -9,25 +9,20 @@ use crate::sides::SideLetter;
 pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::BioPortal,
     name: "Bio Portal",
-    faction: Some(Faction::Colonists),          // Faction - Colonists
-    category: Category::Structure,              // Entity Type - Structure Type
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size - 3x3 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 3.0,                           // SightRange - 3 grid units
-    max_hp: Some(250.0),                        // MaxHP - 250
-    max_shields: Some(15.0),                    // MaxShields - 15
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 9.0,  // FullArmor - 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    faction: Some(Faction::Colonists),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 3.0,
+    max_hp: Some(250.0),
+    max_shields: Some(15.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        // SymmetryType - AABB: A on top and on the right, B at the bottom and on the left, unturned, so the two A sides
-        // are adjacent.
         symmetry: SymmetryType::AABB,
-        build_radius_extension: 0, // none (see `defs/colonists.rs`)
+        build_radius_extension: 0,
         power: 0,
         production: Some(ProductionDef {
             // `> Exit Behavior`: the two open sides are its A sides, and units leave in any direction through them (the
@@ -70,7 +65,6 @@ mod tests {
             true,
         );
         assert!(structure.warp_in.is_empty());
-        // Produces: the Sabre Legionnaire's cost and time (the Lancer's and the psionic unit's are not set yet).
         let production = structure.production.unwrap();
         assert_eq!(
             (production.exits, production.recipes),

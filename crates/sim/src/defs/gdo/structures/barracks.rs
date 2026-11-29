@@ -10,27 +10,22 @@ use crate::sides::SideLetter;
 pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     kind: ObjectKind::Barracks,
     name: "Barracks",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true,    // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,  // Destructible - true
-    groupable: true,     // Groupable - true
-    sight_range: 4.0,    // SightRange - 4 grid units
-    max_hp: Some(300.0), // MaxHP - 300
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 6.0,  // FullArmor - 6
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 6.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
-        build_radius_extension: 2, // BuildRadiusExtension - 2 grid units
-        power: -30,                // Power - -30
+        build_radius_extension: 2,
+        power: -30,
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B),
-            // Produces: the Peacekeeper, the Rocketman, the Drone Operator (its def module's recipe, with its Supply)
-            // and the Field Engineer, in the design's order.
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Peacekeeper,
@@ -40,18 +35,15 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 Recipe {
-                    // The Rocketman: its Unit Prerequisite is an Arsenal.
                     kind: ObjectKind::Rocketman,
                     cost: 100,
                     frames: 160,
                     requires: &[ObjectKind::Arsenal],
                     supplies: 0,
                 },
-                // The Drone Operator: its Unit Prerequisite is a Career Campus, and it costs 1 Supply.
                 drone_operator::RECIPE,
                 Recipe {
-                    // The Field Engineer: its Unit Prerequisite is a Career Campus, and its Supply
-                    // (`factions/gdo/units/field_engineer.md > Placeholder stats`).
+                    // `factions/gdo/units/field_engineer.md > Placeholder stats`
                     kind: ObjectKind::FieldEngineer,
                     cost: 75,
                     frames: 160,

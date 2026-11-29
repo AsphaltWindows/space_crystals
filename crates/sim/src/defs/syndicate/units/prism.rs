@@ -16,21 +16,18 @@ use crate::player::Faction;
 pub(crate) const PRISM: ObjectDef = ObjectDef {
     kind: ObjectKind::Prism,
     name: "Prism",
-    faction: Some(Faction::Syndicate),                     // Faction - TheSyndicate
-    category: Category::Unit,                              // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 }, // Silhouette 40x40 space units
-    selectable: true,                                      // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: true, as for every unit whose commands are used all together, not one unit at a time
     // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(100.0), // MaxHP 100
-    armor: Armor {
-        point: 0.0, // PointArmor 0
-        full: 0.0,  // FullArmor 0
-    },
+    sight_range: 6.0,
+    max_hp: Some(100.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         // UnitBase - HoverCraft (Air domain; `factions/syndicate/structures/aerospace_assembly.md`)
@@ -42,10 +39,10 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
             drag_ratio: 0.1,
             turn_rate: 4.0 * PI / 180.0,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
-        turret: None,                       // Not listed
+        rugged_terrain_defense_bonus: None,
+        turret: None,
         attack: None,
-        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
+        tunnel_space_cost: Some(2),
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the
         // Prism's isn't given: **Placeholder**, its Silhouette's side and 8 su, as each radius the design gives is (the
         // Sparrow's and the Dragonfly's 48 for 40, the Specter's 64 for 56).
@@ -54,8 +51,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         // (`Mover::rise`), its transform the unfold after it (`Mover::unfold`).
         air_door_ticks: 32,
         unfold_ticks: 32,
-        satellite: true, // `factions/syndicate/units/prism.md > Manned - no (no Null Chamber buff)`
-        one_way: true,   // `factions/syndicate/units/prism.md > One way only`
+        satellite: true,
+        one_way: true,
         thrust: Some(PRISM_THRUST),
         relay: Some(PRISM_RELAY),
         ..UnitDef::NONE

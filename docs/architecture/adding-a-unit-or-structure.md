@@ -9,7 +9,7 @@ One kind: its own files, and one line in each registry.
 1. **Its def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of
    the object (`factions/<faction>/{units,structures}/<object>.md`; an economy building's is
    `factions/<faction>/economy.md`, and `defs/map/` holds the map's objects). Its doc comment cites that file. It
-   holds the kind's `ObjectDef`, with every number the design gives the object, each cited, and the object's tests;
+   holds the kind's `ObjectDef`, with every number the design gives the object, restated by no comment (the module doc cites the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the object's tests;
    the literal ends with `..ObjectDef::NONE` (its `UnitDef` or `StructureDef` with theirs: *Object model*).
    What the type does differently goes in a field of its def, which the logic reads, rather than in a `match` on its
    kind. Then its line in the sim's kind registry (`kind_registry!` in `defs.rs`), **at the end**: that one line makes

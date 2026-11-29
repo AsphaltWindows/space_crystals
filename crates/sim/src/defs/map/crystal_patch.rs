@@ -12,14 +12,14 @@ pub(crate) const CRYSTAL_PATCH: ObjectDef = ObjectDef {
     name: "Space Crystals",
     faction: None,
     category: Category::Resource,
-    footprint: Footprint::Tiles { w: 1, h: 1 }, // Size - 1x1
+    footprint: Footprint::Tiles { w: 1, h: 1 },
     selectable: true,
     destructible: false,
     groupable: false,
     sight_range: 0.0,
     max_hp: None,
     armor: Armor::NONE,
-    needs_flat_ground: true, // `core/map.md > Elevation > Map resources only on flat terrain`
+    needs_flat_ground: true,
     default_settings: Some(SpawnSettings::CrystalPatch {
         starting_amount: DEFAULT_STARTING_AMOUNT,
     }),

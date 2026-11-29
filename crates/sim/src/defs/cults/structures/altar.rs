@@ -14,22 +14,18 @@ use crate::sides::SideLetter;
 pub(crate) const ALTAR: ObjectDef = ObjectDef {
     kind: ObjectKind::Altar,
     name: "Altar",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true,   // `core/entities.md > Object Type > Selectable - true`
-    destructible: true, // Destructible - true
+    selectable: true,
+    destructible: true,
     // Not groupable: Cults production buildings aren't.
     groupable: false,
-    sight_range: 4.0,    // SightRange - 4 grid units (placeholder)
-    max_hp: Some(300.0), // MaxHP - 300 (placeholder)
-    armor: Armor {
-        point: 1.0, // PointArmor - 1 (placeholder)
-        full: 6.0,  // FullArmor - 6 (placeholder)
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 6.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        // SymmetryType - ABAC (placeholder): A on top and bottom, B on the right, C on the left, its short sides.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
@@ -62,7 +58,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         site: Some(ALTAR_SITE),
-        requires: &[ObjectKind::Storage], // TechPrerequisite - player owns at least one Storage
+        requires: &[ObjectKind::Storage],
         // `> Altar > EntranceSide / ExitSide - B / C`, `> Altar > InternalUnitCapacity`, `> Altar > Entry`.
         holds: Some(HoldsDef {
             entrance: SideLetter::B,
@@ -86,7 +82,7 @@ pub(crate) const ALTAR_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(150),
     frames: 480,
-    start_hp: 0.1, // `> Altar > ConstructionHP Rule - applies`
+    start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };
 

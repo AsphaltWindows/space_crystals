@@ -10,24 +10,21 @@ use crate::player::Faction;
 pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     kind: ObjectKind::Prospector,
     name: "Prospector",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
     // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 2.0,  // FullArmor 2
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 2.0, full: 2.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle
+        base: UnitBase::TrackedVehicle,
         // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
@@ -37,7 +34,7 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
             reverse_max_speed: 2.0,
         },
         attack: None,
-        unit_control_cost: Some(2), // UnitControlCost 2
+        unit_control_cost: Some(2),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

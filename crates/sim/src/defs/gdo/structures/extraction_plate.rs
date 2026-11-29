@@ -9,23 +9,20 @@ use crate::player::Faction;
 pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
     kind: ObjectKind::ExtractionPlate,
     name: "Extraction Plate",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 1, h: 1 }, // Size - 1x1 grid unit
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 0.0,                           // SightRange - 0
-    max_hp: Some(85.0),                         // MaxHP - 85
-    armor: Armor {
-        point: 2.0, // PointArmor - 2
-        full: 2.0,  // FullArmor - 2
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    footprint: Footprint::Tiles { w: 1, h: 1 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 0.0,
+    max_hp: Some(85.0),
+    armor: Armor { point: 2.0, full: 2.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 0,    // BuildRadiusExtension - 0
-        power: -3,                    // Power - -3
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 0,
+        power: -3,
         mining: Some(MiningDef {
             load: 10,
             residual: 1,
@@ -33,7 +30,7 @@ pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
         }),
         // Placed exactly over the patch (`placement::onto`).
         onto: Some(ObjectKind::CrystalPatch),
-        requires: &[], // No TechPrerequisite: none declared
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE

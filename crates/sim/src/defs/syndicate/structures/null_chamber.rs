@@ -11,26 +11,25 @@ use crate::player::Faction;
 pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
     kind: ObjectKind::NullChamber,
     name: "Null Chamber",
-    faction: Some(Faction::Syndicate),          // `factions/syndicate/`
-    category: Category::Structure,              // Entity Type - Structure Type (Underground)
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
     // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
-    max_hp: Some(400.0), // MaxHP 400
+    max_hp: Some(400.0),
     armor: Armor { point: 6.0, full: 24.0 },
-    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        underground: true, // Entity Type - Structure Type (Underground)
+        underground: true,
         expansion: Some(NULL_CHAMBER_EXPANSION),
         requires: &[ObjectKind::Hideout],
         chamber: Some(NULL_CHAMBER_SERVICE),
@@ -41,9 +40,9 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
 
 /// The Null Chamber's construction by a Tunnel (`StructureDef::expansion`): a Tier 2 Tunnel's.
 pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
-    tier: 2,     // Tier Requirement - 2
-    cost: 200,   // Cost 200 Space Crystals
-    frames: 480, // Build Time 480 frames (30 seconds)
+    tier: 2,
+    cost: 200,
+    frames: 480,
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
     // expansion.
     start_hp: 0.1,
@@ -54,9 +53,9 @@ pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
 const NULL_CHAMBER_SERVICE: ChamberDef = ChamberDef {
     slots: 4,
     turn: 2.0,
-    duration: 20.0, // duration 20 s
-    sight: 2.0,     // +2 grid units SightRange
-    reduction: 0.2, // 20% damage-taken reduction
+    duration: 20.0,
+    sight: 2.0,
+    reduction: 0.2,
 };
 
 #[cfg(test)]

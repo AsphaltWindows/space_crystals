@@ -12,25 +12,21 @@ use crate::player::Faction;
 pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     kind: ObjectKind::Shadebringer,
     name: "Shadebringer",
-    faction: Some(Faction::Syndicate), // Faction - TheSyndicate
-    category: Category::Unit,          // Entity Type - Unit
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
     // Silhouette 56x40 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable - true (assumed)
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(160.0), // MaxHP 160
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 2.0,  // FullArmor 2
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(160.0),
+    armor: Armor { point: 2.0, full: 2.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -39,10 +35,10 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
+        rugged_terrain_defense_bonus: None,
         turret: None,
-        attack: None,               // AttackAttributes - none
-        tunnel_space_cost: Some(2), // TunnelSpaceCost 2
+        attack: None,
+        tunnel_space_cost: Some(2),
         // Sludge and Cover each have their own, separate charge: Sludge's.
         tanks: &[SLUDGE_TANK],
         ..UnitDef::NONE

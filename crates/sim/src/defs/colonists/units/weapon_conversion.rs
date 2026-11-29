@@ -8,7 +8,7 @@ use crate::defs::units::ConversionDef;
 /// The Legionnaire's conversion, on both of its forms.
 pub(crate) const LEGIONNAIRE_CONVERSION: ConversionDef = ConversionDef {
     forms: [ObjectKind::SabreLegionnaire, ObjectKind::RifleLegionnaire],
-    ticks: 4, // `> Convert Command`
+    ticks: 4, // `factions/colonists/units/weapon_conversion.md > Convert Command`
 };
 
 /// The Legionnaire's conversion time, ticks, as its def gives it (`ConversionDef::ticks`): its name for the tests that

@@ -10,23 +10,20 @@ use crate::player::Faction;
 pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
     kind: ObjectKind::CareerCampus,
     name: "Career Campus",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(300.0), // MaxHP 300
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 4.0,  // FullArmor 4
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 4.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType AAAA
-        build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
-        power: -20,                   // Power −20
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 2,
+        power: -20,
         // TechPrerequisite - the player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
         // Constructs`), wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],

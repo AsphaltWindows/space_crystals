@@ -18,24 +18,21 @@ use crate::units::SU_PER_GU;
 pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     kind: ObjectKind::HandOfHeaven,
     name: "Hand of Heaven",
-    faction: Some(Faction::Cults), // Faction - TheCults
-    category: Category::Unit,      // Entity Type - Unit
+    faction: Some(Faction::Cults),
+    category: Category::Unit,
     // Silhouette 64x40 space units (length x width): its length along its facing (`systems/units.md > Silhouette
     // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 40.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true, // Groupable true
+    groupable: true,
     sight_range: 7.0,
-    max_hp: Some(200.0), // MaxHP 200
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 2.0,  // FullArmor 2
-    },
+    max_hp: Some(200.0),
+    armor: Armor { point: 2.0, full: 2.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::TrackedVehicle, // UnitBase - TrackedVehicle (turns in place)
+        base: UnitBase::TrackedVehicle,
         // SpeedTurnRadiusMovement: it spins about 19° a frame when stopped, and can't turn at full speed.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 30.0,
@@ -44,7 +41,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             max_speed: 5.0,
             reverse_max_speed: 2.5,
         },
-        rugged_terrain_defense_bonus: None, // only LightInfantry has it
+        rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: 4.0 * PI / 180.0,
@@ -52,20 +49,19 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground, // TargetDomain: **Ground** only (user, 2026-11-27)
-            // TargetType: area damage (AoE), with an AoERadius of 96 su (1.5 GU).
+            target_domain: TargetDomain::Ground,
             target_type: TargetType::AoE {
                 radius: 96.0 / SU_PER_GU,
                 // Its TargetDomain's, Ground (`systems/combat.md > AoEDamage`): the Rocketman's rule is its own.
                 blast: BlastDomain::Attack,
             },
             damage: 600.0,
-            range: 14.0,    // Range **14 grid units**
-            min_range: 4.0, // MinRange **4 grid units**
+            range: 14.0,
+            min_range: 4.0,
             projectile_speed: Some(8.0),
-            aim_ticks: 48,     // AimDuration **48** frames (3 s)
-            firing_ticks: 2,   // FiringDuration 2
-            cooldown_ticks: 4, // CooldownDuration **4**
+            aim_ticks: 48,
+            firing_ticks: 2,
+            cooldown_ticks: 4,
             reload_ticks: 96,
             surge: None,
         }),

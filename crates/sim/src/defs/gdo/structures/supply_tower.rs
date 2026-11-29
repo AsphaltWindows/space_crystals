@@ -10,23 +10,20 @@ use crate::player::Faction;
 pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
     kind: ObjectKind::SupplyTower,
     name: "Supply Tower",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size - 3x3 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 4.0,                           // SightRange - 4 grid units
-    max_hp: Some(400.0),                        // MaxHP - 400
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 9.0,  // FullArmor - 9
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(400.0),
+    armor: Armor { point: 1.0, full: 9.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 1,    // BuildRadiusExtension - 1 grid unit
-        power: -15,                   // Power - -15
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 1,
+        power: -15,
         // Counted by `crate::tech`, wherever the Radar Station is constructed.
         requires: &[ObjectKind::RadarStation],
         // `> Produces`: the Supply Chopper. **Placeholder (not in the design: where a new chopper appears)**: in the

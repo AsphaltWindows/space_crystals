@@ -9,18 +9,18 @@ use crate::player::Faction;
 pub(crate) const STORAGE: ObjectDef = ObjectDef {
     kind: ObjectKind::Storage,
     name: "Storage",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true,    // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,  // Destructible - true
-    groupable: true,     // Groupable - true
-    sight_range: 3.0,    // SightRange - 3 grid units
-    max_hp: Some(250.0), // MaxHP - 250
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 3.0,
+    max_hp: Some(250.0),
     // PointArmor 1, FullArmor 6: the building armour rule's 1 / 6 for a 3x2 at n = 1 (`core/entities.md > Structure
     // Type > Building armor rule`).
     armor: Armor { point: 1.0, full: 6.0 },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAB,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
@@ -30,7 +30,7 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
         // DropOffReach is measured to the Storage's edge.
         drop_off: Some(DropOff::Anywhere),
         site: Some(STORAGE_SITE),
-        requires: &[], // TechPrerequisite - None
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -43,7 +43,7 @@ pub(crate) const STORAGE_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(100),
     frames: 320,
-    start_hp: 0.1, // `> Storage > ConstructionHP Rule - applies`
+    start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };
 

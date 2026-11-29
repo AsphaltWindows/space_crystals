@@ -77,19 +77,16 @@ pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
 pub(crate) const TUNNEL: ObjectDef = ObjectDef {
     kind: ObjectKind::Tunnel,
     name: "Tunnel",
-    faction: Some(Faction::Syndicate),          // `factions/syndicate/`
-    category: Category::Structure,              // Entity Type - Structure Type
-    footprint: Footprint::Tiles { w: 4, h: 4 }, // Size - 4x4
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: false,                           // Groupable - false
-    sight_range: 5.0,                           // SightRange - 5
-    // Tiers: HP 600 at Tier 1, the tier a Tunnel starts at; `Object::max_hp` reads its tier's (`crate::tunnel`).
+    faction: Some(Faction::Syndicate),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 4, h: 4 },
+    selectable: true,
+    destructible: true,
+    groupable: false,
+    sight_range: 5.0,
+    // `Object::max_hp` reads the tier's HP (`crate::tunnel`).
     max_hp: Some(600.0),
-    armor: Armor {
-        point: 1.0, // Tiers: PointArmor 1 (every tier)
-        full: 16.0, // Tiers: FullArmor 16 (every tier)
-    },
+    armor: Armor { point: 1.0, full: 16.0 },
     // A surface structure (`core/map.md > Elevation > Structures only on flat terrain`): only the expansions may stand
     // on slopes.
     needs_flat_ground: true,
@@ -108,7 +105,7 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
         }),
         tunnel: Some(TUNNEL_DEF),
         site: Some(TUNNEL_SITE),
-        requires: &[], // TechPrerequisite - None
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE

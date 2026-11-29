@@ -16,25 +16,21 @@ use crate::player::Faction;
 pub(crate) const TWISTER: ObjectDef = ObjectDef {
     kind: ObjectKind::Twister,
     name: "Twister",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
     // Silhouette 52x36 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 52.0, h: 36.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(140.0), // MaxHP 140
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 2.0,  // FullArmor 2
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(140.0),
+    armor: Armor { point: 2.0, full: 2.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // FixedTurnRadiusMovement: forward and reverse speeds and accelerations.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(1.0),
@@ -43,7 +39,6 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             reverse_max_speed: 3.0,
             deceleration: Some(1.0),
         },
-        // TurnAngle: a full rotation.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 12.0 * PI / 180.0,
@@ -59,14 +54,14 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             damage: 4.0,
             range: 6.0,
             min_range: 0.0,
-            projectile_speed: None, // FullyConnected: no projectile
+            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
             surge: None,
         }),
-        unit_control_cost: Some(2), // UnitControlCost 2
+        unit_control_cost: Some(2),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

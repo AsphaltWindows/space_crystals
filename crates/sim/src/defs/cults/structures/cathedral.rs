@@ -13,21 +13,18 @@ use crate::sides::SideLetter;
 pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     kind: ObjectKind::Cathedral,
     name: "Cathedral",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not groupable: Cults production buildings aren't.
     groupable: false,
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(400.0), // MaxHP 400
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 6.0,  // FullArmor 6
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(400.0),
+    armor: Armor { point: 1.0, full: 6.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
@@ -52,7 +49,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         site: Some(CATHEDRAL_SITE),
-        requires: &[ObjectKind::Temple], // TechPrerequisite - player owns at least one Temple
+        requires: &[ObjectKind::Temple],
         // EntranceSide B, ExitSide C, like the Armory; InternalRecruitCapacity counts reserved Recruits, so it bounds
         // the orders queued: the pool buildings' rule; and `systems/controls/commands.md > Enter`: Recruits only, to
         // be trained.

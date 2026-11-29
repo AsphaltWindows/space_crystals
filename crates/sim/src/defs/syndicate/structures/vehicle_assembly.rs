@@ -12,19 +12,18 @@ use crate::player::Faction;
 pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::VehicleAssembly,
     name: "Vehicle Assembly",
-    faction: Some(Faction::Syndicate),          // `factions/syndicate/`
-    category: Category::Structure,              // Entity Type - Structure Type (Underground)
-    footprint: Footprint::Tiles { w: 3, h: 3 }, // Size 3x3
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Syndicate),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 3, h: 3 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not listed: every expansion's, `factions/syndicate/tunnel_menus.md > Expansions under construction`: no sight
     // (underground), Groupable.
     groupable: true,
     sight_range: 0.0,
-    max_hp: Some(600.0), // MaxHP 600
+    max_hp: Some(600.0),
     armor: Armor { point: 6.0, full: 54.0 },
-    // `core/map.md > Elevation`.
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -46,7 +45,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
             augment: &[],
             default_rally: None,
         }),
-        underground: true, // Entity Type - Structure Type (Underground)
+        underground: true,
         expansion: Some(VEHICLE_ASSEMBLY_EXPANSION),
         requires: &[ObjectKind::ChemicalPlant],
         ..StructureDef::NONE
@@ -56,9 +55,9 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
 
 /// The Vehicle Assembly's construction by a Tunnel (`StructureDef::expansion`): a Tier 2 Tunnel's.
 pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
-    tier: 2,     // Tier Requirement - 2
-    cost: 250,   // Cost 250 Space Crystals
-    frames: 480, // Build Time 480 frames (30 seconds)
+    tier: 2,
+    cost: 250,
+    frames: 480,
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
     // expansion.
     start_hp: 0.1,

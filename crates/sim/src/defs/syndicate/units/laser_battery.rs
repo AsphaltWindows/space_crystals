@@ -23,7 +23,6 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserBatteryDeployed,
     name: "Laser Battery (Deployed)",
     unit: Some(UnitDef {
-        // Deployed: cannot move: the mobile type's handling at a MaxSpeed of 0.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 33.0,
             acceleration: Some(0.4),
@@ -31,12 +30,10 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
             max_speed: 0.0,
             reverse_max_speed: 0.0,
         },
-        // Turret: deployed 360°.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
             turn_rate: 6.0 * PI / 180.0,
         }),
-        // TargetDomain: Ground (mobile); Air (deployed, below).
         attack: Some(AttackAttrs {
             target_domain: TargetDomain::Air,
             ..LASER
@@ -76,15 +73,13 @@ const BATTERY: EnergyDef = EnergyDef {
 
 /// `factions/syndicate/units/laser_battery.md`: its laser, mobile, at the ground.
 pub(crate) const LASER: AttackAttrs = AttackAttrs {
-    // AttackType: FullyConnected (cannot miss); its Range of 8 grid units makes it the Ranged subtype
-    // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
     attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-    target_domain: TargetDomain::Ground,   // TargetDomain: Ground (mobile)
-    target_type: TargetType::SingleTarget, // TargetType: SingleTarget (assumed)
+    target_domain: TargetDomain::Ground,
+    target_type: TargetType::SingleTarget,
     damage: SURGE_DAMAGE,
-    range: 8.0,             // Range **8 grid units**
-    min_range: 0.0,         // Not listed: none
-    projectile_speed: None, // FullyConnected: no projectile
+    range: 8.0,
+    min_range: 0.0,
+    projectile_speed: None,
     // The attack cycle is the surge interval, with a designer placeholder phase split (`> Attack: constant beam with
     // surges`). The armed Prism's attack takes the same four (`super::prism`).
     aim_ticks: 2,
@@ -98,21 +93,18 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
 const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserBattery,
     name: "Laser Battery",
-    faction: Some(Faction::Syndicate), // Faction - TheSyndicate
-    category: Category::Unit,          // Entity Type - Unit
+    faction: Some(Faction::Syndicate),
+    category: Category::Unit,
     // Silhouette 64x44 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 64.0, h: 44.0 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable - true (assumed)
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(220.0), // MaxHP 220
-    armor: Armor {
-        point: 3.0, // PointArmor 3
-        full: 3.0,  // FullArmor 3
-    },
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(220.0),
+    armor: Armor { point: 3.0, full: 3.0 },
     needs_flat_ground: false,
     energy: Some(BATTERY),
     unit: Some(LASER_BATTERY_UNIT),
@@ -130,17 +122,17 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
         max_speed: 4.5,
         reverse_max_speed: 2.25,
     },
-    rugged_terrain_defense_bonus: None, // only LightInfantry has it
+    rugged_terrain_defense_bonus: None,
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
         turn_rate: 6.0 * PI / 180.0,
     }),
     attack: Some(LASER),
-    tunnel_space_cost: Some(3), // TunnelSpaceCost 3
-    deploy: None,               // Deploy is the vehicle deploy model's (`vehicle_deploy`), not the Drone's (`deploy`)
+    tunnel_space_cost: Some(3),
+    deploy: None,
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::LaserBatteryDeployed,
-        frames: 48, // `> Placeholder stats`
+        frames: 48,
     }),
     ..UnitDef::NONE
 };

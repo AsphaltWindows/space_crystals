@@ -15,19 +15,16 @@ use crate::units::SU_PER_GU;
 pub(crate) const HORNET: ObjectDef = ObjectDef {
     kind: ObjectKind::Hornet,
     name: "Hornet",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 48.0, h: 48.0 }, // Silhouette 48x48 space units
-    selectable: true,            // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 48.0, h: 48.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 7.0,    // SightRange 7 grid units
-    max_hp: Some(120.0), // MaxHP 120
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(120.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,
@@ -41,7 +38,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         turret: None,
         attack: Some(AttackAttrs {
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground, // "TargetDomain: Ground"
+            target_domain: TargetDomain::Ground,
             // As the Rocketman's (`systems/combat.md > AoEDamage`). With nothing in the circle it bursts harmlessly, in
             // its TargetDomain's blast (`BlastDomain::Attack`), always the ground's.
             target_type: TargetType::AoE {
@@ -60,11 +57,10 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             reload_ticks: 22,
             surge: None,
         }),
-        unit_control_cost: Some(2), // UnitControlCost 2
+        unit_control_cost: Some(2),
         // **Placeholder (Q0181)**: SeparationRadius 56 su, its Silhouette's side and 8 su, as the Sparrow's and the
         // Dragonfly's 48 on their 40 (`systems/units.md > Air Collision`).
         separation_radius: Some(56.0),
-        // Ammo: it must reload at its assigned Airfield (`> AttackAttributes`).
         ammo: Some(AmmoDef {
             max: 5,
             rearm_ticks_per_ammo: 32,

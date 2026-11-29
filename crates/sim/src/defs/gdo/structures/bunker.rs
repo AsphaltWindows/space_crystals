@@ -9,25 +9,22 @@ use crate::player::Faction;
 pub(crate) const BUNKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Bunker,
     name: "Bunker",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
+    faction: Some(Faction::Gdo),
     category: Category::Structure,
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size 2x2
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 6.0,    // SightRange 6 grid units
-    max_hp: Some(500.0), // MaxHP 500
-    armor: Armor {
-        point: 2.0, // PointArmor 2
-        full: 8.0,  // FullArmor 8
-    },
+    groupable: true,
+    sight_range: 6.0,
+    max_hp: Some(500.0),
+    armor: Armor { point: 2.0, full: 8.0 },
     // Any Buildable terrain: a building's, on flat ground (`core/map.md > Elevation > Structures only on flat
     // terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAB,
         build_radius_extension: 0,
-        power: 0, // Power 0
+        power: 0,
         requires: &[],
         ..StructureDef::NONE
     }),

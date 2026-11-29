@@ -1,9 +1,8 @@
 //! The copy rule (`ARCHITECTURE.md > The design is the spec`, its Comments bullets): a comment or a doc copies no
 //! design text, with quote marks or without.
 //!
-//! - **What is read**: the blocks the history rule reads ([`super::history::blocks`]), their code spans included, a
-//!   comment after code on its own ([`super::history::Block::part_of`]: a stat's value on each field is no copy), and
-//!   the design (`artifacts/designer/design/**/*.md`), as lowercase words: runs of ASCII letters and digits, with an
+//! - **What is read**: the blocks the history rule reads ([`super::history::blocks`]), their code spans included, comments
+//!   after code on consecutive lines read as one text, and the design (`artifacts/designer/design/**/*.md`), as lowercase words: runs of ASCII letters and digits, with an
 //!   apostrophe and the letters after it (`unit's`).
 //! - **A copied run**: [`RUN`] words or more in a row that the design holds in the same order.
 //! - **A copied quote**: a passage of [`QUOTE_WORDS`] words or more in double quotes inside a code span, which the
@@ -11,6 +10,9 @@
 //! - **Not a copy**: a citation (a code span that holds a `.md` path, or a path and its ``> Section`` up to the next
 //!   punctuation or line), blanked before matching; and words that a string literal of the code holds in the same order
 //!   (text the game shows, which the design gives too).
+//!
+//! - **A definition's comments**: in a file that holds a kind's `ObjectDef` literal, a comment after code is a
+//!   citation of another design file or a `Placeholder (...)` mark, nothing else ([`stat_comments_in`]).
 //!
 //! The design's word runs are kept as a set of hashes, so that the check reads each word once.
 
@@ -202,19 +204,15 @@ fn copies_in(text: &str, rust: bool, design: &Design, literals: &str) -> Vec<(us
     for block in blocks(text, rust) {
         let read = words(&without_citations(&block));
         let ids = Design::keys_of(&read);
-        let parts: Vec<usize> = read.iter().map(|&(at, _)| block.part_of(at)).collect();
         let mut copied = vec![false; read.len()];
         for (k, window) in ids.windows(RUN).enumerate() {
-            if parts[k] == parts[k + RUN - 1] && design.holds(window) {
+            if design.holds(window) {
                 copied[k..k + RUN].fill(true);
             }
         }
         let mut k = 0;
         while k < read.len() {
-            let end = k
-                + (k..read.len())
-                    .take_while(|&j| copied[j] && parts[j] == parts[k])
-                    .count();
+            let end = k + (k..read.len()).take_while(|&j| copied[j]).count();
             if end > k {
                 let run: Vec<String> = read[k..end].iter().map(|(_, word)| word.clone()).collect();
                 if !is_literal(&run) {
@@ -244,6 +242,78 @@ fn copies_in(text: &str, rust: bool, design: &Design, literals: &str) -> Vec<(us
     found
 }
 
+/// Whether `text`, a comment after code, is only a citation (code spans that hold a `.md` path) or begins a
+/// `Placeholder (` mark.
+fn is_citation_or_placeholder(text: &str) -> bool {
+    if text.starts_with("Placeholder (") {
+        return true;
+    }
+    let mut bytes = text.as_bytes().to_vec();
+    for (open, close) in code_spans(&bytes.clone()) {
+        if bytes[open..close].windows(3).any(|w| w == b".md") {
+            bytes[open..close].fill(b' ');
+        }
+    }
+    bytes.iter().all(|c| !c.is_ascii_alphanumeric())
+}
+
+/// Each comment after code in a Rust file that holds a kind's `ObjectDef` literal (`..ObjectDef::NONE`) and is neither
+/// a citation nor a placeholder mark, as its line and the way to put it right.
+fn stat_comments_in(text: &str) -> Vec<(usize, String)> {
+    if !text.contains("..ObjectDef::NONE") {
+        return Vec::new();
+    }
+    let mut found = Vec::new();
+    for block in blocks(text, true) {
+        for (line, comment) in block.trailing_texts() {
+            if !is_citation_or_placeholder(&comment) {
+                found.push((
+                    line,
+                    format!(
+                        "a comment after code that is no citation or `Placeholder (...)` mark: `{comment}`: delete it \
+                         (the module doc cites the design file; a field's unit or design name goes on the field's doc \
+                         in its type)"
+                    ),
+                ));
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn definitions_comment_only_citations_and_placeholders() {
+    let mut found = Vec::new();
+    for (file, text, rust) in &ruled_files(&root()) {
+        if *rust {
+            for (line, what) in stat_comments_in(text) {
+                found.push(format!("{}:{line}: {what}", file.display()));
+            }
+        }
+    }
+    assert!(
+        found.is_empty(),
+        "{} stat comments in definitions:\n{}",
+        found.len(),
+        found.join("\n")
+    );
+}
+
+/// A stat comment after a field fails; a citation and a placeholder mark pass; a file with no kind's literal is not
+/// read.
+#[test]
+fn a_planted_stat_comment_in_a_definition_is_named() {
+    let planted = "let d = ObjectDef { max_hp: Some(400.0), // MaxHP 400\n    ..ObjectDef::NONE\n};\n\
+                   let e = Cost { n: 2 }; // `core/entities.md > Object Type`\n\
+                   let g = 1;\n\
+                   let f = Cost { n: 3 }; // Placeholder (not in the design: a test)\n";
+    let named = stat_comments_in(planted);
+    assert_eq!(named.len(), 1, "{named:?}");
+    assert_eq!(named[0].0, 1);
+    assert!(named[0].1.contains("`MaxHP 400`"), "{}", named[0].1);
+    assert!(stat_comments_in("let d = 1; // MaxHP 400\n").is_empty());
+}
+
 #[test]
 fn comments_copy_no_design() {
     let root = root();
@@ -270,9 +340,9 @@ fn comments_copy_no_design() {
     );
 }
 
-/// The rule on texts of its own: a run across a line break is named with its first line; a citation, a game's text, a
-/// run of 9 words and one across two comments after code pass; a design quote in a code span is named, a game's text
-/// in one passes.
+/// The rule on texts of its own: a run across a line break is named with its first line, and so is one across two
+/// comments after code on consecutive lines; a citation, a game's text and a run of 9 words pass; a design quote in a
+/// code span is named, a game's text in one passes.
 #[test]
 fn a_planted_copy_is_named_with_its_line() {
     let design = Design::of_texts([
@@ -303,6 +373,8 @@ fn c() { label("Click Build Barracks Now"); }
         found(planted, true),
         [
             "1: a copied run of 16 words: `each unit gains one rank for every three enemy units it destroys in a \
+             single battle`",
+            "9: a copied run of 16 words: `each unit gains one rank for every three enemy units it destroys in a \
              single battle`",
             "11: a design quote in a code span: `\"up to rank five\"`",
         ]

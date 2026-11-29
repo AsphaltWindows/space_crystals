@@ -9,23 +9,20 @@ use crate::sides::SideLetter;
 pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::RoboPortal,
     name: "Robo Portal",
-    faction: Some(Faction::Colonists),          // Faction - Colonists
-    category: Category::Structure,              // Entity Type - Structure Type
-    footprint: Footprint::Tiles { w: 4, h: 4 }, // Size - 4x4 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
-    groupable: true,                            // Groupable - true
-    sight_range: 4.0,                           // SightRange - 4 grid units
-    max_hp: Some(600.0),                        // MaxHP - 600
-    max_shields: Some(20.0),                    // MaxShields - 20
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 16.0, // FullArmor - 16
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    faction: Some(Faction::Colonists),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 4, h: 4 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 4.0,
+    max_hp: Some(600.0),
+    max_shields: Some(20.0),
+    armor: Armor { point: 1.0, full: 16.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 0,    // none (see `defs/colonists.rs`)
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 0,
         power: 0,
         production: Some(ProductionDef {
             // The energy doorway at the centre (`factions/colonists/structures/README.md > Portals > Portal Exits
@@ -69,7 +66,6 @@ mod tests {
             true,
         );
         assert!(structure.warp_in.is_empty());
-        // Produces: the Drone's cost and time (the Scout's are not set yet).
         let production = structure.production.unwrap();
         assert_eq!(
             (production.exits, production.recipes),

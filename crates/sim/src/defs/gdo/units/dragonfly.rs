@@ -15,19 +15,16 @@ use crate::player::Faction;
 pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     kind: ObjectKind::Dragonfly,
     name: "Dragonfly",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 }, // Silhouette 40x40 space units
-    selectable: true,            // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 40.0, h: 40.0 },
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
-    sight_range: 8.0,    // SightRange 8 grid units
-    max_hp: Some(100.0), // MaxHP 100
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 1.0,  // FullArmor 1
-    },
+    groupable: true,
+    sight_range: 8.0,
+    max_hp: Some(100.0),
+    armor: Armor { point: 1.0, full: 1.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
@@ -40,9 +37,8 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
         },
         turret: None,
         attack: Some(AttackAttrs {
-            // HeadDisjointed: a homing air-to-air missile.
             attack_type: AttackType::HeadDisjointed,
-            target_domain: TargetDomain::Air, // "TargetDomain: Air"
+            target_domain: TargetDomain::Air,
             // SingleTarget, confirmed from the docs (homing missiles and a FullyConnected gun): its Damage a missile's.
             target_type: TargetType::SingleTarget,
             // A short Aim keeps it smooth (the Aim value is a designer placeholder); no MinRange given.
@@ -56,10 +52,9 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             reload_ticks: 0,
             surge: None,
         }),
-        unit_control_cost: Some(2), // UnitControlCost 2
+        unit_control_cost: Some(2),
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette.
         separation_radius: Some(48.0),
-        // Ammo: it must reload at its assigned Airfield (`> AttackAttributes`).
         ammo: Some(AmmoDef {
             max: 1,
             rearm_ticks_per_ammo: 64,

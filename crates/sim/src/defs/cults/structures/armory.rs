@@ -13,19 +13,16 @@ use crate::sides::SideLetter;
 pub(crate) const ARMORY: ObjectDef = ObjectDef {
     kind: ObjectKind::Armory,
     name: "Armory",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 2 },
-    selectable: true,   // `core/entities.md > Object Type > Selectable - true`
-    destructible: true, // Destructible - true
+    selectable: true,
+    destructible: true,
     groupable: false,
-    sight_range: 4.0,    // SightRange - 4 grid units
-    max_hp: Some(300.0), // MaxHP - 300
-    armor: Armor {
-        point: 1.0, // PointArmor - 1
-        full: 6.0,  // FullArmor - 6
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(300.0),
+    armor: Armor { point: 1.0, full: 6.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
@@ -36,7 +33,6 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
             exits: ExitRule::Side(SideLetter::C),
             // In the KindMenus' order (`> ObjectInterfaceState[Armory]`).
             recipes: &[
-                // The Militant: its SpaceCrystalsCost and TrainingTime.
                 Recipe {
                     kind: ObjectKind::Militant,
                     cost: 20,
@@ -44,8 +40,6 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                 },
-                // The Gunner: its TechPrerequisite is a Gunworks, checked as it is queued and never again
-                // (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`, `crate::tech`).
                 Recipe {
                     kind: ObjectKind::Gunner,
                     cost: 40,
@@ -59,7 +53,6 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         site: Some(ARMORY_SITE),
-        // TechPrerequisite - player owns at least one Storage
         requires: &[ObjectKind::Storage],
         // `systems/controls/commands.md > Enter`.
         holds: Some(HoldsDef {
@@ -80,7 +73,7 @@ pub(crate) const ARMORY_SITE: SiteDef = SiteDef {
     // Build Command`).
     price: SitePrice::Crystals(200),
     frames: 480,
-    start_hp: 0.1, // `> ConstructionHP Rule - applies`
+    start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };
 

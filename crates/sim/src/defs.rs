@@ -348,8 +348,11 @@ pub struct ObjectDef {
     #[serde(deserialize_with = "leak::str")]
     pub name: StaticStr,
     pub faction: Option<Faction>,
+    /// The design's Entity Type.
     pub category: Category,
+    /// The design's Size (structures, in grid units: the tiles) or Silhouette (units, in space units).
     pub footprint: Footprint,
+    /// `core/entities.md > Object Type`.
     pub selectable: bool,
     pub destructible: bool,
     pub groupable: bool,

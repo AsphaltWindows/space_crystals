@@ -9,45 +9,42 @@ use crate::player::Faction;
 pub(crate) const BEACON: ObjectDef = ObjectDef {
     kind: ObjectKind::Beacon,
     name: "Beacon",
-    faction: Some(Faction::Colonists),          // Faction - Colonists
-    category: Category::Structure,              // Entity Type - Structure Type
-    footprint: Footprint::Tiles { w: 2, h: 2 }, // Size - 2x2 grid units
-    selectable: true,                           // `core/entities.md > Object Type > Selectable - true`
-    destructible: true,                         // Destructible - true
+    faction: Some(Faction::Colonists),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
+    destructible: true,
     groupable: false,
-    sight_range: 4.0,        // SightRange - 4 grid units
-    max_hp: Some(120.0),     // MaxHP - 120
-    max_shields: Some(10.0), // MaxShields - 10
-    armor: Armor {
-        point: 0.0, // PointArmor - 0
-        full: 0.0,  // FullArmor - 0
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(120.0),
+    max_shields: Some(10.0),
+    armor: Armor { point: 0.0, full: 0.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA, // SymmetryType - AAAA
-        build_radius_extension: 0,    // none (see `defs/colonists.rs`)
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 0,
         power: 0,
         // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others are not in the
         // game yet.
         warp_in: &[
             Recipe {
                 kind: ObjectKind::EgressNode,
-                cost: 75,    // Egress Node | 75 Space Crystals |
-                frames: 320, // 320 frames (20 seconds)
+                cost: 75,
+                frames: 320,
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::RoboPortal,
                 cost: 250,
-                frames: 640, // 640 frames (40 seconds)
+                frames: 640,
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::BioPortal,
-                cost: 150,   // Bio Portal | 150 Space Crystals |
-                frames: 480, // 480 frames (30 seconds)
+                cost: 150,
+                frames: 480,
                 requires: &[],
                 supplies: 0,
             },

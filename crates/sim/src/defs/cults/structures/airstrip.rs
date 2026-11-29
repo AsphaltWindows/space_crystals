@@ -12,23 +12,20 @@ use crate::sides::SideLetter;
 pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
     kind: ObjectKind::Airstrip,
     name: "Airstrip",
-    faction: Some(Faction::Cults), // Faction - TheCults
+    faction: Some(Faction::Cults),
     category: Category::Structure,
     // Size 2x4 (a runway): 2 tall and 4 wide in the default orientation, so that its short sides, B and C, are the left
     // and right ones, as the Armory's 2x3 has them.
     footprint: Footprint::Tiles { w: 4, h: 2 },
-    selectable: true, // `core/entities.md > Object Type > Selectable - true`
+    selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not groupable: Cults production buildings aren't.
     groupable: false,
-    sight_range: 4.0,    // SightRange 4 grid units
-    max_hp: Some(400.0), // MaxHP 400
-    armor: Armor {
-        point: 1.0, // PointArmor 1
-        full: 8.0,  // FullArmor 8
-    },
-    needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
+    sight_range: 4.0,
+    max_hp: Some(400.0),
+    armor: Armor { point: 1.0, full: 8.0 },
+    needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).

@@ -13,21 +13,18 @@ use crate::player::Faction;
 pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     kind: ObjectKind::FieldEngineer,
     name: "Field Engineer",
-    faction: Some(Faction::Gdo), // Faction - GlobalDefenseOrganization
-    category: Category::Unit,    // Entity Type - Unit
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 }, // Silhouette 24x24 space units
-    selectable: true,            // `core/entities.md > Object Type > Selectable - true`
+    faction: Some(Faction::Gdo),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    selectable: true,
     destructible: true,
-    groupable: true,    // Groupable true
-    sight_range: 5.0,   // SightRange 5 grid units
-    max_hp: Some(50.0), // MaxHP 50
-    armor: Armor {
-        point: 0.0, // PointArmor 0
-        full: 0.0,  // FullArmor 0
-    },
+    groupable: true,
+    sight_range: 5.0,
+    max_hp: Some(50.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
-        base: UnitBase::LightInfantry, // UnitBase LightInfantry
+        base: UnitBase::LightInfantry,
         // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration,
         // RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::TurnRate {
@@ -38,8 +35,8 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None,
-        unit_control_cost: Some(1), // UnitControlCost 1
-        worker: None,               // It gathers nothing.
+        unit_control_cost: Some(1),
+        worker: None,
         // `factions/gdo/units/field_engineer.md > Abilities`: Repair repairs buildings and vehicles, and costs Space
         // Crystals (not free).
         repairs: Some(RepairDef {
