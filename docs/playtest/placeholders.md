@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-335 marks.
+342 marks.
 
 ## GDO (6)
 
@@ -296,13 +296,16 @@ data files). Regenerate it before a playtest:
 
 - **Q0001** `SHADOW_ALPHA = 0.35`: A shadow's darkness: black at this alpha. Placeholder (Q0001). (`crates/game/src/object_render/flight.rs`)
 
-### Combat (16)
+### Combat (20)
 
+- A bomb is a projectile whose attack falls a fixed time (`sc_sim::defs::units::AttackAttrs::fall_ticks`). Placeholder (not in the design: the art pass): the look. (`crates/game/src/combat_effects/bomb_marks.rs`)
+- `srgba(0.75, 0.95, 1.0, 0.85)`: The outline's colour: Placeholder (not in the design: the art direction), a pale cyan. (`crates/game/src/combat_effects/burrowing.rs`)
 - `srgb(0.72, 0.45, 1.0)`: An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP bar's green, yellow and red and the shield bar's blue. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.68, 0.15)`: An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart from the bars' colours; a spent round's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - `rgb(0.55, 0.50, 0.16)`: The tank bar's fill: Placeholder (not in the design: the art direction), the sludge's olive brown (`crate::patches_view`); while a toggle is on, lightened by `TANK_ON_LIGHTEN`. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.55, 0.1)`: A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from the bars' colours and the ammo's amber. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.55, 0.1)`: The fill of a set-off mine's fuse bar. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
+- `srgb(0.75, 0.62, 0.40)`: The fill of a burrowing or surfacing unit's progress bar. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(0.93, 0.91, 0.80)`: A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - Each lock has its own, several on one target drawn over each other. Placeholder (not in the design: who sees a lock, and its look): only the unit's owner, whose order the lock is. (`crates/game/src/combat_effects/locks.rs`)
 - `ARC = 0.25`: How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a lob, so that a grenade reads as thrown. (`crates/game/src/combat_effects/projectiles.rs`)
@@ -312,6 +315,7 @@ data files). Regenerate it before a playtest:
 - `supplies: Option<u32>`: The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`; `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars, one a Supply, at most `SUPPLY_PIPS`. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `passengers: Option<(u32, u32)>`: A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's passengers of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `fuse_left: Option<f32>`: A set-off mine's fuse left, the share of its delay still to burn (`sc_sim::combat::mines`, `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
+- `burrow_done: Option<f32>`: A unit burrowing or surfacing, the share of that done (`burrowing::burrow_done`), shown as a bar under the others to whoever sees the unit (`factions/syndicate/units/subterranean_transport.md > Looks`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - An object with an energy pool has its energy bar with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar is, energy short of its maximum not counting as damage. (`crates/game/src/combat_effects.rs`)
 - A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)). (`crates/game/src/combat_effects.rs`)
 
@@ -338,7 +342,7 @@ data files). Regenerate it before a playtest:
 - The Halls the player of `sight` knows of, as the preview of their Hall placed counts them, in the order they claim (module docs): their own completed ones; the other players' completed ones they see or remember; then their own sites, and their pending Builds of a Hall but those the Recruits `replaced` alone hold (`Sim::pending_without`). Placeholder (not in the design: what the player knows doesn't say when another player's Hall was completed): another player's Hall ranks as completed at the start, the tie rule then splitting its tiles with an own Hall's by distance (as two starting Halls really do); which of the two has them only shows whose they are, not how many the Hall placed would get. (`crates/game/src/placement/recruitment_areas.rs`)
 - The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units): north of the footprint, between it and the area's edge; south of it, as far, where that point would be off the map, which the view never shows (the camera stays over the map, `crate::camera`): a Hall flush against the north edge or a tile from it, which may be placed. Placeholder (not in the design: where the Effectiveness shows), as `LABEL_NORTH_GU`. (`crates/game/src/placement/recruitment_areas.rs`)
 
-### Drawing (8)
+### Drawing (9)
 
 - a portal's energy doorway (`ExitRule::Centre`): portals don't use exit sides (`core/entities.md > Exit Doorway`), their units leaving the centre through an open side (`factions/colonists/structures/README.md > Portal Exits (energy doorway)`): out, at the middle of each open side. Placeholder (not in the design: where a portal's arrows stand, its doorway being at the centre) (`crates/game/src/door_arrows.rs`)
 - the Airstrip's runway (`ExitRule::Runway`; `factions/cults/structures/airstrip.md > Placeholder stats`): in at B, its entrance, out at C, the end its aircraft take off toward, which is also the doorway its Recruits leave by, on the ground (`exit_rule`: the holder's exit). Placeholder (not in the design: an aircraft takes off along the whole runway, not through a doorway; the arrow out at C reads its way off the runway, as the portals' arrows read their open sides) (`crates/game/src/door_arrows.rs`)
@@ -347,6 +351,7 @@ data files). Regenerate it before a playtest:
 - Drawn alike at both ends, so that it needs only the footprint as placed: which end is B and which C, the door arrows show (`crate::door_arrows`). Placeholder (not in the design: the runway's look, until the art direction). (`crates/game/src/object_render/runway.rs`)
 - **Q0001** The size a body is drawn at: whole, but for a unit that unfolds after its rise out of an air exit door (`sc_sim::Mover::unfold`, `factions/syndicate/units/prism.md > Launch`: "unfolds"), which grows from `UNFOLD_FROM` of its size to all of it as the unfold is done. Placeholder (Q0001: the art direction): a scaling stands for the unfolding. (`crates/game/src/object_render/systems.rs`)
 - **Q0001** `UNFOLD_FROM = 0.5`: How much of its size an unfolding unit starts at. Placeholder (Q0001). (`crates/game/src/object_render/systems.rs`)
+- A burrowed unit's visual: the outline of its body's extents, drawn in the blending material (`structures::underground_material`). Placeholder (not in the design: the art direction) (`factions/syndicate/units/subterranean_transport.md > Looks`). (`crates/game/src/object_render/units.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
 ### Feedback (10)
@@ -402,8 +407,10 @@ data files). Regenerate it before a playtest:
 - Every player who sees the unit sees them, as its bars: Placeholder (not in the design: who sees a buff, and its look). (`crates/game/src/combat_effects/buffs.rs`)
 - A Shrine's cast at a point shows nothing of its own, nor a Radar Station's Scan, whose circle the fog shows lifting. Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
 
-### The HUD (5)
+### The HUD (7)
 
+- The ammo of the units that carry it (`systems/controls/hud.md > Ammo display`), shown to their owner alone: the InfoPanel's ammo line (`ammo_line`) and, while several objects are selected, a row of pips under each portrait (`spawn_pips`, from `portrait_ammo`). Placeholder (not in the design: the art pass): the pips' look, which is the pips on the unit's (`crate::combat_effects`), and the payloads' names (`payload_name`). (`crates/game/src/hud/ammo.rs`)
+- What a unit of `kind` drops or fires, for its ammo line. Placeholder (not in the design: no name is given): by kind. (`crates/game/src/hud/ammo.rs`)
 - Another's occupants, the Garrison's, each kind it takes in that is inside, in the order it lists them (`sc_sim::defs::HoldsDef::accepts`), with how many: Placeholder (not in the design: the Garrison has no InstanceState). (`crates/game/src/hud/info_panel/activity.rs`)
 - A tech building's staff (`holding::staffed`, the Temple's), those inside that aren't on their way out (`Sim::staff`), of its capacity, in place of everyone inside, and of each kind, as its A/S/D/F count them: Placeholder (not in the design: the Temple has no InstanceState). (`crates/game/src/hud/info_panel/activity.rs`)
 - An object that has Shields (the Colonists', `systems/combat.md > Shields > Display`) shows them on the line after its HP, `Shields a / b`; one that has an energy pool (a Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those, `Energy a / b`, rounded down, so that a spell's threshold is met when the line says it is (`Battery a / b` for a Laser Battery's charge). Placeholder (not in the design: shown as the Shields are, to every player who sees the object). (`crates/game/src/hud/info_panel.rs`)
