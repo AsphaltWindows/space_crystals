@@ -12,7 +12,7 @@
 //! Every `TestSim` checks the invariants I1–I7 and V1 after each tick.
 
 use sc_sim::orders::{Auto, Behaviour};
-use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::testing::{ScenarioBuilder, TestSim, at_reach};
 const IDLE_LEASH_GU: f32 = sc_sim::tuning::orders::BUILTIN.idle_leash_gu;
 use sc_sim::{
     Command, DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Shape,
@@ -24,6 +24,15 @@ const P2: PlayerId = PlayerId(2);
 const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
+const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
+/// A target's edge this far inside a unit's acquisition reach.
+const INSIDE_SU: f32 = 18.0;
+
+/// Where the centre of a target of half-width `half` stands east of `from`, its edge `margin` su inside the
+/// acquisition reach of a unit of `kind` at `from`.
+fn ahead_of(kind: ObjectKind, from: Vec2, margin: f32, half: f32) -> Vec2 {
+    at_reach(kind, from, Vec2::X, margin) + v(half, 0.0)
+}
 
 /// 48 × 24 open tiles: 3072 × 1536 su.
 fn open() -> String {
@@ -269,7 +278,7 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
 fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_leash() {
     let origin = v(300.0, 500.0);
     // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
-    let ahead = |at: Vec2| at + v(18.0 + 220.0 + 18.0, 0.0);
+    let ahead = |at: Vec2| ahead_of(GUARD, at, INSIDE_SU, GUARD_HALF);
     let mut t = ScenarioBuilder::new(&open()).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
         .spawn_unit_at(1, GUARD, P2, ahead(origin))

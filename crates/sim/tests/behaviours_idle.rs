@@ -4,7 +4,7 @@
 //! Move doesn't engage; nobody picks its own side or nobody's units.
 
 use sc_sim::orders::Auto;
-use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::testing::{ScenarioBuilder, TestSim, at_reach};
 const IDLE_LEASH_GU: f32 = sc_sim::tuning::orders::BUILTIN.idle_leash_gu;
 use sc_sim::{
     Command, DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Shape,
@@ -17,6 +17,20 @@ const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, R
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
 
 /// 40 × 16 open tiles: 2560 × 1024 su.
+
+const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
+const PK_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
+/// A target's edge this far inside a unit's acquisition reach.
+const INSIDE_SU: f32 = 18.0;
+
+/// Where the centre of a target of half-width `half` stands east of `from`, its edge `margin` su inside the
+/// acquisition reach of a unit of `kind` at `from` (outside it for a negative `margin`).
+fn ahead_of(kind: ObjectKind, from: Vec2, margin: f32, half: f32) -> Vec2 {
+    at_reach(kind, from, Vec2::X, margin) + v(half, 0.0)
+}
+/// A target's edge this far outside it.
+const OUTSIDE_SU: f32 = 4.0;
+
 const OPEN: &str = "
     ........................................
     ........................................
@@ -88,7 +102,7 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, GUARD, P2, origin + v(18.0 + 220.0 + 18.0, 0.0))
+        .spawn_unit_at(1, GUARD, P2, ahead_of(GUARD, origin, INSIDE_SU, GUARD_HALF))
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(2400.0, 500.0))), false);
     t.run_until(2);
     assert_eq!(target(&t, 1), Some(id(2)), "acquired in its first tick");
@@ -125,7 +139,7 @@ fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     // A gap of 220 su: beyond Range (192); its edge 238 su from the centre, within the reach (256).
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, ObjectKind::Agent, P2, origin + v(18.0 + 220.0 + 18.0, 0.0))
+        .spawn_unit_at(1, ObjectKind::Agent, P2, ahead_of(GUARD, origin, INSIDE_SU, GUARD_HALF))
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(2400.0, 500.0))), false);
     t.run_until(2);
     assert_eq!(target(&t, 1), Some(id(2)));
@@ -211,7 +225,7 @@ fn an_idle_unit_picks_by_rotation_then_by_distance() {
     let t = scene(PK, &[v(150.0, 0.0), v(220.0, 0.0)]);
     assert_eq!(target(&t, 1), Some(id(2)));
     // In its reach but out of range counts too (a Guard, whose reach is its sight part): the unit goes for it.
-    let mut t = scene(GUARD, &[v(18.0 + 220.0 + 12.0, 0.0)]);
+    let mut t = scene(GUARD, &[ahead_of(GUARD, Vec2::ZERO, INSIDE_SU, PK_HALF)]);
     assert_eq!(target(&t, 1), Some(id(2)));
     t.run(10);
     assert!(pos(&t, 1).x > at.x);
@@ -219,7 +233,7 @@ fn an_idle_unit_picks_by_rotation_then_by_distance() {
     // nothing.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, at)
-        .spawn_unit_at(1, PK, P2, at + v(12.0 + 260.0 + 12.0, 0.0))
+        .spawn_unit_at(1, PK, P2, ahead_of(PK, at, -OUTSIDE_SU, PK_HALF))
         .spawn_unit_at(1, PK, P1, at + v(284.0, 280.0))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(3)], OrderKind::Hold, false);

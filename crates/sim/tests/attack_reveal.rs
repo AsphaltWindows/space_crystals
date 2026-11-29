@@ -4,8 +4,9 @@
 //! it.
 //! The reveals are hashed, saved and replayed. `TestSim` checks V1 after every tick.
 
+use sc_sim::elevation::Elevation;
 use sc_sim::orders::{Auto, Behaviour};
-use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::testing::{ScenarioBuilder, TestSim, acquisition_reach_on};
 const REVEAL_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.reveal_ticks;
 use sc_sim::{
     Command, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Sim, SimEvent, Tick, TickInputs,
@@ -34,6 +35,9 @@ const STEP: &str = "
 ";
 
 /// The objects of [`step`], by id.
+const SNIPER_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
+/// The sniper's edge this far inside the victim's acquisition reach.
+const INSIDE_SU: f32 = 12.0;
 const VICTIM: u32 = 1;
 const SNIPER: u32 = 2;
 
@@ -171,7 +175,14 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
 /// It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
 #[test]
 fn auto_targeting_picks_a_revealed_attacker() {
-    let mut t = step(ObjectKind::Gunner, Vec2::new(660.0, centre(9, 2).y), true);
+    // The sniper's edge lies INSIDE_SU within the Gunner's reach up to level 1.
+    let reach = acquisition_reach_on(ObjectKind::Gunner, Elevation::Level(0), Elevation::Level(1));
+    let sniper_edge = centre(14, 2).x - SNIPER_HALF;
+    let mut t = step(
+        ObjectKind::Gunner,
+        Vec2::new(sniper_edge - (reach - INSIDE_SU), centre(9, 2).y),
+        true,
+    );
     let auto = |t: &TestSim| t.sim().object(ObjectId(VICTIM)).unwrap().orders.as_ref().unwrap().auto;
     while !shot(&t) {
         assert!(t.sim().tick() < 100, "the sniper never fired");

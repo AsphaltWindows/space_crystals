@@ -4,7 +4,8 @@
 //! their own, after the targets that shoot back. `TestSim` checks the invariants after every tick, the vision invariant
 //! V1 included.
 
-use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::elevation::Elevation;
+use sc_sim::testing::{ScenarioBuilder, TestSim, acquisition_reach_on};
 const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 use sc_sim::vision::PlayerVision;
 use sc_sim::{
@@ -365,7 +366,8 @@ fn a_scan_reaches_a_large_structure_by_its_nearest_tile() {
         .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(468.0, 288.0))) // 1: on tile (7, 4), level 1
         .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(12, 3)) // 2: (12, 3) to (15, 6), from x 768
         .start();
-    assert_eq!(centre(12, 4).distance(object(&t, 1).pos), gu(5.0) + 12.0);
+    let reach = acquisition_reach_on(PK, Elevation::Level(1), Elevation::Level(0));
+    assert_eq!(centre(12, 4).distance(object(&t, 1).pos), reach);
     // The first scan. (Chasing it down the ramp, the Peacekeeper loses the modifier, and with it the target.)
     t.run_until(1);
     assert!(is_visible(&t, P1, 2));
