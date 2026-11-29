@@ -5,9 +5,11 @@
 
 use std::collections::BTreeSet;
 
-use sc_sim::{Ability, OrderKind};
+use sc_sim::{Ability, ObjectId, OrderKind};
 
-use super::{MapTarget, Resolved, UnitCapabilities, object_right_click, repaired_by, target_resolution, tower_free};
+use super::{
+    MapTarget, Resolved, UnitCapabilities, object_right_click, relay_reach, repaired_by, target_resolution, tower_free,
+};
 use crate::command_ui::interface::{InterfaceState, PanelCommand};
 
 /// `systems/controls/hud.md > PointerDisplayType > Types` that the game can show so far.
@@ -85,6 +87,17 @@ impl PointerDisplay {
 /// DefaultState, since it does its normal right-click there. AwaitingPlacement has no pointer display type, the
 /// building ghost serving as the cursor (`crate::command_ui::cursor` shows none): Inactive here.
 pub fn pointer_display(interface: InterfaceState, units: &[UnitCapabilities], target: &MapTarget) -> PointerDisplay {
+    pointer_display_reaching(interface, units, target, &[])
+}
+
+/// [`pointer_display`] while the Relay awaits its target: `reachable` is the Prisms the selected Batteries reach
+/// (`sc_sim::Sim::relay_targets`), the set a click is judged by ([`relay_reach`]).
+pub fn pointer_display_reaching(
+    interface: InterfaceState,
+    units: &[UnitCapabilities],
+    target: &MapTarget,
+    reachable: &[ObjectId],
+) -> PointerDisplay {
     if units.is_empty() {
         return PointerDisplay::Inactive;
     }
@@ -96,7 +109,7 @@ pub fn pointer_display(interface: InterfaceState, units: &[UnitCapabilities], ta
         | InterfaceState::KindMenu(_)
         | InterfaceState::AugmentMenu(_)
         | InterfaceState::AugmentStateMenu(..) => right_click_display(units, target),
-        InterfaceState::AwaitingTarget { pending, .. } => awaiting_display(pending, units, target),
+        InterfaceState::AwaitingTarget { pending, .. } => awaiting_display(pending, units, target, reachable),
         InterfaceState::AwaitingPlacement(_) => PointerDisplay::Inactive,
     }
 }
@@ -125,9 +138,15 @@ pub fn right_click_display(units: &[UnitCapabilities], target: &MapTarget) -> Po
 /// `units` repairs ([`repaired_by`]): over one that none of them repairs, an Agent's over a Storage, the gate would
 /// refuse the click. A Supply Chopper's Drop Off Supplies' and Attach to Tower's over an own Supply Tower free for one
 /// of them ([`tower_free`]): over one another chopper is attached to, the gate would refuse the click
-/// (`sc_sim::Reject::TowerTaken`).
-fn awaiting_display(pending: PanelCommand, units: &[UnitCapabilities], target: &MapTarget) -> PointerDisplay {
+/// (`sc_sim::Reject::TowerTaken`). A Relay's over a Prism that is not one of `reachable`: Inactive.
+fn awaiting_display(
+    pending: PanelCommand,
+    units: &[UnitCapabilities],
+    target: &MapTarget,
+    reachable: &[ObjectId],
+) -> PointerDisplay {
     match (pending, target.target) {
+        (PanelCommand::Relay, _) if !relay_reach(pending, target, reachable) => PointerDisplay::Inactive,
         (PanelCommand::Repair, _) if !repaired_by(units, target) => PointerDisplay::Inactive,
         (PanelCommand::DropOffSupplies | PanelCommand::AttachToTower, _) if !tower_free(units, target) => {
             PointerDisplay::Inactive

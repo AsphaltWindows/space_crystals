@@ -9,7 +9,9 @@ use sc_sim::{Command, Faction, OrderKind, PlayerId, Reject, SU_PER_GU, SpawnAt};
 use super::*;
 use crate::command_ui::CursorTarget;
 use crate::command_ui::indicators::relay::highlights;
-use crate::command_ui::resolution::{MapTarget, relay_reach, target_order};
+use crate::command_ui::resolution::{
+    MapTarget, PointerDisplay, capabilities, pointer_display_reaching, relay_reach, target_order,
+};
 
 const BATTERY: ObjectKind = ObjectKind::LaserBatteryDeployed;
 const PRISM: ObjectKind = ObjectKind::Prism;
@@ -82,6 +84,35 @@ fn a_click_on_a_highlighted_prism_gives_the_relay() {
     );
     assert_eq!(target_order(PanelCommand::Relay, &MapTarget::ground(Vec2::ZERO)), None);
     assert!(PanelCommand::Relay.needs_target() && !PanelCommand::Relay.queues());
+}
+
+/// While the Relay awaits, the pointer shows Move over a Prism the Battery reaches and Inactive over one it doesn't,
+/// from the sim's own set (`Sim::relay_targets`).
+#[test]
+fn the_pointer_shows_move_over_a_reachable_prism_and_inactive_over_another() {
+    let gu = SU_PER_GU;
+    let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));
+    let mut t = scenario()
+        .spawn(BATTERY, Some(P1), at(600.0, Y))
+        .spawn(PRISM, Some(P1), at(600.0 + 8.0 * gu, Y))
+        .spawn(PRISM, Some(P1), at(600.0, Y + 8.1 * gu))
+        .start();
+    t.run_until(1);
+    let selection = Selection::new([(id(1), BATTERY)]);
+    let units: Vec<_> = capabilities(&selection, &Modes::default())
+        .into_iter()
+        .map(|(_, u)| u)
+        .collect();
+    let reachable = highlights(t.sim(), P1, &selection, awaiting());
+    assert_eq!(reachable, [id(2)]);
+    let over = |n| MapTarget {
+        target: CursorTarget::FriendlyObject(id(n)),
+        ..MapTarget::ground(Vec2::ZERO)
+    };
+    let shown = |target: &MapTarget| pointer_display_reaching(awaiting(), &units, target, &reachable);
+    assert_eq!(shown(&over(2)), PointerDisplay::Move);
+    assert_eq!(shown(&over(3)), PointerDisplay::Inactive, "a Prism out of reach");
+    assert_eq!(shown(&over(1)), PointerDisplay::Inactive, "the Battery itself");
 }
 
 /// Battery (1), Prisms (2, 3) 7.5 GU apart, an enemy Peacekeeper (4) in the last one's Range; the Battery relays to the

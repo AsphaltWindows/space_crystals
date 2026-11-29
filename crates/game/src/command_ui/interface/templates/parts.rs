@@ -243,7 +243,7 @@ fn thrust(kind: ObjectKind, grid: &mut Grid) {
 
 /// `sc_sim::defs::UnitDef::relaying`, the deployed Laser Battery's: Relay in C and Stop Relaying in V, which shows only
 /// while it relays (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > While relaying`).
-/// **Placeholder (not in the design: the design gives these commands no keys)**: the free slots beside Amplify's F.
+/// **Placeholder (Q0209 point 1)**: the keys C and V, the free slots beside Amplify's F.
 fn relaying(kind: ObjectKind, grid: &mut Grid) {
     if unit(kind).is_some_and(|unit| unit.relaying.is_some()) {
         grid[C] = Some(PanelCommand::Relay);

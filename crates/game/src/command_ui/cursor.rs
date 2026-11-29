@@ -23,9 +23,10 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::window::{CursorIcon, CursorOptions, CustomCursor, CustomCursorImage, PrimaryWindow, SystemCursorIcon};
 
+use super::indicators::relay;
 use super::indicators::{AGGRESSIVE_COLOR, ATTACK_COLOR, GATHER_COLOR, MOVE_COLOR, RETURN_COLOR};
 use super::interface::{Modes, commandable};
-use super::resolution::{MapTarget, PointerDisplay, UnitCapabilities, capabilities, pointer_display};
+use super::resolution::{MapTarget, PointerDisplay, UnitCapabilities, capabilities, pointer_display_reaching};
 use crate::fog::LocalSight;
 use crate::input::{ActionState, RawInput};
 use crate::selection::markers::relation_color;
@@ -152,12 +153,13 @@ fn update_pointer_look(
                 Vec::new()
             };
             let target = MapTarget::at(sim, player, &objects, view, ground);
+            let reachable = relay::highlights(sim, player, &state.selection, state.interface);
             let placing = state
                 .interface
                 .placing()
                 .is_some_and(|placing| placing.follows_cursor());
             PointerLook {
-                display: Some(pointer_display(state.interface, &units, &target)),
+                display: Some(pointer_display_reaching(state.interface, &units, &target, &reachable)),
                 targeting: state.interface.pending().is_some(),
                 placing,
                 hovered: objects.target_at(view).filter(|_| !placing).map(|o| o.relation),

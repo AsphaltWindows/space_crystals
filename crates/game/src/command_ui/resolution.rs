@@ -49,7 +49,7 @@ use crate::selection::{Relation, Selectables, Selection};
 mod pointer;
 mod supply_run;
 
-pub use pointer::{PointerDisplay, pointer_display, right_click_display};
+pub use pointer::{PointerDisplay, pointer_display, pointer_display_reaching, right_click_display};
 pub use supply_run::{station_target, tower_free, tower_target};
 
 /// `systems/controls/interface.md > CursorTarget`: what is under the cursor when it clicks.

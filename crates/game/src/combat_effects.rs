@@ -370,8 +370,18 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
 fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
     let def = sc_sim::carry::def_of(o)?;
     // A chopper with Supplies aboard carries no unit: its Supplies pips show instead.
-    let shown = sc_sim::supply_run::carried(o) == 0 && !sight.is_fogged() || o.owner == Some(sight.player());
+    let shown = pips_shown(
+        sc_sim::supply_run::carried(o),
+        sight.is_fogged(),
+        o.owner == Some(sight.player()),
+    );
     shown.then(|| (def.capacity.saturating_sub(sim.room(o.id)), def.capacity))
+}
+
+/// Whether a carrier's passenger pips show: never while it carries Supplies, else to its owner, or to anyone while the
+/// fog doesn't apply.
+fn pips_shown(carried: u32, fogged: bool, owner: bool) -> bool {
+    carried == 0 && (!fogged || owner)
 }
 
 fn tank_bars(o: &Object) -> [Option<(f32, bool)>; 2] {
@@ -572,4 +582,21 @@ fn collect_effects(
     effects.blasts.retain(|b| shows(&sim, b.tick, feedback.blast_ticks));
     effects.casts.retain(|c| shows(&sim, c.tick, feedback.cast_ticks));
     effects.held.prune(&sim);
+}
+
+#[cfg(test)]
+mod pips_tests {
+    use super::pips_shown;
+
+    /// A Chopper with Supplies aboard shows no passenger pips, even to its owner; an empty one shows them to its
+    /// owner under the fog, and to anyone without it.
+    #[test]
+    fn supplies_hide_the_passenger_pips_from_everyone() {
+        assert!(!pips_shown(5, false, true), "owner, carrying Supplies");
+        assert!(!pips_shown(5, true, true));
+        assert!(!pips_shown(5, false, false));
+        assert!(pips_shown(0, true, true), "owner, empty, fogged");
+        assert!(pips_shown(0, false, false), "anyone, empty, unfogged");
+        assert!(!pips_shown(0, true, false), "a foe's, fogged");
+    }
 }
