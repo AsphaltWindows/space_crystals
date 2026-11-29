@@ -43,10 +43,15 @@
 //! A tracer's glow and a projectile's body are in the colour of their shooter's owner, even one the viewer doesn't see
 //! (`core/vision.md > Attacks from outside vision`). Placeholder (the art): the look.
 
+#[cfg(test)]
+mod ammo_tests;
 pub mod beams;
 pub mod blasts;
 pub mod bomb_marks;
 pub mod buffs;
+pub mod burrowing;
+#[cfg(test)]
+mod burrowing_tests;
 pub mod casts;
 mod draw;
 pub mod locks;
@@ -191,6 +196,13 @@ pub struct HpBar {
     /// `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not
     /// in the design: the art direction).
     pub fuse_left: Option<f32>,
+    /// A unit burrowing or surfacing, the share of that done ([`burrowing::burrow_done`]), shown as a bar under the
+    /// others to whoever sees the unit (`factions/syndicate/units/subterranean_transport.md > Looks`). Placeholder
+    /// (not in the design: the art direction).
+    pub burrow_done: Option<f32>,
+    /// Whether this bar is only a unit's ammo pips, with no HP bar: the owner's aircraft with ammo, undamaged and not
+    /// selected (`systems/controls/hud.md > Ammo display`).
+    pub pips_only: bool,
 }
 
 /// The most pips a chopper's Supplies show ([`HpBar::supplies`]): placeholder, a station's delivery of 4 twice
@@ -238,6 +250,8 @@ fn shows(sim: &Sim, tick: Tick, ticks: u32) -> bool {
 /// (`sc_sim::Sim::energy_shown`), as a Disciple's bar would. A unit's tank bars alike, as the energy
 /// bar, a tank short of full not counting as damage.
 /// A Supply Chopper's Supplies alike, while it carries some.
+/// An aircraft's ammo pips are the owner's alone, shown whenever it has ammo, with the HP bar or without it. A unit
+/// burrowing or surfacing has its progress bar, to whoever sees it.
 /// A carrier's passenger pips alike, shown with its HP bar, but to its owner alone, and to everyone while the
 /// fog doesn't apply (Placeholder, not in the design: who sees who is aboard).
 ///
@@ -260,15 +274,22 @@ pub fn hp_bars(
             let energy = sim.energy_shown(o).map(|(energy, max)| energy / max);
             let bars = (hp / max_hp, (shields, energy));
             let ammo = o.aircraft.zip(sc_sim::aircraft::def_of(o.kind));
-            let ammo = ammo.map(|(state, def)| (state.ammo.min(def.max), def.max));
+            // Ammo shows to its owner alone (`systems/controls/hud.md > Ammo display`).
+            let ammo = ammo
+                .filter(|_| o.owner == Some(sight.player()))
+                .map(|(state, def)| (state.ammo.min(def.max), def.max));
             let supplies = o
                 .chopper
                 .as_ref()
                 .map(|_| sc_sim::supply_run::carried(o))
                 .filter(|&n| n > 0);
             let fuse = fuse_left(sim, sight, o);
-            (damaged || selected(o.id) || fuse.is_some()).then(|| HpBar {
+            let burrow_done = burrowing::burrow_done(o);
+            let shown = damaged || selected(o.id) || fuse.is_some() || burrow_done.is_some();
+            (shown || ammo.is_some()).then(|| HpBar {
                 fuse_left: fuse,
+                burrow_done,
+                pips_only: !shown,
                 ammo,
                 tank: tank_bar(o),
                 supplies,
@@ -366,6 +387,8 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
         supplies: None,
         passengers: None,
         fuse_left: None,
+        burrow_done: None,
+        pips_only: false,
     }
 }
 

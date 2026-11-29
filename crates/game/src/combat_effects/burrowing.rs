@@ -1,0 +1,58 @@
+//! A unit burrowing or surfacing: its progress bar ([`burrow_done`], drawn by `super::HpBar::burrow_done`), and, while
+//! it surfaces, the outline of the spot it has reserved ([`reserved_spots`]; `factions/syndicate/units/
+//! subterranean_transport.md > Looks`). Placeholders until the art pass.
+//!
+//! Both read the sim's own state (`sc_sim::vehicle_deploy::under_way`, `sc_sim::underground::reserved_as`) and show to
+//! whoever sees the unit (`Sight::sees`): the sim gives the client nothing to tell the owner's view from another's,
+//! and the spot is an obstacle that every player's ground units collide with.
+
+use bevy::prelude::*;
+use sc_sim::{Object, SU_PER_GU, Sim};
+
+use crate::fog::Sight;
+use crate::shapes::ColorMesh;
+
+/// The outline's colour: Placeholder (not in the design: the art direction), a pale cyan.
+const SPOT_COLOR: Color = Color::srgba(0.75, 0.95, 1.0, 0.85);
+/// The outline's thickness, su.
+const SPOT_WIDTH: f32 = 2.0;
+
+/// The share done of `o`'s burrow or surface under way, if one is: its vehicle deploy takes it into or out of the
+/// ground (`sc_sim::underground::is_underground`).
+pub fn burrow_done(o: &Object) -> Option<f32> {
+    let (into, progress) = sc_sim::vehicle_deploy::under_way(o)?;
+    let underground = sc_sim::underground::is_underground;
+    (underground(o.kind) != underground(into)).then(|| progress.ratio().clamp(0.0, 1.0))
+}
+
+/// A spot reserved by a surfacing unit: its centre (view space) and its half extents, su.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct ReservedSpot {
+    pub center: Vec2,
+    pub half: Vec2,
+}
+
+/// The spots reserved by the surfacing units among those `sight` sees, each as the ground unit it becomes would stand
+/// on it. A surfacing unit stands still, so the spot is where it is.
+pub fn reserved_spots(sim: &Sim, sight: &Sight) -> Vec<ReservedSpot> {
+    sim.objects()
+        .filter(|o| sight.sees(o))
+        .filter_map(|o| {
+            let into = sc_sim::underground::reserved_as(o)?;
+            Some(ReservedSpot {
+                center: o.pos,
+                half: into.def().half_extents().unwrap_or(Vec2::splat(SU_PER_GU / 2.0)),
+            })
+        })
+        .collect()
+}
+
+/// `spot`'s outline: four thin bands on the ground, inside its extents.
+pub fn spot_shape(mesh: &mut ColorMesh, spot: ReservedSpot, z: f32) {
+    let c = crate::coords::view_to_world(spot.center);
+    let (lo, hi, w) = (c - spot.half, c + spot.half, SPOT_WIDTH);
+    mesh.rect(Vec2::new(lo.x, hi.y - w), hi, z, SPOT_COLOR);
+    mesh.rect(lo, Vec2::new(hi.x, lo.y + w), z, SPOT_COLOR);
+    mesh.rect(Vec2::new(lo.x, lo.y + w), Vec2::new(lo.x + w, hi.y - w), z, SPOT_COLOR);
+    mesh.rect(Vec2::new(hi.x - w, lo.y + w), Vec2::new(hi.x, hi.y - w), z, SPOT_COLOR);
+}

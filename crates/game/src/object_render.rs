@@ -120,6 +120,10 @@ struct MeshKey {
     /// as one ([`illusion_color`]; `factions/cults/units/disciple.md > Spells > Mirage`). The debug player
     /// switch (F2) changes it, which makes the visual anew.
     illusion: bool,
+    /// Whether the object is a burrowed unit (`sc_sim::underground::is_underground`), drawn as an outline
+    /// ([`units::burrowed_mesh`]) in the blending material: its owner sees it so, and others only while it is detected
+    /// (`sc_sim::vision::hidden`).
+    burrowed: bool,
 }
 
 impl MeshKey {
@@ -140,13 +144,14 @@ impl MeshKey {
             tunnel: TunnelLook::of(kind, tunnel, placement),
             lowered: false,
             illusion: false,
+            burrowed: false,
         }
     }
 
     /// Whether it is drawn as an underground structure's outline, in the blending material: an underground
     /// structure, and a pop-up turret while lowered.
     fn underground(self) -> bool {
-        underground(self.kind) || self.lowered
+        underground(self.kind) || self.lowered || self.burrowed
     }
 
     /// The live `object`'s, in the form it is in ([`drawn_kind`]), as the local player `viewer` sees it.
@@ -156,6 +161,7 @@ impl MeshKey {
             transforming: object.is_transforming(),
             site: object.is_site(),
             lowered: sc_sim::popup::is_lowered(object),
+            burrowed: object.def().unit.is_some() && sc_sim::underground::is_underground(object.kind),
             illusion: object.owner == Some(viewer) && sc_sim::mirage::is_illusion(object),
             ..Self::of(drawn_kind(object), object.owner, placement, object.tunnel.clone())
         }
@@ -343,6 +349,7 @@ fn visual_mesh(key: MeshKey) -> Mesh {
         tunnel,
         lowered,
         illusion,
+        burrowed,
     } = key;
     let color = match (transforming, site, illusion) {
         (true, ..) => transforming_color(player_color(owner)),
@@ -370,6 +377,7 @@ fn visual_mesh(key: MeshKey) -> Mesh {
             }
             mesh.into_mesh()
         }
+        None if burrowed => units::burrowed_mesh(kind, color),
         None if kind.def().unit.is_some() => units::unit_mesh(kind, color, units::body_turns(kind)),
         None => object_mesh(kind, owner),
     }
@@ -415,3 +423,6 @@ pub fn player_color(owner: Option<PlayerId>) -> Color {
         None => NEUTRAL_COLOR,
     }
 }
+
+#[cfg(test)]
+mod burrowed_tests;

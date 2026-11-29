@@ -10,6 +10,7 @@ use super::beams::{Beam, beams, relay_beams};
 use super::blasts::blast_shape;
 use super::bomb_marks::{bomb_mark_shape, bomb_marks};
 use super::buffs::{buff_marks, mark_shape};
+use super::burrowing::{reserved_spots, spot_shape};
 use super::casts::cast_shape;
 use super::locks::{lock_marks, lock_shape};
 use super::projectiles::{homing_missiles, missile_shape, projectile_shape};
@@ -45,6 +46,8 @@ const TANK_ON_LIGHTEN: f32 = 0.45;
 /// The fill of a set-off mine's fuse bar. Placeholder (not in the design: the art direction).
 const FUSE_FILL: Color = Color::srgb(1.0, 0.55, 0.1);
 const SUPPLY_FILL: Color = Color::srgb(0.25, 0.85, 0.75);
+/// The fill of a burrowing or surfacing unit's progress bar. Placeholder (not in the design: the art direction).
+const BURROW_FILL: Color = Color::srgb(0.75, 0.62, 0.40);
 /// A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art
 /// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its
 /// dark frame alone.
@@ -139,6 +142,9 @@ pub(super) fn draw_effects(
         missile_shape(&mut mesh, &missile, z);
     }
     let selection = states.selection(sight.player());
+    for spot in reserved_spots(&sim, &sight) {
+        spot_shape(&mut mesh, spot, z);
+    }
     for bar in hp_bars(&sim, &sight, alpha.0, tuning, |id| selection.contains(id)) {
         hp_bar_shape(&mut mesh, bar, tuning.look.bar_height, z);
     }
@@ -239,6 +245,12 @@ fn death_marker(mesh: &mut ColorMesh, map: &Map, death: &DeathMarker, fade: f32,
 /// taken filled in [`PASSENGER_FILL`] from the left.
 fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
     let center = view_to_world(bar.center);
+    if bar.pips_only {
+        if let Some(ammo) = bar.ammo {
+            pips_shape(mesh, center, ammo, height, AMMO_FILL, z);
+        }
+        return;
+    }
     let fill = match bar.fraction {
         f if f > 0.6 => Color::srgb(0.30, 0.85, 0.30),
         f if f > 0.3 => Color::srgb(0.95, 0.80, 0.20),
@@ -276,6 +288,10 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
     if let Some(fuse) = bar.fuse_left {
         under -= Vec2::new(0.0, height + 1.0);
         bar_shape(mesh, under, size, fuse, FUSE_FILL, z);
+    }
+    if let Some(done) = bar.burrow_done {
+        under -= Vec2::new(0.0, height + 1.0);
+        bar_shape(mesh, under, size, done, BURROW_FILL, z);
     }
     if let Some(carried) = bar.supplies {
         under -= Vec2::new(0.0, height + 3.0);

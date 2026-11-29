@@ -17,7 +17,7 @@ use crate::shapes::{ColorMesh, darken};
 /// How far inside the footprint the drawing starts, space units: past the selection frame's band (4 to 7 su in).
 const INSET_SU: f32 = 8.0;
 /// The width of the dark rim.
-const RIM_SU: f32 = 5.0;
+pub(super) const RIM_SU: f32 = 5.0;
 /// The drawing's z over its visual's anchor: above the highest part of a map resource's placeholder (0.002).
 const BASE_Z: f32 = 0.003;
 /// The z of what a structure shows on its roof (`super::tunnel`: up to 0.002 over it), over its body's fill.
@@ -71,7 +71,12 @@ pub(super) fn structure_mesh(w: u32, h: u32, color: Color) -> Mesh {
 /// An underground structure `w` × `h` tiles as placed, in `color`: its rim, nearly opaque, around a faint fill, for a
 /// blending material ([`underground_material`]), for more to be drawn on (an expansion's site, `super::site`).
 pub(super) fn underground_shape(w: u32, h: u32, color: Color) -> ColorMesh {
-    let (half, inner) = (drawn_half(w, h), inner_half(w, h));
+    underground_outline(drawn_half(w, h), inner_half(w, h), color)
+}
+
+/// An outline reaching `half` from the centre, its rim as thick as `half - inner`, in `color`: the underground
+/// structure's, and a burrowed unit's (`super::units::burrowed_mesh`).
+pub(super) fn underground_outline(half: Vec2, inner: Vec2, color: Color) -> ColorMesh {
     let rim = color.to_srgba().with_alpha(UNDERGROUND_RIM_ALPHA);
     let mut mesh = ColorMesh::triangles();
     // The rim as four bands, so that nothing is drawn twice under the fill.

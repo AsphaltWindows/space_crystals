@@ -9,7 +9,7 @@
 use bevy::prelude::*;
 use sc_sim::{ObjectId, ObjectKind};
 
-use super::{Look, ObjectVisual, UnitShape, draw_layer};
+use super::{Look, ObjectVisual, UnitShape, draw_layer, structures};
 use crate::command_ui::indicators::INDICATORS_Z;
 use crate::coords::DrawLayer;
 use crate::kinds::short_label;
@@ -90,6 +90,14 @@ pub(super) fn upright_tags(
 /// A unit (placeholders until the art is settled): its silhouette's size in a shape of its own ([`shape`]), filled with
 /// its owner's colour inside a dark rim, and (`with_tick`) a light tick through its front, along local +x, which the
 /// visual's rotation turns to the unit's facing ([`facing_tick`]).
+/// A burrowed unit's visual: the outline of its body's extents, drawn in the blending material
+/// (`structures::underground_material`). Placeholder (not in the design: the art direction)
+/// (`factions/syndicate/units/subterranean_transport.md > Looks`).
+pub(super) fn burrowed_mesh(kind: ObjectKind, color: Color) -> Mesh {
+    let half = kind.def().half_extents().unwrap_or(Vec2::splat(12.0));
+    structures::underground_outline(half, half - Vec2::splat(structures::RIM_SU), color).into_mesh()
+}
+
 pub(super) fn unit_mesh(kind: ObjectKind, color: Color, with_tick: bool) -> Mesh {
     let half = kind.def().half_extents().unwrap_or(Vec2::splat(12.0));
     let outline = |inset: f32| -> Vec<Vec2> {
