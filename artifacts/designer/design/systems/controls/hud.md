@@ -84,6 +84,7 @@ The visual appearance of the player's cursor, communicating what action will occ
 | Enter | — | Unit will enter this object (e.g., Syndicate unit entering a Tunnel, Cults infantry entering an Altar). |
 | Assist | — | Unit will help construct this own building that is under construction (Cults Recruits; user, 2026-11-26; Q0095). Placeholder look. |
 | Repair | — | Unit will repair this damaged own building or vehicle (Recruits, Agents, Field Engineers; user, 2026-11-26). Placeholder look. |
+| Relay | — | Laser Batteries will relay to this Prism (shown over a highlighted Prism while AwaitingTarget[Relay]; user, 2026-11-29; Q0209). **Its own pointer**; placeholder look (designer): a small beam or link mark, until the art pass. |
 | Mixed | Generic hybrid | Selected units will do different things on right-click (e.g. some attack, some follow). Visual TBD. |
 
 ### Mixed Right-Click Preview
@@ -154,6 +155,7 @@ A marker surrounding the target object's perimeter.
 | Patrol (destination) | Location | Orange |
 | Reverse | Location | Green |
 | Enter | Object | Green |
+| Relay (target Prism) | Object | Green (as Enter; user, 2026-11-29; Q0209) |
 | Gather (sets the source: crystal patch, refinery's output) | Object | Gather marker (distinct look, TBD) |
 | Drop Off (return resources to an Egress Node or refinery) | Object | Return Resources marker (distinct look, TBD) |
 | Set Drop-off | Object | Set Drop-off marker (distinct look, TBD) |
