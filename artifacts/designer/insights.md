@@ -28,10 +28,10 @@
 
 ## Open Director Questions
 
+- Q0225: unarmed Specter, no Tier 3 Tunnel: Attack refused or taken-and-dropped. Non-blocking.
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
 - Q0209: Relay keys, Stop Relaying label, indicator/pointer. Non-blocking.
 - Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
-- Q0219: expansion under a surfacing Transport's spot. Non-blocking.
 - Q0220: looks: Specter bomb/descent, Transport burrowing, ammo display. Non-blocking.
 - Q0221: Inspire and a garrisoned Recruit's borrowed attack. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.

@@ -2481,3 +2481,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0215: Prospector group deploy by Drones' rule (0509). Q0224 received.
 - Q0216: unarmed Specter Attack Ground re-arms; ejected with no Vault stays out (0510).
 - Q0217: burrowed Enter surfaces at first spot on the way (0511).
+- Q0219: expansions allowed under surfacing spot (0512). Q0225 received.
