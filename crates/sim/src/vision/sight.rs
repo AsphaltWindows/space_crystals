@@ -51,7 +51,7 @@ pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], smok
     let mut discs: Vec<Disc> = Vec::new();
     if eye.smoke != 0 {
         smoke.near(eye.at, reach, &mut discs);
-        // Every eye in smoke is blind, a Shadebringer in its own smoke too
+        // Every eye in smoke is blind, a Shadebringer in its own smoke too: parked, or driven back into it
         // (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
         if discs.iter().any(|disc| disc.covers(eye.at)) {
             return;

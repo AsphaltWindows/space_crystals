@@ -4,7 +4,12 @@
 //!
 //! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): a chain of discs ([`Patch`]), each of its
 //!   field's radius (`FieldDef::radius`), laid at the point behind the unit's motion where the tick's move left it: its
-//!   rear edge, or its front while it backs up ([`trail_point`]), so that laying the trail doesn't slow it; a new disc
+//!   rear edge, or its front while it backs up ([`trail_point`]), so that laying the trail doesn't slow it. A field
+//!   that blocks sight (smoke) is laid one of its radii further back while the unit drives, forwards or backing up
+//!   ([`lay_point`]), so that its centre stays clear of the piece it lays and it keeps its sight
+//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`); standing, it lays at its rear edge as the sludge
+//!   does, a piece that covers its centre with the built-in numbers, so it is blind then, as it is when it drives back
+//!   into its smoke (`crate::vision`). A new disc
 //!   each time that point has moved the patches' spacing from the last one (`tuning::patches::Patches::spacing`). Until
 //!   then the last disc is laid again, its life starting over, as is the disc where it stands when switched on again: a
 //!   parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
@@ -100,11 +105,29 @@ pub fn speed_factor(o: &Object) -> f32 {
 /// against its facing, `Mover::velocity`). Standing, its rear edge.
 pub fn trail_point(o: &Object) -> Vec2 {
     let half = o.def().silhouette().map_or(0.0, |silhouette| silhouette.x / 2.0);
+    o.pos + behind(o) * half
+}
+
+/// The point `o` lays a piece of `field` at as the tick's move left it (module docs): its trail point
+/// ([`trail_point`]), and, for a field that blocks sight (`FieldDef::blocks_sight`) while it drives (its tick's move,
+/// `Mover::velocity`, isn't zero), one of the field's radii further behind its motion, so that its centre is never in
+/// the piece it lays (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
+pub fn lay_point(o: &Object, field: &FieldDef) -> Vec2 {
+    let driving = o.mover.as_ref().is_some_and(|mover| mover.velocity != Vec2::ZERO);
+    match field.blocks_sight && driving {
+        true => trail_point(o) + behind(o) * field.radius,
+        false => trail_point(o),
+    }
+}
+
+/// The unit vector behind `o`'s motion as the tick's move left it: against its facing, or along it while it backs up
+/// (its tick's move against its facing, `Mover::velocity`).
+fn behind(o: &Object) -> Vec2 {
     let ahead = facing_vector(o.facing);
     let backing = o.mover.as_ref().is_some_and(|mover| mover.velocity.dot(ahead) < 0.0);
     match backing {
-        true => o.pos + ahead * half,
-        false => o.pos - ahead * half,
+        true => ahead,
+        false => -ahead,
     }
 }
 
@@ -282,13 +305,13 @@ pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patche
         if !o.tanks.is_some_and(|tank| tank.any_on()) {
             continue;
         }
-        let at = trail_point(o);
+        let points = PatchKind::ALL.map(|kind| lay_point(o, kind.def()));
         let (id, kind_of) = (o.id, o.kind);
         let (Some(tank), Some(def)) = (&mut o.tanks, tank_def(kind_of)) else {
             continue;
         };
         let mut drained = 0_u32;
-        for kind in PatchKind::ALL {
+        for (kind, at) in PatchKind::ALL.into_iter().zip(points) {
             let toggle = tank.get_mut(kind);
             if !toggle.on {
                 continue;

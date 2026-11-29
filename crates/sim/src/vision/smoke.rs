@@ -1,5 +1,7 @@
 //! What blocks sight: the ground fields that do (`FieldDef::blocks_sight`, smoke:
-//! `factions/syndicate/units/shadebringer.md > Cover (toggle)`), as the vision last saw them ([`Smoke`]).
+//! `factions/syndicate/units/shadebringer.md > Cover (toggle)`), as the vision last saw them ([`Smoke`]). They are
+//! laid clear of a driving layer's centre, and over a parked one's (`crate::patches::lay_point`), so only the parked
+//! one, or one driven back into its smoke, is blind in it (`super::sight::stamp`).
 //!
 //! - **The copy**: phase 5f first takes the patches that block sight from `Sim::patches` ([`Smoke::catch_up`]), by the
 //!   cell of a coarse grid their centres lie in ([`CELL`]). Derived from the patches, never hashed or saved.

@@ -22,7 +22,8 @@
 //! - **Smoke** ([`smoke`], `factions/syndicate/units/shadebringer.md > Cover (toggle)`): the ground fields that block
 //!   sight (`FieldDef::blocks_sight`) block it into them and past them, for every eye but a satellite's
 //!   (`UnitDef::satellite`; `factions/syndicate/units/prism.md > Sight`). An eye whose centre is in smoke sees
-//!   nothing; any other sees no tile whose sight point is in smoke or whose segment to the eye meets smoke
+//!   nothing: a Shadebringer parked in its own smoke, or driven back into it, too, though not one laying it as it
+//!   drives, whose smoke is laid clear of its centre (`crate::patches::lay_point`); any other sees no tile whose sight point is in smoke or whose segment to the eye meets smoke
 //!   ([`sight::stamp`]). An object is seen by its tiles as ever, so one past a wall is unseen, and one at the smoke's
 //!   edge is seen by a clear tile it stands on. A reveal isn't sight
 //!   ([`reveal`]), so smoke doesn't block it; a Scan has no viewpoint, so smoke blocks it only for the tiles inside it

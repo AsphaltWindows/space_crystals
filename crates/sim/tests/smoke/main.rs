@@ -6,6 +6,8 @@
 //! Every test runs under the invariants of `TestSim`, the vision's V1 among them.
 
 use sc_sim::command::Ability;
+use sc_sim::defs::PatchKind;
+use sc_sim::patches::trail_point;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
@@ -85,6 +87,23 @@ fn walled(t: &mut TestSim) {
     }
 }
 
+/// Runs until the layer has parked at its goal, near it and at rest for 5 ticks (its move order stays on it once it
+/// arrives), and gives that tick.
+fn park(t: &mut TestSim) -> Tick {
+    let mut still = 0;
+    while still < 5 {
+        assert!(t.sim().tick() < 400, "the layer parks");
+        t.step();
+        let o = t.sim().object(LAYER).unwrap();
+        still = if o.pos.x > 1500.0 && o.pos == o.prev_pos {
+            still + 1
+        } else {
+            0
+        };
+    }
+    t.sim().tick()
+}
+
 /// A unit past a wall of smoke is unseen, and the tiles past the wall and in it aren't Visible, while the tiles on the
 /// eye's side are; once the wall clears, 12 s after it was laid, the unit is seen again.
 #[test]
@@ -114,19 +133,7 @@ fn a_unit_behind_a_wall_of_smoke_is_unseen_until_it_clears() {
 #[test]
 fn a_unit_inside_smoke_sees_nothing() {
     let mut t = field(|b| b);
-    // Parked: near its goal and at rest for 5 ticks (its move order stays on it once it arrives).
-    let mut still = 0;
-    while still < 5 {
-        assert!(t.sim().tick() < 400, "the layer parks");
-        t.step();
-        let o = t.sim().object(LAYER).unwrap();
-        still = if o.pos.x > 1500.0 && o.pos == o.prev_pos {
-            still + 1
-        } else {
-            0
-        };
-    }
-    let parked = t.sim().tick();
+    let parked = park(&mut t);
     let at = t.sim().object(LAYER).unwrap().pos;
     assert!(
         t.sim().patches().covers(sc_sim::defs::PatchKind::Smoke, at),
@@ -143,6 +150,67 @@ fn a_unit_inside_smoke_sees_nothing() {
         VisibilityState::Visible,
         "sees again once its smoke clears"
     );
+}
+
+/// Driving with its Cover on, the layer lays each new piece of smoke one smoke radius behind its rear edge, so its
+/// centre stays clear of its smoke and it keeps its sight ahead of it.
+#[test]
+fn a_shadebringer_driving_with_cover_on_keeps_its_sight_ahead_of_it() {
+    let mut t = field(|b| b);
+    let radius = PatchKind::Smoke.def().radius;
+    let (mut last, mut pieces) = (None, 0);
+    while t.sim().object(LAYER).unwrap().pos.x < 1100.0 {
+        assert!(t.sim().tick() < 300, "the layer drives east");
+        t.step();
+        let o = t.sim().object(LAYER).unwrap();
+        let laid = o.tanks.unwrap().smoke.laid;
+        // Past the piece it laid where it stood when switched on.
+        if o.pos.x < 260.0 {
+            last = laid;
+            continue;
+        }
+        let tick = t.sim().tick();
+        assert!(
+            !t.sim().patches().covers(PatchKind::Smoke, o.pos),
+            "tick {tick}: clear of its smoke"
+        );
+        if laid != last {
+            let at = laid.expect("laying");
+            assert!(
+                (at.distance(trail_point(o)) - radius).abs() < 1e-3,
+                "tick {tick}: {at} one radius behind"
+            );
+            assert!(at.x < o.pos.x - radius, "tick {tick}: {at} behind it");
+            (last, pieces) = (laid, pieces + 1);
+        }
+    }
+    assert!(pieces >= 10, "a wall of {pieces}");
+    let at = t.sim().object(LAYER).unwrap().pos;
+    assert_eq!(
+        state(&t, P1, at + Vec2::new(320.0, 0.0)),
+        VisibilityState::Visible,
+        "ahead of it, no other unit of its seeing there"
+    );
+}
+
+/// A unit whose centre is just inside the smoke's edge is seen by a clear tile under it: the layer, parked facing east
+/// with its Cover on, has its centre in its last piece, laid at its rear edge, 4 su inside its edge, and player 2's
+/// eye north of it sees the tile under its north side, outside the smoke, and so the layer.
+#[test]
+fn a_unit_with_its_centre_just_inside_the_smoke_is_seen_by_a_clear_tile_under_it() {
+    let north_eye = SpawnAt::Point(Vec2::new(1600.0, 568.0));
+    let mut t = field(|b| b.spawn(ObjectKind::Shadebringer, Some(P2), north_eye));
+    let parked = park(&mut t);
+    t.run_until(parked + 5);
+    let at = t.sim().object(LAYER).unwrap().pos;
+    let smoke = |p: Vec2| t.sim().patches().covers(PatchKind::Smoke, p);
+    assert!(smoke(at), "its centre in its smoke");
+    // The tile north of its centre, whose south edge is the wall's line: the layer's 40 su width overlaps it.
+    let tile = Vec2::new((at.x / 64.0).floor() * 64.0 + 32.0, WALL_Y - 32.0);
+    assert!(!smoke(tile), "the tile's sight point {tile} outside the smoke");
+    assert_eq!(state(&t, P2, tile), VisibilityState::Visible);
+    assert!(sees(&t, P2, LAYER), "seen by that tile");
+    assert!(!sees(&t, P1, ObjectId(5)), "while it sees nothing, not even that eye");
 }
 
 /// A Prism (a satellite) sees through the wall and into it: beside the eye, player 2 sees the Battery past the wall,
