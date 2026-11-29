@@ -35,6 +35,7 @@ use crate::transform::Transform;
 use crate::tunnel::TunnelState;
 use crate::units::{SU_PER_GU, TilePos};
 
+/// An object of the world. A new field is set in [`Object::new`], the one place that names every field.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Object {
     pub id: ObjectId,
@@ -262,6 +263,59 @@ pub struct Object {
 }
 
 impl Object {
+    /// An object of `kind` at `pos`, at full HP and shields, facing 0, with no placement and no capability state:
+    /// every other field is empty. Callers set what they need with struct-update syntax.
+    pub fn new(id: ObjectId, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Self {
+        Object {
+            id,
+            kind,
+            owner,
+            pos,
+            prev_pos: pos,
+            facing: 0.0,
+            prev_facing: 0.0,
+            hp: kind.def().max_hp,
+            shields: kind.def().max_shields,
+            placement: None,
+            resource: None,
+            orders: None,
+            mover: None,
+            attack: None,
+            riot_shield: None,
+            extractor: None,
+            production: None,
+            constructor: None,
+            worker: None,
+            transform: None,
+            conversion: None,
+            tunnel: None,
+            construction: None,
+            decay: None,
+            popup: None,
+            lineage: Vec::new(),
+            augmentation: Default::default(),
+            energy: None,
+            kept_research: None,
+            buffs: Vec::new(),
+            stock: None,
+            tether: None,
+            drone: None,
+            cooldown: None,
+            aircraft: None,
+            illusion_of: None,
+            attacked_by: None,
+            tanks: None,
+            thrust: None,
+            chopper: None,
+            schedule: None,
+            landing: None,
+            amplified: false,
+            relay: None,
+            fall: None,
+            fuse: None,
+        }
+    }
+
     pub fn def(&self) -> &'static ObjectDef {
         self.kind.def()
     }
@@ -360,4 +414,39 @@ pub enum ResourceState {
         /// Ticks until the next delivery (`NextDeliveryTime`); `None` while supplies remain.
         next_delivery_in: Option<u32>,
     },
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+
+    fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                rust_files(&path, out);
+            } else if path.extension().is_some_and(|e| e == "rs") {
+                out.push(path);
+            }
+        }
+    }
+
+    /// A full `Object` literal names every field, the newest one included, so a line `fuse: None,` outside
+    /// `object.rs` means an object built without `Object::new`.
+    #[test]
+    fn no_full_object_literal_outside_the_constructor() {
+        let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut files = Vec::new();
+        rust_files(&crates, &mut files);
+        let marker = ["fuse:", " None,"].concat();
+        let offenders: Vec<_> = files
+            .iter()
+            .filter(|p| !p.ends_with("sim/src/object.rs"))
+            .filter(|p| std::fs::read_to_string(p).is_ok_and(|s| s.lines().any(|l| l.trim() == marker)))
+            .collect();
+        assert!(
+            offenders.is_empty(),
+            "build an `Object` with `Object::new`: {offenders:?}"
+        );
+    }
 }
