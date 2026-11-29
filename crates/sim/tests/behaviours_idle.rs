@@ -16,8 +16,6 @@ const P2: PlayerId = PlayerId(2);
 const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
 
-/// 40 × 16 open tiles: 2560 × 1024 su.
-
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 const PK_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
 /// A target's edge this far inside a unit's acquisition reach.
@@ -28,9 +26,11 @@ const INSIDE_SU: f32 = 18.0;
 fn ahead_of(kind: ObjectKind, from: Vec2, margin: f32, half: f32) -> Vec2 {
     at_reach(kind, from, Vec2::X, margin) + v(half, 0.0)
 }
+
 /// A target's edge this far outside it.
 const OUTSIDE_SU: f32 = 4.0;
 
+/// 40 × 16 open tiles: 2560 × 1024 su.
 const OPEN: &str = "
     ........................................
     ........................................
