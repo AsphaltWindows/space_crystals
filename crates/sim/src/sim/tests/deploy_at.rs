@@ -255,8 +255,7 @@ fn a_pending_deploy_reserves_its_site() {
 }
 
 /// While it deploys: Stop doesn't interrupt it; a Move given meanwhile is held, then dropped at completion with the
-/// usual feedback, the Outpost carrying out none; the footprint blocks, so a unit sent across it goes around it
-/// (Placeholder (Q0211)).
+/// usual feedback, the Outpost carrying out none; the footprint blocks, so a unit sent across it goes around it.
 #[test]
 fn while_it_deploys_it_holds_its_orders_and_its_site_blocks() {
     let walker = SpawnAt::Point(Vec2::new(5.0 * SU_PER_GU, 5.5 * SU_PER_GU));
@@ -334,7 +333,7 @@ fn its_unit_control_counts_until_completion_and_the_outpost_is_a_building() {
     assert!(!t.sim().player(P1).unwrap().is_defeated(), "the Outpost keeps them in");
 }
 
-/// A deploying site blocks placement as it blocks movement (Placeholder (Q0211)): another player's build that takes
+/// A deploying site blocks placement as it blocks movement: another player's build that takes
 /// only the site's corner tile, which the unit's box leaves empty, is refused on arrival while the deploy runs, as
 /// over a structure; once the Outpost stands there, by the Outpost itself. Before the deploy starts, only the unit
 /// counts, so the corner is free.

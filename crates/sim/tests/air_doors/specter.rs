@@ -33,13 +33,26 @@ fn bomb_run(guard: Vec2) -> TestSim {
 
 /// [`bomb_run`] with the Tunnel at `tier`.
 fn bomb_run_at(tier: u8, guard: Vec2) -> TestSim {
+    bomb_run_on(tier, GUARD, SpawnAt::Point(guard))
+}
+
+/// [`bomb_run_at`] with player 2's `kind` at `at` in the Guard's place, as [`TARGET`].
+fn bomb_run_on(tier: u8, kind: ObjectKind, at: SpawnAt) -> TestSim {
     let mut t = started(base().spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(VAULT_AT)), tier);
     t.spawn_unit_at(2, SPECTER, P1, Vec2::new(500.0, 300.0));
-    t.spawn_unit_at(2, GUARD, P2, guard);
+    t.debug_at(
+        2,
+        DebugCommand::Spawn {
+            kind,
+            owner: Some(P2),
+            at,
+            orientation: Default::default(),
+        },
+    );
     run_checked(&mut t, 2);
     assert_eq!(
         [VAULT, BOMBER, TARGET].map(|id| object(&t, id).kind),
-        [ObjectKind::Vault, SPECTER, GUARD]
+        [ObjectKind::Vault, SPECTER, kind]
     );
     assert_eq!(ammo(object(&t, BOMBER)), 1, "armed as it comes into the game");
     t
@@ -128,6 +141,35 @@ fn it_bombs_the_ground() {
     assert_eq!((to, lands_at), (GUARD_AT, tick + FALL));
     run_checked(&mut t, lands_at);
     assert_eq!(hits_on(&t, TARGET).len(), 1);
+}
+
+/// Player 2's `kind`, spawned at `at` in [`bomb_run_on`] and bombed once: the bomb's damage, which it lives through.
+fn bombed(kind: ObjectKind, at: SpawnAt) -> f32 {
+    let mut t = bomb_run_on(3, kind, at);
+    let (.., lands_at) = drop_on(&mut t, OrderKind::Attack(TARGET));
+    run_checked(&mut t, lands_at + 1);
+    let [(_, BOMBER, damage)] = hits_on(&t, TARGET)[..] else {
+        panic!("{kind:?}, one hit: {:?}", hits_on(&t, TARGET));
+    };
+    let max = object(&t, TARGET).def().max_hp.expect("a target with HP");
+    assert_eq!(object(&t, TARGET).hp, Some(max - damage), "{kind:?} lives");
+    damage
+}
+
+/// One bomb takes about 10 HP off a lone Militant, which lives (`systems/combat.md > AoEDamage`,
+/// `factions/syndicate/units/specter.md`).
+#[test]
+fn a_lone_militant_lives_through_its_bomb_about_10_hp_down() {
+    let damage = bombed(ObjectKind::Militant, SpawnAt::Point(GUARD_AT));
+    assert!((8.0..=14.0).contains(&damage), "about 10: {damage}");
+}
+
+/// One bomb takes far more off a 3 × 3 surface building under its circle, a Factory, than off a lone Militant
+/// (`systems/combat.md > AoEDamage`, `factions/syndicate/units/specter.md`).
+#[test]
+fn a_building_under_its_circle_takes_far_more() {
+    let damage = bombed(ObjectKind::Factory, SpawnAt::Tile(TilePos::new(12, 3)));
+    assert!(damage > 100.0, "far more than a Militant's 10: {damage}");
 }
 
 /// Out of ammo after its bomb, it flies to its own Tier 3 Tunnel, holds still over the air entry door for its

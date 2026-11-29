@@ -53,7 +53,7 @@ impl Occupant {
 
     /// [`Occupant::of`] with a Tunnel at the tier `tier` gives of its state.
     /// A unit deploying at its site occupies that site as the structure it becomes, as it blocks movement there
-    /// (`crate::vehicle_deploy::site_under_way`, `crate::paths::blocking`): Placeholder (Q0211).
+    /// (`crate::vehicle_deploy::site_under_way`, `crate::paths::blocking`).
     ///
     /// An underground unit surfacing with its spot reserved (`crate::underground::reserved_as`) occupies its spot as
     /// the ground unit it surfaces into, whatever its facing (`systems/units.md > UnitCollision >

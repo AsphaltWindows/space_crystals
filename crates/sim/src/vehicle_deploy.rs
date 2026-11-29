@@ -50,7 +50,7 @@
 //!   `core/entities.md > Lingering build ghosts`;
 //!   `sim/vehicle_deploy.rs`, `orders::build`, `Sim::pending_builds`). On arrival the deploy starts where the unit
 //!   stands, and runs as the deploy in place, held orders and all. From then on its site blocks the ground units
-//!   ([`site_under_way`], `paths::blocking`): Placeholder (Q0211). At completion the unit becomes the structure on
+//!   ([`site_under_way`], `paths::blocking`). At completion the unit becomes the structure on
 //!   its site, its damage taken carried over (`factions/gdo/units/prospector.md`), and its orders are all dropped, a
 //!   structure carrying out none.
 
@@ -90,7 +90,7 @@ pub fn site(into: ObjectKind, origin: TilePos) -> Placement {
 }
 
 /// `o`'s targeted deploy under way, once it has started (module docs): the structure it becomes and its site, which
-/// blocks the ground units until the structure stands on it (`paths::blocking`). Placeholder (Q0211).
+/// blocks the ground units until the structure stands on it (`paths::blocking`).
 pub fn site_under_way(o: &Object) -> Option<(ObjectKind, Placement)> {
     let active = o.orders.as_ref()?.current.as_ref()?;
     match (active.order.kind, &active.state) {
