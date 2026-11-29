@@ -3688,6 +3688,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0218 | **The Specter's bomb against a single unit** (from SAc): by the AoE share rule, one 400 bomb takes about 10 HP off a lone infantry unit; intended, stats at playtest, or a different rule for the bomb? | no: built as the docs have it | open |
 | Q0219 | **An expansion under a surfacing Transport's spot** (from ST2c): does the reservation's "nothing can be built there" include an expansion placed underground beneath it? Built as no. | no: built as the placeholder | open |
 | Q0220 | **Looks** (from QA2): the Specter's bomb falling and its landing spot, its descent at the air door, the Transport's burrowing and surfacing, a burrowed Transport to its owner, and an aircraft's ammo. | no: plain looks for now | open |
+| Q0221 | **Inspire on a borrowed attack** (from S6b1): does an inspired Recruit inside a Garrison fire the Militant's attack it borrows ×1.25 faster? | no: only its own attack is faster (S6b1's placeholder in `buffs.rs`) | open |
 
 ## Design change entries
 Last triaged: 0464.
