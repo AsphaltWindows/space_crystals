@@ -3288,6 +3288,22 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - `cults_air` and `gdo_defense` were re-blessed. Each diverges just after the rule first fires on a Sparrow strafing a ground target inside its turn: t1202 → 1216 and t1232 → 1248.
     - `cults_air` moves again at 1344–1376, where its target moves at about half the Sparrow's speed.
     - `syndicate_air` and `gdo_dragonflies` are unchanged. No state was added, and no `sc_ai` row moved.
+- **SD (`223c24db`, 2026-11-29): an unarmed Specter's Attack with no Tier 3 Tunnel is taken, then dropped (0514).** Opus, 37 tool calls of 40, gated on GO.
+  - **The gate:** `Sim::takes_attack_for_ammo` is now `armed || unarmed_in_network`.
+    - An unarmed aircraft that re-arms in its network (`Rearm::Network`, the Specter) takes an Attack or Attack Ground, with or without a Tier 3 Tunnel.
+    - The Hornet and the Dragonfly, which re-arm at an Airfield, keep the refusal (`Reject::OutOfAmmo`).
+    - `vehicle_deploy::can_take` already took the order.
+  - **The order's turn,** as SU built it (`step_unarmed`):
+    - with no Tunnel to re-arm in, the order is dropped as it starts: the mover stops, and `SimEvent::OrderDropped` is raised;
+    - the next order runs, and with nothing queued the Specter circles;
+    - with a Tier 3 Tunnel, it flies home, and going in wipes its orders.
+  - **The feedback:** `feedback::dropped_text` gives `OUT_OF_AMMO_TEXT` for an Attack or Attack Ground dropped by an aircraft out of ammo. Without this, the gate taking the order would have shown the not-for-type text.
+  - **The client:** `Modes::of` follows the rule, so an unarmed Specter's A and D are live with or without a Tier 3 Tunnel. The Hornet's stay greyed.
+  - **Tests:**
+    - `airfield.rs`: `a_specter_out_of_ammo_has_attack_and_attack_ground_with_a_tier_3_tunnel_or_without`, in a real game. A Specter bombs the ground to unarm itself, with its Tunnel at Tier 3 and at Tier 1. Its A and D are live, and the drop says Out of ammo.
+    - `air_doors/specter.rs`: SU's no-Tier-3 test now checks that the gate takes a plain Attack, a queued one and an Attack Ground.
+    - Also there, two new: `..._a_plain_attack_stops_its_move_and_is_dropped_and_it_circles` and `..._an_attack_queued_behind_a_move_is_dropped_as_its_turn_comes`.
+  - **No state** was added, and no golden or `sc_ai` row moved. The guide's Specter line was updated by the Director.
 
 ## In progress
 
@@ -3397,7 +3413,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **TE** (0511, a burrowed Transport's Enter where it can't surface): running.
     - **GO** (Opus, about 100 tool calls of 45 + 25 + 18 + 14, merged `4d7e3913`; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
     - **SU** and **TE** merged (`8137db4a`, `35df5ba8`) after one stacked gate: their Built entries.
-    - **IA** (0515) merged (`ea93d11b`): its Built entry. **VE** and **GO** merged (`c5ca3cc3`, `4d7e3913`): their Built entries. **SD** (0514) done (Opus, 37 tool calls of 40), in the Director's gate on GO. **MQc3** (Sonnet, budget 45) running: the guide's last nine sections and the latest changes (`m6-briefs/mqc3-playtest-guide-last-sections.md`). Then the guide's Specter line for 0514 (the Director's), and **MQb8**, the walkthrough's last shots.
+    - **IA** (0515) merged (`ea93d11b`): its Built entry. **VE** and **GO** merged (`c5ca3cc3`, `4d7e3913`): their Built entries. **SD** (0514) merged (`223c24db`): its Built entry. **MQc3** (Sonnet, 40 tool calls of 45, merged `bf7460a0`; `m6-briefs/mqc3-playtest-guide-last-sections.md`): the guide's nine last sections checked against their Built entries, with IA, GO's fix and Q0226; the Director added 0514's Specter line and brought the open questions up to date. **RL** (0516) running. **MQb8** next, after RL: the walkthrough's last shots, with the unarmed Specter's live A and the Relay pointer.
     - **Queued, small:** the citation `factions/syndicate/units/specter.md > Attack orders and ammo` names a bullet, not a heading: point it at `> Attack` (seven places, some split across lines). A test that checks the code's citations name a heading, as the guides' are checked, would catch these.
     - **VE** (Opus, 62 tool calls of 45 + 15, merged `c5ca3cc3`; `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
     - **MQc2** (Sonnet, 44 tool calls of 60, merged `4202c1e0` as MQc's commit amended; brief `m6-briefs/mqc2-playtest-guide-checked.md`): the guide checked against the Built entries for the Rig, the aircraft, the Specter, the Transport, the Bunker and Tent, the Prospector, the Pilgrim, the Shadebringer and the Bastion; its citations resolve; the lists regenerated, and again by the Director after SU and TE (338 marks); the docs' test passes. Unchecked: the Prism, the Laser Battery, the Disciple, the Prayer-mobile, the Radar, the Defense System, the Drone Operator, the Supply Tower and the Vault. Its Specter section has Q0225's refusal, which 0514 changes. The guide's last pass comes after SD and IA.
@@ -4417,7 +4433,7 @@ Last triaged: 0516.
 | 0511 **A burrowed Transport's Enter where it can't surface: it surfaces at the first spot on the way** | done: **TE** (`35df5ba8`): one A* search on its underground grid to Side A, surfacing at the first tile that passes the Surface check, re-searched if that spot is taken; no spot, dropped with the feedback; its tests by the Verification | answers Q0217 |
 | 0512 **An expansion can be placed under a surfacing Transport's spot** | done: as built (the reserved spot keeps out ground units and surface buildings only); no `Placeholder (Q0219)` mark was found in the code | answers Q0219 |
 | 0513 **Unarmed Specter with no Tier 3 Tunnel: refused when given** | superseded by 0514 (the user reversed it) | answers Q0225 |
-| 0514 **Unarmed Specter with no Tier 3 Tunnel: its Attack is taken, then dropped** | queued: **SD** (Opus, `m6-briefs/sd-unarmed-specter-attack-dropped.md`), after SU merges: the gate takes an unarmed Specter's Attack and Attack Ground with no Tier 3 Tunnel; the order drops itself with the no-ammo feedback when its turn comes, and with nothing queued it circles; its A stays live in the client, with SU's missing client test | answers Q0225 |
+| 0514 **Unarmed Specter with no Tier 3 Tunnel: its Attack is taken, then dropped** | done: **SD** (`223c24db`): the gate takes an unarmed Specter's Attack and Attack Ground with or without a Tier 3 Tunnel; with none, the order is dropped as its turn comes, with Out of ammo, and it circles if nothing is queued; its A and D live; its tests by the Verification | answers Q0225 |
 | 0515 **Inspire's attack speed applies to all infantry, borrowed attacks too** | done: **IA** (`ea93d11b`): the ×1.25 to any infantry unit holding the buff, read from its def; a borrowed attack inside a building takes it too, with no Augmentation; one rounding; its tests by the Verification | answers Q0221 |
 | 0516 **Relay: C and V keys, "End Relay" label, green Object indicator, its own pointer** | queued: **RL** (Sonnet, `m6-briefs/rl-relay-pointer-end-relay.md`): the label "End Relay"; a Relay pointer over a highlighted Prism during AwaitingTarget[Relay] in place of the Move pointer, a placeholder look; the keys and the green indicator as built, their Q0209 marks removed | answers Q0209 |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |

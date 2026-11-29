@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-337 marks.
+338 marks.
 
 ## GDO (6)
 
@@ -63,11 +63,12 @@ data files). Regenerate it before a playtest:
 - Placeholder (not in the design: an order during the descent): a new order ends the Enter, its descent with it. (`crates/sim/tests/air_doors/entering.rs`)
 - Neither has an order: each stays near the door once risen, pushed apart by the air units' separation (Placeholder (not in the design: an aircraft out of the air doors with no rally point)). (`crates/sim/tests/air_doors/out.rs`)
 
-### Aircraft (8)
+### Aircraft (9)
 
 - One that hasn't flown yet starts at IdleSpeed: Placeholder (not in the design: a Glider that comes into the game in the air, as a debug spawn does, is flying at IdleSpeed). (`crates/sim/src/movement/glider.rs`)
 - Circling (`Aim::Circle`): without a goal it circles its orbit (`Mover::orbit`) at IdleSpeed, on the idle circle's radius of `Air::idle_circle_gu`, clockwise: Placeholder (not in the design: which way a Glider circles). (`crates/sim/src/movement/glider.rs`)
 - A point inside its turn at the speed it has, which it would circle without ever reaching, it slows down for, to IdleSpeed, until it can turn onto it: Placeholder (not in the design: how a Glider reaches a point just beside it). (`crates/sim/src/movement/glider.rs`)
+- A goal inside its turn that it can't slow down for (a strafing run's, at MaxSpeed; a point still inside its turn at IdleSpeed) and that it outruns on the ground (a point, or an object on the ground, `combat::object_domain`, whose last move was shorter than half the Glider's speed; one in the air, or a faster one, it turns in on, as for any goal): it flies straight on, at the speed it has, until the goal lies outside the tightest circle it can turn at that speed, then turns in, and so reaches it rather than circling it for ever: Placeholder (not in the design: how a Glider lines up on a goal inside its turn, that only a goal on the ground counts, and the half of its speed below which it outruns one; predictable rather than optimal, `systems/controls/behaviors.md`). (`crates/sim/src/movement/glider.rs`)
 - An order given meanwhile waits for the runway's end: Placeholder (not in the design: a takeoff run cut short). (`crates/sim/src/mover/flight.rs`)
 - **Q0120** `separation_push_su = 2.0`: Space units per tick. Placeholder (Q0120 point 1: the design gives the radius, not the strength of the push). (`crates/sim/src/tuning/air.rs`)
 - `circle_pull = 0.5`: How strongly a Glider flying onto its circle turns in toward it, per radius of distance off it (`movement::glider`: the heading it wants blends the circle's tangent with the way to the circle, by this times its distance off the circle over the radius). Placeholder (not in the design: how a Glider joins its circle). (`crates/sim/src/tuning/air.rs`)
