@@ -12,7 +12,7 @@ Some units have **two forms** (modes) with different abilities, e.g. mobile and 
 
 ## Archetype: Deploy (an order)
 (user, 2026-11-25) **The switching process is what changes the unit**: it stays the old type until the process completes, then becomes the new type (type and SelectionGroup).
-- **An order**: Deploy (and Undeploy, if the unit can switch back) is a normal order. **Queueable**: Shift-Deploy waits until the earlier orders are done (e.g. move here, then deploy). Without Shift it replaces the current orders and starts at once.
+- **An order**: Deploy (and Undeploy, if the unit can switch back) is a normal order. **Queueable**: Shift-Deploy waits until the earlier orders are done (e.g. move here, then deploy). Without Shift it replaces the current orders and starts at once. **A moving unit first comes to a complete stop** (user, 2026-11-29; Q0222): it brakes as at any order that stops it (driving nowhere and attacking nothing meanwhile), and the switch's frames start in the tick its momentum reaches zero, so a deploy from full speed takes its braking time longer.
 - **While switching** the unit can **neither move nor attack**.
 - **No reversing mid-way**: the reverse switch is available only once the switch is complete (and the same for the way back).
 - **Not cancellable** (user, 2026-11-25): once started, a switch always runs to completion; Stop doesn't interrupt it.

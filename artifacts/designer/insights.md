@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- Q0222: moving vehicle's Deploy: frames during braking? Non-blocking.
 - Q0209: Relay keys, Stop Relaying label, indicator/pointer. Non-blocking.
 - Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
 - Q0215: group of Prospectors: who deploys. Non-blocking.
