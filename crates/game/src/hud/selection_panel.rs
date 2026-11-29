@@ -63,6 +63,8 @@ impl PortraitCell {
 #[derive(Resource, Default, Debug)]
 pub struct SelectionPanelView {
     pub cells: Vec<PortraitCell>,
+    /// The ammo each cell shows pips for ([`super::ammo::portrait_ammo`]).
+    ammo: Vec<Option<(u32, u32)>>,
     /// The surface size the cells were placed for.
     surface: Option<Vec2>,
     entities: Vec<Entity>,
@@ -125,7 +127,8 @@ pub(super) fn update_selection_panel(
     } else {
         Vec::new()
     };
-    if cells == view.cells && view.surface == Some(surface) {
+    let ammo = super::ammo::portrait_ammo(&cells, &source.sim, source.player.0);
+    if cells == view.cells && ammo == view.ammo && view.surface == Some(surface) {
         return;
     }
     let Some((panel, _)) = sections.iter().find(|(_, s)| **s == HudSection::SelectionPanel) else {
@@ -153,9 +156,13 @@ pub(super) fn update_selection_panel(
             ))
             .id();
         spawn_cell_content(&mut commands, entity, *cell, &source.sim, source.player.0);
+        if let Some(of) = ammo[index] {
+            super::ammo::spawn_pips(&mut commands, entity, of, rect.width());
+        }
         view.entities.push(entity);
     }
     view.cells = cells;
+    view.ammo = ammo;
     view.surface = Some(surface);
 }
 

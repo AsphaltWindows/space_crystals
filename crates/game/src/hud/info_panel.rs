@@ -254,6 +254,9 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
     if let Some(worker) = owned.and_then(|o| o.worker) {
         body.extend(worker_lines(sim, worker));
     }
+    if let Some(ammo) = owned.and_then(|o| super::ammo::ammo_of(o, viewer)) {
+        body.push(super::ammo::ammo_line(shown.kind, ammo));
+    }
     if let Some((into, progress)) = owned.and_then(vehicle_deploy::under_way) {
         body.push(deploy_line(into, progress));
     }

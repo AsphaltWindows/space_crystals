@@ -21,6 +21,7 @@
 //! The HUD is specific to the game mode: it tells the camera which strip it leaves free through
 //! [`ViewportInsets`], and another mode (the map editor) brings its own UI instead and hides the HUD.
 
+pub mod ammo;
 pub mod command_panel;
 pub mod info_panel;
 pub mod layout;

@@ -8,6 +8,7 @@ use sc_sim::Map;
 
 use super::beams::{Beam, beams, relay_beams};
 use super::blasts::blast_shape;
+use super::bomb_marks::{bomb_mark_shape, bomb_marks};
 use super::buffs::{buff_marks, mark_shape};
 use super::casts::cast_shape;
 use super::locks::{lock_marks, lock_shape};
@@ -146,6 +147,9 @@ pub(super) fn draw_effects(
     }
     for mark in lock_marks(&sim, &sight, alpha.0, tuning) {
         lock_shape(&mut mesh, &mark, z);
+    }
+    for mark in bomb_marks(&sim, &sight, &effects.flights, alpha.0) {
+        bomb_mark_shape(&mut mesh, &mark, z);
     }
     if mesh.vertex_count() == 0 {
         visibility.set_if_neq(Visibility::Hidden);
