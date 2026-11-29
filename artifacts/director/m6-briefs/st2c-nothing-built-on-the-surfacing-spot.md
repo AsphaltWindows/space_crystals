@@ -2,7 +2,11 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "Goldens". Their rules on reading, tests, comments, budget and handoff apply. **Your budget is 35 tool calls, a hard limit.**
 
-This is ST2's last phase. ST2a (burrowing) and ST2b (surfacing) are merged. The QA shots of the burrowing are a later QA pass's, not yours.
+This is ST2's last phase. ST2a (burrowing) is merged, and ST2b (surfacing) is in the Director's gate. The QA shots of the burrowing are a later QA pass's, not yours.
+
+## Start
+- **Take ST2b's work:** your worktree is fresh from master, so `git reset --hard worktree-agent-a72cdfa8838033f52`. That branch is master plus ST2b's one commit, `Transport: surfacing's reservation, Enter while burrowed, the held orders; the golden syndicate_burrow`.
+- If the Director fixes that commit in the gate, he rebases your work onto it at the merge: you don't need to.
 
 ## Why
 - **The design:**
