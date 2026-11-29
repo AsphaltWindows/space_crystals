@@ -106,7 +106,7 @@ pub struct AttackOrder {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub repositioning: Option<Vec2>,
     /// The unit is out of ammo and rearms in its network, so the Attack standing means flying home to rearm
-    /// (`factions/syndicate/units/specter.md > Attack orders and ammo`): the Tunnel it flies to and its flight there,
+    /// (`factions/syndicate/units/specter.md > Attack`): the Tunnel it flies to and its flight there,
     /// an Enter's (`orders::enter`). Set by the step right after phase 5a (`Sim::step_unarmed`); its descent and its
     /// going in are the entries' (`Sim::step_entries`), and going in wipes its orders. Left out of files and of the
     /// hash while `None`.

@@ -80,7 +80,7 @@ pub fn armed(o: &Object) -> bool {
 
 /// Whether `o` is out of ammo and rearms in its network (`Rearm::Network`; `systems/mechanics/aircraft_landing.md >
 /// Rearming archetypes > Network base`): an Attack it is given or holds means flying home first
-/// (`factions/syndicate/units/specter.md > Attack orders and ammo`, `Sim::step_unarmed`).
+/// (`factions/syndicate/units/specter.md > Attack`, `Sim::step_unarmed`).
 pub fn unarmed_in_network(o: &Object) -> bool {
     !armed(o) && def_of(o.kind).is_some_and(|def| matches!(def.rearm, crate::defs::Rearm::Network { .. }))
 }

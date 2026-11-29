@@ -378,7 +378,7 @@ fn idle_inside(t: &TestSim) -> bool {
         .is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty())
 }
 
-/// The doc's example (`factions/syndicate/units/specter.md > Attack orders and ammo`), its bomb destroying the
+/// The doc's example (`factions/syndicate/units/specter.md > Attack`), its bomb destroying the
 /// target: an Attack, then a Shift-queued Move. The target destroyed during the fall, the Attack is done, and it
 /// flies the Move unarmed, then home, idle and unarmed, where it goes in.
 #[test]

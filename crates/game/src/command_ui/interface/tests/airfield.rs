@@ -261,7 +261,7 @@ fn unarmed_specter(tier_3: bool) -> TestSim {
 
 /// A Specter with no ammo left has A and D, as the gate takes both, with a Tier 3 Tunnel to rearm in (it flies there
 /// first) and with none (it drops the order as it starts, said as `Out of ammo`;
-/// `factions/syndicate/units/specter.md > Attack orders and ammo`).
+/// `factions/syndicate/units/specter.md > Attack`).
 #[test]
 fn a_specter_out_of_ammo_has_attack_and_attack_ground_with_a_tier_3_tunnel_or_without() {
     let (a, d) = (slot(1, 0), slot(1, 2));

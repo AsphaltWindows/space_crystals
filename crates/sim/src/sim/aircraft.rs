@@ -73,7 +73,7 @@ impl Sim {
 
     /// The step right after phase 5a, after the failed Attacks (`sim/too_close.rs`): each aircraft from before this
     /// tick (`first_new`) out of ammo that rearms in its network (`aircraft::unarmed_in_network`), in id order, by
-    /// `factions/syndicate/units/specter.md > Attack orders and ammo`, with its Out of ammo rule:
+    /// `factions/syndicate/units/specter.md > Attack`, with its Out of ammo rule:
     /// - **On an Attack or an Attack Ground** not yet flying home: it flies home with it ([`Sim::rearm_for_attack`]),
     ///   or without a Tunnel to rearm in drops it (`SimEvent::OrderDropped`) and goes on to its next order.
     /// - **Idle** (no order, none queued): an Enter into its [`Sim::network_base`]; with none it circles. One that
@@ -122,7 +122,7 @@ impl Sim {
     }
 
     /// Aircraft `id`, out of ammo and rearming in its network, holds an Attack (`factions/syndicate/units/specter.md >
-    /// Attack orders and ammo`): carrying it out means rearming first, so it flies to its [`Sim::network_base`] with
+    /// Attack`): carrying it out means rearming first, so it flies to its [`Sim::network_base`] with
     /// the Attack standing (`AttackOrder::home`) and its queue kept behind it: the Attack ends as its target is
     /// destroyed, the next order starting, and going in wipes them all. An Attack Ground, whose location is never
     /// destroyed, gets the Enter in place of its orders. With no such Tunnel the attack is dropped, with its
