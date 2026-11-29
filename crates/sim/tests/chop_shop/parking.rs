@@ -1,8 +1,6 @@
-//! Parking at the Chop Shop (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`): a
-//! newly released vehicle whose rally point is already taken by parked vehicles parks at the nearest free spot around
-//! the point (the free spot nearest the point where it fits), not in a line behind the last one back toward the door,
-//! at any rally distance. Five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each
-//! time clustering round the point and leaving the doorway clear. With the point cleared, the stall stays the
+//! Parking at the Chop Shop (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
+//! five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each time clustering round
+//! the point and leaving the doorway clear. With the point cleared, the stall stays the
 //! player's: that is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first`; the
 //! Factory's cases are `tests/factory/parking.rs`'.
 

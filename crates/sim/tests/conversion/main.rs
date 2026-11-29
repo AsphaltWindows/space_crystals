@@ -109,13 +109,7 @@ fn waits(o: &Object) -> Option<bool> {
     }
 }
 
-/// A Sabre becomes a Rifle in 4 ticks, keeping HP and Shields
-/// (`factions/colonists/units/weapon_conversion.md > Convert Command`, `> HP/Shields`): the unit converts in place over
-/// 4 frames, and the current HP/Shields values carry over unchanged. Player
-/// 1's Sabre, at 35 HP and 3 Shields, converts in tick 2: its type is the Rifle Legionnaire from that tick on, with a
-/// `KindChanged` in that tick only (the unit's type, and so its SelectionGroup, switches at the press); its form is the
-/// Sabre's, converting frame by frame, through tick 5, and the Rifle's from tick 6 on. Its HP
-/// stays 35; its Shields regenerate all along, 0.25 a tick. It stood still throughout, and can move again.
+/// `factions/colonists/units/weapon_conversion.md > Convert Command`
 #[test]
 fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
     let mut t = builder().spawn(SABRE, Some(P1), point(300.0, 192.0)).start();
@@ -160,8 +154,7 @@ fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
     assert!(mover.can_move(5.0), "at full speed again");
 }
 
-/// `factions/colonists/units/weapon_conversion.md > Eligibility`: it may be issued freely while the unit is moving. The
-/// Convert of a moving Sabre is taken.
+/// `factions/colonists/units/weapon_conversion.md > Eligibility`
 #[test]
 fn a_moving_legionnaire_may_convert() {
     let mut t = builder().spawn(SABRE, Some(P1), point(100.0, 192.0)).start();
@@ -250,12 +243,7 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
     assert_eq!(o.conversion, None);
 }
 
-/// `factions/colonists/units/weapon_conversion.md > Orders are kept`: the unit holds still for
-/// the 4 frames, then carries on with its current orders using the other weapon. Player 1's Sabre 1, walking east,
-/// converts in tick 10: it stands from tick 10 to 13 with its Move order still on, then walks on as a Rifle from tick
-/// 14 and arrives. Player 1's Rifle, shooting player 2's Peacekeeper from within its 4 grid units, converts while
-/// Reloading: as a Sabre it closes in on the same target and strikes it (Damage 15 less PointArmor 1), its Attack order
-/// unchanged.
+/// `factions/colonists/units/weapon_conversion.md > Orders are kept`
 #[test]
 fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     let to = Vec2::new(900.0, 100.0);

@@ -1,8 +1,6 @@
-//! Out of the air exit door (`factions/syndicate/tunnel_menus.md > EjectMenu`): air units leave through the Tier 3 air
-//! exit door, in parallel with ground units; since aircraft don't collide, the door has its own exit rate, one
-//! aircraft per 8 frames (0.5 s), a placeholder. Air kinds release from the door on their own lane beside the ground
-//! lane, and the queue keeps its order within each lane. And the rise out of it: a Phantom rises over 16 frames (1 s),
-//! and can be hit during it as an air unit; at the doors' rate up to two Phantoms rise at once.
+//! Out of the air exit door (`factions/syndicate/tunnel_menus.md > EjectMenu`): the door has its own exit rate, and air
+//! kinds release on their own lane beside the ground lane, each lane keeping its queue order. And the rise out of it:
+//! a Phantom rises over 16 frames (1 s) and can be hit during it; at the doors' rate up to two Phantoms rise at once.
 
 use super::*;
 

@@ -1,8 +1,6 @@
-//! Protection (`factions/cults/structures/garrison.md > Garrisoning`): units inside cannot be targeted and take no
-//! damage while the Garrison stands; and Evacuation on Destruction applies: when the Garrison is destroyed, everyone
-//! inside comes out alive inside its former footprint
+//! Protection (`factions/cults/structures/garrison.md > Garrisoning`): units inside are untargetable and unharmed; and Evacuation on Destruction applies
 //! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). Units inside are held off the
-//! map, so they can't be targeted or hit.
+//! map.
 
 use sc_sim::Target;
 use sc_sim::combat::weapon;
@@ -91,11 +89,6 @@ fn a_blast_over_the_garrison_hurts_no_one_inside() {
     assert!(garrison.hp.unwrap() < 400.0);
 }
 
-/// When the Garrison is destroyed, everyone inside comes out alive inside its former footprint (`Sim::evacuate`, which
-/// the Garrison shares): a Recruit, a Militant, a Gunner and a Disciple, that were firing from inside
-/// (at a target 3 grid units off it), come out at once, at full HP, idle, each with its attack as its type has it,
-/// cleared (leaving clears it): no target, no sequence; the Disciple, which fires nothing from
-/// inside, with none at all. A Storage keeps player 1 in the game.
 #[test]
 fn destroying_the_garrison_evacuates_them_alive() {
     let mut t = base().spawn(ObjectKind::Storage, Some(P1), tile(2, 2)).start(); // 2

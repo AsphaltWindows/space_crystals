@@ -1,5 +1,4 @@
-//! No friendly crushing: crushers cannot run over their own or allied crushable units; those remain hard obstacles and
-//! crushers must path around them (`systems/units.md > UnitCollision > Crushing`). Every player is
+//! No friendly crushing (`systems/units.md > UnitCollision > Crushing`). Every player is
 //! their own side so far (`economy::defeat::allied`): there are no allies to try.
 
 use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt};

@@ -72,10 +72,7 @@ fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
     assert_eq!(bank(&t, P1), BANK - 20);
 }
 
-/// An order reserves the matching unit(s) that entered the building first (first in, first trained;
-/// `factions/cults/structures/armory.md > Training`), and orders are processed one at a time, in the order
-/// queued: two Militants queued in one tick reserve the first two in, in order, and come out one after the other, the
-/// second's training starting the tick after the first came out.
+/// `factions/cults/structures/armory.md > Training`
 #[test]
 fn the_recruits_that_entered_first_are_trained_first() {
     let (mut t, order) = filled(3);
@@ -92,10 +89,7 @@ fn the_recruits_that_entered_first_are_trained_first() {
     assert_eq!(inside(&t, A1), [order[2]]);
 }
 
-/// X: Cancel Production (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`) removes the last
-/// entry from TrainingQueue, refunds its full Space Crystals cost to the player, and returns its reserved Recruit to
-/// StoredRecruits. The last of two Militants first, then the one in training, its progress lost: the Space Crystals
-/// are all back, the three Recruits free and Recruits still, and nothing comes out.
+/// `factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`
 #[test]
 fn x_gives_back_the_recruit_and_the_20_space_crystals() {
     let (mut t, order) = filled(3);

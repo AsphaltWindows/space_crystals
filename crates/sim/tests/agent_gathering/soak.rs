@@ -1,7 +1,6 @@
-//! The stacked-Tunnel soak: six Agents on two Tier 1 Tunnels sharing one field for ten minutes, the Tunnels on
-//! opposite sides of the field, each hatch facing it, so every Agent's nearest Tunnel is its own. Liveness: income
-//! keeps flowing, every Agent keeps delivering, and no Agent stands at a hatch that is free for longer than a stated
-//! bound. Ignored by default:
+//! The stacked-Tunnel soak: six Agents on two Tier 1 Tunnels sharing one field for ten minutes, one Tunnel on each
+//! side with its hatch facing the field. Liveness: income keeps flowing, every Agent keeps delivering, and no Agent
+//! stands at a free hatch for longer than a stated bound. Ignored by default:
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test sim_economy agent_gathering::soak -- --ignored --nocapture
@@ -69,7 +68,7 @@ fn six_agents_on_two_stacked_tunnels_keep_delivering() {
             );
         }
     }
-    // Income keeps flowing, minute by minute (two Tier 1 Tunnels may share a rich crystal field, doubling its intake).
+    // Income keeps flowing, minute by minute.
     for minute in 1..10 {
         let rate = income(&t, minute * 960, (minute + 1) * 960);
         println!("minute {minute}: {rate:.2} Space Crystals per second");

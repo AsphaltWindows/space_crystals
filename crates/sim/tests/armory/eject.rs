@@ -1,6 +1,6 @@
-//! Eject All and the orders (`factions/cults/structures/armory.md > Eject All`): Recruits already reserved by a queued
-//! training order are not ejected and remain committed to that order; units sharing the exit doorway come out in the
-//! order they are ready (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`).
+//! Eject All and the orders (`factions/cults/structures/armory.md > Eject All`; `factions/cults/structures/README.md >
+//! Choosing Recruits, Release and Eject All`): reserved Recruits stay committed, and units sharing the doorway leave
+//! in the order they are ready.
 
 use super::*;
 
@@ -28,10 +28,6 @@ fn eject_all_leaves_the_reserved_recruits_inside() {
     assert!(inside(&t, A1).is_empty());
 }
 
-/// Units come out in the order they are ready: a Militant's Recruit is ready once its
-/// training completes, an ejected one at once. With a Militant 6 ticks from done, Eject All lets nine
-/// Recruits out one after another, all ready before it, so it comes out after the ninth, later than its training ends,
-/// its entry holding the front of the queue meanwhile.
 #[test]
 fn a_trained_unit_waits_for_the_units_ready_before_it() {
     let (mut t, order) = filled(10);

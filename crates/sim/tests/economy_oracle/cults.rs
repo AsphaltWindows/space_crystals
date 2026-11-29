@@ -2,20 +2,12 @@
 //! `sc_sim::testing::cults`, played through the gate by its Cults
 //! line ([`Cults`]), with `TestSim`'s invariants after every tick and player 1's books balanced every step (`Books`).
 //!
-//! **The reference field** ([`line_field`]): 8 patches in a contiguous line, mined from both long sides; it should seat
-//! about 32 Recruits at full efficiency (8 tiles × 2 sides × about 2 per tile). Storages stand along both long sides
-//! only, none at the ends. Three Storage sites a side ([`SITES`]), two seats a patch on each side
-//! ([`SEATS_PER_PATCH`]): the room at a Storage is the design's about 2 Recruits per tile of face length, 6 at a long
-//! face, 4 at a short one.
+//! **The reference field** ([`line_field`]): 8 patches in a line, with Storages along both long sides. Three Storage sites a side ([`SITES`]), two seats a patch on each side
+//! ([`SEATS_PER_PATCH`]): the room at a Storage is 6 at a long face, 4 at a short one.
 //!
-//! **Two scenarios**, both starting with only the one starting Storage and adding Storages as they're needed, whenever
-//! the mining Recruits outnumber the room at the existing Storages; each Storage is paid for and built by Recruits
-//! taken off mining:
-//! 1. **One Hall** ([`one_hall`]): the starting Hall only; every Recruit mines once it has room.
-//! 2. **Two Halls** ([`two_halls`]): save for a second Recruitment Hall as early as affordable, built by the Recruits
-//!    on the patches farthest from the starting Storage; then Storages as needed. With 40 Recruits against about 32
-//!    seats, the second Hall's Recruits fill the field. Its target: Two Halls may fall behind early, but it should
-//!    overtake One Hall by about 4:00, checked with the four lines' table in `compared.rs`.
+//! **Two scenarios**, both starting with the one starting Storage:
+//! 1. **One Hall** ([`one_hall`]): the starting Hall only.
+//! 2. **Two Halls** ([`two_halls`]): the second Recruitment Hall built as soon as the bank allows, then Storages as needed; its target is checked with the four lines' table in `compared.rs`.
 //!
 //! **How the lines play** them (`sc_sim::testing::cults`'s module docs and `seats.rs`; where the design is silent, a
 //! literal reading, reported):
@@ -31,35 +23,28 @@
 //!   Whenever the player's Recruits outnumber the room, the line orders the next site's Storage once nothing else of
 //!   its is being built and the bank covers it.
 //! - **Who builds.** The Recruits that mine at a loss or not at all, those whose seat has no room yet and those without
-//!   a seat ([`Crew::Far`]), taken off mining, and for the second Hall the Recruits on the patches farthest from the
-//!   starting Storage. Each goes back to its seat after.
+//!   a seat ([`Crew::Far`]), taken off mining, and for the second Hall those farthest from the starting Storage. Each goes back to its seat after.
 //! - **The far side** is reached as a player would send Recruits there: a Move to the lane in front of the patch, round
 //!   the line's end, then the Gather ([`Seats::by`]); every Recruit is sent to its seat that way, the near side's too.
 //! - **Two Halls** orders its second Hall the moment the bank holds 300 and no Storage before it; the Storages follow
 //!   once it is complete (one building at a time). Its site, west of the line, is [`SECOND_HALL`].
 //!
-//! How each figure is measured (distance is edge to edge, patch to Storage, in whole tiles):
+//! How each figure is measured (distances in whole tiles):
 //! - **A Recruit's income** at a gap: one Recruit on [`face_field`], its trip the time between two deliveries once it
 //!   has settled (from its third on, all the same), its income its load over its trip.
-//! - **A face's efficiency** (full efficiency at about 2 Recruits per tile of face length, the designer's estimate for
-//!   the 3x2 Storage: about 6 on a 3-tile face, about 4 on a 2-tile face): 6 Recruits on a Storage's long side and 4 on
+//! - **A face's efficiency** (the designer's estimate for the 3x2 Storage): 6 Recruits on a Storage's long side and 4 on
 //!   its short side ([`face_field`]), dealt evenly over its patches, their income over 0:20 to 5:00 against as many
 //!   Recruits' alone.
-//! - **The field's seats** (it should seat about 32 Recruits at full efficiency): 16 Recruits a side on
+//! - **The field's seats**: 16 Recruits a side on
 //!   [`full_line`], every Storage standing, two to a patch, their income over 0:20 to 5:00 against 32 Recruits' alone.
-//! - **Moving a Storage closer** (`factions/cults/structures/storage.md`: moving a Storage one tile closer, from a
-//!   2-tile gap to a 1-tile gap, gains about 0.86 SC/s per Recruit and about +4 SC/s per face, paying back the 100 SC
-//!   in about 25 s plus build time): one Recruit's incomes at a 1- and a 2-tile gap; the 6 Recruits of a long side, the
+//! - **Moving a Storage closer** (`factions/cults/structures/storage.md`): one Recruit's incomes at a 1- and a 2-tile gap; the 6 Recruits of a long side, the
 //!   face a 3x2 Storage is laid out to serve, at both gaps; and the Storage's price over that face's gain. (A short
 //!   side's 4 are printed.)
-//! - **The Hall's fill** (a starting Hall fills from 6 to 20 in 168 s): the 14th Recruit One Hall's Hall makes.
+//! - **The Hall's fill**: the 14th Recruit One Hall's Hall makes.
 //! - **The earliest second Hall** (about 0:55 to 1:15; `factions/cults/structures/recruitment_hall.md >
-//!   BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`: the 6 starting Recruits and saving the first 300
-//!   SC dominate): Two Halls' second Hall, as early as affordable, complete. The range passes from 15% under its low
+//!   BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`): Two Halls' second Hall, as early as affordable, complete. The range passes from 15% under its low
 //!   end to 15% over its high end.
-//! - **Level with, then ahead of, the GDO and the Colonists** (roughly level with the GDO and the Colonists until about
-//!   1:30 and slightly ahead by 2:48; still open in the design: whether about 0.9 of the GDO and the Colonists by 2:48
-//!   is acceptable): what One Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's reference line mined
+//! - **Level with, then ahead of, the GDO and the Colonists** (`factions/cults/economy.md > Economy check`): what One Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's reference line mined
 //!   (`played::plates_first`) and the Colonists' delivered (`colonists::Line`), each on its own reference field. Level
 //!   is a ratio of 1, within the tolerance; slightly ahead, above 1 by at most 15%.
 //!
@@ -80,8 +65,7 @@ use super::colonists::Line;
 use super::played::plates_first;
 use super::{TOLERANCE, at, clock, seconds};
 
-/// How a figure passes (`factions/cults/economy.md > Economy check`): a measured figure passes if it is within 15% of
-/// its target either way.
+/// How a figure passes (`factions/cults/economy.md > Economy check`).
 #[derive(Clone, Copy, Debug)]
 enum Target {
     /// Within 15% of it.
@@ -121,9 +105,8 @@ const TARGETS: [(&str, Target); 15] = [
     ("crystals over the GDO's by 2:48", Target::Ahead),
     ("crystals over the Colonists' by 2:48", Target::Ahead),
 ];
-/// The figures out of the tolerance, as measured (`docs/economy_oracle.md > The Cults`): One Hall's
-/// crystals by 1:30 are 0.83 of the Colonists', and by 2:48 0.87 of the GDO's and 0.84 of the Colonists' (the
-/// design leaves open whether about 0.9 of the GDO and the Colonists by 2:48 is acceptable).
+/// The figures out of the tolerance, as measured (`docs/economy_oracle.md > The Cults`): One Hall's crystals by 1:30
+/// are 0.83 of the Colonists', and by 2:48 0.87 of the GDO's and 0.84 of the Colonists'.
 const OUT_OF_TOLERANCE: [&str; 3] = [
     "crystals over the Colonists' by 1:30",
     "crystals over the GDO's by 2:48",
@@ -284,7 +267,7 @@ fn face(side: Side, gap: i32, recruits: u32) -> f64 {
     game.income(at(0, 20), at(5, 0))
 }
 
-/// The seats on a patch, a side (8 tiles × 2 sides × about 2 per tile).
+/// The seats on a patch, a side.
 const SEATS_PER_PATCH: u32 = 2;
 
 /// The reference field's seats (module docs), a group for each of [`SITES`] in its order: two Recruits to a patch on

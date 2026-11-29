@@ -33,7 +33,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
         "{delivered:?}"
     );
     assert_eq!(banks(&t, P1), (before.0, before.1 + 4), "the bank gains 4 Supplies");
-    // It stands next to the station indefinitely, keeping its job, waiting for the next supply delivery.
+    // It stands next to the station, keeping its job.
     run_to(&mut t, &all, &[STATION], 300, "back at the station", |t| {
         is_waiting(t, 3)
     });
@@ -60,10 +60,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     assert_eq!(picking_up_at(&t, &all, STATION), [3], "it resumes");
 }
 
-/// Any number pick up at once, as at patches: two Agents at one station that holds plenty, 3 grid units from the
-/// hatch. They pick up at once, each delivers its Supplies at the Supplies hatch, one at a time there
-/// (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`), and no Supply is lost or made: what the station
-/// gave is what the Agents carry and the bank holds.
+/// `factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`
 #[test]
 fn two_agents_pick_up_at_one_station_at_once() {
     let mut t = field(2, 3, station_of(100)).start();

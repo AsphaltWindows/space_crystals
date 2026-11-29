@@ -8,11 +8,6 @@ use sc_sim::network::Place;
 
 use super::*;
 
-/// It trains the Phantom (Q, with an Optics Lab): without an Optics Lab the Train is refused for it
-/// ([`Reject::Requires`]); with one, the click pays 175 Space Crystals and production starts at once, taking the
-/// Phantom's Tunnel Space of 2 from that tick. 320 frames on, the Phantom comes into the game inside the network, at
-/// its full 70 HP, nowhere on the map, produced, not walked in (units can exit as soon as they are
-/// produced): an Eject in the next tick takes it out at once, over the air exit door.
 #[test]
 fn the_aerospace_assembly_trains_a_phantom_into_the_network() {
     let no_lab = started(

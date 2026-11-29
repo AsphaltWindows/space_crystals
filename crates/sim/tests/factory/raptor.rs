@@ -1,12 +1,8 @@
-//! The Raptor in a fight (`factions/gdo/units/raptor.md`): a missile launcher turret with a 60° full arc (±30° from the
-//! vehicle's facing) and a turret TurnRate of 10°/frame; HeadDisjointed (homing missiles, tracking the target, cannot
-//! miss); Damage 14, Range 6 grid units, MinRange 0, ProjectileSpeed 14 su/frame; Aim 4, Firing 2, Cooldown 4, Reload
-//! 22 frames (one missile per 32 frames); on a WheeledVehicle's FixedTurnRadiusMovement (MinimumTurnRadius 80 su,
-//! ForwardMaxSpeed 10 su/frame). On an open field, auto-targeting off: player 1's Raptor attacks player 2's Peacekeeper
-//! (`factions/gdo/units/peacekeeper.md`: MaxHP 50, PointArmor 1), which a missile hits for 13, four killing it. The
-//! cases of a unit that can't aim from where it stands, the Assault Bike's (`tests/vehicle_assembly/mortar.rs`), are
-//! pinned for the Raptor too, the second wheeled vehicle with a narrow turret (`orders::engage`'s `rests_in_arc`),
-//! apart in [`close_range`].
+//! The Raptor in a fight (`factions/gdo/units/raptor.md`), on a WheeledVehicle's FixedTurnRadiusMovement. On an open
+//! field, auto-targeting off: player 1's Raptor attacks player 2's Peacekeeper (`factions/gdo/units/peacekeeper.md`),
+//! which a missile hits for 13, four killing it. The cases of a unit that can't aim from where it stands, the Assault
+//! Bike's (`tests/vehicle_assembly/mortar.rs`), are pinned for the Raptor too, the second wheeled vehicle with a narrow
+//! turret (`orders::engage`'s `rests_in_arc`), apart in [`close_range`].
 
 mod close_range;
 

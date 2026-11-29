@@ -1,6 +1,4 @@
-//! The Phantom's laser (`factions/syndicate/units/phantom.md`): a red laser that hits both air and ground,
-//! FullyConnected like other Syndicate lasers (instant, cannot miss), TargetDomain Universal; Damage 12, Range 5 grid
-//! units.
+//! The Phantom's laser (`factions/syndicate/units/phantom.md`): Damage 12, Range 5 grid units, TargetDomain Universal.
 
 use super::*;
 

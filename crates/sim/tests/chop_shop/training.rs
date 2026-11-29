@@ -1,19 +1,12 @@
-//! Training a Seeker (`factions/cults/structures/chop_shop.md > Production`): queuing an order deducts its Space
-//! Crystals cost and reserves the vehicle's number of Recruits from the pool (an order can only be queued if enough
-//! unreserved Recruits are inside); when it finishes, they are consumed and the vehicle exits to the RallyPoint; a
-//! Seeker is 2 Recruits, 75 Space Crystals, 320 frames. Paid and reserved when queued, the two Recruits that
-//! entered first first, out of side C as a Seeker once trained, toward the rally point; the queue
+//! Training a Seeker (`factions/cults/structures/chop_shop.md > Production`): paid and reserved when queued, the two
+//! Recruits that entered first first, out of side C as a Seeker once trained, toward the rally point; the queue
 //! its capacity bounds; X; a Release; and the right-click that sends Recruits in.
 
 use sc_sim::mover::MoveStatus;
 
 use super::*;
 
-/// The Chop Shop needs 2 free Recruits inside to queue a Seeker, with the kind picked
-/// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Seeker reserves 2 Recruits of
-/// the kind). One Plain Recruit inside: Q in KindMenu\[Plain\] is refused for want of a
-/// free Recruit (`Reject::NoRecruit`). A second of another kind, Constitution, doesn't make two of the kind: both
-/// KindMenus refuse it. A second Plain does: Q is taken, and reserves the two Plain ones.
+/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`
 #[test]
 fn q_needs_two_free_recruits_of_its_kind_inside() {
     let (mut t, order) = filled(1);
@@ -126,11 +119,7 @@ fn q_pays_75_and_two_recruits_come_out_a_seeker_320_ticks_later_toward_the_rally
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The queue (`factions/cults/structures/chop_shop.md > Placeholder stats`: InternalRecruitCapacity 10, counting
-/// reserved Recruits, so at most 5 Seekers queued). Ten
-/// Recruits inside: five Seekers are queued, 75 Space Crystals each, each reserving the next two in, and a sixth is
-/// refused for want of free Recruits, whatever the bank. The Seekers come out one after the other, 320 ticks apart, to
-/// the rally point.
+/// `factions/cults/structures/chop_shop.md > Placeholder stats`
 #[test]
 fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
     let (mut t, order) = filled(10);
@@ -164,9 +153,6 @@ fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
     assert_eq!(reserved(&t, CS), pairs[2..].to_vec());
 }
 
-/// Eject All and Cancel work as at the Armory (cancel returns the reserved Recruits to the pool): X takes the
-/// last entry back, its 75 Space Crystals and both its Recruits, free again; X again takes the one in training, its
-/// progress lost. Nothing comes out, and the four are Recruits still.
 #[test]
 fn x_gives_back_both_recruits_and_the_75_space_crystals() {
     let (mut t, order) = filled(4);

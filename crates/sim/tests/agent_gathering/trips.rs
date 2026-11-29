@@ -1,7 +1,6 @@
 //! Trip times and incomes against the design's table (`factions/syndicate/units/agent.md > Gathering > Space
-//! Crystals`): distance is measured edge to edge, from the patch's edge to the Tunnel's crystal hatch, with a
-//! tolerance of 15% on every figure except the 12.5 Space Crystals per second ceiling per Tunnel, which must hold
-//! exactly. Nothing is tuned to the table: the trips are pinned as measured.
+//! Crystals`), with a tolerance of 15% on every figure except the Tunnel's intake ceiling, which must hold exactly.
+//! Nothing is tuned to the table: the trips are pinned as measured.
 
 use super::*;
 

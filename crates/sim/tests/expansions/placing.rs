@@ -7,9 +7,6 @@ use super::*;
 
 use TileProblem::{NotDrillable, Resource, Structure};
 
-/// The expansion must fit entirely within the Tunnel Area: inside it, at its corners, the ghost is green and the
-/// command taken; half outside or outside, both refuse it as a whole. Own and neutral underground structures block
-/// it, and so does the Tunnel's own footprint (a neutral expansion still blocks its cells).
 #[test]
 fn inside_the_area_clear_of_every_structure() {
     let mut t = started(base().spawn(HIDEOUT, None, tile(2, 10)), 1000); // 4: neutral
@@ -44,7 +41,6 @@ fn inside_the_area_clear_of_every_structure() {
     assert!(t.sim().object(building(&t)).is_some_and(|o| o.kind == HIDEOUT));
 }
 
-/// A Space Crystals patch or Supply Delivery Station above blocks an expansion.
 #[test]
 fn resources_block_it() {
     let scenario = base()
@@ -57,10 +53,7 @@ fn resources_block_it() {
     assert_eq!(gate(&t, P1, expand(6, 12)), Ok(()));
 }
 
-/// Place a Hideout under a standing Guard: it is accepted (`core/entities.md > Direct Placement`'s exception: ground
-/// units don't block a Syndicate expansion's placement, since it is underground and units walk over expansions anyway),
-/// and under another player's unit alike: the ghost is green,
-/// the click builds it, and the units stand where they stood.
+/// `core/entities.md > Direct Placement`
 #[test]
 fn ground_units_dont_block_it() {
     let scenario = base()
@@ -92,9 +85,7 @@ fn ground_units_dont_block_it() {
     );
 }
 
-/// Every tile under an expansion must be Drillable (Plane, Rugged and Cliff yes; Mountain and Water no): a ghost over
-/// Water inside the area is red; and `core/map.md > Elevation`: Syndicate underground expansions (inside a Tunnel Area)
-/// may be placed on sloped tiles.
+/// `core/map.md > Elevation`
 #[test]
 fn drillable_ground_sloped_or_not() {
     let map = "
@@ -160,12 +151,6 @@ fn drillable_ground_sloped_or_not() {
     );
 }
 
-/// Surface structures block an expansion too: no expansion can be placed under any surface building, any player's
-/// (judged by the truth; the placement is refused), so a Syndicate player can't place an expansion under an enemy's
-/// building. A GDO Generator in a corner of player 1's Tier 3 area that
-/// player 1 has never seen: the ghost, which judges by what the player knows, is green, and the command is refused
-/// as it applies, with every problem the truth shows (`SimEvent::PlacementRefused`, the Tunnel its constructor);
-/// nothing is paid. Seen, the ghost is red too.
 #[test]
 fn an_enemy_building_refuses_it_by_the_truth() {
     let scenario = base()
@@ -203,10 +188,7 @@ fn an_enemy_building_refuses_it_by_the_truth() {
     assert_eq!(ghost(&t, 0, 4).tiles.len(), 4, "{:?}", ghost(&t, 0, 4));
 }
 
-/// Click an expansion type: construction begins if the Tunnel is not already performing an operation
-/// (`factions/syndicate/tunnel_menus.md > ExpandMenu`: a Tunnel can only perform one operation at a time): while it
-/// builds, another Expand is refused, wherever it goes, and the menu's check says so; once done, it builds again.
-/// (Refused while it upgrades: the upgrade takes the same slot.)
+/// `factions/syndicate/tunnel_menus.md > ExpandMenu`
 #[test]
 fn refused_while_the_tunnel_builds() {
     let mut t = started(base(), 1000);

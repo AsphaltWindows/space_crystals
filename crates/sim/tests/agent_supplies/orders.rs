@@ -86,8 +86,6 @@ fn an_agents_default_order_on_a_station_is_gather_whatever_it_carries() {
     assert_eq!(default_order(&t, 4, 3), Some(OrderKind::Gather(id(3))));
 }
 
-/// A Hideout's rally on a station: the unit's default right-click action at the rally target. The Agent trained comes
-/// out of the parent Tunnel with a Gather on the station, picks up a Supply and delivers it at the Supplies hatch.
 #[test]
 fn an_agent_rallied_on_a_station_comes_out_and_gathers_supplies() {
     // The layout of `tunnel_network::production`: the Tunnel (1) on tiles (12, 10) to (15, 13), its Supplies hatch

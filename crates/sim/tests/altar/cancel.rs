@@ -1,6 +1,5 @@
-//! X at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`): it removes the last entry
-//! from AugmentationQueue, refunds its full Space Crystals cost, and returns its reserved unit to StoredUnits. It is
-//! only available if AugmentationQueue is not empty.
+//! X at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`): cancels the last queue
+//! entry, refunding it and giving its reserved unit back to StoredUnits.
 
 use super::*;
 

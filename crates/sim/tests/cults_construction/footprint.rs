@@ -1,7 +1,6 @@
 //! Who may stand on the footprint as a group's site starts (`factions/cults/economy.md > Cults Building Mechanics >
-//! Group construction rules`): the site waits for Recruits of the same order who stand on the footprint to step off,
-//! then starts; only other units fail it, and then the whole order fails (refunded once in full), the check on arrival
-//! being the truth (`core/entities.md > Placement Validation > Worker-Built Structures`).
+//! Group construction rules`): the check on arrival is the truth (`core/entities.md > Placement Validation >
+//! Worker-Built Structures`).
 
 use sc_sim::{Placement, TileProblem};
 
@@ -83,11 +82,6 @@ fn a_building_placed_under_a_group_of_recruits_starts_once_they_have_walked_off(
     assert!(failures(&t).is_empty());
 }
 
-/// The site waits for Recruits of the same order who stand on the footprint to step off,
-/// then starts: one Recruit of the group stands at its spot beside the footprint, the
-/// other on its middle. The first is there at once, and the site waits, its ghost lingering and its price paid, while
-/// the second walks off the footprint to its own spot; then it starts, the first arrival named, with no failure, and
-/// the two build it.
 #[test]
 fn the_site_waits_for_a_recruit_of_the_order_to_step_off_the_footprint() {
     let mut scenario = cults();
@@ -160,13 +154,7 @@ fn an_own_recruit_not_on_the_order_fails_it_too() {
     assert!(group.iter().all(|&n| idle(&t, n)) && idle(&t, 6));
 }
 
-/// A Recruit holding this Build queued behind another order (a Shift chain) counts as one of the order's own Recruits
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`): the site waits until it steps
-/// off, e.g. once it has finished the earlier building and walks over. #2 builds a Storage alone, at its spot west of
-/// [`SITE`]; then #2 and #3 are given, with Shift, a second
-/// Storage touching the first on that side, [`SITE_WEST`], whose footprint holds #2's spot. #3 takes it at once and is
-/// soon beside it, and the second site waits for #2, which builds the first until it is built, then walks off to its
-/// own spot beside the second; then the second starts. No failure, and each building paid once.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`
 #[test]
 fn a_recruit_holding_the_order_queued_holds_the_site_back_until_it_walks_off() {
     let mut scenario = cults();

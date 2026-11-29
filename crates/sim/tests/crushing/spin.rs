@@ -1,7 +1,4 @@
-//! Turning in place crushes (`systems/units.md > UnitCollision > Crushing`): a crusher turning in place (Stationary +
-//! Turning) crushes the crushable enemies its turning Silhouette sweeps over; they don't block the spin. Own and allied
-//! crushable units still block it (no friendly crushing): the spin stops at contact. A crusher that is stationary and
-//! not turning stays a hard obstacle. A Hand of Heaven stands
+//! Turning in place crushes (`systems/units.md > UnitCollision > Crushing`). A Hand of Heaven stands
 //! on (6, 4) facing east, and an infantry stands against the middle of its south side; the tank is sent due south,
 //! which it spins to face first (from rest every turn is a spin, `docs/movement.md > 6.12`).
 

@@ -47,7 +47,7 @@ const A_IN: Tick = 240;
 /// The game's last tick, once both tanks are full.
 const END: Tick = 720;
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): tanks of 100
-/// each; drain 10 per second while on; refill 5 per second inside the network with a Vault, a tick's
+/// each; drain 10 per second while on; refill 5 per second under a Vault, a tick's
 /// of each; each patch lasts X = 10 s, trail width 48 su.
 const CAPACITY: u32 = 100 << 16;
 const DRAIN: u32 = (10 << 16) / 16;

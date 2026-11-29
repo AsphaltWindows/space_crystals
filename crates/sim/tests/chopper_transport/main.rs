@@ -149,8 +149,7 @@ fn an_enter_lands_it_where_it_is_four_board_a_fifth_stays_out_and_it_takes_off()
     assert!(is_idle(&t, chopper));
 }
 
-/// `systems/mechanics/carrying.md > Landing carrier`: Load (an optional input): it flies to the unit, lands beside
-/// it, and the unit walks in; then it takes off by itself.
+/// `systems/mechanics/carrying.md > Landing carrier`
 #[test]
 fn a_load_flies_to_an_own_unit_lands_beside_it_and_the_unit_walks_in() {
     let mut t = started(&flat(), |scenario| {
@@ -195,8 +194,7 @@ fn a_targeted_unload_all_flies_across_the_map_lands_lets_everyone_out_round_it_a
     assert!(is_idle(&t, chopper), "the order over");
 }
 
-/// `systems/mechanics/carrying.md > Landing carrier`: a blocked spot means the nearest free spot: a Peacekeeper of
-/// its own stands on the point; it lands beside it and unloads there.
+/// `systems/mechanics/carrying.md > Landing carrier`
 #[test]
 fn an_unload_all_on_a_blocked_point_lands_at_the_nearest_free_one() {
     let blocked = Vec2::new(1600.0, 600.0);

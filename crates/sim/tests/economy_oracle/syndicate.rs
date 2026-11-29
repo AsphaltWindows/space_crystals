@@ -3,17 +3,14 @@
 //! played through the gate, with `TestSim`'s invariants after every tick:
 //! - **The table** ([`DESIGN`]), for 4 seconds of mining: one Agent's trip, its income, its payback and the Agents that
 //!   saturate a Tunnel, from its steady trip; the income of 2, 3 and 4 Agents. The tolerance is ±15% on every figure
-//!   ([`TOLERANCE`]), checked from 3 GU outward; the rows 0 to 2 are theoretical (with collision, Agents may need the
-//!   player's help there), measured for the record only (the ignored [`syndicate_table`]).
-//! - **The ceiling**: the 12.5 Space Crystals per second ceiling per Tunnel must hold exactly (a hard rule: one
-//!   drop-off per 4 s): in every game measured, no two deliveries at a Tunnel come less than DropOffDuration apart.
-//! - **The opening**: 3 Agents saturate a Tunnel around 0:40, i.e. 0:34 to 0:46, with the patch 3 GU from the hatch,
-//!   played from the Starting Conditions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: with 100, the
-//!   second Agent can start immediately).
+//!   ([`TOLERANCE`]), checked from 3 GU outward; the rows 0 to 2 are measured for the record only (the ignored
+//!   [`syndicate_table`]), since Agents may need the player's help there.
+//! - **The ceiling**: in every game measured, no two deliveries at a Tunnel come less than DropOffDuration apart.
+//! - **The opening**: 3 Agents saturate a Tunnel at 0:34 to 0:46, the patch 3 GU from the hatch, played from the
+//!   Starting Conditions (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`).
 //! - **Stacked Tunnels** double a field's intake (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area
-//!   Non-Overlap Rule > Crystal intake and stacked Tunnels`).
-//! - **The lowest one-base saturation**: the Syndicate's one-base saturation income is the lowest of the measured
-//!   factions (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`).
+//!   Non-Overlap Rule`).
+//! - **The lowest one-base saturation** (`factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`).
 //!
 //! How each figure is measured:
 //! - **A trip**: one Agent on [`reference_field`], the gap between its deliveries once it has settled (from its third
@@ -40,9 +37,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, SimEvent, Target, Tick};
 
 use super::{TOLERANCE, at, clock, seconds};
 
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 Space Crystals a load; DropOffDuration 64
-/// frames, the hatch's one drop-off at a time, so a Tunnel takes in at most 50 Space Crystals per 4 seconds = 12.5
-/// Space Crystals per second.
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: the load and DropOffDuration; the hatch's one
+/// drop-off at a time sets the Tunnel's intake ceiling.
 const LOAD: f64 = 50.0;
 const DROP_OFF: Tick = 64;
 const CEILING: f64 = 12.5;

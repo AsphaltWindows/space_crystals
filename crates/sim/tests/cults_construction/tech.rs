@@ -133,11 +133,7 @@ fn each_is_refused_until_its_prerequisite_stands() {
     assert_eq!(crystals(&t), BANK - 150);
 }
 
-/// W stays greyed until a Gunworks is complete. Then a Gunner costs
-/// 40 SC and 32 frames (`factions/cults/structures/armory.md > Training`; `core/tech_and_research.md > Tech
-/// Prerequisites > Counting Rule`: a structure counts once it is fully constructed and present on the map). Four
-/// Recruits build a Gunworks while a fifth is in the Armory: the gate
-/// refuses its Gunner while the Gunworks is a site, and takes it once it is complete; the Recruit comes out a Gunner.
+/// `factions/cults/structures/armory.md > Training`; `core/tech_and_research.md > Tech Prerequisites > Counting Rule`
 #[test]
 fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
     let mut scenario = cults().spawn(ARMORY, Some(P1), tile(4, 20)); // 2: tiles (4, 20) to (6, 21)
@@ -178,11 +174,7 @@ fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
     assert_eq!(object(&t, id(trainee)).kind, GUNNER);
 }
 
-/// `factions/cults/structures/gunworks.md`: until its research is designed it has no panel commands and Recruits can't
-/// enter it (a right-click on it with Recruits is a Move), and the Machine Shop alike; the Scrap Hangar
-/// holds no one either. A right-click on each, complete and their own, is a Move (`Sim::default_order`, the holders'
-/// rule: an own building that holds nothing); the Recruits walk to it and stay out, and the gate refuses an Enter of
-/// one, which holds no one (`Reject::NotATunnel`).
+/// `factions/cults/structures/gunworks.md`
 #[test]
 fn a_right_click_on_one_with_recruits_is_a_move() {
     let mut t = world(4);

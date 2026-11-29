@@ -1,7 +1,6 @@
-//! A rally point on a building its Recruits are still building (`systems/controls/selection.md > SelectionGroup`): a
-//! building that will produce or release units can have its RallyPoint set while still under construction or
-//! transformation, and the rally point is kept when it completes: an Armory's site takes one and keeps it, and its
-//! Militants go there; a building that never produces nor releases units takes none.
+//! A rally point on a building its Recruits are still building (`systems/controls/selection.md > SelectionGroup`): an
+//! Armory's site takes one and keeps it, and its Militants go there; a building that never produces nor releases units
+//! takes none.
 
 use sc_sim::{ProductionCommand, Rally, RecruitKind, Target};
 

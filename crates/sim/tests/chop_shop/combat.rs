@@ -1,8 +1,8 @@
-//! The Seeker in a fight (`factions/cults/units/seeker.md`): a machine-gun turret that fires low damage at a high
-//! rate, cannot miss, and rotates 360°. Its turret fires on the move (`systems/controls/behaviors.md`: on a Move,
-//! TurretAutonomousScanning still operates independently); hits on it count by the side they
+//! The Seeker in a fight (`factions/cults/units/seeker.md`): its turret fires on the move
+//! (`systems/controls/behaviors.md`:
+//! on a Move, TurretAutonomousScanning still operates independently); hits on it count by the side they
 //! come from (`systems/combat.md > DirectionalArmor`, the WheeledVehicle's); and its ground is never Rugged
-//! (`systems/units.md > WheeledVehicle`: RuggedTerrain false). Its hits on a Sparrow are `tests/airstrip/combat.rs`'.
+//! (`systems/units.md > WheeledVehicle`). Its hits on a Sparrow are `tests/airstrip/combat.rs`'.
 
 use sc_sim::defs::{TargetDomain, UnitBase};
 use sc_sim::math;

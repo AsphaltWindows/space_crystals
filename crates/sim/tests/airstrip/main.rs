@@ -37,8 +37,7 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
 const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 
-/// `factions/cults/structures/airstrip.md > Placeholder stats`: the Sparrow's price: 1 Recruit, 75 Space Crystals, 320
-/// frames (20 seconds).
+/// `factions/cults/structures/airstrip.md > Placeholder stats`: the Sparrow's price.
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 

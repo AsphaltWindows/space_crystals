@@ -1,9 +1,7 @@
 //! The Disciple the Cathedral trains (`factions/cults/units/disciple.md`): it keeps its Recruit's damage and its
-//! Augmentations (`factions/cults/structures/cathedral.md > Training`), of which it
-//! gets only the MaxHP and speed parts (`factions/cults/units/disciple.md > AttackAttributes`: it has no weapon, and
-//! for Augmentation it is armed, so it gets only the MaxHP and speed parts of increments); and without a weapon it
-//! never attacks by itself, a right-click on an enemy moves it, as for any unit without an attack, and it ignores an
-//! Attack order.
+//! Augmentations (`factions/cults/structures/cathedral.md > Training`), of which only the MaxHP and speed parts apply
+//! (`factions/cults/units/disciple.md > AttackAttributes`); and without a weapon it never attacks by itself, a
+//! right-click on an enemy moves it, and it ignores an Attack order.
 
 use sc_sim::{Level, Levels, Research, combat};
 

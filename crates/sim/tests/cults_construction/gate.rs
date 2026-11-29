@@ -90,11 +90,7 @@ fn an_assist_is_of_an_own_site_by_its_builders() {
     assert_eq!(gate(&t, P1, assist(&[2, militant.0], site)), Ok(()));
 }
 
-/// Place a Hall flush against the map edge: it is accepted (`factions/cults/structures/recruitment_hall.md >
-/// RecruitmentArea`: a Hall can be placed anywhere its 4x4 footprint fits on the map, including right at the edge). The
-/// gate takes the Build of a Recruitment Hall flush against the north edge, of one in the north-east corner, both edges
-/// cutting its area, and of one 2 tiles from the edge, and the site check of their ghost finds nothing wrong with any
-/// of them.
+/// `factions/cults/structures/recruitment_hall.md > RecruitmentArea`
 #[test]
 fn the_gate_takes_a_hall_flush_against_the_map_edge() {
     let mut t = world(4);

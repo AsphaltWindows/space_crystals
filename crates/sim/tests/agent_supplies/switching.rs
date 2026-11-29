@@ -1,13 +1,10 @@
-//! Switching resources (`factions/syndicate/units/agent.md > Gathering > Supplies`): an Agent carrying Space Crystals
-//! that is ordered to gather Supplies goes straight to the station, and its crystals are lost when it picks up the
-//! Supply (and the same the other way). The old load goes when the new pick-up or mining ends, with the new load; an
-//! Agent stopped before then keeps it. And an Agent that carries a Supply turns round at the station and delivers it
-//! first (the Drone's rule).
+//! Switching resources (`factions/syndicate/units/agent.md > Gathering > Supplies`): the old load goes when the new
+//! pick-up or mining ends, with the new load; an Agent stopped before then keeps it. And an Agent that carries a Supply
+//! turns round at the station and delivers it first.
 
 use super::*;
 
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, 50 Space Crystals per load;
-/// MiningDuration, 64 frames.
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity and MiningDuration.
 const CRYSTALS: u32 = 50;
 const MINING: Tick = 64;
 

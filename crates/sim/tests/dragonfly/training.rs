@@ -1,9 +1,7 @@
 //! The Airfield's Dragonfly behind the Deployment Center's Propulsion Labs: `factions/gdo/structures/airfield.md >
-//! Produces (so far)` (a Dragonfly requires the player to own at least one Propulsion Labs, and W is greyed without
-//! it); `factions/gdo/units/dragonfly.md > Placeholder stats` (its cost is 175 Space Crystals and 4 Supplies);
-//! `factions/gdo/structures/deployment_center.md > Constructs` (Propulsion Labs: 200 Space Crystals, 400 frames,
-//! requires an Airfield). A new Dragonfly appears landed on a free slot of its Airfield and, landed, doesn't move; with
-//! a rally point it takes off straight up and leaves at IdleSpeed (`systems/mechanics/aircraft_landing.md > Assigned
+//! Produces (so far)`; `factions/gdo/units/dragonfly.md > Placeholder stats`;
+//! `factions/gdo/structures/deployment_center.md > Constructs`. A new Dragonfly appears landed on a free slot of its
+//! Airfield and doesn't move; with a rally point it takes off (`systems/mechanics/aircraft_landing.md > Assigned
 //! base`).
 
 use sc_sim::aircraft::AircraftState;

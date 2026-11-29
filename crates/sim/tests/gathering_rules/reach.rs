@@ -38,10 +38,6 @@ fn walled(b: bool) -> TestSim {
     t
 }
 
-/// Wall off a patch with idle tanks: the Drone switches to another free
-/// patch. A patch the Drone can't get within MiningReach of is handled like an occupied one. The leg that ends
-/// short of it is its arrival there, and the search skips the patch its owner's map shows no way to (C), nearer as
-/// it is.
 #[test]
 fn a_drone_shut_out_of_its_patch_by_units_goes_to_another_free_one() {
     let mut t = walled(true);

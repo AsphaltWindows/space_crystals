@@ -26,11 +26,7 @@ fn tiles(origin: TilePos, w: i32, h: i32) -> Vec<TilePos> {
         .collect()
 }
 
-/// A Tunnel's Tier 1 area may not overlap the area of a Tunnel of its owner's, at its current tier; it may touch it
-/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`). The ghost shows it as a whole
-/// problem (`WholeProblem::TunnelAreaOverlap`), and the gate refuses the order with it. On arrival the check is the
-/// truth: Tunnel 1, upgraded since the order (a debug tier here), fails it, refunded. A site's area counts as any
-/// Tunnel's: it counts with its whole area for every player from the moment it appears.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`
 #[test]
 fn an_area_may_not_overlap_an_own_tunnels() {
     let mut t = base()
@@ -67,11 +63,6 @@ fn an_area_may_not_overlap_an_own_tunnels() {
     assert!(ghost(&t, 3, at(24, 8)).is_valid());
 }
 
-/// Every player's Tunnels count. The ghost judges enemy Tunnels by what the player knows: their remembered position and
-/// their tier as last seen. The real check on arrival uses the truth, so a build can fail on arrival because an enemy
-/// Tunnel was upgraded unseen. Player 2's Tunnel 2, on tiles (24, 8) to (27, 11), was seen
-/// by player 1's scout, Agent 4, removed in tick 1: remembered at Tier 1, its area (22..30, 6..14). Then it goes to
-/// Tier 2 unseen: its area is (21..31, 5..15). Agent 3's walk to [`SITE`] keeps out of its sight.
 #[test]
 fn an_enemy_tunnel_counts_as_last_seen_and_as_it_is_on_arrival() {
     let mut t = base()
@@ -105,11 +96,7 @@ fn an_enemy_tunnel_counts_as_last_seen_and_as_it_is_on_arrival() {
     assert!(idle(&t, 3));
 }
 
-/// The Drillable area (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`):
-/// a Tunnel ghost whose 8x8 area touches Water is red; a Tunnel 1 tile from the map's edge is red,
-/// 2 tiles away valid (a footprint 2 tiles from the edge is valid, and 1 tile is red); and
-/// never-explored tiles pass on the ghost, and the real check happens on arrival. Water at (29, 9), in Agent 2's
-/// sight, and at (35, 16), out of it.
+/// `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Drillable area`
 #[test]
 fn a_tunnels_area_lies_on_the_map_on_drillable_ground() {
     let mut rows: Vec<String> = (0..20).map(|_| ".".repeat(40)).collect();
@@ -157,11 +144,7 @@ fn hidden_base(faction: Faction) -> ScenarioBuilder {
         .spawn(ObjectKind::Hideout, Some(P2), tile(10, 6)) // 2
 }
 
-/// Surface buildings over a hidden expansion (`factions/syndicate/structures/README.md > Tunnel Expansions`): an
-/// enemy's placement is refused. A GDO player's ghost over a hidden Syndicate
-/// Hideout is red (a direct placement judges by the truth: `TileProblem::Structure`); a Colonists Drone ordered to
-/// deploy there fails on arrival (its ghost green, by what the player knows); and an Agent's Tunnel ghost over it is
-/// green, and fails on arrival (player 2's Tunnel, never seen, overlaps it too).
+/// `factions/syndicate/structures/README.md > Tunnel Expansions`
 #[test]
 fn hidden_expansions_0240() {
     let hideout = tiles(at(10, 6), 2, 2);

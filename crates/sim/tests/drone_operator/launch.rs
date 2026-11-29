@@ -1,6 +1,5 @@
-//! `factions/gdo/units/drone_operator.md > Launching and piloting`: the Drone Operator launches a drone from its stock;
-//! the drone is a separate flying unit controlled directly by the player; only one drone can be active at a time per
-//! operator; and the operator cannot move while it has a drone active (`crate::tether`, `OrderKind::Launch`).
+//! `factions/gdo/units/drone_operator.md > Launching and piloting`: launching from the stock, one drone at a time per
+//! operator, and the operator held still while it is out (`crate::tether`, `OrderKind::Launch`).
 
 use sc_sim::tether::Tether;
 

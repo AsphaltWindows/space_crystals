@@ -1,6 +1,5 @@
-//! Cancelling an expansion (`factions/syndicate/tunnel_menus.md > Expansions under construction`): while building, the
-//! expansion offers only X Cancel Construction, refunding 75% of its cost (rounded down); the Tunnel's X cancels
-//! whatever operation it is running. And the site gone otherwise.
+//! Cancelling an expansion (`factions/syndicate/tunnel_menus.md > Expansions under construction`): X while it is
+//! building, with its refund; and the Tunnel's X for the operation it is running. And the site gone otherwise.
 
 use super::*;
 

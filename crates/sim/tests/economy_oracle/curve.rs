@@ -1,11 +1,5 @@
 //! The saturation curve of the reference field: its income with a number of Drones, against the design's. The design's
-//! curve is the measurement: `factions/colonists/units/drone.md > Patch Occupancy` (8 patches in a row with the Egress
-//! Node 2 grid units from the row saturate at about 24 working Drones, 3 per patch, 32 Space Crystals per second; 2 per
-//! patch, 16 Drones, about 25 per second, is the efficient point; Drones 17 to 20 add almost nothing, about 26 at 20,
-//! and 21 to 24 add the rest, because third Drones mostly wait their turn until every patch has one; one patch yields
-//! at most 8 crystals per 32 frames, 4 Space Crystals per second); and `factions/gdo/economy.md > Economy Targets (GDO
-//! vs Colonists)`: 6.9 per second for the four starting Drones (the table's 0:00) and fully saturated 32 per second
-//! with 24 working Drones.
+//! curve is the measurement: `factions/colonists/units/drone.md > Patch Occupancy` and `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)` for the four starting Drones (the table's 0:00) and the saturated row.
 //!
 //! The Drones stand beside the node and are dealt out over the patches as `tests/gathering_soak.rs` deals them, and the
 //! income is what they deliver from 50 seconds on, once the field has settled. **Measured** over the soak's 4 minutes
@@ -36,8 +30,7 @@ const SHORT: Tick = 1600;
 /// The GDO's income fully plated: 8 plates at 10 Space Crystals per 48 frames (`factions/gdo/economy.md >
 /// ExtractionPlate > MiningRate`).
 const GDO_FULL: f64 = 8.0 * 10.0 * 16.0 / 48.0;
-/// The row mined without a break: 8 patches, each yielding at most 8 crystals per 32 frames (4 Space Crystals per
-/// second) (`factions/colonists/units/drone.md > Patch Occupancy`).
+/// The row mined without a break (`factions/colonists/units/drone.md > Patch Occupancy`).
 const ROW_FULL: f64 = 8.0 * 4.0;
 
 /// The income of the reference field with `drones` Drones, dealt out over its patches as `tests/gathering_soak.rs`
@@ -76,12 +69,11 @@ fn income(drones: u32, spread: bool, measured: Tick) -> f64 {
 
 /// The design's incomes by Drones below saturation (module docs): the four starting Drones' at
 /// the table's 0:00, and `factions/colonists/units/drone.md > Patch Occupancy`'s 16 Drones, 2 per patch (the efficient
-/// point), and 20, on the plateau. (`factions/gdo/economy.md > Reference check`'s Colonists at 2 Drones per patch,
-/// about 23 Space Crystals per second for 18 Drones, is the reference line's at 2:20, with Drones still on their first
-/// trip: `colonists.rs`.)
+/// point), and 20, on the plateau. (`factions/gdo/economy.md > Reference check`'s Colonists at 2 Drones per patch is
+/// the reference line's at 2:20, with Drones still on their first trip: `colonists.rs`.)
 const DESIGN: [(u32, f64); 3] = [(4, 6.9), (16, 25.0), (20, 26.0)];
-/// About 24 working Drones (3 per patch, 32 Space Crystals per second) saturate the row: [`ROW_FULL`], to less
-/// than a load (8 Space Crystals, 0.08 per second over 100 seconds) as the measure starts and ends mid-trip.
+/// The row saturates with about 24 working Drones: [`ROW_FULL`], to less than a load (8 Space Crystals, 0.08 per
+/// second over 100 seconds) as the measure starts and ends mid-trip.
 const SATURATED: u32 = 24;
 
 /// The design's curve on 100 seconds of the dealt-out field (module docs): its incomes for 4, 16 and 20 Drones

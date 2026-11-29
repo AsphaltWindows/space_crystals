@@ -13,8 +13,7 @@ use ObjectKind::{
 };
 
 /// The reference line's income at `tick` (`factions/gdo/economy.md > How the opening plays out`), as a trickle: the two
-/// starting plates and the k-th plate built landing at 25·k seconds (fully plated at about 2:30 on the reference base,
-/// 6 plates to build at 25 seconds each), each mining [`PLATE_RATE`] from then. The GDO column of
+/// starting plates and the k-th plate built landing at 25·k seconds (fully plated at about 2:30), each mining [`PLATE_RATE`] from then. The GDO column of
 /// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`'s table is the line measured (`main.rs`'s `TABLE`,
 /// checked in `colonists.rs`), not this model.
 fn model(tick: Tick) -> f64 {
@@ -73,10 +72,7 @@ fn the_plates_first_line_earns_the_targets_income() {
     );
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: from about 1:00 a Generators-only Deployment Center floats
-/// Space Crystals (about 300 banked by 1:30, about 600 by 2:00). The bank lags a trickle's by less than a lump per
-/// plate (5 plates at 1:30, 6 at 2:00) and by 10 more for the Extraction Facility's wait for money at 0:50, which lands
-/// two plates 1.5 s later than a trickle would; the design's figures are round, to 15 either way.
+/// `factions/gdo/economy.md > How the opening plays out`
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn a_generators_only_deployment_center_floats_crystals() {
@@ -93,11 +89,7 @@ fn a_generators_only_deployment_center_floats_crystals() {
     }
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: opening with a Generator delays the first plate by about 11
-/// seconds and costs about 8% of income by 3:00, against the reference line. The delay is a wait for 75 Space Crystals
-/// from two plates, 11.25 s as a trickle and up to one cycle more with lumps. The income is what the plates mined by
-/// 3:00; each second the later plates land later costs about half a point, so the lumps' up to 3 s give 2 points either
-/// way.
+/// `factions/gdo/economy.md > How the opening plays out`
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
@@ -129,11 +121,7 @@ fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
     assert_eq!(g.negative(), Vec::<Tick>::new());
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: the fastest clean Barracks (Plate, Generator, Generator,
-/// Barracks) starts at about 46 seconds and finishes at about 56 seconds, about 48 s instead of 45.8 s with lumps
-/// (`factions/gdo/economy.md > ExtractionPlate > Paid in lumps`): a wait for money, so up to one cycle after the
-/// trickle's 45.8 s. Power never goes negative (building one without going negative requires two Generators first).
-/// Measured: started in tick 769 and ready at the end of tick 928, pinned here.
+/// `factions/gdo/economy.md > How the opening plays out`; `factions/gdo/economy.md > ExtractionPlate > Paid in lumps`
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
@@ -165,12 +153,7 @@ fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
     assert_eq!((power.generated, power.consumed), (70, 54));
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: an all-in Barracks (halting everything else) can start at
-/// about 15 seconds, but leaves power at −21, so plates and Peacekeeper production run at about 59% speed until
-/// Generators catch up. The line: the Barracks first, nothing bought before it; then a Peacekeeper, a plate and a
-/// Peacekeeper at −21; then two Generators, built at full speed all the same, and a last Peacekeeper at −4, after the
-/// first Generator. 30 / 51 is 58.8%: a Peacekeeper's 80 frames take 136 ticks, a plate's 400 take 680, and the plates'
-/// cycles 81.6 ticks.
+/// `factions/gdo/economy.md > How the opening plays out`
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn an_all_in_barracks_runs_plates_and_peacekeepers_at_59_percent() {

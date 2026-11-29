@@ -33,8 +33,8 @@ const UNIT: ObjectId = ObjectId(1);
 const HOME: Vec2 = Vec2::new(672.0, 992.0);
 /// Half the Rig's 64 su length.
 const RIG_HALF: f32 = 32.0;
-/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: AimDuration 16, FiringDuration 16 (the shell's flight:
-/// the gap in which targets can leave the locked area).
+/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: AimDuration and FiringDuration; Firing is the shell's
+/// flight, the gap in which a target can leave the locked area.
 const FIRING: Tick = 16;
 /// AoERadius 64 su (1 GU).
 const RADIUS: f32 = 64.0;

@@ -1,8 +1,7 @@
-//! Evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): the
-//! evacuated units all appear at the same time inside the former footprint, unharmed, spread over it; units that
-//! overlap ignore each other until separated, and idle ones push apart; afterwards they idle. A debug removal stands
-//! for the destruction: both are the one way objects leave the game (`Sim::remove_objects`), and the removal happens
-//! before the movement of its tick, so that the evacuees may take their first step apart in it.
+//! Evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
+//! overlapping units ignore each other until separated; afterwards they idle. A debug
+//! removal stands for the destruction: both are the one way objects leave the game (`Sim::remove_objects`), and the
+//! removal happens before the movement of its tick, so that the evacuees may take their first step apart in it.
 
 use sc_sim::{Map, Tile, TileLook, TilePreset};
 

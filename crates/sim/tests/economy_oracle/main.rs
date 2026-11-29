@@ -13,7 +13,7 @@
 //!   Economy check`, its One Hall and Two Halls scenarios, on the reference layouts of
 //!   `sc_sim::testing::cults`.
 //! - **The economies compared** (`compared.rs`): both Cults scenarios, the GDO's
-//!   line and the Colonists' out to 6:00, at the five checkpoints of `factions/cults/economy.md > Economy check`.
+//!   line and the Colonists' to 6:00, at the checkpoints of `factions/cults/economy.md > Economy check`.
 //!
 //! **The GDO's lines** check that plates pay lumps of 10 (the cycle timer advances by the power ratio) and the power
 //! penalty (the Deployment Center is never slowed). Each line is player 1's on
@@ -24,8 +24,7 @@
 //! patches. Player 2 does nothing. Player 1's books balance every tick (`Books`), every lump is followed to its patch,
 //! and each line is played only to the last time it checks.
 //!
-//! The design computed its numbers with a trickle of income; the sim pays plates in lumps of 10 at the end of each
-//! 48-frame cycle and counts whole frames. The tolerances follow from that, each named where it is used:
+//! The design computed its numbers with a trickle of income; the sim pays plates in lumps of 10 at the end of each cycle of 48 frames and counts whole frames. The tolerances follow from that, each named where it is used:
 //! - **Income** at a time is the average over the 9 seconds (3 cycles, `played::WINDOW`) ending then: a plate that
 //!   mined through the window counts exactly 10/3 per second, as in the design's plates landing every 25 seconds
 //!   (`gdo::model`). A plate that lands within the 12 seconds before counts less, as its first lump comes 3 seconds
@@ -70,9 +69,8 @@ const TABLE: [(Tick, f64, f64); 9] = [
     (at(3, 0), 26.3, 26.7),
     (at(4, 0), 27.8, 26.7),
 ];
-/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Matching the table in a simulated check`: each
-/// income figure must be within ±15% of the table. A larger gap is brought back to the designer with the measured
-/// table; game numbers are not adjusted to force a match.
+/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists) > Matching the table in a simulated check`: the ±15%
+/// tolerance on each income figure.
 const TOLERANCE: f64 = 0.15;
 
 /// The tick at `m` minutes and `s` seconds of the game.

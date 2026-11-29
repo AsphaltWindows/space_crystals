@@ -1,7 +1,6 @@
 //! An Altar destroyed while it augments (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-//! Destruction`): everyone inside is evacuated alive (units in the internal pool, units reserved by queued orders, the
-//! unit currently being trained); a unit mid-augmentation does not receive the Augmentation; orders are cancelled with
-//! a full refund. Where they come out is `tests/holding/`'s.
+//! Destruction`): everyone inside is evacuated alive, a unit mid-augmentation gets no Augmentation, and orders are
+//! refunded. Where they come out is `tests/holding/`'s.
 
 use sc_sim::QueueEntry;
 
@@ -120,7 +119,7 @@ fn an_altar_destroyed_mid_augmentation_lets_everyone_out_unaugmented_and_refunds
 
 /// [`base`]'s map with Mountain against the Altar's exit side, C: tiles (11, 10) and (11, 11). A unit let out stays in
 /// the doorway, fully inside the footprint, and every unit ready after it waits inside (`core/entities.md > Structure
-/// Type > Exit Doorway`: a building or cliff right against the exit side leaves the first unit stuck in the doorway).
+/// Type > Exit Doorway`).
 fn walled_in() -> ScenarioBuilder {
     let mut rows: Vec<Vec<u8>> = (0..22).map(|_| vec![b'.'; 30]).collect();
     rows[10][11] = b'M';
@@ -129,14 +128,6 @@ fn walled_in() -> ScenarioBuilder {
     cults(&rows.join("\n")).spawn(ALTAR, Some(P1), tile(12, 10))
 }
 
-/// **Placeholder (not in the design: an augmentation finished and waiting for the doorway as its building goes)**, read
-/// as a training is (a unit that had finished training and was waiting for the
-/// doorway comes out as the trained unit, with no refund): an Altar whose exit is walled off, so that the Recruit
-/// a first Release let out stands in its doorway, holds a Militant whose Enhanced Constitution is done, waiting for the
-/// doorway, still unaugmented (an order's Augmentations are the unit's as it comes out), and a second Militant whose
-/// Improved Metabolism is queued behind. Destroyed, the Altar lets them out at once on its footprint: the first
-/// Militant with Enhanced Constitution, at its 60 HP, unrefunded and uncancelled; the second as it went in, its 25
-/// Space Crystals back. The Recruit in the doorway stays where it is.
 #[test]
 fn a_unit_whose_augmentation_is_done_comes_out_augmented_and_unrefunded() {
     let (mut t, units) = spawned_on(with_a_storage(walled_in()), &[RECRUIT, MILITANT, MILITANT]);

@@ -124,9 +124,6 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     assert!(t.sim().object(id(2)).is_some(), "on the map");
 }
 
-/// A Tunnel under construction does nothing but Cancel: no Tunnel Space, no drop-offs, no Enter, no Expand, no Eject;
-/// the only command is X Cancel Construction (`Object::is_operational`). The Agent inside isn't in the network, so no
-/// Eject brings it out of another Tunnel. Only its owner cancels it. Once complete, the Tunnel takes the commands.
 #[test]
 fn the_site_does_nothing_but_cancel() {
     let mut t = field();
@@ -162,11 +159,7 @@ fn the_site_does_nothing_but_cancel() {
     assert!(gate(&t, P1, cancel(&[site])).is_err(), "nothing to cancel any more");
 }
 
-/// An Agent ordered to build while carrying crystals or Supplies keeps its load, in the site and in the network, and
-/// is untargetable for the duration of construction (`factions/syndicate/units/agent.md > Building > Tunnel
-/// Construction Flow`): it is off the map, and player 2's Guard can't be ordered to attack it, only the site; enemies
-/// see the site, like any surface structure, but not the Agent inside it. Agent 2
-/// mines a load at patch 5 and is ordered to build before it delivers.
+/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`
 #[test]
 fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
     let mut t = base()
@@ -198,11 +191,7 @@ fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
     assert_eq!(load(&t, 2), carried);
 }
 
-/// What player 2 remembers of a site it saw (`core/vision.md > Explored`: structures and resources are shown in their
-/// last-known state): its Guard watches the site for 100
-/// ticks and is taken away. Once its sight has left the site's tiles, player 2 remembers a site at the progress it
-/// last saw, with that tick's HP and the ConstructionHP Rule's MaxHP for that progress, while the site grows on out of
-/// its sight and is finished. Back, the Guard sees a Tunnel, and the record is a finished Tunnel's.
+/// `core/vision.md > Explored`
 #[test]
 fn a_site_in_the_fog_is_remembered_at_the_progress_last_seen() {
     let mut t = field();
@@ -245,8 +234,6 @@ fn a_site_in_the_fog_is_remembered_at_the_progress_last_seen() {
     assert_eq!(finished.max_hp(), Some(600.0));
 }
 
-/// Cancel Construction refunds the current construction price, not counting itself (the current top price), 1 Supply
-/// for Tunnel 1, and the Agent comes out at the centre of the footprint, which is now free; it then idles.
 #[test]
 fn a_cancelled_site_refunds_the_top_price_and_lets_the_agent_out() {
     let mut t = field();
@@ -268,9 +255,7 @@ fn a_cancelled_site_refunds_the_top_price_and_lets_the_agent_out() {
     assert!(t.sim().held_unit(id(2)).is_none());
 }
 
-/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`: if the partially-built Tunnel is
-/// destroyed, the Agent survives and emerges at the location; the Tunnel is lost and any Supplies spent are lost.
-/// Six Guards of player 2's, spawned around the site once it stands, outdo its growing maximum.
+/// `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow`
 #[test]
 fn a_destroyed_site_loses_its_supplies_and_lets_the_agent_out() {
     let mut t = field();
@@ -311,10 +296,7 @@ fn a_destroyed_site_loses_its_supplies_and_lets_the_agent_out() {
     assert!(!cancelled);
 }
 
-/// Defeat: the site counts as a structure, so cancelling it when it is the player's only structure
-/// defeats them in that tick. Player 1 starts with no structure, only Agent 1, whose Tunnel costs nothing
-/// (`factions/syndicate/tunnels.md > Losing Tunnels`: with no Tunnels owned, a new Tunnel costs 0 Supplies), and
-/// gets nothing back for it; player 2, who never owned a structure, stands.
+/// `factions/syndicate/tunnels.md > Losing Tunnels`
 #[test]
 fn cancelling_the_only_structure_defeats_its_player_in_that_tick() {
     let mut t = syndicate(&flat(40, 20))

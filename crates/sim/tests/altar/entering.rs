@@ -1,7 +1,6 @@
-//! Going in (`factions/cults/augmentation.md > Altar > Entry`): any Cults infantry (Recruit, Militant, Gunner,
-//! Disciple) can enter the Altar to join its StoredUnits pool, up to InternalUnitCapacity, and right-clicking an own
-//! Altar with Cults infantry selected issues Enter Altar (`systems/controls/commands.md > Enter`); at the entrance,
-//! side B, as at every entrance (`core/entities.md > Entrance and exit (production and research buildings)`).
+//! Going in (`factions/cults/augmentation.md > Altar > Entry`): Cults infantry enter the Altar into its StoredUnits
+//! pool, and the right-click with them selected issues Enter Altar (`systems/controls/commands.md > Enter`); at the
+//! entrance, side B, as at every entrance (`core/entities.md > Entrance and exit (production and research buildings)`).
 
 use super::*;
 

@@ -1,8 +1,5 @@
-//! The Twister in a fight (`factions/gdo/units/twister.md`): a 360° turret (full rotation) with a TurretTurnRate of
-//! 12°/frame; FullyConnected (Ranged) machine-gun-type attack, TargetDomain Air (anti-air only); Machine gun: Damage 4,
-//! Range 6 grid units, Aim 1, Firing 1, Cooldown 1, Reload 1 frames. Player 1's
-//! Twister against player 2's Sparrow (`factions/cults/units/sparrow.md`: MaxHP 50, armour 0) and Peacekeeper, on an
-//! open field, auto-targeting off.
+//! The Twister in a fight (`factions/gdo/units/twister.md`): anti-air only. Player 1's Twister against player 2's
+//! Sparrow (`factions/cults/units/sparrow.md`) and Peacekeeper, on an open field, auto-targeting off.
 
 use sc_sim::combat::turret_facing;
 use sc_sim::math;
@@ -112,13 +109,7 @@ fn an_attack_on_a_peacekeeper_is_refused() {
     );
 }
 
-/// The sim's half of the orders the client gives Twisters and Raptors A-clicked on an enemy tank (the client's:
-/// `command_ui::resolution::target_orders`): an Attack to the Raptor and a Move on the
-/// tank to the Twister, whose machine gun hits air only, so it moves to the target (follows it) with the group
-/// (`systems/controls/interface.md > CommandPanel`: Attack goes to everyone). As player 2's Hand of Heaven drives off
-/// east, 10 grid units, the Raptor hits it, and the Twister follows it all the way
-/// (`systems/controls/command_behaviors.md > MovingToObject`), never more than 5 grid units behind, and stands by it at
-/// the end, its order going on.
+/// `systems/controls/interface.md > CommandPanel`; `systems/controls/command_behaviors.md > MovingToObject`
 #[test]
 fn a_twister_sent_after_a_tank_with_raptors_follows_it_as_it_drives_off() {
     let start = STAND + Vec2::new(256.0, 0.0);

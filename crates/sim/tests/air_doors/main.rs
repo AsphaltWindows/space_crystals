@@ -50,11 +50,9 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// 320 frames, Tunnel Space 2).
 const PHANTOM_PRICE: u32 = 175;
 const PHANTOM_FRAMES: Tick = 320;
-/// `factions/syndicate/units/phantom.md > Placeholder stats`: the Phantom descends into the entry door and rises out of
-/// the exit door over 16 frames (1 s) each.
+/// `factions/syndicate/units/phantom.md > Placeholder stats`: the Phantom's door transit, in frames.
 const DOOR_FRAMES: Tick = 16;
-/// `factions/syndicate/tunnel_menus.md > EjectMenu`: one aircraft per 8 frames (0.5 s), a placeholder (the same rate
-/// for the air entry door).
+/// `factions/syndicate/tunnel_menus.md > EjectMenu`: the air exit door's release interval, in frames.
 const DOOR_RATE: Tick = 8;
 /// `factions/syndicate/structures/hideout.md`: the Guard's price and build time.
 const GUARD_FRAMES: Tick = 120;
@@ -82,9 +80,8 @@ const AA_AT: TilePos = TilePos::new(8, 14);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 10_000;
 
-/// [`base`]'s Tunnel's centre, and the centres of its air doors (`Paths::air_entry`, `Paths::air_exit`): the entry door
-/// over the entry path's half of the Tunnel, the exit door over the exit path's half, 52 su west and east of the
-/// centre, as Side A faces north (Side D west, Side B east).
+/// [`base`]'s Tunnel's centre, and the centres of its air doors (`Paths::air_entry`, `Paths::air_exit`): 52 su west
+/// (entry) and east (exit) of the centre, as Side A faces north (Side D west, Side B east).
 const CENTRE: Vec2 = Vec2::new(896.0, 768.0);
 const AIR_ENTRY: Vec2 = Vec2::new(844.0, 768.0);
 const AIR_EXIT: Vec2 = Vec2::new(948.0, 768.0);

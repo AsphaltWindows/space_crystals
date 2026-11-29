@@ -247,10 +247,8 @@ fn picking_up_at(t: &TestSim, agents: &[u32], station: u32) -> Vec<u32> {
         .collect()
 }
 
-/// One tick, and the claims on the station: at the end of every tick, the pick-ups
-/// running at each station of `stations` are no more than the Supplies it still holds, each of them a Supply of its
-/// own. A pick-up starts only if a Supply remains that no running pick-up has claimed, and a Supply leaves the
-/// station when the pick-up ends.
+/// One tick, and the claims on the station: at the end of every tick, the pick-ups running at each station of
+/// `stations` are no more than the Supplies it still holds, each of them a Supply of its own.
 fn step(t: &mut TestSim, agents: &[u32], stations: &[u32]) {
     t.step();
     for &station in stations {

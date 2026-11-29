@@ -44,11 +44,8 @@ fn recruits_militants_gunners_and_disciples_go_in_through_the_door_on_side_b() {
     assert_eq!(failed(&t), []);
 }
 
-/// Up to 4 units total (`factions/cults/structures/garrison.md > GarrisonCapacity - 4 units`): of five Militants
-/// ordered in, four go in; the fifth gets to the door with the Garrison full, and its Enter ends there, the unit idle
-/// beside the building (`factions/cults/structures/README.md > Entering pool buildings`: a unit arriving when the
-/// building is full has its Enter end and idles beside the building, the normal Failure rule, for every building that
-/// holds units).
+/// `factions/cults/structures/garrison.md > GarrisonCapacity - 4 units`; `factions/cults/structures/README.md >
+/// Entering pool buildings`
 #[test]
 fn a_fifth_unit_finds_the_garrison_full_and_idles_beside_it() {
     let mut t = base().start();
@@ -196,14 +193,7 @@ fn a_garrison_site_cant_be_entered_and_a_right_click_on_it_assists() {
     assert_eq!(inside(&t, site), [militant]);
 }
 
-/// A damaged enterable building that is full at the moment of the click resolves to Repair
-/// (`factions/cults/units/recruit.md > Right-Click Resolution`); otherwise Enter wins. Fill a Garrison (4 inside) and
-/// damage it; right-click it with Recruits and they repair it, and with a free slot the same right-click enters. Player
-/// 2's Militant damages player 1's Garrison, three Militants inside: with its free slot, the right-click of each kind
-/// it takes in is an Enter, the Recruits' too. A fourth Militant fills it: the Recruits' right-click is now a Repair,
-/// and they restore it to its MaxHP; the Gunner and the Disciple, whose types repair nothing, still get the Enter (it
-/// would end at the door: the normal Full-building rule). Repaired, the full Garrison is the Recruits' to enter again,
-/// with nothing to repair.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`
 #[test]
 fn a_full_damaged_garrison_is_repaired_on_a_right_click_and_one_with_room_entered() {
     let mut t = base().start();

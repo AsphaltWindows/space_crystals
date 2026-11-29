@@ -1,8 +1,5 @@
-//! The Missile Turret (`factions/gdo/structures/missile_turret.md > Placeholder stats`): HeadDisjointed (homing
-//! missiles, cannot miss), TargetDomain Universal, SingleTarget; Damage 18; Range 6 grid units; MinRange 0;
-//! ProjectileSpeed 16 su/frame; Aim 4, Firing 2, Cooldown 4, Reload 14 frames (one missile per 24 frames); targeting as
-//! the Laser Turret's (BaseAutoTargeting, closest, keeps its target). And low Power: the turret's whole attack cycle
-//! (aim, firing, cooldown and reload) takes longer by the ratio.
+//! The Missile Turret (`factions/gdo/structures/missile_turret.md > Placeholder stats`): its attack figures, and the
+//! targeting as the Laser Turret's. And low Power: the turret's whole attack cycle takes longer by the ratio.
 
 use sc_sim::economy::RATIO_ONE;
 
@@ -58,12 +55,7 @@ fn never_missed(t: &TestSim, turret: u32, target: u32, in_flight: usize) -> Vec<
     hits
 }
 
-/// The turret hits a circling Sparrow and never misses: player 2's Sparrow 3, on Hold 320 su east of the turret's
-/// centre, circles there (`factions/cults/units/sparrow.md > Flight rules`: Hold Position circles there and fires only
-/// at what comes into range, its Range 3 grid units, which never reaches the turret), always within the turret's Range
-/// and sight. The turret, complete from the start, aims at it from tick 1 and fires from tick 6, at the end of its Aim
-/// 4 and Firing 2, then every 24 ticks; each missile homes in on the Sparrow and hits it for 18 (its armour 0), and the
-/// third brings it down (MaxHP 50).
+/// `factions/cults/units/sparrow.md > Flight rules`
 #[test]
 fn every_missile_hits_a_circling_sparrow() {
     let at = Vec2::new(672.0 + 320.0, 672.0);

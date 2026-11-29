@@ -1,8 +1,5 @@
-//! Production at the Chop Shop (`factions/cults/structures/chop_shop.md > Production`): queuing an order deducts its
-//! Space Crystals cost and reserves the vehicle's number of Recruits from the pool (an order can only be queued if
-//! enough unreserved Recruits are inside); when it finishes, they are consumed and the vehicle exits to the
-//! RallyPoint; W: Build Hand of Heaven (`factions/cults/units/hand_of_heaven.md > Placeholder stats`: 3 Recruits, 150
-//! Space Crystals, 480 frames (30 s)), by the pool path the
+//! Production at the Chop Shop (`factions/cults/structures/chop_shop.md > Production`): W: Build Hand of Heaven
+//! (`factions/cults/units/hand_of_heaven.md > Placeholder stats`), by the pool path the
 //! Seeker's tests cover in full (`tests/chop_shop/`): the same path, three Recruits instead of two.
 
 use sc_sim::mover::MoveStatus;
@@ -106,11 +103,6 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// W: Build Hand of Heaven with four Recruits inside: it pays 150 Space Crystals and reserves the three inside the
-/// longest, their Unit Control cost; 480 ticks of training, the command's tick counting, and the first comes out a
-/// Hand of Heaven, the same unit, at full HP (a vehicle or aircraft comes out at full HP), half inside
-/// the middle of side C and facing out of it, the other two gone into it and the fourth still inside. It drives out to
-/// the Chop Shop's default rally point, and its player's Unit Control counts its 3.
 #[test]
 fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_480_ticks_later() {
     let (mut t, order) = workshop(4);
@@ -158,8 +150,6 @@ fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_480_ticks_later
     assert_eq!(bank(&t), BANK - PRICE);
 }
 
-/// An order can only be queued if enough unreserved Recruits are inside: with two inside, W is refused for want of a
-/// third (`Reject::NoRecruit`), and Q, the Seeker's two, is taken; then W, its two taken, again.
 #[test]
 fn with_two_recruits_inside_w_is_refused() {
     let (mut t, _) = workshop(2);
@@ -181,9 +171,7 @@ fn with_two_recruits_inside_w_is_refused() {
     );
 }
 
-/// Cancel returns the reserved Recruits to the pool and refunds the crystals
-/// (`factions/cults/structures/chop_shop.md > Placeholder stats`): X during the training gives back the 150 Space
-/// Crystals and the three Recruits, free again, and nothing comes out.
+/// `factions/cults/structures/chop_shop.md > Placeholder stats`
 #[test]
 fn x_refunds_the_150_and_returns_the_three_recruits() {
     let (mut t, order) = workshop(3);

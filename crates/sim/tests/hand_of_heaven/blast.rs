@@ -1,9 +1,6 @@
-//! The missile's blast (`factions/cults/units/hand_of_heaven.md > Placeholder stats`): Damage 600 total over the
-//! circle (AoEDamage; a 3x3 building wholly inside takes it all, a lone 24x24 infantry about 12, so it is a siege
-//! weapon, poor against spread or moving units); AoERadius 96 su (1.5 GU); by `systems/combat.md > AoEDamage`'s
-//! rules: a unit's damage share is Attack Damage × (unit overlap area / AoE area), its effective armor FullArmor ×
-//! (unit overlap area / unit total area), and friendly fire: area damage hits every object in the circle whose domain
-//! matches, whoever owns it.
+//! The missile's blast (`factions/cults/units/hand_of_heaven.md > Placeholder stats`; `systems/combat.md >
+//! AoEDamage`): a 3x3 building wholly inside takes all the damage, a lone 24x24 infantry about 12; AoERadius 96 su
+//! (1.5 GU). A unit's damage share and effective armour scale with its overlap, and friendly fire applies.
 
 use std::f32::consts::PI;
 
@@ -21,9 +18,6 @@ const BUILDING_SHARE: f32 = CIRCLE / (192.0 * 192.0);
 /// A lone infantry's share of the blast: its 24 × 24 su Silhouette wholly inside the circle.
 const INFANTRY: f32 = DAMAGE * 24.0 * 24.0 / CIRCLE;
 
-/// A 3x3 building wholly inside takes it all: the circle of 96 su, on the Chop Shop's centre, lies wholly inside its
-/// 192 × 192 su footprint, so its share is all 600; its effective FullArmor is 9 × π/4 ≈ 7.07, the part of the
-/// footprint the circle covers, so it takes 600 − 7.07 ≈ 592.93 (more than its 450 HP: it falls to one missile).
 #[test]
 fn a_3x3_building_takes_all_600_less_its_armour() {
     let mut t = shooting_range();
@@ -65,9 +59,6 @@ fn a_lone_infantry_takes_about_12_and_own_units_in_the_circle_are_hit_too() {
     assert_eq!(hits_on(&t, 1), [], "not the Hand of Heaven");
 }
 
-/// The missile flies to where the target was at the end of Aiming, so targets can dodge: player 2's Militant walks
-/// off north as the missile leaves, and is out of the circle when it lands, 96 ticks later, where the Militant stood;
-/// it takes nothing.
 #[test]
 fn a_target_that_walks_off_in_the_flight_dodges_the_missile() {
     let target = centre(18, 12);

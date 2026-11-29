@@ -1,7 +1,6 @@
 //! The Cathedral's TechPrerequisite (`factions/cults/structures/cathedral.md > TechPrerequisite - player owns at least
 //! one Temple`; `factions/cults/units/recruit.md > Constructs`), checked as the Build is given
-//! (`core/tech_and_research.md > Tech Prerequisites`): losing a prerequisite never cancels or
-//! disables anything already started or finished, for structures, units and research.
+//! (`core/tech_and_research.md > Tech Prerequisites`); losing it cancels nothing already started or finished.
 
 use super::*;
 
@@ -107,9 +106,6 @@ fn losing_the_temple_cancels_no_disciple() {
     );
 }
 
-/// Losing a prerequisite never cancels or disables anything already started, for a structure too. A
-/// Recruit's Build of a second Cathedral, taken and paid while the Temple stands, goes on once the Temple is gone the
-/// next tick: the Recruit walks to the site, starts it and builds it, unrefunded.
 #[test]
 fn a_cathedral_ordered_before_the_temple_is_lost_is_built() {
     let mut t = base().start();

@@ -1,7 +1,5 @@
-//! Shroud and air units (`super`): `factions/cults/units/disciple.md > Spells > Shroud`: it affects ground units and
-//! buildings, not air units; all anti-ground damage landing on objects under the cloud is absorbed and redistributed
-//! over the connected cloud (`combat::damage::absorb`: the hits a Ground area attack would make, which no air unit
-//! takes).
+//! Shroud and air units (`super`; `factions/cults/units/disciple.md > Spells > Shroud`): the cloud absorbs only the
+//! hits a Ground area attack would make (`combat::damage::absorb`), which no air unit takes.
 
 use sc_sim::shroud::Cloud;
 

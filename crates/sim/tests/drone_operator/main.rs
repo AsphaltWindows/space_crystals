@@ -34,12 +34,11 @@ const OPERATOR: ObjectKind = ObjectKind::DroneOperator;
 const DRONE: ObjectKind = ObjectKind::OperatorDrone;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: leash range 8 grid units, measured edge to
-/// edge like ranges, in space units.
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: the leash range, in space units.
 const LEASH: f32 = 8.0 * SU_PER_GU;
 /// Battery 20 s (320 frames).
 const BATTERY: Tick = 320;
-/// Build Drone (hotkey F): 50 Space Crystals, 160 frames (10 s).
+/// Build Drone's price.
 const DRONE_PRICE: u32 = 50;
 const DRONE_FRAMES: Tick = 160;
 /// Explosion: AoE, Damage 150 total, AoERadius 48 su.

@@ -1,9 +1,6 @@
-//! The Dragonfly's missile (`factions/gdo/units/dragonfly.md > AttackAttributes`): HeadDisjointed (a homing air-to-air
-//! missile), TargetDomain Air, Damage 90, Ammo of 1 missile, then it must reload at its assigned Airfield, with
-//! RearmTimePerAmmo 64 frames; it has no turret (it fires forward), which follows the Sparrow's rule: its attack is its
-//! base's (`combat::turret::Source::Base`), fired once its heading faces its target.
-//! `systems/mechanics/aircraft_landing.md > Assigned base`: when an aircraft runs out of ammo, it automatically flies
-//! back to its assigned Airfield, lands and rearms.
+//! The Dragonfly's missile (`factions/gdo/units/dragonfly.md > AttackAttributes`): it has no turret, which follows the
+//! Sparrow's rule: its attack is its base's (`combat::turret::Source::Base`), fired once its heading faces its target.
+//! `systems/mechanics/aircraft_landing.md > Assigned base`: the return to its Airfield when out of ammo.
 
 use sc_sim::mover::Pass;
 
@@ -90,11 +87,7 @@ fn it_hits_air_alone_and_with_its_missile_spent_nothing() {
     assert!(!matches!(click, Some(OrderKind::Attack(_))), "{click:?}");
 }
 
-/// Limited-ammo aircraft fire from their base, with no turret, so they never spend their payload on enemies they pass
-/// on a Move (base engagement isn't active on Move; `factions/gdo/units/hornet.md > Placeholder stats`,
-/// `factions/gdo/units/dragonfly.md > Placeholder stats`): with auto-targeting on, two Hornets and two Dragonflies fly
-/// a Move east straight over two of player 2's Prospectors, which the Hornets can hit, and past its Sparrow circling
-/// just off their line, which the Dragonflies can, and launch nothing; flown back on an Attack Move, both kinds engage.
+/// `factions/gdo/units/hornet.md > Placeholder stats`; `factions/gdo/units/dragonfly.md > Placeholder stats`
 #[test]
 fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_engage() {
     const LINE: f32 = 1450.0;
@@ -135,11 +128,7 @@ fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_eng
     }
 }
 
-/// A Dragonfly attacking a circling Sparrow flies out, comes back head-on and launches within a pass or two
-/// (`systems/controls/command_behaviors.md > AttackingObject`, the GliderMovement exception: past its target it flies
-/// on until the target's centre is out of range, then loops back): a Dragonfly in
-/// the air just east of the Sparrow's idle circle, flying away from it, attacks it; it comes round, and launches its
-/// missile within its first two passes (`mover::Pass::Run`, the Sparrow ahead of it).
+/// `systems/controls/command_behaviors.md > AttackingObject`
 #[test]
 fn a_dragonfly_attacking_a_circling_sparrow_launches_within_two_passes() {
     let mut t = sparrow_and_dragonfly();

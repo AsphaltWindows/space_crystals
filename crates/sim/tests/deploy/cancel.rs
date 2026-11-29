@@ -4,14 +4,7 @@
 
 use super::*;
 
-/// On cancel, the Beacon turns back into the Drone, standing at the centre of the footprint, a normal, fully
-/// functional Drone (`factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`); HP scales by the same
-/// fraction, and cancelling never kills: the result is at least 1 HP. 90/120 is 75%, which a
-/// deploying Beacon has at 52.5 of its 70 halfway (24 frames: 20 + 100 × 0.5); its HP is set by editing a save, as no
-/// command deals an exact amount. Cancelled there it is a Drone at 15/20; cancelled with 0.5 of 70 it is a Drone at
-/// 1; cancelled undamaged it is a Drone at 20/20, with no HP/Shields loss. Each time it is the same object, at the
-/// centre of the footprint, idle, its 1 Beacon Capacity back, the footprint free, and nothing is refunded (the
-/// deployment cost nothing).
+/// `factions/colonists/economy.md > Beacon Deployment > Cancel Deployment`
 #[test]
 fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
     let mut t = base().start();
@@ -127,9 +120,6 @@ fn a_deployment_keeps_the_shields_and_a_cancel_their_fraction() {
     }
 }
 
-/// Cancelling takes the 1 Beacon Capacity back, even if that puts the player over capacity: at 10/10 a Drone deploys
-/// (9/10), a new Drone comes (spawned here: 10/10), then the deploy is cancelled → 11/10. The cancel is never refused,
-/// and nothing is removed for being over.
 #[test]
 fn a_cancel_takes_the_drones_capacity_back_even_over_the_cap() {
     let mut t = at_capacity().start();

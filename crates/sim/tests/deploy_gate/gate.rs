@@ -53,11 +53,6 @@ fn a_deploy_goes_to_one_drone_of_the_players() {
     assert_eq!(pending_deploys(t.sim(), P1), [(id(2), deploy::site(SITE))]);
 }
 
-/// The ghost judges by what the player knows (`Mode::Known`): tiles never explored
-/// pass; explored ground, remembered structures and resources, and the units the player sees count. Player 1's
-/// scout, Drone 4, saw player 2's Egress Node 5 and Peacekeeper 6 at the start, and is removed in tick 1: then, once
-/// the fog delay is over, the Egress Node is remembered in the fog, and the Peacekeeper hidden there. Player 2's
-/// Egress Node 3 was never seen. Drone 2 sees Peacekeeper 7, patch 8 and the Mountain at (8, 6).
 #[test]
 fn the_gate_judges_a_site_by_what_the_player_knows() {
     let mut rows = vec![".".repeat(40); 16];

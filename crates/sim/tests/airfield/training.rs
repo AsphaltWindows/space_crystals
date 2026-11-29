@@ -1,6 +1,6 @@
-//! The Airfield's Hornet (`factions/gdo/structures/airfield.md > Produces (so far)`) and its 2 Supplies, paid with the
-//! Space Crystals at the moment of queueing (the order needs enough of both), and refunded with them on cancel. A new
-//! Hornet appears landed on a free slot of the Airfield, assigned to it.
+//! The Airfield's Hornet (`factions/gdo/structures/airfield.md > Produces (so far)`): its 2 Supplies are paid with the
+//! Space Crystals at queueing, and refunded on cancel. A new Hornet appears landed on a free slot, assigned to the
+//! Airfield.
 
 use sc_sim::math;
 

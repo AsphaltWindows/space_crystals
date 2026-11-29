@@ -32,9 +32,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 
-/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: AimDuration 48 frames (3 s); FiringDuration 2;
-/// CooldownDuration 4; ReloadDuration 96 (6 s); ProjectileSpeed 8 su/frame; AoERadius 96 su (1.5 GU); Damage 600 total
-/// over the circle; Range 14 grid units; MinRange 4 grid units.
+/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: the launcher's timings, projectile speed, blast
+/// radius,
+/// damage and ranges.
 const AIM: Tick = 48;
 const FIRING: Tick = 2;
 const COOLDOWN: Tick = 4;

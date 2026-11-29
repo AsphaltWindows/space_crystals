@@ -1,6 +1,5 @@
-//! Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a no-op order, free and
-//! very fast (4 frames, a placeholder), queued like any order; when it completes the reserved unit walks out of the
-//! exit unchanged and goes to the RallyPoint. And its place in the queue.
+//! Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a placeholder 4 frames,
+//! queued like any order; the reserved unit then walks out unchanged to the RallyPoint. And its place in the queue.
 
 use super::*;
 
@@ -89,11 +88,7 @@ fn x_takes_back_a_release() {
     assert_eq!((exits(&t), inside(&t, A1)), (Vec::new(), order));
 }
 
-/// A Release is queued like any order: behind a training it waits its turn, and the training behind it waits for its
-/// Recruit to be out (`factions/cults/structures/armory.md > Training`: orders are processed one at a time, in the
-/// order queued, and only the front of the queue actively trains). The doorway is the one way out, so the Released
-/// Recruit comes out once the Militant before it has walked clear of it (`core/entities.md > Structure Type > Exit
-/// Doorway`: the next unit can only appear once the doorway is free); the second Militant 32 ticks after that.
+/// `factions/cults/structures/armory.md > Training`; `core/entities.md > Structure Type > Exit Doorway`
 #[test]
 fn a_release_is_queued_like_any_order() {
     let (mut t, plain, constitution) = two_plain_and_one_constitution();

@@ -1,7 +1,5 @@
-//! Strafing (`super`): `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception: Gliders
-//! cannot stop, so instead of stopping when in range the Glider performs strafing runs;
-//! `factions/cults/units/sparrow.md > Flight rules`, "Strafing": after a pass it flies on until the target's centre is
-//! out of range, then loops back at full speed.
+//! Strafing (`super`; `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception;
+//! `factions/cults/units/sparrow.md > Flight rules`, "Strafing").
 
 use sc_sim::{Shape, math};
 
@@ -101,14 +99,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
 /// The Sparrow's SightRange, 8 grid units.
 const SIGHT: f32 = 8.0 * 64.0;
 
-/// A lone Sparrow ordered to Attack a stationary target, with no spotter, makes repeated passes until the target dies
-/// (`factions/cults/units/sparrow.md > Placeholder stats`: its SightRange of 8 grid units keeps the target in sight
-/// through every pass). Player 1's Sparrow (1), alone, attacks
-/// player 2's Peacekeeper (2), 412 su east of it. The Peacekeeper stands still (auto-targeting off) at the centre of a
-/// tile, the one tile it covers, so that player 1 sees it only while that tile's centre, its own, is within the
-/// Sparrow's sight (or for the fog delay after). The Attack is the Sparrow's order until the Peacekeeper (MaxHP 50,
-/// PointArmor 1: 2 HP a hit) dies, on its fifth pass; each loop between two passes takes the Sparrow 488 to 496 su from
-/// its target, within its sight; the Attack then completes (`pass_end` has the other targets).
+/// `factions/cults/units/sparrow.md > Placeholder stats`
 #[test]
 fn a_lone_sparrow_makes_pass_after_pass_until_its_target_dies() {
     let target = Vec2::new(1312.0, 1312.0);

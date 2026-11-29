@@ -33,11 +33,7 @@ fn a_beacon_under_deployment_keeps_its_owner_in_the_game_until_cancelled() {
     assert_eq!(object(&t, 2).owner, None, "its units become neutral (`> On Defeat`)");
 }
 
-/// Destroyed mid-deploy (`factions/colonists/economy.md > Vulnerability`: the transforming unit is vulnerable to attack
-/// for the entire deployment duration, and if destroyed mid-deployment both the Drone and the in-progress Beacon are
-/// lost): player 2's four Peacekeepers 14 to 17 attack Beacon 2 from the tick after it began,
-/// at 10/10, and destroy it before it is complete: one object dies and is removed, nothing else, and the capacity stays
-/// as the start left it, 9/10 (the Drone's 1 freed, the Beacon's 5 never provided). Nothing refers to it any more.
+/// `factions/colonists/economy.md > Vulnerability`
 #[test]
 fn a_deployment_destroyed_midway_loses_the_one_object() {
     let mut builder = at_capacity();

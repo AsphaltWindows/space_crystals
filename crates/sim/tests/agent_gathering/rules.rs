@@ -18,8 +18,7 @@ fn order_of(units: &[u32], kind: OrderKind) -> PlayerCommand {
     })
 }
 
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`: any number of Agents may mine the
-/// same Space Crystals patch at the same time. None of them waits or looks round.
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals > Patch sharing`
 #[test]
 fn four_agents_mine_one_patch_together() {
     // Tunnel 1, patch 2 at tile (13, 8), and an Agent a tile off each of its faces: ids 3 to 6.
@@ -123,9 +122,8 @@ fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     );
 }
 
-/// `systems/mechanics/gathering.md > Gather while carrying a load`: the Agent goes straight to the new pick-up point,
-/// skips mining there and returns to deliver; `systems/mechanics/gathering.md > Interrupted mining`: mining cut short
-/// collects nothing.
+/// `systems/mechanics/gathering.md > Gather while carrying a load`; `systems/mechanics/gathering.md > Interrupted
+/// mining`
 #[test]
 fn a_gather_while_carrying_skips_mining_and_interrupted_mining_collects_nothing() {
     // A second patch, 3, south of the first.

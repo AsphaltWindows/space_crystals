@@ -77,9 +77,7 @@ fn three_players_end_with_the_second_defeat() {
     );
 }
 
-/// A draw (`core/game_rules.md > End of Game > Draw`): if the last remaining players or teams are all defeated in the
-/// same tick, the game ends as a draw and nobody wins. Two players lose their last structures in
-/// the same tick. The game ends in that tick without a winner, a draw.
+/// `core/game_rules.md > End of Game > Draw`
 #[test]
 fn players_defeated_in_the_same_tick_draw() {
     let mut t = ScenarioBuilder::new(&flat(24, 12))

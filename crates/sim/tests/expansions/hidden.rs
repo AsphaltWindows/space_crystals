@@ -95,12 +95,7 @@ fn the_enemy_never_sees_it() {
     );
 }
 
-/// A Beacon's Warp In ghost over a hidden enemy expansion is red
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions`: a Colonists Warp In is judged the same way, red at
-/// once, as a direct placement, which reveals that something is underground there; this is accepted):
-/// player 2's Beacon (10, 12) to (11, 13), by player 1's Hideout on (8, 12) to (9, 13), which player 2 doesn't see on
-/// tiles it sees, warps in a Robo Portal on (9, 11) to (12, 14). The ghost (`Sim::warp_in_check`) is red on the
-/// Hideout's two tiles under it, by the truth, and the gate refuses the Warp In.
+/// `factions/syndicate/structures/README.md > Tunnel Expansions`
 #[test]
 fn a_warp_in_over_it_is_red_at_once() {
     let scenario = base()

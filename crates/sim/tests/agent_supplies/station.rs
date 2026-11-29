@@ -1,12 +1,10 @@
 //! The station's rules (`factions/syndicate/units/agent.md > Gathering > Supplies`):
-//! - any number pick up at once, as at patches: four Agents, one off each face, pick up together; a crowd sent from
-//!   one side spreads round the station (`orders::gather::station::spot`);
-//! - a Supply leaves the station when the pick-up ends, and a pick-up starts only if a Supply remains that no running
-//!   pick-up has claimed: a station holding 2 keeps them until each pick-up's last frame, an interrupted pick-up takes
-//!   none, and of four Agents only two pick up;
-//! - an empty station notifies the owner, and every Agent picking up there stands next to it indefinitely, keeping its
-//!   job, waiting for the next supply delivery: `SimEvent::SupplyStationEmpty`, once for each player whose Agents
-//!   gather there, and the Agents resume when it refills.
+//! - pick-ups at once: four Agents, one off each face, pick up together; a crowd sent from one side spreads round the
+//!   station (`orders::gather::station::spot`);
+//! - Supplies are claimed one per pick-up: a station holding 2 keeps them until each pick-up's last frame, an
+//!   interrupted pick-up takes none, and of four Agents only two pick up;
+//! - an empty station: `SimEvent::SupplyStationEmpty`, once for each player whose Agents gather there, and the Agents
+//!   stay and resume when it refills.
 
 use super::*;
 

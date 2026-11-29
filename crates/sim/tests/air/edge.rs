@@ -1,7 +1,5 @@
-//! The map's edge (`super`): `systems/units.md > Air Collision`: Gliders may unavoidably travel a little outside the
-//! map edge while turning or circling, since they can't stop; orders can only target points inside the map, and the
-//! gate clamps orders' points into the map. A Glider outside the map edge stays visible and attackable as if it were
-//! at the nearest edge tile; there is no extra cap on overshooting it.
+//! The map's edge (`super`; `systems/units.md > Air Collision`): a Glider can overshoot the edge, and stays visible
+//! and attackable there as at the nearest edge tile. Orders' points are clamped into the map by the gate.
 
 use sc_sim::{Command, DebugCommand, MoveGoal, MoveStatus, PlayerCommand, Reject, VisibilityState};
 

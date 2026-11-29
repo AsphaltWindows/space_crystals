@@ -1,7 +1,7 @@
 //! Shroud's golden game (`factions/cults/units/disciple.md > Spells > Shroud`): three Disciples shroud
 //! Militants under the fire of Guards and a Grenadier; the middle one's cloud joins the two others', its Stop splits
-//! them once its circle has lingered, it joins them again, and they run dry, their clouds lingering (the cloud stays
-//! for 1.5 s (24 frames, a placeholder) and keeps absorbing as usual).
+//! them once its circle has lingered, it joins them again, and they run dry, their clouds lingering (a placeholder
+//! 24 frames).
 
 use std::cell::RefCell;
 

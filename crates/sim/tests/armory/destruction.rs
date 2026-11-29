@@ -1,8 +1,5 @@
 //! An Armory destroyed while it trains (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
-//! Destruction`): everyone inside is evacuated alive (units in the internal pool, units reserved by queued orders, the
-//! unit currently being trained); a Recruit mid-training comes out as a Recruit; a unit that had finished training and
-//! was waiting for the doorway comes out as the trained unit, with no refund; orders are cancelled with a full refund.
-//! Where they come out is `tests/holding/`'s.
+//! Destruction`): who comes out as what, and the refunds. Where they come out is `tests/holding/`'s.
 
 use super::*;
 
@@ -125,7 +122,7 @@ fn an_armory_destroyed_mid_training_lets_its_recruits_out_and_refunds_every_entr
 
 /// [`base`]'s map with Mountain against the Armory's exit side, C: tiles (11, 10) and (11, 11). A unit let out stays in
 /// the doorway, fully inside the footprint, and every unit ready after it waits inside (`core/entities.md > Structure
-/// Type > Exit Doorway`: a building or cliff right against the exit side leaves the first unit stuck in the doorway).
+/// Type > Exit Doorway`).
 fn walled_in() -> ScenarioBuilder {
     let mut rows: Vec<Vec<u8>> = (0..22).map(|_| vec![b'.'; 30]).collect();
     rows[10][11] = b'M';

@@ -68,13 +68,7 @@ fn file(count: u32) -> TestSim {
     t
 }
 
-/// Five Recruits from one side: the first builds at once, and the others spread along the wall
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`). Five in a file west of a
-/// Storage: the first takes the part of the footprint closest to it, the middle of its
-/// west side; each next one, finding that part taken, the nearest free part along the wall, a builder's room from the
-/// others, of two as near the clockwise one (north, on the west side). The site starts as the first gets there, and it
-/// builds from the next tick while the others still walk; each adds its frame as it arrives, and all five build from
-/// the west side.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`
 #[test]
 fn five_recruits_from_one_side_the_first_builds_at_once_and_the_others_spread_along_the_wall() {
     let mut t = file(5);
@@ -131,8 +125,6 @@ fn two_builders_double_the_rate_while_both_work() {
     assert_eq!(frames(&t, site) - one, 10, "one frame a tick with one");
 }
 
-/// `> BaseConstructionTime Scaling`: the time to complete construction with exactly 1 Recruit assigned: one Recruit
-/// builds a Storage alone, 320 frames from its arrival.
 #[test]
 fn a_single_recruit_builds_alone() {
     let mut t = world(1);
@@ -173,9 +165,6 @@ fn a_shift_chain_of_two_is_built_one_after_the_other() {
     }
 }
 
-/// `> BaseConstructionTime Scaling`: construction speed scales proportionally with the number of Recruits currently
-/// assigned. One of four builders pulled off, the site gains three frames a tick; all of them, it stalls with its
-/// progress and its HP kept; sent back by Assist (`> Assist Construction Command`), they build it on to the end.
 #[test]
 fn builders_pulled_off_slow_or_stall_the_site_and_assist_brings_them_back() {
     let mut t = four_round();

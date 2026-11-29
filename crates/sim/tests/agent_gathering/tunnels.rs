@@ -1,7 +1,5 @@
-//! Which Tunnel an Agent delivers to (`factions/syndicate/units/agent.md > Gathering rules > Which Tunnel`): the own
-//! operational Tunnel whose crystal hatch is nearest to the Agent itself (straight line) when it finishes mining; a
-//! tie goes to the earlier id. It is chosen regardless of how many other Agents already use it, and at every return,
-//! so a new Tunnel is used at once; a Tunnel lost during a return means picking the nearest again.
+//! Which Tunnel an Agent delivers to (`factions/syndicate/units/agent.md > Gathering rules > Which Tunnel`): picked
+//! again at every return; a tie goes to the earlier id.
 
 use super::*;
 

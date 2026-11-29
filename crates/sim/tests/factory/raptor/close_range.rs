@@ -1,8 +1,7 @@
 //! The Raptor's cases at close range, which the Assault Bike raised (`tests/vehicle_assembly/mortar.rs`), pinned here
-//! together. The first: a unit in range that can't bring its weapon to bear keeps trying to get into a position from
-//! which it can attack, rather than giving the Attack up (`systems/controls/command_behaviors.md > AttackingObject`,
-//! Can't aim from where it stands; `orders::aim`). The second is for a unit whose weapon can target the ground, which
-//! the Raptor's can't.
+//! together. The first: a unit in range that cannot aim keeps trying for a position from which it can
+//! (`systems/controls/command_behaviors.md > AttackingObject`, Can't aim from where it stands; `orders::aim`). The
+//! second is for a unit whose weapon can target the ground, which the Raptor's can't.
 
 use sc_sim::math;
 
@@ -51,10 +50,7 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
     }
 }
 
-/// The second case, the Bike's Attack Ground at a spot out of its arc (`tests/vehicle_assembly/mortar.rs`): not the
-/// Raptor's, whose HeadDisjointed missile can't target the ground (`systems/controls/commands.md > AttackGround`: only
-/// available to units whose AttackType has CanTargetGround; `combat::can_target_ground`). The gate refuses its Attack
-/// Ground (`Reject::CannotTargetGround`), and one given anyway changes nothing.
+/// `systems/controls/commands.md > AttackGround`
 #[test]
 fn its_attack_ground_is_refused() {
     let from = Vec2::new(640.0, 1100.0);

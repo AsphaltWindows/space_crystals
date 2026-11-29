@@ -9,10 +9,7 @@ fn blocked(t: &TestSim, x: i32, y: i32) -> bool {
     grid.is_blocked(TilePos::new(x, y))
 }
 
-/// `core/map.md > SpaceCrystalsPatch`: when a patch is fully depleted, it disappears from the map, and its tile
-/// opens. The last load is what is left, after the full MiningDuration.
-/// The Drone that mined it looks for another patch where it stands, and goes on there once it
-/// has delivered.
+/// `core/map.md > SpaceCrystalsPatch`
 #[test]
 fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     // Patch 1 holds 20; patch 2 is two tiles east of it; node 3; Drone 4.

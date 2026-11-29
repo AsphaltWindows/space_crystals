@@ -106,9 +106,8 @@ fn west_syndicate() -> Vec<LayoutObject> {
 
 /// A Cults base in the north-west of a map (`factions/cults/economy.md > Starting Conditions`): the
 /// Recruitment Hall from (3, 3) to (6, 6), whose Recruitment Area, (0, 0) to (9, 9), lies on the map, so that none of
-/// it is lost (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`: the part of its area that lies off
-/// the map yields no Recruitable tiles), the Storage from (6, 1) to (8, 2), and six Recruits in
-/// a row on the centres of tiles (1, 7) to (6, 7).
+/// it is lost (`factions/cults/structures/recruitment_hall.md > RecruitmentArea`), the Storage from (6, 1) to (8, 2),
+/// and six Recruits in a row on the centres of tiles (1, 7) to (6, 7).
 fn west_cults() -> Vec<LayoutObject> {
     let mut base = vec![laid(HALL, 3, 3), laid(ObjectKind::Storage, 6, 1)];
     for x in 1..=6 {

@@ -1,13 +1,11 @@
-//! Aiming by the hull (`factions/cults/units/hand_of_heaven.md > TurretAttributes`): the launcher barely turns, so to
-//! aim at most targets the vehicle must stop and turn its hull to face them (Turret: TurnAngle 20° total; TurnRate
-//! 4°/frame). Its attack comes from its launcher, a turret
-//! (`systems/combat.md > TurretSource`), whose sequence starts only at a target within its arc
-//! (`systems/controls/command_behaviors.md > AttackingObject` 2: within Range, beyond MinRange, and within turret arc
-//! for turret units). In range but out of the arc it stands, and its behaviour asks the movement step, phase
-//! 5d, to turn its hull toward the target (`combat::turret::aims_by_hull`, `Mover::turn_to`), which spins it by the
-//! SpinRate of a TrackedVehicle at rest (`systems/units.md > SpeedTurnRadiusMovement`), 1/3 radian a
-//! tick, as far as its Silhouette stays free: once the target is within ±10° of its heading, it aims. Out of range it
-//! drives into range as any attacker does (resume MovingToObject, step 4).
+//! Aiming by the hull (`factions/cults/units/hand_of_heaven.md > TurretAttributes`): its attack comes from its
+//! launcher, a turret (`systems/combat.md > TurretSource`), whose sequence starts only at a target within its arc
+//! (`systems/controls/command_behaviors.md > AttackingObject` 2). In range but out of the arc it stands, and its
+//! behaviour asks the movement step, phase 5d, to turn its hull toward the target (`combat::turret::aims_by_hull`,
+//! `Mover::turn_to`), which spins it by the SpinRate of a TrackedVehicle at rest
+//! (`systems/units.md > SpeedTurnRadiusMovement`), 1/3 radian a tick, as far as its Silhouette stays free: once the
+//! target is within ±10° of its heading, it aims. Out of range it drives into range as any attacker does (resume
+//! MovingToObject, step 4).
 
 use sc_sim::math::{self, PI};
 use sc_sim::mover::{MoveGoal, Orientation};
@@ -85,14 +83,7 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     assert_eq!((launch.from, launch.to), (start, at));
 }
 
-/// A 4 × 4 building straight behind it, in range: the Hand of Heaven turns on the spot until the building's centre is
-/// within its launcher's arc, and fires, never driving. Its path to the building would lead to the tile off the
-/// building's corner, 14.7° off its centre, outside the ±10° arc all the way in: following that
-/// path (`systems/controls/command_behaviors.md > AttackingObject` 4: if the target moves out of range or arc, resume
-/// MovingToObject) it would drive past the building and never fire; so it stands and its hull turns
-/// (`factions/cults/units/hand_of_heaven.md`: the vehicle must stop and turn its hull to face them). Player 2's
-/// Deployment Center (1) on tiles (5, 7) to (8, 10), player 1's Recruit (2) north of it on Hold, its spotter, and its
-/// Hand of Heaven (3) 12 tiles east of the Deployment Center's centre, facing east.
+/// `systems/controls/command_behaviors.md > AttackingObject`; `factions/cults/units/hand_of_heaven.md`
 #[test]
 fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_driving() {
     let mut t = cults(40, 18)
@@ -148,13 +139,7 @@ fn beside_a_wall() -> TestSim {
     t
 }
 
-/// Beside a wall, its spin is cut where a corner meets it (`systems/units.md > UnitCollision > Collision Response
-/// (Un-sticking)`: the blocked part is discarded and the unit never ends up overlapping), and it doesn't freeze there
-/// (blocked units don't freeze; they creep and turn out of the contact): backing off along its
-/// heading frees nothing, so it creeps toward the target, one tick's Acceleration (0.5 su) a tick, as far as it lies
-/// free, and spins on as it gets room (`Tracked::spin`): 6 su in 12 ticks, of which 5.7 free its corners. It aims from
-/// tick 15, where in the open it would from tick 5, and fires. The invariants, I2 among them, hold every tick
-/// (`TestSim`).
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -251,12 +236,6 @@ fn along_a_cliff(open_from: usize, spotter: bool) -> TestSim {
     .start()
 }
 
-/// Park a Hand of Heaven along a cliff edge, facing along it, and order it to attack a target across the cliff: it
-/// moves a short way clear, turns, and fires. Ordered to attack the Chop Shop
-/// across the cliff ([`along_a_cliff`]), the Hand of Heaven moves to a nearby spot from which it can aim (in range,
-/// beyond MinRange, with room to turn): the nearest the search finds (`orders::aim`), 16 su off to the south-east,
-/// clear of the cliff by more than its corners reach. There it turns its hull to the Chop Shop and fires, its Attack
-/// running all the while.
 #[test]
 fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
     let mut t = along_a_cliff(0, false);
@@ -279,14 +258,7 @@ fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
     assert!(current.is_some(), "the Attack goes on");
 }
 
-/// An explicit Attack keeps trying to get into a position from which it can attack the
-/// target: it doesn't wait in place, and doesn't give up for this reason. In the corridor a tile wide whose end
-/// is 7 grid units east (`along_a_cliff(18, true)`, with its spotter), where the idle Hand of Heaven disengages
-/// (below), ordered to attack the Chop Shop, it finds no spot near it, and takes the nearest farther (`orders::aim`'s
-/// far search): beyond the corridor's south wall, its way there round the corridor's end. It drives round, turns its
-/// hull to the Chop Shop and fires, its Attack running all the while: its Recruit keeps the Chop Shop in sight, as its
-/// way round takes the Hand of Heaven out of its own (alone, it loses the target, and its Attack ends:
-/// `systems/controls/command_behaviors.md > AttackingObject` 6; it still ends for the usual reasons).
+/// `systems/controls/command_behaviors.md > AttackingObject`
 #[test]
 fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and_fires() {
     let mut t = along_a_cliff(18, true);
@@ -345,11 +317,7 @@ fn idle_along_a_cliff_it_repositions_within_its_leash_or_disengages() {
     assert!(engaged <= 8, "engaged only as it acquires: {engaged} ticks");
 }
 
-/// The invariants' exception for the hull aim holds for a unit a defeat makes neutral in the
-/// tick it creeps: the defeat check ends the economy phase, after the movement (`core/game_rules.md > On Defeat`: their
-/// orders are cleared and they stay idle where they are), so its Orientation is Maintaining as the tick ends.
-/// [`beside_a_wall`]'s game with a Storage of player 1's (5), removed in tick 2: player 1 is defeated in the tick the
-/// Hand of Heaven creeps 0.5 su, its first spin cut short, and the invariants hold (`TestSim`).
+/// `core/game_rules.md > On Defeat`
 #[test]
 fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
     let mut rows = vec![".".repeat(20); 16];
@@ -448,10 +416,7 @@ fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     assert_eq!(crushes(&t), []);
 }
 
-/// Idle, its auto-targeting acquires an enemy for its base and locks its turret on it (`systems/controls/behaviors.md >
-/// BaseAutoTargeting`: for turret units, the base sets TurretCommandState.LockedTarget), and engages it as an
-/// AttackingObject does: player 2's Militant (2), on Hold 6 tiles due south, a quarter turn off its heading, within
-/// its sight and range. The Hand of Heaven turns its hull to it on the spot and fires at it.
+/// `systems/controls/behaviors.md > BaseAutoTargeting`
 #[test]
 fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
     let at = centre(10, 4);
@@ -475,12 +440,8 @@ fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
     assert_eq!(t.pos(1), at, "on the spot");
 }
 
-/// Its hull aims only at what its base engages, standing (`orders::engage`): on Hold, a turret unit's base engages
-/// nothing (`systems/controls/command_behaviors.md > HoldingPosition` 2: for turret units, TurretCommandState is
-/// unchanged, the turret continuing autonomous scanning and engaging targets within range and arc). Attacking player
-/// 2's Militant (2) 6 tiles due east, the Hand of Heaven is put on Hold, and the Militant walks off north: its launcher
-/// keeps the lock while it can fire (`systems/controls/commands.md > TurretCommandState > When a lock ends`) and
-/// follows the Militant to the edge of its arc, then drops it there, and the hull never turns.
+/// `systems/controls/command_behaviors.md > HoldingPosition`; `systems/controls/commands.md > TurretCommandState > When
+/// a lock ends`
 #[test]
 fn on_hold_its_hull_stays_put_as_its_target_walks_out_of_the_arc() {
     let at = centre(10, 10);
@@ -516,12 +477,7 @@ fn on_hold_its_hull_stays_put_as_its_target_walks_out_of_the_arc() {
     assert_eq!(locked, None, "the lock dropped");
 }
 
-/// It can also be fired at the ground (CanTargetGround, Attack Ground; `systems/controls/command_behaviors.md >
-/// AttackingLocation`: the range/arc check is against the target location). Facing east, ordered to Attack Ground at a
-/// point 10 tiles due west, behind it, it spins on the spot, then aims at the point and fires there, again and again
-/// (the behavior repeats its attack cycle at the location until the player gives another
-/// order): its first missile leaves at most 10 ticks of spin (π at a third of a radian a tick) and 49 of the
-/// sequence after the order, and it never leaves the spot.
+/// `systems/controls/command_behaviors.md > AttackingLocation`
 #[test]
 fn an_attack_ground_behind_it_spins_it_round_then_it_fires_there_again_and_again() {
     let at = centre(20, 6);

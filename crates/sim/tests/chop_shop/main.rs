@@ -51,8 +51,7 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
 const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`: the Seeker's price: 2 Recruits, 75 Space Crystals, 320
-/// frames (20 seconds).
+/// `factions/cults/structures/chop_shop.md > Placeholder stats`: the Seeker's price.
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 

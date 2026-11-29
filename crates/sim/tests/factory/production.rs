@@ -1,9 +1,8 @@
-//! The Factory's production (`factions/gdo/structures/factory.md > Produces`: production as the Barracks, queue 20,
-//! refunds, rally): the Raptor and the Twister at their cost and time, Unit Control 2 each
-//! (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder stats`), reserved as its production
-//! starts, and the Twister's Supply: the tests give player 1 theirs with `DebugCommand::SetResources`, over the GDO's
-//! starting 1 (`factions/gdo/economy.md > Starting Conditions`). The Prospector and the Artillery Rig, its E and R, are
-//! held back (`sc_sim::defs::PLANNED_RECIPES`): it trains neither.
+//! The Factory's production (`factions/gdo/structures/factory.md > Produces`): the Raptor and the Twister at their cost
+//! and time, Unit Control 2 each (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder
+//! stats`), reserved as its production starts, and the Twister's Supply: the tests give player 1 theirs with
+//! `DebugCommand::SetResources`, over the GDO's starting 1 (`factions/gdo/economy.md > Starting Conditions`). The
+//! Prospector and the Artillery Rig, its E and R, are held back (`sc_sim::defs::PLANNED_RECIPES`): it trains neither.
 
 use sc_sim::economy::ArmyResource;
 

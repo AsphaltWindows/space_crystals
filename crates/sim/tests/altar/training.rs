@@ -1,5 +1,5 @@
-//! Augmenting, then training (`factions/cults/augmentation.md > Persistence`): a trained unit inherits its Recruit's
-//! AugmentationState unchanged, and augmentation and training can happen in either order with the same result.
+//! Augmenting, then training (`factions/cults/augmentation.md > Persistence`): a trained unit keeps its Recruit's
+//! AugmentationState, whichever order the two happen in.
 
 use super::*;
 

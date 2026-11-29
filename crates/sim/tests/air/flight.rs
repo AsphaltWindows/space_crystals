@@ -1,12 +1,8 @@
-//! The Glider's flight (`super`): `systems/units.md > GliderMovement`: a unit must always maintain movement to stay
-//! airborne; idle, it circles at a low speed in tight loops; given orders, it accelerates to max speed; its turn
-//! radius is governed by centripetal acceleration (r = v²/a).
+//! The Glider's flight (`super`; `systems/units.md > GliderMovement`): acceleration to MaxSpeed, the turn radius
+//! r = v²/a, and idle circling.
 
 use super::*;
 
-/// Given orders, the unit accelerates to max speed: a Sparrow just in the game circles at its IdleSpeed of 4
-/// su a tick; sent east, it gains its Acceleration of 0.5 su a tick each tick, from the tick of the order, and flies at
-/// its MaxSpeed of 10 from the 12th on, all the way. It never stops.
 #[test]
 fn on_orders_it_speeds_up_by_its_acceleration_to_max_speed() {
     let mut t = quiet(flat(64, 20).spawn(SPARROW, Some(P1), point(300.0, 640.0)).start());
@@ -24,9 +20,6 @@ fn on_orders_it_speeds_up_by_its_acceleration_to_max_speed() {
     }
 }
 
-/// The turn radius is governed by centripetal acceleration (r = v²/a): flying east at its MaxSpeed of 10 su a tick, a
-/// Sparrow sent to a point far behind it comes about on a radius of 10² / 0.5 = 200 su: 400 su to
-/// the side, at full speed throughout.
 #[test]
 fn its_full_speed_turn_has_a_radius_of_200_su() {
     let mut t = quiet(flat(80, 40).spawn(SPARROW, Some(P1), point(300.0, 1000.0)).start());
@@ -46,8 +39,6 @@ fn its_full_speed_turn_has_a_radius_of_200_su() {
     assert!(near(widest / 2.0, 200.0, 2.0), "{widest}");
 }
 
-/// Idle, the unit circles at a low speed in tight loops: a Sparrow that has had no order circles the point
-/// where it came into the game, at IdleSpeed, 64 su from it, and never stops.
 #[test]
 fn idle_it_circles_where_it_came_into_the_game() {
     let at = Vec2::new(640.0, 640.0);

@@ -4,13 +4,7 @@
 
 use super::*;
 
-/// A Convert may be issued freely while the unit is idle, moving, or in the Aiming or Reloading phases, interrupting
-/// that phase immediately; pressed while Firing or in Cooldown, it is deferred, not rejected
-/// (`factions/colonists/units/weapon_conversion.md > Eligibility`). Player 1's Rifle 1 shoots player 2's
-/// Peacekeeper 2, which stands by, through a whole attack sequence: the gate takes a Convert of it in every phase.
-/// Idle, Aiming or Reloading, it converts at once; Firing or in Cooldown, its conversion waits. A group's Convert with
-/// an idle Sabre 3 goes to both, the Sabre converting at once. Converted
-/// while Reloading, its reload ends at once.
+/// `factions/colonists/units/weapon_conversion.md > Eligibility`
 #[test]
 fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
     let mut t = builder()
@@ -54,15 +48,7 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
     assert_eq!(phase(sim, 1), None, "the reload is over");
 }
 
-/// A Convert deferred for one unit (`factions/colonists/units/weapon_conversion.md > Eligibility`: the unit finishes
-/// Firing and Cooldown, then converts immediately instead of starting its Reloading phase; this applies to single units
-/// too). Player 1's Rifle 1 shoots player 2's Peacekeeper 2 and is sent a Convert while it is Firing: its type is the
-/// Sabre's from the press. It fires on with its rifle, its hit landing at Firing's end, and cools down, its conversion
-/// waiting; the gate takes a second Convert meanwhile, which would flip its target back (`target`), and one to a group
-/// with an idle Sabre 3 in the Cooldown's last tick flips the Rifle back, which then doesn't convert at all (if that is
-/// its current weapon again, it doesn't convert at all), and converts the Sabre. Left alone, in the tick after its
-/// Cooldown's last it converts, never having reloaded, and 4 ticks later it has its sabre, still attacking the
-/// Peacekeeper.
+/// `factions/colonists/units/weapon_conversion.md > Eligibility`
 #[test]
 fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     let mut t = builder()

@@ -1,8 +1,6 @@
-//! Moves (`super`): `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception. The behavior
-//! completes when the glider first reaches the target location: the next queued order then starts; with nothing queued
-//! it keeps circling there, as when idle. A Sparrow reaches its point as it arrives within the idle circle's radius of
-//! it, in its flight (phase 5d, `MoveStatus::Arrived`), and its Move completes in the next tick's phase 5a, where the
-//! next queued order starts.
+//! Moves (`super`; `systems/controls/command_behaviors.md > MovingToLocation`, GliderMovement exception). A Sparrow
+//! reaches its point as it arrives within the idle circle's radius of it, in its flight (phase 5d,
+//! `MoveStatus::Arrived`), and its Move completes in the next tick's phase 5a, where the next queued order starts.
 
 use sc_sim::MoveStatus;
 

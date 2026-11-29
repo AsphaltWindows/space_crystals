@@ -113,7 +113,7 @@ pub(crate) fn versus_syndicate() -> Game {
             assert_eq!(ended, Some(VERSUS_END), "the game ends in the golden's last tick");
             assert!(sim.player(SYNDICATE).unwrap().is_defeated(), "player 2 is defeated");
             assert!(units_of(sim, SYNDICATE).is_empty(), "player 2 owns nothing");
-            // `factions/syndicate/tunnels.md > Losing Tunnels`: every expansion in its Tunnel Area becomes neutral.
+            // `factions/syndicate/tunnels.md > Losing Tunnels`: the expansions in its Tunnel Area go neutral.
             for kind in [Hideout, OpticsLab] {
                 let expansion = (sim.objects().find(|o| o.kind == kind)).unwrap_or_else(|| panic!("the {kind:?}"));
                 assert_eq!(expansion.owner, None, "the {kind:?} is neutral");

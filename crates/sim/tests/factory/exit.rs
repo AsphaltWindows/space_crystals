@@ -1,8 +1,7 @@
-//! The Factory's way out (`factions/gdo/structures/factory.md`: SymmetryType ABAC, exit side B, like the Barracks;
-//! `core/entities.md > Entrance and exit > Exit Doorway`): a vehicle appears half inside the building, at the middle
-//! of the exit side, facing out of it, its box turned with it (the 64 × 48 Artillery Rig's box is
-//! the sim's unit test, `sim/producers/tests.rs`), and drives to the rally point the Factory starts with, 3 grid units
-//! out.
+//! The Factory's way out (`factions/gdo/structures/factory.md`; `core/entities.md > Entrance and exit > Exit
+//! Doorway`): a vehicle appears at the doorway facing out of the building, its box turned with it (the 64 × 48
+//! Artillery Rig's box is the sim's unit test, `sim/producers/tests.rs`), and drives to the rally point the Factory
+//! starts with, 3 grid units out.
 
 use sc_sim::{BuildingOrientation, Rotation, math};
 

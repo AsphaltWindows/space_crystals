@@ -45,15 +45,12 @@ fn removed_in(removals: &[(Tick, u32)], tick: Tick) -> Vec<u32> {
 }
 
 /// Player 1 (the Cults) has a Disciple (1) on the west side of an open map; player 2 (the Syndicate) two Guards (2,
-/// 3), idle, 12 grid units east, out of its sight. The Disciple casts Mirage in tick 1 (an instant spell: the Disciple
-/// creates 4 illusions of itself, 50 energy), and its north and east illusions (4, 5) walk into the
-/// Guards' reach: the Guards shoot them, and each hit on an illusion takes twice what the Guard's Damage does to a
-/// Disciple from that side (illusions take double damage from all sources; `systems/combat.md >
-/// DirectionalArmor`: 0.75 from the front, 1 from a side, 1.25 from behind), and they die. At [`RECAST`] the Disciple,
-/// its energy back, casts again: its south and west illusions (6, 7) vanish, with no death, and four new ones come
-/// (8–11) (the old set vanishes and a new set of 4 appears; a Disciple never has more than one set). At [`WALK`] it
-/// walks into the Guards' reach alone, and the Guards kill it at [`DEATH`]; its illusions leave the game with it, with
-/// no death (an illusion lasts until it dies, its parent dies, or the parent casts Mirage again).
+/// 3), idle, 12 grid units east, out of its sight. The Disciple casts Mirage in tick 1, and its north and east
+/// illusions (4, 5) walk into the Guards' reach: the Guards shoot them, and each hit on an illusion takes twice what
+/// the Guard's Damage does to a Disciple from that side (`systems/combat.md > DirectionalArmor`), and they die. At
+/// [`RECAST`] the Disciple, its energy back, casts again: its south and west illusions (6, 7) vanish, with no death,
+/// and four new ones come (8–11). At [`WALK`] it walks into the Guards' reach alone, and the Guards kill it at
+/// [`DEATH`]; its illusions leave the game with it, with no death.
 pub(crate) fn cults_mirage() -> Game {
     let builder = (ScenarioBuilder::new(&open(24, 15)))
         .faction(P1, Faction::Cults)

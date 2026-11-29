@@ -1,6 +1,5 @@
 //! The runway's occupancy (`systems/mechanics/aircraft_landing.md > Runway`, `factions/cults/structures/airstrip.md`):
-//! while a Pilgrim is on the runway, production carries on but a finished aircraft waits at 100% until the runway is
-//! free (as a blocked exit).
+//! a finished aircraft waits at 100% while a Pilgrim is on the runway.
 
 use super::*;
 

@@ -14,11 +14,10 @@ const MILITANTS: [u32; 3] = [2, 3, 4];
 const AGENTS: [u32; 2] = [5, 6];
 /// The three orders, queued in this tick with the Militants inside.
 const ORDERS: Tick = 100;
-/// The orders, in the order they are queued (`factions/cults/augmentation.md > Altar > Augmentation Orders`: orders are
-/// queueable and serial, processed one at a time), each with the tick its Militant comes out in, the last of its
-/// order's frames (48, 48 and 96, from the tick the one before it is out), and the Augmentations and
-/// the MaxHP it has then (`factions/cults/augmentation.md > Constitution and Metabolism`: 40, 10 more or less per step
-/// of Constitution).
+/// The orders, in the order they are queued (`factions/cults/augmentation.md > Altar > Augmentation Orders`), each with
+/// the tick its Militant comes out in, the last of its order's frames (48, 48 and 96, from the tick the one before it
+/// is out), and the Augmentations and the MaxHP it has then (`factions/cults/augmentation.md > Constitution and
+/// Metabolism`).
 const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
     (
         AugmentOrder::EnhancedConstitution,

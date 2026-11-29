@@ -100,10 +100,6 @@ fn a_patch_on_the_site_refuses_it_at_the_gate_if_known_else_on_arrival() {
     assert!(idle(&t, 2));
 }
 
-/// Wall the Drone off before it reaches the footprint: the order fails, the Drone idles (if it stops
-/// without overlapping the footprint, the order fails). A Mountain range at column 8 runs from top to bottom between
-/// Drone 2 and its site. The Drone goes as near as it can and stops there, off the site: the order fails with no
-/// problem found on the site, and the Drone idles.
 #[test]
 fn a_drone_walled_off_from_its_site_fails_and_idles() {
     let row = format!("{}M{}", ".".repeat(8), ".".repeat(31));
@@ -121,12 +117,6 @@ fn a_drone_walled_off_from_its_site_fails_and_idles() {
     assert!(idle(&t, 2), "it stays idle");
 }
 
-/// If the Drone is stopped by a blocker on the way while already overlapping the footprint, it starts
-/// deploying from where it stands, and the Beacon always appears on the footprint the ghost showed: block the approach
-/// with a unit just outside the footprint while the Drone's edge overlaps it, and it deploys. The
-/// site is in the bottom-right corner of the map; player 2's Peacekeepers 4 to 7 line its top edge and 8 to 11 its
-/// left edge, just outside it, their boxes touching it; Drone 2 stands in the corner they leave, overlapping its
-/// top-left tile by 8 × 8 space units. It can't get on, and deploys from there, onto the site. Auto-targeting is off.
 #[test]
 fn a_drone_stopped_while_overlapping_its_site_deploys_from_there() {
     let site = deploy::site(at(14, 10));

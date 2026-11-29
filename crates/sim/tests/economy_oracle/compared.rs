@@ -14,7 +14,7 @@ use super::cults::{Game, one_hall, two_halls};
 use super::played::{plates_first, reference_base};
 use super::{at, clock, seconds};
 
-/// The comparison's checkpoints (`factions/cults/economy.md > Economy check`): 1:30, 2:48, 4:00, 5:00 and 6:00.
+/// The comparison's checkpoints (`factions/cults/economy.md > Economy check`).
 const CHECKPOINTS: [Tick; 5] = [at(1, 30), at(2, 48), at(4, 0), at(5, 0), at(6, 0)];
 /// Its lines, in the order of [`COMPARED`].
 const LINES: [&str; 4] = ["Cults, One Hall", "Cults, Two Halls", "GDO", "Colonists"];
@@ -182,10 +182,6 @@ fn ahead_from(ahead: &[u32], behind: &[u32]) -> Option<Tick> {
     }
 }
 
-/// The four lines out to 6:00, each one's figures at the five
-/// checkpoints, consistent (`Figures::of`) and pinned ([`COMPARED`]). And whether Two Halls has overtaken One Hall by
-/// 4:00 (Two Halls may fall behind early, but it should overtake One Hall by about 4:00), by income and by total
-/// mined ([`OVERTAKEN`]).
 #[test]
 #[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
 fn the_economies_compared_out_to_six_minutes() {

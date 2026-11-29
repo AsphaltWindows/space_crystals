@@ -1,7 +1,5 @@
-//! `factions/gdo/units/drone_operator.md > Drone Stock`: it starts with 1 drone when trained and holds a maximum of 1;
-//! once its drone has been used, it purchases a replacement; Build Drone can start only once the operator's drone has
-//! ended, not while a drone is out; Build Drone (hotkey F) costs 50 Space Crystals, 160 frames (10 s)
-//! (`crate::stock`).
+//! `factions/gdo/units/drone_operator.md > Drone Stock` (`crate::stock`): the starting stock, the replacement purchase,
+//! and when Build Drone may start.
 
 use super::*;
 

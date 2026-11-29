@@ -45,8 +45,7 @@ const HORNET: ObjectKind = ObjectKind::Hornet;
 const COST: u32 = 150;
 const SUPPLIES: u32 = 2;
 const FRAMES: Tick = 320;
-/// `factions/gdo/units/hornet.md > AttackAttributes`: Ammo of 5 missiles; damage 45 total over an
-/// AoERadius of 32 su.
+/// `factions/gdo/units/hornet.md > AttackAttributes`: the Hornet's Ammo and missile damage.
 const AMMO: u32 = 5;
 const DAMAGE: f32 = 45.0;
 const RADIUS: f32 = 32.0;

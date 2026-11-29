@@ -1,8 +1,7 @@
 //! The Defense System's one slot (`factions/gdo/structures/defense_system.md > Placeholder stats`): it works like the
 //! Extraction Facility, with one slot, Q, and no build menu, on the constructor (`sc_sim::construction`). Idle: Q
-//! builds a Missile Turret (100 Space Crystals, starts construction). Constructing: X cancels construction (full
-//! refund). Ready: Q places the Missile Turret, entering AwaitingPlacement (ghost within the GDO build area, as for the
-//! Deployment Center's buildings), and X cancels the ready turret (75% refund, rounded down).
+//! builds a Missile Turret. Constructing: X cancels (full refund). Ready: Q places the Missile Turret, and X cancels
+//! the ready turret (75% refund, rounded down).
 
 use sc_sim::{PlacementProblem, WholeProblem};
 

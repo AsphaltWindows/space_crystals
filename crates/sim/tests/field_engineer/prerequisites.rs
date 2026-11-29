@@ -51,11 +51,8 @@ fn the_career_campus_requires_a_barracks() {
     assert_eq!(crystals(t.sim()), BANK - CAREER_CAMPUS_COST);
 }
 
-/// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`): units already queued
-/// or in production continue and complete normally; new ones cannot be queued until the player again owns a qualifying
-/// prerequisite structure. Two Field Engineers queued, the first in production, and then the only Career
-/// Campus destroyed: the Barracks is refused a third (E greyed again, `Requires a Career Campus`), and both queued
-/// ones come out, for 75 Space Crystals each and 1 Supply (`factions/gdo/units/field_engineer.md > Placeholder stats`).
+/// `core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`; `factions/gdo/units/field_engineer.md >
+/// Placeholder stats`
 #[test]
 fn field_engineers_queued_before_the_campus_is_lost_come_out() {
     let mut t = with_campus();

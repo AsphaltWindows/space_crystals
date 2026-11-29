@@ -1,8 +1,6 @@
-//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7): a building that
-//! releases wheeled or tracked vehicles starts with a RallyPoint 3 grid units straight out from the middle of its exit
-//! side (a placeholder distance), set when the building is placed, so it already exists while it is under
-//! construction, and an ordinary rally point: the player can move it, or clear it by rallying on the building itself.
-//! A second Seeker stalling behind the first once the rally point is cleared is `exit.rs`'s.
+//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7): 3 grid units
+//! out from its exit side's middle (a placeholder distance), set when the building is placed. A second
+//! Seeker stalling behind the first once the rally point is cleared is `exit.rs`'s.
 
 use sc_sim::production::{Doorway, Rally};
 use sc_sim::{BuildingOrientation, Rotation, Sim};
@@ -60,10 +58,6 @@ fn a_chop_shop_starts_with_a_rally_point_three_grid_units_out_of_side_c() {
     }
 }
 
-/// The rally point is set when the building is placed, so it already exists while it is under construction.
-/// Player 1's three Recruits build a Chop Shop turned a quarter and flipped:
-/// its site has the rally point from its first tick, 3 grid units out of side C where that side faces, keeps it
-/// through its construction, and keeps it as it completes.
 #[test]
 fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
     let mut t = cults(&flat(30, 22))

@@ -149,10 +149,10 @@ fn gap_to_hatch(t: &TestSim, n: u32, tunnel: u32) -> f32 {
     Shape::of(object(t, n)).gap(&hatch(t, tunnel))
 }
 
-/// The reference layout: one Tunnel with its crystal hatch facing a single patch at each distance, `distance` grid
-/// units from the hatch square, edge to edge. The Tunnel is unturned at tiles (6, 6) to
-/// (9, 9), Side A to the north and Side B to the east, so its crystal hatch is tile (9, 8); the patch lies east of
-/// it in the same row. The `agents` start in a row south-east of the Tunnel. Ids: Tunnel 1, patch 2, Agents from 3.
+/// The test layout: the patch is `distance` grid units from the hatch square, edge to edge. The Tunnel is unturned at
+/// tiles (6, 6) to (9, 9), Side A to the north and Side B to the east, so its crystal hatch is tile (9, 8); the patch
+/// lies east of it in the same row. The `agents` start in a row south-east of the Tunnel. Ids: Tunnel 1, patch 2,
+/// Agents from 3.
 fn field(agents: u32, distance: i32) -> ScenarioBuilder {
     let mut builder = flat(30, 20)
         .spawn(TUNNEL, Some(P1), tile(6, 6))
@@ -190,11 +190,9 @@ struct Watched {
     longest_idle_stand: Tick,
 }
 
-/// Runs `t` for `ticks` and checks the hatch rules after every tick, for the `agents` and the `tunnels`:
-/// - only one Agent drops off resources at a side at a time
-///   (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`);
-/// - the first to arrive delivers next: an Agent that begins to unload was the first of those waiting within reach,
-///   by arrival tick, then id.
+/// Runs `t` for `ticks` and checks the hatch rules after every tick, for the `agents` and the `tunnels`: one drop-off
+/// per side at a time (`factions/syndicate/tunnels.md > Tunnel > SymmetryType - ABCD`), and the first Agent to arrive
+/// within reach delivers next, by arrival tick, then id.
 fn watch(t: &mut TestSim, ticks: Tick, agents: &[u32], tunnels: &[u32]) -> Watched {
     let node = |t: &TestSim, n: u32| -> Option<u32> {
         let orders = object(t, n).orders.as_ref()?;
@@ -258,8 +256,7 @@ fn watch(t: &mut TestSim, ticks: Tick, agents: &[u32], tunnels: &[u32]) -> Watch
     watched
 }
 
-/// The deliveries at `tunnel` come no closer together than DropOffDuration: a Tunnel takes in at most 50 Space
-/// Crystals per 4 seconds = 12.5 Space Crystals per second, exactly.
+/// The deliveries at `tunnel` come no closer together than DropOffDuration, so the intake ceiling holds exactly.
 fn assert_ceiling(t: &TestSim, tunnel: u32) {
     let ticks: Vec<Tick> = (deliveries(t).iter()).filter(|d| d.2 == tunnel).map(|d| d.0).collect();
     for pair in ticks.windows(2) {

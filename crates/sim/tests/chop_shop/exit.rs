@@ -1,9 +1,7 @@
-//! The Seeker's way out (`factions/cults/structures/chop_shop.md`: EntranceSide B, ExitSide C, like the Armory;
-//! `core/entities.md > Structure Type > Exit Doorway`): half inside the building, at the middle of the exit side,
-//! facing out, or as far in as it takes to stand clear of a unit right in front of the doorway; then straight out by
-//! its FixedTurnRadiusMovement (`movement::doorway`), or to the rally point. Its 56 × 40 Silhouette turns
-//! with its facing, so out of a side that faces north or south it is 56 su deep and 40 su across.
-//! A Chop Shop starts with a rally point (`rally.rs`): the tests of a Seeker with none clear it
+//! The Seeker's way out (`factions/cults/structures/chop_shop.md`; `core/entities.md > Structure Type > Exit
+//! Doorway`): through the doorway by its FixedTurnRadiusMovement (`movement::doorway`), or to the rally point. Its
+//! 56 × 40 Silhouette turns with its facing, so out of a side that faces north or south it is 56 su deep and 40 su
+//! across. A Chop Shop starts with a rally point (`rally.rs`): the tests of a Seeker with none clear it
 //! first, as the player does by rallying on the building itself.
 
 use sc_sim::production::Doorway;
@@ -131,13 +129,7 @@ fn with_no_rally_point_it_drives_straight_out_and_stops_just_clear() {
     );
 }
 
-/// Two Seekers with no rally point (a reading of the rules as they stand: `core/entities.md >
-/// Structure Type > Exit Doorway`, if the way is blocked it stops in the doorway, and while a unit still stands in
-/// it the building pauses; an idle vehicle never makes way). The first parks just clear of side C
-/// (above); the second comes out behind it, fully inside the doorway, its box touching the first's, and stands there
-/// for good, the doorway occupied: a third waits inside until the player moves the first. A cleared vehicle building
-/// leaves the stall to the player (`core/entities.md > Entrance and exit > Exit Doorway` point 7): the new Chop Shop's
-/// rally point, cleared by Set Rally Point on itself, is gone before any Seeker is trained.
+/// `core/entities.md > Structure Type > Exit Doorway`; `core/entities.md > Entrance and exit > Exit Doorway`
 #[test]
 fn a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first() {
     let (mut t, _) = filled(6);

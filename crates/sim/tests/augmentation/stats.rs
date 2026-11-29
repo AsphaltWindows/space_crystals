@@ -80,10 +80,7 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     assert_eq!(hp(&t, PLAIN), (30.0, 30.0), "at no research, −1 Constitution increment");
 }
 
-/// Armed infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the
-/// movement-speed part of Metabolism increments, and so does the Disciple, armed for Augmentation
-/// (`factions/cults/units/disciple.md > AttackAttributes`): with both Augmentations at Level 2, +3/+3, MaxHP 70 and
-/// MaxSpeed 5.5, their weapons their kinds'.
+/// `factions/cults/units/disciple.md > AttackAttributes`
 #[test]
 fn armed_infantry_get_only_the_max_hp_and_the_speed() {
     let mut t = infantry();

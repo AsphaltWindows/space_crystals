@@ -134,9 +134,6 @@ fn a_deploy_queued_behind_a_drop_off_starts_once_the_load_is_delivered() {
     );
 }
 
-/// Deplete a patch while a Drone is leaving the node toward it: it walks
-/// all the way to the empty spot, then moves to a neighbouring patch: its Gather goes on to where the patch was,
-/// and the Drone looks round only there, so the search radius is centred on the field.
 #[test]
 fn a_drone_heading_for_a_patch_that_runs_out_walks_to_its_spot_then_on_to_a_neighbour() {
     // Patch 1 holds 8 and patch 2 is two tiles east of it; node 3 far to the south; Drone 4 mines patch 1 from the

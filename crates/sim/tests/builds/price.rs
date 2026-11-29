@@ -44,10 +44,6 @@ fn two_orders_cost_1_and_2_and_cancelling_one_refunds_2() {
     assert_eq!(price(&t, P1), 2);
 }
 
-/// The order is refused, with feedback, if the player can't pay: with 0 Supplies and 1 Tunnel the
-/// gate says `Reject::InsufficientSupplies` (the client's `Not enough Supplies`), and the order changes nothing. A
-/// Build that replaces the Agent's own pays out of its refund: with the 1 Supply it had paid, a new Build without
-/// Shift goes through at 0 Supplies.
 #[test]
 fn an_order_the_player_cannot_pay_for_is_refused() {
     let mut t = base().spawn(AGENT, Some(P1), point(12, 16)).start();
@@ -74,12 +70,6 @@ fn an_order_the_player_cannot_pay_for_is_refused() {
     assert_eq!(refunds(&t), [(id(2), 1)]);
 }
 
-/// If the order is cancelled, replaced, or fails before construction starts, it is refunded at the current top price:
-/// replaced by a Move (a Move Shift-queued after it leaves it be); gone with its Agent's orders as the Agent walks into
-/// Tunnel 1 (an Enter before it); and its Agent gone before the start (an Agent killed before construction starts has
-/// its order refunded at the current top price; removed here, the removal path every death takes, and killed in
-/// [`an_agent_killed_walking_to_build_gets_its_supplies_back`]). Each gives back 1, the price of a Tunnel for the
-/// player who has Tunnel 1 only. Failing on arrival is `rules`'.
 #[test]
 fn orders_gone_before_their_site_starts_refund_the_top_price() {
     let mut t = base()
@@ -324,18 +314,7 @@ struct Coverage {
     expansion_cancelled: u32,
 }
 
-/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the Supplies paid for what the player still has
-/// always equal the formula's total, so the order of starting and cancelling can't gain or lose Supplies: after any
-/// sequence of orders and cancels with no destruction, Supplies spent less refunded equals the formula's total. For
-/// each seed of a fixed list, 60 random commands from player 1
-/// ([`random_command`]), a random wait of up to 4 seconds after each: some the gate refuses (the price, a busy Agent,
-/// an area over another), which changes nothing; Agents complete Tunnels and are ejected again. After every tick the
-/// Supplies spent less those refunded equal the formula's total for what player 1 has, over the Tunnel it started with,
-/// and the price is the count of what it has. Among the commands, Tunnel 1's expansions, Hideouts and Laser Turrets,
-/// their sites cancelled and refunded in Space Crystals: both of player
-/// 1's banks balance every tick, by
-/// `testing::build_order::Books` and `testing::syndicate::SupplyBooks`, each with what the tick's command paid in its
-/// resource ([`pays`]).
+/// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`
 #[test]
 fn the_books_balance_whatever_the_orders() {
     const SEEDS: [u64; 8] = [1, 2, 3, 5, 8, 13, 21, 34];

@@ -1,6 +1,5 @@
-//! A Hand of Heaven driving through enemy infantry (`systems/units.md > UnitCollision > Crushing`): crushers may path
-//! and drive through crushable enemies, which are not obstacles to them, while the crusher has any speed (Locomotion
-//! = Moving, Reversing or Stopping); and past a Guard, which isn't crushable (`systems/units.md > HeavyInfantry`).
+//! A Hand of Heaven driving through enemy infantry (`systems/units.md > UnitCollision > Crushing`), and past a Guard,
+//! which isn't crushable (`systems/units.md > HeavyInfantry`).
 
 use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt};
 

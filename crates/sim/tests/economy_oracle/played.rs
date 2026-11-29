@@ -292,10 +292,9 @@ impl Played {
     }
 }
 
-/// `factions/gdo/economy.md > How the opening plays out`: plates first is best: a plate at frame 0, the first
-/// Generator once 100 Space Crystals are banked, the Extraction Facility plating the field and the Deployment Center
-/// building Generators (the Generators-only Deployment Center). The plates get the money first when both builders are
-/// free.
+/// `factions/gdo/economy.md > How the opening plays out`: the Extraction Facility plates the field and the Deployment
+/// Center builds Generators (the Generators-only Deployment Center). The plates get the money first when both builders
+/// are free.
 pub(crate) fn plates_first(until: Tick) -> Played {
     let line = BuildOrder::new(P1)
         .track(vec![Order::new(EF, Plate); 6])

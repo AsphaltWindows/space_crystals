@@ -1,9 +1,8 @@
 //! Release at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType,
-//! State]`): in every state, A is a Release, a free no-op of 4 frames (a placeholder) in which the unit walks out
-//! unchanged (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), of a unit of a type
-//! and a state (`ProductionCommand::ReleaseOf`), a fully augmented one's too, and Eject All
-//! (`factions/cults/augmentation.md > Altar > Eject All`), which ejects all StoredUnits from the exit side in a rapid
-//! stream, but not units reserved by a queued order.
+//! State]`): in every state A is a Release, a placeholder 4 frames, the unit walking out unchanged
+//! (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), whatever its type and state
+//! (`ProductionCommand::ReleaseOf`), a fully augmented one's too. And Eject All
+//! (`factions/cults/augmentation.md > Altar > Eject All`), which leaves units reserved by a queued order inside.
 
 use super::*;
 
@@ -56,11 +55,7 @@ fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
     assert!(o.pos.distance(RALLY) < 40.0, "at the rally point: {}", o.pos);
 }
 
-/// Fully augmented units: one enters; its R tile is enabled with Release
-/// only; Release or Eject All brings it out. (`factions/cults/augmentation.md > Altar > Entry`: fully augmented units
-/// can also enter, but there is nothing to apply to them; the tile is the client's, `crates/game/tests/commands/
-/// altar.rs`.) Two Disciples with both go in, and every order is refused them; a Release lets the first one in out,
-/// unchanged; Eject All the other.
+/// `factions/cults/augmentation.md > Altar > Entry`
 #[test]
 fn a_fully_augmented_unit_goes_in_and_a_release_or_eject_all_brings_it_out() {
     let both = RecruitKind::Both;

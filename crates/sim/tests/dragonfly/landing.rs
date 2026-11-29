@@ -1,8 +1,6 @@
 //! `tests/landing`'s rules, for a Dragonfly (`systems/mechanics/aircraft_landing.md > Landed aircraft (every
-//! archetype)`): landed aircraft are ground targets, and during landing and take-off (16 frames each) the aircraft is
-//! an air target; (`systems/mechanics/aircraft_landing.md > Assigned base`) aircraft landed on a base are destroyed
-//! with it, an aircraft still landing (not yet down) counts as landed and is destroyed, and one already taking off
-//! escapes; an order during rearming makes the aircraft take off at once with the ammo rearmed so far.
+//! archetype)`, `systems/mechanics/aircraft_landing.md > Assigned base`): the fate of landed, landing and taking-off
+//! aircraft when their base falls, and an order during rearming.
 
 use super::*;
 
@@ -168,9 +166,6 @@ fn one_still_landing_counts_as_landed_and_one_on_its_approach_flies_on_unassigne
     assert!(t.pos(flying).distance(orbit) < 2.0 * 64.0, "where it was");
 }
 
-/// An order during rearming, for a Dragonfly: emptied on a Sparrow, home and down on its slot, it is given a Move 32
-/// frames into its 64-frame rearm: it takes off at once with the ammo rearmed so far, none, the round under way lost.
-/// Sent home again (F), it lands and rearms its missile in 64 frames from the start.
 #[test]
 fn an_order_during_its_rearm_lifts_it_off_with_the_ammo_rearmed_so_far() {
     let mut t = field(|builder| builder.spawn(ObjectKind::Sparrow, Some(P2), at(1100.0, 500.0)));

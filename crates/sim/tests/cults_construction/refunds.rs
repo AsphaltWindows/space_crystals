@@ -7,11 +7,7 @@
 
 use super::*;
 
-/// The cost is refunded only once no Recruit of the group still holds the order
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): re-order 2 of 3 builders: no
-/// refund; re-order the third: full refund. Two of
-/// three re-ordered before the site starts give nothing back, and the ghost stays; the third gives the price back,
-/// once, and the ghost goes.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`
 #[test]
 fn two_of_three_reordered_give_nothing_back_and_the_third_the_full_price() {
     let mut t = world(3);
@@ -38,9 +34,7 @@ fn two_of_three_reordered_give_nothing_back_and_the_third_the_full_price() {
     assert!(sites(&t).is_empty());
 }
 
-/// All builders killed before the start: full refund
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`): the group killed one by one
-/// before its site starts, the price comes back once, as the last dies.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`
 #[test]
 fn the_group_killed_before_the_start_is_refunded_once() {
     let mut t = world(4);
@@ -57,9 +51,7 @@ fn the_group_killed_before_the_start_is_refunded_once() {
     assert!(t.sim().pending_builds(P1).is_empty());
 }
 
-/// Once construction has started, the order can no longer be cancelled through the Recruits
-/// (`factions/cults/economy.md > Build Command`): once the site stands, nothing comes back when its builders are
-/// re-ordered or killed; the site stays, stalled, for them or others to Assist.
+/// `factions/cults/economy.md > Build Command`
 #[test]
 fn after_the_start_nothing_comes_back() {
     let mut t = world(4);
@@ -77,10 +69,7 @@ fn after_the_start_nothing_comes_back() {
     assert!(object(&t, site).is_site());
 }
 
-/// Each queued building is refunded in full when its last holder drops it before its construction starts
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`). A Shift chain of two, the
-/// group re-ordered once the first site stands: the second building, still queued, comes back in full, once, as the
-/// last of them drops it; the first, started, stays paid.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`
 #[test]
 fn a_queued_building_dropped_by_its_last_holder_is_refunded_in_full() {
     let mut t = world(3);
@@ -124,9 +113,7 @@ fn cancelling_the_site_refunds_75_of_100() {
     }
 }
 
-/// After Cancel Construction, Recruits with more orders queued (e.g. Shift-queued buildings) go on to them
-/// (`factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`). X on the
-/// first site of a Shift chain of two: the group builds the second, paid as it was given and never refunded.
+/// `factions/cults/economy.md > Cults Building Mechanics > Group construction refunds`
 #[test]
 fn after_a_cancel_the_group_goes_on_to_its_queued_building() {
     let mut t = world(4);

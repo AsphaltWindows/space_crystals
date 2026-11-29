@@ -1,8 +1,6 @@
 //! The Seeker trained (`factions/cults/units/seeker.md`): of two Recruits, the first of which it is, at full HP and
 //! with no augmentation, and its Unit Control, a point for each of its Recruits' Halls
-//! (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`): a trained unit's Unit Control cost equals
-//! the number of Recruits consumed to produce it, with each point of cost attributed to the originating hall of the
-//! respective Recruit.
+//! (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
 
 use sc_sim::recruitment::Lineages;
 
@@ -31,11 +29,7 @@ fn hurt(t: &mut TestSim, tick: Tick, unit: ObjectId, attacker: ObjectId) {
     run_checked(t, removed);
 }
 
-/// A vehicle comes out at full HP, whatever damage its Recruits had (`factions/cults/structures/chop_shop.md`), and if
-/// augmented Recruits are consumed to produce one, their Augmentations are lost (`factions/cults/augmentation.md >
-/// Persistence`). Two Recruits with both Augmentations (MaxHP 50 at no research), each hit once, 47 HP, are trained in
-/// KindMenu\[Both\]: the Seeker is the first of them, at its full MaxHP of 120, with no augmentation, and its own
-/// ForwardMaxSpeed and machine gun.
+/// `factions/cults/structures/chop_shop.md`; `factions/cults/augmentation.md > Persistence`
 #[test]
 fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation() {
     let mut t = base().start();

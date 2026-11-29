@@ -1,7 +1,6 @@
-//! What each tier lets through (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the Phantom's UnitBase is
-//! HoverCraft, entering and exiting only through Tier 3 Tunnels' air doors, `factions/syndicate/units/phantom.md`),
-//! during an upgrade (the tier it had before the upgrade began), and when the last Tier 3 Tunnel falls
-//! (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`).
+//! What each tier lets through (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the Phantom uses only
+//! Tier 3 Tunnels' air doors, `factions/syndicate/units/phantom.md`), during an upgrade, and when the last Tier 3
+//! Tunnel falls (`factions/syndicate/tunnels.md > Losing Tunnels > Stranded units`).
 
 use sc_sim::Transit;
 

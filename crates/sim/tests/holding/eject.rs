@@ -28,12 +28,7 @@ fn in_doorway(t: &TestSim, building: ObjectId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// Eject All streams the pool out of side C, one at a time. The first comes out in the tick of the command, the others
-/// longest inside first, each half inside the building, at the middle of the exit side (`core/entities.md > Structure
-/// Type > Exit Doorway`) once the one before it has walked clear of the doorway: never two in the doorway, and a few
-/// ticks apart. It comes out as far as there is room, at most half (`production/exit.rs`): further in while the one
-/// before it still stands right in front of the doorway. With no order and no rally point, each walks straight out of
-/// side C, the ones in front stepping aside for it, and idles; the Armory is empty and has room for ten again.
+/// `core/entities.md > Structure Type > Exit Doorway`
 #[test]
 fn eject_all_streams_the_pool_out_of_side_c_one_at_a_time() {
     let (mut t, order) = filled();

@@ -1,6 +1,5 @@
-//! The Cathedral's training (`factions/cults/structures/cathedral.md > Training`: it works like the Armory's
-//! Training), the Armory's pool path as data, re-run on the Cathedral through the gate,
-//! one test binary:
+//! The Cathedral's training (`factions/cults/structures/cathedral.md > Training`), the Armory's pool path as data,
+//! re-run on the Cathedral through the gate, one test binary:
 //! - `training`: Q pays 75 Space Crystals and reserves the Recruit that entered first, a Disciple comes out of side C
 //!   320 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit
 //!   and the Space Crystals back; group Q; the refusals;
@@ -8,8 +7,8 @@
 //!   capacity counts the reserved ones, and a Cathedral destroyed lets everyone out, refunded, a Disciple trained and
 //!   waiting for the doorway a Disciple; a right-click on it is a Recruit's
 //!   Enter, damaged or not;
-//! - `disciple`: the Disciple trained keeps its Recruit's damage and augmentations, of which it gets only the MaxHP and
-//!   speed parts; it has no weapon, so it never attacks by itself, and a right-click on an enemy moves it;
+//! - `disciple`: the trained Disciple keeps its Recruit's damage and augmentations; it has no weapon, so it never
+//!   attacks by itself, and a right-click on an enemy moves it;
 //! - `temple`: Recruits build the Cathedral only while their player owns a Temple, and losing the Temple cancels
 //!   nothing;
 //! - `saves`: a game with Disciples training goes on alike after a save and in a replay.
@@ -36,8 +35,7 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 const CATHEDRAL: ObjectKind = ObjectKind::Cathedral;
 const TEMPLE: ObjectKind = ObjectKind::Temple;
 
-/// `factions/cults/structures/cathedral.md > Placeholder stats`: the Disciple's price: 1 Recruit, 75 Space Crystals,
-/// 320 frames (20 seconds).
+/// `factions/cults/structures/cathedral.md > Placeholder stats`: the Disciple's price.
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 

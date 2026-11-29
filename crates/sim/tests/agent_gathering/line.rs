@@ -1,6 +1,5 @@
-//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`): an Agent waits only once
-//! it is within reach of the hatch, the first to arrive within reach delivers next, and it
-//! never gives up; and where an Agent stands to deliver: within DropOffReach of the hatch square.
+//! The line at the hatch (`factions/syndicate/units/agent.md > Gathering > Gathering rules`), and where an Agent
+//! stands to deliver: within DropOffReach of the hatch square.
 
 use super::*;
 use sc_sim::{MoveStatus, PlayerId};

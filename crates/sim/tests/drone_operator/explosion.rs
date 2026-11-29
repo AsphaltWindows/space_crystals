@@ -1,9 +1,5 @@
-//! The drone's explosion (`factions/gdo/units/drone_operator.md > Launching and piloting`): the drone behaves like a
-//! combat unit with a melee-range attack that it can use only once; the attack is its explosion. It takes normal Attack
-//! orders and attacks like any melee unit; using its attack destroys it. The explosion targets ground units only
-//! (TargetDomain Ground), so the drone cannot attack air units. The drone can be shot down, but only by attacks that
-//! can hit air (Air or Universal TargetDomain), being an Air-domain unit. The explosion is AoE, Damage 150 total,
-//! AoERadius 48 su, melee range.
+//! The drone's explosion (`factions/gdo/units/drone_operator.md > Launching and piloting`): it is the drone's attack,
+//! against ground units only, and only attacks that can hit air shoot the drone down.
 
 use super::*;
 
@@ -103,9 +99,6 @@ fn the_drone_attacks_no_air_unit() {
     assert_eq!(object(t.sim(), drone).hp, Some(30.0), "still out");
 }
 
-/// The drone can be shot down, but only by attacks that can hit air: player 2's Peacekeeper (2), whose rifle hits the
-/// ground only, ordered to Attack the hovering drone, never hits it; three Rocketmen (3 to 5), Universal, shoot it
-/// down. It dies of its wounds (`SimEvent::Died`, no fall and no explosion), and its operator is free.
 #[test]
 fn rocketmen_shoot_the_drone_down_and_peacekeepers_cant() {
     let mut t = field(|mut builder| {

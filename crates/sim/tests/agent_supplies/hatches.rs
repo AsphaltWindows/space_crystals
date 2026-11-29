@@ -63,12 +63,7 @@ fn a_crystal_delivery_at_b_and_a_supply_delivery_at_d_in_the_same_ticks() {
     );
 }
 
-/// The nearest Tunnel for Supplies is measured to the crystal hatch, the same measure as for crystals
-/// (`factions/syndicate/units/agent.md > Gathering > Supplies`), even though Supplies are delivered at Side D.
-/// The two measures pick different Tunnels here: the west Tunnel (1) stands 1 grid unit from the station (2),
-/// its crystal hatch facing it and its Supplies hatch on its far side; the east one (3) stands 4 grid units off, its
-/// Supplies hatch facing the station. The Agent takes the west one, nearer by its crystal hatch though the east one's
-/// Supplies hatch is nearer, as its return starts, and walks round it to unload at its Supplies hatch.
+/// `factions/syndicate/units/agent.md > Gathering > Supplies`
 #[test]
 fn the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch() {
     let (west, east) = (1, 3);
@@ -156,9 +151,7 @@ fn a_supply_carrier_that_loses_its_tunnel_takes_the_nearest_crystal_hatch() {
     assert_eq!(deliveries(&t), [(delivered, agent, south, CARRY, Resource::Supplies)]);
 }
 
-/// `factions/syndicate/units/agent.md > Gathering rules`: other orders keep the load, and a Drop Off order delivers to
-/// the Tunnel clicked, once: an Agent stopped with a Supply keeps it, and a Drop Off on its Tunnel delivers it at the
-/// Supplies hatch.
+/// `factions/syndicate/units/agent.md > Gathering rules`
 #[test]
 fn a_drop_off_order_delivers_a_supply_at_the_supplies_hatch() {
     let mut t = field(1, 3, station_of(10)).start();

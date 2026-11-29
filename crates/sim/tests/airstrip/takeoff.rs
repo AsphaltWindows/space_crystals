@@ -1,7 +1,6 @@
-//! The takeoff (`super`; `factions/cults/units/sparrow.md > Flight rules`): the Sparrow appears over the runway's B end
-//! facing C at IdleSpeed and speeds up along the runway; with no rally point it circles 2 grid units past the runway's
-//! C end; `factions/cults/structures/airstrip.md > Production`: a finished aircraft takes off from the Airstrip to its
-//! RallyPoint.
+//! The takeoff (`super`; `factions/cults/units/sparrow.md > Flight rules`, `factions/cults/structures/airstrip.md >
+//! Production`): the Sparrow appears over the runway's B end facing C at IdleSpeed; without a rally point it loops
+//! 2 grid units beyond the C end.
 
 use super::*;
 

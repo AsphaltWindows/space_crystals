@@ -1,6 +1,5 @@
 //! Into the air entry door (`factions/syndicate/tunnel_menus.md > EjectMenu`): an air unit's Enter flies it to the
-//! entry door, and it is taken in once it is over the door; it descends into the entry door over 16 frames (1 s), and
-//! it can be hit during both as an air unit.
+//! entry door and it is taken in once over the door, descending over 16 frames (1 s); it can be hit meanwhile.
 
 use sc_sim::network::Place;
 

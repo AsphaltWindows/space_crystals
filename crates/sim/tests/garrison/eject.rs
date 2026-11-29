@@ -1,6 +1,5 @@
-//! Eject All (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`: units leave through the door; on
-//! Eject All they all come out at once, ignoring collision with each other until they are clear of the footprint; and
-//! its `> Panel`'s A: Eject All, everyone inside leaves), through the door on side B (`ExitRule::AtOnce`).
+//! Eject All (`factions/cults/structures/garrison.md > Placeholder stats > Leaving`, and its `> Panel`'s A), through
+//! the door on side B (`ExitRule::AtOnce`).
 
 use super::*;
 
@@ -26,13 +25,8 @@ fn any_overlap(t: &TestSim, units: &[ObjectId]) -> bool {
     })
 }
 
-/// Four Militants in a Garrison: Eject All releases all four together from side B. All four come out in the tick of the
-/// command, each at the door's one spot, half inside the building, at the
-/// middle of the exit side (`core/entities.md > Structure Type > Exit Doorway` 1), facing out, in the doorway; they
-/// pass through each other as they walk straight out of side B together (2: the Garrison has no rally point), and
-/// none of them is ever deeper in. Once they are clear of the footprint they are idle, and they part, as idle units
-/// that overlap do (`systems/units.md > UnitCollision > Units that already overlap > Idle units push apart`), until
-/// none overlaps another. The Garrison is empty, and the gate takes no Eject All on it any more.
+/// `core/entities.md > Structure Type > Exit Doorway`; `systems/units.md > UnitCollision > Units that already overlap >
+/// Idle units push apart`
 #[test]
 fn eject_all_lets_all_four_out_through_the_door_at_once() {
     let mut t = base().start();

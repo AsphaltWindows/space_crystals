@@ -1,7 +1,6 @@
 //! The gate's refusals of a Field Engineer's Repair (`Reject::CantRepair`), the repairers' one rule
-//! (`sc_sim::repair::can_repair`: an object of its owner's, complete and below its MaxHP, of a kind its type repairs),
-//! as for Recruits (`factions/gdo/units/field_engineer.md > Placeholder stats`: repair works through the same shared
-//! rules as the Recruit's): refused are a site under construction, a target at full HP, an enemy's target.
+//! (`sc_sim::repair::can_repair`), shared with Recruits (`factions/gdo/units/field_engineer.md > Placeholder stats`):
+//! refused are a site under construction, a target at full HP, an enemy's target.
 
 use sc_sim::SpawnAt;
 

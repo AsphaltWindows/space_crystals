@@ -1,7 +1,5 @@
-//! Where a strafing pass ends (`super`): the pass ends when the target's **centre** is out of weapon range, measured
-//! from the glider's edge to the target's centre, so the loop is the same size whatever the target, and a lone
-//! Sparrow's sight 8 covers it (`systems/controls/command_behaviors.md > AttackingObject`, GliderMovement exception,
-//! step 3; `factions/cults/units/sparrow.md > Flight rules`).
+//! Where a strafing pass ends (`super`; `systems/controls/command_behaviors.md > AttackingObject`, GliderMovement
+//! exception, step 3; `factions/cults/units/sparrow.md > Flight rules`): the range is taken to the target's centre.
 
 use super::*;
 

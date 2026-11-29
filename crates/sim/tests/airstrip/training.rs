@@ -1,7 +1,5 @@
-//! The Airstrip's training (`super`; `factions/cults/structures/airstrip.md > Production`): production works like the
-//! Armory: Recruits enter an internal pool, orders are serial and queueable and reserve the aircraft's number of
-//! Recruits, which are consumed on completion. Also its pool's way out on the ground, and the right-click that sends
-//! Recruits in.
+//! The Airstrip's training (`super`; `factions/cults/structures/airstrip.md > Production`), which works like the
+//! Armory's. Also its pool's way out on the ground, and the right-click that sends Recruits in.
 
 use super::*;
 
@@ -33,11 +31,7 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
     t.sim().held_unit(unit).and_then(|held| held.object.hp).expect("hurt")
 }
 
-/// A vehicle or aircraft comes out at full HP, whatever damage its Recruits had
-/// (`factions/cults/structures/airstrip.md`), and if augmented Recruits are consumed to produce one, their
-/// Augmentations are lost (`factions/cults/augmentation.md > Persistence`). A Recruit with both Augmentations (MaxHP 50
-/// at no research) hit once, 47 HP, is trained in KindMenu\[Both\]: the Sparrow is the same object, at its full MaxHP
-/// of 50, with no augmentation, and its own speeds and weapon.
+/// `factions/cults/structures/airstrip.md`; `factions/cults/augmentation.md > Persistence`
 #[test]
 fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_lost() {
     let mut t = base().start();

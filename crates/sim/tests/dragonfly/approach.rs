@@ -86,13 +86,7 @@ fn three_at_once_land_side_by_side() {
     assert_eq!(after, held, "landed, they don't move");
 }
 
-/// **Placeholder (Q0192 point 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`: with no free
-/// spot at its base a Glider circles over the structure's centre until one frees): a Dragonfly flying home to an
-/// Airfield whose slots are all taken flies on to its centre, as a Glider flies to any goal (`movement::glider`), and
-/// takes the first slot freed, flying its approach to it from there. Four are landed on [`A`]; one is rebased onto
-/// [`B`], which lifts it off, and in the same tick a fifth is rebased onto [`A`]: until the first has risen off its
-/// slot, which it keeps meanwhile (`sc_sim::landing`), every slot is taken, and the fifth flies at [`A`]'s centre; then
-/// it takes that slot, and lands there.
+/// `systems/mechanics/aircraft_landing.md > Vertical`
 #[test]
 fn with_no_slot_free_it_flies_on_to_the_centre_until_one_is() {
     let mut t = field(|builder| builder);

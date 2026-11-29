@@ -28,7 +28,7 @@ const CHAMBER: ObjectId = ObjectId(12);
 const CHAMBER_AT: TilePos = TilePos::new(9, 11);
 const EXPAND: Tick = 2;
 const BUILT: Tick = EXPAND + 480;
-/// Each Null Chamber buffs 4 units at a time, each buff taking 2 s, for a duration of 20 s, in ticks.
+/// A Null Chamber buff's step of 2 s and its duration of 20 s, in ticks.
 const TURN: Tick = 32;
 const DURATION: Tick = 320;
 /// The five sent in, all in before the chamber is finished; ejected once their turns are done, the fifth's 2 s after

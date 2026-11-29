@@ -1,7 +1,6 @@
-//! The occupants' fire (`factions/cults/structures/garrison.md`): infantry enter the Garrison and fire from inside it:
-//! Recruits fire as if they were Militants, while Militants and Gunners fire their own weapons; without units inside,
-//! the Garrison does not attack; `> Garrisoning > Range bonus`, `> Targets`; Disciples and illusions don't fire from
-//! inside. Fired from its footprint (`combat::occupants`). The illusions' part is `tests/mirage/`'s.
+//! The occupants' fire (`factions/cults/structures/garrison.md`; `> Garrisoning > Range bonus`, `> Targets`): who fires
+//! from inside and with what, and none while empty. Fired from its footprint (`combat::occupants`). The illusions'
+//! part is `tests/mirage/`'s.
 //!
 //! The targets are player 2's Recruits holding position, harmless at a distance (a melee attack), each seen by a
 //! "spotter" of player 1's 2 grid units beyond it (a Recruit holding position too), so that what the occupants fire at
@@ -199,8 +198,6 @@ fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
     }
 }
 
-/// Without units inside, the Garrison does not attack: a target right beside it is never shot at while it is empty,
-/// and is as soon as a Militant is inside.
 #[test]
 fn an_empty_garrison_does_not_attack() {
     let mut t = base().start();
@@ -254,12 +251,7 @@ fn disciples_inside_dont_fire_and_a_recruit_with_them_does() {
     assert!(shots(&t).iter().all(|s| !disciples.contains(&s.1)));
 }
 
-/// `factions/cults/structures/garrison.md > Garrisoning > Targets`: each unit inside picks its own target by the normal
-/// targeting rules (as the Laser Turret: factions/syndicate/structures/laser_turret.md > Targeting), and keeps its
-/// target while the target stays valid and in range. A Militant and a Recruit inside, and a target 4.5 grid units off
-/// the footprint, which only the Militant reaches (5 to the Recruit's 4): the Militant fires at it, the Recruit at
-/// nothing. A second target 3.5 off it comes: the Recruit takes it, and the Militant keeps its own, though the new one
-/// is closer.
+/// `factions/cults/structures/garrison.md > Garrisoning > Targets`
 #[test]
 fn each_unit_inside_picks_its_own_target() {
     let mut t = base().start();

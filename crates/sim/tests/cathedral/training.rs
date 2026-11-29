@@ -1,9 +1,6 @@
-//! Training a Disciple (`factions/cults/structures/cathedral.md > Training`): queuing an order deducts its Space
-//! Crystals cost and reserves one Recruit; when the order finishes, the Recruit is consumed and the trained unit exits
-//! to the RallyPoint. Paid and reserved when queued, the
+//! Training a Disciple (`factions/cults/structures/cathedral.md > Training`): paid and reserved when queued, the
 //! Recruit that entered first first, out of side C as a Disciple once trained, with its energy
-//! (`factions/cults/units/disciple.md > Placeholder stats`: MaxEnergy 200, starts at 50, regenerates 0.5 per
-//! second), toward the rally point, and X.
+//! (`factions/cults/units/disciple.md > Placeholder stats`), toward the rally point, and X.
 
 use super::*;
 

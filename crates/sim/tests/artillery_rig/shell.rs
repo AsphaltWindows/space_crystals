@@ -1,8 +1,6 @@
-//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): TailDisjointed,
-//! so the target location is locked at the end of Aiming and the blast lands there at the end of Firing (no tracking
-//! projectile); it can also be fired at a ground location; AoE with friendly fire; TargetDomain Ground; Range 12 and
-//! MinRange 3 grid units, a circle of 64 su; it can fire at any enemy visible to its owner. The deployed Rig is
-//! spawned deployed.
+//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): the target is locked when Aiming ends, the blast landing at the end of Firing; a ground location can be
+//! fired at; friendly fire; Range 12 and MinRange 3 grid units, a circle of 64 su. The deployed Rig is spawned
+//! deployed.
 
 use super::*;
 
@@ -95,9 +93,7 @@ fn an_enemy_at_range_12_is_hit() {
     shells_the_peacekeeper(&mut t);
 }
 
-/// The Rig can fire at any enemy visible to its owner (`factions/gdo/units/artillery_rig.md > AttackAttributes`; its
-/// Range of 12 is twice its sight of 6): an enemy 11 grid units off, out of the Rig's own sight, can't be attacked
-/// (`Reject::NotVisible`); seen by a friendly Peacekeeper, it is attacked, and hit.
+/// `factions/gdo/units/artillery_rig.md > AttackAttributes`
 #[test]
 fn a_spotters_target_11_grid_units_off_is_hit() {
     let pk = id(2);

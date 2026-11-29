@@ -1,5 +1,4 @@
-//! The Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`: 5 missiles, then it must reload at its
-//! assigned Airfield; not homing, it can Attack Ground), the automatic return
+//! The Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`), the automatic return
 //! (`systems/mechanics/aircraft_landing.md > Assigned base`), the burst at the spot each flies
 //! to, and its aim: it has no turret, fires forward and turns in place to aim.
 
@@ -163,10 +162,6 @@ fn a_move_interrupts_the_return_and_the_ammo_stays_at_0() {
     assert!(aircraft(t.sim(), 8).landing.is_some(), "landed");
 }
 
-/// The missile bursts at the spot it flies to, and if nothing is in the circle it bursts harmlessly. The Hornet's
-/// missile bursts on the spot its target stood on as it was launched: a target standing
-/// still is in the burst, and hit; one that has moved well off the spot is not, and the burst hits nothing (none
-/// at all 160 su off; `tests/landing` has the moving Raptor).
 #[test]
 fn a_missile_bursts_at_the_spot_its_target_stood_on() {
     let hornet_at = Vec2::new(1600.0, 1600.0);

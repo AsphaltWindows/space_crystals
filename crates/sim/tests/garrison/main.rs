@@ -3,8 +3,7 @@
 //! - `entering`: Recruits, Militants, Gunners and Disciples go in through the door on side B, up to four; the fifth's
 //!   Enter ends and it idles; a site can't be entered; the right-click, a Repair on a full damaged Garrison;
 //!   Unit Control;
-//! - `eject`: Eject All lets everyone out through the door at once, passing through each other until they are clear of
-//!   the footprint, idle; the empty Garrison refuses it;
+//! - `eject`: Eject All lets everyone out through the door at once, idle, ignoring collision until clear; the empty Garrison refuses it;
 //! - `fire`: the occupants fire from the footprint: Range +1, the stand-in's attack, the Gunner's MinRange, the
 //!   Disciples' none, no attack while empty, each picks its own target;
 //! - `protection`: units inside can't be targeted, nor hit by a blast over the Garrison, and come out alive when it is

@@ -1,6 +1,5 @@
-//! The pool's shared paths, re-run on the Cathedral (`factions/cults/structures/cathedral.md > Placeholder stats`: the
-//! panel is like the Armory's, with InternalRecruitCapacity 10 counting reserved Recruits, so at most 10 orders
-//! queued): Release, Eject All and the reserved units, the capacity, the evacuation on destruction
+//! The pool's shared paths, re-run on the Cathedral (`factions/cults/structures/cathedral.md > Placeholder stats`):
+//! Release, Eject All and the reserved units, the capacity, the evacuation on destruction
 //! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`), and the right-click that sends
 //! Recruits in.
 
@@ -9,10 +8,7 @@ use super::*;
 /// [`base`]'s Cathedral's footprint, x 768..960 and y 640..768.
 const FOOTPRINT: (Vec2, Vec2) = (Vec2::new(768.0, 640.0), Vec2::new(960.0, 768.0));
 
-/// A Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a no-op order, free,
-/// very fast, queued like any order; when it completes the reserved unit walks out of the exit unchanged): the
-/// Constitution Recruit of three comes out of side C a Recruit with its augmentation, 4 ticks after it is queued, the
-/// command's counting; a second Release finds none of its kind left. The Plain ones stay inside.
+/// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`
 #[test]
 fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
     let mut t = base().start();
@@ -52,10 +48,7 @@ fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
     assert_eq!(inside(&t, C1).len(), 2);
 }
 
-/// `factions/cults/structures/armory.md > Eject All`, the pool buildings': Recruits already
-/// reserved by a queued training order are not ejected and remain committed to that order. Two of four Recruits
-/// reserved by two Disciples, Eject All lets the other two out, and the reserved ones stay to be trained in turn; with
-/// only reserved Recruits inside, Eject All has nothing to eject.
+/// `factions/cults/structures/armory.md > Eject All`
 #[test]
 fn eject_all_leaves_the_reserved_recruits_inside() {
     let (mut t, order) = filled(4);
@@ -76,9 +69,6 @@ fn eject_all_leaves_the_reserved_recruits_inside() {
     assert!(inside(&t, C1).is_empty());
 }
 
-/// InternalRecruitCapacity is 10, counting reserved Recruits, so at most 10 orders are queued: ten Disciples queued
-/// reserve the ten Recruits, an eleventh finds none, and an
-/// eleventh Recruit's Enter fails for want of room (`SimEvent::EnterFailed` with `full`).
 #[test]
 fn ten_queued_fill_the_cathedral_and_an_eleventh_recruit_is_refused() {
     let (mut t, order) = filled(10);
@@ -121,14 +111,7 @@ fn ten_queued_fill_the_cathedral_and_an_eleventh_recruit_is_refused() {
     assert!(produced(&t).is_empty());
 }
 
-/// The evacuation on destruction (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
-/// everyone inside is evacuated alive, a Recruit mid-training comes out as a Recruit; a unit that had finished training
-/// and was waiting for the doorway comes out as the trained unit, with no refund; orders are cancelled with a full
-/// refund. The Cathedral's exit is walled off by Mountain, so a first Release's Recruit stays in its doorway: a
-/// Disciple trained then waits inside for it, a second Disciple is queued behind it, and a free Recruit waits.
-/// Destroyed, it lets the three out at once on its footprint: the waiting Disciple a Disciple, with its start's energy
-/// (and the tick's regeneration), unrefunded; the second's Recruit a Recruit, its 75 Space Crystals back; the free one
-/// as it was.
+/// `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`
 #[test]
 fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
     let mut rows: Vec<Vec<u8>> = (0..22).map(|_| vec![b'.'; 30]).collect();
@@ -224,11 +207,7 @@ fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
     assert!(t.sim().held().next().is_none());
 }
 
-/// Right-click Enter Cathedral for Recruits (`factions/cults/units/recruit.md > Right-Click Resolution`: a damaged own
-/// building is repaired unless the building can be entered by the selection, then Enter wins;
-/// `systems/controls/commands.md > Enter`): a Recruit's default
-/// order on its Cathedral is Enter, and still Enter once an enemy has damaged it; a Disciple, which the Cathedral does
-/// not take, moves to it.
+/// `factions/cults/units/recruit.md > Right-Click Resolution`; `systems/controls/commands.md > Enter`
 #[test]
 fn a_right_click_on_the_cathedral_is_enter_for_a_recruit_damaged_or_not() {
     let mut t = base().start();

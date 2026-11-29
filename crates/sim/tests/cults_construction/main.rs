@@ -65,8 +65,7 @@ const SITE_2: TilePos = TilePos::new(25, 14);
 /// A third, south of [`SITE`]: tiles (20, 18) to (22, 19).
 const SITE_3: TilePos = TilePos::new(20, 18);
 
-/// `factions/cults/units/recruit.md > Constructs`: the Storage's price, 100 Space Crystals, 320 frames (20 seconds)
-/// BaseConstructionTime (with 1 Recruit).
+/// `factions/cults/units/recruit.md > Constructs`: the Storage's price and BaseConstructionTime (with 1 Recruit).
 const STORAGE_PRICE: u32 = 100;
 const STORAGE_FRAMES: u32 = 320;
 /// The starting bank of [`world`].
@@ -254,7 +253,7 @@ fn walking(o: &Object) -> bool {
 }
 
 /// The builders at work on `site`: the units on an Assist of it within reach of its footprint, their walk over
-/// (Recruits still walking, waiting for a spot or doing anything else add nothing), in id order.
+/// done, in id order.
 fn builders(t: &TestSim, site: ObjectId) -> Vec<ObjectId> {
     let s = object(t, site);
     (t.sim().objects())
