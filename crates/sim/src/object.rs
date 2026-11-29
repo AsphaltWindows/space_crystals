@@ -21,7 +21,7 @@ use crate::landing::Landing;
 use crate::map::Map;
 use crate::mover::Mover;
 use crate::orders::Orders;
-use crate::patches::Tanks;
+use crate::patches::Tank;
 use crate::popup::PopUp;
 use crate::production::Production;
 use crate::progress::Progress;
@@ -215,7 +215,7 @@ pub struct Object {
     /// (`UnitDef::tanks`, the Shadebringer). `None` for every other object. Optional in files and left out of them
     /// while `None`, and hashed only while set (`sim/load.rs`: full and off when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tanks: Option<Tanks>,
+    pub tanks: Option<Tank>,
     /// A unit's thrusts (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`): the charges it has spent and
     /// its burst under way, for a unit whose type has thrusts (`UnitDef::thrust`, the Prism). `None` for every other
     /// object. Optional in files and left out of them while `None`, and hashed only while set, so that states saved

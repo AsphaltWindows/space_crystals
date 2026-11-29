@@ -1,0 +1,264 @@
+//! A unit's tank and its drain toggles (`Object::tanks`; `systems/mechanics/energy_and_effects.md > Drain toggle`,
+//! `factions/syndicate/units/shadebringer.md > Charges and recharging`).
+//!
+//! - **The tank** ([`Tank`]): one charge that every toggle of its unit's type (`TankDef::toggles`) drains. A unit whose
+//!   type has a tank (`UnitDef::tank`) has it from the start, full or empty as its def says (`TankDef::starts_full`).
+//!   In fixed point, [`RATIO_ONE`] to a unit of charge, so that it drains and fills exactly: a tank of 200 holds
+//!   13 107 200; a toggle of 10 a second drains 40 960 a tick, so one lasts 320 ticks from full and two 160; a refill
+//!   of 10 a second fills 40 960 a tick, 320 ticks from empty (`network::services`).
+//! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). Switching on is refused
+//!   while the tank holds no more than its def's least charge (`TankDef::min`; `Reject::TankEmpty`). A toggle keeps
+//!   orders and isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the
+//!   unit's orders be. Each toggle on drains its own rate every tick (`crate::patches::lay`), whether its unit moves or
+//!   not, and an empty tank switches every toggle off. A unit comes out of the Tunnel Network with every toggle off
+//!   ([`Tank::switch_off`], `Sim::take_off_map`).
+
+#[cfg(test)]
+mod tests;
+
+use glam::Vec2;
+use serde::{Deserialize, Serialize};
+
+use crate::defs::{ObjectKind, PatchKind, TankDef, ToggleDef};
+use crate::economy::RATIO_ONE;
+use crate::hash::{StateHash, StateHasher};
+use crate::object::Object;
+use crate::sim::capabilities as cap;
+use crate::units::TICKS_PER_SECOND;
+
+/// `Object::tanks` as a capability (`crate::sim::capabilities`): its type's tank, as it starts, its toggles off. No
+/// type of the design gains or loses a tank by a change of kind.
+pub(crate) struct TanksCapability;
+
+impl cap::Capability for TanksCapability {
+    fn tags(&self) -> &'static [u8] {
+        &[24]
+    }
+
+    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
+        cap::tagged(h, 24, &o.tanks);
+    }
+
+    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+        o.tanks = self::fresh(o.kind);
+    }
+
+    /// One saved before it had a tank (a debug spawn's) has it as it starts.
+    fn load(&self, o: &mut cap::Object) {
+        if o.tanks.is_none() {
+            o.tanks = self::fresh(o.kind);
+        }
+    }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::tanks::tanks(sim)
+    }
+}
+
+/// One of a tank's toggles, as it is (module docs): on or off, and its trail.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Toggle {
+    /// Whether it is on: it lays its field and drains.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub on: bool,
+    /// While on, the centre of the last piece it laid, the trail's newest (`crate::patches::lay`): the next is laid
+    /// once the point behind the unit is the patches' spacing from it. `None` while off, and before the first piece.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laid: Option<Vec2>,
+}
+
+impl Toggle {
+    /// Whether it is off, with no trail.
+    pub fn is_default(&self) -> bool {
+        *self == Toggle::default()
+    }
+
+    /// It goes off, and its trail ends.
+    pub(crate) fn off(&mut self) {
+        self.on = false;
+        self.laid = None;
+    }
+}
+
+/// A unit's tank (`Object::tanks`, module docs): how much of it is used, and its toggles, one of each kind of field, in
+/// [`PatchKind::ALL`]'s order, of which its type's def has those it lays (`TankDef::toggles`); the others stay off.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tank {
+    /// How much of it is used, in fixed point ([`RATIO_ONE`] to a unit of charge): 0 full, its capacity's
+    /// ([`capacity`]) empty.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub used: u32,
+    /// Its Sludge's toggle (R).
+    #[serde(default, skip_serializing_if = "Toggle::is_default")]
+    pub sludge: Toggle,
+    /// Its Cover's toggle (F).
+    #[serde(default, skip_serializing_if = "Toggle::is_default")]
+    pub smoke: Toggle,
+}
+
+fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+impl Tank {
+    /// Whether it is full with every toggle off, which its unit's hash and file leave out.
+    pub fn is_default(&self) -> bool {
+        *self == Tank::default()
+    }
+
+    /// Its toggle that lays `kind`.
+    pub fn get(&self, kind: PatchKind) -> &Toggle {
+        match kind {
+            PatchKind::Sludge => &self.sludge,
+            PatchKind::Smoke => &self.smoke,
+        }
+    }
+
+    /// Its toggle that lays `kind`, to change.
+    pub fn get_mut(&mut self, kind: PatchKind) -> &mut Toggle {
+        match kind {
+            PatchKind::Sludge => &mut self.sludge,
+            PatchKind::Smoke => &mut self.smoke,
+        }
+    }
+
+    /// Whether a toggle of its is on.
+    pub fn any_on(&self) -> bool {
+        self.sludge.on || self.smoke.on
+    }
+
+    /// Whether it isn't full: a Vault refills it (`network::services`).
+    pub fn any_used(&self) -> bool {
+        self.used > 0
+    }
+
+    /// How much of it is left, the share of its tank def `def`'s capacity, from 0 (empty) to 1 (full): what its gauge
+    /// shows.
+    pub fn fraction(&self, def: &TankDef) -> f32 {
+        let capacity = capacity(def);
+        capacity.saturating_sub(self.used) as f32 / capacity as f32
+    }
+
+    /// Whether it is empty, of a tank def `def`.
+    pub fn is_empty(&self, def: &TankDef) -> bool {
+        self.used >= capacity(def)
+    }
+
+    /// Whether a toggle of it switches on, of a tank def `def` (module docs): with more than its least charge left, and
+    /// any at all.
+    pub fn switches_on(&self, def: &TankDef) -> bool {
+        let left = capacity(def).saturating_sub(self.used);
+        left > 0 && left as u64 >= fixed_or_zero(def.min) as u64
+    }
+
+    /// Every toggle goes off (module docs): its unit enters the Tunnel Network, or its tank is empty.
+    pub(crate) fn switch_off(&mut self) {
+        self.sludge.off();
+        self.smoke.off();
+    }
+}
+
+impl StateHash for Tank {
+    fn hash(&self, h: &mut StateHasher) {
+        // Nothing while full with every toggle off: a unit whose tank is never used hashes as before it.
+        if self.is_default() {
+            return;
+        }
+        let Tank { used, sludge, smoke } = self;
+        used.hash(h);
+        for Toggle { on, laid } in [sludge, smoke] {
+            on.hash(h);
+            laid.hash(h);
+        }
+    }
+}
+
+/// The tank of a new object of `kind` (module docs): full or empty as its type's def says, every toggle off, for a
+/// type with a tank; `None` for every other.
+pub(crate) fn fresh(kind: ObjectKind) -> Option<Tank> {
+    let def = kind.def().unit.as_ref()?.tank.as_ref()?;
+    let used = match def.starts_full {
+        true => 0,
+        false => capacity(def),
+    };
+    Some(Tank {
+        used,
+        ..Tank::default()
+    })
+}
+
+/// The tank def of a unit of type `of`, if it has a tank.
+pub fn tank_def(of: ObjectKind) -> Option<&'static TankDef> {
+    of.def().unit.as_ref()?.tank.as_ref()
+}
+
+/// The toggle def of a unit of type `of` that lays `kind`, if it has one.
+pub fn toggle_def(of: ObjectKind, kind: PatchKind) -> Option<&'static ToggleDef> {
+    of.def().unit.as_ref()?.toggle(kind)
+}
+
+/// `amount` units of charge in fixed point ([`RATIO_ONE`] to the unit), to the nearest, and at least 1, so that a tank
+/// always drains and fills (`Ruleset::check` bounds a capacity to what fits: `ruleset/check.rs`).
+fn fixed(amount: f32) -> u32 {
+    fixed_or_zero(amount).max(1)
+}
+
+/// `amount` units of charge in fixed point, to the nearest: 0 for 0.
+fn fixed_or_zero(amount: f32) -> u32 {
+    (amount * RATIO_ONE as f32).round() as u32
+}
+
+/// A tank's capacity, of tank def `def`, in fixed point: 200 units, 13 107 200.
+pub fn capacity(def: &TankDef) -> u32 {
+    fixed(def.capacity)
+}
+
+/// What the toggle `def` drains a tick while on, in fixed point: 10 per second, 40 960.
+pub fn drain(def: &ToggleDef) -> u32 {
+    fixed(def.drain / TICKS_PER_SECOND as f32)
+}
+
+/// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 40 960.
+pub fn refill(def: &TankDef) -> u32 {
+    fixed(def.refill / TICKS_PER_SECOND as f32)
+}
+
+/// `o` switches its toggle of `kind` on or `off` (module docs; `Ability::Sludge`, `Ability::Cover`): on, if its tank
+/// switches it on ([`Tank::switches_on`]; the gate has refused the press otherwise); off, its trail ends. A unit
+/// without the toggle is left be.
+pub(crate) fn switch(o: &mut Object, kind: PatchKind, on: bool) {
+    let (Some(def), Some(_)) = (tank_def(o.kind), toggle_def(o.kind, kind)) else {
+        return;
+    };
+    let Some(tank) = &mut o.tanks else {
+        return;
+    };
+    match on {
+        true if tank.switches_on(def) => tank.get_mut(kind).on = true,
+        true => {}
+        false => tank.get_mut(kind).off(),
+    }
+}
+
+/// A Vault's tick for `o` (`network::services`): its tank fills a tick's refill ([`refill`]), up to full.
+pub(crate) fn refill_tanks(o: &mut Object) {
+    let (Some(tank), Some(def)) = (&mut o.tanks, tank_def(o.kind)) else {
+        return;
+    };
+    tank.used = tank.used.min(capacity(def)).saturating_sub(refill(def));
+}
+
+/// `tank`, of a tank def `def`, drains `drained` (the tick's drain of its toggles on), every toggle going off once it
+/// is empty (module docs).
+pub(crate) fn drain_by(tank: &mut Tank, def: &TankDef, drained: u32) {
+    tank.used = tank.used.saturating_add(drained).min(capacity(def));
+    if tank.is_empty(def) {
+        tank.switch_off();
+    }
+}

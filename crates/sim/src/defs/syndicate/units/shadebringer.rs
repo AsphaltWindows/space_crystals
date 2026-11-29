@@ -1,14 +1,15 @@
 //! The Shadebringer — `factions/syndicate/units/shadebringer.md`: the Vehicle Assembly trains it, and its Sludge.
 
-use crate::defs::units::{MovementAttrs, PatchKind, SlowDef, TankDef, UnitBase, UnitDef};
+use crate::defs::units::{FieldDef, MovementAttrs, PatchKind, SlowDef, TankDef, ToggleDef, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
 /// and its two toggles, Sludge and Cover. It drives by its FixedTurnRadiusMovement as any wheeled unit does; the
-/// Vehicle Assembly trains it behind a Vault (`SHADEBRINGER_RECIPE`), and it carries its Sludge's tank
-/// ([`SLUDGE_TANK`], `crate::patches`: `> Sludge (toggle)`, `> Charges and recharging`); its Cover's tank is still to
-/// come (`> Cover (toggle)`). Its numbers are the design's "Placeholder stats".
+/// Vehicle Assembly trains it behind a Vault (`SHADEBRINGER_RECIPE`), and it carries its tank ([`TANK`],
+/// `crate::patches`: `> Charges and recharging`) with its Sludge's toggle (`> Sludge (toggle)`); its Cover's is still
+/// to come (`> Cover (toggle)`). Its numbers, and its fields' ([`SLUDGE`], [`SMOKE`]), are the design's "Placeholder
+/// stats".
 pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     kind: ObjectKind::Shadebringer,
     name: "Shadebringer",
@@ -39,26 +40,34 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         turret: None,
         attack: None,
         tunnel_space_cost: Some(2),
-        // Sludge and Cover each have their own, separate charge: Sludge's.
-        tanks: &[SLUDGE_TANK],
+        tank: Some(TANK),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// Its Sludge's tank (`UnitDef::tanks`, `crate::patches`; `> Placeholder stats`). The bases it slows are `> Sludge
-/// (toggle)`'s.
-pub(crate) const SLUDGE_TANK: TankDef = TankDef {
-    lays: PatchKind::Sludge,
-    capacity: 100.0,
-    drain: 10.0,
-    refill: 5.0,
+/// Its tank (`UnitDef::tank`, `crate::patches`; `> Charges and recharging`, `> Placeholder stats`).
+pub(crate) const TANK: TankDef = TankDef {
+    capacity: 200.0,
+    starts_full: true,
+    refill: 10.0,
+    min: 0.0,
+    toggles: &[ToggleDef {
+        lays: PatchKind::Sludge,
+        drain: 10.0,
+    }],
+};
+
+/// The sludge's field (`Ruleset::fields`, `crate::patches`; `> Placeholder stats`): half the trail's width, and its
+/// slow. The bases it slows are `> Sludge (toggle)`'s.
+pub(crate) const SLUDGE: FieldDef = FieldDef {
+    radius: 24.0,
     life: 10.0,
-    width: 48.0,
+    linger: None,
     slow: Some(SlowDef {
         by: 0.4,
         after: 2.0,
-        // `> Sludge (toggle)`. Drill Units are slowed only while on the surface (`patches::slows`).
+        // Drill Units are slowed only while on the surface (`patches::slows`).
         bases: &[
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,
@@ -68,6 +77,15 @@ pub(crate) const SLUDGE_TANK: TankDef = TankDef {
             UnitBase::Mech,
         ],
     }),
+};
+
+/// The smoke's field (`Ruleset::fields`; `> Cover (toggle)`, `> Placeholder stats`): half the wall's width. Its
+/// effect on sight is still to come.
+pub(crate) const SMOKE: FieldDef = FieldDef {
+    radius: 32.0,
+    life: 12.0,
+    linger: None,
+    slow: None,
 };
 
 #[cfg(test)]
@@ -111,12 +129,16 @@ mod tests {
             (Some(2), None, None)
         );
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
-        let sludge = unit.tank(PatchKind::Sludge).expect("its Sludge's tank");
+        let tank = unit.tank.expect("its tank");
         assert_eq!(
-            (sludge.capacity, sludge.drain, sludge.refill, sludge.life, sludge.width),
-            (100.0, 10.0, 5.0, 10.0, 48.0)
+            (tank.capacity, tank.starts_full, tank.refill, tank.min),
+            (200.0, true, 10.0, 0.0)
         );
-        let slow = sludge.slow.expect("sludge slows");
+        let sludge = unit.toggle(PatchKind::Sludge).expect("its Sludge's toggle");
+        assert_eq!(sludge.drain, 10.0);
+        let field = PatchKind::Sludge.def();
+        assert_eq!((field.radius, field.life, field.linger), (24.0, 10.0, None));
+        let slow = field.slow.expect("sludge slows");
         assert_eq!((slow.by, slow.after), (0.4, 2.0));
         let slowed: Vec<UnitBase> = (UnitBase::ALL.into_iter())
             .filter(|base| slow.bases.contains(base))
@@ -126,7 +148,12 @@ mod tests {
             .filter(|base| !hover_or_air.contains(base))
             .collect();
         assert_eq!(slowed, ground, "infantry, non-hover vehicles, Mechs and Drill Units");
-        assert_eq!(unit.tanks.len(), 1, "Cover's is slice M6-SC's");
-        assert_eq!(unit.tank(PatchKind::Smoke), None);
+        assert_eq!(tank.toggles.len(), 1, "Sludge's alone");
+        assert_eq!(unit.toggle(PatchKind::Smoke), None);
+        let smoke = PatchKind::Smoke.def();
+        assert_eq!(
+            (smoke.radius, smoke.life, smoke.linger, smoke.slow),
+            (32.0, 12.0, None, None)
+        );
     }
 }

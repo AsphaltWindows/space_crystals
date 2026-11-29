@@ -21,7 +21,7 @@ pub use attack::{
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};
 pub use movement_attrs::{MovementAttrs, ReverseSpeed};
-pub use tanks::{PatchKind, SlowDef, TankDef};
+pub use tanks::{FieldDef, PatchKind, SlowDef, TankDef, ToggleDef};
 pub use worker::{DropOffChoice, LoadDef, Nearest, RepairDef, RepairPayment, RepairTargets, Resource, WorkerDef};
 
 use serde::{Deserialize, Serialize};
@@ -138,11 +138,10 @@ pub struct UnitDef {
     /// Artillery Rig's two types (`factions/gdo/units/artillery_rig.md > Modes`), one row on each. `None` for every
     /// other type.
     pub vehicle_deploy: Option<VehicleDeploy>,
-    /// Its tanks, for a unit that lays patches on the ground while a toggle is on (`crate::patches`): the
-    /// Shadebringer's Sludge (`factions/syndicate/units/shadebringer.md > Charges and recharging`), and its Cover's; at
-    /// most one of each kind ([`TankDef::lays`]). Empty for every other type.
-    #[serde(deserialize_with = "super::leak::slice")]
-    pub tanks: &'static [TankDef],
+    /// Its tank and its drain toggles, for a unit that lays fields on the ground while a toggle is on
+    /// (`crate::patches`): the Shadebringer's (`factions/syndicate/units/shadebringer.md > Charges and recharging`).
+    /// `None` for every other type.
+    pub tank: Option<TankDef>,
     /// Its part in the supply loop, for a Supply Chopper (`crate::supply_run`): it carries Supplies, and lands
     /// on Supply Towers and Supply Delivery Stations. `None` for every other type.
     pub supply_chopper: Option<SupplyChopperDef>,
@@ -450,9 +449,9 @@ impl UnitDef {
         self.spells.iter().find_map(SpellDef::mirage)
     }
 
-    /// Its tank of `kind`'s patches, if it has one ([`UnitDef::tanks`]; `crate::patches`).
-    pub fn tank(&self, kind: PatchKind) -> Option<&'static TankDef> {
-        self.tanks.iter().find(|tank| tank.lays == kind)
+    /// Its toggle that lays `kind`'s field, if it has one ([`UnitDef::tank`]; `crate::patches`).
+    pub fn toggle(&self, kind: PatchKind) -> Option<&'static ToggleDef> {
+        self.tank.as_ref()?.toggles.iter().find(|toggle| toggle.lays == kind)
     }
 
     /// Whether it takes the Reverse order (`systems/controls/commands.md > Reverse`): its base can reverse, and its

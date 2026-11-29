@@ -167,15 +167,16 @@ fn mirage(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A unit's tanks (`sc_sim::defs::UnitDef::tanks`), the Shadebringer's: each tank's toggle in its slot, switching it
-/// on, which its key turns about ([`syndicate::shadebringer::slot`]).
+/// A unit's tank's toggles (`sc_sim::defs::UnitDef::tank`), the Shadebringer's: each toggle in its slot, switching
+/// it on, which its key turns about ([`syndicate::shadebringer::slot`]).
 fn tanks(kind: ObjectKind, grid: &mut Grid) {
-    for tank in unit(kind).map_or(&[][..], |unit| unit.tanks) {
+    let toggles = unit(kind).and_then(|unit| unit.tank.as_ref());
+    for def in toggles.map_or(&[][..], |tank| tank.toggles) {
         let toggle = PanelCommand::Toggle {
-            lays: tank.lays,
+            lays: def.lays,
             on: true,
         };
-        grid[syndicate::shadebringer::slot(tank.lays)] = Some(toggle);
+        grid[syndicate::shadebringer::slot(def.lays)] = Some(toggle);
     }
 }
 

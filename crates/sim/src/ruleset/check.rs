@@ -22,7 +22,7 @@
 //!   (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a landing
 //!   slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the placeholder
 //!   layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`). A tank holds at most
-//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a patch's slow takes less than
+//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a field's slow takes less than
 //!   the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves out of it. An aircraft's own
 //!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
 //!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
@@ -85,7 +85,19 @@ fn signs(builtin: &Skeleton, rules: &Skeleton) -> Option<Invalid> {
 /// The first number of `rules` beyond a bound of `defs/tests.rs` (module docs).
 fn bounds(rules: &Ruleset) -> Option<Invalid> {
     let defs = rules.defs.iter().find_map(|(kind, def)| def_bounds(kind, def));
-    defs.or_else(|| {
+    // A field's slow leaves a unit some speed, so that a unit in sludge still moves out of it (`crate::patches`).
+    let fields = || {
+        (rules.fields.iter()).find_map(|(kind, field)| {
+            field.slow.is_some_and(|slow| slow.by >= 1.0).then(|| Invalid {
+                field: RuleField {
+                    entry: variant_name(&kind),
+                    field: "by",
+                },
+                why: "must be less than 1",
+            })
+        })
+    };
+    defs.or_else(fields).or_else(|| {
         let mut techs = rules.factions.cults.techs.iter();
         techs.find_map(|(tech, def)| {
             (def.frames > LONGEST_RECIPE).then(|| Invalid {
@@ -197,13 +209,13 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("spot_offset_su", "must keep the landing spot inside the footprint");
         }
     }
-    // A tank's charge, in fixed point, and a slow that leaves a unit some speed (`crate::patches`).
-    for tank in def.unit.as_ref().map_or(&[][..], |unit| unit.tanks) {
+    // A tank's charge, in fixed point (`crate::patches`).
+    if let Some(tank) = def.unit.as_ref().and_then(|unit| unit.tank) {
         if tank.capacity > LARGEST_TANK {
             return invalid("capacity", "must be at most 65535");
         }
-        if tank.slow.is_some_and(|slow| slow.by >= 1.0) {
-            return invalid("by", "must be less than 1");
+        if tank.min > tank.capacity {
+            return invalid("min", "must be at most the capacity");
         }
     }
     None

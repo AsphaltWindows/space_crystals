@@ -4,7 +4,7 @@
 //! - **The cloud** is a pale haze over its circles, merged where they overlap, in one translucent layer over the
 //!   ground units and under the air units, which no cloud covers (`sc_sim::shroud`: Shroud protects the Ground
 //!   domain), drawn only over the tiles Visible to the local player ([`texels`]): an enemy who sees one tile of a
-//!   cloud's edge sees that tile's part of it. Without the fog every tile is Visible.
+//!   cloud's edge sees that tile's part of it (`crate::fog::Sight::shows_field`, every field's rule).
 //! - **A release** (`SimEvent::ShroudReleased`, which every player perceives: `crate::viewer_events`) flashes over the
 //!   circles it went over, as they were (a join's or a split's old cloud too), for `LookTuning::release_ticks`,
 //!   fading, over the same Visible tiles.
@@ -30,7 +30,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::sprite_render::AlphaMode2d;
-use sc_sim::{Map, PlayerId, SU_PER_GU, SimEvent, Tick, TilePos, VisibilityState};
+use sc_sim::{Map, PlayerId, SU_PER_GU, SimEvent, Tick, TilePos};
 
 use crate::coords::{DrawLayer, drawn_at_height, view_to_world};
 use crate::fog::{LocalSight, Revision};
@@ -416,7 +416,7 @@ fn update_shroud_layer(
         view.area = Some((area, map_view.builds));
         view.mesh_builds += 1;
     }
-    let visible = |tile: TilePos| !seen.is_fogged() || seen.tile(tile) == VisibilityState::Visible;
+    let visible = |tile: TilePos| seen.shows_field(tile);
     let (data, tiles) = texels(area, (&key.clouds, key.cloud_alpha), &key.flashes, visible);
     let size = UVec2::new(area.w as u32, area.h as u32) * TEXELS_PER_TILE as u32;
     let same_size = images.get(&assets.texture).is_some_and(|image| image.size() == size);

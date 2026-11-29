@@ -99,7 +99,7 @@ fn the_tanks_and_the_patches_are_in_the_save_and_the_hash_only_while_there_are_a
     let mut json = serde_json::to_value(t.sim()).unwrap();
     let laid = json!({ "kind": "Sludge", "by": 1, "centre": [292.0, 800.0], "radius": 24.0, "until": 2 + LIFE });
     assert_eq!(json["patches"], json!([laid]));
-    let tanks = json!({ "sludge": { "used": DRAIN, "on": true, "laid": [292.0, 800.0] } });
+    let tanks = json!({ "used": DRAIN, "sludge": { "on": true, "laid": [292.0, 800.0] } });
     assert_eq!(object_json(&mut json, 1)["tanks"], tanks);
     assert_eq!(hash(&json), t.sim().state_hash());
     let mut later = json.clone();
@@ -109,6 +109,6 @@ fn the_tanks_and_the_patches_are_in_the_save_and_the_hash_only_while_there_are_a
     gone.as_object_mut().unwrap().remove("patches");
     assert_ne!(hash(&gone), hash(&json), "no patch");
     let mut fuller = json.clone();
-    object_json(&mut fuller, 1)["tanks"]["sludge"]["used"] = 0.into();
+    object_json(&mut fuller, 1)["tanks"]["used"] = 0.into();
     assert_ne!(hash(&fuller), hash(&json), "a tank's charge");
 }

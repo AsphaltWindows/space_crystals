@@ -1,5 +1,5 @@
-//! The patches on the ground (`crate::patches`): the Shadebringer's trails. A trail's own numbers, its width and its
-//! patches' life, its slow and its tank's, are its layer's def's (`defs::TankDef`).
+//! The patches on the ground (`crate::patches`): the Shadebringer's trails. A trail's own numbers, its patches'
+//! radius, life and slow, are its field's def's (`defs::FieldDef`), and its tank's the unit's (`defs::TankDef`).
 
 tunables! {
     /// The tunables of the patches (module docs).

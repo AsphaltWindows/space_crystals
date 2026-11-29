@@ -1,25 +1,16 @@
-//! Patches on the ground, and the tanks that lay them: the Shadebringer's Sludge
-//! (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`), and beside it its Cover's smoke.
+//! Fields on the ground (`systems/mechanics/energy_and_effects.md > Ground fields`), and the tank whose toggles lay
+//! them ([`tank`]): the Shadebringer's Sludge (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`), and beside
+//! it its Cover's smoke. Each kind's numbers and effect are its field def (`PatchKind::def`, `Ruleset::fields`).
 //!
-//! - **The tanks** ([`Tanks`], `Object::tanks`): Sludge and Cover each have their own, separate charge, a tank that
-//!   drains while its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and recharging`). A unit
-//!   whose type has tanks (`UnitDef::tanks`) has them from the start, full: **Placeholder (not in the design: a new
-//!   Shadebringer's charges)**. In fixed point, [`RATIO_ONE`] to a unit of charge, so that they drain and fill
-//!   exactly: a tank of 100 holds 6 553 600, drains 40 960 a tick (10 per second, 160 ticks from full) and fills
-//!   20 480 a tick (5 per second in a Vault network, 320 ticks from empty; `network::services`).
-//! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). A toggle is refused with
-//!   an empty tank (`Reject::TankEmpty`). A toggle keeps orders and isn't queueable: a press applies in the commands
-//!   phase of its tick (`Sim::use_ability`) and leaves the unit's orders be. On, a tank drains every tick, whether its
-//!   unit moves or not, and an empty tank switches its toggle off. A unit comes out of the Tunnel Network with both off
-//!   ([`Tanks::switch_off`], `Sim::take_off_map`).
-//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): a chain of discs ([`Patch`]), each as wide
-//!   as the trail (`TankDef::width`), laid at the point behind the unit's motion where the tick's move left it: its
+//! - **The trail** ([`Patches`], `Sim::patches`; [`lay`], after phase 5d): a chain of discs ([`Patch`]), each of its
+//!   field's radius (`FieldDef::radius`), laid at the point behind the unit's motion where the tick's move left it: its
 //!   rear edge, or its front while it backs up ([`trail_point`]), so that laying the trail doesn't slow it; a new disc
 //!   each time that point has moved the patches' spacing from the last one (`tuning::patches::Patches::spacing`). Until
 //!   then the last disc is laid again, its life starting over, as is the disc where it stands when switched on again: a
 //!   parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
-//!   its life after that. A patch lasts its tank's `TankDef::life`: laid in a tick, it is on the ground at the end of
-//!   that tick and of the 159 after it, and gone in the next one's step.
+//!   its life after that. A patch lasts its field's `FieldDef::life`: laid in a tick, it is on the ground at the end of
+//!   that tick and of the 159 after it, and gone in the next one's step. Each toggle on drains its own rate from the
+//!   one tank ([`tank`]).
 //! - **The slow** ([`slow`], in phase 5d before the units move): a unit of a base sludge slows (`SlowDef::bases`), on
 //!   the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean
 //!   Transport above ground has its own, Ground, its burrowed type its base's), whose centre is in a sludge patch where
@@ -32,220 +23,34 @@
 //!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), so that a lookup at a point reads the
 //!   cells round it alone.
 
-/// `Object::tanks` as a capability (`crate::sim::capabilities`): its type's tanks, full and off. No type of the design
-/// gains or loses tanks by a change of kind.
-pub(crate) struct TanksCapability;
-
-impl cap::Capability for TanksCapability {
-    fn tags(&self) -> &'static [u8] {
-        &[24]
-    }
-
-    fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
-        cap::tagged(h, 24, &o.tanks);
-    }
-
-    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
-        o.tanks = self::fresh(o.kind);
-    }
-
-    /// One saved before it had tanks (a debug spawn's) has them full and off.
-    fn load(&self, o: &mut cap::Object) {
-        if o.tanks.is_none() {
-            o.tanks = self::fresh(o.kind);
-        }
-    }
-
-    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
-        crate::testing::invariants::tanks::tanks(sim)
-    }
-}
+pub mod tank;
 
 #[cfg(test)]
 mod tests;
 
-use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::buffs::{self, BuffKind};
-use crate::defs::{Domain, ObjectKind, PatchKind, SlowDef, TankDef};
-use crate::economy::RATIO_ONE;
+use crate::defs::{Domain, FieldDef, ObjectKind, PatchKind, SlowDef};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::math::facing_vector;
 use crate::object::Object;
 use crate::ruleset::rules;
-use crate::units::{TICKS_PER_SECOND, Tick, seconds};
+use crate::units::{Tick, seconds};
+
+pub use tank::{Tank, Toggle, capacity, drain, refill, tank_def, toggle_def};
+pub(crate) use tank::{TanksCapability, refill_tanks, switch};
 
 /// The side of a cell of the patches' grid, space units: 2 grid units. A technical number: it
 /// changes how many patches a lookup reads, never what it finds.
 pub const CELL: f32 = 128.0;
 
-/// One of a unit's tanks (module docs): how much of it is used, and its toggle.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Tank {
-    /// How much of it is used, in fixed point ([`RATIO_ONE`] to a unit of charge): 0 full, its capacity's
-    /// ([`capacity`]) empty.
-    #[serde(default, skip_serializing_if = "is_zero")]
-    pub used: u32,
-    /// Whether its toggle is on: it lays its patches and drains.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub on: bool,
-    /// While on, the centre of the last patch it laid, the trail's newest ([`lay`]): the next is laid once the point
-    /// behind the unit is the patches' spacing from it. `None` while off, and before the first patch.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub laid: Option<Vec2>,
-}
-
-fn is_zero(value: &u32) -> bool {
-    *value == 0
-}
-
-fn is_false(value: &bool) -> bool {
-    !*value
-}
-
-impl Tank {
-    /// Whether it is full and off: as it starts, which its unit's hash and file leave out.
-    pub fn is_default(&self) -> bool {
-        *self == Tank::default()
-    }
-
-    /// How much of it is left, the share of its tank def `def`'s capacity, from 0 (empty) to 1 (full): what its bar
-    /// shows.
-    pub fn fraction(&self, def: &TankDef) -> f32 {
-        let capacity = capacity(def);
-        capacity.saturating_sub(self.used) as f32 / capacity as f32
-    }
-
-    /// Whether it is empty, of a tank def `def`.
-    pub fn is_empty(&self, def: &TankDef) -> bool {
-        self.used >= capacity(def)
-    }
-
-    /// Its toggle goes off, and its trail ends.
-    fn off(&mut self) {
-        self.on = false;
-        self.laid = None;
-    }
-}
-
-impl StateHash for Tank {
-    fn hash(&self, h: &mut StateHasher) {
-        let Tank { used, on, laid } = self;
-        used.hash(h);
-        on.hash(h);
-        laid.hash(h);
-    }
-}
-
-/// A unit's tanks (`Object::tanks`, module docs): one of each kind of patch, in [`PatchKind::ALL`]'s order, of which
-/// its type's def has those it lays (`UnitDef::tanks`); the others stay full and off.
-#[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Tanks {
-    /// Its Sludge's (R).
-    #[serde(default, skip_serializing_if = "Tank::is_default")]
-    pub sludge: Tank,
-    /// Its Cover's (F).
-    #[serde(default, skip_serializing_if = "Tank::is_default")]
-    pub smoke: Tank,
-}
-
-impl Tanks {
-    /// Its tank of `kind`.
-    pub fn get(&self, kind: PatchKind) -> &Tank {
-        match kind {
-            PatchKind::Sludge => &self.sludge,
-            PatchKind::Smoke => &self.smoke,
-        }
-    }
-
-    /// Its tank of `kind`, to change.
-    pub fn get_mut(&mut self, kind: PatchKind) -> &mut Tank {
-        match kind {
-            PatchKind::Sludge => &mut self.sludge,
-            PatchKind::Smoke => &mut self.smoke,
-        }
-    }
-
-    /// Whether a toggle of its is on.
-    pub fn any_on(&self) -> bool {
-        self.sludge.on || self.smoke.on
-    }
-
-    /// Whether a tank of its isn't full: a Vault refills it (`network::services`).
-    pub fn any_used(&self) -> bool {
-        self.sludge.used > 0 || self.smoke.used > 0
-    }
-
-    /// Both toggles go off (module docs): its unit enters the Tunnel Network.
-    pub(crate) fn switch_off(&mut self) {
-        self.sludge.off();
-        self.smoke.off();
-    }
-}
-
-impl StateHash for Tanks {
-    fn hash(&self, h: &mut StateHasher) {
-        let Tanks { sludge, smoke } = self;
-        // Each tank only while it isn't full and off, under a sub-tag of its own: a unit whose Cover is
-        // never used hashes as before it.
-        for (tag, tank) in [(0, sludge), (1, smoke)] {
-            if !tank.is_default() {
-                h.tag(tag);
-                tank.hash(h);
-            }
-        }
-    }
-}
-
-/// The tanks of a new object of `kind` (module docs): full and off for a type with tanks, `None` for every other.
-pub(crate) fn fresh(kind: ObjectKind) -> Option<Tanks> {
-    let unit = kind.def().unit.as_ref()?;
-    (!unit.tanks.is_empty()).then(Tanks::default)
-}
-
-/// The tank def of `kind` of a unit of type `of`, if it lays `kind`'s patches.
-pub fn tank_def(of: ObjectKind, kind: PatchKind) -> Option<&'static TankDef> {
-    of.def().unit.as_ref()?.tank(kind)
-}
-
-/// The tank def that lays `kind`'s patches, in the current rules: the Shadebringer's, the one type with tanks, which
-/// structure keeps so (`Ruleset::structural_diff`: `UnitDef::tanks`). A patch's slow is read from it ([`slow`]), as
-/// the Null Chamber's service is from the one type with one (`network::services`). `None` for a kind no type lays:
-/// smoke, for now.
-pub fn def_of(kind: PatchKind) -> Option<&'static TankDef> {
-    tank_def(ObjectKind::Shadebringer, kind)
-}
-
-/// `amount` units of charge in fixed point ([`RATIO_ONE`] to the unit), to the nearest, and at least 1, so that a tank
-/// always drains and fills (`Ruleset::check` bounds a capacity to what fits: `ruleset/check.rs`).
-fn fixed(amount: f32) -> u32 {
-    ((amount * RATIO_ONE as f32).round() as u32).max(1)
-}
-
-/// A tank's capacity, of tank def `def`, in fixed point: 100 units, 6 553 600.
-pub fn capacity(def: &TankDef) -> u32 {
-    fixed(def.capacity)
-}
-
-/// What a tank of `def` drains a tick while its toggle is on, in fixed point: 10 per second, 40 960.
-pub fn drain(def: &TankDef) -> u32 {
-    fixed(def.drain / TICKS_PER_SECOND as f32)
-}
-
-/// What a Vault refills a tank of `def` a tick, in fixed point: 5 per second, 20 480.
-pub fn refill(def: &TankDef) -> u32 {
-    fixed(def.refill / TICKS_PER_SECOND as f32)
-}
-
-/// How many ticks a patch of `def` lasts: 10 s, 160, at least 1.
-pub fn life(def: &TankDef) -> Tick {
+/// How many ticks a piece of the field `def` lasts: 10 s, 160, at least 1.
+pub fn life(def: &FieldDef) -> Tick {
     seconds(def.life).max(1)
 }
 
@@ -255,19 +60,16 @@ pub fn slow_after(slow: &SlowDef) -> Tick {
 }
 
 /// How long the sludge's slow lasts, ticks, from the tick a unit is in a patch (`BuffKind::duration`): that tick and
-/// the slow's time after it ([`slow_after`]), 33; 1 while no type lays sludge.
+/// the slow's time after it ([`slow_after`]), 33; 1 while sludge slows no one.
 pub(crate) fn slow_duration() -> Tick {
-    def_of(PatchKind::Sludge)
-        .and_then(|def| def.slow)
+    (PatchKind::Sludge.def().slow)
         .map_or(0, |slow| slow_after(&slow))
         .saturating_add(1)
 }
 
 /// Whether sludge slows a unit of `kind` (module docs): what holds its slow (`BuffKind::affects`).
 pub fn slows(kind: ObjectKind) -> bool {
-    def_of(PatchKind::Sludge)
-        .and_then(|def| def.slow.as_ref())
-        .is_some_and(|slow| slowed_by(slow, kind))
+    (PatchKind::Sludge.def().slow.as_ref()).is_some_and(|slow| slowed_by(slow, kind))
 }
 
 /// Whether the slow `slow` slows a unit of `kind` (module docs): one of a base it slows (`SlowDef::bases`), on the
@@ -290,9 +92,7 @@ pub fn speed_factor(o: &Object) -> f32 {
     if !slowed(o) {
         return 1.0;
     }
-    def_of(PatchKind::Sludge)
-        .and_then(|def| def.slow)
-        .map_or(1.0, |slow| 1.0 - slow.by)
+    PatchKind::Sludge.def().slow.map_or(1.0, |slow| 1.0 - slow.by)
 }
 
 /// The point `o` lays its trail at as the tick's move left it (module docs): behind its motion, its rear edge (half
@@ -318,7 +118,7 @@ pub struct Patch {
     pub by: ObjectId,
     /// Its centre, space units.
     pub centre: Vec2,
-    /// Its radius, space units: half the trail's width (`TankDef::width`) as it was laid.
+    /// Its radius, space units: its field's (`FieldDef::radius`) as it was laid.
     pub radius: f32,
     /// The tick whose step removes it ([`lay`]): it is on the ground at the end of every tick before it.
     pub until: Tick,
@@ -366,7 +166,7 @@ fn cell(point: Vec2) -> (i32, i32) {
 pub struct Patches {
     cells: BTreeMap<(i32, i32), Vec<Patch>>,
     /// How many there are of each kind, in [`PatchKind::ALL`]'s order.
-    counts: [u32; 2],
+    counts: [u32; PatchKind::COUNT],
     /// The largest radius among them, space units: how far round a point a lookup reads.
     reach: f32,
 }
@@ -431,7 +231,7 @@ impl Patches {
 
     /// The patches whose last tick on the ground was the one before `tick` go (module docs).
     fn expire(&mut self, tick: Tick) {
-        let (mut counts, mut reach) = ([0; 2], 0.0_f32);
+        let (mut counts, mut reach) = ([0; PatchKind::COUNT], 0.0_f32);
         self.cells.retain(|_, patches| {
             patches.retain(|patch| patch.until > tick);
             for patch in patches.iter() {
@@ -470,87 +270,56 @@ impl StateHash for Patches {
     }
 }
 
-/// `o` switches its toggle of `kind` on or `off` (module docs; `Ability::Sludge`, `Ability::Cover`): on, if its tank
-/// has any charge left (the gate has refused the press for an empty one); off, its trail ends. A unit without the tank
-/// is left be.
-pub(crate) fn switch(o: &mut Object, kind: PatchKind, on: bool) {
-    let Some(def) = tank_def(o.kind, kind) else {
-        return;
-    };
-    let Some(tanks) = &mut o.tanks else {
-        return;
-    };
-    let tank = tanks.get_mut(kind);
-    match on {
-        true if !tank.is_empty(def) => tank.on = true,
-        true => {}
-        false => tank.off(),
-    }
-}
-
-/// A Vault's tick for `o` (`network::services`): each of its tanks fills a tick's refill ([`refill`]), up to full.
-pub(crate) fn refill_tanks(o: &mut Object) {
-    let Some(tanks) = &mut o.tanks else {
-        return;
-    };
-    for kind in PatchKind::ALL {
-        if let Some(def) = tank_def(o.kind, kind) {
-            let tank = tanks.get_mut(kind);
-            tank.used = tank.used.min(capacity(def)).saturating_sub(refill(def));
-        }
-    }
-}
-
 /// The patches' step of tick `tick`, after phase 5d (module docs): those whose time is over go, then every object
-/// before `first_new` with a toggle on, in id order, lays its trail where the tick's move left it, a new patch or its
-/// last one again, and its tank drains, its toggle going off once it is empty.
+/// before `first_new` with a toggle on, in id order, lays each trail of a toggle on where the tick's move left it, a new
+/// patch or its last one again, and its tank drains each such toggle's rate, every toggle going off once it is empty.
 pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patches, first_new: ObjectId, tick: Tick) {
     if !patches.is_empty() {
         patches.expire(tick);
     }
     let spacing = rules().tuning.patches.spacing;
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        if !o.tanks.is_some_and(|tanks| tanks.any_on()) {
+        if !o.tanks.is_some_and(|tank| tank.any_on()) {
             continue;
         }
         let at = trail_point(o);
         let (id, kind_of) = (o.id, o.kind);
-        let Some(tanks) = &mut o.tanks else {
+        let (Some(tank), Some(def)) = (&mut o.tanks, tank_def(kind_of)) else {
             continue;
         };
+        let mut drained = 0_u32;
         for kind in PatchKind::ALL {
-            let tank = tanks.get_mut(kind);
-            if !tank.on {
+            let toggle = tank.get_mut(kind);
+            if !toggle.on {
                 continue;
             }
-            let Some(def) = tank_def(kind_of, kind) else {
-                tank.off();
+            let Some(toggle_def) = toggle_def(kind_of, kind) else {
+                toggle.off();
                 continue;
             };
-            let until = tick.saturating_add(life(def));
-            let last = match tank.laid {
+            let field = kind.def();
+            let until = tick.saturating_add(life(field));
+            let last = match toggle.laid {
                 Some(last) if last.distance_squared(at) < spacing * spacing => Some(last),
                 Some(_) => None,
                 // Switched on again where it stood: its patch there, if it is still on the ground.
                 None => Some(at),
             };
             if last.is_some_and(|last| patches.renew(id, kind, last, until)) {
-                tank.laid = last;
+                toggle.laid = last;
             } else {
                 patches.add(Patch {
                     kind,
                     by: id,
                     centre: at,
-                    radius: def.width / 2.0,
+                    radius: field.radius,
                     until,
                 });
-                tank.laid = Some(at);
+                toggle.laid = Some(at);
             }
-            tank.used = tank.used.saturating_add(drain(def)).min(capacity(def));
-            if tank.is_empty(def) {
-                tank.off();
-            }
+            drained = drained.saturating_add(drain(toggle_def));
         }
+        tank::drain_by(tank, def, drained);
     }
 }
 
@@ -561,7 +330,7 @@ pub(crate) fn slow(objects: &mut BTreeMap<ObjectId, Object>, patches: &Patches, 
     if patches.count(PatchKind::Sludge) == 0 {
         return;
     }
-    let Some(slow) = def_of(PatchKind::Sludge).and_then(|def| def.slow) else {
+    let Some(slow) = PatchKind::Sludge.def().slow else {
         return;
     };
     let until = tick.saturating_add(1).saturating_add(slow_after(&slow));

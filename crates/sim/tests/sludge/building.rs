@@ -5,7 +5,7 @@
 //! Shadebringer, greyed until its prerequisites are owned; it requires a Vault).
 
 use sc_sim::network::Place;
-use sc_sim::patches::Tanks;
+use sc_sim::patches::Tank;
 use sc_sim::tunnel::Operation;
 
 use super::*;
@@ -37,7 +37,7 @@ fn train(producer: ObjectId) -> Command {
 /// ([`Reject::Requires`]), with one it takes it. At Tier 2, with a Shadebringer emptied and driven into the network,
 /// the Vault is built for 150 Space Crystals, paid at the click, in 400 frames, from 40 of its 400 HP; the
 /// Shadebringer's tank stays empty while it is a site (the Vault must be in operation, as the Null Chamber's,
-/// `Object::is_operational`), and fills from the tick it is finished, 5 a second.
+/// `Object::is_operational`), and fills from the tick it is finished, 10 a second.
 #[test]
 fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_once_finished() {
     let (no_hideout, _) = network_at(1, &[], 0);
@@ -117,7 +117,7 @@ fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_320_fr
     };
     let held = t.sim().held_unit(sb).expect("held");
     assert_eq!((held.object.kind, held.place), (SHADEBRINGER, Place::Network));
-    assert_eq!(held.object.tanks, Some(Tanks::default()), "full and off");
+    assert_eq!(held.object.tanks, Some(Tank::default()), "full and off");
     assert_eq!(cap(&t), 2);
     let out = eject_out(&mut t);
     t.at(out + 1, P1, press(&[sb], sludge(true)));

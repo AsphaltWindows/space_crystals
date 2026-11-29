@@ -523,9 +523,9 @@ impl Sim {
             Ability::Buy => o.stock.is_some(),
             // A unit whose type casts Mirage (`crate::mirage`).
             Ability::Mirage => mirage::def_of(o.kind).is_some(),
-            // A unit with the tank (`crate::patches`): the Shadebringer's Sludge's, and its Cover's.
+            // A unit with the toggle (`crate::patches`): the Shadebringer's Sludge, and its Cover.
             Ability::Sludge { .. } | Ability::Cover { .. } => (ability.toggle())
-                .is_some_and(|(kind, _)| o.tanks.is_some() && patches::tank_def(o.kind, kind).is_some()),
+                .is_some_and(|(kind, _)| o.tanks.is_some() && patches::toggle_def(o.kind, kind).is_some()),
             // A unit whose attack has surges (`crate::surge`), in either of the Laser Battery's modes.
             Ability::Amplify => crate::surge::has(o),
         };
@@ -569,10 +569,10 @@ impl Sim {
             return Ok(units);
         };
         let charged = |o: &Object| {
-            let (Some(tanks), Some(def)) = (o.tanks.as_ref(), patches::tank_def(o.kind, kind)) else {
+            let (Some(tank), Some(def)) = (o.tanks.as_ref(), patches::tank_def(o.kind)) else {
                 return false;
             };
-            !tanks.get(kind).is_empty(def)
+            patches::toggle_def(o.kind, kind).is_some() && tank.switches_on(def)
         };
         let units: Vec<ObjectId> = (units.into_iter())
             .filter(|id| self.objects.get(id).is_some_and(charged))

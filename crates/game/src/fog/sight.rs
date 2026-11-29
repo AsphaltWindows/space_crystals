@@ -181,6 +181,13 @@ impl<'a> Sight<'a> {
         self.tile(TilePos::containing(ground))
     }
 
+    /// Whether a field on the ground shows on `tile` to the player (`systems/mechanics/energy_and_effects.md > Ground
+    /// fields`): while it is Visible to them, every tile while the fog doesn't apply. The one rule of every field's
+    /// view, the sludge's (`crate::patches_view`) and Shroud's clouds' (`crate::shroud_view`).
+    pub fn shows_field(&self, tile: TilePos) -> bool {
+        self.tile(tile) == VisibilityState::Visible
+    }
+
     /// The best state among the tiles `object` covers, or Visible if revealed (`PlayerVision::object_state`).
     pub fn object(&self, object: &Object) -> VisibilityState {
         match self.fog {

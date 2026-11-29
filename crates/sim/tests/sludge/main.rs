@@ -8,7 +8,7 @@
 //! - `slow`: the units whose centres are in it, slowed by 40% while in it and for 2 s after, a Shadebringer backing up
 //!   over its own trail and one braking across another's; hover units and aircraft not, nor a unit whose box reaches
 //!   into it but whose centre stays out;
-//! - `vault`: into the network the toggles go off; the Vault refills the tanks 5 a second, 2 units at a time, first
+//! - `vault`: into the network the toggles go off; the Vault refills the tanks 10 a second, 2 units at a time, first
 //!   come first served, while the Null Chamber serves them too, and the EjectMenu takes the unit inside longest;
 //! - `saves`: a game with a trail, slowed units and tanks filling goes on alike after a save and in a replay, and the
 //!   patches and the tanks are in the hash and the save only while there are any.
@@ -25,7 +25,7 @@ mod vault;
 use sc_sim::buffs::BuffKind;
 use sc_sim::command::Ability;
 use sc_sim::defs::PatchKind;
-use sc_sim::patches::{Patch, Tank};
+use sc_sim::patches::Patch;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     BuildingOrientation, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
@@ -39,12 +39,12 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const VAULT: ObjectKind = ObjectKind::Vault;
 
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, in fixed point (`sc_sim::patches`, 65 536 to a unit
-/// of charge): the tanks' capacity, drain and refill, a tick's of each.
-const CAPACITY: u32 = 100 << 16;
+/// of charge): the tank's capacity, a toggle's drain and the refill, a tick's of each.
+const CAPACITY: u32 = 200 << 16;
 const DRAIN: u32 = (10 << 16) / 16;
-const REFILL: u32 = (5 << 16) / 16;
-/// The ticks a full tank lasts on, and fills from empty: 10 s and 20 s.
-const FULL_USE: Tick = 160;
+const REFILL: u32 = (10 << 16) / 16;
+/// The ticks a full tank lasts with one toggle on, and fills from empty: 20 s and 20 s.
+const FULL_USE: Tick = 320;
 const FULL_FILL: Tick = 320;
 /// Each patch's life in ticks; the trail's width, 48 su, which is the radius of its discs; the slow's share of speed
 /// left and its ticks after leaving the trail.
@@ -152,9 +152,21 @@ fn unit(t: &TestSim, id: ObjectId) -> &Object {
         .unwrap_or_else(|| panic!("{id:?} is in the game"))
 }
 
-/// Unit `id`'s Sludge's tank, on the map or held.
-fn tank(t: &TestSim, id: ObjectId) -> Tank {
-    unit(t, id).tanks.expect("a Shadebringer's tanks").sludge
+/// Unit `id`'s tank, on the map or held, as its Sludge uses it: how much of it is used, and its Sludge's toggle.
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+struct SludgeTank {
+    used: u32,
+    on: bool,
+    laid: Option<Vec2>,
+}
+
+fn tank(t: &TestSim, id: ObjectId) -> SludgeTank {
+    let tank = unit(t, id).tanks.expect("a Shadebringer's tank");
+    SludgeTank {
+        used: tank.used,
+        on: tank.sludge.on,
+        laid: tank.sludge.laid,
+    }
 }
 
 /// How far unit `id` moved in the last tick, su.

@@ -13,6 +13,7 @@
 //! - `defs/<faction>.json`: a faction's own rules (`Ruleset::factions`: the Cults' with their
 //!   technologies and abilities);
 //! - `defs/bases/<base>.json`: a unit base (`Ruleset::bases`);
+//! - `defs/fields/<kind>.json`: a kind of ground field (`Ruleset::fields`);
 //! - `tuning/<system>.json`: a system's tunables (`Ruleset::tuning`, `sc_sim::tuning`);
 //! - `client/<module>.json`: the client's feel tunables (`crate::tuning::ClientTuning`).
 //!
@@ -23,7 +24,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-/// Where a file's part lies: the rules' part (`defs`, `bases`, `factions` or `tuning`) and its key there, or the
+/// Where a file's part lies: the rules' part (`defs`, `bases`, `fields`, `factions` or `tuning`) and its key there, or the
 /// client's tuning's module.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Part {
@@ -62,6 +63,12 @@ impl Layout {
             layout.add(
                 format!("defs/bases/{}.json", snake_case(base)),
                 Part::Rules("bases", base.clone()),
+            );
+        }
+        for (kind, _) in members(rules, "fields") {
+            layout.add(
+                format!("defs/fields/{}.json", snake_case(kind)),
+                Part::Rules("fields", kind.clone()),
             );
         }
         for (faction, _) in members(rules, "factions") {

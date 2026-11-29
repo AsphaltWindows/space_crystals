@@ -8,10 +8,10 @@
 //!   stand on it. Each disc at its centre's height (`crate::coords::drawn_at_height`), as a unit's feet are drawn. The
 //!   layer's z is the mesh's transform's, as the Shroud's clouds have theirs: alpha blending draws the blended meshes
 //!   in the order of their transforms' z, so the effects' (the HP bars, the buffs' marks) come over the trail.
-//! - **Who sees it**: a patch shows to the local player while the tile its centre lies in is Visible to them
-//!   (`crate::fog::Sight::at`), every patch while the fog doesn't apply: **Placeholder (not in the design: who sees the
-//!   sludge)**, as an object on a Visible tile is seen (`core/vision.md`). It is no object: nothing remembers it on an
-//!   Explored tile.
+//! - **Who sees it** (`systems/mechanics/energy_and_effects.md > Ground fields`): a patch shows to the local player over
+//!   the tiles Visible to them and nowhere else (`crate::fog::Sight::shows_field`, the rule of Shroud's clouds too),
+//!   each disc clipped to those of its tiles ([`Disc::tiles`]), whether its centre's tile is Visible or not. It is no
+//!   object: nothing remembers it on an Explored tile.
 //! - **Its end**: over the last `LookTuning::sludge_fade_ticks` of its life a patch shrinks, to [`SHRUNK`] of its
 //!   radius as it goes, by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike.
 //! - Smoke's patches are another look (they block sight), which this layer leaves out: it draws
@@ -29,10 +29,12 @@ use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 use sc_sim::defs::PatchKind;
-use sc_sim::{Sim, Tick, VisibilityState};
+use sc_sim::{SU_PER_GU, Sim, Tick, TilePos};
 
 use crate::coords::{DrawLayer, drawn_at_height, view_to_world};
-use crate::fog::{LocalSight, Sight};
+use crate::fog::LocalSight;
+#[cfg(doc)]
+use crate::fog::Sight;
 use crate::shapes::ColorMesh;
 use crate::sim_driver::RenderAlpha;
 use crate::tuning::ClientTuning;
@@ -62,11 +64,87 @@ impl Plugin for PatchesViewPlugin {
 #[derive(Component)]
 pub struct PatchesMesh;
 
-/// One patch's disc as drawn: centred on `center` (Bevy world space), `radius` su.
-#[derive(Copy, Clone, Debug, PartialEq)]
+/// One patch's disc as drawn: centred on `center` (Bevy world space), `radius` su, over `tiles`.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Disc {
     pub center: Vec2,
     pub radius: f32,
+    /// The tiles it is drawn over, those of its own that show it (module docs); `None` for every one of them, the
+    /// whole disc.
+    pub tiles: Option<Vec<TilePos>>,
+    /// Where its ground point is drawn, from where the flat ground's would be (`crate::coords::drawn_at_height`): its
+    /// tiles' squares move with it.
+    pub lift: Vec2,
+}
+
+impl Disc {
+    /// Its shapes as drawn `inset` su inside its radius, in Bevy world space: the whole disc, or its parts over its
+    /// tiles, each clipped to its tile's square.
+    pub fn shapes(&self, inset: f32) -> Vec<Vec<Vec2>> {
+        let radius = (self.radius - inset).max(0.0);
+        let points: Vec<Vec2> = (0..SEGMENTS)
+            .map(|i| self.center + radius * Vec2::from_angle(i as f32 * TAU / SEGMENTS as f32))
+            .collect();
+        let Some(tiles) = &self.tiles else {
+            return vec![points];
+        };
+        (tiles.iter())
+            .map(|&tile| {
+                let (a, b) = tile_square(tile);
+                let (a, b) = (view_to_world(a) + self.lift, view_to_world(b) + self.lift);
+                clip(&points, a.min(b), a.max(b))
+            })
+            .filter(|shape| shape.len() >= 3)
+            .collect()
+    }
+}
+
+/// The ground square of `tile`, its two opposite corners, space units.
+fn tile_square(tile: TilePos) -> (Vec2, Vec2) {
+    let corner = Vec2::new(tile.x as f32, tile.y as f32) * SU_PER_GU;
+    (corner, corner + Vec2::splat(SU_PER_GU))
+}
+
+/// The convex polygon `points` clipped to the box from `min` to `max` (Sutherland–Hodgman, edge by edge).
+fn clip(points: &[Vec2], min: Vec2, max: Vec2) -> Vec<Vec2> {
+    let mut shape = points.to_vec();
+    // Each of the box's edges: an axis, a bound, and whether a point inside is at most it.
+    for (axis, bound, below) in [(0, min.x, false), (0, max.x, true), (1, min.y, false), (1, max.y, true)] {
+        let inside = |p: Vec2| if below { p[axis] <= bound } else { p[axis] >= bound };
+        let mut out = Vec::with_capacity(shape.len() + 4);
+        for (i, &p) in shape.iter().enumerate() {
+            let q = shape[(i + 1) % shape.len()];
+            if inside(p) {
+                out.push(p);
+            }
+            if inside(p) != inside(q) {
+                let t = (bound - p[axis]) / (q[axis] - p[axis]);
+                out.push(p + (q - p) * t);
+            }
+        }
+        shape = out;
+        if shape.is_empty() {
+            break;
+        }
+    }
+    shape
+}
+
+/// The tiles of the map of `width` × `height` tiles under the disc round the ground point `centre`, `radius` su: those
+/// whose square it overlaps.
+fn tiles_under(centre: Vec2, radius: f32, (width, height): (u32, u32)) -> impl Iterator<Item = TilePos> {
+    let (low, high) = (
+        TilePos::containing(centre - Vec2::splat(radius)),
+        TilePos::containing(centre + Vec2::splat(radius)),
+    );
+    let (x0, y0) = (low.x.max(0), low.y.max(0));
+    let (x1, y1) = (high.x.min(width as i32 - 1), high.y.min(height as i32 - 1));
+    (y0..=y1)
+        .flat_map(move |y| (x0..=x1).map(move |x| TilePos::new(x, y)))
+        .filter(move |&tile| {
+            let (a, b) = tile_square(tile);
+            centre.clamp(a, b).distance_squared(centre) < radius * radius
+        })
 }
 
 /// How much of its radius a patch that lasts `until` shows `alpha` of the way through the sim's latest tick, `tick`
@@ -81,31 +159,46 @@ pub fn shown_share(tick: Tick, alpha: f32, until: Tick, fade: Tick) -> f32 {
     }
 }
 
-/// The sludge's discs to draw (module docs): one for each sludge patch whose centre `sight` shows Visible, at its
-/// centre's height, shrunk over its last `fade` ticks, `alpha` of the way through the tick; in the patches' order.
-pub fn sludge_discs(sim: &Sim, sight: &Sight, alpha: f32, fade: Tick) -> Vec<Disc> {
+/// The sludge's discs to draw (module docs): one for each sludge patch with a part on a tile that `shows` (the local
+/// player's [`Sight::shows_field`]), over those of its tiles, at its centre's height, shrunk over its last `fade`
+/// ticks, `alpha` of the way through the tick; in the patches' order.
+pub fn sludge_discs(sim: &Sim, shows: impl Fn(TilePos) -> bool, alpha: f32, fade: Tick) -> Vec<Disc> {
     let patches = sim.patches();
     if patches.count(PatchKind::Sludge) == 0 {
         return Vec::new();
     }
+    let size = (sim.map().width(), sim.map().height());
     (patches.iter())
-        .filter(|patch| patch.kind == PatchKind::Sludge && sight.at(patch.centre) == VisibilityState::Visible)
-        .map(|patch| {
-            let height = sim.map().height_at(patch.centre);
-            Disc {
-                center: view_to_world(drawn_at_height(patch.centre, height)),
-                radius: patch.radius * shown_share(sim.tick(), alpha, patch.until, fade),
+        .filter(|patch| patch.kind == PatchKind::Sludge)
+        .filter_map(|patch| {
+            let radius = patch.radius * shown_share(sim.tick(), alpha, patch.until, fade);
+            let (mut shown, mut every) = (Vec::new(), true);
+            for tile in tiles_under(patch.centre, radius, size) {
+                match shows(tile) {
+                    true => shown.push(tile),
+                    false => every = false,
+                }
             }
+            if shown.is_empty() {
+                return None;
+            }
+            let height = sim.map().height_at(patch.centre);
+            let center = view_to_world(drawn_at_height(patch.centre, height));
+            Some(Disc {
+                center,
+                radius,
+                tiles: (!every).then_some(shown),
+                lift: center - view_to_world(patch.centre),
+            })
         })
         .collect()
 }
 
-/// Draws a disc round `center`, `radius` su, at `z`.
-fn disc_shape(mesh: &mut ColorMesh, center: Vec2, radius: f32, z: f32, color: Color) {
-    let points: Vec<Vec2> = (0..SEGMENTS)
-        .map(|i| center + radius * Vec2::from_angle(i as f32 * TAU / SEGMENTS as f32))
-        .collect();
-    mesh.polygon(&points, z, color);
+/// Draws `disc`'s shapes `inset` su inside its radius ([`Disc::shapes`]), at `z`.
+fn disc_shape(mesh: &mut ColorMesh, disc: &Disc, inset: f32, z: f32, color: Color) {
+    for shape in disc.shapes(inset) {
+        mesh.polygon(&shape, z, color);
+    }
 }
 
 fn spawn_patches_mesh(
@@ -141,7 +234,15 @@ fn update_patches_mesh(
         return;
     };
     let discs = match mode.is_game() {
-        true => sludge_discs(sight.sim(), &sight.get(), alpha.0, tuning.look.sludge_fade_ticks),
+        true => {
+            let seen = sight.get();
+            sludge_discs(
+                sight.sim(),
+                |tile| seen.shows_field(tile),
+                alpha.0,
+                tuning.look.sludge_fade_ticks,
+            )
+        }
         false => Vec::new(),
     };
     if discs.is_empty() {
@@ -152,10 +253,10 @@ fn update_patches_mesh(
     let z = 0.0;
     let mut mesh = ColorMesh::triangles();
     for disc in &discs {
-        disc_shape(&mut mesh, disc.center, disc.radius, z, SLUDGE_RIM);
+        disc_shape(&mut mesh, disc, 0.0, z, SLUDGE_RIM);
     }
     for disc in &discs {
-        disc_shape(&mut mesh, disc.center, (disc.radius - RIM).max(0.0), z, SLUDGE);
+        disc_shape(&mut mesh, disc, RIM, z, SLUDGE);
     }
     if let Err(error) = meshes.insert(&mesh2d.0, mesh.into_mesh()) {
         error!("ground patches rebuild failed: {error}");

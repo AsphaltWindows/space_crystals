@@ -68,7 +68,7 @@ impl UnitDef {
         air_door_ticks: 0,
         ammo: None,
         vehicle_deploy: None,
-        tanks: &[],
+        tank: None,
         supply_chopper: None,
         domain: None,
         crushes: None,

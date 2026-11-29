@@ -1,10 +1,7 @@
 use super::*;
 use crate::command::Ability;
 use crate::defs::UnitBase;
-
-fn sludge() -> &'static TankDef {
-    def_of(PatchKind::Sludge).expect("the Shadebringer's Sludge")
-}
+use crate::ruleset::Ruleset;
 
 fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
     Patch {
@@ -16,53 +13,25 @@ fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
     }
 }
 
-/// The Shadebringer's tank in fixed point (module docs): 100 is 6 553 600, drained 40 960 a tick, so that a full tank
-/// lasts 160 ticks, and filled 20 480 a tick, 320 ticks from empty; a patch lasts 160 ticks, and the slow 32 after the
-/// last tick in sludge, 33 in all.
+/// The fields' table (`Ruleset::fields`): a row of each kind, the built-in rules' the Shadebringer's design's. A piece
+/// of sludge lasts 160 ticks, and its slow 32 after the last tick in it, 33 in all; smoke's lasts 192 and slows no one.
+/// A piece never lasts no tick, however short its life.
 #[test]
-fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
-    let def = sludge();
-    assert_eq!((capacity(def), drain(def), refill(def)), (6_553_600, 40_960, 20_480));
-    assert_eq!((capacity(def) / drain(def), capacity(def) / refill(def)), (160, 320));
-    assert_eq!(capacity(def) % drain(def) + capacity(def) % refill(def), 0, "exactly");
-    assert_eq!(life(def), 160);
-    let slow = def.slow.expect("sludge slows");
+fn each_kind_of_field_has_its_row() {
+    let builtin = Ruleset::builtin_ref();
+    for kind in PatchKind::ALL {
+        assert_eq!(kind.def(), &builtin.fields[kind], "{kind:?}");
+        assert_eq!(kind.def(), &PatchKind::BUILTIN_DEFS[kind.index()], "{kind:?}");
+    }
+    let sludge = PatchKind::Sludge.def();
+    assert_eq!(life(sludge), 160);
+    let slow = sludge.slow.expect("sludge slows");
     assert_eq!((slow_after(&slow), slow_duration()), (32, 33));
     assert_eq!(BuffKind::Sludge.duration(), 33);
-    // A tank never takes a step of nothing, however small its numbers.
-    let tiny = TankDef {
-        drain: 1e-9,
-        refill: 1e-9,
-        life: 1e-9,
-        ..*def
-    };
-    assert_eq!((drain(&tiny), refill(&tiny), life(&tiny)), (1, 1, 1));
-}
-
-/// The Shadebringer is the one type with tanks (`def_of` reads its), Sludge's alone: a new one has them full and
-/// off, and no other object has any.
-#[test]
-fn the_shadebringer_is_the_one_type_with_tanks() {
-    let with: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
-        .filter(|kind| kind.def().unit.as_ref().is_some_and(|unit| !unit.tanks.is_empty()))
-        .collect();
-    assert_eq!(with, [ObjectKind::Shadebringer]);
-    assert_eq!(fresh(ObjectKind::Shadebringer), Some(Tanks::default()));
-    assert_eq!(
-        (fresh(ObjectKind::AssaultBike), fresh(ObjectKind::Tunnel)),
-        (None, None)
-    );
-    assert_eq!(
-        def_of(PatchKind::Sludge),
-        tank_def(ObjectKind::Shadebringer, PatchKind::Sludge)
-    );
-    assert_eq!(def_of(PatchKind::Smoke), None, "slice M6-SC's");
-    let full = Tanks::default();
-    assert!(!full.any_on() && !full.any_used());
-    assert_eq!(
-        (full.sludge.fraction(sludge()), full.sludge.is_empty(sludge())),
-        (1.0, false)
-    );
+    let smoke = PatchKind::Smoke.def();
+    assert_eq!((life(smoke), smoke.radius, smoke.slow), (192, 32.0, None));
+    let tiny = FieldDef { life: 1e-9, ..*sludge };
+    assert_eq!(life(&tiny), 1);
 }
 
 /// The sludge slows by base and domain: infantry, non-hover vehicles, Mechs and surfaced Drill Units, not hover or air
@@ -206,32 +175,9 @@ fn the_store_saves_as_one_list_and_loads_alike() {
     assert!(json.starts_with('['), "{json}");
 }
 
-/// A tank full and off leaves its unit's hash and file alike (module docs): a unit's tanks hash only what isn't so,
-/// each under its sub-tag, so that a Cover never used changes nothing.
+/// A toggle's press says which toggle it switches, by the field it lays, and which way ([`Ability::toggle`], [`Ability::switching`]).
 #[test]
-fn a_tank_full_and_off_is_left_out() {
-    let hash = |tanks: &Tanks| {
-        let mut h = StateHasher::new();
-        tanks.hash(&mut h);
-        h.finish()
-    };
-    let full = Tanks::default();
-    assert_eq!(hash(&full), StateHasher::new().finish());
-    assert_eq!(serde_json::to_string(&full).unwrap(), "{}");
-    let mut used = full;
-    used.sludge.used = 40_960;
-    assert_ne!(hash(&used), hash(&full));
-    let mut smoke = full;
-    smoke.smoke.used = 40_960;
-    assert_ne!(hash(&smoke), hash(&used), "each under its sub-tag");
-    assert_eq!(serde_json::to_string(&used).unwrap(), r#"{"sludge":{"used":40960}}"#);
-    let back: Tanks = serde_json::from_str(r#"{"sludge":{"used":40960}}"#).unwrap();
-    assert_eq!(back, used);
-}
-
-/// A toggle's press says which tank it switches, and which way ([`Ability::toggle`], [`Ability::switching`]).
-#[test]
-fn each_toggle_switches_its_own_tank() {
+fn each_press_names_its_toggle_by_its_field() {
     for kind in PatchKind::ALL {
         for on in [false, true] {
             assert_eq!(Ability::switching(kind, on).toggle(), Some((kind, on)));
@@ -246,32 +192,4 @@ fn each_toggle_switches_its_own_tank() {
         Ability::Cover { on: false }
     );
     assert_eq!(Ability::Mirage.toggle(), None);
-}
-
-/// Entering the network ends both trails, each tank keeping its charge.
-#[test]
-fn entering_the_network_switches_both_toggles_off() {
-    let on = |used| Tank {
-        used,
-        on: true,
-        laid: Some(Vec2::new(10.0, 20.0)),
-    };
-    let mut tanks = Tanks {
-        sludge: on(40_960),
-        smoke: on(81_920),
-    };
-    assert!(tanks.any_on());
-    tanks.switch_off();
-    let off = |used| Tank {
-        used,
-        on: false,
-        laid: None,
-    };
-    assert_eq!(
-        tanks,
-        Tanks {
-            sludge: off(40_960),
-            smoke: off(81_920)
-        }
-    );
 }

@@ -25,7 +25,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
         (false, None, false),
         "both off"
     );
-    assert_eq!(tanks.sludge.used, (came_in - 2) * DRAIN, "drained until it went in");
+    assert_eq!(tanks.used, (came_in - 2) * DRAIN, "drained until it went in");
     let trail = laid_by(&t, sb);
     assert!(trail.len() >= 10, "{trail:?}");
     assert_eq!(
@@ -38,7 +38,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
     assert_eq!(left(&t, sb), Some(out));
     let tanks = object(&t, sb).tanks.expect("its tanks");
     assert_eq!(
-        (tanks.sludge.on, tanks.smoke.on, tanks.sludge.used),
+        (tanks.sludge.on, tanks.smoke.on, tanks.used),
         (false, false, (came_in - 2) * DRAIN)
     );
 }
@@ -48,7 +48,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
 /// second from the tick they went in, the third waiting with its tank empty; the first full, 20 s after it came in, the
 /// third takes its place in the next tick, and is full 20 s after that.
 #[test]
-fn a_vault_refills_two_shadebringers_at_a_time_5_a_second_first_come_first_served() {
+fn a_vault_refills_two_shadebringers_at_a_time_10_a_second_first_come_first_served() {
     let (mut t, sbs) = network(&[(VAULT, VAULT_AT)], 3);
     emptied(&mut t, &sbs);
     let mut came_in = Vec::new();
@@ -95,7 +95,7 @@ fn an_empty_shadebringer_comes_out_full_and_buffed_20_s_after_it_went_in_served_
     assert_eq!(tank(&t, sb).used, 0, "full 20 s on");
     let out = eject_out(&mut t);
     let o = object(&t, sb);
-    assert_eq!(o.tanks.unwrap().sludge.used, 0);
+    assert_eq!(o.tanks.unwrap().used, 0);
     let buffed = o.buffs.iter().any(|buff| buff.ability == BuffKind::NullChamber);
     assert!(buffed, "out buffed in tick {out}: {:?}", o.buffs);
 }

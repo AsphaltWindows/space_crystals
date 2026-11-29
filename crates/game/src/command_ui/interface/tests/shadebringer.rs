@@ -111,7 +111,7 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_holds_its_covers_slot() {
 
 /// R's key shows the way a press switches the Sludge: on while one of its recipients has it off
 /// (`sc_sim::Ability::Sludge`), and off, `Sl.Off`, `Sludge Off`, once every one has it on, never greyed. Once the tank
-/// of the one switched on is empty, 10 s on, its toggle is off by itself, and its R is greyed, `Tank empty`
+/// of the one switched on is empty, 20 s on, its toggle is off by itself, and its R is greyed, `Tank empty`
 /// (`sc_sim::Reject::TankEmpty`); beside the other one, whose tank is full, R switches on, the other taking it.
 #[test]
 fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_the_tank_empty() {
@@ -143,7 +143,7 @@ fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_t
         "one is off"
     );
     assert_eq!(press(&half, r), SlotPress::UseAbility(ON, Ability::Sludge { on: true }));
-    t.run_until(2 + 160);
+    t.run_until(2 + 320);
     let tanks = t.sim().object(id(1)).and_then(|o| o.tanks).expect("its tanks");
     assert!(!tanks.sludge.on, "off by itself");
     let empty = panel_of(&t, &one);

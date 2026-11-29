@@ -41,16 +41,16 @@ fn sludge_game() -> App {
     game_of(builder.build())
 }
 
-/// The Shadebringer's tanks, as the sim has them.
-fn tanks(app: &App) -> sc_sim::patches::Tanks {
+/// The Shadebringer's tank, as the sim has it.
+fn tanks(app: &App) -> sc_sim::patches::Tank {
     let sim = app.world().resource::<SimRes>();
     sim.object(ObjectId(SHADEBRINGER))
         .and_then(|o| o.tanks)
         .expect("its tanks")
 }
 
-/// The Shadebringer's tank bars as drawn for player 1 with it selected.
-fn tank_bars(app: &App) -> [Option<(f32, bool)>; 2] {
+/// The Shadebringer's tank bar as drawn for player 1 with it selected.
+fn tank_bars(app: &App) -> Option<(f32, bool)> {
     let sim = app.world().resource::<SimRes>();
     let tuning = app.world().resource::<ClientTuning>();
     let bars = hp_bars(sim, &Sight::new(sim, P1, false), 1.0, tuning, |id| {
@@ -59,7 +59,7 @@ fn tank_bars(app: &App) -> [Option<(f32, bool)>; 2] {
     let [bar] = bars[..] else {
         panic!("one bar: {bars:?}");
     };
-    bar.tanks
+    bar.tank
 }
 
 /// The order the Shadebringer carries out, and since when.
@@ -79,11 +79,7 @@ fn trail_shows(app: &mut App) -> bool {
 fn r_switches_the_sludge_on_and_off_and_the_trail_shows_under_the_units() {
     let mut app = sludge_game();
     select_units(&mut app, &[SHADEBRINGER]);
-    assert_eq!(
-        tank_bars(&app),
-        [Some((1.0, false)), None],
-        "full and off, and no Cover yet"
-    );
+    assert_eq!(tank_bars(&app), Some((1.0, false)), "full and off");
     assert!(!trail_shows(&mut app));
     let to = VIEW_CENTER + Vec2::new(300.0, 0.0);
     right_click(&mut app, to, &[]);
@@ -95,7 +91,7 @@ fn r_switches_the_sludge_on_and_off_and_the_trail_shows_under_the_units() {
     let sim = app.world().resource::<SimRes>();
     assert!(sim.patches().count(PatchKind::Sludge) > 3, "its trail");
     assert!(trail_shows(&mut app), "drawn");
-    let [Some((left, true)), None] = tank_bars(&app) else {
+    let Some((left, true)) = tank_bars(&app) else {
         panic!("its bar: {:?}", tank_bars(&app));
     };
     assert!(left < 1.0, "draining: {left}");

@@ -36,7 +36,7 @@ pub use check::Invalid;
 pub use structure::RuleField;
 pub use table::{Key, Table};
 
-use crate::defs::{FactionRules, ObjectDef, ObjectKind, UnitBase, UnitBaseDef};
+use crate::defs::{FactionRules, FieldDef, ObjectDef, ObjectKind, PatchKind, UnitBase, UnitBaseDef};
 use crate::tuning::{self, Tuning};
 
 /// Every object type's def, by kind.
@@ -45,8 +45,11 @@ pub type Defs = Table<ObjectKind, ObjectDef, { ObjectKind::COUNT }>;
 /// Every unit base's def, by base.
 pub type Bases = Table<UnitBase, UnitBaseDef, { UnitBase::COUNT }>;
 
-/// Every number the sim reads (module docs). In files: `defs` and `bases` are maps by kind and by base, the rest
-/// structs by field name, each serialized as its Rust type is.
+/// Every kind of ground field's def, by kind (`systems/mechanics/energy_and_effects.md > Ground fields`).
+pub type Fields = Table<PatchKind, FieldDef, { PatchKind::COUNT }>;
+
+/// Every number the sim reads (module docs). In files: `defs`, `bases` and `fields` are maps by kind, by base and by
+/// field kind, the rest structs by field name, each serialized as its Rust type is.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ruleset {
@@ -58,6 +61,8 @@ pub struct Ruleset {
     pub factions: FactionRules,
     /// The systems' tunables (`crate::tuning`).
     pub tuning: Tuning,
+    /// The ground fields' defs (`crate::patches`), by kind.
+    pub fields: Fields,
 }
 
 impl Ruleset {
@@ -68,6 +73,7 @@ impl Ruleset {
         bases: Table::new(UnitBase::BUILTIN_DEFS),
         factions: FactionRules::BUILTIN,
         tuning: tuning::BUILTIN,
+        fields: Table::new(PatchKind::BUILTIN_DEFS),
     };
 
     /// The built-in rules ([`Ruleset::BUILTIN`]), to change.

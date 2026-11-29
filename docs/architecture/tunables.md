@@ -8,12 +8,13 @@ The numbers a playtest tunes live apart from the logic that uses them, in tuning
 one struct that a data file loads (the data files come at playtest). A number that
 belongs to one object goes in its def instead (*Adding a unit or structure*).
 
-- **The ruleset** (`crates/sim/src/ruleset.rs`): every number the sim reads, in one
-  value, `Ruleset { defs, bases, factions, tuning }`: the object types' defs by kind, the unit bases' by base, the
-  factions' own rules (`defs::FactionRules`: the caps, the Cults' augmentation table, techs and abilities) and the
-  systems' tunables (`tuning::Tuning`). The design's numbers are the built-in ruleset (`Ruleset::BUILTIN`), made of
-  the def modules' defs and the tuning modules' `BUILTIN`s. The sim reads it through `rules()`: `kind.def()`,
-  `base.def()`, `tech.def()` and `ability.def()` do, and a tunable reads `rules().tuning.<system>.<field>`.
+- **The ruleset** (`crates/sim/src/ruleset.rs`): every number the sim reads, in one value, `Ruleset { defs, bases,
+  factions, tuning, fields }`: the object types' defs by kind, the unit bases' by base, the factions' own rules
+  (`defs::FactionRules`: the caps, the Cults' augmentation table, techs and abilities) and the systems' tunables
+  (`tuning::Tuning`), and the ground fields' defs by kind (`PatchKind::def`). The design's numbers are the built-in
+  ruleset (`Ruleset::BUILTIN`), made of the def modules' defs and the tuning modules' `BUILTIN`s. The sim reads it
+  through `rules()`: `kind.def()`, `base.def()`, `tech.def()` and `ability.def()` do, and a tunable reads
+  `rules().tuning.<system>.<field>`.
   **A hot loop reads its tunables once**, before the loop (`let tuning = &rules().tuning.movement;`), and hands an
   inner helper what it needs (`elevation::sight_range_by`): each read is an atomic load and a branch, and a number the
   compiler can't see costs what a constant didn't (measured 2 to 5 % on the perf tests before hoisting).
@@ -58,7 +59,7 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
 - **The data files** (`crates/game/src/data/`, `docs/tuning.md`): `--export-data <dir>` writes the
   ruleset and the client's feel as JSON files that mirror their modules (`data/layout.rs`: `defs/<faction>/{units,
   structures}/<kind>.json`, or `defs/<faction>/<kind>.json` for a kind that is neither, the GDO's Mine;
-  `defs/<faction>.json`, `defs/bases/<base>.json`, `tuning/<system>.json`, `client/<module>.json`), each
+  `defs/<faction>.json`, `defs/bases/<base>.json`, `defs/fields/<kind>.json`, `tuning/<system>.json`, `client/<module>.json`), each
   pretty-printed in its fields' order. `--tuning <dir>` (a game's, with debug commands
   on) reads each file as an RFC 7386 merge patch over its counterpart (`data/patch.rs`) and refuses a directory whole,
   naming the file and the member: an unknown file or member, a value of the wrong kind, a number out of its sign,

@@ -1,11 +1,11 @@
-//! The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has tanks exactly when its type
-//! has a tank (`UnitDef::tanks`), and a tank its type doesn't have is full and off; a toggle is on only with a charge
-//! left in its tank, its trail's newest patch on the ground where it says, and off it names none; a unit held off the
+//! The tank invariant N1 (`Object::tanks`, `Sim::patches`, `crate::patches`): an object has a tank exactly when its
+//! type has one (`UnitDef::tank`), and a toggle its type doesn't have is off; a toggle is on only with a charge left in
+//! its tank, its trail's newest patch on the ground where it says, and off it names none; a unit held off the
 //! map has both off; and every patch on the ground is of a kind a type lays, a disc, and not yet gone (a loaded state's
 //! patches name an id below `next_id`: `sim/load.rs`).
 
 use super::Violation;
-use crate::defs::PatchKind;
+use crate::defs::{ObjectKind, PatchKind};
 use crate::object::Object;
 use crate::patches::{self, Patches};
 use crate::sim::Sim;
@@ -31,25 +31,28 @@ fn its_tanks(o: &Object, on_the_ground: &Patches, held: bool) -> Result<(), Viol
             at: o.pos,
         })
     };
-    let has_tanks = o.def().unit.as_ref().is_some_and(|unit| !unit.tanks.is_empty());
-    let Some(tanks) = o.tanks else {
-        return match has_tanks {
-            true => fail("has no tanks, its type a tank".to_string()),
-            false => Ok(()),
+    let def = patches::tank_def(o.kind);
+    let Some(tank) = o.tanks else {
+        return match def {
+            Some(_) => fail("has no tank, its type a tank".to_string()),
+            None => Ok(()),
         };
     };
-    if !has_tanks {
-        return fail("has tanks, its type none".to_string());
+    let Some(def) = def else {
+        return fail("has a tank, its type none".to_string());
+    };
+    if tank.used > patches::capacity(def) {
+        return fail(format!("has used more than its tank holds, {tank:?}"));
     }
     for kind in PatchKind::ALL {
-        let tank = tanks.get(kind);
-        let Some(def) = patches::tank_def(o.kind, kind) else {
-            if !tank.is_default() {
-                return fail(format!("has a {kind:?} tank used or on, {tank:?}, its type none"));
+        let toggle = tank.get(kind);
+        if patches::toggle_def(o.kind, kind).is_none() {
+            if !toggle.is_default() {
+                return fail(format!("has a {kind:?} toggle on, {toggle:?}, its type none"));
             }
             continue;
-        };
-        match (tank.on, tank.laid) {
+        }
+        match (toggle.on, toggle.laid) {
             (true, _) if held => return fail(format!("is held with its {kind:?} toggle on")),
             (true, _) if tank.is_empty(def) => return fail(format!("has its {kind:?} toggle on, its tank empty")),
             (true, None) => return fail(format!("has its {kind:?} toggle on, and has laid nothing")),
@@ -81,7 +84,7 @@ fn the_patches(sim: &Sim) -> Result<(), Violation> {
         })
     };
     for p in patches.iter() {
-        if patches::def_of(p.kind).is_none() {
+        if !(ObjectKind::ALL.iter()).any(|&of| patches::toggle_def(of, p.kind).is_some()) {
             return fail(
                 format!("a {:?} patch on the ground, which no type lays: {p:?}", p.kind),
                 p.centre,
@@ -163,12 +166,12 @@ mod tests {
     }
 
     /// The negative test: a state edited so that a Shadebringer's toggle is on with an empty tank, or with its trail's
-    /// newest patch not on the ground, off with a trail, its Cover's tank used, a Guard with tanks, or a patch of
-    /// smoke, which no type lays yet, breaks N1, which a toggle on and its patch keep, and a toggle off and the patch
-    /// it left. (A state with a patch whose time is over doesn't load.)
+    /// newest patch not on the ground, off with a trail, its tank used past what it holds, a smoke toggle on that its
+    /// type hasn't, a Guard with a tank, or a patch of smoke, which no type lays yet, breaks N1, which a toggle on and
+    /// its patch keep, and a toggle off and the patch it left. (A state with a patch whose time is over doesn't load.)
     #[test]
     fn a_toggle_on_with_nothing_left_or_no_patch_a_stray_tank_or_smoke_breaks_l1() {
-        let trail = json!({ "sludge": { "used": 40960, "on": true, "laid": [72.0, 100.0] } });
+        let trail = json!({ "used": 40960, "sludge": { "on": true, "laid": [72.0, 100.0] } });
         assert_eq!(
             check_with(1, trail.clone(), json!([patch(160)])),
             Ok(()),
@@ -179,16 +182,19 @@ mod tests {
             Ok(()),
             "off, its last patch on the ground"
         );
-        let empty = json!({ "sludge": { "used": 6_553_600, "on": true, "laid": [72.0, 100.0] } });
+        // The Shadebringer's tank of 200, in fixed point.
+        let empty = json!({ "used": 13_107_200, "sludge": { "on": true, "laid": [72.0, 100.0] } });
         broken(check_with(1, empty, json!([patch(160)])), "its tank empty");
         broken(check_with(1, trail, json!([])), "not on the ground");
-        let off = json!({ "sludge": { "used": 40960, "laid": [72.0, 100.0] } });
+        let off = json!({ "used": 40960, "sludge": { "laid": [72.0, 100.0] } });
         broken(check_with(1, off, json!([patch(160)])), "toggle off, its trail");
         broken(
-            check_with(1, json!({ "smoke": { "used": 40960 } }), json!([])),
-            "its type none",
+            check_with(1, json!({ "used": 13_107_201 }), json!([])),
+            "used more than its tank holds",
         );
-        broken(check_with(2, json!({}), json!([])), "has tanks, its type none");
+        let smoke_on = json!({ "smoke": { "on": true, "laid": [72.0, 100.0] } });
+        broken(check_with(1, smoke_on, json!([])), "Smoke toggle on");
+        broken(check_with(2, json!({}), json!([])), "has a tank, its type none");
         let smoke = json!([{ "kind": "Smoke", "by": 1, "centre": [72.0, 100.0], "radius": 32.0, "until": 160 }]);
         broken(check_with(1, json!({}), smoke), "which no type lays");
     }

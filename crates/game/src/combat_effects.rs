@@ -51,7 +51,6 @@ pub mod locks;
 pub mod projectiles;
 
 use bevy::prelude::*;
-use sc_sim::defs::PatchKind;
 use sc_sim::network::{Held, Place};
 use sc_sim::{Map, Object, ObjectId, ObjectKind, PlayerId, SU_PER_GU, Sim, SimEvent, Tick, VisibilityState};
 
@@ -173,11 +172,10 @@ pub struct HpBar {
     /// (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its bars, one a round. Placeholder (not
     /// in the design: the art direction).
     pub ammo: Option<(u32, u32)>,
-    /// A unit's tanks (`sc_sim::patches`), in `PatchKind::ALL`'s order, each its type has with the share of its
-    /// capacity left and whether its toggle is on (`factions/syndicate/units/shadebringer.md > Charges and
-    /// recharging`): a Shadebringer's Sludge, and its Cover. Shown as bars under the others, each in its kind's colour,
-    /// brighter while on. Placeholder (not in the design: the art direction).
-    pub tanks: [Option<(f32, bool)>; 2],
+    /// A unit's tank (`sc_sim::patches::Tank`), if its type has one: the share of its capacity left and whether any
+    /// of its toggles is on (`factions/syndicate/units/shadebringer.md > Charges and recharging`). Shown as a bar under
+    /// the others, brighter while a toggle is on. Placeholder (not in the design: the art direction).
+    pub tank: Option<(f32, bool)>,
     /// The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`;
     /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars,
     /// one a Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: the art direction).
@@ -264,7 +262,7 @@ pub fn hp_bars(
                 .filter(|&n| n > 0);
             (damaged || selected(o.id)).then(|| HpBar {
                 ammo,
-                tanks: tank_bars(o),
+                tank: tank_bar(o),
                 supplies,
                 passengers: passenger_pips(sim, sight, o),
                 ..hp_bar(sim.map(), o, alpha, bars, &tuning.look)
@@ -356,14 +354,12 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
         shields: shields.map(|shields| shields.clamp(0.0, 1.0)),
         energy: energy.map(|energy| energy.clamp(0.0, 1.0)),
         ammo: None,
-        tanks: [None; 2],
+        tank: None,
         supplies: None,
         passengers: None,
     }
 }
 
-/// `o`'s tank bars ([`HpBar::tanks`]): each tank its type has (`sc_sim::patches::tank_def`), the share of it
-/// left (`sc_sim::patches::Tank::fraction`) and its toggle; none for a unit without tanks.
 /// The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
 /// capacity, to its owner, or to anyone while the fog doesn't apply; none for an object that carries no one, or that
 /// carries Supplies.
@@ -384,15 +380,11 @@ fn pips_shown(carried: u32, fogged: bool, owner: bool) -> bool {
     carried == 0 && (!fogged || owner)
 }
 
-fn tank_bars(o: &Object) -> [Option<(f32, bool)>; 2] {
-    let Some(tanks) = o.tanks else {
-        return [None; 2];
-    };
-    PatchKind::ALL.map(|kind| {
-        let def = sc_sim::patches::tank_def(o.kind, kind)?;
-        let tank = tanks.get(kind);
-        Some((tank.fraction(def), tank.on))
-    })
+/// `o`'s tank bar ([`HpBar::tank`]): the share of its tank left (`sc_sim::patches::Tank::fraction`) and whether any
+/// toggle of its is on; none for a unit without a tank.
+fn tank_bar(o: &Object) -> Option<(f32, bool)> {
+    let (tank, def) = o.tanks.zip(sc_sim::patches::tank_def(o.kind))?;
+    Some((tank.fraction(def), tank.any_on()))
 }
 
 /// The form whose weapon unit `held` fires from inside its building: in a building whose occupants fire, the

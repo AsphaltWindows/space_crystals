@@ -35,10 +35,9 @@ const ENERGY_FILL: Color = Color::srgb(0.72, 0.45, 1.0);
 /// An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart
 /// from the bars' colours; a spent round's pip is its dark frame alone.
 const AMMO_FILL: Color = Color::srgb(1.0, 0.68, 0.15);
-/// A tank bar's fill, by its kind (`PatchKind::ALL`'s order): Placeholder (not in the design: the art
-/// direction), the sludge's olive brown (`crate::patches_view`) and the smoke's grey; while the toggle is
-/// on, lightened by [`TANK_ON_LIGHTEN`].
-const TANK_FILLS: [Srgba; 2] = [Srgba::rgb(0.55, 0.50, 0.16), Srgba::rgb(0.62, 0.64, 0.68)];
+/// The tank bar's fill: Placeholder (not in the design: the art direction), the sludge's olive brown
+/// (`crate::patches_view`); while a toggle is on, lightened by [`TANK_ON_LIGHTEN`].
+const TANK_FILL: Srgba = Srgba::rgb(0.55, 0.50, 0.16);
 const TANK_ON_LIGHTEN: f32 = 0.45;
 /// A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from
 /// the bars' colours and the ammo's amber.
@@ -228,7 +227,7 @@ fn death_marker(mesh: &mut ColorMesh, map: &Map, death: &DeathMarker, fade: f32,
 /// above 30%, red below. The shield bar, if any, right above it, its fill in [`SHIELD_FILL`]; the energy
 /// bar, if any, right under it, its fill in [`ENERGY_FILL`]; an aircraft's ammo pips under them, one square
 /// a round, as high as a bar, centred under it, those of the rounds left filled in [`AMMO_FILL`] from the left;
-/// a unit's tank bars under those, one a tank, in its kind's [`TANK_FILLS`], lighter while its toggle is on;
+/// a unit's tank bar under those, in [`TANK_FILL`], lighter while a toggle is on;
 /// a Supply Chopper's Supplies under those, one pip a Supply up to `SUPPLY_PIPS`, filled in [`SUPPLY_FILL`];
 /// a carrier's passenger pips over them all, one square a place, as the ammo pips are, those of the places
 /// taken filled in [`PASSENGER_FILL`] from the left.
@@ -259,12 +258,13 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
         under -= Vec2::new(0.0, height + 3.0);
         pips_shape(mesh, under, ammo, height, AMMO_FILL, z);
     }
-    for (tank, fill) in bar.tanks.into_iter().zip(TANK_FILLS) {
-        let Some((fraction, on)) = tank else {
-            continue;
-        };
+    if let Some((fraction, on)) = bar.tank {
         under -= Vec2::new(0.0, height + 1.0);
-        let fill = if on { lighten(fill, TANK_ON_LIGHTEN) } else { fill };
+        let fill = if on {
+            lighten(TANK_FILL, TANK_ON_LIGHTEN)
+        } else {
+            TANK_FILL
+        };
         bar_shape(mesh, under, size, fraction, fill.into(), z);
     }
     if let Some(carried) = bar.supplies {

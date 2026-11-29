@@ -497,13 +497,13 @@ fn a_mirage_is_structure_and_its_numbers_live() {
     );
 }
 
-/// The Shadebringer's tanks and the Vault's service (`crate::patches`, `network::services`): their numbers apply
-/// live (a tank's capacity, drain, refill, its patches' life and width, its slow's share and time, the Vault's slots,
-/// and the trail's spacing, a tunable); having a tank, and so its toggle, what it lays, whether its patches slow and
-/// which bases, and having a Vault's service are structure, the Shadebringer's and the Vault's as another type's.
+/// The Shadebringer's tank, the fields and the Vault's service (`crate::patches`, `network::services`): their numbers
+/// apply live (a tank's capacity, refill and least charge, a toggle's drain, a field's radius, life and slow, the
+/// Vault's slots, and the trail's spacing, a tunable); having a tank, whether it starts full, its toggles and what they
+/// lay, whether a field lingers or slows and which bases, and having a Vault's service are structure.
 #[test]
-fn tanks_and_a_vault_are_structure_and_their_numbers_live() {
-    use crate::defs::{PatchKind, SlowDef, StructureDef, TankDef, UnitBase, VaultDef};
+fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
+    use crate::defs::{PatchKind, SlowDef, StructureDef, TankDef, ToggleDef, UnitBase, VaultDef};
     let builtin = Ruleset::builtin();
     let changed = |change: &dyn Fn(&mut Ruleset)| {
         let mut rules = Ruleset::builtin();
@@ -517,33 +517,39 @@ fn tanks_and_a_vault_are_structure_and_their_numbers_live() {
     fn structure(rules: &mut Ruleset, kind: ObjectKind) -> &mut StructureDef {
         rules.defs.get_mut(kind).structure.as_mut().unwrap()
     }
-    let sludge = *ObjectKind::Shadebringer
+    let tank = ObjectKind::Shadebringer
         .def()
         .unit
         .as_ref()
         .unwrap()
-        .tank(PatchKind::Sludge)
-        .expect("its Sludge's tank");
-    let slow = sludge.slow.expect("sludge slows");
-    let with = |tanks: Vec<TankDef>| -> &'static [TankDef] { Vec::leak(tanks) };
+        .tank
+        .expect("its tank");
+    let sludge = tank.toggles[0];
+    let toggles = |toggles: Vec<ToggleDef>| -> &'static [ToggleDef] { Vec::leak(toggles) };
     let numbers = TankDef {
         capacity: 50.0,
-        drain: 4.0,
         refill: 20.0,
-        life: 3.0,
-        width: 96.0,
-        slow: Some(SlowDef {
-            by: 0.9,
-            after: 0.5,
-            ..slow
-        }),
-        ..sludge
+        min: 3.0,
+        toggles: toggles(vec![ToggleDef { drain: 4.0, ..sludge }]),
+        ..tank
     };
-    assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![numbers])),
-        None,
-        "its numbers"
-    );
+    assert_eq!(changed(&|r| shadebringer(r).tank = Some(numbers)), None, "its numbers");
+    let field = *PatchKind::Sludge.def();
+    let slow = field.slow.expect("sludge slows");
+    let fields_numbers = |r: &mut Ruleset| {
+        *r.fields.get_mut(PatchKind::Sludge) = crate::defs::FieldDef {
+            radius: 48.0,
+            life: 3.0,
+            slow: Some(SlowDef {
+                by: 0.9,
+                after: 0.5,
+                ..slow
+            }),
+            ..field
+        };
+        r.fields.get_mut(PatchKind::Smoke).life = 1.0;
+    };
+    assert_eq!(changed(&fields_numbers), None, "the fields' numbers");
     assert_eq!(
         changed(&|r| structure(r, ObjectKind::Vault).vault = Some(VaultDef { slots: 5 })),
         None,
@@ -551,43 +557,52 @@ fn tanks_and_a_vault_are_structure_and_their_numbers_live() {
     );
     assert_eq!(changed(&|r| r.tuning.patches.spacing = 8.0), None, "the tunable");
     assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![])),
-        change("Shadebringer", "tanks"),
-        "its tank, and its toggle"
+        changed(&|r| shadebringer(r).tank = None),
+        change("Shadebringer", "tank"),
+        "its tank, and its toggles"
     );
-    let smoke = TankDef {
+    assert_eq!(
+        changed(&|r| shadebringer(r).tank = Some(TankDef {
+            starts_full: false,
+            ..tank
+        })),
+        change("Shadebringer", "starts_full")
+    );
+    let smoke = ToggleDef {
         lays: PatchKind::Smoke,
-        slow: None,
         ..sludge
     };
     assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![sludge, smoke])),
-        change("Shadebringer", "tanks"),
-        "a second tank"
+        changed(&|r| shadebringer(r).tank = Some(TankDef {
+            toggles: toggles(vec![sludge, smoke]),
+            ..tank
+        })),
+        change("Shadebringer", "toggles"),
+        "a second toggle"
     );
     assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![smoke])),
+        changed(&|r| shadebringer(r).tank = Some(TankDef {
+            toggles: toggles(vec![smoke]),
+            ..tank
+        })),
         change("Shadebringer", "lays")
     );
     assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![TankDef { slow: None, ..sludge }])),
-        change("Shadebringer", "slow")
+        changed(&|r| r.fields.get_mut(PatchKind::Sludge).slow = None),
+        change("Sludge", "slow")
     );
-    let bases = TankDef {
-        slow: Some(SlowDef {
+    assert_eq!(
+        changed(&|r| r.fields.get_mut(PatchKind::Smoke).linger = Some(2.0)),
+        change("Smoke", "linger")
+    );
+    assert_eq!(
+        changed(&|r| r.fields.get_mut(PatchKind::Sludge).slow = Some(SlowDef {
             bases: &[UnitBase::LightInfantry],
             ..slow
-        }),
-        ..sludge
-    };
-    assert_eq!(
-        changed(&|r| shadebringer(r).tanks = with(vec![bases])),
-        change("Shadebringer", "bases")
+        })),
+        change("Sludge", "bases")
     );
-    assert_eq!(
-        changed(&|r| unit(r).tanks = with(vec![sludge])),
-        change("Peacekeeper", "tanks")
-    );
+    assert_eq!(changed(&|r| unit(r).tank = Some(tank)), change("Peacekeeper", "tank"));
     assert_eq!(
         changed(&|r| structure(r, ObjectKind::Vault).vault = None),
         change("Vault", "vault")

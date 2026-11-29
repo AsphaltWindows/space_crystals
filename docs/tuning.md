@@ -25,6 +25,7 @@ the Rust struct's order, so it reads like its module.
 | `defs/map/<object>.json` | a def of no faction: the Crystal Patch, the Supply Delivery Station | `crates/sim/src/defs/map/<object>.rs` |
 | `defs/<faction>.json` | a faction's own rules: the caps; the Cults' augmentations, techs and abilities | `crates/sim/src/defs/<faction>.rs` |
 | `defs/bases/<base>.json` | a unit base: `light_infantry`, `mech`, `glider`,... | `crates/sim/src/defs/units/bases.rs` |
+| `defs/fields/<kind>.json` | a kind of ground field: `sludge`, `smoke` | `crates/sim/src/defs/units/tanks.rs` (the rows: `defs/syndicate/units/shadebringer.rs`) |
 | `tuning/<system>.json` | a system's tunables: `combat`, `movement`, `production`,... | `crates/sim/src/tuning/<system>.rs` |
 | `client/<module>.json` | the client's feel: `camera`, `feedback`, `input`, `look` | `crates/game/src/tuning/<module>.rs` |
 

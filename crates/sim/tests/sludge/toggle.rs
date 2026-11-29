@@ -14,7 +14,7 @@ fn parked() -> TestSim {
 /// Park a Shadebringer with its toggle on: the effect keeps appearing on its spot until the tank empties, then the
 /// toggle turns off by itself and the effect clears 12 s later (here with its Sludge): switched on in tick 2, the
 /// parked Shadebringer lays its patch at its rear edge, where it stands, and lays it again every tick, its 10 s
-/// starting over, while its tank drains 10 a second, a 160th a tick; in the 160th tick, 10 s on, the tank is empty and
+/// starting over, while its tank drains 10 a second, a 320th of it a tick; in the 320th tick, 20 s on, the tank is empty and
 /// the toggle goes off by itself; its patch lasts 10 s more and is gone in the tick after, and the tank, empty, drains
 /// no more. A press to switch it on again is refused ([`Reject::TankEmpty`]), and, sent anyway, changes nothing.
 #[test]
@@ -63,7 +63,7 @@ fn a_parked_shadebringer_lays_where_it_stands_until_its_tank_is_empty_and_its_pa
     );
 }
 
-/// Switching on with a charge left, and off at any press: switched on in tick 2 and off in tick 159, the tank has 3
+/// Switching on with a charge left, and off at any press: switched on in tick 2 and off in tick 319, the tank has 3
 /// ticks of its charge left, with which the press switches it on again, where it stands: its patch there is laid again,
 /// not a second; 3 ticks on it is empty, and off. A press to switch it on goes to the units of a group with a charge
 /// left, refused for the group if none has ([`Reject::TankEmpty`]); one to switch it off goes to every unit with the
@@ -79,23 +79,23 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
     );
     let (sb, full, guard) = (id(1), id(2), id(3));
     t.at(2, P1, press(&[sb], sludge(true)));
-    t.at(159, P1, press(&[sb], sludge(false)));
-    run_until(&mut t, 159);
-    let left = CAPACITY - 157 * DRAIN;
+    t.at(319, P1, press(&[sb], sludge(false)));
+    run_until(&mut t, 319);
+    let left = CAPACITY - 317 * DRAIN;
     assert_eq!(
         (tank(&t, sb).on, tank(&t, sb).laid, CAPACITY - tank(&t, sb).used),
         (false, None, left)
     );
     assert_eq!(left, 3 * DRAIN, "3 ticks of charge");
     assert_eq!(gate(&t, P1, press(&[sb], sludge(true))), Ok(()), "any charge");
-    t.at(170, P1, press(&[sb], sludge(true)));
-    run_until(&mut t, 170);
+    t.at(330, P1, press(&[sb], sludge(true)));
+    run_until(&mut t, 330);
     assert!(tank(&t, sb).on, "on again");
     let [patch] = laid_by(&t, sb)[..] else {
         panic!("one patch: {:?}", laid_by(&t, sb));
     };
-    assert_eq!(patch.until, 170 + LIFE, "laid again where it stands");
-    run_until(&mut t, 172);
+    assert_eq!(patch.until, 330 + LIFE, "laid again where it stands");
+    run_until(&mut t, 332);
     assert_eq!((tank(&t, sb).on, tank(&t, sb).used), (false, CAPACITY), "empty, off");
     assert_eq!(laid_by(&t, sb).len(), 1);
 
@@ -106,11 +106,11 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
         "the charged one"
     );
     assert_eq!(gate(&t, P1, press(&[sb], sludge(false))), Ok(()), "off, empty or not");
-    t.at(173, P1, press(&[sb, full], sludge(true)));
-    run_until(&mut t, 173);
+    t.at(333, P1, press(&[sb, full], sludge(true)));
+    run_until(&mut t, 333);
     assert_eq!((tank(&t, sb).on, tank(&t, full).on), (false, true));
-    t.at(174, P1, press(&[sb, full], sludge(false)));
-    run_until(&mut t, 174);
+    t.at(334, P1, press(&[sb, full], sludge(false)));
+    run_until(&mut t, 334);
     assert_eq!(
         (tank(&t, full).on, tank(&t, full).used),
         (false, DRAIN),
