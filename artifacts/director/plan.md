@@ -3264,6 +3264,30 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - The approaches: head on, along the face from the west and from the east, and from behind.
     - TE's west-side case is the along-the-face failure.
   - **The golden:** `syndicate_transport` was re-blessed: its Transport goes in at tick 1110, not 1112, before it has fully turned to face the wall. No state was added, and no `sc_ai` row moved.
+- **GO (`4d7e3913`, 2026-11-29): a glider loops round to a target inside its turning circle.** Opus, about 100 tool calls of 45 + 25 + 18 + 14.
+  - The budget went on explaining three goldens, then on two rounds after the Director's decisions: one on `gdo_dragonflies`, one on the gate's Dragonfly tests.
+  - The Director restored `syndicate_air`'s golden.
+  - **The rule** (`Glider::fly` and `inside_flight`, `movement/glider.rs`): a glider flies straight on until its goal is outside the circle it flies turning its most, then turns in, when all three hold:
+    - the goal is inside that circle;
+    - it can't slow down for the goal: a strafing run at MaxSpeed, or a Move once at IdleSpeed;
+    - it outruns the goal: a point, or an object on the ground (a structure, a ground unit or a landed aircraft) whose last move was shorter than half the glider's speed (`Chased::velocity` and `Chased::airborne`, from the target's mover and domain; no new state).
+  - **A target in the air, or a faster one, gets the turn-in as before.** Without that, a Dragonfly chasing a Sparrow kept flying past it, whether the Sparrow flew alongside or circled (`gdo_dragonflies`, and three Dragonfly tests in `sim_gdo_colonists`).
+  - **Scope:**
+    - A Placeholder in the module docs: the Director's rule and threshold.
+    - It covers every glider: the Specter, the Sparrow, the Dragonfly and the Pilgrim, which all strafe.
+    - The landing approach (`approach::fly`) is unchanged.
+  - **The Move needed it too:** a Specter's turn at IdleSpeed (72 su) is wider than its 64 su arrival radius, so it circled a point at that turn's centre for ever.
+  - **Tests** (`movement/glider/tests.rs`):
+    - a strafing run reaches a goal inside its turn;
+    - a Move to a point inside its turn at IdleSpeed arrives;
+    - a target alongside at the glider's own speed, or one in the air however slow, gets a turn in, while a still one on the ground gets the straight run.
+  - **The walkthrough's test stays ignored:** `a_target_inside_its_turning_circle_is_bombed` (`tests/air_doors/specter.rs`), its doc now stating the rule as built.
+    - The loop carries the Specter about 460 su from the Guard, beyond its 384 su sight, so the Attack ends (`systems/controls/command_behaviors.md > AttackingObject`, rule 6).
+    - **Q0226** asks whether a glider should keep its target through its loop.
+  - **Goldens:**
+    - `cults_air` and `gdo_defense` were re-blessed. Each diverges just after the rule first fires on a Sparrow strafing a ground target inside its turn: t1202 → 1216 and t1232 → 1248.
+    - `cults_air` moves again at 1344–1376, where its target moves at about half the Sparrow's speed.
+    - `syndicate_air` and `gdo_dragonflies` are unchanged. No state was added, and no `sc_ai` row moved.
 
 ## In progress
 
@@ -3371,9 +3395,10 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
     - **SM** merged (`aada717f`) and **DS** merged (`e1c52d5a`): their Built entries.
     - **SU** (0510, the unarmed Specter's Attack Ground and its eject with no Vault): running.
     - **TE** (0511, a burrowed Transport's Enter where it can't surface): running.
-    - **GO** (Opus, budget 45 + 25 + 18 + 14, running; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
+    - **GO** (Opus, about 100 tool calls of 45 + 25 + 18 + 14, merged `4d7e3913`; `m6-briefs/go-glider-loops-round.md`), the walkthrough's bug: a glider whose target lies inside its turning circle keeps its max speed and loops round.
     - **SU** and **TE** merged (`8137db4a`, `35df5ba8`) after one stacked gate: their Built entries.
-    - **IA** (0515) merged (`ea93d11b`): its Built entry. **VE** merged (`c5ca3cc3`): its Built entry. **SD** (0514) running beside **GO**, whose gate failed three Dragonfly tests (an airborne target: the loop-round to be for goals on the ground only). Then **MQc3**, the guide's last nine sections (`m6-briefs/mqc3-playtest-guide-last-sections.md`).
+    - **IA** (0515) merged (`ea93d11b`): its Built entry. **VE** and **GO** merged (`c5ca3cc3`, `4d7e3913`): their Built entries. **SD** (0514) done (Opus, 37 tool calls of 40), in the Director's gate on GO. **MQc3** (Sonnet, budget 45) running: the guide's last nine sections and the latest changes (`m6-briefs/mqc3-playtest-guide-last-sections.md`). Then the guide's Specter line for 0514 (the Director's), and **MQb8**, the walkthrough's last shots.
+    - **Queued, small:** the citation `factions/syndicate/units/specter.md > Attack orders and ammo` names a bullet, not a heading: point it at `> Attack` (seven places, some split across lines). A test that checks the code's citations name a heading, as the guides' are checked, would catch these.
     - **VE** (Opus, 62 tool calls of 45 + 15, merged `c5ca3cc3`; `m6-briefs/ve-vehicle-enter-from-the-side.md`), from TE's finding: a surfaced Transport that reached a Tunnel's Side A sideways failed its Enter (`EnterFailed`; its turned box outside the entry path). To test every approach (head on, from the side, from behind) with a tracked, a wheeled and an infantry unit, and fix what fails. After the gate, in the next free slot.
     - **MQc2** (Sonnet, 44 tool calls of 60, merged `4202c1e0` as MQc's commit amended; brief `m6-briefs/mqc2-playtest-guide-checked.md`): the guide checked against the Built entries for the Rig, the aircraft, the Specter, the Transport, the Bunker and Tent, the Prospector, the Pilgrim, the Shadebringer and the Bastion; its citations resolve; the lists regenerated, and again by the Director after SU and TE (338 marks); the docs' test passes. Unchecked: the Prism, the Laser Battery, the Disciple, the Prayer-mobile, the Radar, the Defense System, the Drone Operator, the Supply Tower and the Vault. Its Specter section has Q0225's refusal, which 0514 changes. The guide's last pass comes after SD and IA.
     - **MQb**, the walkthrough (`qa/walkthrough/m6/`), split in two:
@@ -3386,7 +3411,7 @@ Approach: thin vertical slices the user can run and see, each verified by tests 
         - **done:** the Raptor's new scene `g12_raptor` (its missiles from about Range 6, the turret on the target while the hull drives, the kill); c2's 02-fire (the client draws a rider's tracer; the riders fire every 8 ticks, so the shot moved to 244); c3's camera (a middle-button drag north).
         - **left:** c4's Mirage (its Disciple dies early, Shroud drains its energy, and its input path is untested); s9, where a debug-spawned Specter ordered to Attack drops no bomb though the golden's does (a scene fault or a bug, to diagnose); g10's re-shoot; g4's blast and its line for V Cancel Purchase. **MQb7** next.
       - **MQb7** (Opus, 44 tool calls of 45, merged `d396b54b`; brief `m6-briefs/mqb7-walkthrough-last-items.md`):
-        - **s9: the first game bug of M6's QA.** A Specter whose target lies inside its turning circle at full speed (242 su) orbits it and never drops its bomb; the scene's D (Attack Ground) was right. Pinned by the ignored test `air_doors::specter::a_target_inside_its_turning_circle_is_bombed`; **GO** fixes it, after SU. The scene now comes in straight.
+        - **s9: the first game bug of M6's QA.** A Specter whose target lies inside its turning circle at full speed (242 su) orbits it and never drops its bomb; the scene's D (Attack Ground) was right. Pinned by the ignored test `air_doors::specter::a_target_inside_its_turning_circle_is_bombed`; **GO** fixes it, after SU. The scene now comes in straight. Fixed by **GO** (`4d7e3913`); the test stays ignored on Q0226, since the loop leaves the Specter's sight.
         - **c4:** the Disciple had been placed on the Peacekeepers; Mirage is F, cast at once; the scene now stops Shroud's drain first.
         - **left:** s9's and c4's shots, g4's blast and its panel line, g10's re-shoot, and the whole run: a last shooting pass, after GO.
     - **MQc** (Sonnet, 47 tool calls of 50): `docs/playtest/m6.md` in m5.md's form, with the README's link; merged with MQc2's checks.
