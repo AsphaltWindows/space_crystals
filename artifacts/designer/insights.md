@@ -30,7 +30,6 @@
 
 - Q0226: glider attack loop out of sight of its target. Non-blocking.
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
-- Q0220: looks: Specter bomb/descent, Transport burrowing, ammo display. Non-blocking.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
 - **NEXT SESSION: Colonists units (user, 2026-11-28).** Existing: Drone, Scout (Robo Portal, Relay Array; stats/stealth TBD), Lancer (Bio Portal, Exophysics Engine; salvo TBD), Sabre/Rifle Legionnaire + Weapon Conversion. Open per insights: Skylance salvo, Plasma Turret beam, Scout stealth/detection, psionic unit (Psionic Amplifier), Heavy Portal treaded vehicles (Structural Analyzer), Star Portal air units (Navigation Spire for large aircraft), research contents. New units: compose from systems/mechanics/ (new mechanic → doc first).
