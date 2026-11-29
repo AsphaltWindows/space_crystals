@@ -151,7 +151,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/scout.md` | Flying scout (Robo Portal) |
-| `factions/colonists/units/lancer.md` | Bio Portal infantry |
+| `factions/colonists/units/lancer.md` | Bio Portal light all-rounder infantry: 3-missile homing salvo (multi-hit), ground and air |
 | `factions/colonists/units/sabre_legionnaire.md` | Melee form of the Legionnaire |
 | `factions/colonists/units/rifle_legionnaire.md` | Ranged form of the Legionnaire |
 | `factions/colonists/units/weapon_conversion.md` | Sabre ↔ Rifle Legionnaire conversion rules |

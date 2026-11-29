@@ -2494,3 +2494,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Multi-hit attacks defined (0521). Colonists units started: Lancer next.
 - Attack upgrades and armor apply per damage instance (0522).
 - Q0227 label Cancel; Lancer attack basics (0523).
+- Lancer complete (0524).
