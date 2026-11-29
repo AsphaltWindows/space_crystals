@@ -240,8 +240,14 @@ impl Sim {
     }
 }
 
-/// `o`'s shape if it is a unit of `domain`'s layer (`docs/movement.md > 6.1`): its Silhouette, as it lies.
+/// `o`'s shape if it is a unit of `domain`'s layer (`docs/movement.md > 6.1`): its Silhouette, as it lies. An
+/// underground unit surfacing with its spot reserved (`crate::underground::reserved_as`) is in the ground layer
+/// already, as the type it surfaces into (`systems/units.md > UnitCollision > Underground Collision`), so that
+/// nothing is spawned onto its spot until it is up.
 fn in_layer(o: &Object, domain: Domain) -> Option<Shape> {
+    if let Some(up) = crate::underground::reserved_as(o) {
+        return (domain == Domain::Ground).then(|| Shape::silhouette(up, o.pos, o.facing));
+    }
     let def = o.def();
     let unit = def.unit.as_ref()?;
     (unit.domain() == domain && def.silhouette().is_some()).then(|| Shape::of(o))
