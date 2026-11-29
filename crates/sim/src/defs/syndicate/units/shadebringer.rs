@@ -7,8 +7,7 @@ use crate::player::Faction;
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
 /// and its two toggles, Sludge and Cover. It drives by its FixedTurnRadiusMovement as any wheeled unit does; the
 /// Vehicle Assembly trains it behind a Vault (`SHADEBRINGER_RECIPE`), and it carries its tank ([`TANK`],
-/// `crate::patches`: `> Charges and recharging`) with its Sludge's toggle (`> Sludge (toggle)`); its Cover's is still
-/// to come (`> Cover (toggle)`). Its numbers, and its fields' ([`SLUDGE`], [`SMOKE`]), are the design's "Placeholder
+/// `crate::patches`: `> Charges and recharging`) with its two toggles (`> Sludge (toggle)`, `> Cover (toggle)`). Its numbers, and its fields' ([`SLUDGE`], [`SMOKE`]), are the design's "Placeholder
 /// stats".
 pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     kind: ObjectKind::Shadebringer,
@@ -52,10 +51,16 @@ pub(crate) const TANK: TankDef = TankDef {
     starts_full: true,
     refill: 10.0,
     min: 0.0,
-    toggles: &[ToggleDef {
-        lays: PatchKind::Sludge,
-        drain: 10.0,
-    }],
+    toggles: &[
+        ToggleDef {
+            lays: PatchKind::Sludge,
+            drain: 10.0,
+        },
+        ToggleDef {
+            lays: PatchKind::Smoke,
+            drain: 10.0,
+        },
+    ],
 };
 
 /// The sludge's field (`Ruleset::fields`, `crate::patches`; `> Placeholder stats`): half the trail's width, and its
@@ -77,15 +82,17 @@ pub(crate) const SLUDGE: FieldDef = FieldDef {
             UnitBase::Mech,
         ],
     }),
+    blocks_sight: false,
 };
 
-/// The smoke's field (`Ruleset::fields`; `> Cover (toggle)`, `> Placeholder stats`): half the wall's width. Its
-/// effect on sight is still to come.
+/// The smoke's field (`Ruleset::fields`; `> Cover (toggle)`, `> Placeholder stats`): half the wall's width, and
+/// it blocks sight (`crate::vision`).
 pub(crate) const SMOKE: FieldDef = FieldDef {
     radius: 32.0,
     life: 12.0,
     linger: None,
     slow: None,
+    blocks_sight: true,
 };
 
 #[cfg(test)]
@@ -148,12 +155,14 @@ mod tests {
             .filter(|base| !hover_or_air.contains(base))
             .collect();
         assert_eq!(slowed, ground, "infantry, non-hover vehicles, Mechs and Drill Units");
-        assert_eq!(tank.toggles.len(), 1, "Sludge's alone");
-        assert_eq!(unit.toggle(PatchKind::Smoke), None);
+        assert!(!field.blocks_sight);
+        assert_eq!(tank.toggles.len(), 2, "Sludge's and Cover's");
+        let cover = unit.toggle(PatchKind::Smoke).expect("its Cover's toggle");
+        assert_eq!(cover.drain, 10.0);
         let smoke = PatchKind::Smoke.def();
         assert_eq!(
-            (smoke.radius, smoke.life, smoke.linger, smoke.slow),
-            (32.0, 12.0, None, None)
+            (smoke.radius, smoke.life, smoke.linger, smoke.slow, smoke.blocks_sight),
+            (32.0, 12.0, None, None, true)
         );
     }
 }

@@ -70,7 +70,7 @@ fn an_exempt_eye_sees_its_sight_range_over_any_ground() {
     let levels: Vec<u8> = (0..30 * 3).map(|i| ((i % 30) / 10) as u8).collect();
     let row = |eye: &Eye| {
         let mut tiles = Vec::new();
-        stamp(eye, 30, 3, &levels, &mut tiles);
+        stamp(eye, 30, 3, &levels, &smoke::Smoke::new(30, 3), &mut tiles);
         let row: Vec<u32> = tiles.into_iter().filter(|i| i / 30 == 1).map(|i| i % 30).collect();
         (row[0], row[row.len() - 1])
     };
@@ -79,6 +79,7 @@ fn an_exempt_eye_sees_its_sight_range_over_any_ground() {
         at: centre(15, 1),
         sight: 5.0,
         elevation: Elevation::Exempt,
+        smoke: 0,
     };
     assert_eq!(row(&eye), (10, 20));
     eye.elevation = Elevation::Level(1);
@@ -286,7 +287,7 @@ fn explored_rows_round_trip() {
             ends: 26
         }]
     );
-    let loaded = load(&map, &[P1, P2], saved.clone(), 2, [&scout, &foe]).unwrap();
+    let loaded = load(&map, &[P1, P2], saved.clone(), 2, [&scout, &foe], &Patches::default()).unwrap();
     assert_eq!(loaded, vision);
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Visible);
     assert!(loaded.sees(P1, &foe), "revealed");
@@ -294,7 +295,7 @@ fn explored_rows_round_trip() {
     // Once the delay is over, in a save of tick 10.
     vision.update(&map, [&scout, &foe], 10);
     let later = vision.saved();
-    let loaded = load(&map, &[P1, P2], later.clone(), 10, [&scout, &foe]).unwrap();
+    let loaded = load(&map, &[P1, P2], later.clone(), 10, [&scout, &foe], &Patches::default()).unwrap();
     assert_eq!(loaded, vision);
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Explored);
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
@@ -303,18 +304,20 @@ fn explored_rows_round_trip() {
     // Tiles Visible now are Explored, even if the save forgot them.
     let mut forgetful = later.clone();
     forgetful[0].explored = vec![save::UNEXPLORED_SYMBOL.to_string().repeat(30); 20];
-    let loaded = load(&map, &[P1, P2], forgetful, 10, [&scout, &foe]).unwrap();
+    let loaded = load(&map, &[P1, P2], forgetful, 10, [&scout, &foe], &Patches::default()).unwrap();
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
     loaded.check(&map, [&scout, &foe], 10).unwrap();
     // A tile a source sees no longer lingers.
     let mut seen = later.clone();
     let tile = TilePos::new(20, 12);
     seen[0].lingering = vec![save::SavedLinger { tile, ends: 12 }];
-    let loaded = load(&map, &[P1, P2], seen, 10, [&scout, &foe]).unwrap();
+    let loaded = load(&map, &[P1, P2], seen, 10, [&scout, &foe], &Patches::default()).unwrap();
     assert!(!loaded.player(P1).unwrap().lingers(tile));
     loaded.check(&map, [&scout, &foe], 10).unwrap();
 
-    let fails = |saved: Vec<SavedVision>, tick| load(&map, &[P1, P2], saved, tick, [&scout, &foe]).unwrap_err();
+    let fails = |saved: Vec<SavedVision>, tick| {
+        load(&map, &[P1, P2], saved, tick, [&scout, &foe], &Patches::default()).unwrap_err()
+    };
     assert!(
         fails(saved.clone(), 10).contains("lingers until tick 10"),
         "a delay over"
@@ -339,19 +342,19 @@ fn explored_rows_round_trip() {
     again[0].revealed.push(reveal);
     assert!(fails(again, 10).contains("out of order, or twice"));
     assert!(
-        load(&map, &[P2, P1], later.clone(), 10, [&scout, &foe]).is_err(),
+        load(&map, &[P2, P1], later.clone(), 10, [&scout, &foe], &Patches::default()).is_err(),
         "players out of order"
     );
     assert!(
-        load(&map, &[P1], later.clone(), 10, [&scout, &foe]).is_err(),
+        load(&map, &[P1], later.clone(), 10, [&scout, &foe], &Patches::default()).is_err(),
         "a player too many"
     );
     let mut short = later.clone();
     short[1].explored.pop();
-    assert!(load(&map, &[P1, P2], short, 10, [&scout, &foe]).is_err());
+    assert!(load(&map, &[P1, P2], short, 10, [&scout, &foe], &Patches::default()).is_err());
     let mut odd = later;
     odd[1].explored[0].replace_range(0..1, "?");
-    assert!(load(&map, &[P1, P2], odd, 10, [&scout, &foe]).is_err());
+    assert!(load(&map, &[P1, P2], odd, 10, [&scout, &foe], &Patches::default()).is_err());
 }
 
 /// An attacker that shoots one of the player's objects from outside its vision is revealed to the player, it alone and

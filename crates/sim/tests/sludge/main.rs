@@ -2,6 +2,7 @@
 //! `factions/syndicate/structures/vault.md`), through the gate, one test binary:
 //! - `building`: a Tier 1 Tunnel builds the Vault behind a Hideout, which serves no one before it is finished, and the
 //!   Vehicle Assembly trains the Shadebringer behind a Vault, on its W;
+//! - `cover`: F lays smoke from the same tank by the same rules, both toggles draining it twice as fast;
 //! - `toggle`: R switches the Sludge on with any charge left, drains its tank 10 a second, parked or not, and switches
 //!   it off once the tank is empty; refused with none; the unit's orders kept;
 //! - `trail`: the patches behind it, 48 su wide, each lasting 10 s, at its front while it backs up;
@@ -16,6 +17,7 @@
 //! Every test runs under the invariants of `TestSim`, the tank invariant N1 and the buff invariant F1 among them.
 
 mod building;
+mod cover;
 mod saves;
 mod slow;
 mod toggle;

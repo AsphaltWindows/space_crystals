@@ -19,8 +19,17 @@
 //!   SightRange, the boundary included, with the ElevationModifier between the object and the ground at the tile's
 //!   centre (`core/vision.md > ElevationModifier`): one grid unit more towards lower tiles, one less towards higher
 //!   ones; air units take none. No terrain blocks sight: there is no line of sight.
+//! - **Smoke** ([`smoke`], `factions/syndicate/units/shadebringer.md > Cover (toggle)`): the ground fields that block
+//!   sight (`FieldDef::blocks_sight`) block it into them and past them, for every eye but a satellite's
+//!   (`UnitDef::satellite`; `factions/syndicate/units/prism.md > Sight`). An eye whose centre is in smoke sees
+//!   nothing; any other sees no tile whose sight point is in smoke or whose segment to the eye meets smoke
+//!   ([`sight::stamp`]). An object is seen by its tiles as ever, so one past a wall is unseen, and one at the smoke's
+//!   edge is seen by a clear tile it stands on (Placeholder (Q0212 point 2)). A reveal isn't sight
+//!   ([`reveal`]), so smoke doesn't block it; a Scan has no viewpoint, so smoke blocks it only for the tiles inside it
+//!   ([`scans`]).
 //! - **Update** (incremental stamps): each source keeps the tiles it stamped and its [`Eye`], everything the stamp
-//!   depends on (owner, centre, SightRange, elevation). Phase 5f walks the objects in id order along with the
+//!   depends on (owner, centre, SightRange, elevation, and the revision of the smoke its sight could meet,
+//!   [`smoke::Smoke::revision`]). Phase 5f walks the objects in id order along with the
 //!   sources. A source whose eye is unchanged costs nothing; one that moved stamps its disc again, and only the
 //!   tiles that differ change their counts; a source that is gone takes its tiles away. Then the tiles whose fog
 //!   delay ends turn Explored, and the reveals that end are over, each from a queue or a list of its own, never a
@@ -54,6 +63,7 @@ pub mod reveal;
 mod save;
 pub mod scans;
 mod sight;
+mod smoke;
 #[cfg(test)]
 mod tests;
 
@@ -67,6 +77,7 @@ use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
 use crate::object::Object;
+use crate::patches::Patches;
 use crate::units::{Tick, TilePos};
 
 pub use hidden::{Hiding, hidden_from};
@@ -78,6 +89,7 @@ pub(crate) use save::{SavedVision, load};
 pub use scans::Scan;
 pub use sight::TILE_SIGHT_POINT;
 use sight::stamp;
+use smoke::Smoke;
 
 /// `core/vision.md > VisibilityState`: a tile as one player sees it. Ordered from the least to the most seen, so the
 /// best state of a few tiles is their `max`.
@@ -106,6 +118,9 @@ struct Eye {
     sight: f32,
     /// Its side of the ElevationModifier: its elevation level, or exempt (air units).
     elevation: Elevation,
+    /// The revision of the smoke its sight could meet ([`smoke::Smoke::revision`]): 0 for one with none ever near it,
+    /// and for a satellite's, which sees through smoke; either way smoke blocks nothing of its sight.
+    smoke: u32,
 }
 
 /// A sight source: an object that gives its owner vision, and the tiles it stamped.
@@ -134,6 +149,8 @@ pub struct Vision {
     /// The tile-based objects and the tiles they cover, which the memory looks up ([`memory`]). Derived from the
     /// objects.
     footprints: Footprints,
+    /// The fields that block sight ([`smoke`]), as phase 5f last took them. Derived from the patches.
+    smoke: Smoke,
 }
 
 impl Vision {
@@ -157,6 +174,7 @@ impl Vision {
             sources: Vec::new(),
             scratch: Vec::new(),
             footprints: Footprints::new(width, height),
+            smoke: Smoke::new(width, height),
         }
     }
 
@@ -204,12 +222,25 @@ impl Vision {
         if sight <= 0.0 {
             return None;
         }
+        let at = o.map_pos(map);
+        let satellite = o.def().unit.as_ref().is_some_and(|unit| unit.satellite);
         Some(Eye {
             player: self.players.iter().position(|p| p.id == owner)?,
-            at: o.map_pos(map),
+            at,
             sight,
             elevation: Elevation::of_object(map, o),
+            smoke: if satellite {
+                0
+            } else {
+                self.smoke.revision(at, sight::reach(sight))
+            },
         })
+    }
+
+    /// Phase 5f of a tick, before [`Vision::update`]: the fields that block sight among `patches` (`Sim::patches`)
+    /// are those the update sees ([`smoke`]). The sim calls it on its own vision; it is public so that tests can.
+    pub fn see_smoke(&mut self, patches: &Patches) {
+        self.smoke.catch_up(patches);
     }
 
     /// Phase 5f of `tick`: catches up with `objects`, every object of the sim in ascending id order. New sources
@@ -310,7 +341,7 @@ impl Vision {
     }
 
     fn stamp_into(&self, eye: &Eye, out: &mut Vec<u32>) {
-        stamp(eye, self.width, self.height, &self.tile_levels, out);
+        stamp(eye, self.width, self.height, &self.tile_levels, &self.smoke, out);
     }
 
     /// A source is gone, or no longer gives vision, in phase 5f of `tick`: its tiles lose it.
@@ -382,7 +413,7 @@ impl fmt::Debug for Vision {
 
 impl StateHash for Vision {
     /// The history only: each player's ([`PlayerVision`]'s hash). The sight sources and the counts follow from the
-    /// objects, which are hashed, and the rest from the map.
+    /// objects, which are hashed, the smoke from the patches, which are too, and the rest from the map.
     fn hash(&self, h: &mut StateHasher) {
         let Vision {
             width: _,
@@ -392,6 +423,7 @@ impl StateHash for Vision {
             sources: _,
             scratch: _,
             footprints: _,
+            smoke: _,
         } = self;
         h.len(players.len());
         for p in players {

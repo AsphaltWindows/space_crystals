@@ -473,7 +473,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | E | Hold | Hold Position | Shift queues |
 | R | Sludge | Sludge On |  |
 | S | Patrol | Patrol | click a target; Shift queues |
-| F | Cover | Cover | greyed: "Not available yet" |
+| F | Cover | Cover On |  |
 | X | Stop | Stop | Shift queues |
 
 #### Laser Battery (LB)

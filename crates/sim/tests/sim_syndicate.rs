@@ -17,6 +17,8 @@ mod prism;
 mod relay;
 #[path = "sludge/main.rs"]
 mod sludge;
+#[path = "smoke/main.rs"]
+mod smoke;
 mod syndicate;
 mod syndicate_kinds;
 mod syndicate_line;

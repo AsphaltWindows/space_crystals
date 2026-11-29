@@ -67,8 +67,7 @@ fn a_parked_shadebringer_lays_where_it_stands_until_its_tank_is_empty_and_its_pa
 /// ticks of its charge left, with which the press switches it on again, where it stands: its patch there is laid again,
 /// not a second; 3 ticks on it is empty, and off. A press to switch it on goes to the units of a group with a charge
 /// left, refused for the group if none has ([`Reject::TankEmpty`]); one to switch it off goes to every unit with the
-/// tank, empty or not. Neither goes to a unit without the tank ([`Reject::LacksAbility`]: a Guard), and nor does the
-/// Cover's (F), which no unit has yet.
+/// tank, empty or not. Neither goes to a unit without the tank ([`Reject::LacksAbility`]: a Guard).
 #[test]
 fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
     let mut t = started(
@@ -121,14 +120,6 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
             gate(&t, P1, press(&[guard], ability)),
             Err(Reject::LacksAbility),
             "{ability:?}"
-        );
-    }
-    for on in [true, false] {
-        let cover = Ability::Cover { on };
-        assert_eq!(
-            gate(&t, P1, press(&[full], cover)),
-            Err(Reject::LacksAbility),
-            "slice M6-SC's"
         );
     }
 }

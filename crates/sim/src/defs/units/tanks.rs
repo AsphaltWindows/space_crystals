@@ -16,7 +16,7 @@ pub enum PatchKind {
     /// ([`SlowDef`]).
     Sludge,
     /// `factions/syndicate/units/shadebringer.md > Cover (toggle)`: a stack or wall of smoke in its wake, which blocks
-    /// sight; not built yet.
+    /// sight (`FieldDef::blocks_sight`).
     Smoke,
 }
 
@@ -71,6 +71,9 @@ pub struct FieldDef {
     /// What it does to a unit whose centre is in it, if it slows it: sludge's ([`SlowDef`]). `None` for a field that
     /// slows no one.
     pub slow: Option<SlowDef>,
+    /// Whether it blocks sight into it and past it, for every eye but a satellite's (`UnitDef::satellite`,
+    /// `crate::vision`): smoke's (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
+    pub blocks_sight: bool,
 }
 
 /// A field's slow (`FieldDef::slow`, `crate::patches`): `factions/syndicate/units/shadebringer.md > Sludge (toggle)`

@@ -1,9 +1,10 @@
 //! What one sight source sees (`core/vision.md`): a disc of tiles, as far as its SightRange ([`range`]), each by the
-//! one test of what an eye sees ([`sees_tile`]).
+//! one test of what an eye sees ([`sees_tile`]), less what smoke hides from it ([`stamp`], `super::smoke`).
 
 use glam::Vec2;
 
 use super::Eye;
+use super::smoke::{Disc, Smoke};
 use crate::elevation::{Elevation, sight_range_by};
 use crate::network::services;
 use crate::object::Object;
@@ -30,15 +31,31 @@ pub(super) fn range(o: &Object) -> f32 {
     sight + services::sight_bonus(o)
 }
 
+/// How far from its centre an eye whose SightRange is `sight` grid units could see a tile's sight point, space
+/// units: one ElevationModifier beyond it, and a margin.
+pub(super) fn reach(sight: f32) -> f32 {
+    gu(sight + rules().tuning.vision.elevation_modifier) + SCAN_MARGIN
+}
+
 /// The tiles `eye` sees, as row-major indexes in ascending order, into `out` (cleared first). A tile is seen when
 /// its sight point ([`TILE_SIGHT_POINT`]) lies within the disc around the eye whose radius is the eye's SightRange
 /// with the ElevationModifier between the eye and the ground there (`tile_levels`: the elevation level at each
-/// tile's sight point, `width` × `height`, row-major), the boundary included.
-pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], out: &mut Vec<u32>) {
+/// tile's sight point, `width` × `height`, row-major), the boundary included; and, for an eye with smoke near it
+/// (`Eye::smoke`), when no disc of `smoke` meets the segment from the eye's centre to that point. An eye whose centre
+/// is in smoke sees nothing (`super`'s docs).
+pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], smoke: &Smoke, out: &mut Vec<u32>) {
     let modifier = rules().tuning.vision.elevation_modifier;
     out.clear();
     // No tile is seen from further than one modifier beyond the SightRange.
-    let reach = gu(eye.sight + modifier) + SCAN_MARGIN;
+    let reach = reach(eye.sight);
+    let mut discs: Vec<Disc> = Vec::new();
+    if eye.smoke != 0 {
+        smoke.near(eye.at, reach, &mut discs);
+        // Placeholder (Q0212 point 1): every eye in smoke is blind, a Shadebringer in its own smoke too.
+        if discs.iter().any(|disc| disc.covers(eye.at)) {
+            return;
+        }
+    }
     let rows = scan_span(eye.at.y, reach, TILE_SIGHT_POINT.y, height);
     let columns = scan_span(eye.at.x, reach, TILE_SIGHT_POINT.x, width);
     for y in rows {
@@ -51,11 +68,24 @@ pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], out:
                 eye.elevation,
                 (x, y),
                 tile_levels[i as usize],
-            ) {
+            ) && (discs.is_empty() || !blocked(&discs, eye.at, sight_point(x, y)))
+            {
                 out.push(i);
             }
         }
     }
+}
+
+/// The sight point of tile `(x, y)` ([`TILE_SIGHT_POINT`]), space units.
+#[inline]
+pub(super) fn sight_point(x: u32, y: u32) -> Vec2 {
+    Vec2::new(x as f32, y as f32) * SU_PER_GU + TILE_SIGHT_POINT
+}
+
+/// Whether one of `discs` meets the segment from `from` to `to`.
+#[inline]
+fn blocked(discs: &[Disc], from: Vec2, to: Vec2) -> bool {
+    discs.iter().any(|disc| disc.meets(from, to))
 }
 
 /// Whether an eye at `at` whose SightRange is `sight` grid units, on `elevation`, sees tile `(x, y)`, whose ground

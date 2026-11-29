@@ -1,7 +1,7 @@
 //! The panel entries that aren't in the game yet ([`Planned`]): each holds its slot, unavailable, and says why when it
 //! is pressed. They are the Colonists' buildings and units whose numbers are TBD, and the buildings and units of the
 //! other factions that aren't built yet: menu entries, units to train, the Twister's mine commands, the Transport's
-//! Burrow and Surface, the Shadebringer's Cover. The Deployment Center's build menus hold the slots of the buildings it
+//! Burrow and Surface. The Deployment Center's build menus hold the slots of the buildings it
 //! doesn't construct yet (`factions/gdo/structures/deployment_center.md > Two build menus`). An entry is replaced by
 //! the real command when its feature goes in.
 
@@ -46,9 +46,6 @@ pub enum Planned {
     /// (`crate::kinds::gdo::twister`).
     LayMine,
     BuyMine,
-    /// The Shadebringer's F, its Cover (`factions/syndicate/units/shadebringer.md > Placeholder stats`), which gives
-    /// the Shadebringer its smoke tank (`super::syndicate::shadebringer`).
-    Cover,
     /// The Subterranean Transport's R (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`):
     /// Burrow on its surfaced type, Surface on its burrowed one (`super::syndicate::transport`).
     Burrow,
@@ -57,7 +54,7 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 23] = [
+    pub const ALL: [Planned; 22] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -78,7 +75,6 @@ impl Planned {
         Planned::Prospector,
         Planned::LayMine,
         Planned::BuyMine,
-        Planned::Cover,
         Planned::Burrow,
         Planned::Surface,
     ];
@@ -106,7 +102,6 @@ impl Planned {
             Planned::Prospector => "Prospector",
             Planned::LayMine => "Lay Mine",
             Planned::BuyMine => "Buy Mine",
-            Planned::Cover => "Cover",
             Planned::Burrow => "Burrow",
             Planned::Surface => "Surface",
         }
@@ -116,8 +111,7 @@ impl Planned {
     /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
     /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's `Upgr.`; an
     /// entry's type takes its label with it into the game (`crate::kinds`). The Twister's mine commands are named by
-    /// their first words, `Lay` and `Buy`, as the Drone Operator's Launch Drone is `Launch`. The Shadebringer's Cover
-    /// is `Cover`, as its Sludge is `Sludge` (`PanelCommand::Toggle`). The Transport's R is `Burrow` (6 letters, as
+    /// their first words, `Lay` and `Buy`, as the Drone Operator's Launch Drone is `Launch`. The Transport's R is `Burrow` (6 letters, as
     /// `Shroud`) and a shortening of Surface, `Surf.`, as Undeploy's is `Undep.`.
     pub fn label(self) -> &'static str {
         match self {
@@ -141,7 +135,6 @@ impl Planned {
             Planned::Prospector => "PR",
             Planned::LayMine => "Lay",
             Planned::BuyMine => "Buy",
-            Planned::Cover => "Cover",
             Planned::Burrow => "Burrow",
             Planned::Surface => "Surf.",
         }
@@ -165,12 +158,11 @@ impl Planned {
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
     /// buildings are constructed (`PanelCommand::Construct`). The Field Engineer's as the design names its abilities
     /// (`factions/gdo/units/field_engineer.md > Abilities`). The Twister's mines' commands by their names, as the
-    /// design names them; the Shadebringer's Cover by its name, as its Sludge's toggle is; and the Subterranean
-    /// Transport's R alike.
+    /// design names them; and the Subterranean Transport's R alike.
     pub fn command_name(self) -> String {
         if matches!(
             self,
-            Planned::LayMine | Planned::BuyMine | Planned::Cover | Planned::Burrow | Planned::Surface
+            Planned::LayMine | Planned::BuyMine | Planned::Burrow | Planned::Surface
         ) {
             self.name().to_string()
         } else if self == Planned::FirstAidTent {

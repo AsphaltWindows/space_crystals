@@ -91,7 +91,7 @@ fn the_shadebringer_is_the_one_type_with_a_tank() {
         (None, None)
     );
     assert!(toggle_def(ObjectKind::Shadebringer, PatchKind::Sludge).is_some());
-    assert_eq!(toggle_def(ObjectKind::Shadebringer, PatchKind::Smoke), None);
+    assert!(toggle_def(ObjectKind::Shadebringer, PatchKind::Smoke).is_some());
     let full = Tank::default();
     let def = tank_def(ObjectKind::Shadebringer).expect("its tank");
     assert!(!full.any_on() && !full.any_used());

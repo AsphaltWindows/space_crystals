@@ -166,8 +166,8 @@ mod tests {
     }
 
     /// The negative test: a state edited so that a Shadebringer's toggle is on with an empty tank, or with its trail's
-    /// newest patch not on the ground, off with a trail, its tank used past what it holds, a smoke toggle on that its
-    /// type hasn't, a Guard with a tank, or a patch of smoke, which no type lays yet, breaks N1, which a toggle on and
+    /// newest patch not on the ground, off with a trail, its tank used past what it holds, a Guard with a
+    /// tank, breaks N1, which a toggle on and
     /// its patch keep, and a toggle off and the patch it left. (A state with a patch whose time is over doesn't load.)
     #[test]
     fn a_toggle_on_with_nothing_left_or_no_patch_a_stray_tank_or_smoke_breaks_l1() {
@@ -192,10 +192,6 @@ mod tests {
             check_with(1, json!({ "used": 13_107_201 }), json!([])),
             "used more than its tank holds",
         );
-        let smoke_on = json!({ "smoke": { "on": true, "laid": [72.0, 100.0] } });
-        broken(check_with(1, smoke_on, json!([])), "Smoke toggle on");
         broken(check_with(2, json!({}), json!([])), "has a tank, its type none");
-        let smoke = json!([{ "kind": "Smoke", "by": 1, "centre": [72.0, 100.0], "radius": 32.0, "until": 160 }]);
-        broken(check_with(1, json!({}), smoke), "which no type lays");
     }
 }

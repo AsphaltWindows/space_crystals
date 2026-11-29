@@ -37,6 +37,8 @@ impl Vision {
             fresh.restore(have.lingering(), have.revealed());
             fresh.scans.restore(have.scans().copied());
         }
+        // The smoke as this tick's phase 5f took it, with its revisions, so that the eyes compare.
+        fresh.smoke = self.smoke.clone();
         fresh.update(map, objects.values().copied(), tick);
         fresh.remember(tick, |id| objects.get(&id).copied());
         for have in &self.players {

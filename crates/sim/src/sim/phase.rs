@@ -362,6 +362,7 @@ impl Sim {
         // 5f: sees the tick's final positions, this tick's new objects included; the fog delays and reveals that end
         // in this tick end (`vision::linger`, `vision::reveal`).
         observe(Phase::Vision);
+        self.vision.see_smoke(&self.patches);
         self.vision.update(&self.map, self.objects.values(), self.tick);
         self.update_supply_stations(first_new);
         // Last: the records of what each player sees keep the tick's final state, the deliveries included.

@@ -267,8 +267,7 @@ pub enum PanelCommand {
     /// otherwise (`super::Conditions::key`), as the Riot Shield's R shows the way a press turns the shield: a press
     /// means the same to every unit it goes to (`sc_sim::Ability::Sludge`'s rule). An ability, which keeps the orders
     /// and which Shift doesn't queue. Greyed while the gate would refuse it: switched on, while none of its recipients
-    /// has any charge left (`sc_sim::Reject::TankEmpty`). Its F, Cover, holds its slot as `Planned::Cover`, which gives
-    /// the Shadebringer its smoke tank, and so this command with `lays` smoke in F
+    /// has any charge left (`sc_sim::Reject::TankEmpty`). Its F, Cover, is this command with `lays` smoke
     /// (`super::templates::syndicate::shadebringer`).
     Toggle {
         lays: PatchKind,

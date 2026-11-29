@@ -203,7 +203,7 @@ impl TryFrom<SimState> for Sim {
         if let Some(winner) = outcome.iter().flat_map(|o| &o.winners).find(|w| !ids.contains(w)) {
             return Err(format!("winner {} is not in the game", winner.0));
         }
-        let vision = vision::load(&map, &ids, saved, tick, objects.values())?;
+        let vision = vision::load(&map, &ids, saved, tick, objects.values(), &patches)?;
         // Between ticks the true grids match the objects and each player's what it knows (`paths`), so rebuilding
         // them gives the running game's.
         path_knowledge.check(&ids, &map)?;

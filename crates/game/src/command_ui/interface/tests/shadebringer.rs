@@ -8,13 +8,18 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Command, Faction, PlayerId, SpawnAt};
 
 use super::*;
-use crate::command_ui::feedback::{NOT_YET_TEXT, TANK_EMPTY_TEXT, unavailable_text};
+use crate::command_ui::feedback::{TANK_EMPTY_TEXT, unavailable_text};
 
 const SHADEBRINGER: ObjectKind = ObjectKind::Shadebringer;
 const P1: PlayerId = PlayerId(1);
 /// R, switching the Sludge on, and off.
 const ON: PanelCommand = PanelCommand::Toggle {
     lays: PatchKind::Sludge,
+    on: true,
+};
+/// F, switching the Cover on.
+const COVER: PanelCommand = PanelCommand::Toggle {
+    lays: PatchKind::Smoke,
     on: true,
 };
 const OFF: PanelCommand = PanelCommand::Toggle {
@@ -46,14 +51,14 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// The Shadebringer's DefaultState is the BasicCombatUnit's without its attack commands (no A while no selected unit
-/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with R its Sludge's toggle, `Sludge`, and F
-/// Cover's slot, greyed, `Not available yet`. R switches the Sludge on at once, an ability that keeps the orders and
+/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with R its Sludge's toggle, `Sludge`, and F its
+/// Cover's, `Cover`, by the same rule. R switches the Sludge on at once, an ability that keeps the orders and
 /// that Shift changes nothing for, to every Shadebringer of the ActiveGroup, the Shadebringer being Groupable; beside a
 /// Guard, the Guard's A shows on the Shadebringers' panel too, and R is theirs alone, the Guard's panel showing none.
 #[test]
-fn the_shadebringers_r_switches_its_sludge_on_and_f_holds_its_covers_slot() {
-    use ButtonLook::{Common, Group, Unavailable};
-    use PanelCommand::{Attack, HoldPosition, Move, Patrol, Planned as P, Reverse, Stop};
+fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
+    use ButtonLook::{Common, Group};
+    use PanelCommand::{Attack, HoldPosition, Move, Patrol, Reverse, Stop};
     let t = field();
     let one = Selection::new([(id(1), SHADEBRINGER)]);
     let start = panel_of(&t, &one);
@@ -67,17 +72,20 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_holds_its_covers_slot() {
             (slot(0, 2), c(HoldPosition), Common),
             (r, c(ON), Common),
             (slot(1, 1), c(Patrol), Common),
-            (f, c(P(Planned::Cover)), Unavailable),
+            (f, c(COVER), Common),
             (slot(2, 1), c(Stop), Common),
         ]
     );
     assert_eq!([r, f].map(|at| start.get(at).unwrap().label()), ["Sludge", "Cover"]);
     assert_eq!(
         [r, f].map(|at| start.name(at)),
-        [Some("Sludge On".into()), Some("Cover".into())]
+        [Some("Sludge On".into()), Some("Cover On".into())]
     );
-    assert_eq!(why(&start, f), Some(NOT_YET_TEXT));
-    assert_eq!(press(&start, f), SlotPress::Nothing);
+    assert_eq!(why(&start, f), None);
+    assert_eq!(
+        press(&start, f),
+        SlotPress::UseAbility(COVER, Ability::Cover { on: true })
+    );
     assert_eq!(
         press(&start, r),
         SlotPress::UseAbility(ON, Ability::Sludge { on: true })

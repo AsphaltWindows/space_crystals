@@ -7,8 +7,7 @@
 //!   its recipients has it on (`crate::command_ui::interface::Conditions::key`), at once, to every Shadebringer of the
 //!   ActiveGroup, or of the selection while it is all Shadebringers (the Shadebringer is Groupable), each keeping its
 //!   orders. Switching on is greyed while none of them has any charge left (`sc_sim::Reject::TankEmpty`).
-//! - **F, Cover**: greyed, `Not available yet` ([`Planned::Cover`]), until it gives the Shadebringer its smoke tank,
-//!   and so its toggle in F.
+//! - **F, Cover** (`> Cover (toggle)`): its smoke's toggle, as R is its Sludge's, by the same rule.
 //!
 //! Each tank's charge shows as a bar under the unit's health (`crate::combat_effects`), and its trail on the ground
 //! (`crate::patches_view`). Its right-click is the sim's one rule, as every unit's
@@ -16,7 +15,7 @@
 
 use sc_sim::defs::PatchKind;
 
-use super::super::{InterfaceTemplate, PanelTemplate, Planned};
+use super::super::{InterfaceTemplate, PanelTemplate};
 
 /// R: the Sludge's toggle.
 const SLUDGE_SLOT: usize = 3;
@@ -31,10 +30,8 @@ pub const fn slot(lays: PatchKind) -> usize {
     }
 }
 
-/// The Shadebringer's panel template: the BasicCombatUnit's without its attack commands, R added by the grid, and F
-/// holding Cover's slot.
+/// The Shadebringer's panel template: the BasicCombatUnit's without its attack commands, R and F added by the grid.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
     without_attacks: true,
-    planned: &[(COVER_SLOT, Planned::Cover)],
     ..PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)
 };

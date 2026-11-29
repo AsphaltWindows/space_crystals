@@ -891,9 +891,9 @@ DefaultState
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
   R Toggle { lays: Sludge, on: true } [Sludge] "Sludge On" Common -> UseAbility(Toggle { lays: Sludge, on: true }, Sludge { on: true })
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
-  F Planned(Cover) [Cover] "Cover" Unavailable why=NotYet -> Nothing
+  F Toggle { lays: Smoke, on: true } [Cover] "Cover On" Common -> UseAbility(Toggle { lays: Smoke, on: true }, Cover { on: true })
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, Planned(Cover), Toggle { lays: Sludge, on: false }, Toggle { lays: Sludge, on: true }]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, Toggle { lays: Sludge, on: false }, Toggle { lays: Sludge, on: true }, Toggle { lays: Smoke, on: false }, Toggle { lays: Smoke, on: true }]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == LaserBattery

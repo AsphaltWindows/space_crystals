@@ -542,7 +542,13 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
         capacity: 50.0,
         refill: 20.0,
         min: 3.0,
-        toggles: toggles(vec![ToggleDef { drain: 4.0, ..sludge }]),
+        toggles: toggles(vec![
+            ToggleDef { drain: 4.0, ..sludge },
+            ToggleDef {
+                drain: 6.0,
+                ..tank.toggles[1]
+            },
+        ]),
         ..tank
     };
     assert_eq!(changed(&|r| shadebringer(r).tank = Some(numbers)), None, "its numbers");
@@ -586,18 +592,26 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
     };
     assert_eq!(
         changed(&|r| shadebringer(r).tank = Some(TankDef {
-            toggles: toggles(vec![sludge, smoke]),
+            toggles: toggles(vec![sludge]),
             ..tank
         })),
         change("Shadebringer", "toggles"),
-        "a second toggle"
+        "Cover's toggle"
     );
     assert_eq!(
         changed(&|r| shadebringer(r).tank = Some(TankDef {
-            toggles: toggles(vec![smoke]),
+            toggles: toggles(vec![smoke, smoke]),
             ..tank
         })),
         change("Shadebringer", "lays")
+    );
+    assert_eq!(
+        changed(&|r| r.fields.get_mut(PatchKind::Smoke).blocks_sight = false),
+        change("Smoke", "blocks_sight")
+    );
+    assert_eq!(
+        changed(&|r| r.fields.get_mut(PatchKind::Sludge).blocks_sight = true),
+        change("Sludge", "blocks_sight")
     );
     assert_eq!(
         changed(&|r| r.fields.get_mut(PatchKind::Sludge).slow = None),
