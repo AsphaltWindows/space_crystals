@@ -521,14 +521,15 @@ fn a_mirage_is_structure_and_its_numbers_live() {
     assert_eq!(
         changed(&|r| {
             let spells = &mut r.tuning.spells;
-            (
-                spells.linger,
-                spells.mirage_search_step_su,
-                spells.mirage_search_radius_gu,
-            ) = (0, 4.0, 5.0);
+            (spells.mirage_search_step_su, spells.mirage_search_radius_gu) = (4.0, 5.0);
         }),
         None,
         "the tunables"
+    );
+    assert_eq!(
+        changed(&|r| r.fields.get_mut(crate::defs::FieldKind::Cloud).linger = Some(0.0)),
+        None,
+        "the cloud's linger"
     );
     assert_eq!(
         changed(&|r| disciple(r).spells = with(disciple(r).spells, None)),
@@ -590,7 +591,7 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
     let field = *PatchKind::Sludge.def();
     let slow = field.slow.expect("sludge slows");
     let fields_numbers = |r: &mut Ruleset| {
-        *r.fields.get_mut(PatchKind::Sludge) = crate::defs::FieldDef {
+        *r.fields.get_mut(crate::defs::FieldKind::Sludge) = crate::defs::FieldDef {
             radius: 48.0,
             life: 3.0,
             slow: Some(SlowDef {
@@ -600,7 +601,7 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
             }),
             ..field
         };
-        r.fields.get_mut(PatchKind::Smoke).life = 1.0;
+        r.fields.get_mut(crate::defs::FieldKind::Smoke).life = 1.0;
     };
     assert_eq!(changed(&fields_numbers), None, "the fields' numbers");
     assert_eq!(
@@ -644,26 +645,28 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
         change("Shadebringer", "lays")
     );
     assert_eq!(
-        changed(&|r| r.fields.get_mut(PatchKind::Smoke).blocks_sight = false),
+        changed(&|r| r.fields.get_mut(crate::defs::FieldKind::Smoke).blocks_sight = false),
         change("Smoke", "blocks_sight")
     );
     assert_eq!(
-        changed(&|r| r.fields.get_mut(PatchKind::Sludge).blocks_sight = true),
+        changed(&|r| r.fields.get_mut(crate::defs::FieldKind::Sludge).blocks_sight = true),
         change("Sludge", "blocks_sight")
     );
     assert_eq!(
-        changed(&|r| r.fields.get_mut(PatchKind::Sludge).slow = None),
+        changed(&|r| r.fields.get_mut(crate::defs::FieldKind::Sludge).slow = None),
         change("Sludge", "slow")
     );
     assert_eq!(
-        changed(&|r| r.fields.get_mut(PatchKind::Smoke).linger = Some(2.0)),
+        changed(&|r| r.fields.get_mut(crate::defs::FieldKind::Smoke).linger = Some(2.0)),
         change("Smoke", "linger")
     );
     assert_eq!(
-        changed(&|r| r.fields.get_mut(PatchKind::Sludge).slow = Some(SlowDef {
-            bases: &[UnitBase::LightInfantry],
-            ..slow
-        })),
+        changed(
+            &|r| r.fields.get_mut(crate::defs::FieldKind::Sludge).slow = Some(SlowDef {
+                bases: &[UnitBase::LightInfantry],
+                ..slow
+            })
+        ),
         change("Sludge", "bases")
     );
     assert_eq!(changed(&|r| unit(r).tank = Some(tank)), change("Peacekeeper", "tank"));

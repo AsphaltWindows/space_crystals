@@ -20,8 +20,12 @@ fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
 fn each_kind_of_field_has_its_row() {
     let builtin = Ruleset::builtin_ref();
     for kind in PatchKind::ALL {
-        assert_eq!(kind.def(), &builtin.fields[kind], "{kind:?}");
-        assert_eq!(kind.def(), &PatchKind::BUILTIN_DEFS[kind.index()], "{kind:?}");
+        assert_eq!(kind.def(), &builtin.fields[kind.field()], "{kind:?}");
+        assert_eq!(
+            kind.def(),
+            &crate::defs::FieldKind::BUILTIN_DEFS[kind.field().index()],
+            "{kind:?}"
+        );
     }
     let sludge = PatchKind::Sludge.def();
     assert_eq!(life(sludge), 160);
@@ -74,11 +78,14 @@ fn sludge_slows_the_ground_units_but_hover_units_and_aircraft() {
 #[test]
 fn a_patch_covers_its_disc_and_its_edge() {
     let p = patch(PatchKind::Sludge, Vec2::new(100.0, 100.0), 10);
-    assert!(p.covers(Vec2::new(100.0, 100.0)));
-    assert!(p.covers(Vec2::new(124.0, 100.0)));
-    assert!(p.covers(Vec2::new(100.0, 76.0)));
-    assert!(!p.covers(Vec2::new(124.0 + 1.0 / 64.0, 100.0)));
-    assert!(!p.covers(Vec2::new(117.0, 117.0)), "past the edge on the diagonal");
+    assert!(p.disc().covers(Vec2::new(100.0, 100.0)));
+    assert!(p.disc().covers(Vec2::new(124.0, 100.0)));
+    assert!(p.disc().covers(Vec2::new(100.0, 76.0)));
+    assert!(!p.disc().covers(Vec2::new(124.0 + 1.0 / 64.0, 100.0)));
+    assert!(
+        !p.disc().covers(Vec2::new(117.0, 117.0)),
+        "past the edge on the diagonal"
+    );
 }
 
 /// The store finds a patch from any point it covers, those in the cells round its centre's included, and only of its
@@ -150,7 +157,7 @@ fn patches_expire_in_their_tick_and_last_on_when_laid_again() {
     assert_eq!(patches.iter().map(|p| p.until).collect::<Vec<_>>(), [400]);
     patches.expire(400);
     assert!(patches.is_empty());
-    assert_eq!((patches.count(PatchKind::Sludge), patches.reach), (0, 0.0));
+    assert_eq!((patches.count(PatchKind::Sludge), patches.grid.reach()), (0, 0.0));
 }
 
 /// The store saves as one list, cell by cell, each cell's in the order laid, and loads as it was: the same patches, in

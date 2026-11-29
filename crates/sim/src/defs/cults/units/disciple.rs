@@ -1,11 +1,13 @@
 //! The Disciple — `factions/cults/units/disciple.md`.
 
+use crate::defs::FieldDef;
 use crate::defs::units::{Augmentable, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, Category, Footprint, MirageDef, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, ShroudDef, SpellDef,
 };
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::SU_PER_GU;
 
 /// `factions/cults/units/disciple.md`: the Cults' spell caster, trained at the Cathedral
 /// (`factions/cults/structures/cathedral.md > Training`). Its energy (`> Energy`, `crate::energy`) feeds its spells:
@@ -43,7 +45,6 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         spells: &[
             // `> Spells > Shroud`.
             SpellDef::Shroud(ShroudDef {
-                radius: 3.0,
                 drain: 5.0,
                 needs: 10.0,
             }),
@@ -67,6 +68,16 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
+/// Shroud's cloud as a ground field (`Ruleset::fields`, `crate::shroud`; `> Placeholder stats > Shroud numbers`, and
+/// `> Spells > Shroud` for its linger): each circle's radius round its Disciple, and how long it lingers after its
+/// channel ends. A circle has no life of its own (0): it lasts while its channel does.
+pub(crate) const CLOUD: FieldDef = FieldDef {
+    radius: 3.0 * SU_PER_GU,
+    life: 0.0,
+    linger: Some(1.5),
+    slow: None,
+    blocks_sight: false,
+};
 #[cfg(test)]
 mod tests {
     use glam::Vec2;
@@ -116,8 +127,11 @@ mod tests {
                 min: 0.0,
             })
         );
+        assert_eq!(
+            (CLOUD.radius, CLOUD.linger, crate::shroud::linger()),
+            (192.0, Some(1.5), 24)
+        );
         let shroud = ShroudDef {
-            radius: 3.0,
             drain: 5.0,
             needs: 10.0,
         };

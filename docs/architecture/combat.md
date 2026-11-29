@@ -393,14 +393,17 @@ ticks spent in it. Hashed and serialized like all state.
     cycling 0.036 and 0.037 ms, the evacuation's one tick 0.134 and 0.140 ms) (load average 1.5 to 2.6).
 - **Shroud** (`shroud.rs`; `orders/shroud.rs`; `combat/damage.rs` as the design amends them;
   `factions/cults/units/disciple.md > Spells > Shroud`): the Disciple's channel is its order, **`OrderKind::Shroud`**,
-  which the units whose type casts the spell take (`UnitDef::spells`, `SpellDef::Shroud`, its `ShroudDef`: the radius,
-  the drain, the 10 energy it needs to start, which the gate checks, and the start of a queued one again: below it the
+  which the units whose type casts the spell take (`UnitDef::spells`, `SpellDef::Shroud`, its `ShroudDef`: the drain, the 10 energy it needs to start, which the gate checks, and the start of a queued one again: below it the
   order ends at once). The unit stands; each tick it pays the drain from its pool, its regeneration going on, and the
   channel ends when the pool can't pay, at a Stop or any other order, or with the unit (`SimEvent::ShroudStarted`,
   `ShroudEnded`). **`Sim::clouds`** (`shroud::Clouds`) keeps the clouds: each a connected component of the channelling
   units' circles (touching or overlapping), with its buffer and its timer, updated at the end of 5a and again at the end
-  of the tick (*Tick pipeline*). **A channel's circle lingers**: a channel that ends, for any reason, its unit's death
-  included, leaves its circle where it was for `Spells::linger` ticks, 24 (a Placeholder), a member of its cloud as any
+  of the tick (*Tick pipeline*). The cloud is a ground field as the trails are (`Ruleset::fields`, its row
+  `FieldKind::Cloud`, `CLOUD` beside the Disciple's def): its circles' radius and their linger are that row's
+  (`FieldDef::radius`, `FieldDef::linger`); a circle has no life of its own (`FieldDef::life` 0), lasting while its
+  channel does. A circle is a `field::Disc` (`Piece for Member`), the one disc of the fields: a point under it by the
+  disc's rule, edge included, and two circles connected when their discs touch. **A channel's circle lingers**: a channel that ends, for any reason, its unit's death
+  included, leaves its circle where it was for its field's linger (`shroud::linger`), 24 ticks (a Placeholder), a member of its cloud as any
   other (`shroud::Member::until`, the tick it vanishes in, hashed under a sub-tag of its own only while set), which
   joins, splits, absorbs and releases as any; a channel whose circle moves under it (a debug teleport, new rules) goes
   on, its old circle replaced, not lingering. A cloud whose members change (a circle's vanishing, a split, a join, a new
@@ -420,7 +423,7 @@ ticks spent in it. Hashed and serialized like all state.
   `tests/shroud/` (absorption, the clouds, the channel, the linger after a Stop and after a death, the design's
   Verification step 8, their state through splits and joins, a replay and a save, and what an absorbed hit and a release
   reveal) and the golden `cults_shroud` (*Replays and golden hashes*; linger moved it, and only it: with
-  `Spells::linger` at 0 it gives its old hashes); a 3x3 building wholly under a circle, which no Disciple can stand in,
+  the cloud's linger at 0 it gives its old hashes); a 3x3 building wholly under a circle, which no Disciple can stand in,
   is a unit test's (`combat/damage/tests.rs`). The client draws the clouds (`shroud_view`, *Client architecture >
   Visuals*), a lingering circle as any, the channelling stance (`shroud_view::stance`), and puts the spell in the
   Disciple's R.

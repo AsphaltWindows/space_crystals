@@ -68,7 +68,7 @@ fn sight_of(app: &App, player: PlayerId) -> Vec<TilePos> {
 /// shown the game as the local player, sees its edge alone, over the tiles Visible to it. Another Militant of player
 /// 2's, 3.6 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
 /// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle lingers
-/// where it was, shown as it was, for `Spells::linger` ticks (a placeholder of 24 frames), then vanishes; its flash
+/// where it was, shown as it was, for `shroud::linger` ticks (a placeholder of 24 frames), then vanishes; its flash
 /// faded, the layer hides.
 #[test]
 fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
@@ -155,7 +155,9 @@ fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
         },
     );
     app.update();
-    let linger = app.world().resource::<SimRes>().rules().tuning.spells.linger;
+    let linger = app.world().resource::<SimRes>().rules().fields[sc_sim::defs::FieldKind::Cloud]
+        .linger
+        .map_or(0, sc_sim::units::seconds);
     for _ in 1..linger {
         app.update();
         assert!(!app.world().resource::<SimRes>().clouds().is_empty(), "lingering");

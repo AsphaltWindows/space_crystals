@@ -21,7 +21,7 @@ const ATTACKERS: [u32; 4] = [10, 11, 12, 13];
 const JOIN: Tick = 67;
 /// Disciple 2 is given a Stop in this tick, which ends its channel: its circle lingers.
 const SPLIT: Tick = 112;
-/// How long a circle lingers once its channel has ended (`Spells::linger`): 24 ticks.
+/// How long a circle lingers once its channel has ended (`shroud::linger`): 24 ticks.
 const LINGER: Tick = 24;
 /// Disciple 2's circle vanishes in this tick, which splits the cloud; its buffer happens to be empty, released on its
 /// timer at tick 126 and nothing absorbed since.

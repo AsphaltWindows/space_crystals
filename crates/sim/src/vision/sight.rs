@@ -4,8 +4,9 @@
 use glam::Vec2;
 
 use super::Eye;
-use super::smoke::{Disc, Smoke};
+use super::smoke::Smoke;
 use crate::elevation::{Elevation, sight_range_by};
+use crate::field::Disc;
 use crate::network::services;
 use crate::object::Object;
 use crate::ruleset::rules;

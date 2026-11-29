@@ -3,21 +3,21 @@
 //! that channel, their buffers and their releases, and phase 5e absorbs the hits and applies the releases
 //! (`combat::damage::absorb`, `combat::damage::release`).
 //!
-//! - **A cloud**: the cloud is centred on the Disciple, a circle of its type's radius (3 grid units around the
-//!   Disciple, `defs::ShroudDef::radius`) around each unit that channels ([`Member`]). Circles that touch or overlap
+//! - **A cloud**: the cloud is centred on the Disciple, a circle of its field's radius (3 grid units around the
+//!   Disciple, `defs::FieldKind::Cloud`) around each unit that channels ([`Member`]). Circles that touch or overlap
 //!   form one cloud: a [`Cloud`] is a connected component of the circles, found by union-find over the channelling
 //!   units in id order ([`Clouds::update`]).
 //! - **When**: the clouds follow the channels as phase 5a leaves them, where every channel starts and where a new order
 //!   or a dry pool ends one (`Sim::step`, [`Clouds::update`]), so that a cloud protects from the tick its channel
 //!   starts; and again at the end of the tick, for the channels that ended after 5a: a unit killed in 5e, or a
 //!   defeated player's units, whose orders the defeat clears ([`Clouds::settle`]).
-//! - **The linger**: a channel that ends leaves its circle where it
-//!   was, a lingering member ([`Member::until`]), `Spells::linger` ticks after the tick of its end, and the first
+//! - **The linger**: a channel that ends leaves its circle where it was, a lingering member ([`Member::until`]),
+//!   its field's linger ([`linger`]) after the tick of its end, and the first
 //!   update from then on drops it, in 5a or at the end of a tick. Meanwhile it is a member as any other: its cloud
 //!   goes on, absorbs, releases on its timer, joins what touches it (a new channel next to a lingering cloud joins it
 //!   by the existing rules) and splits as the circles part. A Disciple that channels again where its circle lingers
 //!   has two, the old one and its new channel's. A cloud that vanishes there releases in that tick's 5e, the first
-//!   damage phase after its end, or, at the end of a tick, the next tick's: a `Spells::linger` of 0 is the cloud that
+//!   damage phase after its end, or, at the end of a tick, the next tick's: a linger of 0 is the cloud that
 //!   ends with its channel.
 //! - **Matching**: a cloud whose members are exactly a new cloud's (the same units, in the same channels, where they
 //!   stood, lingering or not: [`Member::is`]) is that cloud, its buffer and its timer carried on. Every other one ends:
@@ -41,14 +41,15 @@ mod tests;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use crate::defs::UnitDef;
+use crate::defs::{FieldKind, UnitDef};
 use crate::events::SimEvent;
+use crate::field::{Disc, Piece};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::orders::{ActiveOrder, OrderKind};
 use crate::ruleset::rules;
-use crate::units::{Tick, gu};
+use crate::units::{Tick, seconds};
 
 /// One channel of a cloud: a unit that channels Shroud, and its circle (module docs); or one that did, its
 /// circle lingering where it was.
@@ -62,9 +63,9 @@ pub struct Member {
     pub since: Tick,
     /// Where it stood as it channelled, its circle's centre, space units: a unit that channels doesn't move.
     pub at: Vec2,
-    /// Its circle's radius, space units: its type's Shroud's (`defs::ShroudDef::radius`).
+    /// Its circle's radius, space units: its field's (`defs::FieldKind::Cloud`).
     pub radius: f32,
-    /// Once its channel has ended, the tick its circle vanishes, `Spells::linger` after the tick of the end
+    /// Once its channel has ended, the tick its circle vanishes, [`linger`] after the tick of the end
     /// (module docs: the cloud stays for 1.5 s and keeps absorbing as usual); `None`
     /// while the unit channels. Hashed and saved only while set: never with a linger of 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -82,16 +83,16 @@ impl Member {
     pub fn lingers(&self) -> bool {
         self.until.is_some()
     }
+}
 
-    /// Whether the point `p` is under its circle: inside it, or on its edge.
-    pub fn covers(&self, p: Vec2) -> bool {
-        self.at.distance_squared(p) <= self.radius * self.radius
-    }
-
-    /// Whether its circle and `other`'s touch or overlap, which connects them.
-    pub fn touches(&self, other: &Member) -> bool {
-        let reach = self.radius + other.radius;
-        self.at.distance_squared(other.at) <= reach * reach
+impl Piece for Member {
+    /// Its circle: a point is under it inside it or on its edge, and two that touch or overlap connect.
+    #[inline]
+    fn disc(&self) -> Disc {
+        Disc {
+            centre: self.at,
+            radius: self.radius,
+        }
     }
 }
 
@@ -102,14 +103,20 @@ pub fn member(o: &Object) -> Option<Member> {
     if order.kind != OrderKind::Shroud || crate::mirage::is_illusion(o) {
         return None;
     }
-    let shroud = o.def().unit.as_ref().and_then(UnitDef::shroud)?;
+    o.def().unit.as_ref().and_then(UnitDef::shroud)?;
     Some(Member {
         id: o.id,
         since: *since,
         at: o.pos,
-        radius: gu(shroud.radius),
+        radius: FieldKind::Cloud.def().radius,
         until: None,
     })
+}
+
+/// How many ticks a circle lingers after its channel ends (module docs): the cloud's field's linger
+/// (`FieldDef::linger`), 24; 0 with none.
+pub fn linger() -> Tick {
+    FieldKind::Cloud.def().linger.map_or(0, seconds)
 }
 
 /// Whether `o` stands channelling: its current order is a Shroud. A Disciple that channels, and an illusion
@@ -153,7 +160,7 @@ impl Cloud {
 
     /// Whether the point `p` is under it: under one of its circles.
     pub fn covers(&self, p: Vec2) -> bool {
-        self.members.iter().any(|m| m.covers(p))
+        self.members.iter().any(|m| m.disc().covers(p))
     }
 
     /// Its circles: each member's centre and radius, space units.
@@ -187,7 +194,7 @@ pub(crate) fn components(members: Vec<Member>) -> Vec<Vec<Member>> {
     let mut parent: Vec<usize> = (0..members.len()).collect();
     for i in 0..members.len() {
         for j in i + 1..members.len() {
-            if members[i].touches(&members[j]) {
+            if members[i].disc().touches(&members[j].disc()) {
                 let (a, b) = (root(&mut parent, i), root(&mut parent, j));
                 // The smaller index is the root: each component's is its first member.
                 parent[a.max(b)] = a.min(b);
@@ -225,12 +232,12 @@ impl Clouds {
     }
 
     /// The clouds become those of the channels `channelling` (in id order) and of the circles that linger, in tick
-    /// `now`, matched to the clouds they were (module docs): a channel that ended lingers from now on, `Spells::linger`
+    /// `now`, matched to the clouds they were (module docs): a channel that ended lingers from now on, [`linger`]
     /// ticks, a lingering circle whose time is up vanishes; each cloud that goes on carries its buffer and its timer,
     /// each one that ends with something in its buffer waits for its release. A [`SimEvent::ShroudEnded`] for each
     /// channel that ended, then a [`SimEvent::ShroudStarted`] for each that started.
     pub(crate) fn update(&mut self, channelling: Vec<Member>, now: Tick, events: &mut Vec<SimEvent>) {
-        self.follow(channelling, now, rules().tuning.spells.linger, events);
+        self.follow(channelling, now, linger(), events);
     }
 
     /// [`Clouds::update`], with a linger of `linger` ticks.

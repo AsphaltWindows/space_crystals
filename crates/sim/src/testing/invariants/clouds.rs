@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::Violation;
+use crate::field::Piece;
 use crate::ids::ObjectId;
-use crate::ruleset::rules;
 use crate::shroud::{self, Cloud};
 use crate::sim::Sim;
 use crate::units::Tick;
@@ -38,7 +38,7 @@ pub(super) fn clouds(sim: &Sim, before: &Lingering) -> Result<(), Violation> {
         at,
     };
     let (list, tick) = (sim.clouds().list(), sim.tick());
-    let last = tick.saturating_add(rules().tuning.spells.linger);
+    let last = tick.saturating_add(crate::shroud::linger());
     let mut channels: Vec<(ObjectId, Tick)> = Vec::new();
     let mut members: Vec<ObjectId> = Vec::new();
     for (i, cloud) in list.iter().enumerate() {
@@ -79,7 +79,12 @@ pub(super) fn clouds(sim: &Sim, before: &Lingering) -> Result<(), Violation> {
         if shroud::components(cloud.members.clone()).len() != 1 {
             return Err(broken(format!("cloud {i}'s circles aren't connected"), at));
         }
-        let touching = |other: &Cloud| other.members.iter().any(|o| cloud.members.iter().any(|m| m.touches(o)));
+        let touching = |other: &Cloud| {
+            other
+                .members
+                .iter()
+                .any(|o| cloud.members.iter().any(|m| m.disc().touches(&o.disc())))
+        };
         if let Some(j) = (list.iter().enumerate()).position(|(j, other)| j > i && touching(other)) {
             return Err(broken(format!("clouds {i} and {j} touch, which makes them one"), at));
         }

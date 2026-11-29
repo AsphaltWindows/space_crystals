@@ -18,7 +18,7 @@ fn ids(cloud: &Cloud) -> Vec<u32> {
     cloud.members.iter().map(|m| m.id.0).collect()
 }
 
-/// The built-in linger: 24 frames (`Spells::linger`).
+/// The built-in linger: 24 frames (`super::linger`).
 const LINGER: Tick = 24;
 
 /// 5 GU apart (320 su) one cloud, touching (384 su) one cloud, a hair beyond apart; and the components in id order,

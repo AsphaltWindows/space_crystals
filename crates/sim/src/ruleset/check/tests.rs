@@ -278,7 +278,7 @@ fn a_chopper_s_landing_and_a_tower_s_spot_stay_within_their_bounds() {
 /// on no more than it holds; and sludge's slow less than the whole speed, both positive by the sign's rule.
 #[test]
 fn a_tank_stays_within_its_fixed_point_and_a_slow_below_a_standstill() {
-    use crate::defs::{PatchKind, PoolDef};
+    use crate::defs::PoolDef;
     let tank = |change: fn(&mut PoolDef)| {
         move |r: &mut Ruleset| {
             let unit = r.defs.get_mut(ObjectKind::Shadebringer).unit.as_mut().expect("a unit");
@@ -299,8 +299,21 @@ fn a_tank_stays_within_its_fixed_point_and_a_slow_below_a_standstill() {
         checked(&tank(|t| t.min = 201.0)),
         Some(("Shadebringer", "min", "must be at most the capacity"))
     );
-    let slow =
-        |by: f32| move |r: &mut Ruleset| r.fields.get_mut(PatchKind::Sludge).slow.as_mut().expect("a slow").by = by;
+    assert_eq!(
+        checked(&tank(|t| t.refill = crate::defs::Refill::PerSecond(1.0))),
+        Some(("Shadebringer", "refill", "must be a service's (Refill::Service)"))
+    );
+    assert_eq!(checked(&tank(|t| t.refill = crate::defs::Refill::Service(1.0))), None);
+    let slow = |by: f32| {
+        move |r: &mut Ruleset| {
+            r.fields
+                .get_mut(crate::defs::FieldKind::Sludge)
+                .slow
+                .as_mut()
+                .expect("a slow")
+                .by = by
+        }
+    };
     assert_eq!(checked(&slow(0.99)), None);
     assert_eq!(checked(&slow(1.0)), Some(("Sludge", "by", "must be less than 1")));
     assert_eq!(checked(&slow(0.0)), Some(("Sludge", "by", "must be positive")));

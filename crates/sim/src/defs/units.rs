@@ -21,7 +21,7 @@ pub use attack::{
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};
 pub use movement_attrs::{MovementAttrs, ReverseSpeed};
-pub use tanks::{FieldDef, PatchKind, SlowDef, TankDef, ToggleDef};
+pub use tanks::{FieldDef, FieldKind, PatchKind, SlowDef, TankDef, ToggleDef};
 pub use worker::{DropOffChoice, LoadDef, Nearest, RepairDef, RepairPayment, RepairTargets, Resource, WorkerDef};
 
 use serde::{Deserialize, Serialize};

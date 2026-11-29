@@ -376,7 +376,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
   holds a technology only with its previous level, none is both completed and queued, nor queued twice or at two
   structures, and each queued one is offered by its structure's type (`StructureDef::research`), at a structure with an
   owner who has its previous level; C1 (`clouds`): every cloud member that channels is a live unit channelling Shroud in
-  the channel it names, every lingering one vanishes within `Spells::linger` ticks, at the tick it said the tick before
+  the channel it names, every lingering one vanishes within `shroud::linger` ticks, at the tick it said the tick before
   (its time only runs down), each unit that channels is in exactly one cloud, a cloud's circles are connected and two
   clouds never touch, and a buffer is never below 0, its timer running while it holds anything and never past due; F1
   (`buffs`): no object, on the map or held, holds two buffs of an ability, each ends within its ability's duration from

@@ -1,6 +1,7 @@
 //! Spells (`crate::shroud`: the Disciple's Shroud, `factions/cults/units/disciple.md > Spells > Shroud`;
-//! `crate::mirage`: its Mirage, `> Spells > Mirage`). A spell's own numbers, its radius, its drain and the energy it
-//! needs, Mirage's cost, illusions and offset, are its caster's def's (`defs::SpellDef`).
+//! `crate::mirage`: its Mirage, `> Spells > Mirage`). A spell's own numbers, its drain and the energy it needs, Mirage's
+//! cost, illusions and offset, are its caster's def's (`defs::SpellDef`); the cloud's radius and linger, its field's
+//! (`defs::FieldKind::Cloud`).
 
 use crate::units::Tick;
 
@@ -15,9 +16,6 @@ tunables! {
     /// The spacing of the square lattice on which a release's areas are counted, space units (`shroud::lattice`).
     lattice_step: f32 = 4.0,
 
-    /// `factions/cults/units/disciple.md > Spells > Shroud`: the ticks from the tick a channel ends in to the tick its
-    /// circle vanishes in (`shroud::Member::until`), which a 0 would make the tick it ends in, as before the linger.
-    linger: Tick = 24,
 
     /// Placeholder (not in the design: how finely and how far a blocked illusion looks for its nearest free spot;
     /// `factions/cults/units/disciple.md > Spells > Mirage`): the spacing of the rings round the blocked spot that are

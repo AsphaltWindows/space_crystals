@@ -343,7 +343,9 @@ Read this when you work on units off the map (the held store), sites, buildings 
   orders kept, never queued), on with any charge left and refused with none (`Reject::TankEmpty`, `check_charged` in
   `gate/orders.rs`), off by itself once the tank is empty, and off as the unit goes into the network
   (`Tanks::switch_off` in `Sim::take_off_map`). **The trail** (`Sim::patches`, a `Patches` of `Patch` discs, kept by the
-  2 GU cell of their centres, a lookup reading the cells round its point; `patches::lay`, after the tethers): every tick
+  2 GU cell of their centres in a `field::DiscGrid`, the ground fields' one store of discs by cell, which the vision's
+  copy of the smoke uses too, a lookup reading the cells round its point; each patch a `field::Disc` by `Piece`, the
+  fields' one disc, whose rule says what is in it; `patches::lay`, after the tethers): every tick
   a toggle is on, its unit lays a disc as wide as the trail (48 su) at its rear edge where 5d left it, or its front
   while it backs up (`patches::trail_point`), a new one each time that point has moved `tuning.patches.spacing` (24 su,
   Placeholder) from the last, the last laid again until then, its life starting over (a parked one holds its spot), and

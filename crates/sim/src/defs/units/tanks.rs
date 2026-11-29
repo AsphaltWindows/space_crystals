@@ -1,7 +1,7 @@
 //! A unit's drain toggles and the tank they share (`crate::patches`; `systems/mechanics/energy_and_effects.md > Drain
-//! toggle`), and the ground fields they lay, a table by kind (`Ruleset::fields`;
-//! `systems/mechanics/energy_and_effects.md > Ground fields`): the Shadebringer's
-//! (`factions/syndicate/units/shadebringer.md > Charges and recharging`).
+//! toggle`), and the ground fields, a table by kind (`Ruleset::fields`;
+//! `systems/mechanics/energy_and_effects.md > Ground fields`): the trails the Shadebringer's toggles lay
+//! (`factions/syndicate/units/shadebringer.md > Charges and recharging`), and Shroud's cloud (`crate::shroud`).
 
 use serde::{Deserialize, Serialize};
 
@@ -10,7 +10,7 @@ use crate::defs::PoolDef;
 
 /// What a field on the ground is (`crate::patches`): one of the Shadebringer's two trails, in their hotkeys' order, R
 /// then F (`factions/syndicate/units/shadebringer.md > Placeholder stats`). Its place in [`PatchKind::ALL`] is its
-/// toggle's in a unit's `patches::Tank` and its row's in `Ruleset::fields`.
+/// toggle's in a unit's `patches::Tank`; its field's row in `Ruleset::fields` is [`PatchKind::field`]'s.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum PatchKind {
     /// `factions/syndicate/units/shadebringer.md > Sludge (toggle)`: the trail slows the units that step into it
@@ -36,16 +36,18 @@ impl PatchKind {
         }
     }
 
-    /// Every kind's field def, in [`PatchKind::ALL`]'s order: the built-in rules' (`Ruleset::fields`).
-    pub const BUILTIN_DEFS: [FieldDef; PatchKind::COUNT] = [
-        crate::defs::syndicate::units::shadebringer::SLUDGE,
-        crate::defs::syndicate::units::shadebringer::SMOKE,
-    ];
+    /// The kind of field it is (`Ruleset::fields`).
+    pub const fn field(self) -> FieldKind {
+        match self {
+            PatchKind::Sludge => FieldKind::Sludge,
+            PatchKind::Smoke => FieldKind::Smoke,
+        }
+    }
 
     /// Its field def in the current rules (`Ruleset::fields`).
     #[inline]
     pub fn def(self) -> &'static FieldDef {
-        &crate::ruleset::rules().fields[self]
+        self.field().def()
     }
 }
 
@@ -57,6 +59,57 @@ impl crate::ruleset::Key for PatchKind {
     }
 }
 
+/// A kind of ground field (`systems/mechanics/energy_and_effects.md > Ground fields`), its row in `Ruleset::fields`:
+/// the trails a tank lays ([`PatchKind::field`]), and Shroud's cloud (`crate::shroud`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum FieldKind {
+    /// The sludge trail ([`PatchKind::Sludge`]).
+    Sludge,
+    /// The smoke trail ([`PatchKind::Smoke`]).
+    Smoke,
+    /// Shroud's cloud (`factions/cults/units/disciple.md > Spells > Shroud`): a circle round each unit that
+    /// channels it.
+    Cloud,
+}
+
+impl FieldKind {
+    /// Every kind, in the table's order.
+    pub const ALL: [FieldKind; 3] = [FieldKind::Sludge, FieldKind::Smoke, FieldKind::Cloud];
+
+    /// How many kinds there are.
+    pub const COUNT: usize = FieldKind::ALL.len();
+
+    /// Its place in [`FieldKind::ALL`].
+    pub const fn index(self) -> usize {
+        match self {
+            FieldKind::Sludge => 0,
+            FieldKind::Smoke => 1,
+            FieldKind::Cloud => 2,
+        }
+    }
+
+    /// Every kind's field def, in [`FieldKind::ALL`]'s order: the built-in rules' (`Ruleset::fields`).
+    pub const BUILTIN_DEFS: [FieldDef; FieldKind::COUNT] = [
+        crate::defs::syndicate::units::shadebringer::SLUDGE,
+        crate::defs::syndicate::units::shadebringer::SMOKE,
+        crate::defs::cults::units::disciple::CLOUD,
+    ];
+
+    /// Its field def in the current rules (`Ruleset::fields`).
+    #[inline]
+    pub fn def(self) -> &'static FieldDef {
+        &crate::ruleset::rules().fields[self]
+    }
+}
+
+impl crate::ruleset::Key for FieldKind {
+    const ALL: &'static [Self] = &FieldKind::ALL;
+
+    fn index(self) -> usize {
+        FieldKind::index(self)
+    }
+}
+
 /// A kind of field on the ground (`Ruleset::fields`; `systems/mechanics/energy_and_effects.md > Ground fields`): how
 /// big each of its pieces is, how long it lasts, and what it does to the units in it.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -64,10 +117,11 @@ impl crate::ruleset::Key for PatchKind {
 pub struct FieldDef {
     /// Each piece's radius, space units: a disc of it.
     pub radius: f32,
-    /// How long each piece lasts on the ground, seconds.
+    /// How long each piece lasts on the ground, seconds; 0 for one whose pieces have no life of their own, lasting
+    /// while their source holds them: the cloud's, a circle while its channel goes on (`crate::shroud`).
     pub life: f32,
-    /// How long it stays after its source stops, seconds, for a field that lingers; `None` for one whose pieces each
-    /// last their life alone, a trail's.
+    /// How long it stays after its source stops, seconds, for a field that lingers: the cloud's circle after its
+    /// channel ends (`shroud::linger`); `None` for one whose pieces each last their life alone, a trail's.
     pub linger: Option<f32>,
     /// What it does to a unit whose centre is in it, if it slows it: sludge's ([`SlowDef`]). `None` for a field that
     /// slows no one.

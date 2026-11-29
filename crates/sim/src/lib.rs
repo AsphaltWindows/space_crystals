@@ -26,6 +26,7 @@ pub mod economy;
 pub mod elevation;
 pub mod energy;
 pub mod events;
+pub mod field;
 pub(crate) mod hash;
 pub mod holding;
 pub mod hp_restoration;

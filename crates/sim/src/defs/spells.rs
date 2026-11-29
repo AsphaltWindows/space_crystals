@@ -65,11 +65,10 @@ impl SpellDef {
     }
 }
 
-/// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`.
+/// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`: the channel's. The cloud's, its radius and
+/// its linger, are its field's (`FieldKind::Cloud`, `Ruleset::fields`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ShroudDef {
-    /// The cloud's radius around the Disciple, grid units.
-    pub radius: f32,
     /// The energy drained, points a second, which the Disciple's own regeneration while channelling offsets
     /// (`energy::step`).
     pub drain: f32,

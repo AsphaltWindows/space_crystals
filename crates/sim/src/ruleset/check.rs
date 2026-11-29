@@ -22,7 +22,8 @@
 //!   (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a landing
 //!   slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the placeholder
 //!   layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`). A tank holds at most
-//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), and a field's slow takes less than
+//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), refilled by a service alone
+//!   (`Refill::Service`, the one refill of a tank: `network::services`), and a field's slow takes less than
 //!   the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves out of it. An aircraft's own
 //!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
 //!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
@@ -30,7 +31,7 @@
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
-use crate::defs::{ObjectDef, ObjectKind};
+use crate::defs::{ObjectDef, ObjectKind, Refill};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
@@ -216,6 +217,10 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         }
         if tank.pool.min > tank.pool.max {
             return invalid("min", "must be at most the capacity");
+        }
+        // Only the Vault's service refills a tank (`network::services`): a tank of another refill would never fill.
+        if !matches!(tank.pool.refill, Refill::Service(_)) {
+            return invalid("refill", "must be a service's (Refill::Service)");
         }
     }
     None

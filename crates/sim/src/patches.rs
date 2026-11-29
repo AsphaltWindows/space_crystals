@@ -25,8 +25,8 @@
 //!   `Object::movement`), from the tick it stepped in to the 32nd after it left. A Shadebringer is slowed by sludge
 //!   too, its own included.
 //! - **The store**: `Sim::patches`, history, hashed and saved only while there is a patch (Sim tag 4). The patches
-//!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), so that a lookup at a point reads the
-//!   cells round it alone.
+//!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), the ground fields' store of discs
+//!   (`crate::field::DiscGrid`), so that a lookup at a point reads the cells round it alone.
 
 pub mod tank;
 
@@ -40,6 +40,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::buffs::{self, BuffKind};
 use crate::defs::{Domain, FieldDef, ObjectKind, PatchKind, SlowDef};
+use crate::field::{Disc, DiscGrid, Piece};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::math::facing_vector;
@@ -147,10 +148,14 @@ pub struct Patch {
     pub until: Tick,
 }
 
-impl Patch {
-    /// Whether `point` is in it: in the disc, or on its edge (module docs).
-    pub fn covers(&self, point: Vec2) -> bool {
-        point.distance_squared(self.centre) <= self.radius * self.radius
+impl Piece for Patch {
+    /// Its disc: an object is in it by its centre, on its edge too (module docs).
+    #[inline]
+    fn disc(&self) -> Disc {
+        Disc {
+            centre: self.centre,
+            radius: self.radius,
+        }
     }
 }
 
@@ -177,27 +182,30 @@ impl StateHash for Patch {
     }
 }
 
-/// The cell of the patches' grid that `point` lies in ([`CELL`]).
-fn cell(point: Vec2) -> (i32, i32) {
-    ((point.x / CELL).floor() as i32, (point.y / CELL).floor() as i32)
-}
-
 /// Every patch on the ground (`Sim::patches`, module docs), by the cell of its centre, each cell's in the order they
 /// were laid. In files as one list, cell by cell.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(from = "Vec<Patch>", into = "Vec<Patch>")]
 pub struct Patches {
-    cells: BTreeMap<(i32, i32), Vec<Patch>>,
+    /// The patches, in cells of [`CELL`].
+    grid: DiscGrid<Patch>,
     /// How many there are of each kind, in [`PatchKind::ALL`]'s order.
     counts: [u32; PatchKind::COUNT],
-    /// The largest radius among them, space units: how far round a point a lookup reads.
-    reach: f32,
+}
+
+impl Default for Patches {
+    fn default() -> Self {
+        Self {
+            grid: DiscGrid::new(CELL),
+            counts: [0; PatchKind::COUNT],
+        }
+    }
 }
 
 impl Patches {
     /// No patch: what the hash and the files leave out.
     pub fn is_empty(&self) -> bool {
-        self.cells.is_empty()
+        self.grid.is_empty()
     }
 
     /// How many there are.
@@ -212,37 +220,29 @@ impl Patches {
 
     /// Every patch, cell by cell, each cell's in the order they were laid.
     pub fn iter(&self) -> impl Iterator<Item = &Patch> {
-        self.cells.values().flatten()
+        self.grid.iter()
     }
 
-    /// Whether `point` is in a patch of `kind` ([`Patch::covers`]): one whose centre lies in the cells round it, as
-    /// far as the largest radius reaches, or, should those be more than the cells with a patch (a trail tuned wider
-    /// than the map), in any.
+    /// Whether `point` is in a patch of `kind` (`Disc::covers`): one whose centre lies in the cells round it, as far
+    /// as the largest radius reaches, or, should those be more than the cells with a patch (a trail tuned wider than
+    /// the map), in any (`DiscGrid::any_near`).
     pub fn covers(&self, kind: PatchKind, point: Vec2) -> bool {
         if self.counts[kind.index()] == 0 {
             return false;
         }
-        let in_it = |patches: &Vec<Patch>| (patches.iter()).any(|patch| patch.kind == kind && patch.covers(point));
-        let reach = Vec2::splat(self.reach);
-        let ((x0, y0), (x1, y1)) = (cell(point - reach), cell(point + reach));
-        let around = (i64::from(x1) - i64::from(x0) + 1) * (i64::from(y1) - i64::from(y0) + 1);
-        if around > self.cells.len() as i64 {
-            return self.cells.values().any(in_it);
-        }
-        (x0..=x1).any(|x| (y0..=y1).any(|y| self.cells.get(&(x, y)).is_some_and(in_it)))
+        (self.grid).any_near(point, 0.0, |patch| patch.kind == kind && patch.disc().covers(point))
     }
 
     /// `patch` is laid.
     fn add(&mut self, patch: Patch) {
         self.counts[patch.kind.index()] += 1;
-        self.reach = self.reach.max(patch.radius);
-        self.cells.entry(cell(patch.centre)).or_default().push(patch);
+        self.grid.push(patch);
     }
 
     /// The patch of `kind` that `by` laid at `centre` lasts until `until` from now on, laid again where it stands
     /// (module docs). Whether there was one.
     fn renew(&mut self, by: ObjectId, kind: PatchKind, centre: Vec2, until: Tick) -> bool {
-        let mut patches = self.cells.get_mut(&cell(centre)).into_iter().flatten();
+        let mut patches = self.grid.cell_mut(self.grid.cell(centre)).into_iter().flatten();
         match patches.find(|p| p.by == by && p.kind == kind && p.centre == centre) {
             Some(patch) => {
                 patch.until = until;
@@ -254,17 +254,13 @@ impl Patches {
 
     /// The patches whose last tick on the ground was the one before `tick` go (module docs).
     fn expire(&mut self, tick: Tick) {
-        let (mut counts, mut reach) = ([0; PatchKind::COUNT], 0.0_f32);
-        self.cells.retain(|_, patches| {
-            patches.retain(|patch| patch.until > tick);
-            for patch in patches.iter() {
-                counts[patch.kind.index()] += 1;
-                reach = reach.max(patch.radius);
-            }
-            !patches.is_empty()
+        let mut counts = [0; PatchKind::COUNT];
+        self.grid.retain(|patch| {
+            let stays = patch.until > tick;
+            counts[patch.kind.index()] += u32::from(stays);
+            stays
         });
         self.counts = counts;
-        self.reach = reach;
     }
 }
 
@@ -280,7 +276,7 @@ impl From<Vec<Patch>> for Patches {
 
 impl From<Patches> for Vec<Patch> {
     fn from(patches: Patches) -> Self {
-        patches.cells.into_values().flatten().collect()
+        patches.grid.into_iter().collect()
     }
 }
 
