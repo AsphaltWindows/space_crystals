@@ -35,6 +35,7 @@ This is the first of ST2's three phases, mostly sim:
    - Re-bless the panel snapshot (`SC_BLESS=1`): only the two Transport rows change.
    - Regenerate the controls doc (m6-common's checklist).
    - That is all the client you touch.
+   - **The sim's out-of-play list:** the burrowed type is now made by the surfaced one's row. Take it off `SK_KINDS` in `defs/syndicate/tests.rs`, and fix its doc. SAa may take the Specter off the same list.
 2. **The underground layer**, for a unit whose Domain is Underground:
    - **No collision** with other underground units (`hard_collision` false for Underground), nor with anything on the surface: units, buildings, cliffs. Its path is the drillable grid's.
    - **Through everything underground and hidden:** expansions of any player, a lowered pop-up turret, mines. Nothing hidden blocks it, so moving never reveals anything.
