@@ -9,8 +9,9 @@ use super::*;
 const OUTPOST: ObjectKind = ObjectKind::Outpost;
 const SIZE: (u32, u32) = (3, 3);
 /// Player 1's Prospectors, after [`construction_scenario`]'s objects.
-const PROSPECTORS: [u32; 2] = [9, 10];
-const SITES: [TilePos; 2] = [TilePos::new(27, 15), TilePos::new(30, 15)];
+const PROSPECTORS: [u32; 3] = [9, 10, 11];
+/// Three clear sites in view, one for each Prospector.
+const SITES: [TilePos; 3] = [TilePos::new(27, 15), TilePos::new(30, 15), TilePos::new(28, 11)];
 
 /// Where Prospector `id` stands, and is drawn.
 fn prospector_at(id: u32) -> Vec2 {
@@ -72,31 +73,34 @@ fn the_ghost_is_red_over_a_building_and_over_water() {
     }
 }
 
-/// With two Prospectors selected, two Shift-clicks send one deploy to each, in selection order, and placement ends
-/// after the second.
+/// With three Prospectors selected, three Shift-clicks send one deploy to each, in selection order: placement goes on
+/// while one has none, and ends after the third (`systems/controls/selection.md > No smart-casting`).
 #[test]
 fn shift_clicks_go_one_to_each_prospector_and_end_the_placement() {
     let mut app = prospector_game();
     select_prospectors(&mut app, &PROSPECTORS);
     tap(&mut app, &[], KeyCode::KeyR);
     press_keys(&mut app, &[KeyCode::ShiftLeft]);
-    click(&mut app, middle(SITES[0], SIZE), &[]);
     let queued = Builder::Prospectors { queued: true };
-    let expected = Placing {
-        builder: queued,
-        ..Placing::deploy_at(OUTPOST)
-    };
-    assert_eq!(placing(&app), Some(expected));
-    click(&mut app, middle(SITES[1], SIZE), &[]);
+    for site in &SITES[..2] {
+        click(&mut app, middle(*site, SIZE), &[]);
+        let expected = Placing {
+            builder: queued,
+            ..Placing::deploy_at(OUTPOST)
+        };
+        assert_eq!(
+            placing(&app),
+            Some(expected),
+            "a Prospector of the group has no deploy yet"
+        );
+    }
+    click(&mut app, middle(SITES[2], SIZE), &[]);
     assert_eq!(placing(&app), None);
     release_keys(&mut app, &[KeyCode::ShiftLeft]);
-    assert_eq!(
-        orders(&app),
-        [
-            given(&[9], deploy_to(SITES[0]), true),
-            given(&[10], deploy_to(SITES[1]), true)
-        ]
-    );
+    let expected: Vec<_> = (PROSPECTORS.iter().zip(SITES))
+        .map(|(&id, site)| given(&[id], deploy_to(site), true))
+        .collect();
+    assert_eq!(orders(&app), expected);
 }
 
 /// A plain click with two selected goes to the first only, and ends placement.

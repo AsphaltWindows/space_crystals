@@ -15,6 +15,12 @@ M6 adds the GDO's and the Syndicate's remaining buildings and units, and the Cul
 - **What M6 built:** `artifacts/director/plan.md > ## Built`, the M6 entries, from M6's first slice to the last merge.
   - The design docs say how each thing plays: cite them, `path/file.md > Section`. Don't copy their text.
   - The walkthrough's scenes (`qa/walkthrough/m6/run.sh` and its lines) show how each line of play is set up in a QA run.
+- **The latest changes,** each with its Built entry or its row in the plan's design change table:
+  - **SM:** the Shadebringer's smoke is laid clear behind it while it drives, so it keeps its sight; parked, it is blind.
+  - **DF:** an enemy's paths go round a deploying unit's site while it is seen.
+  - **The Prospector's group deploy:** R, then a Shift-click per Prospector, one site each, in selection order.
+  - **DS,** in the Director's gate, to be merged before you finish: a moving vehicle brakes to a complete stop before its deploy's frames start (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its row is 0508 in the plan's design change table.
+  - **Q0224,** open: a unit blocked by an obstacle it can't see, such as a structure in smoke, gives up its Move after its re-plans. It goes under the known issues.
 - **What isn't in:** `artifacts/director/m6-plan.md > §A Scope`, "Not in M6", checked against the code and the Built entries. The Supply Chopper's transport was built after that list was written (GS2): it is in, and the guide says how to use it. Detection isn't.
 - **What is known:** the plan's M6 QA items (`artifacts/director/plan.md > ## In progress`, M6's QA), the open questions (`artifacts/director/plan.md`, the questions table), and the Built entries' notes. Include the bugs still open and the placeholders the playtest should know of.
 
@@ -45,7 +51,8 @@ M6 adds the GDO's and the Syndicate's remaining buildings and units, and the Cul
 - Commit when the first sections are written, and amend as you go. If the budget message comes before the end, amend what you have and list what is left.
 
 ## Running beside you
-Named by the Director at launch.
+- **MQb6**, a QA pass: `qa/walkthrough/m6/` only. Its scenes may change while you read them.
+- **The Director's gate on DS** (the deploy from rest).
 
 ## Don't
 - **Code:** don't change it, except what the generators write.
