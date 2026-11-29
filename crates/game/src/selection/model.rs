@@ -227,7 +227,7 @@ impl Selection {
         true
     }
 
-/// Removes an object. If its group empties, [`Selection::fix_active`] picks the next group in Tab order.
+    /// Removes an object. If its group empties, [`Selection::fix_active`] picks the next group in Tab order.
     pub fn remove(&mut self, id: ObjectId) -> bool {
         let removed = self.members.remove(&id).is_some();
         if removed {
@@ -382,8 +382,8 @@ impl ControlState {
     }
 
     /// [`ControlState::retain`], but that the control groups also keep the objects `off_map`: the player's units inside
-/// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), which leave the selection when
-/// they enter (`> Selection`).
+    /// a Tunnel Network (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), which leave the selection when
+    /// they enter (`> Selection`).
     pub fn retain_on_map(
         &mut self,
         mut keep: impl FnMut(ObjectId) -> bool,

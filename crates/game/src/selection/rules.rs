@@ -174,8 +174,8 @@ impl ControlState {
     /// - Alt: no change; returns the view point to center the camera on (where the unit is drawn). Alt wins over
     ///   the other modifiers (placeholder: the design doesn't combine them).
     ///
-/// Its type is the one it groups as: the unfinished buildings of a type count as another type (`> SelectionGroup`), so
-/// Ctrl keeps, and Ctrl + Shift removes, the finished or the
+    /// Its type is the one it groups as: the unfinished buildings of a type count as another type (`> SelectionGroup`), so
+    /// Ctrl keeps, and Ctrl + Shift removes, the finished or the
     /// unfinished ones of the type, as the portrait's own are (literal reading). Fewer than 2 objects left hide the
     /// panel, and none left is an empty selection (`> Edge cases`).
     pub fn click_portrait(&mut self, objects: &Selectables, id: ObjectId, roles: ClickRoles) -> Option<Vec2> {

@@ -234,7 +234,7 @@ impl InterfaceTemplate {
     /// ObjectInterfaceState`: Convert, [`grid`]). Every type that produces units has the Production template; the
     /// Egress Node has its own, its F. Whatever its type, an object that transforms shows only its Cancel
     /// ([`TRANSFORMING_GRID`], `super::panel`) and resolves no right-click
-/// (`super::super::resolution::UnitCapabilities::of`), but a building that takes rally points, which
+    /// (`super::super::resolution::UnitCapabilities::of`), but a building that takes rally points, which
     /// adds its C and sets its rally point.
     pub fn of(kind: ObjectKind) -> Option<Self> {
         kinds::of(kind).template.interface

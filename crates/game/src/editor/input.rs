@@ -220,7 +220,7 @@ mod tests {
         assert_eq!(key(KeyCode::F5, none), Some(EditorAction::PlayTest));
         assert_eq!(key(KeyCode::KeyK, none), Some(EditorAction::ToggleSlopes));
         assert_eq!(key(KeyCode::KeyQ, none), None);
-// M never changes the map's symmetry.
+        // M never changes the map's symmetry.
         assert_eq!(key(KeyCode::KeyM, none), None);
         // G is the shared grid toggle, which the map's renderer applies in every mode.
         assert_eq!(key(KeyCode::KeyG, none), None);

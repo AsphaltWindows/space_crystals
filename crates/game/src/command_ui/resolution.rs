@@ -179,7 +179,7 @@ pub struct UnitCapabilities {
 impl UnitCapabilities {
     /// Those of the selected object `id`, of type `kind`, whose mode and load are in `modes`. An object that isn't in
     /// operation yet resolves nothing (`factions/colonists/economy.md > Beacon Deployment > While transforming: only
-/// Cancel`), but a building that takes rally points, whose right-click sets its rally point as on the
+    /// Cancel`), but a building that takes rally points, whose right-click sets its rally point as on the
     /// finished building. A unit that deploys resolves as the type it becomes ([`Modes::becomes`]): it holds the order,
     /// the first thing it tries once its deploy is done (`factions/gdo/units/artillery_rig.md > Modes`), so that the
     /// mobile Rig, deploying, holds an Attack on the enemy right-clicked.

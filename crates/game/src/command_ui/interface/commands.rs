@@ -86,7 +86,7 @@ pub enum PanelCommand {
     /// The Deployment Center's DefaultState E: Place (`factions/gdo/structures/deployment_center.md >
     /// ObjectInterfaceState[DeploymentCenter] > DefaultState commands`): the building it constructs or holds ready, by
     /// its icon, greyed with the construction's progress while it is constructed, and once it is ready entering
-/// AwaitingPlacement for it, as the build menu's slot does, from which Escape returns to
+    /// AwaitingPlacement for it, as the build menu's slot does, from which Escape returns to
     /// DefaultState (`super::Placing::shortcut`). Hidden while the Deployment Center is idle.
     Place(ObjectKind),
     /// A Beacon's Warp In menu entry for a building of its Constructs List (`factions/colonists/economy.md > Beacon >
@@ -122,7 +122,7 @@ pub enum PanelCommand {
     /// which stays in the menu so further clicks queue more (`factions/cults/augmentation.md`).
     Eject(ObjectKind),
     /// A worker's build of a structure on its site (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState >
-/// DefaultState commands`): the click that confirms the placement dispatches the Agent with a
+    /// DefaultState commands`): the click that confirms the placement dispatches the Agent with a
     /// Build order (`sc_sim::OrderKind::Build`) to the one Agent of the ActiveGroup, paid as it is given.
     Build(ObjectKind),
     /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState > DefaultState commands`, in S: awaits its
@@ -150,7 +150,7 @@ pub enum PanelCommand {
     /// there are none (`super::PanelSlot::count`, `super::Conditions::pool_count`).
     KindMenu(RecruitKind),
     /// A KindMenu\[kind\]'s production option (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`),
-/// of the Recruits of the kind, at once (`sc_sim::ProductionCommand::TrainFrom`); the menu stays open.
+    /// of the Recruits of the kind, at once (`sc_sim::ProductionCommand::TrainFrom`); the menu stays open.
     TrainFrom(ObjectKind, RecruitKind),
     /// A KindMenu\[kind\]'s "**A: Release**": a free entry that lets one Recruit of the kind out unchanged once it
     /// completes, at once (`sc_sim::ProductionCommand::Release`); the menu stays open, as for a training.
@@ -175,8 +175,8 @@ pub enum PanelCommand {
     /// `super::Conditions::stored_count`).
     AugmentMenu(ObjectKind),
     /// An AugmentMenu\[UnitType\]'s AugmentationState tile (`factions/cults/augmentation.md > Altar >
-/// ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`); a StateOnlyTransition to
-/// `super::InterfaceState::AugmentStateMenu`.
+    /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType]`); a StateOnlyTransition to
+    /// `super::InterfaceState::AugmentStateMenu`.
     AugmentState(ObjectKind, RecruitKind),
     /// An AugmentMenu\[UnitType, State\]'s order (`factions/cults/augmentation.md > Altar >
     /// ObjectInterfaceState[Altar] > AugmentMenu[UnitType, State]`), for a unit of the type and the state, at once
@@ -195,8 +195,8 @@ pub enum PanelCommand {
     /// (`sc_sim::Reject::ResearchUnderWay`), and saying so.
     Researching(Tech),
     /// A Temple's (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), at once
-/// (`sc_sim::HoldCommand::ReleaseOne`): the one of the kind that went in first. Its button shows the count inside,
-/// greyed if there are none (`super::PanelSlot::count`,
+    /// (`sc_sim::HoldCommand::ReleaseOne`): the one of the kind that went in first. Its button shows the count inside,
+    /// greyed if there are none (`super::PanelSlot::count`,
     /// `super::Conditions::pool_count`).
     ReleaseOne(RecruitKind),
     /// The Disciple's R (`factions/cults/units/disciple.md > Placeholder stats`): a Shroud order, at once, where the

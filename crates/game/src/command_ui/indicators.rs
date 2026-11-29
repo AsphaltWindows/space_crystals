@@ -82,7 +82,7 @@ pub struct CommandIndicators {
 /// An indicator, placed for this frame (`> CommandIndicators`).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Indicator {
-/// `> Location Indicator`, at a point (ground space).
+    /// `> Location Indicator`, at a point (ground space).
     Location { at: Vec2, color: Color },
     /// `> Object Indicator`: a marker around an object's perimeter, as the local player knows the object
     /// ([`targets`]).

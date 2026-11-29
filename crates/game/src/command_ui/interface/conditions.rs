@@ -139,7 +139,7 @@ pub struct Conditions {
     /// The state of the ActiveGroup's constructor, if it is one: a Deployment Center or an Extraction Facility, one
     /// instance (they are Ungroupable), whose panel follows it (`super::state_grid`). Whether the ActiveGroup
     /// transforms is its key's (`crate::selection::GroupKey::unfinished`: the unfinished buildings of a type form a
-/// group of their own, whose panel is the Cancel, and C on a building that takes rally points).
+    /// group of their own, whose panel is the Cancel, and C on a building that takes rally points).
     pub constructor: Option<Constructor>,
     /// The production and construction commands and the toggles the gate would refuse now, for the objects they go
     /// to ([`recipients`]).

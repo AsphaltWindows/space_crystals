@@ -158,8 +158,8 @@ impl<'a> Shown<'a> {
 
     /// `record` as the player whose `sight` this is knows it: as last seen, except a station's NextDeliveryTime for a
     /// GDO player, who always knows the real delivery schedule, whatever it sees (`core/map.md >
-/// SupplyDeliveryStation > InfoPanel > Explored`): the live station's. The countdown of a station emptied in the fog
-/// starts on the panel when it starts
+    /// SupplyDeliveryStation > InfoPanel > Explored`): the live station's. The countdown of a station emptied in the fog
+    /// starts on the panel when it starts
     /// (intended). Anyone else sees the last-known value (no one else can select a remembered station,
     /// `core/vision.md > Explored Selectability`). A station gone from the game (only a debug removal takes one away)
     /// keeps its last-known schedule: a placeholder, the design has no such case.
