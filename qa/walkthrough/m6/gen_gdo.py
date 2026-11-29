@@ -106,9 +106,16 @@ tw = s.spawn("Twister", 800, 600)
 e = PK(s, 1150, 640, 2)
 s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": False}}})
 s.click(2, 800, 600); s.key(5, "R"); s.click(8, 1000, 640); s.move(14, 700, 300)  # the cursor off the mine
+# a second Lay Mine, Shift-queued: its point marked in green while the first is laid
+s.inp += [{"tick": 10, "press": ["ShiftLeft"]}, {"tick": 10, "tap": ["KeyR"]},
+          {"tick": 10, "cursor": scr(1000, 540), "tap": ["MouseLeft"]}, {"tick": 10, "release": ["ShiftLeft"]}]
+s.move(12, 700, 300)
+# then the first again, unqueued, so that the scene runs on as without the second
+s.key(18, "R"); s.click(20, 1000, 640); s.move(22, 700, 300)
 # the Twister lays where it stands, so it drives off the mine before the Peacekeeper walks over it
 s.order(75, [tw], {"Move": {"Point": [800, 520]}})
 s.order(80, [e], {"Move": {"Point": [880, 640]}}, 2)
+s.key(92, "F")  # F Buy Mine, a mine laid: a purchase queued, its V Cancel Purchase shown
 s.click(150, 800, 224); s.key(152, "Q"); s.key(154, "W")
 s.write()
 
@@ -125,7 +132,7 @@ s.write()
 # g6: the Prospector, an Outpost and the build area round it
 s = Scene("g6_outpost")
 s.spawn("Prospector", 700, 650)
-s.click(2, 700, 650); s.key(4, "R"); s.click(6, 900, 600)
+s.click(2, 700, 650); s.key(4, "R"); s.click(6, 900, 600); s.move(8, 1100, 300)  # the cursor off the site
 s.click(300, 448, 448); s.key(302, "Q"); s.key(304, "Q")
 s.click(1500, 448, 448); s.key(1502, "Q"); s.move(1504, 880, 520); s.key(1506, "Q"); s.move(1508, 880, 520)
 s.write()

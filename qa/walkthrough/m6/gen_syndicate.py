@@ -90,7 +90,8 @@ sb = s.spawn("Shadebringer", 400, 500)
 g = [s.spawn("Guard", 400, 560), s.spawn("Guard", 460, 560)]
 e = pk(s, 1700, 500)
 s.click(2, 400, 500); s.key(5, "R"); mv(s, 10, [sb], 1300, 500)
-s.key(150, "F"); mv(s, 155, g, 1350, 560)
+# Cover is laid behind it as it drives: R (Sludge off, which shares its tank), F, then back west, the Guards walking into its trail
+s.key(148, "R"); s.key(150, "F"); mv(s, 152, [sb], 900, 500); mv(s, 155, g, 1220, 520)
 s.write()
 
 # s4: the Null Chamber and the Vault: the Vehicle Assembly trains a Shadebringer (W) beside both
@@ -119,7 +120,7 @@ s = sc("s6_transport")
 st = s.spawn("SubterraneanTransport", 700, 500)
 g = [s.spawn("Guard", 640 + 40 * i, 580) for i in range(3)]
 s.order(2, g, {"Enter": st})
-s.click(200, 700, 500); s.key(202, "R"); s.key(320, "R"); s.key(420, "F")
+s.click(200, 700, 500); away(s, 201); s.key(202, "R"); s.key(320, "R"); s.key(420, "F")
 s.write()
 
 # s7: the Orbital Command: the Aerospace Assembly trains a Prism (E); s7b: a Prism Thrusts (R) at a point
@@ -143,6 +144,8 @@ es = [pk(s, 1500, 460), pk(s, 1500, 520)]
 s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})
 s.order(2, a, {"Relay": {"prism": p}})
 mv(s, 200, es, 1150, 480, 2)
+# C Relay aimed by hand: the pointer over the Prism it can reach
+s.click(340, 500, 400); s.key(342, "C"); s.move(344, ux(800), 431)  # on its body, drawn 49 su above its shadow
 s.write()
 
 # s9: the Specter's bombing run: Attack Ground (D) across a line of GDO units
@@ -152,7 +155,10 @@ s = sc("s9_specter")
 sp = s.spawn("Specter", 30, 520)
 for i in range(4):
     pk(s, 1000 + 60 * i, 520)
-s.click(2, 30, 520); s.key(5, "D"); s.click(8, 1100, 520); away(s, 10)
+# The click is on its body, drawn 47 su above its shadow (it flies at an altitude)
+s.click(2, 36, 472); s.key(5, "D"); s.click(8, 1100, 520); away(s, 10)
+# Unarmed with no Tier 3 Tunnel: its A on a Peacekeeper is taken, then dropped with "Out of ammo", and it circles
+s.key(210, "A"); s.click(212, 1060, 520); away(s, 214)
 s.write()
 
 # ---- the Cults (player 1 Cults, player 2 GDO) ----

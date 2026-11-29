@@ -26,10 +26,74 @@
   ]
  },
  {
+  "tick": 10,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 10,
+  "tap": [
+   "KeyR"
+  ]
+ },
+ {
+  "tick": 10,
+  "cursor": [
+   714.4,
+   353.8
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 10,
+  "release": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 12,
+  "cursor": [
+   499.9,
+   182.2
+  ]
+ },
+ {
   "tick": 14,
   "cursor": [
    499.9,
    182.2
+  ]
+ },
+ {
+  "tick": 18,
+  "tap": [
+   "KeyR"
+  ]
+ },
+ {
+  "tick": 20,
+  "cursor": [
+   714.4,
+   425.3
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 22,
+  "cursor": [
+   499.9,
+   182.2
+  ]
+ },
+ {
+  "tick": 92,
+  "tap": [
+   "KeyF"
   ]
  },
  {

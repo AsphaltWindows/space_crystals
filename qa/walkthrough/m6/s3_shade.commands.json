@@ -124,6 +124,26 @@
   }
  },
  {
+  "tick": 152,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     25
+    ],
+    "kind": {
+     "Move": {
+      "Point": [
+       900,
+       500
+      ]
+     }
+    },
+    "queue": false
+   }
+  }
+ },
+ {
   "tick": 155,
   "player": 1,
   "command": {
@@ -135,8 +155,8 @@
     "kind": {
      "Move": {
       "Point": [
-       1350,
-       560
+       1220,
+       520
       ]
      }
     },
