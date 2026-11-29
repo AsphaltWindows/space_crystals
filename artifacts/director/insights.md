@@ -173,6 +173,24 @@
 - **A doc wrap keeps each list item's indent, and never starts a line with `1.` or `1)`**, which opens an ordered list
   mid-paragraph (a bullet does too; `3.` doesn't). Clippy stops at the first crate that fails, so its count of
   `doc_lazy_continuation` errors is a floor: `tools/lazy_items.py` lists them all, across crates and tests.
+- **Measure a quote cleanup by its words, not its marks** (2026-11-28): `tools/design_overlap.py` lists every run of 8
+  or more words in comments and docs that repeats the design verbatim. After a cleanup declared complete, 29k words in
+  749 files were still the design's own sentences: marks taken off, or never put on. Run it at the start of a cleanup
+  for the worklist and at its end for the proof; `tools/span_quotes.py` lists the quotes inside backticks.
+- **The perf cases print four formats** (`whole tick` lines with or without a phase name, `N ticks, mean`,
+  `N ticks: mean`, `N ticks; whole tick mean`); `tools/perfab.sh` reads them all since 2026-11-28. A 0.0000 figure
+  on both sides means the parser missed the case's format, not that it ran in no time.
+- **A comment scanner must also read the comments that trail code** (`max: 1, // "holds a maximum of 1"`): the
+  cleanup's scanner took only comment-only lines, and the rule test (CLT) found 120 trailing design quotes and change
+  numbers in `defs/**` that three passes had missed. The test (`design_citations/history.rs`) reads every comment.
+- **Refactors run side by side when their files are disjoint** (2026-11-28): OR2 and CR in the sim, PB1, PB2, PB3 and OC
+  in the client, each told the files the others own. Every rebase onto the merge before it applied cleanly; the
+  Director gated each rebased branch before its fast-forward.
+- **Pin before a refactor of something the tests reach only in part**: PB1 wrote a snapshot of every kind's panel
+  (`command_ui/interface/tests/panels.snapshot.txt`, `SC_BLESS=1`) before the panels were rebuilt, and PB2 extended it
+  first where its change reached further, then refactored against it unchanged.
+- **The 80% budget message works:** each phase told at 80% of its calls committed at a green point and reported; the
+  overruns were small (TS 68 of 60, PB2 95 of 100 with its report).
 - **`pkill -f` matches its own shell's command line**: write the pattern so that it can't match itself (`'watch_budget[.]sh <id> '`).
 - **Effort** (measured 2026-11-28, `token-efficiency.md > Measurements since adoption`): launch Opus phases with `effort: "high"`. It cuts about 10% of a phase's cost against `max` with the same code; `medium` saves no more and slipped on the design. Use `max` only for a phase that has failed once.
 - **This machine has 8 cores** (2026-11-28): six whole-workspace builds at once (two gates, two agents, two replays) put the load at 54 and made each about six times slower. Keep at most two or three builds running at once; run the Director's gates one at a time. A reflinked `cp -r` of `target/` into a new worktree rebuilt all its dependencies (new timestamps, out of order); try `cp -a --reflink=always` on a quiet machine before relying on it.
