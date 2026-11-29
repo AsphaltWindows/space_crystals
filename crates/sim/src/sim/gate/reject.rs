@@ -74,7 +74,8 @@ pub enum Reject {
     /// Construction Cost`; `Sim::build_price`), or a unit's (`Recipe::supplies`; `factions/gdo/structures/barracks.md >
     /// ObjectInterfaceState[Barracks]`: only with sufficient Space Crystals and Supplies).
     InsufficientSupplies,
-    /// Cancel Production: no producer has anything queued.
+    /// Cancel Production: no producer has anything queued; Cancel Purchase: no unit buys anything for its stock
+    /// (`crate::stock`).
     NothingQueued,
     /// None of the objects a construction command names is one of the player's constructors that exists
     /// (`crate::construction`); for a Warp In, one of the player's Beacons (`crate::transform`).
@@ -250,9 +251,9 @@ pub enum Reject {
     /// A `DebugCommand::SetRules` whose rules have a number the game isn't made for, here first
     /// (`Ruleset::check`): `why` says what it must be (must be positive,...).
     RulesInvalid { field: RuleField, why: &'static str },
-    /// Every unit of a Buy that has a stock holds as many items as it can (`crate::stock`;
-    /// `factions/gdo/units/drone_operator.md > Drone Stock`: holds a **maximum of 1**).
-    StockFull,
+    /// Every unit of a Buy that has a stock holds as many items as it can, with those it buys (`crate::stock`): the
+    /// first one's item, its stock's (`StockDef::item`), so that each kind's is told apart.
+    StockFull(ObjectKind),
     /// Every unit of a Buy that has a stock is buying one already (refused while a purchase
     /// runs).
     PurchaseUnderWay,
@@ -427,7 +428,7 @@ impl fmt::Display for Reject {
             Reject::RulesNotFinite(field) => write!(f, "{field} isn't a finite number in the rules"),
             Reject::RulesFull => write!(f, "no generation of rules is left; restart the game"),
             Reject::RulesInvalid { field, why } => write!(f, "{field} {why}"),
-            Reject::StockFull => write!(f, "the stock is full"),
+            Reject::StockFull(item) => write!(f, "the stock of {item:?} is full"),
             Reject::PurchaseUnderWay => write!(f, "a purchase is under way"),
             Reject::DroneOut => write!(f, "its drone is out"),
             Reject::StockEmpty => write!(f, "there is nothing in stock to launch"),

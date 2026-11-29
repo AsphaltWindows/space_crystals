@@ -228,9 +228,10 @@ mod tests {
             // All of them; but the A of a type that can't attack, alone, shows no Attack: A is not shown only when no
             // selected unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
             let hidden = (!sc_sim::combat::takes_attack_orders(ty.kind)).then_some(PanelCommand::Attack);
-            // Nor a Stop Relaying, which shows only while a Battery relays (`Conditions::shows`).
-            for command in (commands(ty).into_iter()).filter(|&c| Some(c) != hidden && c != PanelCommand::StopRelaying)
-            {
+            // Nor a Stop Relaying, which shows only while a Battery relays, or a Cancel Purchase, only while a
+            // purchase runs (`Conditions::shows`).
+            let conditional = [PanelCommand::StopRelaying, PanelCommand::CancelPurchase];
+            for command in (commands(ty).into_iter()).filter(|&c| Some(c) != hidden && !conditional.contains(&c)) {
                 assert!(seen.contains(&command), "{ty:?}'s {command:?} is shown");
             }
         }

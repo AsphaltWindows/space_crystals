@@ -486,6 +486,8 @@ impl Conditions {
         match command {
             PanelCommand::SelectReturningDrones => !self.returning.is_empty(),
             PanelCommand::StopRelaying => self.relaying,
+            // `systems/mechanics/spawned_objects.md > Stock and purchase`: while purchases are queued.
+            PanelCommand::CancelPurchase => self.purchase.is_some(),
             _ => true,
         }
     }

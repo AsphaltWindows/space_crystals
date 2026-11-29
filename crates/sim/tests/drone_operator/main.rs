@@ -120,6 +120,14 @@ fn buy(units: &[u32]) -> Command {
     }
 }
 
+/// Cancel Purchase (V).
+fn cancel(units: &[u32]) -> Command {
+    Command::Ability {
+        units: units.iter().copied().map(id).collect(),
+        ability: Ability::CancelPurchase,
+    }
+}
+
 fn move_to(units: &[u32], to: Vec2) -> Command {
     order(units, OrderKind::Move(Target::Point(to)))
 }

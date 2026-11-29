@@ -91,6 +91,10 @@ pub fn every_command() -> Vec<Command> {
     });
     commands.push(Command::Ability {
         units: units.clone(),
+        ability: Ability::CancelPurchase,
+    });
+    commands.push(Command::Ability {
+        units: units.clone(),
         ability: Ability::Mirage,
     });
     commands.push(Command::Ability {
@@ -277,6 +281,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::SetDropOff(_)
                     | Ability::Convert
                     | Ability::Buy
+                    | Ability::CancelPurchase
                     | Ability::Mirage
                     | Ability::Amplify
                     | Ability::Sludge { .. }

@@ -177,7 +177,7 @@ fn queued_purchases_run_one_after_another_up_to_the_free_stock() {
     assert_eq!(crystals(&t), before - 3 * price, "paid at press 3");
     let stock = t.sim().object(ObjectId(1)).and_then(|o| o.stock);
     assert!(stock.is_some_and(|s| s.count == 0 && s.buying.is_some() && s.queued == 2));
-    assert_eq!(gate(&t), Err(Reject::StockFull), "a fourth");
+    assert_eq!(gate(&t), Err(Reject::StockFull(ObjectKind::OperatorDrone)), "a fourth");
 
     t.run_until(first + 3 * FRAMES);
     let arrivals: Vec<Tick> = [1, 2, 3].map(|n| first + n * FRAMES - 1).into();
@@ -192,7 +192,7 @@ fn queued_purchases_run_one_after_another_up_to_the_free_stock() {
         })
     );
     assert_eq!(crystals(&t), before - 3 * price, "paid once each");
-    assert_eq!(gate(&t), Err(Reject::StockFull), "full");
+    assert_eq!(gate(&t), Err(Reject::StockFull(ObjectKind::OperatorDrone)), "full");
 }
 
 /// With 1 of 3 held, two presses fit and a third is refused as full.
@@ -203,24 +203,65 @@ fn queued_purchases_fit_only_the_room_left() {
         assert_eq!(gate(&t), Ok(()));
         press(&mut t);
     }
-    assert_eq!(gate(&t), Err(Reject::StockFull));
+    assert_eq!(gate(&t), Err(Reject::StockFull(ObjectKind::OperatorDrone)));
 }
 
-/// A carrier that leaves the game with purchases waiting takes them along: nothing is refunded (Placeholder
-/// (Q0208 point 1)), and none completes.
+/// A carrier that leaves the game with purchases waiting or under way has each refunded in full, and none completes.
 #[test]
-fn the_purchases_waiting_go_with_their_carrier_unrefunded() {
+fn the_purchases_of_a_carrier_that_goes_are_refunded() {
     let (_def, mut t) = queuing(0);
+    let before = crystals(&t);
     for _ in 0..3 {
         press(&mut t);
     }
     let stock = t.sim().object(ObjectId(1)).and_then(|o| o.stock);
     assert!(stock.is_some_and(|s| s.buying.is_some() && s.queued == 2));
-    let paid = crystals(&t);
     let tick = t.sim().tick() + 1;
     t.debug_at(tick, DebugCommand::Remove { id: ObjectId(1) });
     t.run(4 * FRAMES);
     assert!(t.sim().object(ObjectId(1)).is_none());
-    assert_eq!(crystals(&t), paid, "no refund");
+    assert_eq!(crystals(&t), before, "all three refunded");
     assert!(bought(&t).is_empty(), "none completes");
+}
+
+/// A cancel of unit 1 in the next tick, which runs.
+fn cancel_next(t: &mut TestSim) {
+    let tick = t.sim().tick() + 1;
+    t.ability_at(tick, PlayerId(1), &[ObjectId(1)], Ability::CancelPurchase)
+        .step();
+}
+
+/// Three presses from 0 of 3, then cancels: each takes off the last waiting, then the one under way, refunding its
+/// price; with nothing bought, a cancel is refused (`Reject::NothingQueued`), and nothing completes.
+#[test]
+fn a_cancel_takes_off_the_last_purchase_refunded() {
+    let (_def, mut t) = queuing(0);
+    let price = def_of(ObjectKind::DroneOperator).expect("a stock").price;
+    let before = crystals(&t);
+    for _ in 0..3 {
+        press(&mut t);
+    }
+    let stock = |t: &TestSim| t.sim().object(ObjectId(1)).and_then(|o| o.stock).expect("a stock");
+    let progress = stock(&t).buying;
+    for (n, queued) in [(1, 1), (2, 0)] {
+        cancel_next(&mut t);
+        assert_eq!(crystals(&t), before - (3 - n) * price, "cancel {n} refunded");
+        assert_eq!(stock(&t).queued, queued);
+        assert!(stock(&t).buying.is_some(), "the one under way goes on");
+    }
+    assert_ne!(stock(&t).buying, progress, "it went on meanwhile");
+    cancel_next(&mut t);
+    assert_eq!(crystals(&t), before);
+    assert_eq!(stock(&t).buying, None);
+    let cancel = PlayerCommand {
+        player: PlayerId(1),
+        command: Command::Ability {
+            units: vec![ObjectId(1)],
+            ability: Ability::CancelPurchase,
+        },
+    };
+    assert_eq!(t.sim().validate(&cancel), Err(Reject::NothingQueued));
+    t.run(2 * FRAMES);
+    assert!(bought(&t).is_empty());
+    assert_eq!(stock(&t).count, 0);
 }

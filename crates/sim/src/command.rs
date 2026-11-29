@@ -166,6 +166,10 @@ pub enum Ability {
     /// pool (`crate::surge`); it does not fire at once. Usable mobile and deployed, not queueable
     /// (`factions/syndicate/units/laser_battery.md > Placeholder stats`): its orders stay.
     Amplify,
+    /// `systems/mechanics/spawned_objects.md > Stock and purchase`: each unit's last purchase for its stock
+    /// (`crate::stock`), waiting or under way, is cancelled, and its price refunded in full. Its orders stay. Refused
+    /// while none of them buys anything.
+    CancelPurchase,
 }
 
 impl Ability {
@@ -179,6 +183,7 @@ impl Ability {
             | Ability::SetDropOff(_)
             | Ability::Convert
             | Ability::Buy
+            | Ability::CancelPurchase
             | Ability::Mirage
             | Ability::Amplify => None,
         }

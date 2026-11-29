@@ -169,6 +169,18 @@ pub const DRONE_OUT_TEXT: &str = "The drone is out";
 /// The message of a Build Drone with the stock full (`Reject::StockFull`; `factions/gdo/units/drone_operator.md > Drone
 /// Stock`). Placeholder wording.
 pub const STOCK_FULL_TEXT: &str = "Already carries a drone";
+/// The message of a Buy Mine with the stock full, with those bought (`Reject::StockFull`; `factions/gdo/units/twister.md
+/// > Mines`). Placeholder wording.
+pub const MINES_FULL_TEXT: &str = "Already carries all its mines";
+/// The message of a Buy with the stock full, by the stock's item (`Reject::StockFull`): a mine's
+/// ([`MINES_FULL_TEXT`]), else a drone's ([`STOCK_FULL_TEXT`]).
+pub fn stock_full_text(item: ObjectKind) -> &'static str {
+    if item.def().mine.is_some() {
+        MINES_FULL_TEXT
+    } else {
+        STOCK_FULL_TEXT
+    }
+}
 /// The message of a Build Drone while one is bought (`Reject::PurchaseUnderWay`). Placeholder wording.
 pub const PURCHASE_UNDER_WAY_TEXT: &str = "Already building a drone";
 /// The message of a Launch Drone with none in stock (`Reject::StockEmpty`; `factions/gdo/units/drone_operator.md >
@@ -413,7 +425,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::RequiresTech(tech) => requires_tech_text(tech),
         Reject::NotEnoughEnergy => NOT_ENOUGH_ENERGY_TEXT,
         Reject::DroneOut => DRONE_OUT_TEXT,
-        Reject::StockFull => STOCK_FULL_TEXT,
+        Reject::StockFull(item) => stock_full_text(item),
         Reject::PurchaseUnderWay => PURCHASE_UNDER_WAY_TEXT,
         Reject::StockEmpty => STOCK_EMPTY_TEXT,
         Reject::CoolingDown => COOLING_DOWN_TEXT,

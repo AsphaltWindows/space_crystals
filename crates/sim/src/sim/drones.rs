@@ -52,6 +52,39 @@ impl Sim {
         true
     }
 
+    /// A Cancel Purchase for unit `id` (`Sim::use_ability`; `stock::cancel`): its last purchase is taken off, and its
+    /// price goes back to its owner's bank.
+    pub(super) fn cancel_purchase(&mut self, id: ObjectId) {
+        let Some(o) = self.objects.get_mut(&id) else {
+            return;
+        };
+        let owner = o.owner;
+        if let Some(refund) = stock::cancel(o) {
+            self.credit(owner, refund);
+        }
+    }
+
+    /// The units of `gone`, about to leave the game, have every purchase still waiting or under way refunded to their
+    /// owners (`stock::take_purchases`).
+    pub(super) fn refund_stocks(&mut self, gone: &[ObjectId]) {
+        for id in gone {
+            let Some(o) = self.objects.get_mut(id) else {
+                continue;
+            };
+            let owner = o.owner;
+            let refund = stock::take_purchases(o);
+            if refund > 0 {
+                self.credit(owner, refund);
+            }
+        }
+    }
+
+    fn credit(&mut self, owner: Option<crate::ids::PlayerId>, crystals: u32) {
+        if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
+            p.credit_crystals(crystals);
+        }
+    }
+
     /// The stocks' step, in the economy phase (`stock::step`): each purchase under way takes a frame, at full speed,
     /// and each that is done adds its item to its unit's stock, with a `SimEvent::StockBought`.
     pub(super) fn step_stocks(&mut self, first_new: ObjectId) {

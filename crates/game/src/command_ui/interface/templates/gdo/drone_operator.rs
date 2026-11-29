@@ -11,6 +11,8 @@
 //! - **F, Build Drone** ([`PanelCommand::Buy`]): greyed while the stock is full, while a drone is out and while one is
 //!   bought, its bar showing the purchase's progress then (`crate::command_ui::interface::PanelSlot::progress`), its
 //!   hint its price.
+//! - **V, Cancel Purchase** ([`PanelCommand::CancelPurchase`]): shown while a drone is bought; the purchase is taken off
+//!   and refunded (`systems/mechanics/spawned_objects.md > Stock and purchase`).
 //!
 //! The operator is Groupable: R and F go to every operator of the ActiveGroup. Its right-click is the sim's one rule,
 //! as every unit's (`crate::command_ui::resolution::unit_right_click`).
@@ -21,6 +23,8 @@ use super::super::{InterfaceTemplate, PanelTemplate};
 pub const LAUNCH_SLOT: usize = 3;
 /// F: Build Drone.
 pub const BUY_SLOT: usize = 7;
+/// V: Cancel Purchase (`super::super::parts`'s stock: a placeholder key).
+pub const CANCEL_SLOT: usize = 11;
 
 /// The Drone Operator's panel template: the BasicCombatUnit's without its attack commands, R and F added by the grid.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {

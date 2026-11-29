@@ -106,6 +106,8 @@ impl Sim {
         for &id in &gone {
             self.refund_production(id);
         }
+        self.refund_stocks(&gone);
+        self.refund_stocks(&passengers);
         self.refund_constructors(&gone);
         let builds: Vec<_> = (gone.iter().filter_map(|id| self.objects.get(id)))
             .flat_map(builds::dropped_of)

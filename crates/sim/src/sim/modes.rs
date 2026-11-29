@@ -37,6 +37,7 @@ impl Ability {
             Ability::RiotShield { raise } => riot_shield::toggled_kind(kind, raise),
             Ability::SetDropOff(_)
             | Ability::Buy
+            | Ability::CancelPurchase
             | Ability::Mirage
             | Ability::Sludge { .. }
             | Ability::Cover { .. }
@@ -81,6 +82,8 @@ impl Sim {
                         break;
                     }
                 }
+                // `crate::stock`: its last purchase off, refunded in full; its orders kept.
+                Ability::CancelPurchase => self.cancel_purchase(id),
                 // `crate::surge`: the next surge uses the whole pool; the unit's orders go on.
                 Ability::Amplify => surge::amplify(o),
                 // `crate::patches`: one rule for both toggles.

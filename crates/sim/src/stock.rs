@@ -14,8 +14,10 @@
 //!     A press while one runs waits ([`Stock::queued`]), and each starts as the one before it ends, so they take
 //!     their type's frames one after another.
 //!
-//!   The purchases still waiting go with a unit that dies, with no refund: Placeholder (Q0208 point 1). None can be
-//!   cancelled: Placeholder (Q0208 point 2).
+//!   The purchases work as a production queue (`systems/mechanics/production.md > Common rules`): a cancel
+//!   (`Ability::CancelPurchase`, [`cancel`]) takes off the last, the one under way if it is the only one, and its
+//!   price goes back to the owner; a unit that leaves the game has every purchase still waiting or under way refunded
+//!   ([`take_purchases`], `Sim::refund_stocks`).
 //! - **Spending** is an order: the operator's Launch (`OrderKind::Launch`, `crate::tether`), and Lay Mine.
 //!
 //! No type of the design gains or loses a stock by a change of kind: `Sim::change_kind` keeps it.
@@ -113,6 +115,29 @@ pub fn start_buying(o: &mut Object) -> bool {
         stock.buying = Some(Progress::new(def.frames));
     }
     true
+}
+
+/// A cancel of `o`'s last purchase (module docs): one waiting, else the one under way. Returns the price to refund, its
+/// type's whole price; none if it buys nothing.
+pub fn cancel(o: &mut Object) -> Option<u32> {
+    let def = def_of(o.kind)?;
+    let stock = o.stock.as_mut()?;
+    if stock.queued > 0 {
+        stock.queued -= 1;
+    } else {
+        stock.buying.take()?;
+    }
+    Some(def.price)
+}
+
+/// Every purchase of `o`'s still waiting or under way taken off (module docs: a unit that leaves the game): returns
+/// what they cost, its type's price each, to refund.
+pub fn take_purchases(o: &mut Object) -> u32 {
+    let (Some(def), Some(stock)) = (def_of(o.kind), o.stock.as_mut()) else {
+        return 0;
+    };
+    let purchases = u32::from(stock.buying.take().is_some()) + std::mem::take(&mut stock.queued);
+    purchases * def.price
 }
 
 /// The stocks' step, in the economy phase: every purchase under way of the units before `first_new` takes one frame at

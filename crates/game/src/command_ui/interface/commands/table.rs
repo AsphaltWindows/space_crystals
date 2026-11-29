@@ -248,6 +248,7 @@ impl PanelCommand {
                 named(if kind.def().mine.is_some() { "Buy" } else { "Build" }, kind),
             )
             .gives(Gives::Ability(Ability::Buy)),
+            C::CancelPurchase => Row::new("Cancel", "Cancel Purchase").gives(Gives::Ability(Ability::CancelPurchase)),
             C::VehicleDeploy(into) => {
                 // The Subterranean Transport's R is Burrow (6 letters, as `Shroud`) and Surface, shortened as
                 // Undeploy is (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`).

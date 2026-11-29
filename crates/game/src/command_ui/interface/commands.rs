@@ -235,6 +235,11 @@ pub enum PanelCommand {
     /// (`sc_sim::Reject::PurchaseUnderWay`), too few Space Crystals; with the purchase's progress on its bar while it
     /// runs (`super::PanelSlot::progress`), and its price in its hint (`super::Conditions::price`).
     Buy(ObjectKind),
+    /// A stock's V, Cancel Purchase (`systems/mechanics/spawned_objects.md > Stock and purchase`): each unit of the
+    /// ActiveGroup buying one for its stock takes off its last purchase, refunded in full
+    /// (`sc_sim::Ability::CancelPurchase`), at once, its orders kept. Shown only while one of them buys
+    /// ([`super::Conditions::shows`]).
+    CancelPurchase,
     /// An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`; `systems/mechanics/aircraft_landing.md >
     /// Assigned base`): a Return to Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the
     /// ActiveGroup, each flying to its own Airfield, where it lands and rearms. Shift queues it, as any unit order.

@@ -19,7 +19,7 @@ fn build_drone_waits_for_the_drone_to_end() {
             queued: 0
         }
     );
-    assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull));
+    assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull(DRONE)));
     next(&mut t, P1, launch(&[1]));
     assert_eq!(launches(&t), [(2, id(1), id(2))]);
     assert_eq!(
@@ -68,7 +68,11 @@ fn build_drone_waits_for_the_drone_to_end() {
         }
     );
     assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE, "paid once");
-    assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull), "never past 1");
+    assert_eq!(
+        gate(t.sim(), P1, buy(&[1])),
+        Err(Reject::StockFull(DRONE)),
+        "never past 1"
+    );
     assert_eq!(gate(t.sim(), P1, launch(&[1])), Ok(()));
 }
 
@@ -99,4 +103,36 @@ fn build_drone_is_paid_while_the_bank_allows() {
         },
         "the bank couldn't pay"
     );
+}
+
+/// Build Drone cancelled (V) mid-build: refunded, the stock as it was; built again, the operator removed mid-build:
+/// refunded again (`systems/mechanics/spawned_objects.md > Stock and purchase`).
+#[test]
+fn a_build_drone_cancelled_or_lost_with_its_operator_is_refunded() {
+    let mut t = field(|builder| builder);
+    next(&mut t, P1, launch(&[1]));
+    next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(2) }));
+    assert_eq!(gate(t.sim(), P1, cancel(&[1])), Err(Reject::NothingQueued));
+    next(&mut t, P1, buy(&[1]));
+    assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE);
+    t.run(20);
+    next(&mut t, P1, cancel(&[1]));
+    assert_eq!(crystals(t.sim()), 1000, "refunded");
+    assert_eq!(
+        stock(t.sim(), 1),
+        Stock {
+            count: 0,
+            buying: None,
+            queued: 0
+        }
+    );
+    t.run(2 * DRONE_FRAMES);
+    assert_eq!(stock(t.sim(), 1).count, 0, "never built");
+
+    next(&mut t, P1, buy(&[1]));
+    assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE);
+    t.run(20);
+    next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(1) }));
+    assert!(t.sim().object(id(1)).is_none());
+    assert_eq!(crystals(t.sim()), 1000, "refunded with its operator gone");
 }

@@ -64,7 +64,7 @@ fn three_presses_from_none_buy_three_mines_one_after_another() {
     }
     t.step();
     assert_eq!(crystals(t.sim()), before - 75, "paid at the presses");
-    assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull));
+    assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull(MINE)));
     let mut arrived = Vec::new();
     for _ in 0..260 {
         let count = stock(t.sim(), 1).count;
@@ -204,4 +204,34 @@ fn a_twister_with_no_mine_left_takes_no_part() {
     assert_eq!(mines(t.sim()).len(), 5);
     assert_eq!(t.pos(3), start, "it stayed put");
     assert_eq!((stock(t.sim(), 1).count, stock(t.sim(), 2).count), (2, 2));
+}
+
+/// From none, F three times pays 75 Space Crystals; V gives 25 back, two purchases left; the Twister removed
+/// mid-purchase refunds the other 50 (`systems/mechanics/spawned_objects.md > Stock and purchase`). V with nothing
+/// bought is refused (`Reject::NothingQueued`).
+#[test]
+fn cancel_and_death_refund_the_queued_mines() {
+    let mut t = field(TWISTER, |builder| builder);
+    for dx in [128.0, 256.0, 384.0] {
+        next(&mut t, P1, lay(&[1], from_home(dx, 0.0), true));
+    }
+    t.run(300);
+    assert_eq!(stock(t.sim(), 1).count, 0);
+    assert_eq!(gate(t.sim(), P1, cancel(&[1])), Err(Reject::NothingQueued));
+
+    let before = crystals(t.sim());
+    let pressed = t.sim().tick() + 1;
+    for _ in 0..3 {
+        t.at(pressed, P1, buy(&[1]));
+    }
+    t.step();
+    assert_eq!(crystals(t.sim()), before - 75, "paid at the presses");
+    next(&mut t, P1, cancel(&[1]));
+    assert_eq!(crystals(t.sim()), before - 50, "25 back");
+    let left = stock(t.sim(), 1);
+    assert!(left.buying.is_some() && left.queued == 1, "two left: {left:?}");
+
+    next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(1) }));
+    assert!(t.sim().object(id(1)).is_none());
+    assert_eq!(crystals(t.sim()), before, "the other 50 back");
 }

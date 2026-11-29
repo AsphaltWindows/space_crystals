@@ -529,21 +529,22 @@ impl Sim {
         let mut first = None;
         let mut buying = Vec::new();
         for o in units.iter().filter_map(|id| self.objects.get(id)) {
-            let Some(stock) = &o.stock else {
+            let (Some(stock), Some(def)) = (&o.stock, stock::def_of(o.kind)) else {
                 continue;
             };
             match stock::refusal(o, stock) {
                 Some(reason) => {
-                    first.get_or_insert(reason);
+                    first.get_or_insert((reason, def.item));
                 }
                 None => buying.push(o.id),
             }
         }
         let Some(&id) = buying.first() else {
             return Err(match first {
-                Some(Unbuyable::DroneOut) => Reject::DroneOut,
-                Some(Unbuyable::Buying) => Reject::PurchaseUnderWay,
-                Some(Unbuyable::Full) | None => Reject::StockFull,
+                Some((Unbuyable::DroneOut, _)) => Reject::DroneOut,
+                Some((Unbuyable::Buying, _)) => Reject::PurchaseUnderWay,
+                Some((Unbuyable::Full, item)) => Reject::StockFull(item),
+                None => Reject::LacksAbility,
             });
         };
         let price = (self.objects.get(&id))
@@ -551,6 +552,18 @@ impl Sim {
             .map_or(0, |def| def.price);
         if self.player(player).is_none_or(|p| p.crystals < price) {
             return Err(Reject::InsufficientCrystals);
+        }
+        Ok(buying)
+    }
+
+    /// The gate for a Cancel Purchase (`crate::stock`), of `units`, the player's own units with a stock: those buying
+    /// one, waiting or under way, else [`Reject::NothingQueued`].
+    fn check_cancel_purchase(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+        let buying: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| o.stock.is_some_and(|s| s.buying.is_some())))
+            .collect();
+        if buying.is_empty() {
+            return Err(Reject::NothingQueued);
         }
         Ok(buying)
     }
@@ -578,6 +591,8 @@ impl Sim {
             Ability::Convert => conversion::converts_to(o.kind).is_some(),
             // A unit with a stock (`crate::stock`).
             Ability::Buy => o.stock.is_some(),
+            // A unit with a stock (`crate::stock`); `check_cancel_purchase` keeps those buying one.
+            Ability::CancelPurchase => o.stock.is_some(),
             // A unit whose type casts Mirage (`crate::mirage`).
             Ability::Mirage => mirage::def_of(o.kind).is_some(),
             // A unit with the toggle (`crate::patches`): the Shadebringer's Sludge, and its Cover.
@@ -603,6 +618,7 @@ impl Sim {
         }
         let units = match ability {
             Ability::Buy => self.check_buy(player, units)?,
+            Ability::CancelPurchase => self.check_cancel_purchase(units)?,
             // No illusion, with the energy it costs: "**50 energy**" (`factions/cults/units/disciple.md >
             // Placeholder stats > Mirage numbers`), as a spell's order is checked.
             Ability::Mirage => self.check_spell(units, |spell| matches!(spell, SpellDef::Mirage(_)))?,
