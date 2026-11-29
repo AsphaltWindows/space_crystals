@@ -86,12 +86,14 @@ s.write()
 
 # s3: the Shadebringer's Sludge (R) trail and Cover (F)
 s = sc("s3_shade")
-sb = s.spawn("Shadebringer", 400, 500)
+sb = s.spawn("Shadebringer", 80, 500)
 g = [s.spawn("Guard", 400, 560), s.spawn("Guard", 460, 560)]
 e = pk(s, 1700, 500)
-s.click(2, 400, 500); s.key(5, "R"); mv(s, 10, [sb], 1300, 500)
-# Cover is laid behind it as it drives: R (Sludge off, which shares its tank), F, then back west, the Guards walking into its trail
-s.key(148, "R"); s.key(150, "F"); mv(s, 152, [sb], 900, 500); mv(s, 155, g, 1220, 520)
+s.click(2, 80, 500); s.key(5, "R"); mv(s, 10, [sb], 1000, 500)
+# Cover is laid behind it as it drives: R (Sludge off, which shares its tank), F, then on east, where the water leaves
+# room to stop (turning back would need room for its turning circle); a Guard walks into its trail behind it, and the
+# other stays beside it: the smoke shows only over the tiles a unit sees, which the parked Shadebringer does not
+s.key(148, "R"); s.key(150, "F"); mv(s, 152, [sb], 1340, 500); mv(s, 200, [g[1]], 1080, 525)
 s.write()
 
 # s4: the Null Chamber and the Vault: the Vehicle Assembly trains a Shadebringer (W) beside both

@@ -59,16 +59,28 @@ fn tag_z(kind: ObjectKind) -> f32 {
     DrawLayer::Overlays.base_z() - draw_layer(kind).base_z() + INDICATORS_Z + TAG_OVER_INDICATORS
 }
 
-/// The tag of object `id`, a `kind` unit: its type's short label ([`short_label`]), above the indicators ([`tag_z`]).
-pub(super) fn tag(id: ObjectId, kind: ObjectKind) -> impl Bundle {
+/// The tag of object `id`, a `kind` unit: its type's short label ([`short_label`]), above the indicators ([`tag_z`]),
+/// in [`tag_color`].
+pub(super) fn tag(id: ObjectId, kind: ObjectKind, burrowed: bool) -> impl Bundle {
     (
         Name::new("Unit tag"),
         UnitTag(id),
         Text2d::new(short_label(kind)),
         TextFont::from_font_size(FontSize::Px(TAG_SU)),
-        TextColor(TAG_COLOR),
+        TextColor(tag_color(burrowed)),
         Transform::from_xyz(0.0, 0.0, tag_z(kind)),
     )
+}
+
+/// A unit's tag's colour: a burrowed unit's (`MeshKey::burrowed`) as faint as its outline's fill
+/// ([`burrowed_mesh`]), so that it doesn't hide the outline; opaque otherwise. A unit that burrows or surfaces changes
+/// kind, so its visual and its tag are made anew.
+pub(super) fn tag_color(burrowed: bool) -> Color {
+    if burrowed {
+        TAG_COLOR.with_alpha(structures::UNDERGROUND_FILL_ALPHA)
+    } else {
+        TAG_COLOR
+    }
 }
 
 /// Keeps every tag upright: its rotation undoes its visual's, which turns with a round body's facing (a Peacekeeper's,

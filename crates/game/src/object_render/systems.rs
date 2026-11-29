@@ -109,7 +109,7 @@ pub(super) fn sync_object_visuals(
             }
         }
         if units::tagged(drawn) {
-            commands.spawn((units::tag(object.id, drawn), ChildOf(entity)));
+            commands.spawn((units::tag(object.id, drawn, key.burrowed), ChildOf(entity)));
         }
         if parachute::drops(drawn) {
             let canopy = assets

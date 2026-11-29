@@ -31,7 +31,7 @@ const TAG_COLOR: Color = Color::srgb(0.97, 0.97, 0.94);
 /// An underground structure's outline: how opaque its rim and its fill are (placeholders: the design says only that
 /// expansions are underground and walked over, `factions/syndicate/structures/README.md > Tunnel Expansions`).
 const UNDERGROUND_RIM_ALPHA: f32 = 0.85;
-const UNDERGROUND_FILL_ALPHA: f32 = 0.2;
+pub(super) const UNDERGROUND_FILL_ALPHA: f32 = 0.2;
 
 /// The tag of a structure's visual, or of its record's (`super::remembered`): a child of the visual, which the fog
 /// hides with it.

@@ -1,9 +1,10 @@
 //! A burrowed unit's outline (`MeshKey::burrowed`): to its owner, and to another player only while it is detected.
 
+use bevy::color::Alpha;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Faction, ObjectKind, PlayerId, SpawnAt, Vec2};
 
-use super::MeshKey;
+use super::{MeshKey, units};
 use crate::fog::Sight;
 
 const P1: PlayerId = PlayerId(1);
@@ -41,4 +42,19 @@ fn only_its_owner_sees_a_burrowed_transport() {
     let o = sim.objects().find(|o| o.owner == Some(P1)).unwrap();
     assert!(Sight::new(sim, P1, true).sees(o));
     assert!(!Sight::new(sim, P2, true).sees(o));
+}
+
+/// A burrowed Transport's tag is as faint as its outline's fill, and a surfaced one's is opaque.
+#[test]
+fn a_burrowed_units_tag_is_faint() {
+    let alpha = |kind| {
+        let t = with(kind);
+        let o = t.sim().objects().find(|o| o.owner == Some(P1)).unwrap();
+        units::tag_color(MeshKey::of_object(o, P1).burrowed).alpha()
+    };
+    assert_eq!(
+        alpha(ObjectKind::SubterraneanTransportBurrowed),
+        super::structures::UNDERGROUND_FILL_ALPHA
+    );
+    assert_eq!(alpha(ObjectKind::SubterraneanTransport), 1.0);
 }
