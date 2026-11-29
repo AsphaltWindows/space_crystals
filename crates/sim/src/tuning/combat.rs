@@ -27,4 +27,12 @@ tunables! {
     /// target's centre that counts as facing it. Placeholder, unspecified: 1°. Aiming turns the unit onto the exact
     /// direction once it is within the TurnRate, so this only absorbs float rounding.
     facing_tolerance: f32 = PI / 180.0,
+
+    /// `systems/combat.md > AttackSpeed`: the fewest frames of FiringDuration that an attack-speed effect leaves
+    /// (`crate::combat::attack_speed`).
+    min_firing_ticks: u32 = 2,
+
+    /// `systems/combat.md > AttackSpeed`: the fewest frames of Aim, Cooldown and Reload that an attack-speed effect
+    /// leaves.
+    min_phase_ticks: u32 = 1,
 }

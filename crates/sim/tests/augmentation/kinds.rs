@@ -45,7 +45,7 @@ fn train(kind: ObjectKind, from: RecruitKind) -> Command {
 
 /// A Recruit with Enhanced Constitution and one with both, trained at the Armory into a Militant and a Gunner, come
 /// out with their Augmentations and their effects, unhurt: the Militant of MaxHP 60, the Gunner of MaxHP 50 and
-/// MaxSpeed 4.5 (+1/+1 at no research), its weapon its kind's.
+/// MaxSpeed 4.6 (+1/+1 at no research), its weapon its kind's.
 #[test]
 fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
     let mut t = armory();
@@ -80,7 +80,7 @@ fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
         (gunner.kind, gunner.augmentation.kind()),
         (ObjectKind::Gunner, RecruitKind::Both)
     );
-    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((50.0, 50.0), 4.5));
+    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((50.0, 50.0), 4.6));
     let own = ObjectKind::Gunner.def().unit.as_ref().unwrap().attack;
     assert_eq!(sc_sim::combat::weapon(gunner, Research::NONE), own);
 }

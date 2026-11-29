@@ -74,8 +74,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
         ObjectKind::Disciple,
     ]),
     effect: BuffEffect::Inspire {
-        max_speed: 1.5,
-        attack_cycle: 0.75,
+        speed_percent: 25,
         faster_attacks: &[ObjectKind::Recruit],
     },
     duration: 10.0,
@@ -189,8 +188,7 @@ mod tests {
         assert_eq!(
             inspire.effect,
             BuffEffect::Inspire {
-                max_speed: 1.5,
-                attack_cycle: 0.75,
+                speed_percent: 25,
                 faster_attacks: &[ObjectKind::Recruit],
             }
         );

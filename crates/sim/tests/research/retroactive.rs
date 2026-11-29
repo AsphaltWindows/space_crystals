@@ -50,8 +50,8 @@ fn complete(t: &mut TestSim, tech: Tech) -> Tick {
 /// Augment a Recruit, then complete Enhanced Constitution L1: the existing Recruit's MaxHP rises from +20 to +40, and
 /// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 60 MaxHP (40, and +2
 /// Constitution): in the tick Level 1 completes they go to 80, +4 Constitution, their HP 20 up, so the hurt one keeps
-/// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration a frame longer and their
-/// MaxSpeed 0.5 lower (−2 Metabolism for −1), as an unarmed unit's. A Plain Recruit doesn't change.
+/// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration 2 frames longer and their
+/// MaxSpeed 2.8 (−2 Metabolism for −1, `systems/combat.md > AttackSpeed`), as an unarmed unit's. A Plain Recruit doesn't change.
 #[test]
 fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_40_and_its_hp_by_20() {
     let (mut t, _) = staffed(6);
@@ -66,6 +66,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     );
     let (damage, firing, speed) = stats(&t, full);
     assert_eq!(damage, 5.0, "3, and +2 Constitution");
+    assert_eq!(speed, 3.4, "−1 Metabolism");
     let plain_stats = stats(&t, plain);
     let now = t.sim().tick() + 1;
     t.at(now, P1, research(&[T1], EC1));
@@ -75,7 +76,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     assert_eq!(completed(&t), [(now + L1_FRAMES / 6 - 1, T1, EC1)]);
     assert_eq!(hp(&t, hurt_one), (left + 20.0, 80.0), "at once, its HP 20 up");
     assert_eq!(hp(&t, full), (80.0, 80.0), "full, it stays full");
-    assert_eq!(stats(&t, full), (7.0, firing + 1, speed - 0.5));
+    assert_eq!(stats(&t, full), (7.0, firing + 2, 2.8));
     assert_eq!(hp(&t, plain), (40.0, 40.0));
     assert_eq!(stats(&t, plain), plain_stats, "no Augmentation, no change");
 }
@@ -83,8 +84,8 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
 /// Improved Metabolism Level 1 lowers the MaxHP of every unit with Improved Metabolism, from −1 Constitution to −2, and
 /// HP above the new MaxHP becomes it: an Improved Metabolism Recruit at full HP goes from 30/30 to 20/20, one hurt to
 /// 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a Recruit with Both from 50/50 (+1
-/// Constitution) to 40/40 (+0), its MaxSpeed 1 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
-/// from 30/30 to 20/20 and 1 su a frame faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
+/// Constitution) to 40/40 (+0), its MaxSpeed 1.2 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
+/// from 30/30 to 20/20 and 1.2 su a frame faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
 /// line, doesn't change.
 #[test]
 fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too() {
@@ -130,7 +131,9 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
         ]
     );
     let faster: Vec<f32> = speeds(&t).iter().zip(&speed).map(|(now, then)| now - then).collect();
-    assert_eq!(faster, [1.0, 1.0, 1.0, 1.0, 1.0, 0.0], "+0.5 a Metabolism increment");
+    let expected = [1.2, 1.2, 1.2, 1.2, 1.2, 0.0];
+    let near = faster.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-4);
+    assert!(near, "{faster:?}: 15% of 4 a Metabolism increment");
     let (damage, firing, _) = stats(&t, units[4]);
     assert_eq!((damage, firing), (militant.0, militant.1), "the Militant's weapon");
 }
@@ -250,8 +253,8 @@ fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
 /// Speed and weapon are read live through the accessors, so a level completing mid-move breaks nothing: an Enhanced
 /// Constitution Militant and an Improved Metabolism Militant walk east along the south of the map while Enhanced
 /// Constitution Level 1 and then Improved Metabolism Level 1 complete; `TestSim`'s invariants, I3 (a unit moves at most
-/// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first 0.5 su
-/// a frame slower (3.5 to 3.0), the second 1 faster (5.0 to 6.0).
+/// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first 0.6 su
+/// a frame slower (3.4 to 2.8), the second 1.2 faster (5.2 to 6.4).
 #[test]
 fn walking_units_take_their_new_speed_from_the_next_tick() {
     let (mut t, _) = staffed(6);
@@ -274,7 +277,7 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
     t.at(start + 1, P1, research(&[T1], EC1));
     t.at(start + 1, P1, research(&[T1], IM1));
     let speed = |t: &TestSim, unit| t.sim().object(unit).unwrap().max_speed(t.sim().research());
-    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.5, 5.0));
+    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.4, 5.2));
     let mut moved = Vec::new();
     while completed(&t).len() < 2 || moved.len() < 4 {
         assert!(t.sim().tick() < start + 400, "both done");
@@ -287,10 +290,10 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
             moved.push([before[0].distance(after[0]), before[1].distance(after[1])]);
         }
     }
-    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.0, 6.0));
+    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (2.8, 6.4));
     let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
     // The tick Enhanced Constitution Level 1 completes, the moves are those of the speeds before; the tick after, the
     // Enhanced Constitution Militant's is its new speed.
-    assert!(near(moved[0][0], 3.5) && near(moved[1][0], 3.0), "{moved:?}");
-    assert!(near(moved[2][1], 5.0) && near(moved[3][1], 6.0), "{moved:?}");
+    assert!(near(moved[0][0], 3.4) && near(moved[1][0], 2.8), "{moved:?}");
+    assert!(near(moved[2][1], 5.2) && near(moved[3][1], 6.4), "{moved:?}");
 }

@@ -267,20 +267,7 @@ impl Sim {
         units: Vec<ObjectId>,
         is_spell: impl Fn(&SpellDef) -> bool,
     ) -> Result<Vec<ObjectId>, Reject> {
-        let spell_of = |o: &Object| (o.def().unit.as_ref()).and_then(|unit| unit.spells.iter().find(|s| is_spell(s)));
-        let casters: Vec<(&Object, &SpellDef)> = (units.iter())
-            .filter_map(|id| self.objects.get(id))
-            .filter_map(|o| Some((o, spell_of(o)?)))
-            .collect();
-        if casters.is_empty() {
-            return Err(Reject::LacksAbility);
-        }
-        let casters: Vec<(&Object, &SpellDef)> =
-            (casters.into_iter()).filter(|(o, _)| !mirage::is_illusion(o)).collect();
-        if casters.is_empty() {
-            return Err(Reject::IllusionsCantCast);
-        }
-        let ready: Vec<ObjectId> = (casters.into_iter())
+        let ready: Vec<ObjectId> = (self.casters(units, is_spell)?.into_iter())
             .filter(|(o, spell)| energy::has(o, spell.needs()))
             .map(|(o, _)| o.id)
             .collect();
@@ -288,6 +275,40 @@ impl Sim {
             return Err(Reject::NotEnoughEnergy);
         }
         Ok(ready)
+    }
+
+    /// [`Sim::check_spell`] without its energy: for a queued Mirage, whose energy is checked when its turn comes
+    /// (`orders::mirage`).
+    pub(crate) fn check_caster(
+        &self,
+        units: Vec<ObjectId>,
+        is_spell: impl Fn(&SpellDef) -> bool,
+    ) -> Result<Vec<ObjectId>, Reject> {
+        Ok((self.casters(units, is_spell)?.into_iter())
+            .map(|(o, _)| o.id)
+            .collect())
+    }
+
+    /// The units of `units` whose type casts the spell `is_spell` picks, but illusions ([`Sim::check_spell`]).
+    fn casters(
+        &self,
+        units: Vec<ObjectId>,
+        is_spell: impl Fn(&SpellDef) -> bool,
+    ) -> Result<Vec<(&Object, &'static SpellDef)>, Reject> {
+        let spell_of = |o: &Object| (o.def().unit.as_ref()).and_then(|unit| unit.spells.iter().find(|s| is_spell(s)));
+        let casters: Vec<(&Object, &'static SpellDef)> = (units.iter())
+            .filter_map(|id| self.objects.get(id))
+            .filter_map(|o| Some((o, spell_of(o)?)))
+            .collect();
+        if casters.is_empty() {
+            return Err(Reject::LacksAbility);
+        }
+        let casters: Vec<(&Object, &'static SpellDef)> =
+            (casters.into_iter()).filter(|(o, _)| !mirage::is_illusion(o)).collect();
+        if casters.is_empty() {
+            return Err(Reject::IllusionsCantCast);
+        }
+        Ok(casters)
     }
 
     /// The gate for a Launch (`crate::tether`): the units of `units` whose stock holds drones take it (their

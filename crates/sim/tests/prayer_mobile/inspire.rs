@@ -1,8 +1,9 @@
-//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> Abilities`). The cycle's frames saved come
-//! off its FiringDuration (`sc_sim::buffs::inspired`).
+//! Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`,
+//! `factions/cults/units/prayer_mobile.md > Abilities`), its speeds after the Augmentations'
+//! (`systems/combat.md > AttackSpeed`).
 
 use sc_sim::defs::AttackAttrs;
-use sc_sim::{Augmentation, DebugCommand, OrderKind, RecruitKind, SpawnAt, Target, TilePos};
+use sc_sim::{Augmentation, DebugCommand, Level, Levels, OrderKind, RecruitKind, Research, SpawnAt, Target, TilePos};
 
 use super::*;
 
@@ -31,8 +32,8 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
 /// it (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 12 ticks
 /// (`factions/cults/units/recruit.md`: Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end of tick 800, it
 /// casts Inspire in tick 801, and the two beside it walk east from then on: all three get the buff, until tick 961, the
-/// vehicle none. Each walker covers 5.5 su a tick, 4 + 1.5, to the end of tick 960, and 4 from tick 961; the third
-/// punches every 9 ticks, 12 × 0.75, while the buff lasts, and every 12 again once it is over.
+/// vehicle none. Each walker covers 5 su a tick, 4 × 1.25, to the end of tick 960, and 4 from tick 961; the third
+/// punches every 10 ticks, 12 ÷ 1.25 rounded, while the buff lasts, and every 12 again once it is over.
 #[test]
 fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let mut t = versus(Faction::Cults, 40, 20)
@@ -72,7 +73,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     for (tick, step) in steps {
         let expected = match tick {
             tick if tick < c + 2 => continue, // setting off
-            tick if tick < end => 5.5,
+            tick if tick < end => 5.0,
             _ => 4.0,
         };
         assert_eq!(step, [expected; 2], "tick {tick}");
@@ -84,7 +85,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let before = gaps(&punches, 0, c - 1);
     assert!(before.len() >= 30 && before.iter().all(|&gap| gap == 12), "{before:?}");
     let during = gaps(&punches, c + 12, end - 1);
-    assert!(during.len() >= 14 && during.iter().all(|&gap| gap == 9), "{during:?}");
+    assert!(during.len() >= 14 && during.iter().all(|&gap| gap == 10), "{during:?}");
     let after = gaps(&punches, end + 12, t.sim().tick());
     assert!(after.len() >= 3 && after.iter().all(|&gap| gap == 12), "{after:?}");
 }
@@ -93,12 +94,15 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
-/// - the Militant moves at 5.5 and keeps its attack (Aim 2, Firing 2, Cooldown 1, Reload 3), as only Recruits get the
-///   attack speed;
-/// - the Plain Recruit moves at 5.5 and fires in 5 frames, its cycle 9;
-/// - the Improved Metabolism one moves at 6.5, its own 5 and the buff's 1.5 (different sources add up), and its cycle
-///   of 10 becomes 8, 7.5 rounded up (`factions/cults/augmentation.md`);
-/// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing.
+/// - the Militant moves at 5, 25% faster, and keeps its attack (Aim 2, Firing 2, Cooldown 1, Reload 3), as only
+///   Recruits get the attack speed;
+/// - the Plain Recruit moves at 5, and its cycle of 12 becomes 10, its phases 2/6/1/1 (`systems/combat.md >
+///   AttackSpeed`);
+/// - the Improved Metabolism one (+2 increments, `factions/cults/augmentation.md`) moves at 5.2, and at 6.5 inspired,
+///   the buff's factor after its own; its cycle of 9 becomes 7, 12 ÷ (1.3 × 1.25) rounded;
+/// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing;
+/// - at Improved Metabolism Level 2 (+6), the Recruit moves at 7.6, and 9.5 inspired; and an Improved Metabolism
+///   Militant (8), armed, keeps its attack, inspired or not (`factions/cults/augmentation.md > Increments`).
 ///
 /// A recast 80 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as
 /// they were: they outlast the first cast's 10 s, and end with the second's.
@@ -112,52 +116,65 @@ fn a_militant_gets_the_speed_only_and_a_recast_restarts_the_10_s() {
         .spawn(RECRUIT, Some(P2), SpawnAt::Point(Vec2::new(800.0, 740.0)))
         .spawn(ObjectKind::Seeker, Some(P1), SpawnAt::Point(Vec2::new(800.0, 840.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1060.0, 640.0)))
+        .spawn(MILITANT, Some(P1), SpawnAt::Point(Vec2::new(800.0, 440.0)))
         .start();
     t.without_auto_targeting();
     let (pm, militant, metabolism, plain, theirs, seeker, outside) = (id(1), id(2), id(3), id(4), id(5), id(6), id(7));
     let augmentation = Augmentation::of(RecruitKind::Metabolism);
-    t.debug_at(
-        2,
-        DebugCommand::SetAugmentation {
-            id: metabolism,
-            augmentation,
-        },
-    );
+    for (tick, id) in [(2, metabolism), (3, id(8))] {
+        t.debug_at(tick, DebugCommand::SetAugmentation { id, augmentation });
+    }
+    let l2 = Research::at(Levels {
+        constitution: Level::NoResearch,
+        metabolism: Level::L2,
+    });
+    let at_l2 = |t: &TestSim, unit| {
+        let o = t.sim().object(unit).expect("on the map");
+        (o.max_speed(l2), sc_sim::combat::weapon(o, l2).expect("armed"))
+    };
     charge(&mut t, pm, 150);
     let bare = |t: &TestSim, unit| (top_speed(t, unit), weapon(t, unit));
     let (militant_before, metabolism_before, plain_before) =
         (bare(&t, militant), bare(&t, metabolism), bare(&t, plain));
     assert_eq!(militant_before.0, 4.0);
-    assert_eq!((metabolism_before.0, cycle(&metabolism_before.1)), (5.0, 10));
+    assert_eq!((metabolism_before.0, cycle(&metabolism_before.1)), (5.2, 9));
+    assert_eq!(at_l2(&t, metabolism).0, 7.6);
+    assert_eq!(
+        at_l2(&t, id(8)).1,
+        militant_before.1,
+        "an armed unit's attack as it was"
+    );
     assert_eq!(
         (plain_before.0, cycle(&plain_before.1), plain_before.1.firing_ticks),
         (4.0, 12, 8)
     );
 
     let first = cast_now(&mut t, pm, INSPIRE);
-    for unit in [militant, metabolism, plain] {
+    for unit in [militant, metabolism, plain, id(8)] {
         assert_eq!(buffs(&t, unit), buff(INSPIRE, first, INSPIRE_TICKS), "{unit:?}");
     }
     for unit in [pm, theirs, seeker, outside] {
         assert_eq!(buffs(&t, unit), [], "{unit:?}");
     }
     let inspired = |t: &TestSim| {
-        assert_eq!(top_speed(t, militant), 5.5);
+        assert_eq!(top_speed(t, militant), 5.0);
         assert_eq!(weapon(t, militant), militant_before.1, "a Militant's attack as it was");
-        assert_eq!(top_speed(t, metabolism), 6.5, "5 and 1.5");
-        assert_eq!(cycle(&weapon(t, metabolism)), 8, "10 × 0.75, rounded up");
+        assert_eq!(top_speed(t, metabolism), 6.5, "5.2 × 1.25");
+        assert_eq!(at_l2(t, metabolism).0, 9.5, "7.6 × 1.25");
+        assert_eq!(at_l2(t, id(8)).1, militant_before.1, "an armed unit's attack as it was");
+        assert_eq!(cycle(&weapon(t, metabolism)), 7, "12 ÷ 1.625, rounded");
         let plain_now = weapon(t, plain);
-        assert_eq!(
-            (top_speed(t, plain), cycle(&plain_now), plain_now.firing_ticks),
-            (5.5, 9, 5)
-        );
+        assert_eq!(top_speed(t, plain), 5.0);
         assert_eq!(
             AttackAttrs {
-                firing_ticks: plain_before.1.firing_ticks,
-                ..plain_now
+                aim_ticks: 2,
+                firing_ticks: 6,
+                cooldown_ticks: 1,
+                reload_ticks: 1,
+                ..plain_before.1
             },
-            plain_before.1,
-            "only its FiringDuration"
+            plain_now,
+            "every phase scales"
         );
         assert_eq!(
             (top_speed(t, pm), top_speed(t, seeker), top_speed(t, theirs)),

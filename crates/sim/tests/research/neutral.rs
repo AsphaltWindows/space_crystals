@@ -11,7 +11,7 @@ const P3: PlayerId = PlayerId(3);
 /// Militant keeps its MaxHP (+40) and HP. The game has three players so that the defeat doesn't end it: player 2's
 /// Temple (1), six Recruits of theirs inside, completes Enhanced Constitution Level 1 and Improved Metabolism Level 1,
 /// and their Enhanced Constitution Militant, at full HP, goes from 60/60 to 80/80 (+4 Constitution), their Improved
-/// Metabolism one from 30/30 to 20/20 (−2), walking at 6 su a frame. Their Temple, their last structure, destroyed,
+/// Metabolism one from 30/30 to 20/20 (−2), walking at 6.4 su a frame. Their Temple, their last structure, destroyed,
 /// they are defeated in that tick, and their units turn neutral with the research they had: the first Militant stays at
 /// 80/80, the second at 20/20 and 6 su a frame, stopped where it walked in that tick; the Plain Recruits evacuated from
 /// the Temple, which no research changes, keep none. A save of the game loads with it. Players 1 and 3, each with a
@@ -66,12 +66,12 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     remove_at(&mut t, gone, T1);
     run_checked(&mut t, gone - 1);
     let speed = |t: &TestSim| t.sim().object(walker).unwrap().max_speed(t.sim().research());
-    assert_eq!(speed(&t), 6.0, "+4 Metabolism");
+    assert_eq!(speed(&t), 6.4, "+4 Metabolism");
     let was = t.sim().object(walker).unwrap().pos;
     run_checked(&mut t, gone);
     assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(gone));
     let moved = t.sim().object(walker).unwrap().pos.distance(was);
-    assert!((moved - 6.0).abs() < 1e-3, "it walked at its speed: {moved}");
+    assert!((moved - 6.4).abs() < 1e-3, "it walked at its speed: {moved}");
     for unit in [militant, walker] {
         let o = t.sim().object(unit).expect("on the map");
         assert_eq!(
@@ -82,7 +82,7 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     }
     assert_eq!(hp(&t, militant), (80.0, 80.0), "it keeps its MaxHP (+40) and HP");
     assert_eq!(hp(&t, walker), (20.0, 20.0));
-    assert_eq!(speed(&t), 6.0, "and its speed");
+    assert_eq!(speed(&t), 6.4, "and its speed");
     let o = t.sim().object(walker).unwrap();
     assert!(
         o.orders.as_ref().is_some_and(|orders| orders.current.is_none()),

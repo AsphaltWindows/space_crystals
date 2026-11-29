@@ -405,6 +405,7 @@ fn every_kind_checks_by_its_own_steps() {
         "VehicleDeployAt Err(NoWorkers)",
         "Relay Err(LacksAbility)",
         "Land Err(UnknownObject(ObjectId(15)))",
+        "Mirage Err(LacksAbility)",
     ];
     assert_eq!(answers, expected, "{answers:#?}");
 }

@@ -84,6 +84,7 @@
 
 mod answer;
 mod area;
+pub mod attack_speed;
 mod damage;
 mod hash;
 pub mod mines;
@@ -178,7 +179,7 @@ pub fn mid_attack(o: &Object) -> bool {
 /// (`conversion::form`), which is its type's but while a Legionnaire's change of form is pending (its type is the
 /// form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object
 /// model > Type and form`), with its Augmentations' effects at its owner's levels in `research`
-/// (`augmentation::augmented`: an unarmed unit's Damage and FiringDuration), a copy. The one source of a unit's attack
+/// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed), a copy. The one source of a unit's attack
 /// attributes for what it does in the world: phase 5e and the behaviours (`orders::world::Unit::attrs`), which read it
 /// by reference ([`weapon_ref`]). `None` for an object without an attack.
 #[inline]
@@ -189,14 +190,17 @@ pub fn weapon(o: &Object, research: Research) -> Option<AttackAttrs> {
 /// [`weapon`] by reference: the weapon in hand without an Augmentation (nor a buff), else made in
 /// `slot`. The read of the behaviours' and phase 5e's loops over every unit, with nothing copied for a unit without
 /// one (inlined into them, as the other accessors are: `augmentation/stats.rs`). An Inspire's faster attack comes
-/// after the Augmentations' effects (`buffs::inspired`: different sources add up).
+/// after the Augmentations' effects (`buffs::attack_speed`), and both make one factor for the frames
+/// (`attack_speed::frames`, `systems/combat.md > AttackSpeed`).
 #[inline]
 pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<AttackAttrs>) -> Option<&'a AttackAttrs> {
     let attrs = weapon_in_hand(o)?;
     if o.augmentation.is_none() && o.buffs.is_empty() {
         return Some(attrs);
     }
-    Some(slot.insert(buffs::inspired(o, attrs, augmentation::augmented(o, attrs, research))))
+    let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o, attrs));
+    let augmented = augmentation::augmented(o, attrs, research);
+    Some(slot.insert(attack_speed::frames(&augmented, factor)))
 }
 
 /// The weapon `o` holds as its form's type has it, before its Augmentations ([`weapon`]): for what they leave as it is,

@@ -113,9 +113,9 @@ pub(crate) struct Seen {
     momentum: Vec2,
     /// Its MaxSpeed at its owner's research levels (`Object::max_speed`), for I3 in a tick that changes them.
     max_speed: f32,
-    /// What its buffs add to its MaxSpeed (`crate::buffs::max_speed_bonus`), for I3 in a tick whose end takes an
+    /// Its buffs' factor on its MaxSpeed (`crate::buffs::movement_speed`), for I3 in a tick whose end takes an
     /// Inspire.
-    speed_bonus: f32,
+    speed_bonus: crate::combat::attack_speed::SpeedFactor,
     /// Whether it had an owner, for I5/I7 in the tick a defeat makes it neutral.
     owned: bool,
     /// Its thrusts (`crate::thrust`), for I3 and I5/I7 in a tick a burst moves it.
@@ -159,7 +159,7 @@ fn seen(o: &Object, mover: &Mover, research: Research) -> Seen {
         gathering: gather::on_gather_job(o),
         momentum: mover.momentum,
         max_speed: o.max_speed(research),
-        speed_bonus: crate::buffs::max_speed_bonus(o),
+        speed_bonus: crate::buffs::movement_speed(o),
         owned: o.owner.is_some(),
         thrust: o.thrust,
     }
@@ -337,7 +337,7 @@ impl Invariants {
             let glides = gliders::glides(o);
             let max_speed = o.max_speed(sim.research());
             let max_speed = match before {
-                Some(b) if levels_changed || b.speed_bonus != crate::buffs::max_speed_bonus(o) => {
+                Some(b) if levels_changed || b.speed_bonus != crate::buffs::movement_speed(o) => {
                     b.max_speed.max(max_speed)
                 }
                 _ => max_speed,

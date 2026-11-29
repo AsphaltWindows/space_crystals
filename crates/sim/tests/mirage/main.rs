@@ -8,6 +8,8 @@
 //! - `mirroring`: the channelling stance without a cloud, each illusion stopping alone or with its parent, and the
 //!   parent's energy on every illusion, live;
 //! - `garrison`: illusions go into a Garrison and fire nothing from it, and vanish there with their parent;
+//! - `queue`: the parent's buffs on its illusions, until its own end; Shift+F's Mirage cast on its turn, or dropped
+//!   with the refusal feedback without the energy; plain F at once during a Move; no illusion queueing it;
 //! - `state`: a game with illusions saved, loaded and replayed alike, the link in the files and the hash of an illusion
 //!   only.
 //!
@@ -19,6 +21,7 @@ mod cast;
 mod garrison;
 mod illusions;
 mod mirroring;
+mod queue;
 mod state;
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};

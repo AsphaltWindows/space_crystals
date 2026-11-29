@@ -86,7 +86,7 @@ fn the_cathedral_trains_disciples_from_its_kind_menus() {
 /// Shroud order at once. The Disciple is Ungroupable: two are two groups, a common command goes to both, and R to the
 /// one of the ActiveGroup alone. Below 10 energy R is greyed, `Not enough energy`, as the gate refuses it
 /// (`sc_sim::Reject::NotEnoughEnergy`): after a channel that ran the Disciple's 50 dry. F is Mirage, labelled with its
-/// name, an ability at once, which Shift doesn't queue, to the one Disciple of the ActiveGroup as R; available with the
+/// name, an ability at once, or with Shift an order queued (`sc_sim::OrderKind::Mirage`), to the one Disciple of the ActiveGroup as R; available with the
 /// Disciple's 50, its cost, and greyed below, `Not enough energy`.
 #[test]
 fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
@@ -141,7 +141,8 @@ fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
         SlotPress::UseAbility(Mirage, Ability::Mirage)
     );
     assert!(Shroud.queues() && Shroud.instance_only() && !Shroud.needs_target());
-    assert!(!Mirage.queues() && Mirage.instance_only() && !Mirage.needs_target());
+    assert!(Mirage.queues() && Mirage.instance_only() && !Mirage.needs_target());
+    assert_eq!(Mirage.queued_order(), Some(OrderKind::Mirage));
     let two = Selection::new([(id(1), DISCIPLE), (id(2), DISCIPLE)]);
     assert_eq!(two.groups().len(), 2, "Ungroupable");
     assert!(is_common(&two, Move));

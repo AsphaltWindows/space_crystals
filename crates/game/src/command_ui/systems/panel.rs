@@ -112,7 +112,9 @@ pub(in crate::command_ui) fn press_command_slots(
             }
             SlotPress::UseAbility(command, ability) => {
                 let units = recipients(&state.selection, command);
-                if outbox.use_ability(player, units.clone(), ability) {
+                if let Some(kind) = command.queued_order().filter(|_| queue) {
+                    outbox.give(player, units, kind, true);
+                } else if outbox.use_ability(player, units.clone(), ability) {
                     control.update(|state| state.toggle(&units, ability));
                 }
             }

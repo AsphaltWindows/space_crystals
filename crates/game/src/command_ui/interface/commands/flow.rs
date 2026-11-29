@@ -73,7 +73,8 @@ impl PanelCommand {
     /// nothing. An aircraft's Return to Base is an order too (`sc_sim::OrderKind::ReturnToBase`), which Shift queues.
     /// So is a vehicle's Deploy and Undeploy (`sc_sim::OrderKind::VehicleDeploy`;
     /// `factions/gdo/units/artillery_rig.md > Modes`). A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`),
-    /// cast at once: Shift changes nothing (**Placeholder (not in the design: Shift's meaning for an instant spell)**).
+    /// cast at once, and Shift queues it as an order instead (`sc_sim::OrderKind::Mirage`,
+    /// [`PanelCommand::queued_order`]; `factions/cults/units/disciple.md > Spells > Mirage`).
     ///
     /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`; `factions/syndicate/units/shadebringer.md >
     /// Placeholder stats`). A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies`

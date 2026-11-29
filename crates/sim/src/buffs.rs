@@ -20,8 +20,8 @@
 //!   **Placeholder (not in the design: keeping the buff after leaving the area names no exception)**, as the energy's
 //!   regeneration. An object that a command brought into the game in the tick has its effects from the next one
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline`). Inspire's and Suppress's work through what reads them, in
-//!   each tick of the buff: the unit's top speed (`Object::movement`, [`max_speed_bonus`]) and its weapon
-//!   (`combat::weapon`, [`inspired`]), and whether it may start an attack (`crate::suppress::holds_fire`).
+//!   each tick of the buff: the unit's top speed (`Object::movement`, [`movement_speed`]) and its weapon
+//!   (`combat::weapon`, [`attack_speed`]), and whether it may start an attack (`crate::suppress::holds_fire`).
 //! - **A change of kind** keeps the buffs whose ability affects the new kind (`Sim::change_kind`): a Recruit's Health
 //!   regeneration goes on in the Militant it is trained into, and is lost in a Seeker; a unit's Suppress goes
 //!   on in any unit kind (a Peacekeeper raising its Riot Shield keeps it).
@@ -38,6 +38,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Research;
+use crate::combat::attack_speed::SpeedFactor;
 use crate::defs::{AbilityArea, AreaAbility, AttackAttrs, BuffEffect, ObjectKind};
 use crate::energy;
 use crate::hash::{StateHash, StateHasher};
@@ -263,49 +264,37 @@ pub(crate) fn energy_bonus(o: &Object) -> u32 {
         .fold(0, u32::saturating_add)
 }
 
-/// What `o`'s buffs add to its MaxSpeed, space units a tick: an Inspire's +1.5 su/frame MaxSpeed, beside
-/// its Augmentations' (different sources add up), which
-/// `Object::movement` adds it to. 0 for a unit without one.
-pub(crate) fn max_speed_bonus(o: &Object) -> f32 {
+/// `o`'s buffs' movement-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, which multiplies after its
+/// Augmentations' (`Object::movement`). 1 for a unit without one.
+pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
     (o.buffs.iter())
-        .map(|buff| match buff.ability.effect() {
-            Some(&BuffEffect::Inspire { max_speed, .. }) => max_speed,
+        .filter_map(|buff| match buff.ability.effect() {
+            Some(&BuffEffect::Inspire { speed_percent, .. }) => Some(SpeedFactor::percent(speed_percent.into())),
             Some(BuffEffect::Health { .. } | BuffEffect::Energy { .. } | BuffEffect::HoldFire | BuffEffect::Sight)
-            | None => 0.0,
+            | None => None,
         })
-        .fold(0.0, |sum, extra| sum + extra)
+        .fold(SpeedFactor::ONE, SpeedFactor::times)
 }
 
-/// `attrs`, the weapon `o` holds as its Augmentations make it (`augmentation::augmented`), with its Inspire's
-/// faster attack (Recruits attack 25% faster, their attack cycle × 0.75): for a unit of a type the buff
-/// speeds up (`BuffEffect::Inspire`'s `faster_attacks`, the Recruit), its attack cycle (Aim + Firing + Cooldown +
-/// Reload) times the buff's `attack_cycle`, to the nearest tick (a half up), the ticks it saves taken off its
-/// FiringDuration: 12 → 9, a Firing of 8 → 5. **Placeholder (not in the design: which phases are shorter)**: Firing is
-/// the Recruit's longest phase, its punch, the one Improved Metabolism shortens too, and the others last a tick or two.
-/// After the Augmentations, so that the sources add up: an Improved Metabolism Recruit's 10 → 8 (Firing 6 → 4), below
-/// the Augmentations' own floor of 2 frames where it takes it there (Level 2's cycle 6 → 5, Firing 2 → 1), never below
-/// 0. Only its own attack, its kind's (`own`, the weapon in hand before the Augmentations): a weapon borrowed inside a
-/// building fires as its lender's, as the Augmentations leave it (`combat::occupants`). **Placeholder (not in the
-/// design)**. Every other unit's weapon is `attrs` unchanged.
-pub(crate) fn inspired(o: &Object, own: &AttackAttrs, attrs: AttackAttrs) -> AttackAttrs {
-    let faster = (o.buffs.iter()).find_map(|buff| match buff.ability.effect() {
-        Some(&BuffEffect::Inspire {
-            attack_cycle,
-            faster_attacks,
-            ..
-        }) if faster_attacks.contains(&o.kind) => Some(attack_cycle),
-        _ => None,
-    });
+/// `o`'s buffs' attack-speed factor for `own`, the weapon in hand before its Augmentations (`systems/combat.md >
+/// AttackSpeed`): an Inspire's, for a unit of a type the buff speeds up (`BuffEffect::Inspire`'s `faster_attacks`,
+/// the Recruit), which multiplies after its Augmentations' (`combat::weapon`). Only its own attack, its kind's: a
+/// weapon borrowed inside a building fires as its lender's (`combat::occupants`). **Placeholder (not in the
+/// design)**. 1 for every other unit and weapon.
+pub(crate) fn attack_speed(o: &Object, own: &AttackAttrs) -> SpeedFactor {
     let theirs = o.def().unit.as_ref().and_then(|unit| unit.attack.as_ref());
-    let (Some(factor), true) = (faster, theirs == Some(own)) else {
-        return attrs;
-    };
-    let cycle = attrs.aim_ticks + attrs.firing_ticks + attrs.cooldown_ticks + attrs.reload_ticks;
-    let saved = cycle.saturating_sub((cycle as f32 * factor).round() as u32);
-    AttackAttrs {
-        firing_ticks: attrs.firing_ticks.saturating_sub(saved),
-        ..attrs
+    if theirs != Some(own) {
+        return SpeedFactor::ONE;
     }
+    (o.buffs.iter())
+        .filter_map(|buff| match buff.ability.effect() {
+            Some(&BuffEffect::Inspire {
+                speed_percent,
+                faster_attacks,
+            }) if faster_attacks.contains(&o.kind) => Some(SpeedFactor::percent(speed_percent.into())),
+            _ => None,
+        })
+        .fold(SpeedFactor::ONE, SpeedFactor::times)
 }
 
 /// One tick of `o`'s buffs, tick `tick`: their HP (module docs), then those whose last tick it is end.

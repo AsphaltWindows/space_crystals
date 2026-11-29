@@ -11,7 +11,7 @@ use crate::ids::ObjectId;
 use crate::math::{self, PI};
 use crate::mirage;
 use crate::object::Object;
-use crate::orders::OrderKind;
+use crate::orders::{self, OrderKind};
 use crate::ruleset::rules;
 use crate::units::SU_PER_GU;
 
@@ -20,22 +20,46 @@ impl Sim {
     /// illusion, with the energy it costs; `crate::mirage`, module docs): it pays the cost, its Shroud channel ends, its
     /// old illusions vanish, and its new ones come round it, each on its compass spot or the nearest free one
     /// (`mirage::compass`, [`Sim::mirage_spot`]), in the order of the compass, from the north: of its kind and its
-    /// owner, with its HP, its Augmentations and its facing, idle, without energy, linked to it
+    /// owner, with its HP, its Augmentations, its buffs and its facing, idle, without energy, linked to it
     /// (`Object::illusion_of`), each with its `SimEvent::Spawned`, then a `SimEvent::Mirage`. They are the tick's new
     /// objects: they act from the next tick on. Nothing for a unit that can't pay.
     pub(super) fn cast_mirage(&mut self, caster: ObjectId) {
+        self.try_mirage(caster);
+    }
+
+    /// The step right after phase 5a (`orders::mirage`): each unit whose queued Mirage 5a started ends it, and casts
+    /// it ([`Sim::cast_mirage`]), or drops it with a `SimEvent::OrderDropped` without the energy, the usual
+    /// unavailable-command feedback. Its queued orders go on from the next tick.
+    pub(super) fn step_mirages(&mut self, first_new: ObjectId) {
+        let casting: Vec<ObjectId> = (self.objects.range(..first_new))
+            .filter(|(_, o)| orders::mirage::casting(o))
+            .map(|(&id, _)| id)
+            .collect();
+        for id in casting {
+            if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
+                orders.current = None;
+            }
+            if !self.try_mirage(id) {
+                let order = OrderKind::Mirage;
+                self.events.push(SimEvent::OrderDropped { unit: id, order });
+            }
+        }
+    }
+
+    /// [`Sim::cast_mirage`]: whether `caster` cast it.
+    fn try_mirage(&mut self, caster: ObjectId) -> bool {
         let Some(o) = self.objects.get_mut(&caster) else {
-            return;
+            return false;
         };
         let illusion = mirage::is_illusion(o);
         let Some(def) = mirage::def_of(o.kind).copied().filter(|_| !illusion) else {
-            return;
+            return false;
         };
         let Some(pool) = &mut o.energy else {
-            return;
+            return false;
         };
         if !energy::spend(pool, energy::units(def.cost)) {
-            return;
+            return false;
         }
         // Casting it cancels Shroud: the channel ends (its cloud lingers, `crate::shroud`), and what is queued behind
         // it goes on, from this tick's 5a.
@@ -45,6 +69,8 @@ impl Sim {
             orders.current = None;
         }
         let (kind, owner, pos, facing, hp, augmentation) = (o.kind, o.owner, o.pos, o.facing, o.hp, o.augmentation);
+        // Its timed buffs, each until the tick its own ends (`crate::buffs`).
+        let buffs = o.buffs.clone();
         // the old set vanishes with the recast.
         let (old, held) = self.illusions_of(&[caster]);
         self.remove_objects(&old);
@@ -63,6 +89,7 @@ impl Sim {
                 illusion.prev_facing = facing;
                 illusion.hp = hp;
                 illusion.augmentation = augmentation;
+                illusion.buffs = buffs.clone();
                 illusion.energy = None;
                 illusion.illusion_of = Some(caster);
             }
@@ -72,6 +99,7 @@ impl Sim {
             disciple: caster,
             illusions: made,
         });
+        true
     }
 
     /// Where an illusion whose compass spot is `spot`, of a Disciple of `kind` at `from`, goes (`crate::mirage`, module

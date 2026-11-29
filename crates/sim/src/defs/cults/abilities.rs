@@ -119,12 +119,11 @@ pub enum BuffEffect {
     Health { per_second: f32 },
     /// So many energy points a second, beside the unit's own regeneration, up to its MaxEnergy (`crate::energy`).
     Energy { per_second: f32 },
-    /// Inspire's: `max_speed` space units a tick on the unit's MaxSpeed, beside its Augmentations'
-    /// (`Object::movement`), and for a unit of a type in `faster_attacks` its own attack's cycle times `attack_cycle`
-    /// (`combat::weapon`, `crate::buffs::inspired`).
+    /// Inspire's: `speed_percent` faster movement (`Object::movement`), and for a unit of a type in `faster_attacks`
+    /// a faster attack by as much (`combat::weapon`), each after its Augmentations' (`systems/combat.md >
+    /// AttackSpeed`, `crate::buffs::movement_speed`).
     Inspire {
-        max_speed: f32,
-        attack_cycle: f32,
+        speed_percent: i32,
         #[serde(deserialize_with = "crate::defs::leak::slice")]
         faster_attacks: &'static [ObjectKind],
     },

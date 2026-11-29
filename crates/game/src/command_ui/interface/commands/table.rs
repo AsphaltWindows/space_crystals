@@ -260,6 +260,7 @@ impl PanelCommand {
                 .building(into),
             C::Mirage => Row::new("Mirage", "Mirage")
                 .instance()
+                .queues()
                 .gives(Gives::Ability(Ability::Mirage)),
             C::Amplify => Row::new("Ampl.", "Amplify").gives(Gives::Ability(Ability::Amplify)),
             C::Toggle { lays, on } => {

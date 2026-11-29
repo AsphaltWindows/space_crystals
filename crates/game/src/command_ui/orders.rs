@@ -146,6 +146,8 @@ pub const ROWS: &[Row] = &[
     },
     // A Shroud is channelled where the Disciple stands: no target.
     untargeted("Shroud"),
+    // A Mirage is cast where the Disciple stands once its step comes: no target.
+    untargeted("Mirage"),
     // `systems/controls/hud.md > Indicator assignments`; `systems/controls/hud.md`.
     Row {
         kind: "Reverse",

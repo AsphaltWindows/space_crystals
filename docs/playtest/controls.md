@@ -698,7 +698,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | R | Shroud | Shroud | Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
-| F | Mirage | Mirage |  |
+| F | Mirage | Mirage | Shift queues |
 | X | Stop | Stop | Shift queues |
 
 #### Seeker (SKR)

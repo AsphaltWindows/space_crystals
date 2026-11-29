@@ -54,6 +54,7 @@ pub(crate) mod gather;
 mod hash;
 pub(crate) mod launch;
 pub(crate) mod lay_mine;
+pub(crate) mod mirage;
 pub(crate) mod reach;
 mod registry;
 mod relay;

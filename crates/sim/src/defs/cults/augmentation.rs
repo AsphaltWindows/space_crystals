@@ -15,14 +15,9 @@ pub struct IncrementEffects {
     pub max_hp: f32,
     /// Melee Damage (unarmed units only).
     pub melee_damage: f32,
-    /// The Metabolism increment: MaxSpeed (a placeholder), every augmentable unit's, before its mode's
-    /// `Mover::speed_factor`.
-    pub max_speed: f32,
-    /// For unarmed units, frames taken off FiringDuration per increment (a placeholder; a negative increment adds
-    /// frames).
-    pub firing_ticks: u32,
-    /// FiringDuration never goes below this, frames.
-    pub min_firing_ticks: u32,
+    /// The Metabolism increment, percent (a placeholder): movement speed, every augmentable unit's, and for unarmed
+    /// units attack speed too (`systems/combat.md > AttackSpeed`); a negative increment slows.
+    pub speed_percent: i32,
 }
 
 /// The two Augmentations' increments by research level (`factions/cults/augmentation.md > Augmentation Effects`), each
@@ -43,9 +38,7 @@ pub const AUGMENTATION: AugmentationTable = AugmentationTable {
     increments: IncrementEffects {
         max_hp: 10.0,
         melee_damage: 1.0,
-        max_speed: 0.5,
-        firing_ticks: 1,
-        min_firing_ticks: 2,
+        speed_percent: 15,
     },
     enhanced_constitution: [Increments::new(2, -1), Increments::new(4, -2), Increments::new(6, -3)],
     improved_metabolism: [Increments::new(-1, 2), Increments::new(-2, 4), Increments::new(-3, 6)],

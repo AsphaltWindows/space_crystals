@@ -1,14 +1,15 @@
 //! What a unit's Augmentations do to its stats (`factions/cults/augmentation.md > Increments`, `> Augmentation
 //! Effects`), read through the accessors here: MaxHP ([`Object::max_hp_with`]), top speed ([`Object::movement`],
-//! [`Object::max_speed`]) and the weapon ([`augmented`], which `combat::weapon` applies). The numbers are data
+//! [`Object::max_speed`]) and the weapon ([`augmented`] and [`attack_speed`], which `combat::weapon` applies). The numbers are data
 //! (`defs::CultsRules::augmentation`); a unit's net increments are derived from them and its owner's levels whenever a
 //! stat is read, never stored ([`Increments`]). A unit without an Augmentation reads its kind's stats unchanged, at the
-//! cost of one branch. The same accessors add an Inspire's top speed and faster attack
-//! (`crate::buffs::max_speed_bonus`, `crate::buffs::inspired`), and the sludge's slow lowers the top speeds
+//! cost of one branch. The same accessors multiply in an Inspire's top speed and faster attack
+//! (`crate::buffs::movement_speed`, `crate::buffs::attack_speed`), and the sludge's slow lowers the top speeds
 //! (`crate::patches::speed_factor`): a unit without an Augmentation nor a buff reads its kind's.
 
 use super::{Augmentation, Levels, Research};
 use crate::buffs;
+use crate::combat::attack_speed::SpeedFactor;
 use crate::defs::{AttackAttrs, Augmentable, MovementAttrs, ObjectKind};
 use crate::object::Object;
 use crate::patches;
@@ -121,9 +122,9 @@ impl Object {
 }
 
 /// The movement numbers of `o`, which has an Augmentation or a buff, from its kind's `movement`, made in `slot`
-/// ([`Object::movement_ref`]): its Augmentations' top speed ([`movement_of`]), and its Inspire's on top
-/// (`crate::buffs::max_speed_bonus`, `factions/cults/units/prayer_mobile.md > Abilities`), as [`faster`] raises it;
-/// then the sludge's slow on the whole, as [`slower`] lowers it.
+/// ([`Object::movement_ref`]): its Augmentations' factor ([`metabolism_speed`]) and its Inspire's after it
+/// (`crate::buffs::movement_speed`), one factor on its top speed (`systems/combat.md > AttackSpeed`), as [`faster`]
+/// raises it; then the sludge's slow on the whole, as [`slower`] lowers it.
 #[inline(never)]
 fn augmented_movement<'a>(
     o: &Object,
@@ -131,12 +132,10 @@ fn augmented_movement<'a>(
     research: Research,
     slot: &'a mut Option<MovementAttrs>,
 ) -> &'a MovementAttrs {
-    let augmented = movement_of(*movement, o.increments(research));
-    let extra = buffs::max_speed_bonus(o);
-    let movement = if extra == 0.0 {
-        augmented
-    } else {
-        faster(augmented, extra)
+    let factor = metabolism_speed(o.increments(research)).times(buffs::movement_speed(o));
+    let movement = match factor.is_one() {
+        true => *movement,
+        false => faster(*movement, factor),
     };
     let factor = patches::speed_factor(o);
     slot.insert(if factor == 1.0 {
@@ -166,32 +165,43 @@ pub(crate) fn max_hp_of(max: f32, increments: Increments) -> f32 {
     }
 }
 
-/// The movement numbers `movement` of an augmentable unit with net `increments`: each Metabolism increment adds to its
-/// MaxSpeed (`factions/cults/augmentation.md > Increments`, armed or not), before its mode's `Mover::speed_factor`.
-/// `movement` itself with none.
+/// The speed factor of net `increments`' Metabolism (`factions/cults/augmentation.md > Increments`, `systems/combat.md
+/// > AttackSpeed`): the increment's percent per net increment, added up. Every augmentable unit's movement speed, and an
+/// unarmed one's attack speed ([`attack_speed`]).
 #[inline]
-pub(crate) fn movement_of(movement: MovementAttrs, increments: Increments) -> MovementAttrs {
+pub(crate) fn metabolism_speed(increments: Increments) -> SpeedFactor {
     match increments.metabolism {
-        0 => movement,
-        metabolism => faster(
-            movement,
-            metabolism as f32 * rules().factions.cults.augmentation.increments.max_speed,
-        ),
+        0 => SpeedFactor::ONE,
+        metabolism => {
+            let percent = rules().factions.cults.augmentation.increments.speed_percent;
+            SpeedFactor::percent(i64::from(metabolism) * i64::from(percent))
+        }
     }
 }
 
-/// `movement` with its top speed raised by `extra` space units per tick (lowered for a negative one). Every
-/// augmentable kind moves by turn rate (`augmentation/tests.rs`). For the others, **Placeholder (not in the design: no
-/// such kind can be augmented)**: the field that is their MaxSpeed, the forward one alone for a fixed turn radius, and
-/// for a model with momentum the thrust that balances its drag at the new top speed.
+/// The movement numbers `movement` of an augmentable unit with net `increments`: its MaxSpeed times their Metabolism
+/// factor ([`metabolism_speed`], armed or not), before its mode's `Mover::speed_factor`. `movement` itself with none.
+#[cfg(test)]
+pub(crate) fn movement_of(movement: MovementAttrs, increments: Increments) -> MovementAttrs {
+    match metabolism_speed(increments) {
+        factor if factor.is_one() => movement,
+        factor => faster(movement, factor),
+    }
+}
+
+/// `movement` with its top speed times `factor`, unrounded (`systems/combat.md > AttackSpeed`). Every augmentable
+/// kind moves by turn rate (`augmentation/tests.rs`). For the others, **Placeholder (not in the design: no such kind
+/// can be augmented)**: the field that is their MaxSpeed, the forward one alone for a fixed turn radius, and for a
+/// model with momentum the thrust that balances its drag at the new top speed.
 #[inline(never)]
-fn faster(movement: MovementAttrs, extra: f32) -> MovementAttrs {
+fn faster(movement: MovementAttrs, factor: SpeedFactor) -> MovementAttrs {
     let mut movement = movement;
+    let extra = factor.of(movement.max_speed()) - movement.max_speed();
     match &mut movement {
         MovementAttrs::TurnRate { max_speed, .. }
         | MovementAttrs::SpeedTurnRadius { max_speed, .. }
-        | MovementAttrs::Glider { max_speed, .. } => *max_speed += extra,
-        MovementAttrs::FixedTurnRadius { forward_max_speed, .. } => *forward_max_speed += extra,
+        | MovementAttrs::Glider { max_speed, .. } => *max_speed = factor.of(*max_speed),
+        MovementAttrs::FixedTurnRadius { forward_max_speed, .. } => *forward_max_speed = factor.of(*forward_max_speed),
         MovementAttrs::Drag {
             forward_acceleration,
             drag_ratio,
@@ -241,35 +251,42 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     movement
 }
 
-/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make it
+/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make its Damage
 /// (`factions/cults/augmentation.md > Increments`): an unarmed unit's (the Recruit's) melee Damage rises by one per net
-/// Constitution increment and its FiringDuration falls by one frame per net Metabolism increment (a negative increment
-/// adds a frame), never below 2 frames; no other floor, so an Improved Metabolism Level 2 Recruit's Damage is 0, and
-/// each hit does the minimum. An armed unit's is its kind's, as is that of every unit without an Augmentation. So is a
-/// weapon borrowed from another kind (`factions/cults/structures/garrison.md`): only the unit's own attack, its kind's,
-/// takes the effects.
+/// Constitution increment; no floor, so an Improved Metabolism Level 2 Recruit's Damage is 0, and each hit does the
+/// minimum. Its attack speed is [`attack_speed`]'s. An armed unit's is its kind's, as is that of every unit without an
+/// Augmentation. So is a weapon borrowed from another kind (`factions/cults/structures/garrison.md`): only the unit's
+/// own attack, its kind's, takes the effects.
 pub(crate) fn augmented(o: &Object, attrs: &AttackAttrs, research: Research) -> AttackAttrs {
-    if o.augmentation.is_none() || !augmentable(o.kind).is_some_and(|how| how.unarmed) {
-        return *attrs;
+    match takes_effects(o, attrs) {
+        true => unarmed_weapon(attrs, o.increments(research)),
+        false => *attrs,
     }
-    let own = o.def().unit.as_ref().and_then(|unit| unit.attack.as_ref());
-    if own != Some(attrs) {
-        return *attrs;
-    }
-    unarmed_weapon(attrs, o.increments(research))
 }
 
-/// The weapon `attrs` of an unarmed unit with net `increments` ([`augmented`]).
+/// The attack-speed factor of `o`'s Augmentations on `attrs`, the weapon it holds (`systems/combat.md >
+/// AttackSpeed`): an unarmed unit's own attack takes its Metabolism's ([`metabolism_speed`]), as [`augmented`] says
+/// which; 1 for every other.
+pub(crate) fn attack_speed(o: &Object, attrs: &AttackAttrs, research: Research) -> SpeedFactor {
+    match takes_effects(o, attrs) {
+        true => metabolism_speed(o.increments(research)),
+        false => SpeedFactor::ONE,
+    }
+}
+
+/// Whether `attrs` is the own attack of `o`, an augmented unarmed unit ([`augmented`]).
+fn takes_effects(o: &Object, attrs: &AttackAttrs) -> bool {
+    if o.augmentation.is_none() || !augmentable(o.kind).is_some_and(|how| how.unarmed) {
+        return false;
+    }
+    o.def().unit.as_ref().and_then(|unit| unit.attack.as_ref()) == Some(attrs)
+}
+
+/// The weapon `attrs` of an unarmed unit with net `increments`, its Damage ([`augmented`]).
 pub(super) fn unarmed_weapon(attrs: &AttackAttrs, increments: Increments) -> AttackAttrs {
-    let Increments {
-        constitution,
-        metabolism,
-    } = increments;
     let effects = rules().factions.cults.augmentation.increments;
-    let firing = i64::from(attrs.firing_ticks) - i64::from(metabolism) * i64::from(effects.firing_ticks);
     AttackAttrs {
-        damage: attrs.damage + constitution as f32 * effects.melee_damage,
-        firing_ticks: firing.max(i64::from(effects.min_firing_ticks)) as u32,
+        damage: attrs.damage + increments.constitution as f32 * effects.melee_damage,
         ..*attrs
     }
 }

@@ -77,7 +77,7 @@ use crate::hash::{StateHash, StateHasher};
 pub use levels::{Level, Levels, Research};
 pub use orders::AugmentOrder;
 pub use stats::{Increments, follow_max, is_augmentable};
-pub(crate) use stats::{augmented, max_hp_of, set};
+pub(crate) use stats::{attack_speed, augmented, max_hp_of, set};
 
 /// `factions/cults/augmentation.md > AugmentationState (per unit instance)`: which of the two Augmentations a unit has
 /// (neither, either, or both). The default, neither, is every unit's but a Cults

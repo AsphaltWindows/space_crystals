@@ -267,7 +267,7 @@ macro_rules! order_registry {
     };
 }
 
-// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (45 is the highest
+// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (50 is the highest
 // now); a tag is never reused. A kind's name is how replays store it.
 order_registry! {
     /// `systems/controls/commands.md > Move`.
@@ -433,6 +433,11 @@ order_registry! {
     /// unit whose type deploys into `into` at a site takes it, exactly one, if the site is allowed as far as its owner
     /// knows (the gate).
     VehicleDeployAt { into: ObjectKind, origin: TilePos } => tag 49 { moves: true },
+    /// `factions/cults/units/disciple.md > Spells > Mirage` (Shift-queueing): a Mirage as a step of the queue, which
+    /// casts when its turn comes, if its unit has the energy, else is dropped ([`mirage`](super::mirage)). Plain F
+    /// casts at once instead (`Command::Ability`). Only a unit whose type casts Mirage takes it, not an illusion (the
+    /// gate), whatever its energy at the press.
+    Mirage => tag 50 { ends_at: EndsAt::Stands, tethered_ok: true },
 }
 
 #[cfg(test)]
@@ -499,6 +504,7 @@ pub(super) mod tests {
             },
             OrderKind::Relay { prism: ObjectId(14) },
             OrderKind::Land(ObjectId(15)),
+            OrderKind::Mirage,
         ]
     }
 

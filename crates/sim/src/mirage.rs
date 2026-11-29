@@ -17,8 +17,9 @@
 //!   shows a Disciple to an enemy (the map, the InfoPanel, the computer players' `View`, every event but its owner's
 //!   `SimEvent::Mirage`) shows a Disciple of an illusion. Its HP and its Augmentations are its parent's as it is made,
 //!   which its MaxHP and its speed follow (`Object::max_hp_with`, `Object::max_speed`), and it faces its parent's way.
-//!   It starts idle. **Placeholder (not in the design: what else of its parent's it has)**: nothing more, no buff its
-//!   parent holds.
+//!   It holds a copy of each buff its parent holds, until the tick the parent's ends (`crate::buffs`), so that an
+//!   inspired parent's illusions move as fast as it does. It starts idle. **Placeholder (not in the design: what else
+//!   of its parent's it has)**: nothing more.
 //! - **What the link makes of it**, each read where its rule is:
 //!   - illusions take double damage, Shroud releases included ([`damage_taken`],
 //!     `combat::damage::apply`: the HP a hit takes, after every step of `systems/combat.md > DamageModifierOrder`);

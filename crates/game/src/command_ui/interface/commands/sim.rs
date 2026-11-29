@@ -31,6 +31,16 @@ impl PanelCommand {
         }
     }
 
+    /// The order that Shift gives instead of an ability command's ability: a Disciple's Mirage queued as a step
+    /// (`sc_sim::OrderKind::Mirage`; `factions/cults/units/disciple.md > Spells > Mirage`). `None` for the others,
+    /// which Shift doesn't queue.
+    pub fn queued_order(self) -> Option<OrderKind> {
+        match self {
+            PanelCommand::Mirage => Some(OrderKind::Mirage),
+            _ => None,
+        }
+    }
+
     /// The production command of a producer's command that needs no target (`sc_sim::Command::Production`): Train
     /// and Cancel Production, a pool building's KindMenu entries, a training of a kind and a Release, and an Altar's
     /// AugmentMenu\[UnitType, State\] entries, an order and a Release of the type and the state, and a

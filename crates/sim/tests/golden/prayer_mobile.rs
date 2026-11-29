@@ -13,7 +13,7 @@ use super::*;
 const NORTH: ObjectId = ObjectId(1);
 /// Player 1's four Recruits, in the west, which gather by [`NORTH`] and then punch player 2's [`TEMPLE`].
 const RECRUITS: [u32; 4] = [2, 3, 4, 5];
-/// Player 2's Temple, on tiles (17, 1) to (19, 3); its Storage stands east of it.
+/// Player 2's Temple, on tiles (17, 2) to (19, 4); its Storage stands east of it.
 const TEMPLE: ObjectId = ObjectId(6);
 /// Player 1's Prayer-mobile of the south (id 8), on tile (6, 12), facing east, which casts Suppress.
 const SOUTH: ObjectId = ObjectId(8);
@@ -71,7 +71,7 @@ fn buffs(sim: &Sim, id: ObjectId) -> Vec<Buff> {
 /// ([`TEMPLE`]), a Storage east of it (7) and six Recruits at the eastern edge (12–17).
 ///
 /// At [`INSPIRE`] [`NORTH`] casts Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`): the four
-/// Recruits get it, and walk to the Temple at 5.5 su a tick and punch it every 9 ticks, until it
+/// Recruits get it, and walk to the Temple at 5 su a tick and punch it every 10 ticks, until it
 /// ends. At [`CHARGE`] player 2's Recruits AttackMove onto the Militants, which shoot at them as they come; at
 /// [`SUPPRESS`], as they fight hand to hand, [`SOUTH`] casts Suppress: every unit of the fight is in
 /// it, of both players (enemies and own alike), and none of them hits anything until it is over (but with a blow begun
@@ -85,7 +85,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(2, y));
     }
     builder = builder
-        .spawn(ObjectKind::Temple, Some(P2), SpawnAt::Tile(TilePos::new(17, 1)))
+        .spawn(ObjectKind::Temple, Some(P2), SpawnAt::Tile(TilePos::new(17, 2)))
         .spawn(ObjectKind::Storage, Some(P2), SpawnAt::Tile(TilePos::new(25, 1)))
         .spawn(ObjectKind::PrayerMobile, Some(P1), at(6, 12));
     for y in [11, 12, 13] {
@@ -128,12 +128,12 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                 (vec![], vec![]),
                 "tick {tick}: casters"
             );
-            // Inspired, they walk at 4 + 1.5 su a tick at most, and punch the Temple.
+            // Inspired, they walk at 4 × 1.25 su a tick at most, and punch the Temple.
             for id in RECRUITS {
                 let o = sim.object(ObjectId(id)).expect("out of the fight");
                 let step = o.pos.distance(o.prev_pos);
                 let top = if (INSPIRE..INSPIRE + INSPIRE_TICKS).contains(&tick) {
-                    5.5
+                    5.0
                 } else {
                     4.0
                 };
@@ -182,8 +182,8 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         expect: |sim| {
             assert!(AFTER.with_borrow(|after| *after) > 0, "the fight went on");
             let stride = STRIDE.with_borrow(|stride| *stride);
-            assert!((stride - 5.5).abs() < 1e-3, "they walked inspired: {stride}");
-            // Every 9 ticks while inspired (the attack cycle of 12 × 0.75), every 12 once it is over.
+            assert!((stride - 5.0).abs() < 1e-3, "they walked inspired: {stride}");
+            // Every 10 ticks while inspired (the attack cycle of 12 ÷ 1.25, rounded; `systems/combat.md > AttackSpeed`), every 12 once it is over.
             let end = INSPIRE + INSPIRE_TICKS;
             PUNCHES.with_borrow(|punches| {
                 assert_eq!(
@@ -198,7 +198,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                     };
                     let (during, after) = (gaps(INSPIRE, end), gaps(end + 12, END + 1));
                     assert!(
-                        !during.is_empty() && during.iter().all(|&gap| gap == 9),
+                        !during.is_empty() && during.iter().all(|&gap| gap == 10),
                         "#{id}: {during:?}"
                     );
                     assert!(

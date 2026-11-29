@@ -2,8 +2,9 @@
 //! gives yet are the table's (`factions/cults/augmentation.md > Augmentation Effects`). The game's own units,
 //! through the gate, are `tests/augmentation/`'s.
 
-use super::stats::{movement_of, unarmed_weapon};
+use super::stats::{metabolism_speed, movement_of, unarmed_weapon};
 use super::*;
+use crate::combat::attack_speed::frames;
 use crate::defs::{MovementAttrs, ObjectKind};
 use crate::transform;
 const AUGMENTATION: crate::defs::AugmentationTable = crate::defs::FactionRules::BUILTIN.cults.augmentation;
@@ -69,11 +70,12 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
 }
 
 /// `factions/cults/augmentation.md > Increments`, at explicit levels: +10 MaxHP per Constitution increment for every
-/// augmentable unit, +1 melee Damage and −1 frame of FiringDuration per increment for an unarmed one, and +0.5 space
-/// units/frame MaxSpeed per Metabolism increment. The Recruit (MaxHP 40, Damage 3, FiringDuration 8, MaxSpeed 4):
-/// Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage 9, FiringDuration 11, MaxSpeed 2.5); Improved
-/// Metabolism at Level 2 is −3/+6 (MaxHP 10, Damage 0, FiringDuration 2, MaxSpeed 7); both at no research, +1/+1 (MaxHP
-/// 50, Damage 4, FiringDuration 7, MaxSpeed 4.5).
+/// augmentable unit, +1 melee Damage per increment for an unarmed one, and +15% movement speed per Metabolism
+/// increment, and for an unarmed one +15% attack speed (`systems/combat.md > AttackSpeed`). The Recruit (MaxHP 40,
+/// Damage 3, cycle 12 with FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage
+/// 9, cycle 22 with FiringDuration 14, MaxSpeed 2.2); Improved Metabolism at Level 2 is −3/+6 (MaxHP 10, Damage 0, cycle
+/// 6 with FiringDuration 3, MaxSpeed 7.6); both at no research, +1/+1 (MaxHP 50, Damage 4, cycle 10 with FiringDuration
+/// 6, MaxSpeed 4.6).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -81,54 +83,46 @@ fn a_recruit_s_stats_at_explicit_levels() {
     let attack = unit.attack.unwrap();
     let stats = |augmentation: RecruitKind, at: Levels| {
         let increments = Augmentation::of(augmentation).increments(at);
-        let weapon = unarmed_weapon(&attack, increments);
+        let weapon = frames(&unarmed_weapon(&attack, increments), metabolism_speed(increments));
         (
             max_hp_of(recruit.max_hp.unwrap(), increments),
             weapon.damage,
-            weapon.firing_ticks,
+            (cycle(&weapon), weapon.firing_ticks),
             movement_of(unit.movement, increments).max_speed(),
         )
     };
     let l2 = levels(Level::L2, Level::L2);
     assert_eq!(
         stats(RecruitKind::Plain, l2),
-        (40.0, 3.0, 8, 4.0),
+        (40.0, 3.0, (12, 8), 4.0),
         "nothing without an Augmentation"
     );
-    assert_eq!(stats(RecruitKind::Constitution, l2), (100.0, 9.0, 11, 2.5));
-    assert_eq!(stats(RecruitKind::Metabolism, l2), (10.0, 0.0, 2, 7.0));
-    assert_eq!(stats(RecruitKind::Both, Levels::NONE), (50.0, 4.0, 7, 4.5));
+    assert_eq!(stats(RecruitKind::Constitution, l2), (100.0, 9.0, (22, 14), 2.2));
+    assert_eq!(stats(RecruitKind::Metabolism, l2), (10.0, 0.0, (6, 3), 7.6));
+    assert_eq!(stats(RecruitKind::Both, Levels::NONE), (50.0, 4.0, (10, 6), 4.6));
     let l1 = levels(Level::L1, Level::L1);
-    assert_eq!(stats(RecruitKind::Constitution, l1), (80.0, 7.0, 10, 3.0));
-    assert_eq!(stats(RecruitKind::Metabolism, l1), (20.0, 1.0, 4, 6.0));
+    assert_eq!(stats(RecruitKind::Constitution, l1), (80.0, 7.0, (17, 11), 2.8));
+    assert_eq!(stats(RecruitKind::Metabolism, l1), (20.0, 1.0, (8, 5), 6.4));
 }
 
-/// A weapon of 3 frames, 6 Metabolism increments faster, fires in 2.
-#[test]
-fn an_unarmed_unit_s_firing_duration_stops_at_two_frames() {
-    let attack = ObjectKind::Recruit.def().unit.as_ref().unwrap().attack.unwrap();
-    let quick = crate::defs::AttackAttrs {
-        firing_ticks: 3,
-        ..attack
-    };
-    assert_eq!(unarmed_weapon(&quick, Increments::new(0, 6)).firing_ticks, 2);
-    assert_eq!(unarmed_weapon(&quick, Increments::new(0, -6)).firing_ticks, 9);
-    assert_eq!(AUGMENTATION.increments.min_firing_ticks, 2, "the built-in floor");
+/// A weapon's attack cycle: Aim + Firing + Cooldown + Reload, frames.
+fn cycle(attrs: &crate::defs::AttackAttrs) -> u32 {
+    attrs.aim_ticks + attrs.firing_ticks + attrs.cooldown_ticks + attrs.reload_ticks
 }
 
-/// The top speed of each movement model moves by the increments' amount: the field that is its MaxSpeed, the forward
-/// one for a fixed turn radius, and for drag the thrust that balances it at the new top speed. The augmentable kinds
-/// all move by turn rate.
+/// The top speed of each movement model takes the increments' factor: the field that is its MaxSpeed, the forward one
+/// for a fixed turn radius, and for drag the thrust that balances it at the new top speed. The augmentable kinds all
+/// move by turn rate.
 #[test]
 fn every_movement_model_gets_the_metabolism_speed() {
-    let per = AUGMENTATION.increments.max_speed;
+    let per = AUGMENTATION.increments.speed_percent as f32 / 100.0;
     for kind in ObjectKind::ALL {
         let Some(unit) = kind.def().unit.as_ref() else {
             continue;
         };
         for metabolism in [-3, 2, 6] {
             let faster = movement_of(unit.movement, Increments::new(0, metabolism));
-            let expected = unit.movement.max_speed() + metabolism as f32 * per;
+            let expected = unit.movement.max_speed() * (1.0 + metabolism as f32 * per);
             assert!((faster.max_speed() - expected).abs() < 1e-4, "{kind:?}: {faster:?}");
             assert_eq!(faster.model(), unit.movement.model());
         }

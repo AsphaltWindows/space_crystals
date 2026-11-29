@@ -255,8 +255,8 @@ pub enum PanelCommand {
     DeployAt(ObjectKind),
     /// The Disciple's F (`factions/cults/units/disciple.md > Placeholder stats`; `> Spells > Mirage`): its cast, at
     /// once (`sc_sim::Ability::Mirage`), by the one Disciple of the ActiveGroup, the Disciple being Ungroupable, as its
-    /// Shroud. An ability, which Shift doesn't queue: **Placeholder (not in the design: Shift's meaning for an instant
-    /// spell)**, as a Riot Shield's. Greyed while the gate would refuse it: below its 50 energy
+    /// Shroud. Shift+F queues it instead, a step of the Disciple's orders (`sc_sim::OrderKind::Mirage`), which casts
+    /// when its turn comes if the Disciple has the energy. Greyed while the gate would refuse it: below its 50 energy
     /// (`sc_sim::Reject::NotEnoughEnergy`), or for an illusion (`sc_sim::Reject::IllusionsCantCast`), whose R is greyed
     /// alike.
     Mirage,

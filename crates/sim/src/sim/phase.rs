@@ -166,6 +166,9 @@ impl Sim {
         // The Lay Mines whose laying 5a ended lay their mines (`sim/mines.rs`, `orders::lay_mine`), and those with an
         // empty stock end: as the launches, before 5b.
         self.step_lays(first_new);
+        // The queued Mirages 5a started cast, or are dropped (`sim/mirage.rs`, `orders::mirage`): as the launches,
+        // before 5b.
+        self.step_mirages(first_new);
         // The clouds follow the channels as 5a leaves them (`crate::shroud`): a channel that
         // started in it protects in this tick's 5e; one that ended lingers, and a circle whose linger is over
         // vanishes, its cloud's buffer released there.
