@@ -208,6 +208,10 @@ m = [s.spawn("Militant", 1300 + 30 * i, 350) for i in range(3)]
 # Units board a Pilgrim only while it is docked on an Airstrip (crates/sim/tests/pilgrim_docked/main.rs)
 s.order(2, [pg], {"Land": ids["Airstrip"]})
 s.order(222, m, {"Enter": pg})
+# The docked Pilgrim is at the view's top edge: a middle-button grab 150 px down moves the view 150 px north
+s.inp += [{"tick": 200, "cursor": [640, 300], "press": ["MouseMiddle"]}, {"tick": 202, "cursor": [640, 450]},
+          {"tick": 204, "cursor": [640, 450], "release": ["MouseMiddle"]}]
+CY -= 150 / K
 s.click(296, *PILGRIM_DOCKED); away(s, 298); s.key(302, "R"); s.click(304, 1150, 560); away(s, 306)
 s.write()
 

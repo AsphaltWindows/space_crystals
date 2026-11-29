@@ -29,10 +29,37 @@
   ]
  },
  {
+  "tick": 200,
+  "cursor": [
+   640,
+   300
+  ],
+  "press": [
+   "MouseMiddle"
+  ]
+ },
+ {
+  "tick": 202,
+  "cursor": [
+   640,
+   450
+  ]
+ },
+ {
+  "tick": 204,
+  "cursor": [
+   640,
+   450
+  ],
+  "release": [
+   "MouseMiddle"
+  ]
+ },
+ {
   "tick": 296,
   "cursor": [
    880.2,
-   13.4
+   163.4
   ],
   "tap": [
    "MouseLeft"
@@ -55,7 +82,7 @@
   "tick": 304,
   "cursor": [
    821.6,
-   230.8
+   380.8
   ],
   "tap": [
    "MouseLeft"

@@ -187,3 +187,15 @@ s.move(210, 300, 900)  # the cursor off the subjects
 s.order(R_ENTER, pk, {"Enter": second})
 s.order(R_UNLOAD, [second], {"UnloadAllAt": [480, 740]})
 s.write()
+
+# g12: the Raptor in a fight: player 2's Peacekeeper, 400 su east of it, runs off north-east, and the Raptor chases it
+# with its homing missiles from Range 6, its turret on the Peacekeeper while the hull drives (the layout of the sim's
+# tests/factory/raptor.rs)
+s = Scene("g12_raptor")
+rp = s.spawn("Raptor", 520, 640)
+e = PK(s, 920, 640, 2)
+s.do(1, 1, {"Debug": {"SetAutoTargeting": {"on": False}}})
+s.order(2, [e], {"Move": {"Point": [1360, 400]}}, 2)
+s.order(2, [rp], {"Attack": e})
+s.click(3, 520, 640); s.move(5, 300, 150)  # the Raptor selected, the cursor off the fight
+s.write()

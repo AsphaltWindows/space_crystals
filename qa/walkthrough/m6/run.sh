@@ -29,6 +29,9 @@
 #   the second hovering at the Tower's rally point; 03-boarding the three Peacekeepers walking into it, landed; 04-carried
 #   it flying west with them aboard (the Unload All); 05-out the three out round it; 06-run the attached Chopper over the
 #   station on its Schedule; 07-home it back down on the Tower, Supplies +4 in the top bar
+# g12_raptor:  the Raptor (selected) chasing the running Peacekeeper, its turret on it while the hull drives, a homing
+#   missile fired from Range 6 every 32 frames; 01-first the first missile in flight; 02-second the second, the hull
+#   driving after the Peacekeeper; 03-third the third, the Peacekeeper's health bar down by two hits; 04-killed
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-target/walkthrough-m6}"
@@ -71,6 +74,7 @@ run g8_tent --factions gdo,gdo -- 72:01-hurt 600:02-healed
 run g9_airfield --factions gdo,gdo -- 40:01-landing 200:02-landed 500:03-rearmed
 run g10_dragonfly --factions gdo,gdo -- 6:01-panel 1100:02-out
 run g11_supply --factions gdo,gdo -- 5:01-tower 470:02-rally 555:03-boarding 740:04-carried 860:05-out 960:06-run 1150:07-home
+run g12_raptor --factions gdo,gdo -- 30:01-first 65:02-second 100:03-third 165:04-killed
 
 # ---- MQb2: the Syndicate (player 1 Syndicate against GDO), written by gen_syndicate.py ----
 # s1_vehicle:    01-panel the Vehicle Assembly's panel, W/E/R greyed with their requirements; 02-bike Q queued; 03-out an Assault Bike out
@@ -103,7 +107,7 @@ run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
 # c5_prayer:        01-panel the Prayer-mobile's panel; 02-inspire R Inspire on the Militants
 run c1_bastion_req --factions cults,gdo -- 125:01-greyed
 run c1b_bastion_built --factions cults,gdo -- 125:01-menu 130:02-queued
-run c2_bastion_ride --factions cults,gdo -- 110:01-selected 250:02-fire 310:03-eject
+run c2_bastion_ride --factions cults,gdo -- 110:01-selected 244:02-fire 310:03-eject
 run c2b_bastion_dies --factions cults,gdo -- 140:01-attack 500:02-out
 run c3_pilgrim --factions cults,gdo -- 125:01-panel 130:02-pilgrim 300:03-loaded 420:04-drop
 run c4_disciple --factions cults,gdo -- 10:01-shroud 210:02-mirage
