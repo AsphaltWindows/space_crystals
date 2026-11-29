@@ -2,7 +2,11 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "Goldens". Their rules on reading, tests, comments, budget and handoff apply. **Your budget is 50 tool calls, a hard limit.**
 
-This is SA's last phase. The Specter's rules are built and merged (SAa, SAb, SAb2). You write its golden game, and then take its QA shots from that game.
+This is SA's last phase. The Specter's rules are built (SAa and SAb merged; SAb2's commit, which finishes SAb, is in the Director's gate). You write its golden game, and then take its QA shots from that game.
+
+## Start
+- **Take SAb2's work:** your worktree is fresh from master, so `git reset --hard worktree-agent-a626cca2e4cf34459`. That branch is master plus SAb2's one commit, `Specter: its Attack orders while unarmed (0272)`.
+- If the Director fixes that commit in the gate, he rebases your work onto it at the merge: you don't need to.
 
 ## Why
 - **The design:** `factions/syndicate/units/specter.md`, all of it.
@@ -21,7 +25,8 @@ This is SA's last phase. The Specter's rules are built and merged (SAa, SAb, SAb
    - **The scene:** Syndicate player 1 with a Tunnel at Tier 3 (`SimConfig::DEBUG` for its SetTier), an Aerospace Assembly, a Vault, and a Specter. Player 2 has a target that one 400 bomb kills: a Peacekeeper, MaxHP 50, armour included.
    - **What happens:** at tick 2, an Attack on the target, then a Shift-queued Move. The bomb kills it, the Specter flies the Move, then flies home, descends through the air door, re-arms, and is ejected armed.
    - **What it checks:** the tick of the kill, the Move run, the descent's 24 ticks, the re-arming's 160, and the final hash.
-   - **The golden count** goes from 43 to 44, in its three places (m6-common's "Goldens"). If another golden merged first, count from master as you find it.
+   - **SAb2's plan, unchecked:** P1's Tunnel at tile (12,10), set to Tier 3; the Aerospace Assembly at (8,14); the Vault at (16,11); the Specter spawned near them. Check each site is valid before you rely on it.
+   - **The golden count** goes from 43 to 44 on your branch, in its three places (m6-common's "Goldens"). ST2b's golden `syndicate_burrow` may merge first: the Director fixes the count at the merge.
 2. **The QA shots,** from your golden's replay, into `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/m6sac/`:
    - `specter_bomb.png`: the bomb mid-fall, between release and landing;
    - `specter_door.png`: the Specter over the air door, descending;
