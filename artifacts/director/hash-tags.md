@@ -18,7 +18,7 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 | The attack behaviours' repositioning (S6a, `orders/aim.rs`) | `AttackOrder` sub-tag 5, `Pursuit` sub-tag 1, `AttackGround` sub-tag 3 | |
 | `Place` (`network.rs`) | 0 Network; 1 Site; 2 Building; 3 Carrier (ST1) | |
 | `Held` (`network.rs`) | 1 leaving | 2 SN (service) |
-| `Service` (`network/services.rs`, SN's) | 0 chamber (SN); 1 stays unused (SB's Vault needed none: the tanks are its turn) | |
+| `Service` (`network/services.rs`, SN's) | 0 chamber (SN); 1 rearm (R6: `Service::rearm`, only while a round is under way; SB's Vault needed none, the tanks are its turn) | |
 
 `AircraftState` (Object tag 14) has sub-tags of its own: GH2's `Landing` is sub-tag 1, only while set. GL needed no sub-tag (2 stays unused); SA takes 3.
 
@@ -30,4 +30,4 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **AQe** (`4c1ba284`): `Object` 37 (`attacked_by`). **A6** (`69879aae`): none.
 - **Since OR1 and CR, a new tag goes above the highest in its namespace** (the order registry's rule, `orders/registry.rs`, and the capability registry's test, `sim/capabilities.rs`). The numbers reserved below the highest in the tables above are void: each slice takes the next numbers at its launch, and its brief names them.
 - **GMa** (`fcd64888`, finished by GMa2): `Object` 38 (`fuse`), `OrderKind` 45 (`LayMine`), `Behaviour` 33 (`LayMine`).
-- **Reserved now:** R5, only if it needs them: `Object` 39, `OrderKind` 46, `Behaviour` 34. R6, only if it needs them: `Object` 40, `OrderKind` 47, `Behaviour` 35.
+- **Reserved now** (each only if it needs them; R5 and R6 needed none, so 39, 40, 46, 47, 34 and 35 are void): SCa `Object` 41, `OrderKind` 48, `Behaviour` 36, `Sim` 5 (SCa needed none); R7 `Object` 42, `OrderKind` 49, `Behaviour` 37; ST2a `Object` 43, `OrderKind` 50, `Behaviour` 38; SAa `Object` 44, `OrderKind` 51, `Behaviour` 39.
