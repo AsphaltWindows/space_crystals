@@ -10,7 +10,7 @@
 
 ## Attack
 - **A single payload**: one bomb per sortie. **Re-arming** (user, 2026-11-25, designer's reading of "requires a Vault"): it flies back and lands in any own Tunnel it can land in, i.e. a **Tier 3** Tunnel with air doors (not one mid-upgrade to Tier 3); inside the network it is re-armed, as long as the player owns a Vault **anywhere** in the network (Vault > Network-wide).
-- **AoE damage**.
+- **AoE damage**. **Role: buildings and clumps** (user, 2026-11-29; Q0218): by the AoE share rule a lone unit takes only a small share (about 10 of the 400 for a lone infantry or Peacekeeper); this is **intended**. Killing a lone unit with it takes one already badly damaged.
 - **No turret** (user, 2026-11-28; Q0192; replaces "on a turret with very low range"): it drops the bomb from its base, **facing its target**, with very low range, so it must fly straight at its target and be nearly over it. It never drops on enemies it passes on a Move.
 - **Can miss**: the bomb falls to a locked location, so targets can dodge (DoublyDisjointed, assumed). The **projectile travel time is relatively high**, almost all of it the **vertical fall**.
 - **Out of ammo** (user, 2026-11-25): once its bomb is dropped, its default behavior is to **fly back to the nearest own Tier 3 Tunnel**, land through its air door and re-arm inside, **even if the player owns no Vault** (it then waits inside, unarmed, until a Vault exists). If there is **no Tier 3 Tunnel**, it **circles** where it is (the Glider idle behavior).

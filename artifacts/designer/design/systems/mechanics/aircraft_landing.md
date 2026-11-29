@@ -9,7 +9,7 @@ Two parts: **how an aircraft lands and takes off** (three landing archetypes), a
 - **Landed aircraft hold fire** (user, 2026-11-28; Q0189): they fire only in the air.
 - **Out of the air separation** while landed (designer, Q0189): flying aircraft don't push landed ones, nor the reverse.
 - **Blocks ground units while landed** (user, 2026-11-28; Q0202): from the end of its landing to the start of its take-off, a landed aircraft is an obstacle to ground units, as a ground unit of its Silhouette: they path around it (so a landed aircraft in a narrow pass blocks it) and units boarding it walk to its **edge**. It never lands on a unit (the landing spot is kept clear). While landing or taking off, ground units pass under it as under any aircraft.
-- **Landed on a structure that is destroyed** (user, 2026-11-26, Q0162; **for every structure**, user, 2026-11-28): aircraft landed on a structure when it is destroyed are **destroyed with it** (e.g. a Pilgrim on an Airstrip, with its passengers); one still **landing** counts as landed (this includes **any air unit descending through a Tunnel's air door**, the Phantom and the Prism as well as the Specter: they use Vertical landing at the door; Q0213; one still flying to the door idles, factions/syndicate/tunnels.md; one rising out escapes), one already **taking off** escapes.
+- **Landed on a structure that is destroyed** (user, 2026-11-26, Q0162; **for every structure**, user, 2026-11-28): aircraft landed on a structure when it is destroyed are **destroyed with it** (e.g. a Pilgrim on an Airstrip, with its passengers); one still **landing** counts as landed (this includes **any air unit descending through a Tunnel's air door**, the Phantom as well as the Specter: they use Vertical landing at the door (the Prism never descends: it can't re-enter the network); Q0213; one still flying to the door idles, factions/syndicate/tunnels.md; one rising out escapes), one already **taking off** escapes.
 
 ## Landing archetypes
 
@@ -50,4 +50,4 @@ For aircraft with **limited ammo**: once out, they must go to a base to rearm. *
 - **After its attack**: if the target is destroyed, it goes on to its next queued order; if the target survives, the Attack still stands, so it ignores later queued orders and goes home to rearm.
 
 ## Used by (index only)
-Vertical + Assigned base: Hornet, Dragonfly (GDO Airfield). Vertical + Network base: Specter (Syndicate tunnel air doors). Vertical, no rearming: Phantom, Prism (tunnel air doors). Runway: Sparrow (take-off only; never lands), Pilgrim (Cults Airstrip). Field landing: Supply Chopper.
+Vertical + Assigned base: Hornet, Dragonfly (GDO Airfield). Vertical + Network base: Specter (Syndicate tunnel air doors). Vertical, no rearming: Phantom (tunnel air doors). The Prism only leaves through an air door and never lands (factions/syndicate/units/prism.md). Runway: Sparrow (take-off only; never lands), Pilgrim (Cults Airstrip). Field landing: Supply Chopper.
