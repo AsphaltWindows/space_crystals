@@ -265,7 +265,7 @@ fn stat_comments_in(text: &str) -> Vec<(usize, String)> {
     }
     let mut found = Vec::new();
     for block in blocks(text, true) {
-        for (line, comment) in block.trailing_texts() {
+        for (line, comment) in block.trailing_comments() {
             if !is_citation_or_placeholder(&comment) {
                 found.push((
                     line,
@@ -299,13 +299,12 @@ fn definitions_comment_only_citations_and_placeholders() {
     );
 }
 
-/// A stat comment after a field fails; a citation and a placeholder mark pass; a file with no kind's literal is not
-/// read.
+/// A stat comment after a field fails; a citation and a placeholder mark pass, on consecutive lines too; a file with no
+/// kind's literal is not read.
 #[test]
 fn a_planted_stat_comment_in_a_definition_is_named() {
     let planted = "let d = ObjectDef { max_hp: Some(400.0), // MaxHP 400\n    ..ObjectDef::NONE\n};\n\
                    let e = Cost { n: 2 }; // `core/entities.md > Object Type`\n\
-                   let g = 1;\n\
                    let f = Cost { n: 3 }; // Placeholder (not in the design: a test)\n";
     let named = stat_comments_in(planted);
     assert_eq!(named.len(), 1, "{named:?}");

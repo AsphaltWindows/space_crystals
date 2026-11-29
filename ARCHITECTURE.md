@@ -160,11 +160,13 @@ One kind is its own files, and one line in each registry. The long version, with
 
 1. **Def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of the
    object. Its doc comment cites that file. It holds the kind's `ObjectDef` (ending `..ObjectDef::NONE`, with its
-   `UnitDef` or `StructureDef`), every number the design gives the object, restated by no comment (the module doc cites the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the object's tests. What
-   the type does differently is a field of its def that the logic reads, never a `match` on its kind. Add its line
-   at the **end** of `kind_registry!` in `defs.rs`: the state hash numbers kinds in that order, and maps and replays
-   name them by their serialized names, which must not change. A rule of its faction goes in `defs/<faction>.rs`.
-   Then see `docs/architecture/object-model-state.md > Object model > Adding an object type` and `Adding a capability`.
+   `UnitDef` or `StructureDef`), every number the design gives the object, restated by no comment (the module doc cites
+   the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the
+   object's tests. What the type does differently is a field of its def that the logic reads, never a `match` on its
+   kind. Add its line at the **end** of `kind_registry!` in `defs.rs`: the state hash numbers kinds in that order, and
+   maps and replays name them by their serialized names, which must not change. A rule of its faction goes in
+   `defs/<faction>.rs`. Then see `docs/architecture/object-model-state.md > Object model > Adding an object type` and
+   `Adding a capability`.
 2. **Client module**, `crates/game/src/kinds/<faction>/<object>.rs`: its `ClientKind` (a label of two letters of its
    own, its `object_render::Look`, its shots' `ShotStyle` if it has a weapon, its panel template), and its line in
    `kinds::of`, whose `match` is exhaustive. `kinds::tests` check labels and looks against the def.

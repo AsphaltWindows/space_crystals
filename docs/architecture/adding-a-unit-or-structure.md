@@ -6,36 +6,36 @@ Read this when you add a unit or structure and need the long checklist; the core
 
 One kind: its own files, and one line in each registry.
 
-1. **Its def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of
-   the object (`factions/<faction>/{units,structures}/<object>.md`; an economy building's is
-   `factions/<faction>/economy.md`, and `defs/map/` holds the map's objects). Its doc comment cites that file. It
-   holds the kind's `ObjectDef`, with every number the design gives the object, restated by no comment (the module doc cites the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the object's tests;
-   the literal ends with `..ObjectDef::NONE` (its `UnitDef` or `StructureDef` with theirs: *Object model*).
-   What the type does differently goes in a field of its def, which the logic reads, rather than in a `match` on its
-   kind. Then its line in the sim's kind registry (`kind_registry!` in `defs.rs`), **at the end**: that one line makes
-   the `ObjectKind` variant, its place in `ObjectKind::ALL` and its arm of `ObjectKind::def`; the state hash numbers
-   kinds in that order, and maps and replays name them by their serialized names, which must not change. A rule of
-   its faction rather than of the type goes in `defs/<faction>.rs`. Then *Object model > Adding an object type* for
-   its capabilities, and *Adding a capability* for anything new it does. What M4's kinds put in their defs, as
-   examples: how a structure is built, `StructureDef::site` (a `SiteDef`: a worker builds it, the Tunnel) or
+1. **Its def module**, `crates/sim/src/defs/<faction>/{units,structures}/<object>.rs`, named as the design's file of the
+   object (`factions/<faction>/{units,structures}/<object>.md`; an economy building's is
+   `factions/<faction>/economy.md`, and `defs/map/` holds the map's objects). Its doc comment cites that file. It holds
+   the kind's `ObjectDef`, with every number the design gives the object, restated by no comment (the module doc cites
+   the design file; a comment after a field is only a citation of another file or a `Placeholder (...)` mark), and the
+   object's tests; the literal ends with `..ObjectDef::NONE` (its `UnitDef` or `StructureDef` with theirs: *Object
+   model*). What the type does differently goes in a field of its def, which the logic reads, rather than in a `match`
+   on its kind. Then its line in the sim's kind registry (`kind_registry!` in `defs.rs`), **at the end**: that one line
+   makes the `ObjectKind` variant, its place in `ObjectKind::ALL` and its arm of `ObjectKind::def`; the state hash
+   numbers kinds in that order, and maps and replays name them by their serialized names, which must not change. A rule
+   of its faction rather than of the type goes in `defs/<faction>.rs`. Then *Object model > Adding an object type* for
+   its capabilities, and *Adding a capability* for anything new it does. What M4's kinds put in their defs, as examples:
+   how a structure is built, `StructureDef::site` (a `SiteDef`: a worker builds it, the Tunnel) or
    `StructureDef::expansion` (an `ExpansionDef`: a Tunnel builds it in its area, the Hideout, the Optics Lab, the
-   Chemical Plant and the Laser Turret, the turret's one way), with `StructureDef::underground`
-   for an expansion; what must stand first, `StructureDef::requires` for a structure and `Recipe::requires` in its
-   producer's `ProductionDef` for a unit (the Guard and the Grenadier); a structure's weapon,
-   `StructureDef::attack`, and its pop-up form, `StructureDef::popup` (the Laser Turret; every
-   object of such a type a pop-up). A new expansion also turns its `ExpandEntry::Planned` into its
-   `Kind` in `defs::syndicate::EXPAND_MENU`, and a new Syndicate unit joins `EJECT_MENU_ORDER` there. A unit's second
-   type (the Peacekeeper (Shielded); Artillery Rig (Deployed); Laser Battery (Deployed) and
-   Subterranean Transport (Burrowed)) is a kind of its own in its first type's module (and client module), its literal
-   made from the first's; a deployed type is immobile by its def, MaxSpeed and ReverseMaxSpeed 0,
+   Chemical Plant and the Laser Turret, the turret's one way), with `StructureDef::underground` for an expansion; what
+   must stand first, `StructureDef::requires` for a structure and `Recipe::requires` in its producer's `ProductionDef`
+   for a unit (the Guard and the Grenadier); a structure's weapon, `StructureDef::attack`, and its pop-up form,
+   `StructureDef::popup` (the Laser Turret; every object of such a type a pop-up). A new expansion also turns its
+   `ExpandEntry::Planned` into its `Kind` in `defs::syndicate::EXPAND_MENU`, and a new Syndicate unit joins
+   `EJECT_MENU_ORDER` there. A unit's second type (the Peacekeeper (Shielded); Artillery Rig (Deployed); Laser Battery
+   (Deployed) and Subterranean Transport (Burrowed)) is a kind of its own in its first type's module (and client
+   module), its literal made from the first's; a deployed type is immobile by its def, MaxSpeed and ReverseMaxSpeed 0,
    named in `IMMOBILE` (`defs/tests.rs`), and a type that never enters the Tunnel Network stays out of
    `EJECT_MENU_ORDER` (`NEVER_INSIDE`, `defs/syndicate/tests.rs`). A kind registered before its slice makes it (the
-   GDO's) keeps its `Recipe` in its def module, held in `defs::PLANNED_RECIPES` with its producer; its
-   slice moves it into the producer's `constructs`, `production` or `builds` (and its `Planned` menu entry, if it has
-   one, becomes its command). An aircraft that rearms at an Airfield (the Hornet and, the
-   Dragonfly) has its ammo in `UnitDef::ammo` (an `AmmoDef`), which alone gives it `Object::aircraft`, its assignment,
-   the gate's ammo checks, its F Return to Base and its pips (*Production > The Airfield*), and, a Glider, its landing
-   approach (`movement/approach.rs`); an Airfield's limit is its `StructureDef::airfield` (an `AirfieldDef`).
+   GDO's) keeps its `Recipe` in its def module, held in `defs::PLANNED_RECIPES` with its producer; its slice moves it
+   into the producer's `constructs`, `production` or `builds` (and its `Planned` menu entry, if it has one, becomes its
+   command). An aircraft that rearms at an Airfield (the Hornet and, the Dragonfly) has its ammo in `UnitDef::ammo` (an
+   `AmmoDef`), which alone gives it `Object::aircraft`, its assignment, the gate's ammo checks, its F Return to Base and
+   its pips (*Production > The Airfield*), and, a Glider, its landing approach (`movement/approach.rs`); an Airfield's
+   limit is its `StructureDef::airfield` (an `AirfieldDef`).
 2. **Its client module**, `crates/game/src/kinds/<faction>/<object>.rs` (*Client architecture > Kinds*): its
    `ClientKind`, with
    - its label, two letters of its own (`kinds::tests::every_label_is_its_own` checks them against every other

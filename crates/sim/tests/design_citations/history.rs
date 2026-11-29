@@ -235,21 +235,13 @@ impl Block {
         self.starts.iter().any(|&(start, _)| start == at)
     }
 
-    /// The comments after code, each run of consecutive lines as one text, with the line (from 1) of its first.
-    pub(super) fn trailing_texts(&self) -> Vec<(usize, String)> {
-        let mut found: Vec<(usize, String)> = Vec::new();
+    /// Each comment after code on its own, with its line (from 1): each one is about the code on its line.
+    pub(super) fn trailing_comments(&self) -> Vec<(usize, String)> {
+        let mut found = Vec::new();
         for (i, &(start, line)) in self.starts.iter().enumerate() {
-            if !self.trailing[i] {
-                continue;
-            }
-            let stop = self.starts.get(i + 1).map_or(self.joined.len(), |&(next, _)| next);
-            let text = self.joined[start..stop].trim();
-            match found.last_mut() {
-                Some((_, joined)) if i > 0 && self.trailing[i - 1] && self.starts[i - 1].1 + 1 == line => {
-                    joined.push(' ');
-                    joined.push_str(text);
-                }
-                _ => found.push((line, text.to_string())),
+            if self.trailing[i] {
+                let stop = self.starts.get(i + 1).map_or(self.joined.len(), |&(next, _)| next);
+                found.push((line, self.joined[start..stop].trim().to_string()));
             }
         }
         found
