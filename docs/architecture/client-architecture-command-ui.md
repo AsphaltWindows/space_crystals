@@ -16,7 +16,7 @@ Drones, through one command flow.
   Drone and the Bio Portal the Sabre Legionnaire; a unit its design gives a slot of its own takes it
   (`PanelTemplate::trains`, placed before the others fill Q, W and on: the Barracks' Field Engineer in E, greyed
   `Requires a Career Campus` until one stands; the Rocketman in W, greyed `Requires an Arsenal` until one stands), while
-  the portals' units not in the game yet hold their slots unavailable, the design's `W Scout` and `W Lancer, E psionic
+  the portals' units not in the game yet hold their slots unavailable, the design's `W Scout` and `W Slinger, E psionic
   unit`, as `PanelCommand::Planned`), the `Panel` a selection gets (common, group, pending, disabled and unavailable
   buttons; Back in Z while a target is awaited) and who receives a command (`recipients`: a common one the whole
   selection; a group one the whole ActiveGroup; by hotkey or button; never some of them; no smart-casting; apart from

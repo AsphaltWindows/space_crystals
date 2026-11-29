@@ -260,7 +260,7 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
         shown(&finished),
         [
             (slot(0, 0), c(Train(sabre)), ButtonLook::Group),
-            (slot(0, 1), c(P(Planned::Lancer)), ButtonLook::Unavailable),
+            (slot(0, 1), c(P(Planned::Slinger)), ButtonLook::Unavailable),
             (slot(0, 2), c(P(Planned::PsionicUnit)), ButtonLook::Unavailable),
             (X, c(CancelProduction), ButtonLook::Group),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),
@@ -329,8 +329,8 @@ fn the_colonists_commands() {
         "every selected Drone's (question Q0040 point 9)"
     );
     assert!(Deploy.queues() && !WarpIn(ROBO_PORTAL).queues());
-    assert!(!PanelCommand::Planned(Planned::Skylance).has_sim_command());
-    assert_eq!(Planned::Skylance.name(), "Skylance");
+    assert!(!PanelCommand::Planned(Planned::Skysling).has_sim_command());
+    assert_eq!(Planned::Skysling.name(), "Skysling");
     assert_eq!(
         [
             WarpIn(ObjectKind::EgressNode),

@@ -85,7 +85,7 @@ fn the_portals_show_their_units_not_in_the_game_yet() {
         (
             ObjectKind::BioPortal,
             vec![
-                (slot(0, 1), Planned::Lancer, "LA"),
+                (slot(0, 1), Planned::Slinger, "SLR"),
                 (slot(0, 2), Planned::PsionicUnit, "PU"),
             ],
         ),
@@ -111,7 +111,7 @@ fn the_portals_show_their_units_not_in_the_game_yet() {
         assert_eq!(shown.get(slot(0, 3)), None, "{portal:?}: R stays free");
     }
     assert_eq!(
-        [Planned::Scout, Planned::Lancer, Planned::PsionicUnit].map(Planned::name),
-        ["Scout", "Lancer", "Psionic unit"]
+        [Planned::Scout, Planned::Slinger, Planned::PsionicUnit].map(Planned::name),
+        ["Scout", "Slinger", "Psionic unit"]
     );
 }

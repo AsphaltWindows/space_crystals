@@ -989,7 +989,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Q → D | FR | Warp In Flux Reactor | greyed: "Not available yet" |
 | W | Adv. | Warp In (Advanced) | opens a menu |
 | W → Q | EE | Warp In Exophysics Engine | greyed: "Not available yet" |
-| W → W | SK | Warp In Skylance | greyed: "Not available yet" |
+| W → W | SK | Warp In Skysling | greyed: "Not available yet" |
 | W → E | FC | Warp In Fusion Core | greyed: "Not available yet" |
 | W → R | PT | Warp In Plasma Turret | greyed: "Not available yet" |
 | W → A | RA | Warp In Relay Array | greyed: "Not available yet" |
@@ -1025,7 +1025,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | SL | Train Sabre Legionnaire |  |
-| W | LA | Train Lancer | greyed: "Not available yet" |
+| W | SLR | Train Slinger | greyed: "Not available yet" |
 | E | PU | Train Psionic unit | greyed: "Not available yet" |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

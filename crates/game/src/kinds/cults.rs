@@ -4,7 +4,7 @@
 //! Sparrow, the Hand of Heaven and the Prayer-mobile. Their labels follow [`Planned::label`]'s rules (a one-word name's
 //! first and last letters, a name of more words its initials), but where those are another's: the Gunner's "GU" ("GR"
 //! is the Grenadier's), the Garrison's "GA" ("GN" the Generator's), the Shrine's "SR" ("SE" the Storage's), the
-//! Airstrip's "AP" and the Seeker's "SKR" ("SR" the Shrine's, "SK" the Skylance's). A building of the Construct menus
+//! Airstrip's "AP" and the Seeker's "SKR" ("SR" the Shrine's, "SK" the Skysling's). A building of the Construct menus
 //! keeps the label its entry had. The armed units have the BasicCombatUnit template.
 //!
 //! [`Planned::label`]: crate::command_ui::interface::templates::Planned::label

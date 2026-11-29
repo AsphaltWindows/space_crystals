@@ -221,7 +221,7 @@ fn the_advanced_menu_shows_its_eight_buildings_unavailable() {
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     let planned = [
         (ExophysicsEngine, "EE"),
-        (Skylance, "SK"),
+        (Skysling, "SK"),
         (FusionCore, "FC"),
         (PlasmaTurret, "PT"),
         (RelayArray, "RA"),

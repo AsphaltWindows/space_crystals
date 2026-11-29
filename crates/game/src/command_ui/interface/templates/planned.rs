@@ -8,7 +8,7 @@
 /// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus
 /// or a unit of a portal's panel: a building's cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
 /// Constructs List`), and so is the rest of it; a unit's stats, cost and time are TBD
-/// (`factions/colonists/units/scout.md`, `factions/colonists/units/lancer.md`; the psionic unit has no section yet).
+/// (`factions/colonists/units/scout.md`, `factions/colonists/units/slinger.md`; the psionic unit has no section yet).
 /// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions. The Cults' were the
 /// Construct menus' buildings the Recruits didn't build yet.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -17,7 +17,7 @@ pub enum Planned {
     EssenceRefinery,
     FluxReactor,
     ExophysicsEngine,
-    Skylance,
+    Skysling,
     FusionCore,
     PlasmaTurret,
     RelayArray,
@@ -27,7 +27,7 @@ pub enum Planned {
     /// The Robo Portal's W (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`).
     Scout,
     /// The Bio Portal's W (`factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`).
-    Lancer,
+    Slinger,
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
@@ -40,7 +40,7 @@ impl Planned {
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::ExophysicsEngine,
-        Planned::Skylance,
+        Planned::Skysling,
         Planned::FusionCore,
         Planned::PlasmaTurret,
         Planned::RelayArray,
@@ -48,7 +48,7 @@ impl Planned {
         Planned::PsionicAmplifier,
         Planned::StructuralAnalyzer,
         Planned::Scout,
-        Planned::Lancer,
+        Planned::Slinger,
         Planned::PsionicUnit,
     ];
 
@@ -59,7 +59,7 @@ impl Planned {
             Planned::EssenceRefinery => "Essence Refinery",
             Planned::FluxReactor => "Flux Reactor",
             Planned::ExophysicsEngine => "Exophysics Engine",
-            Planned::Skylance => "Skylance",
+            Planned::Skysling => "Skysling",
             Planned::FusionCore => "Fusion Core",
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::RelayArray => "Relay Array",
@@ -67,22 +67,23 @@ impl Planned {
             Planned::PsionicAmplifier => "Psionic Amplifier",
             Planned::StructuralAnalyzer => "Structural Analyzer",
             Planned::Scout => "Scout",
-            Planned::Lancer => "Lancer",
+            Planned::Slinger => "Slinger",
             Planned::PsionicUnit => "Psionic unit",
         }
     }
 
     /// Its button's label: a placeholder for its icon, the initials of its name, as a building warped in and a unit
     /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
-    /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's `Upgr.`; an
-    /// entry's type takes its label with it into the game (`crate::kinds`).
+    /// letters, as the Scout's `ST` (`SC` is the crystal patch's), or, with those taken, its first two and its last, as
+    /// the Slinger's `SLR` (`SR` is the Shrine's, `SL` the Sabre Legionnaire's). A command has its own, as the Tunnel's
+    /// `Upgr.`; an entry's type takes its label with it into the game (`crate::kinds`).
     pub fn label(self) -> &'static str {
         match self {
             Planned::AlloyFurnace => "AF",
             Planned::EssenceRefinery => "ER",
             Planned::FluxReactor => "FR",
             Planned::ExophysicsEngine => "EE",
-            Planned::Skylance => "SK",
+            Planned::Skysling => "SK",
             Planned::FusionCore => "FC",
             Planned::PlasmaTurret => "PT",
             Planned::RelayArray => "RA",
@@ -90,7 +91,7 @@ impl Planned {
             Planned::PsionicAmplifier => "PA",
             Planned::StructuralAnalyzer => "SA",
             Planned::Scout => "ST",
-            Planned::Lancer => "LA",
+            Planned::Slinger => "SLR",
             Planned::PsionicUnit => "PU",
         }
     }
@@ -98,7 +99,7 @@ impl Planned {
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(self, Planned::Scout | Planned::Lancer | Planned::PsionicUnit)
+        matches!(self, Planned::Scout | Planned::Slinger | Planned::PsionicUnit)
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.

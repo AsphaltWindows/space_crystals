@@ -342,15 +342,18 @@ fn a_portal_rallied_on_a_patch_marks_the_patch() {
 }
 
 /// Buildings and units whose costs are TBD show in their slot, unavailable: the Robo Portal's W Scout, the Bio Portal's
-/// W Lancer and E psionic unit. Pressing one, by its hotkey or on the panel, trains nothing and says why.
+/// W Slinger and E psionic unit. Pressing one, by its hotkey or on the panel, trains nothing and says why.
 #[test]
 fn a_portals_units_not_in_the_game_yet_are_unavailable() {
     use KeyCode::{KeyE, KeyW};
-    use Planned::{Lancer, PsionicUnit, Scout};
+    use Planned::{PsionicUnit, Scout, Slinger};
     let mut app = gathering_game();
     set_crystals(&mut app, 1000);
     let robo = [(slot(0, 1), Scout, KeyW, "ST")];
-    let bio = [(slot(0, 1), Lancer, KeyW, "LA"), (slot(0, 2), PsionicUnit, KeyE, "PU")];
+    let bio = [
+        (slot(0, 1), Slinger, KeyW, "SLR"),
+        (slot(0, 2), PsionicUnit, KeyE, "PU"),
+    ];
     for (portal, planned) in [(ROBO_PORTAL, &robo[..]), (BIO_PORTAL, &bio[..])] {
         click(&mut app, home(portal), &[]);
         assert_eq!(selected(&app), [portal]);

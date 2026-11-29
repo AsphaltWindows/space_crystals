@@ -51,11 +51,11 @@ const WARP_IN_BASIC: [Option<PanelCommand>; 12] = {
 const WARP_IN_ADVANCED: [Option<PanelCommand>; 12] = {
     use PanelCommand::Planned as P;
     use Planned::{
-        ExophysicsEngine, FusionCore, NavigationSpire, PlasmaTurret, PsionicAmplifier, RelayArray, Skylance,
+        ExophysicsEngine, FusionCore, NavigationSpire, PlasmaTurret, PsionicAmplifier, RelayArray, Skysling,
         StructuralAnalyzer,
     };
     [
-        Some(P(ExophysicsEngine)), Some(P(Skylance)),        Some(P(FusionCore)),       Some(P(PlasmaTurret)),
+        Some(P(ExophysicsEngine)), Some(P(Skysling)),        Some(P(FusionCore)),       Some(P(PlasmaTurret)),
         Some(P(RelayArray)),       Some(P(NavigationSpire)), Some(P(PsionicAmplifier)), Some(P(StructuralAnalyzer)),
         None,                      None,                     None,                      None,
     ]

@@ -109,7 +109,7 @@ BuildMenu(Basic)
   Z Back [Back] "Back" Back -> Back
 BuildMenu(Advanced)
   Q Planned(ExophysicsEngine) [EE] "Warp In Exophysics Engine" Unavailable why=NotYet -> Nothing
-  W Planned(Skylance) [SK] "Warp In Skylance" Unavailable why=NotYet -> Nothing
+  W Planned(Skysling) [SK] "Warp In Skysling" Unavailable why=NotYet -> Nothing
   E Planned(FusionCore) [FC] "Warp In Fusion Core" Unavailable why=NotYet -> Nothing
   R Planned(PlasmaTurret) [PT] "Warp In Plasma Turret" Unavailable why=NotYet -> Nothing
   A Planned(RelayArray) [RA] "Warp In Relay Array" Unavailable why=NotYet -> Nothing
@@ -135,11 +135,11 @@ DefaultState
 == BioPortal
 DefaultState
   Q Train(SabreLegionnaire) [SL] "Train Sabre Legionnaire" Common -> Produce(Train(SabreLegionnaire), Train(SabreLegionnaire))
-  W Planned(Lancer) [LA] "Train Lancer" Unavailable why=NotYet -> Nothing
+  W Planned(Slinger) [SLR] "Train Slinger" Unavailable why=NotYet -> Nothing
   E Planned(PsionicUnit) [PU] "Train Psionic unit" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [Train(SabreLegionnaire), CancelProduction, SetRallyPoint, Planned(Lancer), Planned(PsionicUnit)]
+  offers [Train(SabreLegionnaire), CancelProduction, SetRallyPoint, Planned(Slinger), Planned(PsionicUnit)]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == SabreLegionnaire
