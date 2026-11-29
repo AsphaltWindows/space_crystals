@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-338 marks.
+337 marks.
 
 ## GDO (6)
 
@@ -320,10 +320,10 @@ data files). Regenerate it before a playtest:
 - So is a Disciple's Shroud, an order (`sc_sim::OrderKind::Shroud`), which Shift queues behind the Disciple's others: Placeholder (not in the design: Shift's meaning for a spell), as for any unit order (`systems/controls/commands.md > Unit Command`). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - A Shrine's cast is no order but a command of a structure, which has no order queue: a Shift-click casts it like a plain click and ends the targeting, as a rally point's (Placeholder (not in the design: Shift's meaning for a cast)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies` and the next two), which Shift queues (`factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply Tower's Schedule Deliveries is a command of a structure, which has no order queue (`sc_sim::Command::Schedule`): a Shift-click sets it and ends the targeting like a plain click, as a rally point's (Placeholder (not in the design: Shift's meaning for a schedule)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
-- **Q0209** The label "Halt": Placeholder (Q0209 point 2). (`crates/game/src/command_ui/interface/commands/table.rs`)
+- **Q0227** The label "Halt": Placeholder (Q0227). (`crates/game/src/command_ui/interface/commands/table.rs`)
 - `pool: [u32; 4]`: The free units of each kind in the active pool building (`Sim::pool_counts`, by `RecruitKind as usize`): those no order reserves; the staff of each kind in the ActiveGroup's Temples, which each let one out (`sc_sim::HoldCommand::ReleaseOne`; Placeholder (not in the design: several Temples' counts are their sum)); none while the ActiveGroup is neither. (`crates/game/src/command_ui/interface/conditions.rs`)
-- **Q0209** `sc_sim::defs::UnitDef::relaying`, the deployed Laser Battery's: Relay in C and Stop Relaying in V, which shows only while it relays (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > While relaying`). Placeholder (Q0209 point 1): the keys C and V, the free slots beside Amplify's F. (`crates/game/src/command_ui/interface/templates/parts.rs`)
 - A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`), over a point the player sees now, while Q or W awaits it: Placeholder (not in the design's Types), a look of its own (`crate::command_ui::cursor`), with the ability's circle on the ground around the point (`crate::command_ui::indicators::cast`). (`crates/game/src/command_ui/resolution/pointer.rs`)
+- A Laser Battery's Relay, over a Prism it can relay to, while C awaits its target (`systems/controls/hud.md > PointerDisplayType > Types`): Placeholder (not in the design: the art pass), a look of its own (`crate::command_ui::cursor`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - An aircraft's right-click on an own Airfield, a Rebase onto another or a Return to Base onto its own (`systems/mechanics/aircraft_landing.md > Assigned base`), shows Enter: Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it; the aircraft flies there to land, as a unit goes into what it enters); and so does a Supply Chopper's Attach to Tower, the same placeholder, its Pick Up Supplies GatherResources and its Drop Off Supplies ReturnResources, an Agent's on a station and at its Tunnel (placeholders: no row names them). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - A click over a unit casts on the ground under it: Placeholder (not in the design: a point is read as the ground under the cursor, whatever stands there). (`crates/game/src/command_ui/resolution.rs`)
 
@@ -383,11 +383,10 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (5)
+### Orders (4)
 
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
-- **Q0209** A relay to a Prism (`sc_sim::relay`): marked on the Prism as an Enter's is, and Move (Placeholder (Q0209 point 3)). (`crates/game/src/command_ui/orders.rs`)
 - A Twister's Lay Mine (`sc_sim::orders::lay_mine`): its point marked as a Drop's, and Move (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 - A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`): its site's centre beside its ghost, as a Build's (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 
