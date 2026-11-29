@@ -66,7 +66,7 @@ Converts the **entire remaining battery** into the **next surge**. A single big 
 **While relaying**
 - The Batteries are **locked in**: they do nothing else.
 - Their commands are:
-  - **Stop Relaying** (button label **"End Relay"**, user, 2026-11-29; Q0209; the hint and controls docs give the full name);
+  - **Stop Relaying** (button label **"Cancel"**, user, 2026-11-29; Q0227, replacing "End Relay", which doesn't fit a 6-character button; the hint and controls docs give the full name);
   - **Relay**, which picks another target Prism;
   - **Amplify**: available while relaying **if the target Prism has an active target**. Every selected Battery spends its **entire battery** on the next surge (Amplify).
 
@@ -92,6 +92,6 @@ Ranges (placeholders below):
 - Range **8 grid units**; **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
 - **Deploy and undeploy: 48 frames** each.
 - **Relay**: Battery-to-Prism range 8 grid units; Prism-to-Prism link range 8 grid units; an armed Prism's attack Range 6 grid units.
-- **Keys** (user, 2026-11-29; Q0209): **C: Relay** and **V: Stop Relaying** ("End Relay"), on the deployed Battery's panel beside **F: Amplify**.
+- **Keys** (user, 2026-11-29; Q0209): **C: Relay** and **V: Stop Relaying** (label "Cancel"), on the deployed Battery's panel beside **F: Amplify**.
 - **Amplify** (hotkey **F**): pressing it **marks the next attack**: the next surge uses the entire battery (user, 2026-11-27). Usable mobile and deployed; not queueable.
 - Cost: Vehicle Assembly, 200 Space Crystals, 400 frames.

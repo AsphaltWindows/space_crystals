@@ -53,7 +53,7 @@ The attack effect takes place or becomes imminent. Once the Firing phase begins 
   - Firing is uninterruptible, so a started sequence always finishes.
 - **Each delivery is its own damage event** (user): armor applies to **each hit** (Damage Calculation), as do the minimum damage, overkill (a hit landing on a destroyed target hits nothing) and, for an AoE hit, the share rule. **Attack upgrades too** (user, 2026-11-29): a research damage bonus (+N per level, core/tech_and_research.md > Research) is added **once to every damage instance**, so a 3-hit salvo gains 3 × N per cycle. Armor and attack upgrades both apply once per instance of damage. So many small hits are weak against heavy armor, and gain the most from attack upgrades.
 - **One target per sequence** (user): all deliveries go at the target (or locked location) the sequence started on; it never switches mid-sequence. If the target is destroyed partway, the remaining deliveries are wasted (designer reading: an instant hit lands on nothing, and no further projectile is spawned at it; projectiles already in flight follow their normal rules; a location-locked attack keeps delivering to its locked location).
-- **Attack speed** (systems/combat.md > AttackSpeed; designer reading): the HitInterval scales with the cycle in proportion, keeping the last delivery at the end of Firing; minimum 1 frame.
+- **Attack speed** (systems/combat.md > AttackSpeed; confirmed by the user, 2026-11-29): the HitInterval scales with the cycle in proportion, keeping the last delivery at the end of Firing; minimum 1 frame.
 
 ## Cooldown
 A short phase during which the unit is still unresponsive, occurring after the attack effect takes place or becomes imminent.
