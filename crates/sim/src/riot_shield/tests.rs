@@ -4,10 +4,15 @@ use glam::Vec2;
 
 use super::*;
 use crate::combat::{AttackPhase, AttackState};
+use crate::defs::ObjectKind;
 use crate::defs::RIOT_SHIELD_TOGGLE_TICKS;
+use crate::ids::ObjectId;
 use crate::ids::PlayerId;
 use crate::mover::Mover;
+use crate::object::Object;
 use crate::orders::Orders;
+use crate::toggle::*;
+use std::collections::BTreeMap;
 
 const T: u32 = RIOT_SHIELD_TOGGLE_TICKS;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
@@ -21,7 +26,7 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
         orders: Some(Orders::default()),
         mover: Some(Mover::default()),
         attack: Some(AttackState::default()),
-        riot_shield: Some(RiotShield { up }),
+        mode_toggle: Some(ModeToggle { from: PK, done: up }),
         ..Object::new(ObjectId(1), kind, Some(PlayerId(1)), pos)
     }
 }
@@ -30,14 +35,14 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
 /// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder under half a second.
 #[test]
 fn both_types_carry_the_one_shield() {
-    let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().riot_shield.as_ref().unwrap();
+    let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().mode_toggle.as_ref().unwrap();
     assert_eq!(def(PK), def(SHIELDED));
     let shield = def(PK);
-    assert_eq!((shield.lowered, shield.raised), (PK, SHIELDED));
-    assert_eq!((shield.damage_factor, shield.toggle_ticks), (0.5, 6));
+    assert_eq!(shield.forms, [PK, SHIELDED]);
+    assert_eq!((shield.at[1].damage_factor, shield.ticks), (0.5, 6));
     const { assert!(T > 1 && T < crate::units::TICKS_PER_SECOND / 2) };
-    assert_eq!(RiotShield::fresh(PK, &shield), RiotShield { up: 0 });
-    assert_eq!(RiotShield::fresh(SHIELDED, &shield), RiotShield { up: T });
+    assert_eq!(ModeToggle::at_rest(PK, &shield), ModeToggle { from: PK, done: 0 });
+    assert_eq!(ModeToggle::at_rest(SHIELDED, &shield), ModeToggle { from: PK, done: T });
 }
 
 /// The state is how far up the shield is; the type says which way it goes. A save edited by hand past the toggle time
@@ -81,7 +86,7 @@ fn the_mode_is_the_type_and_how_far_up_the_shield_is() {
         assert_eq!(modes, expected, "{phase:?}");
     }
     let mut guard = unit(ObjectKind::Guard, 0);
-    guard.riot_shield = None;
+    guard.set_riot_shield(None);
     assert_eq!(mode(&guard), None);
     assert!(allows_attack(&guard));
     assert_eq!((damage_factor(&guard), speed_factor(&guard)), (1.0, 1.0));
@@ -150,7 +155,7 @@ fn a_shield_goes_the_way_its_type_takes_it() {
     let course = |objects: &BTreeMap<ObjectId, Object>| {
         objects
             .values()
-            .map(|o| (o.riot_shield.unwrap().up, o.mover.as_ref().unwrap().speed_factor))
+            .map(|o| (o.riot_shield().unwrap().up, o.mover.as_ref().unwrap().speed_factor))
             .collect::<Vec<_>>()
     };
     assert_eq!(

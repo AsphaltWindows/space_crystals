@@ -52,7 +52,7 @@ pub struct Flight {
     /// The tick it was launched in.
     pub tick: Tick,
     pub shooter: ObjectId,
-    /// The form its shooter launched it in (`sc_sim::conversion::form`; its type if it died by the time the client saw
+    /// The form its shooter launched it in (`sc_sim::toggle::form`; its type if it died by the time the client saw
     /// the launch), whose style it is drawn in ([`ShotStyle::of`]), as a shot is (`super::Tracer::weapon`).
     pub weapon: Option<ObjectKind>,
     /// The shooter's owner as it launched, whose colour it is drawn in.

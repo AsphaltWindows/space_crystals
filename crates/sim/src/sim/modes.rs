@@ -24,17 +24,17 @@ use crate::command::Ability;
 use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
 use crate::network::Place;
-use crate::{conversion, patches, riot_shield, surge};
+use crate::{patches, surge, toggle};
 
 impl Ability {
     /// The type a unit of type `kind` switches to at the press of this ability, if it does (module docs): a Convert
-    /// flips a Legionnaire's (`conversion::converts_to`: R flips the unit's target form), a raise or a lowering of the
-    /// Riot Shield makes a Peacekeeper the type it asks for, if it is the other one (`riot_shield::toggled_kind`).
+    /// flips a Legionnaire's (`toggle::converts_to`: R flips the unit's target form), a raise or a lowering of the
+    /// Riot Shield makes a Peacekeeper the type it asks for, if it is the other one (`toggle::toggled_kind`).
     /// `None` for Set Drop-off Location, a Buy, a Mirage and a tank's toggle, and for a unit without the ability. What
     /// the client shows of a press before the sim has it.
     pub fn switched_kind(self, kind: ObjectKind) -> Option<ObjectKind> {
         match self {
-            Ability::RiotShield { raise } => riot_shield::toggled_kind(kind, raise),
+            Ability::RiotShield { raise } => toggle::toggled_kind(kind, raise),
             Ability::SetDropOff(_)
             | Ability::Buy
             | Ability::CancelPurchase
@@ -42,7 +42,7 @@ impl Ability {
             | Ability::Sludge { .. }
             | Ability::Cover { .. }
             | Ability::Amplify => None,
-            Ability::Convert => conversion::converts_to(kind),
+            Ability::Convert => toggle::converts_to(kind),
         }
     }
 }
@@ -50,9 +50,9 @@ impl Ability {
 impl Sim {
     /// `Command::Ability`, checked by the gate (`gate/orders.rs`: `units` are the player's own units that have the
     /// ability): each of them uses `ability`, at once, in id order. A toggle switches the unit's type (module docs): a
-    /// Riot Shield's from where it is, a Legionnaire's keeping the form it has (`conversion::hold_form`: its weapon
+    /// Riot Shield's from where it is, a Legionnaire's keeping the form it has (`toggle::hold`: its weapon
     /// and its attack go on as they are) until the Modes step changes it, a conversion that hasn't started and whose
-    /// form is the type again being dropped (`conversion::retarget`). A worker's AssignedDropOff changes. A Buy
+    /// form is the type again being over. A worker's AssignedDropOff changes. A Buy
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept.
@@ -96,11 +96,10 @@ impl Sim {
                     let Some(kind) = ability.switched_kind(o.kind) else {
                         continue;
                     };
-                    conversion::hold_form(o);
+                    toggle::hold(o);
                     self.change_kind(id, kind, None);
                     if let Some(o) = self.objects.get_mut(&id) {
-                        conversion::retarget(o);
-                        riot_shield::settle(o);
+                        toggle::settle(o);
                     }
                 }
             }
@@ -108,21 +107,21 @@ impl Sim {
     }
 
     /// The Modes step, for the objects before `first_new` (one created this tick starts in the next), in id order: a
-    /// Riot Shield goes one tick on toward its unit's type (`riot_shield::step`), and a Weapon Conversion takes its
+    /// Riot Shield goes one tick on toward its unit's type (`toggle::step`), and a Weapon Conversion takes its
     /// next frame, or, its frames done, gives the unit its other form, or starts toward the unit's type
-    /// (`conversion::step`); a raise or a conversion waits while the unit is Firing or in Cooldown (module docs).
+    /// (`toggle::step`); a raise or a conversion waits while the unit is Firing or in Cooldown (module docs).
     /// After the commands, so that a press counts from its own tick; before 5a, so that the behaviours, the movement
     /// and the combat of the tick all see the mode it leaves, and a converted unit fights with its new weapon from the
     /// first phase of the tick. Neither changes a kind: the types changed at the press.
     pub(super) fn step_modes(&mut self, first_new: ObjectId) {
-        riot_shield::step(&mut self.objects, first_new);
+        toggle::step(&mut self.objects, first_new);
         // A shield lowered as its unit went into a building that it fires from goes on down inside
-        // (`Sim::lower_shield_to_fire`).
+        // (`Sim::lower_shield_to_fire`): only a Riot Shield goes into a building under way, so only a reversible
+        // switch steps there.
         let inside = (self.held.values_mut()).filter(|held| matches!(held.place, Place::Building(_)));
-        for held in inside.filter(|held| held.object.riot_shield.is_some()) {
-            riot_shield::step_one(&mut held.object);
+        for held in inside.filter(|held| held.object.riot_shield().is_some()) {
+            toggle::step_one(&mut held.object);
         }
-        conversion::step(&mut self.objects, first_new);
     }
 }
 

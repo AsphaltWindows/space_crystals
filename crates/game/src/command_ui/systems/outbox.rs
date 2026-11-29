@@ -297,9 +297,9 @@ impl OrderOutbox<'_> {
     /// Shield the sim hasn't applied yet, which the selection already shows as Peacekeepers
     /// (`PendingCommands::kind_of`). The gate takes it in that tick, and the units attack once their shields are down.
     fn attack_once_toggled(&self, player: PlayerId, units: &[ObjectId]) -> bool {
-        units.iter().any(|&id| {
-            (self.pending.kind_of(&self.sim, player, id)).is_some_and(sc_sim::riot_shield::takes_attack_orders)
-        })
+        units
+            .iter()
+            .any(|&id| (self.pending.kind_of(&self.sim, player, id)).is_some_and(sc_sim::toggle::takes_attack_orders))
     }
 
     /// The units among `units` that are `player`'s and take orders.

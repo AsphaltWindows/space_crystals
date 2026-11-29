@@ -54,7 +54,7 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             fall_ticks: None,
         }),
         beacon_capacity_cost: Some(2),
-        conversion: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
+        mode_toggle: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

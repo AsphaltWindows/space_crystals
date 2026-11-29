@@ -30,7 +30,7 @@
 //!   [`reaches`] is the one check.
 //!
 //! - **Riot Shield** (`factions/gdo/units/peacekeeper.md > Riot Shield`, `riot_shield`): only a Peacekeeper whose
-//!   shield is all the way down attacks (`riot_shield::allows_attack`): one whose shield is up or on its way, or
+//!   shield is all the way down attacks (`toggle::allows_attack`): one whose shield is up or on its way, or
 //!   whose raise waits for its shot, doesn't. Its behaviours engage nothing
 //!   then; whatever is still engaged is dropped here, which cancels an aim, while Firing and Cooldown run on, and a
 //!   reload keeps counting. Its shield all the way up halves the hits against it before armour
@@ -106,11 +106,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{self, Research};
 use crate::buffs;
-use crate::conversion;
 use crate::defs::{AttackAttrs, AttackType, ObjectKind, TargetDomain};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::tether;
+use crate::toggle;
 
 pub use area::{hits_domain, overlap};
 pub use damage::{Hit, Taken, directional_multiplier, hit_damage, pre_armor_multiplier, resolve};
@@ -176,7 +176,7 @@ pub fn mid_attack(o: &Object) -> bool {
 }
 
 /// The AttackAttributes of the weapon `o` fights with now (`systems/combat.md > AttackAttributes`): its form's
-/// (`conversion::form`), which is its type's but while a Legionnaire's change of form is pending (its type is the
+/// (`toggle::form`), which is its type's but while a Legionnaire's change of form is pending (its type is the
 /// form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object
 /// model > Type and form`), with its Augmentations' effects at its owner's levels in `research`
 /// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed), a copy. The one source of a unit's attack
@@ -206,7 +206,7 @@ pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<Attac
 /// The weapon `o` holds as its form's type has it, before its Augmentations ([`weapon`]): for what they leave as it is,
 /// its TargetDomain and its ranges (the threat it is to the others' scans, [`can_attack_now`]).
 fn weapon_in_hand(o: &Object) -> Option<&'static AttackAttrs> {
-    weapon_of(conversion::form(o)).or_else(|| crate::relay::armed_weapon(o))
+    weapon_of(toggle::form(o)).or_else(|| crate::relay::armed_weapon(o))
 }
 
 /// The AttackAttributes of a unit of form `form` ([`weapon`]), or of a structure of type `form` that attacks
@@ -356,7 +356,7 @@ impl AttackState {
 /// converts its weapon holds still whatever its attack (`conversion`), and so
 /// does an operator with its drone out (`crate::tether`).
 pub fn may_move(o: &Object) -> bool {
-    base_is_free(o.kind, o.attack.as_ref()) && !conversion::is_converting(o) && !tether::holds(o)
+    base_is_free(o.kind, o.attack.as_ref()) && !toggle::holds_still(o) && !tether::holds(o)
 }
 
 /// `systems/combat.md > AttackPhase > UnitBaseSourceActions`: whether anything but the attack may turn `o`'s base
@@ -366,7 +366,7 @@ pub fn may_move(o: &Object) -> bool {
 /// `systems/controls/action_channels.md > BaseCooldown`). Turret units' bases are always free (`systems/combat.md >
 /// TurretSource`). Nor while it converts its weapon (`conversion`).
 pub fn may_turn(o: &Object) -> bool {
-    base_is_free(o.kind, o.attack.as_ref()) && !conversion::is_converting(o)
+    base_is_free(o.kind, o.attack.as_ref()) && !toggle::holds_still(o)
 }
 
 /// Both rules come to the same in the design's phase table: the base is either free or held by the attack. For a
@@ -406,12 +406,12 @@ impl cap::Capability for AttackCapability {
     }
 
     /// A unit that keeps an attack keeps what it engages; with another weapon in hand, its attack sequence starts
-    /// again, and with the same one it goes on as it was. The weapon in hand is the form's (`conversion::form_of`),
+    /// again, and with the same one it goes on as it was. The weapon in hand is the form's (`toggle::form_of`),
     /// which a pending conversion holds whatever the type.
     fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
-        let held = o.conversion;
-        let keeps_weapon = weapon_of(crate::conversion::form_of(change.from, held.as_ref()))
-            == weapon_of(crate::conversion::form_of(change.to, held.as_ref()));
+        let held = o.mode_toggle;
+        let keeps_weapon = weapon_of(crate::toggle::form_of(change.from, held.as_ref()))
+            == weapon_of(crate::toggle::form_of(change.to, held.as_ref()));
         o.attack = match (o.attack.take(), fresh.attack.take()) {
             // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
             // the new type's starts centred with nothing locked.

@@ -38,31 +38,82 @@ pub struct TurretAttrs {
     pub turn_rate: f32,
 }
 
-/// `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`: a Riot Shield, the same on both of the unit
-/// types it switches between, which share everything except what the shield changes (`crate::riot_shield`).
+/// `systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`: a unit with two forms, a type each, that a press
+/// switches between, the same on both of its types (`crate::toggle`): the Peacekeeper's Riot Shield and the
+/// Legionnaires' Weapon Conversion.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct RiotShieldDef {
-    /// The type of a unit whose shield is down or going down: the Peacekeeper.
-    pub lowered: ObjectKind,
-    /// The type of a unit whose shield is up or going up: Peacekeeper (Shielded), whose MaxSpeed is the lowered type's
-    /// halved, which a unit on its way down moves at too.
-    pub raised: ObjectKind,
-    /// Incoming damage is multiplied by this once the shield is all the way up, before armour
-    /// (`systems/combat.md > DamageModifierOrder`, step 1).
-    pub damage_factor: f32,
-    /// How long raising or lowering the shield takes, ticks (`factions/gdo/units/peacekeeper.md > Toggle time`).
-    pub toggle_ticks: u32,
+pub struct ModeToggleDef {
+    /// The unit's two forms, a type each: the Peacekeeper and the Peacekeeper (Shielded), its shield down and up; the
+    /// Sabre and the Rifle Legionnaire.
+    pub forms: [ObjectKind; 2],
+    /// How long a switch takes, either way, ticks (`factions/gdo/units/peacekeeper.md > Toggle time`,
+    /// `factions/colonists/units/weapon_conversion.md > Convert Command`).
+    pub ticks: u32,
+    /// What a press mid-switch does (`systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`).
+    pub mid_switch: MidSwitch,
+    /// The commands that press it.
+    pub command: ToggleCommand,
+    /// What the unit may do between its forms (`systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`).
+    pub between: Between,
+    /// What each of `forms` allows once the unit is all the way in it, its type being that form.
+    pub at: [FormAllows; 2],
 }
 
-/// `factions/colonists/units/weapon_conversion.md`: a unit with two forms, each of which converts into the other, the
-/// same on both of its types (`crate::conversion`).
+/// What a press mid-switch does (`ModeToggleDef::mid_switch`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MidSwitch {
+    /// The switch reverses from the point it has reached (`factions/gdo/units/peacekeeper.md > Riot Shield`).
+    Reverse,
+    /// The switch under way runs to its end, then the unit switches back
+    /// (`factions/colonists/units/weapon_conversion.md > Completion`).
+    FinishThenBack,
+}
+
+/// The commands that press a toggle (`ModeToggleDef::command`; `crate::Ability`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ToggleCommand {
+    /// One command per form, which asks for that form: Raise Shield and Lower Shield (`Ability::RiotShield`).
+    PerForm,
+    /// One command that flips the target form: Convert (`Ability::Convert`).
+    Flip,
+}
+
+/// What a unit may do between its forms (`ModeToggleDef::between`): from a press until it is all the way in its type's
+/// form.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct ConversionDef {
-    /// The unit's two forms, a type each: the Sabre and the Rifle Legionnaire.
-    pub forms: [ObjectKind; 2],
-    /// How long a conversion takes, either way, ticks (`factions/colonists/units/weapon_conversion.md > Convert
-    /// Command`).
-    pub ticks: u32,
+pub struct Between {
+    /// How it moves while a switch is under way.
+    pub speed: BetweenSpeed,
+    /// Incoming damage is multiplied by this, before armour (`systems/combat.md > DamageModifierOrder`, step 1).
+    pub damage_factor: f32,
+    /// Whether it picks and keeps targets (`crate::toggle::allows_attack`); one that holds still fires at none.
+    pub engages: bool,
+}
+
+/// How a unit moves while a switch is under way (`Between::speed`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BetweenSpeed {
+    /// It holds still: it neither moves nor turns nor fires (`crate::toggle::holds_still`).
+    Still,
+    /// It moves at this type's MaxSpeed.
+    Of(ObjectKind),
+}
+
+/// What a form allows once a unit is all the way in it (`ModeToggleDef::at`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FormAllows {
+    /// Incoming damage is multiplied by this, before armour (`systems/combat.md > DamageModifierOrder`, step 1).
+    pub damage_factor: f32,
+    /// Whether it attacks, and takes Attack orders (`crate::toggle::takes_attack_orders`).
+    pub attacks: bool,
+}
+
+impl FormAllows {
+    /// A form that changes nothing.
+    pub const PLAIN: FormAllows = FormAllows {
+        damage_factor: 1.0,
+        attacks: true,
+    };
 }
 
 /// A unit type's own attributes (`systems/units.md > Unit`); the attributes every object type has are on its
@@ -88,11 +139,9 @@ pub struct UnitDef {
     /// `factions/colonists/units/README.md`, a unit's `BeaconCapacityCost` (`factions/colonists/overview.md > Beacon
     /// Capacity`): Colonists units only.
     pub beacon_capacity_cost: Option<u32>,
-    /// `factions/gdo/units/peacekeeper.md > Riot Shield`.
-    pub riot_shield: Option<RiotShieldDef>,
-    /// `factions/colonists/units/weapon_conversion.md`: the two forms it converts between, for a unit that has
-    /// another form (`crate::conversion`).
-    pub conversion: Option<ConversionDef>,
+    /// `systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`: the two forms it switches between, for a
+    /// unit that has another form (`crate::toggle`).
+    pub mode_toggle: Option<ModeToggleDef>,
     /// `factions/colonists/units/drone.md > Deploying`: what it deploys into, in place, for a unit that deploys
     /// (`crate::deploy`): the structure, the frames it takes, and its cost.
     pub deploy: Option<Recipe>,

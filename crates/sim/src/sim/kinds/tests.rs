@@ -143,7 +143,7 @@ fn a_legionnaire_changes_its_weapon_and_carries_on_with_its_order() {
 
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the weapon is shared, so a Peacekeeper that
 /// becomes a Peacekeeper (Shielded) and back keeps its attack as it was, the reload under way with it, unlike a
-/// Legionnaire's new weapon; and it keeps its shield where it was, and its speed factor, which `riot_shield::settle`
+/// Legionnaire's new weapon; and it keeps its shield where it was, and its speed factor, which `toggle::settle`
 /// sets after a toggle.
 #[test]
 fn the_shields_two_types_keep_the_weapon_and_the_shield_as_they_were() {
@@ -160,7 +160,7 @@ fn the_shields_two_types_keep_the_weapon_and_the_shield_as_they_were() {
     };
     let o = sim.objects.get_mut(&pk).unwrap();
     o.attack = Some(reloading.clone());
-    o.riot_shield = Some(crate::riot_shield::RiotShield { up: 2 });
+    o.set_riot_shield(Some(crate::riot_shield::RiotShield { up: 2 }));
     o.mover.as_mut().unwrap().speed_factor = 0.5;
     for kind in [ObjectKind::PeacekeeperShielded, ObjectKind::Peacekeeper] {
         assert!(sim.change_kind(pk, kind, None));
@@ -168,7 +168,7 @@ fn the_shields_two_types_keep_the_weapon_and_the_shield_as_they_were() {
         assert_eq!(o.kind, kind);
         assert_eq!(o.attack.as_ref(), Some(&reloading), "{kind:?}");
         assert_eq!(
-            o.riot_shield,
+            o.riot_shield(),
             Some(crate::riot_shield::RiotShield { up: 2 }),
             "{kind:?}"
         );
@@ -205,13 +205,13 @@ fn a_legionnaire_whose_conversion_holds_its_form_keeps_its_weapon() {
     };
     let o = sim.objects.get_mut(&sabre).unwrap();
     o.attack = Some(firing.clone());
-    o.conversion = Some(held);
+    o.set_conversion(Some(held));
     sim.events.clear();
     assert!(sim.change_kind(sabre, ObjectKind::RifleLegionnaire, None));
     let o = object(&sim, 1);
     assert_eq!(o.kind, ObjectKind::RifleLegionnaire);
-    assert_eq!((o.attack.as_ref(), o.conversion), (Some(&firing), Some(held)));
-    assert_eq!(crate::conversion::form(o), ObjectKind::SabreLegionnaire);
+    assert_eq!((o.attack.as_ref(), o.conversion()), (Some(&firing), Some(held)));
+    assert_eq!(crate::toggle::form(o), ObjectKind::SabreLegionnaire);
     assert_eq!(
         crate::combat::weapon(o, crate::augmentation::Research::NONE),
         ObjectKind::SabreLegionnaire.def().unit.as_ref().unwrap().attack
@@ -399,7 +399,7 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
     let mut sim = sim(&[(ObjectKind::Peacekeeper, P1, SpawnAt::Point(Vec2::new(300.0, 300.0)))]);
     let pk = ObjectId(1);
     let o = sim.objects.get_mut(&pk).unwrap();
-    o.riot_shield = Some(crate::riot_shield::RiotShield { up: 3 });
+    o.set_riot_shield(Some(crate::riot_shield::RiotShield { up: 3 }));
     o.mover.as_mut().unwrap().speed_factor = 0.5;
     let mut pos = Vec2::new(300.0, 300.0);
     for (kind, placement) in [
@@ -427,13 +427,13 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
                 o.orders.is_some(),
                 o.mover.is_some(),
                 o.attack.is_some(),
-                o.riot_shield.is_some()
+                o.riot_shield().is_some()
             ),
             (
                 fresh.orders.is_some(),
                 fresh.mover.is_some(),
                 fresh.attack.is_some(),
-                fresh.riot_shield.is_some()
+                fresh.riot_shield().is_some()
             ),
             "{kind:?}"
         );

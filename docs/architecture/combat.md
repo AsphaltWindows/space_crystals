@@ -154,21 +154,22 @@ ticks spent in it. Hashed and serialized like all state.
   Reload 14), picking its targets as the Laser Turret does:
   `crates/sim/tests/defense_system/turret.rs` has it hit a circling Sparrow and a running Peacekeeper, never missing,
   from its first tick.
-- **Weapon Conversion** (`conversion.rs`; `sim/modes.rs`; `factions/colonists/units/weapon_conversion.md`):
+- **Weapon Conversion** (`toggle.rs`, a `MidSwitch::FinishThenBack` toggle, see *Object model > Type and form*;
+  `conversion.rs`; `sim/modes.rs`; `factions/colonists/units/weapon_conversion.md`):
   `Ability::Convert` flips the target form of each Legionnaire it goes to, a Sabre's to the Rifle Legionnaire and a
-  Rifle's to the Sabre (`conversion::converts_to`): its type switches at the press, and the unit converts to it (*Object
+  Rifle's to the Sabre (`toggle::converts_to`): its type switches at the press, and the unit converts to it (*Object
   model > Type and form*). The gate drops the units without another form (`Reject::LacksAbility` when none has one) and
-  takes every other, whatever it is doing: a press is never refused. `Object::conversion` holds the form the unit has
-  (`Conversion::form`, whose weapon it fights with, `combat::weapon`) and the frames left of the conversion under way.
+  takes every other, whatever it is doing: a press is never refused. `Object::mode_toggle` holds the form the unit has
+  (`toggle::form`, whose weapon it fights with, `combat::weapon`) and the frames left of the conversion under way.
   **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's
-  weapon (`conversion::waits_to_convert`, *Changes that wait for an attack* below), and its conversion begins in the
+  weapon (`toggle::waits`, *Changes that wait for an attack* below), and its conversion begins in the
   first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 4 frames
   later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A toggle
-  sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form
-  (`conversion::retarget`); one converting finishes, then converts back (8 frames for the round trip); one converted
-  converts back. A conversion cancels an Aim or a Reload, keeping the target (the new weapon starts ready), and lasts
-  `CONVERT_TICKS`, 4 frames: the unit holds still and doesn't turn (`may_move`, `may_turn`; its behaviours see it can't
-  move; `Mover::speed_factor` 0, so it yields to nobody), its attack idles, and it can be attacked throughout
+  sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form; one
+  converting finishes, then converts back (8 frames for the round trip); one converted converts back. A conversion
+  cancels an Aim or a Reload, keeping the target (the new weapon starts ready), and lasts `CONVERT_TICKS`, 4 frames: the
+  unit holds still and doesn't turn (`may_move`, `may_turn`; its behaviours see it can't move; `Mover::speed_factor` 0,
+  so it yields to nobody), its attack idles, and it can be attacked throughout
   (`factions/colonists/units/weapon_conversion.md > Vulnerability`). Pressed in tick `t`, it is of its new type from `t`
   on, converts through tick `t + 3`, and the Modes step of `t + 4` gives it its other form, HP and Shields unchanged
   (their maxima are equal), so it fights as that from `t + 4`. Nothing cancels a conversion under way
@@ -180,7 +181,7 @@ ticks spent in it. Hashed and serialized like all state.
   would begin waits, the unit's type switched already: the first Modes step after the Cooldown's last tick begins
   it, before the Reloading that followed runs a tick, so the unit acts as if pressed in that tick and the Reloading
   never runs (a raised shield's Reloading goes on behind it: the weapon is kept). No ability is stored: the type and
-  the form's state say it (`conversion::waits_to_convert`, `ShieldMode::Deferred`). A lowering never waits (a shield
+  the form's state say it (`toggle::waits`, `ShieldMode::Deferred`). A lowering never waits (a shield
   off the ground has no shot to wait for), and one pressed while a raise waits drops it: the shield never starts
   rising.
 - **Removal path**: `Sim::remove_objects` (`sim/removal.rs`) is the one way objects leave the game, for deaths and debug
@@ -196,21 +197,22 @@ ticks spent in it. Hashed and serialized like all state.
   after; *Object model > Losing Tunnels*). The units inside a building that holds units come out alive inside its former
   footprint in the same way (`Sim::evacuations` first; before the refunds; `Sim::evacuate` once the building and every
   reference to it are gone; *Object model > Buildings that hold units*).
-- **Riot Shield** (`riot_shield.rs`; `factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`): its two
-  states are the unit types `Peacekeeper` and `PeacekeeperShielded`, which carry the same `RiotShieldDef`, naming both;
-  the Barracks trains the first, and the Unit Control, a sum over the objects, is the same. `Object::riot_shield`
-  (`RiotShield { up }`) is how many ticks of the toggle time the shield is up (`RiotShieldDef::toggle_ticks`, 6); the
+- **Riot Shield** (`toggle.rs`, a `MidSwitch::Reverse` toggle; `riot_shield.rs`; `factions/gdo/units/peacekeeper.md >
+  Riot Shield (toggled ability)`): its two states are the unit types `Peacekeeper` and `PeacekeeperShielded`, which
+  carry the same `ModeToggleDef`, naming both; the Barracks trains the first, and the Unit Control, a sum over the
+  objects, is the same. `Object::mode_toggle` (read as `RiotShield { up }`, `Object::riot_shield`) is how many ticks of
+  the toggle time the shield is up (`ModeToggleDef::ticks`, 6); the
   type says which way it goes (*Object model
   > Type and form*), and `riot_shield::mode` tells it as the design does (`ShieldMode`: Lowered, Deferred, Raising,
   Raised, Lowering). `Command::Ability` switches the type at the press, a raise that waits for a shot included
   (`Sim::change_kind` from `sim/modes.rs`: the orders; the move; the HP and the whole attack kept), and the Modes step
-  takes the shield a tick on (`riot_shield::step`), so a toggle in tick `t` is done at the end of tick `t + toggle_ticks
+  takes the shield a tick on (`toggle::step`), so a toggle in tick `t` is done at the end of tick `t + ticks
   − 1`; a reversal turns back from where the shield is. A raise pressed during Firing or Cooldown waits for the shot,
   the shield down meanwhile (`ShieldMode::Deferred`, *Changes that wait for an attack*), and a lowering pressed then
   drops it. From the start of a raise to the end of a lowering the unit moves at half speed (`Mover::speed_factor`, from
-  how far up the shield is: `riot_shield::speed_factor`) and can't attack (`riot_shield::allows_attack(object)`, the one
-  whether-it-may-attack-now check: the behaviours, 5e and auto-targeting ask it; the client draws the shield from
-  `riot_shield::mode`). Which orders it takes follows its type (`riot_shield::takes_attack_orders(kind)`, which
+  how far up the shield is: `toggle::speed_factor`, `Between::speed`) and can't attack (`toggle::allows_attack(object)`,
+  the one whether-it-may-attack-now check: the behaviours, 5e and auto-targeting ask it; the client draws the shield
+  from `riot_shield::mode`). Which orders it takes follows its type (`toggle::takes_attack_orders(kind)`, which
   `combat::takes_attack_orders(kind)` joins to the weapon: the gate, the default command and the client's panel and
   right-click ask the latter): a Peacekeeper (Shielded) takes no Attack (the gate drops it from new Attack orders;
   `Reject::CannotAttack` when none is left; the client's Attack gives it a Move on its target instead), and a
@@ -221,11 +223,11 @@ ticks spent in it. Hashed and serialized like all state.
   already being fired lands. **Orders are kept**: an Attack it had goes on hold, following its target as a Move to it
   would (`AttackOrder::on_hold`), and attacks again once the shield is down; an AttackMove or a Patrol only moves
   meanwhile; the toggle never touches the queue, and Shift means nothing for it. Only once the shield is all the way up
-  is the damage it takes halved, a pre-armor multiplier (`riot_shield::damage_factor` in `damage::pre_armor_multiplier`,
+  is the damage it takes halved, a pre-armor multiplier (`toggle::damage_factor` in `damage::pre_armor_multiplier`,
   with the Rugged bonus: a shield only half raised gives no bonus). A mode is not a task: the unit keeps its orders and
-  yields like any other. The placeholders are listed in the module docs. The toggle doesn't use the conversion's
-  machinery (`conversion.rs`), whose change runs to its end once begun and holds the unit still; they share the
-  type-and-form model, `Sim::change_kind` at the press, the wait for a shot and the Modes step.
+  yields like any other. The placeholders are listed in the module docs. The shield and the conversion are one
+  toggle (`toggle.rs`) with other def values: the shield's switch reverses, moves at the raised type's speed and
+  engages nothing between forms; the conversion's runs to its end once begun and holds the unit still.
 - **Projectiles** (`combat/projectiles.rs`; `systems/combat.md >
   DoublyDisjointed`): a DoublyDisjointed attack (`Shooter::locks`) locks its target's position at the end of Aiming
   (`AttackPhase::FiringAt { at, target }`) and at the end of Firing launches a `Projectile` into `Sim::projectiles`, in

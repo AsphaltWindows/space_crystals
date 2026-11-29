@@ -21,9 +21,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
 5. **Systems**, each walking the objects in id order, one function per module (`docs/movement.md > 4`):
    - Modes, `Sim::step_modes` (`sim/modes.rs`, beside `Sim::use_ability`, which applies the ability commands and
      switches a toggled unit's type at the press): each unit's form goes a step toward its type (*Object model > Type
-     and form*). A Riot Shield on its way up or down goes on one tick (`riot_shield::step`), and a Weapon Conversion one
+     and form*). A Riot Shield on its way up or down goes on one tick, and a Weapon Conversion one
      frame, or, its frames done, gives the unit its other form, and converts it back at once if its type changed
-     meanwhile (`conversion::step`; see *Combat > Weapon Conversion*); a raise of the Riot Shield or a conversion that
+     meanwhile (`toggle::step`; see *Combat > Weapon Conversion*); a raise of the Riot Shield or a conversion that
      waits for the unit's shot begins in the first Modes step after its Cooldown. After the commands, so that a toggle
      or a Convert counts from its own tick; before 5a, so that the behaviours, the movement and the combat of the tick
      all see the form it leaves.

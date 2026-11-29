@@ -8,7 +8,7 @@
 use sc_sim::combat::mines;
 use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, SpellDef, StructureDef, UnitDef};
 use sc_sim::{AreaAbility, ObjectKind, RecruitKind, construction, holding};
-use sc_sim::{aircraft, conversion, mirage, supply_run, surge, tether, vehicle_deploy};
+use sc_sim::{aircraft, mirage, supply_run, surge, tether, toggle, vehicle_deploy};
 
 use super::{gdo, syndicate};
 use crate::command_ui::interface::{BuildMenu, PanelCommand};
@@ -73,8 +73,9 @@ fn structure(kind: ObjectKind) -> Option<&'static StructureDef> {
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the command that turns it, in R
 /// (`factions/gdo/units/peacekeeper.md > Riot Shield > Hotkey`).
 fn riot_shield(kind: ObjectKind, grid: &mut Grid) {
-    if let Some(shield) = unit(kind).and_then(|unit| unit.riot_shield) {
-        grid[R] = Some(match kind == shield.raised {
+    let per_form = |toggle: &sc_sim::defs::ModeToggleDef| toggle.command == sc_sim::defs::ToggleCommand::PerForm;
+    if let Some(shield) = unit(kind).and_then(|unit| unit.mode_toggle).filter(per_form) {
+        grid[R] = Some(match kind == shield.forms[1] {
             true => PanelCommand::LowerShield,
             false => PanelCommand::RaiseShield,
         });
@@ -84,7 +85,7 @@ fn riot_shield(kind: ObjectKind, grid: &mut Grid) {
 /// A unit with another form, a Legionnaire: the Convert to that form in R
 /// (`factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`).
 fn conversion(kind: ObjectKind, grid: &mut Grid) {
-    if let Some(other) = conversion::converts_to(kind) {
+    if let Some(other) = toggle::converts_to(kind) {
         grid[R] = Some(PanelCommand::Convert(other));
     }
 }

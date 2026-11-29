@@ -178,7 +178,7 @@ pub(super) fn sync_object_visuals(
                 ChildOf(entity),
             ));
         }
-        if object.riot_shield.is_some() {
+        if object.riot_shield().is_some() {
             let shield = assets
                 .shields
                 .entry(drawn)
@@ -273,7 +273,7 @@ pub(super) fn place_riot_shields(
         let Some(object) = sim.object(shield.0) else {
             continue;
         };
-        let (Some(mode), Some(def)) = (sc_sim::riot_shield::mode(object), sc_sim::riot_shield::def_of(object)) else {
+        let (Some(mode), Some(def)) = (sc_sim::riot_shield::mode(object), sc_sim::toggle::def_of(object)) else {
             continue;
         };
         let shown = !matches!(mode, sc_sim::ShieldMode::Lowered | sc_sim::ShieldMode::Deferred);
@@ -282,7 +282,7 @@ pub(super) fn place_riot_shields(
         } else {
             Visibility::Hidden
         });
-        let scale = 0.6 + 0.4 * mode.progress(def.toggle_ticks);
+        let scale = 0.6 + 0.4 * mode.progress(def.ticks);
         let rotation = if body_turns(drawn_kind(object)) {
             Quat::IDENTITY
         } else {

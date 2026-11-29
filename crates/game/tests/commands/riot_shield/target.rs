@@ -15,7 +15,7 @@ use super::*;
 /// How far up the Riot Shield of unit `id` is (`RiotShield::up`), as the sim has it.
 fn up(app: &App, id: u32) -> u32 {
     let sim = app.world().resource::<SimRes>();
-    sim.object(ObjectId(id)).unwrap().riot_shield.unwrap().up
+    sim.object(ObjectId(id)).unwrap().riot_shield().unwrap().up
 }
 
 /// Player 1's units `units` attack object `target`, given in the next tick.

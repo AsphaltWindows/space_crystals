@@ -91,7 +91,7 @@ fn game() -> TestSim {
     }
     let shielded = sim.object(ObjectId(6)).unwrap();
     assert_eq!(shielded.kind, ObjectKind::PeacekeeperShielded);
-    assert!(!sc_sim::riot_shield::allows_attack(shielded));
+    assert!(!sc_sim::toggle::allows_attack(shielded));
     t
 }
 

@@ -12,7 +12,7 @@ use super::{ActiveOrder, Order, OrderGroup, OrderKind, Orders, engage, gather, t
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::shroud::{self, Member};
-use crate::{aircraft, combat, conversion, riot_shield, tether};
+use crate::{aircraft, combat, tether, toggle};
 
 /// Phase 5a (`docs/movement.md > 4`): for every unit before `first_new`, in id order, complete the current order if its
 /// behaviour is done, start queued orders until one is still running, and run that behaviour, or the idle one, for the
@@ -45,13 +45,13 @@ pub(crate) fn update(
         // engaged, as a unit behind its shield. One on an Airfield's slot holds fire too (`Unit::attrs`),
         // until an order lifts it off, in this tick for an order that starts in it (`Unit::take_off`).
         // Nor a unit locked in its relay, which attacks nothing of its own (`crate::relay`).
-        let may_attack = riot_shield::allows_attack(o) && aircraft::armed(o) && !crate::relay::locked_in(o);
+        let may_attack = toggle::allows_attack(o) && aircraft::armed(o) && !crate::relay::locked_in(o);
         let picks_own = crate::relay::armed(o);
         // Its weapon and its top speed, at its owner's levels, with its Inspire's.
         let mut augmented = None;
         let weapon = combat::weapon_ref(o, world.research, &mut augmented);
         let max_speed = o.max_speed(world.research);
-        let converting = conversion::is_converting(o);
+        let converting = toggle::holds_still(o);
         let tethered = tether::holds(o);
         // Where it counts as being, as the snapshot has the others (`World::new`): a Glider past the map's edge
         // at the nearest edge tile. Its flight reads its true position (`movement::glider`).

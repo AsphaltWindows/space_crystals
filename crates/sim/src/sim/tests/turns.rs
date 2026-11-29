@@ -63,7 +63,7 @@ fn a_wheeled_unit_s_turn_is_no_part_of_the_budget() {
     let start = Vec2::new(300.0, 300.0);
     let seeker = insert_unit(&mut sim, start);
     let o = obj(&mut sim, seeker.0);
-    (o.kind, o.riot_shield, o.orders, o.facing, o.prev_facing) = (ObjectKind::Seeker, None, None, 0.0, 0.0);
+    (o.kind, o.mode_toggle, o.orders, o.facing, o.prev_facing) = (ObjectKind::Seeker, None, None, 0.0, 0.0);
     sim.cover_kind(ObjectKind::Seeker);
     let end = start + Vec2::new(300.0, 300.0);
     mover(&mut sim, seeker.0).go_to(MoveGoal::Point(end), None, 0);

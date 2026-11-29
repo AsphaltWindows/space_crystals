@@ -5,7 +5,7 @@ use super::*;
 
 /// How far up the shield of unit `id` is (`RiotShield::up`).
 fn up(t: &TestSim, id: u32) -> u32 {
-    t.sim().object(ObjectId(id)).unwrap().riot_shield.unwrap().up
+    t.sim().object(ObjectId(id)).unwrap().riot_shield().unwrap().up
 }
 
 fn current(t: &TestSim, id: u32) -> Option<OrderKind> {

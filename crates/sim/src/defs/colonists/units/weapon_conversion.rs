@@ -1,16 +1,26 @@
 //! Weapon Conversion — `factions/colonists/units/weapon_conversion.md`: the Sabre Legionnaire and the Rifle Legionnaire
-//! are one unit in two forms, each converting into the other (`crate::conversion`). Both forms' defs carry the one
+//! are one unit in two forms, each converting into the other (`crate::toggle`). Both forms' defs carry the one
 //! [`LEGIONNAIRE_CONVERSION`].
 
 use crate::defs::ObjectKind;
-use crate::defs::units::ConversionDef;
+use crate::defs::units::{Between, BetweenSpeed, FormAllows, MidSwitch, ModeToggleDef, ToggleCommand};
 
 /// The Legionnaire's conversion, on both of its forms.
-pub(crate) const LEGIONNAIRE_CONVERSION: ConversionDef = ConversionDef {
+pub(crate) const LEGIONNAIRE_CONVERSION: ModeToggleDef = ModeToggleDef {
     forms: [ObjectKind::SabreLegionnaire, ObjectKind::RifleLegionnaire],
     ticks: 4, // `factions/colonists/units/weapon_conversion.md > Convert Command`
+    mid_switch: MidSwitch::FinishThenBack,
+    command: ToggleCommand::Flip,
+    // `factions/colonists/units/weapon_conversion.md > Convert Command`,
+    // `factions/colonists/units/weapon_conversion.md > Vulnerability`
+    between: Between {
+        speed: BetweenSpeed::Still,
+        damage_factor: 1.0,
+        engages: true,
+    },
+    at: [FormAllows::PLAIN; 2],
 };
 
-/// The Legionnaire's conversion time, ticks, as its def gives it (`ConversionDef::ticks`): its name for the tests that
+/// The Legionnaire's conversion time, ticks, as its def gives it (`ModeToggleDef::ticks`): its name for the tests that
 /// count the frames of a conversion.
 pub const CONVERT_TICKS: u32 = LEGIONNAIRE_CONVERSION.ticks;

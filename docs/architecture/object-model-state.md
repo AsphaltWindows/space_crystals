@@ -30,19 +30,22 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   `Ability::switched_kind`, through `Sim::change_kind`, so with a `SimEvent::KindChanged`), whatever the unit is doing,
   a shot it waits for included. What commands the unit reads the type: the gate, the default command
   (`orders::resolution`), the client's selection groups, panel and right-click, so a second press goes to the units the
-  first reached, as they are now. Its **form** is what it has in the world now, which the mode's own state holds: a
-  Legionnaire's weapon (`Conversion::form` while a conversion is pending, else its type), a Peacekeeper's shield
-  (`RiotShield::up`, how far up it is). What the unit does in the world reads the form, each through one function:
-  `conversion::form(o)` (what the client draws, `object_render::drawn_kind`) and `combat::weapon(o)` (its
-  AttackAttributes: 5e, the behaviours, the threat it is), and `riot_shield::mode(o)`, with `allows_attack(o)`,
-  `damage_factor(o)` and `speed_factor(o)` from it. The Modes step works the form toward the type (`conversion::step`,
-  `riot_shield::step`): at once, or after a shot under way (Firing and Cooldown, `combat::mid_attack`; *Combat > Changes
+  first reached, as they are now. Its **form** is what it has in the world now, which its toggle holds: one state,
+  `Object::mode_toggle` (`toggle::ModeToggle`: a switch from a form, its ticks done), and one def on both types,
+  `UnitDef::mode_toggle` (`ModeToggleDef`: the two forms, the ticks a switch takes, what a press mid-switch does,
+  `MidSwitch::Reverse` for the shield and `MidSwitch::FinishThenBack` for the conversion, the commands, and what the
+  unit may do between its forms and in each, `Between` and `FormAllows`). The state hash writes it where each mode's own
+  state was, as a Riot Shield (`Object::riot_shield`) and as a Weapon Conversion (`Object::conversion`). What the unit
+  does in the world reads the form, each through one function of `toggle.rs`: `toggle::form(o)` (its weapon's form, what
+  the client draws, `object_render::drawn_kind`), with `combat::weapon(o)` (its AttackAttributes: 5e, the behaviours,
+  the threat it is), `allows_attack(o)`, `damage_factor(o)`, `speed_factor(o)` and `holds_still(o)`;
+  `riot_shield::mode(o)` tells a shield as the design does. The Modes step works the form toward the type
+  (`toggle::step`): at once, or after a shot under way (Firing and Cooldown, `combat::mid_attack`; *Combat > Changes
   that wait for an attack*). Pressed again, a unit waiting takes the new target and drops a change that is back to its
-  form (`conversion::retarget`; a deferred raise never starts), a conversion under way finishes and converts back, and a
-  shield turns back from where it is. Which orders a unit takes follows its type at once, while carrying them out waits
-  for its form (`riot_shield::takes_attack_orders(kind)` for the first, `allows_attack(o)` for the second). A
-  Legionnaire's two forms share everything but the weapon, so its shape, sight and speed are its type's and its form's
-  alike.
+  form (a deferred raise never starts), a conversion under way finishes and converts back, and a shield turns back from
+  where it is. Which orders a unit takes follows its type at once, while carrying them out waits for its form
+  (`toggle::takes_attack_orders(kind)` for the first, `allows_attack(o)` for the second). A Legionnaire's two forms
+  share everything but the weapon, so its shape, sight and speed are its type's and its form's alike.
 - **Augmented stats** (amend it; `augmentation.rs`; `augmentation/stats.rs`; `augmentation/levels.rs`;
   `factions/cults/augmentation.md > Increments`): a unit's MaxHP, top speed and weapon are read through accessors that
   apply its Augmentations, and only through them: `Object::max_hp_with(research)`, `Object::movement(research)` and
@@ -118,8 +121,8 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
 - **Mechanics implemented once**: `Progress` (`progress.rs`), ticks done of a total
   in the fixed point of the design, so that a tick at part speed counts its share of a tick; a transformation
   counts its frames with one (`Transform`). The toggle rule (`toggle.rs`, see *Type and form*):
-  `toggle::pressed` switches the type at the press and `toggle::toward` works the form toward it, for the Riot Shield
-  and the Weapon Conversion alike, each keeping its own state. The other timers don't use `Progress` yet, because
+  `toggle::pressed` switches the type at the press and `toggle::step` works the form toward it, for the Riot Shield
+  and the Weapon Conversion alike, in one state (`ModeToggle`). The other timers don't use `Progress` yet, because
   their hashed bytes would change: production, construction, the Extraction Facility's cycle, the Weapon Conversion,
   the Riot Shield, a worker's mining and unloading, and the Tunnel Network's held units. Each moves at the next
   re-bless of the goldens that touches it. **New timers use `Progress`.**

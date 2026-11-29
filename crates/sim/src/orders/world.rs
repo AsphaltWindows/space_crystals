@@ -94,10 +94,10 @@ pub(crate) struct Unit<'a> {
     /// Its top speed with its Augmentations' at its owner's levels, and its Inspire's
     /// (`Object::max_speed`), before its mode's speed factor ([`Unit::max_speed`]).
     pub max_speed: f32,
-    /// Whether its mode lets it attack now: not while its Riot Shield is up (`riot_shield::allows_attack`), nor
+    /// Whether its mode lets it attack now: not while its Riot Shield is up (`toggle::allows_attack`), nor
     /// while it is an aircraft out of ammo (`aircraft::armed`).
     pub may_attack: bool,
-    /// Whether it converts its weapon (`conversion::is_converting`): it holds still meanwhile.
+    /// Whether it converts its weapon (`toggle::holds_still`): it holds still meanwhile.
     pub converting: bool,
     /// The enemy that hit it since its last turn, while it stood idle (`Object::attacked_by`), which its idle scan
     /// answers (`super::engage::idle`).

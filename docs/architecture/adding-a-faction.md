@@ -76,11 +76,11 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
    its new group (`ControlState::set_type`; an unfinished building's group is its own, `GroupKey`).
 10. **Abilities and modes** (Weapon Conversion the Riot Shield the target state): an `Ability`
     (`command.rs`), its rule in the gate (`sim/gate/orders.rs::check_ability`), its use in `sim/modes.rs` (a
-    toggle switches the type at the press, `Ability::switched_kind`, and its mode's state holds the form, which the
-    Modes step works toward the type, waiting through an attack phase that can't be interrupted,
-    `combat::mid_attack`; *Object model > Type and form*); the client's `PanelCommand`, its template slot and a
-    label of six characters at most with its full name in the hover hint, and the press shown at once
-    (`ControlState::toggle`, `PendingCommands::kind_of`).
+    toggle switches the type at the press, `Ability::switched_kind`, and its state holds the form, which the
+    Modes step works toward the type (a two-form unit is a `ModeToggleDef` on its def, `toggle.rs`), waiting through an
+    attack phase that can't be interrupted, `combat::mid_attack`; *Object model > Type and form*); the client's
+    `PanelCommand`, its template slot and a label of six characters at most with its full name in the hover hint, and
+    the press shown at once (`ControlState::toggle`, `PendingCommands::kind_of`).
 11. **Shields**: `max_shields` in the def; `Object::shields` absorbs in `combat/damage.rs::resolve` and
     regenerates in `Phase::Shields`; the client draws the bar and the InfoPanel line. **Energy** likewise:
     `energy` in the def (a `PoolDef`, `pool.rs`); `Object::energy` regenerates in `Phase::Energy`, and E1 bounds it; the

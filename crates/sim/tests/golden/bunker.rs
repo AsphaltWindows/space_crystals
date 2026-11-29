@@ -76,7 +76,7 @@ pub(crate) fn gdo_bunker() -> Game {
                 let unit = &held.object;
                 if held.place == Place::Building(BUNKER) && tick >= ATTACK {
                     assert_eq!(
-                        unit.riot_shield.map_or(0, |s| s.up),
+                        unit.riot_shield().map_or(0, |s| s.up),
                         0,
                         "tick {tick}: #{} shielded",
                         unit.id.0
@@ -88,7 +88,7 @@ pub(crate) fn gdo_bunker() -> Game {
                 assert!(!bunker.is_site(), "tick {tick}: complete");
                 assert!(sim.object(ENGINEER).is_some(), "the Engineer came out");
                 let pk = sim.object(INSIDE[0]).expect("on the map");
-                assert!(pk.riot_shield.is_some_and(|s| s.up > 0), "#2's shield is up");
+                assert!(pk.riot_shield().is_some_and(|s| s.up > 0), "#2's shield is up");
             }
             if tick == ATTACK {
                 assert_eq!(sim.held_in(BUNKER).len(), 4, "the four went in");

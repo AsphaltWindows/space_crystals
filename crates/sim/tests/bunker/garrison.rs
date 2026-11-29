@@ -83,7 +83,7 @@ fn shots_at(t: &TestSim, at: ObjectId) -> Vec<(ObjectId, Vec2)> {
 
 /// How far up the shield of unit `o` is, if it has one.
 fn shield_up(o: &sc_sim::Object) -> u32 {
-    o.riot_shield.map_or(0, |shield| shield.up)
+    o.riot_shield().map_or(0, |shield| shield.up)
 }
 
 /// `> Garrison`: four Peacekeepers, right-clicked onto the Bunker, go in through door B; a fifth finds it full and

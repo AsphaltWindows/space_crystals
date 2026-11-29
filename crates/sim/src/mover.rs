@@ -47,7 +47,7 @@ impl cap::Capability for MoverCapability {
             if grid_key(change.from.def()) != grid_key(change.to.def()) {
                 mover.repath(change.tick);
             }
-            if !crate::riot_shield::kept_through_change(change.from, change.to) {
+            if !crate::toggle::kept_through_change(change.from, change.to) {
                 mover.speed_factor = Mover::default().speed_factor;
             }
         }

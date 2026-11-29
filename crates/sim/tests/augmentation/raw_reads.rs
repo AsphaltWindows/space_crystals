@@ -65,10 +65,10 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "whether a kind is a vehicle: its movement model, a glider's or not",
     ),
     (
-        "crates/sim/src/riot_shield.rs",
+        "crates/sim/src/toggle.rs",
         MOVEMENT,
         1,
-        "the shield's speed ratio of the Peacekeeper's two types",
+        "a toggle's speed ratio of its two forms' types (the Peacekeeper's shield)",
     ),
     (
         "crates/sim/src/sim/builds/shared.rs",

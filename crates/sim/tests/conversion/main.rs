@@ -6,9 +6,9 @@
 //! are `conversion`'s unit tests. `TestSim` checks the movement invariants after every tick.
 
 use sc_sim::combat;
-use sc_sim::conversion;
 use sc_sim::defs::CONVERT_TICKS;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::toggle;
 const SHIELD_REGEN_PER_TICK: f32 = sc_sim::tuning::shields::BUILTIN.shield_regen_per_tick;
 use sc_sim::{
     Ability, AttackPhase, Command, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject,
@@ -103,9 +103,9 @@ fn phase(sim: &Sim, n: u32) -> Option<AttackPhase> {
 /// `o`'s conversion: `Some(true)` while it waits for its Cooldown's end, its type its target
 /// form already, `Some(false)` under way, `None` without one.
 fn waits(o: &Object) -> Option<bool> {
-    match conversion::waits_to_convert(o) {
+    match toggle::waits(o) {
         true => Some(true),
-        false => o.conversion.map(|_| false),
+        false => o.conversion().map(|_| false),
     }
 }
 
@@ -137,11 +137,15 @@ fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
             assert!(!kind_changed, "tick {tick}");
         }
         if frames <= CONVERT_TICKS {
-            assert_eq!(conversion::form(o), SABRE, "tick {tick}");
-            assert!(conversion::is_converting(o), "tick {tick}");
-            assert_eq!(o.conversion.and_then(|c| c.frames_done()), Some(frames), "tick {tick}");
+            assert_eq!(toggle::form(o), SABRE, "tick {tick}");
+            assert!(toggle::holds_still(o), "tick {tick}");
+            assert_eq!(
+                o.conversion().and_then(|c| c.frames_done()),
+                Some(frames),
+                "tick {tick}"
+            );
         } else {
-            assert_eq!((conversion::form(o), o.conversion), (RIFLE, None), "tick {tick}");
+            assert_eq!((toggle::form(o), o.conversion()), (RIFLE, None), "tick {tick}");
         }
         assert_eq!((o.pos, o.hp), (at, Some(35.0)), "tick {tick}");
         assert_eq!(
@@ -183,7 +187,7 @@ fn a_mixed_group_converts_each_unit_to_its_other_form() {
     assert_eq!(check(t.sim(), &[1, 4]), Err(Reject::NotOwned(id(4))));
     t.at(2, P1, convert(&[1, 2, 3])).run_until(1 + CONVERT_TICKS);
     let kinds = |sim: &Sim| [1, 2, 3].map(|n| object(sim, n).kind);
-    let forms = |sim: &Sim| [1, 2, 3].map(|n| conversion::form(object(sim, n)));
+    let forms = |sim: &Sim| [1, 2, 3].map(|n| toggle::form(object(sim, n)));
     assert_eq!(
         kinds(t.sim()),
         [RIFLE, SABRE, ObjectKind::Drone],
@@ -193,7 +197,7 @@ fn a_mixed_group_converts_each_unit_to_its_other_form() {
     t.step();
     assert_eq!(forms(t.sim()), [RIFLE, SABRE, ObjectKind::Drone]);
     assert_eq!(kinds(t.sim()), forms(t.sim()));
-    assert_eq!(object(t.sim(), 3).conversion, None);
+    assert_eq!(object(t.sim(), 3).conversion(), None);
 }
 
 /// A conversion can't be cancelled, and the unit is attackable throughout
@@ -225,8 +229,8 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
     for tick in start + 1..start + CONVERT_TICKS {
         t.step();
         let o = object(t.sim(), 1);
-        assert_eq!(conversion::form(o), SABRE, "tick {tick}: still converting");
-        assert!(conversion::is_converting(o), "tick {tick}");
+        assert_eq!(toggle::form(o), SABRE, "tick {tick}: still converting");
+        assert!(toggle::holds_still(o), "tick {tick}");
     }
     assert!(
         hits(&t).contains(&(landed[1], id(2), id(1))),
@@ -235,12 +239,8 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
     );
     t.step();
     let o = object(t.sim(), 1);
-    assert_eq!(
-        (o.kind, conversion::form(o)),
-        (RIFLE, RIFLE),
-        "4 ticks after the Convert"
-    );
-    assert_eq!(o.conversion, None);
+    assert_eq!((o.kind, toggle::form(o)), (RIFLE, RIFLE), "4 ticks after the Convert");
+    assert_eq!(o.conversion(), None);
 }
 
 /// `factions/colonists/units/weapon_conversion.md > Orders are kept`
@@ -265,7 +265,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
         assert_eq!(order, Some(OrderKind::Move(Target::Point(to))), "tick {tick}");
     }
     t.step();
-    assert_eq!(conversion::form(object(t.sim(), 1)), RIFLE);
+    assert_eq!(toggle::form(object(t.sim(), 1)), RIFLE);
     assert_ne!(t.pos(1), stood, "walks on");
     while t.pos(1) != to {
         assert!(t.sim().tick() < 400, "arrives");
@@ -287,7 +287,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     assert!(rifle_hits >= 1);
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, convert(&[1])).run_until(tick + CONVERT_TICKS);
-    assert_eq!(conversion::form(object(t.sim(), 1)), SABRE);
+    assert_eq!(toggle::form(object(t.sim(), 1)), SABRE);
     let order = object(t.sim(), 1)
         .orders
         .as_ref()
@@ -326,15 +326,10 @@ fn the_new_weapon_starts_ready() {
     }
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, convert(&[1])).run_until(tick + CONVERT_TICKS - 1);
-    assert_eq!(conversion::form(object(t.sim(), 1)), RIFLE, "converting");
+    assert_eq!(toggle::form(object(t.sim(), 1)), RIFLE, "converting");
     assert_eq!(phase(t.sim(), 1), None, "converting");
     t.step();
-    assert_eq!(
-        conversion::form(object(t.sim(), 1)),
-        SABRE,
-        "tick {}",
-        tick + CONVERT_TICKS
-    );
+    assert_eq!(toggle::form(object(t.sim(), 1)), SABRE, "tick {}", tick + CONVERT_TICKS);
     let phase = phase(t.sim(), 1);
     assert!(matches!(phase, Some(AttackPhase::Aiming { .. })), "{phase:?}");
 }
@@ -351,7 +346,7 @@ fn conversions_go_on_alike_after_a_save_and_in_a_replay() {
     t.order_at(2, P1, &[id(1), id(2)], OrderKind::Attack(id(3)), false)
         .at(12, P1, convert(&[1, 2]))
         .run_until(13);
-    assert!(object(t.sim(), 1).conversion.is_some(), "saved mid-conversion");
+    assert!(object(t.sim(), 1).conversion().is_some(), "saved mid-conversion");
     let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     t.at(30, P1, convert(&[1, 2]));
@@ -373,7 +368,10 @@ fn a_conversion_saved_before_the_target_form_loads_as_none() {
     let mut t = builder().spawn(SABRE, Some(P1), point(200.0, 192.0)).start();
     t.run_until(2);
     let mut loaded = edited(t.sim(), 1, "conversion", serde_json::json!({ "left": 2 }));
-    assert_eq!((object(&loaded, 1).kind, object(&loaded, 1).conversion), (SABRE, None));
+    assert_eq!(
+        (object(&loaded, 1).kind, object(&loaded, 1).conversion()),
+        (SABRE, None)
+    );
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     step(&mut loaded, vec![convert(&[1])]);
     assert_eq!(

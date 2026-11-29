@@ -41,7 +41,7 @@
 //! alone, issued at once and never queued, and never refused: it flips each unit's target form. The units switch their
 //! type at the press as the shield's do, joining the other form's group, which becomes the ActiveGroup, and are drawn
 //! by their form, the weapon in hand, until their conversion is over (`crate::object_render`,
-//! `sc_sim::conversion::form`).
+//! `sc_sim::toggle::form`).
 //!
 //! A Barracks (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`) trains a Peacekeeper (Q) and
 //! cancels the last unit queued (X), at once, and awaits the target of its rally point (C); a Train or a Cancel

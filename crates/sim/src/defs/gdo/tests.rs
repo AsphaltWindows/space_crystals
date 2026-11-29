@@ -188,10 +188,8 @@ fn made() -> Vec<(ObjectKind, ObjectKind)> {
             let builds = unit.builds;
             made.extend(builds.iter().map(|&kind| (maker, kind)));
             made.extend(unit.deploy.map(|recipe| (maker, recipe.kind)));
-            made.extend(unit.riot_shield.map(|shield| (maker, shield.raised)));
-            made.extend(unit.riot_shield.map(|shield| (maker, shield.lowered)));
             made.extend(
-                unit.conversion
+                unit.mode_toggle
                     .into_iter()
                     .flat_map(|c| c.forms.map(|form| (maker, form))),
             );

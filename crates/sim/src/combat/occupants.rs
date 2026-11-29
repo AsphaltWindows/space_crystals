@@ -40,8 +40,8 @@ use crate::ids::ObjectId;
 use crate::map::Map;
 use crate::network::{Held, Place};
 use crate::object::Object;
-use crate::riot_shield;
 use crate::suppress;
+use crate::toggle;
 use crate::units::Tick;
 use crate::vision::Vision;
 
@@ -203,8 +203,7 @@ pub(super) fn step(
             continue;
         };
         // A Peacekeeper fires only with its shield all the way down, inside as out (`Sim::lower_shield_to_fire`).
-        let Some(attrs) = weapon(fire, &held.object, research).filter(|_| riot_shield::allows_attack(&held.object))
-        else {
+        let Some(attrs) = weapon(fire, &held.object, research).filter(|_| toggle::allows_attack(&held.object)) else {
             continue;
         };
         // One suppressed before it went in holds its fire in here too (`crate::suppress`).

@@ -75,10 +75,7 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
         (Some(1), None, None),
         "{kind:?}"
     );
-    assert!(
-        unit.riot_shield.is_none() && unit.conversion.is_none() && unit.deploy.is_none(),
-        "{kind:?}"
-    );
+    assert!(unit.mode_toggle.is_none() && unit.deploy.is_none(), "{kind:?}");
     unit.attack.expect("every Cults infantry unit attacks")
 }
 

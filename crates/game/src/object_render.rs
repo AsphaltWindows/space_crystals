@@ -308,14 +308,14 @@ pub fn object_mesh(kind: ObjectKind, owner: Option<PlayerId>) -> Mesh {
     }
 }
 
-/// The kind a live `object` is drawn as: the form it is in (`sc_sim::conversion::form`,
+/// The kind a live `object` is drawn as: the form it is in (`sc_sim::toggle::form`,
 /// `docs/architecture/object-model-state.md > Object model > Type and form`), which is its type but for a
 /// Legionnaire whose conversion hasn't ended yet (its type switches at the press, its weapon when the
 /// conversion is over), so that a Sabre still finishing its swing in the Rifle group is drawn as the
 /// Sabre it still is. The Peacekeeper (Shielded) has the Peacekeeper's body, its shield drawn by its
 /// state ([`place_riot_shields`]).
 fn drawn_kind(object: &Object) -> ObjectKind {
-    sc_sim::conversion::form(object)
+    sc_sim::toggle::form(object)
 }
 
 /// Whether a visual of `kind` turns with its object's facing: only a unit's round body does, and one

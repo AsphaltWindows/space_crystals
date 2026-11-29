@@ -6,9 +6,9 @@
 //! conversion is over.
 
 use bevy::prelude::*;
-use sc_sim::conversion;
 use sc_sim::defs::CONVERT_TICKS;
 use sc_sim::testing::ScenarioBuilder;
+use sc_sim::toggle;
 use sc_sim::{Ability, AttackPhase, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt};
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand, PanelSlot};
 use space_crystals::hud::command_panel::CommandButton;
@@ -91,11 +91,11 @@ fn kinds(app: &App, ids: &[u32]) -> (Vec<ObjectKind>, Vec<ObjectKind>) {
     (in_sim, selected)
 }
 
-/// The forms objects `ids` are in (`conversion::form`): the weapons they have.
+/// The forms objects `ids` are in (`toggle::form`): the weapons they have.
 fn forms(app: &App, ids: &[u32]) -> Vec<ObjectKind> {
     let sim = app.world().resource::<SimRes>();
     ids.iter()
-        .map(|&n| conversion::form(sim.object(ObjectId(n)).unwrap()))
+        .map(|&n| toggle::form(sim.object(ObjectId(n)).unwrap()))
         .collect()
 }
 
@@ -137,9 +137,9 @@ fn phase(app: &App, n: u32) -> Option<AttackPhase> {
 fn waits(app: &App, n: u32) -> Option<bool> {
     let sim = app.world().resource::<SimRes>();
     let o = sim.object(ObjectId(n)).unwrap();
-    match conversion::waits_to_convert(o) {
+    match toggle::waits(o) {
         true => Some(true),
-        false => o.conversion.map(|_| false),
+        false => o.conversion().map(|_| false),
     }
 }
 

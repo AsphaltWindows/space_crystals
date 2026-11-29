@@ -84,7 +84,7 @@ pub struct Tracer {
     /// The attacker: revealed to the player or not, its shot shows only over the player's Visible tiles
     /// ([`shot_spans`]).
     pub attacker: ObjectId,
-    /// The form the attacker fired in (`sc_sim::conversion::form`; its type if it died by the time the client saw the
+    /// The form the attacker fired in (`sc_sim::toggle::form`; its type if it died by the time the client saw the
     /// shot), whose weapon the shot is drawn as ([`ShotStyle::of`]).
     pub weapon: Option<ObjectKind>,
     pub owner: Option<PlayerId>,
@@ -474,10 +474,10 @@ fn collect_effects(
     };
     // The kind of an object of the game, or one gone in these ticks.
     let kind_of = |id: ObjectId| sim.object(id).map(|o| o.kind).or_else(|| Some(fallen(id)?.0));
-    // The form a shooter fired in (`sc_sim::conversion::form`), whose weapon it was, and its owner; a unit's
+    // The form a shooter fired in (`sc_sim::toggle::form`), whose weapon it was, and its owner; a unit's
     // inside a building, from which it fires ([`occupant_form`]).
     let shooter_of = |id: ObjectId| match (sim.object(id), sim.held_unit(id)) {
-        (Some(o), _) => Some((sc_sim::conversion::form(o), o.owner)),
+        (Some(o), _) => Some((sc_sim::toggle::form(o), o.owner)),
         (None, Some(held)) => Some((occupant_form(&sim, held), held.object.owner)),
         (None, None) => fallen(id),
     };

@@ -30,7 +30,7 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
         let mid_attack = matches!(phase, AttackPhase::Firing { .. } | AttackPhase::Cooldown);
         let deferred = [1, 3].map(|n| waits(object(&sim, n)));
         assert_eq!(deferred, [Some(mid_attack), Some(false)], "{phase:?}");
-        assert_eq!(conversion::is_converting(object(&sim, 1)), !mid_attack, "{phase:?}");
+        assert_eq!(toggle::holds_still(object(&sim, 1)), !mid_attack, "{phase:?}");
         let name = format!("{phase:?}")
             .chars()
             .take_while(|c| c.is_alphabetic())
@@ -44,7 +44,7 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, convert(&[1, 3])).step();
     let sim = t.sim();
-    assert!(object(sim, 1).conversion.is_some() && object(sim, 3).conversion.is_some());
+    assert!(object(sim, 1).conversion().is_some() && object(sim, 3).conversion().is_some());
     assert_eq!(phase(sim, 1), None, "the reload is over");
 }
 
@@ -72,8 +72,8 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     while t.sim().tick() < cooled {
         let o = object(t.sim(), 1);
         assert_eq!(waits(o), Some(true), "tick {}", t.sim().tick());
-        assert!(combat::mid_attack(o) && !conversion::is_converting(o));
-        assert_eq!((o.kind, conversion::form(o)), (SABRE, RIFLE), "tick {}", t.sim().tick());
+        assert!(combat::mid_attack(o) && !toggle::holds_still(o));
+        assert_eq!((o.kind, toggle::form(o)), (SABRE, RIFLE), "tick {}", t.sim().tick());
         assert_eq!(check(t.sim(), &[1]), Ok(()), "a second Convert is taken");
         t.step();
     }
@@ -90,15 +90,15 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     );
     assert_eq!([1, 3].map(|n| object(&sim, n).kind), [RIFLE, RIFLE]);
     assert_eq!(phase(&sim, 1), Some(AttackPhase::Reloading), "the Rifle reloads on");
-    assert_eq!(object(&sim, 3).conversion.unwrap().frames_done(), Some(1));
+    assert_eq!(object(&sim, 3).conversion().unwrap().frames_done(), Some(1));
     t.step();
     let o = object(t.sim(), 1);
-    assert!(conversion::is_converting(o), "tick {}", t.sim().tick());
-    assert_eq!(o.conversion.unwrap().frames_done(), Some(1));
+    assert!(toggle::holds_still(o), "tick {}", t.sim().tick());
+    assert_eq!(o.conversion().unwrap().frames_done(), Some(1));
     assert_eq!(phase(t.sim(), 1), None, "no reload");
     t.run(CONVERT_TICKS - 1);
     assert_eq!(
-        conversion::form(object(t.sim(), 1)),
+        toggle::form(object(t.sim(), 1)),
         RIFLE,
         "converting through tick {}",
         t.sim().tick()
@@ -106,7 +106,7 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     t.step();
     let o = object(t.sim(), 1);
     assert_eq!(
-        (o.kind, conversion::form(o), o.conversion),
+        (o.kind, toggle::form(o), o.conversion()),
         (SABRE, SABRE, None),
         "tick {}",
         t.sim().tick()
@@ -202,7 +202,7 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
         for &n in &sabres {
             let o = object(t.sim(), n);
             assert_eq!(o.kind, RIFLE, "tick {}: the type from the press", t.sim().tick());
-            if conversion::form(o) == RIFLE && !armed.iter().any(|&(armed, _)| armed == id(n)) {
+            if toggle::form(o) == RIFLE && !armed.iter().any(|&(armed, _)| armed == id(n)) {
                 armed.push((id(n), t.sim().tick()));
             }
         }
@@ -222,6 +222,6 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
     let at_the_press: Vec<(ObjectId, Tick)> = sabres.iter().map(|&n| (id(n), press)).collect();
     assert_eq!(changed, at_the_press, "one KindChanged each, at the press");
     for &n in &sabres {
-        assert_eq!(object(t.sim(), n).conversion, None, "all 10 end up Rifles");
+        assert_eq!(object(t.sim(), n).conversion(), None, "all 10 end up Rifles");
     }
 }

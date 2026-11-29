@@ -194,7 +194,7 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
         for n in FOUR {
             let unit = sim.object(ObjectId(n)).unwrap();
             assert_eq!(unit.kind, SHIELDED, "#{n} from the press");
-            if unit.riot_shield.unwrap().up > 0 && raised[n as usize - 1].is_none() {
+            if unit.riot_shield().unwrap().up > 0 && raised[n as usize - 1].is_none() {
                 raised[n as usize - 1] = Some(tick);
             }
             if shield(&app, n) == ShieldMode::Deferred {

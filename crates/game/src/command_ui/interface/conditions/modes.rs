@@ -7,8 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::orders::resolution::Chopper;
 use sc_sim::{
-    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, relay, riot_shield, supply_run, tether,
-    vehicle_deploy,
+    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, relay, supply_run, tether, toggle, vehicle_deploy,
 };
 
 use crate::selection::Selection;
@@ -40,7 +39,7 @@ pub struct Modes {
     /// The units whose type takes no Attack: a Peacekeeper (Shielded), or a unit without a weapon; and the
     /// aircraft out of ammo ([`Modes::empty`]).
     held: BTreeSet<ObjectId>,
-    /// Of them, those whose Riot Shield holds them back (`sc_sim::riot_shield::takes_attack_orders`): the
+    /// Of them, those whose Riot Shield holds them back (`sc_sim::toggle::takes_attack_orders`): the
     /// Peacekeepers (Shielded), which would take an Attack with their shields lowered (`super::WhyUnavailable::ShieldsUp`).
     shielded: BTreeSet<ObjectId>,
     loaded: BTreeSet<ObjectId>,
@@ -93,7 +92,7 @@ impl Modes {
                 .chain(empty.iter().copied())
                 .collect(),
             shielded: (selection.members())
-                .filter(|&(_, kind)| !riot_shield::takes_attack_orders(kind))
+                .filter(|&(_, kind)| !toggle::takes_attack_orders(kind))
                 .map(|(id, _)| id)
                 .collect(),
             loaded: (selection.ids())

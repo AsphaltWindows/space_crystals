@@ -7,13 +7,14 @@ use super::Checked;
 use crate::command::Ability;
 use crate::construction::site::assists;
 use crate::defs::SpellDef;
+use crate::defs::ToggleCommand;
 use crate::energy;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 use crate::orders::{OrderGate, OrderKind};
 use crate::sim::{Reject, Sim};
 use crate::stock::{self, Unbuyable};
-use crate::{aircraft, combat, conversion, mirage, patches, tether, thrust, vehicle_deploy};
+use crate::{aircraft, combat, mirage, patches, tether, thrust, toggle, vehicle_deploy};
 
 impl Sim {
     /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. A unit that deploys
@@ -562,7 +563,7 @@ impl Sim {
     /// longer exist and the player's objects without the ability are dropped: [`Reject::NoUnits`] if nothing of the
     /// player's remains at all, [`Reject::LacksAbility`] if none of it has the ability. A toggle is never refused for
     /// what the unit is doing (a press flips the unit's target, `sim/modes.rs`): a Convert goes
-    /// to every unit with another form (`conversion::converts_to`), a conversion waiting or under way included, and
+    /// to every unit with another form (`toggle::converts_to`), a conversion waiting or under way included, and
     /// a Riot Shield's to every unit that carries one. A tank's toggle goes to every unit with the tank
     /// (`crate::patches`), but that one switched on goes to those whose tank has any charge left: [`Reject::TankEmpty`]
     /// if none has (a toggle switches on with any charge left in its tank).
@@ -576,9 +577,9 @@ impl Sim {
         ability: Ability,
     ) -> Result<Checked, Reject> {
         let has = |o: &Object| match ability {
-            Ability::RiotShield { .. } => o.riot_shield.is_some(),
+            Ability::RiotShield { .. } => toggle::def_of(o).is_some_and(|def| def.command == ToggleCommand::PerForm),
             Ability::SetDropOff(_) => Sim::sets_drop_off(o),
-            Ability::Convert => conversion::converts_to(o.kind).is_some(),
+            Ability::Convert => toggle::converts_to(o.kind).is_some(),
             // A unit with a stock (`crate::stock`).
             Ability::Buy => o.stock.is_some(),
             // A unit with a stock (`crate::stock`); `check_cancel_purchase` keeps those buying one.

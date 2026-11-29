@@ -7,7 +7,6 @@ use super::{AttackPhase, Projectile, damage};
 use super::{Threats, occupants, phases, power, projectiles, structures, target_lock, targeting, weapon_ref};
 use crate::aircraft;
 use crate::augmentation::Research;
-use crate::conversion;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::map::Map;
@@ -15,8 +14,8 @@ use crate::movement;
 use crate::network::Held;
 use crate::object::Object;
 use crate::popup;
-use crate::riot_shield;
 use crate::shroud::Clouds;
+use crate::toggle;
 use crate::units::Tick;
 use crate::vision::{Hiding, Vision};
 
@@ -93,12 +92,12 @@ pub(crate) fn step(
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         // `factions/colonists/units/weapon_conversion.md`: a unit converting its weapon attacks nothing; what it
         // engages waits for the new weapon (`conversion`).
-        if conversion::is_converting(o) {
+        if toggle::holds_still(o) {
             continue;
         }
         // Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
-        let may_attack = riot_shield::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
+        let may_attack = toggle::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with; its shape and
         // its turn rate are its type's, the same in either form. A structure's is its type's. With its Augmentations'
         // effects.

@@ -12,8 +12,8 @@ use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
 use crate::object::Object;
 use crate::popup;
-use crate::riot_shield;
 use crate::shape::Shape;
+use crate::toggle;
 use crate::units::gu;
 use crate::vision::{Hiding, Vision};
 
@@ -88,13 +88,13 @@ pub fn can_target_ground(attack_type: AttackType) -> bool {
 
 /// Whether a unit of type `kind` takes Attack orders (`systems/controls/commands.md > Attack`): a unit with a weapon to
 /// attack with (`UnitDef::attack`, which no Augmentation adds), unless its Riot Shield is up
-/// (`riot_shield::takes_attack_orders` the Peacekeeper (Shielded)). A unit without a weapon, the Disciple (
+/// (`toggle::takes_attack_orders` the Peacekeeper (Shielded)). A unit without a weapon, the Disciple (
 /// `factions/cults/units/disciple.md > Placeholder stats`), ignores an Attack as a unit whose attack can't target the
 /// ground ignores an Attack Ground ([`can_target_ground`]). The gate (`Sim::validate`), the default command
 /// (`orders::resolution::Abilities`) and the client's panel and right-click ask it.
 pub fn takes_attack_orders(kind: ObjectKind) -> bool {
     let armed = kind.def().unit.as_ref().is_some_and(|unit| unit.attack.is_some());
-    armed && riot_shield::takes_attack_orders(kind)
+    armed && toggle::takes_attack_orders(kind)
 }
 
 /// The farthest an attack reaches, space units: its Range with the ElevationModifier from `source` against
@@ -146,7 +146,7 @@ pub fn reaches_point(attrs: &AttackAttrs, attacker: &Shape, source: Elevation, p
 }
 
 /// Whether `attacker` could attack `target` where both stand now: it has an attack and may use it (its Riot Shield
-/// isn't up, `riot_shield::allows_attack`; a structure is complete, `Object::is_operational`), `target` is destructible
+/// isn't up, `toggle::allows_attack`; a structure is complete, `Object::is_operational`), `target` is destructible
 /// and not `attacker` itself, the attacker's owner sees it in `vision` (`systems/combat.md > ValidTarget` 2; a unit
 /// without an owner sees nothing), the attack's TargetDomain allows it, and it is within Range and beyond MinRange. The
 /// attack is the weapon in hand, whose domain and ranges its Augmentations leave as they are (`super::weapon_in_hand`).
@@ -157,7 +157,7 @@ pub fn can_attack_now(map: &Map, vision: &Vision, attacker: &Object, target: &Ob
     let Some(attrs) = super::weapon_in_hand(attacker) else {
         return false;
     };
-    riot_shield::allows_attack(attacker)
+    toggle::allows_attack(attacker)
         && attacker.is_operational()
         && popup::may_fire(attacker)
         && target.id != attacker.id

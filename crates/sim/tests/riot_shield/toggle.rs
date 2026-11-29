@@ -188,7 +188,7 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     while t.sim().tick() < 40 {
         t.step();
         for unit in 1..=5 {
-            let up = t.sim().object(ObjectId(unit)).unwrap().riot_shield.unwrap().up;
+            let up = t.sim().object(ObjectId(unit)).unwrap().riot_shield().unwrap().up;
             if up > 0 && !raised.iter().any(|&(_, id)| id == unit) {
                 raised.push((t.sim().tick(), unit));
             }

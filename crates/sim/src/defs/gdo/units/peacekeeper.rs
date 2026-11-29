@@ -1,24 +1,38 @@
 //! The Peacekeeper — `factions/gdo/units/peacekeeper.md` — and its two unit types, shield down and shield up.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RiotShieldDef, TargetDomain, TargetType, UnitBase,
-    UnitDef,
+    AttackAttrs, AttackType, Between, BetweenSpeed, FormAllows, FullyConnectedSubtype, MidSwitch, ModeToggleDef,
+    MovementAttrs, TargetDomain, TargetType, ToggleCommand, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// The Peacekeeper's toggle time, ticks, as its Riot Shield gives it (`RiotShieldDef::toggle_ticks`): its name for
+/// The Peacekeeper's toggle time, ticks, as its Riot Shield gives it (`ModeToggleDef::ticks`): its name for
 /// the tests that count the frames of a toggle.
-pub const RIOT_SHIELD_TOGGLE_TICKS: u32 = PEACEKEEPER_RIOT_SHIELD.toggle_ticks;
+pub const RIOT_SHIELD_TOGGLE_TICKS: u32 = PEACEKEEPER_RIOT_SHIELD.ticks;
 
 /// `factions/gdo/units/peacekeeper.md > Riot Shield`: the Peacekeeper's, on both of its types.
-const PEACEKEEPER_RIOT_SHIELD: RiotShieldDef = RiotShieldDef {
-    lowered: ObjectKind::Peacekeeper,
-    raised: ObjectKind::PeacekeeperShielded,
-    damage_factor: 0.5,
+const PEACEKEEPER_RIOT_SHIELD: ModeToggleDef = ModeToggleDef {
+    forms: [ObjectKind::Peacekeeper, ObjectKind::PeacekeeperShielded],
     // A placeholder.
-    toggle_ticks: 6,
+    ticks: 6,
+    mid_switch: MidSwitch::Reverse,
+    command: ToggleCommand::PerForm,
+    // `factions/gdo/units/peacekeeper.md > During the toggle`
+    between: Between {
+        speed: BetweenSpeed::Of(ObjectKind::PeacekeeperShielded),
+        damage_factor: 1.0,
+        engages: false,
+    },
+    at: [
+        FormAllows::PLAIN,
+        // `factions/gdo/units/peacekeeper.md > Riot Shield`
+        FormAllows {
+            damage_factor: 0.5,
+            attacks: false,
+        },
+    ],
 };
 
 /// `factions/gdo/units/peacekeeper.md`, shield down.
@@ -26,7 +40,7 @@ pub(crate) const PEACEKEEPER: ObjectDef = PEACEKEEPER_DEF;
 
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper (Shielded), the Peacekeeper
 /// with its shield up or on its way up, like the Sabre and Rifle Legionnaire. Its MaxSpeed is halved; that it can't
-/// attack is the shield's (`crate::riot_shield::allows_attack`), so its weapon is the Peacekeeper's, whose reload goes
+/// attack is the shield's (`crate::toggle::allows_attack`), so its weapon is the Peacekeeper's, whose reload goes
 /// on through a toggle (`Sim::change_kind`), as do its cost and its Unit Control. The Barracks produces the unshielded
 /// type only.
 pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
@@ -92,7 +106,7 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
         fall_ticks: None,
     }),
     unit_control_cost: Some(1),
-    riot_shield: Some(PEACEKEEPER_RIOT_SHIELD),
+    mode_toggle: Some(PEACEKEEPER_RIOT_SHIELD),
     ..UnitDef::NONE
 };
 
@@ -127,15 +141,15 @@ mod tests {
         assert_eq!(pk.movement.max_speed(), 4.0);
         let attack = pk.attack.unwrap();
         assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 4.0, 12));
-        let shield = pk.riot_shield.unwrap();
-        assert_eq!(shield.damage_factor, 0.5);
-        assert!(shield.toggle_ticks < 8, "under half a second (8 ticks)");
+        let shield = pk.mode_toggle.unwrap();
+        assert_eq!(shield.at[1].damage_factor, 0.5);
+        assert!(shield.ticks < 8, "under half a second (8 ticks)");
         assert_eq!(pk.unit_control_cost, Some(1));
     }
 
     /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper (Shielded) is the
     /// Peacekeeper but for its name and what the shield changes: its MaxSpeed is halved. Its weapon is the same, which
-    /// its shield keeps it from using (`riot_shield::allows_attack`); its Unit Control is the same, and so is its
+    /// its shield keeps it from using (`toggle::allows_attack`); its Unit Control is the same, and so is its
     /// shield, which names both types. The Barracks produces the Peacekeeper only.
     #[test]
     fn the_shielded_peacekeeper_is_the_peacekeeper_at_half_speed() {
@@ -164,9 +178,9 @@ mod tests {
             format!("{peacekeeper:?}"),
             "the same object but for its kind and name"
         );
-        let shield = sh.riot_shield.unwrap();
+        let shield = sh.mode_toggle.unwrap();
         assert_eq!(
-            (shield.lowered, shield.raised),
+            (shield.forms[0], shield.forms[1]),
             (K::Peacekeeper, K::PeacekeeperShielded)
         );
         let barracks = K::Barracks.def().structure.as_ref().unwrap().production.unwrap();

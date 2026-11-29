@@ -4,6 +4,11 @@ use super::*;
 use crate::combat::{self, AttackPhase, AttackState};
 use crate::defs::CONVERT_TICKS;
 use crate::defs::ObjectKind::{RifleLegionnaire, SabreLegionnaire};
+use crate::ids::ObjectId;
+use crate::mover::Mover;
+use crate::object::Object;
+use crate::toggle::*;
+use std::collections::BTreeMap;
 
 /// A `kind` unit, as a new one starts (`Sim::insert_object`), with its attack in `phase`, engaging object 9.
 fn unit(kind: ObjectKind, phase: Option<AttackPhase>) -> Object {
@@ -26,9 +31,8 @@ fn unit(kind: ObjectKind, phase: Option<AttackPhase>) -> Object {
 /// everything but the weapon, and the held form keeps the weapon): the form it has stays, its type flips, and a
 /// conversion that hasn't started and whose form is the type again is dropped.
 fn press(o: &mut Object) {
-    hold_form(o);
+    hold(o);
     o.kind = converts_to(o.kind).unwrap();
-    retarget(o);
 }
 
 fn weapon_of_kind(kind: ObjectKind) -> Option<crate::defs::AttackAttrs> {
@@ -62,15 +66,12 @@ fn each_legionnaire_converts_to_its_other_form() {
 fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
     for kind in [SabreLegionnaire, RifleLegionnaire] {
         let mut o = unit(kind, Some(AttackPhase::Cooldown));
-        assert_eq!(
-            (form(&o), waits_to_convert(&o), is_converting(&o)),
-            (kind, false, false)
-        );
+        assert_eq!((form(&o), waits(&o), holds_still(&o)), (kind, false, false));
         press(&mut o);
         let other = converts_to(kind).unwrap();
         assert_eq!(o.kind, other);
-        assert_eq!(o.conversion, Some(Conversion { form: kind, left: None }));
-        assert_eq!((form(&o), waits_to_convert(&o), is_converting(&o)), (kind, true, false));
+        assert_eq!(o.conversion(), Some(Conversion { form: kind, left: None }));
+        assert_eq!((form(&o), waits(&o), holds_still(&o)), (kind, true, false));
         assert_eq!(
             combat::weapon(&o, crate::augmentation::Research::NONE),
             weapon_of_kind(kind),
@@ -81,15 +82,19 @@ fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
             weapon_of_kind(other)
         );
         press(&mut o);
-        assert_eq!((o.kind, o.conversion), (kind, None), "back to its form: nothing to do");
+        assert_eq!(
+            (o.kind, o.conversion()),
+            (kind, None),
+            "back to its form: nothing to do"
+        );
         assert_eq!(
             combat::weapon(&o, crate::augmentation::Research::NONE),
             weapon_of_kind(kind)
         );
     }
     let mut pk = unit(ObjectKind::Peacekeeper, None);
-    hold_form(&mut pk);
-    assert_eq!(pk.conversion, None, "no other form");
+    hold(&mut pk);
+    assert_eq!(pk.conversion(), None, "no other form");
 }
 
 /// `factions/colonists/units/weapon_conversion.md > Eligibility`: the aim or the reload ends, the target stays engaged,
@@ -102,14 +107,14 @@ fn a_conversion_interrupts_an_aim_or_a_reload_and_holds_the_unit() {
         press(&mut o);
         start(&mut o);
         assert_eq!(
-            o.conversion,
+            o.conversion(),
             Some(Conversion {
                 form: SabreLegionnaire,
                 left: Some(CONVERT_TICKS - 1)
             })
         );
-        assert_eq!(o.conversion.unwrap().frames_done(), Some(1));
-        assert!(is_converting(&o) && !waits_to_convert(&o));
+        assert_eq!(o.conversion().unwrap().frames_done(), Some(1));
+        assert!(holds_still(&o) && !waits(&o));
         assert_eq!(
             o.attack,
             Some(AttackState {
@@ -125,7 +130,7 @@ fn a_conversion_interrupts_an_aim_or_a_reload_and_holds_the_unit() {
         let mover = o.mover.as_ref().unwrap();
         assert!(!mover.can_move(5.0));
         finish(&mut o);
-        assert_eq!(o.conversion, None);
+        assert_eq!(o.conversion(), None);
         assert_eq!(o.mover, Some(Mover::default()), "at full speed again");
     }
 }
@@ -142,7 +147,7 @@ fn a_conversion_takes_four_frames_then_completes() {
         press(&mut o);
         objects.insert(o.id, o);
     }
-    let conversion = |objects: &BTreeMap<ObjectId, Object>, id| objects[&ObjectId(id)].conversion;
+    let conversion = |objects: &BTreeMap<ObjectId, Object>, id| objects[&ObjectId(id)].conversion();
     let first_new = ObjectId(3);
     for frame in 1..=CONVERT_TICKS {
         step(&mut objects, first_new);
@@ -174,14 +179,14 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     press(objects.get_mut(&ObjectId(1)).unwrap());
     assert_eq!(o(&objects).kind, SabreLegionnaire, "its type flipped back");
     assert_eq!(
-        o(&objects).conversion.unwrap().frames_done(),
+        o(&objects).conversion().unwrap().frames_done(),
         Some(1),
         "its conversion runs on"
     );
     let mut seen = Vec::new();
     for _ in 1..2 * CONVERT_TICKS {
         step(&mut objects, ObjectId(2));
-        seen.push(o(&objects).conversion.map(|c| (c.form, c.frames_done())));
+        seen.push(o(&objects).conversion().map(|c| (c.form, c.frames_done())));
     }
     assert_eq!(
         seen,
@@ -197,7 +202,7 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
         "the Modes step that completes it starts it back"
     );
     step(&mut objects, ObjectId(2));
-    assert_eq!((o(&objects).conversion, form(&o(&objects))), (None, SabreLegionnaire));
+    assert_eq!((o(&objects).conversion(), form(&o(&objects))), (None, SabreLegionnaire));
 }
 
 /// `factions/colonists/units/weapon_conversion.md > Eligibility`: a unit Firing or in Cooldown waits, its attack
@@ -222,7 +227,7 @@ fn a_conversion_waits_for_the_firing_and_the_cooldown() {
         objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(phase);
         step(&mut objects, ObjectId(2));
         let o = &objects[&ObjectId(1)];
-        assert!(waits_to_convert(o) && !is_converting(o), "{phase:?}");
+        assert!(waits(o) && !holds_still(o), "{phase:?}");
         assert_eq!(o.attack.as_ref().unwrap().phase, Some(phase), "{phase:?}");
         assert_eq!(
             combat::weapon(o, crate::augmentation::Research::NONE),
@@ -233,6 +238,6 @@ fn a_conversion_waits_for_the_firing_and_the_cooldown() {
     objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(AttackPhase::Reloading);
     step(&mut objects, ObjectId(2));
     let o = &objects[&ObjectId(1)];
-    assert_eq!(o.conversion.unwrap().frames_done(), Some(1));
+    assert_eq!(o.conversion().unwrap().frames_done(), Some(1));
     assert_eq!(o.attack.as_ref().unwrap().phase, None, "no reload");
 }

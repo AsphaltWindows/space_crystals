@@ -44,11 +44,18 @@ fn make_busy(sim: &mut Sim, id: u32) {
         }),
         power_carry: 0,
     });
-    obj(sim, id).riot_shield = Some(RiotShield { up: 4 });
+    obj(sim, id).set_riot_shield(Some(RiotShield { up: 4 }));
 }
 
 fn orders(sim: &mut Sim, id: u32) -> &mut Orders {
     obj(sim, id).orders.as_mut().expect("a unit")
+}
+
+/// The Sabre Legionnaire of `sim`.
+fn legionnaire(sim: &mut Sim) -> &mut Object {
+    (sim.objects.values_mut())
+        .find(|o| o.kind == ObjectKind::SabreLegionnaire)
+        .expect("a Legionnaire")
 }
 
 fn placement(sim: &mut Sim) -> &mut Placement {
@@ -81,12 +88,14 @@ fn state_hash_covers_every_field() {
     });
     // A tier (any object may hold one here).
     obj(&mut base, plate.0).tunnel = Some(crate::tunnel::TunnelState::at(2));
-    // Shields and a conversion under way (any unit may hold them here).
+    // Shields (any unit may hold them here), and a Legionnaire's conversion under way.
     obj(&mut base, 3).shields = Some(7.5);
-    obj(&mut base, 3).conversion = Some(Conversion {
+    let at = Vec2::new(150.0, 100.0);
+    base.insert_object(ObjectKind::SabreLegionnaire, Some(PlayerId(1)), at, None, None);
+    legionnaire(&mut base).set_conversion(Some(Conversion {
         form: ObjectKind::SabreLegionnaire,
         left: Some(2),
-    });
+    }));
     let mutations: Vec<Mutation> = vec![
         ("tick", |s| s.tick += 1),
         ("map", |s| {
@@ -268,25 +277,33 @@ fn state_hash_covers_every_field() {
             attack(s, 3).target_lock.as_mut().unwrap().locked = true
         }),
         ("a projectile", |s| s.projectiles.push(projectile())),
-        ("riot_shield none", |s| obj(s, 3).riot_shield = None),
+        ("riot_shield none", |s| obj(s, 3).mode_toggle = None),
         ("riot_shield down", |s| {
-            obj(s, 3).riot_shield = Some(RiotShield { up: 0 });
+            obj(s, 3).set_riot_shield(Some(RiotShield { up: 0 }));
         }),
         ("riot_shield up", |s| {
-            obj(s, 3).riot_shield = Some(RiotShield { up: 3 });
+            obj(s, 3).set_riot_shield(Some(RiotShield { up: 3 }));
         }),
         ("riot_shield all the way up", |s| {
-            obj(s, 3).riot_shield = Some(RiotShield { up: 6 })
+            obj(s, 3).set_riot_shield(Some(RiotShield { up: 6 }))
         }),
-        ("conversion none", |s| obj(s, 3).conversion = None),
+        ("conversion none", |s| legionnaire(s).set_conversion(None)),
         ("conversion left", |s| {
-            obj(s, 3).conversion.as_mut().unwrap().left = Some(1);
+            let o = legionnaire(s);
+            o.set_conversion(o.conversion().map(|c| Conversion { left: Some(1), ..c }));
         }),
         ("conversion waiting", |s| {
-            obj(s, 3).conversion.as_mut().unwrap().left = None;
+            legionnaire(s).set_conversion(Some(Conversion {
+                form: ObjectKind::RifleLegionnaire,
+                left: None,
+            }));
         }),
         ("conversion form", |s| {
-            obj(s, 3).conversion.as_mut().unwrap().form = ObjectKind::RifleLegionnaire;
+            let o = legionnaire(s);
+            o.set_conversion(o.conversion().map(|c| Conversion {
+                form: ObjectKind::RifleLegionnaire,
+                ..c
+            }));
         }),
         ("extractor none", |s| obj(s, 4).extractor = None),
         ("extractor patch", |s| {

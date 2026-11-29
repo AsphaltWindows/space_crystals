@@ -117,8 +117,8 @@ fn only_numbers_change_without_a_new_game() {
         change("Mech", "crushes")
     );
     assert_eq!(
-        changed(&|r| unit(r).riot_shield = None),
-        change("Peacekeeper", "riot_shield")
+        changed(&|r| unit(r).mode_toggle = None),
+        change("Peacekeeper", "mode_toggle")
     );
     assert_eq!(
         changed(&|r| r.defs.get_mut(ObjectKind::Disciple).energy = None),

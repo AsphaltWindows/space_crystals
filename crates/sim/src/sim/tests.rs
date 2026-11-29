@@ -44,7 +44,10 @@ fn insert_unit(sim: &mut Sim, pos: Vec2) -> ObjectId {
         orders: Some(Orders::default()),
         mover: Some(Mover::default()),
         attack: Some(AttackState::default()),
-        riot_shield: Some(RiotShield::default()),
+        mode_toggle: Some(crate::toggle::ModeToggle {
+            from: ObjectKind::Peacekeeper,
+            done: 0,
+        }),
         ..Object::new(id, ObjectKind::Peacekeeper, Some(PlayerId(1)), pos)
     };
     sim.objects.insert(id, unit);

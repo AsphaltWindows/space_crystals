@@ -13,7 +13,6 @@ use crate::buffs::Buff;
 use crate::combat::AttackState;
 use crate::construction::Constructor;
 use crate::construction::site::Construction;
-use crate::conversion::Conversion;
 use crate::defs::{Footprint, ObjectDef, ObjectKind};
 use crate::economy::{Extractor, Worker};
 use crate::ids::{ObjectId, PlayerId};
@@ -25,12 +24,12 @@ use crate::patches::Tank;
 use crate::popup::PopUp;
 use crate::production::Production;
 use crate::progress::Progress;
-use crate::riot_shield::RiotShield;
 use crate::scenario::BuildingOrientation;
 use crate::stock::Stock;
 use crate::supply_run::ChopperState;
 use crate::tether::Tether;
 use crate::thrust::Thrust;
+use crate::toggle::ModeToggle;
 use crate::transform::Transform;
 use crate::tunnel::TunnelState;
 use crate::units::{SU_PER_GU, TilePos};
@@ -65,9 +64,11 @@ pub struct Object {
     pub mover: Option<Mover>,
     /// Units that can attack: the attack sequence (`systems/combat.md`; `combat`).
     pub attack: Option<AttackState>,
-    /// Units that carry a Riot Shield: how far up it is, the way it goes being the unit's type
-    /// (`factions/gdo/units/peacekeeper.md > Riot Shield`; `riot_shield`).
-    pub riot_shield: Option<RiotShield>,
+    /// Units with two forms: the form it is in, the one it works toward being its type
+    /// (`systems/mechanics/modes.md > Archetype: Toggle (a mode switch)`; `toggle`): how far up a Riot Shield is, a
+    /// Legionnaire's form and its conversion under way. Optional in files.
+    #[serde(default)]
+    pub mode_toggle: Option<ModeToggle>,
     /// A structure that mines, standing on a Space Crystals patch: the patch and its mining cycle
     /// (`factions/gdo/economy.md > ExtractionPlate`; `economy::mining`). `None` for everything else, a plate on bare
     /// ground included.
@@ -94,11 +95,6 @@ pub struct Object {
     /// its interpolated maxima, `Object::max_hp`). `None` for everything else. Optional in files.
     #[serde(default)]
     pub transform: Option<Transform>,
-    /// A Legionnaire whose form isn't its type yet: the form it has, and the frames left of its conversion under way
-    /// (`factions/colonists/units/weapon_conversion.md`; `conversion`).
-    /// `None` for everything else. Optional in files (`conversion::saved`).
-    #[serde(default, deserialize_with = "crate::conversion::saved")]
-    pub conversion: Option<Conversion>,
     /// A Tunnel: its tier (`factions/syndicate/tunnels.md > Tunnel > Tiers`; `tunnel`), which its
     /// MaxHP follows (`Object::max_hp`). `None` for everything else. Optional in files, and left out of them while
     /// `None`.
@@ -281,13 +277,12 @@ impl Object {
             orders: None,
             mover: None,
             attack: None,
-            riot_shield: None,
+            mode_toggle: None,
             extractor: None,
             production: None,
             constructor: None,
             worker: None,
             transform: None,
-            conversion: None,
             tunnel: None,
             construction: None,
             decay: None,

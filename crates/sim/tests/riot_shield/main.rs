@@ -354,7 +354,7 @@ fn the_gate_checks_the_ability() {
         (kind(&t, 1), shield(&t, 1)),
         (SHIELDED, ShieldMode::Raising { left: T - 1 })
     );
-    assert_eq!(t.sim().object(ObjectId(2)).unwrap().riot_shield, None);
+    assert_eq!(t.sim().object(ObjectId(2)).unwrap().riot_shield(), None);
 }
 
 /// `ARCHITECTURE.md > Determinism`: a game saved half-way up a raise loads to the same state and plays on the same,

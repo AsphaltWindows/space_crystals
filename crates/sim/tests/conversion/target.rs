@@ -4,9 +4,9 @@
 
 use super::*;
 
-/// The forms of units `ns` (`conversion::form`): the weapons they have.
+/// The forms of units `ns` (`toggle::form`): the weapons they have.
 fn forms(sim: &Sim, ns: &[u32]) -> Vec<ObjectKind> {
-    ns.iter().map(|&n| conversion::form(object(sim, n))).collect()
+    ns.iter().map(|&n| toggle::form(object(sim, n))).collect()
 }
 
 /// The types of units `ns` (`Object::kind`): their SelectionGroups.
@@ -51,13 +51,13 @@ fn four_sabres_and_six_rifles_r_then_r_again_all_end_as_sabres() {
     }
     t.step();
     assert_eq!(forms(t.sim(), &all), [SABRE; 10], "tick {}: all Sabres", t.sim().tick());
-    assert!(all.iter().all(|&n| object(t.sim(), n).conversion.is_none()));
+    assert!(all.iter().all(|&n| object(t.sim(), n).conversion().is_none()));
 
     let mut t = game();
     t.at(2, P1, convert(&sabres)).at(2, P1, convert(&all)).run_until(2);
     assert_eq!(kinds(t.sim(), &all), [SABRE; 10]);
     assert!(
-        sabres.iter().all(|&n| object(t.sim(), n).conversion.is_none()),
+        sabres.iter().all(|&n| object(t.sim(), n).conversion().is_none()),
         "the four never convert"
     );
     t.run(CONVERT_TICKS);
@@ -99,7 +99,7 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
         let sim = t.sim();
         assert_eq!(kinds(sim, &[1, 3, 4]), [RIFLE, SABRE, SABRE], "tick {tick}");
         assert_eq!(
-            object(sim, 1).conversion,
+            object(sim, 1).conversion(),
             None,
             "tick {tick}: the Rifle has nothing to do"
         );
@@ -111,12 +111,12 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
         let four = if tick < b + 1 + CONVERT_TICKS { RIFLE } else { SABRE };
         assert_eq!(forms(sim, &[1, 3, 4]), [RIFLE, three, four], "tick {tick}");
         assert_eq!(
-            conversion::is_converting(object(sim, 3)),
+            toggle::holds_still(object(sim, 3)),
             tick < b + 2 * CONVERT_TICKS,
             "tick {tick}"
         );
         assert_eq!(
-            conversion::is_converting(object(sim, 4)),
+            toggle::holds_still(object(sim, 4)),
             tick < b + 1 + CONVERT_TICKS,
             "tick {tick}"
         );
@@ -132,7 +132,7 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
         .collect();
     assert!(rifle_hits.contains(&(hit, 9.0)), "its rifle's shot: {rifle_hits:?}");
     assert!(hits(&t).len() > shots, "it fought on");
-    assert!(!conversion::is_converting(object(t.sim(), 1)));
+    assert!(!toggle::holds_still(object(t.sim(), 1)));
 }
 
 /// Spam R on a fighting Legionnaire group. When you stop, all units share one form, the one
@@ -187,7 +187,7 @@ fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
             t.at(first + press, P1, convert(&sabres));
         }
         let last = first + presses.iter().max().unwrap();
-        while t.sim().tick() < last || sabres.iter().any(|&n| object(t.sim(), n).conversion.is_some()) {
+        while t.sim().tick() < last || sabres.iter().any(|&n| object(t.sim(), n).conversion().is_some()) {
             assert!(t.sim().tick() < last + 40, "the conversions should be over by now");
             t.step();
             let types = kinds(t.sim(), &sabres);

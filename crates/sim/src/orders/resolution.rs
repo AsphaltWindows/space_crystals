@@ -75,7 +75,7 @@ pub struct Abilities {
     /// The TargetDomain of its attack (`systems/combat.md > AttackAttributes`); `None` for a unit without one.
     pub attack: Option<TargetDomain>,
     /// Its type takes Attack orders (`combat::takes_attack_orders`): not a Peacekeeper (Shielded), whose shield is up
-    /// or on its way up (`riot_shield::takes_attack_orders`), nor a unit without a weapon. A Peacekeeper whose shield
+    /// or on its way up (`toggle::takes_attack_orders`), nor a unit without a weapon. A Peacekeeper whose shield
     /// is on its way down takes them, and attacks once it is down.
     pub may_attack: bool,
     /// It gathers (`UnitDef::worker`): the Drone.

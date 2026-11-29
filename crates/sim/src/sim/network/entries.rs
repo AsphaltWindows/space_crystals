@@ -31,7 +31,7 @@ use crate::ruleset::rules;
 use crate::shape::Shape;
 use crate::sim::{Reject, Sim};
 use crate::tunnel::TunnelState;
-use crate::{carry, holding, math, mirage, riot_shield};
+use crate::{carry, holding, math, mirage, toggle};
 
 impl Sim {
     /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`), given `units`, the player's
@@ -294,15 +294,15 @@ impl Sim {
 
     /// Unit `unit`, going into `building`, lowers its Riot Shield if the building's occupants fire
     /// (`ObjectDef::occupants_fire`) and its shield is up or on its way up: the toggle the player's Lower Shield gives
-    /// (`riot_shield::toggled_kind`, `Sim::change_kind`), which goes on inside (`Sim::step_modes`), so that it fires once
+    /// (`toggle::toggled_kind`, `Sim::change_kind`), which goes on inside (`Sim::step_modes`), so that it fires once
     /// the shield is all the way down and comes out with it down (`factions/gdo/structures/bunker.md > Garrison`).
     fn lower_shield_to_fire(&mut self, unit: ObjectId, building: ObjectId) {
         let fires = (self.objects.get(&building)).is_some_and(|b| b.def().occupants_fire().is_some());
-        let lowered = (self.objects.get(&unit)).and_then(|o| riot_shield::toggled_kind(o.kind, false));
+        let lowered = (self.objects.get(&unit)).and_then(|o| toggle::toggled_kind(o.kind, false));
         if let (true, Some(lowered)) = (fires, lowered) {
             self.change_kind(unit, lowered, None);
             if let Some(o) = self.objects.get_mut(&unit) {
-                riot_shield::settle(o);
+                toggle::settle(o);
             }
         }
     }
