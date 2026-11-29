@@ -450,6 +450,28 @@ fn ordered_to_attack_unarmed_it_flies_home_and_going_in_wipes_its_orders() {
     assert!(idle_inside(&t), "the Attack and the Move wiped");
 }
 
+/// Ordered to Attack Ground while unarmed, with a Tier 3 Tunnel: as an Attack, the gate takes it, and it flies home to
+/// rearm first; going in wipes its orders, the Move queued after it among them.
+#[test]
+fn ordered_to_attack_ground_unarmed_it_flies_home_and_going_in_wipes_its_orders() {
+    let mut t = bomb_run(GUARD_AT);
+    spotted(&mut t);
+    let (_, _, _, lands_at) = drop_then(&mut t, OrderKind::AttackGround(GROUND), &[]);
+    run_checked(&mut t, lands_at);
+    assert_eq!(ammo(object(&t, BOMBER)), 0);
+    assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::AttackGround(GROUND))), Ok(()));
+    let at = lands_at + 1;
+    t.at(at, P1, order(&[BOMBER], OrderKind::AttackGround(GROUND)));
+    t.at(at, P1, queued(&[BOMBER], move_to()));
+    let seen = orders_until(&mut t, went_in);
+    assert!(
+        matches!(seen.last(), Some(OrderKind::Enter(_))) && !seen.contains(&move_to()),
+        "home to rearm first: {seen:?}"
+    );
+    assert_eq!(blasts(&t).len(), 1, "no second bomb");
+    assert!(idle_inside(&t), "its orders wiped");
+}
+
 /// Unarmed with no Tier 3 Tunnel (the Tunnel at Tier 2): the gate refuses an Attack (out of ammo, as any aircraft's),
 /// and one queued behind its bomb is dropped as it would start, with its feedback; the Move queued after it runs, and
 /// then it circles where it is, idle.
@@ -479,6 +501,11 @@ fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
     assert!(object(&t, BOMBER).pos.distance(MOVE_TO) < 400.0);
     assert_eq!(
         gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))),
+        Err(Reject::OutOfAmmo)
+    );
+    // An Attack Ground, as an Attack.
+    assert_eq!(
+        gate(&t, P1, order(&[BOMBER], OrderKind::AttackGround(GROUND))),
         Err(Reject::OutOfAmmo)
     );
 }

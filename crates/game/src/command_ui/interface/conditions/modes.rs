@@ -49,7 +49,8 @@ pub struct Modes {
     tethered: BTreeSet<ObjectId>,
     /// The aircraft, each with the Airfield it is assigned to, if any (`sc_sim::aircraft::base_of`).
     bases: BTreeMap<ObjectId, Option<ObjectId>>,
-    /// Of them, those with no ammo left.
+    /// Of them, those with no ammo left that the gate refuses an Attack for it (`Sim::takes_attack_for_ammo`): not
+    /// one that flies home to rearm first.
     empty: BTreeSet<ObjectId>,
     /// The units that deploy, each with the type it becomes.
     deploying: BTreeMap<ObjectId, ObjectKind>,
@@ -73,7 +74,7 @@ impl Modes {
     /// The modes of `selection`'s objects in `sim`.
     pub fn of(sim: &Sim, selection: &Selection) -> Self {
         let empty: BTreeSet<ObjectId> = (selection.ids())
-            .filter(|&id| sim.object(id).is_some_and(|o| !aircraft::armed(o)))
+            .filter(|&id| sim.object(id).is_some_and(|o| !sim.takes_attack_for_ammo(o)))
             .collect();
         let deploying: BTreeMap<ObjectId, ObjectKind> = (selection.ids())
             .filter_map(|id| Some((id, vehicle_deploy::under_way(sim.object(id)?)?.0)))
@@ -197,7 +198,8 @@ impl Modes {
         self.bases.get(&id).copied()
     }
 
-    /// Whether `id` is an aircraft with no ammo left: it takes no Attack nor Attack Ground (`Reject::OutOfAmmo`).
+    /// Whether `id` is an aircraft with no ammo left and no Tunnel to rearm in first: it takes no Attack nor Attack
+    /// Ground (`Reject::OutOfAmmo`, `Sim::takes_attack_for_ammo`).
     pub fn empty(&self, id: ObjectId) -> bool {
         self.empty.contains(&id)
     }

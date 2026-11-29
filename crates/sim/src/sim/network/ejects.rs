@@ -15,6 +15,7 @@
 
 use glam::Vec2;
 
+use crate::aircraft;
 use crate::augmentation::Research;
 use crate::command::TunnelCommand;
 use crate::defs::{ObjectKind, UnitBase};
@@ -225,7 +226,17 @@ impl Sim {
         if let Some(state) = self.objects.get_mut(&tunnel).and_then(|o| o.tunnel.as_mut()) {
             state.air_out = Some(self.tick);
         }
+        // Out of ammo with no Vault to rearm it, it stays out rather than flying straight back in
+        // (`factions/syndicate/units/specter.md > Attack`, `Sim::step_unarmed`).
+        let stays_out = (self.objects.get(&unit)).is_some_and(|o| {
+            aircraft::unarmed_in_network(o)
+                && o.owner
+                    .is_none_or(|owner| !services::has_vault(self.objects.values(), owner))
+        });
         if let Some(o) = self.objects.get_mut(&unit) {
+            if let Some(state) = o.aircraft.as_mut() {
+                state.stays_out = stays_out;
+            }
             let def = o.def().unit.as_ref();
             let (ticks, unfold) = def.map_or((0, 0), |unit| (unit.air_door_ticks, unit.unfold_ticks));
             if let Some(mover) = o.mover.as_mut() {

@@ -23,6 +23,13 @@ impl Sim {
                 // `factions/gdo/economy.md > SupplyTower > Landing and Attachment`: an attached Supply Chopper loses
                 // its attachment to a command (`sim/supply_run.rs`).
                 self.detach(&units);
+                // An aircraft that stayed out unarmed carries out its orders, then flies home
+                // (`factions/syndicate/units/specter.md > Attack`, `Sim::step_unarmed`).
+                for id in &units {
+                    if let Some(state) = self.objects.get_mut(id).and_then(|o| o.aircraft.as_mut()) {
+                        state.stays_out = false;
+                    }
+                }
                 self.give_order(&units, kind, queue);
             }
             Checked::Ability { units, ability } => self.use_ability(&units, ability),

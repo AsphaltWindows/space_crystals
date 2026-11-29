@@ -168,6 +168,7 @@ fn a_new_dragonfly_appears_landed_and_takes_off_straight_up_for_its_rally_point(
             Some(AircraftState {
                 ammo: AMMO,
                 base: Some(id(A)),
+                stays_out: false,
             }),
             Some(sc_sim::landing::down_on(id(A), LANDING)),
         ),

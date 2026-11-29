@@ -7,7 +7,8 @@
 //!   it holds: its behaviours give up their attacks and it acquires no target (phase 5a's and 5e's `may_attack`, as
 //!   behind a raised Riot Shield), it is no threat to the others' scans (`combat::threat`), its right-click attacks
 //!   nothing (`orders::resolution::Abilities::may_attack`), and the gate refuses it an Attack or an Attack Ground
-//!   (`Reject::OutOfAmmo`). A sequence under way runs on to its end, firing nothing more. It stays out of ammo until
+//!   (`Reject::OutOfAmmo`), but for one that rearms in its network with a Tunnel to rearm in, which takes them and
+//!   flies home first (`Sim::takes_attack_for_ammo`). A sequence under way runs on to its end, firing nothing more. It stays out of ammo until
 //!   it returns (`systems/mechanics/aircraft_landing.md > Assigned base`).
 //! - **Assignment** (`systems/mechanics/aircraft_landing.md > Assigned base`): an aircraft is assigned to the Airfield
 //!   that built it (`Sim::release_unit`). An Airfield holds at most 4 assignments (`AirfieldDef::capacity`), the
@@ -48,6 +49,11 @@ pub struct AircraftState {
     /// while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<ObjectId>,
+    /// Ejected out of ammo while its owner had no Vault, it stays out, circling, rather than flying home
+    /// (`factions/syndicate/units/specter.md > Attack`, `Sim::step_unarmed`): until a Vault is in operation, or a
+    /// command gives it an order. Left out of files while false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stays_out: bool,
 }
 
 /// The ammo of `kind`'s type, if it has one: an aircraft that rearms at an Airfield.
@@ -60,6 +66,7 @@ pub fn fresh(kind: ObjectKind) -> Option<AircraftState> {
     def_of(kind).map(|def| AircraftState {
         ammo: def.max,
         base: None,
+        stays_out: false,
     })
 }
 
@@ -144,9 +151,13 @@ pub fn takes_place(entry: &QueueEntry) -> bool {
 
 impl StateHash for AircraftState {
     fn hash(&self, h: &mut StateHasher) {
-        let AircraftState { ammo, base } = self;
+        let AircraftState { ammo, base, stays_out } = self;
         ammo.hash(h);
         base.hash(h);
+        // Under a sub-tag of its own, only while set: games in which no aircraft stays out hash as before.
+        if *stays_out {
+            h.tag(2);
+        }
     }
 }
 

@@ -9,7 +9,7 @@ use crate::aircraft;
 use crate::defs::Rearm;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::network::{self, Paths};
+use crate::network::{self, Paths, services};
 use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::orders::state::{AttackOrder, Behaviour, Enter, Home};
@@ -76,7 +76,9 @@ impl Sim {
     /// `factions/syndicate/units/specter.md > Attack orders and ammo`, with its Out of ammo rule:
     /// - **On an Attack or an Attack Ground** not yet flying home: it flies home with it ([`Sim::rearm_for_attack`]),
     ///   or without a Tunnel to rearm in drops it (`SimEvent::OrderDropped`) and goes on to its next order.
-    /// - **Idle** (no order, none queued): an Enter into its [`Sim::network_base`]; with none it circles.
+    /// - **Idle** (no order, none queued): an Enter into its [`Sim::network_base`]; with none it circles. One that
+    ///   stays out (`AircraftState::stays_out`, ejected with no Vault) circles too, until its owner has a Vault in
+    ///   operation: then it flies home.
     ///
     /// One whose process holds its orders (`Object::holds_orders`) waits for its end.
     pub(super) fn step_unarmed(&mut self, first_new: ObjectId) {
@@ -99,6 +101,20 @@ impl Sim {
             self.rearm_for_attack(id, true);
         }
         for id in idle {
+            let Some(o) = self.objects.get(&id) else {
+                continue;
+            };
+            if o.aircraft.is_some_and(|state| state.stays_out) {
+                if !o
+                    .owner
+                    .is_some_and(|owner| services::has_vault(self.objects.values(), owner))
+                {
+                    continue;
+                }
+                if let Some(state) = self.objects.get_mut(&id).and_then(|o| o.aircraft.as_mut()) {
+                    state.stays_out = false;
+                }
+            }
             if let Some(tunnel) = self.objects.get(&id).and_then(|o| self.network_base(o)) {
                 self.give_order(&[id], OrderKind::Enter(tunnel), false);
             }
@@ -145,6 +161,14 @@ impl Sim {
         if feedback {
             self.events.push(SimEvent::OrderDropped { unit: id, order });
         }
+    }
+
+    /// Whether `o`'s ammo lets it take an Attack or an Attack Ground (`Reject::OutOfAmmo` otherwise): it is armed
+    /// (`aircraft::armed`), or it rearms in its network and has a Tunnel to rearm in ([`Sim::network_base`]), which it
+    /// flies to first (`factions/syndicate/units/specter.md > Attack`). The gate's rule, which the client's panel
+    /// reads.
+    pub fn takes_attack_for_ammo(&self, o: &Object) -> bool {
+        aircraft::armed(o) || (aircraft::unarmed_in_network(o) && self.network_base(o).is_some())
     }
 
     /// The structure aircraft `o` lands into to rearm in its network (`systems/mechanics/aircraft_landing.md > Network

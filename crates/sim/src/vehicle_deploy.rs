@@ -199,7 +199,8 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
             if !weapon.is_some_and(|attrs| combat::can_target_ground(attrs.attack_type)) {
                 return Err(Reject::CannotTargetGround);
             }
-            if !aircraft::armed(o) {
+            // As an Attack (`factions/syndicate/units/specter.md > Attack`).
+            if !aircraft::armed(o) && !aircraft::unarmed_in_network(o) {
                 return Err(Reject::OutOfAmmo);
             }
         }

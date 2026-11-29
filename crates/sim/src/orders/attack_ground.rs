@@ -52,6 +52,15 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
     // The attack let go of a location its weapon can't target (`combat::phases`): the unit can't carry the order out.
     // One backing off let go of it itself.
     let engaged = unit.attack.as_deref().is_some_and(|attack| attack.location == Some(at));
+    // An aircraft out of ammo that rearms in its network holds the order: it flies home to rearm first, by the
+    // step right after phase 5a (`Sim::step_unarmed`; `factions/syndicate/units/specter.md > Attack`).
+    let rearms = matches!(
+        crate::aircraft::def_of(unit.kind).map(|def| def.rearm),
+        Some(crate::defs::Rearm::Network { .. })
+    );
+    if rearms && unit.aircraft.as_deref().is_some_and(|state| state.ammo == 0) {
+        return false;
+    }
     if !engaged && state.backing_off.is_none() {
         return true;
     }

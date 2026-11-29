@@ -125,19 +125,8 @@ impl Sim {
         if ordered.is_empty() {
             return Err(Reject::CannotHit(id));
         }
-        // Nor an aircraft out of ammo (`crate::aircraft::armed`): of them, those with ammo left, and those that rearm in
-        // their network with a Tunnel to rearm in, which fly home first (`factions/syndicate/units/specter.md > Attack
-        // orders and ammo`, `Sim::step_unarmed`).
-        let rearms = |id: &ObjectId| {
-            (self.objects.get(id)).is_some_and(|o| aircraft::unarmed_in_network(o) && self.network_base(o).is_some())
-        };
-        let taking: Vec<ObjectId> = (ordered.into_iter())
-            .filter(|id| self.objects.get(id).is_some_and(aircraft::armed) || rearms(id))
-            .collect();
-        if taking.is_empty() {
-            return Err(Reject::OutOfAmmo);
-        }
-        Ok(taking)
+        // Nor an aircraft out of ammo, but one that flies home to rearm first (`Sim::step_unarmed`).
+        self.armed_among(ordered)
     }
 
     /// `systems/controls/commands.md > AttackGround`, only for units whose AttackType has CanTargetGround: those units
@@ -445,11 +434,12 @@ impl Sim {
         }
     }
 
-    /// The units of `units` with ammo left, or whose weapon never runs out (`crate::aircraft::armed`), else
-    /// [`Reject::OutOfAmmo`]: an Attack's and an Attack Ground's, which an aircraft out of ammo ignores.
+    /// The units of `units` whose ammo lets them take an Attack or an Attack Ground (`Sim::takes_attack_for_ammo`:
+    /// ammo left, a weapon that never runs out, or a Tunnel to rearm in first), else [`Reject::OutOfAmmo`]: the others,
+    /// aircraft out of ammo, ignore it.
     fn armed_among(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let armed: Vec<ObjectId> = (units.into_iter())
-            .filter(|id| self.objects.get(id).is_some_and(aircraft::armed))
+            .filter(|id| self.objects.get(id).is_some_and(|o| self.takes_attack_for_ammo(o)))
             .collect();
         if armed.is_empty() {
             return Err(Reject::OutOfAmmo);

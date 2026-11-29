@@ -39,7 +39,11 @@ fn game() -> Sim {
 fn an_aircraft_starts_full_and_unassigned() {
     let sim = game();
     let hornet = sim.object(ObjectId(2)).expect("spawned");
-    let full = AircraftState { ammo: 5, base: None };
+    let full = AircraftState {
+        ammo: 5,
+        base: None,
+        stays_out: false,
+    };
     assert_eq!(hornet.aircraft, Some(full));
     assert!(armed(hornet) && may_fire(hornet) && base_of(hornet).is_none());
     let peacekeeper = sim.object(ObjectId(4)).expect("spawned");
@@ -95,8 +99,17 @@ fn its_ammo_and_its_base_are_hashed() {
         state.hash(&mut h);
         h.finish()
     };
-    let full = AircraftState { ammo: 5, base: None };
+    let full = AircraftState {
+        ammo: 5,
+        base: None,
+        stays_out: false,
+    };
     assert_ne!(hash(full), hash(AircraftState { ammo: 4, ..full }));
+    let out = AircraftState {
+        stays_out: true,
+        ..full
+    };
+    assert_ne!(hash(full), hash(out));
     assert_ne!(
         hash(full),
         hash(AircraftState {

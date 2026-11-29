@@ -107,7 +107,7 @@ fn descending(t: &TestSim, id: ObjectId) -> bool {
 
 /// Its last round gone (`Sim::send_home`, as phase 5e's emptied aircraft; its bomb isn't built) on its way east,
 /// the Specter is given an Enter into the nearer of the two Tunnels, in place of its Move; it flies its landing approach to the air entry door, at IdleSpeed for its last
-/// ticks, stops over the door, holds still there for its descent of 16 ticks, and goes in.
+/// ticks, stops over the door, holds still there for its descent of 16 ticks, and goes in: with no Vault in the game.
 #[test]
 fn out_of_ammo_it_lands_into_the_nearest_tunnel_by_its_air_door() {
     let _specter = specter(1);
@@ -194,6 +194,99 @@ fn rearmed(t: &mut TestSim, specter: ObjectId, by: Tick) -> Tick {
         t.step();
     }
     t.sim().tick()
+}
+
+/// How many times `unit` has gone into the network.
+fn entries(t: &TestSim, unit: ObjectId) -> usize {
+    (t.events().iter())
+        .filter(|(_, e)| matches!(*e, SimEvent::EnteredNetwork { unit: u, .. } if u == unit))
+        .count()
+}
+
+/// With no Vault, `specter` (inside, unarmed) is ejected from the east Tunnel 40 ticks later; 300 ticks after that, it is
+/// out, circling where it came out, given nothing.
+fn ejected_unarmed(t: &mut TestSim, specter: ObjectId) {
+    let at = t.sim().tick() + 40;
+    let eject = Command::Tunnel {
+        tunnel: EAST,
+        command: TunnelCommand::Eject {
+            kind: ObjectKind::Specter,
+        },
+    };
+    t.at(at, P1, eject);
+    t.run_until(at + 300);
+    let o = t.sim().object(specter).expect("out");
+    assert!(o.aircraft.is_some_and(|state| state.stays_out && state.ammo == 0));
+    assert_eq!(current(t, specter), None, "given nothing");
+    assert!(
+        t.mover(specter.0).orbit.is_some(),
+        "it circles: {:?}",
+        t.mover(specter.0)
+    );
+    assert!(o.pos.distance(door(t, EAST)) < 400.0, "where it came out");
+    assert_eq!(entries(t, specter), 1, "it stays out");
+}
+
+/// Ejected unarmed with no Vault, it stays out, circling; a Vault built, it flies home by itself and goes in.
+#[test]
+fn ejected_unarmed_with_no_vault_it_stays_out_until_a_vault_is_built() {
+    let _specter = specter(3);
+    let mut t = game(3, |b| b);
+    let specter = fly_in_empty(&mut t, 0);
+    ejected_unarmed(&mut t, specter);
+    t.run(200);
+    assert_eq!(entries(&t, specter), 1, "still out");
+    let at = t.sim().tick() + 1;
+    t.debug_at(
+        at,
+        DebugCommand::Spawn {
+            kind: ObjectKind::Vault,
+            owner: Some(P1),
+            at: SpawnAt::Tile(TilePos::new(8, 6)),
+            orientation: Default::default(),
+        },
+    );
+    t.run_until(at + 1);
+    assert!(matches!(current(&t, specter), Some(OrderKind::Enter(_))), "home");
+    while entries(&t, specter) < 2 {
+        assert!(t.sim().tick() < at + 600, "it goes in");
+        t.step();
+    }
+    rearmed(&mut t, specter, at + 800);
+}
+
+/// Ejected unarmed with no Vault, then given a Move: it flies it, and then, idle and unarmed, flies home (its Out of
+/// ammo rule), Vault or not.
+#[test]
+fn ejected_unarmed_and_given_an_order_it_carries_it_out_then_flies_home() {
+    let _specter = specter(3);
+    let mut t = game(3, |b| b);
+    let specter = fly_in_empty(&mut t, 0);
+    ejected_unarmed(&mut t, specter);
+    let to = Vec2::new(1500.0, 1300.0);
+    let at = t.sim().tick() + 1;
+    t.order_at(
+        at,
+        P1,
+        &[specter],
+        OrderKind::Move(crate::orders::Target::Point(to)),
+        false,
+    );
+    t.run_until(at + 1);
+    let state = t.sim().object(specter).and_then(|o| o.aircraft);
+    assert!(state.is_some_and(|state| !state.stays_out));
+    while !matches!(current(&t, specter), Some(OrderKind::Enter(_))) {
+        assert!(t.sim().tick() < at + 600, "home after the Move");
+        t.step();
+    }
+    assert!(
+        t.sim().object(specter).unwrap().pos.distance(to) < 200.0,
+        "after the Move"
+    );
+    while entries(&t, specter) < 2 {
+        assert!(t.sim().tick() < at + 1200, "it goes in");
+        t.step();
+    }
 }
 
 /// Inside, with a Vault, it is rearmed in 20 ticks a round: 60 for its 3 missing rounds; its round under way is held

@@ -203,6 +203,11 @@ fn vault_of(kind: ObjectKind) -> Option<&'static VaultDef> {
     kind.def().structure.as_ref()?.vault.as_ref()
 }
 
+/// Whether `owner` owns a Vault in operation among `objects` (module docs): its network rearms aircraft.
+pub(crate) fn has_vault<'a>(objects: impl IntoIterator<Item = &'a Object>, owner: PlayerId) -> bool {
+    vault_slots(objects).iter().any(|&(player, _)| player == owner)
+}
+
 /// The slots of the Vaults in operation among `objects`, by owner ([`VaultDef::slots`]): together, for the network,
 /// as the chambers' ([`slots`]).
 fn vault_slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(PlayerId, u32)> {
