@@ -9,6 +9,7 @@ Some units **create other objects** in the field: from a **stock** they carry an
 - **Purchase** is an ability of the carrier ("Buy ..."/"Build ..."): it adds one to the stock after its time. **When it can run** is a parameter:
   - **Queues up to the free stock**: presses queue one after another, each paid at its press, up to the room left (e.g. the Twister's Buy Mine, Q0160);
   - **Only once the previous object has ended**: no purchase while one is out, so each use is followed by at least the build time without one (e.g. the Drone Operator's Build Drone, Q0155).
+- **Queued purchases work like a production queue** (user, 2026-11-29; Q0208; systems/mechanics/production.md > Common rules): a **cancel** removes the **last** queued purchase (the one under way included, if it is the only one) and **refunds its full cost**; when the carrier is **destroyed**, every purchase still queued or under way is **refunded**. The carrier's panel has a cancel key while purchases are queued.
 - **Using the stock** is another ability (launch, lay), with its own targeting.
 
 ## Common rules for spawned objects
