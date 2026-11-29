@@ -173,7 +173,7 @@ fn the_relaying_batterys_panel_offers_stop_relaying_relay_and_amplify() {
         Some(PanelButton::Command(PanelCommand::StopRelaying))
     );
     assert_eq!(shown.name(v).as_deref(), Some("Stop Relaying"));
-    assert_eq!(shown.get(v).map(|s| s.label()), Some("Halt"));
+    assert_eq!(shown.get(v).map(|s| s.label()), Some("Cancel"));
     assert_eq!(shown.get(v).map(|s| s.look), Some(ButtonLook::Common));
     assert_eq!(
         press(&shown, v),

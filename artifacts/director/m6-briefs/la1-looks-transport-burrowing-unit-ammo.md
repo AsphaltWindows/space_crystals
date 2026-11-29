@@ -50,10 +50,10 @@ Design change 0518 (`artifacts/designer/changes/0518-looks-bomb-burrowing-ammo.m
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-- **LA2**, the other half of 0518:
-  - the Specter's bomb marker, in a module of its own under `combat_effects`;
-  - the InfoPanel's ammo line and the pips on the portrait squares, in `crates/game/src/hud/`.
-  - Keep out of `crates/game/src/hud/`. LA2 keeps out of `HpBar`, `hp_bars` and `draw.rs`.
+- **LA2**, the other half of 0518, is done and in the Director's gate; it merges before you. Your worktree starts without it, and the Director rebases you onto it at the merge.
+  - **Its files:** the bomb marker (`crates/game/src/combat_effects/bomb_marks.rs`, wired in by an import and a loop in `draw_effects`, `combat_effects/draw.rs`); the InfoPanel's ammo (`crates/game/src/hud/ammo.rs`, `hud/info_panel.rs`, `hud/selection_panel.rs`).
+  - Keep out of `crates/game/src/hud/` and `bomb_marks.rs`, and keep your edits in `draw_effects` away from where its loop goes (after the last loop, before `if mesh.vertex_count() == 0`).
+- **VT**, the sim's tests (`crates/sim/tests/smoke/`). Keep out of them.
 
 ## Don't
 - **The sim:** don't change it. If a look needs data the sim doesn't give the client, report it rather than adding it.

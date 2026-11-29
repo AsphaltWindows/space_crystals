@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-336 marks.
+335 marks.
 
 ## GDO (6)
 
@@ -315,14 +315,13 @@ data files). Regenerate it before a playtest:
 - An object with an energy pool has its energy bar with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar is, energy short of its maximum not counting as damage. (`crates/game/src/combat_effects.rs`)
 - A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)). (`crates/game/src/combat_effects.rs`)
 
-### Commands and panels (11)
+### Commands and panels (10)
 
 - The scheduled stations of the selected Supply Towers (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`): Placeholder (not in the design: `systems/controls/hud.md > CommandIndicators > Indicator assignments` has no row for a schedule), shown as a rally point is (`super::rally`): the Gather marker on the station, where the Tower's chopper picks up (`GatheringMarker::Gather`, the marker of an Agent's Gather there), with a line from the Tower's footprint to it, in the marker's colour. (`crates/game/src/command_ui/indicators/schedule.rs`)
 - Schedules (`schedule`): each selected Supply Tower's scheduled station, the Gather marker on it with a line from the Tower, as a rally point shows: Placeholder (not in the design: whether and how a schedule shows). (`crates/game/src/command_ui/indicators.rs`)
 - So is a Disciple's Shroud, an order (`sc_sim::OrderKind::Shroud`), which Shift queues behind the Disciple's others: Placeholder (not in the design: Shift's meaning for a spell), as for any unit order (`systems/controls/commands.md > Unit Command`). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - A Shrine's cast is no order but a command of a structure, which has no order queue: a Shift-click casts it like a plain click and ends the targeting, as a rally point's (Placeholder (not in the design: Shift's meaning for a cast)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies` and the next two), which Shift queues (`factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply Tower's Schedule Deliveries is a command of a structure, which has no order queue (`sc_sim::Command::Schedule`): a Shift-click sets it and ends the targeting like a plain click, as a rally point's (Placeholder (not in the design: Shift's meaning for a schedule)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
-- **Q0227** The label "Halt": Placeholder (Q0227). (`crates/game/src/command_ui/interface/commands/table.rs`)
 - `pool: [u32; 4]`: The free units of each kind in the active pool building (`Sim::pool_counts`, by `RecruitKind as usize`): those no order reserves; the staff of each kind in the ActiveGroup's Temples, which each let one out (`sc_sim::HoldCommand::ReleaseOne`; Placeholder (not in the design: several Temples' counts are their sum)); none while the ActiveGroup is neither. (`crates/game/src/command_ui/interface/conditions.rs`)
 - A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`), over a point the player sees now, while Q or W awaits it: Placeholder (not in the design's Types), a look of its own (`crate::command_ui::cursor`), with the ability's circle on the ground around the point (`crate::command_ui::indicators::cast`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - A Laser Battery's Relay, over a Prism it can relay to, while C awaits its target (`systems/controls/hud.md > PointerDisplayType > Types`): Placeholder (not in the design: the art pass), a look of its own (`crate::command_ui::cursor`). (`crates/game/src/command_ui/resolution/pointer.rs`)
