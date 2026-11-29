@@ -33,3 +33,4 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **Reserved now** (each only if it needs them; R5 and R6 needed none, so 39, 40, 46, 47, 34 and 35 are void): SCa `Object` 41, `OrderKind` 48, `Behaviour` 36, `Sim` 5 (SCa needed none); R7 `Object` 42, `OrderKind` 49, `Behaviour` 37; ST2a `Object` 43, `OrderKind` 50, `Behaviour` 38; SAa `Object` 44, `OrderKind` 51, `Behaviour` 39.
 - **R7** (`59c83176`): `OrderKind` 49 (`VehicleDeployAt`). **SCa, SCb, ST2a, SAa, GPa, ST2b:** none. **SAb** (finished by SAb2): the `AttackOrder` hash sub-tag 6 (`home`, hashed only while Some). Every reservation above is void.
 - **From 2026-11-29, no reservations:** a phase that needs a tag takes the next above the highest in its namespace in the code as it finds it, and names it in its report. Two phases in flight that both add one: the second to merge renumbers at its rebase.
+- **S6b1** (`f96e38dd`): `OrderKind` 50 (`Mirage`).
