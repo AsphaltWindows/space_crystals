@@ -2479,3 +2479,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0212 smoke laid clear/edge by tiles (0506); Q0223 V cancel on Drone Operator (0507).
 - Q0222: deploy starts after full stop (0508).
 - Q0215: Prospector group deploy by Drones' rule (0509). Q0224 received.
+- Q0216: unarmed Specter Attack Ground re-arms; ejected with no Vault stays out (0510).

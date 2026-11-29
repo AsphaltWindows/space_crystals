@@ -31,7 +31,6 @@
 - Q0224: discovering an unseen obstacle (in smoke) by bumping. Non-blocking.
 - Q0209: Relay keys, Stop Relaying label, indicator/pointer. Non-blocking.
 - Q0214: looks: mine set off, smoke, Lay Mine/Deploy indicators. Non-blocking.
-- Q0216: unarmed Specter Attack Ground; ejected without a Vault. Non-blocking.
 - Q0217: Transport Enter while burrowed where it can't surface. Non-blocking.
 - Q0219: expansion under a surfacing Transport's spot. Non-blocking.
 - Q0220: looks: Specter bomb/descent, Transport burrowing, ammo display. Non-blocking.
