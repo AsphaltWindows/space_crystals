@@ -78,9 +78,14 @@ fn spawn_overlay(
         PathOverlayMesh,
         Mesh2d(meshes.add(placeholder.into_mesh())),
         MeshMaterial2d(materials.add(vertex_color_material())),
-        Transform::IDENTITY,
+        Transform::from_xyz(0.0, 0.0, mesh_z()),
         Visibility::Hidden,
     ));
+}
+
+/// The z of the mesh's entity, which the renderer sorts by (the vertices' z is relative to it).
+pub(crate) fn mesh_z() -> f32 {
+    DrawLayer::Overlays.base_z()
 }
 
 fn toggle_paths(actions: Res<ActionState>, mut overlay: ResMut<PathOverlay>) {
@@ -105,7 +110,7 @@ fn draw_paths(
     let mut mesh = ColorMesh::triangles();
     if overlay.visible {
         let map = sim.map();
-        let z = DrawLayer::Overlays.base_z();
+        let z = 0.0;
         let sight = sight.get();
         for object in sim.objects().filter(|o| sight.sees(o)) {
             let Some(mover) = &object.mover else {
@@ -170,5 +175,13 @@ mod tests {
         assert_eq!(status_color(&mover, 40), Some(ARRIVED));
         mover.stop();
         assert_eq!(status_color(&mover, 40), None);
+    }
+}
+
+#[cfg(test)]
+mod mesh_z_tests {
+    #[test]
+    fn the_mesh_sorts_over_the_air_band() {
+        assert!(super::mesh_z() > crate::coords::air_top_z());
     }
 }

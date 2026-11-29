@@ -35,6 +35,11 @@ const SEGMENTS: usize = 32;
 /// (`crate::coords::depth_offset`).
 const OVER_DECALS_Z: f32 = 80.0;
 
+/// The z of the mesh's entity, which the renderer sorts by (the vertices' z is relative to it).
+pub(super) fn mesh_z() -> f32 {
+    DrawLayer::UnitDecals.base_z() + OVER_DECALS_Z
+}
+
 /// The stance's mesh entity.
 #[derive(Component)]
 pub struct StanceMesh;
@@ -96,7 +101,7 @@ pub(super) fn spawn_stance_mesh(
         Mesh2d(meshes.add(placeholder.into_mesh())),
         // White and alpha-blended (`ColorMaterial::default`): the vertex colours fade the rings.
         MeshMaterial2d(materials.add(ColorMaterial::default())),
-        Transform::IDENTITY,
+        Transform::from_xyz(0.0, 0.0, mesh_z()),
         Visibility::Hidden,
     ));
 }
@@ -120,7 +125,7 @@ pub(super) fn update_stance_mesh(
         visibility.set_if_neq(Visibility::Hidden);
         return;
     }
-    let z = DrawLayer::UnitDecals.base_z() + OVER_DECALS_Z;
+    let z = 0.0;
     let mut mesh = ColorMesh::triangles();
     for ring in rings {
         ring_shape(&mut mesh, ring, z);
@@ -129,4 +134,16 @@ pub(super) fn update_stance_mesh(
         error!("channelling stances rebuild failed: {error}");
     }
     visibility.set_if_neq(Visibility::Inherited);
+}
+
+#[cfg(test)]
+mod mesh_z_tests {
+    use crate::coords::DrawLayer;
+
+    /// The rings belong to the units' decals layer: the entity's z puts them there, not at the world's origin.
+    #[test]
+    fn the_mesh_sorts_in_the_decals_band() {
+        let z = super::mesh_z();
+        assert!(z > DrawLayer::UnitDecals.base_z() && z < DrawLayer::GroundUnits.base_z());
+    }
 }

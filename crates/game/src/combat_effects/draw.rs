@@ -55,6 +55,11 @@ const PASSENGER_FILL: Color = Color::srgb(0.93, 0.91, 0.80);
 /// Above the path overlay, in the overlays layer.
 const EFFECTS_Z: f32 = 1.0;
 
+/// The z of the mesh's entity, which the renderer sorts by (the vertices' z is relative to it).
+pub(super) fn mesh_z() -> f32 {
+    DrawLayer::Overlays.base_z() + EFFECTS_Z
+}
+
 /// A red laser's glow and core (placeholders).
 const LASER_GLOW: Srgba = Srgba::rgb(1.0, 0.12, 0.10);
 const LASER_CORE: Srgba = Srgba::rgb(1.0, 0.62, 0.58);
@@ -78,7 +83,7 @@ pub(super) fn spawn_effects_mesh(
         Mesh2d(meshes.add(placeholder.into_mesh())),
         // White and alpha-blended (`ColorMaterial::default`): the vertex colours fade the effects.
         MeshMaterial2d(materials.add(ColorMaterial::default())),
-        Transform::IDENTITY,
+        Transform::from_xyz(0.0, 0.0, mesh_z()),
         Visibility::Hidden,
     ));
 }
@@ -103,7 +108,7 @@ pub(super) fn draw_effects(
     };
     let sight = sight.get();
     let (tuning, feedback) = (&*tuning, &tuning.feedback);
-    let z = DrawLayer::Overlays.base_z() + EFFECTS_Z;
+    let z = 0.0;
     let mut mesh = ColorMesh::triangles();
     for death in effects.deaths.iter().filter(|d| shows_death(&sight, d)) {
         let fade = 1.0 - age(&sim, alpha.0, death.tick) / feedback.death_marker_ticks as f32;
@@ -329,4 +334,12 @@ fn bar_shape(mesh: &mut ColorMesh, center: Vec2, size: Vec2, fraction: f32, fill
     );
     let left = center - half;
     mesh.rect(left, left + Vec2::new(size.x * fraction, size.y), z, fill);
+}
+
+#[cfg(test)]
+mod mesh_z_tests {
+    #[test]
+    fn the_mesh_sorts_over_the_air_band() {
+        assert!(super::mesh_z() > crate::coords::air_top_z());
+    }
 }

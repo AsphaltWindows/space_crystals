@@ -207,6 +207,12 @@ impl DrawLayer {
     }
 }
 
+/// The z of an air unit on the southernmost ground y of the largest map.
+#[cfg(test)]
+pub fn air_top_z() -> f32 {
+    DrawLayer::Air.z_at(sc_sim::map::MAX_MAP_SIDE as f32 * sc_sim::SU_PER_GU)
+}
+
 /// Translation of a visual in `layer` anchored at `ground` and standing at `height` levels: drawn lifted by its
 /// height, y-sorted by its ground position.
 pub fn ground_translation(layer: DrawLayer, ground: Vec2, height: f32) -> Vec3 {

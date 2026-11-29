@@ -54,9 +54,14 @@ pub(super) fn spawn_indicator_mesh(
         Mesh2d(meshes.add(placeholder.into_mesh())),
         // White and alpha-blended (`ColorMaterial::default`): the vertex colours fade the flashes.
         MeshMaterial2d(materials.add(ColorMaterial::default())),
-        Transform::IDENTITY,
+        Transform::from_xyz(0.0, 0.0, mesh_z()),
         Visibility::Hidden,
     ));
+}
+
+/// The z of the mesh's entity, which the renderer sorts by (the vertices' z is relative to it).
+pub(super) fn mesh_z() -> f32 {
+    DrawLayer::Overlays.base_z() + INDICATORS_Z
 }
 
 /// Takes the orders just given and drops the flashes that have faded (`FeedbackTuning::flash_ticks`). A replaced sim
@@ -112,7 +117,7 @@ pub(super) fn draw_indicators(
     let mut mesh = ColorMesh::triangles();
     if mode.is_game() {
         let (sim, sight) = (local.sim(), local.get());
-        let z = DrawLayer::Overlays.base_z() + INDICATORS_Z;
+        let z = 0.0;
         // While a Shrine's cast awaits its point, its circle around the point under the pointer, over the map;
         // a Radar Station's Scan's too.
         let pointer = actions.pointer();
@@ -278,4 +283,12 @@ fn disc(mesh: &mut ColorMesh, center: Vec2, radius: f32, z: f32, color: Color) {
         })
         .collect();
     mesh.polygon(&points, z, color);
+}
+
+#[cfg(test)]
+mod mesh_z_tests {
+    #[test]
+    fn the_mesh_sorts_over_the_air_band() {
+        assert!(super::mesh_z() > crate::coords::air_top_z());
+    }
 }
