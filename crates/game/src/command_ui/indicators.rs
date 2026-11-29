@@ -18,6 +18,8 @@
 //!   the point under the pointer, at the back of the mesh.
 //! - **The leash rings** ([`leash`]): round the operator of each selected drone, and of each selected operator whose
 //!   drone is out, the edge of the ground its drone may fly over, at the back of the mesh too.
+//! - **The Relay's targets** ([`relay`]): while the Relay awaits its target Prism, a ring round each Prism the selected
+//!   Batteries can reach.
 //! - **Schedules** ([`schedule`]): each selected Supply Tower's scheduled station, the Gather marker on it with a line
 //!   from the Tower, as a rally point shows: **Placeholder (not in the design: whether and how a schedule shows)**.
 //!
@@ -35,6 +37,7 @@ mod draw;
 pub mod gathering;
 pub mod leash;
 pub mod rally;
+pub mod relay;
 pub mod schedule;
 mod targets;
 

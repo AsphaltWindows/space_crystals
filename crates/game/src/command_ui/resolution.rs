@@ -192,7 +192,11 @@ impl UnitCapabilities {
                 .filter(|_| !transforming)
                 .map(|unit| Abilities {
                     kind,
-                    attack: unit.attack.map(|attack| attack.target_domain),
+                    // An armed Prism attacks with its relay part's attack.
+                    attack: (unit.attack.map(|attack| attack.target_domain)).or_else(|| {
+                        let relay = unit.relay.as_ref().filter(|_| modes.armed(id));
+                        relay.map(|relay| relay.attack.target_domain)
+                    }),
                     may_attack: modes.can_attack(id),
                     worker: unit.worker.is_some(),
                     carrying: modes.carries(id),
@@ -403,6 +407,7 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::Move, Ground(point)) => Some(OrderKind::Move(Target::Point(point))),
         (PanelCommand::Reverse, Ground(point)) => Some(OrderKind::Reverse(point)),
         (PanelCommand::Thrust, Ground(point)) => Some(OrderKind::Thrust(point)),
+        (PanelCommand::Relay, FriendlyObject(prism)) => Some(OrderKind::Relay { prism }),
         (PanelCommand::Move, EnemyObject(id) | FriendlyObject(id) | NeutralObject(id)) => {
             Some(OrderKind::Move(Target::Object(id)))
         }
@@ -421,6 +426,13 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::Drop, Ground(point)) => Some(OrderKind::Drop(point)),
         _ => None,
     }
+}
+
+/// A Relay's click is valid on a Prism the selected Batteries can reach, one of `reachable` (`sc_sim::Sim::relay_targets`,
+/// which the client highlights): any other target is an invalid target, as for every order that can't take its target.
+/// Any other command's target stays as it is.
+pub fn relay_reach(pending: PanelCommand, target: &MapTarget, reachable: &[ObjectId]) -> bool {
+    pending != PanelCommand::Relay || target.target.object().is_some_and(|id| reachable.contains(&id))
 }
 
 /// A Thrust's click on one of the `thrusting` units themselves is a click on the ground under the cursor, not an

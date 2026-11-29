@@ -174,8 +174,11 @@ fn every_kind_module_fits_its_def() {
             Look::CrystalPatch | Look::SupplyDeliveryStation => def.category == Category::Resource,
         };
         assert!(look_fits, "{kind:?}'s look is {:?}", client.look);
-        let armed =
-            def.unit.as_ref().is_some_and(|unit| unit.attack.is_some()) || def.structure.as_ref().is_some_and(attacks);
+        let armed = def
+            .unit
+            .as_ref()
+            .is_some_and(|unit| unit.attack.is_some() || unit.relay.is_some())
+            || def.structure.as_ref().is_some_and(attacks);
         assert_eq!(client.shot.is_some(), armed, "{kind:?}");
     }
 }

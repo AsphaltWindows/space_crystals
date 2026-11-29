@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use sc_sim::Map;
 
-use super::beams::{Beam, beams};
+use super::beams::{Beam, beams, relay_beams};
 use super::blasts::blast_shape;
 use super::buffs::{buff_marks, mark_shape};
 use super::casts::cast_shape;
@@ -112,7 +112,11 @@ pub(super) fn draw_effects(
         let t = age(&sim, alpha.0, blast.tick) / feedback.blast_ticks as f32;
         blast_shape(&mut mesh, sim.map(), blast, t, z);
     }
-    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning) {
+    let relayed = relay_beams(&sim, &sight, alpha.0, tuning);
+    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning)
+        .into_iter()
+        .chain(relayed)
+    {
         for &span in &beam.spans {
             beam_line(&mut mesh, sim.map(), &beam, span, z);
         }

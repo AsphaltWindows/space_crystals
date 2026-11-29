@@ -96,7 +96,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::defs::PatchKind;
 use sc_sim::{
-    Constructor, ObjectId, ObjectKind, PlayerId, Progress, RecruitKind, Reject, Sim, combat, stock, vehicle_deploy,
+    Constructor, ObjectId, ObjectKind, PlayerId, Progress, RecruitKind, Reject, Sim, combat, relay, stock,
+    vehicle_deploy,
 };
 
 use sc_sim::construction::site::BuildPrice;
@@ -177,6 +178,8 @@ pub struct Conditions {
     /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
+    /// Whether a unit of the ActiveGroup relays (`sc_sim::relay::locked_in`), which shows its Stop Relaying.
+    relaying: bool,
 }
 
 impl Conditions {
@@ -304,7 +307,17 @@ impl Conditions {
             purchase,
             deploy,
             on,
+            relaying: group
+                .iter()
+                .flat_map(|group| &group.instances)
+                .any(|&id| sim.object(id).is_some_and(relay::locked_in)),
         }
+    }
+
+    /// The same, with a unit of the ActiveGroup relaying: for the unit tests.
+    pub fn relaying(mut self) -> Self {
+        self.relaying = true;
+        self
     }
 
     /// These modes, no constructor and no command refused: for the unit tests.
@@ -322,6 +335,7 @@ impl Conditions {
             purchase: None,
             deploy: None,
             on: BTreeSet::new(),
+            relaying: false,
         }
     }
 
@@ -469,7 +483,11 @@ impl Conditions {
     /// (`factions/colonists/economy.md > Egress Node > Egress Node ObjectInterfaceState`, read as hidden otherwise, as
     /// the ExtractionFacility's Cancels are), anything else always.
     pub fn shows(&self, command: PanelCommand) -> bool {
-        command != PanelCommand::SelectReturningDrones || !self.returning.is_empty()
+        match command {
+            PanelCommand::SelectReturningDrones => !self.returning.is_empty(),
+            PanelCommand::StopRelaying => self.relaying,
+            _ => true,
+        }
     }
 
     /// Why the gate would refuse production or construction command or toggle `command` now, if it would.
@@ -484,8 +502,10 @@ impl Conditions {
     /// as the type it becomes ([`Modes::becomes`]: the mobile Rig, which deploys, holds an Attack it carries out
     /// deployed).
     pub fn attacks(&self, selection: &Selection) -> bool {
-        (selection.members())
-            .any(|(id, kind)| combat::takes_attack_orders(self.modes.becomes(id, kind)) && self.modes.can_attack(id))
+        (selection.members()).any(|(id, kind)| {
+            (combat::takes_attack_orders(self.modes.becomes(id, kind)) || self.modes.armed(id))
+                && self.modes.can_attack(id)
+        })
     }
 
     /// Whether the game lets `command` go to its recipients in `selection` now: Attack while one of the selected units

@@ -7,7 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::orders::resolution::Chopper;
 use sc_sim::{
-    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, riot_shield, supply_run, tether, vehicle_deploy,
+    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, relay, riot_shield, supply_run, tether,
+    vehicle_deploy,
 };
 
 use crate::selection::Selection;
@@ -64,6 +65,8 @@ pub struct Modes {
     aboard: BTreeSet<ObjectId>,
     /// The Supply Towers in operation with a chopper attached, which take a Schedule Deliveries.
     attached: BTreeSet<ObjectId>,
+    /// The armed Prisms (`sc_sim::relay::armed`), which take an Attack and attack.
+    armed: BTreeSet<ObjectId>,
 }
 
 impl Modes {
@@ -76,10 +79,15 @@ impl Modes {
             .filter_map(|id| Some((id, vehicle_deploy::under_way(sim.object(id)?)?.0)))
             .collect();
         let becomes = |id: ObjectId, kind: ObjectKind| deploying.get(&id).copied().unwrap_or(kind);
+        let armed: BTreeSet<ObjectId> = (selection.ids())
+            .filter(|&id| sim.object(id).is_some_and(relay::armed))
+            .collect();
         Self {
             held: (selection.members())
                 .map(|(id, kind)| (id, becomes(id, kind)))
-                .filter(|&(_, kind)| kind.def().unit.is_some() && !combat::takes_attack_orders(kind))
+                .filter(|&(id, kind)| {
+                    kind.def().unit.is_some() && !combat::takes_attack_orders(kind) && !armed.contains(&id)
+                })
                 .map(|(id, _)| id)
                 .chain(empty.iter().copied())
                 .collect(),
@@ -130,7 +138,22 @@ impl Modes {
                 .map(|(id, _)| id)
                 .collect(),
             deploying,
+            armed,
         }
+    }
+
+    /// Whether `id` is an armed Prism, which attacks with its relaying Batteries' surges.
+    pub fn armed(&self, id: ObjectId) -> bool {
+        self.armed.contains(&id)
+    }
+
+    /// The same, with `ids` armed Prisms, taking an Attack: for the unit tests.
+    pub fn with_armed(mut self, ids: impl IntoIterator<Item = ObjectId>) -> Self {
+        for id in ids {
+            self.held.remove(&id);
+            self.armed.insert(id);
+        }
+        self
     }
 
     /// The type `id`, of type `kind`, is judged as: the type it becomes while it deploys, `kind` otherwise.
@@ -331,6 +354,7 @@ impl FromIterator<(ObjectId, ShieldMode)> for Modes {
             choppers: BTreeMap::new(),
             aboard: BTreeSet::new(),
             attached: BTreeSet::new(),
+            armed: BTreeSet::new(),
         }
     }
 }

@@ -20,7 +20,7 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 25] = [
+pub const PARTS: [Part; 26] = [
     riot_shield,
     conversion,
     shroud,
@@ -38,6 +38,7 @@ pub const PARTS: [Part; 25] = [
     builds,
     repairs,
     thrust,
+    relaying,
     hold,
     paradrop,
     supply_run,
@@ -56,6 +57,7 @@ const S: usize = 5;
 const D: usize = 6;
 const A: usize = 4;
 const F: usize = 7;
+const C: usize = 10;
 const X: usize = 9;
 const V: usize = 11;
 
@@ -236,6 +238,16 @@ fn repairs(kind: ObjectKind, grid: &mut Grid) {
 fn thrust(kind: ObjectKind, grid: &mut Grid) {
     if unit(kind).is_some_and(|unit| unit.thrust.is_some()) {
         grid[R] = Some(PanelCommand::Thrust);
+    }
+}
+
+/// `sc_sim::defs::UnitDef::relaying`, the deployed Laser Battery's: Relay in C and Stop Relaying in V, which shows only
+/// while it relays (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > While relaying`).
+/// **Placeholder (not in the design: the design gives these commands no keys)**: the free slots beside Amplify's F.
+fn relaying(kind: ObjectKind, grid: &mut Grid) {
+    if unit(kind).is_some_and(|unit| unit.relaying.is_some()) {
+        grid[C] = Some(PanelCommand::Relay);
+        grid[V] = Some(PanelCommand::StopRelaying);
     }
 }
 

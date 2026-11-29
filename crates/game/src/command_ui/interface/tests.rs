@@ -17,6 +17,7 @@ mod place_buttons;
 mod prayer_mobile;
 mod prism;
 mod recruit;
+mod relay;
 mod rocketman;
 mod shadebringer;
 mod shrine;

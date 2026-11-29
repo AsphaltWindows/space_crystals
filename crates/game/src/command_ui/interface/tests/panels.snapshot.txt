@@ -921,7 +921,8 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   F Amplify [Ampl.] "Amplify" Common -> UseAbility(Amplify, Amplify)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, VehicleDeploy(LaserBattery), Amplify]
+  C Relay [Relay] "Relay" Common -> AwaitTarget(Relay)
+  offers [Move, Reverse, Relay, StopRelaying, HoldPosition, Attack, Patrol, AttackGround, Stop, VehicleDeploy(LaserBattery), Amplify]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SubterraneanTransport

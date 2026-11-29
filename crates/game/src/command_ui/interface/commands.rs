@@ -41,6 +41,13 @@ pub enum PanelCommand {
     /// (`sc_sim::OrderKind::Thrust`, `sc_sim::thrust`). Greyed while every charge left is spent or claimed by a
     /// thrust given (`sc_sim::Reject::NoCharges`, `sc_sim::Reject::ChargesClaimed`).
     Thrust,
+    /// A deployed Laser Battery's Relay (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`):
+    /// awaits the target Prism, one the Batteries can reach (`sc_sim::Sim::relay_targets`), and gives
+    /// `OrderKind::Relay`.
+    Relay,
+    /// Stop Relaying, shown while a Battery of the ActiveGroup relays (`sc_sim::relay::locked_in`): a Stop, which ends
+    /// the relay.
+    StopRelaying,
     HoldPosition,
     Attack,
     Patrol,

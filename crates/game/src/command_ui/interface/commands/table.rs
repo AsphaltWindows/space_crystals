@@ -121,6 +121,8 @@ impl PanelCommand {
             C::Reverse => Row::new("Rev.", "Reverse").target().queues(),
             C::Thrust => Row::new("Thrust", "Thrust").target().queues(),
             C::HoldPosition => Row::new("Hold", "Hold Position").queues().gives(Order(OrderKind::Hold)),
+            C::Relay => Row::new("Relay", "Relay").target(),
+            C::StopRelaying => Row::new("Halt", "Stop Relaying").gives(Order(OrderKind::Stop)),
             C::Attack => Row::new("Attack", "Attack").target().queues(),
             C::Patrol => Row::new("Patrol", "Patrol").target().queues(),
             C::AttackGround => Row::new("AtkGnd", "Attack Ground").target().queues(),

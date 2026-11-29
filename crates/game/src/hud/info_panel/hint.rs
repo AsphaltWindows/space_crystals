@@ -181,7 +181,7 @@ mod tests {
         let hotkeys: Vec<String> = CommandSlot::all().map(|slot| hotkey_label(&bindings, slot)).collect();
         let whole = [
             "Move", "Attack", "Patrol", "Stop", "Deploy", "Eject", "Repair", "Shroud", "Scan", "Mirage", "Cover",
-            "Burrow", "Thrust", "Back",
+            "Burrow", "Thrust", "Relay", "Back",
         ];
         let mut types: Vec<GroupType> = ObjectKind::ALL.iter().map(|&kind| GroupType::finished(kind)).collect();
         let warped_in = transform::warp_in_recipes(ObjectKind::Beacon).iter().map(|r| r.kind);
@@ -228,7 +228,9 @@ mod tests {
             // All of them; but the A of a type that can't attack, alone, shows no Attack: A is not shown only when no
             // selected unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
             let hidden = (!sc_sim::combat::takes_attack_orders(ty.kind)).then_some(PanelCommand::Attack);
-            for command in commands(ty).into_iter().filter(|&c| Some(c) != hidden) {
+            // Nor a Stop Relaying, which shows only while a Battery relays (`Conditions::shows`).
+            for command in (commands(ty).into_iter()).filter(|&c| Some(c) != hidden && c != PanelCommand::StopRelaying)
+            {
                 assert!(seen.contains(&command), "{ty:?}'s {command:?} is shown");
             }
         }

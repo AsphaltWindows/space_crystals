@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use sc_sim::{AttackPhase, ObjectId, ObjectKind, Sim, Tick, surge};
+use sc_sim::{AttackPhase, ObjectId, ObjectKind, Sim, Tick, relay, surge};
 
 use super::visible_spans;
 use crate::fog::Sight;
@@ -64,13 +64,31 @@ fn cycle(kind: ObjectKind) -> Tick {
 /// surges (`held`), as `sight` shows them.
 pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Beam> {
     let mut beams = Vec::new();
-    for o in sim.objects().filter(|o| surge::of_kind(o.kind).is_some()) {
+    let line = |o: &sc_sim::Object, target: &sc_sim::Object| {
+        let from = o.prev_pos.lerp(o.pos, alpha);
+        let to = target.prev_pos.lerp(target.pos, alpha);
+        let spans = visible_spans(sight, from, to);
+        let lift = (
+            flight_lift(o.kind, &tuning.look),
+            flight_lift(target.kind, &tuning.look),
+        );
+        (!spans.is_empty()).then_some(Beam { from, to, lift, spans })
+    };
+    for o in sim
+        .objects()
+        .filter(|o| surge::of_kind(o.kind).is_some() || relay::armed(o))
+    {
         let Some(state) = o.attack.as_ref() else {
             continue;
         };
         let Some(locked) = state.locked() else {
             continue;
         };
+        // An armed Prism's beam stays on its target while its turret locks it: its surges are its Batteries'.
+        if relay::armed(o) {
+            beams.extend(sim.object(locked).and_then(|target| line(o, target)));
+            continue;
+        }
         let since = held.since(sim, o.id, locked);
         let beam_on = match state.phase {
             Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown | AttackPhase::Reloading) => true,
@@ -82,15 +100,35 @@ pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &Cl
         let Some(target) = beam_on.then_some(locked).and_then(|id| sim.object(id)) else {
             continue;
         };
-        let from = o.prev_pos.lerp(o.pos, alpha);
-        let to = target.prev_pos.lerp(target.pos, alpha);
-        let spans = visible_spans(sight, from, to);
-        if !spans.is_empty() {
-            let lift = (
-                flight_lift(o.kind, &tuning.look),
-                flight_lift(target.kind, &tuning.look),
-            );
-            beams.push(Beam { from, to, lift, spans });
+        beams.extend(line(o, target));
+    }
+    beams
+}
+
+/// The beams of the relays, one per link (module docs of `sc_sim::relay`): from each relaying Battery to the Prism it
+/// locked onto, and on from each Prism of its chain to the next, to the armed one at its end, as `sight` shows them.
+/// Between surges these are the thin harmless line `factions/syndicate/units/laser_battery.md > Relay (ability,
+/// deployed only) > Firing` has stay visible; the armed Prism's own beam to its target is [`beams`]'.
+pub fn relay_beams(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Beam> {
+    let mut beams = Vec::new();
+    let at = |o: &sc_sim::Object| (o.prev_pos.lerp(o.pos, alpha), flight_lift(o.kind, &tuning.look));
+    for o in sim.objects() {
+        let Some(sc_sim::relay::Relay::Lock(chain)) = &o.relay else {
+            continue;
+        };
+        let path = std::iter::once(o).chain(chain.iter().filter_map(|&id| sim.object(id)));
+        let points: Vec<_> = path.map(at).collect();
+        for pair in points.windows(2) {
+            let ((from, from_lift), (to, to_lift)) = (pair[0], pair[1]);
+            let spans = visible_spans(sight, from, to);
+            if !spans.is_empty() {
+                beams.push(Beam {
+                    from,
+                    to,
+                    lift: (from_lift, to_lift),
+                    spans,
+                });
+            }
         }
     }
     beams

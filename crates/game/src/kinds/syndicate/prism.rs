@@ -4,6 +4,7 @@
 //! `crate::command_ui::interface::templates::grid`. Its unfold is drawn as a growing body
 //! (`crate::object_render`).
 
+use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
 use crate::object_render::{Look, UnitShape};
@@ -14,6 +15,6 @@ pub const KIND: ClientKind = ClientKind {
         shape: UnitShape::Square,
         tagged: true,
     },
-    shot: None,
+    shot: Some(ShotStyle::RedLaser),
     template: PanelTemplate::of(InterfaceTemplate::Unit),
 };

@@ -9,7 +9,7 @@ use sc_sim::{Map, Object, Sim, Tick};
 
 use super::{
     CommandIndicators, Flash, INDICATORS_Z, Indicator, IndicatorMesh, MarkerRing, OrderIssued, cast,
-    drop_off_indicators, gathering, indicator, leash, order_color, own_selected, rally, rally_indicators,
+    drop_off_indicators, gathering, indicator, leash, order_color, own_selected, rally, rally_indicators, relay,
     schedule_indicators, selection_indicators, targets, waypoint,
 };
 use crate::ClientMode;
@@ -128,6 +128,14 @@ pub(super) fn draw_indicators(
             if let Some(ring) = leash::ring(sim, held, alpha.0) {
                 leash::draw(&mut mesh, sim.map(), &ring, z);
             }
+        }
+        for ring in relay::highlights(
+            sim,
+            sight.player(),
+            states.selection(sight.player()),
+            states.of(sight.player()).interface,
+        ) {
+            relay::draw(&mut mesh, sim, &ring, alpha.0, z);
         }
         let queued = actions.held(InputAction::Queue);
         if queued {

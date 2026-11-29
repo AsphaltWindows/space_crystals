@@ -218,12 +218,12 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
-    // A relay to a Prism (`sc_sim::relay`): no indicator until the client draws the relay, and Move (Placeholder (not
-    // in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no
-    // row for it)).
+    // A relay to a Prism (`sc_sim::relay`): marked on the Prism as an Enter's is, and Move (**Placeholder (not in the
+    // design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for
+    // it)**).
     Row {
         kind: "Relay",
-        indicator: None,
+        indicator: look(MOVE_COLOR, Mark::Around),
         pointer: PointerDisplay::Move,
     },
     // No row for a Land either: the Enter's placeholder.

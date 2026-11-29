@@ -31,7 +31,7 @@ use sc_sim::{ObjectId, OrderKind, ProductionCommand, Reject, Target};
 
 use super::interface::{InterfaceState, Modes, PanelCommand, WhyUnavailable, commandable, recipients};
 use super::resolution::{
-    MapTarget, Resolved, capabilities, object_right_click, target_orders, target_resolution, thrust_aim,
+    MapTarget, Resolved, capabilities, object_right_click, relay_reach, target_orders, target_resolution, thrust_aim,
 };
 use super::{CommandRefused, InvalidTarget};
 use crate::hud::minimap::MinimapPointer;
@@ -218,6 +218,12 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
     let state = control.state();
     let recipients = recipients(&state.selection, click.pending);
     let target = thrust_aim(click.pending, click.target, &recipients);
+    if click.pending == PanelCommand::Relay {
+        let reachable = control.sim().relay_targets(control.player(), &recipients);
+        if !relay_reach(click.pending, &target, &reachable) {
+            return false;
+        }
+    }
     match target_resolution(click.pending, &target) {
         None => false,
         Some(Resolved::Order(kind)) => {

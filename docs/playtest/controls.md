@@ -503,6 +503,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
 | F | Ampl. | Amplify |  |
 | X | Stop | Stop | Shift queues |
+| C | Relay | Relay | click a target |
 
 #### Subterranean Transport (STR)
 
