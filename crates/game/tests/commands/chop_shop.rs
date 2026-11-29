@@ -128,6 +128,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
             (slot(0, 0), c(TrainFrom(SEEKER, Plain)), Common, None),
             (slot(0, 1), c(TrainFrom(HAND, Plain)), Common, None),
             no_temple,
+            (slot(0, 3), c(TrainFrom(ObjectKind::Bastion, Plain)), Disabled, None),
             (slot(1, 0), c(Release(Plain)), Common, None),
             (CommandSlot::BACK, PanelButton::Back, Back, None),
         ]
@@ -151,6 +152,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
             (slot(0, 0), c(TrainFrom(SEEKER, Plain)), Disabled, None),
             (slot(0, 1), c(TrainFrom(HAND, Plain)), Disabled, None),
             no_temple,
+            (slot(0, 3), c(TrainFrom(ObjectKind::Bastion, Plain)), Disabled, None),
             (slot(1, 0), c(Release(Plain)), Common, None),
             (CommandSlot::BACK, PanelButton::Back, Back, None),
         ],
@@ -229,6 +231,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
             (slot(0, 0), c(TrainFrom(SEEKER, Plain)), seeker, None),
             (slot(0, 1), c(TrainFrom(HAND, Plain)), hand, None),
             (slot(0, 2), c(TrainFrom(PRAYER_MOBILE, Plain)), Disabled, None),
+            (slot(0, 3), c(TrainFrom(ObjectKind::Bastion, Plain)), Disabled, None),
             (slot(1, 0), c(Release(Plain)), release, None),
             (CommandSlot::BACK, PanelButton::Back, Back, None),
         ]
@@ -331,6 +334,7 @@ fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
             (slot(0, 0), c(TrainFrom(SEEKER, Plain)), Common, None),
             (slot(0, 1), c(TrainFrom(HAND, Plain)), Common, None),
             (slot(0, 2), c(TrainFrom(PRAYER_MOBILE, Plain)), e, None),
+            (slot(0, 3), c(TrainFrom(ObjectKind::Bastion, Plain)), Disabled, None),
             (slot(1, 0), c(Release(Plain)), Common, None),
             (CommandSlot::BACK, PanelButton::Back, Back, None),
         ]

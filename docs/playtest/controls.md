@@ -766,8 +766,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
-| S | Patrol | Patrol | click a target; Shift queues |
-| F | Unload | Unload All | Shift queues |
+| F | Eject | Eject All |  |
 | X | Stop | Stop | Shift queues |
 
 ### Buildings
@@ -817,6 +816,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | Q → Q | SKR | Build Seeker |  |
 | Q → W | HOH | Build Hand of Heaven |  |
 | Q → E | PM | Build Prayer-mobile | Requires a Temple |
+| Q → R | BA | Build Bastion | Requires a Machine Shop |
 | Q → A | Rel. | Release |  |
 | W | Const. | Constitution Recruits | opens a menu, the same as Q's |
 | E | Metab. | Metabolism Recruits | opens a menu, the same as Q's |

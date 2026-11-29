@@ -6,7 +6,7 @@
 //! three for a Hand of Heaven (the gate's `Reject::NoRecruit`), while the bank can't pay, and the Prayer-mobile's while
 //! its owner has no Temple (`Reject::Requires`). Its right-click sets the rally point, as every pool building's.
 
-use sc_sim::ObjectKind::{self, HandOfHeaven, PrayerMobile, Seeker};
+use sc_sim::ObjectKind::{self, Bastion, HandOfHeaven, PrayerMobile, Seeker};
 use sc_sim::RecruitKind::{self, Both, Constitution, Metabolism, Plain};
 
 use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
@@ -14,7 +14,7 @@ use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 /// The Chop Shop's panel template: the pool buildings', with `Build Seeker` for its KindMenus' Q, `Build Hand of
 /// Heaven` for their W and `Build Prayer-mobile` for their E, of every kind.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
-    trains: &[(2, PrayerMobile)],
+    trains: &[(2, PrayerMobile), (3, Bastion)],
     names: &[
         build(Seeker, Plain),
         build(Seeker, Constitution),
@@ -28,6 +28,10 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
         build(PrayerMobile, Constitution),
         build(PrayerMobile, Metabolism),
         build(PrayerMobile, Both),
+        build(Bastion, Plain),
+        build(Bastion, Constitution),
+        build(Bastion, Metabolism),
+        build(Bastion, Both),
     ],
     ..PanelTemplate::of(InterfaceTemplate::PoolProducer)
 };
@@ -37,6 +41,7 @@ const fn build(kind: ObjectKind, from: RecruitKind) -> (PanelCommand, &'static s
     let name = match kind {
         HandOfHeaven => "Build Hand of Heaven",
         PrayerMobile => "Build Prayer-mobile",
+        Bastion => "Build Bastion",
         _ => "Build Seeker",
     };
     (PanelCommand::TrainFrom(kind, from), name)

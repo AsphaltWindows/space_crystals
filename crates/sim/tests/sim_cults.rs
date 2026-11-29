@@ -6,6 +6,8 @@ mod altar;
 mod armory;
 #[path = "augmentation/main.rs"]
 mod augmentation;
+#[path = "bastion/main.rs"]
+mod bastion;
 #[path = "cathedral/main.rs"]
 mod cathedral;
 #[path = "chop_shop/main.rs"]

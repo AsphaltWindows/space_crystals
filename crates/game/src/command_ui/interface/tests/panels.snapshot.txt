@@ -377,30 +377,34 @@ DefaultState
   A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Seeker, Plain), TrainFrom(Seeker, Constitution), TrainFrom(Seeker, Metabolism), TrainFrom(Seeker, Both), TrainFrom(HandOfHeaven, Plain), TrainFrom(HandOfHeaven, Constitution), TrainFrom(HandOfHeaven, Metabolism), TrainFrom(HandOfHeaven, Both), TrainFrom(PrayerMobile, Plain), TrainFrom(PrayerMobile, Constitution), TrainFrom(PrayerMobile, Metabolism), TrainFrom(PrayerMobile, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
+  offers [CancelProduction, SetRallyPoint, KindMenu(Plain), KindMenu(Constitution), KindMenu(Metabolism), KindMenu(Both), TrainFrom(Seeker, Plain), TrainFrom(Seeker, Constitution), TrainFrom(Seeker, Metabolism), TrainFrom(Seeker, Both), TrainFrom(HandOfHeaven, Plain), TrainFrom(HandOfHeaven, Constitution), TrainFrom(HandOfHeaven, Metabolism), TrainFrom(HandOfHeaven, Both), TrainFrom(PrayerMobile, Plain), TrainFrom(PrayerMobile, Constitution), TrainFrom(PrayerMobile, Metabolism), TrainFrom(PrayerMobile, Both), TrainFrom(Bastion, Plain), TrainFrom(Bastion, Constitution), TrainFrom(Bastion, Metabolism), TrainFrom(Bastion, Both), Release(Plain), Release(Constitution), Release(Metabolism), Release(Both), EjectAll]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 KindMenu(Plain)
   Q TrainFrom(Seeker, Plain) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   W TrainFrom(HandOfHeaven, Plain) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   E TrainFrom(PrayerMobile, Plain) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  R TrainFrom(Bastion, Plain) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
   A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Constitution)
   Q TrainFrom(Seeker, Constitution) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   W TrainFrom(HandOfHeaven, Constitution) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   E TrainFrom(PrayerMobile, Constitution) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  R TrainFrom(Bastion, Constitution) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
   A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Metabolism)
   Q TrainFrom(Seeker, Metabolism) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   W TrainFrom(HandOfHeaven, Metabolism) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   E TrainFrom(PrayerMobile, Metabolism) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  R TrainFrom(Bastion, Metabolism) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
   A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Both)
   Q TrainFrom(Seeker, Both) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   W TrainFrom(HandOfHeaven, Both) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   E TrainFrom(PrayerMobile, Both) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
+  R TrainFrom(Bastion, Both) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
   A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 
@@ -992,9 +996,8 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
-  F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
+  F EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, UnloadAll]
+  offers [Move, Reverse, HoldPosition, Attack, Stop, EjectAll]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 

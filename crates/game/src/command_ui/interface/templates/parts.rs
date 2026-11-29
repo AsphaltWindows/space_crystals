@@ -273,10 +273,18 @@ fn relaying(kind: ObjectKind, grid: &mut Grid) {
 fn hold(kind: ObjectKind, grid: &mut Grid) {
     let Some(unit) = unit(kind) else { return };
     if unit.carries.is_some() {
-        grid[F] = Some(match unit.supply_chopper.is_some() {
-            true => PanelCommand::UnloadAllAt,
-            false => PanelCommand::UnloadAll,
-        });
+        grid[F] = Some(
+            match (
+                unit.supply_chopper.is_some(),
+                kind.def().hold.is_some_and(|hold| hold.fire.is_some()),
+            ) {
+                (true, _) => PanelCommand::UnloadAllAt,
+                // A vehicle that holds its passengers (`sc_sim::defs::HoldDef`), the Bastion: Eject All, as the Garrison's
+                // (`factions/cults/units/bastion.md > Garrisoning > Leaving`).
+                (false, true) => PanelCommand::EjectAll,
+                (false, false) => PanelCommand::UnloadAll,
+            },
+        );
     }
     if unit.glides() {
         grid[E] = Some(PanelCommand::HoldPosition);

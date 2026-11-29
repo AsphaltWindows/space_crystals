@@ -315,7 +315,7 @@ impl Sim {
     /// facing as the carrier does, on the map, by the rule of every unit put on it (`Sim::check_unit_fits_facing`),
     /// those out before it included. Each comes out so, idle, with a `SimEvent::Unloaded`; one for whom no ring has a
     /// free spot stays aboard.
-    fn unload(&mut self, carrier: ObjectId) {
+    pub(in crate::sim) fn unload(&mut self, carrier: ObjectId) {
         let passengers: Vec<(ObjectId, ObjectKind)> = (self.passengers(carrier).into_iter())
             .map(|held| (held.object.id, held.object.kind))
             .collect();

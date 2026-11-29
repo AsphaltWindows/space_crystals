@@ -62,6 +62,16 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                 },
+                // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its 4 Recruits are its Unit
+                // Control cost, its TechPrerequisite a Machine Shop (`core/tech_and_research.md > Unit
+                // Prerequisites`).
+                Recipe {
+                    kind: ObjectKind::Bastion,
+                    cost: 250,
+                    frames: 480,
+                    requires: &[ObjectKind::MachineShop],
+                    supplies: 0,
+                },
             ],
             recruitment: None,
             augment: &[],
@@ -110,7 +120,7 @@ mod tests {
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
     /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
     /// Hand of Heaven of three for 150 in 480 and the Prayer-mobile of two for 125 in 400 once a Temple
-    /// stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
+    /// stands, and the Bastion of four for 250 in 480 once a Machine Shop stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
     /// one of them, from 10% HP.
     #[test]
     fn the_chop_shop_follows_the_design() {
@@ -151,6 +161,13 @@ mod tests {
                     frames: 400,
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
+                },
+                Recipe {
+                    kind: ObjectKind::Bastion,
+                    cost: 250,
+                    frames: 480,
+                    requires: &[ObjectKind::MachineShop],
+                    supplies: 0,
                 }
             ]
         );
@@ -159,6 +176,7 @@ mod tests {
         assert_eq!(recruits(ObjectKind::Seeker), Some(2), "2 Recruits");
         assert_eq!(recruits(ObjectKind::HandOfHeaven), Some(3), "3 Recruits");
         assert_eq!(recruits(ObjectKind::PrayerMobile), Some(2), "2 Recruits");
+        assert_eq!(recruits(ObjectKind::Bastion), Some(4), "4 Recruits");
         let holds = CHOP_SHOP.doors().expect("its pool");
         assert_eq!(
             (holds.entrance, holds.exit),

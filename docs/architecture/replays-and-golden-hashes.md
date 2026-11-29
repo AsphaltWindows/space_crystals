@@ -40,17 +40,17 @@ unchecked.
   playback keys), `--windowed` and `--headless` work with it; a windowless playback ends at the replay's end unless
   told otherwise. To check a replay quickly: `cargo run -- --replay <file> --headless --fast`.
 - **Golden hashes** (`crates/sim/tests/golden/`: the games in `units.rs`, `gdo.rs`, `colonists.rs`, `syndicate.rs`,
-  `cults.rs`, `garrison.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
+  `cults.rs`, `cults_bastion.rs`, `garrison.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
   `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`, `defense.rs`, `factory.rs`,
   `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`, `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`,
   `syndicate_transport.rs`, `syndicate_burrow.rs`, `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): forty-five games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `harness.rs`): forty-six games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
   Peacekeepers to player 2's crystal field, where they destroy four plates, while player 2 plates its field and builds
   Generators), the Colonists' `colonists_opening` and `colonists_vs_gdo` (below), the Syndicate's `syndicate_opening`
-  and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below),
+  and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below), `cults_bastion` (the Bastion built, boarded, driven and brought down; `tests/bastion/`),
   `cults_altar` (below), `cults_temple` (below), `cults_shroud` (below), `cults_shrine` (below), `cults_air` (below),
   `gdo_anti_air` (below), `cults_vehicles` (below), `hand_of_heaven` (below), `cults_prayer_mobile` (below),
   `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `syndicate_air`

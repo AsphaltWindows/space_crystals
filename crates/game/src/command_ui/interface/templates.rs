@@ -169,6 +169,10 @@ pub struct PanelTemplate {
     /// The exceptions of its design to its parts' commands ([`grid`]): commands in slots of its own, put in after its
     /// parts', such as the Field Engineer's Construct menu in W, which no def part brings.
     pub slots: &'static [(usize, PanelCommand)],
+    /// The slots (`CommandSlot::all` order) its design leaves empty though its base has a command there, cleared after
+    /// its parts' and its own slots: the Bastion's S (`factions/cults/units/bastion.md > Placeholder stats > Panel`
+    /// lists no Patrol).
+    pub without: &'static [usize],
     /// Its build menus' entries, where its design gives it menus of its own ([`menu_grid`]): the Recruit's Construct
     /// menus ([`cults::construct_menu`]), the Field Engineer's ([`gdo::field_engineer::menu`]).
     pub menus: Option<fn(BuildMenu) -> Grid>,
@@ -183,6 +187,7 @@ impl PanelTemplate {
         names: &[],
         without_attacks: false,
         slots: &[],
+        without: &[],
         menus: None,
     };
 
@@ -296,6 +301,9 @@ pub fn grid(kind: ObjectKind) -> Grid {
     }
     for &(slot, command) in kinds::of(kind).template.slots {
         grid[slot] = Some(command);
+    }
+    for &slot in kinds::of(kind).template.without {
+        grid[slot] = None;
     }
     grid
 }

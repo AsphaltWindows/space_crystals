@@ -59,6 +59,7 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
             (slot(0, 0), command(TrainFrom(SEEKER, Metabolism)), Common),
             (slot(0, 1), command(TrainFrom(HAND, Metabolism)), Common),
             (slot(0, 2), command(TrainFrom(PRAYER_MOBILE, Metabolism)), Common),
+            (slot(0, 3), command(TrainFrom(ObjectKind::Bastion, Metabolism)), Common),
             (slot(1, 0), command(Release(Metabolism)), Common),
             (CommandSlot::BACK, PanelButton::Back, Back),
         ]
@@ -183,4 +184,35 @@ fn the_hand_of_heaven_has_attack_ground_and_reverse() {
     );
     assert_eq!(press(&shown_hand, slot(1, 2)), SlotPress::AwaitTarget(AttackGround));
     assert_eq!(press(&shown_hand, slot(0, 1)), SlotPress::AwaitTarget(Reverse));
+}
+
+/// `factions/cults/units/bastion.md > Placeholder stats`: the Chop Shop's R builds a Bastion, named `Build Bastion`,
+/// greyed as the gate refuses it (`Reject::Requires`), saying `Requires a Machine Shop`, until its owner has one.
+#[test]
+fn r_builds_a_bastion_once_a_machine_shop_stands() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::TrainFrom;
+    use RecruitKind::Plain;
+    const BASTION: ObjectKind = ObjectKind::Bastion;
+    let chop_shop = Selection::new([(id(1), CHOP_SHOP)]);
+    let r = slot(0, 3);
+    let pool = Conditions::default().with_pool([4, 0, 0, 0]);
+    let without = pool
+        .clone()
+        .refusing(TrainFrom(BASTION, Plain), Reject::Requires(ObjectKind::MachineShop));
+    let menu = panel(&chop_shop, InterfaceState::KindMenu(Plain), &without);
+    let look = |panel: &Panel, at| panel.get(at).map(|shown| (shown.button, shown.look));
+    assert_eq!(
+        look(&menu, r),
+        Some((PanelButton::Command(TrainFrom(BASTION, Plain)), Disabled))
+    );
+    assert_eq!(menu.name(r).as_deref(), Some("Build Bastion"));
+    let why = menu.get(r).and_then(|shown| shown.why);
+    assert_eq!(why.map(unavailable_text), Some("Requires a Machine Shop"));
+    assert_eq!(press(&menu, r), SlotPress::Nothing);
+    let with = panel(&chop_shop, InterfaceState::KindMenu(Plain), &pool);
+    assert_eq!(
+        look(&with, r),
+        Some((PanelButton::Command(TrainFrom(BASTION, Plain)), Common))
+    );
 }

@@ -42,6 +42,7 @@ use crate::defs::{ExitRule, ObjectKind};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::{Held, Place};
+use crate::object::Object;
 use crate::production::{Door, ExitDoor, Production, QueueEntry, Rally};
 use crate::sim::Reject;
 use crate::units::Tick;
@@ -87,6 +88,12 @@ impl Sim {
         holds.capacity.saturating_sub(inside)
     }
 
+    /// Whether `o` is a vehicle that holds its passengers (`HoldDef`, no doors): the Garrison vehicle's Eject All
+    /// (`systems/mechanics/garrisoning.md > Garrison vehicle`) lets them out round it, as an Unload All does.
+    fn holds_aboard(o: &Object) -> bool {
+        o.def().hold.is_some() && carry::def_of(o).is_some()
+    }
+
     /// The gate for `Command::Holding`: the player's buildings among `objects` that hold units take `command`
     /// (`systems/controls/selection.md > SelectionGroup > No smart-casting`: every one of the selection), the
     /// player's other objects ignore it ([`Reject::NoHolders`] if none is left). **Eject All**: Only available if
@@ -103,14 +110,16 @@ impl Sim {
         objects: &[ObjectId],
         command: HoldCommand,
     ) -> Result<Checked, Reject> {
-        let buildings = self.own_units(player, objects, |o| holding::holds(o).is_some())?;
+        let buildings = self.own_units(player, objects, |o| {
+            holding::holds(o).is_some() || Self::holds_aboard(o)
+        })?;
         if buildings.is_empty() {
             return Err(Reject::NoHolders);
         }
         match command {
             HoldCommand::EjectAll => {
                 let stored: Vec<ObjectId> = (buildings.into_iter())
-                    .filter(|&building| !self.pool(building).is_empty())
+                    .filter(|&building| !self.pool(building).is_empty() || !self.passengers(building).is_empty())
                     .collect();
                 if stored.is_empty() {
                     return Err(Reject::NothingInside);
@@ -147,6 +156,11 @@ impl Sim {
     pub(in crate::sim) fn apply_holding(&mut self, buildings: &[ObjectId], command: HoldCommand) {
         let tick = self.tick;
         for &building in buildings {
+            // A vehicle that holds (`HoldDef`) lets its passengers out round it at once.
+            if self.objects.get(&building).is_some_and(Self::holds_aboard) {
+                self.unload(building);
+                continue;
+            }
             let leaving: Vec<ObjectId> = match command {
                 HoldCommand::EjectAll => self.pool(building).iter().map(|held| held.object.id).collect(),
                 HoldCommand::ReleaseOne(kind) => self.free_units(building, kind).into_iter().take(1).collect(),

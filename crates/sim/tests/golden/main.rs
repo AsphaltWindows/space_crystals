@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-five small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-six small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -15,7 +15,7 @@
 //! The games are defined in `units.rs` (small games of units on test maps: a duel, an AttackMove battle, a
 //! group move through a choke, a patrol and a chase into the fog), `gdo.rs` (the GDO opening on `dev_skirmish`),
 //! `colonists.rs` (the Colonists' two), `syndicate.rs` (the Syndicate's two), `cults.rs` (the Cults' two),
-//! `garrison.rs` (a Garrison's four against Agents and Grenadiers), `altar.rs` (three Militants augmented at an Altar,
+//! `cults_bastion.rs` (a Bastion built, boarded, driven and brought down), `garrison.rs` (a Garrison's four against Agents and Grenadiers), `altar.rs` (three Militants augmented at an Altar,
 //! against Agents), `temple.rs` (a Temple's research completing while Militants fight Agents), `shroud.rs` (three
 //! Disciples' clouds over Militants under fire, joining and splitting), `shrine.rs` (a manned Shrine's heal over
 //! Militants mid-fight and its boost of a Disciple's energy), `air.rs` (an Airstrip's three Sparrows taking off and
@@ -63,6 +63,7 @@ mod anti_air;
 mod artillery;
 mod colonists;
 mod cults;
+mod cults_bastion;
 mod cults_pilgrim;
 mod defense;
 mod dragonflies;
@@ -272,6 +273,11 @@ fn golden_cults_opening() {
 #[test]
 fn golden_cults_vs_syndicate() {
     golden("cults_vs_syndicate", cults::versus_syndicate);
+}
+
+#[test]
+fn golden_cults_bastion() {
+    golden("cults_bastion", cults_bastion::cults_bastion);
 }
 
 #[test]
