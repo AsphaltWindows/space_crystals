@@ -29,4 +29,4 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **R3c** (`a0ee1a7a`): `Object` 35 (`fall`), `OrderKind` 43 (`Drop`), `Behaviour` 32 (`Drop`), as reserved for CP.
 - **AQe** (`4c1ba284`): `Object` 37 (`attacked_by`). **A6** (`69879aae`): none.
 - **Since OR1 and CR, a new tag goes above the highest in its namespace** (the order registry's rule, `orders/registry.rs`, and the capability registry's test, `sim/capabilities.rs`). The numbers reserved below the highest in the tables above are void: each slice takes the next numbers at its launch, and its brief names them.
-- **Reserved now:** GMa `Object` 38 (the mine's state), `OrderKind` 45 (`LayMine`) and, if it needs one, `Behaviour` 33.
+- **Reserved now:** GMa `Object` 38 (the mine's state), `OrderKind` 45 (`LayMine`) and, if it needs one, `Behaviour` 33. R5, only if it needs them: `Object` 39, `OrderKind` 46, `Behaviour` 34.
