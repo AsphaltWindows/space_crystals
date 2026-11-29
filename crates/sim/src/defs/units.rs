@@ -407,6 +407,11 @@ pub struct VehicleDeploy {
     pub into: ObjectKind,
     /// How long the deploy takes, frames.
     pub frames: u32,
+    /// Whether it is the targeted form (`systems/mechanics/modes.md > Archetype: Deploy (an order)`, its parameters):
+    /// the order names a site (`OrderKind::VehicleDeployAt`), which the unit drives to and checks on arrival as a
+    /// worker-built structure's, and `into` is a structure placed there at completion, the damage taken carried over.
+    /// `false` for a deploy in place (`OrderKind::VehicleDeploy`).
+    pub targeted: bool,
 }
 
 /// How an augmentable unit type takes its Augmentations' increments (`UnitDef::augmentable`,

@@ -8,13 +8,19 @@
 //! - **It stands, and attacks nothing**, for every tick of its deploy: nothing gives it a goal, and it can't attack now
 //!   (`super::world::Unit::may_attack`), so its turret drops what it locked and picks nothing (`super::turret`), and
 //!   phase 5e starts no attack sequence for it. It never yields.
+//! - **The targeted form** (`OrderKind::VehicleDeployAt`): first the walk to its site, a worker build's
+//!   (`super::build`), whose end the arrivals' step right after phase 5a takes (`Sim::step_deployments`): the deploy
+//!   starts there, its state then a deploy's, or the order fails. From there on it runs as the deploy in place.
 
 use super::state::Behaviour;
-use super::steps::{Run, Steps};
+use super::steps::{OrderGate, Run, Steps};
 use super::world::Unit;
 use super::world::World;
 use super::{Order, kinds};
 use crate::defs::ObjectKind;
+use crate::ids::ObjectId;
+use crate::sim::Reject;
+use crate::units::TilePos;
 
 /// A deploy begins (module docs): none of its type's frames done yet (`crate::vehicle_deploy::begin`). The unit can't
 /// attack from its first tick on.
@@ -43,5 +49,46 @@ impl Steps for kinds::VehicleDeploy {
             return true;
         };
         run(cx.unit)
+    }
+}
+
+/// `systems/mechanics/modes.md > Archetype: Deploy (an order)`, the targeted form: one unit whose type deploys into
+/// the structure at a site takes it, if the site is allowed as far as its owner knows (`Sim::check_deploy_at`). It
+/// walks to the site's centre (`super::build`); once the arrivals' step has started its deploy, it stands as the
+/// deploy in place does.
+impl Steps for kinds::VehicleDeployAt {
+    fn check(
+        &self,
+        gate: &OrderGate,
+        units: Vec<ObjectId>,
+        (into, origin): (ObjectKind, TilePos),
+    ) -> Result<Vec<ObjectId>, Reject> {
+        gate.sim.check_deploy_at(units, into, origin, gate.queue)
+    }
+
+    fn start(
+        &self,
+        _order: &Order,
+        (into, origin): (ObjectKind, TilePos),
+        unit: &mut Unit,
+        world: &World,
+    ) -> Behaviour {
+        unit.mover.stop();
+        let site = crate::vehicle_deploy::site(into, origin);
+        Behaviour::Deploy(super::build::begin(&site, unit, world.tick))
+    }
+
+    fn run(
+        &self,
+        _order: &mut Order,
+        (into, origin): (ObjectKind, TilePos),
+        state: &mut Behaviour,
+        cx: &mut Run,
+    ) -> bool {
+        match state {
+            Behaviour::Deploy(walk) => super::build::run(&crate::vehicle_deploy::site(into, origin), walk, cx.unit),
+            Behaviour::VehicleDeploy(_) => run(cx.unit),
+            _ => true,
+        }
     }
 }

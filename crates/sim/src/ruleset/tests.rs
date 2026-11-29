@@ -220,6 +220,10 @@ fn a_vehicle_deploy_is_structure_and_its_frames_live() {
         changed(&|r| rig(r).vehicle_deploy.as_mut().unwrap().into = ObjectKind::Peacekeeper),
         change("into")
     );
+    assert_eq!(
+        changed(&|r| rig(r).vehicle_deploy.as_mut().unwrap().targeted = true),
+        change("targeted")
+    );
 }
 
 /// An attack's surges are structure (`crate::surge`: whether a unit has Amplify follows them), and their numbers apply

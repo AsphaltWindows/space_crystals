@@ -55,6 +55,7 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::ArtilleryRigDeployed,
         frames: 48,
+        targeted: false,
     }),
     ..UnitDef::NONE
 };
@@ -103,6 +104,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::ArtilleryRig,
             frames: 48,
+            targeted: false,
         }),
         ..ARTILLERY_RIG_UNIT
     }),
@@ -182,7 +184,13 @@ mod tests {
             supplies: 5,
         };
         assert_eq!(RECIPE, recipe);
-        let deploy = |into| Some(VehicleDeploy { into, frames: 48 });
+        let deploy = |into| {
+            Some(VehicleDeploy {
+                into,
+                frames: 48,
+                targeted: false,
+            })
+        };
         assert_eq!(mobile.vehicle_deploy, deploy(ObjectKind::ArtilleryRigDeployed));
         assert_eq!(deployed.vehicle_deploy, deploy(ObjectKind::ArtilleryRig));
     }

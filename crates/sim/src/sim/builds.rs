@@ -339,8 +339,8 @@ impl Sim {
 
     /// The arrivals' step, right after phase 5a and before 5b (`orders::build`; `docs/architecture/tick-pipeline.md > Tick pipeline`):
     /// each worker from before this tick (`first_new`) whose walk to its site is over (its behaviour's `arrived`, set
-    /// by phase 5a), in id order: a Drone deploys there or fails its order (`Sim::arrive`), and so does a
-    /// worker's Build (`Sim::arrive_to_build`). Then each group's Build with such a worker, once, in the order
+    /// by phase 5a), in id order: a Drone deploys there or fails its order (`Sim::arrive`), a unit's targeted vehicle
+    /// deploy starts there or fails (`Sim::arrive_to_deploy`), and so does a worker's Build (`Sim::arrive_to_build`). Then each group's Build with such a worker, once, in the order
     /// of its first such holder: its site starts, it fails, or it waits for its others ([`Sim::arrive_together`]).
     pub(super) fn step_deployments(&mut self, first_new: ObjectId) {
         let arrived: Vec<(ObjectId, OrderKind)> = self
@@ -349,7 +349,7 @@ impl Sim {
             .filter_map(|(&id, o)| {
                 let active = o.orders.as_ref()?.current.as_ref()?;
                 match (active.order.kind, &active.state) {
-                    (OrderKind::Deploy { .. }, Behaviour::Deploy(walk))
+                    (OrderKind::Deploy { .. } | OrderKind::VehicleDeployAt { .. }, Behaviour::Deploy(walk))
                     | (OrderKind::Build { .. }, Behaviour::Build(walk))
                         if walk.arrived =>
                     {
@@ -366,6 +366,7 @@ impl Sim {
                 (_, Some(ticket)) if !tickets.contains(&ticket) => tickets.push(ticket),
                 (_, Some(_)) => {}
                 (OrderKind::Deploy { origin }, None) => self.arrive(worker, origin),
+                (OrderKind::VehicleDeployAt { into, origin }, None) => self.arrive_to_deploy(worker, into, origin),
                 (
                     OrderKind::Build {
                         kind,

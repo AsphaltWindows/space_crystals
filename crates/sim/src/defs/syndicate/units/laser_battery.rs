@@ -42,6 +42,7 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::LaserBattery,
             frames: 48,
+            targeted: false,
         }),
         // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`); `> Placeholder
         // stats`: the Battery-to-Prism range.
@@ -133,6 +134,7 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::LaserBatteryDeployed,
         frames: 48,
+        targeted: false,
     }),
     ..UnitDef::NONE
 };

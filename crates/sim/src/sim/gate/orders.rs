@@ -391,7 +391,11 @@ impl Sim {
                     return false;
                 };
                 let why = if vehicle_deploy::is_deploying(o) {
-                    matches!(kind, OrderKind::VehicleDeploy { .. }).then_some(Reject::Deploying)
+                    matches!(
+                        kind,
+                        OrderKind::VehicleDeploy { .. } | OrderKind::VehicleDeployAt { .. }
+                    )
+                    .then_some(Reject::Deploying)
                 } else if queue {
                     vehicle_deploy::can_take_queued(o, kind, domain, research).err()
                 } else {

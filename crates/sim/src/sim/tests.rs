@@ -316,4 +316,5 @@ fn loading_rejects_broken_object_tables() {
     assert_eq!(serde_json::from_value::<Sim>(json).unwrap(), sim);
 }
 
+mod deploy_at;
 mod held;

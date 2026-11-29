@@ -330,6 +330,7 @@ fn every_kind_starts_by_its_own_steps() {
             OrderKind::Load(_) => matches!(state, Behaviour::Load { .. }),
             OrderKind::Thrust(_) => matches!(state, Behaviour::Thrust { .. }),
             OrderKind::LayMine(_) => matches!(state, Behaviour::LayMine { .. }),
+            OrderKind::VehicleDeployAt { .. } => matches!(state, Behaviour::Deploy(_)),
             _ => matches!(state, Behaviour::Plain),
         };
         assert!(own, "{kind:?} starts {state:?}");
@@ -401,6 +402,7 @@ fn every_kind_checks_by_its_own_steps() {
         "AttachToTower Err(LacksAbility)",
         "Thrust Err(LacksAbility)",
         "LayMine Err(LacksAbility)",
+        "VehicleDeployAt Err(NoWorkers)",
         "Relay Err(LacksAbility)",
         "Land Err(UnknownObject(ObjectId(15)))",
     ];

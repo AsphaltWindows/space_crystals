@@ -43,18 +43,27 @@
 //! - **Timing** (as `docs/architecture/economy.md > Economy > Recipe timing` counts frames): a deploy of N frames given
 //!   in tick `t` to a unit with nothing before it starts in phase 5a of `t`; the unit deploys in ticks `t` to
 //!   `t + N - 1` as its old type, and is its new type from tick `t + N` on, whose step completes the deploy.
-//! - **A site**: not built. Its place is the order's start, where a deploy that needs a site would walk to it first
-//!   and check it on arrival, and its completion, where the type it becomes would be a structure placed on that site
-//!   (`Sim::step_vehicle_deploys`).
+//! - **The targeted form** (`VehicleDeploy::targeted`; `systems/mechanics/modes.md > Archetype: Deploy (an order)`,
+//!   its parameters): its order, `OrderKind::VehicleDeployAt`, names the site of the structure the unit becomes, by
+//!   its footprint's top-left tile ([`site`]). Its gate, its walk, its check on arrival and its pending site are a
+//!   worker build's (`core/entities.md > Placement Validation > Worker-Built Structures` and
+//!   `core/entities.md > Lingering build ghosts`;
+//!   `sim/vehicle_deploy.rs`, `orders::build`, `Sim::pending_builds`). On arrival the deploy starts where the unit
+//!   stands, and runs as the deploy in place, held orders and all. From then on its site blocks the ground units
+//!   ([`site_under_way`], `paths::blocking`): Placeholder (Q0211). At completion the unit becomes the structure on
+//!   its site, its damage taken carried over (`factions/gdo/units/prospector.md`), and its orders are all dropped, a
+//!   structure carrying out none.
 
 use crate::augmentation::Research;
 use crate::combat;
 use crate::defs::{Domain, ObjectKind, VehicleDeploy};
 use crate::economy::RATIO_ONE;
 use crate::object::Object;
+use crate::object::Placement;
 use crate::orders::{Behaviour, OrderKind};
 use crate::progress::Progress;
 use crate::sim::Reject;
+use crate::units::TilePos;
 use crate::{aircraft, carry, tether};
 
 /// The deploy of a `kind` unit, its def's (`UnitDef::vehicle_deploy`): the type it becomes and the frames that takes.
@@ -68,6 +77,28 @@ pub fn deploys_into(kind: ObjectKind, into: ObjectKind) -> bool {
     def_of(kind).is_some_and(|deploy| deploy.into == into)
 }
 
+/// Whether a `kind` unit deploys into a structure of type `into` at a site: what a targeted deploy order
+/// (`OrderKind::VehicleDeployAt`) asks of the unit it goes to (`VehicleDeploy::targeted`).
+pub fn deploys_at(kind: ObjectKind, into: ObjectKind) -> bool {
+    def_of(kind).is_some_and(|deploy| deploy.targeted && deploy.into == into)
+}
+
+/// The footprint of the structure of type `into` that a targeted deploy with the top-left tile `origin` puts down,
+/// unturned: what the gate, the walk, the arrival, the blocking and the completion take.
+pub fn site(into: ObjectKind, origin: TilePos) -> Placement {
+    Placement::new(origin, into.def().footprint)
+}
+
+/// `o`'s targeted deploy under way, once it has started (module docs): the structure it becomes and its site, which
+/// blocks the ground units until the structure stands on it (`paths::blocking`). Placeholder (Q0211).
+pub fn site_under_way(o: &Object) -> Option<(ObjectKind, Placement)> {
+    let active = o.orders.as_ref()?.current.as_ref()?;
+    match (active.order.kind, &active.state) {
+        (OrderKind::VehicleDeployAt { into, origin }, Behaviour::VehicleDeploy(_)) => Some((into, site(into, origin))),
+        _ => None,
+    }
+}
+
 /// Whether `o` deploys now (module docs): its current order is a vehicle deploy that has started (`Orders::deploying`).
 pub fn is_deploying(o: &Object) -> bool {
     o.orders.as_ref().is_some_and(|orders| orders.deploying())
@@ -78,7 +109,10 @@ pub fn is_deploying(o: &Object) -> bool {
 pub fn under_way(o: &Object) -> Option<(ObjectKind, Progress)> {
     let active = o.orders.as_ref()?.current.as_ref()?;
     match (active.order.kind, &active.state) {
-        (OrderKind::VehicleDeploy { into }, Behaviour::VehicleDeploy(progress)) => Some((into, *progress)),
+        (
+            OrderKind::VehicleDeploy { into } | OrderKind::VehicleDeployAt { into, .. },
+            Behaviour::VehicleDeploy(progress),
+        ) => Some((into, *progress)),
         _ => None,
     }
 }
@@ -110,8 +144,9 @@ pub fn moves(kind: OrderKind) -> bool {
 /// ones that deploy (`Sim::check_order`), and a completed deploy of each order its unit held or queued
 /// (`Sim::step_vehicle_deploys`), so that both judge an order by the same rules: those of the unit on its own that a
 /// change of type can break, each the gate's.
-/// - **A vehicle deploy**: its type deploys into the type the order names, else [`Reject::LacksAbility`]; and it
-///   doesn't deploy now, else [`Reject::Deploying`].
+/// - **A vehicle deploy**: its type deploys into the type the order names, in place or at a site as the order's form
+///   is (`VehicleDeploy::targeted`), else [`Reject::LacksAbility`]; and it doesn't deploy now, else
+///   [`Reject::Deploying`].
 /// - **An Attack**: its type takes Attack orders (`combat::takes_attack_orders`, the mobile Rig's doesn't: it has no
 ///   attack), else [`Reject::CannotAttack`]; its weapon targets the target's domain (`systems/combat.md > ValidTarget`
 ///   3, the deployed Rig's shell has TargetDomain Ground), else [`Reject::CannotHit`]; and an aircraft has ammo
@@ -129,8 +164,9 @@ pub fn moves(kind: OrderKind) -> bool {
 /// launcher or an aircraft.
 pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: Research) -> Result<(), Reject> {
     match kind {
-        OrderKind::VehicleDeploy { into } => {
-            if !deploys_into(o.kind, into) {
+        OrderKind::VehicleDeploy { into } | OrderKind::VehicleDeployAt { into, .. } => {
+            let at = matches!(kind, OrderKind::VehicleDeployAt { .. });
+            if !(def_of(o.kind)).is_some_and(|deploy| deploy.into == into && deploy.targeted == at) {
                 return Err(Reject::LacksAbility);
             }
             if is_deploying(o) {
@@ -195,7 +231,7 @@ pub fn kind_then(o: &Object) -> ObjectKind {
     let current = orders.current.iter().map(|active| active.order.kind);
     let queued = orders.queue.iter().map(|order| order.kind);
     current.chain(queued).fold(o.kind, |kind, order| match order {
-        OrderKind::VehicleDeploy { into } if deploys_into(kind, into) => into,
+        OrderKind::VehicleDeploy { into } | OrderKind::VehicleDeployAt { into, .. } if deploys_into(kind, into) => into,
         _ => kind,
     })
 }
@@ -204,11 +240,15 @@ pub fn kind_then(o: &Object) -> ObjectKind {
 /// the order runs can't carry it out, if it can't. That unit is `o` of the type [`kind_then`] makes, with no deploy
 /// under way (those before the order done), as `Sim::change_kind` leaves it: the same object, of the new type. The
 /// gate's (`Sim::check_order`); an order it takes is checked again, against the type the deploy right before it makes,
-/// as that one completes (`Sim::step_vehicle_deploys`).
+/// as that one completes (`Sim::step_vehicle_deploys`). Behind a deploy into a structure, which carries out no order,
+/// none is taken ([`Reject::LacksAbility`]).
 pub fn can_take_queued(o: &Object, kind: OrderKind, target: Option<Domain>, research: Research) -> Result<(), Reject> {
     let then = kind_then(o);
     if then == o.kind {
         return can_take(o, kind, target, research);
+    }
+    if then.def().unit.is_none() {
+        return Err(Reject::LacksAbility);
     }
     let mut later = o.clone();
     later.kind = then;
@@ -226,13 +266,17 @@ pub(crate) fn begin(kind: ObjectKind) -> Progress {
 }
 
 /// One frame of `o`'s deploy, if it deploys (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it becomes
-/// once this frame was the last of its deploy's, `None` while frames are left or for a unit that doesn't deploy.
-pub(crate) fn step(o: &mut Object) -> Option<ObjectKind> {
+/// once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while frames
+/// are left or for a unit that doesn't deploy.
+pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
     let active = o.orders.as_mut()?.current.as_mut()?;
-    match (active.order.kind, &mut active.state) {
-        (OrderKind::VehicleDeploy { into }, Behaviour::VehicleDeploy(progress)) => {
-            progress.step(RATIO_ONE).then_some(into)
-        }
+    let (into, at) = match active.order.kind {
+        OrderKind::VehicleDeploy { into } => (into, None),
+        OrderKind::VehicleDeployAt { into, origin } => (into, Some(site(into, origin))),
+        _ => return None,
+    };
+    match &mut active.state {
+        Behaviour::VehicleDeploy(progress) => progress.step(RATIO_ONE).then_some((into, at)),
         _ => None,
     }
 }

@@ -237,6 +237,14 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
+    // A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`): its site's centre beside its
+    // ghost, as a Build's (**Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no
+    // row for it)**).
+    Row {
+        kind: "VehicleDeployAt",
+        indicator: look(MOVE_COLOR, Mark::Site(build_site)),
+        pointer: PointerDisplay::Move,
+    },
 ];
 
 /// The row of `kind`'s order kind.

@@ -52,7 +52,19 @@ impl Occupant {
     }
 
     /// [`Occupant::of`] with a Tunnel at the tier `tier` gives of its state.
+    /// A unit deploying at its site occupies that site as the structure it becomes, as it blocks movement there
+    /// (`crate::vehicle_deploy::site_under_way`, `crate::paths::blocking`): Placeholder (Q0211).
     fn at_tier(o: &Object, tier: impl Fn(&TunnelState) -> u8) -> Self {
+        if o.placement.is_none()
+            && let Some((into, site)) = crate::vehicle_deploy::site_under_way(o)
+        {
+            return Self {
+                kind: into,
+                pos: site.center(),
+                placement: Some(site),
+                tier: None,
+            };
+        }
         let tier = match o.placement {
             Some(_) => o.tunnel.as_ref().map(tier),
             None => None,

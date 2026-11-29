@@ -1,13 +1,20 @@
 //! The vehicle deploys' step (Progress and completion in a Sim step right after
 //! `step_modes`, before 5a; the model is `crate::vehicle_deploy`'s): each deploy under way takes its frame, and one
 //! whose frames are done completes, through `Sim::change_kind`, its unit's held and queued orders checked against the
-//! new type.
+//! new type. A targeted deploy's gate and its arrival at its site, which starts it
+//! (`crate::vehicle_deploy`, the targeted form).
 
 use super::Sim;
-use crate::defs::Domain;
+use super::gate::Reject;
+use crate::defs::{Domain, ObjectKind};
+use crate::deploy::on_site;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::orders::OrderKind;
+use crate::object::Placement;
+use crate::orders::{Behaviour, OrderKind};
+use crate::placement::PlacementCheck;
+use crate::scenario::BuildingOrientation;
+use crate::units::TilePos;
 use crate::vehicle_deploy;
 
 impl Sim {
@@ -17,11 +24,117 @@ impl Sim {
     /// new type from the tick's first phase, its held order first; a deploy that 5a starts takes its first frame at the
     /// next tick's step (`vehicle_deploy`'s timing).
     pub(super) fn step_vehicle_deploys(&mut self, first_new: ObjectId) {
-        let done: Vec<(ObjectId, crate::defs::ObjectKind)> = (self.objects.range_mut(..first_new))
-            .filter_map(|(&id, o)| vehicle_deploy::step(o).map(|into| (id, into)))
+        let done: Vec<(ObjectId, (ObjectKind, Option<Placement>))> = (self.objects.range_mut(..first_new))
+            .filter_map(|(&id, o)| vehicle_deploy::step(o).map(|done| (id, done)))
             .collect();
-        for (id, into) in done {
-            self.complete_vehicle_deploy(id, into);
+        for (id, (into, site)) in done {
+            match site {
+                Some(site) => self.complete_deploy_at(id, into, site),
+                None => self.complete_vehicle_deploy(id, into),
+            }
+        }
+    }
+
+    /// The gate for `OrderKind::VehicleDeployAt` (`crate::vehicle_deploy`, the targeted form), given `units`, the
+    /// player's units that take orders: the units among them whose type deploys into `into` at a site
+    /// ([`vehicle_deploy::deploys_at`]), exactly one, as the unit becomes the structure (one placement each, as for a
+    /// Drone's Deploy, `Sim::check_deploy`): else [`Reject::NoWorkers`] or [`Reject::SeveralConstructors`]. Its site
+    /// must be allowed as far as the player knows, the sites of its pending worker builds reserved
+    /// ([`Sim::vehicle_deploy_check`]): else [`Reject::Unplaceable`] with the first problem.
+    pub(crate) fn check_deploy_at(
+        &self,
+        units: Vec<ObjectId>,
+        into: ObjectKind,
+        origin: TilePos,
+        queued: bool,
+    ) -> Result<Vec<ObjectId>, Reject> {
+        let deployers: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| vehicle_deploy::deploys_at(o.kind, into)))
+            .collect();
+        let unit = match deployers[..] {
+            [] => return Err(Reject::NoWorkers),
+            [unit] => unit,
+            _ => return Err(Reject::SeveralConstructors),
+        };
+        let check = (self.vehicle_deploy_check(unit, into, origin, queued)).ok_or(Reject::NoWorkers)?;
+        if let Some(problem) = check.first_problem() {
+            return Err(Reject::Unplaceable(problem));
+        }
+        Ok(vec![unit])
+    }
+
+    /// Unit `unit` is at the end of its walk to the site of its targeted deploy into an `into` at `origin`
+    /// (`core/entities.md > Placement Validation > Worker-Built Structures`: validated on arrival). If it overlaps the
+    /// footprint ([`on_site`]) and the site is valid on the truth (`Sim::arrival_check`, the unit itself left out),
+    /// its deploy starts where it stands: its order's state becomes a deploy's, none of its type's frames done
+    /// (`vehicle_deploy::begin`), and the site blocks from phase 5b on (`paths::blocking`). Otherwise the order fails
+    /// as a worker's Build does (`Sim::arrive_to_build`): it ends, the unit stops and idles, its queued orders going on
+    /// from the next tick, with a `SimEvent::BuildFailed` whose problems are the arrival check's, none if it stopped
+    /// short of the footprint.
+    pub(super) fn arrive_to_deploy(&mut self, unit: ObjectId, into: ObjectKind, origin: TilePos) {
+        let Some(o) = self.objects.get(&unit) else {
+            return;
+        };
+        let site = vehicle_deploy::site(into, origin);
+        let reached = vehicle_deploy::deploys_at(o.kind, into) && on_site(o.kind, o.pos, &site);
+        let orientation = BuildingOrientation::default();
+        let problems = match reached {
+            true => self.arrival_check(Some(unit), into, origin, orientation),
+            false => PlacementCheck::default(),
+        };
+        let deploys = reached && problems.is_valid();
+        let Some(o) = self.objects.get_mut(&unit) else {
+            return;
+        };
+        let kind = o.kind;
+        if let Some(mover) = &mut o.mover {
+            mover.stop();
+        }
+        let Some(orders) = &mut o.orders else {
+            return;
+        };
+        if deploys {
+            if let Some(active) = &mut orders.current {
+                active.state = Behaviour::VehicleDeploy(vehicle_deploy::begin(kind));
+            }
+            return;
+        }
+        orders.current = None;
+        self.events.push(SimEvent::BuildFailed {
+            worker: unit,
+            kind: into,
+            origin,
+            orientation,
+            problems,
+        });
+    }
+
+    /// Unit `id`'s targeted deploy is done (`crate::vehicle_deploy`, the targeted form): it becomes the structure of
+    /// type `into` on `site` (`Sim::change_kind`), the damage it had taken carried over
+    /// (`factions/gdo/units/prospector.md`: its HP the structure's MaxHP less that damage, at least 1). A structure
+    /// carries out no order: each it held or queued is dropped, in order, with a `SimEvent::OrderDropped`. Its Unit
+    /// Control goes with the unit, and it counts as a building from this tick on, by its kind.
+    fn complete_deploy_at(&mut self, id: ObjectId, into: ObjectKind, site: Placement) {
+        let Some(o) = self.objects.get_mut(&id) else {
+            return;
+        };
+        let damage = (o.def().max_hp).zip(o.hp).map_or(0.0, |(max, hp)| (max - hp).max(0.0));
+        let dropped: Vec<OrderKind> = (o.orders.as_mut())
+            .map(|orders| {
+                orders.current = None;
+                orders.queue.drain(..).map(|order| order.kind).collect()
+            })
+            .unwrap_or_default();
+        if !self.change_kind(id, into, Some(site)) {
+            return;
+        }
+        if let Some(o) = self.objects.get_mut(&id)
+            && let Some(max) = o.def().max_hp
+        {
+            o.hp = Some((max - damage).max(1.0));
+        }
+        for order in dropped {
+            self.events.push(SimEvent::OrderDropped { unit: id, order });
         }
     }
 
@@ -33,8 +146,7 @@ impl Sim {
     /// (`vehicle_deploy::can_take`), the target of an Attack as its owner knows it; each it drops with a
     /// `SimEvent::OrderDropped`. Phase 5a starts the first one it keeps, the held order if it holds one.
     ///
-    /// GP's site arm goes here: a deploy whose type it becomes is a structure would place it on
-    /// its site (a placement for `change_kind`) and drop the unit's orders, which a structure doesn't take.
+    /// A targeted deploy completes by [`Sim::complete_deploy_at`].
     fn complete_vehicle_deploy(&mut self, id: ObjectId, into: crate::defs::ObjectKind) {
         if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
             orders.current = None;
@@ -62,7 +174,10 @@ impl Sim {
         for (i, order) in orders.queue.iter().enumerate() {
             if vehicle_deploy::can_take(o, order.kind, domain(order.kind), research).is_err() {
                 dropped.push(i);
-            } else if matches!(order.kind, OrderKind::VehicleDeploy { .. }) {
+            } else if matches!(
+                order.kind,
+                OrderKind::VehicleDeploy { .. } | OrderKind::VehicleDeployAt { .. }
+            ) {
                 break;
             }
         }

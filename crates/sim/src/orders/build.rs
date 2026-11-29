@@ -46,11 +46,13 @@ pub struct PendingBuild {
     pub group: OrderGroup,
 }
 
-/// What a worker-build order puts down, and its footprint: a Deploy's Beacon ([`deploy::site`]), a Build's structure
+/// What a worker-build order puts down, and its footprint: a Deploy's Beacon ([`deploy::site`]), a targeted vehicle
+/// deploy's structure (`crate::vehicle_deploy::site`, until the structure stands), a Build's structure
 /// turned as ordered ([`footprint`]). `None` for every other order, and for a Build of a kind without a footprint.
 pub fn build_site(order: OrderKind) -> Option<(ObjectKind, Placement)> {
     match order {
         OrderKind::Deploy { origin } => Some((BEACON_DEPLOYMENT.kind, deploy::site(origin))),
+        OrderKind::VehicleDeployAt { into, origin } => Some((into, crate::vehicle_deploy::site(into, origin))),
         OrderKind::Build {
             kind,
             origin,

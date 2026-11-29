@@ -276,7 +276,10 @@ impl Invariants {
             }
             match mover.exit {
                 None => {
-                    if grid.is_some_and(|grid| !shape.clear_on(grid)) {
+                    // A unit deploying at its site stands on the footprint that site blocks
+                    // (`crate::vehicle_deploy::site_under_way`).
+                    let on_own_site = crate::vehicle_deploy::site_under_way(o).is_some();
+                    if !on_own_site && grid.is_some_and(|grid| !shape.clear_on(grid)) {
                         return fail("I2", format!("at {} overlaps a blocked tile or the map's edge", o.pos));
                     }
                 }

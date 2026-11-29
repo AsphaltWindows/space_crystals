@@ -197,7 +197,10 @@ impl Orders {
         (self.current.as_ref()).is_some_and(|active| {
             matches!(
                 (active.order.kind, &active.state),
-                (OrderKind::VehicleDeploy { .. }, Behaviour::VehicleDeploy(_))
+                (
+                    OrderKind::VehicleDeploy { .. } | OrderKind::VehicleDeployAt { .. },
+                    Behaviour::VehicleDeploy(_)
+                )
             )
         })
     }

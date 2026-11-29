@@ -384,9 +384,14 @@ fn blockers(objects: &BTreeMap<ObjectId, Object>, rules: NavRules) -> impl Itera
 /// pop-up turret while it is fully lowered (`popup::blocks`; `factions/syndicate/structures/laser_turret.md >
 /// Pop-up rules`: a lowered one never blocks). The one test of a live
 /// object's footprint: the true grids, what its owner knows to block (`knowledge::own_blockers`) and the gate's spawn
-/// and teleport checks ask it. A record's is [`remembered_blocking`].
+/// and teleport checks ask it. A record's is [`remembered_blocking`]. A unit's is the site of its targeted deploy under
+/// way, as the structure it becomes (`crate::vehicle_deploy::site_under_way`): Placeholder (Q0211).
 pub(crate) fn blocking(o: &Object, rules: NavRules) -> Option<TileRect> {
-    blocking_footprint(o.kind, o.placement.as_ref()?, rules).filter(|_| popup::blocks(o))
+    let Some(placement) = &o.placement else {
+        let (into, site) = crate::vehicle_deploy::site_under_way(o)?;
+        return blocking_footprint(into, &site, rules);
+    };
+    blocking_footprint(o.kind, placement, rules).filter(|_| popup::blocks(o))
 }
 
 /// The footprint of a record of an object of `kind`, `owner`'s when last seen, at `placement`, if it blocks surface
