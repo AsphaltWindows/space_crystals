@@ -1,0 +1,39 @@
+[
+ {
+  "tick": 2,
+  "cursor": [
+   464.1,
+   74.9
+  ],
+  "press": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 2,
+  "cursor": [
+   585.7,
+   167.9
+  ]
+ },
+ {
+  "tick": 2,
+  "cursor": [
+   585.7,
+   167.9
+  ],
+  "release": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 5,
+  "cursor": [
+   708.6,
+   265.1
+  ],
+  "tap": [
+   "MouseRight"
+  ]
+ }
+]

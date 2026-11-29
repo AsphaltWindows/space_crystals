@@ -1,0 +1,180 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "FieldEngineer",
+     "owner": 1,
+     "at": {
+      "Point": [
+       700,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Bunker",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       17,
+       4
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1000,
+       360
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1030,
+       360
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1060,
+       360
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1090,
+       360
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     28,
+     29,
+     30,
+     31
+    ],
+    "kind": {
+     "Enter": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1250,
+       330
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 100,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1250,
+       290
+      ]
+     }
+    }
+   }
+  }
+ }
+]

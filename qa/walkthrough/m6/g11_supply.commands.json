@@ -1,0 +1,151 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "SupplyTower",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       10,
+       4
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "SupplyDeliveryStation",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       19,
+       9
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Production": {
+    "objects": [
+     26
+    ],
+    "command": {
+     "Train": "SupplyChopper"
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       900,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       930,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       960,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 600,
+  "player": 1,
+  "command": {
+   "Schedule": {
+    "towers": [
+     26
+    ],
+    "station": 27
+   }
+  }
+ },
+ {
+  "tick": 800,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     28,
+     29,
+     30
+    ],
+    "kind": {
+     "Enter": 31
+    },
+    "queue": false
+   }
+  }
+ }
+]

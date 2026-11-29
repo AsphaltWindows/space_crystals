@@ -1,0 +1,141 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Factory",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       12,
+       3
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "AdvancedMechanics",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       16,
+       3
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Twister",
+     "owner": 1,
+     "at": {
+      "Point": [
+       800,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 2,
+     "at": {
+      "Point": [
+       1150,
+       640
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 75,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     28
+    ],
+    "kind": {
+     "Move": {
+      "Point": [
+       800,
+       520
+      ]
+     }
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 80,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     29
+    ],
+    "kind": {
+     "Move": {
+      "Point": [
+       880,
+       640
+      ]
+     }
+    },
+    "queue": false
+   }
+  }
+ }
+]
