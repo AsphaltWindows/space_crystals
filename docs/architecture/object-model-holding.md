@@ -334,8 +334,9 @@ Read this when you work on units off the map (the held store), sites, buildings 
   tick with the network, 0.125 ms shelled; load 3). Tests: `tests/null_chamber/`, the golden `syndicate_null_chamber`.
 - **The Vault and the Sludge** (`patches.rs`; `network/services.rs`; `defs/units/tanks.rs`;
   `factions/syndicate/units/shadebringer.md`; `factions/syndicate/structures/vault.md`). **The tanks** (`Object::tanks`,
-  a `Tanks`): a unit whose type has tanks (`UnitDef::tanks`, each a `TankDef`: what it lays, its capacity, drain and
-  refill, its patches' life and width and their slow, all def numbers) has them from the start, full (Placeholder), in
+  a `Tanks`): a unit whose type has tanks (`UnitDef::tanks`, each a `TankDef`: what it lays, its pool, a `PoolDef`
+  (`pool.rs`: its capacity, start, refill and least charge), its drain, its patches' life and width and their slow,
+  all def numbers) has them from the start, full (Placeholder), in
   fixed point (`RATIO_ONE` to a unit of charge: 100 is 6553600, a tick's drain 40960, a tick's refill 20480); the
   Shadebringer's Sludge (R) and its Cover (F, which adds its smoke's `TankDef`). **The toggles** (`Ability::Sludge { on
   }`, `Ability::Cover { on }`, `patches::switch`): the mode-switch rule (`modes.rs`: applied in the commands phase, the

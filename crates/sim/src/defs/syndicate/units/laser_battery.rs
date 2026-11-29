@@ -6,7 +6,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayingDef, SurgeDef, TargetDomain, TargetType,
     TurretAttrs, UnitBase, UnitDef, VehicleDeploy,
 };
-use crate::defs::{Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -66,10 +66,11 @@ const SURGE: SurgeDef = SurgeDef {
 /// `> Battery`, its battery charge, is its energy pool (`crate::energy`), which charges every tick, attacking or not,
 /// in both modes, through the change of kind between them and inside the Tunnel Network (`> Placeholder stats`).
 /// Placeholder (not in the design: its start, full, as a unit's Shields).
-const BATTERY: EnergyDef = EnergyDef {
+const BATTERY: PoolDef = PoolDef {
     max: 100.0,
-    start: 100.0,
-    regen: EnergyRegen::PerSecond(5.0),
+    start: PoolStart::At(100.0),
+    refill: Refill::PerSecond(5.0),
+    min: 0.0,
 };
 
 /// `factions/syndicate/units/laser_battery.md`: its laser, mobile, at the ground.
@@ -202,10 +203,11 @@ mod tests {
             "a normal surge uses 10; 4 × charge^(2/3)"
         );
         assert_eq!(attack.damage, crate::surge::damage(&surge, crate::energy::units(10.0)));
-        let battery = EnergyDef {
+        let battery = PoolDef {
             max: 100.0,
-            start: 100.0,
-            regen: EnergyRegen::PerSecond(5.0),
+            start: PoolStart::At(100.0),
+            refill: Refill::PerSecond(5.0),
+            min: 0.0,
         };
         assert_eq!(def.energy, Some(battery), "capacity 100; charge rate 5 per second");
         let ((aim, firing, cooldown, reload), _) = timings(&attack);

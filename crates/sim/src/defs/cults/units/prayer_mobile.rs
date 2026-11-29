@@ -4,7 +4,9 @@
 
 use crate::defs::cults::abilities::{AbilityArea, AbilityDef, Affects, BuffEffect};
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
-use crate::defs::{AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprint, ObjectDef, ObjectKind, SpellDef};
+use crate::defs::{
+    AreaAbility, Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, SpellDef,
+};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -53,10 +55,11 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         ..UnitDef::NONE
     }),
     // `> Energy`: MaxEnergy, its start and its regeneration.
-    energy: Some(EnergyDef {
+    energy: Some(PoolDef {
         max: 200.0,
-        start: 50.0,
-        regen: EnergyRegen::PerSecond(0.5),
+        start: PoolStart::At(50.0),
+        refill: Refill::PerSecond(0.5),
+        min: 0.0,
     }),
     ..ObjectDef::NONE
 };
@@ -144,8 +147,8 @@ mod tests {
         );
         let energy = def.energy.expect("its pool");
         assert_eq!(
-            (energy.max, energy.start, energy.regen),
-            (200.0, 50.0, EnergyRegen::PerSecond(0.5))
+            (energy.max, energy.start, energy.refill),
+            (200.0, PoolStart::At(50.0), Refill::PerSecond(0.5))
         );
         assert_eq!(
             unit.spells,

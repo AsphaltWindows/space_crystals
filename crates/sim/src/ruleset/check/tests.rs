@@ -278,21 +278,21 @@ fn a_chopper_s_landing_and_a_tower_s_spot_stay_within_their_bounds() {
 /// on no more than it holds; and sludge's slow less than the whole speed, both positive by the sign's rule.
 #[test]
 fn a_tank_stays_within_its_fixed_point_and_a_slow_below_a_standstill() {
-    use crate::defs::{PatchKind, TankDef};
-    let tank = |change: fn(&mut TankDef)| {
+    use crate::defs::{PatchKind, PoolDef};
+    let tank = |change: fn(&mut PoolDef)| {
         move |r: &mut Ruleset| {
             let unit = r.defs.get_mut(ObjectKind::Shadebringer).unit.as_mut().expect("a unit");
-            change(unit.tank.as_mut().expect("a tank"));
+            change(&mut unit.tank.as_mut().expect("a tank").pool);
         }
     };
-    assert_eq!(checked(&tank(|t| t.capacity = 65535.0)), None);
+    assert_eq!(checked(&tank(|t| t.max = 65535.0)), None);
     assert_eq!(
-        checked(&tank(|t| t.capacity = 65536.0)),
-        Some(("Shadebringer", "capacity", "must be at most 65535"))
+        checked(&tank(|t| t.max = 65536.0)),
+        Some(("Shadebringer", "max", "must be at most 65535"))
     );
     assert_eq!(
-        checked(&tank(|t| t.capacity = 0.0)),
-        Some(("Shadebringer", "capacity", "must be positive"))
+        checked(&tank(|t| t.max = 0.0)),
+        Some(("Shadebringer", "max", "must be positive"))
     );
     assert_eq!(checked(&tank(|t| t.min = 200.0)), None);
     assert_eq!(

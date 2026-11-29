@@ -19,7 +19,7 @@
 //!   (`factions/syndicate/structures/vault.md > Placeholder stats`). While a player owns a Vault in operation, the
 //!   units in their network with a tank that isn't full (`patches::Tanks`) take their turns in the chamber's order, by
 //!   the tick each came in, ties by id: the first so many, the Vaults' slots together ([`VaultDef::slots`]), each have
-//!   every tank of theirs filled a tick's refill (`TankDef::refill`, `patches::refill`), the others wait. A unit's
+//!   every tank of theirs filled a tick's refill (`PoolDef::refill`, `patches::refill`), the others wait. A unit's
 //!   tanks are its turn: it has no other state, its turn done once they are full, and over when it leaves, however
 //!   full. Nothing drains a held unit's tank (its toggles went off as it came in), so the units waiting keep their
 //!   order, the first come first served. **Placeholder (not in the design: how a turn shares a slot)**: a slot serves a

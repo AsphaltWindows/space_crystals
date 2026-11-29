@@ -1,13 +1,14 @@
 //! A unit's tank and its drain toggles (`Object::tanks`; `systems/mechanics/energy_and_effects.md > Drain toggle`,
 //! `factions/syndicate/units/shadebringer.md > Charges and recharging`).
 //!
-//! - **The tank** ([`Tank`]): one charge that every toggle of its unit's type (`TankDef::toggles`) drains. A unit whose
-//!   type has a tank (`UnitDef::tank`) has it from the start, full or empty as its def says (`TankDef::starts_full`).
-//!   In fixed point, [`RATIO_ONE`] to a unit of charge, so that it drains and fills exactly: a tank of 200 holds
-//!   13 107 200; a toggle of 10 a second drains 40 960 a tick, so one lasts 320 ticks from full and two 160; a refill
-//!   of 10 a second fills 40 960 a tick, 320 ticks from empty (`network::services`).
+//! - **The tank** ([`Tank`]): one charge that every toggle of its unit's type (`TankDef::toggles`) drains, a pool
+//!   (`crate::pool`; `TankDef::pool`). A unit whose type has a tank (`UnitDef::tank`) has it from the start, full or
+//!   empty as its def says (`PoolDef::start`). In the pools' fixed point, `pool::ONE` to a unit of charge, so that
+//!   it drains and fills exactly: a tank of 200 holds 13 107 200; a toggle of 10 a second drains 40 960 a tick, so one
+//!   lasts 320 ticks from full and two 160; a refill of 10 a second fills 40 960 a tick, 320 ticks from empty
+//!   (`network::services`; [`Pool::regenerate`]).
 //! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). Switching on is refused
-//!   while the tank holds no more than its def's least charge (`TankDef::min`; `Reject::TankEmpty`). A toggle keeps
+//!   while the tank holds no more than its def's least charge (`PoolDef::min`; `Reject::TankEmpty`). A toggle keeps
 //!   orders and isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the
 //!   unit's orders be. Each toggle on drains its own rate every tick (`crate::patches::lay`), whether its unit moves or
 //!   not, and an empty tank switches every toggle off. A unit comes out of the Tunnel Network with every toggle off
@@ -20,9 +21,9 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ObjectKind, PatchKind, TankDef, ToggleDef};
-use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
+use crate::pool::{self, Pool, Regen};
 use crate::sim::capabilities as cap;
 use crate::units::TICKS_PER_SECOND;
 
@@ -86,7 +87,7 @@ impl Toggle {
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tank {
-    /// How much of it is used, in fixed point ([`RATIO_ONE`] to a unit of charge): 0 full, its capacity's
+    /// How much of it is used, in fixed point (`economy::RATIO_ONE` to a unit of charge): 0 full, its capacity's
     /// ([`capacity`]) empty.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub used: u32,
@@ -138,23 +139,36 @@ impl Tank {
         self.used > 0
     }
 
+    /// It as a pool of its tank def `def` ([`Pool`]): what is left of its capacity.
+    pub fn pool(&self, def: &TankDef) -> Pool {
+        let max = capacity(def);
+        Pool {
+            level: max.saturating_sub(self.used),
+            max,
+        }
+    }
+
+    /// It holds what `pool`, of its def, holds.
+    fn set(&mut self, pool: Pool) {
+        self.used = pool.max - pool.level;
+    }
+
     /// How much of it is left, the share of its tank def `def`'s capacity, from 0 (empty) to 1 (full): what its gauge
     /// shows.
     pub fn fraction(&self, def: &TankDef) -> f32 {
-        let capacity = capacity(def);
-        capacity.saturating_sub(self.used) as f32 / capacity as f32
+        self.pool(def).fraction()
     }
 
     /// Whether it is empty, of a tank def `def`.
     pub fn is_empty(&self, def: &TankDef) -> bool {
-        self.used >= capacity(def)
+        self.pool(def).is_empty()
     }
 
     /// Whether a toggle of it switches on, of a tank def `def` (module docs): with more than its least charge left, and
     /// any at all.
     pub fn switches_on(&self, def: &TankDef) -> bool {
-        let left = capacity(def).saturating_sub(self.used);
-        left > 0 && left as u64 >= fixed_or_zero(def.min) as u64
+        let pool = self.pool(def);
+        !pool.is_empty() && pool.holds(pool::units(def.pool.min))
     }
 
     /// Every toggle goes off (module docs): its unit enters the Tunnel Network, or its tank is empty.
@@ -183,14 +197,13 @@ impl StateHash for Tank {
 /// type with a tank; `None` for every other.
 pub(crate) fn fresh(kind: ObjectKind) -> Option<Tank> {
     let def = kind.def().unit.as_ref()?.tank.as_ref()?;
-    let used = match def.starts_full {
-        true => 0,
-        false => capacity(def),
-    };
-    Some(Tank {
-        used,
-        ..Tank::default()
-    })
+    let max = capacity(def);
+    let mut tank = Tank::default();
+    tank.set(Pool {
+        level: pool::start(&def.pool, max),
+        max,
+    });
+    Some(tank)
 }
 
 /// The tank def of a unit of type `of`, if it has a tank.
@@ -203,20 +216,15 @@ pub fn toggle_def(of: ObjectKind, kind: PatchKind) -> Option<&'static ToggleDef>
     of.def().unit.as_ref()?.toggle(kind)
 }
 
-/// `amount` units of charge in fixed point ([`RATIO_ONE`] to the unit), to the nearest, and at least 1, so that a tank
+/// `amount` units of charge in fixed point (`pool::ONE` to the unit), to the nearest, and at least 1, so that a tank
 /// always drains and fills (`Ruleset::check` bounds a capacity to what fits: `ruleset/check.rs`).
 fn fixed(amount: f32) -> u32 {
-    fixed_or_zero(amount).max(1)
-}
-
-/// `amount` units of charge in fixed point, to the nearest: 0 for 0.
-fn fixed_or_zero(amount: f32) -> u32 {
-    (amount * RATIO_ONE as f32).round() as u32
+    pool::units(amount).max(1)
 }
 
 /// A tank's capacity, of tank def `def`, in fixed point: 200 units, 13 107 200.
 pub fn capacity(def: &TankDef) -> u32 {
-    fixed(def.capacity)
+    fixed(def.pool.max)
 }
 
 /// What the toggle `def` drains a tick while on, in fixed point: 10 per second, 40 960.
@@ -224,9 +232,18 @@ pub fn drain(def: &ToggleDef) -> u32 {
     fixed(def.drain / TICKS_PER_SECOND as f32)
 }
 
-/// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 40 960.
+/// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 40 960 ([`pool::gain`]).
 pub fn refill(def: &TankDef) -> u32 {
-    fixed(def.refill / TICKS_PER_SECOND as f32)
+    pool::gain(def.pool.refill, served())
+}
+
+/// A tick's regeneration of a tank, which a Vault serves ([`Regen`]): no units inside it, no timed effects.
+fn served() -> Regen<fn() -> u32> {
+    Regen {
+        inside: || 0,
+        serviced: true,
+        boost: 0,
+    }
 }
 
 /// `o` switches its toggle of `kind` on or `off` (module docs; `Ability::Sludge`, `Ability::Cover`): on, if its tank
@@ -246,19 +263,23 @@ pub(crate) fn switch(o: &mut Object, kind: PatchKind, on: bool) {
     }
 }
 
-/// A Vault's tick for `o` (`network::services`): its tank fills a tick's refill ([`refill`]), up to full.
+/// A Vault's tick for `o` (`network::services`): its tank fills a tick's refill ([`Pool::regenerate`]), up to full.
 pub(crate) fn refill_tanks(o: &mut Object) {
     let (Some(tank), Some(def)) = (&mut o.tanks, tank_def(o.kind)) else {
         return;
     };
-    tank.used = tank.used.min(capacity(def)).saturating_sub(refill(def));
+    let mut pool = tank.pool(def);
+    pool.regenerate(def.pool.refill, served());
+    tank.set(pool);
 }
 
 /// `tank`, of a tank def `def`, drains `drained` (the tick's drain of its toggles on), every toggle going off once it
 /// is empty (module docs).
 pub(crate) fn drain_by(tank: &mut Tank, def: &TankDef, drained: u32) {
-    tank.used = tank.used.saturating_add(drained).min(capacity(def));
-    if tank.is_empty(def) {
+    let mut pool = tank.pool(def);
+    pool.drain(drained);
+    tank.set(pool);
+    if pool.is_empty() {
         tank.switch_off();
     }
 }

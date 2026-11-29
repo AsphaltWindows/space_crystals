@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use super::*;
 
 use crate::defs::test_defs::TestDef;
+use crate::defs::{PoolDef, PoolStart, Refill};
 use crate::ids::{ObjectId, PlayerId};
 use crate::patches::{Patches, lay};
 use crate::scenario::SpawnAt;
@@ -72,7 +73,13 @@ fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
         0,
         "exactly"
     );
-    let tiny = TankDef { refill: 1e-9, ..*def };
+    let tiny = TankDef {
+        pool: PoolDef {
+            refill: Refill::Service(1e-9),
+            ..def.pool
+        },
+        ..*def
+    };
     let trickle = ToggleDef { drain: 1e-9, ..*sludge };
     assert_eq!((drain(&trickle), refill(&tiny)), (1, 1));
 }
@@ -97,9 +104,13 @@ fn the_shadebringer_is_the_one_type_with_a_tank() {
     assert!(!full.any_on() && !full.any_used());
     assert_eq!((full.fraction(def), full.is_empty(def)), (1.0, false));
     let _empty = TestDef::unit(ObjectKind::Shadebringer, |unit| {
+        let design = tank_of_design();
         unit.tank = Some(TankDef {
-            starts_full: false,
-            ..tank_of_design()
+            pool: PoolDef {
+                start: PoolStart::Empty,
+                ..design.pool
+            },
+            ..design
         });
     });
     let empty = fresh(ObjectKind::Shadebringer).expect("a tank");
@@ -208,9 +219,13 @@ fn either_toggle_switches_on_with_any_charge_left() {
         assert!(one.tanks.unwrap().get(kind).on, "{kind:?}");
     }
     // A tank whose least charge to switch on is 1 refuses less.
+    let design = tank_of_design();
     let def = TankDef {
-        min: 1.0,
-        ..tank_of_design()
+        pool: PoolDef {
+            min: 1.0,
+            ..design.pool
+        },
+        ..design
     };
     let mut tank = Tank {
         used: 13_107_200 - 65_535,

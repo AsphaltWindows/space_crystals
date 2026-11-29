@@ -67,9 +67,18 @@ ticks spent in it. Hashed and serialized like all state.
   too, in their own step (see *Tick pipeline*). A transforming object's follow its interpolated
   maximum as its HP do and regenerate up to it (`transform::follow_max`), and a cancel
   keeps their fraction, with no minimum (`transform::keep_fraction`). The vision's records keep no Shields.
+- **Pools** (`pool.rs`; `systems/mechanics/energy_and_effects.md > Energy pools`,
+  `systems/mechanics/energy_and_effects.md > Drain toggle`): the one kind of pool of the energy and of a unit's tank. Its def, `PoolDef`, in points: its maximum, its start (`PoolStart::At`,
+  `Full` or `Empty`), how it refills (`Refill::PerSecond`, `PerUnitInside`, or `Service`: a Vault's in the Tunnel
+  Network) and the least it holds for a toggle to switch on with. Its state, `pool::Pool`, is a level and a maximum in
+  one fixed point (`pool::ONE`, `RATIO_ONE` a point); each use keeps its own number in its object, hashed and saved as
+  it is (the energy its level, the tank what is used of it), and makes a `Pool` of it to fill, spend or drain. One
+  regeneration step, `Pool::regenerate`, takes what each use adds as its parameters (`pool::Regen`: the units inside,
+  the network's service, the timed effects' boost). The spells' costs and casts stay with the energy, the toggles that
+  drain a tank with the tank (`patches/tank.rs`).
 - **Energy** (`energy.rs`; `factions/cults/units/disciple.md > Energy`): an object whose kind has an energy pool
-  (`ObjectDef::energy`, an `EnergyDef` in points as the design gives them: its maximum, its start and its regeneration,
-  `EnergyRegen::PerSecond` or, for the Shrine, `PerUnitInside`: so many a second for each unit inside, everyone held
+  (`ObjectDef::energy`, a `PoolDef` in points as the design gives them: its maximum, its start and its regeneration,
+  `Refill::PerSecond` or, for the Shrine, `PerUnitInside`: so many a second for each unit inside, everyone held
   counted, those on their way out too, a Placeholder) has `Object::energy`, a whole number of `energy::ONE`s
   (`RATIO_ONE`) a point, so that the design's rates add up exactly (0.5 a second is 2048 a tick, `energy::per_tick`: 50
   to 200 in 4800 ticks, 300 s to the tick) and a spell's threshold compares exactly. It has its type's start as it comes

@@ -546,7 +546,9 @@ fn a_mirage_is_structure_and_its_numbers_live() {
 /// lay, whether a field lingers or slows and which bases, and having a Vault's service are structure.
 #[test]
 fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
-    use crate::defs::{PatchKind, SlowDef, StructureDef, TankDef, ToggleDef, UnitBase, VaultDef};
+    use crate::defs::{
+        PatchKind, PoolDef, PoolStart, Refill, SlowDef, StructureDef, TankDef, ToggleDef, UnitBase, VaultDef,
+    };
     let builtin = Ruleset::builtin();
     let changed = |change: &dyn Fn(&mut Ruleset)| {
         let mut rules = Ruleset::builtin();
@@ -570,9 +572,12 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
     let sludge = tank.toggles[0];
     let toggles = |toggles: Vec<ToggleDef>| -> &'static [ToggleDef] { Vec::leak(toggles) };
     let numbers = TankDef {
-        capacity: 50.0,
-        refill: 20.0,
-        min: 3.0,
+        pool: PoolDef {
+            max: 50.0,
+            refill: Refill::Service(20.0),
+            min: 3.0,
+            ..tank.pool
+        },
         toggles: toggles(vec![
             ToggleDef { drain: 4.0, ..sludge },
             ToggleDef {
@@ -580,7 +585,6 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
                 ..tank.toggles[1]
             },
         ]),
-        ..tank
     };
     assert_eq!(changed(&|r| shadebringer(r).tank = Some(numbers)), None, "its numbers");
     let field = *PatchKind::Sludge.def();
@@ -612,10 +616,13 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
     );
     assert_eq!(
         changed(&|r| shadebringer(r).tank = Some(TankDef {
-            starts_full: false,
+            pool: PoolDef {
+                start: PoolStart::Empty,
+                ..tank.pool
+            },
             ..tank
         })),
-        change("Shadebringer", "starts_full")
+        change("Shadebringer", "start")
     );
     let smoke = ToggleDef {
         lays: PatchKind::Smoke,

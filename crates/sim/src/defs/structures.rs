@@ -160,7 +160,7 @@ pub enum HealRate {
 
 /// A Vault's service of the Tunnel Network (`StructureDef::vault`, `network::services`):
 /// `factions/syndicate/structures/vault.md > Placeholder stats`. How fast a unit's tanks refill is each tank's
-/// (`TankDef::refill`); a Specter's re-arming joins it.
+/// (`PoolDef::refill`); a Specter's re-arming joins it.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VaultDef {
     /// How many units it serves at a time.

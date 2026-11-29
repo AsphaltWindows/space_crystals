@@ -1,7 +1,7 @@
 //! The Shadebringer — `factions/syndicate/units/shadebringer.md`: the Vehicle Assembly trains it, and its Sludge.
 
 use crate::defs::units::{FieldDef, MovementAttrs, PatchKind, SlowDef, TankDef, ToggleDef, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
@@ -47,10 +47,12 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
 
 /// Its tank (`UnitDef::tank`, `crate::patches`; `> Charges and recharging`, `> Placeholder stats`).
 pub(crate) const TANK: TankDef = TankDef {
-    capacity: 200.0,
-    starts_full: true,
-    refill: 10.0,
-    min: 0.0,
+    pool: PoolDef {
+        max: 200.0,
+        start: PoolStart::Full,
+        refill: Refill::Service(10.0),
+        min: 0.0,
+    },
     toggles: &[
         ToggleDef {
             lays: PatchKind::Sludge,
@@ -138,8 +140,8 @@ mod tests {
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
         let tank = unit.tank.expect("its tank");
         assert_eq!(
-            (tank.capacity, tank.starts_full, tank.refill, tank.min),
-            (200.0, true, 10.0, 0.0)
+            (tank.pool.max, tank.pool.start, tank.pool.refill, tank.pool.min),
+            (200.0, PoolStart::Full, Refill::Service(10.0), 0.0)
         );
         let sludge = unit.toggle(PatchKind::Sludge).expect("its Sludge's toggle");
         assert_eq!(sludge.drain, 10.0);

@@ -83,7 +83,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     (`ControlState::toggle`, `PendingCommands::kind_of`).
 11. **Shields**: `max_shields` in the def; `Object::shields` absorbs in `combat/damage.rs::resolve` and
     regenerates in `Phase::Shields`; the client draws the bar and the InfoPanel line. **Energy** likewise:
-    `energy` in the def (an `EnergyDef`); `Object::energy` regenerates in `Phase::Energy`, and E1 bounds it; the
+    `energy` in the def (a `PoolDef`, `pool.rs`); `Object::energy` regenerates in `Phase::Energy`, and E1 bounds it; the
     client draws its bar and line from `energy::of`. **Area abilities**: an `AreaAbility` with its
     `AbilityDef` (`defs/cults/abilities.rs`), listed in its caster's `StructureDef::abilities`; `Command::Cast` and
     its gate (`sim/casts.rs`), `Object::buffs` in `Phase::Buffs` (`buffs.rs`), and F1 bounds them; the client's

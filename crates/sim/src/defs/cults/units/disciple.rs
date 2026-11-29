@@ -2,7 +2,7 @@
 
 use crate::defs::units::{Augmentable, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
-    Armor, Category, EnergyDef, EnergyRegen, Footprint, MirageDef, ObjectDef, ObjectKind, ShroudDef, SpellDef,
+    Armor, Category, Footprint, MirageDef, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, ShroudDef, SpellDef,
 };
 use crate::math::PI;
 use crate::player::Faction;
@@ -58,10 +58,11 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         ],
         ..UnitDef::NONE
     }),
-    energy: Some(EnergyDef {
+    energy: Some(PoolDef {
         max: 200.0,
-        start: 50.0,
-        regen: EnergyRegen::PerSecond(0.5),
+        start: PoolStart::At(50.0),
+        refill: Refill::PerSecond(0.5),
+        min: 0.0,
     }),
     ..ObjectDef::NONE
 };
@@ -108,10 +109,11 @@ mod tests {
         );
         assert_eq!(
             def.energy,
-            Some(EnergyDef {
+            Some(PoolDef {
                 max: 200.0,
-                start: 50.0,
-                regen: EnergyRegen::PerSecond(0.5)
+                start: PoolStart::At(50.0),
+                refill: Refill::PerSecond(0.5),
+                min: 0.0,
             })
         );
         let shroud = ShroudDef {

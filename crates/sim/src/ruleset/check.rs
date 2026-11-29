@@ -38,8 +38,8 @@ use crate::units::{SU_PER_GU, seconds};
 /// The longest recipe or research, ticks: its progress, `frames × RATIO_ONE` (`crate::construction`), fits a `u32`.
 const LONGEST_RECIPE: u32 = u32::MAX / RATIO_ONE;
 
-/// The largest tank, units of charge (`TankDef::capacity`): its charge in fixed point, `capacity × RATIO_ONE`
-/// (`crate::patches`), fits a `u32`.
+/// The largest tank, units of charge (`TankDef::pool`'s `PoolDef::max`): its charge in fixed point,
+/// `capacity × RATIO_ONE` (`crate::patches`), fits a `u32`.
 const LARGEST_TANK: f32 = (u32::MAX / RATIO_ONE) as f32;
 
 /// The widest Recruitment Area, tiles a side (`RecruitmentDef::area`; the design's is 10): a bound on the tiles a
@@ -211,10 +211,10 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     }
     // A tank's charge, in fixed point (`crate::patches`).
     if let Some(tank) = def.unit.as_ref().and_then(|unit| unit.tank) {
-        if tank.capacity > LARGEST_TANK {
-            return invalid("capacity", "must be at most 65535");
+        if tank.pool.max > LARGEST_TANK {
+            return invalid("max", "must be at most 65535");
         }
-        if tank.min > tank.capacity {
+        if tank.pool.min > tank.pool.max {
             return invalid("min", "must be at most the capacity");
         }
     }

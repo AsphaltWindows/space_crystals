@@ -6,7 +6,7 @@ use glam::Vec2;
 use super::*;
 use crate::command::{Command, PlayerCommand, TickInputs};
 use crate::defs::test_defs::TestDef;
-use crate::defs::{ObjectDef, ObjectKind};
+use crate::defs::{ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::ids::PlayerId;
 use crate::orders::OrderKind;
 use crate::player::Faction;
@@ -14,6 +14,7 @@ use crate::scenario::SpawnAt;
 use crate::sim::Sim;
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
+use crate::units::TICKS_PER_SECOND;
 use crate::units::TilePos;
 
 const P1: PlayerId = PlayerId(1);
@@ -41,10 +42,25 @@ fn every_energy_pool_converts_exactly() {
         .filter_map(|&kind| Some((kind, kind.def().energy?)))
         .collect();
     assert!(pools.iter().any(|&(kind, _)| kind == ObjectKind::Disciple), "{pools:?}");
-    for (kind, EnergyDef { max, start, regen }) in pools {
+    for (
+        kind,
+        PoolDef {
+            max,
+            start,
+            refill,
+            min,
+        },
+    ) in pools
+    {
+        let PoolStart::At(start) = start else {
+            panic!("{kind:?}: an energy pool starts at a number of points, {start:?}");
+        };
+        assert_eq!(min, 0.0, "{kind:?}: an energy pool has no least to switch on with");
         assert!(max > 0.0 && (0.0..=max).contains(&start), "{kind:?}: {start} of {max}");
         assert_eq!((points(units(max)), points(units(start))), (max, start), "{kind:?}");
-        let (EnergyRegen::PerSecond(rate) | EnergyRegen::PerUnitInside(rate)) = regen;
+        let (Refill::PerSecond(rate) | Refill::PerUnitInside(rate)) = refill else {
+            panic!("{kind:?}: an energy pool refills by itself, {refill:?}");
+        };
         assert!(rate > 0.0, "{kind:?}: {rate}");
         assert_eq!(
             per_tick(rate) * TICKS_PER_SECOND,
@@ -109,17 +125,18 @@ fn a_change_of_kind_keeps_the_energy_within_the_new_pool() {
     assert_eq!((max(disciple), max(ObjectKind::Recruit)), (Some(units(200.0)), None));
 }
 
-/// An Armory a test def gives a pool that regenerates by the units inside it (`EnergyRegen::PerUnitInside`, the
+/// An Armory a test def gives a pool that regenerates by the units inside it (`Refill::PerUnitInside`, the
 /// Shrine's rate per Recruit inside, `factions/cults/structures/shrine.md > Placeholder stats`), starting at 0: nothing
 /// while its Recruits walk to it, 1024 a tick for each of them once inside, 2048 with both, and nothing again once they
 /// are out (Eject All).
 #[test]
 fn a_pool_that_regenerates_by_the_units_inside_counts_them_each_tick() {
     let _armory = TestDef::set(ObjectDef {
-        energy: Some(EnergyDef {
+        energy: Some(PoolDef {
             max: 200.0,
-            start: 0.0,
-            regen: EnergyRegen::PerUnitInside(0.25),
+            start: PoolStart::At(0.0),
+            refill: Refill::PerUnitInside(0.25),
+            min: 0.0,
         }),
         ..ObjectKind::Armory.def().clone()
     });

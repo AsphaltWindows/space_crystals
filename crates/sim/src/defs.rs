@@ -385,7 +385,7 @@ pub struct ObjectDef {
     /// for the types without one. A unit's or a structure's alike, as `max_shields`. The current energy is
     /// `Object::energy` (`crate::energy`). Optional in files.
     #[serde(default)]
-    pub energy: Option<EnergyDef>,
+    pub energy: Option<PoolDef>,
     /// What it does as a mine, a Deployed object (`systems/mechanics/spawned_objects.md > Deployed object`,
     /// `crate::combat::mines`): the GDO's mine's; `None` for every other type.
     pub mine: Option<MineDef>,
@@ -440,27 +440,45 @@ impl Armor {
     pub const NONE: Armor = Armor { point: 0.0, full: 0.0 };
 }
 
-/// An object type's energy pool (`ObjectDef::energy`), in points, as the design gives them
-/// (`factions/cults/units/disciple.md > Placeholder stats`). The sim counts it in integers (`crate::energy`), each
-/// number here converting exactly.
+/// A pool, in points, as the design gives them (`systems/mechanics/energy_and_effects.md > Energy pools`,
+/// `systems/mechanics/energy_and_effects.md > Drain toggle`): an object type's energy pool (`ObjectDef::energy`;
+/// `factions/cults/units/disciple.md > Placeholder stats`) or a unit's tank (`TankDef::pool`). The sim counts it in
+/// integers (`crate::pool`), each number here converting exactly.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct EnergyDef {
-    /// MaxEnergy: what it regenerates up to.
+pub struct PoolDef {
+    /// Its maximum: MaxEnergy, or a tank's capacity.
     pub max: f32,
     /// What an object of the type has as it comes into the game, or becomes of the type.
-    pub start: f32,
-    /// How it regenerates.
-    pub regen: EnergyRegen,
+    pub start: PoolStart,
+    /// How it refills.
+    pub refill: Refill,
+    /// The least it holds for a toggle to switch on with: 0 for any at all (a tank's; `crate::patches`). 0 for an
+    /// energy pool, whose spells each need their own (`SpellDef::needs`).
+    pub min: f32,
 }
 
-/// How an energy pool regenerates: every tick, up to its maximum (`crate::energy::step`).
+/// What a pool holds as its object comes into the game (`PoolDef::start`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub enum EnergyRegen {
+pub enum PoolStart {
+    /// So many points: an energy pool's start.
+    At(f32),
+    /// Its maximum: a tank that starts full.
+    Full,
+    /// None: a tank that starts empty.
+    Empty,
+}
+
+/// How a pool refills, every tick, up to its maximum (`crate::pool::regenerate`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Refill {
     /// So many points a second: the Disciple's (`factions/cults/units/disciple.md > Energy`).
     PerSecond(f32),
     /// So many points a second for each unit inside the structure, none with none inside: the Shrine's, per Recruit
     /// (`factions/cults/structures/shrine.md > Energy`).
     PerUnitInside(f32),
+    /// So many points a second while a service of its owner's network serves it, else none: a Vault's, in the Tunnel
+    /// Network, of a tank (`network::services`).
+    Service(f32),
 }
 
 impl ObjectDef {

@@ -1,8 +1,8 @@
 //! Energy: the pool an object's spells spend (`factions/cults/units/disciple.md > Energy`).
 //!
-//! - **The def**: `ObjectDef::energy`, an [`EnergyDef`] in points, as the design gives them: the maximum, the start and
-//!   how it regenerates ([`EnergyRegen`]), so many points a second (the Disciple's MaxEnergy 200, start 50 and 0.5 per
-//!   second, `factions/cults/units/disciple.md > Placeholder stats`) or so many a second for
+//! - **The def**: `ObjectDef::energy`, a pool's (`crate::pool`; `defs::PoolDef`) in points, as the design gives them:
+//!   the maximum, the start and how it regenerates (`defs::Refill`), so many points a second (the Disciple's MaxEnergy
+//!   200, start 50 and 0.5 per second, `factions/cults/units/disciple.md > Placeholder stats`) or so many a second for
 //!   each unit inside the structure (the Shrine's). One field for units and structures, as
 //!   `max_shields`; nothing else in the sim names a type that has one.
 //! - **The state**: `Object::energy`, a whole number of [`ONE`]s a point (`economy::RATIO_ONE`s: `ARCHITECTURE.md >
@@ -28,37 +28,19 @@
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
-use crate::defs::{EnergyDef, EnergyRegen, ObjectKind};
-use crate::economy::RATIO_ONE;
+use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
 use crate::network::{Held, Place};
 use crate::object::Object;
-use crate::units::TICKS_PER_SECOND;
+use crate::pool::{self, Pool, Regen};
 
-/// A point of energy, in `Object::energy`'s units.
-pub const ONE: u32 = RATIO_ONE;
-
-/// `points` of energy in `Object::energy`'s units, to the nearest: exact for every number of the design (a whole number
-/// of points, or a rate such as 0.5 or 0.25 a second, [`per_tick`]); none below 0.
-pub fn units(points: f32) -> u32 {
-    (points * ONE as f32).round() as u32
-}
-
-/// `units` of `Object::energy` in points: for what shows it (the client's energy bar and InfoPanel).
-pub fn points(units: u32) -> f32 {
-    units as f32 / ONE as f32
-}
-
-/// What `per_second` points a second come to in a tick, in `Object::energy`'s units (per second ×
-/// `RATIO_ONE` / 16): 0.5 a second is 2048, 0.25 is 1024.
-pub fn per_tick(per_second: f32) -> u32 {
-    units(per_second / TICKS_PER_SECOND as f32)
-}
+pub use crate::pool::{ONE, per_tick, points, units};
 
 /// What an object of `kind` has as it comes into the game, or becomes of the type: its type's start; none for a type
 /// without an energy pool.
 pub fn start(kind: ObjectKind) -> Option<u32> {
-    kind.def().energy.map(|def| units(def.start))
+    let def = kind.def().energy?;
+    Some(pool::start(&def, units(def.max)))
 }
 
 /// The most energy an object of `kind` may have, its type's MaxEnergy; none for a type without an energy pool.
@@ -75,13 +57,15 @@ pub fn of(o: &Object) -> Option<(f32, f32)> {
 /// docs): its energy kept at most the new maximum, or the new type's start if it had none; none if the new type has no
 /// energy pool.
 pub(crate) fn after_change(energy: Option<u32>, kind: ObjectKind) -> Option<u32> {
-    let EnergyDef { max, start, .. } = kind.def().energy?;
-    Some(energy.map_or(units(start), |energy| energy.min(units(max))))
+    let max = max(kind)?;
+    Some(energy.map_or_else(|| start(kind).unwrap_or(0), |energy| energy.min(max)))
 }
 
 /// What energy at `energy` comes to after a tick that adds `gain`, with a maximum of `max`: never above it.
 pub fn regenerate(energy: u32, gain: u32, max: u32) -> u32 {
-    energy.saturating_add(gain).min(max)
+    let mut pool = Pool { level: energy, max };
+    pool.fill(gain);
+    pool.level
 }
 
 /// Whether `o` has at least `points` of energy ([`enough`]): what a spell needs to start
@@ -93,19 +77,23 @@ pub fn has(o: &Object, points: f32) -> bool {
 /// Whether `energy` (`Object::energy`'s units) is at least `points`: the one check of what a spell needs to
 /// start ([`has`]; Shroud's start, `orders::shroud`).
 pub fn enough(energy: u32, points: f32) -> bool {
-    energy >= units(points)
+    Pool {
+        level: energy,
+        max: energy,
+    }
+    .holds(units(points))
 }
 
 /// Spends `cost` of `energy` (`Object::energy`'s units), if it has that much, and says whether it did: a
 /// spell's spending, all of it or nothing (Shroud's drain, a tick's, `orders::shroud`). The one way energy goes down.
 pub fn spend(energy: &mut u32, cost: u32) -> bool {
-    match energy.checked_sub(cost) {
-        Some(left) => {
-            *energy = left;
-            true
-        }
-        None => false,
-    }
+    let mut pool = Pool {
+        level: *energy,
+        max: *energy,
+    };
+    let spent = pool.spend(cost);
+    *energy = pool.level;
+    spent
 }
 
 /// How many units each building holds (`Place::Building`), whether reserved for an order, on their way out or not.
@@ -119,19 +107,26 @@ fn inside(held: &BTreeMap<ObjectId, Held>) -> BTreeMap<ObjectId, u32> {
     counts
 }
 
-/// One tick of `o`'s regeneration, if it has energy: its type's rate, by the units inside it for a pool that
-/// regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a Disciple's
-/// Energy regeneration, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder stats`).
+/// One tick of `o`'s regeneration, if it has energy ([`Pool::regenerate`]): its type's rate, by the units inside it
+/// for a pool that regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a
+/// Disciple's Energy regeneration, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder
+/// stats`).
 fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
-    let (Some(energy), Some(EnergyDef { max, regen, .. })) = (o.energy, o.def().energy) else {
+    let (Some(level), Some(def)) = (o.energy, o.def().energy) else {
         return;
     };
-    let gain = match regen {
-        EnergyRegen::PerSecond(rate) => per_tick(rate),
-        EnergyRegen::PerUnitInside(rate) => per_tick(rate).saturating_mul(inside(o.id)),
+    let mut pool = Pool {
+        level,
+        max: units(def.max),
     };
-    let gain = gain.saturating_add(crate::buffs::energy_bonus(o));
-    o.energy = Some(regenerate(energy, gain, units(max)));
+    let id = o.id;
+    let by = Regen {
+        inside: || inside(id),
+        serviced: false,
+        boost: crate::buffs::energy_bonus(o),
+    };
+    pool.regenerate(def.refill, by);
+    o.energy = Some(pool.level);
 }
 
 /// The regeneration of a tick (module docs): every object before `first_new` with energy, in id order, then every held

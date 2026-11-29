@@ -2,7 +2,7 @@
 
 use crate::defs::structures::{BuilderGoes, ExitRule, HoldsDef, SiteDef, SitePrice, StructureDef, SymmetryType};
 use crate::defs::{
-    AreaAbility, Armor, Category, EnergyDef, EnergyRegen, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed,
+    AreaAbility, Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, PoolDef, PoolStart, Refill,
 };
 use crate::player::Faction;
 use crate::sides::SideLetter;
@@ -37,10 +37,11 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         ..StructureDef::NONE
     }),
     // `> Energy` and `> Placeholder stats`.
-    energy: Some(EnergyDef {
+    energy: Some(PoolDef {
         max: 200.0,
-        start: 0.0,
-        regen: EnergyRegen::PerUnitInside(0.25),
+        start: PoolStart::At(0.0),
+        refill: Refill::PerUnitInside(0.25),
+        min: 0.0,
     }),
     hold: Some(HoldDef {
         // `> Ritual Participation`: only Recruits can participate, and they are not consumed; in at B, out of C one at
@@ -107,8 +108,8 @@ mod tests {
         assert_eq!(structure.abilities, Some(&abilities[..]));
         let energy = ObjectKind::Shrine.def().energy.expect("its pool");
         assert_eq!(
-            (energy.max, energy.start, energy.regen),
-            (200.0, 0.0, EnergyRegen::PerUnitInside(0.25))
+            (energy.max, energy.start, energy.refill),
+            (200.0, PoolStart::At(0.0), Refill::PerUnitInside(0.25))
         );
         let site = structure.site.expect("Recruits build it");
         assert_eq!(

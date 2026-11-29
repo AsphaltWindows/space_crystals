@@ -8,7 +8,7 @@
 //! - their **Prayer-mobile** casts Suppress at enemies in its arc and Inspire on its own infantry around it, the seed
 //!   choosing which comes first (it starts with 50 energy, regains 0.5 a second, and they cost 100 and 75): for
 //!   Suppress first it waits at home until it can, then drives to the meeting point;
-//! - their **Shrine**, spawned with the Recruits that charge it (`EnergyRegen::PerUnitInside`), casts Health
+//! - their **Shrine**, spawned with the Recruits that charge it (`Refill::PerUnitInside`), casts Health
 //!   regeneration on their army and Energy regeneration on their casters, in turn;
 //! - their **Disciples** channel Shroud with enemies near, the first of each player's casting Mirage once
 //!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on.

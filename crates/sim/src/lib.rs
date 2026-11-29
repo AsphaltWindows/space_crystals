@@ -45,6 +45,7 @@ pub mod patches;
 mod paths;
 pub mod placement;
 pub mod player;
+pub mod pool;
 pub mod popup;
 pub mod production;
 pub mod progress;

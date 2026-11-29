@@ -6,6 +6,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::UnitBase;
+use crate::defs::PoolDef;
 
 /// What a field on the ground is (`crate::patches`): one of the Shadebringer's two trails, in their hotkeys' order, R
 /// then F (`factions/syndicate/units/shadebringer.md > Placeholder stats`). Its place in [`PatchKind::ALL`] is its
@@ -93,14 +94,9 @@ pub struct SlowDef {
 /// share, and the toggles.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TankDef {
-    /// How much it holds, full.
-    pub capacity: f32,
-    /// Whether a new unit's is full; else empty.
-    pub starts_full: bool,
-    /// How much a Vault refills it a second in its owner's Tunnel Network (`network::services`).
-    pub refill: f32,
-    /// The least charge a toggle switches on with: 0 for any charge at all.
-    pub min: f32,
+    /// Its charge: its capacity (`PoolDef::max`), whether it starts full or empty, the Vault's refill a second in its
+    /// owner's Tunnel Network (`Refill::Service`, `network::services`) and the least charge a toggle switches on with.
+    pub pool: PoolDef,
     /// Its toggles, at most one of each kind ([`ToggleDef::lays`]), in [`PatchKind::ALL`]'s order.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub toggles: &'static [ToggleDef],
