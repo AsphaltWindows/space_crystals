@@ -224,13 +224,14 @@ impl Vision {
             return None;
         }
         let at = o.map_pos(map);
-        let satellite = o.def().unit.as_ref().is_some_and(|unit| unit.satellite);
+        // Before any smoke has been laid (most games, most of the time) no eye has a revision to look up.
+        let satellite = || o.def().unit.as_ref().is_some_and(|unit| unit.satellite);
         Some(Eye {
             player: self.players.iter().position(|p| p.id == owner)?,
             at,
             sight,
             elevation: Elevation::of_object(map, o),
-            smoke: if satellite {
+            smoke: if !self.smoke.ever() || satellite() {
                 0
             } else {
                 self.smoke.revision(at, sight::reach(sight))

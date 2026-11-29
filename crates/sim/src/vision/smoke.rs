@@ -95,6 +95,12 @@ impl Smoke {
         self.scratch = fresh;
     }
 
+    /// Whether any smoke has been laid yet: before, every [`Smoke::revision`] is 0.
+    #[inline]
+    pub(super) fn ever(&self) -> bool {
+        self.latest != 0
+    }
+
     /// The revision of the smoke an eye at `at` whose sight reaches `reach` (space units) could meet (module docs): 0
     /// while there never was any near it.
     pub(super) fn revision(&self, at: Vec2, reach: f32) -> u32 {

@@ -20,6 +20,8 @@ use sc_sim::{Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Target
 const SIDE: usize = 128;
 const UNITS: u32 = 200;
 const LAYERS: u32 = 4;
+/// The fewest ticks the walls have to stand for, all measured.
+const MEASURED: usize = 150;
 
 /// Wall-clock time of `work`. Only this test reads a clock: it measures the sim from outside, and nothing in the
 /// sim can call it (`ARCHITECTURE.md > Determinism`).
@@ -86,7 +88,10 @@ fn perf_smoke_four_walls_and_200_sources_on_128() {
     }
     t.run(3);
 
+    // The walls stand while the layers' tanks last (`factions/syndicate/units/shadebringer.md > Placeholder stats`):
+    // the measured ticks run from the first tick they stand to the last, at most 600.
     let mut times: Vec<Duration> = Vec::new();
+    let mut standing = false;
     while times.len() < 600 {
         let mut vision: Vision = t.sim().vision().clone();
         t.step();
@@ -97,12 +102,19 @@ fn perf_smoke_four_walls_and_200_sources_on_128() {
         });
         assert!(&vision == t.sim().vision());
         if t.sim().patches().count(PatchKind::Smoke) >= 40 {
+            standing = true;
             times.push(took);
+        } else if standing {
+            break;
         } else {
             assert!(t.sim().tick() < 200, "the walls go up");
         }
     }
     let ticks = times.len();
+    assert!(
+        ticks >= MEASURED,
+        "the walls stand for {ticks} ticks, fewer than {MEASURED}"
+    );
     times.sort();
     let ms = |d: Duration| d.as_secs_f64() * 1e3;
     let mean = times.iter().sum::<Duration>().as_secs_f64() * 1e3 / ticks as f64;

@@ -45,19 +45,56 @@ pub(super) fn reach(sight: f32) -> f32 {
 /// (`Eye::smoke`), when no disc of `smoke` meets the segment from the eye's centre to that point. An eye whose centre
 /// is in smoke sees nothing (`super`'s docs).
 pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], smoke: &Smoke, out: &mut Vec<u32>) {
-    let modifier = rules().tuning.vision.elevation_modifier;
     out.clear();
     // No tile is seen from further than one modifier beyond the SightRange.
     let reach = reach(eye.sight);
-    let mut discs: Vec<Disc> = Vec::new();
     if eye.smoke != 0 {
-        smoke.near(eye.at, reach, &mut discs);
-        // Every eye in smoke is blind, a Shadebringer in its own smoke too: parked, or driven back into it
-        // (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
-        if discs.iter().any(|disc| disc.covers(eye.at)) {
-            return;
-        }
+        stamp_near_smoke(eye, width, height, tile_levels, smoke, reach, out);
+    } else {
+        stamp_tiles(eye, width, height, tile_levels, reach, out, |_| true);
     }
+}
+
+/// [`stamp`] for an eye with smoke near it, out of line so that the loop for every other eye stays free of it.
+#[inline(never)]
+fn stamp_near_smoke(
+    eye: &Eye,
+    width: u32,
+    height: u32,
+    tile_levels: &[u8],
+    smoke: &Smoke,
+    reach: f32,
+    out: &mut Vec<u32>,
+) {
+    let mut discs: Vec<Disc> = Vec::new();
+    smoke.near(eye.at, reach, &mut discs);
+    // Every eye in smoke is blind, a Shadebringer in its own smoke too: parked, or driven back into it
+    // (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
+    if discs.iter().any(|disc| disc.covers(eye.at)) {
+        return;
+    }
+    if discs.is_empty() {
+        stamp_tiles(eye, width, height, tile_levels, reach, out, |_| true);
+    } else {
+        stamp_tiles(eye, width, height, tile_levels, reach, out, |to| {
+            !blocked(&discs, eye.at, to)
+        });
+    }
+}
+
+/// [`stamp`]'s tile loop: each tile within `reach` that `eye` sees ([`sees_tile`]) and whose sight point is `clear`
+/// of smoke, into `out`.
+#[inline(always)]
+fn stamp_tiles(
+    eye: &Eye,
+    width: u32,
+    height: u32,
+    tile_levels: &[u8],
+    reach: f32,
+    out: &mut Vec<u32>,
+    clear: impl Fn(Vec2) -> bool,
+) {
+    let modifier = rules().tuning.vision.elevation_modifier;
     let rows = scan_span(eye.at.y, reach, TILE_SIGHT_POINT.y, height);
     let columns = scan_span(eye.at.x, reach, TILE_SIGHT_POINT.x, width);
     for y in rows {
@@ -70,7 +107,7 @@ pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], smok
                 eye.elevation,
                 (x, y),
                 tile_levels[i as usize],
-            ) && (discs.is_empty() || !blocked(&discs, eye.at, sight_point(x, y)))
+            ) && clear(sight_point(x, y))
             {
                 out.push(i);
             }
