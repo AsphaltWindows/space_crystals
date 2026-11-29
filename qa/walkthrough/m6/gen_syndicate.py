@@ -37,7 +37,7 @@ def sc(name):
     global CY
     s = Scene(name)
     CY = 640 if name.startswith("c") else 512
-    s.n = 29 if CY == 640 else 25
+    s.n = 27 if CY == 640 else 25
     s.do(1, 1, {"Debug": {"SetResources": {"player": 2, "crystals": 5000, "supplies": 50, "alloys": 0, "essence": 0, "flux": 0}}})
     return s
 
@@ -96,8 +96,7 @@ s.write()
 s = sc("s6_transport")
 st = s.spawn("SubterraneanTransport", 700, 500)
 g = [s.spawn("Guard", 640 + 40 * i, 580) for i in range(3)]
-for x in g:
-    s.order(2, [st], {"Load": x})
+s.order(2, g, {"Enter": st})
 s.click(200, 700, 500); s.key(202, "R"); s.key(320, "R"); s.key(420, "F")
 s.write()
 
@@ -133,13 +132,16 @@ s.write()
 # ---- the Cults (player 1 Cults, player 2 GDO) ----
 # c1: the Chop Shop's R greyed without a Machine Shop; c1b: the Bastion built beside one
 s = sc("c1_bastion_req")
-s.build("ChopShop", 4, 3)
-s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q")
+cs = s.build("ChopShop", 4, 3)
+s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(2)], {"Enter": cs})
+s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q")
 s.write()
 s = sc("c1b_bastion_built")
+ids = {}
 for k, x, y in [("Armory", 1, 3), ("ChopShop", 4, 3), ("MachineShop", 8, 3), ("Temple", 12, 3)]:
-    s.build(k, x, y)
-s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q"); s.key(8, "R")
+    ids[k] = s.build(k, x, y)
+s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(4)], {"Enter": ids["ChopShop"]})
+s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q"); s.key(124, "R")
 s.write()
 
 # c2: the Bastion's riders firing on the move, F Eject All; c2b: destroyed, its riders out alive
@@ -166,13 +168,14 @@ s.write()
 
 # c3: the Pilgrim and the Airstrip: the Airstrip trains a Pilgrim (Q, W); a Pilgrim carries units and drops them
 s = sc("c3_pilgrim")
+ids = {}
 for k, x, y in [("Armory", 1, 3), ("ChopShop", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 3)]:
-    s.build(k, x, y)
-s.click(2, *cen(4, 3, 3, 3)); s.key(6, "Q"); s.key(8, "W")
+    ids[k] = s.build(k, x, y)
+s.order(2, [s.spawn("Recruit", 1050 + 40 * i, 420) for i in range(2)], {"Enter": ids["Airstrip"]})
+s.click(100, *cen(4, 3, 3, 3)); s.key(120, "Q"); s.key(124, "W")
 pg = s.spawn("Pilgrim", 700, 600)
 m = [s.spawn("Militant", 640 + 40 * i, 660) for i in range(3)]
-for x in m:
-    s.order(2, [pg], {"Load": x})
+s.order(2, m, {"Enter": pg})
 s.click(300, 700, 600); s.key(302, "R"); s.click(304, 1300, 600)
 s.write()
 

@@ -102,5 +102,95 @@
     }
    }
   }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1050,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1090,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1130,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1170,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     31,
+     32,
+     33,
+     34
+    ],
+    "kind": {
+     "Enter": 28
+    },
+    "queue": false
+   }
+  }
  }
 ]

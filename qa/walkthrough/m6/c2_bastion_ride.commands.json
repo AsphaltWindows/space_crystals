@@ -127,10 +127,40 @@
   "command": {
    "Order": {
     "units": [
+     28
+    ],
+    "kind": {
+     "Enter": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     29
+    ],
+    "kind": {
+     "Enter": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
      30
     ],
     "kind": {
-     "Enter": 29
+     "Enter": 27
     },
     "queue": false
    }
@@ -145,37 +175,7 @@
      31
     ],
     "kind": {
-     "Enter": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     32
-    ],
-    "kind": {
-     "Enter": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     33
-    ],
-    "kind": {
-     "Enter": 29
+     "Enter": 27
     },
     "queue": false
    }
@@ -234,7 +234,7 @@
   "command": {
    "Order": {
     "units": [
-     29
+     27
     ],
     "kind": {
      "Move": {

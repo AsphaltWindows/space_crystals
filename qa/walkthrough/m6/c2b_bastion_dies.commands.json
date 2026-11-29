@@ -109,40 +109,40 @@
   "command": {
    "Order": {
     "units": [
+     28
+    ],
+    "kind": {
+     "Enter": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     29
+    ],
+    "kind": {
+     "Enter": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
      30
     ],
     "kind": {
-     "Enter": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     31
-    ],
-    "kind": {
-     "Enter": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     32
-    ],
-    "kind": {
-     "Enter": 29
+     "Enter": 27
     },
     "queue": false
    }
@@ -226,10 +226,40 @@
   "command": {
    "Order": {
     "units": [
+     31
+    ],
+    "kind": {
+     "Attack": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
+     32
+    ],
+    "kind": {
+     "Attack": 27
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 150,
+  "player": 2,
+  "command": {
+   "Order": {
+    "units": [
      33
     ],
     "kind": {
-     "Attack": 29
+     "Attack": 27
     },
     "queue": false
    }
@@ -244,37 +274,7 @@
      34
     ],
     "kind": {
-     "Attack": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 150,
-  "player": 2,
-  "command": {
-   "Order": {
-    "units": [
-     35
-    ],
-    "kind": {
-     "Attack": 29
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 150,
-  "player": 2,
-  "command": {
-   "Order": {
-    "units": [
-     36
-    ],
-    "kind": {
-     "Attack": 29
+     "Attack": 27
     },
     "queue": false
    }

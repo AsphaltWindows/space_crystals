@@ -109,6 +109,58 @@
   "command": {
    "Debug": {
     "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1050,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1090,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     31,
+     32
+    ],
+    "kind": {
+     "Enter": 29
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
      "kind": "Pilgrim",
      "owner": 1,
      "at": {
@@ -181,40 +233,12 @@
   "command": {
    "Order": {
     "units": [
-     33
+     34,
+     35,
+     36
     ],
     "kind": {
-     "Load": 34
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     33
-    ],
-    "kind": {
-     "Load": 35
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     33
-    ],
-    "kind": {
-     "Load": 36
+     "Enter": 33
     },
     "queue": false
    }

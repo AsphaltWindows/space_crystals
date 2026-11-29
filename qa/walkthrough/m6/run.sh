@@ -98,11 +98,11 @@ run s9_specter --factions syndicate,gdo -- 10:01-panel 90:02-run 200:03-after
 # c3_pilgrim:       01-panel the Airstrip's Plain menu with W Build Pilgrim; 02-pilgrim the Pilgrim queued; 03-loaded; 04-drop the paradrop
 # c4_disciple:      01-shroud R Shroud, the cloud and its soft edge; 02-mirage F Mirage
 # c5_prayer:        01-panel the Prayer-mobile's panel; 02-inspire R Inspire on the Militants
-run c1_bastion_req --factions cults,gdo -- 10:01-greyed
-run c1b_bastion_built --factions cults,gdo -- 10:01-menu 14:02-queued
+run c1_bastion_req --factions cults,gdo -- 125:01-greyed
+run c1b_bastion_built --factions cults,gdo -- 125:01-menu 130:02-queued
 run c2_bastion_ride --factions cults,gdo -- 110:01-selected 250:02-fire 310:03-eject
 run c2b_bastion_dies --factions cults,gdo -- 140:01-attack 500:02-out
-run c3_pilgrim --factions cults,gdo -- 10:01-panel 14:02-pilgrim 290:03-loaded 420:04-drop
+run c3_pilgrim --factions cults,gdo -- 125:01-panel 130:02-pilgrim 290:03-loaded 420:04-drop
 run c4_disciple --factions cults,gdo -- 10:01-shroud 210:02-mirage
 run c5_prayer --factions cults,gdo -- 8:01-panel 60:02-inspire
 echo "the screenshots are in $out"

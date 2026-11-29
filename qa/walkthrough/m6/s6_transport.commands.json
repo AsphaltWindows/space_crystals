@@ -109,40 +109,12 @@
   "command": {
    "Order": {
     "units": [
-     25
+     26,
+     27,
+     28
     ],
     "kind": {
-     "Load": 26
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     25
-    ],
-    "kind": {
-     "Load": 27
-    },
-    "queue": false
-   }
-  }
- },
- {
-  "tick": 2,
-  "player": 1,
-  "command": {
-   "Order": {
-    "units": [
-     25
-    ],
-    "kind": {
-     "Load": 28
+     "Enter": 25
     },
     "queue": false
    }
