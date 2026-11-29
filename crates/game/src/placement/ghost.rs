@@ -39,7 +39,7 @@ use sc_sim::{
 
 use super::placing_now;
 use crate::ClientMode;
-use crate::command_ui::interface::{deploy_recipient, deploying, recipients};
+use crate::command_ui::interface::{deploy_at_recipient, deploy_recipient, deploying, recipients};
 use crate::command_ui::{Builder, Placing};
 use crate::coords::{DrawLayer, drawn_at_height, view_to_world};
 use crate::door_arrows::{DoorArrow, door_arrows, draw_arrows};
@@ -326,6 +326,12 @@ pub fn check_now(
             let drone = deploy_recipient(selection, queue, &deploying)
                 .or_else(|| deploy_recipient(selection, false, &deploying))?;
             sim.deploy_check(drone, origin, queue)
+        }
+        Builder::Prospectors { .. } => {
+            let (into, deploying) = (placing.kind, deploying(sim, player, unsent));
+            let unit = deploy_at_recipient(selection, into, queue, &deploying)
+                .or_else(|| deploy_at_recipient(selection, into, false, &deploying))?;
+            sim.vehicle_deploy_check(unit, into, origin, queue)
         }
         Builder::Agent(agent) => sim.build_check(agent, placing.kind, origin, placing.orientation, queue),
         Builder::Tunnel(tunnel) => sim.expansion_check(tunnel, placing.kind, origin, placing.orientation),

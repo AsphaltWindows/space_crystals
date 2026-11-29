@@ -20,6 +20,7 @@ mod extraction_facility;
 mod game_over;
 mod ghost_and_overlay;
 mod place_button;
+mod prospector_deploy;
 mod ready_building;
 
 use bevy::camera::visibility::NoFrustumCulling;

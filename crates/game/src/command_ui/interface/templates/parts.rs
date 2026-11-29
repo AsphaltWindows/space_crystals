@@ -154,10 +154,15 @@ fn ammo(kind: ObjectKind, grid: &mut Grid) {
 }
 
 /// A type that deploys into another (`sc_sim::defs::UnitDef::vehicle_deploy`), the Artillery Rig: its Deploy or
-/// Undeploy ([`gdo::artillery_rig`]). A targeted deploy (the Prospector's, at a site) has no button yet.
+/// Undeploy ([`gdo::artillery_rig`]). A targeted deploy (the Prospector's, at a site) enters placement instead
+/// (`PanelCommand::DeployAt`), in the same slot.
 fn vehicle_deploy(kind: ObjectKind, grid: &mut Grid) {
-    if let Some(deploy) = vehicle_deploy::def_of(kind).filter(|deploy| !deploy.targeted) {
-        grid[gdo::artillery_rig::DEPLOY_SLOT] = Some(PanelCommand::VehicleDeploy(deploy.into));
+    if let Some(deploy) = vehicle_deploy::def_of(kind) {
+        grid[gdo::artillery_rig::DEPLOY_SLOT] = Some(if deploy.targeted {
+            PanelCommand::DeployAt(deploy.into)
+        } else {
+            PanelCommand::VehicleDeploy(deploy.into)
+        });
     }
 }
 

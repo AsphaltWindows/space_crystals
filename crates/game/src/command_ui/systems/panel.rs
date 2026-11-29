@@ -163,6 +163,9 @@ pub(in crate::command_ui) fn press_command_slots(
             SlotPress::AwaitDeploy => {
                 control.update(|state| state.interface = InterfaceState::AwaitingPlacement(Placing::deploy()));
             }
+            SlotPress::AwaitDeployAt(into) => {
+                control.update(|state| state.interface = InterfaceState::AwaitingPlacement(Placing::deploy_at(into)));
+            }
             SlotPress::AwaitBuild(kind) => {
                 let builders = recipients(&state.selection, PanelCommand::Build(kind));
                 let shared = (state.selection.active_group()).is_some_and(|group| shares_builds(group.kind()));

@@ -8,7 +8,7 @@ use sc_sim::{ConstructionCommand, OrderKind, Reject, TunnelCommand};
 use super::OrderOutbox;
 use crate::ClientMode;
 use crate::command_ui::interface::{
-    Builder, InterfaceState, Placing, WhyUnavailable, commandable, deploy_recipient, recipients,
+    Builder, InterfaceState, Placing, WhyUnavailable, commandable, deploy_at_recipient, deploy_recipient, recipients,
 };
 use crate::command_ui::{CommandRefused, InvalidPlacement};
 use crate::editor::orientation::Turn;
@@ -45,7 +45,9 @@ pub(in crate::command_ui) fn end_queued_placement(actions: Res<ActionState>, mut
     let queued = control.state().interface.placing().is_some_and(|placing| {
         matches!(
             placing.builder,
-            Builder::Drones { queued: true } | Builder::Recruits { queued: true }
+            Builder::Drones { queued: true }
+                | Builder::Prospectors { queued: true }
+                | Builder::Recruits { queued: true }
         )
     });
     if queued && !actions.held(InputAction::Queue) {
@@ -184,6 +186,34 @@ pub(in crate::command_ui) fn place_on_click(
                     .filter(|_| queue)
                     .map_or(InterfaceState::DefaultState, |_| {
                         let builder = Builder::Drones { queued: true };
+                        InterfaceState::AwaitingPlacement(Placing { builder, ..placing })
+                    });
+                control.update(|state| state.interface = next);
+            }
+            Builder::Prospectors { .. } => {
+                let Some(origin) = placing.origin_under(click.ground) else {
+                    continue;
+                };
+                let into = placing.kind;
+                let queue = bindings.holds(InputAction::Queue, click.modifiers);
+                let deploying = outbox.deploying(player);
+                let Some(unit) = deploy_at_recipient(&state.selection, into, queue, &deploying) else {
+                    control.update(|state| state.interface = InterfaceState::DefaultState);
+                    continue;
+                };
+                let Some(check) = control.sim().vehicle_deploy_check(unit, into, origin, queue) else {
+                    continue;
+                };
+                let order = OrderKind::VehicleDeployAt { into, origin };
+                if !check.is_valid() || !outbox.give(player, vec![unit], order, queue) {
+                    let problem = check.first_problem();
+                    invalid.write(InvalidPlacement { problem, tick });
+                    continue;
+                }
+                let next = deploy_at_recipient(&state.selection, into, true, &outbox.deploying(player))
+                    .filter(|_| queue)
+                    .map_or(InterfaceState::DefaultState, |_| {
+                        let builder = Builder::Prospectors { queued: true };
                         InterfaceState::AwaitingPlacement(Placing { builder, ..placing })
                     });
                 control.update(|state| state.interface = next);

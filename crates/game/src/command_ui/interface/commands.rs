@@ -248,6 +248,11 @@ pub enum PanelCommand {
     /// it, as any unit order. Greyed while the gate would refuse it: a deploy under way (`sc_sim::Reject::Deploying`),
     /// with its progress on its bar (`super::PanelSlot::progress`).
     VehicleDeploy(ObjectKind),
+    /// A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`), the Prospector's R
+    /// (`factions/gdo/units/prospector.md`): enters AwaitingPlacement of the structure it deploys into, and the click
+    /// that confirms the ghost gives a deploy order (`sc_sim::OrderKind::VehicleDeployAt`) to one unit of the
+    /// ActiveGroup.
+    DeployAt(ObjectKind),
     /// The Disciple's F (`factions/cults/units/disciple.md > Placeholder stats`; `> Spells > Mirage`): its cast, at
     /// once (`sc_sim::Ability::Mirage`), by the one Disciple of the ActiveGroup, the Disciple being Ungroupable, as its
     /// Shroud. An ability, which Shift doesn't queue: **Placeholder (not in the design: Shift's meaning for an instant

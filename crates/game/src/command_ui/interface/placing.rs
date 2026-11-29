@@ -22,7 +22,7 @@ use sc_sim::nav::TileRect;
 use sc_sim::placement::footprint_size;
 use sc_sim::{
     BuildingOrientation, Command, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, SU_PER_GU, Sim, TilePos,
-    deploy, transform, tunnel,
+    deploy, transform, tunnel, vehicle_deploy,
 };
 
 use super::PanelCommand;
@@ -44,6 +44,16 @@ pub enum Builder {
         /// A Shift-click has sent a Deploy and a Drone of the group has none yet (`systems/controls/interface.md >
         /// AwaitingTarget > Shift while placing > Exception, Drones`), while Shift is held; letting go of it ends
         /// placement (`systems/controls/interface.md > Shift while placing`).
+        queued: bool,
+    },
+    /// The Prospectors of the ActiveGroup, one of which each click sends to deploy into an Outpost at the site
+    /// (`factions/gdo/units/prospector.md`; `core/entities.md > Worker-Built Structures`: the ghost under the cursor,
+    /// `Sim::vehicle_deploy_check`, `OrderKind::VehicleDeployAt`; [`deploy_at_recipient`]). **Placeholder (not in the
+    /// design: a group of Prospectors)**: the Drones' rule, a plain click to the first and a Shift-click to the first
+    /// with no deploy queued.
+    Prospectors {
+        /// A Shift-click has sent a deploy and a Prospector of the group has none yet, while Shift is held, as for
+        /// [`Builder::Drones`].
         queued: bool,
     },
     /// A Beacon warping the building in on itself (`factions/colonists/economy.md > Warp In`): the ghost is the
@@ -123,6 +133,17 @@ impl Placing {
         }
     }
 
+    /// The placement of the Outpost (`into`) that a Prospector of the ActiveGroup deploys into
+    /// (`factions/gdo/units/prospector.md`), no deploy sent yet.
+    pub fn deploy_at(into: ObjectKind) -> Self {
+        Self {
+            builder: Builder::Prospectors { queued: false },
+            kind: into,
+            orientation: BuildingOrientation::default(),
+            shortcut: false,
+        }
+    }
+
     /// The placement of the `kind` that Beacon `beacon` warps in, unturned: centred on the Beacon, an odd size's extras
     /// at the bottom-right (`factions/colonists/economy.md > Warp In Command`).
     pub fn warp_in(beacon: ObjectId, kind: ObjectKind) -> Self {
@@ -176,6 +197,7 @@ impl Placing {
             Builder::Constructor(_) if self.shortcut => PanelCommand::Place(self.kind),
             Builder::Constructor(_) => PanelCommand::PlaceReady(self.kind),
             Builder::Drones { .. } => PanelCommand::Deploy,
+            Builder::Prospectors { .. } => PanelCommand::DeployAt(self.kind),
             Builder::Beacon(_) => PanelCommand::WarpIn(self.kind),
             Builder::Agent(_) | Builder::Recruits { .. } => PanelCommand::Build(self.kind),
             Builder::Tunnel(_) => PanelCommand::Expand(self.kind),
@@ -221,9 +243,11 @@ impl Placing {
                 let area = tunnel::area::of(sim.object(id)?)?;
                 Some(within(self.origin_under(ground?)?, self.size()?, area))
             }
-            Builder::Constructor(_) | Builder::Drones { .. } | Builder::Agent(_) | Builder::Recruits { .. } => {
-                self.origin_under(ground?)
-            }
+            Builder::Constructor(_)
+            | Builder::Drones { .. }
+            | Builder::Prospectors { .. }
+            | Builder::Agent(_)
+            | Builder::Recruits { .. } => self.origin_under(ground?),
         }
     }
 
@@ -231,7 +255,7 @@ impl Placing {
     /// about the Beacon's centre. A Deploy's Beacon isn't turned: the order has no orientation
     /// (`sc_sim::deploy::site`), and its sides are all alike (AAAA). The Recruits' building turns as any other.
     pub fn turned(self, turn: Turn) -> Self {
-        if matches!(self.builder, Builder::Drones { .. }) {
+        if matches!(self.builder, Builder::Drones { .. } | Builder::Prospectors { .. }) {
             return self;
         }
         Self {
@@ -265,8 +289,23 @@ pub fn deploy_recipient(selection: &Selection, queue: bool, deploying: &BTreeSet
     group.instances.into_iter().find(|id| !queue || !deploying.contains(id))
 }
 
-/// The Drones of `player`'s that have a Deploy, current or queued: those the sim has (`Sim::pending_builds`), and
-/// those named by a Deploy among the commands `unsent` that the sim hasn't applied yet (the client's
+/// The Prospector of the ActiveGroup that a deploy into `into` goes to: the Drones' rule ([`deploy_recipient`]), for
+/// the Prospectors (**Placeholder (not in the design: a group of Prospectors)**). None when the ActiveGroup deploys
+/// into no `into` at a site, or no Prospector of it can take a Shift-click's.
+pub fn deploy_at_recipient(
+    selection: &Selection,
+    into: ObjectKind,
+    queue: bool,
+    deploying: &BTreeSet<ObjectId>,
+) -> Option<ObjectId> {
+    let group = selection
+        .active_group()
+        .filter(|g| vehicle_deploy::deploys_at(g.kind(), into))?;
+    group.instances.into_iter().find(|id| !queue || !deploying.contains(id))
+}
+
+/// The Drones and Prospectors of `player`'s that have a deploy, current or queued: those the sim has
+/// (`Sim::pending_builds`), and those named by a Deploy among the commands `unsent` that the sim hasn't applied yet (the client's
 /// `PendingCommands`), so that two Shift-clicks before the next tick go to two Drones.
 pub fn deploying(sim: &Sim, player: PlayerId, unsent: &[PlayerCommand]) -> BTreeSet<ObjectId> {
     let sent = unsent
@@ -275,14 +314,19 @@ pub fn deploying(sim: &Sim, player: PlayerId, unsent: &[PlayerCommand]) -> BTree
         .flat_map(|c| match &c.command {
             Command::Order {
                 units,
-                kind: OrderKind::Deploy { .. },
+                kind: OrderKind::Deploy { .. } | OrderKind::VehicleDeployAt { .. },
                 ..
             } => units.clone(),
             _ => Vec::new(),
         });
     sim.pending_builds(player)
         .into_iter()
-        .filter(|pending| pending.kind == deploy::BEACON_DEPLOYMENT.kind)
+        .filter(|pending| {
+            pending.kind == deploy::BEACON_DEPLOYMENT.kind
+                || sim
+                    .object(pending.worker)
+                    .is_some_and(|o| vehicle_deploy::deploys_at(o.kind, pending.kind))
+        })
         .map(|pending| pending.worker)
         .chain(sent)
         .collect()

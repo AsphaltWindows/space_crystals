@@ -330,6 +330,8 @@ pub enum SlotPress {
     AwaitWarpIn(ObjectKind),
     /// A StateOnlyTransition to AwaitingPlacement of the Beacon one of the active Drones deploys into.
     AwaitDeploy,
+    /// A StateOnlyTransition to AwaitingPlacement of the structure a Prospector of the ActiveGroup deploys into.
+    AwaitDeployAt(ObjectKind),
     /// A StateOnlyTransition to AwaitingPlacement of a `kind` that the active Agent builds
     /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`).
     AwaitBuild(ObjectKind),
@@ -412,6 +414,8 @@ pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
                 SlotPress::AwaitWarpIn(kind)
             } else if command == PanelCommand::Deploy {
                 SlotPress::AwaitDeploy
+            } else if let PanelCommand::DeployAt(into) = command {
+                SlotPress::AwaitDeployAt(into)
             } else if let PanelCommand::Build(kind) = command {
                 SlotPress::AwaitBuild(kind)
             } else if command == PanelCommand::SelectReturningDrones {

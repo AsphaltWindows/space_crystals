@@ -255,6 +255,9 @@ impl PanelCommand {
                     .queues()
                     .gives(Order(OrderKind::VehicleDeploy { into }))
             }
+            C::DeployAt(into) => Row::new(short_label(into), named("Deploy into", into))
+                .queues()
+                .building(into),
             C::Mirage => Row::new("Mirage", "Mirage")
                 .instance()
                 .gives(Gives::Ability(Ability::Mirage)),

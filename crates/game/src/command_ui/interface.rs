@@ -134,13 +134,13 @@ pub use conditions::{Conditions, Modes, WhyUnavailable};
 pub use panel::{
     ButtonLook, Panel, PanelButton, PanelSlot, SlotPress, commandable, is_common, panel, press, recipients,
 };
-pub use placing::{Builder, Placing, deploy_recipient, deploying};
+pub use placing::{Builder, Placing, deploy_at_recipient, deploy_recipient, deploying};
 pub use templates::{
     BuildMenu, InterfaceTemplate, Planned, SITE_GRID, TRANSFORMING_GRID, can_target_ground, commands, grid, menu_grid,
     menu_of, offers, slot_index, state_grid,
 };
 
-use sc_sim::{ObjectKind, RecruitKind, deploy};
+use sc_sim::{ObjectKind, RecruitKind, deploy, vehicle_deploy};
 
 use crate::selection::Selection;
 
@@ -313,6 +313,9 @@ pub fn still_valid(
                             && conditions.constructor.and_then(|c| c.ready()) == Some(placing.kind)
                     }
                     Builder::Drones { .. } => selection.active().is_some_and(|active| deploy::deploys(active.kind)),
+                    Builder::Prospectors { .. } => selection
+                        .active()
+                        .is_some_and(|active| vehicle_deploy::deploys_at(active.kind, placing.kind)),
                     Builder::Beacon(beacon) => {
                         selection.in_active_group(beacon)
                             && selection
