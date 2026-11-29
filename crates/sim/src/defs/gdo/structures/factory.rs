@@ -31,8 +31,8 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
-        build_radius_extension: 2,    // BuildRadiusExtension 2 grid units
-        power: -30,                   // Power -30
+        build_radius_extension: 2, // BuildRadiusExtension 2 grid units
+        power: -30,                // Power -30
         // Production as the Barracks: the Barracks' queue, refunds and rally point (`crate::production`), out of the
         // doorway in the middle of side B, a vehicle's box turned to face out of it (`sim/producers/release.rs`'s
         // `exit_half`).

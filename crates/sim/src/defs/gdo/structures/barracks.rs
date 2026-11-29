@@ -25,8 +25,8 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     needs_flat_ground: true, // `core/map.md > Elevation > Structures only on flat terrain`
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
-        build_radius_extension: 2,    // BuildRadiusExtension - 2 grid units
-        power: -30,                   // Power - -30
+        build_radius_extension: 2, // BuildRadiusExtension - 2 grid units
+        power: -30,                // Power - -30
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B),
             // Produces: the Peacekeeper, the Rocketman, the Drone Operator (its def module's recipe, with its Supply)

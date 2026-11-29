@@ -26,7 +26,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     selectable: true, // `core/entities.md > Object Type > Selectable - true`
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
-    groupable: true,     // Groupable true
+    groupable: true, // Groupable true
     sight_range: 7.0,
     max_hp: Some(200.0), // MaxHP 200
     armor: Armor {
@@ -60,12 +60,12 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
                 blast: BlastDomain::Attack,
             },
             damage: 600.0,
-            range: 14.0,                 // Range **14 grid units**
-            min_range: 4.0,              // MinRange **4 grid units**
+            range: 14.0,    // Range **14 grid units**
+            min_range: 4.0, // MinRange **4 grid units**
             projectile_speed: Some(8.0),
-            aim_ticks: 48,               // AimDuration **48** frames (3 s)
-            firing_ticks: 2,             // FiringDuration 2
-            cooldown_ticks: 4,           // CooldownDuration **4**
+            aim_ticks: 48,     // AimDuration **48** frames (3 s)
+            firing_ticks: 2,   // FiringDuration 2
+            cooldown_ticks: 4, // CooldownDuration **4**
             reload_ticks: 96,
             surge: None,
         }),

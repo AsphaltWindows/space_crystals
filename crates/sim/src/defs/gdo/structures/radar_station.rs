@@ -51,9 +51,9 @@ pub(crate) const RECIPE: Recipe = Recipe {
 /// `Object::cooldown`).
 pub(crate) const SCAN: AbilityDef = AbilityDef {
     name: "Scan",
-    cost: 0.0,                   // free
+    cost: 0.0, // free
     area: AbilityArea::AnyPoint,
-    radius: 6.0,                 // a circle of radius 6 grid units
+    radius: 6.0, // a circle of radius 6 grid units
     // A scan is sight, not a buff: it reaches no unit.
     affects: Affects::Own(&[]),
     effect: BuffEffect::Sight, // reveals a circle

@@ -27,7 +27,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA, // SymmetryType AAAA
         build_radius_extension: 0,
-        power: 0,                     // Power 0
+        power: 0, // Power 0
         requires: &[],
         ..StructureDef::NONE
     }),
