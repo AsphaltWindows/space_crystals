@@ -27,4 +27,6 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **R3a** (`d4fc8be1`): `Mover` 18 (`touchdown`), `OrderKind` 44 (`Land`), and sub-tag 2 (`Spot::Runway`) inside `Object` 36's landing.
 - **R3b** (`dab64d1e`): none.
 - **R3c** (`a0ee1a7a`): `Object` 35 (`fall`), `OrderKind` 43 (`Drop`), `Behaviour` 32 (`Drop`), as reserved for CP.
-- **Reserved now:** AQe `Object` 37; A6, if it needs one, `Object` 38, `OrderKind` 45 or `Behaviour` 33.
+- **AQe** (`4c1ba284`): `Object` 37 (`attacked_by`). **A6** (`69879aae`): none.
+- **Since OR1 and CR, a new tag goes above the highest in its namespace** (the order registry's rule, `orders/registry.rs`, and the capability registry's test, `sim/capabilities.rs`). The numbers reserved below the highest in the tables above are void: each slice takes the next numbers at its launch, and its brief names them.
+- **Reserved now:** GMa `Object` 38 (the mine's state), `OrderKind` 45 (`LayMine`) and, if it needs one, `Behaviour` 33.
