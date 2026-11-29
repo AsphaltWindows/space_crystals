@@ -39,6 +39,7 @@ pub mod cursor;
 pub mod feedback;
 pub mod indicators;
 pub mod interface;
+pub mod orders;
 pub mod resolution;
 mod systems;
 

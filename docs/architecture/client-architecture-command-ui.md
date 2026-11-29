@@ -51,7 +51,10 @@ Drones, through one command flow.
   `resolution/pointer.rs` the `PointerDisplay` that previews it (split off); `interface/commands/table.rs` has every fact
   about each command in one row (`PanelCommand::row`): its label and name, how it flows (whether it needs a target,
   belongs to one instance, queues), what it gives the sim and the building it makes; `commands/names.rs`,
-  `commands/flow.rs` and `commands/sim.rs` read it, beside `commands.rs`, the commands. A `MapTarget` is
+  `commands/flow.rs` and `commands/sim.rs` read it, beside `commands.rs`, the commands. `command_ui/orders.rs` has the client's
+  row of each order kind (`orders::ROWS`, read through `orders::row`): its indicator's colour and mark, which
+  `indicators::order_color` and `indicators::indicator` read, and its pointer, `PointerDisplay::of_order`'s; where the
+  indicator stands and the outbox's finite check read the sim's payload accessors (`OrderKind::target`, `point`). A `MapTarget` is
   what is under the cursor (`CursorTarget`, from `Selectables::target_at`: a remembered record too), with the ground
   point there and, for an object, the target as the local player knows it (`aimed`, the sim's `Sim::aimed`). A
   right-click resolves per unit, whichever group is active, by the sim's one rule (`unit_right_click` calls
@@ -527,3 +530,12 @@ Drones, through one command flow.
 - **The snapshot:** every kind's panel is pinned in `interface/tests/panels.snapshot.txt`
   (`interface/tests/snapshot.rs`). Bless it, `SC_BLESS=1 cargo test --workspace --lib -- snapshot::`, and check
   in its diff that only the panels meant to change did.
+
+## Adding an order kind
+
+A new order kind edits its row in the sim's registry, its `impl Steps` (`behaviours.md > Adding an order kind`) and
+its client row in `command_ui/orders.rs`: the indicator's colour and `Mark` (`At` a Location at its point or the
+object it names, `Around` an Object marker, `Gathering` a gathering marker, `Site` a Location at the site it builds
+on; `None` for no indicator) and its `PointerDisplay`. `orders/tests.rs` checks that every kind of the registry has
+one row. A kind with a button adds its `PanelCommand` too (`client-architecture-command-ui.md > Adding a panel
+command`).

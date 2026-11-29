@@ -1,6 +1,7 @@
 //! The indicators' colours (`systems/controls/hud.md > Color language`;'s gathering markers).
 
 use super::*;
+use sc_sim::Target;
 
 #[test]
 fn indicator_colours_follow_the_colour_language() {

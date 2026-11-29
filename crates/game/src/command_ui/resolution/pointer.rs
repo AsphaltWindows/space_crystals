@@ -58,36 +58,7 @@ impl PointerDisplay {
     /// Agent's on a station and at its Tunnel (placeholders: no row names them). No click gives Hold, Stop, a Shroud, a
     /// Launch, a vehicle deploy or an Unload All.
     pub fn of_order(kind: OrderKind) -> Self {
-        match kind {
-            // No click gives a Deploy, nor a Build.
-            OrderKind::Move(_) | OrderKind::Deploy { .. } | OrderKind::Build { .. } => PointerDisplay::Move,
-            // `systems/controls/hud.md`.
-            OrderKind::Reverse(_) => PointerDisplay::Move,
-            // A Prism's thrust toward a point (`sc_sim::thrust`): **Placeholder (not in the design:
-            // `systems/controls/hud.md > Types` has no row for it)**, Move.
-            OrderKind::Thrust(_) => PointerDisplay::Move,
-            // A relay to a Prism (`sc_sim::relay`): Placeholder (not in the design: `systems/controls/hud.md > Types`
-            // has no row for it), Move.
-            OrderKind::Relay { .. } => PointerDisplay::Move,
-            OrderKind::Enter(_) | OrderKind::Rebase(_) | OrderKind::ReturnToBase | OrderKind::Land(_) => {
-                PointerDisplay::Enter
-            }
-            OrderKind::AttachToTower(_) => PointerDisplay::Enter,
-            OrderKind::Assist(_) => PointerDisplay::Assist,
-            OrderKind::Repair(_) => PointerDisplay::Repair,
-            OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => PointerDisplay::GatherResources,
-            OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => PointerDisplay::ReturnResources,
-            // A Target Lock's click, R's (`systems/controls/hud.md` has no row for it): placeholder, Attack.
-            OrderKind::Attack(_) | OrderKind::AttackMove(_) | OrderKind::TargetLock(_) => PointerDisplay::Attack,
-            OrderKind::Patrol(_) => PointerDisplay::Patrol,
-            OrderKind::AttackGround(_) => PointerDisplay::AttackGround,
-            OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch => PointerDisplay::Inactive,
-            OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => PointerDisplay::Inactive,
-            // A Landing carrier's Load and targeted Unload All: **Placeholder (not in the design:
-            // `systems/controls/hud.md > Types` has no row for them)**, Enter's and Move's.
-            OrderKind::UnloadAllAt(_) | OrderKind::Drop(_) => PointerDisplay::Move,
-            OrderKind::Load(_) => PointerDisplay::Enter,
-        }
+        crate::command_ui::orders::row(kind).pointer
     }
 
     /// The PointerDisplayType of what a click gives an object: its order's, or Move for a rally point

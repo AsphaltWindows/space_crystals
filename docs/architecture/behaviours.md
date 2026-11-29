@@ -297,7 +297,7 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
 
 Every order kind is one row of the order registry (`crates/sim/src/orders/registry.rs`). The row makes its
 `OrderKind` variant, its facts (`OrderKind::spec`, an `OrderSpec`), its payload accessors (`target`, `point`,
-`point_mut`) and its state hash, so a new kind edits three places:
+`point_mut`) and its state hash, so a new kind edits three places, each one row or one impl:
 
 - **The row**, last in the registry: its doc, its payload (`Kind(binding: Type)`, `Kind { field: Type }` or nothing),
   its hash tag and the facts that differ from `OrderSpec::BASE`: whether it is a location order with a magic box
@@ -314,8 +314,11 @@ Every order kind is one row of the order registry (`crates/sim/src/orders/regist
   Target Lock rules every start applies (`run::start`), and the completion and the queue (`run::update_unit`). A run
   unpacks its own `Behaviour` variant and ends the order on any other. A check that reads the sim's state calls a
   `pub(crate)` check of `Sim`'s.
-- **The client's arms** in `crates/game/src/command_ui/`: its indicator, its pointer, its outbox check and, with a
-  button, its `PanelCommand`.
+- **The client's row** in `crates/game/src/command_ui/orders.rs` (`orders::ROWS`, read through `orders::row`): its
+  indicator's colour and mark and its pointer. What the payload accessors give (an object it names, a point it holds)
+  is read from them, not written in the row: where a Location stands, what a marker goes round, which numbers the
+  outbox checks are finite. A kind with a button adds its `PanelCommand` too (`client-architecture-command-ui.md >
+  Adding a panel command`).
 
 **The hash tag** is always the next free number, one above the highest tag in the registry, and never reused: a
 removed kind's tag stays unused, so that no state hash of an old replay can match a new kind's.

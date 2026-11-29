@@ -42,9 +42,10 @@ use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use sc_sim::orders::Order;
-use sc_sim::{Object, ObjectId, OrderKind, Sim, Target, Tick};
+use sc_sim::{Object, ObjectId, OrderKind, Sim, Tick};
 
 use super::OrderIssued;
+use super::orders::{self, Look, Mark};
 use crate::ClientSystems;
 use crate::fog::Sight;
 use crate::selection::ControlStates;
@@ -148,41 +149,7 @@ impl Plugin for IndicatorsPlugin {
 /// The colour of an order's indicator (`> Indicator assignments`), and of its leg of a route; none for orders without
 /// a target.
 pub fn order_color(kind: OrderKind) -> Option<Color> {
-    match kind {
-        // `> Indicator assignments` has no row for a Deploy: placeholder, it shows as a Move to its site's centre
-        // beside its ghost; a Build too.
-        OrderKind::Move(_) | OrderKind::Deploy { .. } | OrderKind::Build { .. } => Some(MOVE_COLOR),
-        // `> Indicator assignments`.
-        OrderKind::Reverse(_) => Some(MOVE_COLOR),
-        // A Prism's thrust (`sc_sim::thrust`): **Placeholder (not in the design: `> Indicator assignments` has no row
-        // for it)**, a Location, the Move's.
-        OrderKind::Thrust(_) => Some(MOVE_COLOR),
-        // A relay (`sc_sim::relay`): no indicator until the client draws the relay (Placeholder (not in the design:
-        // `> Indicator assignments` has no row for it)).
-        OrderKind::Relay { .. } => None,
-        // `> Indicator assignments`, the Move's green. No row for an Assist either: placeholder, the Enter's (its look
-        // is's). Nor for a Repair: the same placeholder.
-        OrderKind::Enter(_) | OrderKind::Assist(_) | OrderKind::Repair(_) => Some(MOVE_COLOR),
-        // No row for a Rebase either, an aircraft's flight to the Airfield it is assigned to: the same
-        // placeholder.
-        OrderKind::Rebase(_) | OrderKind::Land(_) => Some(MOVE_COLOR),
-        // The gathering markers' own colours. No row for a Supply Chopper's Pick Up Supplies and Drop Off Supplies:
-        // placeholders, a Gather's and a Drop Off's, an Agent's on a station and at its Tunnel; nor for its Attach to
-        // Tower: an Enter's.
-        OrderKind::Gather(_) | OrderKind::PickUpSupplies(_) => Some(GATHER_COLOR),
-        OrderKind::DropOff(_) | OrderKind::DropOffSupplies(_) => Some(RETURN_COLOR),
-        OrderKind::AttachToTower(_) => Some(MOVE_COLOR),
-        // No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's.
-        OrderKind::UnloadAllAt(_) | OrderKind::Load(_) | OrderKind::Drop(_) => Some(MOVE_COLOR),
-        // `> Indicator assignments`. No row for a Target Lock: placeholder, the Attack's.
-        OrderKind::Attack(_) | OrderKind::AttackGround(_) | OrderKind::TargetLock(_) => Some(ATTACK_COLOR),
-        OrderKind::AttackMove(_) | OrderKind::Patrol(_) => Some(AGGRESSIVE_COLOR),
-        // A Shroud is channelled where the Disciple stands: no target; a Launch puts the drone over
-        // its operator; a Return to Base names none, its Airfield being the aircraft's base; a vehicle
-        // deploys where it stands; a carrier unloads round itself.
-        OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
-        OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
-    }
+    orders::row(kind).indicator.map(|look| look.color)
 }
 
 /// The indicator of an order (`> Indicator assignments`): a Location for Move, AttackMove, Patrol and AttackGround (a
@@ -191,47 +158,25 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
 /// Supply Chopper's Pick Up Supplies and Drop Off Supplies alike, its Attach to Tower an Object marker (placeholders:
 /// [`order_color`]); none for orders without a target, or whose target the player knows nothing of.
 pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator> {
-    let color = order_color(kind)?;
+    let Look { color, mark } = orders::row(kind).indicator?;
     let known = |id| sight.target_view(sim, id).is_known();
-    match kind {
-        OrderKind::Move(Target::Point(at))
-        | OrderKind::AttackMove(at)
-        | OrderKind::Patrol(at)
-        | OrderKind::AttackGround(at)
-        | OrderKind::Reverse(at)
-        | OrderKind::Thrust(at) => Some(Indicator::Location { at, color }),
-        OrderKind::Relay { .. } => None,
-        OrderKind::Move(Target::Object(id)) => {
-            let at = targets::shown_at(sim, sight, id)?;
+    match mark {
+        Mark::At => {
+            let at = match kind.point() {
+                Some(at) => at,
+                None => targets::shown_at(sim, sight, kind.target()?)?,
+            };
             Some(Indicator::Location { at, color })
         }
-        OrderKind::Attack(id) | OrderKind::Enter(id) | OrderKind::Assist(id) | OrderKind::Repair(id) => {
+        Mark::Around => {
+            let id = kind.target()?;
             known(id).then_some(Indicator::Object { id, color })
         }
-        OrderKind::UnloadAllAt(at) | OrderKind::Drop(at) => Some(Indicator::Location { at, color }),
-        OrderKind::TargetLock(id)
-        | OrderKind::Rebase(id)
-        | OrderKind::Land(id)
-        | OrderKind::AttachToTower(id)
-        | OrderKind::Load(id) => known(id).then_some(Indicator::Object { id, color }),
-        OrderKind::Gather(id) | OrderKind::PickUpSupplies(id) => known(id).then_some(Indicator::Gathering {
-            id,
-            marker: GatheringMarker::Gather,
-        }),
-        OrderKind::DropOff(id) | OrderKind::DropOffSupplies(id) => known(id).then_some(Indicator::Gathering {
-            id,
-            marker: GatheringMarker::ReturnResources,
-        }),
-        OrderKind::Deploy { origin } => Some(Indicator::Location {
-            at: sc_sim::deploy::site(origin).center(),
-            color,
-        }),
-        OrderKind::Build { .. } => Some(Indicator::Location {
-            at: sc_sim::orders::build::build_site(kind)?.1.center(),
-            color,
-        }),
-        OrderKind::Hold | OrderKind::Stop | OrderKind::Shroud | OrderKind::Launch | OrderKind::ReturnToBase => None,
-        OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => None,
+        Mark::Gathering(marker) => {
+            let id = kind.target()?;
+            known(id).then_some(Indicator::Gathering { id, marker })
+        }
+        Mark::Site(site) => Some(Indicator::Location { at: site(kind)?, color }),
     }
 }
 

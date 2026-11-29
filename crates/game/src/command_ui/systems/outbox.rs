@@ -7,7 +7,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use sc_sim::{
     Ability, AreaAbility, Command, ConstructionCommand, HoldCommand, ObjectId, OrderKind, PlayerCommand, PlayerId,
-    ProductionCommand, Reject, Target, TunnelCommand,
+    ProductionCommand, Reject, TunnelCommand,
 };
 
 use crate::command_ui::OrderIssued;
@@ -315,27 +315,8 @@ impl OrderOutbox<'_> {
     }
 }
 
-/// Whether every number of the order is finite.
+/// Whether every number of the order is finite: its point's, the only numbers an order holds
+/// ([`OrderKind::point`]).
 fn finite(kind: OrderKind) -> bool {
-    match kind {
-        OrderKind::Move(Target::Point(p))
-        | OrderKind::AttackMove(p)
-        | OrderKind::Patrol(p)
-        | OrderKind::AttackGround(p)
-        | OrderKind::Reverse(p)
-        | OrderKind::Thrust(p) => p.is_finite(),
-        OrderKind::Relay { .. } => true,
-        OrderKind::Move(Target::Object(_)) | OrderKind::Attack(_) | OrderKind::Hold | OrderKind::Stop => true,
-        OrderKind::Gather(_) | OrderKind::DropOff(_) | OrderKind::Deploy { .. } | OrderKind::Enter(_) => true,
-        OrderKind::Build { .. } | OrderKind::Assist(_) | OrderKind::Repair(_) | OrderKind::Shroud => true,
-        OrderKind::TargetLock(_)
-        | OrderKind::Launch
-        | OrderKind::Rebase(_)
-        | OrderKind::ReturnToBase
-        | OrderKind::Land(_) => true,
-        OrderKind::VehicleDeploy { .. } | OrderKind::UnloadAll => true,
-        OrderKind::UnloadAllAt(p) | OrderKind::Drop(p) => p.is_finite(),
-        OrderKind::Load(_) => true,
-        OrderKind::PickUpSupplies(_) | OrderKind::DropOffSupplies(_) | OrderKind::AttachToTower(_) => true,
-    }
+    kind.point().is_none_or(Vec2::is_finite)
 }
