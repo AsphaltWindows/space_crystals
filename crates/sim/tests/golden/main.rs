@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-two small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-three small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -29,7 +29,7 @@
 //! a Supply, and its four drones' four ends), `defense.rs` (a Radar Station's scans, and a Defense System's two
 //! Missile Turrets against a Sparrow raid, at low Power and then full), `factory.rs` (a Factory's two Raptors and two
 //! Twisters parking round its rally point, then fighting Recruits and Sparrows), `mines.rs` (a Twister's mine laid, set
-//! off by a Recruit and blasting), `syndicate_air.rs` (an Aerospace
+//! off by a Recruit and blasting), `outpost.rs` (a Prospector's deploy into an Outpost, and a Generator placed in its build area), `syndicate_air.rs` (an Aerospace
 //! Assembly's three Phantoms out of a Tier 3 Tunnel's air exit door, rising, fighting a Sparrow and two Peacekeepers,
 //! and back in by its air entry door), `artillery.rs` (a Factory's Artillery Rig deploying where its Move ends, holding
 //! an Attack given meanwhile and dropping a Shift-Move, shelling Militants a Peacekeeper spots, and undeploying),
@@ -71,6 +71,7 @@ mod hand_of_heaven;
 mod harness;
 mod mines;
 mod mirage;
+mod outpost;
 mod prayer_mobile;
 mod shrine;
 mod shroud;
@@ -345,6 +346,11 @@ fn golden_gdo_vehicles() {
 #[test]
 fn golden_gdo_mines() {
     golden("gdo_mines", mines::gdo_mines);
+}
+
+#[test]
+fn golden_gdo_outpost() {
+    golden("gdo_outpost", outpost::gdo_outpost);
 }
 
 #[test]

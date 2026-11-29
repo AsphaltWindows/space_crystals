@@ -624,15 +624,18 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
             "{name}: its tether {tether:?}"
         );
     }
-    // A vehicle deploy (`crate::vehicle_deploy`) leads into a unit type of its faction whose own leads back, a pair of
-    // types; it takes time, short enough for its progress in fixed point (`crate::progress`).
+    // A vehicle deploy (`crate::vehicle_deploy`) leads into a type of its faction. In place, it is a unit type whose
+    // own leads back, a pair of types; at a site (`VehicleDeploy::targeted`), a structure with a footprint, one way.
+    // It takes time, short enough for its progress in fixed point (`crate::progress`).
     if let Some(deploy) = unit.vehicle_deploy {
         let into = deploy.into.def();
         let back = into.unit.as_ref().and_then(|unit| unit.vehicle_deploy);
-        assert!(
-            back.is_some_and(|back| back.into == def.kind) && into.faction == def.faction,
-            "{name} deploys into {deploy:?}"
-        );
+        let leads = if deploy.targeted {
+            into.structure.is_some() && into.tile_size().is_some()
+        } else {
+            back.is_some_and(|back| back.into == def.kind)
+        };
+        assert!(leads && into.faction == def.faction, "{name} deploys into {deploy:?}");
         assert!(
             (1..=u32::MAX / crate::economy::RATIO_ONE).contains(&deploy.frames),
             "{name}: its deploy's frames {deploy:?}"

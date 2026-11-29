@@ -1,6 +1,6 @@
 //! Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md`). The Deployment Center constructs it
 //! ([`RECIPE`], in its `constructs`), behind a Factory; it is the TechPrerequisite of the Industrial Powerplant, and of
-//! the Factory's Prospector and Artillery Rig (`crate::defs::PLANNED_RECIPES`). It has no panel.
+//! the Factory's Prospector and Artillery Rig. It has no panel.
 
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};

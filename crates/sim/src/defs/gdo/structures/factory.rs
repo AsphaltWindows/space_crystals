@@ -3,10 +3,10 @@
 //! Barracks, and it produces as the Barracks does (queue, refunds, rally): its vehicles out of the doorway of its exit
 //! side, B, their boxes turned to face out of it (`ExitRule::Side`), and it starts with the default RallyPoint of a
 //! building that releases vehicles through an exit side (`core/entities.md > Entrance and exit > Exit Doorway` point 7,
-//! `ProductionDef::default_rally`). It trains the Raptor and the Twister, and the Artillery Rig behind Advanced
-//! Mechanics; the Prospector, the design's other one, has its entry held (`crate::defs::PLANNED_RECIPES`).
+//! `ProductionDef::default_rally`). It trains the Raptor and the Twister, and the Prospector and the Artillery Rig
+//! behind Advanced Mechanics.
 
-use crate::defs::gdo::units::{artillery_rig, raptor, twister};
+use crate::defs::gdo::units::{artillery_rig, prospector, raptor, twister};
 use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
@@ -36,9 +36,14 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
         production: Some(ProductionDef {
             exits: ExitRule::Side(SideLetter::B),
             // `factions/gdo/structures/factory.md > Produces`, in its order: the Raptor and the Twister, each with its
-            // Supply, each its def module's; the Artillery Rig, behind Advanced Mechanics, with its Supplies. The
-            // Prospector's, behind Advanced Mechanics too, is held (`crate::defs::PLANNED_RECIPES`).
-            recipes: &[raptor::RECIPE, twister::RECIPE, artillery_rig::RECIPE],
+            // Supply, each its def module's; the Prospector and the Artillery Rig, behind
+            // Advanced Mechanics, with their Supplies.
+            recipes: &[
+                raptor::RECIPE,
+                twister::RECIPE,
+                prospector::RECIPE,
+                artillery_rig::RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7.
@@ -67,8 +72,8 @@ mod tests {
     /// The placeholder stat block, ABAC, and its TechPrerequisite: a Barracks. Its Deployment Center entry, 250 Space
     /// Crystals and 480 frames, is live. It constructs nothing, and produces as the Barracks does, out of side
     /// B: the Raptor for 100 Space Crystals in 240 frames, then the Twister for 125 and 1 Supply in 320, each with no
-    /// prerequisite of its own, then the Artillery Rig for 250 and 5 Supplies in 480, behind Advanced Mechanics;
-    /// with a default rally point 3 grid units out.
+    /// prerequisite of its own, then the Prospector for 300 and 8 Supplies in 480 and the Artillery Rig for 250 and 5
+    /// Supplies in 480, both behind Advanced Mechanics; with a default rally point 3 grid units out.
     #[test]
     fn the_factory_follows_the_design() {
         let structure = super::super::assert_stat_block(
@@ -91,6 +96,10 @@ mod tests {
             requires: &[],
             supplies,
         };
+        let prospector = Recipe {
+            requires: &[ObjectKind::AdvancedMechanics],
+            ..recipe(ObjectKind::Prospector, 300, 480, 8)
+        };
         let rig = Recipe {
             requires: &[ObjectKind::AdvancedMechanics],
             ..recipe(ObjectKind::ArtilleryRig, 250, 480, 5)
@@ -112,6 +121,7 @@ mod tests {
             [
                 recipe(ObjectKind::Raptor, 100, 240, 0),
                 recipe(ObjectKind::Twister, 125, 320, 1),
+                prospector,
                 rig
             ]
         );

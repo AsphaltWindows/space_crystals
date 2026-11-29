@@ -12,11 +12,9 @@
 use sc_sim::landing;
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{ConstructionCommand, Faction};
-use space_crystals::command_ui::feedback::{
-    INVALID_TARGET_TEXT, NO_SUPPLIES_TEXT, NOT_YET_TEXT, TargetFeedback, requires_text,
-};
+use space_crystals::command_ui::feedback::{INVALID_TARGET_TEXT, NO_SUPPLIES_TEXT, TargetFeedback, requires_text};
 use space_crystals::command_ui::indicators::{Indicator, MOVE_COLOR, RallyIndicator};
-use space_crystals::command_ui::{BuildMenu, ButtonLook, PanelButton, PanelCommand, Planned};
+use space_crystals::command_ui::{BuildMenu, ButtonLook, PanelButton, PanelCommand};
 use space_crystals::coords::drawn_at_height;
 use space_crystals::hud::command_panel::CommandButton;
 use space_crystals::object_render::body_height;
@@ -124,26 +122,25 @@ fn constructions(app: &App) -> Vec<(PlayerId, Vec<u32>, ConstructionCommand)> {
 }
 
 /// Selected, the Factory shows the Production template of its recipes: Q Train Raptor, W Train Twister, E Train
-/// Prospector, not available yet (`Not available yet` when pressed, nothing sent), R Train Artillery Rig, greyed
-/// without Advanced Mechanics (`Requires an Advanced Mechanics` when pressed, nothing sent), X Cancel Production,
+/// Prospector and R Train Artillery Rig, greyed without Advanced Mechanics (`Requires an Advanced Mechanics` when
+/// pressed, nothing sent), X Cancel Production,
 /// greyed with nothing to cancel, and C Set Rally Point. With no Supply W is greyed and says `Not enough Supplies` when
 /// pressed, sending nothing; Q trains a Raptor for 100 Space Crystals. Given a Supply, W trains a Twister for 125 Space
 /// Crystals and the Supply, and is greyed again.
 #[test]
-fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_behind_advanced_mechanics() {
-    use ButtonLook::{Common, Disabled, Unavailable};
+fn the_factory_trains_the_raptor_and_the_twister_and_e_and_r_behind_advanced_mechanics() {
+    use ButtonLook::{Common, Disabled};
     use PanelCommand::{CancelProduction, SetRallyPoint, Train};
     let mut app = factory_game(1000, 0);
     click(&mut app, FACTORY_AT, &[]);
     assert_eq!(selected(&app), [FACTORY]);
     let c = PanelButton::Command;
-    let planned = |planned| c(PanelCommand::Planned(planned));
     assert_eq!(
         buttons(&mut app),
         [
             (slot(0, 0), c(Train(RAPTOR)), Common, "RR"),
             (slot(0, 1), c(Train(TWISTER)), Disabled, "TR"),
-            (slot(0, 2), planned(Planned::Prospector), Unavailable, "PR"),
+            (slot(0, 2), c(Train(ObjectKind::Prospector)), Disabled, "PR"),
             (slot(0, 3), c(Train(ObjectKind::ArtilleryRig)), Disabled, "ARG"),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, "Rally"),
@@ -153,7 +150,7 @@ fn the_factory_trains_the_raptor_and_the_twister_its_e_not_available_yet_and_r_b
     assert_eq!(said(&app), Some(NO_SUPPLIES_TEXT));
     pause(&mut app);
     tap(&mut app, &[], KeyE);
-    assert_eq!(said(&app), Some(NOT_YET_TEXT));
+    assert_eq!(said(&app), Some(requires_text(ObjectKind::AdvancedMechanics)));
     pause(&mut app);
     tap(&mut app, &[], KeyR);
     assert_eq!(said(&app), Some(requires_text(ObjectKind::AdvancedMechanics)));

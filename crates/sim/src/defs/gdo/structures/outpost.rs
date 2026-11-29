@@ -1,4 +1,4 @@
-//! The Outpost (`factions/gdo/structures/outpost.md`). Nothing constructs it, and no Prospector deploys into one yet.
+//! The Outpost (`factions/gdo/structures/outpost.md`). No recipe makes it: a Prospector deploys into one.
 
 use crate::defs::structures::{StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};

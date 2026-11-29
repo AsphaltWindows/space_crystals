@@ -1,7 +1,6 @@
 //! The GDO's Supplies: the bank's 1 at the start (`factions/gdo/economy.md > Starting Conditions`), and those a run
 //! brings, which the units that cost Supplies need.
 
-use sc_sim::defs::PLANNED_RECIPES;
 use sc_sim::scenario::DEFAULT_SEED;
 use sc_sim::{Faction, GameSetup, MapDef, ProductionCommand, Scenario, Sim};
 
@@ -20,8 +19,7 @@ fn train(producer: u32, kind: ObjectKind) -> Command {
 /// A new GDO game (`factions/gdo/economy.md > Starting Conditions`): on the playtest map, the GDO in both slots, 100
 /// Space Crystals and 1 Supply each; from the starting bank, a Field Engineer is queued once a Career Campus stands (a
 /// Barracks and a Career Campus spawned: its 75 Space Crystals and its 1 Supply, refused before the Campus stands,
-/// `Reject::Requires`), and a Prospector's 8 Supplies are 7 more than the bank's (the Prospector itself is held,
-/// `defs::PLANNED_RECIPES`).
+/// `Reject::Requires`), and a Prospector's 8 Supplies, the Factory's recipe, are 7 more than the bank's.
 #[test]
 fn a_new_gdo_game_starts_with_1_supply() {
     let map: MapDef = serde_json::from_str(include_str!("../../../../maps/playtest.json")).unwrap();
@@ -51,9 +49,15 @@ fn a_new_gdo_game_starts_with_1_supply() {
     next(&mut t, field_engineer);
     assert_eq!(banks(&t, P1), (25, 0), "75 Space Crystals and its Supply");
 
-    let prospector = (PLANNED_RECIPES.iter())
-        .find(|(_, recipe)| recipe.kind == ObjectKind::Prospector)
-        .map(|(_, recipe)| recipe.supplies);
+    let factory = ObjectKind::Factory.def().structure.as_ref();
+    let prospector = (factory.and_then(|factory| factory.production.as_ref()))
+        .and_then(|production| {
+            production
+                .recipes
+                .iter()
+                .find(|recipe| recipe.kind == ObjectKind::Prospector)
+        })
+        .map(|recipe| recipe.supplies);
     let start = sc_sim::StartingConditions::of(Faction::Gdo).supplies;
     assert_eq!(prospector.map(|supplies| supplies - start), Some(7));
 }

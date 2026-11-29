@@ -366,7 +366,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 |---|---|---|---|
 | Q | RR | Train Raptor |  |
 | W | TR | Train Twister |  |
-| E | PR | Train Prospector | greyed: "Not available yet" |
+| E | PR | Train Prospector | Requires an Advanced Mechanics |
 | R | ARG | Train Artillery Rig | Requires an Advanced Mechanics |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

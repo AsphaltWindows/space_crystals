@@ -1,9 +1,10 @@
-//! The Prospector (`factions/gdo/units/prospector.md`). Its deploy (`> Deploy into Outpost (ability)`, which follows
-//! the vehicle deploy model) and its Factory entry ([`RECIPE`], held) are still to come; no player produces one yet.
+//! The Prospector (`factions/gdo/units/prospector.md`). Its deploy (`> Deploy into Outpost (ability)`) follows the
+//! vehicle deploy model, in its targeted form: it drives to a site and becomes the Outpost there. The Factory trains
+//! it by [`RECIPE`].
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, VehicleDeploy};
 use crate::player::Faction;
 
 /// `factions/gdo/units/prospector.md`: its placeholder stats.
@@ -35,14 +36,19 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
         },
         attack: None,
         unit_control_cost: Some(2),
+        // `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`: the targeted form.
+        vehicle_deploy: Some(VehicleDeploy {
+            into: ObjectKind::Outpost,
+            frames: 64,
+            targeted: true,
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
 /// `factions/gdo/structures/factory.md > Produces` and `> Placeholder stats` of `factions/gdo/units/prospector.md`: the
-/// Prospector behind Advanced Mechanics, its Unit Prerequisite, with its Supplies. Held
-/// (`crate::defs::PLANNED_RECIPES`).
+/// Prospector behind Advanced Mechanics, its Unit Prerequisite, with its Supplies. In the Factory's list.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Prospector,
     cost: 300,
@@ -56,8 +62,9 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a TrackedVehicle, 64×48, MaxHP 300, armour 2/2, SightRange 6, Unit Control 2; up to 4 su
-    /// a frame, spinning about 12.7° a frame at rest; no weapon, no turret, no deploy yet. Its Factory entry, 300 Space
-    /// Crystals and 8 Supplies in 480 frames behind Advanced Mechanics, is held.
+    /// a frame, spinning about 12.7° a frame at rest; no weapon, no turret; it deploys into the Outpost at a site of its
+    /// choosing in 64 frames. Its Factory entry is 300 Space Crystals and 8 Supplies in 480 frames behind Advanced
+    /// Mechanics.
     #[test]
     fn the_prospector_follows_the_design() {
         let unit = super::super::assert_stat_block(
@@ -73,6 +80,12 @@ mod tests {
         assert_eq!(unit.movement.max_speed(), 4.0);
         assert!((unit.movement.spin_rate().unwrap().to_degrees() - 12.7).abs() < 0.05);
         assert_eq!((unit.attack, unit.turret, unit.deploy), (None, None, None));
+        let row = VehicleDeploy {
+            into: ObjectKind::Outpost,
+            frames: 64,
+            targeted: true,
+        };
+        assert_eq!(unit.vehicle_deploy, Some(row));
         let recipe = Recipe {
             kind: ObjectKind::Prospector,
             cost: 300,

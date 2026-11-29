@@ -5,7 +5,7 @@
 //! trains the Hornet ([`airfield`]); the Artillery Rig's two, with their R, Deploy and Undeploy
 //! ([`artillery_rig`]). The Peacekeeper's is the BasicCombatUnit template, and the Barracks' the Production template
 //! (`super`), its Field Engineer in E and its Drone Operator in R ([`barracks`]); the Factory's too, its
-//! Artillery Rig in R and its Prospector held in E ([`factory`]); the Supply Tower's too, its
+//! Prospector in E and its Artillery Rig in R ([`factory`]); the Supply Tower's too, its
 //! Supply Chopper in Q and its S, Schedule Deliveries ([`supply_tower`]), and the Supply Chopper's own, with its supply
 //! run ([`supply_chopper`]).
 

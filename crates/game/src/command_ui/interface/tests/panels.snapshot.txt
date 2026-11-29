@@ -636,11 +636,11 @@ DefaultState
 DefaultState
   Q Train(Raptor) [RR] "Train Raptor" Common -> Produce(Train(Raptor), Train(Raptor))
   W Train(Twister) [TR] "Train Twister" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  E Planned(Prospector) [PR] "Train Prospector" Unavailable why=NotYet -> Nothing
+  E Train(Prospector) [PR] "Train Prospector" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
   R Train(ArtilleryRig) [ARG] "Train Artillery Rig" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [Train(Raptor), Train(Twister), Train(ArtilleryRig), CancelProduction, SetRallyPoint, Planned(Prospector)]
+  offers [Train(Raptor), Train(Twister), Train(Prospector), Train(ArtilleryRig), CancelProduction, SetRallyPoint]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Airfield

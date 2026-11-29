@@ -2,7 +2,7 @@
 //! and time, Unit Control 2 each (`factions/gdo/units/raptor.md`, `factions/gdo/units/twister.md > Placeholder
 //! stats`), reserved as its production starts, and the Twister's Supply: the tests give player 1 theirs with
 //! `DebugCommand::SetResources`, over the GDO's starting 1 (`factions/gdo/economy.md > Starting Conditions`). The
-//! Prospector and the Artillery Rig, its E and R, are held back (`sc_sim::defs::PLANNED_RECIPES`): it trains neither.
+//! Prospector's E is tested in `tests/outpost/`; the Artillery Rig's R in `tests/artillery_rig/`.
 
 use sc_sim::economy::ArmyResource;
 
@@ -89,12 +89,10 @@ fn the_twister_needs_a_supply() {
     assert_eq!(bank(&t), (BANK, 1), "both back");
 }
 
-/// E Prospector and R Artillery Rig (greyed without Advanced Mechanics): the Prospector's entry is
-/// held back, which the Factory doesn't train, with Advanced Mechanics or without (`Reject::CannotProduce`; the
-/// client greys E, `Not available yet`). The Artillery Rig, live: refused without Advanced Mechanics
-/// (`Reject::Requires`), queued with it (`tests/artillery_rig/` tests the rest).
+/// The Artillery Rig's R: refused without Advanced Mechanics (`Reject::Requires`), queued with it
+/// (`tests/artillery_rig/` tests the rest).
 #[test]
-fn it_trains_no_prospector_yet_and_the_rig_behind_advanced_mechanics() {
+fn it_trains_the_rig_behind_advanced_mechanics() {
     let without = works(5);
     let with = started(
         base().spawn(FACTORY, Some(P1), SpawnAt::Tile(WORKS_AT)).spawn(
@@ -104,10 +102,6 @@ fn it_trains_no_prospector_yet_and_the_rig_behind_advanced_mechanics() {
         ),
         5,
     );
-    for t in [&without, &with] {
-        let kind = ObjectKind::Prospector;
-        assert_eq!(gate(t, P1, train(kind)), Err(Reject::CannotProduce(kind)));
-    }
     let rig = ObjectKind::ArtilleryRig;
     let mechanics = ObjectKind::AdvancedMechanics;
     assert_eq!(gate(&without, P1, train(rig)), Err(Reject::Requires(mechanics)));

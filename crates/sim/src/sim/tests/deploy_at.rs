@@ -1,11 +1,10 @@
 //! The targeted vehicle deploy (`crate::vehicle_deploy`, the targeted form; `systems/mechanics/modes.md > Archetype:
-//! Deploy (an order)`): a test Prospector that deploys at a site into the Outpost (3×3, MaxHP 600), in 64 frames.
+//! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 64 frames.
 
 use glam::Vec2;
 
 use crate::command::{Command, DebugCommand, PlayerCommand};
-use crate::defs::test_defs::TestDef;
-use crate::defs::{ObjectKind, VehicleDeploy};
+use crate::defs::ObjectKind;
 use crate::economy::army::unit_control_used;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
@@ -29,17 +28,6 @@ const DEPLOY: OrderKind = OrderKind::VehicleDeployAt {
     into: ObjectKind::Outpost,
     origin: ORIGIN,
 };
-
-/// The Prospector deploys at a site into the Outpost, in [`FRAMES`].
-fn targeted() -> TestDef {
-    TestDef::unit(ObjectKind::Prospector, |unit| {
-        unit.vehicle_deploy = Some(VehicleDeploy {
-            into: ObjectKind::Outpost,
-            frames: FRAMES,
-            targeted: true,
-        });
-    })
-}
 
 /// A 30 × 20 plain, player 1's Prospector (1) at (200, 200), then `others`.
 fn game(others: &[(ObjectKind, PlayerId, SpawnAt)]) -> TestSim {
@@ -128,7 +116,6 @@ fn site_rect() -> TileRect {
 /// itself, and never counts against it.
 #[test]
 fn it_drives_to_the_site_deploys_and_becomes_the_outpost_its_damage_carried() {
-    let _def = targeted();
     let mut t = game(&[]);
     t.sim_mut().objects.get_mut(&UNIT).unwrap().hp = Some(200.0);
     assert_eq!(gate(&t, &[UNIT], DEPLOY, false), Ok(()));
@@ -168,7 +155,6 @@ fn it_drives_to_the_site_deploys_and_becomes_the_outpost_its_damage_carried() {
 /// order fails, and the unit stops and idles, with a worker's failed build.
 #[test]
 fn a_site_remembered_clear_but_blocked_now_fails_on_arrival() {
-    let _def = targeted();
     let far = TilePos::new(24, 14);
     let at = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
@@ -195,7 +181,6 @@ fn a_site_remembered_clear_but_blocked_now_fails_on_arrival() {
 /// isn't Buildable, and ground that isn't flat, which the check on arrival finds too.
 #[test]
 fn the_gate_and_the_arrival_refuse_a_blocked_unbuildable_or_sloped_site() {
-    let _def = targeted();
     let own = SpawnAt::Point(Vec2::new(11.5, 5.5) * SU_PER_GU);
     let t = game(&[(ObjectKind::Peacekeeper, P1, own)]);
     assert!(matches!(
@@ -244,7 +229,6 @@ fn the_gate_and_the_arrival_refuse_a_blocked_unbuildable_or_sloped_site() {
 /// owner's further placements, a second Prospector's among them; only one unit takes a site.
 #[test]
 fn a_pending_deploy_reserves_its_site() {
-    let _def = targeted();
     let second = SpawnAt::Point(Vec2::new(200.0, 400.0));
     let mut t = game(&[(ObjectKind::Prospector, P1, second)]);
     assert_eq!(
@@ -275,7 +259,6 @@ fn a_pending_deploy_reserves_its_site() {
 /// (Placeholder (Q0211)).
 #[test]
 fn while_it_deploys_it_holds_its_orders_and_its_site_blocks() {
-    let _def = targeted();
     let walker = SpawnAt::Point(Vec2::new(5.0 * SU_PER_GU, 5.5 * SU_PER_GU));
     let mut t = game(&[(ObjectKind::Peacekeeper, P1, walker)]);
     order(&mut t, &[UNIT], DEPLOY, false);
@@ -313,7 +296,6 @@ fn while_it_deploys_it_holds_its_orders_and_its_site_blocks() {
 /// first. Behind a deploy into a structure the gate takes no further order.
 #[test]
 fn a_shift_queued_deploy_waits_for_the_move() {
-    let _def = targeted();
     let mut t = game(&[]);
     let first = Vec2::new(200.0, 900.0);
     order(&mut t, &[UNIT], OrderKind::Move(Target::Point(first)), false);
@@ -335,7 +317,6 @@ fn a_shift_queued_deploy_waits_for_the_move() {
 /// tick, so the player keeps a structure when their only other one goes.
 #[test]
 fn its_unit_control_counts_until_completion_and_the_outpost_is_a_building() {
-    let _def = targeted();
     let generator = SpawnAt::Tile(TilePos::new(1, 15));
     let mut t = game(&[(ObjectKind::Generator, P1, generator)]);
     let control = |t: &TestSim| unit_control_used(t.sim().objects(), P1);
@@ -359,7 +340,6 @@ fn its_unit_control_counts_until_completion_and_the_outpost_is_a_building() {
 /// counts, so the corner is free.
 #[test]
 fn a_deploying_site_blocks_another_players_placement() {
-    let _def = targeted();
     let mut t = game(&[]);
     let corner = ORIGIN;
     let over = TilePos::new(ORIGIN.x - 2, ORIGIN.y - 2);

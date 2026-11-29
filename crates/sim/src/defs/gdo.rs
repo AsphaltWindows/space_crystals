@@ -27,12 +27,11 @@ crate::tuning::tunables! {
 /// goes live with the kinds. Each is its kind's module's `RECIPE`, its numbers the design's: the Deployment Center's
 /// buildings, in its `Constructs` order (`factions/gdo/structures/deployment_center.md > Constructs`), each behind its
 /// own TechPrerequisite (`StructureDef::requires`), except those already live; the Field Engineer's Bunker and First
-/// Aid Tent; the Factory's Prospector behind Advanced Mechanics, each with its Unit Prerequisite and its Supplies
+/// Aid Tent, each with its Unit Prerequisite and its Supplies
 /// (`Recipe::supplies`). An entry that goes live moves into its maker's list.
 pub const PLANNED_RECIPES: &[(ObjectKind, Recipe)] = &[
     (ObjectKind::FieldEngineer, structures::bunker::RECIPE),
     (ObjectKind::FieldEngineer, structures::first_aid_tent::RECIPE),
-    (ObjectKind::Factory, units::prospector::RECIPE),
 ];
 
 #[cfg(test)]

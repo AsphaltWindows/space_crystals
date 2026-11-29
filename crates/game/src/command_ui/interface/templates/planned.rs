@@ -35,14 +35,11 @@ pub enum Planned {
     /// its order (`super::gdo::field_engineer::CONSTRUCT_MENU`).
     Bunker,
     FirstAidTent,
-    /// The Factory's E (`factions/gdo/structures/factory.md > Placeholder stats`). Its type is in the game, so its
-    /// label is its type's ([`Planned::label`]).
-    Prospector,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 17] = [
+    pub const ALL: [Planned; 16] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -59,7 +56,6 @@ impl Planned {
         Planned::PsionicUnit,
         Planned::Bunker,
         Planned::FirstAidTent,
-        Planned::Prospector,
     ];
 
     /// Its name, the design's.
@@ -81,7 +77,6 @@ impl Planned {
             Planned::PsionicUnit => "Psionic unit",
             Planned::Bunker => "Bunker",
             Planned::FirstAidTent => "First Aid Tent",
-            Planned::Prospector => "Prospector",
         }
     }
 
@@ -107,17 +102,13 @@ impl Planned {
             Planned::PsionicUnit => "PU",
             Planned::Bunker => "BKR",
             Planned::FirstAidTent => "FAT",
-            Planned::Prospector => "PR",
         }
     }
 
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu, the Field Engineer's Construct menu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(
-            self,
-            Planned::Scout | Planned::Lancer | Planned::PsionicUnit | Planned::Prospector
-        )
+        matches!(self, Planned::Scout | Planned::Lancer | Planned::PsionicUnit)
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.
