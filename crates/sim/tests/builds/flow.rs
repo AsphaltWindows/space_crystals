@@ -325,3 +325,30 @@ fn cancelling_the_only_structure_defeats_its_player_in_that_tick() {
     assert!(t.events().contains(&(tick, refund)));
     assert_eq!(t.sim().outcome().map(|outcome| outcome.winners.clone()), Some(vec![P2]));
 }
+
+/// An enemy unit sent across a site from its start goes round it, as round any structure it sees
+/// (`systems/controls/behaviors.md > PathKnowledge`): player 2's Guard, east of the site, sent west across it.
+#[test]
+fn an_enemy_unit_sent_across_a_site_goes_round_it() {
+    let mut t = field();
+    let (_, site) = with_site(&mut t);
+    let goal = at(10, 10).center();
+    next(
+        &mut t,
+        P2,
+        order(&[3], OrderKind::Move(sc_sim::Target::Point(goal)), false),
+    );
+    let p = object(&t, site).placement.expect("a footprint");
+    let lo = Vec2::new(p.origin.x as f32, p.origin.y as f32) * 64.0;
+    let hi = lo + Vec2::new(p.w as f32, p.h as f32) * 64.0;
+    let half = GUARD.def().half_extents().expect("a unit");
+    // Shorter than its 480 ticks of construction, so it is a site all the way.
+    for _ in 0..400 {
+        let pos = object(&t, id(3)).pos;
+        let over = pos.x - half.x < hi.x && pos.x + half.x > lo.x && pos.y - half.y < hi.y && pos.y + half.y > lo.y;
+        assert!(!over, "round the site");
+        step(&mut t);
+    }
+    assert!(object(&t, site).is_site(), "still a site");
+    assert!(object(&t, id(3)).pos.distance(goal) < 64.0, "it got across");
+}

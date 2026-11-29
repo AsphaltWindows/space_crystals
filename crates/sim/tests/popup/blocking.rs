@@ -61,6 +61,34 @@ fn a_raised_popup_blocks_a_walker() {
     assert!(matches!(popup(&t, POPUP), Some(PopUp::Raised { .. })), "still up");
 }
 
+/// An enemy's walker sent across a rising turret goes round it, as round a raised one: its owner sees the turret
+/// rise, so it knows the footprint blocks (`systems/controls/behaviors.md > PathKnowledge`).
+#[test]
+fn an_enemy_walker_sent_across_a_rising_popup_goes_round_it() {
+    let mut t = lowered(with_turret());
+    next_debug(&mut t, spawn(GUARD, P2, east(4.0)));
+    let guard = newest(&t);
+    next(&mut t, P2, order(guard, OrderKind::Hold));
+    assert!(blocked(&t), "from the tick it starts to rise");
+    next_debug(&mut t, spawn(AGENT, P2, NORTH));
+    let walker = newest(&t);
+    next(&mut t, P2, order(walker, OrderKind::Move(Target::Point(SOUTH))));
+    assert!(
+        matches!(popup(&t, POPUP), Some(PopUp::Rising(_))),
+        "ordered while it rises"
+    );
+    let mut arrived = false;
+    for _ in 0..400 {
+        assert!(!over_the_turret(&t, walker), "round the rising turret");
+        if t.status(walker.0) == MoveStatus::Arrived {
+            arrived = true;
+            break;
+        }
+        t.step();
+    }
+    assert!(arrived, "it got across:\n{}", t.ascii(Some(CENTRE)));
+}
+
 /// A walker on its way across the lowered turret's tile when an enemy comes in range: the turret waits for it, and
 /// starts to rise in the tick the walker's box is off the tile. Nothing ever stands on a blocked tile (invariant I2).
 #[test]

@@ -12,6 +12,11 @@
 //!    (`Vision::seed`), so part 2 takes them in. A record goes once the player sees the place without its object, so a
 //!    patch mined out in the fog is routed around until a unit sees its tile. A player's starting layout is not among
 //!    them, and nothing of it is known until seen.
+//! 4. **The others' deploy sites it sees**: the site of a targeted deploy under way (`crate::vehicle_deploy::
+//!    site_under_way`) blocks as the structure it becomes (`systems/mechanics/modes.md > Archetype: Deploy (an
+//!    order)`), so a player who sees a tile under it knows it as it would a structure seen there. The deploying
+//!    vehicle is still a unit, and a player keeps no record of a unit (`core/vision.md > Explored`): out of sight the
+//!    site is forgotten, and once the structure stands, its record follows the structure's rules (part 2).
 //!
 //!    [`PlayerKnowledge::assumed`] is what an older save, from before the map's neutral objects were recorded from the
 //!    start, has instead: the map's resources whose place the
@@ -190,33 +195,48 @@ fn sees_rect(sight: &PlayerVision, rect: TileRect) -> bool {
     })
 }
 
-/// The blocking footprints the players own, by owner, each in object id order: part 1 of what a player knows. One
-/// walk over the objects serves every player.
-pub(super) fn own_blockers(objects: &BTreeMap<ObjectId, Object>, rules: NavRules) -> Vec<(PlayerId, TileRect)> {
-    let mut own: Vec<(PlayerId, TileRect)> = objects
-        .values()
-        .filter_map(|o| Some((o.owner?, blocking(o, rules)?)))
-        .collect();
+/// The blocking footprints the players own, by owner, each in object id order ([`own_blockers`]).
+pub(super) struct OwnBlockers {
+    /// All of them: part 1 of what each owner knows.
+    own: Vec<(PlayerId, TileRect)>,
+    /// The sites of the targeted deploys under way among them: part 4 of what the players who see them know.
+    sites: Vec<(PlayerId, TileRect)>,
+}
+
+/// The blocking footprints the players own ([`OwnBlockers`]). One walk over the objects serves every player.
+pub(super) fn own_blockers(objects: &BTreeMap<ObjectId, Object>, rules: NavRules) -> OwnBlockers {
+    let mut own: Vec<(PlayerId, TileRect)> = Vec::new();
+    let mut sites: Vec<(PlayerId, TileRect)> = Vec::new();
+    for o in objects.values() {
+        let (Some(owner), Some(rect)) = (o.owner, blocking(o, rules)) else {
+            continue;
+        };
+        own.push((owner, rect));
+        // A unit blocks by its deploy site alone (`paths::blocking`).
+        if o.placement.is_none() {
+            sites.push((owner, rect));
+        }
+    }
     // Stable: within an owner the id order stays.
     own.sort_by_key(|&(owner, _)| owner);
-    own
+    OwnBlockers { own, sites }
 }
 
 /// `systems/controls/behaviors.md > PathKnowledge`: the footprints `known`'s player knows to block the ground, into
-/// `out`: its own (from `own`, [`own_blockers`]), those of its vision's records, and the map resources an older save
-/// has it assume, each part in id order. An unchanged list means unchanged knowledge; a changed one may still cover the
+/// `out`: its own (from `own`, [`own_blockers`]), those of its vision's records, the others' deploy sites it sees and
+/// the map resources an older save has it assume, each part in id order. An unchanged list means unchanged knowledge; a changed one may still cover the
 /// same footprints (an assumed resource seen for the first time moves from the assumed to the records).
 pub(super) fn known_blockers(
     known: &PlayerKnowledge,
-    own: &[(PlayerId, TileRect)],
+    own: &OwnBlockers,
     vision: &Vision,
     rules: NavRules,
     out: &mut Vec<TileRect>,
 ) {
     out.clear();
-    let from = own.partition_point(|&(owner, _)| owner < known.player);
+    let from = own.own.partition_point(|&(owner, _)| owner < known.player);
     out.extend(
-        own[from..]
+        own.own[from..]
             .iter()
             .take_while(|&&(owner, _)| owner == known.player)
             .map(|&(_, rect)| rect),
@@ -226,6 +246,11 @@ pub(super) fn known_blockers(
             sight
                 .records()
                 .filter_map(|record| remembered_blocking(record.kind, record.owner, &record.placement, rules)),
+        );
+        out.extend(
+            (own.sites.iter())
+                .filter(|&&(owner, rect)| owner != known.player && sees_rect(sight, rect))
+                .map(|&(_, rect)| rect),
         );
     }
     out.extend(known.assumed.iter().map(|a| a.footprint));
