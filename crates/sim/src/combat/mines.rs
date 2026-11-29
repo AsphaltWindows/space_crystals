@@ -8,8 +8,7 @@
 //!   (`OrderKind::LayMine`; `Sim::step_lays`, right after phase 5a).
 //! - **The trigger** ([`step`], right after phase 5d, before 5e): an enemy unit ([`sets_off`]) whose centre comes within
 //!   the mine's `trigger_radius` of the mine's centre sets its fuse ([`Object::fuse`]), `delay` frames long. By the
-//!   centre, as for being in an area (`systems/mechanics/energy_and_effects.md > Ground fields`):
-//!   Placeholder (Q0210 point 2).
+//!   centre, as for being in an area (`systems/mechanics/energy_and_effects.md > Ground fields`).
 //! - **The blast** ([`blast`]): in the tick its fuse runs out, the mine leaves the game and its blast lands in that
 //!   tick's phase 5e through the area rule (`super::area`): a Ground blast, which hits the ground and underground
 //!   objects of every owner and never an air unit.
