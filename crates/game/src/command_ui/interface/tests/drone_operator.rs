@@ -156,7 +156,7 @@ fn while_its_drone_is_out_the_operator_holds_still_and_f_waits_for_its_end() {
             (x, c(Stop), Common),
         ]
     );
-    assert_eq!(InterfaceTemplate::of(DRONE), Some(InterfaceTemplate::OperatorDrone));
+    assert_eq!(InterfaceTemplate::of(DRONE), Some(InterfaceTemplate::Unit));
     assert!(!offers(DRONE, HoldPosition) && !offers(DRONE, Patrol));
 
     next(&mut t, Command::Debug(DebugCommand::Remove { id: drone }));

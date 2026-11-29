@@ -5,12 +5,9 @@
 //! toggles, and the Subterranean Transport's ([`transport`]), with its Unload All.
 
 pub mod aerospace_assembly;
-pub mod agent;
 pub mod eject_menu;
 pub mod expand_menu;
 pub mod hideout;
-pub mod prism;
 pub mod shadebringer;
-pub mod transport;
 pub mod tunnel;
 pub mod vehicle_assembly;

@@ -1,7 +1,7 @@
 //! The Drone (`factions/colonists/units/drone.md`): an octagon, a HoverVehicle's body, with its label; unarmed. Its
-//! panel: Move, Deploy, Set Drop-off and Stop (`crate::command_ui::interface::templates::colonists::drone`).
+//! panel: Move, Deploy, Set Drop-off and Stop (`crate::command_ui::interface::templates::grid`).
 
-use crate::command_ui::interface::templates;
+use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
 use crate::object_render::{Look, UnitShape};
 
@@ -12,5 +12,5 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
-    template: templates::colonists::drone::TEMPLATE,
+    template: PanelTemplate::of(InterfaceTemplate::Unit),
 };

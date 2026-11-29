@@ -1,6 +1,6 @@
 //! The Pilgrim (`factions/cults/units/pilgrim.md`): the plain unit box, a square, with "PG" on it, drawn in flight as
 //! every air unit is (`crate::object_render::flight`), and on the runway while it lands there. Unarmed, so no shots.
-//! Its panel is the Pilgrim's (`crate::command_ui::interface::templates::cults::pilgrim`).
+//! Its panel is the Pilgrim's (`crate::command_ui::interface::templates::grid`).
 
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
@@ -13,5 +13,5 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
-    template: PanelTemplate::of(InterfaceTemplate::Pilgrim),
+    template: PanelTemplate::of(InterfaceTemplate::Unit),
 };

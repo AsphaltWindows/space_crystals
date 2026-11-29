@@ -18,7 +18,5 @@ pub mod drone_operator;
 pub mod extraction_facility;
 pub mod factory;
 pub mod field_engineer;
-pub mod operator_drone;
 pub mod radar_station;
-pub mod supply_chopper;
 pub mod supply_tower;

@@ -392,5 +392,5 @@ fn a_recruit_builds_what_its_menus_hold() {
     for kind in advanced {
         assert_eq!(menu_of(RECRUIT, kind), Some(BuildMenu::Advanced), "{kind:?}");
     }
-    assert_eq!(InterfaceTemplate::of(RECRUIT), Some(InterfaceTemplate::Recruit));
+    assert_eq!(InterfaceTemplate::of(RECRUIT), Some(InterfaceTemplate::Unit));
 }

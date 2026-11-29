@@ -14,17 +14,10 @@ use super::super::{BuildMenu, InterfaceTemplate, PanelCommand, PanelTemplate, Pl
 const CONSTRUCT: PanelCommand = PanelCommand::BuildMenu(BuildMenu::Construct);
 
 /// The Field Engineer's panel template.
-pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::FieldEngineer);
-
-/// Its DefaultState commands, slot by slot: Q Move, W Construct; D Repair; X Stop.
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = {
-    use PanelCommand::{Move, Repair, Stop};
-    [
-        Some(Move), Some(CONSTRUCT), None,         None,
-        None,       None,            Some(Repair), None,
-        None,       Some(Stop),      None,         None,
-    ]
+pub const TEMPLATE: PanelTemplate = PanelTemplate {
+    slots: &[(1, CONSTRUCT)],
+    menus: Some(menu),
+    ..PanelTemplate::of(InterfaceTemplate::Unit)
 };
 
 /// Its Construct menu, slot by slot; Z is Back (`crate::command_ui::interface::panel`).

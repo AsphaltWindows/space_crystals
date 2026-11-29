@@ -84,7 +84,7 @@ fn the_pilgrims_panel_drops_anywhere_and_unloads_only_while_docked() {
             (slot(2, 1), c(Stop), Common),
         ]
     );
-    assert_eq!(InterfaceTemplate::of(PILGRIM), Some(InterfaceTemplate::Pilgrim));
+    assert_eq!(InterfaceTemplate::of(PILGRIM), Some(InterfaceTemplate::Unit));
     assert_eq!(press(&empty, r), SlotPress::AwaitTarget(Drop));
     assert!(Drop.needs_target() && Drop.queues());
     assert_eq!(empty.name(r).as_deref(), Some("Paradrop"));

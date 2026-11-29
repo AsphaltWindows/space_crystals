@@ -45,16 +45,19 @@ One kind: its own files, and one line in each registry.
      new shape adds a `Look` or `UnitShape` variant and its drawing, in `object_render/`;
    - its shots' style (`combat_effects::ShotStyle`) if it has a weapon, none if not
      (`kinds::tests::every_kind_module_fits_its_def` checks both against its def);
-   - its panel template. A shared one: `PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)`, or `Production` for a
-     producer, whose grid comes from its `ProductionDef`, or `PoolProducer` for a pool building's (the
-     Armory's `templates/cults/armory.rs`, its KindMenus from its `ProductionDef`). `PanelTemplate::NONE` until its
-     slice builds its panel.
+   - its panel template. A shared one: `PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)` for a combat unit,
+     `Unit` for a unit with a panel of its own, `Production` for a producer, whose grid comes from its
+     `ProductionDef`, or `PoolProducer` for a pool building's (the Armory's `templates/cults/armory.rs`, its KindMenus
+     from its `ProductionDef`). A unit's def parts bring their commands (`templates/parts.rs`, *Commands UI > Adding a
+     panel command*), so its row lists only where its design differs: `planned`, `without_attacks`, `slots`, `names`,
+     `menus`. `PanelTemplate::NONE` until its slice builds its panel.
 
    Then its line in the client's registry, `kinds::of`: the `match` is exhaustive, so the compiler names a kind
    without one.
-3. **A panel of its own**, `crates/game/src/command_ui/interface/templates/<faction>/<object>.rs`: its `TEMPLATE`, its
-   grid and menus, and its `InterfaceTemplate` variant, with its arms in `InterfaceTemplate::grid` and in the
-   right-click (`command_ui/resolution.rs`). A unit or building of its panel that isn't in the game yet holds its slot
+3. **A panel of its own**, for a structure whose design the parts can't express (its menus or stages),
+   `crates/game/src/command_ui/interface/templates/<faction>/<object>.rs`: its `TEMPLATE`, its grid and menus, and its
+   `InterfaceTemplate` variant, with its arms in `InterfaceTemplate::grid` and in the right-click
+   (`command_ui/resolution.rs`). A unit or building of its panel that isn't in the game yet holds its slot
    (`PanelTemplate::planned`, `PanelCommand::Planned`, with the type it will require in `Planned::requires`), a
    producer's unit the design puts in a slot of its own is placed there (`PanelTemplate::trains`), and a command the
    design names after the object has its name there (`PanelTemplate::names`). A menu whose entries

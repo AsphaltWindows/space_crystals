@@ -5,7 +5,6 @@
 
 pub mod beacon;
 pub mod bio_portal;
-pub mod drone;
 pub mod egress_node;
 pub mod robo_portal;
 

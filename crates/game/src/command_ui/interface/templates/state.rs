@@ -13,6 +13,7 @@ use super::{
 };
 use crate::command_ui::interface::Builder;
 use crate::input::CommandSlot;
+use crate::kinds;
 
 /// Whether objects of `kind` construct buildings (`StructureDef::constructs`): the Deployment Center and the
 /// Extraction Facility.
@@ -27,10 +28,8 @@ pub(super) fn constructs(kind: ObjectKind) -> bool {
 pub fn menu_grid(kind: ObjectKind, menu: BuildMenu) -> [Option<PanelCommand>; 12] {
     if colonists::warps_in(kind) {
         colonists::beacon::warp_in_menu(menu)
-    } else if InterfaceTemplate::of(kind) == Some(InterfaceTemplate::Recruit) {
-        cults::construct_menu::grid(menu)
-    } else if InterfaceTemplate::of(kind) == Some(InterfaceTemplate::FieldEngineer) {
-        gdo::field_engineer::menu(menu)
+    } else if let Some(menus) = kinds::of(kind).template.menus {
+        menus(menu)
     } else {
         *menu.entries()
     }

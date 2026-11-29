@@ -15,7 +15,6 @@ pub mod chop_shop;
 pub mod construct_menu;
 pub mod disciple;
 pub mod garrison;
-pub mod pilgrim;
 pub mod recruit;
 pub mod shrine;
 pub mod temple;

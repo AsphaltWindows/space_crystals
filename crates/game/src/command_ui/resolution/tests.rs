@@ -120,7 +120,7 @@ const UNARMED: UnitCapabilities = combat_unit(None, true);
 const UNIVERSAL: UnitCapabilities = combat_unit(Some(TargetDomain::Universal), true);
 /// A Drone: a worker without an attack, of the Drone's template; and one with a load.
 const DRONE: UnitCapabilities = UnitCapabilities {
-    template: Some(InterfaceTemplate::Drone),
+    template: Some(InterfaceTemplate::Unit),
     abilities: Some(Abilities {
         kind: ObjectKind::Drone,
         attack: None,
@@ -135,7 +135,7 @@ const DRONE: UnitCapabilities = UnitCapabilities {
     }),
 };
 const LOADED_DRONE: UnitCapabilities = UnitCapabilities {
-    template: Some(InterfaceTemplate::Drone),
+    template: Some(InterfaceTemplate::Unit),
     abilities: Some(Abilities {
         kind: ObjectKind::Drone,
         attack: None,

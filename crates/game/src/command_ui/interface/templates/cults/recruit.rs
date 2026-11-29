@@ -19,19 +19,6 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
         (PanelCommand::BuildMenu(BuildMenu::Basic), "Basic Construct"),
         (PanelCommand::BuildMenu(BuildMenu::Advanced), "Advanced Construct"),
     ],
-    ..PanelTemplate::of(InterfaceTemplate::Recruit)
-};
-
-/// `> DefaultState commands`, slot by slot: Q Move, W Basic Construct, E Advanced Construct; A Attack, S Assist
-/// Construction, D Repair; X Stop.
-#[rustfmt::skip]
-pub const GRID: [Option<PanelCommand>; 12] = {
-    use PanelCommand::{Assist, Attack, Move, Repair, Stop};
-    const BASIC: PanelCommand = PanelCommand::BuildMenu(BuildMenu::Basic);
-    const ADVANCED: PanelCommand = PanelCommand::BuildMenu(BuildMenu::Advanced);
-    [
-        Some(Move),   Some(BASIC),  Some(ADVANCED), None,
-        Some(Attack), Some(Assist), Some(Repair),   None,
-        None,         Some(Stop),   None,           None,
-    ]
+    menus: Some(super::construct_menu::grid),
+    ..PanelTemplate::of(InterfaceTemplate::Unit)
 };

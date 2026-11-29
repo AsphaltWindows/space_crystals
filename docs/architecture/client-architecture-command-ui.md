@@ -510,8 +510,20 @@ Drones, through one command flow.
   a production, holding, construction or Tunnel command; `Gives::Later` when the press only changes the client's state
   or awaits the target whose click gives it) and `building(kind)` (the building it places or makes). A variant with a
   field keeps one row, matching on the field inside it where the facts differ.
-- **Its place in a panel:** the template's grid (`interface/templates.rs` and its modules), its availability in
-  `interface/conditions.rs`, and what a target click resolves to in `command_ui/resolution.rs` if it awaits one.
+- **Its place in a panel:** a command a def part brings goes in that part's declaration, one function in
+  `PARTS` (`interface/templates/parts.rs`), which puts it in its slot on the panel of every kind whose def has the
+  part; a command of one menu goes in that menu's grid (`interface/templates/` and its modules). Then its availability
+  in `interface/conditions.rs` where it depends on the state, and what a target click resolves to in
+  `command_ui/resolution.rs` if it awaits one.
+- **A kind's panel** is composed from its def (`templates::grid`): its base, `PanelTemplate::interface` (the
+  BasicCombatUnit's grid for a combat unit, `Unit` for a unit with a panel of its own: Move, Stop and an armed unit's
+  Attack), then its parts' commands (`PARTS`), then its module's exceptions (`PanelTemplate::slots`). A new unit edits
+  only its kind module's row (`crates/game/src/kinds/`): its base and where its design differs from its parts, such as
+  a command not in the game yet (`planned`), a command left out (`without_attacks`), one in a slot of its own
+  (`slots`), a name of its own (`names`) or build menus of its own (`menus`). A new def part that brings commands edits
+  its declaration in `parts.rs` and its line in `PARTS`. The structures whose panels are designs of their own, with
+  menus or stages (the Deployment Center, the Beacon, the Tunnel, the pool buildings, the Altar, the Temple, the
+  Shrine and the others), keep their `InterfaceTemplate` variant and their grid in `templates/<faction>/`.
 - **The snapshot:** every kind's panel is pinned in `interface/tests/panels.snapshot.txt`
   (`interface/tests/snapshot.rs`). Bless it, `SC_BLESS=1 cargo test --workspace --lib -- snapshot::`, and check
   in its diff that only the panels meant to change did.

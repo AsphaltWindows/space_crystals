@@ -7,11 +7,12 @@
 //! ground, as a grenade's does (`crate::combat_effects::blasts`). The Barracks trains the operator (R), whose panel
 //! is the BasicCombatUnit template without its attack commands, with Launch Drone in R and Build Drone in F
 //! (`crate::command_ui::interface::templates::gdo::drone_operator`), and the drone's is Move, Attack and Stop
-//! (`crate::command_ui::interface::templates::gdo::operator_drone`); a ring round the operator shows the drone's leash
+//! (`crate::command_ui::interface::templates::grid`); a ring round the operator shows the drone's leash
 //! (`crate::command_ui::indicators::leash`).
 
 use crate::combat_effects::ShotStyle;
-use crate::command_ui::interface::templates::gdo::{drone_operator, operator_drone};
+use crate::command_ui::interface::templates::gdo::drone_operator;
+use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
 use crate::object_render::{Look, UnitShape};
 
@@ -34,5 +35,5 @@ pub const DRONE: ClientKind = ClientKind {
         tagged: true,
     },
     shot: Some(ShotStyle::Tracer),
-    template: operator_drone::TEMPLATE,
+    template: PanelTemplate::of(InterfaceTemplate::Unit),
 };

@@ -272,27 +272,17 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
             | InterfaceTemplate::Temple
             | InterfaceTemplate::Shrine,
         ) => None,
-        // A unit's default command, by the sim's one rule: the BasicCombatUnit's table, the Drone's own
-        // (`factions/colonists/units/drone.md > Right-Click Resolution`) and the Agent's
-        // (`factions/syndicate/units/agent.md > Right-Click Resolution`) and the Recruit's
-        // (`factions/cults/units/recruit.md > Right-Click Resolution`), and the Field Engineer's
+        // A unit's default command, by the sim's one rule: the BasicCombatUnit's table, and that of a unit with a panel
+        // of its own: the Drone's (`factions/colonists/units/drone.md > Right-Click Resolution`), the Agent's
+        // (`factions/syndicate/units/agent.md > Right-Click Resolution`), the Recruit's
+        // (`factions/cults/units/recruit.md > Right-Click Resolution`), the Field Engineer's
         // (`factions/gdo/units/field_engineer.md > Placeholder stats`), the operator's drone's, the Subterranean
         // Transport's, and the Supply Chopper's (`factions/gdo/units/supply_chopper.md >
         // ObjectInterfaceState[SupplyChopper] > Right-click resolution`). Without a template, an object that
         // transforms, which resolves nothing (`unit_right_click`: it has no abilities then).
-        Some(
-            InterfaceTemplate::BasicCombatUnit
-            | InterfaceTemplate::Drone
-            | InterfaceTemplate::Agent
-            | InterfaceTemplate::Prism
-            | InterfaceTemplate::Recruit
-            | InterfaceTemplate::FieldEngineer
-            | InterfaceTemplate::OperatorDrone
-            | InterfaceTemplate::Transport
-            | InterfaceTemplate::SupplyChopper
-            | InterfaceTemplate::Pilgrim,
-        )
-        | None => unit_right_click(object, target).map(Resolved::Order),
+        Some(InterfaceTemplate::BasicCombatUnit | InterfaceTemplate::Unit) | None => {
+            unit_right_click(object, target).map(Resolved::Order)
+        }
     }
 }
 

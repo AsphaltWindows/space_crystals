@@ -21,7 +21,7 @@ use crate::object_render::Look;
 pub use syndicate::tunnel::tier_label;
 
 /// What the client knows of a kind ([`of`]).
-#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Debug)]
 pub struct ClientKind {
     /// Its label (placeholders until the art): on its portrait, on the map (`object_render`'s tags) and on the button
     /// that makes it. Each its own: none is another type's, nor a planned unit's or building's button label

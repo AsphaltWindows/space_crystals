@@ -58,7 +58,7 @@ fn a_recruit_assists_a_site_enters_an_armory_and_gathers() {
     use PointerDisplay as D;
     let preview = |units: &[UnitCapabilities], target: MapTarget| right_click_display(units, &target);
     let site = Resolved::Order(OrderKind::Assist(id(4)));
-    assert_eq!(recruit().template, Some(InterfaceTemplate::Recruit));
+    assert_eq!(recruit().template, Some(InterfaceTemplate::Unit));
     assert_eq!(object_right_click(recruit(), &storage_site()), Some(site));
     assert_eq!(object_right_click(recruit(), &armory_site()), Some(site));
     assert_eq!(preview(&[recruit()], storage_site()), D::Assist);

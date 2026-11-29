@@ -83,7 +83,7 @@ fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
     let two = Selection::new([(id(1), TRANSPORT), (id(4), TRANSPORT)]);
     assert_eq!(two.groups().len(), 1, "Groupable");
     assert_eq!(recipients(&two, UNLOAD), [id(1), id(4)]);
-    assert_eq!(InterfaceTemplate::of(TRANSPORT), Some(InterfaceTemplate::Transport));
+    assert_eq!(InterfaceTemplate::of(TRANSPORT), Some(InterfaceTemplate::Unit));
     // Underground: R is Surface, and F greyed.
     let burrowed = Selection::new([(id(3), BURROWED)]);
     let under = panel_of(&t, &burrowed);
@@ -98,5 +98,5 @@ fn the_transports_f_unloads_and_its_r_waits_for_burrowing() {
     );
     assert_eq!(why(&under, f), Some(NOTHING_INSIDE_TEXT));
     assert_eq!(under.get(r).unwrap().label(), "Surf.");
-    assert_eq!(InterfaceTemplate::of(BURROWED), Some(InterfaceTemplate::Transport));
+    assert_eq!(InterfaceTemplate::of(BURROWED), Some(InterfaceTemplate::Unit));
 }
