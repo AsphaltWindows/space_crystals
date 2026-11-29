@@ -14,8 +14,10 @@
 //!   no target, and drives under buildings and cliffs and through expansions and its own; Surface is refused over a
 //!   building, Rugged ground and a unit, at the gate or as it starts, and allowed over an expansion and on a plateau;
 //! - `surfacing`: its spot reserved while it surfaces, a Guard held back at its edge; an Enter while burrowed surfaces
-//!   it where it is, then it drives in, and refused there, both are dropped; an Unload All held while it burrows is
-//!   dropped, and one held while it surfaces runs once it is up, its passengers aboard throughout;
+//!   it where it is, then it drives in; under a building it drives on underground, surfaces at the first open ground
+//!   on its way (the next one if that is taken first) and drives in, and with no such spot on its route both are
+//!   dropped; an Unload All held while it burrows is dropped, and one held while it surfaces runs once it is up, its
+//!   passengers aboard throughout;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.

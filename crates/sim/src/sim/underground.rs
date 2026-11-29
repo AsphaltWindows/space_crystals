@@ -1,13 +1,17 @@
 //! Surface's check (`crate::underground`): at the gate, and as a Surface that starts later takes its first frame; and
-//! the Surface an Enter while burrowed puts ahead of it.
+//! the Surface an Enter while burrowed puts ahead of it, moved on along its route where it can't surface.
+
+use glam::Vec2;
 
 use super::Sim;
 use super::gate::Reject;
 use crate::defs::ObjectKind;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::orders::OrderKind;
-use crate::{network, underground, vehicle_deploy};
+use crate::network::EntryPath;
+use crate::orders::{MAX_QUEUED_ORDERS, Order, OrderKind, Target};
+use crate::shape::Shape;
+use crate::{math, nav, network, underground, vehicle_deploy};
 
 impl Sim {
     /// Whether unit `unit` may surface into an `into` where it stands (`crate::underground`, Surface's check): the
@@ -58,19 +62,34 @@ impl Sim {
     }
 
     /// Unit `id`'s Surface into an `into` is about to take its first frame (`Sim::step_vehicle_deploys`): whether
-    /// Surface's check lets it ([`Sim::check_surface`]). If not, its order ends: the unit stays underground where it
-    /// is, its queued orders going on from the next tick, with a `SimEvent::OrderDropped`. The Enter it surfaced
-    /// for ([`Sim::surface_ahead`]), queued next in the same order group, is dropped with it, with its own
-    /// `SimEvent::OrderDropped`: Placeholder (not in the design: what an Enter does whose Surface is refused).
+    /// Surface's check lets it ([`Sim::check_surface`]). If not, and it surfaces for the Enter queued next in the
+    /// same order group ([`Sim::surface_ahead`]), it drives on underground to the first spot on its way that passes
+    /// ([`Sim::surface_on_the_way`]): a Move there goes ahead of the Surface, one order with it, and the Surface is
+    /// checked again as it starts there. Else its order ends: the unit stays underground where it is, its queued
+    /// orders going on from the next tick, with a `SimEvent::OrderDropped`, and such an Enter is dropped with it,
+    /// with its own.
     pub(super) fn surface_starts(&mut self, id: ObjectId, into: ObjectKind) -> bool {
         if self.check_surface(id, into).is_ok() {
             return true;
         }
+        let spot = self.surface_on_the_way(id, into);
         let Some(o) = self.objects.get_mut(&id) else {
             return false;
         };
         if let Some(mover) = &mut o.mover {
             mover.stop();
+        }
+        if let (Some(spot), Some(orders)) = (spot, &mut o.orders)
+            && let Some(active) = orders.current.take()
+        {
+            let to = Order {
+                kind: OrderKind::Move(Target::Point(spot)),
+                group: active.order.group,
+                slot: None,
+            };
+            orders.queue.push_front(active.order);
+            orders.queue.push_front(to);
+            return false;
         }
         let mut dropped = vec![OrderKind::VehicleDeploy { into }];
         if let Some(orders) = &mut o.orders {
@@ -102,5 +121,38 @@ impl Sim {
         let then = vehicle_deploy::kind_then(self.objects.get(&id)?);
         let into = vehicle_deploy::def_of(then)?.into;
         underground::surfaces(then, into).then_some(OrderKind::VehicleDeploy { into })
+    }
+
+    /// Where unit `id`, underground, its Surface into an `into` refused where it stands, surfaces on its way to the
+    /// Tunnel of the Enter it surfaces for, queued next in the same order group (`crate::underground`, an Enter while
+    /// burrowed): its route is its grid's tile path (A*) to the spot of the Tunnel's entry path, and the spot the
+    /// centre of the first tile on it after its own that passes Surface's check, facing the way it drives onto that
+    /// tile. `None` with no such Enter, no route, no tile that passes, or no room in its queue for the Move there.
+    /// One search, as the Surface starts.
+    fn surface_on_the_way(&self, id: ObjectId, into: ObjectKind) -> Option<Vec2> {
+        let o = self.objects.get(&id)?;
+        let orders = o.orders.as_ref()?;
+        let group = orders.current.as_ref()?.order.group;
+        let next = orders.queue.front().filter(|next| next.group == group)?;
+        let OrderKind::Enter(target) = next.kind else {
+            return None;
+        };
+        if orders.queue.len() + 2 > MAX_QUEUED_ORDERS {
+            return None;
+        }
+        let path = EntryPath::of_object(self.objects.get(&target).filter(|t| network::is_exit(t))?)?;
+        let goal = path.stand(Shape::silhouette(into, Vec2::ZERO, math::vector_angle(-path.outward)).bound_half());
+        let def = o.kind.def();
+        let class = def.unit.as_ref()?.nav_class()?;
+        let size = nav::size_class(def.silhouette()?);
+        let (_, grid) = self.nav.plan_grid(o.owner, class, size, o.pos)?;
+        let route = nav::Search::new().astar(grid, grid.tile_of(o.pos), grid.tile_of(goal), &[])?;
+        let mut from = grid.center(*route.tiles.first()?);
+        route.tiles.iter().skip(1).find_map(|&tile| {
+            let at = grid.center(tile);
+            let facing = math::vector_angle(at - from);
+            from = at;
+            (self.check_unit_fits_facing(into, at, facing, None).is_ok()).then_some(at)
+        })
     }
 }

@@ -24,9 +24,12 @@
 //!   onto its spot and is held back at its edge. A refused Surface reserves nothing.
 //! - **An Enter while burrowed** (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network
 //!   loaded`): an Enter onto a Tunnel given to a unit that is underground when the order runs puts a Surface of its
-//!   own ahead of it, one order with it (`Sim::surface_ahead`); it never enters from below. Refused where it is, the
-//!   Surface's Enter is dropped with it, the usual feedback for each, and the unit stays underground: Placeholder (not
-//!   in the design: what an Enter does whose Surface is refused).
+//!   own ahead of it, one order with it (`Sim::surface_ahead`); it never enters from below. Refused where it is as it
+//!   starts, the Surface moves on (`Sim::surface_on_the_way`): one search plans the unit's underground route to the
+//!   Tunnel's entry path, and a Move to the first tile on it whose centre passes Surface's check, facing the way it
+//!   drives there, goes ahead of the Surface. There the Surface is checked again as it starts, and refused, moves on
+//!   along the route from where the unit stands. With no such tile on the route, the Surface's Enter is dropped with
+//!   it, the usual feedback for each, and the unit stays underground where it is.
 //! - **Held orders** are the deploy model's (`crate::vehicle_deploy`): each is checked against the type the unit
 //!   becomes, so an Unload All given while it burrows is dropped (`carry::loads`: above ground only), and one given
 //!   while it surfaces runs once it is up. Its passengers stay aboard throughout.

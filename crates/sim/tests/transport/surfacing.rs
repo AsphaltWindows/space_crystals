@@ -91,21 +91,99 @@ fn an_enter_while_burrowed_surfaces_it_where_it_is_then_it_drives_in() {
     assert!(dropped(&t, transport.0).is_empty());
 }
 
-/// Where it can't surface, a Peacekeeper of player 2's standing over it, the Enter's Surface is refused as it starts:
-/// both are dropped with the usual feedback, its spot was never reserved, and it stays underground where it is.
-/// Placeholder (not in the design: what an Enter does whose Surface is refused).
+/// Player 1's Tunnel ([`T1`]) as in [`network`], set to Tier 2 in tick 1, on `map`, then player 1's burrowed Transport
+/// (2) at (`x`, `y`) and `more` from id 3: started with auto-targeting off, tick 1 run.
+fn burrowed_by_a_tunnel(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
+    let scenario = ScenarioBuilder::new(map)
+        .faction(P1, Faction::Syndicate)
+        .faction(P2, Faction::Gdo)
+        .spawn(TUNNEL, Some(P1), tile(12, 10))
+        .spawn(BURROWED, Some(P1), point(x, y));
+    let mut t = more(scenario).start();
+    t.without_auto_targeting();
+    t.debug_at(1, DebugCommand::SetTier { id: T1, tier: 2 });
+    t.run_until(1);
+    t
+}
+
+/// Burrowed under a Factory of player 2's, tiles (4, 4) to (6, 6), and given an Enter onto its owner's Tunnel, it
+/// can't surface where it is: it drives off underground toward the Tunnel, surfaces at the first open ground past
+/// the Factory, well short of the Tunnel, and then drives in.
 #[test]
-fn an_enter_whose_surface_is_refused_is_dropped_and_it_stays_underground() {
-    let (mut t, transport, _) = network(&[], 0, 2);
-    let burrowing = give(&mut t, order(&[transport], burrow()));
-    t.run_until(burrowing + FRAMES);
+fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in() {
+    let transport = id(2);
+    let mut t = burrowed_by_a_tunnel(&flat(40, 24), 352.0, 352.0, |b| {
+        b.spawn(ObjectKind::Factory, Some(P2), tile(4, 4))
+    });
     let at = object(&t, transport).pos;
-    let over = t.sim().tick() + 1;
-    t.debug_at(
-        over,
-        spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(at + Vec2::new(20.0, 0.0))),
+    assert_eq!(gate(&t, P1, order(&[transport], surface())), Err(Reject::Blocked));
+    let entering = give(&mut t, order(&[transport], OrderKind::Enter(T1)));
+    let mut driven = 0.0f32;
+    while object(&t, transport).kind == BURROWED {
+        assert!(t.sim().tick() < entering + 400, "it surfaces\n{}", t.ascii(None));
+        assert!(dropped(&t, transport.0).is_empty(), "nothing dropped");
+        driven = driven.max(object(&t, transport).pos.distance(at));
+        t.step();
+    }
+    let up = object(&t, transport).pos;
+    assert!(driven > 96.0, "it drove off the Factory underground: {up}");
+    assert!(
+        up.distance(at) < 260.0,
+        "at the first open ground, not by the Tunnel: {up}"
     );
-    t.run_until(over);
+    step_until(&mut t, 600, "it drives in", |t| inside(t).contains(&transport));
+    assert!(dropped(&t, transport.0).is_empty());
+}
+
+/// Burrowed under a Factory of player 2's north of the Tunnel, tiles (12, 4) to (14, 6), it drives south underground;
+/// the spot it drives to taken meanwhile by a Peacekeeper of player 2's spawned on it, its Surface is refused there as
+/// it starts, and it drives on to the next spot further along its route, surfaces there and drives in.
+#[test]
+fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
+    let transport = id(2);
+    let mut t = burrowed_by_a_tunnel(&flat(40, 24), 866.0, 352.0, |b| {
+        b.spawn(ObjectKind::Factory, Some(P2), tile(12, 4))
+    });
+    let at = object(&t, transport).pos;
+    let heading = |t: &TestSim| {
+        let current = object(t, transport).orders.as_ref()?.current.as_ref()?;
+        match current.order.kind {
+            OrderKind::Move(Target::Point(spot)) => Some(spot),
+            _ => None,
+        }
+    };
+    give(&mut t, order(&[transport], OrderKind::Enter(T1)));
+    step_until(&mut t, 100, "it drives off to a spot", |t| heading(t).is_some());
+    let first = heading(&t).expect("a spot");
+    let taken = t.sim().tick() + 1;
+    t.debug_at(taken, spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(first)));
+    t.run_until(taken);
+    assert_eq!(object(&t, transport).kind, BURROWED, "taken before it surfaces");
+    step_until(&mut t, 300, "it drives on to a next spot", |t| {
+        heading(t).is_some_and(|spot| spot != first)
+    });
+    let next = heading(&t).expect("a next spot");
+    assert!(
+        next.distance(at) > first.distance(at),
+        "further along: {first} then {next}"
+    );
+    step_until(&mut t, 400, "it surfaces", |t| object(t, transport).kind == TRANSPORT);
+    let up = object(&t, transport).pos;
+    assert!(up.distance(first) >= 64.0, "not on the taken spot: {up}");
+    step_until(&mut t, 600, "it drives in", |t| inside(t).contains(&transport));
+    assert!(dropped(&t, transport.0).is_empty());
+}
+
+/// With no spot on its route where it can surface, the ground north of the Tunnel all Rugged, its Enter's Surface is
+/// refused as it starts: both are dropped with the usual feedback, its spot was never reserved, and it stays
+/// underground where it is.
+#[test]
+fn an_enter_with_no_spot_to_surface_on_the_way_is_dropped_and_it_stays_underground() {
+    let transport = id(2);
+    let mut rows = vec!["r".repeat(40); 10];
+    rows.extend(vec![".".repeat(40); 14]);
+    let mut t = burrowed_by_a_tunnel(&rows.join("\n"), 600.0, 300.0, |b| b);
+    let at = object(&t, transport).pos;
     give(&mut t, order(&[transport], OrderKind::Enter(T1)));
     for _ in 0..FRAMES + 60 {
         assert!(!reserves(&t, transport), "tick {}: nothing reserved", t.sim().tick());
