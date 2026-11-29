@@ -32,26 +32,26 @@ const AWAY_X: f32 = 3300.0;
 /// Where the Peacekeepers start and where they go, y.
 const NORTH: f32 = 150.0;
 const SOUTH: f32 = 1000.0;
-/// Both switch their Sludge on and drive east along their lines; B switches its off by hand; the Peacekeepers set
-/// off.
+/// Both switch their Sludge on and drive east along their lines; B switches its off by hand, late enough that its
+/// refill inside overlaps A's for a good while; the Peacekeepers set off.
 const ON: Tick = 2;
-const B_OFF: Tick = 70;
+const B_OFF: Tick = 160;
 const GO: Tick = 60;
-/// A's tank is empty in this tick, 10 s of use after it was switched on, and its toggle off by itself.
-const A_EMPTY: Tick = ON + 159;
-/// A backs up 160 su over its own trail, still on the ground.
+/// A's tank is empty in this tick, 20 s of use after it was switched on, and its toggle off by itself.
+const A_EMPTY: Tick = ON + 319;
+/// A backs up 160 su over its own trail, laying it still.
 const A_REVERSE: Tick = 180;
-/// B switches its Sludge on again, with charge left, and drives into the Tunnel; A follows it in later.
-const B_IN: Tick = 180;
-const A_IN: Tick = 240;
+/// A drives into the Tunnel, its tank empty; B switches its Sludge on again, with charge left, and follows it in.
+const B_IN: Tick = 345;
+const A_IN: Tick = 330;
 /// The game's last tick, once both tanks are full.
-const END: Tick = 720;
-/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): tanks of 100
-/// each; drain 10 per second while on; refill 5 per second under a Vault, a tick's
-/// of each; each patch lasts X = 10 s, trail width 48 su.
-const CAPACITY: u32 = 100 << 16;
+const END: Tick = 820;
+/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): a tank of 200;
+/// drain 10 per second per toggle on; refill 10 per second under a Vault, a tick's of each; each patch lasts X = 10 s,
+/// trail width 48 su.
+const CAPACITY: u32 = 200 << 16;
 const DRAIN: u32 = (10 << 16) / 16;
-const REFILL: u32 = (5 << 16) / 16;
+const REFILL: u32 = (10 << 16) / 16;
 const LIFE: Tick = 160;
 const RADIUS: f32 = 24.0;
 /// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.
@@ -109,8 +109,8 @@ fn unit(sim: &Sim, id: ObjectId) -> Option<&sc_sim::Object> {
 /// centres are in a patch, walking 2.4 su a tick at most, 0.6 of their 4, until 2 s after they are out; the fifth,
 /// away from the trails, never, and arrives first. At [`A_REVERSE`] A backs up over its own trail, slowed. At
 /// [`B_IN`] B switches its Sludge on again and drives into the Tunnel, laying a trail to it: as it goes in, the
-/// network switches it off. A follows at [`A_IN`]. Inside, the Vault refills their tanks 5 a second, both at once,
-/// until both are full; every patch is gone 10 s after it was laid.
+/// network switches it off. A has gone in before it, at [`A_IN`]. Inside, the Vault refills their tanks 10 a second,
+/// both at once, until both are full; every patch is gone 10 s after it was laid.
 pub(crate) fn syndicate_sludge() -> Game {
     let mut builder = ScenarioBuilder::new(&open(56, 24))
         .faction(P1, Faction::Syndicate)
@@ -193,8 +193,8 @@ pub(crate) fn syndicate_sludge() -> Game {
             });
             for sb in [A, B] {
                 let held = sim.held_unit(sb).unwrap_or_else(|| panic!("{sb:?} in the network"));
-                let tank = held.object.tanks.expect("its tanks").sludge;
-                assert_eq!((tank.used, tank.on), (0, false), "{sb:?} full");
+                let tank = held.object.tanks.expect("its tank");
+                assert_eq!((tank.used, tank.sludge.on), (0, false), "{sb:?} full");
             }
             assert!(sim.patches().is_empty(), "every patch gone");
             let vault = sim.object(VAULT).expect("the Vault");
@@ -237,15 +237,11 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
         if let SimEvent::EnteredNetwork { unit, .. } = *e {
             seen.entered.insert(unit, tick);
             let before = seen.tanks[&unit];
-            let now = sim
-                .held_unit(unit)
-                .and_then(|held| held.object.tanks)
-                .expect("held")
-                .sludge;
-            assert!(!now.on, "tick {tick}: {unit:?} switched off going in");
+            let now = sim.held_unit(unit).and_then(|held| held.object.tanks).expect("held");
+            assert!(!now.sludge.on, "tick {tick}: {unit:?} switched off going in");
             if unit == B {
                 assert!(
-                    before.on && before.used < CAPACITY,
+                    before.sludge.on && before.used < CAPACITY,
                     "tick {tick}: B went in laying, {before:?}"
                 );
             }
@@ -253,10 +249,7 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
     }
     let mut filling = 0;
     for sb in [A, B] {
-        let tank = unit(sim, sb)
-            .and_then(|o| o.tanks)
-            .expect("a Shadebringer's tanks")
-            .sludge;
+        let tank = unit(sim, sb).and_then(|o| o.tanks).expect("a Shadebringer's tank");
         let expected_a = match tick {
             ..ON => 0,
             ON..=A_EMPTY => (tick - ON + 1) * DRAIN,
@@ -264,18 +257,26 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
         };
         if sb == A && tick <= A_EMPTY {
             assert_eq!(
-                (tank.used, tank.on),
+                (tank.used, tank.sludge.on),
                 (expected_a, (ON..A_EMPTY).contains(&tick)),
                 "tick {tick}: A"
             );
         }
         if sb == B && (ON..B_OFF).contains(&tick) {
-            assert_eq!((tank.used, tank.on), ((tick - ON + 1) * DRAIN, true), "tick {tick}: B");
+            assert_eq!(
+                (tank.used, tank.sludge.on),
+                ((tick - ON + 1) * DRAIN, true),
+                "tick {tick}: B"
+            );
         }
         if sb == B && (B_OFF..B_IN).contains(&tick) {
-            assert_eq!((tank.used, tank.on), ((B_OFF - ON) * DRAIN, false), "tick {tick}: B");
+            assert_eq!(
+                (tank.used, tank.sludge.on),
+                ((B_OFF - ON) * DRAIN, false),
+                "tick {tick}: B"
+            );
         }
-        // In the network from the tick it goes in, filling 5 a second until it is full.
+        // In the network from the tick it goes in, filling 10 a second until it is full.
         let before = seen.tanks.get(&sb).copied().unwrap_or_default();
         if seen.entered.contains_key(&sb) {
             assert_eq!(
