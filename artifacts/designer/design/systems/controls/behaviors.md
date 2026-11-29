@@ -81,6 +81,7 @@ Paths are planned only from what the unit's **owner knows** (user, 2026-11-23), 
 - **Terrain is always known**: tile presets, corner heights, cliffs, water and Rugged tiles are part of the map.
 - **Own structures** are always known.
 - **Other players' structures** are known only once seen. A structure the player has seen that is now covered by fog of war is treated as a **wall at its last-known position** (core/vision.md > Explored), even if it has since been destroyed, until the player sees otherwise. Structures the player has never seen are treated as open ground.
+- **Discovery is by sight only** (user, 2026-11-29; Q0224): bumping into an obstacle the player can't see (e.g. an unseen enemy structure inside smoke, where units see nothing) teaches nothing. The unit re-plans on what its owner knows, runs into it again, and its Move ends as failed once its re-plans run out; the player sees it stuck in the smoke and steers it round.
 - A unit that walks toward an obstacle it didn't know about discovers it and re-routes (exactly when: see When to recalculate a route below).
 
 *Implementation suggestion from the user (not a design requirement; the Director decides):* a per-player cache of known obstacles, updated when a structure enters or leaves that player's view. A cache change since a stuck unit's plan was made could justify a new path calculation.

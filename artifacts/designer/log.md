@@ -2489,3 +2489,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0214: mine fuse bar, see-through smoke haze, Lay Mine point / Outpost ghost (0517).
 - Q0220: looks: owner-only bomb marker, burrow bars/outline, ammo pips incl. selection squares (0518).
 - Q0226: no glider exception to target-lost rule (0519).
+- Q0224: discovery by sight only (0520).
