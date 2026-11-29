@@ -2492,3 +2492,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0224: discovery by sight only (0520).
 - Q0224 reconsidered; a kept, rationale added to PathKnowledge.
 - Multi-hit attacks defined (0521). Colonists units started: Lancer next.
+- Attack upgrades and armor apply per damage instance (0522).
