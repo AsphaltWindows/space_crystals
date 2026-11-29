@@ -92,3 +92,10 @@
   - A hash-tag registry, `artifacts/director/hash-tags.md`, assigns each parallel slice its tags in every namespace.
   - Counts that both sides change the same way merge silently wrong: the merger sets them by hand (an insight, and a line in m6-common).
   - ST1 waits for GH2, so that the per-object domain check isn't built three times at once (GH2, ST1 and S6a's 0461).
+
+## 2026-11-29 (afternoon): after M6, the refactors, the perf fix and the playtest prep
+- The perf A/B of master against 2026-11-28: 6 to 7% slower. The user chose: the three refactors, then the perf fix before M7; then (the playtest prep found already built in M5-X2, which I had offered as pending) "A playtest of M6 first".
+- Merged: RP (one Pool, `053be039`), RT (one ModeToggle, `9d323bdd`; the raw-reads guard's allowance moved by me), RG (one field model, `ea96cf84`; a re-export conflict resolved by me), PP (a burrowed unit's tag, s3's trail, `c52a3b72`), PI (the sight stamp's smoke check, `8259d627`: movement -4.1%, vision -10.7%; +1.9 to +3.4% left against 2026-11-28, not chased).
+- Design entries 0525 and 0526 (Lancer to Slinger, Skylance to Skysling): done by me (`4e01fa89`); the design file renames had turned `design_citations` red on master.
+- The 16 pairings start and run clean in release; the computer GDO wins its four games early.
+- Next: the user playtests M6; then M7 (MH and the Slinger first).
