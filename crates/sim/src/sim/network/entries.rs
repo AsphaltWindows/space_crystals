@@ -31,7 +31,7 @@ use crate::ruleset::rules;
 use crate::shape::Shape;
 use crate::sim::{Reject, Sim};
 use crate::tunnel::TunnelState;
-use crate::{carry, holding, mirage, riot_shield};
+use crate::{carry, holding, math, mirage, riot_shield};
 
 impl Sim {
     /// The gate for `OrderKind::Enter(target)` (`systems/controls/commands.md > Enter`), given `units`, the player's
@@ -249,8 +249,10 @@ impl Sim {
 
     /// Unit `unit` is on an Enter order to `target`, its walk over or not (`walked`).
     /// - **The target suits it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]) **and the unit
-    ///   has walked into the entry path** ([`EntryPath::reached`], by its box as it lies: a vehicle's
-    ///   Silhouette turned with its facing, `Shape::bound_half`): it goes into the network
+    ///   has walked into the entry path** ([`EntryPath::reached`], by its box as it lies, a vehicle's Silhouette
+    ///   turned with its facing, `Shape::bound_half`, or by the box it has facing the wall, the one its walk ends
+    ///   against the wall with (`orders::enter`), where that one reaches deeper: so a vehicle that drove up along the
+    ///   side and stopped there, its width to the wall, is in as one that drove up facing it): it goes into the network
     ///   (`SimEvent::EnteredNetwork`), or into the building's pool (`SimEvent::EnteredBuilding`) if the pool has room
     ///   ([`Sim::room`]), on its way or at the end of its walk alike, so a line never pauses. With no room, the order
     ///   ends as below, `full`.
@@ -269,9 +271,12 @@ impl Sim {
                 && network::lets_in(target, o.kind).is_ok()
                 && mirage::admitted(target, o)
         });
-        let half = o.def().silhouette().map(|_| Shape::of(o).bound_half());
-        let reached =
-            (suits.and_then(EntryPath::of_object).zip(half)).is_some_and(|(path, half)| path.reached(o.pos, half));
+        let reached = (suits.and_then(EntryPath::of_object))
+            .filter(|_| o.def().silhouette().is_some())
+            .is_some_and(|path| {
+                let facing_in = Shape::silhouette(o.kind, Vec2::ZERO, math::vector_angle(-path.outward)).bound_half();
+                path.reached(o.pos, Shape::of(o).bound_half().max(facing_in))
+            });
         let building = suits.is_some_and(|target| holding::holds(target).is_some());
         match (reached, building) {
             (true, false) => self.go_in(unit, target),

@@ -16,6 +16,7 @@ mod eject;
 mod enter;
 mod production;
 mod saves;
+mod sides;
 
 use sc_sim::network::Paths;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};

@@ -50,7 +50,7 @@ const UNLOAD_AT: Vec2 = Vec2::new(1700.0, LINE_Y);
 /// Two of the Guards board it again, and it drives into the Tunnel with them.
 const REBOARD: Tick = 800;
 const BACK: Tick = 860;
-/// It is ejected again, loaded, its transit delay over (it went in at 1112), and the six Peacekeepers are sent onto it.
+/// It is ejected again, loaded, its transit delay over (it went in at 1110), and the six Peacekeepers are sent onto it.
 const OUT_AGAIN: Tick = 1180;
 const ATTACK: Tick = 1200;
 /// It dies in this tick, as the game played when it was made; the game ends 162 ticks after.
