@@ -19,6 +19,11 @@ Work from your worktree's root. `T=/tmp/claude-1000/-home-iv-dev-space-crystals/
 - **Spec files:** `python3 $T/comments.py apply <spec>`. Its docstring (`head -20 $T/comments.py`) gives the format: each block's header, then its new lines, or none to delete it. It refuses a block whose lines changed since the scan, and a range that holds code. Keep your specs outside the worktree, in `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/clv/<your phase>/`.
 - **Batches:** a batch is a few whole files. Scan them, write one spec for all their blocks, then apply it. Scan each batch right before you write its spec, because an apply moves the lines below it.
 
+## By hand, not by script
+- **Read each block and write its new lines yourself.** A script may apply your specs (`comments.py apply`) and count what's left; it may not choose what to keep. A first attempt dropped every sentence that shared words with a copy: it lost the notes on how the code works and glued the rest into broken prose.
+- **Each line you keep reads on its own.** No sentence starts in the middle ("Its numbers…" after a citation's colon) or hangs off a colon that no longer leads anywhere. A list stays a list: never merge its items into a paragraph.
+- **Batches:** about 25–40 blocks per spec, read whole before you write it.
+
 ## Each block
 1. **Delete the copied words.** Bold marks (`**…**`) or backticks around them go too. If the block cites the section, keep the citation; if the copy came from a section the block doesn't cite, you may add its citation.
 2. **Keep only what the code can't say itself:**
@@ -34,6 +39,7 @@ Work from your worktree's root. `T=/tmp/claude-1000/-home-iv-dev-space-crystals/
 4. **A run of 8 or 9 words** that is a list of names (the four Cults infantry types) or a term may stay. List each one you keep in your report.
 
 ## Done when
+- **Wraps:** `python3 $T/reflow.py --fix master $(git diff --name-only master)` re-wraps each paragraph your edits left with a broken wrap (a line far short of 120 columns, or over it). It changes only whitespace, and stops if a word would change. Run it once, after your last apply.
 - `overlap_scan.py --count <your paths>` shows **0 runs of 10 words or more**, and every run of 8 or 9 words left is listed in your report.
 - **No code changed:** `git diff master -- '*.rs' | grep -E '^[-+][^-+]' | grep -vE '^[-+]\s*//'` prints only the lines whose trailing comments you edited.
 - `cargo clippy --workspace --all-targets -- -D warnings` is clean, which covers the doc-comment lints such as an empty `///` line left at a block's end or a list item's lazy continuation.

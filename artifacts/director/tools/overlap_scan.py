@@ -6,7 +6,7 @@
 
 Run it from the repository's root (a worktree's too): the design is read from artifacts/designer/design/. A path is a
 file or a folder (its .rs and .md files), as for comments.py, whose blocks and hashes this uses: a .rs file's runs of
-comment-only lines, a .md file's paragraphs outside fences.
+comment-only lines, a .md file's paragraphs outside fences. `docs/playtest/` is skipped, as the rule test skips it.
 
 For each block: its header `@@ <path>:<start>-<end> #<hash>`, its lines, then `! <k> words: <the copied words>` for
 each run, and in a .rs file `> <the next line of code>`. A comment after code on its line is listed as
@@ -92,6 +92,8 @@ def runs(texts):
 
 per_file, total_runs, total_words, long_runs = {}, 0, 0, 0
 for path in comments.files(paths):
+    if "docs/playtest/" in path.replace(os.sep, "/"):
+        continue  # the playtest docs are the user's, outside the rule
     lines = comments.read(path)
     code = comments.fenced(path, lines)
     found = []

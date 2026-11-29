@@ -13,7 +13,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
   - lowercase word tokens;
   - citations removed before matching;
   - a run counts only where it isn't inside a string literal of the code.
-- **Today's count:** `python3 <that tool> --count crates docs ARCHITECTURE.md`, run from the repository's root, should show 0 runs of 10 or more after the passes.
+- **Today's count:** `python3 <that tool> --count crates docs ARCHITECTURE.md`, run from the repository's root, shows 0 runs of 10 or more on master. A few runs of 8 or 9 words stay on purpose (a data table's header, a list of button names), below the test's 10. The tool skips `docs/playtest/`, as the rule does.
 
 ## Goal
 1. **A copied run:** a new check fails when a comment or doc holds 10 or more consecutive words that appear, in the same order, in the design (`artifacts/designer/design/**/*.md`).
@@ -29,7 +29,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
   - a citation, a game string and a run of 9 words pass;
   - a backticked design quote fails and a backticked UI string passes.
 - `cargo test --workspace --test sim_game -- design_citations::` passes on master, after the passes have merged. If it fails, list what it finds in your report and don't change the comments: the Director decides.
-- `cargo clippy --workspace --all-targets -- -D warnings`.
+- `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings`.
 
 ## Don't
 - Don't change comments or docs: the passes have just done that.

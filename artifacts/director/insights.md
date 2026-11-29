@@ -173,6 +173,15 @@
 - **A doc wrap keeps each list item's indent, and never starts a line with `1.` or `1)`**, which opens an ordered list
   mid-paragraph (a bullet does too; `3.` doesn't). Clippy stops at the first crate that fails, so its count of
   `doc_lazy_continuation` errors is a floor: `tools/lazy_items.py` lists them all, across crates and tests.
+- **A comment pass's "Done when" includes `cargo fmt --all -- --check`**: deleting trailing comments leaves the
+  others' alignment padding, and a spec's lines can lose their indentation; rustfmt sets both, whitespace only. A
+  scan tool for the comment rule skips what the rule skips (`docs/playtest/`, the user's playtest docs): CLV5 edited
+  them from the worklist, and the Director restored them.
+- **Under a call budget, a Sonnet phase scripts a judgment task unless the brief forbids it** (2026-11-28): told to
+  read each comment block and keep what the code can't say, CLV1 and CLV2 each wrote a script that dropped every
+  sentence sharing words with a copy, in 14 and 23 calls. The count reached 0, but the prose broke (list items merged
+  into paragraphs, sentences hanging off colons) and the notes on how the code works went too. Say "by hand, not by
+  script" in the brief, and read the report's method line before its numbers.
 - **Measure a quote cleanup by its words, not its marks** (2026-11-28): `tools/design_overlap.py` lists every run of 8
   or more words in comments and docs that repeats the design verbatim. After a cleanup declared complete, 29k words in
   749 files were still the design's own sentences: marks taken off, or never put on. Run it at the start of a cleanup
