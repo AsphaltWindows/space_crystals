@@ -511,10 +511,11 @@ fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
 }
 
 /// A Guard inside the Specter's turning circle at full speed, 230 su from it and well off its heading: ordered to
-/// attack it, the Specter still flies over it and drops its bomb, turning tighter at a lower speed if it must
-/// (`systems/units.md > GliderMovement`).
+/// attack it, the Specter keeps its MaxSpeed, flies on until the Guard lies outside its turning circle, then turns in,
+/// flies over it and drops its bomb (`systems/units.md > GliderMovement`).
 #[test]
-#[ignore = "bug: a Specter whose target lies inside its turning circle orbits it and never drops its bomb"]
+#[ignore = "pending a design question: its loop at MaxSpeed carries it some 460 su from the Guard, out of its sight, \
+            and the Attack ends there (`systems/controls/command_behaviors.md > AttackingObject`)"]
 fn a_target_inside_its_turning_circle_is_bombed() {
     let guard = Vec2::new(574.0, 520.0);
     let mut t = bomb_run(guard);

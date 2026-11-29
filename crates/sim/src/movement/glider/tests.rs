@@ -78,6 +78,8 @@ impl Flight {
             id: ObjectId(9),
             pos: at,
             shape: Shape::rect(at, half),
+            velocity: Vec2::ZERO,
+            airborne: false,
         });
         self.mover.go_to(
             MoveGoal::Object {
@@ -402,4 +404,61 @@ fn nothing_is_left_of_a_glider_s_turn_for_its_base_s_aim() {
     assert_eq!(super::super::turn_rate(&unit.movement), 0.0);
     assert!(near(sparrow().turn_rate(10.0), 0.05, 1e-6));
     assert!(near(sparrow().turn_rate(4.0), 0.125, 1e-6));
+}
+
+/// The Specter's GliderMovement: IdleSpeed 6, MaxSpeed 11, Acceleration and Deceleration 0.5,
+/// MaxCentripetalAcceleration 0.5.
+fn specter() -> Glider {
+    let unit = ObjectKind::Specter.def().unit.as_ref().expect("a unit");
+    Glider::of(&unit.movement).expect("a Glider")
+}
+
+/// `systems/units.md > GliderMovement`: at full speed a Specter's tightest turn has a radius of 242 su, so an object
+/// 230 su to its side lies inside it. On a run at it, it keeps its MaxSpeed and flies on until the object lies outside
+/// its turn, then turns in, and passes over it.
+#[test]
+fn on_a_run_at_an_object_inside_its_turn_it_flies_on_then_turns_in() {
+    let start = Vec2::new(1000.0, 1000.0);
+    let target = start + Vec2::new(0.0, 230.0);
+    let mut flight = Flight::flying(specter(), start, 0.0, 11.0).strafing(target, 64.0);
+    let mut closest = f32::INFINITY;
+    for tick in 1..=300 {
+        flight.tick();
+        assert!(near(flight.speed(), 11.0, 1e-4), "tick {tick}: {}", flight.speed());
+        closest = closest.min(flight.pos.distance(target));
+    }
+    assert!(closest < 20.0, "{closest}");
+}
+
+/// `systems/units.md > GliderMovement`: at IdleSpeed a Specter's tightest turn has a radius of 72 su, more than its
+/// idle circle's. Ordered to the centre of that turn, it flies on until the point lies outside its turn, then turns in,
+/// and arrives.
+#[test]
+fn a_point_inside_its_turn_at_idle_speed_it_flies_on_then_turns_in_for() {
+    let start = Vec2::new(1000.0, 1000.0);
+    let goal = start + Vec2::new(0.0, 72.0);
+    let mut flight = Flight::flying(specter(), start, 0.0, 6.0).going(MoveGoal::Point(goal));
+    for _ in 0..300 {
+        flight.tick();
+    }
+    assert_eq!(flight.mover.status, MoveStatus::Arrived);
+}
+
+/// The module's Placeholder: an object on the ground inside a Specter's turn at full speed that stands still it flies
+/// straight on past; one that moves alongside it at its own speed, which it doesn't outrun, it turns in on at once,
+/// and so it does on one in the air, however slow.
+#[test]
+fn on_a_run_at_an_object_inside_its_turn_it_turns_in_on_one_it_does_not_outrun_or_in_the_air() {
+    let start = Vec2::new(1000.0, 1000.0);
+    let target = start + Vec2::new(0.0, 230.0);
+    let turned = |velocity: Vec2, airborne: bool| {
+        let mut flight = Flight::flying(specter(), start, 0.0, 11.0).strafing(target, 64.0);
+        let chased = flight.target.as_mut().expect("a target");
+        chased.velocity = velocity;
+        chased.airborne = airborne;
+        flight.tick()
+    };
+    assert_eq!(turned(Vec2::ZERO, false), 0.0, "straight on");
+    assert!(turned(Vec2::new(11.0, 0.0), false) > 0.0, "it turns in");
+    assert!(turned(Vec2::ZERO, true) > 0.0, "it turns in on one in the air");
 }

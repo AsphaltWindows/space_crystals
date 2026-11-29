@@ -64,6 +64,10 @@ pub(crate) struct Chased {
     pub pos: Vec2,
     /// Reach and the occupied-target rule are measured to its edge.
     pub shape: Shape,
+    /// Its displacement in its last move (`Mover::velocity`); zero for an object without a mover.
+    pub velocity: Vec2,
+    /// Whether it is in the air (`combat::object_domain`): not an aircraft down on its slot or spot.
+    pub airborne: bool,
 }
 
 /// (G) The one turn budget of a tick (`docs/movement.md > 6.3`): a unit turns at most its [`turn_rate`] per tick in

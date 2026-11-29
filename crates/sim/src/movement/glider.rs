@@ -30,12 +30,20 @@
 //!   `TargetLost`. A point inside its turn at the speed it has, which it would circle without ever reaching, it slows
 //!   down for, to IdleSpeed, until it can turn onto it: **Placeholder (not in the design: how a Glider reaches a point
 //!   just beside it)**.
+//! - **A goal inside its turn** that it can't slow down for (a strafing run's, at MaxSpeed; a point still inside its
+//!   turn at IdleSpeed) and that it outruns on the ground (a point, or an object on the ground,
+//!   `combat::object_domain`, whose last move was shorter than half the Glider's speed; one in the air, or a faster
+//!   one, it turns in on, as for any goal): it flies straight on, at the speed it has, until the goal lies outside the
+//!   tightest circle it can turn at that speed, then turns in, and so reaches it rather than circling it for ever:
+//!   **Placeholder (not in the design: how a Glider lines up on a goal inside its turn, that only a goal on the ground
+//!   counts, and the half of its speed below which it outruns one; predictable rather than optimal,
+//!   `systems/controls/behaviors.md`)**. The check is one per tick: the goal against the circle's centre on its side.
 //! - **A strafing run** (`Mover::strafe`, [`Pass`]): it flies at its goal at MaxSpeed and never arrives. Once the goal
 //!   is behind it (more than 90° off its heading) it has passed it, and holds its course until the goal's centre is
 //!   farther than the run's range from its Silhouette's edge; then it turns back toward the goal at MaxSpeed, its
-//!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again.  Only this check measures to the centre: its fire, and every other range check, measure
-//!   edge to edge (`systems/combat.md > Range Measurement`). A run begins as a turn toward the goal, wherever the goal
-//!   is.
+//!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again. Only this check
+//!   measures to the centre: its fire, and every other range check, measure edge to edge
+//!   (`systems/combat.md > Range Measurement`). A run begins as a turn toward the goal, wherever the goal is.
 //! - **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from
 //!   IdleSpeed, until its centre is past the runway's end, whatever its goal; then its goal, or its orbit past the
 //!   runway's end, takes it on (`production::Runway`).
@@ -76,7 +84,8 @@ enum Aim {
     Circle(Vec2),
     /// This point, at MaxSpeed; `slows`: unless it lies inside the Glider's turn (a goal it arrives at, not a run).
     At { at: Vec2, slows: bool },
-    /// Straight on, at MaxSpeed: past the goal of its strafing run, and along its runway.
+    /// Straight on, at MaxSpeed: past the goal of its strafing run, and along its runway. Also, at the speed it has,
+    /// past a goal inside its turn that it can't slow down for (module docs).
     Straight,
 }
 
@@ -162,6 +171,17 @@ impl Glider {
             Aim::At { .. } | Aim::Straight => self.max_speed,
         };
         let speed = self.next_speed(speed, wanted);
+        // A goal inside its turn at the speed it flies, that it can't slow down for any more and that it outruns on
+        // the ground, it flies on past until the goal lies outside its turn, then turns in (module docs).
+        let outruns = chased.is_none_or(|target| !target.airborne && target.velocity.length() < speed / 2.0);
+        let aim = match aim {
+            Aim::At { at, slows }
+                if (!slows || speed <= self.idle_speed) && outruns && self.inside_flight(*pos, *facing, speed, at) =>
+            {
+                Aim::Straight
+            }
+            aim => aim,
+        };
         let toward = match aim {
             Aim::Circle(centre) => circling(*pos, heading, centre, speed),
             Aim::At { at, .. } => at - *pos,
@@ -235,6 +255,21 @@ impl Glider {
         let radius = speed * speed / self.max_centripetal_acceleration;
         // The centre of that circle: square to the heading, on the side of `at`.
         let normal = Vec2::new(-heading.y, heading.x) * side.signum();
+        (at - (pos + normal * radius)).length_squared() < radius * radius
+    }
+
+    /// Whether the point `at` lies inside the circle it flies from `pos`, facing `facing`, turning its most toward
+    /// that side every tick at `speed`: the circle through the corners of that flight, a tick's flight apart, not the
+    /// one square to its heading, half a tick's turn off it. Turning onto a point outside it, it keeps it outside.
+    fn inside_flight(&self, pos: Vec2, facing: f32, speed: f32, at: Vec2) -> bool {
+        let side = math::facing_vector(facing).perp_dot(at - pos);
+        if side == 0.0 {
+            return false;
+        }
+        let turn = self.turn_rate(speed).min(math::PI);
+        let radius = speed / (2.0 * math::sin(turn / 2.0));
+        let half = math::facing_vector(facing + side.signum() * turn / 2.0);
+        let normal = Vec2::new(-half.y, half.x) * side.signum();
         (at - (pos + normal * radius)).length_squared() < radius * radius
     }
 }

@@ -191,6 +191,8 @@ pub(crate) fn step(
                 id,
                 pos: target.map_pos(map),
                 shape: Shape::on_map(target, map),
+                velocity: target.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity),
+                airborne: crate::combat::object_domain(target) == crate::defs::Domain::Air,
             }),
             MoveGoal::None | MoveGoal::Point(_) => None,
         });
