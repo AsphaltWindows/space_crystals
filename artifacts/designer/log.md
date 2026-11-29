@@ -2473,3 +2473,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0206: docked carrier Enter only docked; falling orders held (0500).
 - Q0208–Q0221 received; Q0213 answered from docs (0501).
 - Q0218 intended (Specter for buildings/clumps); Prism never descends, corrects 0501 (0502).
+- Q0210: Lay Mine by magic box; centre trigger; hard to clear (0503).

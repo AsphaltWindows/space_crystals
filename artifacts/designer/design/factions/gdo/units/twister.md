@@ -19,9 +19,13 @@ GDO vehicle produced at the Factory. A little slower than the Raptor. Mounts a m
 Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a stock that "queues up to the free stock", and the mine is a **Deployed object**.
 - **Stock:** the Twister carries up to **3 mines** and **starts with 3** when produced. Further mines are **purchased one at a time** (one after another; presses queue up to the free stock, Q0160) (a "Buy Mine" ability, like the Drone Operator's Build Drone). Mine cost and purchase time: placeholders below.
 - **Lay Mine (targeted ability):** the player picks a location — **anywhere** (not limited to the GDO build area). The Twister drives there, **stops temporarily** to lay the mine, then is free to move again.
+- **Several Twisters, one Lay Mine** (user, 2026-11-29; Q0210): the destinations follow the **magic box** (systems/controls/commands.md > Group Destinations): every selected Twister with a mine lays one.
+  - **Click outside the box**: each lays at the click point plus its own offset, so the mines keep the group's shape (a line of Twisters lays a line of mines).
+  - **Click inside the box**: they converge on the point as a Move does; each lays its mine **where it stops**, once it is as close as the crowd lets it get (the MovingToLocation stop rule), so the mines end up around the point rather than stacked on it.
+  - Twisters with no mine in stock don't take part.
 - **Hidden:** mines are **underground and hidden** from enemies (detection mechanics not yet designed).
 - **What a mine is** (user, 2026-11-26; Q0160): **closer to a permanently deployed unit** than to a structure. It is **not a structure** (it doesn't count for the Defeat Condition, core/game_rules.md) and it **can be selected** by its owner, like a unit (others only once they can see it; detection TBD). Designer's placeholders: Unit Control 0, Groupable true, no commands in its panel yet.
-- **Trigger:** each mine has an **activation radius**. When an enemy unit — **infantry or vehicle** — enters it, the mine **explodes after a short delay**. **Hover units don't set it off** (user, 2026-11-26; Q0160): HoverVehicles and HoverCraft pass over safely, as over sludge; the blast still damages a HoverVehicle caught in it.
+- **Trigger:** each mine has an **activation radius**. When an enemy unit — **infantry or vehicle** — enters it, the mine **explodes after a short delay**. **Entering = the unit's centre comes within the radius** (user, 2026-11-29; Q0210), as for ground fields. **Hover units don't set it off** (user, 2026-11-26; Q0160): HoverVehicles and HoverCraft pass over safely, as over sludge; the blast still damages a HoverVehicle caught in it.
 - **Destroyed by damage, it doesn't explode** (user, 2026-11-26; Q0160): it is simply removed.
 
 - **Friendly fire:** the explosion **damages friendly units** caught in it, but friendly units **do not trigger** the mine — only enemies do.
@@ -33,5 +37,6 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **8 su/frame**; ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - Turret TurnRate 12°/frame. Machine gun: Damage 4; Range 6 grid units; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (16 damage per second before armor).
 - Mines: **Buy Mine** 25 Space Crystals, 80 frames (5 s); purchases **queue up to the free stock** (user, 2026-11-26; Q0160): with 0 of 3 carried, three presses buy three mines in 15 s, one after another, each paid at the press; **laying** 16 frames (1 s, stopped); activation radius **32 su (0.5 GU)**; delay **8 frames**; explosion Damage **200** total, AoERadius **64 su**; mine HP 40; **mine SightRange 1 grid unit, PointArmor 12, FullArmor 12** (user, 2026-11-27; Q0182: mines shouldn't be easy to clear); mine Size: a 16x16 su object, hidden underground.
+- **Hard to clear, intended** (user, 2026-11-29; Q0210): with PointArmor 12 / FullArmor 12, weak and area hits do only the minimum damage (a Grenadier's grenade 0.5: about 80 grenades per mine). Kept as is until the full numbers pass.
 - Cost: Factory, 125 Space Crystals **+ 1 Supply** (user, 2026-11-26), 320 frames.
 - Panel: BasicCombatUnitInterfaceState plus **R: Lay Mine** (targeted) and **F: Buy Mine**.
