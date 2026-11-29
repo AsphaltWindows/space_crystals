@@ -39,7 +39,9 @@ TE (the burrowed Transport's Enter, merged) found a likely bug while writing its
 - Commit as each part goes green, and amend as you go. If the budget message comes before the end, amend what you have, marked WIP.
 
 ## Running beside you
-Named by the Director at launch.
+- **GO**, a glider's steering toward its target (the aircraft's code).
+- **The Director's gate** on IA (the Cults' Inspire: `buffs.rs`, `combat/occupants.rs`).
+Keep out of their files.
 
 ## Don't
 - **As built:** the entry path's size, the descent of aircraft, and the pool buildings' entrances, unless the fix needs them. If it does, say so.

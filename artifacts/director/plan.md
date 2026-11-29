@@ -3876,6 +3876,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0223 | **The Drone Operator's cancel key** (from SQ; 0504 names only the Twister's V) | no: proceeding on V, Cancel Purchase, shown while a build is under way | answered (0507: V, as built) |
 | Q0224 | **Discovering an obstacle that can't be seen** (from DF): does a unit blocked by an unseen structure (in smoke) learn it by bumping into it, or give up its Move as built? | no: as built, by sight only | open |
 | Q0225 | **An unarmed Specter with no Tier 3 Tunnel** (from SU): is its Attack, and now its Attack Ground, refused when given (as built) or taken and dropped (a plain order then leaves it circling)? | no: as built, refused | answered (0514: option 2, taken then dropped; 0513 void; SD) |
+| Q0226 | **A glider looping round to its target loses sight of it** (from GO): a Specter looping round to a target inside its turning circle passes up to ~484 su from it, beyond its 384 su sight; should its Attack still end then (`systems/controls/command_behaviors.md > AttackingObject`, rule 6), or should a glider keep its target through the loop? | no: as designed | open |
 
 ## Design change entries
 Last triaged: 0515.
