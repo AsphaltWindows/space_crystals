@@ -43,6 +43,10 @@ impl cap::Capability for ThrustCapability {
             o.thrust = self::fresh(o.kind);
         }
     }
+
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::thrusts::thrusts(sim)
+    }
 }
 
 #[cfg(test)]

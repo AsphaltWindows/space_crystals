@@ -378,6 +378,10 @@ impl cap::Capability for RelayCapability {
     fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
         self::forget(o, &|id| gone.is(id));
     }
+
+    fn invariant(&self, sim: &cap::Sim, checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::relays::relays(sim, checks.dropped)
+    }
 }
 
 #[cfg(test)]

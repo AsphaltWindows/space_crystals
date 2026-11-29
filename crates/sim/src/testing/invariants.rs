@@ -17,11 +17,15 @@
 //! `momentum`), the drone invariant D1 (stocks within their max, a drone and its operator naming each other, the drone
 //! within its leash and battery, its operator standing still: `tethers`), the illusion invariant M1 (an illusion's
 //! parent is in the game, a Disciple that casts Mirage, with one set at most: `illusions`), the landing invariant L1
-//! (an aircraft on a slot is on an Airfield in the game, at most 4 there, rising no more, and rearms exactly while down
-//! and short of ammo: `landings`), the tank invariant N1 (tanks on the types that have them, a toggle on only with a
-//! charge and its newest patch on the ground, off in the network, the patches on the ground in their time: `tanks`),
-//! the carrier invariant U1 (a passenger is aboard a carrier of its owner's in the game that takes it: `carriers`), and
-//! an ASCII picture of the map with its units for readable failures.
+//! (an aircraft on a slot is on an Airfield of its owner's in the game, at most 4 there, rising no more, and rearms
+//! exactly while down and short of ammo; every aircraft within its ammo, held ones too: `landings`), the tank invariant
+//! N1 (tanks on the types that have them, a toggle on only with a charge and its newest patch on the ground, off in the
+//! network, the patches on the ground in their time: `tanks`), the carrier invariant U1 (a passenger is aboard a
+//! carrier of its owner's in the game that takes it: `carriers`), the relay invariant J1 (each lock a chain of its
+//! owner's Prisms on the map that the chain's rules link, onto an armed Prism that names its unit, and each armed
+//! Prism's units locked onto it, or its lock just dropped: `relays`), the thrust invariant Q1 (no unit has spent more
+//! thrust charges than its type's, held units too: `thrusts`), and an ASCII picture of the map with its units for
+//! readable failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
 //! [`Invariants`] and calls [`Invariants::check`] after each step, as the golden games do; the fuzz's
@@ -42,10 +46,12 @@ pub(crate) mod operations;
 mod overlaps;
 mod picture;
 mod projectiles;
+pub(crate) mod relays;
 mod research;
 pub(crate) mod reservations;
 pub(crate) mod tanks;
 pub(crate) mod tethers;
+pub(crate) mod thrusts;
 
 use std::collections::BTreeMap;
 
@@ -81,7 +87,7 @@ pub use picture::ascii;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Violation {
     /// "I1" … "I7", "V1", "K1", "P1", "O1", "R1", "H1", "B1", "A1", "E1", "T1", "C1", "F1", "G1", "W1", "S1", "D1",
-    /// "M1", "L1", "N1".
+    /// "M1", "L1", "N1", "U1", "J1", "Q1".
     pub invariant: &'static str,
     pub message: String,
     /// Where on the map to look.
@@ -93,6 +99,8 @@ pub struct Violation {
 pub(crate) struct Checks<'a> {
     pub(crate) seen: &'a BTreeMap<ObjectId, Seen>,
     pub(crate) teleported: &'a [ObjectId],
+    /// The armed Prisms' dropped locks the check of the tick before found, for J1.
+    pub(crate) dropped: &'a relays::Dropped,
 }
 
 /// What the checker remembers of a unit from the tick before.
@@ -131,6 +139,8 @@ pub struct Invariants {
     books: banks::Books,
     /// The lingering circles of the tick before, for C1.
     lingering: clouds::Lingering,
+    /// The armed Prisms' dropped locks of the tick before, for J1.
+    dropped: relays::Dropped,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`): they may "move" without a
@@ -177,6 +187,7 @@ impl Invariants {
             seen,
             books: banks::Books::of(sim),
             lingering: clouds::Lingering::of(sim),
+            dropped: relays::Dropped::of(sim),
         }
     }
 
@@ -203,10 +214,10 @@ impl Invariants {
     }
 
     /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
-    /// G1, D1, M1, L1 and N1, which hold whatever the input and cost little. Not the movement invariants, whose I6
-    /// bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and planning grids
-    /// and make most of a check's cost. For a harness of many games of random input: `tests/robustness.rs`, whose seed
-    /// sweep V1 and K1 would take from 5 s to 26 s.
+    /// G1, D1, M1, L1, N1, U1, J1 and Q1, which hold whatever the input and cost little. Not the movement invariants,
+    /// whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
+    /// planning grids and make most of a check's cost. For a harness of many games of random input:
+    /// `tests/robustness.rs`, whose seed sweep V1 and K1 would take from 5 s to 26 s.
     pub fn check_rules(&mut self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
         let result = self.rules(sim, inputs);
         *self = Self::new(sim);
@@ -218,6 +229,7 @@ impl Invariants {
         let checks = Checks {
             seen: &self.seen,
             teleported: &teleported,
+            dropped: &self.dropped,
         };
         projectiles::projectiles(sim)
             .and_then(|()| hit_points::hit_points(sim))

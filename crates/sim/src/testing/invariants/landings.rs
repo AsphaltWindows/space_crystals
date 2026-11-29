@@ -1,12 +1,14 @@
-//! The landing invariant L1 (`crate::landing`, `AircraftState::landing`): an aircraft on a slot, landing or
-//! down, is on an Airfield in the game, within `Air::landing_reach_su` of one of its slots (it lands only that near
-//! one, and holds still there, out of the air units' separation: `movement::air`); no Airfield has more aircraft on it
-//! than the slots of the placeholder layout (`landing::LANDING_SLOTS`: each lands only on a slot it takes,
-//! `landing::claims`); one on a slot rises no more
-//! (`Mover::rise`: its take-off ends its landing); it rearms a round exactly while it is down and short of ammo (the
-//! economy phase starts its first in the tick it comes down, and ends its last as it is full: `landing::rearm`); and a
-//! unit held off the map is on no slot. Its base may be another Airfield: a Rebase queued behind its flight home
-//! reassigns it as it is given (`Sim::rebase`), and it takes off once that flight is over.
+//! The landing invariant L1 (`crate::landing`, `AircraftState::landing`): an aircraft on a slot, landing or down, is on
+//! an Airfield of its owner's in the game (its own bases alone: `systems/mechanics/aircraft_landing.md > Assigned
+//! base`), within `Air::landing_reach_su` of one of its slots (it lands only that near one, and holds still there, out
+//! of the air units' separation: `movement::air`); no Airfield has more aircraft on it than the slots of the
+//! placeholder layout (`landing::LANDING_SLOTS`: each lands only on a slot it takes, `landing::claims`); one on a slot
+//! rises no more (`Mover::rise`: its take-off ends its landing); it rearms a round exactly while it is down and short
+//! of ammo (the economy phase starts its first in the tick it comes down, and ends its last as it is full:
+//! `landing::rearm`); and a unit held off the map is on no slot. Every aircraft, in the air, down or held, has at most
+//! its type's rounds (`AmmoDef::max`), and the count is unsigned, so never below none. Its base may be another
+//! Airfield: a Rebase queued behind its flight home reassigns it as it is given (`Sim::rebase`), and it takes off once
+//! that flight is over.
 //!
 //! A Supply Chopper's landing (`crate::supply_run`, `ChopperState::landing`) is on a Supply Tower's or a
 //! Supply Delivery Station's spot in the game, within the same reach of it, one chopper on a spot at a time (the spot's
@@ -97,6 +99,9 @@ pub(crate) fn landings(sim: &Sim) -> Result<(), Violation> {
         else {
             return fail(format!("is on a slot of #{at}, no Airfield in the game"));
         };
+        if airfield.owner != o.owner {
+            return fail(format!("is on a slot of #{at}, {:?}'s", airfield.owner));
+        }
         if !landing::slots(airfield).any(|slot| slot.distance(o.pos) <= reach) {
             return fail(format!("is on #{at}, off its slots"));
         }
@@ -114,6 +119,22 @@ pub(crate) fn landings(sim: &Sim) -> Result<(), Violation> {
         if landing.rearm.is_some() != rearms {
             let state = if landing.descent.done() { "down" } else { "landing" };
             return fail(format!("{state} with {ammo} rounds, rearms {:?}", landing.rearm));
+        }
+    }
+    let held = sim.held().map(|held| &held.object);
+    for o in sim.objects().chain(held) {
+        let (Some(def), Some(state)) = (aircraft::def_of(o.kind), o.aircraft) else {
+            continue;
+        };
+        if state.ammo > def.max {
+            return Err(Violation {
+                invariant: "L1",
+                message: format!(
+                    "#{} ({:?}) has {} rounds, past its {}",
+                    o.id.0, o.kind, state.ammo, def.max
+                ),
+                at: o.pos,
+            });
         }
     }
     for held in sim.held() {
@@ -172,8 +193,9 @@ mod tests {
     }
 
     /// The negative test: a state edited to have a full aircraft rearm, one short of ammo not rearm, one on a slot of
-    /// what is no Airfield, one rising on a slot, or one on the Airfield off its slots, breaks L1, which the state as
-    /// saved, a full Hornet down on its slot, keeps, and so do one short of ammo that rearms and one nudged a little.
+    /// what is no Airfield or of another player's, one rising on a slot, one with more rounds than its max, or one on
+    /// the Airfield off its slots, breaks L1, which the state as saved, a full Hornet down on its slot, keeps, and so
+    /// do one short of ammo that rearms and one nudged a little.
     #[test]
     fn a_rearm_out_of_turn_a_slot_off_an_airfield_or_a_rise_on_a_slot_breaks_l1() {
         assert_eq!(check(saved()), Ok(()), "down, full");
@@ -195,6 +217,11 @@ mod tests {
             "no Airfield",
         );
         broken(&|json| object(json, 3)["mover"]["rise"] = round.clone(), "rises");
+        broken(&|json| object(json, 1)["owner"] = 2.into(), "Some(PlayerId(2))'s");
+        broken(
+            &|json| object(json, 3)["aircraft"]["ammo"] = 99.into(),
+            "has 99 rounds, past its",
+        );
         // Moved there as saved, the tick before too (so that it hasn't moved in a tick: invariant I3).
         let placed = |json: &mut serde_json::Value, x: f32| {
             let hornet = object(json, 3);
