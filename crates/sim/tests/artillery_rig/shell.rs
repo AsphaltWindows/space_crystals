@@ -1,6 +1,6 @@
-//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): the target is locked when Aiming ends, the blast landing at the end of Firing; a ground location can be
-//! fired at; friendly fire; Range 12 and MinRange 3 grid units, a circle of 64 su. The deployed Rig is spawned
-//! deployed.
+//! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): the target is
+//! locked when Aiming ends, the blast landing at the end of Firing; a ground location can be fired at; friendly fire;
+//! Range 12 and MinRange 3 grid units, a circle of 64 su. The deployed Rig is spawned deployed.
 
 use super::*;
 

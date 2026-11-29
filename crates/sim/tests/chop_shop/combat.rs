@@ -1,8 +1,7 @@
 //! The Seeker in a fight (`factions/cults/units/seeker.md`): its turret fires on the move
-//! (`systems/controls/behaviors.md`:
-//! on a Move, TurretAutonomousScanning still operates independently); hits on it count by the side they
-//! come from (`systems/combat.md > DirectionalArmor`, the WheeledVehicle's); and its ground is never Rugged
-//! (`systems/units.md > WheeledVehicle`). Its hits on a Sparrow are `tests/airstrip/combat.rs`'.
+//! (`systems/controls/behaviors.md`: on a Move, TurretAutonomousScanning still operates independently); hits on it
+//! count by the side they come from (`systems/combat.md > DirectionalArmor`, the WheeledVehicle's); and its ground is
+//! never Rugged (`systems/units.md > WheeledVehicle`). Its hits on a Sparrow are `tests/airstrip/combat.rs`'.
 
 use sc_sim::defs::{TargetDomain, UnitBase};
 use sc_sim::math;

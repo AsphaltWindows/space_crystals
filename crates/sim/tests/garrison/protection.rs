@@ -1,6 +1,6 @@
-//! Protection (`factions/cults/structures/garrison.md > Garrisoning`): units inside are untargetable and unharmed; and Evacuation on Destruction applies
-//! (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`). Units inside are held off the
-//! map.
+//! Protection (`factions/cults/structures/garrison.md > Garrisoning`): units inside are untargetable and unharmed; and
+//! Evacuation on Destruction applies (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
+//! Destruction`). Units inside are held off the map.
 
 use sc_sim::Target;
 use sc_sim::combat::weapon;

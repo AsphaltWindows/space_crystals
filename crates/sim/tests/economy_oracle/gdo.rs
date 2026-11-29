@@ -13,9 +13,9 @@ use ObjectKind::{
 };
 
 /// The reference line's income at `tick` (`factions/gdo/economy.md > How the opening plays out`), as a trickle: the two
-/// starting plates and the k-th plate built landing at 25·k seconds (fully plated at about 2:30), each mining [`PLATE_RATE`] from then. The GDO column of
-/// `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`'s table is the line measured (`main.rs`'s `TABLE`,
-/// checked in `colonists.rs`), not this model.
+/// starting plates and the k-th plate built landing at 25·k seconds (fully plated at about 2:30), each mining
+/// [`PLATE_RATE`] from then. The GDO column of `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`'s table
+/// is the line measured (`main.rs`'s `TABLE`, checked in `colonists.rs`), not this model.
 fn model(tick: Tick) -> f64 {
     PLATE_RATE * f64::from(2 + (tick / at(0, 25)).min(6))
 }

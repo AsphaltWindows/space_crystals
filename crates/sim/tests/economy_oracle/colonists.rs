@@ -31,11 +31,12 @@
 //! | 3:00 | 26.29 | 26.3 | −0.1% | 19 | 3 | 26.67 | 26.7 | −0.1% |
 //! | 4:00 | 27.81 | 27.8 | +0.0% | 24 | 4 | 26.67 | 26.7 | −0.1% |
 //!
-//! The table rounds the measurement, so every figure is within 0.5% of it. The counts are the design's. **Targets** (each checked below as it reads): all four hold.
-//! Target 1: the Colonists lead at 0:00 (by 0.26), 0:40 (1.43), 1:00 (0.48), 1:20 (0.76) and
-//! 1:40 (1.05). Target 2: each working Drone added brings 1.30 per second before 1:40 and 0.83 after, or 1.33 before
-//! 2 Drones per patch and 0.62 after. Target 4 holds at the design's 24 working Drones (27.8 at 4:00, and 32.0 for
-//! 24 Drones dealt out in `curve.rs`, against the GDO's 26.7). The line passes the GDO's ceiling with 23 to 24 working Drones.
+//! The table rounds the measurement, so every figure is within 0.5% of it. The counts are the design's. **Targets**
+//! (each checked below as it reads): all four hold. Target 1: the Colonists lead at 0:00 (by 0.26), 0:40 (1.43), 1:00
+//! (0.48), 1:20 (0.76) and 1:40 (1.05). Target 2: each working Drone added brings 1.30 per second before 1:40 and 0.83
+//! after, or 1.33 before 2 Drones per patch and 0.62 after. Target 4 holds at the design's 24 working Drones (27.8 at
+//! 4:00, and 32.0 for 24 Drones dealt out in `curve.rs`, against the GDO's 26.7). The line passes the GDO's ceiling
+//! with 23 to 24 working Drones.
 //!
 //! **What shapes the line**: a Drone's trip is 73 ticks at the middle patches and 75, 83 and 95 from there out (1.75
 //! down to 1.35 per second and Drone), so three Drones' mining, 96 ticks, covers even an end patch's trip and 8 patches

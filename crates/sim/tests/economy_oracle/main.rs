@@ -24,7 +24,8 @@
 //! patches. Player 2 does nothing. Player 1's books balance every tick (`Books`), every lump is followed to its patch,
 //! and each line is played only to the last time it checks.
 //!
-//! The design computed its numbers with a trickle of income; the sim pays plates in lumps of 10 at the end of each cycle of 48 frames and counts whole frames. The tolerances follow from that, each named where it is used:
+//! The design computed its numbers with a trickle of income; the sim pays plates in lumps of 10 at the end of each
+//! cycle of 48 frames and counts whole frames. The tolerances follow from that, each named where it is used:
 //! - **Income** at a time is the average over the 9 seconds (3 cycles, `played::WINDOW`) ending then: a plate that
 //!   mined through the window counts exactly 10/3 per second, as in the design's plates landing every 25 seconds
 //!   (`gdo::model`). A plate that lands within the 12 seconds before counts less, as its first lump comes 3 seconds

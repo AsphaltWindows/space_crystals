@@ -33,8 +33,7 @@ const P2: PlayerId = PlayerId(2);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 
 /// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: the launcher's timings, projectile speed, blast
-/// radius,
-/// damage and ranges.
+/// radius, damage and ranges.
 const AIM: Tick = 48;
 const FIRING: Tick = 2;
 const COOLDOWN: Tick = 4;

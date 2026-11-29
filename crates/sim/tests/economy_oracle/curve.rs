@@ -1,5 +1,6 @@
 //! The saturation curve of the reference field: its income with a number of Drones, against the design's. The design's
-//! curve is the measurement: `factions/colonists/units/drone.md > Patch Occupancy` and `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)` for the four starting Drones (the table's 0:00) and the saturated row.
+//! curve is the measurement: `factions/colonists/units/drone.md > Patch Occupancy` and `factions/gdo/economy.md >
+//! Economy Targets (GDO vs Colonists)` for the four starting Drones (the table's 0:00) and the saturated row.
 //!
 //! The Drones stand beside the node and are dealt out over the patches as `tests/gathering_soak.rs` deals them, and the
 //! income is what they deliver from 50 seconds on, once the field has settled. **Measured** over the soak's 4 minutes

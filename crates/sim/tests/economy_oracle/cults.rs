@@ -2,12 +2,14 @@
 //! `sc_sim::testing::cults`, played through the gate by its Cults
 //! line ([`Cults`]), with `TestSim`'s invariants after every tick and player 1's books balanced every step (`Books`).
 //!
-//! **The reference field** ([`line_field`]): 8 patches in a line, with Storages along both long sides. Three Storage sites a side ([`SITES`]), two seats a patch on each side
-//! ([`SEATS_PER_PATCH`]): the room at a Storage is 6 at a long face, 4 at a short one.
+//! **The reference field** ([`line_field`]): 8 patches in a line, with Storages along both long sides. Three Storage
+//! sites a side ([`SITES`]), two seats a patch on each side ([`SEATS_PER_PATCH`]): the room at a Storage is 6 at a long
+//! face, 4 at a short one.
 //!
 //! **Two scenarios**, both starting with the one starting Storage:
 //! 1. **One Hall** ([`one_hall`]): the starting Hall only.
-//! 2. **Two Halls** ([`two_halls`]): the second Recruitment Hall built as soon as the bank allows, then Storages as needed; its target is checked with the four lines' table in `compared.rs`.
+//! 2. **Two Halls** ([`two_halls`]): the second Recruitment Hall built as soon as the bank allows, then Storages as
+//!    needed; its target is checked with the four lines' table in `compared.rs`.
 //!
 //! **How the lines play** them (`sc_sim::testing::cults`'s module docs and `seats.rs`; where the design is silent, a
 //! literal reading, reported):
@@ -23,7 +25,8 @@
 //!   Whenever the player's Recruits outnumber the room, the line orders the next site's Storage once nothing else of
 //!   its is being built and the bank covers it.
 //! - **Who builds.** The Recruits that mine at a loss or not at all, those whose seat has no room yet and those without
-//!   a seat ([`Crew::Far`]), taken off mining, and for the second Hall those farthest from the starting Storage. Each goes back to its seat after.
+//!   a seat ([`Crew::Far`]), taken off mining, and for the second Hall those farthest from the starting Storage. Each
+//!   goes back to its seat after.
 //! - **The far side** is reached as a player would send Recruits there: a Move to the lane in front of the patch, round
 //!   the line's end, then the Gather ([`Seats::by`]); every Recruit is sent to its seat that way, the near side's too.
 //! - **Two Halls** orders its second Hall the moment the bank holds 300 and no Storage before it; the Storages follow
@@ -32,21 +35,22 @@
 //! How each figure is measured (distances in whole tiles):
 //! - **A Recruit's income** at a gap: one Recruit on [`face_field`], its trip the time between two deliveries once it
 //!   has settled (from its third on, all the same), its income its load over its trip.
-//! - **A face's efficiency** (the designer's estimate for the 3x2 Storage): 6 Recruits on a Storage's long side and 4 on
-//!   its short side ([`face_field`]), dealt evenly over its patches, their income over 0:20 to 5:00 against as many
+//! - **A face's efficiency** (the designer's estimate for the 3x2 Storage): 6 Recruits on a Storage's long side and 4
+//!   on its short side ([`face_field`]), dealt evenly over its patches, their income over 0:20 to 5:00 against as many
 //!   Recruits' alone.
-//! - **The field's seats**: 16 Recruits a side on
-//!   [`full_line`], every Storage standing, two to a patch, their income over 0:20 to 5:00 against 32 Recruits' alone.
-//! - **Moving a Storage closer** (`factions/cults/structures/storage.md`): one Recruit's incomes at a 1- and a 2-tile gap; the 6 Recruits of a long side, the
-//!   face a 3x2 Storage is laid out to serve, at both gaps; and the Storage's price over that face's gain. (A short
-//!   side's 4 are printed.)
+//! - **The field's seats**: 16 Recruits a side on [`full_line`], every Storage standing, two to a patch, their income
+//!   over 0:20 to 5:00 against 32 Recruits' alone.
+//! - **Moving a Storage closer** (`factions/cults/structures/storage.md`): one Recruit's incomes at a 1- and a 2-tile
+//!   gap; the 6 Recruits of a long side, the face a 3x2 Storage is laid out to serve, at both gaps; and the Storage's
+//!   price over that face's gain. (A short side's 4 are printed.)
 //! - **The Hall's fill**: the 14th Recruit One Hall's Hall makes.
 //! - **The earliest second Hall** (about 0:55 to 1:15; `factions/cults/structures/recruitment_hall.md >
-//!   BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`): Two Halls' second Hall, as early as affordable, complete. The range passes from 15% under its low
-//!   end to 15% over its high end.
-//! - **Level with, then ahead of, the GDO and the Colonists** (`factions/cults/economy.md > Economy check`): what One Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's reference line mined
-//!   (`played::plates_first`) and the Colonists' delivered (`colonists::Line`), each on its own reference field. Level
-//!   is a ratio of 1, within the tolerance; slightly ahead, above 1 by at most 15%.
+//!   BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`): Two Halls' second Hall, as early as affordable,
+//!   complete. The range passes from 15% under its low end to 15% over its high end.
+//! - **Level with, then ahead of, the GDO and the Colonists** (`factions/cults/economy.md > Economy check`): what One
+//!   Hall's Recruits delivered by 1:30 and by 2:48 over what the GDO's reference line mined (`played::plates_first`)
+//!   and the Colonists' delivered (`colonists::Line`), each on its own reference field. Level is a ratio of 1, within
+//!   the tolerance; slightly ahead, above 1 by at most 15%.
 //!
 //! `cargo test -p sc_sim --release --test sim_economy economy_oracle::cults -- --ignored --nocapture` prints the
 //! measurements behind `docs/economy_oracle.md > The Cults`.
