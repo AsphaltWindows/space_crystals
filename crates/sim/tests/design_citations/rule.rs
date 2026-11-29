@@ -21,7 +21,17 @@ use super::{DESIGN, Prefixes, citations, root, scanned_files};
 /// The comments of a Rust text: line comments, to the line's end, and block comments, nested. Strings, raw strings and
 /// character literals are skipped, so that what they hold never starts a comment.
 fn comments(text: &[u8]) -> Vec<Range<usize>> {
-    let mut found = Vec::new();
+    lex(text).0
+}
+
+/// What the string literals and raw string literals of a Rust text hold, without their quotes, in order.
+pub(super) fn string_literals(text: &str) -> Vec<&str> {
+    lex(text.as_bytes()).1.into_iter().map(|range| &text[range]).collect()
+}
+
+/// The comments of a Rust text ([`comments`]), and the ranges its strings and raw strings hold.
+fn lex(text: &[u8]) -> (Vec<Range<usize>>, Vec<Range<usize>>) {
+    let (mut found, mut strings) = (Vec::new(), Vec::new());
     let mut i = 0;
     while i < text.len() {
         let rest = &text[i..];
@@ -44,12 +54,20 @@ fn comments(text: &[u8]) -> Vec<Range<usize>> {
             found.push(i..j);
             i = j;
         } else if let Some(end) = raw_string_end(text, i).filter(|_| !in_word) {
+            let open = i + rest
+                .iter()
+                .position(|&c| c == b'"')
+                .expect("a raw string opens with a quote");
+            let hashes = text[i..open].iter().filter(|&&c| c == b'#').count();
+            strings.push(open + 1..end - 1 - hashes);
             i = end;
         } else if rest[0] == b'"' {
             i += 1;
+            let start = i;
             while i < text.len() && text[i] != b'"' {
                 i += if text[i] == b'\\' { 2 } else { 1 };
             }
+            strings.push(start..i.min(text.len()));
             i += 1;
         } else if rest[0] == b'\'' {
             i += char_literal_len(rest).unwrap_or(1);
@@ -57,7 +75,7 @@ fn comments(text: &[u8]) -> Vec<Range<usize>> {
             i += 1;
         }
     }
-    found
+    (found, strings)
 }
 
 /// Where the raw string that begins at `i` ends (`r"…"`, `r#"…"#`, `br"…"`), if one does.

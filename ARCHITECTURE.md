@@ -30,8 +30,11 @@ stop and tell the Director. Don't pick one of them on your own.
     and nothing on what the code did before. Git and the Director's plan hold it. A question number belongs only in a
     `Placeholder (QNNNN point N)` mark.
   - Say briefly what the code does and why, where the code doesn't say it itself.
-  - The `design_citations` test (`crates/sim/tests/design_citations/history.rs`) checks the first two bullets in every
-    comment and doc: no quoted passage, slice, phase, change number, question number or plan reference.
+  - The `design_citations` test checks the first two bullets in every comment and doc: no quoted passage, slice,
+    phase, change number, question number or plan reference (`crates/sim/tests/design_citations/history.rs`), and no
+    copy of the design (`crates/sim/tests/design_citations/copies.rs`): no run of 10 words or more that the design
+    holds in the same order, quote marks or not, and no quote of 3 words or more in a code span with 4 of them in a
+    row from the design. A citation and a string literal of the code (text the game shows) are not copies.
 - Never invent design silently. Report any gap that no open question covers, and any unclear or contradictory rule
   (see *Working as an implementing agent*).
 

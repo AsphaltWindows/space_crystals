@@ -10,7 +10,7 @@
 //!   (quote marks pair in order: the first with the second, and an odd one out is named too).
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::rule::prose;
 use super::{root, scanned_files};
@@ -211,11 +211,45 @@ fn history_marks(text: &str) -> Vec<(usize, String)> {
     found
 }
 
-/// Each mark of design text or history in `text` (a Rust file's or a markdown file's), as its line (from 1) and a
-/// description.
-fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
+/// One text the rules read: consecutive comment lines, or a paragraph, joined with spaces.
+pub(super) struct Block {
+    pub(super) joined: String,
+    /// Where each line begins in `joined`, and its line number (from 1).
+    starts: Vec<(usize, usize)>,
+    /// Whether each line is a comment after code on its line.
+    trailing: Vec<bool>,
+}
+
+impl Block {
+    /// The line (from 1) of the offset `at` in `joined`.
+    pub(super) fn line_of(&self, at: usize) -> usize {
+        self.starts
+            .iter()
+            .rev()
+            .find(|(start, _)| *start <= at)
+            .map_or(0, |&(_, line)| line)
+    }
+
+    /// Whether a line begins at the offset `at` in `joined`.
+    pub(super) fn line_starts_at(&self, at: usize) -> bool {
+        self.starts.iter().any(|&(start, _)| start == at)
+    }
+
+    /// The part of `joined` that the offset `at` is in, numbered from 0: a comment after code is a part of its own, and
+    /// the comment lines between two such are one.
+    pub(super) fn part_of(&self, at: usize) -> usize {
+        let line = self.starts.iter().rposition(|&(start, _)| start <= at).unwrap_or(0);
+        (1..=line).filter(|&i| self.trailing[i] || self.trailing[i - 1]).count()
+    }
+}
+
+/// The blocks of `text` (a Rust file's comments or a markdown file's paragraphs), fenced code blocks and
+/// double-backtick code spans left out.
+pub(super) fn blocks(text: &str, rust: bool) -> Vec<Block> {
     let read = prose(text, rust);
     let lines: Vec<&str> = read.lines().collect();
+    let source: Vec<&str> = text.lines().collect();
+    let indent = |line: &str| line.len() - line.trim_start().len();
     let mut found = Vec::new();
     let mut fenced = false;
     let mut k = 0;
@@ -227,7 +261,7 @@ fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
         // A block: the lines up to a blank one (code, or the paragraph's end), the lines of a fenced code block in a doc
         // comment left out.
         let mut joined = String::new();
-        let mut starts = Vec::new();
+        let (mut starts, mut trailing) = (Vec::new(), Vec::new());
         while k < lines.len() && !lines[k].trim().is_empty() {
             let piece = line_text(lines[k], rust);
             let fence = piece.trim_start().starts_with("```");
@@ -236,35 +270,57 @@ fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
                     joined.push(' ');
                 }
                 starts.push((joined.len(), k + 1));
+                trailing.push(rust && indent(source[k]) < indent(lines[k]));
                 joined.push_str(piece);
             }
             fenced ^= fence;
             k += 1;
         }
-        let mut bytes = joined.into_bytes();
-        blank_code_and_marks(&mut bytes);
-        let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
-        for (at, what) in history_marks(&joined) {
-            let line = starts
-                .iter()
-                .rev()
-                .find(|(start, _)| *start <= at)
-                .map_or(0, |&(_, line)| line);
-            found.push((line, what));
+        if !joined.is_empty() {
+            found.push(Block {
+                joined,
+                starts,
+                trailing,
+            });
         }
     }
     found
 }
 
-/// Each mark in the scanned files, as `file:line: what`.
-fn found_marks(root: &Path) -> Vec<String> {
+/// Each mark of design text or history in `text` (a Rust file's or a markdown file's), as its line (from 1) and a
+/// description.
+fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
     let mut found = Vec::new();
+    for block in blocks(text, rust) {
+        let mut bytes = block.joined.clone().into_bytes();
+        blank_code_and_marks(&mut bytes);
+        let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
+        for (at, what) in history_marks(&joined) {
+            found.push((block.line_of(at), what));
+        }
+    }
+    found
+}
+
+/// The files the rules read, from the repository's root, with their text and whether each is Rust: the scanned files
+/// but `docs/playtest/` (generated).
+pub(super) fn ruled_files(root: &Path) -> Vec<(PathBuf, String, bool)> {
+    let mut files = Vec::new();
     for file in scanned_files(root) {
         let rust = file.extension().is_some_and(|extension| extension == "rs");
         if !rust && file.starts_with("docs/playtest") {
             continue;
         }
         let text = fs::read_to_string(root.join(&file)).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        files.push((file, text, rust));
+    }
+    files
+}
+
+/// Each mark in the scanned files, as `file:line: what`.
+fn found_marks(root: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    for (file, text, rust) in ruled_files(root) {
         for (line, what) in marks_in(&text, rust) {
             found.push(format!("{}:{line}: {what}", file.display()));
         }
