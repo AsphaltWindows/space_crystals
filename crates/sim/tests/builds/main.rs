@@ -7,6 +7,8 @@
 //! - `price`: the price and its refunds, and the books, a property test over random orders;
 //! - `rules`: where a Tunnel may stand: the overlap rule, the Drillable area, the hidden expansions,
 //!   a unit on the site, and the lingering ghosts' reservations.
+//! - `surfacing`: nothing is built over a surfacing Transport's spot, by a Build placed or lingering or a Prospector's
+//!   deploy into its Outpost, until it is up.
 //!
 //! The Tunnel's turret is `tests/popup`'s.
 //!
@@ -15,6 +17,7 @@
 mod flow;
 mod price;
 mod rules;
+mod surfacing;
 
 use sc_sim::network::Place;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references, referenced_ids};

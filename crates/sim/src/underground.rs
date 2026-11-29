@@ -60,7 +60,14 @@ pub fn surfaces_into(into: ObjectKind) -> bool {
 /// done, Surface's check passed (`Sim::step_vehicle_deploys`), until it is up. The ground units collide with it as an
 /// obstacle (`movement::scratch::obstacle_layer`).
 pub fn reserves(o: &Object) -> bool {
-    vehicle_deploy::under_way(o).is_some_and(|(into, progress)| progress.ticks_done() > 0 && surfaces(o.kind, into))
+    reserved_as(o).is_some()
+}
+
+/// The type `o` surfaces into while its spot is reserved ([`reserves`]): a placement takes the spot as that ground
+/// unit's (`placement::Occupant::of`), so that nothing is built on it until it is up.
+pub fn reserved_as(o: &Object) -> Option<ObjectKind> {
+    let (into, progress) = vehicle_deploy::under_way(o)?;
+    (progress.ticks_done() > 0 && surfaces(o.kind, into)).then_some(into)
 }
 
 /// The type `o` surfaces into, if its current order is a Surface none of whose frames is done yet: the one its

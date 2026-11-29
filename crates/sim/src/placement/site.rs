@@ -54,7 +54,24 @@ impl Occupant {
     /// [`Occupant::of`] with a Tunnel at the tier `tier` gives of its state.
     /// A unit deploying at its site occupies that site as the structure it becomes, as it blocks movement there
     /// (`crate::vehicle_deploy::site_under_way`, `crate::paths::blocking`): Placeholder (Q0211).
+    ///
+    /// An underground unit surfacing with its spot reserved (`crate::underground::reserved_as`) occupies its spot as
+    /// the ground unit it surfaces into, whatever its facing (`systems/units.md > UnitCollision >
+    /// Underground Collision`): a building's footprint over it is refused as one over a ground unit
+    /// ([`TileProblem::Unit`](super::TileProblem::Unit)). An underground expansion ([`Method::Expansion`]) is blocked
+    /// by no ground unit, so not by the reserved spot either: Placeholder (not in the design: whether a surfacing
+    /// unit's reserved spot keeps an expansion from being built under it).
     fn at_tier(o: &Object, tier: impl Fn(&TunnelState) -> u8) -> Self {
+        if o.placement.is_none()
+            && let Some(up) = crate::underground::reserved_as(o)
+        {
+            return Self {
+                kind: up,
+                pos: o.pos,
+                placement: None,
+                tier: None,
+            };
+        }
         if o.placement.is_none()
             && let Some((into, site)) = crate::vehicle_deploy::site_under_way(o)
         {
