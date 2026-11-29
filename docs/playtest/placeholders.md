@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-337 marks.
+336 marks.
 
 ## GDO (6)
 
@@ -296,12 +296,13 @@ data files). Regenerate it before a playtest:
 
 - **Q0001** `SHADOW_ALPHA = 0.35`: A shadow's darkness: black at this alpha. Placeholder (Q0001). (`crates/game/src/object_render/flight.rs`)
 
-### Combat (14)
+### Combat (16)
 
 - `srgb(0.72, 0.45, 1.0)`: An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP bar's green, yellow and red and the shield bar's blue. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.68, 0.15)`: An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart from the bars' colours; a spent round's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - `rgb(0.55, 0.50, 0.16)`: The tank bar's fill: Placeholder (not in the design: the art direction), the sludge's olive brown (`crate::patches_view`); while a toggle is on, lightened by `TANK_ON_LIGHTEN`. (`crates/game/src/combat_effects/draw.rs`)
-- `srgb(0.25, 0.85, 0.75)`: A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from the bars' colours and the ammo's amber. (`crates/game/src/combat_effects/draw.rs`)
+- `srgb(1.0, 0.55, 0.1)`: A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from the bars' colours and the ammo's amber. (`crates/game/src/combat_effects/draw.rs`)
+- `srgb(1.0, 0.55, 0.1)`: The fill of a set-off mine's fuse bar. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(0.93, 0.91, 0.80)`: A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - Each lock has its own, several on one target drawn over each other. Placeholder (not in the design: who sees a lock, and its look): only the unit's owner, whose order the lock is. (`crates/game/src/combat_effects/locks.rs`)
 - `ARC = 0.25`: How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a lob, so that a grenade reads as thrown. (`crates/game/src/combat_effects/projectiles.rs`)
@@ -310,6 +311,7 @@ data files). Regenerate it before a playtest:
 - `tank: Option<(f32, bool)>`: Shown as a bar under the others, brighter while a toggle is on. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `supplies: Option<u32>`: The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`; `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars, one a Supply, at most `SUPPLY_PIPS`. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `passengers: Option<(u32, u32)>`: A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's passengers of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
+- `fuse_left: Option<f32>`: A set-off mine's fuse left, the share of its delay still to burn (`sc_sim::combat::mines`, `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - An object with an energy pool has its energy bar with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar is, energy short of its maximum not counting as damage. (`crates/game/src/combat_effects.rs`)
 - A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)). (`crates/game/src/combat_effects.rs`)
 
@@ -337,7 +339,7 @@ data files). Regenerate it before a playtest:
 - The Halls the player of `sight` knows of, as the preview of their Hall placed counts them, in the order they claim (module docs): their own completed ones; the other players' completed ones they see or remember; then their own sites, and their pending Builds of a Hall but those the Recruits `replaced` alone hold (`Sim::pending_without`). Placeholder (not in the design: what the player knows doesn't say when another player's Hall was completed): another player's Hall ranks as completed at the start, the tie rule then splitting its tiles with an own Hall's by distance (as two starting Halls really do); which of the two has them only shows whose they are, not how many the Hall placed would get. (`crates/game/src/placement/recruitment_areas.rs`)
 - The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units): north of the footprint, between it and the area's edge; south of it, as far, where that point would be off the map, which the view never shows (the camera stays over the map, `crate::camera`): a Hall flush against the north edge or a tile from it, which may be placed. Placeholder (not in the design: where the Effectiveness shows), as `LABEL_NORTH_GU`. (`crates/game/src/placement/recruitment_areas.rs`)
 
-### Drawing (9)
+### Drawing (8)
 
 - a portal's energy doorway (`ExitRule::Centre`): portals don't use exit sides (`core/entities.md > Exit Doorway`), their units leaving the centre through an open side (`factions/colonists/structures/README.md > Portal Exits (energy doorway)`): out, at the middle of each open side. Placeholder (not in the design: where a portal's arrows stand, its doorway being at the centre) (`crates/game/src/door_arrows.rs`)
 - the Airstrip's runway (`ExitRule::Runway`; `factions/cults/structures/airstrip.md > Placeholder stats`): in at B, its entrance, out at C, the end its aircraft take off toward, which is also the doorway its Recruits leave by, on the ground (`exit_rule`: the holder's exit). Placeholder (not in the design: an aircraft takes off along the whole runway, not through a doorway; the arrow out at C reads its way off the runway, as the portals' arrows read their open sides) (`crates/game/src/door_arrows.rs`)
@@ -346,7 +348,6 @@ data files). Regenerate it before a playtest:
 - Drawn alike at both ends, so that it needs only the footprint as placed: which end is B and which C, the door arrows show (`crate::door_arrows`). Placeholder (not in the design: the runway's look, until the art direction). (`crates/game/src/object_render/runway.rs`)
 - **Q0001** The size a body is drawn at: whole, but for a unit that unfolds after its rise out of an air exit door (`sc_sim::Mover::unfold`, `factions/syndicate/units/prism.md > Launch`: "unfolds"), which grows from `UNFOLD_FROM` of its size to all of it as the unfold is done. Placeholder (Q0001: the art direction): a scaling stands for the unfolding. (`crates/game/src/object_render/systems.rs`)
 - **Q0001** `UNFOLD_FROM = 0.5`: How much of its size an unfolding unit starts at. Placeholder (Q0001). (`crates/game/src/object_render/systems.rs`)
-- `srgb(1.0, 0.15, 0.1)`: The colour of a mine that is set off. Placeholder (not in the design, which gives a mine no look: `factions/gdo/units/twister.md > Mines`; the art direction). (`crates/game/src/object_render.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
 ### Feedback (10)
@@ -372,9 +373,10 @@ data files). Regenerate it before a playtest:
 - `marker_grab_radius_gu = 0.5`: How close (in tiles) a click must be to a camera start marker in the map editor to grab it. Placeholder (not in the design): half a tile. (`crates/game/src/tuning/input.rs`)
 - `pixels_per_line = 40.0`: Wheels that report pixels instead of lines: this many pixels count as one line (`crate::input`). Placeholder (not in the design). (`crates/game/src/tuning/input.rs`)
 
-### Look (8)
+### Look (9)
 
 - **Q0001** `cloud_alpha = 100`: The Shroud's haze, its opacity out of 255 (`crate::shroud_view`): under half opaque, so that the units under it show. Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
+- `smoke_alpha = 80`: The Shadebringer's smoke haze, its opacity out of 255 (`crate::patches_view`): light, so that its owner's units in it show. Placeholder (the art pass). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `cloud_flash_alpha = 170.0`: A release's flash over a cloud, its opacity out of 255 as it starts, under which the units still show (`crate::shroud_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `release_ticks = 6`: How long a release flashes, fading, ticks (`crate::shroud_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `bar_gap = 9.0`: How far over the corners of a unit's silhouette (clear of a selection ring, which lies 7 su outside them: `crate::selection::markers`), or over a tile-based object's footprint, its HP bar lies, su (`crate::combat_effects`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
@@ -383,17 +385,14 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (4)
+### Orders (2)
 
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
-- A Twister's Lay Mine (`sc_sim::orders::lay_mine`): its point marked as a Drop's, and Move (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
-- A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`): its site's centre beside its ghost, as a Build's (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 
-### Patches view (2)
+### Patches view (1)
 
-- The sim's rule that smoke blocks sight is the fog's, not this layer's. Placeholder (not in the design: the smoke's look). (`crates/game/src/patches_view.rs`)
-- `srgba(0.62, 0.62, 0.64, 0.92)`: The smoke's colour: a grey, mostly opaque. Placeholder (not in the design: the smoke's look). (`crates/game/src/patches_view.rs`)
+- The sim's rule that smoke blocks sight is the fog's, not this layer's. Placeholder (the art pass: the haze's colour and look). (`crates/game/src/patches_view.rs`)
 
 ### Shroud view (1)
 
