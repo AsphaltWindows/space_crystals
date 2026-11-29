@@ -8,7 +8,7 @@ use sc_sim::{Command, DebugCommand, Faction, PlayerId, SpawnAt, TilePos};
 
 use super::*;
 use crate::command_ui::feedback::{
-    AIRFIELD_FULL_TEXT, NO_BASE_TEXT, NO_SUPPLIES_TEXT, OUT_OF_AMMO_TEXT, requires_text, unavailable_text,
+    AIRFIELD_FULL_TEXT, NO_BASE_TEXT, NO_SUPPLIES_TEXT, OUT_OF_AMMO_TEXT, dropped_text, requires_text, unavailable_text,
 };
 
 const AIRFIELD: ObjectKind = ObjectKind::Airfield;
@@ -227,4 +227,54 @@ fn a_hornet_out_of_ammo_has_no_attack() {
     assert_eq!(look(&mixed, a), Some(Common), "the selection's Attack");
     let armed = panel(&one, InterfaceState::DefaultState, &Conditions::with_modes(modes(2)));
     assert_eq!([look(&armed, a), look(&armed, d)], [Some(Common); 2]);
+}
+
+/// Player 1's Tunnel (1) on tile (12, 10), at Tier 3 if `tier_3`, else at Tier 1, and Specter (2) at (500, 300), which
+/// bombs the ground; run to the tick its bomb is gone and it has no ammo left.
+fn unarmed_specter(tier_3: bool) -> TestSim {
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
+        .faction(P1, Faction::Syndicate)
+        .spawn(ObjectKind::Tunnel, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
+        .spawn(ObjectKind::Specter, Some(P1), SpawnAt::Point(Vec2::new(500.0, 300.0)))
+        .start();
+    if tier_3 {
+        t.debug_at(1, DebugCommand::SetTier { id: id(1), tier: 3 });
+    }
+    let bomb = Command::Order {
+        units: vec![id(2)],
+        kind: OrderKind::AttackGround(Vec2::new(500.0, 900.0)),
+        queue: false,
+    };
+    t.at(2, P1, bomb);
+    while t
+        .sim()
+        .object(id(2))
+        .and_then(|o| o.aircraft)
+        .is_some_and(|state| state.ammo > 0)
+    {
+        assert!(t.sim().tick() < 1000, "it drops its bomb");
+        t.step();
+    }
+    assert_eq!(t.sim().object(id(2)).map(|o| o.kind), Some(ObjectKind::Specter));
+    t
+}
+
+/// A Specter with no ammo left has A and D, as the gate takes both, with a Tier 3 Tunnel to rearm in (it flies there
+/// first) and with none (it drops the order as it starts, said as `Out of ammo`;
+/// `factions/syndicate/units/specter.md > Attack orders and ammo`).
+#[test]
+fn a_specter_out_of_ammo_has_attack_and_attack_ground_with_a_tier_3_tunnel_or_without() {
+    let (a, d) = (slot(1, 0), slot(1, 2));
+    for tier_3 in [true, false] {
+        let t = unarmed_specter(tier_3);
+        let one = Selection::new([(id(2), ObjectKind::Specter)]);
+        let shown = panel_of(&t, &one);
+        assert_eq!(
+            [look(&shown, a), look(&shown, d)],
+            [Some(ButtonLook::Common); 2],
+            "Tier 3: {tier_3}"
+        );
+        let attack = OrderKind::AttackGround(Vec2::new(500.0, 900.0));
+        assert_eq!(dropped_text(t.sim(), id(2), attack), OUT_OF_AMMO_TEXT);
+    }
 }

@@ -39,8 +39,9 @@
 //!   as a greyed Q says it;
 //! - An order a vehicle deploy dropped as it ended (`SimEvent::OrderDropped`; `factions/gdo/units/artillery_rig.md >
 //!   Modes`): the gate's refusal of that order to the unit as it is now ([`dropped_text`]), as its greyed button says
-//!   it ([`CANNOT_MOVE_TEXT`] for a Move); and a right-click on the ground that moves none of the units for their types
-//!   (`sc_sim::Reject::CannotMove`), the same.
+//!   it ([`CANNOT_MOVE_TEXT`] for a Move); an Attack an aircraft out of ammo dropped as it started, with no Tunnel to
+//!   rearm in (`factions/syndicate/units/specter.md > Attack orders and ammo`), [`OUT_OF_AMMO_TEXT`]; and a right-click
+//!   on the ground that moves none of the units for their types (`sc_sim::Reject::CannotMove`), the same.
 //!
 //! The sim's events among these come through the filter of events (`crate::viewer_events`), which gives each to the
 //! owner of its producer, constructor or unit alone.
@@ -58,7 +59,7 @@ use bevy::picking::Pickable;
 use bevy::prelude::*;
 use sc_sim::{
     ArmyResource, Command, ObjectId, ObjectKind, OrderKind, PlacementCheck, PlacementProblem, PlayerCommand, PlayerId,
-    Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem,
+    Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem, aircraft,
 };
 
 use super::{CommandRefused, DataRefused, InvalidPlacement, InvalidTarget, WhyUnavailable};
@@ -489,9 +490,18 @@ pub fn requires_tech_text(tech: Tech) -> &'static str {
 /// a refused click says it (`factions/gdo/units/artillery_rig.md > Modes`): `Cannot move while deployed` for a Move.
 /// An Attack or an Attack Ground the unit's type can't carry out (`Reject::CannotAttack`, `Reject::CannotTargetGround`:
 /// a Rig undeployed) is [`NOT_FOR_TYPE_TEXT`], as a greyed Attack Ground says it, not a Riot Shield's
-/// [`SHIELDS_UP_TEXT`]; so is an order the gate would take now, or one of a unit that is gone.
+/// [`SHIELDS_UP_TEXT`]; so is an order the gate would take now, or one of a unit that is gone. An Attack or an Attack
+/// Ground of an aircraft out of ammo, which the gate takes of one that rearms in its network but which it drops as it
+/// starts with no Tunnel to rearm in (`factions/syndicate/units/specter.md > Attack orders and ammo`), is
+/// [`OUT_OF_AMMO_TEXT`].
 pub fn dropped_text(sim: &Sim, unit: ObjectId, order: OrderKind) -> &'static str {
-    let Some(player) = sim.object(unit).and_then(|o| o.owner) else {
+    let Some(o) = sim.object(unit) else {
+        return NOT_FOR_TYPE_TEXT;
+    };
+    if matches!(order, OrderKind::Attack(_) | OrderKind::AttackGround(_)) && !aircraft::armed(o) {
+        return OUT_OF_AMMO_TEXT;
+    }
+    let Some(player) = o.owner else {
         return NOT_FOR_TYPE_TEXT;
     };
     let command = Command::Order {

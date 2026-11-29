@@ -435,7 +435,7 @@ impl Sim {
     }
 
     /// The units of `units` whose ammo lets them take an Attack or an Attack Ground (`Sim::takes_attack_for_ammo`:
-    /// ammo left, a weapon that never runs out, or a Tunnel to rearm in first), else [`Reject::OutOfAmmo`]: the others,
+    /// ammo left, a weapon that never runs out, or rearming in its network), else [`Reject::OutOfAmmo`]: the others,
     /// aircraft out of ammo, ignore it.
     fn armed_among(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let armed: Vec<ObjectId> = (units.into_iter())

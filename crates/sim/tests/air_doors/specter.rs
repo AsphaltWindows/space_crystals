@@ -472,9 +472,9 @@ fn ordered_to_attack_ground_unarmed_it_flies_home_and_going_in_wipes_its_orders(
     assert!(idle_inside(&t), "its orders wiped");
 }
 
-/// Unarmed with no Tier 3 Tunnel (the Tunnel at Tier 2): the gate refuses an Attack (out of ammo, as any aircraft's),
-/// and one queued behind its bomb is dropped as it would start, with its feedback; the Move queued after it runs, and
-/// then it circles where it is, idle.
+/// Unarmed with no Tier 3 Tunnel (the Tunnel at Tier 2): an Attack queued behind its bomb is dropped as it would
+/// start, with its feedback; the Move queued after it runs, and then it circles where it is, idle. The gate still
+/// takes an Attack and an Attack Ground.
 #[test]
 fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
     let mut t = bomb_run_at(2, GUARD_AT);
@@ -499,15 +499,80 @@ fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
     );
     assert_eq!(current(&t), None, "idle, circling");
     assert!(object(&t, BOMBER).pos.distance(MOVE_TO) < 400.0);
-    assert_eq!(
-        gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))),
-        Err(Reject::OutOfAmmo)
-    );
+    assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))), Ok(()));
+    assert_eq!(gate(&t, P1, queued(&[BOMBER], OrderKind::Attack(TARGET))), Ok(()));
     // An Attack Ground, as an Attack.
-    assert_eq!(
-        gate(&t, P1, order(&[BOMBER], OrderKind::AttackGround(GROUND))),
-        Err(Reject::OutOfAmmo)
+    assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::AttackGround(GROUND))), Ok(()));
+}
+
+/// [`bomb_run_at`] Tier 2, no Tier 3 Tunnel, [`BOMBER`] bombing the ground in tick 3; run to its bomb's landing, the
+/// tick returned, when it is unarmed.
+fn unarmed_with_no_tier_3() -> (TestSim, Tick) {
+    let mut t = bomb_run_at(2, GUARD_AT);
+    spotted(&mut t);
+    let (_, _, _, lands_at) = drop_then(&mut t, OrderKind::AttackGround(GROUND), &[]);
+    run_checked(&mut t, lands_at);
+    assert_eq!(ammo(object(&t, BOMBER)), 0);
+    (t, lands_at)
+}
+
+/// [`BOMBER`]'s dropped orders (`SimEvent::OrderDropped`), each with its tick.
+fn dropped(t: &TestSim) -> Vec<(Tick, OrderKind)> {
+    (t.events().iter())
+        .filter_map(|(tick, e)| match e {
+            SimEvent::OrderDropped { unit: BOMBER, order } => Some((*tick, *order)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// [`BOMBER`] idle: no order, none queued.
+fn idle(t: &TestSim) -> bool {
+    (object(t, BOMBER).orders.as_ref()).is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty())
+}
+
+/// Unarmed with no Tier 3 Tunnel, on a Move: the gate takes an Attack, which replaces the Move and is dropped as it
+/// starts, with its feedback then; it circles where it is, idle (`factions/syndicate/units/specter.md > Attack orders
+/// and ammo`).
+#[test]
+fn unarmed_with_no_tier_3_tunnel_a_plain_attack_stops_its_move_and_is_dropped_and_it_circles() {
+    let (mut t, lands_at) = unarmed_with_no_tier_3();
+    t.at(lands_at + 1, P1, order(&[BOMBER], move_to()));
+    let at = lands_at + 40;
+    run_checked(&mut t, at - 1);
+    assert_eq!(current(&t), Some(move_to()), "on its Move");
+    assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))), Ok(()));
+    t.at(at, P1, order(&[BOMBER], OrderKind::Attack(TARGET)));
+    run_checked(&mut t, at + 1);
+    let feedback = dropped(&t);
+    assert_eq!(feedback.len(), 1, "{feedback:?}");
+    assert_eq!(feedback[0].1, OrderKind::Attack(TARGET));
+    assert!((at..=at + 1).contains(&feedback[0].0), "as it starts: {feedback:?}");
+    assert!(idle(&t), "the Move gone with it");
+    let there = object(&t, BOMBER).pos;
+    run_checked(&mut t, at + 400);
+    assert!(idle(&t));
+    let o = object(&t, BOMBER);
+    assert!(
+        o.pos.distance(there) < 500.0,
+        "circling where it was: {} from {there}",
+        o.pos
     );
+    assert!(o.pos.distance(MOVE_TO) > 300.0, "not on to the Move's point: {}", o.pos);
+}
+
+/// Unarmed with no Tier 3 Tunnel, an Attack Shift-queued behind a Move: it flies the Move to its end, then the Attack
+/// is dropped as its turn comes, with its feedback then, and it circles there, idle.
+#[test]
+fn unarmed_with_no_tier_3_tunnel_an_attack_queued_behind_a_move_is_dropped_as_its_turn_comes() {
+    let (mut t, lands_at) = unarmed_with_no_tier_3();
+    t.at(lands_at + 1, P1, order(&[BOMBER], move_to()));
+    t.at(lands_at + 1, P1, queued(&[BOMBER], OrderKind::Attack(TARGET)));
+    let seen = orders_until(&mut t, |t| !dropped(t).is_empty());
+    assert_eq!(seen, [move_to()], "the Move, then the Attack dropped as it would start");
+    assert_eq!(dropped(&t), [(t.sim().tick(), OrderKind::Attack(TARGET))]);
+    assert!(object(&t, BOMBER).pos.distance(MOVE_TO) < 400.0, "at the Move's end");
+    assert!(idle(&t));
 }
 
 /// A Guard inside the Specter's turning circle at full speed, 230 su from it and well off its heading: ordered to

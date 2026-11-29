@@ -164,11 +164,11 @@ impl Sim {
     }
 
     /// Whether `o`'s ammo lets it take an Attack or an Attack Ground (`Reject::OutOfAmmo` otherwise): it is armed
-    /// (`aircraft::armed`), or it rearms in its network and has a Tunnel to rearm in ([`Sim::network_base`]), which it
-    /// flies to first (`factions/syndicate/units/specter.md > Attack`). The gate's rule, which the client's panel
-    /// reads.
+    /// (`aircraft::armed`), or it rearms in its network, with a Tunnel to rearm in or not: as the order starts, it
+    /// flies there first, or with none drops it ([`Sim::step_unarmed`], `factions/syndicate/units/specter.md >
+    /// Attack`). The gate's rule, which the client's panel reads.
     pub fn takes_attack_for_ammo(&self, o: &Object) -> bool {
-        aircraft::armed(o) || (aircraft::unarmed_in_network(o) && self.network_base(o).is_some())
+        aircraft::armed(o) || aircraft::unarmed_in_network(o)
     }
 
     /// The structure aircraft `o` lands into to rearm in its network (`systems/mechanics/aircraft_landing.md > Network

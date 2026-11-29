@@ -7,8 +7,9 @@
 //!   it holds: its behaviours give up their attacks and it acquires no target (phase 5a's and 5e's `may_attack`, as
 //!   behind a raised Riot Shield), it is no threat to the others' scans (`combat::threat`), its right-click attacks
 //!   nothing (`orders::resolution::Abilities::may_attack`), and the gate refuses it an Attack or an Attack Ground
-//!   (`Reject::OutOfAmmo`), but for one that rearms in its network with a Tunnel to rearm in, which takes them and
-//!   flies home first (`Sim::takes_attack_for_ammo`). A sequence under way runs on to its end, firing nothing more. It stays out of ammo until
+//!   (`Reject::OutOfAmmo`), but for one that rearms in its network, which takes them, and flies home with one first,
+//!   or drops it as it starts with no Tunnel to rearm in (`Sim::takes_attack_for_ammo`, `Sim::step_unarmed`). A
+//!   sequence under way runs on to its end, firing nothing more. It stays out of ammo until
 //!   it returns (`systems/mechanics/aircraft_landing.md > Assigned base`).
 //! - **Assignment** (`systems/mechanics/aircraft_landing.md > Assigned base`): an aircraft is assigned to the Airfield
 //!   that built it (`Sim::release_unit`). An Airfield holds at most 4 assignments (`AirfieldDef::capacity`), the
