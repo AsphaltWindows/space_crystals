@@ -220,6 +220,20 @@
 - **Brief a refactor's shared-file neighbours** (R5 beside GMa and CF1, 2026-11-28): each brief's "Running beside you" names the files the others own (a new capability row, `defs.rs`, one function of `combat_effects.rs`), so parallel phases keep to their rows and the rebases stay clean.
 - **New hash tags go above the highest** (OR1's registry rule, CR's capability test): a tag reserved below the highest is void, so each brief names the next free numbers at its launch (`hash-tags.md`).
 - **A placeholder that invents a rule the design states otherwise is a bug, not a placeholder** (R3c, 2026-11-28): "the nearest walkable spot" became "stay aboard beyond 2 tiles". Check each "Placeholder (not in the design)" mark against the design's text before merging.
+- **Never `git commit --amend` in the shared checkout** (2026-11-29): the Designer committed between my commit and my amend, so the amend rewrote the Designer's commit with my plan file inside. `git reset --soft <their commit>` put it back. Amend only in a worktree, or after checking that HEAD is mine.
+- **Stack branches that touch the same generated files in one gate** (CB and GB, 2026-11-29): rebase the second onto the first, regenerate the snapshot and the controls doc once, and set the golden count by hand. Fix each commit in place, then `git rebase --onto <new> <old>` for the ones above it. MQd and MQa rode on the same re-gate.
+- **A golden's game may not end before its last tick** (GB, 2026-11-29): the client's playback stops at the game's end, so its replay test failed at tick 820, where a debug Remove of player 1's only building defeated it. The sim's harness now fails such a golden. A scene that removes a player's last building spawns another one far off, as the other goldens do.
+- **Carry a phase's whole list when splitting it** (MQ, 2026-11-29): MQa's brief took the plan's six soak invariants but not the original QA brief's other four checks. MQe picked them up later.
+- **Check a brief's facts against the design doc** (GB, CB, 2026-11-29): the Hornet is a HoverCraft, not a glider, and the Field Engineer builds inside its site, one to a site, ungroupable (Q0163), so its instance commands show as group commands.
+- **Big phases overrun; split them** (GB: 92, ? and 63 tool calls over three phases): the sim with its tests in one phase, then the golden and the client. A golden's tuning alone cost two Sonnet passes (CB), so give golden tuning to Opus.
+- **Smaller habits** (2026-11-29):
+  - chain a plan edit and its commit with `&&`;
+  - TaskStop an agent that handed back but still waits on its own background runs;
+  - find leftover cargo runs by `/proc/<pid>/cwd` of `pgrep -x cargo`, since `pgrep -f` matches my own shell;
+  - use subshells for other directories: a `cd` in a compound command carries over, and I slipped twice;
+  - a debug `Remove` takes the same `remove_objects` path as a death, evacuation included;
+  - command input is off during a replay's playback;
+  - each table in `plan.md` has its own column layout: the questions' status is their fourth column.
 
 ## M4 plan revision 2 (adopted 2026-11-25)
 - `artifacts/director/m4-plan.md` is the planner's revision 2, which folds in 0229–0282. It adds R1 and R2 (code organization), O (combat spike), U (Grenadier), and S1 and S2 (Laser Turrets). The waves and the critical path are in `plan.md`'s M4 entry.
