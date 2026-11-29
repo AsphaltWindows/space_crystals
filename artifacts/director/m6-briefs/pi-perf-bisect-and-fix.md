@@ -10,6 +10,10 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **In between:** 44 commits changed `crates/sim/src` (`git log --oneline f0fd82ff..c7a3b101 -- crates/sim/src`). Since then, three behaviour-preserving refactors merged (RT, RP, RG).
   - Among the 44: whole mechanics (the underground layer, mines, smoke blocking sight, the Specter, deploys, the Bastion), and the one `Object` constructor.
   - The slowdown is about even across scenes that use none of them, so look first for costs that every tick pays.
+- **The refactors since** (behaviour-preserving, goldens unchanged), to measure too:
+  - RP (`053be039`): one `Pool` for the energy and the tank (`crates/sim/src/pool.rs`).
+  - RT (`9d323bdd`): one `ModeToggle` for the Riot Shield and Weapon Conversion (`crates/sim/src/toggle.rs`).
+  - RG (the ground fields, `crates/sim/src/field.rs`): its report says the smoke's cell lookups in phase 5f (`vision::smoke`, `near` and `covers`) are now `BTreeMap` gets where they read a dense array before. Measure `smoke_perf` (once item 4 fixes it), `vision_perf` and `shroud_perf` across RG's commit, and if it costs, give the smoke copy its dense array back.
 
 ## Goal
 1. **Find where the cost came from:**
