@@ -40,11 +40,11 @@ unchecked.
   playback keys), `--windowed` and `--headless` work with it; a windowless playback ends at the replay's end unless
   told otherwise. To check a replay quickly: `cargo run -- --replay <file> --headless --fast`.
 - **Golden hashes** (`crates/sim/tests/golden/`: the games in `units.rs`, `gdo.rs`, `colonists.rs`, `syndicate.rs`,
-  `cults.rs`, `cults_bastion.rs`, `garrison.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
+  `cults.rs`, `cults_bastion.rs`, `garrison.rs`, `bunker.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
   `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`, `defense.rs`, `factory.rs`,
   `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`, `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`,
   `syndicate_transport.rs`, `syndicate_burrow.rs`, `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): forty-six games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `harness.rs`): forty-seven games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
@@ -53,7 +53,7 @@ unchecked.
   and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below), `cults_bastion` (the Bastion built, boarded, driven and brought down; `tests/bastion/`),
   `cults_altar` (below), `cults_temple` (below), `cults_shroud` (below), `cults_shrine` (below), `cults_air` (below),
   `gdo_anti_air` (below), `cults_vehicles` (below), `hand_of_heaven` (below), `cults_prayer_mobile` (below),
-  `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `syndicate_air`
+  `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `gdo_bunker` (below), `syndicate_air`
   (below), `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
   `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `syndicate_specter`, `gdo_dragonflies` (below) and `gdo_supplies` (below), are
   blessed as replays with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another,
@@ -61,9 +61,10 @@ unchecked.
   grenades in flight, blasts over a hidden Hideout and a group, an Attack Ground. Its file is
   `tests/golden/test_defs/area_attacks.json`, out of the client's playback of `tests/golden/*.json`, which knows only
   the game's types. The test plays each game from its definition, checks that the definition still is the blessed one,
-  and compares the checkpoints; a mismatch fails with the first diverging tick and the last one that matched. Each game
-  also asserts what it is about, at its end (`expect`: one side of the duel is gone, the group passed the choke, …) and
-  along the way (`during`: the shielded Peacekeepers held their fire), so a re-bless can't hide a broken game.
+  and compares the checkpoints; a mismatch fails with the first diverging tick and the last one that matched. A game may
+  not end before its last tick, where the client's playback would stop. Each game also asserts what it is about, at its
+  end (`expect`: one side of the duel is gone, the group passed the choke, …) and along the way (`during`: the shielded
+  Peacekeepers held their fire), so a re-bless can't hide a broken game.
   `gdo_opening`'s players play by script (a `Script`, here two `testing::build_order`s), which gives their commands
   before each step from the game as it is and checks what it saw at the end: both players' books balance every step, the
   patch of a destroyed plate keeps what it held until a plate covers it again, player 2's income falls (210 crystals in
@@ -219,6 +220,10 @@ unchecked.
   off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 18), board
   in ticks 19 and 20 and see it take off by itself in tick 20; an Unload All at a point across the map (tick 400) flies
   it there, and in tick 625 it lands, puts all four out round it and takes off in the same tick (`expect`). In
+  `gdo_bunker` (on an open test map, debug commands on for player 1's 100 Space Crystals, and a Generator of player 1's
+  far off, so that the Bunker's fall doesn't defeat it) a Field Engineer builds a Bunker from inside its site and comes
+  out through its door; four Peacekeepers go in, the one with its shield raised lowering it, fire on four Agents that
+  AttackMove onto it, and come out alive inside its footprint when a debug command removes it (`during`, `expect`). In
   `gdo_dragonflies` (to 1:46, on an open test map, debug commands on for player 1's 375 Space Crystals and 4 Supplies)
   the Deployment Center constructs Propulsion Labs and places it at tick 401, and the Airfield, its W refused until
   then, trains a Dragonfly, which appears landed on the last slot (`during`: down, there); three Dragonflies rebased

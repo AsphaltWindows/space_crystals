@@ -23,6 +23,7 @@ use super::Sim;
 use crate::command::Ability;
 use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
+use crate::network::Place;
 use crate::{conversion, patches, riot_shield, surge};
 
 impl Ability {
@@ -112,6 +113,12 @@ impl Sim {
     /// first phase of the tick. Neither changes a kind: the types changed at the press.
     pub(super) fn step_modes(&mut self, first_new: ObjectId) {
         riot_shield::step(&mut self.objects, first_new);
+        // A shield lowered as its unit went into a building that it fires from goes on down inside
+        // (`Sim::lower_shield_to_fire`).
+        let inside = (self.held.values_mut()).filter(|held| matches!(held.place, Place::Building(_)));
+        for held in inside.filter(|held| held.object.riot_shield.is_some()) {
+            riot_shield::step_one(&mut held.object);
+        }
         conversion::step(&mut self.objects, first_new);
     }
 }

@@ -31,15 +31,11 @@ pub enum Planned {
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
-    /// The Field Engineer's Construct menu's buildings (`factions/gdo/units/field_engineer.md > Placeholder stats`), in
-    /// its order (`super::gdo::field_engineer::CONSTRUCT_MENU`).
-    Bunker,
-    FirstAidTent,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 16] = [
+    pub const ALL: [Planned; 14] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -54,8 +50,6 @@ impl Planned {
         Planned::Scout,
         Planned::Lancer,
         Planned::PsionicUnit,
-        Planned::Bunker,
-        Planned::FirstAidTent,
     ];
 
     /// Its name, the design's.
@@ -75,8 +69,6 @@ impl Planned {
             Planned::Scout => "Scout",
             Planned::Lancer => "Lancer",
             Planned::PsionicUnit => "Psionic unit",
-            Planned::Bunker => "Bunker",
-            Planned::FirstAidTent => "First Aid Tent",
         }
     }
 
@@ -100,13 +92,11 @@ impl Planned {
             Planned::Scout => "ST",
             Planned::Lancer => "LA",
             Planned::PsionicUnit => "PU",
-            Planned::Bunker => "BKR",
-            Planned::FirstAidTent => "FAT",
         }
     }
 
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
-    /// ExpandMenu, the Field Engineer's Construct menu or the Deployment Center's build menus.
+    /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
         matches!(self, Planned::Scout | Planned::Lancer | Planned::PsionicUnit)
     }
@@ -118,14 +108,9 @@ impl Planned {
 
     /// The full name of its button (`PanelCommand::name`): the command it will be, `Train Scout` or `Warp In Alloy
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
-    /// buildings are constructed (`PanelCommand::Construct`). The Field Engineer's as the design names its abilities
-    /// (`factions/gdo/units/field_engineer.md > Abilities`).
+    /// buildings are constructed (`PanelCommand::Construct`).
     pub fn command_name(self) -> String {
-        if self == Planned::FirstAidTent {
-            format!("Set up {}", self.name())
-        } else if self == Planned::Bunker {
-            format!("Build {}", self.name())
-        } else if self.is_unit() {
+        if self.is_unit() {
             format!("Train {}", self.name())
         } else if self.is_constructed() {
             format!("Build {}", self.name())

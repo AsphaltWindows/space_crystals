@@ -2,6 +2,8 @@
 
 #[path = "artillery_rig/main.rs"]
 mod artillery_rig;
+#[path = "bunker/main.rs"]
+mod bunker;
 mod colonists;
 #[path = "conversion/main.rs"]
 mod conversion;

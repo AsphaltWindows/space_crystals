@@ -111,6 +111,15 @@ fn named(verb: &'static str, kind: ObjectKind) -> Name {
     Name::Parts([verb, " ", kind.def().name])
 }
 
+/// The verb of a Build of `kind`: the First Aid Tent is set up (`factions/gdo/units/field_engineer.md > Abilities`),
+/// every other building built.
+fn build_verb(kind: ObjectKind) -> &'static str {
+    match kind {
+        ObjectKind::FirstAidTent => "Set up",
+        _ => "Build",
+    }
+}
+
 impl PanelCommand {
     /// The command's row: one per variant.
     pub(super) fn row(self) -> Row {
@@ -175,7 +184,7 @@ impl PanelCommand {
             C::Eject(kind) => Row::new(short_label(kind), named("Eject", kind))
                 .instance()
                 .gives(Tunnel(TunnelCommand::Eject { kind })),
-            C::Build(kind) => Row::new(short_label(kind), named("Build", kind))
+            C::Build(kind) => Row::new(short_label(kind), named(build_verb(kind), kind))
                 .instance()
                 .queues()
                 .building(kind),

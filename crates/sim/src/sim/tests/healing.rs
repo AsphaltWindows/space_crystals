@@ -179,3 +179,34 @@ fn only_own_and_allied_infantry_heal() {
     assert_eq!(hp(&objects, 4), HP, "a vehicle");
     assert_eq!(hp(&objects, 1), HP, "a structure, itself");
 }
+
+/// Two Tents in reach heal at one Tent's rate (`factions/gdo/structures/first_aid_tent.md`;
+/// `crate::hp_restoration::healing`).
+#[test]
+fn two_tents_heal_at_one_tents_rate() {
+    let sim = game(&[
+        (ObjectKind::FirstAidTent, P1, Vec2::ZERO),
+        (ObjectKind::FirstAidTent, P1, Vec2::new(0.0, 4.0 * GU)),
+        // Within 3 grid units of both centres.
+        (ObjectKind::Peacekeeper, P1, Vec2::new(GU, 2.0 * GU)),
+    ]);
+    let objects = healed_once(&sim, |_| {});
+    assert_eq!(hp(&objects, 3), HP + TENT_TICK, "2 HP a second, not 4");
+}
+
+/// A Peacekeeper inside a Bunker by a Tent is held off the map, and isn't healed
+/// (`factions/gdo/structures/bunker.md > Garrison`).
+#[test]
+fn a_unit_inside_a_bunker_isn_t_healed() {
+    let mut sim = game(&[
+        (ObjectKind::FirstAidTent, P1, Vec2::ZERO),
+        (ObjectKind::Bunker, P1, Vec2::new(-2.5 * GU, 0.0)),
+        (ObjectKind::Peacekeeper, P1, Vec2::new(2.0 * GU, 1.5 * GU)),
+    ]);
+    assert!(
+        sim.take_off_map(ObjectId(3), Place::Building(ObjectId(2)), true),
+        "inside"
+    );
+    sim.step(&Default::default());
+    assert_eq!(sim.held[&ObjectId(3)].object.hp, Some(HP));
+}

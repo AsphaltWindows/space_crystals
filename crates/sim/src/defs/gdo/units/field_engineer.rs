@@ -1,8 +1,7 @@
 //! The Field Engineer — `factions/gdo/units/field_engineer.md`: GDO infantry, trained at the Barracks once its owner
 //! has a Career Campus (`factions/gdo/structures/barracks.md > Produces`), that repairs its owner's buildings and
-//! vehicles for Space Crystals through the repairers' one mechanism (`crate::hp_restoration::repair`), and carries no weapon. Its
-//! Bunker and First Aid Tent are registered, their recipes held in `crate::defs::PLANNED_RECIPES`, so it builds
-//! nothing yet.
+//! vehicles for Space Crystals through the repairers' one mechanism (`crate::hp_restoration::repair`), and carries no weapon. It
+//! builds the Bunker and the First Aid Tent (`builds`).
 
 use crate::defs::units::{MovementAttrs, RepairDef, RepairTargets, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -18,7 +17,7 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
     selectable: true,
     destructible: true,
-    groupable: true,
+    groupable: false,
     sight_range: 5.0,
     max_hp: Some(50.0),
     armor: Armor { point: 0.0, full: 0.0 },
@@ -42,6 +41,10 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
         }),
+        // Its two builds (`factions/gdo/units/field_engineer.md > Abilities`), one Engineer to a site, from inside it
+        // (`factions/gdo/units/field_engineer.md > Building`).
+        builds: &[ObjectKind::Bunker, ObjectKind::FirstAidTent],
+        shares_builds: false,
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -68,7 +71,7 @@ mod tests {
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(50.0), None, Armor::NONE, 5.0)
         );
-        assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
+        assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, false));
         let unit = def.unit.as_ref().unwrap();
         let peacekeeper = ObjectKind::Peacekeeper.def().unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::LightInfantry);
@@ -82,5 +85,7 @@ mod tests {
         assert_eq!(unit.unit_control_cost, Some(1));
         let recruit = ObjectKind::Recruit.def().unit.as_ref().unwrap();
         assert_eq!(unit.repairs, recruit.repairs, "the Recruit's targets, paid");
+        assert_eq!(unit.builds, [ObjectKind::Bunker, ObjectKind::FirstAidTent]);
+        assert!(!unit.shares_builds, "one Engineer to a site");
     }
 }

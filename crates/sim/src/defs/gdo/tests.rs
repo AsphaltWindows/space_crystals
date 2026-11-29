@@ -163,6 +163,8 @@ const LIVE: &[(ObjectKind, ObjectKind)] = &[
     (ObjectKind::Airfield, ObjectKind::Dragonfly),
     (ObjectKind::DeploymentCenter, ObjectKind::SupplyTower),
     (ObjectKind::SupplyTower, ObjectKind::SupplyChopper),
+    (ObjectKind::FieldEngineer, ObjectKind::Bunker),
+    (ObjectKind::FieldEngineer, ObjectKind::FirstAidTent),
 ];
 
 /// The kinds that some live list makes, each with the kind whose list it is: a constructor's `Constructs` list

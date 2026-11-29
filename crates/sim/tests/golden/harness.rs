@@ -34,9 +34,10 @@ pub(crate) trait Script {
     fn end(self: Box<Self>, sim: &Sim);
 }
 
-/// Plays `game` and records it: the replay with its checkpoints, and the game at its end. A `script` gives its
-/// commands before each step. After every step it checks the invariants, as a `TestSim` does
-/// (`sc_sim::testing::invariants`), and panics on the first one broken, with a picture of the map.
+/// Plays `game` and records it: the replay with its checkpoints, and the game at its end. A `script` gives its commands
+/// before each step. After every step it checks the invariants, as a `TestSim` does (`sc_sim::testing::invariants`),
+/// and panics on the first one broken, with a picture of the map. Nor may the game end before its last tick: the
+/// client's playback stops where the game ends, short of the last checkpoint.
 fn record(game: &Game, mut script: Option<Box<dyn Script>>) -> (Replay, Sim) {
     let mut inputs = vec![TickInputs::default(); game.end as usize];
     for (tick, command) in &game.commands {
@@ -61,6 +62,12 @@ fn record(game: &Game, mut script: Option<Box<dyn Script>>) -> (Replay, Sim) {
         }
         replay.record(step);
         (game.during)(sim.tick(), &sim);
+        assert!(
+            sim.outcome().is_none() || sim.tick() == game.end,
+            "tick {}: the game ended before its last tick, {}, where the client's playback would stop",
+            sim.tick(),
+            game.end
+        );
         if sim.tick().is_multiple_of(EVERY) || sim.tick() == game.end {
             replay.checkpoint(&sim);
         }

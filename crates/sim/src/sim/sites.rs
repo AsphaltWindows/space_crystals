@@ -13,7 +13,9 @@
 //!   be present for the whole construction, `factions/syndicate/tunnels.md > Construction Time`: one Agent builds at
 //!   one speed), the HP following the maximum: the ConstructionHP formula gives it, and damage taken stays
 //!   (`transform::follow_max`).
-//! - **Completion**: the Tunnel is operational and the Agent in the network. Its functions wait for this
+//! - **Completion**: where its worker goes is its def's (`SiteDef::builder_goes`). The Tunnel is operational and the
+//!   Agent in the network; a Field Engineer comes back out, through the Bunker's door or at the First Aid Tent's edge
+//!   (`factions/gdo/units/field_engineer.md > Building`). Its functions wait for this
 //!   (`Object::is_operational`); the Agent goes on to the network, free to leave at once (it walked into no Tunnel: no
 //!   transit delay, `Held::entered`; the Agent that completes a Tunnel can be ejected at once,
 //!   `factions/syndicate/tunnels.md > Tunnel Network`).
@@ -43,6 +45,8 @@ use crate::math;
 use crate::network::Place;
 use crate::object::{Object, Placement};
 use crate::orders::OrderKind;
+use crate::placement::Wall;
+use crate::ruleset::rules;
 use crate::spot_work;
 use crate::transform::follow_max;
 
@@ -131,6 +135,7 @@ impl Sim {
         };
         let tick = self.tick;
         let goes = site_def(kind).map_or(BuilderGoes::Network, |def| def.builder_goes);
+        let mut stood = None;
         if let Some(held) = self.held.get_mut(&worker).filter(|held| held.place == Place::Site(id)) {
             match goes {
                 BuilderGoes::Network => {
@@ -138,13 +143,60 @@ impl Sim {
                     held.since = tick;
                     held.entered = false;
                 }
+                // An occupant of the building, ready to leave as one ejected is: the holding step lets it out through
+                // the door once the doorway is free (`Sim::step_holding`).
+                BuilderGoes::ThroughDoor => {
+                    held.place = Place::Building(id);
+                    held.since = tick;
+                    held.entered = false;
+                    held.leaving = Some(tick);
+                }
+                // Its heading as it went in, kept on its held entry (`Sim::take_off_map`): its spot then is inside the footprint,
+                // and the side it came from is behind it.
+                BuilderGoes::AtEdge => stood = Some((held.object.kind, held.object.facing)),
                 // A site built from outside holds no one.
                 BuilderGoes::Outside => {}
             }
         }
+        if let Some((worker_kind, facing)) = stood {
+            self.come_out_at_edge(id, worker, worker_kind, facing);
+        }
         self.events.push(SimEvent::SiteCompleted { site: id, worker });
         // A Tunnel that finishes takes back the neutral expansions it covers (`sim/tunnels.rs`).
         self.reclaim(id);
+    }
+
+    /// Worker `worker`, of `kind`, held in the structure `id` it has just completed, comes back onto the map at its
+    /// edge (`BuilderGoes::AtEdge`): at the first spot just outside the footprint, along its wall from the point
+    /// nearest `from`, where the footprint's edge is behind it as it went in, facing `facing`, that it fits at (`Sim::check_unit_fits`), facing out of the
+    /// footprint, idle; the nearest spot along the wall if it fits nowhere, so that it never stays inside. The side it
+    /// walked in from is a designer placeholder (`factions/gdo/units/field_engineer.md > Building`, point 3).
+    /// **Placeholder (not in the design: how far out it lands, and where if that side is blocked)**.
+    fn come_out_at_edge(&mut self, id: ObjectId, worker: ObjectId, kind: ObjectKind, facing: f32) {
+        let (Some(at), Some(half)) = (
+            self.objects.get(&id).and_then(|o| o.placement),
+            kind.def().half_extents(),
+        ) else {
+            return;
+        };
+        // Back from the centre along its heading to the footprint's edge.
+        let back = -math::facing_vector(facing);
+        let footprint = Vec2::new(at.w as f32, at.h as f32) * (crate::units::SU_PER_GU / 2.0);
+        let reach = (footprint / back.abs()).min_element();
+        let from = if reach.is_finite() {
+            at.center() + back * reach
+        } else {
+            at.center()
+        };
+        let tuning = &rules().tuning.construction;
+        let mut spots = Wall::around(&at, half, tuning.build_standoff_su).hug(from, tuning.hug_step_su);
+        let first = spots.next();
+        let fits = |spot: &Vec2| self.map.contains_point(*spot) && self.check_unit_fits(kind, *spot, None).is_ok();
+        let spot = (first.filter(fits)).or_else(|| spots.find(fits)).or(first);
+        if let Some(spot) = spot {
+            let out = (spot - at.center()).normalize_or(Vec2::X);
+            self.put_on_map(worker, spot, out);
+        }
     }
 
     /// Site `id`, built from outside, is complete (`Builder::Recruits`; module docs): what its kind does starts,

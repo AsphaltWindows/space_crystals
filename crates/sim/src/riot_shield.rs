@@ -230,23 +230,26 @@ pub(crate) fn settle(o: &mut Object) {
 /// first Modes step after the Cooldown's last tick), and the unit's speed follows.
 pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        let Some(shield) = o.riot_shield else {
-            continue;
-        };
-        let Some(def) = def_of(o) else {
-            continue;
-        };
-        let up = match mode(o) {
-            None | Some(ShieldMode::Deferred) => continue,
-            Some(ShieldMode::Raising { .. } | ShieldMode::Raised) => shield.up.saturating_add(1).min(def.toggle_ticks),
-            Some(ShieldMode::Lowering { .. } | ShieldMode::Lowered) => {
-                shield.up.min(def.toggle_ticks).saturating_sub(1)
-            }
-        };
-        if up != shield.up {
-            o.riot_shield = Some(RiotShield { up });
-            settle(o);
-        }
+        step_one(o);
+    }
+}
+
+/// [`step`]'s tick for one object, `o`: its shield one tick further, if it has one.
+pub(crate) fn step_one(o: &mut Object) {
+    let Some(shield) = o.riot_shield else {
+        return;
+    };
+    let Some(def) = def_of(o) else {
+        return;
+    };
+    let up = match mode(o) {
+        None | Some(ShieldMode::Deferred) => return,
+        Some(ShieldMode::Raising { .. } | ShieldMode::Raised) => shield.up.saturating_add(1).min(def.toggle_ticks),
+        Some(ShieldMode::Lowering { .. } | ShieldMode::Lowered) => shield.up.min(def.toggle_ticks).saturating_sub(1),
+    };
+    if up != shield.up {
+        o.riot_shield = Some(RiotShield { up });
+        settle(o);
     }
 }
 

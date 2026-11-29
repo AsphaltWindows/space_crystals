@@ -171,7 +171,8 @@ pub struct PanelTemplate {
     pub slots: &'static [(usize, PanelCommand)],
     /// The slots (`CommandSlot::all` order) its design leaves empty though its base has a command there, cleared after
     /// its parts' and its own slots: the Bastion's S (`factions/cults/units/bastion.md > Placeholder stats > Panel`
-    /// lists no Patrol).
+    /// lists no Patrol), and the Field Engineer's E, where its several builds would put the Advanced menu
+    /// (`factions/gdo/units/field_engineer.md > Placeholder stats`).
     pub without: &'static [usize],
     /// Its build menus' entries, where its design gives it menus of its own ([`menu_grid`]): the Recruit's Construct
     /// menus ([`cults::construct_menu`]), the Field Engineer's ([`gdo::field_engineer::menu`]).

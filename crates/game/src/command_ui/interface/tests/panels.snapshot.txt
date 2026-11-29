@@ -611,11 +611,11 @@ DefaultState
   W BuildMenu(Construct) [Constr] "Construct" Common -> OpenMenu(Construct)
   D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Stop, BuildMenu(Construct), Repair]
+  offers [Move, Stop, BuildMenu(Construct), Build(Bunker), Build(FirstAidTent), Repair]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 BuildMenu(Construct)
-  Q Planned(Bunker) [BKR] "Build Bunker" Unavailable why=NotYet -> Nothing
-  W Planned(FirstAidTent) [FAT] "Set up First Aid Tent" Unavailable why=NotYet -> Nothing
+  Q Build(Bunker) [BKR] "Build Bunker" Common -> AwaitBuild(Bunker)
+  W Build(FirstAidTent) [FAT] "Set up First Aid Tent" Common -> AwaitBuild(FirstAidTent)
   Z Back [Back] "Back" Back -> Back
 
 == Arsenal
@@ -695,7 +695,8 @@ DefaultState
 
 == Bunker
 DefaultState
-  offers []
+  A EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  offers [EjectAll]
   right-click None
 
 == FirstAidTent

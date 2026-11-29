@@ -412,13 +412,14 @@ mod tests {
                 let expected = match builder {
                     ObjectKind::Agent => kind == ObjectKind::Tunnel,
                     ObjectKind::Recruit => cults.contains(&kind),
+                    ObjectKind::FieldEngineer => [ObjectKind::Bunker, ObjectKind::FirstAidTent].contains(&kind),
                     _ => false,
                 };
                 assert_eq!(builds(builder, kind), expected, "{builder:?} {kind:?}");
                 let assisted = builder == ObjectKind::Recruit && expected;
                 assert_eq!(assists(builder, kind), assisted, "{builder:?} {kind:?}");
             }
-            let builders = [ObjectKind::Agent, ObjectKind::Recruit];
+            let builders = [ObjectKind::Agent, ObjectKind::Recruit, ObjectKind::FieldEngineer];
             assert_eq!(builds_any(builder), builders.contains(&builder), "{builder:?}");
             assert_eq!(shares_builds(builder), builder == ObjectKind::Recruit, "{builder:?}");
         }

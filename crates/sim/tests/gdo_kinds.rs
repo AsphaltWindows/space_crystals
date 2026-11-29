@@ -1,12 +1,12 @@
-//! The GDO's new kinds before the slices that make them live: no player makes one. The Deployment
-//! Center constructs none of the new buildings and the Barracks trains none of the new units but the Drone Operator; a
-//! Field Engineer builds no Bunker and no First Aid Tent; the new buildings produce and construct nothing; and no game
-//! start spawns one. Some are live already: the Radar Station, the Defense System and the Missile Turret, the Factory,
-//! Advanced Mechanics, the Industrial Powerplant, the Raptor and the Twister, the Airfield in the Deployment
-//! Center, Propulsion Labs and the Dragonfly, and the Supply Tower and the Supply Chopper ([`LIVE`]; their
-//! tests are `tests/radar/`, `tests/defense_system/`, `tests/factory/`, `tests/airfield/`, `tests/landing/`,
-//! `tests/dragonfly/` and `tests/supply_tower/`). The debug spawn, the map editor's, places every one, the new units
-//! take orders and move, and a deployed Artillery Rig given a Move stays where it is.
+//! The GDO's new kinds before the slices that make them live: no player makes one. The Deployment Center constructs
+//! none of the new buildings and the Barracks trains none of the new units but the Drone Operator; the new buildings
+//! produce and construct nothing; and no game start spawns one. Some are live already: the Radar Station, the Defense
+//! System and the Missile Turret, the Factory, Advanced Mechanics, the Industrial Powerplant, the Raptor and the
+//! Twister, the Airfield in the Deployment Center, Propulsion Labs and the Dragonfly, the Supply Tower and the Supply
+//! Chopper, and the Bunker and the First Aid Tent ([`LIVE`]; their tests are `tests/radar/`, `tests/defense_system/`,
+//! `tests/factory/`, `tests/airfield/`, `tests/landing/`, `tests/dragonfly/`, `tests/supply_tower/` and
+//! `tests/bunker/`). The debug spawn, the map editor's, places every one, the new units take orders and move, and a
+//! deployed Artillery Rig given a Move stays where it is.
 
 use sc_sim::defs::PLANNED_RECIPES;
 use sc_sim::scenario::DEFAULT_SEED;
@@ -27,8 +27,9 @@ const FIELD_ENGINEER: u32 = 3;
 /// Kinds that are live: the Deployment Center constructs the Radar Station and the Defense System, the Defense System
 /// the Missile Turret; the Deployment Center the Factory, Advanced Mechanics and the Industrial Powerplant, the Factory
 /// the Raptor and the Twister; the Deployment Center the Airfield; the Deployment Center Propulsion Labs, the Airfield
-/// the Dragonfly; the Deployment Center the Supply Tower, the Supply Tower the Supply Chopper.
-const LIVE: [ObjectKind; 13] = [
+/// the Dragonfly; the Deployment Center the Supply Tower, the Supply Tower the Supply Chopper; the Field Engineer the
+/// Bunker and the First Aid Tent.
+const LIVE: [ObjectKind; 15] = [
     ObjectKind::RadarStation,
     ObjectKind::DefenseSystem,
     ObjectKind::MissileTurret,
@@ -42,6 +43,8 @@ const LIVE: [ObjectKind; 13] = [
     ObjectKind::Dragonfly,
     ObjectKind::SupplyTower,
     ObjectKind::SupplyChopper,
+    ObjectKind::Bunker,
+    ObjectKind::FirstAidTent,
 ];
 
 /// Kinds, in the registry's order: the Factory to the mine.
@@ -202,14 +205,16 @@ fn the_barracks_trains_none_of_them_but_the_drone_operator() {
     assert_eq!(gate(&t, train(BARRACKS, ObjectKind::Peacekeeper)), Ok(()));
 }
 
-/// `factions/gdo/units/field_engineer.md`: its Build Bunker and Set up First Aid Tent are held, so it builds neither,
-/// nor any other new building (`Reject::NoWorkers`: no unit of the order builds it).
+/// `factions/gdo/units/field_engineer.md > Abilities`: it builds the Bunker and the First Aid Tent, live ([`LIVE`]),
+/// and none of the other new buildings (`Reject::NoWorkers`: no unit of the order builds it).
 #[test]
-fn the_field_engineer_builds_none_of_them() {
+fn the_field_engineer_builds_none_of_them_but_the_bunker_and_the_tent() {
     let t = base();
     for kind in new_of(Category::Structure) {
         let order = build(FIELD_ENGINEER, kind, TilePos::new(20, 20));
-        assert_eq!(gate(&t, order), Err(Reject::NoWorkers), "{kind:?}");
+        let built = matches!(kind, ObjectKind::Bunker | ObjectKind::FirstAidTent);
+        let expected = if built { Ok(()) } else { Err(Reject::NoWorkers) };
+        assert_eq!(gate(&t, order), expected, "{kind:?}");
     }
 }
 

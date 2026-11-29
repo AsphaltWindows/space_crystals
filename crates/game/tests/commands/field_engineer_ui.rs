@@ -1,18 +1,17 @@
 //! The Field Engineer's UI in the client (`factions/gdo/units/field_engineer.md`): its panel, Q Move, W Construct, D
 //! Repair and X Stop, each hint naming it; W's menu, a build menu of its own whose button reads "Constr" (the Recruit's
-//! still read `Basic` and `Adv.`), with Q Bunker and W First Aid Tent greyed as not in the game yet, and Z back; and
+//! still read `Basic` and `Adv.`), with Q Bunker and W First Aid Tent, and Z back; and
 //! the Repair pointer over a damaged own Barracks, whose right-click repairs it for Space Crystals until it is full.
 //! The Barracks' E, which trains it once a Career Campus stands, is `production`'s; the Deployment Center's D, the
 //! Career Campus, `construction`'s.
 
 use sc_sim::testing::ScenarioBuilder;
-use space_crystals::command_ui::feedback::{NOT_YET_TEXT, TargetFeedback};
-use space_crystals::command_ui::{BuildMenu, ButtonLook, PanelButton, PanelCommand, Planned};
+use space_crystals::command_ui::{BuildMenu, ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
 use space_crystals::hud::info_panel::hint::CommandHint;
 
 use super::*;
-use KeyCode::{KeyA, KeyD, KeyQ, KeyW, KeyZ};
+use KeyCode::{Escape, KeyA, KeyD, KeyQ, KeyW, KeyZ};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -62,12 +61,6 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
     shown
 }
 
-/// The feedback message that shows.
-fn said(app: &App) -> Option<&'static str> {
-    let feedback = app.world().resource::<TargetFeedback>();
-    feedback.since.map(|_| feedback.text)
-}
-
 /// What the InfoPanel's command hint says over the button of `slot`, a frame after the pointer moved onto it.
 fn hint_over(app: &mut App, slot: CommandSlot) -> Option<String> {
     let surface = app.world().resource::<SurfaceSize>().logical();
@@ -105,12 +98,14 @@ fn z() -> CommandSlot {
 }
 
 /// The panel (`factions/gdo/units/field_engineer.md > Placeholder stats`): the selected Field Engineers show Q Move, W
-/// Construct, D Repair and X Stop, and no A, carrying no weapon; W is labelled "Constr", its hint naming it Construct;
-/// W opens the menu, whose Q Build Bunker and W Set up First Aid Tent are greyed as not in the game yet and say so when
-/// pressed, the menu staying open, and Z goes back. D awaits its target and gives no order until it has one.
+/// Construct, D Repair and X Stop, and no A, carrying no weapon; W is labelled "Constr", its hint naming it Construct.
+/// W and its menu's builds go to the one Engineer of the ActiveGroup, the Engineer being ungroupable
+/// (`> Placeholder stats`), so they show as group commands. W opens the menu, whose Q Build Bunker and W Set up First
+/// Aid Tent are offered (`> Abilities`), their hints with their prices, Z going back and Q placing the Bunker's ghost,
+/// which Escape drops, back in the menu. D awaits its target and gives no order until it has one.
 #[test]
 fn the_field_engineers_panel_and_its_construct_menu() {
-    use ButtonLook::{Back, Common, Unavailable};
+    use ButtonLook::{Back, Common, Group};
     let mut app = field_engineer_game();
     select_units(&mut app, &ENGINEERS);
     let cmd = PanelButton::Command;
@@ -118,12 +113,7 @@ fn the_field_engineers_panel_and_its_construct_menu() {
         buttons(&mut app),
         [
             (q(), cmd(PanelCommand::Move), Common, "Move"),
-            (
-                w(),
-                cmd(PanelCommand::BuildMenu(BuildMenu::Construct)),
-                Common,
-                "Constr"
-            ),
+            (w(), cmd(PanelCommand::BuildMenu(BuildMenu::Construct)), Group, "Constr"),
             (d(), cmd(PanelCommand::Repair), Common, "Repair"),
             (x(), cmd(PanelCommand::Stop), Common, "Stop"),
         ]
@@ -143,30 +133,34 @@ fn the_field_engineers_panel_and_its_construct_menu() {
     tap(&mut app, &[], KeyW);
     let menu = InterfaceState::BuildMenu(BuildMenu::Construct);
     assert_eq!(interface(&app), menu);
-    let planned = |entry| cmd(PanelCommand::Planned(entry));
+    let build = |kind| cmd(PanelCommand::Build(kind));
     assert_eq!(
         buttons(&mut app),
         [
-            (q(), planned(Planned::Bunker), Unavailable, "BKR"),
-            (w(), planned(Planned::FirstAidTent), Unavailable, "FAT"),
+            (q(), build(ObjectKind::Bunker), Group, "BKR"),
+            (w(), build(ObjectKind::FirstAidTent), Group, "FAT"),
             (z(), PanelButton::Back, Back, "Back"),
         ]
     );
     let hints = [
-        (q(), "Q: Build Bunker"),
-        (w(), "W: Set up First Aid Tent"),
+        (q(), "Q: Build Bunker (100 Space Crystals)"),
+        (w(), "W: Set up First Aid Tent (75 Space Crystals)"),
         (z(), "Z: Back"),
     ];
     for (at, hint) in hints {
         assert_eq!(hint_over(&mut app, at).as_deref(), Some(hint));
     }
-    for key in [KeyQ, KeyW] {
-        tap(&mut app, &[], key);
-        assert_eq!(said(&app), Some(NOT_YET_TEXT));
-        assert_eq!(interface(&app), menu, "the menu stays open");
-    }
     tap(&mut app, &[], KeyZ);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
+    tap(&mut app, &[], KeyW);
+    tap(&mut app, &[], KeyQ);
+    assert!(
+        matches!(interface(&app), InterfaceState::AwaitingPlacement(_)),
+        "Q places the Bunker's ghost"
+    );
+    tap(&mut app, &[], Escape);
+    assert_eq!(interface(&app), menu, "Escape drops the ghost, back in the menu");
+    tap(&mut app, &[], KeyZ);
 
     tap(&mut app, &[], KeyD);
     assert_eq!(interface(&app), InterfaceState::awaiting(PanelCommand::Repair));

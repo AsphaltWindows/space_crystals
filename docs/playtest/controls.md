@@ -175,8 +175,8 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
 | W | Constr | Construct | opens a menu |
-| W → Q | BKR | Build Bunker | greyed: "Not available yet" |
-| W → W | FAT | Set up First Aid Tent | greyed: "Not available yet" |
+| W → Q | BKR | Build Bunker | place it; Shift queues |
+| W → W | FAT | Set up First Aid Tent | place it; Shift queues |
 | D | Repair | Repair | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
@@ -401,6 +401,14 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Once the building is ready:** Q Place the building, X Cancel Ready Turret.
 
+#### Bunker (BKR)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| A | Eject | Eject All |  |
+
+**Before it is finished:** X Cancel Construction.
+
 #### Supply Tower (SPT)
 
 | Keys | Button | Command | Notes |
@@ -412,7 +420,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal (AL), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), Bunker (BKR), First Aid Tent (FAT), Mine (ME).
+No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal (AL), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
 
 ## Syndicate
 

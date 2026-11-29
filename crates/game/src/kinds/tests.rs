@@ -92,10 +92,6 @@ fn every_label_is_its_own() {
         [ObjectKind::CareerCampus, ObjectKind::FieldEngineer].map(short_label),
         ["CC", "FEN"]
     );
-    assert_eq!(
-        [Planned::Bunker, Planned::FirstAidTent].map(|p| p.label()),
-        ["BKR", "FAT"]
-    );
     let gdo = &ObjectKind::ALL[ObjectKind::Factory as usize..=ObjectKind::Mine as usize];
     assert_eq!(
         gdo.iter().map(|&kind| short_label(kind)).collect::<Vec<_>>(),

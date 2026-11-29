@@ -1,5 +1,6 @@
 //! The GDO's own panels: the Deployment Center's, with its build menus, the Extraction Facility's, and the Field
-//! Engineer's, with its Construct menu; the Drone Operator's, with its R and F
+//! Engineer's, with its Construct menu; the Bunker's, with its Eject All ([`bunker`]), and the First Aid Tent's
+//! ([`first_aid_tent`]); the Drone Operator's, with its R and F
 //! ([`drone_operator`]), and its drone's ([`operator_drone`]); the Radar Station's, which scans, and the
 //! Defense System's, which builds Missile Turrets as the Extraction Facility its plate; the Airfield's, which
 //! trains the Hornet ([`airfield`]); the Artillery Rig's two, with their R, Deploy and Undeploy
@@ -12,11 +13,13 @@
 pub mod airfield;
 pub mod artillery_rig;
 pub mod barracks;
+pub mod bunker;
 pub mod defense_system;
 pub mod deployment_center;
 pub mod drone_operator;
 pub mod extraction_facility;
 pub mod factory;
 pub mod field_engineer;
+pub mod first_aid_tent;
 pub mod radar_station;
 pub mod supply_tower;

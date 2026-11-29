@@ -299,6 +299,12 @@ pub enum BuilderGoes {
     /// Nowhere: its builders build it from outside and stay on the field (`factions/cults/economy.md > Cults Building
     /// Mechanics`). Its site's builder is `construction::site::Builder::Recruits`.
     Outside,
+    /// Back onto the map through the structure's door, its `HoldsDef::exit`: the Bunker's Field Engineer
+    /// (`factions/gdo/units/field_engineer.md > Building`), let out at once as an ejected occupant is.
+    ThroughDoor,
+    /// Back onto the map just outside the footprint's edge, on the side nearest where it stood as it went in: the First
+    /// Aid Tent's Field Engineer (`factions/gdo/units/field_engineer.md > Building`).
+    AtEdge,
 }
 
 /// Where a structure type takes workers' loads (`StructureDef::drop_off`): the drop-off rule comes from the target's

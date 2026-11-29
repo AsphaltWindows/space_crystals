@@ -1,7 +1,9 @@
-//! The First Aid Tent (`factions/gdo/structures/first_aid_tent.md`). No Field Engineer sets one up, and it heals
-//! nobody yet, as no game has one: its site and its Field Engineer entry ([`RECIPE`], held) are still to come.
+//! The First Aid Tent (`factions/gdo/structures/first_aid_tent.md`): a Field Engineer sets it up from inside its site
+//! ([`FIRST_AID_TENT_SITE`]), and once complete it heals the infantry round it (`crate::hp_restoration`).
 
-use crate::defs::structures::{HealDef, HealRate, HealWho, Recipe, StructureDef, SymmetryType};
+use crate::defs::structures::{
+    BuilderGoes, HealDef, HealRate, HealWho, SiteDef, SitePrice, StructureDef, SymmetryType,
+};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
@@ -33,26 +35,29 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
             rate: HealRate::PerSecond(2.0),
             docked: false,
         }),
+        site: Some(FIRST_AID_TENT_SITE),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// `> Placeholder stats`: the First Aid Tent, built by a Field Engineer. Held (`crate::defs::PLANNED_RECIPES`).
-pub(crate) const RECIPE: Recipe = Recipe {
-    kind: ObjectKind::FirstAidTent,
-    cost: 75,
+/// `> Placeholder stats`: the Tent's construction by a Field Engineer inside its site (`StructureDef::site`;
+/// `factions/gdo/units/field_engineer.md > Building`).
+pub(crate) const FIRST_AID_TENT_SITE: SiteDef = SiteDef {
+    // Paid as the order is given (`factions/gdo/units/field_engineer.md > Building`).
+    price: SitePrice::Crystals(75),
     frames: 240,
-    requires: &[],
-    supplies: 0,
+    // `core/entities.md > ConstructionHP Rule`.
+    start_hp: 0.1,
+    builder_goes: BuilderGoes::AtEdge,
 };
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// The placeholder stat block; it extends no build area and has no site yet; its Field Engineer entry, 75 Space
-    /// Crystals and 240 frames, is held.
+    /// The placeholder stat block; it extends no build area. Its site: 75 Space Crystals, 240 frames, from 10% HP, its
+    /// Engineer out at the edge.
     #[test]
     fn the_first_aid_tent_follows_the_design() {
         let structure = super::super::assert_stat_block(
@@ -66,8 +71,12 @@ mod tests {
             0,
             0,
         );
-        assert!(structure.site.is_none() && structure.abilities.is_none());
-        assert_eq!(RECIPE, super::super::held(ObjectKind::FirstAidTent, 75, 240));
+        assert!(structure.abilities.is_none());
+        let site = structure.site.unwrap();
+        assert_eq!(
+            (site.price, site.frames, site.start_hp, site.builder_goes),
+            (SitePrice::Crystals(75), 240, 0.1, BuilderGoes::AtEdge)
+        );
     }
 
     fn heals(structure: &mut StructureDef) -> &mut HealDef {
