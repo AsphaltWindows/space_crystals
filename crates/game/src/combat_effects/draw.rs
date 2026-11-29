@@ -41,6 +41,8 @@ const TANK_FILL: Srgba = Srgba::rgb(0.55, 0.50, 0.16);
 const TANK_ON_LIGHTEN: f32 = 0.45;
 /// A carried Supply's pip's fill: Placeholder (not in the design: the art direction), a teal, apart from
 /// the bars' colours and the ammo's amber.
+/// The fill of a set-off mine's fuse bar. Placeholder (not in the design: the art direction).
+const FUSE_FILL: Color = Color::srgb(1.0, 0.55, 0.1);
 const SUPPLY_FILL: Color = Color::srgb(0.25, 0.85, 0.75);
 /// A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art
 /// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its
@@ -266,6 +268,10 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
             TANK_FILL
         };
         bar_shape(mesh, under, size, fraction, fill.into(), z);
+    }
+    if let Some(fuse) = bar.fuse_left {
+        under -= Vec2::new(0.0, height + 1.0);
+        bar_shape(mesh, under, size, fuse, FUSE_FILL, z);
     }
     if let Some(carried) = bar.supplies {
         under -= Vec2::new(0.0, height + 3.0);

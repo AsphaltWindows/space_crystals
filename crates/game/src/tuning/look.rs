@@ -13,6 +13,10 @@ super::tunables! {
     /// it show. Placeholder (Q0001).
     cloud_alpha: u8 = 100,
 
+    /// The Shadebringer's smoke haze, its opacity out of 255 (`crate::patches_view`): light, so that its owner's units
+    /// in it show. Placeholder (the art pass).
+    smoke_alpha: u8 = 80,
+
     /// A release's flash over a cloud, its opacity out of 255 as it starts, under which the units still show
     /// (`crate::shroud_view`). Placeholder (Q0001).
     cloud_flash_alpha: f32 = 170.0,

@@ -113,3 +113,22 @@ fn a_plain_click_with_a_group_ends_the_placement() {
     assert_eq!(orders(&app), [given(&[9], deploy_to(SITES[0]), false)]);
     assert_eq!(placing(&app), None);
 }
+
+/// A queued Deploy into Outpost shows the Outpost's ghost at its site (the lingering build ghost), the order drawn with
+/// no point marker of its own (`systems/controls/hud.md > Indicator assignments`).
+#[test]
+fn a_queued_deploy_shows_the_outposts_ghost_at_its_site() {
+    let mut app = prospector_game();
+    select_prospectors(&mut app, &[9]);
+    tap(&mut app, &[], KeyCode::KeyR);
+    click(&mut app, middle(SITES[0], SIZE), &[]);
+    run_collecting(&mut app, 2);
+    let sim = app.world().resource::<SimRes>();
+    let (sites, _) = space_crystals::placement::lingering::lingering_sites(sim, PlayerId(1));
+    let [site] = sites[..] else {
+        panic!("one ghost: {sites:?}");
+    };
+    assert_eq!((site.origin, site.w, site.h), (SITES[0], SIZE.0, SIZE.1));
+    let row = space_crystals::command_ui::orders::row(deploy_to(SITES[0]));
+    assert!(row.indicator.is_none(), "no point marker beside the ghost");
+}

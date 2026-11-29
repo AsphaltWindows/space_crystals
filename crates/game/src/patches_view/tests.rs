@@ -250,3 +250,19 @@ fn the_owner_still_sees_its_own_units_in_the_smoke() {
     assert!(sight.sees(&shade));
     assert!(!smoke_discs(t.sim(), |tile| sight.shows_field(tile)).is_empty());
 }
+
+/// The smoke is a see-through pale haze unlike the Shroud's, over every ground unit and under the air units.
+#[test]
+fn smoke_is_a_pale_see_through_haze_between_the_ground_units_and_the_air() {
+    let color = smoke_color(LOOK.smoke_alpha).to_srgba();
+    assert!(color.alpha < 0.5, "{color:?}");
+    assert!(
+        color.red > 0.8 && color.green > 0.8 && color.blue > 0.8,
+        "pale: {color:?}"
+    );
+    let [red, green, blue] = crate::shroud_view::CLOUD.map(|channel| f32::from(channel) / 255.0);
+    assert!((color.red - red).abs() + (color.green - green).abs() + (color.blue - blue).abs() > 0.2);
+    let far = 1024.0 * 64.0;
+    assert!(crate::coords::DrawLayer::GroundUnits.z_at(far) < SMOKE_Z);
+    assert!(SMOKE_Z < crate::coords::DrawLayer::Air.z_at(0.0));
+}

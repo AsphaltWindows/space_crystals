@@ -232,19 +232,19 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::Around),
         pointer: PointerDisplay::Enter,
     },
-    // A Twister's Lay Mine (`sc_sim::orders::lay_mine`): its point marked as a Drop's, and Move (**Placeholder (not in
-    // the design: `systems/controls/hud.md > Indicator assignments` has no row for it)**).
+    // A Twister's Lay Mine (`sc_sim::orders::lay_mine`): its point marked in the Move's green
+    // (`systems/controls/hud.md > Indicator assignments`).
     Row {
         kind: "LayMine",
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
-    // A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`): its site's centre beside its
-    // ghost, as a Build's (**Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no
-    // row for it)**).
+    // A targeted vehicle deploy (`sc_sim::vehicle_deploy`, `VehicleDeploy::targeted`): no point marker, the ghost of
+    // the structure at its site instead, the lingering build ghost (`crate::placement::lingering`;
+    // `systems/controls/hud.md > Indicator assignments`).
     Row {
         kind: "VehicleDeployAt",
-        indicator: look(MOVE_COLOR, Mark::Site(build_site)),
+        indicator: None,
         pointer: PointerDisplay::Move,
     },
 ];

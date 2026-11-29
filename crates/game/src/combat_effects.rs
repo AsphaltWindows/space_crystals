@@ -185,6 +185,10 @@ pub struct HpBar {
     /// owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the
     /// design: the art direction).
     pub passengers: Option<(u32, u32)>,
+    /// A set-off mine's fuse left, the share of its delay still to burn (`sc_sim::combat::mines`,
+    /// `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not
+    /// in the design: the art direction).
+    pub fuse_left: Option<f32>,
 }
 
 /// The most pips a chopper's Supplies show ([`HpBar::supplies`]): placeholder, a station's delivery of 4 twice
@@ -260,7 +264,9 @@ pub fn hp_bars(
                 .as_ref()
                 .map(|_| sc_sim::supply_run::carried(o))
                 .filter(|&n| n > 0);
-            (damaged || selected(o.id)).then(|| HpBar {
+            let fuse = fuse_left(sim, sight, o);
+            (damaged || selected(o.id) || fuse.is_some()).then(|| HpBar {
+                fuse_left: fuse,
                 ammo,
                 tank: tank_bar(o),
                 supplies,
@@ -357,7 +363,18 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
         tank: None,
         supplies: None,
         passengers: None,
+        fuse_left: None,
     }
+}
+
+/// The share of its fuse that a mine `o` of `sight`'s player still has to burn ([`HpBar::fuse_left`]); none for any other
+/// object, a mine not set off, or another player's mine.
+fn fuse_left(sim: &Sim, sight: &Sight, o: &Object) -> Option<f32> {
+    let (at, def) = o.fuse.zip(sc_sim::combat::mines::def_of(o.kind))?;
+    if o.owner != Some(sight.player()) || def.delay == 0 {
+        return None;
+    }
+    Some((at.saturating_sub(sim.tick()) as f32 / def.delay as f32).clamp(0.0, 1.0))
 }
 
 /// The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
@@ -588,5 +605,80 @@ mod pips_tests {
         assert!(pips_shown(0, true, true), "owner, empty, fogged");
         assert!(pips_shown(0, false, false), "anyone, empty, unfogged");
         assert!(!pips_shown(0, true, false), "a foe's, fogged");
+    }
+}
+
+#[cfg(test)]
+mod fuse_tests {
+    use bevy::prelude::Vec2;
+    use sc_sim::testing::{ScenarioBuilder, TestSim};
+    use sc_sim::{Faction, ObjectKind, PlayerId, SpawnAt};
+
+    use super::hp_bars;
+    use crate::fog::Sight;
+    use crate::tuning::ClientTuning;
+
+    const P1: PlayerId = PlayerId(1);
+    const P2: PlayerId = PlayerId(2);
+    const AT: Vec2 = Vec2::new(800.0, 800.0);
+
+    /// Player 1's mine with player 2's Guard on its trigger.
+    fn mined() -> TestSim {
+        ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
+            .faction(P1, Faction::Gdo)
+            .faction(P2, Faction::Gdo)
+            .spawn(ObjectKind::Mine, Some(P1), SpawnAt::Point(AT))
+            .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(AT))
+            .start()
+    }
+
+    fn fuse_bars(t: &TestSim, player: PlayerId) -> Vec<Option<f32>> {
+        let sim = t.sim();
+        let bars = hp_bars(
+            sim,
+            &Sight::new(sim, player, false),
+            1.0,
+            &ClientTuning::BUILTIN,
+            |_| false,
+        );
+        bars.iter().map(|bar| bar.fuse_left).collect()
+    }
+
+    /// A set-off mine shows a fuse bar to its owner alone, its fraction following the fuse down; before it is set
+    /// off it shows none.
+    #[test]
+    fn a_set_off_mine_shows_its_fuse_to_its_owner_alone() {
+        let mut t = mined();
+        assert!(fuse_bars(&t, P1).is_empty(), "not set off: no bar");
+        let mut seen = Vec::new();
+        for _ in 0..6 {
+            t.step();
+            let mine = t.sim().objects().find(|o| o.kind == ObjectKind::Mine);
+            if mine.is_some_and(|m| m.fuse.is_some()) {
+                seen.push(fuse_bars(&t, P1));
+            }
+        }
+        let shares: Vec<f32> = seen
+            .iter()
+            .filter_map(|bars| bars.iter().flatten().next().copied())
+            .collect();
+        assert!(shares.len() >= 3, "{shares:?}");
+        assert!(shares.windows(2).all(|pair| pair[1] < pair[0]), "falling: {shares:?}");
+        assert!(shares[0] > 0.5 && shares[0] <= 1.0, "{shares:?}");
+    }
+
+    /// Another player sees no fuse bar over the mine.
+    #[test]
+    fn another_player_sees_no_fuse_bar() {
+        let mut t = mined();
+        t.run(2);
+        let mine = t
+            .sim()
+            .objects()
+            .find(|o| o.kind == ObjectKind::Mine)
+            .expect("the mine");
+        assert!(mine.fuse.is_some(), "set off");
+        assert!(fuse_bars(&t, P1).iter().any(Option::is_some), "the owner's");
+        assert!(fuse_bars(&t, P2).iter().all(Option::is_none));
     }
 }

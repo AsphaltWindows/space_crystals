@@ -37,3 +37,20 @@ fn every_mark_has_its_place_in_the_payload() {
         );
     }
 }
+
+/// Lay Mine marks its point in the Move's green; a targeted vehicle deploy marks none (its ghost shows).
+#[test]
+fn lay_mine_marks_its_point_in_green_and_a_vehicle_deploy_marks_none() {
+    use bevy::prelude::Vec2;
+    use sc_sim::ObjectKind;
+
+    let point = Vec2::new(100.0, 200.0);
+    let look = super::row(OrderKind::LayMine(point)).indicator.expect("an indicator");
+    assert!(matches!(look.mark, Mark::At));
+    assert_eq!(look.color, crate::command_ui::indicators::MOVE_COLOR);
+    let deploy = OrderKind::VehicleDeployAt {
+        into: ObjectKind::Outpost,
+        origin: sc_sim::TilePos::new(3, 4),
+    };
+    assert!(super::row(deploy).indicator.is_none());
+}

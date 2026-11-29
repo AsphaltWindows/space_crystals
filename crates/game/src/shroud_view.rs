@@ -48,7 +48,7 @@ mod tests;
 /// Texels to a tile's edge: 16 space units each, so that a circle of 3 grid units is 12 texels across its radius.
 pub const TEXELS_PER_TILE: i32 = 4;
 /// The haze's colour: a pale violet (placeholder), as opaque as `LookTuning::cloud_alpha`.
-const CLOUD: [u8; 3] = [190, 178, 226];
+pub(crate) const CLOUD: [u8; 3] = [190, 178, 226];
 /// A release's flash's colour: near white (placeholder), up to `LookTuning::cloud_flash_alpha` as it starts.
 const FLASH: [u8; 3] = [255, 246, 255];
 /// How far under the air units' z band the layer lies: over every ground unit's z (`DrawLayer::GroundUnits`, its

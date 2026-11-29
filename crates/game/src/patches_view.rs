@@ -14,10 +14,12 @@
 //!   object: nothing remembers it on an Explored tile.
 //! - **Its end**: over the last `LookTuning::sludge_fade_ticks` of its life a patch shrinks, to [`SHRUNK`] of its
 //!   radius as it goes, by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike.
-//! - **Smoke's patches** are drawn in a second mesh ([`SmokeMesh`]): a grey, mostly opaque disc of the patch's
-//!   radius, over the ground units (under the effects), so that it hides what is inside it. Shown by the same rule as
-//!   the sludge, per tile ([`smoke_discs`]), whole to its end. The sim's rule that smoke blocks sight is the fog's, not
-//!   this layer's. Placeholder (not in the design: the smoke's look).
+//! - **Smoke's patches** are drawn in a second mesh ([`SmokeMesh`]): a pale grey-white haze over a disc of the patch's
+//!   radius, as opaque as `LookTuning::smoke_alpha` (light, so that the units in it show to their owner), over every
+//!   ground unit and under the air units and the effects (`SMOKE_Z`), and unlike the Shroud's pale violet
+//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). Shown by the same rule as the sludge, per tile
+//!   ([`smoke_discs`]), whole to its end. The sim's rule that smoke blocks sight is the fog's, not this layer's.
+//!   Placeholder (the art pass: the haze's colour and look).
 //!
 //! One vertex-coloured mesh, rebuilt every frame while a patch shows and hidden while none does: no entity per patch
 //! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). Placeholders (the design being
@@ -45,8 +47,15 @@ use crate::{ClientMode, ClientSystems};
 /// The sludge's body and its rim (placeholders): an olive brown, and a darker one round the band.
 const SLUDGE: Color = Color::srgb(0.36, 0.32, 0.12);
 const SLUDGE_RIM: Color = Color::srgb(0.20, 0.17, 0.06);
-/// The smoke's colour: a grey, mostly opaque. Placeholder (not in the design: the smoke's look).
-const SMOKE: Color = Color::srgba(0.62, 0.62, 0.64, 0.92);
+/// The smoke's colour, a pale grey-white (placeholder, the art pass), as opaque as `alpha` out of 255
+/// (`LookTuning::smoke_alpha`).
+pub fn smoke_color(alpha: u8) -> Color {
+    Color::srgba(0.90, 0.91, 0.92, f32::from(alpha) / 255.0)
+}
+
+/// The smoke mesh's z: over the ground units' z band (their depth offsets stay under 66), under the air units' and
+/// the effects' (`DrawLayer`).
+pub const SMOKE_Z: f32 = -1.0;
 /// How wide the rim is, su: the body's discs are this much smaller than the patches.
 const RIM: f32 = 3.0;
 /// The share of its radius a patch shrinks to by its end (module docs).
@@ -253,8 +262,7 @@ fn spawn_smoke_mesh(
         SmokeMesh,
         Mesh2d(meshes.add(placeholder.into_mesh())),
         MeshMaterial2d(materials.add(ColorMaterial::default())),
-        // Over the ground units' band, under the effects' mesh (transform z 0).
-        Transform::from_xyz(0.0, 0.0, DrawLayer::GroundUnits.base_z() + 99.0),
+        Transform::from_xyz(0.0, 0.0, SMOKE_Z),
         Visibility::Hidden,
     ));
 }
@@ -263,6 +271,7 @@ fn spawn_smoke_mesh(
 fn update_smoke_mesh(
     sight: LocalSight,
     mode: Res<ClientMode>,
+    tuning: Res<ClientTuning>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut entity: Query<(&Mesh2d, &mut Visibility), With<SmokeMesh>>,
 ) {
@@ -282,7 +291,7 @@ fn update_smoke_mesh(
     }
     let mut mesh = ColorMesh::triangles();
     for disc in &discs {
-        disc_shape(&mut mesh, disc, 0.0, 0.0, SMOKE);
+        disc_shape(&mut mesh, disc, 0.0, 0.0, smoke_color(tuning.look.smoke_alpha));
     }
     if let Err(error) = meshes.insert(&mesh2d.0, mesh.into_mesh()) {
         error!("smoke rebuild failed: {error}");
