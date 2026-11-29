@@ -1,17 +1,18 @@
 //! The Specter — `factions/syndicate/units/specter.md`.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
+    AmmoDef, AttackAttrs, AttackType, BlastDomain, MovementAttrs, Rearm, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
-use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/syndicate/units/specter.md`: it flies by its GliderMovement, circling when idle, and drops its bomb as any
-/// DoublyDisjointed attack lands. Nothing makes one yet: the Aerospace Assembly will train it behind a Vault and a
-/// Chemical Plant, with its fixed fall (`UnitDef::bomb_fall`), its re-arming in a Tier 3 Tunnel and its vertical
-/// lift-off and landing.
+/// `factions/syndicate/units/specter.md`: it flies by its GliderMovement, circling when idle, and drops its one bomb
+/// from its base, with no turret, as any DoublyDisjointed attack lands, after its fixed fall
+/// (`AttackAttrs::fall_ticks`). It rearms by `systems/mechanics/aircraft_landing.md > Network base`
+/// (`Rearm::Network`, a Vault's service), and goes in and out of a Tier 3 Tunnel's air doors as a Glider with vertical
+/// landing (`systems/mechanics/aircraft_landing.md > Vertical`; `UnitDef::air_door_ticks`, an air target meanwhile).
+/// The Aerospace Assembly trains it (`super::super::structures::aerospace_assembly`).
 pub(crate) const SPECTER: ObjectDef = ObjectDef {
     kind: ObjectKind::Specter,
     name: "Specter",
@@ -38,11 +39,7 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             max_centripetal_acceleration: 0.5,
         },
         rugged_terrain_defense_bonus: None,
-        // Placeholder (not in the design): its TurnRate, 8°/frame, as the Phantom's and the Sparrow's.
-        turret: Some(TurretAttrs {
-            turn_angle: 20.0 * PI / 180.0,
-            turn_rate: 8.0 * PI / 180.0,
-        }),
+        turret: None,
         attack: Some(AttackAttrs {
             // DoublyDisjointed is assumed. It can Attack Ground (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
@@ -55,21 +52,26 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             damage: 400.0,
             range: 1.0,
             min_range: 0.0,
-            // The fixed fall isn't built yet (`UnitDef::bomb_fall`); until then its bomb flies at a speed. Placeholder
-            // (not in the design): 64 su in 24 frames, so that a drop at its full Range falls for the design's 24
-            // frames.
-            projectile_speed: Some(SU_PER_GU / 24.0),
-            aim_ticks: 4,
+            projectile_speed: None,
+            aim_ticks: 2,
             firing_ticks: 2,
             cooldown_ticks: 4,
-            // Re-arming inside the network isn't built yet (`> Placeholder stats`). Placeholder (not in the design): a
-            // bomb every 160 frames, its re-arming time.
-            reload_ticks: 150,
+            // Its one bomb comes back by rearming (`UnitDef::ammo`), not by a reload.
+            reload_ticks: 0,
             surge: None,
+            fall_ticks: Some(24),
         }),
         tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.
         separation_radius: Some(64.0),
+        air_door_ticks: 24,
+        ammo: Some(AmmoDef {
+            max: 1,
+            rearm_ticks_per_ammo: 160,
+            rearm: Rearm::Network {
+                service: ObjectKind::Vault,
+            },
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -80,7 +82,7 @@ mod tests {
     use glam::Vec2;
 
     use super::*;
-    use crate::combat::{can_target_ground, flight_ticks};
+    use crate::combat::{can_target_ground, flight_of};
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
 
@@ -108,8 +110,7 @@ mod tests {
             max_centripetal_acceleration: 0.5,
         };
         assert_eq!(unit.movement, glider);
-        let turret = unit.turret.expect("a turret");
-        assert!((turret.turn_angle.to_degrees() - 20.0).abs() < 1e-4, "a 20° cone");
+        assert_eq!(unit.turret, None, "it drops from its base");
         let attack = unit.attack.expect("its bomb");
         assert_eq!(
             (attack.attack_type, attack.target_domain),
@@ -122,10 +123,20 @@ mod tests {
         assert_eq!((attack.target_type, attack.damage), (blast, 400.0));
         assert_eq!(1.25 * SU_PER_GU, 80.0, "80 space units");
         assert_eq!((attack.range, attack.min_range), (1.0, 0.0));
-        let full_range = flight_ticks(Vec2::ZERO, Vec2::new(SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(full_range, 24, "a 24-frame fall at its Range");
+        assert_eq!((attack.projectile_speed, attack.fall_ticks), (None, Some(24)));
+        for to in [Vec2::new(SU_PER_GU, 0.0), Vec2::new(SU_PER_GU / 2.0, 0.0), Vec2::ZERO] {
+            assert_eq!(flight_of(&attack, Vec2::ZERO, to), 24, "a 24-frame fall to {to}");
+        }
         assert!(can_target_ground(attack.attack_type));
-        assert_eq!(timings(&attack), ((4, 2, 4, 150), 160), "a bomb every 160 frames");
+        assert_eq!(timings(&attack).0, (2, 2, 4, 0));
+        let ammo = AmmoDef {
+            max: 1,
+            rearm_ticks_per_ammo: 160,
+            rearm: Rearm::Network {
+                service: ObjectKind::Vault,
+            },
+        };
+        assert_eq!((unit.ammo, unit.air_door_ticks), (Some(ammo), 24));
         assert_eq!(unit.separation_radius, Some(64.0));
         assert!(64.0 > def.silhouette().unwrap().max_element());
         assert_eq!(

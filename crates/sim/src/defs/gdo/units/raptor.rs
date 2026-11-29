@@ -57,6 +57,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             cooldown_ticks: 4,
             reload_ticks: 22,
             surge: None,
+            fall_ticks: None,
         }),
         unit_control_cost: Some(2),
         ..UnitDef::NONE

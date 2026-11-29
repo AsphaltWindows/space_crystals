@@ -100,6 +100,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             cooldown_ticks: 0,
             reload_ticks: 0,
             surge: None,
+            fall_ticks: None,
         }),
         unit_control_cost: Some(0),
         // **Placeholder (Q0181)**: SeparationRadius 32 su, its Silhouette's side and 8 su, as the Sparrow's and the

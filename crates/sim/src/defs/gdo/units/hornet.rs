@@ -56,6 +56,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             cooldown_ticks: 4,
             reload_ticks: 22,
             surge: None,
+            fall_ticks: None,
         }),
         unit_control_cost: Some(2),
         // **Placeholder (Q0181)**: SeparationRadius 56 su, its Silhouette's side and 8 su, as the Sparrow's and the

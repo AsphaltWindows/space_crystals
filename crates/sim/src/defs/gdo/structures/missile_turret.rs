@@ -60,6 +60,7 @@ pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     cooldown_ticks: 4,
     reload_ticks: 14,
     surge: None,
+    fall_ticks: None,
 };
 
 #[cfg(test)]

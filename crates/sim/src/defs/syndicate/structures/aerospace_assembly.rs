@@ -1,5 +1,5 @@
 //! The Aerospace Assembly — `factions/syndicate/structures/aerospace_assembly.md`: a Tier 3 Tunnel builds it, and it
-//! produces the Phantom.
+//! produces the Phantom, the Specter and the Prism.
 
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -7,8 +7,8 @@ use crate::player::Faction;
 
 /// `factions/syndicate/structures/aerospace_assembly.md`: a Tier 3 Tunnel builds it ([`AEROSPACE_ASSEMBLY_EXPANSION`],
 /// its ExpandMenu entry its kind), and its production is the Hideout's (`ExitRule::Network`: into the Tunnel Network,
-/// out of a Tier 3 Tunnel's air exit door). The Phantom and the Prism are its recipes, and the Specter's has its panel
-/// slot.
+/// out of a Tier 3 Tunnel's air exit door). The Phantom, the Specter and the Prism are its recipes, in its panel's
+/// order.
 pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
     kind: ObjectKind::AerospaceAssembly,
     name: "Aerospace Assembly",
@@ -31,11 +31,10 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         // The Hideout's production, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel
-        // Expansions > Rally Point Behavior`), its recipes the consts below, in the panel's order, each live with its
-        // unit's slice: the Phantom and the Prism.
+        // Expansions > Rally Point Behavior`), its recipes the consts below, in the panel's order.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
-            recipes: &[PHANTOM_RECIPE, PRISM_RECIPE],
+            recipes: &[PHANTOM_RECIPE, SPECTER_RECIPE, PRISM_RECIPE],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -73,8 +72,7 @@ pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     supplies: 0,
 };
 
-/// W: the Specter, behind a Vault and a Chemical Plant, not live yet.
-#[cfg_attr(not(test), expect(dead_code, reason = "slice M6-SA: the Aerospace Assembly's W"))]
+/// W: the Specter, behind a Vault and a Chemical Plant.
 pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Specter,
     cost: 200,
@@ -99,7 +97,7 @@ mod tests {
 
     /// The stat block: an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
     /// Forge; a Tier 3 Tunnel's for 300 Space Crystals in 640 frames. Its three recipes, in its panel's order, each
-    /// with its unit's TechPrerequisite; the Phantom's and the Prism's live, into the Tunnel Network as the Hideout's.
+    /// with its unit's TechPrerequisite, all live, into the Tunnel Network as the Hideout's.
     #[test]
     fn the_aerospace_assembly_follows_the_design() {
         let expansion = ExpansionDef {
@@ -130,7 +128,7 @@ mod tests {
         assert_eq!(structure.expansion, Some(expansion));
         assert_eq!(
             (production.exits, production.recipes),
-            (ExitRule::Network, &[PHANTOM_RECIPE, PRISM_RECIPE][..])
+            (ExitRule::Network, &recipes[..])
         );
         assert_eq!((production.recruitment, production.default_rally), (None, None));
     }

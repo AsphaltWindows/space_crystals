@@ -49,6 +49,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             cooldown_ticks: 2,
             reload_ticks: 14,
             surge: None,
+            fall_ticks: None,
         }),
         tunnel_space_cost: Some(1),
         // `> Gathering`: the Drone's job rules apply to Agents.

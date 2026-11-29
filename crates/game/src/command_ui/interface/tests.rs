@@ -459,7 +459,8 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
         grid(ObjectKind::BioPortal),
         produces(ObjectKind::SabreLegionnaire, &[Planned::Lancer, Planned::PsionicUnit])
     );
-    let mut aerospace = produces(ObjectKind::Phantom, &[Planned::Specter]);
+    let mut aerospace = produces(ObjectKind::Phantom, &[]);
+    aerospace[1] = Some(Train(ObjectKind::Specter));
     aerospace[2] = Some(Train(ObjectKind::Prism));
     assert_eq!(grid(ObjectKind::AerospaceAssembly), aerospace);
     let labels = [PK, ObjectKind::Drone, ObjectKind::SabreLegionnaire].map(|unit| Train(unit).label());

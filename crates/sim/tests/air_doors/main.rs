@@ -31,6 +31,7 @@ mod out;
 mod phantom;
 mod production;
 mod saves;
+mod specter;
 mod tiers;
 
 use sc_sim::network::{self, Paths};

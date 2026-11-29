@@ -59,6 +59,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             cooldown_ticks: 1,
             reload_ticks: 1,
             surge: None,
+            fall_ticks: None,
         }),
         unit_control_cost: Some(2),
         // `factions/gdo/units/twister.md > Mines`.

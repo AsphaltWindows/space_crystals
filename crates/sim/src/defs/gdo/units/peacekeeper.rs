@@ -89,6 +89,7 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
         cooldown_ticks: 2,
         reload_ticks: 12,
         surge: None,
+        fall_ticks: None,
     }),
     unit_control_cost: Some(1),
     riot_shield: Some(PEACEKEEPER_RIOT_SHIELD),

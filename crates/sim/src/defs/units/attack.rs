@@ -88,6 +88,11 @@ pub struct AttackAttrs {
     /// attack, whose hits deal its Damage.
     #[serde(default)]
     pub surge: Option<SurgeDef>,
+    /// A DoublyDisjointed projectile's fixed fall, ticks: it lands this long after its release whatever the distance,
+    /// in place of a flight at a ProjectileSpeed (`crate::combat::flight_ticks`), so its attack has no
+    /// `projectile_speed`. The Specter's bomb (`factions/syndicate/units/specter.md > Placeholder stats`). `None` for
+    /// every other attack.
+    pub fall_ticks: Option<u32>,
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >

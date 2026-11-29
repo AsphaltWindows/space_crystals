@@ -48,6 +48,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             cooldown_ticks: 1,
             reload_ticks: 1,
             surge: None,
+            fall_ticks: None,
         }),
         // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
         // hall's capacity.

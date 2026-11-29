@@ -295,6 +295,12 @@ fn a_save_keeps_the_rules() {
 /// `RulesChanged`. With debug commands off, none passes (`Reject::DebugDisabled`).
 #[test]
 fn rules_that_change_more_than_numbers_are_refused() {
+    // Its rulesets, held side by side, outgrow a test thread's default stack.
+    let run = std::thread::Builder::new().stack_size(16 << 20).spawn(refused);
+    run.expect("a thread").join().expect("the test passes");
+}
+
+fn refused() {
     let _one = one_at_a_time();
     let mut silhouette = Ruleset::builtin();
     silhouette.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Silhouette { w: 30.0, h: 30.0 };

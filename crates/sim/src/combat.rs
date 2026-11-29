@@ -114,7 +114,7 @@ use crate::tether;
 pub use area::{hits_domain, overlap};
 pub use damage::{Hit, Taken, directional_multiplier, hit_damage, pre_armor_multiplier, resolve};
 pub(crate) use occupants::Threats;
-pub use projectiles::{Projectile, flight_ticks};
+pub use projectiles::{Projectile, flight_of, flight_ticks};
 pub(crate) use step::step;
 pub use target_lock::TargetLock;
 pub use targeting::{

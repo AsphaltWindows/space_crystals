@@ -66,6 +66,7 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     cooldown_ticks: 3,
     reload_ticks: 16,
     surge: None,
+    fall_ticks: None,
 };
 
 /// The Laser Turret's construction by a Tunnel (`StructureDef::expansion`;

@@ -54,6 +54,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             cooldown_ticks: 4,
             reload_ticks: 28,
             surge: None,
+            fall_ticks: None,
         }),
         tunnel_space_cost: Some(1),
         ..UnitDef::NONE

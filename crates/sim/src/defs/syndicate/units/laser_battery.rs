@@ -88,6 +88,7 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     cooldown_ticks: 2,
     reload_ticks: 10,
     surge: Some(SURGE),
+    fall_ticks: None,
 };
 
 /// `factions/syndicate/units/laser_battery.md`: what both of its types are.

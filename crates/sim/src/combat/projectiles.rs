@@ -81,6 +81,15 @@ pub fn flight_ticks(from: Vec2, to: Vec2, speed: Option<f32>) -> Tick {
     }
 }
 
+/// The ticks the projectile of attack `attrs` takes from `from` to `to`: its fixed fall if it has one
+/// (`AttackAttrs::fall_ticks`), whatever the distance, else its flight at its ProjectileSpeed ([`flight_ticks`]).
+pub fn flight_of(attrs: &AttackAttrs, from: Vec2, to: Vec2) -> Tick {
+    match attrs.fall_ticks {
+        Some(fall) => fall,
+        None => flight_ticks(from, to, attrs.projectile_speed),
+    }
+}
+
 impl Projectile {
     /// The projectile `shooter` (of `owner`) launches in tick `tick` from `from` to `to` with its attack `attrs`, aimed
     /// at `target`, if at an object (module docs); a HeadDisjointed attack's homes in on `target` ([`homing`]), `to`
@@ -105,7 +114,7 @@ impl Projectile {
             target: target.map(|t| t.id),
             from,
             to,
-            lands_at: tick + flight_ticks(from, to, attrs.projectile_speed),
+            lands_at: tick + flight_of(attrs, from, to),
             damage: attrs.damage,
             radius,
             domain: area::blast_domain(attrs, target.map(|t| t.domain)),

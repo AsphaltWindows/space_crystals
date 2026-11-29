@@ -54,6 +54,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             cooldown_ticks: 3,
             reload_ticks: 10,
             surge: None,
+            fall_ticks: None,
         }),
         tunnel_space_cost: Some(2),
         // `systems/units.md > Air Collision`: the SeparationRadius must be larger than the unit's Silhouette, and the

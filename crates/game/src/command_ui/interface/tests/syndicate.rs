@@ -393,16 +393,17 @@ fn the_vehicle_assembly_has_q_w_e_r_x_and_c() {
 }
 
 /// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`. Q is its recipe, which trains a Phantom,
-/// greyed while the gate refuses it for want of its prerequisite (`Reject::Requires`), and E the Prism's, greyed
-/// alike without an Orbital Command; W holds the unit it doesn't train yet, not available, labelled and named by its
-/// type; C awaits the rally point's target. The Forge has no panel (`factions/syndicate/structures/forge.md`).
+/// greyed while the gate refuses it for want of its prerequisite (`Reject::Requires`); W the Specter's, greyed alike
+/// without a Vault, and E the Prism's, without an Orbital Command; C awaits the rally point's target. The Forge has no panel (`factions/syndicate/structures/forge.md`).
 #[test]
 fn the_aerospace_assembly_has_q_w_e_x_and_c() {
-    use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{CancelProduction, SetRallyPoint, Train};
     let assembly = Selection::new([(id(1), AEROSPACE_ASSEMBLY)]);
     let prism = ObjectKind::Prism;
+    let specter = ObjectKind::Specter;
     let no_lab = (Conditions::default().refusing(Train(PHANTOM), Reject::Requires(ObjectKind::OpticsLab)))
+        .refusing(Train(specter), Reject::Requires(ObjectKind::Vault))
         .refusing(Train(prism), Reject::Requires(ObjectKind::OrbitalCommand));
     let shown_panel = panel(&assembly, InterfaceState::DefaultState, &no_lab);
     let c = PanelButton::Command;
@@ -410,7 +411,7 @@ fn the_aerospace_assembly_has_q_w_e_x_and_c() {
         shown(&shown_panel),
         [
             (slot(0, 0), c(Train(PHANTOM)), Disabled),
-            (slot(0, 1), c(P(Planned::Specter)), Unavailable),
+            (slot(0, 1), c(Train(specter)), Disabled),
             (slot(0, 2), c(Train(prism)), Disabled),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Common),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common),
@@ -425,7 +426,7 @@ fn the_aerospace_assembly_has_q_w_e_x_and_c() {
     assert_eq!(names[..3], ["Train Phantom", "Train Specter", "Train Prism"]);
     assert_eq!(why_text(&shown_panel, slot(0, 0)), Some("Requires an Optics Lab"));
     assert_eq!(press(&shown_panel, slot(0, 0)), SlotPress::Nothing);
-    assert_eq!(why_text(&shown_panel, slot(0, 1)), Some("Not available yet"));
+    assert_eq!(why_text(&shown_panel, slot(0, 1)), Some("Requires a Vault"));
     assert_eq!(press(&shown_panel, slot(0, 1)), SlotPress::Nothing);
     assert_eq!(why_text(&shown_panel, slot(0, 2)), Some("Requires an Orbital Command"));
     assert_eq!(press(&shown_panel, slot(0, 2)), SlotPress::Nothing);

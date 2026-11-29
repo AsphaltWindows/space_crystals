@@ -89,6 +89,7 @@ pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
         cooldown_ticks: LASER.cooldown_ticks,
         reload_ticks: LASER.reload_ticks,
         surge: None,
+        fall_ticks: None,
     },
 };
 

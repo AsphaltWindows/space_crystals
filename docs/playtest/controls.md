@@ -545,6 +545,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues |
+| F | Base | Return to Base | Shift queues |
 | X | Stop | Stop | Shift queues |
 
 #### Prism (PRM)
@@ -622,7 +623,7 @@ No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | PHM | Train Phantom | Requires an Optics Lab |
-| W | SPR | Train Specter | greyed: "Not available yet" |
+| W | SPR | Train Specter | Requires a Vault; Requires a Chemical Plant |
 | E | PRM | Train Prism | Requires an Orbital Command |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

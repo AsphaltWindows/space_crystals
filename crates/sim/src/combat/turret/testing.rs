@@ -38,6 +38,7 @@ pub(crate) const GUN: AttackAttrs = AttackAttrs {
     cooldown_ticks: 1,
     reload_ticks: 2,
     surge: None,
+    fall_ticks: None,
 };
 
 /// The base's TurnRate, degrees a tick: slow, so that a test sees the base turn over several ticks. MaxSpeed 5 su a

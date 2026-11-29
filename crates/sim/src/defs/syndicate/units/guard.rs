@@ -50,6 +50,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
             cooldown_ticks: 3,
             reload_ticks: 16,
             surge: None,
+            fall_ticks: None,
         }),
         tunnel_space_cost: Some(1),
         ..UnitDef::NONE

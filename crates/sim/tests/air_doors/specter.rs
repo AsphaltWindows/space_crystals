@@ -1,0 +1,264 @@
+//! The Specter (`factions/syndicate/units/specter.md`): its bomb's fixed fall (`systems/combat.md > DoublyDisjointed`),
+//! its rearming in the network through a Tier 3 Tunnel's air doors
+//! (`systems/mechanics/aircraft_landing.md > Network base`, `systems/mechanics/aircraft_landing.md > Vertical`), and
+//! the Aerospace Assembly's W (`factions/syndicate/structures/aerospace_assembly.md`).
+
+use super::*;
+
+const SPECTER: ObjectKind = ObjectKind::Specter;
+const SPECTER_PRICE: u32 = 200;
+const SPECTER_FRAMES: Tick = 400;
+/// Its bomb's fall, its time at an air door and its rearming, ticks.
+const FALL: Tick = 24;
+const AT_DOOR: u32 = 24;
+const REARM: Tick = 160;
+/// Player 1's Vault and Chemical Plant, in [`base`]'s Tunnel's Tier 3 area, clear of [`hangar_scenario`]'s buildings.
+const VAULT_AT: TilePos = TilePos::new(16, 11);
+const PLANT_AT: TilePos = TilePos::new(8, 11);
+/// In [`bomb_run`]: player 1's Vault, Specter and player 2's Guard.
+const VAULT: ObjectId = ObjectId(2);
+const BOMBER: ObjectId = ObjectId(3);
+const TARGET: ObjectId = ObjectId(4);
+const GUARD_AT: Vec2 = Vec2::new(850.0, 300.0);
+
+fn ammo(o: &Object) -> u32 {
+    o.aircraft.expect("ammo").ammo
+}
+
+/// [`base`] at Tier 3 with player 1's Vault ([`VAULT`]); player 1's Specter ([`BOMBER`]) spawned at (500, 300) and
+/// player 2's Guard ([`TARGET`]) at `guard`, in tick 2, which has run.
+fn bomb_run(guard: Vec2) -> TestSim {
+    let mut t = started(base().spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(VAULT_AT)), 3);
+    t.spawn_unit_at(2, SPECTER, P1, Vec2::new(500.0, 300.0));
+    t.spawn_unit_at(2, GUARD, P2, guard);
+    run_checked(&mut t, 2);
+    assert_eq!(
+        [VAULT, BOMBER, TARGET].map(|id| object(&t, id).kind),
+        [ObjectKind::Vault, SPECTER, GUARD]
+    );
+    assert_eq!(ammo(object(&t, BOMBER)), 1, "armed as it comes into the game");
+    t
+}
+
+/// `shooter`'s launches so far: their ticks, where they leave from and land, and their landing ticks.
+fn launches(t: &TestSim, shooter: ObjectId) -> Vec<(Tick, Vec2, Vec2, Tick)> {
+    (t.events().iter())
+        .filter_map(|(tick, e)| match *e {
+            SimEvent::ProjectileLaunched {
+                shooter: by,
+                from,
+                to,
+                lands_at,
+                ..
+            } if by == shooter => Some((*tick, from, to, lands_at)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The blasts so far: their ticks and centres.
+fn blasts(t: &TestSim) -> Vec<(Tick, Vec2)> {
+    (t.events().iter())
+        .filter_map(|(tick, e)| match *e {
+            SimEvent::Blast { at, .. } => Some((*tick, at)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// [`BOMBER`], ordered in tick 3 to `kind`, flies at its target and drops its bomb: the launch, which has run.
+fn drop_on(t: &mut TestSim, kind: OrderKind) -> (Tick, Vec2, Vec2, Tick) {
+    t.at(3, P1, order(&[BOMBER], kind));
+    while launches(t, BOMBER).is_empty() {
+        assert!(t.sim().tick() < 800, "it drops its bomb");
+        step_checked(t);
+    }
+    let [launch] = launches(t, BOMBER)[..] else {
+        panic!("one bomb: {:?}", launches(t, BOMBER));
+    };
+    launch
+}
+
+/// Ordered to attack a Guard, the Specter flies over it and drops its one bomb, from within its Range of 1 grid
+/// unit; the bomb lands 24 ticks after its release on the point locked, and hits the Guard there then, not before.
+/// The Specter has no ammo left.
+#[test]
+fn its_bomb_lands_24_ticks_after_its_release() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, from, to, lands_at) = drop_on(&mut t, OrderKind::Attack(TARGET));
+    assert_eq!(lands_at, tick + FALL, "a fixed fall");
+    assert!(from.distance(to) <= 2.0 * 64.0, "from nearly over it: {from} to {to}");
+    assert!(to.distance(GUARD_AT) < 1.0, "locked on the Guard: {to}");
+    assert_eq!(ammo(object(&t, BOMBER)), 0);
+    run_checked(&mut t, lands_at - 1);
+    assert!(hits_on(&t, TARGET).is_empty(), "not before its fall ends");
+    run_checked(&mut t, lands_at);
+    assert_eq!(blasts(&t), [(lands_at, to)]);
+    let hits = hits_on(&t, TARGET);
+    assert!(
+        hits.len() == 1 && hits[0].0 == lands_at && hits[0].1 == BOMBER,
+        "{hits:?}"
+    );
+}
+
+/// A Guard that leaves the 80 su circle during the fall is missed: the bomb still lands on the locked point.
+#[test]
+fn a_target_that_leaves_the_circle_in_time_is_missed() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, _, to, lands_at) = drop_on(&mut t, OrderKind::Attack(TARGET));
+    let away = to + Vec2::new(0.0, 200.0);
+    t.debug_at(tick + 1, DebugCommand::SetPosition { id: TARGET, pos: away });
+    run_checked(&mut t, lands_at);
+    assert_eq!(object(&t, TARGET).pos, away, "it left");
+    assert_eq!(blasts(&t), [(lands_at, to)], "on the locked point");
+    assert!(hits_on(&t, TARGET).is_empty(), "{:?}", hits_on(&t, TARGET));
+}
+
+/// Attack Ground: ordered at the Guard's point, it drops its bomb there, which lands 24 ticks later and hits the Guard
+/// standing on it.
+#[test]
+fn it_bombs_the_ground() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, _, to, lands_at) = drop_on(&mut t, OrderKind::AttackGround(GUARD_AT));
+    assert_eq!((to, lands_at), (GUARD_AT, tick + FALL));
+    run_checked(&mut t, lands_at);
+    assert_eq!(hits_on(&t, TARGET).len(), 1);
+}
+
+/// Out of ammo after its bomb, it flies to its own Tier 3 Tunnel, holds still over the air entry door for its
+/// 24-tick descent, an air unit on the map meanwhile, and goes in; there the Vault rearms it in 160 ticks. Ejected, it
+/// comes out of the air exit door armed, rising for 24 ticks.
+#[test]
+fn out_of_ammo_it_lands_in_its_tier_3_tunnel_rearms_and_comes_out_armed() {
+    let mut t = bomb_run(GUARD_AT);
+    drop_on(&mut t, OrderKind::Attack(TARGET));
+    let mut held = Vec::new();
+    while entries(&t, T1).is_empty() {
+        assert!(t.sim().tick() < 2000, "it goes home");
+        step_checked(&mut t);
+        if let Some(o) = t.sim().object(BOMBER).filter(|o| network::door_lift(o).is_some()) {
+            held.push(o.pos);
+        }
+    }
+    let [(went_in, BOMBER)] = entries(&t, T1)[..] else {
+        panic!("{:?}", entries(&t, T1));
+    };
+    assert_eq!(held.len() as u32, AT_DOOR, "its descent's ticks on the map");
+    assert!(
+        held.iter().all(|&p| p == held[0] && network::over_door(AIR_ENTRY, p)),
+        "still over the door: {held:?}"
+    );
+    let inside_ammo = |t: &TestSim| ammo(&t.sim().held_unit(BOMBER).expect("inside").object);
+    assert_eq!(inside_ammo(&t), 0);
+    while inside_ammo(&t) == 0 {
+        assert!(t.sim().tick() < went_in + 400, "rearmed");
+        step_checked(&mut t);
+    }
+    assert_eq!(
+        t.sim().tick() - went_in + 1,
+        REARM,
+        "rearmed in 160 ticks from the tick it went in"
+    );
+    let out = t.sim().tick() + 1;
+    t.at(out, P1, eject(T1, SPECTER));
+    run_checked(&mut t, out);
+    assert_eq!(exits(&t, T1), [(out, BOMBER)]);
+    assert_eq!(ammo(object(&t, BOMBER)), 1, "armed");
+    assert_eq!(object(&t, BOMBER).pos, AIR_EXIT, "over the air exit door");
+    let mut rose = 0;
+    while rising(&t, BOMBER).is_some() {
+        assert!(rose <= AT_DOOR, "it rises for its time at the door");
+        rose += 1;
+        step_checked(&mut t);
+    }
+    assert_eq!(rose, AT_DOOR, "its rise's ticks");
+}
+
+/// An air target at the doors: player 2's Phantom, ordered to attack the Specter as its descent into the air entry
+/// door begins, hits it during the descent; ordered again as it comes out of the exit door, it hits it during the rise.
+#[test]
+fn a_phantom_hits_it_while_it_lands_and_lifts_off() {
+    let mut t = started(base(), 3);
+    t.spawn_unit_at(2, SPECTER, P1, Vec2::new(500.0, 500.0));
+    t.spawn_unit_at(2, PHANTOM, P2, Vec2::new(896.0, 500.0));
+    run_checked(&mut t, 2);
+    let (specter, phantom) = (id(2), id(3));
+    t.at(3, P1, order(&[specter], OrderKind::Enter(T1)));
+    while lift(&t, specter).is_none() {
+        assert!(t.sim().tick() < 1000, "it reaches the door");
+        step_checked(&mut t);
+    }
+    let down = t.sim().tick();
+    t.at(down + 1, P2, order(&[phantom], OrderKind::Attack(specter)));
+    while entries(&t, T1).is_empty() {
+        assert!(t.sim().tick() < down + 100, "it goes in");
+        step_checked(&mut t);
+    }
+    let went_in = entries(&t, T1)[0].0;
+    assert_eq!(went_in - down, AT_DOOR, "its descent's ticks on the map");
+    let landing = hits_on(&t, specter);
+    assert!(
+        !landing.is_empty() && landing.iter().all(|&(tick, by, _)| by == phantom && tick < went_in),
+        "hit as it lands: {landing:?}"
+    );
+    // Past the transit delay of a unit that walked in.
+    let out = went_in + REARM;
+    t.at(out, P1, eject(T1, SPECTER));
+    t.at(out + 1, P2, order(&[phantom], OrderKind::Attack(specter)));
+    run_checked(&mut t, out);
+    assert_eq!(exits(&t, T1), [(out, specter)]);
+    run_checked(&mut t, out + AT_DOOR - 1);
+    assert!(rising(&t, specter).is_some(), "still rising");
+    let rising_hits: Vec<_> = hits_on(&t, specter)
+        .into_iter()
+        .filter(|&(tick, ..)| tick > out)
+        .collect();
+    assert!(
+        !rising_hits.is_empty(),
+        "hit as it lifts off: {:?}",
+        hits_on(&t, specter)
+    );
+}
+
+/// The Aerospace Assembly's W: refused without a Vault or without a Chemical Plant; with both, it trains a Specter in
+/// 400 frames for 200 Space Crystals, into the network, armed.
+#[test]
+fn the_aerospace_assembly_trains_a_specter_behind_a_vault_and_a_chemical_plant() {
+    let with = |vault: bool, plant: bool| {
+        let mut scenario = hangar_scenario();
+        if vault {
+            scenario = scenario.spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(VAULT_AT));
+        }
+        if plant {
+            scenario = scenario.spawn(ObjectKind::ChemicalPlant, Some(P1), SpawnAt::Tile(PLANT_AT));
+        }
+        started(scenario, 3)
+    };
+    for (vault, plant, missing) in [
+        (false, false, ObjectKind::Vault),
+        (false, true, ObjectKind::Vault),
+        (true, false, ObjectKind::ChemicalPlant),
+    ] {
+        let t = with(vault, plant);
+        assert_eq!(
+            gate(&t, P1, train(AA, SPECTER)),
+            Err(Reject::Requires(missing)),
+            "Vault {vault}, Chemical Plant {plant}"
+        );
+    }
+    let mut t = with(true, true);
+    assert_eq!(gate(&t, P1, train(AA, SPECTER)), Ok(()));
+    let start = t.sim().tick() + 1;
+    t.at(start, P1, train(AA, SPECTER));
+    run_checked(&mut t, start);
+    assert_eq!(bank(&t, P1), BANK - SPECTER_PRICE, "paid at the click");
+    run_checked(&mut t, start + SPECTER_FRAMES - 2);
+    assert!(produced(&t, AA).is_empty(), "not before its 400 frames");
+    step_checked(&mut t);
+    let [(tick, specter)] = produced(&t, AA)[..] else {
+        panic!("one Specter: {:?}", produced(&t, AA));
+    };
+    assert_eq!(tick, start + SPECTER_FRAMES - 1);
+    let held = t.sim().held_unit(specter).expect("in the network");
+    assert_eq!((held.object.kind, ammo(&held.object)), (SPECTER, 1));
+}

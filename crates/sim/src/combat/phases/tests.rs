@@ -25,6 +25,7 @@ fn attrs(aim: u32, firing: u32, cooldown: u32, reload: u32) -> AttackAttrs {
         cooldown_ticks: cooldown,
         reload_ticks: reload,
         surge: None,
+        fall_ticks: None,
     }
 }
 

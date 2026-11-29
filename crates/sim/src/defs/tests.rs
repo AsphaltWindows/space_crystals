@@ -419,18 +419,27 @@ fn structure_is_consistent(def: &ObjectDef, structure: &StructureDef) {
 /// `defs_are_consistent` for the attack of a unit type or of a structure type named `name` (`StructureDef::attack`,
 /// The Laser Turret's). `systems/combat.md > AttackType`: HeadDisjointed and DoublyDisjointed attacks require a
 /// ProjectileSpeed (`systems/combat.md > HeadDisjointed`, `systems/combat.md > DoublyDisjointed`); the Grenadier's
-/// grenade is the first. An area attack's circle has a radius.
+/// grenade is the first; a fixed fall may stand in for it. An area attack's circle has a radius.
 fn attack_is_consistent(name: &str, attack: &AttackAttrs) {
     let flies = matches!(
         attack.attack_type,
         AttackType::HeadDisjointed | AttackType::DoublyDisjointed
     );
-    let speed = attack.projectile_speed;
-    assert_eq!(
-        speed.is_some_and(|speed| speed.is_finite() && speed > 0.0),
-        flies,
-        "{name}: ProjectileSpeed {speed:?}"
+    let (speed, fall) = (attack.projectile_speed, attack.fall_ticks);
+    // A fixed fall stands in for the speed, on a DoublyDisjointed attack only (`AttackAttrs::fall_ticks`).
+    let falls = fall.is_some_and(|fall| fall > 0);
+    assert!(falls || fall.is_none(), "{name}: a fall of {fall:?}");
+    assert!(
+        !falls || attack.attack_type == AttackType::DoublyDisjointed,
+        "{name}: a fall on a {:?}",
+        attack.attack_type
     );
+    assert_eq!(
+        speed.is_some_and(|speed| speed.is_finite() && speed > 0.0) != falls,
+        flies,
+        "{name}: ProjectileSpeed {speed:?}, fall {fall:?}"
+    );
+    assert!(!(falls && speed.is_some()), "{name}: both a ProjectileSpeed and a fall");
     if let TargetType::AoE { radius, .. } = attack.target_type {
         assert!(radius.is_finite() && radius > 0.0, "{name}: AoE radius {radius}");
     }

@@ -122,10 +122,10 @@ fn the_syndicate_kinds_are_every_designed_one() {
     assert_eq!(named(Category::Unit), units, "the units of the Files list");
 }
 
-/// The kinds still out of play, in the registry's order: the Subterranean Transport's burrowed type and the Specter.
-const SK_KINDS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
+/// The kinds still out of play, in the registry's order: the Subterranean Transport's burrowed type.
+const SK_KINDS: [ObjectKind; 1] = [ObjectKind::SubterraneanTransportBurrowed];
 
-/// No player makes one of the kinds still out of play ([`SK_KINDS`]). No def names one of the two where a kind is made:
+/// No player makes one of the kinds still out of play ([`SK_KINDS`]). No def names one where a kind is made:
 /// no producer's recipe (`ProductionDef::recipes`), no constructor's Construct or Warp In list, no worker's builds, no
 /// Deploy, no Conversion's or Riot Shield's form; nor does a faction's starting layout (`StartingConditions`). Their
 /// numbers wait beside their defs: the producers' `*_RECIPE`s (`syndicate::structures`).

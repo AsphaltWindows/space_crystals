@@ -1,16 +1,16 @@
 //! The panel entries that aren't in the game yet ([`Planned`]): each holds its slot, unavailable, and says why when it
 //! is pressed. They are the Colonists' buildings and units whose numbers are TBD, and the buildings and units of the
-//! other factions that aren't built yet: menu entries, units to train, the Transport's Burrow and Surface. The Deployment Center's build menus hold the slots of the buildings it
-//! doesn't construct yet (`factions/gdo/structures/deployment_center.md > Two build menus`). An entry is replaced by
-//! the real command when its feature goes in.
+//! other factions that aren't built yet: menu entries, units to train, the Transport's Burrow and Surface. The
+//! Deployment Center's build menus hold the slots of the buildings it doesn't construct yet
+//! (`factions/gdo/structures/deployment_center.md > Two build menus`). An entry is replaced by the real command when
+//! its feature goes in.
 
 /// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus
 /// or a unit of a portal's panel: a building's cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
 /// Constructs List`), and so is the rest of it; a unit's stats, cost and time are TBD
 /// (`factions/colonists/units/scout.md`, `factions/colonists/units/lancer.md`; the psionic unit has no section yet).
-/// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions; and the Vehicle Assembly's
-/// and the Aerospace Assembly's units that they don't train yet. The Cults' were the Construct menus' buildings the
-/// Recruits didn't build yet.
+/// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions. The Cults' were the
+/// Construct menus' buildings the Recruits didn't build yet.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Planned {
     AlloyFurnace,
@@ -31,9 +31,6 @@ pub enum Planned {
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
-    /// The Aerospace Assembly's W (`factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`). Its type
-    /// is in the game, so its label is its type's ([`Planned::label`]).
-    Specter,
     /// The Field Engineer's Construct menu's buildings (`factions/gdo/units/field_engineer.md > Placeholder stats`), in
     /// its order (`super::gdo::field_engineer::CONSTRUCT_MENU`).
     Bunker,
@@ -49,7 +46,7 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 20] = [
+    pub const ALL: [Planned; 19] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -64,7 +61,6 @@ impl Planned {
         Planned::Scout,
         Planned::Lancer,
         Planned::PsionicUnit,
-        Planned::Specter,
         Planned::Bunker,
         Planned::FirstAidTent,
         Planned::Prospector,
@@ -89,7 +85,6 @@ impl Planned {
             Planned::Scout => "Scout",
             Planned::Lancer => "Lancer",
             Planned::PsionicUnit => "Psionic unit",
-            Planned::Specter => "Specter",
             Planned::Bunker => "Bunker",
             Planned::FirstAidTent => "First Aid Tent",
             Planned::Prospector => "Prospector",
@@ -101,8 +96,8 @@ impl Planned {
     /// Its button's label: a placeholder for its icon, the initials of its name, as a building warped in and a unit
     /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
     /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's `Upgr.`; an
-    /// entry's type takes its label with it into the game (`crate::kinds`). The Transport's R is `Burrow` (6 letters, as
-    /// `Shroud`) and a shortening of Surface, `Surf.`, as Undeploy's is `Undep.`.
+    /// entry's type takes its label with it into the game (`crate::kinds`). The Transport's R is `Burrow` (6 letters,
+    /// as `Shroud`) and a shortening of Surface, `Surf.`, as Undeploy's is `Undep.`.
     pub fn label(self) -> &'static str {
         match self {
             Planned::AlloyFurnace => "AF",
@@ -119,7 +114,6 @@ impl Planned {
             Planned::Scout => "ST",
             Planned::Lancer => "LA",
             Planned::PsionicUnit => "PU",
-            Planned::Specter => "SPR",
             Planned::Bunker => "BKR",
             Planned::FirstAidTent => "FAT",
             Planned::Prospector => "PR",
@@ -133,7 +127,7 @@ impl Planned {
     pub fn is_unit(self) -> bool {
         matches!(
             self,
-            Planned::Scout | Planned::Lancer | Planned::PsionicUnit | Planned::Specter | Planned::Prospector
+            Planned::Scout | Planned::Lancer | Planned::PsionicUnit | Planned::Prospector
         )
     }
 

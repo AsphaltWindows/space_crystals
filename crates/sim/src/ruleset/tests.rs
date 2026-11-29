@@ -772,3 +772,37 @@ fn one_way_is_data_and_structure() {
     rules.defs.get_mut(ObjectKind::Prism).unit.as_mut().unwrap().one_way = false;
     assert_eq!(builtin.structural_diff(&rules), change("Prism", "one_way"));
 }
+
+/// A projectile's fixed fall (`AttackAttrs::fall_ticks`): having one is structure, its frames apply live; and so do
+/// the Specter's rearming and its time at the air doors.
+#[test]
+fn a_fixed_fall_is_structure_and_its_frames_live() {
+    let builtin = Ruleset::builtin();
+    let changed = |change: &dyn Fn(&mut Ruleset)| {
+        let mut rules = Ruleset::builtin();
+        change(&mut rules);
+        builtin.structural_diff(&rules)
+    };
+    let change = |entry, field| Some(RuleField { entry, field });
+    fn specter(rules: &mut Ruleset) -> &mut UnitDef {
+        rules.defs.get_mut(ObjectKind::Specter).unit.as_mut().unwrap()
+    }
+    let bomb = |r: &mut Ruleset| specter(r).attack.as_mut().unwrap().fall_ticks = Some(40);
+    assert_eq!(changed(&bomb), None);
+    assert_eq!(
+        changed(&|r| {
+            let unit = specter(r);
+            unit.air_door_ticks = 30;
+            unit.ammo.as_mut().unwrap().rearm_ticks_per_ammo = 200;
+        }),
+        None
+    );
+    assert_eq!(
+        changed(&|r| specter(r).attack.as_mut().unwrap().fall_ticks = None),
+        change("Specter", "fall_ticks")
+    );
+    assert_eq!(
+        changed(&|r| unit(r).attack.as_mut().unwrap().fall_ticks = Some(24)),
+        change("Peacekeeper", "fall_ticks")
+    );
+}

@@ -22,7 +22,7 @@ const P1: PlayerId = PlayerId(1);
 /// The two unit types still out of play, each unit's second type after its first
 /// (`factions/syndicate/units/README.md`): the nine but the Laser Battery and its deployed type, the Assault Bike, the
 /// Phantom, the Shadebringer, the Subterranean Transport above ground and the Prism.
-const UNITS: [ObjectKind; 2] = [ObjectKind::SubterraneanTransportBurrowed, ObjectKind::Specter];
+const UNITS: [ObjectKind; 1] = [ObjectKind::SubterraneanTransportBurrowed];
 
 /// Player 1's Tunnel in [`full_base`], on tiles (4, 8) to (7, 11), at Tier 3: its area is (0, 4) to (11, 15).
 const T1: ObjectId = ObjectId(1);
@@ -103,10 +103,9 @@ fn full_base() -> TestSim {
 /// four. Sent to the Hideout with the Vehicle Assembly and the Aerospace Assembly, with every recipe's prerequisite and
 /// 10 000 Space Crystals, a Train of each is refused as no producer's recipe ([`Reject::CannotProduce`]), where the
 /// Hideout takes the Guard's, the Vehicle Assembly the Assault Bike's, the Shadebringer's and the Subterranean
-/// Transport's, and the Aerospace Assembly the Phantom's and the Prism's, behind the Orbital Command; sent to the
-/// Vehicle Assembly alone, as not its recipe, the Laser Battery's waiting for its slice and the burrowed Transport's, a
-/// type no one trains; sent to the Aerospace Assembly alone, as not its recipe either, the Specter's, which is not yet
-/// in the game.
+/// Transport's, and the Aerospace Assembly the Phantom's, the Specter's, behind the Vault and the Chemical Plant, and
+/// the Prism's, behind the Orbital Command; the burrowed Transport's, a type no one trains, is refused everywhere as no
+/// producer's recipe.
 #[test]
 fn no_building_trains_one_of_the_new_units() {
     let t = full_base();
@@ -145,6 +144,11 @@ fn no_building_trains_one_of_the_new_units() {
         Ok(()),
         "the Aerospace Assembly's Prism"
     );
+    assert_eq!(
+        gate(&t, train(every.clone(), ObjectKind::Specter)),
+        Ok(()),
+        "the Aerospace Assembly's Specter"
+    );
     for kind in UNITS {
         assert_eq!(
             gate(&t, train(every.clone(), kind)),
@@ -166,7 +170,7 @@ fn no_building_trains_one_of_the_new_units() {
 
 /// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects one of the four, none being in the
 /// network. At the Tier 3 Tunnel, which lets vehicles through and aircraft by its air doors, each Eject
-/// is refused as none inside ([`Reject::NotInNetwork`]: its tile's count is 0), the Specter's too.
+/// is refused as none inside ([`Reject::NotInNetwork`]: its tile's count is 0).
 #[test]
 fn no_tunnel_ejects_one_of_the_new_units() {
     let t = full_base();
@@ -217,7 +221,7 @@ fn only_the_debug_spawn_makes_one() {
         .filter(|o| o.mover.is_some() && o.kind != ObjectKind::LaserBatteryDeployed)
         .map(|o| (o.id, o.pos + Vec2::new(0.0, gu(4.0))))
         .collect();
-    assert_eq!(mobile.len(), 2);
+    assert_eq!(mobile.len(), UNITS.len());
     for &(id, goal) in &mobile {
         t.order_at(2, P1, &[id], OrderKind::Move(Target::Point(goal)), false);
     }

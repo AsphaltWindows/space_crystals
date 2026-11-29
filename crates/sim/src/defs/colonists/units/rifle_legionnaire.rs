@@ -48,6 +48,7 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
             cooldown_ticks: 7,
             reload_ticks: 4,
             surge: None,
+            fall_ticks: None,
         }),
         beacon_capacity_cost: Some(2),
         conversion: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
@@ -79,6 +80,7 @@ mod tests {
                 cooldown_ticks: 7,
                 reload_ticks: 4,
                 surge: None,
+                fall_ticks: None,
             }
         );
     }

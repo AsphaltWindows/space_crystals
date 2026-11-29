@@ -51,6 +51,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             cooldown_ticks: 4,
             reload_ticks: 0,
             surge: None,
+            fall_ticks: None,
         }),
         unit_control_cost: Some(2),
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette.
