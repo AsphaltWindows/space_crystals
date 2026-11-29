@@ -170,13 +170,20 @@ s.click(2, 992, 416); s.key(4, "W"); s.move(1000, 1100, 100)
 s.write()
 
 # g11: the Supply Tower, a Chopper's supply run, a transport of infantry
+R_SCHEDULE, R_ENTER, R_UNLOAD = 480, 480, 700
 s = Scene("g11_supply")
 st = s.build("SupplyTower", 10, 4)
-s.build("SupplyDeliveryStation", 19, 9)
-s.do(2, 1, {"Production": {"objects": [st], "command": {"Train": "SupplyChopper"}}})
-s.click(3, 672, 288)
-pk = [PK(s, 900 + 30 * i, 600) for i in range(3)]
-s.do(600, 1, {"Schedule": {"towers": [st], "station": st + 1}})
-s.order(800, pk, {"Enter": s.n})
-
+sds = s.build("SupplyDeliveryStation", 19, 4, None)  # neutral, and in sight of the rally point: a Schedule needs a known station
+pk = [PK(s, 900 + 30 * i, 760) for i in range(3)]
+# a spawned Tower comes alone: both Choppers it trains fly to its rally point, and the first is sent to attach to it
+for t in (2, 3):
+    s.do(t, 1, {"Production": {"objects": [st], "command": {"Train": "SupplyChopper"}}})
+s.do(4, 1, {"Production": {"objects": [st], "command": {"SetRally": {"Point": [1250, 560]}}}})
+first, second = s.n, s.n + 1
+s.click(3, 736, 352)
+s.order(200, [first], {"AttachToTower": st})
+s.do(R_SCHEDULE, 1, {"Schedule": {"towers": [st], "station": sds}})
+s.move(210, 300, 900)  # the cursor off the subjects
+s.order(R_ENTER, pk, {"Enter": second})
+s.order(R_UNLOAD, [second], {"UnloadAllAt": [480, 740]})
 s.write()

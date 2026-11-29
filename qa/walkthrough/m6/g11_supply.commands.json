@@ -40,11 +40,65 @@
    "Debug": {
     "Spawn": {
      "kind": "SupplyDeliveryStation",
-     "owner": 1,
+     "owner": null,
      "at": {
       "Tile": [
        19,
-       9
+       4
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       900,
+       760
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       930,
+       760
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Peacekeeper",
+     "owner": 1,
+     "at": {
+      "Point": [
+       960,
+       760
       ]
      }
     }
@@ -66,17 +120,32 @@
   }
  },
  {
-  "tick": 1,
+  "tick": 3,
   "player": 1,
   "command": {
-   "Debug": {
-    "Spawn": {
-     "kind": "Peacekeeper",
-     "owner": 1,
-     "at": {
+   "Production": {
+    "objects": [
+     26
+    ],
+    "command": {
+     "Train": "SupplyChopper"
+    }
+   }
+  }
+ },
+ {
+  "tick": 4,
+  "player": 1,
+  "command": {
+   "Production": {
+    "objects": [
+     26
+    ],
+    "command": {
+     "SetRally": {
       "Point": [
-       900,
-       600
+       1250,
+       560
       ]
      }
     }
@@ -84,43 +153,22 @@
   }
  },
  {
-  "tick": 1,
+  "tick": 200,
   "player": 1,
   "command": {
-   "Debug": {
-    "Spawn": {
-     "kind": "Peacekeeper",
-     "owner": 1,
-     "at": {
-      "Point": [
-       930,
-       600
-      ]
-     }
-    }
+   "Order": {
+    "units": [
+     31
+    ],
+    "kind": {
+     "AttachToTower": 26
+    },
+    "queue": false
    }
   }
  },
  {
-  "tick": 1,
-  "player": 1,
-  "command": {
-   "Debug": {
-    "Spawn": {
-     "kind": "Peacekeeper",
-     "owner": 1,
-     "at": {
-      "Point": [
-       960,
-       600
-      ]
-     }
-    }
-   }
-  }
- },
- {
-  "tick": 600,
+  "tick": 480,
   "player": 1,
   "command": {
    "Schedule": {
@@ -132,7 +180,7 @@
   }
  },
  {
-  "tick": 800,
+  "tick": 480,
   "player": 1,
   "command": {
    "Order": {
@@ -142,7 +190,25 @@
      30
     ],
     "kind": {
-     "Enter": 31
+     "Enter": 32
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 700,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     32
+    ],
+    "kind": {
+     "UnloadAllAt": [
+      480,
+      740
+     ]
     },
     "queue": false
    }

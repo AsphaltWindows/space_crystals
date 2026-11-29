@@ -25,7 +25,10 @@
 # g8_tent:     01-hurt both Peacekeepers wounded; 02-healed the one inside the radius healed, the one outside not
 # g9_airfield: 01-landing Hornets landing; 02-landed; 03-rearmed
 # g10_dragonfly: 01-panel the Airfield's W Train Dragonfly; 02-out the Dragonfly
-# g11_supply:  01-tower the Supply Tower's panel; 02-chopper the Chopper attached; 03-run the supply run; 04-transport
+# g11_supply:  01-tower the Supply Tower's panel, two Choppers queued; 02-rally the first Chopper down on the Tower (attached),
+#   the second hovering at the Tower's rally point; 03-boarding the three Peacekeepers walking into it, landed; 04-carried
+#   it flying west with them aboard (the Unload All); 05-out the three out round it; 06-run the attached Chopper over the
+#   station on its Schedule; 07-home it back down on the Tower, Supplies +4 in the top bar
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-target/walkthrough-m6}"
@@ -67,7 +70,7 @@ run g7_engineer --factions gdo,gdo -- 6:01-menu 11:02-ghost 125:03-site 205:04-i
 run g8_tent --factions gdo,gdo -- 72:01-hurt 600:02-healed
 run g9_airfield --factions gdo,gdo -- 40:01-landing 200:02-landed 500:03-rearmed
 run g10_dragonfly --factions gdo,gdo -- 6:01-panel 1100:02-out
-run g11_supply --factions gdo,gdo -- 5:01-tower 400:02-chopper 700:03-run 900:04-transport
+run g11_supply --factions gdo,gdo -- 5:01-tower 470:02-rally 555:03-boarding 740:04-carried 860:05-out 960:06-run 1150:07-home
 
 # ---- MQb2: the Syndicate (player 1 Syndicate against GDO), written by gen_syndicate.py ----
 # s1_vehicle:    01-panel the Vehicle Assembly's panel, W/E/R greyed with their requirements; 02-bike Q queued; 03-out an Assault Bike out
