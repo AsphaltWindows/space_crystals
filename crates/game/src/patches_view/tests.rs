@@ -14,7 +14,7 @@ const P2: PlayerId = PlayerId(2);
 const LOOK: crate::tuning::look::LookTuning = crate::tuning::look::BUILTIN;
 
 /// Player 1's Shadebringer (1) laying its trail east from (300, 300) on a flat 64 × 20 map from tick 2 on, its
-/// Sludge on and a move to (900, 300); player 2's Guard (2) at the map's far east end, (3900, 300), which sees none of
+/// Sludge on and a move to (950, 300); player 2's Guard (2) at the map's far east end, (3900, 300), which sees none of
 /// it. Tick 40 has run.
 fn laying() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(64); 20].join("\n"))
@@ -25,7 +25,7 @@ fn laying() -> TestSim {
             Some(P1),
             SpawnAt::Point(Vec2::new(300.0, 300.0)),
         )
-        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(3900.0, 300.0)))
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(3950.0, 300.0)))
         .start();
     let units = vec![sc_sim::ObjectId(1)];
     let on = Command::Ability {
@@ -33,7 +33,7 @@ fn laying() -> TestSim {
         ability: Ability::Sludge { on: true },
     };
     t.at(2, P1, on);
-    let to = OrderKind::Move(Target::Point(sc_sim::Vec2::new(900.0, 300.0)));
+    let to = OrderKind::Move(Target::Point(sc_sim::Vec2::new(950.0, 300.0)));
     t.order_at(2, P1, &units, to, false);
     t.run_until(40);
     t
@@ -152,4 +152,101 @@ fn a_patch_whose_centre_is_out_of_sight_shows_its_part_on_a_visible_tile() {
         sludge_discs(t.sim(), |_| false, 1.0, 0).is_empty(),
         "nothing over no Visible tile"
     );
+}
+
+/// Player 2's Shadebringer (1) lays a wall of smoke north across x = 1000 from tick 2 (Cover on, a move from (1000, 200)
+/// to (1000, 1100)), off at tick `off`; player 1's Guard (2) west of the wall at (950, 300) and player 2's Guard (3)
+/// east of it at (1150, 300), each within the other's sight but for the wall. Run to tick `until`.
+fn walled(off: u32, until: u32) -> TestSim {
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(64); 20].join("\n"))
+        .faction(P1, Faction::Syndicate)
+        .faction(P2, Faction::Syndicate)
+        .spawn(
+            ObjectKind::Shadebringer,
+            Some(P2),
+            SpawnAt::Point(Vec2::new(1000.0, 200.0)),
+        )
+        .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(Vec2::new(950.0, 300.0)))
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(1150.0, 300.0)))
+        .start();
+    let units = vec![sc_sim::ObjectId(1)];
+    let cover = |on| Command::Ability {
+        units: units.clone(),
+        ability: Ability::Cover { on },
+    };
+    t.at(2, P2, cover(true));
+    t.order_at(
+        2,
+        P2,
+        &units,
+        OrderKind::Move(Target::Point(sc_sim::Vec2::new(1000.0, 1100.0))),
+        false,
+    );
+    t.at(off, P2, cover(false));
+    t.run_until(until);
+    t
+}
+
+/// The smoke is a disc for each of its patches, as wide as it, over the Visible tiles only: none where the fog hides
+/// them, the sludge's none (no sludge laid), and none once it has cleared.
+#[test]
+fn smoke_draws_over_visible_tiles_only_and_clears() {
+    let t = walled(40, 60);
+    let sim = t.sim();
+    let patches: Vec<_> = sim.patches().iter().copied().collect();
+    assert!(patches.len() > 5, "a wall: {patches:?}");
+    assert!(patches.iter().all(|p| p.kind == PatchKind::Smoke));
+    let all = smoke_discs(sim, |_| true);
+    assert_eq!(all.len(), patches.len());
+    assert!(
+        all.iter()
+            .zip(&patches)
+            .all(|(d, p)| d.radius == p.radius && d.tiles.is_none())
+    );
+    assert_eq!(smoke_discs(sim, |_| false), [], "over fogged tiles");
+    assert_eq!(sludge_discs(sim, |_| true, 1.0, 0), [], "no sludge");
+    let sight = Sight::new(sim, P1, true);
+    let own = smoke_discs(sim, |tile| sight.shows_field(tile));
+    assert!(!own.is_empty(), "the owner sees the wall");
+
+    let last = patches.iter().map(|p| p.until).max().unwrap();
+    let mut t = t;
+    t.run_until(last + 1);
+    assert_eq!(t.sim().patches().count(PatchKind::Smoke), 0);
+    assert_eq!(smoke_discs(t.sim(), |_| true), [], "cleared");
+}
+
+/// With a wall of smoke between a player's unit and an enemy, the tiles behind the wall are not Visible to that
+/// player and the enemy there is not seen (so not drawn); before the wall it is seen.
+#[test]
+fn a_wall_of_smoke_fogs_the_tiles_behind_it() {
+    let before = walled(40, 3);
+    let enemy = |t: &TestSim| t.sim().object(sc_sim::ObjectId(3)).expect("the enemy").clone();
+    let behind = TilePos::containing(Vec2::new(1150.0, 300.0));
+    let sight = Sight::new(before.sim(), P1, true);
+    assert_eq!(sight.tile(behind), VisibilityState::Visible, "in sight before the wall");
+    assert!(sight.sees(&enemy(&before)));
+
+    let t = walled(40, 60);
+    let sight = Sight::new(t.sim(), P1, true);
+    assert_ne!(sight.tile(behind), VisibilityState::Visible, "behind the wall");
+    // An object is seen by any one of its tiles (`Sight::object`), so the Guard's footprint may still catch a lit
+    // tile at the shadow's edge: its centre's tile is the one asserted.
+    assert_ne!(
+        sight.at(enemy(&t).pos),
+        VisibilityState::Visible,
+        "the enemy's centre is fogged"
+    );
+    let own = t.sim().object(sc_sim::ObjectId(2)).expect("own Guard").clone();
+    assert!(sight.sees(&own), "own units still draw");
+}
+
+/// The Shadebringer inside its own smoke: its owner still sees it and the smoke.
+#[test]
+fn the_owner_still_sees_its_own_units_in_the_smoke() {
+    let t = walled(40, 60);
+    let sight = Sight::new(t.sim(), P2, true);
+    let shade = t.sim().object(sc_sim::ObjectId(1)).expect("Shadebringer").clone();
+    assert!(sight.sees(&shade));
+    assert!(!smoke_discs(t.sim(), |tile| sight.shows_field(tile)).is_empty());
 }

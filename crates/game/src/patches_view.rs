@@ -14,8 +14,10 @@
 //!   object: nothing remembers it on an Explored tile.
 //! - **Its end**: over the last `LookTuning::sludge_fade_ticks` of its life a patch shrinks, to [`SHRUNK`] of its
 //!   radius as it goes, by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike.
-//! - Smoke's patches are another look (they block sight), which this layer leaves out: it draws
-//!   sludge's alone ([`sludge_discs`]).
+//! - **Smoke's patches** are drawn in a second mesh ([`SmokeMesh`]): a grey, mostly opaque disc of the patch's
+//!   radius, over the ground units (under the effects), so that it hides what is inside it. Shown by the same rule as
+//!   the sludge, per tile ([`smoke_discs`]), whole to its end. The sim's rule that smoke blocks sight is the fog's, not
+//!   this layer's. Placeholder (not in the design: the smoke's look).
 //!
 //! One vertex-coloured mesh, rebuilt every frame while a patch shows and hidden while none does: no entity per patch
 //! (`docs/architecture/client-architecture-visuals.md > Client architecture > Visuals`). Placeholders (the design being
@@ -43,6 +45,8 @@ use crate::{ClientMode, ClientSystems};
 /// The sludge's body and its rim (placeholders): an olive brown, and a darker one round the band.
 const SLUDGE: Color = Color::srgb(0.36, 0.32, 0.12);
 const SLUDGE_RIM: Color = Color::srgb(0.20, 0.17, 0.06);
+/// The smoke's colour: a grey, mostly opaque. Placeholder (not in the design: the smoke's look).
+const SMOKE: Color = Color::srgba(0.62, 0.62, 0.64, 0.92);
 /// How wide the rim is, su: the body's discs are this much smaller than the patches.
 const RIM: f32 = 3.0;
 /// The share of its radius a patch shrinks to by its end (module docs).
@@ -55,14 +59,21 @@ pub struct PatchesViewPlugin;
 impl Plugin for PatchesViewPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ClientTuning>();
-        app.add_systems(Startup, spawn_patches_mesh)
-            .add_systems(Update, update_patches_mesh.in_set(ClientSystems::Present));
+        app.add_systems(Startup, (spawn_patches_mesh, spawn_smoke_mesh))
+            .add_systems(
+                Update,
+                (update_patches_mesh, update_smoke_mesh).in_set(ClientSystems::Present),
+            );
     }
 }
 
 /// The trail's mesh entity.
 #[derive(Component)]
 pub struct PatchesMesh;
+
+/// The smoke's mesh entity.
+#[derive(Component)]
+pub struct SmokeMesh;
 
 /// One patch's disc as drawn: centred on `center` (Bevy world space), `radius` su, over `tiles`.
 #[derive(Clone, Debug, PartialEq)]
@@ -163,13 +174,22 @@ pub fn shown_share(tick: Tick, alpha: f32, until: Tick, fade: Tick) -> f32 {
 /// player's [`Sight::shows_field`]), over those of its tiles, at its centre's height, shrunk over its last `fade`
 /// ticks, `alpha` of the way through the tick; in the patches' order.
 pub fn sludge_discs(sim: &Sim, shows: impl Fn(TilePos) -> bool, alpha: f32, fade: Tick) -> Vec<Disc> {
+    kind_discs(sim, PatchKind::Sludge, shows, alpha, fade)
+}
+
+/// The smoke's discs to draw (module docs): as [`sludge_discs`], for the smoke patches, none of them shrinking.
+pub fn smoke_discs(sim: &Sim, shows: impl Fn(TilePos) -> bool) -> Vec<Disc> {
+    kind_discs(sim, PatchKind::Smoke, shows, 0.0, 0)
+}
+
+fn kind_discs(sim: &Sim, kind: PatchKind, shows: impl Fn(TilePos) -> bool, alpha: f32, fade: Tick) -> Vec<Disc> {
     let patches = sim.patches();
-    if patches.count(PatchKind::Sludge) == 0 {
+    if patches.count(kind) == 0 {
         return Vec::new();
     }
     let size = (sim.map().width(), sim.map().height());
     (patches.iter())
-        .filter(|patch| patch.kind == PatchKind::Sludge)
+        .filter(|patch| patch.kind == kind)
         .filter_map(|patch| {
             let radius = patch.radius * shown_share(sim.tick(), alpha, patch.until, fade);
             let (mut shown, mut every) = (Vec::new(), true);
@@ -219,6 +239,55 @@ fn spawn_patches_mesh(
         Transform::from_xyz(0.0, 0.0, DrawLayer::GroundDecals.base_z()),
         Visibility::Hidden,
     ));
+}
+
+fn spawn_smoke_mesh(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    let mut placeholder = ColorMesh::triangles();
+    placeholder.rect(Vec2::ZERO, Vec2::ZERO, 0.0, Color::NONE);
+    commands.spawn((
+        Name::new("Smoke"),
+        SmokeMesh,
+        Mesh2d(meshes.add(placeholder.into_mesh())),
+        MeshMaterial2d(materials.add(ColorMaterial::default())),
+        // Over the ground units' band, under the effects' mesh (transform z 0).
+        Transform::from_xyz(0.0, 0.0, DrawLayer::GroundUnits.base_z() + 99.0),
+        Visibility::Hidden,
+    ));
+}
+
+/// Rebuilds the smoke's mesh in a game (module docs); hidden while no smoke the local player sees is on the ground.
+fn update_smoke_mesh(
+    sight: LocalSight,
+    mode: Res<ClientMode>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut entity: Query<(&Mesh2d, &mut Visibility), With<SmokeMesh>>,
+) {
+    let Ok((mesh2d, mut visibility)) = entity.single_mut() else {
+        return;
+    };
+    let discs = match mode.is_game() {
+        true => {
+            let seen = sight.get();
+            smoke_discs(sight.sim(), |tile| seen.shows_field(tile))
+        }
+        false => Vec::new(),
+    };
+    if discs.is_empty() {
+        visibility.set_if_neq(Visibility::Hidden);
+        return;
+    }
+    let mut mesh = ColorMesh::triangles();
+    for disc in &discs {
+        disc_shape(&mut mesh, disc, 0.0, 0.0, SMOKE);
+    }
+    if let Err(error) = meshes.insert(&mesh2d.0, mesh.into_mesh()) {
+        error!("smoke rebuild failed: {error}");
+    }
+    visibility.set_if_neq(Visibility::Inherited);
 }
 
 /// Rebuilds the trail's mesh in a game (module docs); hidden while no patch the local player sees is on the ground.
