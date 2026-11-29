@@ -299,7 +299,7 @@ pub struct SiteWalk {
     /// The worker's walk to its site is over: the step right after phase 5a starts its deployment
     /// or its site, or fails the order (`Sim::step_deployments`).
     pub arrived: bool,
-    /// A worker that shares builds (`WorkerDef::shares_builds`, the Recruit): its own spot beside the footprint,
+    /// A worker that shares builds (`UnitDef::shares_builds`, the Recruit): its own spot beside the footprint,
     /// where its walk goes, once the spots' step gave it one (`crate::spot_work`). `None` for a
     /// worker that walks to the footprint's centre (a Drone, an Agent). Optional in files.
     #[serde(default, skip_serializing_if = "Option::is_none")]

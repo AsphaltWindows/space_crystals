@@ -75,7 +75,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     1.5 to 2.2): `movement_perf` 0.481 ms and `recruits_perf` 0.078 ms a whole tick on both sides; a first version
     that copied the numbers out (`Object::movement`, `combat::weapon` in the loops) ran `movement_perf` 2% slower.
   - **HP restored** goes up to `max_hp_with`: the repair's (`repair::damage`, whose MaxHP also sets its rate and its
-    price's steps) and the regeneration's (`crate::regeneration`). No repairer repairs infantry yet.
+    price's steps) and the regeneration's (`crate::hp_restoration::regeneration`). No repairer repairs infantry yet.
   - **HP when MaxHP changes**: `augmentation::follow_max`, applied by
     `augmentation::set` (the Altar's orders, and `DebugCommand::SetAugmentation`), by a completed level
     to every unit of its owner's with the line's Augmentation, on the map or held (`Sim::complete_research`).

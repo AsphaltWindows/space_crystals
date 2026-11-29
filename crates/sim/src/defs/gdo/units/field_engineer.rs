@@ -1,6 +1,6 @@
 //! The Field Engineer — `factions/gdo/units/field_engineer.md`: GDO infantry, trained at the Barracks once its owner
 //! has a Career Campus (`factions/gdo/structures/barracks.md > Produces`), that repairs its owner's buildings and
-//! vehicles for Space Crystals through the repairers' one mechanism (`crate::repair`), and carries no weapon. Its
+//! vehicles for Space Crystals through the repairers' one mechanism (`crate::hp_restoration::repair`), and carries no weapon. Its
 //! Bunker and First Aid Tent are registered, their recipes held in `crate::defs::PLANNED_RECIPES`, so it builds
 //! nothing yet.
 

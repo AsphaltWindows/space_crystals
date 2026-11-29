@@ -17,7 +17,7 @@
 //!   (`crate::construction::site`), or a Recruit's walk to its own spot beside a group's site;
 //! - [`assist`]: a Recruit building a site from outside, from its own spot beside it (`crate::spot_work`);
 //! - [`repair`]: a repairer at a damaged own building, from its own spot beside it, or with a damaged own vehicle,
-//!   which it follows (`crate::repair`);
+//!   which it follows (`crate::hp_restoration::repair`);
 //! - [`enter`]: a unit's walk into the entry path of the structure being entered, a Tunnel or a building that holds
 //!   units (`crate::network`, `crate::holding`), or up to the carrier it boards (`crate::carry`);
 //! - [`attack_ground`]: AttackingLocation, an Attack Ground's walk into range and its shots, until another order

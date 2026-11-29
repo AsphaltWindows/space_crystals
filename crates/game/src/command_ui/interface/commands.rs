@@ -173,7 +173,7 @@ pub enum PanelCommand {
     /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, and the Agent's D
     /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): awaits its target, where a left-click on a
     /// damaged own object that a recipient repairs gives them a Repair order (`sc_sim::OrderKind::Repair`,
-    /// `sc_sim::repair`), every selected Recruit as for an Assist. On a building that the selection may enter, the
+    /// `sc_sim::hp_restoration::repair`), every selected Recruit as for an Assist. On a building that the selection may enter, the
     /// panel's Repair is the way to repair it, the right-click entering it (`factions/cults/units/recruit.md >
     /// Right-Click Resolution`).
     Repair,

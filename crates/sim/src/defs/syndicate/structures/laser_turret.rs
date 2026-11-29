@@ -167,7 +167,7 @@ mod tests {
         let per_second = attack.damage * crate::units::TICKS_PER_SECOND as f32 / 24.0;
         assert_eq!(per_second, 16.0, "16 damage per second");
         assert_eq!(structure.site, None, "only Tunnels build it");
-        let agent = ObjectKind::Agent.def().unit.as_ref().unwrap().worker.unwrap();
+        let agent = ObjectKind::Agent.def().unit.as_ref().unwrap();
         assert!(
             !agent.builds.contains(&ObjectKind::LaserTurret),
             "Agents no longer build it"

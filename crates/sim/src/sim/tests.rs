@@ -317,4 +317,5 @@ fn loading_rejects_broken_object_tables() {
 }
 
 mod deploy_at;
+mod healing;
 mod held;

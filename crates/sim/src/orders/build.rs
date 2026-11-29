@@ -77,7 +77,7 @@ pub fn footprint(kind: ObjectKind, origin: TilePos, orientation: BuildingOrienta
 }
 
 /// A worker-build order to `site` starts (`orders::start`): `unit` heads for the footprint's centre. A worker that
-/// shares builds (`WorkerDef::shares_builds`, the Recruit) stands instead, until the spots' step right after this phase
+/// shares builds (`UnitDef::shares_builds`, the Recruit) stands instead, until the spots' step right after this phase
 /// gives it its own spot and sends it there (`crate::spot_work`).
 pub(super) fn begin(site: &Placement, unit: &mut Unit, tick: Tick) -> SiteWalk {
     if !shares_builds(unit.kind) {

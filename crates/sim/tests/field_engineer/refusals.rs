@@ -1,5 +1,5 @@
 //! The gate's refusals of a Field Engineer's Repair (`Reject::CantRepair`), the repairers' one rule
-//! (`sc_sim::repair::can_repair`), shared with Recruits (`factions/gdo/units/field_engineer.md > Placeholder stats`):
+//! (`sc_sim::hp_restoration::repair::can_repair`), shared with Recruits (`factions/gdo/units/field_engineer.md > Placeholder stats`):
 //! refused are a site under construction, a target at full HP, an enemy's target.
 
 use sc_sim::SpawnAt;
@@ -41,7 +41,7 @@ fn repairing(sim: &Sim, target: u32) -> Result<(), Reject> {
 
 /// The Field Engineer's Repair is refused on its own Barracks at full HP, on player 2's damaged Barracks, which it
 /// sees, on the site of player 1's Storage, which its Recruit builds, and on the other Field Engineer, damaged
-/// (infantry is no vehicle: `sc_sim::repair::is_vehicle`); on its own damaged Barracks the gate takes it, and the
+/// (infantry is no vehicle: `sc_sim::hp_restoration::repair::is_vehicle`); on its own damaged Barracks the gate takes it, and the
 /// Field Engineer is at work on it.
 #[test]
 fn the_gate_refuses_a_field_engineers_repair_of_what_cant_be_repaired() {

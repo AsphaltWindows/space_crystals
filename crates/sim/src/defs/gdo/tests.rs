@@ -183,7 +183,7 @@ fn made() -> Vec<(ObjectKind, ObjectKind)> {
             made.extend(structure.supply_tower.map(|tower| (maker, tower.chopper)));
         }
         if let Some(unit) = &def.unit {
-            let builds = unit.worker.map_or(&[][..], |worker| worker.builds);
+            let builds = unit.builds;
             made.extend(builds.iter().map(|&kind| (maker, kind)));
             made.extend(unit.deploy.map(|recipe| (maker, recipe.kind)));
             made.extend(unit.riot_shield.map(|shield| (maker, shield.raised)));

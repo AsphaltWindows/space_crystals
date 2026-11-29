@@ -1,4 +1,4 @@
-//! Repair's rules (`crate::repair`): the terms of the design's types, who repairs what, and the steps of a price.
+//! Repair's rules (`crate::hp_restoration::repair`): the terms of the design's types, who repairs what, and the steps of a price.
 
 use super::*;
 use crate::defs::test_defs::TestDef;

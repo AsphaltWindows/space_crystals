@@ -3,7 +3,7 @@
 //! `factions/cults/economy.md > Cults Building Mechanics > Group construction rules`,
 //! `factions/cults/economy.md > Assist Construction Command`. Two rules, each written once over an
 //! order and its target, not for one order alone, so that every order worked so reuses them: a group's Build, an
-//! Assist, and a Repair (`crate::repair`: several repairers on one target scale linearly):
+//! Assist, and a Repair (`crate::hp_restoration::repair`: several repairers on one target scale linearly):
 //!
 //! - **The claim of a spot** ([`work_of`], [`Claim`]): each unit working at a footprint walks to its own spot beside
 //!   it, which its order's state holds (`orders::state::SiteWalk::spot`, `orders::state::SpotWork::spot`) and which no
@@ -34,13 +34,13 @@ use glam::Vec2;
 
 use crate::augmentation::Research;
 use crate::construction::site::shares_builds;
+use crate::hp_restoration::repair;
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::MoveStatus;
 use crate::object::{Object, Placement};
 use crate::orders::OrderKind;
 use crate::orders::build::build_site;
 use crate::orders::state::{Behaviour, RepairWork};
-use crate::repair;
 use crate::ruleset::rules;
 use crate::shape::Shape;
 
@@ -63,7 +63,7 @@ pub struct Work {
 }
 
 /// The work `o`'s current order does from a spot beside a footprint (module docs): a Build of a worker that shares
-/// builds (`WorkerDef::shares_builds`), before its site starts, an Assist, and a building's Repair
+/// builds (`UnitDef::shares_builds`), before its site starts, an Assist, and a building's Repair
 /// (`RepairWork::Spot`). `None` for every other order, a vehicle's Repair among them, and for an object without
 /// one.
 pub fn work_of(o: &Object) -> Option<Work> {

@@ -215,23 +215,22 @@ pub fn expansion_def(kind: ObjectKind) -> Option<&'static ExpansionDef> {
     kind.def().structure.as_ref()?.expansion.as_ref()
 }
 
-/// Whether a unit of `builder` builds a structure of `kind` on its site: its worker lists it (`WorkerDef::builds`),
+/// Whether a unit of `builder` builds a structure of `kind` on its site: its def lists it (`UnitDef::builds`),
 /// and it is a kind that a worker builds ([`site_def`]). The Agent builds the Tunnel.
 pub fn builds(builder: ObjectKind, kind: ObjectKind) -> bool {
-    let worker = builder.def().unit.as_ref().and_then(|unit| unit.worker);
-    worker.is_some_and(|worker| worker.builds.contains(&kind)) && site_def(kind).is_some()
+    let unit = builder.def().unit.as_ref();
+    unit.is_some_and(|unit| unit.builds.contains(&kind)) && site_def(kind).is_some()
 }
 
 /// Whether a unit of `builder` builds anything on a site.
 pub fn builds_any(builder: ObjectKind) -> bool {
-    let worker = builder.def().unit.as_ref().and_then(|unit| unit.worker);
-    worker.is_some_and(|worker| worker.builds.iter().any(|&kind| site_def(kind).is_some()))
+    let unit = builder.def().unit.as_ref();
+    unit.is_some_and(|unit| unit.builds.iter().any(|&kind| site_def(kind).is_some()))
 }
 
-/// Whether workers of `kind` share a build (`WorkerDef::shares_builds`): the Recruit.
+/// Whether units of `kind` share a build (`UnitDef::shares_builds`): the Recruit.
 pub fn shares_builds(kind: ObjectKind) -> bool {
-    let worker = kind.def().unit.as_ref().and_then(|unit| unit.worker);
-    worker.is_some_and(|worker| worker.shares_builds)
+    kind.def().unit.as_ref().is_some_and(|unit| unit.shares_builds)
 }
 
 /// Whether a unit of `builder` assists the construction of a site of `kind` (`OrderKind::Assist`;

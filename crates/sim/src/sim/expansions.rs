@@ -41,13 +41,13 @@ use crate::construction::site::{Construction, expansion_def};
 use crate::defs::ObjectKind;
 use crate::economy::Refund;
 use crate::events::SimEvent;
+use crate::hp_restoration::regeneration::{self, Rate};
 use crate::ids::{ObjectId, PlayerId};
 use crate::network;
 use crate::object::{Object, Placement};
 use crate::orders::build::footprint;
 use crate::popup::{self, PopUp};
 use crate::progress::Progress;
-use crate::regeneration;
 use crate::ruleset::rules;
 use crate::scenario::BuildingOrientation;
 use crate::tech;
@@ -250,7 +250,7 @@ impl Sim {
     /// The expansions' regeneration (module docs), in the economy phase beside the decay: each complete
     /// underground expansion (`StructureDef::underground`; a Laser Turret, which Agents repair, is none) with a parent
     /// Tunnel (`tunnel::area::parent`: its owner's Tunnel in operation whose area contains it) regains
-    /// `tuning::tunnel::Tunnel::expansion_regen_per_second` of its MaxHP a second, up to it (`crate::regeneration`), in
+    /// `tuning::tunnel::Tunnel::expansion_regen_per_second` of its MaxHP a second, up to it (`crate::hp_restoration::regeneration`), in
     /// id order. A neutral one, its Tunnel lost, decays instead (`sim/tunnels.rs`).
     pub(super) fn regenerate_expansions(&mut self) {
         let research = Research::new(&self.players);
@@ -271,7 +271,11 @@ impl Sim {
             .collect();
         for id in regenerating {
             if let Some(o) = self.objects.get_mut(&id) {
-                regeneration::regenerate(o, rules().tuning.tunnel.expansion_regen_per_second, research);
+                regeneration::regenerate(
+                    o,
+                    Rate::Share(rules().tuning.tunnel.expansion_regen_per_second),
+                    research,
+                );
             }
         }
     }

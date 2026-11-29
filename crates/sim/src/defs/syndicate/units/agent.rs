@@ -9,7 +9,7 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol and its gathering of Space Crystals and
-/// Supplies (`> Gathering`: its `worker`), and its Tunnels (`> Building`: its worker's `builds`).
+/// Supplies (`> Gathering`: its `worker`), and its Tunnels (`> Building`: its `builds`).
 pub(crate) const AGENT: ObjectDef = ObjectDef {
     kind: ObjectKind::Agent,
     name: "Agent",
@@ -80,12 +80,6 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             // `factions/colonists/units/drone.md > Gathering Drones pass through each other`; `> Gathering > Space
             // Crystals > Close patches and traffic`.
             pass_through: false,
-            // `> Building > Tunnel Construction Flow`: the Tunnel alone
-            // (`factions/syndicate/structures/laser_turret.md >
-            // Construction`: only Tunnels build turrets).
-            builds: &[ObjectKind::Tunnel],
-            // `> Tunnel Construction Flow`.
-            shares_builds: false,
         }),
         // `> Repair`.
         repairs: Some(RepairDef {
@@ -94,6 +88,12 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 (ObjectKind::LaserTurret, RepairPayment::Paid),
             ]),
         }),
+        // `> Building > Tunnel Construction Flow`: the Tunnel alone
+        // (`factions/syndicate/structures/laser_turret.md >
+        // Construction`: only Tunnels build turrets).
+        builds: &[ObjectKind::Tunnel],
+        // `> Tunnel Construction Flow`.
+        shares_builds: false,
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

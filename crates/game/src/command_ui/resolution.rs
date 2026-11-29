@@ -35,9 +35,9 @@
 
 use bevy::math::Vec2;
 use sc_sim::defs::{Domain, Transit};
+use sc_sim::hp_restoration::repair::repairs;
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, resolve};
 use sc_sim::production::takes_rally;
-use sc_sim::repair::repairs;
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, ObjectId, ObjectKind, OrderKind, PlayerId, Sim, Target, TargetView,
     vehicle_deploy,
@@ -505,7 +505,7 @@ pub fn repair_target(target: &MapTarget) -> Option<ObjectId> {
         .map(|aimed| aimed.id)
 }
 
-/// Whether one of `units` repairs the object under `target` (`sc_sim::repair::repairs`, by its kind): a
+/// Whether one of `units` repairs the object under `target` (`sc_sim::hp_restoration::repair::repairs`, by its kind): a
 /// damaged own object, complete ([`repair_target`]), of a kind one of their types repairs, which a Repair's click on it
 /// would give that unit.
 pub fn repaired_by(units: &[UnitCapabilities], target: &MapTarget) -> bool {

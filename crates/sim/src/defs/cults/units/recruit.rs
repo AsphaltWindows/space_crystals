@@ -71,24 +71,6 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             search_radius: 6.0,
             // `factions/colonists/units/drone.md > Gathering Drones pass through each other`: Drones only.
             pass_through: false,
-            // `> Building` and `> Constructs`, in the order of their menu. A group shares one build
-            // (`factions/cults/economy.md > Build Command`).
-            builds: &[
-                ObjectKind::RecruitmentHall,
-                ObjectKind::Storage,
-                ObjectKind::Armory,
-                ObjectKind::Altar,
-                ObjectKind::Temple,
-                ObjectKind::Cathedral,
-                ObjectKind::Shrine,
-                ObjectKind::Garrison,
-                ObjectKind::Gunworks,
-                ObjectKind::MachineShop,
-                ObjectKind::ScrapHangar,
-                ObjectKind::Airstrip,
-                ObjectKind::ChopShop,
-            ],
-            shares_builds: true,
         }),
         // `factions/cults/augmentation.md > Increments`: unarmed units, currently only the Recruit.
         augmentable: Some(Augmentable { unarmed: true }),
@@ -96,6 +78,24 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         repairs: Some(RepairDef {
             targets: RepairTargets::OwnBuildingsAndVehicles,
         }),
+        // `> Building` and `> Constructs`, in the order of their menu. A group shares one build
+        // (`factions/cults/economy.md > Build Command`).
+        builds: &[
+            ObjectKind::RecruitmentHall,
+            ObjectKind::Storage,
+            ObjectKind::Armory,
+            ObjectKind::Altar,
+            ObjectKind::Temple,
+            ObjectKind::Cathedral,
+            ObjectKind::Shrine,
+            ObjectKind::Garrison,
+            ObjectKind::Gunworks,
+            ObjectKind::MachineShop,
+            ObjectKind::ScrapHangar,
+            ObjectKind::Airstrip,
+            ObjectKind::ChopShop,
+        ],
+        shares_builds: true,
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(worker.search_radius, 6.0, "a placeholder: the other workers' radius");
         // `> Building`, `> Constructs`: every building, as one group's build.
         assert_eq!(
-            worker.builds,
+            def.unit.as_ref().unwrap().builds,
             [
                 ObjectKind::RecruitmentHall,
                 ObjectKind::Storage,
@@ -164,6 +164,9 @@ mod tests {
                 ObjectKind::ChopShop
             ]
         );
-        assert!(worker.shares_builds, "a group shares one build (plan decision T59)");
+        assert!(
+            def.unit.as_ref().unwrap().shares_builds,
+            "a group shares one build (plan decision T59)"
+        );
     }
 }

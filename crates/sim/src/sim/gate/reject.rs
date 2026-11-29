@@ -191,7 +191,7 @@ pub enum Reject {
     /// Control cost of them, one for a Release (`Refusal::NoRecruit`; `factions/cults/structures/README.md > Choosing
     /// Recruits, Release and Eject All`: a kind's button is greyed if there are none).
     NoRecruit(RecruitKind),
-    /// None of the units of a Repair can repair its target now (`Sim::can_repair`, `crate::repair`): it is
+    /// None of the units of a Repair can repair its target now (`Sim::can_repair`, `crate::hp_restoration::repair`): it is
     /// no damaged own object, complete, of a kind their types repair.
     CantRepair(ObjectId),
     /// A `DebugCommand::SetAugmentation` that gives Augmentations to a unit of a kind that can't have them

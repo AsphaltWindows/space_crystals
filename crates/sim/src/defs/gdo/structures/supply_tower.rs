@@ -2,7 +2,9 @@
 //! produces Supply Choppers (`> Produces`), comes with one, attached, and takes their Supplies (`crate::supply_run`).
 
 use crate::defs::gdo::units::supply_chopper;
-use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
+use crate::defs::structures::{
+    ExitRule, HealDef, HealRate, HealWho, ProductionDef, Recipe, StructureDef, SymmetryType,
+};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, SupplyTowerDef};
 use crate::player::Faction;
 
@@ -38,6 +40,13 @@ pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
         }),
         // `> On Placement` and `> Landing and Attachment` (`crate::supply_run`).
         supply_tower: Some(SUPPLY_LOOP),
+        // `> Landing and Attachment`: its attached chopper, at no cost, at the repairers' rate.
+        heals: Some(HealDef {
+            who: HealWho::AttachedAircraft,
+            radius: 0.0,
+            rate: HealRate::Repairers,
+            docked: true,
+        }),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE

@@ -318,7 +318,7 @@ order_registry! {
     Assist(site: ObjectId) => tag 12 { moves: true },
     /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`: a targeted command
     /// on a damaged own building or vehicle (the Agent's: a damaged own Tunnel or Laser Turret).
-    /// The unit repairs this object (`crate::repair`): from its own spot
+    /// The unit repairs this object (`crate::hp_restoration::repair`): from its own spot
     /// beside a building's footprint, as an Assist, or within reach of a vehicle, which it follows ([`repair`](super::repair)), until
     /// the object is at full HP, gone or no longer its owner's, or its owner runs out of Space Crystals for it.
     Repair(target: ObjectId) => tag 13 { moves: true },

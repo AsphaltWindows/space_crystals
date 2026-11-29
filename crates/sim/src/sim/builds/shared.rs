@@ -1,4 +1,4 @@
-//! A group's Build: the workers that share builds (`WorkerDef::shares_builds`, the
+//! A group's Build: the workers that share builds (`UnitDef::shares_builds`, the
 //! Recruits) take a Build together, and build its one site from outside it — `factions/cults/economy.md > Build
 //! Command`; `factions/cults/economy.md > Cults Building Mechanics`.
 //!

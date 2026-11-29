@@ -176,7 +176,10 @@ fn the_gate_refuses_a_glider_by_its_movement() {
     };
     let (mut sparrow, _) = game(ObjectKind::Sparrow);
     sparrow.objects.get_mut(&VEHICLE).expect("the Sparrow").hp = Some(10.0);
-    assert!(crate::repair::terms(ObjectKind::Sparrow).is_some(), "it has its price");
+    assert!(
+        crate::hp_restoration::repair::terms(ObjectKind::Sparrow).is_some(),
+        "it has its price"
+    );
     assert_eq!(repair(&sparrow), Err(Reject::CantRepair(VEHICLE)));
     let (mut seeker, _) = game(ObjectKind::Seeker);
     seeker.objects.get_mut(&VEHICLE).expect("the Seeker").hp = Some(10.0);

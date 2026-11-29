@@ -47,11 +47,12 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Research;
 use crate::defs::{ObjectKind, Transit, TunnelDef};
 use crate::hash::{StateHash, StateHasher};
+use crate::hp_restoration::regeneration::{self, Rate};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::orders::state::{AttackOrder, Behaviour, Enter};
+use crate::tunnel;
 use crate::units::Tick;
-use crate::{regeneration, tunnel};
 
 /// The Tunnel Network's rules (module docs), the Tunnel type's def: its transit delay and its regeneration
 /// (`factions/syndicate/tunnels.md > Tunnel Network > Transit delay`, `factions/syndicate/tunnels.md > Regeneration
@@ -121,12 +122,14 @@ impl Held {
     }
 
     /// One tick of `factions/syndicate/tunnels.md > Regeneration inside`: the network's share of
-    /// its MaxHP a second ([`rules`]), up to its MaxHP (`crate::regeneration`, the rule of the Tunnel expansions' too),
+    /// its MaxHP a second ([`rules`]), up to its MaxHP (`crate::hp_restoration::regeneration`, the rule of the Tunnel expansions' too),
     /// its Augmentations' included, at its owner's levels in `research`. Only inside the Tunnel Network: a
     /// unit held elsewhere regenerates nothing, a carrier's passengers included, wherever their carrier is.
     pub(crate) fn regenerate(&mut self, research: Research) {
         match self.place {
-            Place::Network => regeneration::regenerate(&mut self.object, rules().regen_per_second, research),
+            Place::Network => {
+                regeneration::regenerate(&mut self.object, Rate::Share(rules().regen_per_second), research)
+            }
             Place::Site(_) | Place::Building(_) | Place::Carrier(_) => {}
         }
     }

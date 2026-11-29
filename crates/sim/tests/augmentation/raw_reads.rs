@@ -59,7 +59,7 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "whether a kind can turn in place (its movement model) and its Deceleration, which no Augmentation changes",
     ),
     (
-        "crates/sim/src/repair.rs",
+        "crates/sim/src/hp_restoration/repair.rs",
         MOVEMENT,
         1,
         "whether a kind is a vehicle: its movement model, a glider's or not",

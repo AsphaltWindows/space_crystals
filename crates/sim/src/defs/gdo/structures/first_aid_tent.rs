@@ -1,7 +1,7 @@
 //! The First Aid Tent (`factions/gdo/structures/first_aid_tent.md`). No Field Engineer sets one up, and it heals
-//! nobody, yet: its site, its healing and its Field Engineer entry ([`RECIPE`], held) are still to come.
+//! nobody yet, as no game has one: its site and its Field Engineer entry ([`RECIPE`], held) are still to come.
 
-use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
+use crate::defs::structures::{HealDef, HealRate, HealWho, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
@@ -26,6 +26,13 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
         build_radius_extension: 0,
         power: 0,
         requires: &[],
+        // `> Healing`, `> Placeholder stats`.
+        heals: Some(HealDef {
+            who: HealWho::OwnAndAlliedInfantry,
+            radius: 3.0,
+            rate: HealRate::PerSecond(2.0),
+            docked: false,
+        }),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -61,5 +68,28 @@ mod tests {
         );
         assert!(structure.site.is_none() && structure.abilities.is_none());
         assert_eq!(RECIPE, super::super::held(ObjectKind::FirstAidTent, 75, 240));
+    }
+
+    fn heals(structure: &mut StructureDef) -> &mut HealDef {
+        structure.heals.as_mut().unwrap()
+    }
+
+    /// The ruleset's checklist (`Ruleset::structural_diff`): the Healing area's radius and rate a second apply live;
+    /// who it heals, whether it is docked, the kind of its rate and whether it has one are structure.
+    #[test]
+    fn the_healing_area_s_numbers_apply_live_and_the_rest_is_structure() {
+        use crate::ruleset::Ruleset;
+        let builtin = Ruleset::builtin();
+        let changed = |change: &dyn Fn(&mut StructureDef)| {
+            let mut rules = Ruleset::builtin();
+            change(rules.defs.get_mut(ObjectKind::FirstAidTent).structure.as_mut().unwrap());
+            builtin.structural_diff(&rules).is_some()
+        };
+        assert!(!changed(&|s| heals(s).radius = 4.0));
+        assert!(!changed(&|s| heals(s).rate = HealRate::PerSecond(3.0)));
+        assert!(changed(&|s| heals(s).who = HealWho::AttachedAircraft));
+        assert!(changed(&|s| heals(s).docked = true));
+        assert!(changed(&|s| heals(s).rate = HealRate::Repairers));
+        assert!(changed(&|s| s.heals = None));
     }
 }

@@ -187,7 +187,7 @@ mod tests {
                 builder_goes: BuilderGoes::Network,
             }
         );
-        let agent = ObjectKind::Agent.def().unit.as_ref().unwrap().worker.unwrap();
+        let agent = ObjectKind::Agent.def().unit.as_ref().unwrap();
         assert_eq!(
             agent.builds,
             [ObjectKind::Tunnel],

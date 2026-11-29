@@ -37,13 +37,13 @@ fn steps(hp: f32) -> u32 {
 
 /// One Recruit repairs a Seeker from 60 to 120 HP in 80 frames, and two in 40. Either way it costs 19 SC, one per 3.2
 /// HP (half its 75 SC over its 120 HP, in whole crystals). The repair's terms are the Chop Shop's recipe's
-/// (`sc_sim::repair::terms`: 160 frames and 37.5 Space Crystals from 0 to full), with no test recipe; from 60 HP with
+/// (`sc_sim::hp_restoration::repair::terms`: 160 frames and 37.5 Space Crystals from 0 to full), with no test recipe; from 60 HP with
 /// its repairers at work, `n` Recruits restore `n` × 0.75 HP a tick, so the 60 HP take 80 / `n` ticks, and the bank
 /// pays a crystal each time the HP enters the next 3.2 HP: 38 by full HP from 0, 19 by 60, so 19 whoever repairs. At
 /// full HP they stop.
 #[test]
 fn one_recruit_repairs_a_seeker_from_60_to_120_hp_in_80_frames_and_two_in_40_for_19_crystals() {
-    let terms = sc_sim::repair::terms(ObjectKind::Seeker).map(|terms| (terms.frames, terms.price));
+    let terms = sc_sim::hp_restoration::repair::terms(ObjectKind::Seeker).map(|terms| (terms.frames, terms.price));
     assert_eq!(
         terms,
         Some((160.0, Some(37.5))),

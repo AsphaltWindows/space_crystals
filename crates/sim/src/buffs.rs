@@ -41,12 +41,13 @@ use crate::augmentation::Research;
 use crate::defs::{AbilityArea, AreaAbility, AttackAttrs, BuffEffect, ObjectKind};
 use crate::energy;
 use crate::hash::{StateHash, StateHasher};
+use crate::hp_restoration::regeneration::{Rate, regenerate};
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::{Held, services};
 use crate::object::Object;
 use crate::patches;
 use crate::suppress;
-use crate::units::{TICKS_PER_SECOND, Tick, gu};
+use crate::units::{Tick, gu};
 
 /// A buff a unit holds (`Object::buffs`): its ability's effect, or the Null Chamber's, until `until`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -309,14 +310,9 @@ pub(crate) fn inspired(o: &Object, own: &AttackAttrs, attrs: AttackAttrs) -> Att
 
 /// One tick of `o`'s buffs, tick `tick`: their HP (module docs), then those whose last tick it is end.
 fn step_object(o: &mut Object, research: Research, tick: Tick) {
-    for buff in &o.buffs {
-        if let Some(&BuffEffect::Health { per_second }) = buff.ability.effect() {
-            let (Some(hp), Some(max)) = (o.hp, o.max_hp_with(research)) else {
-                continue;
-            };
-            if hp < max {
-                o.hp = Some((hp + per_second / TICKS_PER_SECOND as f32).min(max));
-            }
+    for i in 0..o.buffs.len() {
+        if let Some(&BuffEffect::Health { per_second }) = o.buffs[i].ability.effect() {
+            regenerate(o, Rate::Flat(per_second), research);
         }
     }
     o.buffs.retain(|buff| buff.until > tick.saturating_add(1));

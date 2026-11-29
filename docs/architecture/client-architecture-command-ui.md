@@ -429,7 +429,7 @@ Drones, through one command flow.
   (`resolution::repair_target`: `Aimed::repair`) and gives `OrderKind::Repair`, which the gate gives to the recipients
   that can repair it (`Reject::CantRepair`); it is never greyed, there being no target to judge before the click. The
   pointer shows `PointerDisplay::Repair` (`cursor::REPAIR_COLOR`, a placeholder) where the right-click gives a Repair,
-  and while D awaits over an object that a selected type repairs (`resolution::repaired_by`, `sc_sim::repair::repairs`),
+  and while D awaits over an object that a selected type repairs (`resolution::repaired_by`, `sc_sim::hp_restoration::repair::repairs`),
   else Inactive, where a click sends `InvalidTarget` and targeting goes on. A damaged own Armory that takes the Recruit
   in is entered by a right-click, repaired by D (Enter wins), and repaired by a right-click too while it is full, under
   the Repair pointer (`tests/commands/recruit_ui/ repairing.rs` plays the design's Verification on a Garrison). Enter

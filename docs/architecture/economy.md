@@ -178,7 +178,7 @@ section of its own.
   with a cancel.
 - **Agent-built Tunnels** (`orders/build.rs`; `sim/builds.rs`; `sim/sites.rs`; `construction/site.rs`;
   `factions/syndicate/units/agent.md > Building`): `OrderKind::Build { kind, origin, orientation }` is the kind-generic
-  worker build. It goes to the one unit named that builds `kind` (`WorkerDef::builds`, `construction::site::builds`),
+  worker build. It goes to the one unit named that builds `kind` (`UnitDef::builds`, `construction::site::builds`),
   which walks to its site as a Drone does, and on arrival starts a site there (*Object model > Sites*) or fails. **The
   price** (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`; `SiteDef::price`,
   `SitePrice::SuppliesPerOwned`) is `Sim::build_price(player, kind)`: a Supply for each structure of the kind the player
@@ -193,7 +193,7 @@ section of its own.
   after `SiteDef::frames` (480), its worker going where `SiteDef::builder_goes` says (into the network); cancelled or
   destroyed, it lets its worker out at the footprint's centre, idle, with its load (`Sim::release_builders`, on the
   removal path).
-- **No Agent-built Laser Turrets**: an Agent builds Tunnels alone (its `WorkerDef::builds`), and the gate refuses its
+- **No Agent-built Laser Turrets**: an Agent builds Tunnels alone (its `UnitDef::builds`), and the gate refuses its
   Build of anything else (`Reject::NoWorkers`). The turret an Agent once built (its price in Space Crystals at the
   order, its Agent out beside it, no operation slot, its visible site) went with it; a turret is the Tunnel's
   ExpandMenu's alone (*Object model > The pop-up form*). What it brought stays where another builder uses it: the price
@@ -203,10 +203,10 @@ section of its own.
   checked for its TechPrerequisite at the order (*Object model > Tech prerequisites*).
 - **Cults construction** (`sim/builds/shared.rs`; `crate::spot_work`; `sim/spot_work.rs`; `orders/assist.rs`;
   `sim/sites.rs`; `placement/wall.rs`; `factions/cults/economy.md > Cults Building Mechanics`): Recruits build together,
-  from outside. The Recruit's `WorkerDef::builds` (Hall, Storage, Armory, and the Gunworks, the Machine Shop and the
+  from outside. The Recruit's `UnitDef::builds` (Hall, Storage, Armory, and the Gunworks, the Machine Shop and the
   Scrap Hangar, `tests/cults_construction/tech.rs`) and each structure's `SiteDef` (price, frames,
   `BuilderGoes::Outside`) are data, so a further Cults building is a def alone: every Cults structure has its site, and
-  its slice adds it to `builds`; `WorkerDef::shares_builds` is what makes a worker's Builds shared.
+  its slice adds it to `builds`; `UnitDef::shares_builds` is what makes a worker's Builds shared.
   - **The ticket** (`Ticket`): a Build given to several such workers is one order they each hold, current or queued, by
     its owner, kind, origin and orientation, derived from the orders: one ghost, one structure for the price, paid once
     as it is given (`Sim::give_shared_build`), refunded once if its last holder lets it go before the site starts
@@ -233,9 +233,9 @@ section of its own.
     (*Repair* below).
   - **Assist** (`OrderKind::Assist(site)`, `orders/assist.rs`): of an own site built from outside, by its builders
     (`Reject::NotASite`, `Reject::NoWorkers`); the right-click on such a site (`orders::resolution`).
-- **Repair** (`crate::repair`; `orders/repair.rs`; `sim/repairs.rs`; `tuning/repair.rs`;
+- **Repair** (`crate::hp_restoration::repair`; `orders/repair.rs`; `sim/repairs.rs`; `tuning/repair.rs`;
   `factions/cults/units/recruit.md > Repair`; `factions/syndicate/units/agent.md > Repair`): one mechanism for every
-  repairer, its rules in `crate::repair`'s docs.
+  repairer, its rules in `crate::hp_restoration::repair`'s docs.
   - **Who repairs what** is data, `UnitDef::repairs` (`RepairDef`, `None` for a type that repairs nothing; a unit's,
     not a worker's: the Field Engineer repairs but gathers nothing): the Recruit and the Field
     Engineer `RepairTargets::OwnBuildingsAndVehicles`, paid; the Agent `RepairTargets::Kinds`, the Tunnel free and
@@ -270,7 +270,7 @@ section of its own.
     a mean of 0.025 ms and a p99 of 0.09 ms a whole tick, the economy phase's 0.003 ms (load average 1.4 to 4.4).
     `structures_perf` (no repair in it) pays the repairs' and the regeneration's walks of every object: 3 µs more in
     the economy phase, 0.355 to 0.360 ms a whole tick (+1.3%, 8 interleaved rounds against build).
-- **Expansions' regeneration** (`Sim::regenerate_expansions` in `sim/expansions.rs`; `crate::regeneration`;
+- **Expansions' regeneration** (`Sim::regenerate_expansions` in `sim/expansions.rs`; `crate::hp_restoration::regeneration`;
   `tuning::tunnel::Tunnel::expansion_regen_per_second`; `factions/syndicate/structures/README.md > Tunnel Expansions`):
   no one repairs an expansion, which heals itself instead. Each complete underground expansion of its owner's with a
   parent Tunnel (`tunnel::area::parent`: one of its owner's in operation whose area contains it) regains 1% of its MaxHP

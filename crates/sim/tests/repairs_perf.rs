@@ -9,7 +9,7 @@
 //! north and south of the rows, four dealt to each Armory: those of the north row from the north block, the others from
 //! the south. Every Armory starts at 1 HP; each time all ten are back to full, the game is saved with them at 1 HP
 //! again and loaded (damage, which no command deals on demand), and the Recruits are ordered to repair them again:
-//! [`ROUNDS`] rounds, the first with the walk there. The Recruits pay as they go (`sc_sim::repair`), from a bank that
+//! [`ROUNDS`] rounds, the first with the walk there. The Recruits pay as they go (`sc_sim::hp_restoration::repair`), from a bank that
 //! never runs out. The ticks are timed, never the saves.
 //!
 //! It prints, for the whole tick and for each phase, the mean, the 99th percentile and the worst tick, flagging a worst

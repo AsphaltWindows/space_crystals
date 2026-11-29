@@ -221,15 +221,15 @@ fn worker(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A worker that builds (`sc_sim::defs::WorkerDef::builds`): one building's Build in W, the Agent's Tunnel
+/// A unit that builds (`sc_sim::defs::UnitDef::builds`): one building's Build in W, the Agent's Tunnel
 /// (`factions/syndicate/units/agent.md > Agent ObjectInterfaceState`); several, the Basic and the Advanced Construct
 /// menus in W and E (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`); and a group that shares its
-/// builds (`sc_sim::defs::WorkerDef::shares_builds`, the Recruits'), Assist Construction in S, over the drop-off.
+/// builds (`sc_sim::defs::UnitDef::shares_builds`, the Recruits'), Assist Construction in S, over the drop-off.
 fn builds(kind: ObjectKind, grid: &mut Grid) {
-    let Some(worker) = unit(kind).and_then(|unit| unit.worker.as_ref()) else {
+    let Some(unit) = unit(kind) else {
         return;
     };
-    match worker.builds {
+    match unit.builds {
         [] => {}
         &[building] => grid[W] = Some(PanelCommand::Build(building)),
         [..] => {
@@ -237,7 +237,7 @@ fn builds(kind: ObjectKind, grid: &mut Grid) {
             grid[E] = Some(PanelCommand::BuildMenu(BuildMenu::Advanced));
         }
     }
-    if worker.shares_builds {
+    if unit.shares_builds {
         grid[S] = Some(PanelCommand::Assist);
     }
 }

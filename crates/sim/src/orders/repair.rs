@@ -1,4 +1,4 @@
-//! A Repair (`OrderKind::Repair`; `crate::repair`; `factions/cults/units/recruit.md > Repair`,
+//! A Repair (`OrderKind::Repair`; `crate::hp_restoration::repair`; `factions/cults/units/recruit.md > Repair`,
 //! `factions/syndicate/units/agent.md > Repair`).
 //!
 //! The behaviour ([`RepairWork`]) takes the repairer to its target; the steps around phase 5a and the repairs' step do
@@ -14,7 +14,7 @@
 //!   (`tuning::orders::Orders::proximity_su`); a Follow whose move fails ends the order, as a Move's.
 //! - **The repair** is the repairs' step's (`Sim::step_repairs`), in the economy phase.
 //! - **The end**: the repairs' step ends the order at full HP, when a crystal it would pay can't be paid, or when the
-//!   target is no longer one the unit repairs (`crate::repair::can_repair`); the removal path when the target leaves
+//!   target is no longer one the unit repairs (`crate::hp_restoration::repair::can_repair`); the removal path when the target leaves
 //!   the game. Its queued orders go on from the next tick. Never complete by itself.
 
 use super::state::{Approach, Behaviour, RepairWork, SpotWork};
@@ -47,7 +47,7 @@ pub(super) fn run(unit: &mut Unit, target: ObjectId, state: &mut RepairWork, wor
     }
 }
 
-/// `factions/cults/units/recruit.md > Repair` (`crate::repair`): the units that can repair the object take it, the
+/// `factions/cults/units/recruit.md > Repair` (`crate::hp_restoration::repair`): the units that can repair the object take it, the
 /// others ignore it. To its own spot beside a building, or after a vehicle; the repairs' step ends the order.
 impl Steps for kinds::Repair {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, target: ObjectId) -> Result<Vec<ObjectId>, Reject> {

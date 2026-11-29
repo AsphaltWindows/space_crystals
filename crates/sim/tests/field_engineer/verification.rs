@@ -1,7 +1,7 @@
 //! A Field Engineer from a Barracks (with a Career Campus) repairs a damaged Barracks, spending crystals, end to end,
-//! by the repairers' one mechanism (`sc_sim::repair`).
+//! by the repairers' one mechanism (`sc_sim::hp_restoration::repair`).
 
-use sc_sim::repair;
+use sc_sim::hp_restoration::repair;
 use sc_sim::testing::build_order::{BuildOrder, Order};
 use sc_sim::{Object, Target};
 

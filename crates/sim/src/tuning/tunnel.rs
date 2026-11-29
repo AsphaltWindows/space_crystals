@@ -29,7 +29,7 @@ tunables! {
 
     /// `factions/syndicate/structures/README.md > Tunnel Expansions`: expansions are not repaired but regenerate
     /// gradually while their Tunnel is alive, in combat too: the share of its MaxHP regained a second
-    /// (`sim/expansions.rs`, `crate::regeneration`). **Placeholder**.
+    /// (`sim/expansions.rs`, `crate::hp_restoration::regeneration`). **Placeholder**.
     expansion_regen_per_second: f32 = 0.01,
 
     /// How far each of a Tunnel's two air doors lies from its centre, space units, on the line across it from Side D to

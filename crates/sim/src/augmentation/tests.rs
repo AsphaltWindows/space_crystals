@@ -261,15 +261,19 @@ fn a_borrowed_weapon_is_left_as_it_is() {
 
 /// HP restored goes up to the MaxHP with the Augmentations: a Constitution Recruit at 50 HP, above the kind's 40, is
 /// below its own 60 to a repair (`repair::damage`, what it may restore, and the MaxHP of its rate and its price; no
-/// repairer repairs infantry yet) and regenerates up to 60 (`crate::regeneration`, the Tunnel Network's).
+/// repairer repairs infantry yet) and regenerates up to 60 (`crate::hp_restoration::regeneration`, the Tunnel Network's).
 #[test]
 fn restored_hp_goes_up_to_the_max_hp_with_the_augmentations() {
     let mut o = recruit(RecruitKind::Constitution);
     o.hp = Some(50.0);
-    assert_eq!(crate::repair::damage(&o, Research::NONE), Some((50.0, 60.0)));
+    assert_eq!(
+        crate::hp_restoration::repair::damage(&o, Research::NONE),
+        Some((50.0, 60.0))
+    );
     for _ in 0..100 {
-        crate::regeneration::regenerate(&mut o, 0.5, Research::NONE);
+        use crate::hp_restoration::regeneration::{Rate, regenerate};
+        regenerate(&mut o, Rate::Share(0.5), Research::NONE);
     }
     assert_eq!(o.hp, Some(60.0));
-    assert_eq!(crate::repair::damage(&o, Research::NONE), None, "full");
+    assert_eq!(crate::hp_restoration::repair::damage(&o, Research::NONE), None, "full");
 }

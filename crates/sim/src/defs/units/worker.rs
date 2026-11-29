@@ -84,22 +84,9 @@ pub struct WorkerDef {
     /// (`orders::gather::on_gather_job`, `movement::space::blocks`). "Drones only": the workers of the other
     /// factions keep normal collision while they mine.
     pub pass_through: bool,
-    /// The structures it builds on their sites with a Build order (`core/entities.md > Placement Validation >
-    /// Worker-Built Structures`; `OrderKind::Build`, `crate::construction::site`), each of a type with a
-    /// `StructureDef::site`: the Agent's Tunnel (`factions/syndicate/units/agent.md > Building`). Empty for a worker
-    /// that builds nothing so: the Drone deploys instead (`UnitDef::deploy`).
-    #[serde(deserialize_with = "crate::defs::leak::slice")]
-    pub builds: &'static [ObjectKind],
-    /// Workers of this type share a build. A Build order given to several of them is one order, paid once, and they
-    /// build its one site together from outside it, each from its own spot beside the footprint
-    /// (`factions/cults/economy.md > Build Command`; `factions/cults/units/recruit.md > Building`; `crate::spot_work`):
-    /// the Recruit. A worker of another type builds alone, one to a Build, from inside its site (the Agent:
-    /// `Reject::SeveralConstructors`). Optional in files: false.
-    #[serde(default)]
-    pub shares_builds: bool,
 }
 
-/// What a unit type repairs (`UnitDef::repairs`; `crate::repair`): the repair rules shared by every repairer
+/// What a unit type repairs (`UnitDef::repairs`; `crate::hp_restoration::repair`): the repair rules shared by every repairer
 /// (`factions/cults/units/recruit.md > Repair`, `factions/syndicate/units/agent.md > Repair`,
 /// `factions/gdo/units/field_engineer.md > Abilities`). Only its owner's objects, and only those whose repair has terms
 /// (`repair::terms`).

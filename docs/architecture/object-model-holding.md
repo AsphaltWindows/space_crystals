@@ -25,7 +25,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   are what the interface reads. Hashed and saved **only while non-empty** (`#[serde(default, skip_serializing_if)]`, a
   tag in `Sim::state_hash`), as a Tunnel's eject queue is (`TunnelState::eject`), so the states without a held unit, the
   goldens among them, are as they were. Inside, a unit regenerates 1% of its MaxHP a second
-  (`TunnelDef::regen_per_second`; placeholder; `crate::regeneration`; the rule of the expansions' regeneration too) and
+  (`TunnelDef::regen_per_second`; placeholder; `crate::hp_restoration::regeneration`; the rule of the expansions' regeneration too) and
   may leave `TRANSIT_DELAY_TICKS` (32, placeholder) after it walked in, a unit produced inside at once
   (`Held::may_exit`). A manned unit takes its turns at its owner's Null Chambers there, `Held::service` (*The Null
   Chamber* below), hashed (tag 2) and saved only while it has one. A unit with a tank that isn't full has it refilled at

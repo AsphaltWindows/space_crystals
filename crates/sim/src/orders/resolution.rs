@@ -28,7 +28,7 @@
 //! - **An own building under construction** that the unit's type builds from outside gives Assist
 //!   (`factions/cults/units/recruit.md > Right-Click Resolution`; `OrderKind::Assist`), after Enter: an Armory under
 //!   construction takes no one in, and a right-click on it Assists.
-//! - **A damaged own building or vehicle** that the unit's type repairs gives Repair (`crate::repair`;
+//! - **A damaged own building or vehicle** that the unit's type repairs gives Repair (`crate::hp_restoration::repair`;
 //!   `factions/cults/units/recruit.md > Right-Click Resolution`; `factions/syndicate/units/agent.md > Right-Click
 //!   Resolution`; `OrderKind::Repair`), after Enter and Assist. Unless it is full: Enter gives way to Repair on a
 //!   building that holds units with no room left at the moment of the click ([`Aimed::full`]).
@@ -60,11 +60,11 @@ use glam::Vec2;
 use crate::construction::site::assists;
 use crate::defs::{CarrierDef, Domain, ObjectKind, TargetDomain, Transit};
 use crate::economy::gathering::worker_def;
+use crate::hp_restoration::repair::repairs;
 use crate::ids::ObjectId;
 use crate::network;
 use crate::object::Object;
 use crate::orders::{OrderKind, Target};
-use crate::repair::repairs;
 use crate::{aircraft, carry, combat};
 
 /// What a unit can do, as its default command reads it.

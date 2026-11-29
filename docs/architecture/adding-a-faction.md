@@ -108,7 +108,7 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     events (`SimEvent::DeployFailed`), reservations that others' placements respect (`Sim::pending_builds`), and the
     client's ghost (a `Builder` in `command_ui/interface/placing.rs`). **A worker-built structure** needs no
     order of its own: its def's `StructureDef::site` (`SiteDef`: the price, the frames, the share of its MaxHP it
-    starts at, where the builder goes) and its builder's `WorkerDef::builds`, and the Build order, the price and the
+    starts at, where the builder goes) and its builder's `UnitDef::builds`, and the Build order, the price and the
     site take it (*Economy > Agent-built Tunnels*).
 15. **Units off the map**: a unit inside something, the Syndicate's Tunnel Network, is not
     an object but a `Held` in `Sim::held` (*Object model > Units off the map: the held store*). Its ways in and out

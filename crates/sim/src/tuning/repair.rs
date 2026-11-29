@@ -1,4 +1,4 @@
-//! Repair (`crate::repair`): how a repair's time and price follow from what built its target. Who repairs what, and
+//! Repair (`crate::hp_restoration::repair`): how a repair's time and price follow from what built its target. Who repairs what, and
 //! whether they pay, is each repairer's def (`defs::UnitDef::repairs`).
 
 tunables! {

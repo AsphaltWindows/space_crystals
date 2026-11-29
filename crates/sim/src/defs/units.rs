@@ -102,7 +102,7 @@ pub struct UnitDef {
     /// loses its Augmentations (`Sim::change_kind`). What they do: `crate::augmentation`.
     #[serde(default)]
     pub augmentable: Option<Augmentable>,
-    /// What it repairs (`crate::repair`): the Recruit and the Field Engineer their owner's buildings and vehicles, the
+    /// What it repairs (`crate::hp_restoration::repair`): the Recruit and the Field Engineer their owner's buildings and vehicles, the
     /// Agent its owner's Tunnels and Laser Turrets. `None` for a type that repairs nothing. A unit's, not a worker's:
     /// the Field Engineer repairs but gathers nothing (`factions/gdo/units/field_engineer.md > Abilities`). Optional in
     /// files: none.
@@ -186,6 +186,20 @@ pub struct UnitDef {
     /// Its relay part, for a unit that relays the relaying units' attack and is armed as a relay's target
     /// (`crate::relay`; `factions/syndicate/units/prism.md`). `None` for every type but the Prism.
     pub relay: Option<RelayDef>,
+    /// The structures it builds on their sites with a Build order (`core/entities.md > Placement Validation >
+    /// Worker-Built Structures`; `OrderKind::Build`, `crate::construction::site`), each of a type with a
+    /// `StructureDef::site`: the Agent's Tunnel (`factions/syndicate/units/agent.md > Building`). A unit's, not a
+    /// worker's: a unit may build and gather nothing. Empty for a unit that builds nothing so: the Drone deploys instead
+    /// (`UnitDef::deploy`).
+    #[serde(deserialize_with = "super::leak::slice")]
+    pub builds: &'static [ObjectKind],
+    /// Units of this type share a build. A Build order given to several of them is one order, paid once, and they
+    /// build its one site together from outside it, each from its own spot beside the footprint
+    /// (`factions/cults/economy.md > Build Command`; `factions/cults/units/recruit.md > Building`; `crate::spot_work`):
+    /// the Recruit. A unit of another type builds alone, one to a Build, from inside its site (the Agent:
+    /// `Reject::SeveralConstructors`). Optional in files: false.
+    #[serde(default)]
+    pub shares_builds: bool,
 }
 
 /// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).

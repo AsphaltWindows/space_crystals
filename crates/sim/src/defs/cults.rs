@@ -51,7 +51,7 @@ pub enum ConstructMenu {
 /// holds its slot.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ConstructEntry {
-    /// A type the Recruits build (their `WorkerDef::builds`).
+    /// A type the Recruits build (their `UnitDef::builds`).
     Kind(ObjectKind),
     /// A building of `factions/cults/structures/README.md > Tech Tree Overview` that the Recruits don't build yet, by
     /// its name, its type's. It holds its slot, greyed. The building's entry turns into its `Kind` once the Recruits

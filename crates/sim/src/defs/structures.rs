@@ -67,7 +67,7 @@ pub struct StructureDef {
     /// How a worker builds the type on its site (`core/entities.md > Placement Validation > Worker-Built Structures`,
     /// `core/entities.md > ConstructionHP Rule`; `crate::construction::site`): what an order to build one costs, how
     /// long its construction takes, the HP it starts at, and where its builder goes as it completes. The units that
-    /// build it list it in their worker's def (`WorkerDef::builds`). `None` for a type no worker builds; the Drone's
+    /// build it list it in their unit's def (`UnitDef::builds`). `None` for a type no worker builds; the Drone's
     /// Beacon is a deployment instead (`UnitDef::deploy`). The Tunnel's (an Agent's) and the Cults' buildings (the
     /// Recruits').
     pub site: Option<SiteDef>,
@@ -125,6 +125,46 @@ pub struct StructureDef {
     /// Its part in the supply loop, for a Supply Tower (`crate::supply_run`): the chopper it comes with and
     /// the spot choppers land on. `None` for every other structure.
     pub supply_tower: Option<SupplyTowerDef>,
+    /// Its Healing area or its docked service (`crate::hp_restoration`; `systems/mechanics/hp_restoration.md >
+    /// Archetype: Healing area`): the First Aid Tent's area, the Supply Tower's docked repair of its chopper. `None` for
+    /// every other structure.
+    pub heals: Option<HealDef>,
+}
+
+/// A structure's Healing area, or its docked variant (`StructureDef::heals`, `crate::hp_restoration`;
+/// `systems/mechanics/hp_restoration.md > Archetype: Healing area`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HealDef {
+    /// Who it heals.
+    pub who: HealWho,
+    /// How far from its centre a unit's centre may be, grid units, on the edge too. 0 for a docked service, which
+    /// serves what is down on it.
+    pub radius: f32,
+    /// How fast it heals.
+    pub rate: HealRate,
+    /// Whether it is the docked variant (`hp_restoration::docked`), which serves the aircraft down on it, rather than
+    /// an area (`hp_restoration::healing`).
+    pub docked: bool,
+}
+
+/// Who a Healing area heals ([`HealDef::who`]), by the structure's owner.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HealWho {
+    /// Its owner's and allies' units of an infantry base (`UnitBase::is_infantry`): the First Aid Tent's
+    /// (`factions/gdo/structures/first_aid_tent.md > Placeholder stats`).
+    OwnAndAlliedInfantry,
+    /// The aircraft attached to it, while down on it (`supply_run::attached_to`): the Supply Tower's chopper
+    /// (`factions/gdo/economy.md > SupplyTower > Landing and Attachment`).
+    AttachedAircraft,
+}
+
+/// How fast a Healing area heals ([`HealDef::rate`]).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum HealRate {
+    /// This many HP a second (`hp_restoration::regeneration::Rate::Flat`).
+    PerSecond(f32),
+    /// The repairers' rate, free (`hp_restoration::repair::terms`), at the structure's speed by its owner's Power.
+    Repairers,
 }
 
 /// A Vault's service of the Tunnel Network (`StructureDef::vault`, `network::services`):

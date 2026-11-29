@@ -77,7 +77,7 @@ fn the_right_click_repairs_a_damaged_own_object_unless_it_enters() {
 /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`; the Agent's, a damaged own
 /// Tunnel or Laser Turret. A click on a damaged own object gives a Repair, one the selection may enter too
 /// (`factions/cults/units/recruit.md > Right-Click Resolution`), under the Repair pointer while one of the selected
-/// units repairs its kind (`sc_sim::repair::repairs`), Inactive while none does: the gate would refuse it
+/// units repairs its kind (`sc_sim::hp_restoration::repair::repairs`), Inactive while none does: the gate would refuse it
 /// (`Reject::CantRepair`). Anything else is an invalid target: an own object at full HP or under construction, an
 /// enemy, a patch, the ground.
 #[test]

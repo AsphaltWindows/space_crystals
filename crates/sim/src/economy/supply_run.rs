@@ -27,11 +27,11 @@ use super::{PowerSummary, RATIO_ONE};
 use crate::augmentation::Research;
 use crate::defs::Resource;
 use crate::events::SimEvent;
+use crate::hp_restoration::docked;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::player::Player;
-use crate::repair;
 use crate::supply_run::{self, Cargo, is_tower};
 
 /// The phase's part (module docs), for the choppers down on a spot from before this tick (`first_new`): one that came
@@ -70,8 +70,10 @@ pub(super) fn step(
             let speed = owner.map_or(RATIO_ONE, |owner| {
                 power.get(&owner).copied().unwrap_or_default().speed(kind)
             });
-            if objects.get(&id).and_then(supply_run::attached_to) == Some(at) {
-                repair_on(objects, Research::new(players), id, speed);
+            if let Some(heals) = docked::service(kind)
+                && objects.get(&id).and_then(supply_run::attached_to) == Some(at)
+            {
+                docked::restore(objects, heals, Research::new(players), id, speed);
             }
         }
     }
@@ -156,20 +158,5 @@ fn drop_off(
     }
     if current == Some(OrderKind::DropOffSupplies(tower)) {
         end_order(o, !home);
-    }
-}
-
-/// Chopper `id`, down on its attached tower, gains a tick of the repairers' rate at `speed` (module docs).
-fn repair_on(objects: &mut BTreeMap<ObjectId, Object>, research: Research, id: ObjectId, speed: u32) {
-    let Some(o) = objects.get(&id) else {
-        return;
-    };
-    let (Some((hp, max)), Some(terms)) = (repair::damage(o, research), repair::terms(o.kind)) else {
-        return;
-    };
-    let rate = max / terms.frames * speed as f32 / RATIO_ONE as f32;
-    let restored = (hp + rate).min(max);
-    if let Some(o) = objects.get_mut(&id) {
-        o.hp = Some(restored);
     }
 }

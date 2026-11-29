@@ -82,6 +82,8 @@ impl UnitDef {
         landing: None,
         relaying: None,
         relay: None,
+        builds: &[],
+        shares_builds: false,
     };
 }
 
@@ -116,5 +118,6 @@ impl StructureDef {
         chamber: None,
         vault: None,
         supply_tower: None,
+        heals: None,
     };
 }

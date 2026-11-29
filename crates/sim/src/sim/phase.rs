@@ -6,7 +6,7 @@ use crate::augmentation::Research;
 use crate::command::TickInputs;
 use crate::economy::defeat;
 use crate::ids::ObjectId;
-use crate::{buffs, combat, economy, energy, movement, orders, patches, paths, shields};
+use crate::{buffs, combat, economy, energy, hp_restoration, movement, orders, patches, paths, shields};
 
 /// The parts of a tick, in the order [`Sim::step`](super::Sim::step) runs them (`docs/architecture/tick-pipeline.md > Tick pipeline`):
 /// [`Sim::step_observed`](super::Sim::step_observed) marks each as it starts, then [`Phase::End`] when the tick is
@@ -286,6 +286,8 @@ impl Sim {
             first_new,
             self.tick,
         );
+        // The Healing areas, right after the buffs and for the same reason.
+        hp_restoration::healing::step(&mut self.objects, Research::new(&self.players), first_new);
         // The economy: after 5e, so that the buildings destroyed this tick count for nothing in
         // it; before 5f, so that what it brings into the game is seen in its own tick.
         observe(Phase::Economy);

@@ -47,7 +47,7 @@ const FIELD_ENGINEER_TICKS: u32 = 160;
 /// frames (20 seconds), a placeholder.
 const CAREER_CAMPUS_COST: u32 = 150;
 
-/// What a Field Engineer at work on the Barracks restores in a tick, by the repairers' terms (`sc_sim::repair::terms`):
+/// What a Field Engineer at work on the Barracks restores in a tick, by the repairers' terms (`sc_sim::hp_restoration::repair::terms`):
 /// its 300 HP in half its 160 frames.
 const BARRACKS_RATE: f32 = 3.75;
 /// The longest walk, training or repair in these tests, ticks.

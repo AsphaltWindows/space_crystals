@@ -61,9 +61,6 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
             drop_off: DropOffChoice::Assigned,
             search_radius: 6.0,
             pass_through: true,
-            // It deploys instead (`deploy`).
-            builds: &[],
-            shares_builds: false,
         }),
         // It repairs nothing: no Colonists repair is in the design.
         repairs: None,

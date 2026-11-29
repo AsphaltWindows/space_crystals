@@ -1,4 +1,4 @@
-//! The repairs in a game (`crate::repair`, `orders::repair`): in the economy phase,
+//! The repairs in a game (`crate::hp_restoration::repair`, `orders::repair`): in the economy phase,
 //! right after the sites' step (`sim/sites.rs`), each object that repairers are at work on regains HP for each of them,
 //! and its owner pays for it; the Repair orders that are over end.
 //!
@@ -27,9 +27,9 @@ use std::collections::BTreeMap;
 use super::Sim;
 use crate::augmentation::Research;
 use crate::defs::RepairPayment;
+use crate::hp_restoration::repair::{self, step_of, top_of_step};
 use crate::ids::ObjectId;
 use crate::object::Object;
-use crate::repair::{self, step_of, top_of_step};
 use crate::spot_work;
 
 /// The repairers of one object in a tick ([`Sim::step_repairs`]).
