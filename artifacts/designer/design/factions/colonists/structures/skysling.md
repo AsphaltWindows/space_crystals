@@ -18,4 +18,4 @@ Colonists anti-air defensive structure. Fires salvos of antimatter missiles at a
 - Size **2x2**; SymmetryType AAAA; MaxHP **200**; MaxShields **50**; PointArmor **2**, FullArmor **8** (Building armor rule, n = 2); SightRange **7 grid units**; Groupable true.
 - Attack: Damage **8 per missile** (40 per salvo); **HitInterval 2 frames**; Range **7 grid units**; ProjectileSpeed **18 su/frame**; **Aim 2, Firing 10** (deliveries at end − 8, −6, −4, −2, end), **Cooldown 2, Reload 18**: a 32-frame (2 s) cycle, about 20 damage per second before armor.
 - Warp In: **150 Space Crystals, 400 frames (25 s)** (Constructs List).
-- ObjectInterfaceState: as other Colonists defenses (no commands beyond selection; TBD with the Plasma Turret).
+- ObjectInterfaceState: no commands beyond selection (as the Plasma Turret).

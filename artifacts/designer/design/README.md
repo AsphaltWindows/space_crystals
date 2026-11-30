@@ -143,7 +143,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling |
 | `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
 | `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret |
-| `factions/colonists/structures/plasma_turret.md` | Anti-ground defense |
+| `factions/colonists/structures/plasma_turret.md` | Anti-ground defense: instant plasma streak, single target (requires Fusion Core) |
 | `factions/colonists/structures/relay_array.md` | Communications tech building |
 | `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building |
 | `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building |
