@@ -2500,3 +2500,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0228: smoke shown where it would be seen but for smoke (0527).
 - Skysling: air only, 5-missile salvo (0528).
 - Plasma Turret: FullyConnected streak, ground, single target, mid rhythm (0529).
+- Specter Return to Base: nearest T3 Tunnel, no assignment (0530).

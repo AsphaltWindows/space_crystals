@@ -32,6 +32,7 @@
 - Turret: **none** (Q0192; was TurnAngle 20°). Bomb: Damage **400** total over the circle; AoERadius 80 su; Range 1 grid unit; a fixed **24-frame fall** (the dodge window); **Aim 2** (was 4; short so a run lines up smoothly, designer placeholder), Firing 2, Cooldown 4.
 - **Re-arming**: 160 frames inside the network with a Vault (Vault > Throughput).
 - Cost: Aerospace Assembly, 200 Space Crystals, 400 frames.
+- Panel: BasicCombatUnitInterfaceState plus **F: Return to Base** (user, 2026-11-30): flies to the **nearest own Tier 3 Tunnel** (not one mid-upgrade) and lands in through its air door, where it is re-armed if the network has a Vault (systems/mechanics/aircraft_landing.md > Network base). It has **no assigned base**: Return to Base never depends on one. With no Tier 3 Tunnel it is refused.
 
 ## Looks
 (user, 2026-11-29; Q0220; placeholders until the art pass)

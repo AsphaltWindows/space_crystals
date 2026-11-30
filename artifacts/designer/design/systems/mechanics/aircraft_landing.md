@@ -46,6 +46,7 @@ For aircraft with **limited ammo**: once out, they must go to a base to rearm. *
 ### Network base
 (user, 2026-11-25) The aircraft rearms by **landing into a network** of the owner's structures (e.g. any own tunnel with air doors) and being rearmed **inside**, by a service anywhere in the network (parameter: which service structure, e.g. a Vault).
 - **Out of ammo**: it flies to the **nearest** structure it can land in, lands, and is rearmed inside; with **none**, it circles where it is. It lands even if no rearming service exists yet, and waits inside unarmed until one does.
+- **Return to Base** (user, 2026-11-30; hotkey F, as for the Assigned base): it flies to the **nearest** structure it can land in (no assignment needed), lands and enters the network, where it is rearmed if the service exists; the same as an Enter on that structure. With **none** to land in, the command is **refused** with the unavailable-command feedback (designer reading). Right-clicking a particular own structure it can land in sends it to that one instead.
 - **Ordered to attack while unarmed**: it goes to rearm first; **on entering, its orders are wiped**, and it stays inside (rearming never resumes the attack by itself). With no structure to land in, it **ignores Attack orders**.
 - **After its attack**: if the target is destroyed, it goes on to its next queued order; if the target survives, the Attack still stands, so it ignores later queued orders and goes home to rearm.
 
