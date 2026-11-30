@@ -4035,10 +4035,10 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0225 | **An unarmed Specter with no Tier 3 Tunnel** (from SU): is its Attack, and now its Attack Ground, refused when given (as built) or taken and dropped (a plain order then leaves it circling)? | no: as built, refused | answered (0514: option 2, taken then dropped; 0513 void; SD) |
 | Q0226 | **A glider looping round to its target loses sight of it** (from GO): a Specter looping round to a target inside its turning circle passes up to ~484 su from it, beyond its 384 su sight; should its Attack still end then (`systems/controls/command_behaviors.md > AttackingObject`, rule 6), or should a glider keep its target through the loop? | no: as designed | answered by 0519 (as designed; **VT**'s tests) |
 | Q0227 | **"End Relay" doesn't fit a command button** (from RL's gate): a button fits six characters at 720p; a shorter label, labels on two lines, or a smaller font for a long one? | no: "Halt" kept | answered by 0523 ("Cancel"; done) |
-| Q0228 | **The smoke shows only over Visible tiles, and its own tiles are never Visible** (from MQb8's s3 shot): so it shows in fragments at its edges, to its owner too. Show it over the tiles it hides to whoever would see them but for it, everywhere, to its owner only, or as built? | no: as built | open |
+| Q0228 | **The smoke shows only over Visible tiles, and its own tiles are never Visible** (from MQb8's s3 shot): so it shows in fragments at its edges, to its owner too. Show it over the tiles it hides to whoever would see them but for it, everywhere, to its owner only, or as built? | no: as built | answered by 0527 (option 1: shown over the tiles each player would see but for the smoke); SV implements it |
 
 ## Design change entries
-Last triaged: 0526.
+Last triaged: 0529.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4537,4 +4537,7 @@ Last triaged: 0526.
 | 0524 **The Lancer (the Slinger since 0525): light all-rounder infantry with a 3-missile homing salvo** | queued, after M6 (the Colonists' content): **MH** first (0521, 0522: multi-hit attacks), then a Lancer slice, an entity assembly (Sonnet): the Bio Portal's Lancer, needing an Exophysics Engine, which isn't built yet (`factions/colonists/structures/exophysics_engine.md`). Its Verification goes into that slice's tests | — |
 | 0525 **Lancer renamed Slinger** | done (`4e01fa89`, the Director): the Bio Portal's W is a planned entry, so its name and hint in the client, the tests, the panel snapshot and the docs, and the citation of `factions/colonists/units/slinger.md`; its tag is now SLR (SR is the Shrine's, SL the Sabre Legionnaire's). Verification: the Bio Portal's button and hint read "Slinger" (`commands::portals`, `controls.md`). The queued unit (0524) is the Slinger. |
 | 0526 **Skylance renamed Skysling** | done (`4e01fa89`, the Director): a planned entry of the Beacon's Warp In menu, so its name and hint in the client, the tests, the panel snapshot and the docs; its tag stays SK. Verification: the Warp In menu's entry and hint read "Skysling" (`commands::colonists::warp_in`, `controls.md`). |
+| 0527 **Smoke is shown over the tiles it hides, to whoever would see them but for the smoke** (answers Q0228) | in progress: **SV** (Opus, 70 calls, `m6-briefs/sv-smoke-shown-where-it-hides.md`), during the M6 playtest: a smoke-free sight pass for display (only while smoke exists, only for the eyes near it; out of the hash), and the client drawing a sight-blocking field over the tiles Visible or in that set. Replaces the fragments. |
+| 0528 **The Skysling: air-only tower with a 5-missile homing salvo** | queued for M7 (the Colonists' content), after **MH** (multi-hit, 0521) and the Slinger's homing missiles (0524): a defence warped in, needing an Exophysics Engine. |
+| 0529 **The Plasma Turret: instant plasma streak, single target, ground only** | queued for M7: a FullyConnected defence warped in, needing a Fusion Core; no multi-hit. Its streak is a client look. |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
