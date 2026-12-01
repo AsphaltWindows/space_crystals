@@ -27,6 +27,10 @@ pub(super) fn remaining(pos: Vec2, path: &[Vec2], next: usize) -> f32 {
     pos.distance(ahead[0]) + rest
 }
 
+/// What a unit scraping along tiles must gain on its best remaining length for that to be progress, in su: above
+/// rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out).
+const SCRAPE_GAIN: f32 = 0.001;
+
 /// Whether the units waiting behind a unit on its way share its progress clock ([`after_move`]): it **has
 /// got on since its leg began**. A new leg sets the unit's own clock to the tick it begins (`Mover::go_to`), which
 /// is right for the unit (it is stuck only `STUCK_TICKS` after it was sent) but is no progress: an order isn't.
@@ -174,7 +178,8 @@ fn target_is_occupied(
 /// object at rest, progress is measured as to a point, afresh from when it came to rest.
 ///
 /// **Progress** to a point is the remaining path length: `last_progress` moves on when it beats `best_remaining` by
-/// half a step. A new path measures afresh but is no progress by itself. Following a slower unit is progress, and so is
+/// half a step, or by any amount for a vehicle that `scrapes` (its Silhouette turns) while it slides along tiles with no
+/// unit in its way, creeping round a wall. A new path measures afresh but is no progress by itself. Following a slower unit is progress, and so is
 /// **waiting behind a unit that is getting on**: a unit blocked by one that is on its way and has got on since its
 /// leg began ([`leads`]) takes over that unit's `last_progress` if it is later. So a queue at a choke isn't stuck while
 /// its head moves, and units that block each other for good share a clock that stands still. (On one path
@@ -212,6 +217,7 @@ pub(super) fn after_move(
     mover: &mut Mover,
     step: f32,
     moved: &Moved,
+    scrapes: bool,
     world: &World,
     chased: Option<&Chased>,
     engaged: &[Option<ObjectId>],
@@ -220,6 +226,10 @@ pub(super) fn after_move(
     let tuning = &rules().tuning.movement;
     let blocker = moved.blocker.map(|index| &world.bodies[index]);
     let left = remaining(pos, &mover.path, usize::from(mover.next));
+    // A vehicle that `scrapes` (its Silhouette turns), pressed against tiles (terrain or a structure) with no unit in its
+    // way, creeps at one tick's acceleration as it scrapes round (`systems/units.md > UnitCollision > Collision Response
+    // (Un-sticking)`): any approach is progress, as in the stuck rule, however slow.
+    let scraping = scrapes && moved.slid && moved.blocker.is_none();
     // Bodies are in id order.
     let target_moves = chased.is_some_and(|chased| {
         let found = world.bodies.binary_search_by_key(&chased.id, |body| body.id);
@@ -235,7 +245,7 @@ pub(super) fn after_move(
     } else if mover.best_remaining == f32::MAX {
         // The first measure on a new path: where the unit starts from, no progress yet.
         mover.best_remaining = left;
-    } else if left < mover.best_remaining - step * 0.5 {
+    } else if left < mover.best_remaining - step * 0.5 || (scraping && left < mover.best_remaining - SCRAPE_GAIN) {
         mover.best_remaining = left;
         mover.last_progress = tick;
     } else if let Some(ahead) = blocker.and_then(shared_progress) {

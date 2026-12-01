@@ -273,7 +273,7 @@ pub(super) fn emerge(
     }
     if on_its_way {
         world.counters.steered += 1;
-        return stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick);
+        return stuck::after_move(*pos, mover, step, &moved, false, world, chased, engaged, tick);
     }
     // Waiting for its path: the stuck clock doesn't run (`super::wait`).
     if mover.goal != MoveGoal::None {

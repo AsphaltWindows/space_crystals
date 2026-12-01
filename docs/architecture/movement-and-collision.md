@@ -147,7 +147,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **Held by its attack**: a unit whose attack sequence holds its base (`combat::may_move` or `may_turn` false: see
   *Combat*) stands for the tick and keeps its goal, path and stuck clock (`wait`), like a unit waiting for its path.
 - **Stuck and recovery** (`stuck.rs`; the numbers, in `mover/schedule.rs`, are the design's placeholders of the design):
-  progress is the remaining path length; waiting behind a unit that is getting on counts. A unit is stuck after
+  progress is the remaining path length, beaten by half a step (by any amount for a wheeled or tracked vehicle sliding
+  along tiles with no unit in its way, so that its creep round a wall counts); waiting behind a unit that is getting on
+  counts. A unit on its last waypoint within `ARRIVED_WITHIN` (0.001 su) of a point goal has arrived. A unit is stuck after
   `Movement::stuck_ticks` (24) without it (`Mover::is_stuck`); it then tries another route `Movement::max_repaths`
   times, after waits of `Movement::repath_waits` (8, 16, 32; `Mover::recovery_due`), around the tile of a blocker that
   stands, and gives up 24 ticks after the last: `MoveStatus::Failed` and `SimEvent::MoveFailed`,

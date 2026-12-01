@@ -202,11 +202,10 @@ fn ground_vehicles_scrape_round_a_cliffs_outside_corner_at_a_ramps_edge() {
     outside_corners(false);
 }
 
-/// Not yet passing: the first run, the Seeker facing 110° at (957.37, 542.19), its lowest point 6 su west of the
-/// Machine Shop's north-west corner, sent to (1250, 900), fails its move at once (Failed, 462 su short) without
-/// moving: no wall holds it, its move finds no way from there.
+/// The Seeker's first run creeps along the Machine Shop's top towards a waypoint round its corner more slowly than half
+/// a step in the stuck rule's time: any approach while it scrapes is progress, so it gets round
+/// (`systems/controls/command_behaviors.md > MovingToLocation`).
 #[test]
-#[ignore]
 fn ground_vehicles_scrape_round_a_structures_corner() {
     outside_corners(true);
 }

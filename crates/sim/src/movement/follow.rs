@@ -17,6 +17,10 @@ use crate::math;
 use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState};
 use crate::units::Tick;
 
+/// How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design:
+/// arrivals land on the goal; this is float noise).
+const ARRIVED_WITHIN: f32 = 0.001;
+
 /// One unit's tick (`docs/movement.md > 6.2`, `> 6.3`) on open ground: [`step_unit_on`] off Rugged terrain, braking
 /// with its thrust.
 /// Returns whether its move failed this tick. For the unit tests of one unit's tick.
@@ -171,6 +175,8 @@ fn follow(
         return false;
     }
     world.counters.steered += 1;
+    // A vehicle whose Silhouette turns scrapes round walls at a creep that the stuck clock counts (`stuck::after_move`).
+    let scrapes = matches!(model, Some(Model::Wheeled(_) | Model::Tracked(_)));
     let step = movement.max_speed() * mover.speed_factor;
     let last_index = mover.path.len().saturating_sub(1);
     while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
@@ -344,7 +350,7 @@ fn follow(
         mover.momentum = Vec2::ZERO;
         stand(mover);
         mover.orientation = Orientation::Turning(target);
-        return stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick);
+        return stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick);
     }
     *pos = moved.pos;
     // The contact step is made once the unit is on its end, or past it.
@@ -366,6 +372,13 @@ fn follow(
         }
         return false;
     }
+    // A goal a rounding error away: no step lands on it, and a wheeled unit takes it for a point inside its turning
+    // circle and stands, looping round it for good. It is there.
+    if chased.is_none() && usize::from(mover.next) == last_index && pos.distance(target) <= ARRIVED_WITHIN {
+        mover.momentum = Vec2::ZERO;
+        mover.finish(MoveStatus::Arrived);
+        return false;
+    }
     mover.velocity = *pos - from;
     mover.locomotion = if mover.velocity == Vec2::ZERO {
         Locomotion::Stationary
@@ -385,7 +398,7 @@ fn follow(
     } else {
         mover.blocked_ticks.saturating_add(1)
     };
-    stuck::after_move(*pos, mover, step, &moved, world, chased, engaged, tick)
+    stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick)
 }
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: the unit at `pos`, its steering target `to`
