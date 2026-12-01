@@ -99,3 +99,10 @@
 - Design entries 0525 and 0526 (Lancer to Slinger, Skylance to Skysling): done by me (`4e01fa89`); the design file renames had turned `design_citations` red on master.
 - The 16 pairings start and run clean in release; the computer GDO wins its four games early.
 - Next: the user playtests M6; then M7 (MH and the Slinger first).
+
+## 2026-11-30 to 2026-12-01: the M6 playtest's first fixes
+- The user played (the Syndicate beat the computer GDO, "but it wasn't simple"). 0527 to 0529 triaged (SV launched for 0527; the Skysling and the Plasma Turret queued for M7). The user's usage limit hit; work paused 2026-11-30 13:06 and restarted by a scheduled prompt at 2026-12-01 04:15.
+- SV (the smoke's haze, 0527, Q0228's answer): resumed with its context; merged `57f007b2` after the Director moved the hazes out of the sight sources (vision with no smoke had got 2.2 to 3.4% slower; then within noise).
+- SB (the Specter's Return to Base, 0530, from the user's playtest): stopped at its budget with a WIP; finished by the Director (fmt, the panel snapshot's one line); merged `fee0d8b7`.
+- CQ (the short design quotes left after citations, a new guard rule): merged `e2f8aba4` after the cut code docs were restored.
+- Next: the user's playtest findings; then M7.
