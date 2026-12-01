@@ -2502,3 +2502,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Plasma Turret: FullyConnected streak, ground, single target, mid rhythm (0529).
 - Specter Return to Base: nearest T3 Tunnel, no assignment (0530).
 - 2026-12-01: Lancer (Colonists hover light vehicle, rival of Raptor/Assault Bike/Seeker): user chose a beam with more damage up close (vs ramping), a very narrow turret arc, ground only, and the name "Lancer" (freed by the Slinger rename). New shared rule systems/combat.md > Damage by distance (linear MaxDamage→MinDamage over base Range, gap at delivery). New lancer.md; Heavy Portal Produces; indexes; name notes in slinger/skysling (0531). Q0229 received (non-blocking), recorded.
+- 2026-12-01: Q0229 answered (0532): multi-hit ammo/charge per cycle (reverses as-built per delivery), burst round the attacker keeps blasting, lead-in 1 frame.

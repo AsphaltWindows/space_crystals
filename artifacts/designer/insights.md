@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0229** (non-blocking): multi-hit — ammo/surge per delivery or per cycle; a burst round the attacker after its target dies; the lead-in = 1 frame? Raise after the hover vehicle thread.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
