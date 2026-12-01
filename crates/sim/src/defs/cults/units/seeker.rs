@@ -56,6 +56,8 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             reload_ticks: 1,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         // `> Produced at - Chop Shop`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
         // Control cost is the Recruits it consumes.

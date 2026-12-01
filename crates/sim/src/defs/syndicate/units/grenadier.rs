@@ -55,6 +55,8 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             reload_ticks: 28,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         tunnel_space_cost: Some(1),
         ..UnitDef::NONE

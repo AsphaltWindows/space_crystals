@@ -9,6 +9,10 @@
 //! `t + Aim + Firing − 1`, the last tick of Firing (tick `t` if both are 0). A new sequence starts at most once per
 //! tick, in the tick after the last one's Reloading ends, so a cycle takes Aim + Firing + Cooldown + Reload ticks.
 //!
+//! A multi-hit attack (`systems/combat.md > Multi-hit attacks`, [`AttackAttrs::hit_count`]) delivers HitCount times in
+//! one Firing: at its end, as a single hit does, and HitInterval ticks apart before it, each tick a Firing's elapsed
+//! count reaches one ([`delivers_early`]). Each delivery is what the end of Firing does for its AttackType ([`deliver`]).
+//!
 //! A DoublyDisjointed attack (`systems/combat.md > DoublyDisjointed`) aims at an object or at a location
 //! ([`AttackState::location`]), and locks the location at the end of Aiming: where its target stands then, or the
 //! location aimed at. At the end of its Firing it launches a projectile there (`super::projectiles`), which lands where
@@ -212,7 +216,9 @@ impl<'a> Shooter<'a> {
         }
     }
 
-    /// The damage of its single-target hit: its surge's ([`Shooter::surge`]), else its attack's Damage.
+    /// The damage of its single-target hit: its surge's ([`Shooter::surge`]), else its attack's Damage. Each delivery
+    /// of a multi-hit attack is a hit of its own, so a bonus to it applies once per damage instance
+    /// (`systems/combat.md > Multi-hit attacks`).
     pub(super) fn damage(&self) -> f32 {
         self.surge.map_or(self.attrs.damage, |surge| surge.damage)
     }
@@ -504,10 +510,67 @@ pub(super) fn run(
         }
         state.elapsed = state.elapsed.saturating_add(1);
         tick_left = false;
+        if delivers_early(shooter.attrs, phase, state.elapsed) {
+            deliver(phase, shooter, targets, volley, events);
+        }
     }
     // A sequence over keeps no share of a tick: the next starts with none.
     if state.phase.is_none() {
         state.power_carry = 0;
+    }
+}
+
+/// Whether `phase`, `elapsed` ticks in, is a multi-hit attack's Firing at one of its deliveries before the last
+/// (`systems/combat.md > Multi-hit attacks`): they come HitInterval ticks apart, back from the last, which is
+/// [`end`]'s. Read off the Firing's own clock, so a sequence keeps no more state than a single hit's.
+fn delivers_early(attrs: &AttackAttrs, phase: AttackPhase, elapsed: u32) -> bool {
+    if attrs.hit_count <= 1 || !matches!(phase, AttackPhase::Firing { .. } | AttackPhase::FiringAt { .. }) {
+        return false;
+    }
+    let before_end = attrs.firing_ticks.saturating_sub(elapsed);
+    before_end > 0
+        && before_end.checked_rem(u32::from(attrs.hit_interval)) == Some(0)
+        && before_end / u32::from(attrs.hit_interval) < u32::from(attrs.hit_count)
+}
+
+/// One delivery of a Firing `phase` (`systems/combat.md > Multi-hit attacks`): what the end of a single-hit attack's
+/// Firing does, each delivery its own damage event. All go at the target or the location the sequence started on.
+/// One at a target since destroyed is wasted: no hit, no projectile. One at a locked location, or a burst round the
+/// attacker, lands whatever became of the target. Any other phase delivers nothing.
+fn deliver(phase: AttackPhase, shooter: &Shooter, targets: &Targets, volley: &mut Volley, events: &mut Vec<SimEvent>) {
+    match phase {
+        AttackPhase::Firing { target } => {
+            if shooter.bursts() {
+                // Round the attacker, whatever became of its target: the blast needs none.
+                volley.origins.mark(volley.hits.len(), shooter.pos);
+                strike(shooter, shooter.pos, target, targets, &mut volley.hits, events);
+            } else if let Some(t) = target.and_then(|id| targets.get(id)) {
+                if shooter.homes() {
+                    launch(shooter, t.pos, Some(t), volley, events);
+                } else {
+                    volley.origins.mark(volley.hits.len(), shooter.muzzle(t.pos));
+                    fire(shooter, t, &mut volley.hits, events);
+                    shooter.spend_surge(volley);
+                }
+                // A round of its ammo, fired.
+                shooter.spend_round(volley);
+            }
+        }
+        AttackPhase::FiringAt { at, target } => {
+            match shooter.attrs.attack_type {
+                AttackType::TailDisjointed => {
+                    volley.origins.mark(volley.hits.len(), shooter.muzzle(at));
+                    strike(shooter, at, target, targets, &mut volley.hits, events);
+                }
+                _ => {
+                    let aimed = target.and_then(|id| targets.get(id));
+                    launch(shooter, at, aimed, volley, events)
+                }
+            }
+            // A round of its ammo, launched at the locked location (the Hornet's missile).
+            shooter.spend_round(volley);
+        }
+        AttackPhase::Aiming { .. } | AttackPhase::AimingAt { .. } | AttackPhase::Cooldown | AttackPhase::Reloading => {}
     }
 }
 
@@ -531,40 +594,16 @@ fn end(
             _ => Some(AttackPhase::Firing { target: Some(target) }),
         },
         AttackPhase::AimingAt { at } => Some(AttackPhase::FiringAt { at, target: None }),
-        AttackPhase::Firing { target } => {
-            if shooter.bursts() {
-                // Round the attacker, whatever became of its target: the blast needs none.
-                volley.origins.mark(volley.hits.len(), shooter.pos);
-                strike(shooter, shooter.pos, target, targets, &mut volley.hits, events);
-            } else if let Some(t) = target.and_then(|id| targets.get(id)) {
-                if shooter.homes() {
-                    launch(shooter, t.pos, Some(t), volley, events);
-                } else {
-                    volley.origins.mark(volley.hits.len(), shooter.muzzle(t.pos));
-                    fire(shooter, t, &mut volley.hits, events);
-                    shooter.spend_surge(volley);
-                }
-                // A round of its ammo, fired.
-                shooter.spend_round(volley);
-            }
+        AttackPhase::Firing { .. } => {
+            // The last delivery, or a single hit's.
+            deliver(phase, shooter, targets, volley, events);
             if shooter.spent_by_attack {
                 volley.spent.push(shooter.id);
             }
             Some(AttackPhase::Cooldown)
         }
-        AttackPhase::FiringAt { at, target } => {
-            match shooter.attrs.attack_type {
-                AttackType::TailDisjointed => {
-                    volley.origins.mark(volley.hits.len(), shooter.muzzle(at));
-                    strike(shooter, at, target, targets, &mut volley.hits, events);
-                }
-                _ => {
-                    let aimed = target.and_then(|id| targets.get(id));
-                    launch(shooter, at, aimed, volley, events)
-                }
-            }
-            // A round of its ammo, launched at the locked location (the Hornet's missile).
-            shooter.spend_round(volley);
+        AttackPhase::FiringAt { .. } => {
+            deliver(phase, shooter, targets, volley, events);
             Some(AttackPhase::Cooldown)
         }
         AttackPhase::Cooldown => Some(AttackPhase::Reloading),

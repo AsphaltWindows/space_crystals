@@ -52,6 +52,8 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             reload_ticks: 5,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         beacon_capacity_cost: Some(2),
         mode_toggle: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
@@ -85,6 +87,8 @@ mod tests {
                 reload_ticks: 5,
                 surge: None,
                 fall_ticks: None,
+                hit_count: 1,
+                hit_interval: 0,
             }
         );
         assert_eq!(gu(attack.range), 8.0, "8 space units, edge to edge");

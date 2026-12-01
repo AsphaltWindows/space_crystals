@@ -26,6 +26,8 @@ fn attrs(aim: u32, firing: u32, cooldown: u32, reload: u32) -> AttackAttrs {
         reload_ticks: reload,
         surge: None,
         fall_ticks: None,
+        hit_count: 1,
+        hit_interval: 0,
     }
 }
 
@@ -177,4 +179,5 @@ fn only_targets_the_owner_sees_are_attacked() {
     assert!(volley.hits.is_empty());
 }
 
+mod multi_hit;
 mod tail_disjointed;

@@ -93,6 +93,12 @@ pub struct AttackAttrs {
     /// `projectile_speed`. The Specter's bomb (`factions/syndicate/units/specter.md > Placeholder stats`). `None` for
     /// every other attack.
     pub fall_ticks: Option<u32>,
+    /// HitCount (`systems/combat.md > Multi-hit attacks`): the deliveries of one cycle's Firing, the last at its end
+    /// (`crate::combat`'s phases). 1 for a single-hit attack.
+    pub hit_count: u8,
+    /// HitInterval (`systems/combat.md > Multi-hit attacks`): ticks between two deliveries of one Firing. 0 for a
+    /// single-hit attack, which has none.
+    pub hit_interval: u8,
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >

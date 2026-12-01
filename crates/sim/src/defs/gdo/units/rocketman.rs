@@ -56,6 +56,8 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             reload_ticks: 8,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         unit_control_cost: Some(1),
         // Locked missiles are area damage too (`crate::combat::target_lock::attrs`: its weapon's, homing).

@@ -49,6 +49,8 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             reload_ticks: 3,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
         // Recruits it consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md >

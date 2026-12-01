@@ -55,6 +55,8 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             reload_ticks: 10,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         tunnel_space_cost: Some(2),
         // `factions/syndicate/units/phantom.md`: a designer placeholder.

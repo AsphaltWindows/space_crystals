@@ -16,6 +16,16 @@ ticks spent in it. Hashed and serialized like all state.
   Aiming turns the base towards the target at TurnRate (the attack writes `facing`) and lasts until it faces it
   within `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order, or a target that is gone or out
   of range, cancels an aim; a reload keeps counting. Firing and Cooldown run on whatever happens.
+  **Multi-hit attacks** (`systems/combat.md > Multi-hit attacks`; `AttackAttrs::hit_count`, `hit_interval`, 1 and 0
+  for a single hit, which every built-in attack is): the Firing makes HitCount deliveries, the last at its end and the
+  others HitInterval ticks apart before it, each found off the Firing's own clock (`phases::delivers_early`: no state
+  of its own). A delivery (`phases::deliver`) is what the end of a single hit's Firing does for its AttackType, events,
+  ammo round and surge included, and each is its own damage event. One at a target since destroyed is wasted; one at a
+  locked spot, or a burst round the attacker, lands all the same; projectiles in flight fly on. `Ruleset::check`
+  refuses a Firing shorter than `(hit_count − 1) × hit_interval + 1` ticks, or a HitInterval of 0 for several hits.
+  Under AttackSpeed (`attack_speed::frames`) the HitInterval scales as the Firing does, rounded, at least 1 tick and at
+  most what keeps the hits in it, and the Firing keeps HitCount ticks at the least. Tests:
+  `combat/phases/tests/multi_hit.rs`.
 - **Queries**: `combat::may_move(&Object)` and `may_turn(&Object)`: whether the attack leaves the base free to move
   or turn this tick (`systems/combat.md > UnitBaseSource`: not while Aiming, Firing or in Cooldown; turret units
   always), and never while the unit converts its weapon (see Weapon Conversion). Phase 5d

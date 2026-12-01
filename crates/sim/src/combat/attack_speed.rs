@@ -81,9 +81,10 @@ pub fn frames(attrs: &AttackAttrs, factor: SpeedFactor) -> AttackAttrs {
         attrs.reload_ticks,
     ]
     .map(u64::from);
+    // A multi-hit attack's Firing holds its deliveries, 1 tick apart at the least, after a tick of lead-in.
     let least = [
         tuning.min_phase_ticks,
-        tuning.min_firing_ticks,
+        tuning.min_firing_ticks.max(u32::from(attrs.hit_count)),
         tuning.min_phase_ticks,
         tuning.min_phase_ticks,
     ];
@@ -96,8 +97,24 @@ pub fn frames(attrs: &AttackAttrs, factor: SpeedFactor) -> AttackAttrs {
         firing_ticks: firing,
         cooldown_ticks: cooldown,
         reload_ticks: reload,
+        hit_interval: hit_interval(attrs, firing),
         ..*attrs
     }
+}
+
+/// The HitInterval of a multi-hit attack whose Firing takes `firing` ticks at a speed factor
+/// (`systems/combat.md > Multi-hit attacks`): its own scaled as its Firing is, rounded to the nearest tick, halves up,
+/// and at least 1; and at most what keeps its deliveries within `firing` after a tick of lead-in, as
+/// `ruleset::check` holds the unscaled ones. A single-hit attack's, unchanged.
+fn hit_interval(attrs: &AttackAttrs, firing: u32) -> u8 {
+    let gaps = u32::from(attrs.hit_count).saturating_sub(1);
+    if gaps == 0 || attrs.firing_ticks == 0 {
+        return attrs.hit_interval;
+    }
+    let (interval, base) = (u64::from(attrs.hit_interval), u64::from(attrs.firing_ticks));
+    let scaled = (2 * interval * u64::from(firing) + base) / (2 * base);
+    let widest = u64::from(firing.saturating_sub(1) / gaps);
+    scaled.min(widest).clamp(1, u64::from(u8::MAX)) as u8
 }
 
 /// `cycle` frames shared among phases of lengths `base` in proportion, none below its `least` (module docs). `cycle`
@@ -197,5 +214,28 @@ mod tests {
         assert_eq!(phases(&frames(&recruit(), SpeedFactor::percent(900))), [1, 2, 1, 1]);
         assert_eq!(frames(&recruit(), SpeedFactor::ONE), recruit());
         assert_eq!(SpeedFactor::percent(90).times(SpeedFactor::percent(25)).of(4.0), 9.5);
+    }
+
+    /// A multi-hit attack's HitInterval scales with its cycle (`systems/combat.md > Multi-hit attacks`): 3 hits 4
+    /// frames apart in a cycle of 4, 10, 4 and 2 frames. Twice as fast, the cycle is 2, 5, 2, 1 and the hits 2 apart,
+    /// the first after a frame of Firing; ten times as fast, the Firing keeps the 3 frames that hold its hits 1 apart
+    /// after its lead-in. A single-hit attack's stays without one.
+    #[test]
+    fn a_multi_hit_attack_s_interval_scales_with_its_cycle() {
+        let salvo = AttackAttrs {
+            aim_ticks: 4,
+            firing_ticks: 10,
+            cooldown_ticks: 4,
+            reload_ticks: 2,
+            hit_count: 3,
+            hit_interval: 4,
+            ..recruit()
+        };
+        let twice = frames(&salvo, SpeedFactor::percent(100));
+        assert_eq!((phases(&twice), twice.hit_interval), ([2, 5, 2, 1], 2));
+        let tenfold = frames(&salvo, SpeedFactor::percent(900));
+        assert_eq!((phases(&tenfold), tenfold.hit_interval), ([1, 3, 1, 1], 1));
+        assert_eq!(frames(&salvo, SpeedFactor::ONE), salvo);
+        assert_eq!(frames(&recruit(), SpeedFactor::percent(100)).hit_interval, 0);
     }
 }

@@ -65,6 +65,8 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             reload_ticks: 96,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         // `> Produced at - Chop Shop`: its 3 Recruits are its Unit Control cost.
         unit_control_cost: Some(3),

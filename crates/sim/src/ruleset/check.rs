@@ -27,11 +27,11 @@
 //!   the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves out of it. An aircraft's own
 //!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
 //!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
-//!   (`SupplyTowerDef::spot_offset_su`).
+//!   (`SupplyTowerDef::spot_offset_su`). A multi-hit attack's Firing holds its deliveries (`AttackAttrs::hit_count`).
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
-use crate::defs::{ObjectDef, ObjectKind, Refill};
+use crate::defs::{AttackAttrs, ObjectDef, ObjectKind, Refill};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
@@ -125,6 +125,20 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     };
     if recipe_frames(def).any(|frames| frames > LONGEST_RECIPE) {
         return invalid("frames", "must be at most 65535 ticks");
+    }
+    // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in
+    // (`crate::combat`'s phases).
+    for attack in attacks(def).filter(|attack| attack.hit_count > 1) {
+        if attack.hit_interval == 0 {
+            return invalid("hit_interval", "must be positive for more than one hit");
+        }
+        let held = u64::from(attack.hit_count - 1) * u64::from(attack.hit_interval) + 1;
+        if u64::from(attack.firing_ticks) < held {
+            return invalid(
+                "firing_ticks",
+                "must hold the hits: (hit_count - 1) × hit_interval + 1 ticks",
+            );
+        }
     }
     let production = def
         .structure
@@ -224,6 +238,15 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         }
     }
     None
+}
+
+/// Every attack of `def`: its unit's, its armed Prism's (`UnitDef::relay`) and its structure's.
+fn attacks(def: &ObjectDef) -> impl Iterator<Item = &AttackAttrs> {
+    let unit = def.unit.as_ref();
+    let relay = unit.and_then(|unit| unit.relay.as_ref()).map(|relay| &relay.attack);
+    let unit = unit.and_then(|unit| unit.attack.as_ref());
+    let structure = def.structure.as_ref().and_then(|structure| structure.attack.as_ref());
+    unit.into_iter().chain(relay).chain(structure)
 }
 
 /// The frames of every recipe of `def`: what it constructs, warps in, produces, and the augmentation orders it takes.

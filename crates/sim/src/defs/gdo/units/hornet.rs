@@ -57,6 +57,8 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             reload_ticks: 22,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         unit_control_cost: Some(2),
         // `factions/gdo/units/hornet.md`: a designer placeholder.

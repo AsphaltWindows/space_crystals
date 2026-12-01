@@ -54,6 +54,8 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             reload_ticks: 1,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         // `> Produced at - Airstrip`: its 1 Recruit is its Unit Control cost.
         unit_control_cost: Some(1),

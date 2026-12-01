@@ -101,6 +101,8 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             reload_ticks: 0,
             surge: None,
             fall_ticks: None,
+            hit_count: 1,
+            hit_interval: 0,
         }),
         unit_control_cost: Some(0),
         // `factions/gdo/units/drone_operator.md`: a designer placeholder.

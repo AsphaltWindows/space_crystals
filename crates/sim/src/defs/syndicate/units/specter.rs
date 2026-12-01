@@ -60,6 +60,8 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             reload_ticks: 0,
             surge: None,
             fall_ticks: Some(24),
+            hit_count: 1,
+            hit_interval: 0,
         }),
         tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.

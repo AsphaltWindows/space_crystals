@@ -363,3 +363,35 @@ fn a_thrust_keeps_its_numbers_positive() {
         Some(("Prism", "frames", "must be positive"))
     );
 }
+
+/// A multi-hit attack's Firing holds its deliveries after a tick of lead-in (`AttackAttrs::hit_count`): 3 hits 2
+/// ticks apart take 5 ticks of Firing at the least, and more than one hit needs a HitInterval. A HitCount stays
+/// positive by the sign's rule.
+#[test]
+fn a_multi_hit_attack_s_firing_holds_its_hits() {
+    let attack = |hit_count: u8, hit_interval: u8, firing_ticks: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().expect("a unit");
+            let attack = unit.attack.as_mut().expect("an attack");
+            (attack.hit_count, attack.hit_interval, attack.firing_ticks) = (hit_count, hit_interval, firing_ticks);
+        }
+    };
+    assert_eq!(checked(&attack(3, 2, 5)), None);
+    assert_eq!(checked(&attack(1, 0, 1)), None);
+    assert_eq!(
+        checked(&attack(3, 2, 4)),
+        Some((
+            "Peacekeeper",
+            "firing_ticks",
+            "must hold the hits: (hit_count - 1) × hit_interval + 1 ticks"
+        ))
+    );
+    assert_eq!(
+        checked(&attack(2, 0, 5)),
+        Some(("Peacekeeper", "hit_interval", "must be positive for more than one hit"))
+    );
+    assert_eq!(
+        checked(&attack(0, 0, 5)),
+        Some(("Peacekeeper", "hit_count", "must be positive"))
+    );
+}
