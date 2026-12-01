@@ -1,5 +1,6 @@
 //! One unit's tick along its path — `docs/movement.md > 6.2`, `> 6.3`: the steering waypoint, the turn, the step by the
-//! shared rules (`super::collide`), arrival, and the stuck clock (`super::stuck`). Shared by every movement model; the
+//! shared rules (`super::collide`), arrival (on its goal, or for a vehicle whose Silhouette turns, beside it against a
+//! wall), and the stuck clock (`super::stuck`). Shared by every movement model; the
 //! model decides how fast the unit approaches and what becomes of the step: a unit that stops within the tick takes it
 //! as it is, a DragMovement unit thrusts towards it (`super::drag`), a FixedTurnRadiusMovement unit turns to head
 //! along it and drives (`super::wheeled`), and a SpeedTurnRadiusMovement unit does so by the tread law, at the speed
@@ -20,6 +21,11 @@ use crate::units::Tick;
 /// How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design:
 /// arrivals land on the goal; this is float noise).
 const ARRIVED_WITHIN: f32 = 0.001;
+
+/// How near its goal a vehicle whose Silhouette turns, its step sliding along tiles, has arrived, in su. Placeholder
+/// (not in the design: a path ends where the unit's Silhouette, unturned, fits; turned a few degrees off square
+/// against a wall, it stays short by a fraction of a su).
+const BESIDE_GOAL_WITHIN: f32 = 1.0;
 
 /// One unit's tick (`docs/movement.md > 6.2`, `> 6.3`) on open ground: [`step_unit_on`] off Rugged terrain, braking
 /// with its thrust.
@@ -374,7 +380,11 @@ fn follow(
     }
     // A goal a rounding error away: no step lands on it, and a wheeled unit takes it for a point inside its turning
     // circle and stands, looping round it for good. It is there.
-    if chased.is_none() && usize::from(mover.next) == last_index && pos.distance(target) <= ARRIVED_WITHIN {
+    // A vehicle whose Silhouette turns, pressed against tiles beside its goal: turned as it is, it can't get onto it,
+    // and creeps along the wall for good, or stands until it gives up. It is at the reachable point nearest its goal
+    // (`systems/controls/command_behaviors.md > MovingToLocation`): it is there.
+    let beside = scrapes && moved.slid && pos.distance(target) <= BESIDE_GOAL_WITHIN;
+    if chased.is_none() && usize::from(mover.next) == last_index && (pos.distance(target) <= ARRIVED_WITHIN || beside) {
         mover.momentum = Vec2::ZERO;
         mover.finish(MoveStatus::Arrived);
         return false;

@@ -38,9 +38,7 @@ fn face(t: &mut TestSim, id: u32, angle: f32) -> f32 {
     facing(t, id)
 }
 
-/// Unit `id` put at `at`, then sent to `goal`: it gets free and to within 8 su of it, never standing still for 3 s on
-/// its way. Where the goal lies inside the circle it turns on, the forward loop round it may end in the stuck rule's
-/// Failed a few su short of it (`systems/controls/command_behaviors.md > MovingToLocation`), which is no wall's doing.
+/// Unit `id` put at `at`, then sent to `goal`: it gets free and arrives on it, never standing still for 3 s on its way.
 fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
     let tick = t.sim().tick() + 1;
     t.debug_at(
@@ -54,7 +52,7 @@ fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
     assert_eq!(t.pos(id), at, "placed\n{}", t.ascii(Some(at)));
     move_to(t, tick + 1, &[id], goal);
     let start = t.sim().tick();
-    let (mut still, mut last, mut nearest) = (0, t.pos(id), f32::MAX);
+    let (mut still, mut last) = (0, t.pos(id));
     t.step();
     while !done(t, id) {
         t.step();
@@ -64,7 +62,6 @@ fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
             0
         };
         last = t.pos(id);
-        nearest = nearest.min((last - goal).length());
         let ticks = t.sim().tick() - start;
         assert!(
             still < 48 && ticks < bound,
@@ -72,12 +69,15 @@ fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
             t.ascii(Some(last))
         );
     }
-    assert!(
-        nearest <= 8.0,
-        "{nearest} su short\n{:?}\n{}",
+    let last = t.pos(id);
+    assert_eq!(
+        t.status(id),
+        MoveStatus::Arrived,
+        "{:?}\n{}",
         t.mover(id),
-        t.ascii(Some(t.pos(id)))
+        t.ascii(Some(last))
     );
+    assert!(last.distance(goal) <= 0.001, "{} su short", last.distance(goal));
 }
 
 /// The playtest's Seeker: its nose's right corner on the top of a cliff, its left side on the outside corner of
@@ -97,6 +97,52 @@ fn a_seeker_wedged_between_a_cliff_and_an_outside_corner_scrapes_free() {
     let y = 896.0 - (28.0 * s + 20.0 * c) - 0.01;
     let x = 832.0 - (20.01 + c * (832.0 - y)) / s;
     put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(635.8, 652.5), 600);
+}
+
+/// The playtest's LaserBattery: its nose against a cliff, a little off square to it, sent to a point a quarter of a su
+/// to its side, which its path ends on where its Silhouette, unturned, would touch the cliff. Turned as it is, it can't
+/// get there, and creeps along the cliff beside it: within 1 su of it, it has arrived
+/// (`systems/controls/command_behaviors.md > MovingToLocation`).
+#[test]
+fn a_tracked_vehicle_against_a_cliff_beside_its_goal_arrives() {
+    // A cliff from column 20 (x = 1280 su).
+    let m = map(24, 12, |x, _| x >= 20);
+    let mut t = ScenarioBuilder::new(&m)
+        .spawn(
+            ObjectKind::LaserBattery,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(900.0, 300.0)),
+        )
+        .start();
+    let a = face(&mut t, 1, 0.01);
+    assert!(a != 0.0, "off square: {a}");
+    let half = object(&t, 1).def().half_extents().expect("a Silhouette");
+    // Its nose 0.02 su off the cliff.
+    let x = 1280.0 - half.x * math::cos(a) - half.y * math::sin(a).abs() - 0.02;
+    let at = Vec2::new(x, 300.0);
+    let tick = t.sim().tick() + 1;
+    t.debug_at(
+        tick,
+        DebugCommand::SetPosition {
+            id: ObjectId(1),
+            pos: at,
+        },
+    )
+    .step();
+    assert_eq!(t.pos(1), at, "placed\n{}", t.ascii(Some(at)));
+    move_to(&mut t, tick + 1, &[1], Vec2::new(1280.0 - half.x, 300.0 - 0.25));
+    let start = t.sim().tick();
+    t.step();
+    while !done(&t, 1) {
+        t.step();
+        assert!(t.sim().tick() - start < 200, "still {:?} at {}", t.mover(1), t.pos(1));
+    }
+    assert_eq!(t.status(1), MoveStatus::Arrived, "{:?} at {}", t.mover(1), t.pos(1));
+    assert!(
+        t.sim().tick() - start <= 24,
+        "arrived after {} ticks",
+        t.sim().tick() - start
+    );
 }
 
 /// The playtest's HandOfHeaven: at the mouth of a passage one tile wide, its front corner on the wall east of it and
