@@ -490,3 +490,46 @@ fn the_grenadier_gets_the_combat_grid_and_attack_ground() {
     }
     assert_eq!(recipients(&with_guard, AttackGround), [id(1)]);
 }
+
+/// The Specter's F, Return to Base (`factions/syndicate/units/specter.md > Placeholder stats`), read from a game:
+/// greyed, `No Tier 3 Tunnel`, while its owner's one Tunnel is at Tier 1, and pressed it gives nothing; available
+/// once the Tunnel is at Tier 3, an Enter on it then.
+#[test]
+fn the_specters_return_to_base_is_greyed_without_a_tier_3_tunnel() {
+    use bevy::math::Vec2;
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Command, DebugCommand, Faction, PlayerId, SpawnAt, TilePos};
+
+    use crate::command_ui::feedback::NO_NETWORK_BASE_TEXT;
+    let (p1, f, specter) = (PlayerId(1), slot(1, 3), ObjectId(2));
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
+        .faction(p1, Faction::Syndicate)
+        .spawn(TUNNEL, Some(p1), SpawnAt::Tile(TilePos::new(12, 10)))
+        .spawn(ObjectKind::Specter, Some(p1), SpawnAt::Point(Vec2::new(500.0, 300.0)))
+        .start();
+    t.run_until(1);
+    let one = Selection::new([(specter, ObjectKind::Specter)]);
+    let panel_now =
+        |t: &sc_sim::testing::TestSim| panel(&one, InterfaceState::DefaultState, &Conditions::of(t.sim(), p1, &one));
+    let greyed = panel_now(&t);
+    assert_eq!(greyed.name(f).as_deref(), Some("Return to Base"));
+    assert_eq!(greyed.get(f).map(|shown| shown.look), Some(ButtonLook::Disabled));
+    assert_eq!(why_text(&greyed, f), Some(NO_NETWORK_BASE_TEXT));
+    assert_eq!(press(&greyed, f), SlotPress::Nothing, "greyed");
+
+    t.at(
+        2,
+        p1,
+        Command::Debug(DebugCommand::SetTier {
+            id: ObjectId(1),
+            tier: 3,
+        }),
+    );
+    t.run_until(2);
+    let open = panel_now(&t);
+    assert_eq!(open.get(f).map(|shown| shown.look), Some(ButtonLook::Common));
+    assert_eq!(
+        press(&open, f),
+        SlotPress::Issue(PanelCommand::ReturnToBase, OrderKind::ReturnToBase)
+    );
+}

@@ -193,6 +193,9 @@ pub const AIRFIELD_FULL_TEXT: &str = "Airfield full";
 /// The message of a Return to Base for aircraft without a base (`Reject::NoBase`;
 /// `systems/mechanics/aircraft_landing.md > Assigned base`). Placeholder wording.
 pub const NO_BASE_TEXT: &str = "No Airfield assigned";
+/// The message of a Return to Base for aircraft that rearm in their network with no Tunnel to land in
+/// (`Reject::NoNetworkBase`; `systems/mechanics/aircraft_landing.md > Network base`). Placeholder wording.
+pub const NO_NETWORK_BASE_TEXT: &str = "No Tier 3 Tunnel";
 /// The message of an Attack or an Attack Ground for aircraft with no ammo left (`Reject::OutOfAmmo`;
 /// `factions/gdo/units/hornet.md > AttackAttributes`). Placeholder wording.
 pub const OUT_OF_AMMO_TEXT: &str = "Out of ammo";
@@ -432,6 +435,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::CoolingDown => COOLING_DOWN_TEXT,
         Reject::AirfieldFull => AIRFIELD_FULL_TEXT,
         Reject::NoBase => NO_BASE_TEXT,
+        Reject::NoNetworkBase => NO_NETWORK_BASE_TEXT,
         Reject::OutOfAmmo => OUT_OF_AMMO_TEXT,
         Reject::NotAnAirfield(_) => NOT_AN_AIRFIELD_TEXT,
         Reject::CannotMove => CANNOT_MOVE_TEXT,

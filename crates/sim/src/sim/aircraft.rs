@@ -197,6 +197,20 @@ impl Sim {
         }
         nearest.map(|(_, id)| id)
     }
+
+    /// The order a Return to Base gives aircraft `o` as it is applied, by its rearming archetype (`AmmoDef::rearm`):
+    /// - **Network base** (`systems/mechanics/aircraft_landing.md > Network base`): an Enter into its
+    ///   [`Sim::network_base`], the nearest now; none without one.
+    /// - **Assigned base** (`systems/mechanics/aircraft_landing.md > Assigned base`): the Return to Base itself, with a
+    ///   base (`aircraft::base_of`); none without one.
+    ///
+    /// The gate refuses the order to an aircraft this gives none (`Sim::check_return`).
+    pub(super) fn return_order(&self, o: &Object) -> Option<OrderKind> {
+        match aircraft::rearms_in_network(o.kind) {
+            true => self.network_base(o).map(OrderKind::Enter),
+            false => aircraft::base_of(o).map(|_| OrderKind::ReturnToBase),
+        }
+    }
 }
 
 /// Whether `o`'s current order is an Attack on an object not yet flying home (`AttackOrder::home`), or an Attack

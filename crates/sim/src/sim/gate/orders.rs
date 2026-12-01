@@ -489,10 +489,11 @@ impl Sim {
         Ok(taking)
     }
 
-    /// The gate for a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`: An
-    /// unassigned aircraft has no base Return to Base is unavailable until it is reassigned): the aircraft of
-    /// `units` take it, else [`Reject::LacksAbility`], and of them those with a base (`aircraft::base_of`), else
-    /// [`Reject::NoBase`].
+    /// The gate for a Return to Base (`systems/mechanics/aircraft_landing.md > Assigned base`,
+    /// `systems/mechanics/aircraft_landing.md > Network base`): the aircraft of `units` take it, else
+    /// [`Reject::LacksAbility`], and of them those it sends somewhere (`Sim::return_order`): one that rearms in its
+    /// network with a Tunnel to land in, another with a base. With none, [`Reject::NoNetworkBase`] if all of them rearm
+    /// in their network, else [`Reject::NoBase`].
     pub(crate) fn check_return(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let aircraft: Vec<&Object> = (units.iter())
             .filter_map(|id| self.objects.get(id))
@@ -501,14 +502,19 @@ impl Sim {
         if aircraft.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        let based: Vec<ObjectId> = (aircraft.into_iter())
-            .filter(|o| aircraft::base_of(o).is_some())
+        let sent: Vec<ObjectId> = (aircraft.iter())
+            .filter(|o| self.return_order(o).is_some())
             .map(|o| o.id)
             .collect();
-        if based.is_empty() {
-            return Err(Reject::NoBase);
+        if sent.is_empty() {
+            let networked = aircraft.iter().all(|o| aircraft::rearms_in_network(o.kind));
+            return Err(if networked {
+                Reject::NoNetworkBase
+            } else {
+                Reject::NoBase
+            });
         }
-        Ok(based)
+        Ok(sent)
     }
 
     /// The gate for a Buy (`crate::stock`), of `units`, the player's own units with a stock:

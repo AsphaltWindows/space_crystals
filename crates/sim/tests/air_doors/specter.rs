@@ -610,3 +610,94 @@ fn a_specter_whose_target_an_ally_spots_completes_its_loop_and_bombs_it() {
     run_checked(&mut t, lands_at);
     assert_eq!(hits_on(&t, TARGET).len(), 1, "{:?}", hits_on(&t, TARGET));
 }
+
+/// Return to Base (F, `systems/mechanics/aircraft_landing.md > Network base`): [`base`] with a second Tunnel of
+/// player 1's (2) on tiles (28, 10) to (31, 13), both at Tier 3, and player 1's Specter (3) spawned north of the
+/// second, in tick 2, which has run.
+fn two_tunnels() -> (TestSim, ObjectId, ObjectId) {
+    let (t2, specter) = (id(2), id(3));
+    let mut t = started(base().spawn(TUNNEL, Some(P1), tile(28, 10)), 3);
+    t.debug_at(2, DebugCommand::SetTier { id: t2, tier: 3 });
+    t.spawn_unit_at(2, SPECTER, P1, Vec2::new(2000.0, 300.0));
+    run_checked(&mut t, 2);
+    assert_eq!(
+        [T1, t2, specter].map(|id| object(&t, id).kind),
+        [TUNNEL, TUNNEL, SPECTER]
+    );
+    (t, t2, specter)
+}
+
+/// With two Tier 3 Tunnels, F sends the Specter to the nearer one, the second, and it descends through its air entry
+/// door into the network. A right-click on either sends it to that one.
+#[test]
+fn return_to_base_flies_it_to_the_nearer_tier_3_tunnel_and_down_its_air_door() {
+    let (mut t, t2, specter) = two_tunnels();
+    assert_eq!(
+        t.sim().default_order(specter, Target::Object(T1)),
+        Some(OrderKind::Enter(T1))
+    );
+    assert_eq!(
+        t.sim().default_order(specter, Target::Object(t2)),
+        Some(OrderKind::Enter(t2))
+    );
+    t.at(3, P1, order(&[specter], OrderKind::ReturnToBase));
+    run_checked(&mut t, 3);
+    let now = object(&t, specter)
+        .orders
+        .as_ref()
+        .and_then(|orders| Some(orders.current.as_ref()?.order.kind));
+    assert_eq!(now, Some(OrderKind::Enter(t2)), "an Enter on the nearer Tunnel");
+    let door = paths(&t, t2).air_entry;
+    let mut held = Vec::new();
+    while entries(&t, t2).is_empty() {
+        assert!(t.sim().tick() < 2000, "it goes in");
+        step_checked(&mut t);
+        if let Some(o) = t.sim().object(specter).filter(|o| network::door_lift(o).is_some()) {
+            held.push(o.pos);
+        }
+    }
+    assert_eq!(entries(&t, t2)[..], [(t.sim().tick(), specter)]);
+    assert!(entries(&t, T1).is_empty());
+    assert_eq!(held.len() as u32, AT_DOOR, "its descent's ticks on the map");
+    assert!(
+        held.iter().all(|&p| network::over_door(door, p)),
+        "over the door: {held:?}"
+    );
+}
+
+/// Unarmed on its way to a queued Move, F sends the Specter home at once: it goes in, the network's Vault rearms it,
+/// and it comes out armed.
+#[test]
+fn return_to_base_with_a_vault_it_comes_back_out_armed() {
+    let mut t = bomb_run(GUARD_AT);
+    let (tick, ..) = drop_then(&mut t, OrderKind::Attack(TARGET), &[move_to()]);
+    t.debug_at(tick + 1, DebugCommand::Remove { id: TARGET });
+    orders_until(&mut t, |t| current(t) == Some(move_to()));
+    assert_eq!(ammo(object(&t, BOMBER)), 0);
+    let press = t.sim().tick() + 1;
+    t.at(press, P1, order(&[BOMBER], OrderKind::ReturnToBase));
+    run_checked(&mut t, press);
+    assert_eq!(current(&t), Some(OrderKind::Enter(T1)));
+    while !went_in(&t) {
+        assert!(t.sim().tick() < press + 2000, "it goes in");
+        step_checked(&mut t);
+    }
+    let inside_ammo = |t: &TestSim| ammo(&t.sim().held_unit(BOMBER).expect("inside").object);
+    while inside_ammo(&t) == 0 {
+        assert!(t.sim().tick() < press + 2400, "rearmed");
+        step_checked(&mut t);
+    }
+    let out = t.sim().tick() + 1;
+    t.at(out, P1, eject(T1, SPECTER));
+    run_checked(&mut t, out);
+    assert_eq!(exits(&t, T1), [(out, BOMBER)]);
+    assert_eq!(ammo(object(&t, BOMBER)), 1, "armed");
+}
+
+/// With no Tier 3 Tunnel (its one Tunnel at Tier 2), the gate refuses the Specter's F.
+#[test]
+fn return_to_base_with_no_tier_3_tunnel_is_refused() {
+    let t = bomb_run_at(2, GUARD_AT);
+    let f = order(&[BOMBER], OrderKind::ReturnToBase);
+    assert_eq!(gate(&t, P1, f), Err(Reject::NoNetworkBase));
+}

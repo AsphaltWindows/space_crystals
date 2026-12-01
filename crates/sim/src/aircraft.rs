@@ -82,7 +82,13 @@ pub fn armed(o: &Object) -> bool {
 /// Rearming archetypes > Network base`): an Attack it is given or holds means flying home first
 /// (`factions/syndicate/units/specter.md > Attack`, `Sim::step_unarmed`).
 pub fn unarmed_in_network(o: &Object) -> bool {
-    !armed(o) && def_of(o.kind).is_some_and(|def| matches!(def.rearm, crate::defs::Rearm::Network { .. }))
+    !armed(o) && rearms_in_network(o.kind)
+}
+
+/// Whether an aircraft of `kind` rearms in its network (`AmmoDef::rearm`;
+/// `systems/mechanics/aircraft_landing.md > Network base`), the Specter.
+pub fn rearms_in_network(kind: ObjectKind) -> bool {
+    def_of(kind).is_some_and(|def| matches!(def.rearm, crate::defs::Rearm::Network { .. }))
 }
 
 /// Whether `o` may fire for its ammo and where it is: it is [`armed`], and it isn't on a spot, such as an

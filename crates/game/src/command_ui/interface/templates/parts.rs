@@ -149,8 +149,8 @@ fn stock(kind: ObjectKind, grid: &mut Grid) {
     grid[gdo::drone_operator::CANCEL_SLOT] = Some(PanelCommand::CancelPurchase);
 }
 
-/// An aircraft with ammo (`sc_sim::aircraft::def_of`), the Hornet: Return to Base in F (`factions/gdo/units/hornet.md
-/// > AttackAttributes`, `systems/mechanics/aircraft_landing.md > Assigned base`).
+/// An aircraft with ammo (`sc_sim::aircraft::def_of`), the Hornet and the Specter: Return to Base in F
+/// (`factions/gdo/units/hornet.md > AttackAttributes`, `factions/syndicate/units/specter.md > Placeholder stats`).
 fn ammo(kind: ObjectKind, grid: &mut Grid) {
     if aircraft::def_of(kind).is_some() {
         grid[F] = Some(PanelCommand::ReturnToBase);

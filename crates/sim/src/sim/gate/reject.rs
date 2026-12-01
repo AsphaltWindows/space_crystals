@@ -274,6 +274,9 @@ pub enum Reject {
     /// None of the aircraft of a Return to Base has a base (`systems/mechanics/aircraft_landing.md > Assigned
     /// base`: An unassigned aircraft has no base Return to Base is unavailable until it is reassigned).
     NoBase,
+    /// None of the aircraft of a Return to Base, all of them rearming in their network, has an own Tunnel to land in
+    /// (`crate::sim::Sim::network_base`; `systems/mechanics/aircraft_landing.md > Network base`).
+    NoNetworkBase,
     /// None of the units of an Attack or an Attack Ground that would take it has ammo left (`crate::aircraft`;
     /// `factions/gdo/units/hornet.md > AttackAttributes`: 5 missiles, then a reload at its assigned
     /// Airfield).
@@ -435,6 +438,7 @@ impl fmt::Display for Reject {
             Reject::AirfieldFull => write!(f, "the Airfield is full"),
             Reject::NotAnAirfield(id) => write!(f, "object {} is no Airfield of the player's in operation", id.0),
             Reject::NoBase => write!(f, "none of the aircraft has an Airfield"),
+            Reject::NoNetworkBase => write!(f, "none of the aircraft has a Tunnel to land in"),
             Reject::OutOfAmmo => write!(f, "none of the units has ammo left"),
             Reject::CannotMove => write!(f, "none of the units can move"),
             Reject::Deploying => write!(f, "every unit deploys already"),

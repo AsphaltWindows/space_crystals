@@ -243,7 +243,10 @@ pub enum PanelCommand {
     /// An aircraft's F (`factions/gdo/units/hornet.md > AttackAttributes`; `systems/mechanics/aircraft_landing.md >
     /// Assigned base`): a Return to Base order, at once (`sc_sim::OrderKind::ReturnToBase`), to every aircraft of the
     /// ActiveGroup, each flying to its own Airfield, where it lands and rearms. Shift queues it, as any unit order.
-    /// Greyed while none of them has a base (an unassigned aircraft has no base: `sc_sim::Reject::NoBase`).
+    /// Greyed while none of them has a base (an unassigned aircraft has no base: `sc_sim::Reject::NoBase`). An
+    /// aircraft that rearms in its network flies to its owner's nearest Tunnel it can land in instead, and enters it
+    /// (`systems/mechanics/aircraft_landing.md > Network base`); greyed while there is none
+    /// (`sc_sim::Reject::NoNetworkBase`).
     ReturnToBase,
     /// A vehicle's R, which leads its type into its pair's other, the one named (`sc_sim::vehicle_deploy`;
     /// `sc_sim::defs::UnitDef::vehicle_deploy`): the Artillery Rig's (`factions/gdo/units/artillery_rig.md >

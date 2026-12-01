@@ -969,7 +969,7 @@ DefaultState
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
-  F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoBase) -> Nothing
+  F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoNetworkBase) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, ReturnToBase]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))

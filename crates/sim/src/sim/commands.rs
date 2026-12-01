@@ -4,6 +4,7 @@
 
 use super::Sim;
 use super::gate::Checked;
+use crate::aircraft;
 use crate::augmentation::{self, Research};
 use crate::command::{Command, DebugCommand, PlayerCommand};
 use crate::ids::ObjectId;
@@ -99,7 +100,8 @@ impl Sim {
     /// box where the units' earlier orders leave them. Orders only fill queues here; phase 5a
     /// starts them. An order given without Shift replaces the unit's, a Build among them refunded, and a Build is paid
     /// for as it is given (`sim/builds.rs`). A group's Build is one order, paid once (`sim/builds/shared.rs`).
-    /// A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`).
+    /// A Rebase reassigns each aircraft that takes it as it is given (`Sim::rebase`); a Return to Base sends each one
+    /// home by its rearming archetype (`Sim::return_order`).
     pub(super) fn give_order(&mut self, units: &[ObjectId], kind: OrderKind, queue: bool) {
         let group = OrderGroup(self.next_group);
         self.next_group = self.next_group.wrapping_add(1);
@@ -119,6 +121,16 @@ impl Sim {
             return self.give_shared_build(units, kind, queue, group);
         }
         for (id, slot) in units.iter().zip(slots) {
+            // An aircraft that rearms in its network takes a Return to Base as an Enter into the Tunnel nearest it now
+            // (`Sim::return_order`).
+            let networked = self.objects.get(id).filter(|o| aircraft::rearms_in_network(o.kind));
+            let kind = match (kind, networked) {
+                (OrderKind::ReturnToBase, Some(o)) => match self.return_order(o) {
+                    Some(home) => home,
+                    None => continue,
+                },
+                (kind, _) => kind,
+            };
             // A Rebase assigns the aircraft as it is given (`Sim::rebase`): one the Airfield has no room for
             // any more gets no order.
             if let OrderKind::Rebase(airfield) = kind
