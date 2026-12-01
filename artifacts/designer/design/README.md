@@ -22,7 +22,7 @@ Index of the design docs. Paths are relative to this folder.
 | File | Contents |
 |---|---|
 | `systems/units.md` | Unit attributes, collision (incl. crushing), movement models, unit bases (infantry, vehicles, air), turrets |
-| `systems/combat.md` | Attack phases, targeting, attack types, damage calculation (armor, directional, AoE, minimum), shields |
+| `systems/combat.md` | Attack phases, targeting, attack types, multi-hit attacks, damage by distance, damage calculation (armor, directional, AoE, minimum), shields |
 | `systems/controls/selection.md` | ControlState, selection and SelectionGroups (incl. no smart-casting), box and click selection, control groups, group cycling |
 | `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
 | `systems/controls/hud.md` | HUD bar, Minimap, SelectionPanel, pointer display types (cursor), command indicators |
@@ -138,7 +138,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/README.md` | Tech Model, Portals (upgrade line, exits); index of Colonists structures |
 | `factions/colonists/structures/robo_portal.md` | Drone production (standalone) |
 | `factions/colonists/structures/bio_portal.md` | Basic military production |
-| `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2 |
+| `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2; produces vehicles (Lancer) |
 | `factions/colonists/structures/star_portal.md` | Portal upgrade stage 3 |
 | `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling |
 | `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
@@ -151,6 +151,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/scout.md` | Flying scout (Robo Portal) |
+| `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |
 | `factions/colonists/units/slinger.md` | Bio Portal light all-rounder infantry: 3-missile homing salvo (multi-hit), ground and air |
 | `factions/colonists/units/sabre_legionnaire.md` | Melee form of the Legionnaire |
 | `factions/colonists/units/rifle_legionnaire.md` | Ranged form of the Legionnaire |

@@ -7,7 +7,7 @@ Combat statistics for a unit that can attack. Only present on units that can att
 ### TargetDomain - TargetDomainEnum (Ground | Air | Universal)
 ### TargetType - TargetTypeEnum (SingleTarget | AoE)
 ### AoERadius - number (AoE only)
-### Damage - number
+### Damage - number (or MaxDamage/MinDamage for Damage by distance)
 ### Range - number
 ### MinRange - number
 ### ProjectileSpeed - number (HeadDisjointed / DoublyDisjointed only)
@@ -22,6 +22,14 @@ Range and MinRange are measured **edge to edge** (user, 2026-11-23): the shortes
 - Melee has a short **reach**: **8 space units** for every melee attack for now (placeholder; user, 2026-11-24). Melee units should have some reach, not exactly 0 (an exact 0 would fail on tiny collision gaps).
 - Ground-location targets (Attack Ground, TailDisjointed artillery): measured from the attacker's shape to the target point.
 - ElevationModifier adds to Range as before (core/vision.md > ElevationModifier).
+
+### Damage by distance
+(user, 2026-12-01; first user: the Colonists Lancer) An attack whose damage **depends on how close the target is**: more damage the closer it is.
+- **Parameters**: **MaxDamage** (at a gap of 0, point-blank) and **MinDamage** (at the attack's base Range). These replace the single Damage value.
+- **Smooth falloff** (designer placeholder, from the user's choice of "more damage at shorter distance"): damage scales **linearly** with the gap between MaxDamage and MinDamage, rounded down to a whole number.
+- **The gap** is measured **edge to edge**, as Range is (Range Measurement above), **at the moment the hit is delivered** (for a FullyConnected attack, when the damage lands at the end of Firing).
+- **Beyond the base Range** (e.g. with a range bonus, or ElevationModifier): **MinDamage**. The falloff is anchored to the base Range, so a range bonus never changes the damage at a given distance.
+- After the falloff, the hit is an ordinary damage event: **armor** and **attack upgrades** apply to it once (Damage Calculation; Multi-hit attacks).
 
 ## AttackPhase
 An attack sequence consists of four phases executed in order. Each phase has a duration and determines what actions the attacking unit or turret may perform.

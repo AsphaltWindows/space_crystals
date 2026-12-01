@@ -1,0 +1,33 @@
+# Lancer
+
+(Named by the user, 2026-12-01. The name was earlier given to the infantry now called the Slinger; it moved here because a lance suits a beam that charges in.)
+
+(user, 2026-12-01) The Colonists' **fast light vehicle**, built to go **head to head with the other factions' fast light vehicles** (the GDO Raptor, the Syndicate Assault Bike, the Cults Seeker). A hover vehicle with a **beam that does more damage the closer it is**: weak at the edge of its range, deadly up close. It wins by **closing the gap**, sliding in and keeping its beam on the target.
+
+**Matchups this aims for** (designer, from the placeholder numbers below; to check in the numbers pass):
+- **Seeker** (machine gun, range 4, 360° turret): a real duel. The Lancer wins closer than about half its range; the Seeker wins at the edge of it.
+- **Raptor** (missiles, range 6, 60° turret): the Raptor wins at range; a Lancer that gets close, ideally outside the Raptor's turret arc, wins.
+- **Assault Bike** (mortar, range 5, MinRange 1): up close the Lancer is inside the mortar's minimum range, and its sliding movement dodges the slow shells.
+
+## Entity Type - Unit
+## Faction - Colonists
+## UnitBase - HoverVehicle (omnidirectional thrust, slidey; directional armor; double drag on Rugged terrain; systems/units.md > HoverVehicle)
+## Produced at - Heavy Portal
+## Unit Prerequisite - none beyond the Heavy Portal (hover vehicles need no other building: factions/colonists/structures/heavy_portal.md)
+
+## TurretAttributes (user, 2026-12-01):
+- **Very narrow turn arc**: TurnAngle **30°** total (±15° from the hull's facing) (value: designer placeholder). An intentional exception: HoverVehicles typically have wide to full turret arcs. The hull must roughly face its target; with its fast-turning hull and its momentum, it keeps sliding the way it was going while it turns to aim.
+- TurnRate **12°/frame** (placeholder).
+
+## AttackAttributes (user, 2026-12-01):
+- AttackType: **FullyConnected (Ranged)**: a **beam**; instant, can't miss (systems/combat.md > FullyConnected). Drawn as a **beam held on the target** while it attacks (designer reading); the damage lands at the end of Firing like any FullyConnected hit.
+- **Damage by distance** (systems/combat.md > Range Measurement > Damage by distance): more damage the closer the target.
+- TargetDomain: **Ground** only (user, 2026-12-01; the Slinger and the Skysling cover air).
+- TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
+
+**Placeholder stats** (designer, 2026-12-01, user's standing permission; tune in the numbers pass):
+- Silhouette **48x32 su** (length x width); MaxHP **60**; MaxShields **40** (100 in all; Raptor 110, Assault Bike 100, Seeker 120); PointArmor **1**, FullArmor **1**; SightRange **7 grid units**; Groupable true; **BeaconCapacityCost 2**.
+- UnitBaseAttributes[HoverVehicle]: TurnRate **45°/frame**; ForwardAcceleration **1.2 su/frame²**; OmniDirectionalAcceleration **0.3 su/frame²**; DragRatio **0.15 per frame**. MaxSpeed equilibrium = (1.2 + 0.3) / 0.15 = **10 su/frame** (as the Raptor; Seeker 8, Assault Bike 12; the Drone, same drag, 8).
+- Attack: **MaxDamage 9** (point-blank), **MinDamage 3** (at Range): ×3; Range **4 grid units**; MinRange 0; **Aim 1, Firing 1, Cooldown 1, Reload 5**: one hit every 8 frames (0.5 s), **18 damage per second point-blank, 6 at max range**, before armor (against PointArmor 1: 16 and 4).
+- Cost: Heavy Portal, **125 Space Crystals, 240 frames (15 s)**.
+- ObjectInterfaceState: BasicCombatUnitInterfaceState (no D: Attack Ground).

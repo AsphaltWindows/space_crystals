@@ -27,10 +27,11 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0229** (non-blocking): multi-hit — ammo/surge per delivery or per cycle; a burst round the attacker after its target dies; the lead-in = 1 frame? Raise after the hover vehicle thread.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
-- **Colonists units IN PROGRESS (2026-11-29, one at a time)**: Slinger (ex-Lancer) DONE (0524, renamed 0525). Next candidates: Scout (stats, stealth), psionic unit, Heavy Portal vehicles, Star Portal air, Skysling DONE (0528).
+- **Colonists units IN PROGRESS (2026-11-29, one at a time)**: Slinger (ex-Lancer) DONE (0524, renamed 0525). **Lancer** (Heavy Portal hover beam vehicle, damage by distance, narrow arc, ground only) DONE (0531). Next candidates: Scout (stats, stealth), psionic unit, Heavy Portal vehicles, Star Portal air, Skysling DONE (0528).
 - **NEXT SESSION: Colonists units (user, 2026-11-28).** Existing: Drone, Scout (Robo Portal, Relay Array; stats/stealth TBD), Lancer (Bio Portal, Exophysics Engine; salvo TBD), Sabre/Rifle Legionnaire + Weapon Conversion. Open per insights: Skylance salvo, Plasma Turret beam, Scout stealth/detection, psionic unit (Psionic Amplifier), Heavy Portal treaded vehicles (Structural Analyzer), Star Portal air units (Navigation Spire for large aircraft), research contents. New units: compose from systems/mechanics/ (new mechanic → doc first).
 - **Syndicate Purifier: SHELVED by the user (2026-11-28, "no purifier for now")**; idea kept: heavy infantry, Hideout, requires Forge; slower, heavier armor (suit); short-range AoE flamethrower-style attack. Open (user thinking, unsure after the friendly-fire point): flame shape (cone / circle at target / line), lingering ground fire, friendly fire. Context: Syndicate AoE is only delayed/dodgeable (Grenadier, Bike, Specter); user agrees it lacks AoE options. Also noted: satellites undesigned; Forge has no unit of its own besides the Transport.
 - **Notification system** (pinned by the user, 2026-11-27): only the off-screen damage alert exists (hud.md > Alerts). Waiting on it: exit stays blocked (Q0177, user wants it), production waiting for capacity, refinery input full, Agents' empty station. Open: form (ping colour, text line?), trigger delay, throttle, Space jump.
