@@ -44,19 +44,33 @@ pub(super) fn reach(sight: f32) -> f32 {
 /// tile's sight point, `width` × `height`, row-major), the boundary included; and, for an eye with smoke near it
 /// (`Eye::smoke`), when no disc of `smoke` meets the segment from the eye's centre to that point. An eye whose centre
 /// is in smoke sees nothing (`super`'s docs).
-pub(super) fn stamp(eye: &Eye, width: u32, height: u32, tile_levels: &[u8], smoke: &Smoke, out: &mut Vec<u32>) {
+///
+/// Into `haze` (cleared first), in the same order, for display only: the tiles under smoke (a disc of `smoke` meets
+/// the tile) that the eye would see were there no smoke, and doesn't (`super::smoke`'s docs). Empty for an eye with
+/// no smoke near it.
+pub(super) fn stamp(
+    eye: &Eye,
+    width: u32,
+    height: u32,
+    tile_levels: &[u8],
+    smoke: &Smoke,
+    out: &mut Vec<u32>,
+    haze: &mut Vec<u32>,
+) {
     out.clear();
+    haze.clear();
     // No tile is seen from further than one modifier beyond the SightRange.
     let reach = reach(eye.sight);
     if eye.smoke != 0 {
-        stamp_near_smoke(eye, width, height, tile_levels, smoke, reach, out);
+        stamp_near_smoke(eye, width, height, tile_levels, smoke, reach, out, haze);
     } else {
-        stamp_tiles(eye, width, height, tile_levels, reach, out, |_| true);
+        stamp_tiles(eye, width, height, tile_levels, reach, |i, _, _| out.push(i));
     }
 }
 
 /// [`stamp`] for an eye with smoke near it, out of line so that the loop for every other eye stays free of it.
 #[inline(never)]
+#[allow(clippy::too_many_arguments)]
 fn stamp_near_smoke(
     eye: &Eye,
     width: u32,
@@ -65,25 +79,29 @@ fn stamp_near_smoke(
     smoke: &Smoke,
     reach: f32,
     out: &mut Vec<u32>,
+    haze: &mut Vec<u32>,
 ) {
     let mut discs: Vec<Disc> = Vec::new();
     smoke.near(eye.at, reach, &mut discs);
-    // Every eye in smoke is blind, a Shadebringer in its own smoke too: parked, or driven back into it
-    // (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
-    if discs.iter().any(|disc| disc.covers(eye.at)) {
+    if discs.is_empty() {
+        stamp_tiles(eye, width, height, tile_levels, reach, |i, _, _| out.push(i));
         return;
     }
-    if discs.is_empty() {
-        stamp_tiles(eye, width, height, tile_levels, reach, out, |_| true);
-    } else {
-        stamp_tiles(eye, width, height, tile_levels, reach, out, |to| {
-            !blocked(&discs, eye.at, to)
-        });
-    }
+    // Every eye in smoke is blind, a Shadebringer in its own smoke too: parked, or driven back into it
+    // (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). The haze reads its sight as if there were no smoke
+    // (`systems/mechanics/energy_and_effects.md > Ground fields`), so it has one all the same.
+    let blind = discs.iter().any(|disc| disc.covers(eye.at));
+    stamp_tiles(eye, width, height, tile_levels, reach, |i, x, y| {
+        if !blind && !blocked(&discs, eye.at, sight_point(x, y)) {
+            out.push(i);
+        } else if under(&discs, x, y) {
+            haze.push(i);
+        }
+    });
 }
 
-/// [`stamp`]'s tile loop: each tile within `reach` that `eye` sees ([`sees_tile`]) and whose sight point is `clear`
-/// of smoke, into `out`.
+/// [`stamp`]'s tile loop: `seen(index, x, y)` for each tile within `reach` that `eye` sees ([`sees_tile`]), smoke
+/// aside, in row-major order.
 #[inline(always)]
 fn stamp_tiles(
     eye: &Eye,
@@ -91,8 +109,7 @@ fn stamp_tiles(
     height: u32,
     tile_levels: &[u8],
     reach: f32,
-    out: &mut Vec<u32>,
-    clear: impl Fn(Vec2) -> bool,
+    mut seen: impl FnMut(u32, u32, u32),
 ) {
     let modifier = rules().tuning.vision.elevation_modifier;
     let rows = scan_span(eye.at.y, reach, TILE_SIGHT_POINT.y, height);
@@ -107,12 +124,19 @@ fn stamp_tiles(
                 eye.elevation,
                 (x, y),
                 tile_levels[i as usize],
-            ) && clear(sight_point(x, y))
-            {
-                out.push(i);
+            ) {
+                seen(i, x, y);
             }
         }
     }
+}
+
+/// Whether one of `discs` meets tile `(x, y)`: covers a point of it, its edge included.
+fn under(discs: &[Disc], x: u32, y: u32) -> bool {
+    let corner = Vec2::new(x as f32, y as f32) * SU_PER_GU;
+    discs
+        .iter()
+        .any(|disc| disc.covers(disc.centre.clamp(corner, corner + SU_PER_GU)))
 }
 
 /// The sight point of tile `(x, y)` ([`TILE_SIGHT_POINT`]), space units.

@@ -10,8 +10,8 @@ use sc_sim::defs::PatchKind;
 use sc_sim::patches::trail_point;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick,
-    TilePos, Vec2, VisibilityState,
+    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, SimEvent, SpawnAt, Target,
+    Tick, TilePos, Vec2, VisibilityState,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -366,4 +366,65 @@ fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fa
         "about 104 ticks: {}",
         failed - ordered
     );
+}
+
+/// Whether `player` sees a haze on the tile at `at`: under smoke one of their objects would see but for it
+/// (`systems/mechanics/energy_and_effects.md > Ground fields`).
+fn in_haze(t: &TestSim, player: PlayerId, at: Vec2) -> bool {
+    let vision = t.sim().vision().player(player).expect("in the game");
+    vision.in_haze(TilePos::containing(at))
+}
+
+/// The smoke between the two sides shows to both as a haze where their sight meets it: the wall's tiles between the
+/// Battery and the eye, under smoke.
+#[test]
+fn both_sides_see_the_haze_where_their_sight_meets_the_wall() {
+    let mut t = field(|b| b);
+    walled(&mut t);
+    let between = Vec2::new(800.0, WALL_Y);
+    assert!(t.sim().patches().covers(PatchKind::Smoke, between));
+    assert_ne!(state(&t, P2, between), VisibilityState::Visible);
+    for player in [P1, P2] {
+        assert!(in_haze(&t, player, between), "{player:?} sees the haze");
+    }
+}
+
+/// Smoke out of a player's sight shows nothing to them: every tile of player 2's haze lies within its one eye's
+/// reach, and the wall's start, far west of it, is under smoke and not in it.
+#[test]
+fn smoke_out_of_a_players_sight_is_not_in_their_haze() {
+    let mut t = field(|b| b);
+    walled(&mut t);
+    let start = Vec2::new(300.0, WALL_Y);
+    assert!(t.sim().patches().covers(PatchKind::Smoke, start));
+    assert!(!in_haze(&t, P2, start), "out of its sight");
+    let reach = (6.0 + 2.0) * SU_PER_GU;
+    let mut hazed = 0;
+    for y in 0..24 {
+        for x in 0..64 {
+            let centre = (Vec2::new(x as f32, y as f32) + 0.5) * SU_PER_GU;
+            if in_haze(&t, P2, centre) {
+                hazed += 1;
+                assert!(centre.distance(EYE_AT) <= reach, "({x}, {y}) out of the eye's reach");
+            }
+        }
+    }
+    assert!(hazed > 0);
+}
+
+/// The owner of a Shadebringer parked in its smoke, blind there, sees the haze round it, over the trail behind it;
+/// the enemy, far off, doesn't.
+#[test]
+fn the_owner_sees_the_haze_round_its_shadebringer_parked_in_its_smoke() {
+    let mut t = field(|b| b);
+    let parked = park(&mut t);
+    t.run_until(parked + 20);
+    let at = t.sim().object(LAYER).unwrap().pos;
+    for dx in [-256.0, -128.0, 0.0] {
+        let tile = at + Vec2::new(dx, 0.0);
+        assert!(t.sim().patches().covers(PatchKind::Smoke, tile), "{dx}");
+        assert_eq!(state(&t, P1, tile), VisibilityState::Explored);
+        assert!(in_haze(&t, P1, tile), "{dx}");
+        assert!(!in_haze(&t, P2, tile), "{dx}");
+    }
 }

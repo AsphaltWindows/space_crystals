@@ -180,7 +180,7 @@ fn scan_tiles(
         smoke: 0,
     };
     let mut tiles = Vec::new();
-    stamp(&eye, width, height, tile_levels, smoke, &mut tiles);
+    stamp(&eye, width, height, tile_levels, smoke, &mut tiles, &mut Vec::new());
     if revision != 0 {
         tiles.retain(|&i| !smoke.covers(sight_point(i % width, i / width)));
     }

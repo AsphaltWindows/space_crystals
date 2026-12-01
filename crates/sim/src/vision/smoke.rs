@@ -11,6 +11,10 @@
 //!   its sight reaches with the widest disc's radius: it changes whenever a disc it could meet comes or goes, and it is
 //!   0 for an eye that never had smoke near it, which blocks nothing ([`super::sight::stamp`]). A game with no smoke
 //!   reads no cell at all.
+//! - **The haze** (`systems/mechanics/energy_and_effects.md > Ground fields`), for display only: an eye with smoke near
+//!   it also marks the tiles under smoke it would see were there no smoke, an eye in smoke too; each player's haze
+//!   is the union of their eyes' while there is smoke (`super::PlayerVision::in_haze`). Derived, never hashed or
+//!   saved, and no rule reads it.
 
 use glam::Vec2;
 
@@ -127,6 +131,12 @@ impl Smoke {
             }
             false
         });
+    }
+
+    /// Whether there is no smoke now.
+    #[inline]
+    pub(super) fn is_empty(&self) -> bool {
+        self.discs.is_empty()
     }
 
     /// Whether `point` is in smoke: in a disc, or on its edge.

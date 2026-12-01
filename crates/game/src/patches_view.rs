@@ -9,15 +9,16 @@
 //!   layer's z is the mesh's transform's, as the Shroud's clouds have theirs: alpha blending draws the blended meshes
 //!   in the order of their transforms' z, so the effects' (the HP bars, the buffs' marks) come over the trail.
 //! - **Who sees it** (`systems/mechanics/energy_and_effects.md > Ground fields`): a patch shows to the local player over
-//!   the tiles Visible to them and nowhere else (`crate::fog::Sight::shows_field`, the rule of Shroud's clouds too),
-//!   each disc clipped to those of its tiles ([`Disc::tiles`]), whether its centre's tile is Visible or not. It is no
-//!   object: nothing remembers it on an Explored tile.
+//!   the tiles Visible to them and nowhere else (`crate::fog::Sight::shows_field`, the rule of Shroud's clouds too);
+//!   a field that blocks sight, over the tiles under it they would see but for it too
+//!   (`crate::fog::Sight::shows_patch`). Each disc is clipped to those of its tiles ([`Disc::tiles`]), whether its
+//!   centre's tile shows or not. It is no object: nothing remembers it on an Explored tile.
 //! - **Its end**: over the last `LookTuning::sludge_fade_ticks` of its life a patch shrinks, to [`SHRUNK`] of its
 //!   radius as it goes, by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike.
 //! - **Smoke's patches** are drawn in a second mesh ([`SmokeMesh`]): a pale grey-white haze over a disc of the patch's
 //!   radius, as opaque as `LookTuning::smoke_alpha` (light, so that the units in it show to their owner), over every
 //!   ground unit and under the air units and the effects (`SMOKE_Z`), and unlike the Shroud's pale violet
-//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). Shown by the same rule as the sludge, per tile
+//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). Shown per tile by its kind's rule
 //!   ([`smoke_discs`]), whole to its end. The sim's rule that smoke blocks sight is the fog's, not this layer's.
 //!   Placeholder (the art pass: the haze's colour and look).
 //!
@@ -281,7 +282,7 @@ fn update_smoke_mesh(
     let discs = match mode.is_game() {
         true => {
             let seen = sight.get();
-            smoke_discs(sight.sim(), |tile| seen.shows_field(tile))
+            smoke_discs(sight.sim(), |tile| seen.shows_patch(PatchKind::Smoke, tile))
         }
         false => Vec::new(),
     };
@@ -316,7 +317,7 @@ fn update_patches_mesh(
             let seen = sight.get();
             sludge_discs(
                 sight.sim(),
-                |tile| seen.shows_field(tile),
+                |tile| seen.shows_patch(PatchKind::Sludge, tile),
                 alpha.0,
                 tuning.look.sludge_fade_ticks,
             )

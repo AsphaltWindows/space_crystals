@@ -251,6 +251,47 @@ fn the_owner_still_sees_its_own_units_in_the_smoke() {
     assert!(!smoke_discs(t.sim(), |tile| sight.shows_field(tile)).is_empty());
 }
 
+/// The wall between the two sides' Guards shows to both over the tiles under it that their sight meets, though
+/// neither sees those tiles; the sludge's rule stays the Visible tiles.
+#[test]
+fn both_sides_see_the_smoke_where_their_sight_meets_it() {
+    let t = walled(40, 60);
+    // The piece of the wall level with the Guards.
+    let piece = t
+        .sim()
+        .patches()
+        .iter()
+        .min_by_key(|p| (p.centre.y - 300.0).abs() as u32);
+    let wall = TilePos::containing(piece.expect("a wall").centre);
+    for player in [P1, P2] {
+        let sight = Sight::new(t.sim(), player, true);
+        assert!(!sight.shows_field(wall), "{player:?}: under the smoke");
+        assert!(sight.shows_patch(PatchKind::Smoke, wall), "{player:?}");
+        assert!(!sight.shows_patch(PatchKind::Sludge, wall), "{player:?}");
+        let shown = smoke_discs(t.sim(), |tile| sight.shows_patch(PatchKind::Smoke, tile));
+        let over_wall = |d: &Disc| d.tiles.as_ref().is_none_or(|tiles| tiles.contains(&wall));
+        assert!(shown.iter().any(over_wall), "{player:?}: drawn over the wall");
+        let fragments = smoke_discs(t.sim(), |tile| sight.shows_field(tile));
+        assert!(!fragments.iter().any(over_wall), "{player:?}: not by the Visible tiles");
+    }
+}
+
+/// The Shadebringer parked in its smoke at the trail's far end: its owner sees the haze round it, and player 1,
+/// whose sight is far off, sees none of that smoke.
+#[test]
+fn the_smoke_shows_to_its_owner_round_its_parked_shadebringer_and_not_out_of_sight() {
+    let t = walled(200, 150);
+    let at = t.sim().object(sc_sim::ObjectId(1)).expect("Shadebringer").pos;
+    assert!(at.y > 900.0, "parked at the far end: {at}");
+    let tile = TilePos::containing(at);
+    assert!(t.sim().patches().covers(PatchKind::Smoke, at), "in its smoke");
+    let own = Sight::new(t.sim(), P2, true);
+    assert!(!own.shows_field(tile));
+    assert!(own.shows_patch(PatchKind::Smoke, tile));
+    let enemy = Sight::new(t.sim(), P1, true);
+    assert!(!enemy.shows_patch(PatchKind::Smoke, tile));
+}
+
 /// The smoke is a see-through pale haze unlike the Shroud's, over every ground unit and under the air units.
 #[test]
 fn smoke_is_a_pale_see_through_haze_between_the_ground_units_and_the_air() {

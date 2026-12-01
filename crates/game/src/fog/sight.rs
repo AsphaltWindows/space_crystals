@@ -3,6 +3,7 @@
 //! it shows may have changed.
 
 use bevy::math::Vec2;
+use sc_sim::defs::PatchKind;
 use sc_sim::vision::{LastKnown, PlayerVision};
 use sc_sim::{Faction, Object, ObjectId, Player, PlayerId, Sim, TilePos, VisibilityState};
 
@@ -182,10 +183,18 @@ impl<'a> Sight<'a> {
     }
 
     /// Whether a field on the ground shows on `tile` to the player (`systems/mechanics/energy_and_effects.md > Ground
-    /// fields`): while it is Visible to them, every tile while the fog doesn't apply. The one rule of every field's
-    /// view, the sludge's (`crate::patches_view`) and Shroud's clouds' (`crate::shroud_view`).
+    /// fields`): while it is Visible to them, every tile while the fog doesn't apply. The rule of every field's view
+    /// but one that blocks sight ([`Sight::shows_patch`]): the sludge's (`crate::patches_view`) and Shroud's clouds'
+    /// (`crate::shroud_view`).
     pub fn shows_field(&self, tile: TilePos) -> bool {
         self.tile(tile) == VisibilityState::Visible
+    }
+
+    /// Whether a patch of `kind` shows on `tile` to the player (`systems/mechanics/energy_and_effects.md > Ground
+    /// fields`): as [`Sight::shows_field`], and for a field that blocks sight (`FieldDef::blocks_sight`) on the tiles
+    /// under it that a watched vision would see but for it too (`PlayerVision::in_haze`).
+    pub fn shows_patch(&self, kind: PatchKind, tile: TilePos) -> bool {
+        self.shows_field(tile) || (kind.def().blocks_sight && self.visions().any(|v| v.in_haze(tile)))
     }
 
     /// The best state among the tiles `object` covers, or Visible if revealed (`PlayerVision::object_state`).

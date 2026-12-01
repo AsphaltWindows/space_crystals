@@ -27,7 +27,7 @@
 //!   ([`sight::stamp`]). An object is seen by its tiles as ever, so one past a wall is unseen, and one at the smoke's
 //!   edge is seen by a clear tile it stands on. A reveal isn't sight
 //!   ([`reveal`]), so smoke doesn't block it; a Scan has no viewpoint, so smoke blocks it only for the tiles inside it
-//!   ([`scans`]).
+//!   ([`scans`]). For display only, each player also has the smoke's haze ([`smoke`], [`PlayerVision::in_haze`]).
 //! - **Update** (incremental stamps): each source keeps the tiles it stamped and its [`Eye`], everything the stamp
 //!   depends on (owner, centre, SightRange, elevation, and the revision of the smoke its sight could meet,
 //!   [`smoke::Smoke::revision`]). Phase 5f walks the objects in id order along with the
@@ -68,6 +68,8 @@ mod smoke;
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
 use std::fmt;
 
 use glam::Vec2;
@@ -133,6 +135,15 @@ struct Source {
     tiles: Vec<u32>,
 }
 
+/// The haze of a source with smoke near it ([`smoke`]'s haze): the tiles under smoke it would see were there no
+/// smoke, ascending. Display only.
+#[derive(Clone, Debug)]
+struct Haze {
+    /// Its owner, as [`Eye::player`].
+    player: usize,
+    tiles: Vec<u32>,
+}
+
 /// Every player's vision (`core/vision.md`), at the end of the latest tick.
 #[derive(Clone)]
 pub struct Vision {
@@ -145,8 +156,12 @@ pub struct Vision {
     players: Vec<PlayerVision>,
     /// The sight sources, by ascending object id. Derived from the objects.
     sources: Vec<Source>,
-    /// Scratch for a new stamp.
+    /// Scratch for a new stamp, and its haze.
     scratch: Vec<u32>,
+    scratch_haze: Vec<u32>,
+    /// The hazes of the sources with smoke near them, by object id ([`Haze`]). Empty while no eye has smoke near it,
+    /// so that the sources and every other stamp carry nothing for it. Derived.
+    hazes: BTreeMap<ObjectId, Haze>,
     /// The tile-based objects and the tiles they cover, which the memory looks up ([`memory`]). Derived from the
     /// objects.
     footprints: Footprints,
@@ -174,6 +189,8 @@ impl Vision {
                 .collect(),
             sources: Vec::new(),
             scratch: Vec::new(),
+            scratch_haze: Vec::new(),
+            hazes: BTreeMap::new(),
             footprints: Footprints::new(width, height),
             smoke: Smoke::new(width, height),
         }
@@ -262,7 +279,7 @@ impl Vision {
         for o in objects {
             footprints.visit(o);
             while let Some(gone) = old.next_if(|s| s.id < o.id) {
-                self.withdraw(&gone, tick);
+                self.retire(&gone, tick);
             }
             let previous = old.next_if(|s| s.id == o.id);
             match (previous, self.eye(map, o)) {
@@ -271,10 +288,10 @@ impl Vision {
                     self.restamp(&mut source, eye, tick);
                     kept.push(source);
                 }
-                (Some(source), None) => self.withdraw(&source, tick),
+                (Some(source), None) => self.retire(&source, tick),
                 (None, Some(eye)) => {
                     let mut tiles = Vec::new();
-                    self.stamp_into(&eye, &mut tiles);
+                    self.stamp_source(o.id, &eye, &mut tiles);
                     let player = &mut self.players[eye.player];
                     for &i in &tiles {
                         player.see(i);
@@ -285,9 +302,10 @@ impl Vision {
             }
         }
         for gone in old {
-            self.withdraw(&gone, tick);
+            self.retire(&gone, tick);
         }
         self.sources = kept;
+        self.gather_haze();
         // The scans that end now, then those cast in the tick (`scans`).
         self.step_scans(tick);
         let changes = self.footprints.finish(footprints);
@@ -342,11 +360,84 @@ impl Vision {
         }
     }
 
-    fn stamp_into(&self, eye: &Eye, out: &mut Vec<u32>) {
-        stamp(eye, self.width, self.height, &self.tile_levels, &self.smoke, out);
+    /// Stamps `eye`, source `id`'s, into `out` ([`stamp`]), and keeps its haze in [`Vision::hazes`]. An eye with no
+    /// smoke near it has none, and while no source has one, that is all it costs.
+    fn stamp_source(&mut self, id: ObjectId, eye: &Eye, out: &mut Vec<u32>) {
+        if eye.smoke == 0 {
+            stamp(
+                eye,
+                self.width,
+                self.height,
+                &self.tile_levels,
+                &self.smoke,
+                out,
+                &mut Vec::new(),
+            );
+            if !self.hazes.is_empty() {
+                self.hazes.remove(&id);
+            }
+            return;
+        }
+        let mut haze = std::mem::take(&mut self.scratch_haze);
+        stamp(
+            eye,
+            self.width,
+            self.height,
+            &self.tile_levels,
+            &self.smoke,
+            out,
+            &mut haze,
+        );
+        if haze.is_empty() {
+            if let Some(gone) = self.hazes.remove(&id) {
+                haze = gone.tiles;
+            }
+        } else {
+            let player = eye.player;
+            match self.hazes.entry(id) {
+                Entry::Occupied(mut kept) => {
+                    let kept = kept.get_mut();
+                    kept.player = player;
+                    std::mem::swap(&mut kept.tiles, &mut haze);
+                }
+                Entry::Vacant(new) => {
+                    new.insert(Haze {
+                        player,
+                        tiles: std::mem::take(&mut haze),
+                    });
+                }
+            }
+        }
+        self.scratch_haze = haze;
     }
 
-    /// A source is gone, or no longer gives vision, in phase 5f of `tick`: its tiles lose it.
+    /// Each player's haze ([`PlayerVision::in_haze`]): the union of their sources', while there is smoke.
+    fn gather_haze(&mut self) {
+        for player in &mut self.players {
+            player.haze.clear();
+        }
+        if self.hazes.is_empty() || self.smoke.is_empty() {
+            return;
+        }
+        for haze in self.hazes.values() {
+            self.players[haze.player].haze.extend_from_slice(&haze.tiles);
+        }
+        for player in &mut self.players {
+            player.haze.sort_unstable();
+            player.haze.dedup();
+        }
+    }
+
+    /// A source is gone, or no longer gives vision, in phase 5f of `tick`: it is withdrawn ([`Vision::withdraw`]),
+    /// and its haze goes.
+    fn retire(&mut self, source: &Source, tick: Tick) {
+        self.withdraw(source, tick);
+        if !self.hazes.is_empty() {
+            self.hazes.remove(&source.id);
+        }
+    }
+
+    /// A source's tiles lose it, in phase 5f of `tick`: it is gone, no longer gives vision, or changed hands.
     fn withdraw(&mut self, source: &Source, tick: Tick) {
         let player = &mut self.players[source.eye.player];
         for &i in &source.tiles {
@@ -357,7 +448,7 @@ impl Vision {
     /// A source's eye changed, in phase 5f of `tick`: it stamps again, and only the tiles that differ change.
     fn restamp(&mut self, source: &mut Source, eye: Eye, tick: Tick) {
         let mut fresh = std::mem::take(&mut self.scratch);
-        self.stamp_into(&eye, &mut fresh);
+        self.stamp_source(source.id, &eye, &mut fresh);
         if source.eye.player == eye.player {
             if fresh != source.tiles {
                 self.players[eye.player].restamp(&source.tiles, &fresh, tick);
@@ -424,6 +515,8 @@ impl StateHash for Vision {
             players,
             sources: _,
             scratch: _,
+            scratch_haze: _,
+            hazes: _,
             footprints: _,
             smoke: _,
         } = self;

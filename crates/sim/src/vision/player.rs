@@ -99,6 +99,9 @@ pub struct PlayerVision {
     /// The player's scans under way, each a disc of tiles it sees until its end ([`super::scans`]). History:
     /// hashed and serialized while it has one.
     pub(super) scans: Scans,
+    /// The tiles under smoke the player's sources would see were there no smoke, ascending ([`super::smoke`]'s
+    /// haze). Derived, for display only.
+    pub(super) haze: Vec<u32>,
 }
 
 impl PlayerVision {
@@ -117,6 +120,7 @@ impl PlayerVision {
             flips: Vec::new(),
             memory: Memory::new(tiles),
             scans: Scans::default(),
+            haze: Vec::new(),
         }
     }
 
@@ -155,6 +159,14 @@ impl PlayerVision {
     pub fn state(&self, tile: TilePos) -> VisibilityState {
         self.index(tile)
             .map_or(VisibilityState::Unexplored, |i| self.state_at(i))
+    }
+
+    /// Whether `tile` is under smoke that one of the player's sources would see were there no smoke (`super::smoke`'s
+    /// haze, `systems/mechanics/energy_and_effects.md > Ground fields`): where a field that blocks sight shows to the
+    /// player besides their Visible tiles. For views and tests: no rule reads it.
+    pub fn in_haze(&self, tile: TilePos) -> bool {
+        self.index(tile)
+            .is_some_and(|i| self.haze.binary_search(&(i as u32)).is_ok())
     }
 
     /// Whether `tile` is Visible only for the fog delay, none of the player's sources seeing it any more
@@ -382,6 +394,7 @@ impl StateHash for PlayerVision {
             flips: _,
             memory: _,
             scans,
+            haze: _,
         } = self;
         id.hash(h);
         h.len(explored.words.len());

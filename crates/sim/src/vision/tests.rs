@@ -70,7 +70,15 @@ fn an_exempt_eye_sees_its_sight_range_over_any_ground() {
     let levels: Vec<u8> = (0..30 * 3).map(|i| ((i % 30) / 10) as u8).collect();
     let row = |eye: &Eye| {
         let mut tiles = Vec::new();
-        stamp(eye, 30, 3, &levels, &smoke::Smoke::new(30, 3), &mut tiles);
+        stamp(
+            eye,
+            30,
+            3,
+            &levels,
+            &smoke::Smoke::new(30, 3),
+            &mut tiles,
+            &mut Vec::new(),
+        );
         let row: Vec<u32> = tiles.into_iter().filter(|i| i / 30 == 1).map(|i| i % 30).collect();
         (row[0], row[row.len() - 1])
     };
