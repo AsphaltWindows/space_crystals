@@ -106,3 +106,9 @@
 - SB (the Specter's Return to Base, 0530, from the user's playtest): stopped at its budget with a WIP; finished by the Director (fmt, the panel snapshot's one line); merged `fee0d8b7`.
 - CQ (the short design quotes left after citations, a new guard rule): merged `e2f8aba4` after the cut code docs were restored.
 - Next: the user's playtest findings; then M7.
+
+## 2026-12-01 (afternoon): vehicles stuck against walls, from the playtest
+- The user: "not sure I found any bugs", but vehicles sometimes stay stuck against walls instead of scraping free (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+- VW played back the user's eleven replays and found two cases (a wheeled Seeker between two cliffs, a tracked HandOfHeaven at a one-tile passage's mouth), reproduced both, and fixed them with a wider back-off and a part-turn. The Director's gate found 7 failures in programs the agents hadn't run; after three resumed rounds the escape is a last resort, gated on the stuck rule's clock and on tiles or a structure, and tracked vehicles back off straight only. Merged in `a14060f7`, no golden moved.
+- VX looked into the structure corner's open test: a wheeled vehicle sliding along a building toward a corner slows tick by tick and the stuck rule gave up 0.7 su short. A scraping vehicle's small approach now counts as progress, and a unit a rounding error from its goal has arrived. Merged in `2939fcb6`, one golden re-blessed.
+- Queued: the forward loop to a point inside a vehicle's turning circle ends 3.5 su short; a LaserBattery stood 0.2 su from its goal for 8.8 s, still Moving.
