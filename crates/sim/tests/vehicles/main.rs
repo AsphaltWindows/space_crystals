@@ -10,11 +10,13 @@
 //! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it;
 //! - `reverse`: the Reverse order (W): backing up at 3 su a tick at most, turning at |v| / r; who takes it;
 //! - `walls`: pressed against a wall at an angle, and nose first, it scrapes free; Rugged terrain is no ground for it;
+//! - `scrape`: wedged between two walls it scrapes free; a sweep of the ground vehicles against walls and corners;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
 //!   put when infantry bumps it.
 
 mod crowds;
 mod reverse;
+mod scrape;
 mod speed;
 mod turning;
 mod walls;

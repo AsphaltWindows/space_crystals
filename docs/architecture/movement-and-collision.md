@@ -247,9 +247,13 @@ The design is `docs/movement.md > 6` (binding), and the code is
     Deceleration; it turns towards the probe's step by at most `|speed| / MinimumTurnRadius` (never in place, and
     not while it stands or brakes to set off the other way: `movement::turn_rate` is 0 for it, so phase 5e's aim
     never turns it), and moves along the heading halfway through the turn. Blocked means from rest, as above, and a
-    turn cut where it is pressed is made all the same, the unit backed off by what its corners sweep
-    (`World::back_off`, `movement/collide/turn.rs`): it creeps and turns out of contact. Where the probe's step is
-    a slide or nothing it heads along the step it asked for. A goal inside its turning circle is reached by a
+    turn cut where it is pressed is made all the same, the unit backed off by what its corners sweep (`World::back_off`,
+    `movement/collide/turn.rs`): it creeps and turns out of contact. As a last resort, for a vehicle stuck
+    (`Mover::is_stuck`) against tiles or a structure only (a turn a unit cut backs off the way it came or stays cut, its
+    blocker asked to yield), pressed at two places (its nose on one wall, its side on another's corner), where the way
+    it came doesn't free it, it backs off another way at 45° steps round it, by at most its speed and with no other move
+    that tick; and a turn no back-off frees whole is made as far as one does (`World::back_off_turn`). Where the probe's
+    step is a slide or nothing it heads along the step it asked for. A goal inside its turning circle is reached by a
     forward loop (`Wheeled::steer`; a waypoint on the way inside it is passed). At a blocker it grazes
     (`ContactStep::Graze`: no step aside, a whole step along the face, its side committed); an idle vehicle
     doesn't yield. Ask `MovementAttrs::reverse_speed` for how a model backs up, and
@@ -263,7 +267,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
     33 speeds from a stop to its top speed, the soonest whose tightest arc is clear of the nav grid's tiles
     (`Tracked::arc_fits`), else a stop and spin; for the turn now and, braking in time, for the corner at its steering
     waypoint (`Tracked::ahead`). A turn cut short backs off by what its corners sweep, at most what the unit moves in
-    the tick; at rest it takes a glance off a unit and a cut spin's step as they are, its facing kept, and a spin runs
+    the tick; stuck and cut by tiles or a structure, it is made as far as that frees it, backing off only the way it
+    came (`World::back_off_turn`): a spin at rest sweeps its corners farther than one tick's acceleration, and turns by
+    part of it; at rest it takes a glance off a unit and a cut spin's step as they are, its facing kept, and a spin runs
     the stuck rules. Its contact step is taken as it is, a turned Silhouette's straight along the face it met; an idle
     one doesn't yield. Phase 5e's aim has its SpinRate, less what its speed takes (`movement::turn_rate`,
     `tracked_turn_noted`). Invariant S1: it turns by the law at its speed.

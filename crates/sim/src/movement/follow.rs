@@ -280,6 +280,8 @@ fn follow(
     if !blocked_by_goal {
         yielding::ask(world, from, d, &moved, shift.is_some(), mover, requests);
     }
+    // A vehicle's last resort against tiles is for one stuck by the stuck rule's clock (`World::back_off_turn`).
+    let stuck = mover.is_stuck(tick);
     // A unit with momentum thrusts towards that step and goes where its velocity takes it.
     let moved = match model {
         Some(Model::Drag(drag)) => {
@@ -296,7 +298,7 @@ fn follow(
             // A loop the way ahead blocks can't be driven: the unit turns towards its waypoint as it presses on, its
             // turns' blocked parts dropped, rather than into what blocks it.
             let asked = if looping { aim * (d.length() / dist) } else { d };
-            let driven = wheeled.drive(from, facing, asked, moved, lands, mover, world, touched);
+            let driven = wheeled.drive(from, facing, asked, moved, lands, stuck, mover, world, touched);
             *turned = driven.turned;
             turning = driven.turned != 0.0;
             locomotion = Some(driven.locomotion);
@@ -320,7 +322,7 @@ fn follow(
         Some(Model::Tracked(tracked)) => {
             *steered = true;
             let lands = arriving && moved.pos == target;
-            let driven = tracked.drive(from, facing, d, moved, lands, ahead, dist, mover, world, touched);
+            let driven = tracked.drive(from, facing, d, moved, lands, ahead, dist, stuck, mover, world, touched);
             *turned = driven.turned;
             turning = driven.turned != 0.0;
             locomotion = Some(driven.locomotion);
