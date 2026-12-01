@@ -93,8 +93,8 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     scans (`combat::threat`, its TargetDomain) and `can_attack_now` (its ranges); and the TurnRate. A weapon borrowed
     from another kind (a Recruit's or a Disciple's in the Garrison, the Militant's) is that kind's, read
     from its def (`combat::occupants::weapon`, `weapon_of`), and the effects apply to a unit's own attack only
-    (`augmentation::augmented`; `factions/cults/structures/garrison.md`: `"Augmentations don't change the borrowed`
-    `attack"`); a Militant or a Gunner inside fires its own through `combat::weapon`.
+    (`augmentation::augmented`; `factions/cults/structures/garrison.md`);
+    a Militant or a Gunner inside fires its own through `combat::weapon`.
   - **The guard**: `tests/augmentation/raw_reads.rs` scans the sim's and the client's code, outside the defs, the
     accessors and the tests, for the reads past the accessors (`.max_hp()`, a `.movement` field, `weapon_of(`), and
     fails on any its list doesn't allow with a reason (a structure's MaxHP, a turn rate, a kind's weapon). A new read

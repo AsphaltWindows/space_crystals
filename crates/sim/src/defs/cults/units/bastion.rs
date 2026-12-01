@@ -6,9 +6,9 @@ use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, Un
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 
-/// `factions/cults/units/bastion.md`: no weapon of its own; its occupants board it as a ground carrier's passengers
-/// (`crate::carry`, `UnitDef::carries`), fire out of it while it moves (`HoldDef::fire`, `combat::occupants`), and come
-/// out where it stood when it is destroyed (`OnDestroyed::EvacuateWhereStood`).
+/// `factions/cults/units/bastion.md`: unarmed itself; its occupants board it as a ground carrier's
+/// passengers (`crate::carry`, `UnitDef::carries`), fire out of it while it moves (`HoldDef::fire`,
+/// `combat::occupants`), and come out where it stood when it is destroyed (`OnDestroyed::EvacuateWhereStood`).
 pub(crate) const BASTION: ObjectDef = ObjectDef {
     kind: ObjectKind::Bastion,
     name: "Bastion",

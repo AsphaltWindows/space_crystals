@@ -127,8 +127,7 @@ impl Sim {
     ///   (`transform::follow_max`). The MaxHP before and after are the unit's with its Augmentations
     ///   (`Object::max_hp_with`): a Constitution Recruit's 60, a vehicle's own.
     /// - **Augmentations** (`factions/cults/augmentation.md > Persistence`): infantry keep them, the others lose them.
-    /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Recruit
-    ///   consumed by training loses it).
+    /// - **A load** goes (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`).
     pub(in crate::sim) fn train(&mut self, unit: ObjectId, kind: ObjectKind, consumed: &[ObjectId]) {
         let joined: Vec<ObjectId> = (consumed.iter())
             .filter_map(|id| self.held.get(id))

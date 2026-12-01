@@ -27,7 +27,7 @@ impl Domain {
     }
 }
 
-/// `systems/units.md > MovementModel`: how a unit moves, turns and accelerates.
+/// `systems/units.md > MovementModel`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MovementModel {
     /// `systems/units.md > TurnRateMovement`.
@@ -370,7 +370,7 @@ const GLIDER: UnitBaseDef = UnitBaseDef {
     movement_model: MovementModel::Glider,
     contact_step: ContactStep::Diagonal, // An air base: ground collision never reaches it.
     yields: true,
-    // `systems/units.md > Air Collision`: a third of the HoverCraft strength (a placeholder).
+    // `systems/units.md > Air Collision` (a placeholder).
     separation_strength: Some(1.0 / 3.0),
     transit: Transit::Air,
     brakes_by_drag: false,

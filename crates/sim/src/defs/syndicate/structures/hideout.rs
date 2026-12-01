@@ -76,8 +76,7 @@ pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 200,
     frames: 400,
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
-    // expansion.
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
 

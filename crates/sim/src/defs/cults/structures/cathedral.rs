@@ -7,7 +7,7 @@ use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, On
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/cathedral.md`: trains Recruits into Disciples. Its pool path is the Armory's as data
+/// `factions/cults/structures/cathedral.md`. Its pool path is the Armory's as data
 /// (`sim/producers/pool.rs`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player owns a Temple, as
 /// the Build is given (`Sim::check_build`).
 pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {

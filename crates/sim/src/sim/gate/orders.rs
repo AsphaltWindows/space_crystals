@@ -195,8 +195,7 @@ impl Sim {
     }
 
     /// The gate for a Repair of `target` (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`: D, a
-    /// targeted command; `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`: a damaged own Tunnel or
-    /// Laser Turret): the player knows of it (`Sim::check_target_known`; it always sees its own), and the units of
+    /// targeted command; `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`): the player knows of it (`Sim::check_target_known`; it always sees its own), and the units of
     /// `units` that can repair it now take it (`Sim::can_repair`: an object of the player's, complete and below its
     /// MaxHP, of a kind their type repairs), else [`Reject::CantRepair`]: a site, an object at full HP, another
     /// player's or nobody's (a Laser Turret whose Tunnel is lost), a glider, a Tunnel's expansion.
@@ -655,7 +654,7 @@ impl Sim {
 }
 
 impl Sim {
-    /// `OrderKind::Land` (`factions/cults/units/pilgrim.md > On the runway`: right-click an own Airstrip): `runway`
+    /// `OrderKind::Land` (`factions/cults/units/pilgrim.md > On the runway`): `runway`
     /// must be a runway of the player's that aircraft land on (`landing::runway`), else [`Reject::NotAccepted`]; the
     /// units whose type lands on runways (`landing::lands_on_runways`) take it, the others ignore it
     /// ([`Reject::LacksAbility`] if none does).

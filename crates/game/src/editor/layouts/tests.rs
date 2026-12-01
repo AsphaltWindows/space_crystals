@@ -67,7 +67,7 @@ fn the_palette_offers_what_the_layout_may_take() {
 }
 
 /// The Syndicate's palette on a Skirmish Default map holds its three kinds, one each
-/// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`: one Tier 1 Tunnel, one Hideout, one Agent), and
+/// (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`), and
 /// its missing list names them.
 #[test]
 fn the_syndicate_palette_holds_its_three_kinds() {

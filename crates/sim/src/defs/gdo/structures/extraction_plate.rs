@@ -4,7 +4,7 @@ use crate::defs::structures::{MiningDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/gdo/economy.md > ExtractionPlate`: placed onto a Space Crystals Patch (`StructureDef::onto`), which it
+/// `factions/gdo/economy.md > ExtractionPlate` (`StructureDef::onto`), which it
 /// shares its tile with (`ObjectKind::may_overlap`).
 pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
     kind: ObjectKind::ExtractionPlate,

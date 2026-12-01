@@ -1,4 +1,4 @@
-//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge`: pathing never leaks hidden information.
+//! Path knowledge — `systems/controls/behaviors.md > PathKnowledge`.
 //!
 //! What a player knows to stand in the way, besides the terrain ([`known_blockers`]):
 //!

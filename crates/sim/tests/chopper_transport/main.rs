@@ -18,7 +18,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
-/// `factions/gdo/units/supply_chopper.md > Cargo`: up to 4 infantry units.
+/// `factions/gdo/units/supply_chopper.md > Cargo`.
 const CAPACITY: usize = 4;
 /// Where the Chopper hovers at the start.
 const HOVER: Vec2 = Vec2::new(600.0, 600.0);
@@ -229,7 +229,7 @@ const POCKET: [&str; 8] = [
     "cccccccccc......",
 ];
 
-/// `systems/mechanics/carrying.md > Unloading`: passengers with no free spot stay aboard (crowded): four
+/// `systems/mechanics/carrying.md > Unloading` (crowded): four
 /// Guards
 /// aboard, its Unload All into [`POCKET`]'s west tile lets out those the pocket has room for, the rest stay aboard,
 /// and it takes off, the order over.

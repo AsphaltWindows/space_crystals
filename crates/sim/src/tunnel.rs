@@ -12,7 +12,7 @@
 //!   current HP rises with max HP and damage stays.
 //! - **The reserved tier** ([`TunnelState::reserved_tier`]): during an upgrade the Tunnel is at its tier
 //!   for everything but the Tunnel Area it holds against the others, which is the target tier's
-//!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the future area is reserved).
+//!   (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`).
 //!
 //! The Tunnel Area's radius and the transit by tier are in the table for the systems that use them.
 

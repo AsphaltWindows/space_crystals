@@ -119,8 +119,7 @@ pub enum Reject {
     /// (`factions/syndicate/tunnels.md > Tunnel > Tiers`: 1 to 3).
     NoSuchTier { id: ObjectId, tier: u8 },
     /// The target of an Enter order is neither a Tunnel in operation nor a building that holds units
-    /// (`systems/controls/commands.md > Enter`: the structure being entered; `crate::network::is_exit`,
-    /// `crate::holding::holds`), or the target of a Tunnel command isn't a Tunnel in operation. Or the target
+    /// (`systems/controls/commands.md > Enter`), or the target of a Tunnel command isn't a Tunnel in operation. Or the target
     /// of an Enter is a carrier that doesn't load now (`crate::carry::loads`: the Subterranean Transport underground).
     NotATunnel(ObjectId),
     /// The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
@@ -132,7 +131,7 @@ pub enum Reject {
     /// unit below Tier 3, whose air doors it goes through.
     NoTransit { tunnel: ObjectId, kind: Option<ObjectKind> },
     /// An Eject for a kind of which the player has no unit in the Tunnel Network that isn't queued to come out
-    /// already (`factions/syndicate/tunnel_menus.md > EjectMenu`: each click reserves a specific unit).
+    /// already (`factions/syndicate/tunnel_menus.md > EjectMenu`).
     NotInNetwork(ObjectKind),
     /// An Eject for a kind whose units in the network all walked in less than the transit delay ago
     /// (`factions/syndicate/tunnels.md > Tunnel Network > Transit delay`: For 2 s it can't be
@@ -160,7 +159,7 @@ pub enum Reject {
     /// (`core/tech_and_research.md > Tech Prerequisites`; `crate::tech`). The first one missing.
     Requires(ObjectKind),
     /// An Upgrade to a Tunnel at its table's last tier (`factions/syndicate/tunnels.md > Tunnel
-    /// ObjectInterfaceState`: Unavailable if already Tier 3).
+    /// ObjectInterfaceState`).
     TopTier(ObjectId),
     /// Something blocks the Tunnel's upgrade, by the truth: its area at the target tier would overlap another
     /// Tunnel's (any player's, as it reserves it), or reach a cell off the map or not Drillable
@@ -237,7 +236,7 @@ pub enum Reject {
     /// CanReverse = true; `UnitDef::can_reverse`).
     CannotReverse,
     /// A Target Lock's target is the issuing player's own, or nobody's, as the player knows it
-    /// (`factions/gdo/units/rocketman.md > Target Lock`: on one enemy unit).
+    /// (`factions/gdo/units/rocketman.md > Target Lock`).
     NotAnEnemy(ObjectId),
     /// A `DebugCommand::SetRules` whose rules differ from the game's in structure, here first
     /// (`Ruleset::structural_diff`): they need a new game.
@@ -283,8 +282,7 @@ pub enum Reject {
     OutOfAmmo,
     /// None of the units of an order that would take them somewhere can move: their types can't
     /// (`crate::vehicle_deploy::immobile`: the deployed kind is immobile by its def;
-    /// `factions/gdo/units/artillery_rig.md > Modes`: an order it can't carry out, e.g. Move, since a deployed unit
-    /// can't move).
+    /// `factions/gdo/units/artillery_rig.md > Modes`).
     CannotMove,
     /// Every unit of a vehicle deploy deploys already (`crate::vehicle_deploy`;
     /// `factions/gdo/units/artillery_rig.md > Modes`: Undeploy only once deployment is complete, Deploy again only once
@@ -305,7 +303,7 @@ pub enum Reject {
     NotAStation(ObjectId),
     /// The target of a Drop Off Supplies or an Attach to Tower is no Supply Tower of the player's in operation
     /// (`crate::supply_run::is_tower`; `factions/gdo/units/supply_chopper.md > AwaitingTarget[AttachToTower]
-    /// resolution`: Left-click own SupplyTower).
+    /// resolution`).
     NotASupplyTower(ObjectId),
     /// The Supply Tower has a chopper attached that isn't among the units of the order
     /// (`factions/gdo/units/supply_chopper.md > AwaitingTarget[DropOffSupplies] resolution`; `factions/gdo/economy.md >
@@ -316,15 +314,15 @@ pub enum Reject {
     /// chopper).
     NoChopperAttached,
     /// Every chopper of a Pick Up Supplies, a Drop Off Supplies or an Attach to Tower has units aboard
-    /// (`factions/gdo/units/supply_chopper.md > Cargo`: One kind at a time).
+    /// (`factions/gdo/units/supply_chopper.md > Cargo`).
     CarriesUnits,
     /// Every carrier of a Load carries Supplies (`factions/gdo/units/supply_chopper.md > Cargo`).
     CarriesSupplies,
     /// Every unit of a Thrust that thrusts has spent all its charges (`crate::thrust`;
-    /// `factions/syndicate/units/prism.md > Movement`: **Charges never come back**): what greys a Prism's R.
+    /// `factions/syndicate/units/prism.md > Movement`): what greys a Prism's R.
     NoCharges,
     /// Every unit of a Thrust with a charge left has a Thrust given or queued for each (`crate::thrust::unclaimed`;
-    /// `factions/syndicate/units/prism.md > Placeholder stats`: queued thrusts can't exceed the charges left): what
+    /// `factions/syndicate/units/prism.md > Placeholder stats`): what
     /// greys a Prism's R then.
     ChargesClaimed,
     /// Every unit of a Thrust that may take it stands on its point, which gives it no direction
@@ -334,12 +332,11 @@ pub enum Reject {
     /// (`crate::network::one_way`; `factions/syndicate/units/prism.md > One way only`).
     OneWay(ObjectId),
     /// The target of a Relay is not reachable from every unit of it (`crate::relay`;
-    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: Every selected Battery must reach
-    /// the chain): it is no Prism of the player, or a unit has no Prism within its reach from which a chain of Prisms
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`): it is no Prism of the player, or a unit has no Prism within its reach from which a chain of Prisms
     /// leads there.
     RelayUnreachable(ObjectId),
     /// Every unit of an order relays, locked in (`crate::relay::locked_in`;
-    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: they do nothing else): it takes
+    /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`): it takes
     /// only a Stop or another Relay.
     Relaying,
     /// Every unit of an Amplify relays to a Prism with no active target (`crate::relay`;

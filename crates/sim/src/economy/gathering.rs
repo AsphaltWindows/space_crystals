@@ -275,7 +275,7 @@ pub(super) fn step(
             worker.load = amount;
             worker.resource = Resource::Crystals;
         }
-        // `core/map.md > SpaceCrystalsPatch`: a depleted patch disappears, unless a GDO plate stands on it.
+        // `core/map.md > SpaceCrystalsPatch`.
         if emptied && !covered(objects, patch) {
             depleted.push(patch);
         }

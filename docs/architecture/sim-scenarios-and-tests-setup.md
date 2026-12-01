@@ -38,8 +38,8 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
 - **Starting Conditions** (`scenario/starting.rs`): `StartingConditions::of(faction)` is a faction's table
   (`factions/gdo/economy.md > Starting Conditions`; the Colonists', `factions/colonists/economy.md > Starting
   Conditions`: an Egress Node, a Robo Portal and four Drones; the Syndicate's, `factions/syndicate/tunnels.md > Tunnel >
-  Starting Conditions`: a Tier 1 Tunnel, a Hideout inside its Tunnel Area and an Agent, 100 Space Crystals and 1 Supply,
-  the camera on the Tunnel; the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage
+  Starting Conditions`;
+  the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage
   and six Recruits of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their
   counts, its starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is
   total: no faction is "not implemented", and a test that needs a faction without something uses `test_defs`. A game

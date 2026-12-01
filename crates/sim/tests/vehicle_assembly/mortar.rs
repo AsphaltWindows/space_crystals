@@ -537,8 +537,7 @@ fn ground_game(degrees: f32, far: f32) -> (TestSim, Vec2) {
 }
 
 /// Attack Ground at a spot in range but out of its arc: the Bike repositions and keeps shelling the spot, and doesn't
-/// circle it forever (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`: can't aim from where it
-/// stands applies; `orders::attack_ground` and `orders::aim`). Player 1's Bike, standing and facing east, attacks the
+/// circle it forever (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`; `orders::attack_ground` and `orders::aim`). Player 1's Bike, standing and facing east, attacks the
 /// ground in its range, out of its arc: 96 to 256 su off, every 32, and 30° to 150° north of its facing, every 15°. In
 /// every one it repositions, fires at the spot within 200 ticks from beyond its MinRange of a grid unit, and goes on,
 /// from where it stopped, one round every 48 frames, the order running and its own blast never hitting it.
@@ -628,8 +627,7 @@ fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
     }
 }
 
-/// The Bike doesn't crush (`systems/units.md > UnitCollision > Crushing`: units whose UnitBase can crush
-/// (TrackedVehicle, ...); a WheeledVehicle can't). Player 1's Bike, sent east through a line of five of player 2's
+/// The Bike doesn't crush (`systems/units.md > UnitCollision > Crushing` (TrackedVehicle, ...); a WheeledVehicle can't). Player 1's Bike, sent east through a line of five of player 2's
 /// Peacekeepers (GDO Light Infantry, crushable by a crusher) standing across its way, crushes none: it gets past them,
 /// and all five stand, untouched, at the end.
 #[test]

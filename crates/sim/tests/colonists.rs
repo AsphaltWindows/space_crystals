@@ -264,7 +264,7 @@ fn a_sabre_legionnaire_takes_no_elevation_bonus() {
     );
 }
 
-/// `factions/colonists/units/rifle_legionnaire.md`: Range 4 grid units (256 su) edge to edge, with the
+/// `factions/colonists/units/rifle_legionnaire.md` (256 su) edge to edge, with the
 /// ElevationModifier (`core/vision.md > ElevationModifier`). On level ground it reaches a Peacekeeper across a gap of
 /// exactly 256 su and not 257; from the top of the ramp (level 1) across 275 su, which it doesn't from 1 su lower
 /// (level 0); and uphill not across 200 su (3 grid units).

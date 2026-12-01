@@ -1,5 +1,4 @@
-//! A unit that deploys or has deployed is a fixed obstacle that never yields (`systems/units.md > UnitCollision`: units
-//! that can't move never yield): it has an order while it deploys, and deployed its type can't move, so it takes no
+//! A unit that deploys or has deployed is a fixed obstacle that never yields (`systems/units.md > UnitCollision`): it has an order while it deploys, and deployed its type can't move, so it takes no
 //! sidestep (`movement::yielding::can_yield`) and no idle push (`movement::separate`).
 
 use super::*;

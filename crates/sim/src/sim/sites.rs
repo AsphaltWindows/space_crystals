@@ -81,8 +81,7 @@ impl Sim {
     ///
     /// A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
     /// footprint in the tick (`spot_work::counts`: the units on an Assist of it there), so that n of them build n times
-    /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`: 2 Recruits halve it, 3 take a third, and so
-    /// on), and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
+    /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`), and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
     /// (`factions/cults/economy.md > Cults Building Mechanics`), its HP as it was.
     pub(super) fn step_sites(&mut self, first_new: ObjectId) {
         let builders = match self.objects.values().any(Object::is_built_from_outside) {

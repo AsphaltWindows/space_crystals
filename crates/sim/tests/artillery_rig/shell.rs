@@ -5,7 +5,7 @@
 use super::*;
 
 /// An enemy at 2.5 GU can't be targeted (MinRange; `systems/controls/command_behaviors.md > AttackingObject > Target
-/// inside MinRange`: a unit that can't move can't carry it out, so the order fails with feedback): an Attack on a
+/// inside MinRange`): an Attack on a
 /// Peacekeeper 2.5 grid units from the deployed Rig, edge to edge, ends in its own tick with a
 /// `SimEvent::TargetTooClose`, and no shell is fired.
 #[test]

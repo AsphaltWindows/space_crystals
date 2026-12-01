@@ -113,8 +113,7 @@ impl Sim {
     /// The gate for an Unload All (`crate::carry`, `orders::unload`): the carriers among `units` take it
     /// (`UnitDef::carries`), else [`Reject::LacksAbility`]; of them those with a passenger aboard, else
     /// [`Reject::NothingInside`], as an Eject All with no one inside
-    /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`: Only available if StoredRecruits is not
-    /// empty). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
+    /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
     /// ends at once. `at` is its point, for a targeted one: each carrier takes the form its archetype gives
     /// (`carry::unloads_at_a_point`: a Landing carrier's is targeted, a Ground carrier's not). A Docked

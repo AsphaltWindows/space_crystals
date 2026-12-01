@@ -88,7 +88,7 @@ pub(super) fn dropped_of(o: &Object) -> Vec<Dropped> {
 }
 
 /// The price of a structure of `kind` by its def's rule, `owned` being how many of them the player has for it
-/// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`: Cost = current Tunnels owned). `None` for a
+/// (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`). `None` for a
 /// kind no worker builds.
 fn price_at(kind: ObjectKind, owned: u32) -> Option<BuildPrice> {
     Some(BuildPrice::of(site_def(kind)?.price, owned))
@@ -199,7 +199,7 @@ impl Sim {
     /// - **Its TechPrerequisite** (`crate::tech`): the player owns what `kind` requires (`StructureDef::requires`; none
     ///   for a Tunnel, a Storage for an Armory), else [`Reject::Requires`]. Checked as the order is given, which is
     ///   when it is paid, as a constructor's Construct is, and only then: `core/tech_and_research.md > Tech
-    ///   Prerequisites > Check Timing`: checked only when construction is started, the moment the order is paid, so the
+    ///   Prerequisites > Check Timing`, so the
     ///   worker's arrival doesn't check it again (`Sim::arrive_to_build`), and a prerequisite lost on the way stops
     ///   nothing.
     /// - **The price**: the player must be able to pay

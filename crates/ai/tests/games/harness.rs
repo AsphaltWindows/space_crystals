@@ -9,7 +9,7 @@
 //!   ([`Knowledge::aim`]). Every Attack's target is a building its
 //!   player knew of by then (seen or remembered: what its View showed in some tick up to this one) or its own, and
 //!   every Attack Move's point is where it knew one to stand, a start location, a Space Crystals patch the map placed
-//!   (`core/game_rules.md > Computer players (playtest tool)`: it also knows the map), where a wave searches for the
+//!   (`core/game_rules.md > Computer players (playtest tool)`), where a wave searches for the
 //!   last buildings, a point of the ground a wave searches around a start (`sc_ai::army::search_points`), or
 //!   a point of its own: its staging point or where one of its buildings stands or stood.
 //!

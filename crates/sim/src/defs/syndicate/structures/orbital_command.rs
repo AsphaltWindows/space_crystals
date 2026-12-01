@@ -41,8 +41,7 @@ pub(crate) const ORBITAL_COMMAND_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,
     cost: 250,
     frames: 640,
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
-    // expansion.
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
 

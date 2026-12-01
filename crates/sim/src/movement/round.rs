@@ -1,6 +1,6 @@
 //! The way round a row of standing units — `docs/movement.md > 6.5`, rule 2 (queueing).
 //!
-//! `systems/units.md > UnitCollision > Ground Collision`: units must pathfind around occupied space. A unit chasing the
+//! `systems/units.md > UnitCollision > Ground Collision`. A unit chasing the
 //! target of its attack behind its owner's units that stand attacking that target (`stuck::queues_behind`) has nothing
 //! to wait for: they stay where they are until the target is destroyed. The path server can't take it round them. They
 //! are in no grid, and its avoid tiles are a tile wide, where the units in the way stand a fraction of a tile from it,

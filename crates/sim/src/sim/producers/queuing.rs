@@ -137,8 +137,8 @@ impl Sim {
         from: Option<RecruitKind>,
     ) -> Result<ProductionPlan, Reject> {
         // Least work first, ties by id. A producer whose entry requires a type the player doesn't own queues nothing
-        // (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`: checked only when the unit is
-        // queued, `crate::tech`).
+        // (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`,
+        // `crate::tech`).
         let entry = QueueEntry::Unit(kind);
         let mut unmet = None;
         let able: Vec<Candidate> = producers

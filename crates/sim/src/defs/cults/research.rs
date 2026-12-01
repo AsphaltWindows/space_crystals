@@ -123,7 +123,7 @@ pub struct TechDef {
     /// Research Prerequisites`). `None` for a Level 1.
     pub requires: Option<Tech>,
     /// The structure types its player must own when it is queued, each at least once (`core/tech_and_research.md > Tech
-    /// Prerequisites > Research Prerequisites`: checked only when it is queued; `crate::tech`'s counting rule).
+    /// Prerequisites > Research Prerequisites`; `crate::tech`'s counting rule).
     /// Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires_structures: &'static [ObjectKind],

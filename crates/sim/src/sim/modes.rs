@@ -68,8 +68,7 @@ impl Sim {
             match ability {
                 // Cast above, the unit's borrow free for the illusions it makes.
                 Ability::Mirage => {}
-                // `factions/colonists/units/drone.md > Assigned Drop-off`: it only updates AssignedDropOff; the
-                // worker's order goes on.
+                // `factions/colonists/units/drone.md > Assigned Drop-off`.
                 Ability::SetDropOff(node) => {
                     if let Some(worker) = &mut o.worker {
                         worker.drop_off = Some(node);

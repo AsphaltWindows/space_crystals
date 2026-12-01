@@ -1,5 +1,4 @@
-//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: Assault
-//! Bike 125 SC, 240 f, 2, panel as the Hideout; Syndicate vehicles go into the network (`ExitRule::Network`)) and its
+//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`; Syndicate vehicles go into the network, `ExitRule::Network`) and its
 //! rally points (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`).
 
 use sc_sim::network::Place;

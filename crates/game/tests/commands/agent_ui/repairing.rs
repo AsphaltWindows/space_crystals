@@ -56,8 +56,7 @@ fn a_right_click_repairs_a_damaged_turret_and_enters_a_damaged_tunnel() {
     );
 }
 
-/// `factions/syndicate/units/agent.md > Repair`: a Tunnel's right-click stays Enter, so it is repaired with D: Repair,
-/// and expansions aren't repaired by Agents, they regenerate instead. With player 1's Tunnel at half its 600 HP and an
+/// `factions/syndicate/units/agent.md > Repair`: what a right-click and D: Repair do for a Tunnel and for an expansion. With player 1's Tunnel at half its 600 HP and an
 /// Optics Lab at half its 400, D awaits a target: the pointer is Repair over the Tunnel and Inactive over the Lab,
 /// where a click is an invalid target (no order, the message, D still awaiting one); a click on the Tunnel gives the
 /// Agent its Repair, the panel back in DefaultState.

@@ -1,7 +1,7 @@
 //! The Rocketman's MinRange (`factions/gdo/units/rocketman.md > Placeholder stats`: MinRange 2), under the rules the
 //! Gunner's tests check (`tests/cults_combat.rs`): `systems/controls/command_behaviors.md > AttackingObject > Target
 //! inside MinRange` and `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`; and Target
-//! Lock's exception to it (`factions/gdo/units/rocketman.md > Target Lock`: no minimum range when locked).
+//! Lock's exception to it (`factions/gdo/units/rocketman.md > Target Lock`).
 
 use sc_sim::gu;
 

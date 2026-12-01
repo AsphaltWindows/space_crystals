@@ -116,7 +116,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
 };
 
 /// `factions/gdo/structures/barracks.md > Produces`, and `> Placeholder stats` of
-/// `factions/gdo/units/drone_operator.md`: trained at the Barracks, behind its Unit Prerequisite, a Career Campus. The
+/// `factions/gdo/units/drone_operator.md`. The
 /// Supply cost is paid with the crystals when queued (`Recipe::supplies`, `sim/producers/queuing.rs`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DroneOperator,

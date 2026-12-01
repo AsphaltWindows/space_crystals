@@ -83,7 +83,7 @@ fn buffs(sim: &Sim, id: u32) -> Vec<Buff> {
 /// every tick of the game from then on. At [`ATTACK`] the Agents AttackMove onto the Militants, at [`FOCUS`] they
 /// attack the middle one, and the middle ones of both sides fall together before the Shrine has its 75. At [`HEAL`] it
 /// casts Health regeneration over the two Militants left, both wounded and under fire
-/// (`factions/cults/structures/shrine.md > Placeholder stats`: +2 HP per second for 15 seconds): they get its buff, and
+/// (`factions/cults/structures/shrine.md > Placeholder stats`): they get its buff, and
 /// the Agents in its circle don't (only the caster's own units are affected); for its 240 ticks each heals 0.125 HP a
 /// tick after the tick's hits, up to its MaxHP, and the two kill the two Agents, which would have killed them without
 /// it. At [`BOOST`] the Shrine casts Energy regeneration on the Disciple (+1 per second for 20 seconds): its energy

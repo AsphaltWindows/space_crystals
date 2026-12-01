@@ -129,7 +129,7 @@ pub struct UnitDef {
     pub rugged_terrain_defense_bonus: Option<f32>,
     /// `systems/units.md > TurretAttributes[UnitBase]`: `None` without a turret.
     pub turret: Option<TurretAttrs>,
-    /// `systems/units.md > AttackAttributes`: `None` for units that can't attack.
+    /// `systems/units.md > AttackAttributes`.
     pub attack: Option<AttackAttrs>,
     /// `factions/gdo/overview.md > Unit Control`, a unit's `UnitControlCost`. A Cults unit's cost is the Recruits
     /// consumed to produce it (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).

@@ -88,7 +88,7 @@ fn idle_enemy_wall(builder: ScenarioBuilder) -> (TestSim, Vec<ObjectId>, ObjectI
 }
 
 /// A walker stopped 2.5 grid units short of its destination by idle units that won't move for it has arrived
-/// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: within 3 grid units). It
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`). It
 /// found no way forward for `JAMMED_TICKS` behind units without a goal of their own, so it arrives without a re-route
 /// attempt and before the stuck clock runs out; 3.4 grid units short it re-routes and gives up
 /// ([`a_wall_of_hold_units_doesnt_budge_and_a_unit_sent_far_behind_it_gives_up`]).

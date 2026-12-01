@@ -9,7 +9,7 @@
 //!    the rate of two alone, three at 87% of it, and none of them goes 10 seconds without a delivery.
 //! 2. With a fourth, two Recruits end up in one lane head-on, one with its load wanting the Storage behind the other,
 //!    the other wanting the patch behind the first. Nobody yields: all four hold an order
-//!    (`systems/units.md > UnitCollision > Ground Collision > Who yields`: only units with no active command yield).
+//!    (`systems/units.md > UnitCollision > Ground Collision > Who yields`).
 //! 3. The contact step (`docs/movement.md > 6.3`) ends the stand: a blocked Recruit steps sideways by its own width,
 //!    out of the lane, and gets round. So the four starve one another by turns. Each delivers 135 to 146 loads in the 5
 //!    minutes, but Recruit 6 goes 224 ticks (14 seconds) without one, standing head-on on its way to the patch and

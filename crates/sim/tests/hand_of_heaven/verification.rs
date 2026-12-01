@@ -138,8 +138,8 @@ fn gap(hand: Vec2, target: Vec2) -> f32 {
     hand.distance(target) - 32.0 - 12.0
 }
 
-/// A unit inside 4 tiles can't be targeted (`factions/cults/units/hand_of_heaven.md`: enemies closer than MinRange
-/// can't be targeted, `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), with a
+/// A unit inside 4 tiles can't be targeted (`factions/cults/units/hand_of_heaven.md`;
+/// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), with a
 /// spotter: ordered to attack the Militant 3 grid units off, the Hand of Heaven backs off to MinRange + 1 grid unit (5
 /// grid units) first, and every missile of its twenty seconds leaves from beyond
 /// MinRange. On its own, it never picks the Militant: with auto-targeting on, the Militant on Hold

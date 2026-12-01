@@ -183,7 +183,7 @@ mod tests {
     use super::*;
     use crate::units::TilePos;
 
-    /// A tile whose sight point lies on the boundary is seen (`core/vision.md`: a disc of radius SightRange): from
+    /// A tile whose sight point lies on the boundary is seen (`core/vision.md`): from
     /// the centre of tile (0, 0), at 5 grid units, the tiles (5, 0) and (3, 4) are, and (5, 1) is not; 6 grid units
     /// over lower ground from level 1, 4 up to higher, 5 for an air unit's eye over any.
     #[test]

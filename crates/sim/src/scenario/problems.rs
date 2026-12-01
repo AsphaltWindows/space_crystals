@@ -74,9 +74,8 @@ pub enum ScenarioProblem {
         kind: ObjectKind,
         check: PlacementCheck,
     },
-    /// `core/map_editor.md > Skirmish Default restriction`: on a Skirmish Default map,
-    /// object `index` of a slot's layout for `faction` is beyond the faction's Starting Conditions, which hold
-    /// `allowed` objects of its kind: 0 for a kind they don't hold. Of more objects of a kind than allowed, the later
+    /// `core/map_editor.md > Skirmish Default restriction`: object `index` of a slot's layout for `faction` is beyond the `allowed` objects of
+    /// its kind that the faction's starting conditions hold (0 for a kind they don't hold). Of more objects of a kind than allowed, the later
     /// ones are reported.
     LayoutExtra {
         slot: SlotId,
@@ -85,9 +84,8 @@ pub enum ScenarioProblem {
         kind: ObjectKind,
         allowed: u32,
     },
-    /// `core/map_editor.md > Skirmish Default restriction`: on a Skirmish Default map, a slot's layout for `faction`
-    /// lacks `missing` objects of `kind` of the faction's Starting Conditions, and the map can't be played until it is
-    /// complete. Every faction's layouts are checked.
+    /// `core/map_editor.md > Skirmish Default restriction`: a slot's layout for `faction` lacks `missing` objects of `kind`, and the map can't be
+    /// played until it is complete. Every faction's layouts are checked.
     LayoutMissing {
         slot: SlotId,
         faction: Faction,

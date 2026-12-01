@@ -1,7 +1,6 @@
 //! A Tunnel builds the Forge (`factions/syndicate/structures/forge.md`) and the Aerospace Assembly
 //! (`factions/syndicate/structures/aerospace_assembly.md`), by `factions/syndicate/tunnel_menus.md > Expansions under
-//! construction`: paid when the ghost is placed, and the ConstructionHP Rule applies to every expansion (it starts at
-//! 10% and grows with progress).
+//! construction`.
 
 use sc_sim::tunnel::Operation;
 

@@ -28,8 +28,7 @@ pub(super) struct Removal {
     /// The units inside, and what each comes out as: its own kind, or the trained one of the finished front entry.
     pub(super) units: Vec<(ObjectId, ObjectKind)>,
     /// The refunds owed, the kind of each entry not finished, the step's own Trains among them, and its price
-    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`: orders are cancelled with a
-    /// full refund).
+    /// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`).
     refunds: Vec<(ObjectKind, u32)>,
 }
 

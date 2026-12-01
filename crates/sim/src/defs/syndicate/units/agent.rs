@@ -90,7 +90,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         }),
         // `> Building > Tunnel Construction Flow`: the Tunnel alone
         // (`factions/syndicate/structures/laser_turret.md >
-        // Construction`: only Tunnels build turrets).
+        // Construction`).
         builds: &[ObjectKind::Tunnel],
         // `> Tunnel Construction Flow`.
         shares_builds: false,

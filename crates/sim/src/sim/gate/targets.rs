@@ -124,8 +124,7 @@ impl Sim {
         (self.objects.values()).any(|o| o.owner == Some(player) && o.extractor.is_some_and(|e| e.patch == id))
     }
 
-    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`: right-click Space
-    /// Crystal patch: a patch the player sees or remembers, Gather among the targeted commands): `player` knows of
+    /// The gate's rule for a Gather's patch (`factions/colonists/units/drone.md > Unit Commands`): `player` knows of
     /// patch `id` ([`Sim::check_target_known`]), and takes it to be a Space Crystals patch with no mining structure on
     /// it (a plate-covered patch is out), as it knows it: a remembered one by its record ([`Reject::NotGatherable`]).
     /// Or a Supply Delivery Station (`factions/syndicate/units/agent.md > Unit Commands`), which only the workers that

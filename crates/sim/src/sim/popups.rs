@@ -40,9 +40,8 @@ fn ground_box(o: &Object) -> Option<(Vec2, Vec2)> {
 }
 
 impl Sim {
-    /// `factions/syndicate/structures/laser_turret.md`: **only active inside its Tunnel's area**: whether `o` is an
-    /// active turret now (`popup::is_active`): a turret in operation inside the current Tunnel Area of one of its
-    /// owner's Tunnels in operation, its parent. Derived, never stored.
+    /// `factions/syndicate/structures/laser_turret.md`: whether `o` is an active turret now (`popup::is_active`): a turret in operation inside the
+    /// current Tunnel Area of one of its owner's Tunnels in operation, its parent. Derived, never stored.
     pub fn is_active_turret(&self, o: &Object) -> bool {
         popup::is_active(o, self.objects.values().filter(|t| t.tunnel.is_some()))
     }

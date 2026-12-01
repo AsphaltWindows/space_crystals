@@ -191,8 +191,7 @@ pub enum SimEvent {
         kind: ObjectKind,
     },
     /// Object `id` gave up transforming into a `kind` by a command, and `refund` Space Crystals went back to its
-    /// owner (`factions/colonists/economy.md > Warp In > Cancel Warp In`: 75% of the cost, rounded down; nothing for
-    /// a deployment, which costs nothing, `factions/colonists/economy.md > Cancel Deployment`). Its `KindChanged` back
+    /// owner (`factions/colonists/economy.md > Warp In > Cancel Warp In`). Its `KindChanged` back
     /// to what it was follows.
     TransformCancelled {
         id: ObjectId,

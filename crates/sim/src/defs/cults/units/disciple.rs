@@ -9,8 +9,7 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/cults/units/disciple.md`: the Cults' spell caster, trained at the Cathedral
-/// (`factions/cults/structures/cathedral.md > Training`). Its energy (`> Energy`, `crate::energy`) feeds its spells:
+/// `factions/cults/units/disciple.md`. Its energy (`> Energy`, `crate::energy`) feeds its spells:
 /// Shroud (`> Spells > Shroud`, `crate::shroud`) and Mirage (`> Spells > Mirage`, `crate::mirage`).
 pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     kind: ObjectKind::Disciple,
@@ -40,7 +39,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
         // `> Trained at - Cathedral`: its Unit Control cost is the Recruits it consumes, here one
         // (`factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
         unit_control_cost: Some(1),
-        // `factions/cults/units/disciple.md > AttackAttributes`: for Augmentation it is armed.
+        // `factions/cults/units/disciple.md > AttackAttributes`.
         augmentable: Some(Augmentable { unarmed: false }),
         spells: &[
             // `> Spells > Shroud`.

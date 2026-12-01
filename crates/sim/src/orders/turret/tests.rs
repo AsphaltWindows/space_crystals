@@ -333,8 +333,7 @@ fn a_turret_holding_position_scans_and_fires_while_its_base_stands() {
 }
 
 /// `systems/controls/command_behaviors.md > StoppingBehavior` 2: the lock is cleared and the turret falls
-/// back to autonomous scanning; `systems/controls/commands.md > TurretCommandState > When a lock ends`: Stop clears
-/// the lock. The turret, locked by an Attack on one of its owner's own Drones (an Attack's
+/// back to autonomous scanning; `systems/controls/commands.md > TurretCommandState > When a lock ends`. The turret, locked by an Attack on one of its owner's own Drones (an Attack's
 /// target may be anything destructible), keeps it through a Move a few steps on (the retention rule) and fires at it
 /// all the while; a Stop lets it go, and its scan, and its idle base's, take enemies only, of which there are none: it
 /// fires no more.

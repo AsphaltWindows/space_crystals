@@ -72,7 +72,7 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
     assert!(!record(&t), "a hidden object is never remembered");
 }
 
-/// `factions/syndicate/structures/laser_turret.md`: the building armor rule (1x1) gives raised PointArmor 1, FullArmor
+/// `factions/syndicate/structures/laser_turret.md` (1x1) gives raised PointArmor 1, FullArmor
 /// 1, and underground (pop-up) PointArmor 6, FullArmor 6, the underground one only while fully lowered: the turret's
 /// armour through a whole cycle, from the underground one it starts with. Player 2's Guard brings it up, and is taken
 /// off the map (a debug removal) once it stands: it is raised, then retracts, at its raised armour, until it is down

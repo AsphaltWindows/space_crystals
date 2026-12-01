@@ -60,8 +60,7 @@ impl Sim {
         reserved
     }
 
-    /// What the EjectMenu shows for `player` (`factions/syndicate/tunnel_menus.md > EjectMenu`: a grid of unit type
-    /// tiles, each with the unit type icon and a count, for all units currently in the Tunnel Network):
+    /// What the EjectMenu shows for `player` (`factions/syndicate/tunnel_menus.md > EjectMenu`):
     /// how many units of each kind are in the network and not reserved on an eject queue, by kind in `ObjectKind`'s
     /// order.
     pub fn network_counts(&self, player: PlayerId) -> BTreeMap<ObjectKind, u32> {

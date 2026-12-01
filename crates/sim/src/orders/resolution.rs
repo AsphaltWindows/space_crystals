@@ -153,7 +153,7 @@ pub struct Aimed {
     /// It belongs to another player than the unit's owner (no teams yet, so no allies; nobody's objects are nobody's
     /// enemies).
     pub enemy: bool,
-    /// Its type is destructible (`systems/controls/commands.md > Attack`: a specific destructible object instance).
+    /// Its type is destructible (`systems/controls/commands.md > Attack`).
     pub destructible: bool,
     /// The domain it is targeted in (`combat::object_domain`): a unit's base's, Ground for anything else.
     pub domain: Domain,
@@ -263,7 +263,7 @@ pub enum Rule {
 /// The rules of the resolution on an object, in the order they are tried, as data: the first that applies
 /// gives the order, and a Move to the object if none does (module docs). A new default order is a row in its place:
 /// Repair, after [`Rule::Enter`] and [`Rule::Assist`] and before [`Rule::Attack`], in the design's order
-/// (`factions/cults/units/recruit.md > Right-Click Resolution`: a damaged own building or vehicle (completed) is
+/// (`factions/cults/units/recruit.md > Right-Click Resolution` (completed) is
 /// repaired, unless the selection can enter the building, when Enter wins), which
 /// a full building's Enter lets through to it ([`Rule::Enter`]). The aircraft's Rebase,
 /// on an own Airfield, which no other rule gives anything; the Supply Chopper's supply run, on a station or an

@@ -216,8 +216,7 @@ pub struct Patrol {
     pub leg: Leg,
 }
 
-/// Where a worker is in its job (`factions/colonists/units/drone.md > Gathering`: pick up at X, deliver to Y;
-/// `orders::gather`).
+/// Where a worker is in its job (`factions/colonists/units/drone.md > Gathering`; `orders::gather`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GatherPhase {
     /// On its way to the order's patch, or to its spot ([`Gather::spot`]).

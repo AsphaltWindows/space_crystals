@@ -1,5 +1,4 @@
-//! During an upgrade (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the future area is reserved;
-//! `factions/syndicate/tunnels.md > Tunnel Network`): the reserved area against the owner's ghosts and builds, and
+//! During an upgrade (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`; `factions/syndicate/tunnels.md > Tunnel Network`): the reserved area against the owner's ghosts and builds, and
 //! against an enemy's, which judges by what it sees until the arrival's check by the truth; the old tier's transit,
 //! exits and Tunnel Space; the Tunnel's X; the Tunnel destroyed.
 

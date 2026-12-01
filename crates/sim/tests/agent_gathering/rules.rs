@@ -80,8 +80,7 @@ fn an_agent_and_a_drone_mine_one_patch_together() {
 }
 
 /// `systems/mechanics/gathering.md > Other orders keep the load`, `systems/mechanics/gathering.md > Drop Off
-/// order`, and `factions/syndicate/units/agent.md > Right-Click Resolution`: a right-click on a patch gathers, on an
-/// own Tunnel while carrying delivers.
+/// order`, and `factions/syndicate/units/agent.md > Right-Click Resolution`.
 #[test]
 fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     let mut t = field(1, 3).start();

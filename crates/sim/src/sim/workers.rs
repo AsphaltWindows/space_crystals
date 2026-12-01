@@ -74,8 +74,7 @@ impl Sim {
     }
 
     /// The gate for `OrderKind::DropOff(node)` and `Ability::SetDropOff(node)` (`factions/colonists/units/drone.md >
-    /// Unit Commands`; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`: an Egress
-    /// Node or own refinery): the target exists and is a drop-off of `player`'s, complete: an Egress Node being warped
+    /// Unit Commands`; `factions/colonists/units/drone.md > Drone ObjectInterfaceState`): the target exists and is a drop-off of `player`'s, complete: an Egress Node being warped
     /// in takes nothing yet (a Drone can't deliver to an Egress Node under Warp In,
     /// `crate::transform`), nor a Tunnel under construction (no drop-offs;
     /// `Object::is_operational`) ([`Reject::NotDropOff`]). A player always sees its own structures.
@@ -88,8 +87,7 @@ impl Sim {
     }
 
     /// Whether `o` takes `Ability::SetDropOff`: a worker of a type with a lasting AssignedDropOff
-    /// (`DropOffChoice::Assigned`: the Drone; `factions/syndicate/units/agent.md > Gathering rules`: there is no
-    /// Set Drop-off command).
+    /// (`DropOffChoice::Assigned`: the Drone; `factions/syndicate/units/agent.md > Gathering rules`).
     pub(super) fn sets_drop_off(o: &Object) -> bool {
         o.worker.is_some() && worker_def(o.kind).is_some_and(|def| def.drop_off == DropOffChoice::Assigned)
     }

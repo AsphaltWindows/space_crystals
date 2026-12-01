@@ -28,8 +28,7 @@ const UPGRADE: PanelCommand = PanelCommand::UpgradeTunnel;
 const TUNNEL: u32 = 1;
 const ENEMY_TUNNEL: u32 = 2;
 const TUNNEL_AT: Vec2 = Vec2::new(1152.0, 1088.0); // tiles (16, 15) to (19, 18)
-/// The Tunnel's Tier 1 area, and the Tier 2 area an upgrade gives it (`factions/syndicate/tunnels.md > Tunnel > Tiers`:
-/// Tunnel Area Radius 2, then 3).
+/// The Tunnel's Tier 1 area, and the Tier 2 area an upgrade gives it (`factions/syndicate/tunnels.md > Tunnel > Tiers`).
 const TIER_1_AREA: TileRect = TileRect {
     origin: TilePos::new(14, 13),
     w: 8,

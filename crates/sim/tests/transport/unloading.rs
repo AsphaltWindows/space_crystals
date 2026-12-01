@@ -2,8 +2,7 @@
 //! passengers come out around it; `sc_sim::carry`, `orders::unload`): an order, untargeted and queueable, that brings
 //! the Transport to rest and then puts every passenger back on the map round it, on the rings round its shape, none
 //! overlapping it or another (`TestSim`'s no-overlap invariant I1 checks every tick), each idle and facing as the
-//! Transport does (`systems/mechanics/carrying.md > Unloading`: on the move it stops first, passengers go to the
-//! nearest free spots around the carrier, and passengers with no free spot stay aboard). A pocket with too little room
+//! Transport does (`systems/mechanics/carrying.md > Unloading`). A pocket with too little room
 //! for them is `sim/holding/carriers/tests.rs`'s, and through the gate
 //! `a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f`'s.
 

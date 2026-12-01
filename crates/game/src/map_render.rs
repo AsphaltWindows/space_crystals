@@ -25,8 +25,7 @@ use crate::shapes::{ColorMesh, lighten, shade, vertex_color_material};
 use crate::sim_driver::SimRes;
 
 /// Placeholder colours of the looks (the textures to come), in [`TileLook::ALL`] order: Plane, Rugged, Cliff,
-/// Mountain, Water. A preset is drawn by its look (`core/map_editor.md > Custom Tile Presets`: custom presets use
-/// the existing textures).
+/// Mountain, Water. A preset is drawn by its look (`core/map_editor.md > Custom Tile Presets`).
 const LOOK_COLORS: [Srgba; 5] = [
     Srgba::rgb(0.42, 0.49, 0.32),
     Srgba::rgb(0.47, 0.38, 0.26),

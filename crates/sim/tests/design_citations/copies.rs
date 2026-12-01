@@ -11,6 +11,11 @@
 //!   punctuation or line), blanked before matching; and words that a string literal of the code holds in the same order
 //!   (text the game shows, which the design gives too).
 //!
+//! - **A quote after a citation**: the first clause after a citation's code span and its colon (up to a comma, `;`,
+//!   `:`, a parenthesis or the end of the sentence) is no run of [`QUOTE_RUN`] words or more that the design holds from
+//!   its first word to its last ([`quotes_after_citations_in`]); a gloss of the author's own, which says more than
+//!   the design's words, passes.
+//!
 //! - **A definition's comments**: in a file that holds a kind's `ObjectDef` literal, a comment after code is a
 //!   citation of another design file or a `Placeholder (...)` mark, nothing else ([`stat_comments_in`]).
 //!
@@ -242,6 +247,58 @@ fn copies_in(text: &str, rust: bool, design: &Design, literals: &str) -> Vec<(us
     found
 }
 
+/// Each citation (a code span that holds a `.md` path) followed by a colon in `text`, whose text up to the end of its
+/// sentence or of its parenthesis begins with a clause that is [`QUOTE_RUN`] words or more of the design's, every word
+/// in a run of that many the design holds, as its line and a description.
+fn quotes_after_citations_in(text: &str, rust: bool, design: &Design) -> Vec<(usize, String)> {
+    let mut found = Vec::new();
+    for block in blocks(text, rust) {
+        let joined = block.joined.as_bytes();
+        let blanked = without_citations(&block);
+        for (open, close) in code_spans(joined) {
+            let span = &joined[open..close];
+            let colon = joined.get(close) == Some(&b':') && joined.get(close + 1).is_some_and(u8::is_ascii_whitespace);
+            if !colon || !span.windows(3).any(|w| w == b".md") {
+                continue;
+            }
+            let from = close + 1;
+            let mut depth = 0usize;
+            let mut end = joined.len();
+            for i in from..joined.len() {
+                match joined[i] {
+                    b'(' => depth += 1,
+                    b')' if depth == 0 => {
+                        end = i;
+                        break;
+                    }
+                    b')' => depth -= 1,
+                    b'.' if joined.get(i + 1).is_none_or(u8::is_ascii_whitespace) => {
+                        end = i;
+                        break;
+                    }
+                    _ => {}
+                }
+            }
+            let clause = blanked[from..end].find([',', ';', ':', '(']).map_or(end, |n| from + n);
+            let read = words(&blanked[from..clause]);
+            let keys = Design::keys_of(&read);
+            let mut covered = vec![false; read.len()];
+            for (k, window) in keys.windows(QUOTE_RUN).enumerate() {
+                if design.holds(window) {
+                    covered[k..k + QUOTE_RUN].fill(true);
+                }
+            }
+            if !read.is_empty() && covered.iter().all(|c| *c) {
+                let quoted: Vec<&str> = read.iter().map(|(_, w)| w.as_str()).collect();
+                let what = format!("text after a citation that the design holds: `{}`", quoted.join(" "));
+                found.push((block.line_of(from + read[0].0), what));
+            }
+        }
+    }
+    found.sort_by_key(|(line, _)| *line);
+    found
+}
+
 /// Whether `text`, a comment after code, is only a citation (code spans that hold a `.md` path) or begins a
 /// `Placeholder (` mark.
 fn is_citation_or_placeholder(text: &str) -> bool {
@@ -383,4 +440,37 @@ fn c() { label("Click Build Barracks Now"); }
         found(doc, false),
         ["3: a copied run of 11 words: `units it destroys in a single battle up to rank five`"]
     );
+}
+
+#[test]
+fn comments_quote_no_design_after_a_citation() {
+    let root = root();
+    let design = Design::of(&root);
+    let mut found = Vec::new();
+    for (file, text, rust) in &ruled_files(&root) {
+        for (line, what) in quotes_after_citations_in(text, *rust, &design) {
+            found.push(format!("{}:{line}: {what}", file.display()));
+        }
+    }
+    assert!(
+        found.is_empty(),
+        "{} design quotes after citations: delete the quote and keep the citation, or say in your own words what the \
+         code does (`ARCHITECTURE.md > The design is the spec`, Comments):\n{}",
+        found.len(),
+        found.join("\n")
+    );
+}
+
+/// A short quote after a citation is named with its line; a gloss that says more than the design's words, and one whose
+/// words the design doesn't hold in that order, and a colon after no citation, pass.
+#[test]
+fn a_planted_quote_after_a_citation_is_named_with_its_line() {
+    let design = Design::of_texts(["# Cargo\n\nOne kind at a time, never mixed. Only cults infantry may enter here."]);
+    let planted = "/// Fine (`a/b.md > Cargo`: the bank of the chopper; one kind at a time of its own).\n\
+                   /// The hold (`a/b.md > Cargo`: one kind at a\n\
+                   /// time) is checked. Also `a/b.md`: only cults infantry may enter here. And x: one kind at a time.\n";
+    let found: Vec<(usize, String)> = quotes_after_citations_in(planted, true, &design);
+    let lines: Vec<usize> = found.iter().map(|(line, _)| *line).collect();
+    assert_eq!(lines, [2, 3], "{found:?}");
+    assert!(found[0].1.contains("`one kind at a time`"), "{}", found[0].1);
 }

@@ -364,8 +364,7 @@ pub struct ObjectDef {
     pub sight_range: f32,
     /// `None` for indestructible types.
     pub max_hp: Option<f32>,
-    /// `systems/combat.md > Shields > MaxShields`: defined per entity alongside MaxHP, for Colonists units and
-    /// buildings only, so `Some` for exactly the Colonists types. The current Shields, within it, are `Object::shields`
+    /// `systems/combat.md > Shields > MaxShields`: `Some` for exactly the Colonists types. The current Shields, within it, are `Object::shields`
     /// (`crate::shields`).
     pub max_shields: Option<f32>,
     /// PointArmor and FullArmor, which units and structures have alike; none for map resources.

@@ -1,5 +1,4 @@
-//! The Optics Lab — `factions/syndicate/structures/optics_lab.md`: the Hideout's values with a lower cost
-//! (placeholders).
+//! The Optics Lab — `factions/syndicate/structures/optics_lab.md` (placeholders).
 
 use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -45,8 +44,7 @@ pub(crate) const OPTICS_LAB_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 150,
     frames: 400,
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
-    // expansion.
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
 

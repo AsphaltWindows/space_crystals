@@ -258,7 +258,7 @@ const DIGIT_KEYS: [KeyCode; ControlGroup::COUNT as usize] = [
 ];
 
 impl ControlGroup {
-    /// `systems/controls/selection.md > ControlGroups`: a set of 10 saved selections.
+    /// `systems/controls/selection.md > ControlGroups`.
     pub const COUNT: u8 = 10;
 
     /// Group `index`, 0–9.

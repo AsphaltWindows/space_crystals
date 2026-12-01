@@ -1,5 +1,5 @@
 //! Who plays a map: the game setup. Factions are picked per slot when a game is set up, never by the map
-//! (`core/map_editor.md > Map Types > Skirmish Default`: any faction can play any slot).
+//! (`core/map_editor.md > Map Types > Skirmish Default`).
 
 use serde::{Deserialize, Serialize};
 

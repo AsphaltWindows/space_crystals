@@ -1,5 +1,4 @@
-//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`: SpinRate = 2 × MaxSpeed ÷ TrackWidth radians per
-//! frame), and a spin that a wall blocks (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+//! Turning in place (`systems/units.md > SpeedTurnRadiusMovement`), and a spin that a wall blocks (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
 
 use sc_sim::math::PI;
 use sc_sim::testing::ScenarioBuilder;

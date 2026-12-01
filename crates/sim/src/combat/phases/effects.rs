@@ -47,8 +47,8 @@ fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
     ));
 }
 
-/// `systems/combat.md > TailDisjointed`: at the end of Firing, at `at`, the location locked at the end of Aiming, where
-/// the object aimed at (`target`, while it is in the game) stood then, or the location aimed at. Nothing asks whether
+/// `systems/combat.md > TailDisjointed`: lands at `at`, the location locked at the end of Aiming (where the object aimed at, `target`,
+/// stood then, or the location aimed at). Nothing asks whether
 /// the shooter's owner sees what is there.
 /// - **A single-target attack** (the Gunner's) hits the object at the spot ([`at_the_spot`]) with its single-target
 ///   hit: an `Attacked` on it, its path drawn to the spot. With nothing there it misses (`systems/combat.md >
@@ -117,8 +117,8 @@ pub(super) fn at_the_spot<'t>(
     targets.at_the_spot(at, target, |t| shooter.can_target(t))
 }
 
-/// `systems/combat.md > DoublyDisjointed`: at the end of Firing, from the shooter's centre (`Shooter::muzzle`) to `at`,
-/// the location locked. `target`: the object it was aimed at, if any, as the phase's snapshot has it, whose domain the
+/// `systems/combat.md > DoublyDisjointed`: runs from the shooter's centre (`Shooter::muzzle`) to `at`, the location locked.
+/// `target`: the object it was aimed at, if any, as the phase's snapshot has it, whose domain the
 /// Rocketman's missile keeps (`area::blast_domain`). A HeadDisjointed attack's shot (`systems/combat.md >
 /// HeadDisjointed`) leaves for `at`, its target's centre, and homes in on `target`
 /// (`super::super::projectiles::Homing`).

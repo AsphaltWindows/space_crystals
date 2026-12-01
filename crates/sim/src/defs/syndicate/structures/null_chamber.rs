@@ -43,8 +43,7 @@ pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,
     cost: 200,
     frames: 480,
-    // `factions/syndicate/tunnel_menus.md > Expansions under construction`: the ConstructionHP Rule applies to every
-    // expansion.
+    // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
 

@@ -120,8 +120,7 @@ fn a_layout_structure_over_a_layout_unit_is_reported_once() {
     assert_eq!(s.map.validate(), [blocked]);
 }
 
-/// A layout's plate goes exactly onto a patch (`factions/gdo/economy.md > ExtractionPlate`: placed onto a Space
-/// Crystal Patch): one off its patch is the plate's [`ScenarioProblem::LayoutPlacement`], by the rule a game's
+/// A layout's plate goes exactly onto a patch (`factions/gdo/economy.md > ExtractionPlate`): one off its patch is the plate's [`ScenarioProblem::LayoutPlacement`], by the rule a game's
 /// placement uses, `WholeProblem::NotOnPatch` of the placement check that both modes share, so
 /// the two can't drift apart. `dev_skirmish`'s layouts, plates on patches, are valid, the built-in map and its file.
 #[test]
@@ -159,7 +158,7 @@ fn a_layout_plate_goes_onto_a_patch_by_the_games_rule() {
 }
 
 /// A plate pre-placed on the map, not in a layout, goes onto a patch too (`factions/gdo/economy.md >
-/// ExtractionPlate`: placed onto a Space Crystal Patch), by the rule of a
+/// ExtractionPlate`), by the rule of a
 /// layout's plate and a game's placement (`placement::Onto`), so the three can't drift apart. One off its patch is
 /// its spawn's `SpawnProblem::NotOnPatch`, and the game doesn't start: it would start the plate on nothing, and the
 /// plate would never mine. On its patch it is valid, before or after the patch in the list, owned or neutral.

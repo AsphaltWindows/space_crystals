@@ -132,8 +132,8 @@ fn every_movement_model_gets_the_metabolism_speed() {
     }
 }
 
-/// `factions/cults/augmentation.md > Eligibility`: all four Cults infantry types, the Recruit alone unarmed
-/// (`> Increments`; `factions/cults/units/disciple.md > AttackAttributes`: the Disciple is armed for Augmentation). And
+/// `factions/cults/augmentation.md > Eligibility` (`> Increments`; `factions/cults/units/disciple.md > AttackAttributes`): the four Cults infantry types
+/// are eligible, the Recruit alone unarmed. And
 /// at every level, with any Augmentations, their MaxHP and their top speed stay above 0.
 #[test]
 fn the_four_cults_infantry_types_can_be_augmented() {

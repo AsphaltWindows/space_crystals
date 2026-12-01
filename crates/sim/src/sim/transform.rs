@@ -191,7 +191,7 @@ impl Sim {
     }
 
     /// Object `id`'s transformation is complete (`factions/colonists/economy.md > Warp In`;
-    /// `factions/colonists/economy.md > Beacon Deployment > Completion`: final and one-way): it
+    /// `factions/colonists/economy.md > Beacon Deployment > Completion`): it
     /// no longer transforms, and its functions start, as a new object of its kind has them ([`capabilities::of_kind`]): a
     /// portal accepts Train from the next tick. With a `SimEvent::TransformCompleted`.
     fn complete_transform(&mut self, id: ObjectId) {

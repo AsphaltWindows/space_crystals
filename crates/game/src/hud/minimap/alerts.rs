@@ -278,9 +278,8 @@ pub(super) fn place_pings(
     }
 }
 
-/// `systems/controls/hud.md > Minimap > Alerts`: jump to the latest alert, centring the camera on its spot as a snap
-/// (`core/camera.md > Window Mode > Centering`): on its
-/// [`drawn_position`], kept on the map afterwards as every view is (`crate::camera`). Nothing before the
+/// `systems/controls/hud.md > Minimap > Alerts`: centres the camera on the latest alert's spot as a snap, on its
+/// [`drawn_position`], and keeps the view on the map afterwards as every view is (`crate::camera`). Nothing before the
 /// first ping, outside the game modes, or while the results screen covers the HUD
 /// (`super::super::results`).
 pub(super) fn jump_to_alert(

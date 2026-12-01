@@ -43,10 +43,10 @@ const BIKE: ObjectKind = ObjectKind::AssaultBike;
 const ASSEMBLY: ObjectKind = ObjectKind::VehicleAssembly;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
-/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: Assault Bike 125 SC, 240 f, 2.
+/// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`.
 const BIKE_PRICE: u32 = 125;
 const BIKE_FRAMES: Tick = 240;
-/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: Silhouette 56x32 space units.
+/// `factions/syndicate/units/assault_bike.md > Placeholder stats`.
 const BIKE_LENGTH: f32 = 56.0;
 const BIKE_WIDTH: f32 = 32.0;
 

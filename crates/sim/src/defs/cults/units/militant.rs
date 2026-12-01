@@ -8,8 +8,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/cults/units/militant.md`: the Cults' basic combat infantry, a light unit trained from a Recruit at the
-/// Armory, whose attack is fully connected and works against both ground and air targets.
+/// `factions/cults/units/militant.md`.
 pub(crate) const MILITANT: ObjectDef = ObjectDef {
     kind: ObjectKind::Militant,
     name: "Militant",

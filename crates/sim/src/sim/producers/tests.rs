@@ -77,7 +77,7 @@ fn released(t: &TestSim) -> Option<ObjectId> {
     })
 }
 
-/// The Artillery Rig, 64 × 48 su (`factions/gdo/units/artillery_rig.md`: Silhouette 64x48 space units), trained at
+/// The Artillery Rig, 64 × 48 su (`factions/gdo/units/artillery_rig.md`), trained at
 /// the Factory, which only a test can let train one today, turned each of the four ways, with player 1's idle
 /// Peacekeeper right in front of the middle of side B, 40 su out. It comes out facing out of side B, its box turned
 /// with it, 64 su deep out of the side and 48 su along it, moved in from half inside (its centre on the side) as far

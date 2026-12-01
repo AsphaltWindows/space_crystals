@@ -5,7 +5,7 @@ super::tunables! {
     /// The camera's tunables (module docs; `client/camera.json`).
     CameraTuning;
 
-    /// `core/camera.md > Zoom`: the camera displays exactly 28 GridUnits horizontally (`crate::camera`).
+    /// `core/camera.md > Zoom` (`crate::camera`).
     view_width_gu: f32 = 28.0,
 
     /// How fast the arrow keys and the screen edge pan the view, GridUnits per second (`crate::camera`). Placeholder

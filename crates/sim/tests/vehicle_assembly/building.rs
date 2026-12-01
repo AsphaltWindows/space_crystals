@@ -56,8 +56,7 @@ fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
     assert_eq!(gate(&t, P1, expand(T1, VA_AT)), Err(Reject::InsufficientCrystals));
 }
 
-/// At Tier 2 it builds at 250/480 (`factions/syndicate/tunnel_menus.md > Expansions under construction`: paid when the
-/// ghost is placed, and the ConstructionHP Rule applies, starting at 10% and growing with progress): the click pays 250
+/// At Tier 2 it builds at 250/480 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click pays 250
 /// Space Crystals and starts the site, player 1's, at 60 of its HP; its maximum grows every tick, and the site is
 /// complete 480 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
 /// production held back, [`Reject::NoProducers`]); then it trains a Bike.

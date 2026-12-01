@@ -372,7 +372,7 @@ order_registry! {
     /// the order ([`unload`](super::unload)). Only a carrier that loads now takes it (`carry::loads`: the Transport above ground),
     /// with a passenger aboard (the gate).
     UnloadAll => tag 25 { ends_at: EndsAt::Stands, tethered_ok: true },
-    /// `systems/mechanics/carrying.md > Landing carrier`: Unload All is targeted (`crate::carry`). It flies to the free
+    /// `systems/mechanics/carrying.md > Landing carrier` (`crate::carry`). It flies to the free
     /// spot nearest the point and lands there by Field landing (`Mover::land_at`); down, the economy phase's step lets
     /// its passengers out as an Unload All's and ends the order, and it takes off by itself ([`unload`](super::unload)). Queueable.
     /// Only a carrier whose Unload All is targeted takes it (`carry::unloads_at_a_point`, a Landing carrier), with a

@@ -25,7 +25,7 @@ impl Sim {
     /// `MoveStatus::TargetLost`; an attack on one stops (`combat::AttackState::forget`).
     ///
     /// A plate takes its patch along if that is depleted, in the same tick (`factions/gdo/economy.md >
-    /// ExtractionPlate > On destruction`: the patch is removed from the map; a debug removal stands for a destruction),
+    /// ExtractionPlate > On destruction`),
     /// which opens its tile; a patch with crystals left stays, uncovered. A plate whose patch is removed from under it
     /// (a debug command) mines nothing from then on. An operator takes its drone along, which falls without exploding
     /// (`factions/gdo/units/drone_operator.md > Drone limits — how a drone ends`: the operator dying is one way;

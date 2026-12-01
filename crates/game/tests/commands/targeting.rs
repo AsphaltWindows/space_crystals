@@ -324,7 +324,7 @@ fn move_takes_any_target_and_patrol_only_the_ground() {
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
-/// `systems/controls/interface.md > AwaitingTarget`: Escape or right-click cancels (a StateOnlyTransition back
+/// `systems/controls/interface.md > AwaitingTarget` (a StateOnlyTransition back
 /// to DefaultState); so does Back, by its hotkey (Z) or its button (`systems/controls/interface.md > Standard
 /// Slot Assignments`). None of them gives an order: the right-click that cancels moves nobody.
 #[test]
