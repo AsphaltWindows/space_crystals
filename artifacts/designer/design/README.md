@@ -150,7 +150,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
-| `factions/colonists/units/wisp.md` | Wisp: flying invisible detector machine (Robo Portal; was "Scout") |
+| `factions/colonists/units/observer.md` | Observer: flying invisible detector machine (Robo Portal; was "Scout", then "Wisp") |
 | `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |
 | `factions/colonists/units/slinger.md` | Bio Portal light all-rounder infantry: 3-missile homing salvo (multi-hit), ground and air |
 | `factions/colonists/units/sabre_legionnaire.md` | Melee form of the Legionnaire |
