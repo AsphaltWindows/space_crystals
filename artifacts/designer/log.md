@@ -2505,3 +2505,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-01: Q0229 answered (0532): multi-hit ammo/charge per cycle (reverses as-built per delivery), burst round the attacker keeps blasting, lead-in 1 frame.
 - 2026-12-03: Scout renamed Wisp (user): flying invisible drone-like detector (0533). Stealth form and detection mechanic under discussion.
 - 2026-12-03: Wisp renamed Observer (user) (0534).
+- 2026-12-03: Stealth & detection mechanic (hidden = invisible incl. underground; detection reveals hidden enemies within DetectionRadius); Observer: always invisible, detection slightly < sight, placeholders (0535). Other factions' detectors deferred.

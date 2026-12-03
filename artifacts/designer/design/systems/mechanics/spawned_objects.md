@@ -25,7 +25,7 @@ Some units **create other objects** in the field: from a **stock** they carry an
 
 ### Deployed object
 (the Twister's mine; user, 2026-11-26; Q0160) Placed by its creator at a location (the creator drives there, stops briefly to lay it, then is free). Closer to a **permanently deployed unit** than to a structure: **not a structure** (doesn't count for the Defeat Condition).
-- Parameters: hidden or not (detection not yet designed); a **trigger** (e.g. enemy infantry or vehicles entering an activation radius, after a delay; who doesn't trigger it); its effect (e.g. a ground-only area explosion with friendly fire; friendly units don't trigger it); what happens if destroyed by damage (e.g. simply removed, no explosion); its sight and armor.
+- Parameters: hidden or not (systems/mechanics/stealth_and_detection.md); a **trigger** (e.g. enemy infantry or vehicles entering an activation radius, after a delay; who doesn't trigger it); its effect (e.g. a ground-only area explosion with friendly fire; friendly units don't trigger it); what happens if destroyed by damage (e.g. simply removed, no explosion); its sight and armor.
 
 ### Copy
 (the Disciple's illusions; user, 2026-11-27) **Copies of the creator** placed beside it, looking like it to enemies.

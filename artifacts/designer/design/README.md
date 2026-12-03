@@ -45,6 +45,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/construction.md` | Construction: payment and refunds; Builders outside, Builder inside, Placed by a constructor |
 | `systems/mechanics/spawned_objects.md` | Stocks and purchase; spawned objects: Piloted object, Deployed object, Copy |
 | `systems/mechanics/gathering.md` | Gathering: Worker round trip (job rules), Stationary extractor |
+| `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing and Docked carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
 
 ## factions/ — one folder per faction

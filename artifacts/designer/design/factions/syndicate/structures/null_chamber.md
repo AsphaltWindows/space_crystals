@@ -12,7 +12,7 @@ A **timed effect** given by a service on leaving (systems/mechanics/energy_and_e
 While the player owns at least one Null Chamber anywhere in the Tunnel Network, every **manned** Syndicate unit that exits the Tunnel Network through any Tunnel receives a temporary buff that wears off over time.
 - **Manned units**: all Syndicate units except satellites (infantry, vehicles, and crewed aircraft).
 - **Effects**:
-  - **Detection** (stealth/detection mechanic not yet designed — see loose ends)
+  - **Detection** (systems/mechanics/stealth_and_detection.md; radius and duration TBD)
   - **Increased SightRange**: **vision only** (user, 2026-11-27; Q0187): the unit and its owner see farther, but its target scans (idle auto-targeting, AttackMove, Patrol) keep the **unbuffed** SightRange, so a buff never changes how the unit behaves. Together with **detection** (above), the buff is about awareness.
   - **Percentage damage-taken reduction**, applied **before armor**: damage taken = Attack Damage × (1 − reduction) − armor
 - **Refresh**: exiting the Tunnel Network again instantly resets the buff to full duration (no cooldown, for now).

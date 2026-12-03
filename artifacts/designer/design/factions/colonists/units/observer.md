@@ -2,16 +2,28 @@
 
 (Named by the user, 2026-12-03, after briefly "Wisp"; was the placeholder "Scout". The user had in mind a StarCraft-style observer.)
 
-(user, 2026-12-03) Colonists flying machine produced at the Robo Portal: a **flying, invisible, drone-like thing that detects**. Unarmed, with a large sight range. It is **hidden from enemies** (stealth) and is a **detector** (reveals hidden enemy objects). How its stealth works and what detection does: being designed (below).
+(user, 2026-12-03) Colonists flying machine produced at the Robo Portal: a **flying, invisible, drone-like thing that detects**. Unarmed, with a large sight range. It is **always invisible** to enemies and is a **detector**: it reveals hidden enemy objects near it (systems/mechanics/stealth_and_detection.md).
 
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal
 ## Unit Prerequisite - player owns at least one Relay Array
 ## Domain - Air
+## UnitBase - HoverCraft (drone-like: hovers in place, turns in place; designer reading)
 
 The Colonists' only air unit not produced at the Star Portal: the Robo Portal carries machines, and the Observer is a machine. (The Star Portal is for air combat units.)
 
-Stealth and detection (user, 2026-12-03): the Observer is **invisible** to enemies and **detects**. The mechanics themselves are not designed yet; they will be shared rules for every faction (several objects are already hidden pending detection: GDO Twister mines, Syndicate expansions and lowered Laser Turrets, the burrowed Subterranean Transport).
+## Stealth and detection (user, 2026-12-03)
+- **Always invisible** (systems/mechanics/stealth_and_detection.md > Hidden): hidden from enemies for as long as it lives, with no upkeep and no condition. Enemies can see and target it only while it is inside one of their detectors' DetectionRadius. Area damage still hits it.
+- **Detector**: reveals hidden enemy objects (invisible units, and underground ones such as mines, Syndicate expansions and lowered turrets, burrowed DrillUnits) inside its **DetectionRadius**, which is **slightly shorter than its SightRange** (user), so whatever it reveals is also in its sight.
+- **Its owner** sees it drawn as an outline.
 
-UnitBase, Silhouette, SeparationRadius, MaxHP, MaxShields, armor, SightRange, speed, BeaconCapacityCost, cost/time, and ObjectInterfaceState: TBD.
+## TurretAttributes - None
+## AttackAttributes - None (unarmed)
+
+**Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
+- Silhouette **32x32 su**; **SeparationRadius 40 su** (Silhouette side + 8 su, as other air units, Q0181); MaxHP **40**; MaxShields **20**; PointArmor 0, FullArmor 0; Groupable true; **BeaconCapacityCost 1**.
+- **SightRange 11 grid units** (large); **DetectionRadius 10 grid units**.
+- UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.5 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 7 su/frame: unhurried, slower than the combat aircraft); TurnRate **15°/frame**.
+- Cost: Robo Portal, **75 Space Crystals, 320 frames (20 s)**; hotkey **W** (greyed "Requires a Relay Array" until one stands).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop; no W Reverse, no A Attack); right-click: Move (Follow on a unit, as any unarmed unit).

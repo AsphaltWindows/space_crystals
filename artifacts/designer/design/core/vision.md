@@ -46,7 +46,7 @@ The tile is currently within the SightRange of one of the player's units or stru
 - Applies to every attacker, including long-range ones (e.g. the Artillery Rig).
 - **Colour** (user, 2026-11-26; Q0090): a shot is always drawn in the **shooter's player colour**, even when the viewer doesn't see the shooter.
 - **Marks seen late** (user, 2026-11-26; Q0090): a death marker or blast mark is shown on any of the viewer's Visible tiles while it is still fading, even if the viewer didn't see the event itself.
-- Stealthed attackers: TBD when stealth and detection are designed.
+- Hidden attackers: TBD; none exist yet (systems/mechanics/stealth_and_detection.md > Not yet designed).
 
 ## ElevationModifier
 Sight range and attack range are modified by relative elevation between the source and target. This modifier applies when both the source and target are ground or underground **objects: units and structures alike** (structures added 2026-11-23, so a defensive structure on high ground gets the bonus and one on low ground suffers the penalty). Air units are exempt from elevation modifiers in both directions (neither gain nor suffer them).

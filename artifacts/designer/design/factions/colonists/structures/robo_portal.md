@@ -27,7 +27,7 @@ When a unit (Drone or Observer) finishes production and spawns, if RallyPoint is
 
 ## Produces:
 - Drone: 50 Space Crystals, 160 frames (10 seconds)
-- Observer: cost/time TBD. Unit Prerequisite: player owns at least one Relay Array.
+- Observer: 75 Space Crystals, 320 frames (20 seconds) (placeholder). Unit Prerequisite: player owns at least one Relay Array.
 
 ## Robo Portal ObjectInterfaceState
 (user, 2026-11-24) Standard production panel, same conventions as GDO's Barracks:

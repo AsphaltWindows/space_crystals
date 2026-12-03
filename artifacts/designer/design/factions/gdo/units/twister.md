@@ -23,15 +23,15 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
   - **Click outside the box**: each lays at the click point plus its own offset, so the mines keep the group's shape (a line of Twisters lays a line of mines).
   - **Click inside the box**: they converge on the point as a Move does; each lays its mine **where it stops**, once it is as close as the crowd lets it get (the MovingToLocation stop rule), so the mines end up around the point rather than stacked on it.
   - Twisters with no mine in stock don't take part.
-- **Hidden:** mines are **underground and hidden** from enemies (detection mechanics not yet designed).
-- **What a mine is** (user, 2026-11-26; Q0160): **closer to a permanently deployed unit** than to a structure. It is **not a structure** (it doesn't count for the Defeat Condition, core/game_rules.md) and it **can be selected** by its owner, like a unit (others only once they can see it; detection TBD). Designer's placeholders: Unit Control 0, Groupable true, no commands in its panel yet.
+- **Hidden:** mines are **underground and hidden** from enemies until **detected** (systems/mechanics/stealth_and_detection.md).
+- **What a mine is** (user, 2026-11-26; Q0160): **closer to a permanently deployed unit** than to a structure. It is **not a structure** (it doesn't count for the Defeat Condition, core/game_rules.md) and it **can be selected** by its owner, like a unit (others only once they can see it, i.e. once detected). Designer's placeholders: Unit Control 0, Groupable true, no commands in its panel yet.
 - **Trigger:** each mine has an **activation radius**. When an enemy unit — **infantry or vehicle** — enters it, the mine **explodes after a short delay**. **Entering = the unit's centre comes within the radius** (user, 2026-11-29; Q0210), as for ground fields. **Hover units don't set it off** (user, 2026-11-26; Q0160): HoverVehicles and HoverCraft pass over safely, as over sludge; the blast still damages a HoverVehicle caught in it.
 - **Destroyed by damage, it doesn't explode** (user, 2026-11-26; Q0160): it is simply removed.
 
 - **Set off** (user, 2026-11-29; Q0214): while its fuse burns down to the blast, a **progress bar under the mine** shows the time left, to its owner (who alone sees the mine). Placeholder look.
 - **Friendly fire:** the explosion **damages friendly units** caught in it, but friendly units **do not trigger** the mine — only enemies do.
 - **Air units** neither trigger mines nor take damage from them (the explosion is ground-only).
-- **Destroyable:** enemies can attack and kill mines (once they can see them — detection not yet designed).
+- **Destroyable:** enemies can attack and kill mines (once they can see them, i.e. once detected: systems/mechanics/stealth_and_detection.md).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 52x36 space units; MaxHP 140; PointArmor 2, FullArmor 2; SightRange 6 grid units; Groupable true; UnitControlCost 2.
