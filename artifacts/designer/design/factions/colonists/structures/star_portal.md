@@ -7,6 +7,6 @@ Third stage of the portal upgrade line (see Portals). A portal able to transport
 ## Obtained by - upgrading a Heavy Portal in place (cannot be Warped In from a Beacon)
 
 ## Produces:
-Air units (none designed yet). Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite; assumed to be produced here — to be confirmed). A psionic air unit requiring a Psionic Amplifier may also be produced here (tentative). The Scout is the one air unit not produced here: as a machine it comes from the Robo Portal.
+Air units (none designed yet). Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite; assumed to be produced here — to be confirmed). A psionic air unit requiring a Psionic Amplifier may also be produced here (tentative). The Wisp is the one air unit not produced here: as a machine it comes from the Robo Portal.
 
 Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, Groupable, exit behavior, upgrade cost/time, and ObjectInterfaceState: TBD.
