@@ -31,7 +31,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
   - A **ground unit** appears on the ground **below** the Transporter; if that ground isn't walkable for it or is occupied, the **nearest free walkable spot** (designer reading, as a Paradrop landing spot).
   - It arrives **idle** (or carrying out orders held during the delay).
 - **Interrupted** (designer reading): if the **Transporter is destroyed** during the delay, the transport fails, the unit stays where it is (unfrozen, idle) and the energy is lost. If the **target dies**, the transport simply ends.
-- Not Shift-queueable (designer reading; an instant cast's queueing is per doc).
+- **Shift-queueable** (user, 2026-12-03; replaces the designer reading "not queueable"): Shift + Transport + click adds a Transport step to the Transporter's order queue (systems/mechanics/energy_and_effects.md > Queueing). When its turn comes it casts at once if it has enough energy and the target is still valid, **paying then**; otherwise the step is dropped with the refusal feedback. Since casting doesn't block the Transporter, several queued Transports in a row are cast one after another without waiting for each delay (e.g. Shift-queue Move, Transport A, Transport B, Move: it flies to the point, pulls A and B, and flies on while they arrive where it is at completion).
 
 **Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
 - Silhouette **48x48 su**; **SeparationRadius 56 su** (Silhouette side + 8 su); MaxHP **60**; MaxShields **40**; PointArmor 0, FullArmor 0; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 2**.

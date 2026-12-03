@@ -40,7 +40,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - The unit's doc says what else switches them off (e.g. entering a network).
 
 ### Queueing
-An instant cast is **Shift-queueable** as an order step when its doc says so (e.g. Mirage, Q0188): it casts when its turn comes if there is enough energy, else it is dropped with the refusal feedback.
+An instant cast or a targeted unit cast is **Shift-queueable** as an order step when its doc says so (e.g. Mirage, Q0188; Transport, 2026-12-03): it casts when its turn comes if there is enough energy (and, for a targeted cast, the target is still valid), paying then; else it is dropped with the refusal feedback.
 
 ## Timed effects (buffs and debuffs)
 - **Applied at the moment of casting** (Shrine rule, user, 2026-11-26): units in the area when it is cast receive it for its duration and **keep it** even if they leave; units entering afterward don't get it.
