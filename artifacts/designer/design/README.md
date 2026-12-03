@@ -40,7 +40,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/aircraft_landing.md` | Aircraft landing (Vertical, Runway, Field landing; landed-aircraft rules) and rearming (Assigned base, Network base) |
 | `systems/mechanics/garrisoning.md` | Garrisoning: occupants fire out (Garrison structure; Garrison vehicle to be defined) |
 | `systems/mechanics/hp_restoration.md` | Restoring HP: Repair (by workers), Healing area, Regeneration |
-| `systems/mechanics/energy_and_effects.md` | Energy pools; casts (Instant, Targeted area, Channel, Drain toggle); timed effects (buffs, debuffs); ground fields |
+| `systems/mechanics/energy_and_effects.md` | Energy pools; casts (Instant, Targeted area, Targeted unit, Channel, Drain toggle); timed effects (buffs, debuffs); ground fields |
 | `systems/mechanics/production.md` | Unit production: common queue rules (paid when queued, capacity reserved at start, blocked exit, destroyed refunds); Queue producer, Pool producer |
 | `systems/mechanics/construction.md` | Construction: payment and refunds; Builders outside, Builder inside, Placed by a constructor |
 | `systems/mechanics/spawned_objects.md` | Stocks and purchase; spawned objects: Piloted object, Deployed object, Copy |
@@ -151,6 +151,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
+| `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/observer.md` | Observer: flying invisible detector machine (Robo Portal; was "Scout", then "Wisp") |
 | `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |
 | `factions/colonists/units/slinger.md` | Bio Portal light all-rounder infantry: 3-missile homing salvo (multi-hit), ground and air |

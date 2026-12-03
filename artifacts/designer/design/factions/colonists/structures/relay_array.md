@@ -8,6 +8,7 @@ A surface-to-surface communications facility. Carries control signals and data b
 
 ## Unlocks
 - **Observer** production at the Robo Portal (Unit Prerequisite)
+- **Transporter** production at the Robo Portal (Unit Prerequisite; user, 2026-12-03)
 
 ## Research
 Whether the Relay Array has upgrades: TBD.

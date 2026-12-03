@@ -22,7 +22,7 @@ Every Colonists unit is built on the homeworld and transported in through a port
 |---|---|---|
 | Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger, Skysling |
 | Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret |
-| Relay Array | Surface-to-surface communications, carrying control and data across the surface | Observer |
+| Relay Array | Surface-to-surface communications, carrying control and data across the surface | Observer, Transporter |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
 | Psionic Amplifier | Amplifies psionic power so psionic units can function on this world's surface | Psionic unit (Bio Portal); possibly a psionic air unit (Star Portal) |
 | Structural Analyzer | Analyzes local materials and conditions so the homeworld can fabricate armor and structures adapted to this world | Treaded vehicles (Heavy Portal) |
@@ -57,7 +57,7 @@ The Colonists' production structures are portals: gateways through which units a
 
 | Portal | Carries | How it is obtained |
 |---|---|---|
-| Robo Portal | Machines (Drones, Observer). | Warped In from a Beacon |
+| Robo Portal | Machines (Drones, Observer, Transporter). | Warped In from a Beacon |
 | Bio Portal | Living beings (infantry): able to support the transport of living beings. | Warped In from a Beacon |
 | Heavy Portal | Vehicles | Upgrade of a Bio Portal |
 | Star Portal | Air units | Upgrade of a Heavy Portal |
@@ -78,7 +78,7 @@ Bio Portal → Heavy Portal → Star Portal is a multi-stage construction: one b
 
 ### The Robo Portal Is Standalone
 
-The Robo Portal is not part of the upgrade line. It is Warped In from a Beacon, only ever brings in machines (Drones and the Observer), and cannot be upgraded into a Bio Portal.
+The Robo Portal is not part of the upgrade line. It is Warped In from a Beacon, only ever brings in machines (Drones, the Observer and the Transporter), and cannot be upgraded into a Bio Portal.
 
 #### Rationale: why the Bio Portal is not an upgrade of the Robo Portal
 

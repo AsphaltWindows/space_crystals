@@ -4,7 +4,7 @@
 
 A **carrier** takes other units aboard, moves them, and lets them out. A carrier's doc says which **archetype** it uses, gives the **parameters**, and lists only its **exceptions**. Everything else follows this doc.
 
-Not covered here: **garrisoning** (occupants fire from inside) and buildings that hold units for a service (e.g. a tunnel network, training or augmentation buildings). Those are separate mechanics.
+Not covered here: **garrisoning** (occupants fire from inside) and buildings that hold units for a service (e.g. a tunnel network, training or augmentation buildings). Those are separate mechanics. Nor the Colonists **Transporter**, which carries nothing: it teleports one unit at a time to itself (factions/colonists/units/transporter.md).
 
 ## Parameters (every carrier)
 - **Capacity**: how many places; each passenger takes one place unless the carrier says otherwise (e.g. one vehicle takes all places).

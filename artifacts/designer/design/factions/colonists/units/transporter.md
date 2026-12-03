@@ -1,0 +1,42 @@
+# Transporter
+
+(Named by the user, 2026-12-03.)
+
+(user, 2026-12-03) The Colonists' **transport**, which works differently from the other factions' carriers: a **hovering aircraft** with **no cargo capacity**. Instead it has **energy** and a **Transport** ability that **teleports one of the player's units, from anywhere on the map, to itself**, one unit at a time. The energy cost grows with the unit's size in Beacon Capacity.
+
+## Entity Type - Unit
+## Faction - Colonists
+## Produced at - Robo Portal (a machine, like the Drone and the Observer)
+## Unit Prerequisite - player owns at least one **Relay Array** (user, 2026-12-03)
+## Domain - Air
+## UnitBase - HoverCraft (user: a hover aircraft)
+## TurretAttributes - None
+## AttackAttributes - None (unarmed)
+## Carrying - none (no capacity; it is not a carrier: systems/mechanics/carrying.md doesn't apply)
+
+## Energy
+Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Transport** is a **Targeted unit cast**. Not Groupable (one cast spends one Transporter's energy).
+
+## Transport
+(user, 2026-12-03)
+- **Targeting**: with the Transporter selected, press Transport, then **left-click one of your own units**, on the main map or on the minimap. **Any kind of unit** is a valid target (infantry, Drones, vehicles, aircraft, Observers, other Transporters).
+  - Not valid (designer reading): the Transporter itself; a unit that is already being transported; a Drone deploying into a Beacon (while transforming it can only Cancel: factions/colonists/economy.md > Beacon Deployment). An invalid click gets the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command).
+- **Cost**: **25 energy × the target's BeaconCapacityCost** (user), **paid when cast** (designer reading). E.g. a Drone or Observer 25; a Slinger, Lancer or Transporter 50. Not enough energy for that unit: refused with the unavailable-command feedback.
+- **Delay**: a short delay before the unit vanishes, **shorter than 2–3 seconds** (user; placeholder **1 s = 16 frames**).
+  - The target is **frozen** for the delay (user): it can't move, turn or attack. Its current orders end at the cast (designer reading: an attack sequence under way is abandoned, as on a cancel). **Orders given to it during the delay are held** and carried out on arrival (designer reading, as for falling passengers: systems/mechanics/carrying.md > Paradrop).
+  - It **shimmers** where it stands, seen by every player who sees it (designer reading). It can still be damaged and killed.
+- **The Transporter is not blocked** (user): it keeps moving and acting during the delay, and may cast Transport again (designer reading), each cast paid on its own.
+- **Arrival** (user: at the Transporter's position **when the teleport completes**, following it if it moved):
+  - An **aircraft** appears in the air right beside the Transporter.
+  - A **ground unit** appears on the ground **below** the Transporter; if that ground isn't walkable for it or is occupied, the **nearest free walkable spot** (designer reading, as a Paradrop landing spot).
+  - It arrives **idle** (or carrying out orders held during the delay).
+- **Interrupted** (designer reading): if the **Transporter is destroyed** during the delay, the transport fails, the unit stays where it is (unfrozen, idle) and the energy is lost. If the **target dies**, the transport simply ends.
+- Not Shift-queueable (designer reading; an instant cast's queueing is per doc).
+
+**Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
+- Silhouette **48x48 su**; **SeparationRadius 56 su** (Silhouette side + 8 su); MaxHP **60**; MaxShields **40**; PointArmor 0, FullArmor 0; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
+- UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.6 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 8 su/frame); TurnRate **12°/frame**.
+- Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second** (a full pool moves 8 Beacon Capacity of units, e.g. 4 Lancers or 8 Drones; 25 energy refills in about 33 s).
+- Transport delay **16 frames (1 s)**.
+- Cost: Robo Portal, **125 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires a Relay Array" until one stands).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop), plus **F: Transport** (then left-click an own unit; right-click or Escape cancels the targeting). Right-click: Move (Follow on a unit).

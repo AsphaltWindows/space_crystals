@@ -23,6 +23,9 @@ Pressed, it happens at once and spends its energy. Shape parameters:
 ### Targeted area cast
 Pressed, the player left-clicks a point (in vision, if the doc says so); the area there is affected at once. Same shape and "who" parameters; centre inside.
 
+### Targeted unit cast
+(user, 2026-12-03; the Colonists Transporter's Transport) Pressed, the player left-clicks **one unit** (on the main map or the minimap, if the doc allows); the cast acts on that unit. Parameters: **which units** are valid (e.g. any own unit, anywhere on the map); the **cost** (fixed, or depending on the target, e.g. 25 × its BeaconCapacityCost), paid at the cast; a **delay** before it takes effect and what the target does meanwhile; whether the caster is free during the delay.
+
 ### Channel
 (user, 2026-11-26; the Disciple's Shroud) Pressed, the caster **keeps an effect going** while its energy **drains gradually**.
 - **Parameters**: drain per second; **minimum energy to start**; what the caster can do meanwhile (e.g. can't move).
@@ -58,4 +61,4 @@ Effects laid **on the ground** for a time: a channelled cloud (Shroud), a trail 
 - **Who it affects** and how: parameters (e.g. everyone, own units included; not hover or air units).
 
 ## Used by (index only)
-Energy pools: Cults Disciple, Prayer-mobile, Shrine. Instant cast: Inspire, Suppress (Prayer-mobile), Mirage (Disciple). Targeted area cast: Shrine's two abilities. Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Shrine regeneration and energy regeneration, Null Chamber exit buff.
+Energy pools: Cults Disciple, Prayer-mobile, Shrine; Colonists Transporter. Instant cast: Inspire, Suppress (Prayer-mobile), Mirage (Disciple). Targeted area cast: Shrine's two abilities. Targeted unit cast: Transport (Colonists Transporter). Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Shrine regeneration and energy regeneration, Null Chamber exit buff.
