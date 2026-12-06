@@ -139,7 +139,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/README.md` | Tech Model, Portals (upgrade line, exits); index of Colonists structures |
 | `factions/colonists/structures/robo_portal.md` | Drone production (standalone) |
 | `factions/colonists/structures/bio_portal.md` | Basic military production |
-| `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2; produces vehicles (Lancer) |
+| `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2; produces vehicles (Lancer, Shield Battery) |
 | `factions/colonists/structures/star_portal.md` | Portal upgrade stage 3 |
 | `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling |
 | `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
@@ -151,6 +151,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
+| `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Regeneration Field (drain toggle), Stasis Shield (own or enemy) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/observer.md` | Observer: flying invisible detector machine (Robo Portal; was "Scout", then "Wisp") |
 | `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |

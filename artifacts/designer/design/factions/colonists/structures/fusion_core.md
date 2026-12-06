@@ -8,7 +8,7 @@ A fusion power-generation facility. Unlocks the Colonists' anti-ground energy-be
 
 ## Unlocks
 - **Plasma Turret** Warp In (TechPrerequisite of a defensive structure)
-- Units: TBD (not yet decided whether the Fusion Core gates any unit)
+- **Shield Battery** production at the Heavy Portal (Unit Prerequisite, together with a Structural Analyzer; user, 2026-12-06)
 
 ## Research
 - **Shield upgrades** — each level increases ShieldRegenRate (base 4 Shields/second, systems/combat.md > Shields). Does not change MaxShields. Applies to all Colonists units **and buildings** (the same objects that share the base rate). Per-level increase TBD.

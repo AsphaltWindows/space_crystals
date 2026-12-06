@@ -34,7 +34,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 
 ### Drain toggle
 (user, 2026-11-25/28; the Syndicate Shadebringer) An ability **switched on and off** by the player; while on, it **drains a charge pool** (a "tank", the energy pool's counterpart) and keeps its effect going (e.g. laying a trail).
-- **Parameters**: the pool (size, starting full or not, how it refills, e.g. only inside a network with a given service); drain per second **per toggle on** (several toggles may share one pool); minimum charge to switch on.
+- **Parameters**: the pool (size, starting full or not, how it refills, e.g. only inside a network with a given service; or the caster's own **energy pool**, e.g. the Shield Battery's Regeneration Field); drain per second **per toggle on** (several toggles may share one pool); minimum charge to switch on.
 - **An empty pool switches its toggles off**; they can't be switched on until it has some charge again.
 - A unit may have **several toggles on at once**, each draining.
 - The unit's doc says what else switches them off (e.g. entering a network).
@@ -61,4 +61,4 @@ Effects laid **on the ground** for a time: a channelled cloud (Shroud), a trail 
 - **Who it affects** and how: parameters (e.g. everyone, own units included; not hover or air units).
 
 ## Used by (index only)
-Energy pools: Cults Disciple, Prayer-mobile, Shrine; Colonists Transporter. Instant cast: Inspire, Suppress (Prayer-mobile), Mirage (Disciple). Targeted area cast: Shrine's two abilities. Targeted unit cast: Transport (Colonists Transporter). Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Shrine regeneration and energy regeneration, Null Chamber exit buff.
+Energy pools: Cults Disciple, Prayer-mobile, Shrine; Colonists Transporter, Shield Battery. Instant cast: Inspire, Suppress (Prayer-mobile), Mirage (Disciple). Targeted area cast: Shrine's two abilities. Targeted unit cast: Transport (Colonists Transporter); Overcharge, Stasis Shield (Colonists Shield Battery). Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer); Regeneration Field (Shield Battery, on its energy pool). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Overcharge, Stasis, Shrine regeneration and energy regeneration, Null Chamber exit buff.

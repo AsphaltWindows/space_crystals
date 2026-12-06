@@ -2509,3 +2509,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-03: Transporter (user-designed): Robo Portal HoverCraft, Relay Array, no capacity, energy; Transport teleports any own unit to itself at 25 × BeaconCapacityCost, short delay, target frozen, Transporter free; arrival where it is at completion. New Targeted unit cast archetype (0536).
 - 2026-12-03: Transporter leapfrogging (transporting each other) confirmed acceptable (note in transporter.md; no behaviour change).
 - 2026-12-03: Transport made Shift-queueable (user), paid when its turn comes; Queueing rule extended to targeted unit casts (0537).
+- 2026-12-06: Shield Battery (user-designed): tracked, no attack, Heavy Portal, Fusion Core + Structural Analyzer; energy; Overcharge (+max and current, clamp at end), Regeneration Field (drain toggle), Stasis Shield (own/enemy, targetable but no damage, frozen in time, no early release, Transport refused) (0538).

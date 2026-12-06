@@ -1,0 +1,52 @@
+# Shield Battery
+
+(Named by the user, 2026-12-06.)
+
+(user, 2026-12-06) A Colonists **treaded support vehicle with no attack**, built around the Colonists' shields. It has **energy** and three abilities: **Overcharge** (raises one unit's shields beyond its maximum for a while), a **shield regeneration aura** (switched on, draining energy) and **Stasis Shield** (puts one unit, own or enemy, in stasis: it can't move, attack or take damage).
+
+## Entity Type - Unit
+## Faction - Colonists
+## UnitBase - TrackedVehicle (turns in place; **directional armor** and **crushes enemy Light Infantry**, as every tracked vehicle: systems/units.md)
+## Produced at - Heavy Portal
+## Unit Prerequisite - player owns at least one **Fusion Core** and at least one **Structural Analyzer** (user, 2026-12-06; the Structural Analyzer is the rule for every Colonists treaded vehicle)
+## TurretAttributes - None
+## AttackAttributes - None (no attack)
+
+## Energy
+Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Overcharge** and **Stasis Shield** are **Targeted unit casts**; the **Regeneration Field** is a **Drain toggle** on the Battery's own energy. Not Groupable (one cast spends one Battery's energy).
+- **Cast range** (designer reading): a targeted cast needs the target within the cast range (edge to edge, as weapon Range); out of range, the Battery moves until it is in range, then casts (as an Attack order approaches).
+
+## Overcharge
+(user, 2026-12-06) Targets **one own unit** (with Shields). A **timed effect** (buff):
+- On the cast, the unit gets **+X MaxShields and +X current Shields** (user).
+- For the duration, its **natural shield regeneration** refills up to the **raised maximum** (user).
+- When it **wears off**, MaxShields drop back and current Shields are **cut down to no more than the maximum** (user).
+- **Recast on the same unit** (designer reading, energy_and_effects.md > Timed effects: doesn't stack with itself): restarts the duration and grants +X current Shields again, up to the raised maximum.
+
+## Regeneration Field
+(user, 2026-12-06) A **regeneration aura**, switched **on and off** by the player, **draining the Battery's energy** while on (energy_and_effects.md > Drain toggle; its pool is the Battery's energy).
+- While on, own Colonists units **and buildings** whose **centre** is within its radius **regenerate Shields faster** (designer reading: buildings included, as shield regeneration covers both; how much: placeholder below).
+- Not a timed effect: it applies only while they are inside and the field is on. Several fields **don't stack** (the fastest applies) (designer reading).
+- It switches off when energy runs out, as every drain toggle.
+
+## Stasis Shield
+(user, 2026-12-06) Targets **one unit, own or enemy** (an enemy must be visible, i.e. detected if hidden). For its duration the unit is in **stasis**:
+- It **can't move, turn, attack or use abilities**, and **takes no damage** (single-target or area).
+- It **can still be targeted** (user): attacks on it land and **do nothing**. So enemies may waste fire on an own unit in stasis, and an enemy in stasis may draw an army's fire (as its targeting picks it).
+- **Frozen in time** (user, 2026-12-06): no HP or Shield regeneration; its **timed effects pause** and resume afterwards with the time they had left; any attack sequence or ability under way, transformation or production progress stops where it is and resumes after (designer reading, from "frozen in time").
+- **Orders**: its current orders resume when stasis ends; orders given to it during stasis are held and carried out after (designer reading).
+- **Can't be moved by anything**: a **Transport** aimed at it is refused (user, 2026-12-06), and it can't be loaded into a carrier (designer reading). It is an obstacle to other units, as an idle vehicle (doesn't yield).
+- **No early release** (user, 2026-12-06): it always runs its full duration.
+- **Recast on a unit in stasis** (designer reading): restarts the duration.
+- An aircraft in stasis stays where it is in the air (a glider included) (designer reading).
+- **Look**: a visible stasis shell round the unit, seen by every player who sees it (designer reading).
+
+**Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
+- Silhouette **64x48 su** (length x width); MaxHP **200**; MaxShields **150**; PointArmor **2**, FullArmor **2**; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 3**.
+- SpeedTurnRadiusMovement: MaxSpeed **4 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 36 su; ReverseMaxSpeed 2.
+- Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second**.
+- **Overcharge** (hotkey **R**): **50 energy**; cast range **6 grid units**; **+50 MaxShields and Shields** for **20 s (320 frames)**.
+- **Regeneration Field** (hotkey **D**, toggles on/off): drains **2 energy per second**; needs **10 energy** to switch on; radius **5 grid units** from the Battery's centre; Shields regenerate **×3** (12 per second at the base rate; a Fusion Core upgrade raises the base it multiplies).
+- **Stasis Shield** (hotkey **F**): **100 energy**; cast range **7 grid units**; **8 s (128 frames)**.
+- Cost: Heavy Portal, **150 Space Crystals, 480 frames (30 s)**; hotkey **W** (greyed until both a Fusion Core and a Structural Analyzer stand).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, W Reverse, E Hold Position, S Patrol, X Stop), plus **R: Overcharge**, **D: Regeneration Field** (on/off), **F: Stasis Shield**. Right-click: as a vehicle without an attack.

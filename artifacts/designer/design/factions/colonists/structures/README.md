@@ -21,11 +21,11 @@ Every Colonists unit is built on the homeworld and transported in through a port
 | Tech building | Surface support it provides | Unlocks |
 |---|---|---|
 | Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger, Skysling |
-| Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret |
+| Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret; Shield Battery (with a Structural Analyzer) |
 | Relay Array | Surface-to-surface communications, carrying control and data across the surface | Observer, Transporter |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
 | Psionic Amplifier | Amplifies psionic power so psionic units can function on this world's surface | Psionic unit (Bio Portal); possibly a psionic air unit (Star Portal) |
-| Structural Analyzer | Analyzes local materials and conditions so the homeworld can fabricate armor and structures adapted to this world | Treaded vehicles (Heavy Portal) |
+| Structural Analyzer | Analyzes local materials and conditions so the homeworld can fabricate armor and structures adapted to this world | Treaded vehicles (Heavy Portal): Shield Battery (also needs a Fusion Core) |
 
 #### Rationale
 This keeps the Colonists' fiction consistent: they are colonizing an alien world (Earth, from their point of view) with everything shipped in from home, so the limit on what they can field is what the surface can support, not what the homeworld can build.
