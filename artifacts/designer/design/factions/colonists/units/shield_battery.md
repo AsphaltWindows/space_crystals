@@ -30,14 +30,14 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - It switches off when energy runs out, as every drain toggle.
 
 ## Stasis Shield
-(user, 2026-12-06) Targets **one unit, own or enemy** (an enemy must be visible, i.e. detected if hidden). For its duration the unit is in **stasis**:
+(user, 2026-12-06) Targets **one unit, own or enemy**; **units only**, never buildings (user, 2026-12-06) (an enemy must be visible, i.e. detected if hidden). For its duration the unit is in **stasis**:
 - It **can't move, turn, attack or use abilities**, and **takes no damage** (single-target or area).
 - It **can still be targeted** (user): attacks on it land and **do nothing**. So enemies may waste fire on an own unit in stasis, and an enemy in stasis may draw an army's fire (as its targeting picks it).
 - **Frozen in time** (user, 2026-12-06): no HP or Shield regeneration; its **timed effects pause** and resume afterwards with the time they had left; any attack sequence or ability under way, transformation or production progress stops where it is and resumes after (designer reading, from "frozen in time").
 - **Orders**: its current orders resume when stasis ends; orders given to it during stasis are held and carried out after (designer reading).
 - **Can't be moved by anything**: a **Transport** aimed at it is refused (user, 2026-12-06), and it can't be loaded into a carrier (designer reading). It is an obstacle to other units, as an idle vehicle (doesn't yield).
 - **No early release** (user, 2026-12-06): it always runs its full duration.
-- **Recast on a unit in stasis** (designer reading): restarts the duration.
+- **A unit already in stasis can't be targeted by Stasis Shield** (user, 2026-12-06; replaces the designer reading "recast restarts the duration"): the click is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command), and no energy is spent. A Shift-queued Stasis Shield whose target is in stasis when its turn comes is dropped likewise.
 - An aircraft in stasis stays where it is in the air (a glider included) (designer reading).
 - **Look**: a visible stasis shell round the unit, seen by every player who sees it (designer reading).
 
