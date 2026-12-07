@@ -47,7 +47,8 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **E3** (the Heavy Portal) adds a Colonists structure and the Bio Portal's upgrade: `crates/sim/src/defs/colonists/`, `kind_registry!`, the client's `kinds/`, `templates/` (the Bio Portal's and Heavy Portal's panels, `planned.rs`, the Production template), `hud/info_panel.rs`, the panel snapshot. Keep out of those.
+- **The Observer** (E6) may merge while you work: a new kind at the end of `kind_registry!`; rebase over it if asked.
 
 ## Commits
 - **One commit:** `M5b: the Transport (0536, 0537, 0552)`. Every commit message ends with:

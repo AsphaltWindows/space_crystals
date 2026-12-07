@@ -40,7 +40,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **M5b** (the Transport, a cast that freezes and teleports a unit) works in `crates/sim/src/sim/cast_on.rs`, `orders/cast_on.rs`, `orders.rs`, `defs/spells.rs`, `object.rs` (a new state), `sim/holding/`, `combat/step.rs`, the movement step, `ruleset/check.rs`. Keep out of those; a portal's upgrade needs none of them.
 
 ## Commits
 - **One commit:** `E3: the Heavy Portal (0549)`. Every commit message ends with:
