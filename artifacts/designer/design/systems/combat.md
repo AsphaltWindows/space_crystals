@@ -24,12 +24,7 @@ Range and MinRange are measured **edge to edge** (user, 2026-11-23): the shortes
 - ElevationModifier adds to Range as before (core/vision.md > ElevationModifier).
 
 ### Damage by distance
-(user, 2026-12-01; first user: the Colonists Lancer) An attack whose damage **depends on how close the target is**: more damage the closer it is.
-- **Parameters**: **MaxDamage** (at a gap of 0, point-blank) and **MinDamage** (at the attack's base Range). These replace the single Damage value.
-- **Smooth falloff** (designer placeholder, from the user's choice of "more damage at shorter distance"): damage scales **linearly** with the gap between MaxDamage and MinDamage, rounded down to a whole number.
-- **The gap** is measured **edge to edge**, as Range is (Range Measurement above), **at the moment the hit is delivered** (for a FullyConnected attack, when the damage lands at the end of Firing).
-- **Beyond the base Range** (e.g. with a range bonus, or ElevationModifier): **MinDamage**. The falloff is anchored to the base Range, so a range bonus never changes the damage at a given distance.
-- After the falloff, the hit is an ordinary damage event: **armor** and **attack upgrades** apply to it once (Damage Calculation; Multi-hit attacks).
+An attack whose damage depends on how close the target is: defined in **systems/mechanics/damage_by_distance.md** (moved there 2026-12-06).
 
 ## AttackPhase
 An attack sequence consists of four phases executed in order. Each phase has a duration and determines what actions the attacking unit or turret may perform.
@@ -53,16 +48,7 @@ The attack effect takes place or becomes imminent. Once the Firing phase begins 
 ### TurretSourceBaseActions - Moving, Turning
 
 ### Multi-hit attacks
-(user, 2026-11-29) An attack whose **one attack cycle delivers several hits**. First users: the Colonists Slinger (Missile) and Skysling (their salvos of antimatter missiles).
-- **Parameters**: **HitCount** (number of deliveries per cycle; 1 = an ordinary single-hit attack) and **HitInterval** (frames between deliveries).
-- **Deliveries inside Firing**: the Firing phase contains HitCount **delivery moments**. A delivery is what the end of Firing does for a single-hit attack of that AttackType: the **damage lands** (FullyConnected; TailDisjointed at the locked location) or a **projectile is spawned** (HeadDisjointed, DoublyDisjointed), each projectile then flying by its normal rules.
-  - The **last delivery is at the end of Firing**; the others come HitInterval frames apart before it (3 hits, 2 frames apart: at end − 4, end − 2, end).
-  - So **FiringDuration ≥ (HitCount − 1) × HitInterval + 1 frame** (the **lead-in is 1 frame**, as a single-hit attack's shortest Firing; user, 2026-12-01; Q0229): a definition with a shorter Firing is invalid. The cycle keeps **one Aim** at the start and **one Cooldown and Reload** at the end.
-  - Firing is uninterruptible, so a started sequence always finishes.
-- **Each delivery is its own damage event** (user): armor applies to **each hit** (Damage Calculation), as do the minimum damage, overkill (a hit landing on a destroyed target hits nothing) and, for an AoE hit, the share rule. **Attack upgrades too** (user, 2026-11-29): a research damage bonus (+N per level, core/tech_and_research.md > Research) is added **once to every damage instance**, so a 3-hit salvo gains 3 × N per cycle. Armor and attack upgrades both apply once per instance of damage. So many small hits are weak against heavy armor, and gain the most from attack upgrades.
-- **One target per sequence** (user): all deliveries go at the target (or locked location) the sequence started on; it never switches mid-sequence. If the target is destroyed partway, the remaining deliveries are wasted (designer reading: an instant hit lands on nothing, and no further projectile is spawned at it; projectiles already in flight follow their normal rules; a location-locked attack keeps delivering to its locked location). **A burst round the attacker** (an AoE centred on the attacker itself, not on its target; user, 2026-12-01; Q0229) **keeps blasting** after its target is destroyed: it needs no target, like a location-locked attack.
-- **Ammo and charge are spent per cycle, not per hit** (user, 2026-12-01; Q0229): a multi-hit attack on a unit with limited ammo (systems/mechanics/aircraft_landing.md > Rearming) spends **one round per cycle**, so its ammo counts salvos and a salvo is always whole; a unit firing charged attacks (e.g. the Laser Battery's surges) draws **one attack's charge per cycle**. The cycle needs one round (or the charge rules allow it) to start; it is spent with the first delivery (designer reading).
-- **Attack speed** (systems/combat.md > AttackSpeed; confirmed by the user, 2026-11-29): the HitInterval scales with the cycle in proportion, keeping the last delivery at the end of Firing; minimum 1 frame.
+An attack whose one cycle delivers several hits: defined in **systems/mechanics/multi_hit_attacks.md** (moved there 2026-12-06).
 
 ## Cooldown
 A short phase during which the unit is still unresponsive, occurring after the attack effect takes place or becomes imminent.

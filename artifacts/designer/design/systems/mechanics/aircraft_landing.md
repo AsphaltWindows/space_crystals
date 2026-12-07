@@ -30,7 +30,7 @@ Lands on and takes off along a **runway** (a structure with a long axis; the run
 Lands on **open ground** where it is ordered (used by Landing carriers, systems/mechanics/carrying.md): only on ground infantry can walk on, with no building or unit in the way; a blocked spot means the nearest free spot. Parameters: landing and take-off time.
 
 ## Rearming archetypes
-For aircraft with **limited ammo**: once out, they must go to a base to rearm. **Rearm time is per unit of ammo** (RearmTimePerAmmo on each aircraft; user, 2026-11-23): rearming takes RearmTimePerAmmo × missing ammo. **One round is one attack cycle**: a multi-hit attack spends one round per salvo, not per hit (user, 2026-12-01; Q0229; systems/combat.md > Firing > Multi-hit attacks).
+For aircraft with **limited ammo**: once out, they must go to a base to rearm. **Rearm time is per unit of ammo** (RearmTimePerAmmo on each aircraft; user, 2026-11-23): rearming takes RearmTimePerAmmo × missing ammo. **One round is one attack cycle**: a multi-hit attack spends one round per salvo, not per hit (user, 2026-12-01; Q0229; systems/mechanics/multi_hit_attacks.md).
 
 ### Assigned base
 (user, 2026-11-23/26/28) Each aircraft is **assigned** to one base structure and rearms only there.

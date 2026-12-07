@@ -2516,3 +2516,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Form names → Legionnaire (Sabre/Rifle), Slinger (Missile/Rifle); files renamed (0542).
 - 2026-12-06: Talon (user-named): Star Portal Glider, all-rounder, instant plasma bolts, ±30° turret, wide turn radius, unlimited ammo; placeholders (0543).
 - 2026-12-06: Talon concept recorded: hybrid space/atmosphere fighter, slower than the Dragonfly, less manoeuvrable than the Sparrow (rationale only; placeholders already match).
+- 2026-12-06: Multi-hit attacks and Damage by distance moved to systems/mechanics/ (user: mechanics in separate files); new Multiple Weapons mechanic (0544).

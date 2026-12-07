@@ -4,7 +4,7 @@
 
 Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Slinger (Rifle)** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
 
-**Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger stays a flexible light infantry covering both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/combat.md > Multi-hit attacks), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
+**Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger stays a flexible light infantry covering both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/mechanics/multi_hit_attacks.md), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
 
 ## Entity Type - Unit
 ## Faction - Colonists
@@ -19,7 +19,7 @@ Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter
 - Cost: Bio Portal, **125 Space Crystals, 192 frames (12 s)**.
 
 ## AttackAttributes (user, 2026-11-29; air only from 2026-12-06):
-- **Salvo = a multi-hit attack** (systems/combat.md > Multi-hit attacks): **HitCount 3** antimatter missiles per attack cycle, all at one target.
+- **Salvo = a multi-hit attack** (systems/mechanics/multi_hit_attacks.md): **HitCount 3** antimatter missiles per attack cycle, all at one target.
 - AttackType: **HeadDisjointed**: the missiles **home in** (can't miss). (So no Attack Ground.)
 - TargetDomain: **Air** (user, 2026-12-06; was Universal).
 - TargetType: SingleTarget.

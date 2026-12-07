@@ -10,7 +10,7 @@ Colonists anti-air defensive structure. Fires salvos of antimatter missiles at a
 
 ## AttackAttributes (user, 2026-11-29):
 - **Air only** (TargetDomain Air): the Colonists' anti-air tower; the Plasma Turret covers the ground.
-- **Salvo = a multi-hit attack** (systems/combat.md > Multi-hit attacks): **HitCount 5** antimatter missiles per attack cycle, all at one target (the Slinger (Missile) fires 3).
+- **Salvo = a multi-hit attack** (systems/mechanics/multi_hit_attacks.md): **HitCount 5** antimatter missiles per attack cycle, all at one target (the Slinger (Missile) fires 3).
 - AttackType: **HeadDisjointed** (homing, can't miss), like the Slinger (Missile)'s missiles (designer reading: "the same kind, bigger"). SingleTarget.
 - Targeting as the Laser Turret's (BaseAutoTargeting; closest; keeps its target).
 

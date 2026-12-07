@@ -22,7 +22,7 @@ Index of the design docs. Paths are relative to this folder.
 | File | Contents |
 |---|---|
 | `systems/units.md` | Unit attributes, collision (incl. crushing), movement models, unit bases (infantry, vehicles, air), turrets |
-| `systems/combat.md` | Attack phases, targeting, attack types, multi-hit attacks, damage by distance, damage calculation (armor, directional, AoE, minimum), shields |
+| `systems/combat.md` | Attack phases, targeting, attack types, damage calculation (armor, directional, AoE, minimum), shields |
 | `systems/controls/selection.md` | ControlState, selection and SelectionGroups (incl. no smart-casting), box and click selection, control groups, group cycling |
 | `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
 | `systems/controls/hud.md` | HUD bar, Minimap, SelectionPanel, pointer display types (cursor), command indicators |
@@ -45,6 +45,9 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/construction.md` | Construction: payment and refunds; Builders outside, Builder inside, Placed by a constructor |
 | `systems/mechanics/spawned_objects.md` | Stocks and purchase; spawned objects: Piloted object, Deployed object, Copy |
 | `systems/mechanics/gathering.md` | Gathering: Worker round trip (job rules), Stationary extractor |
+| `systems/mechanics/multi_hit_attacks.md` | Multi-hit attacks: several deliveries per attack cycle (HitCount, HitInterval), ammo per cycle, upgrades per hit |
+| `systems/mechanics/damage_by_distance.md` | Damage by distance: MaxDamage point-blank to MinDamage at base Range |
+| `systems/mechanics/multiple_weapons.md` | Multiple weapons on one unit: weapons split targets by domain, one target at a time, separate reloads |
 | `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing and Docked carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
 

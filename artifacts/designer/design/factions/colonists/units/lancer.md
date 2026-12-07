@@ -21,10 +21,10 @@
 
 ## AttackAttributes (user, 2026-12-01):
 - AttackType: **FullyConnected (Ranged)**: a **beam**; instant, can't miss (systems/combat.md > FullyConnected). Drawn as a **beam held on the target** while it attacks (designer reading); the damage lands at the end of Firing like any FullyConnected hit.
-- **Damage by distance** (systems/combat.md > Range Measurement > Damage by distance): more damage the closer the target.
+- **Damage by distance** (systems/mechanics/damage_by_distance.md): more damage the closer the target.
 - TargetDomain: **Ground** only (user, 2026-12-01; the Slinger (Missile) and the Skysling cover air).
 - TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
-- **Upgrades**: an **energy weapon**, upgraded by the Fusion Core's energy weapon upgrades (user, 2026-12-06; factions/colonists/structures/fusion_core.md > Research). The bonus is added per hit after the distance falloff (systems/combat.md > Damage by distance).
+- **Upgrades**: an **energy weapon**, upgraded by the Fusion Core's energy weapon upgrades (user, 2026-12-06; factions/colonists/structures/fusion_core.md > Research). The bonus is added per hit after the distance falloff (systems/mechanics/damage_by_distance.md).
 
 **Placeholder stats** (designer, 2026-12-01, user's standing permission; tune in the numbers pass):
 - Silhouette **48x32 su** (length x width); MaxHP **60**; MaxShields **40** (100 in all; Raptor 110, Assault Bike 100, Seeker 120); PointArmor **1**, FullArmor **1**; SightRange **7 grid units**; Groupable true; **BeaconCapacityCost 2**.
