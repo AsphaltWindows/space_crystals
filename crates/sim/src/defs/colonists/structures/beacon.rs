@@ -48,6 +48,48 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
             },
+            Recipe {
+                kind: ObjectKind::ExophysicsEngine,
+                cost: 150,
+                frames: 640,
+                requires: &[],
+                supplies: 0,
+            },
+            Recipe {
+                kind: ObjectKind::FusionCore,
+                cost: 150,
+                frames: 640,
+                requires: &[],
+                supplies: 0,
+            },
+            Recipe {
+                kind: ObjectKind::RelayArray,
+                cost: 125,
+                frames: 480,
+                requires: &[],
+                supplies: 0,
+            },
+            Recipe {
+                kind: ObjectKind::NavigationSpire,
+                cost: 150,
+                frames: 640,
+                requires: &[],
+                supplies: 0,
+            },
+            Recipe {
+                kind: ObjectKind::PsionicAmplifier,
+                cost: 200,
+                frames: 800,
+                requires: &[],
+                supplies: 0,
+            },
+            Recipe {
+                kind: ObjectKind::StructuralAnalyzer,
+                cost: 150,
+                frames: 640,
+                requires: &[],
+                supplies: 0,
+            },
         ],
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
@@ -88,6 +130,12 @@ mod tests {
                 recipe(ObjectKind::EgressNode, 75, 320),
                 recipe(ObjectKind::RoboPortal, 250, 640),
                 recipe(ObjectKind::BioPortal, 150, 480),
+                recipe(ObjectKind::ExophysicsEngine, 150, 640),
+                recipe(ObjectKind::FusionCore, 150, 640),
+                recipe(ObjectKind::RelayArray, 125, 480),
+                recipe(ObjectKind::NavigationSpire, 150, 640),
+                recipe(ObjectKind::PsionicAmplifier, 200, 800),
+                recipe(ObjectKind::StructuralAnalyzer, 150, 640),
             ]
         );
         // The Beacon is the one type with a Warp In list.

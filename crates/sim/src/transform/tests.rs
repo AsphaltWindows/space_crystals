@@ -30,17 +30,27 @@ fn object(kind: ObjectKind, transform: Option<Transform>) -> Object {
     }
 }
 
-/// `factions/colonists/economy.md > Warp In > Constructs List`: the three buildings with a cost and a WarpInTime;
-/// nothing else warps anything in.
+/// `factions/colonists/economy.md > Warp In > Constructs List`: the Beacon's buildings, each with its cost and
+/// WarpInTime; nothing else warps anything in.
 #[test]
-fn the_beacon_warps_in_its_three_buildings() {
+fn the_beacon_warps_in_its_buildings() {
     let list: Vec<(ObjectKind, u32, u32)> = warp_in_recipes(Beacon)
         .iter()
         .map(|r| (r.kind, r.cost, r.frames))
         .collect();
     assert_eq!(
         list,
-        [(EgressNode, 75, 320), (RoboPortal, 250, 640), (BioPortal, 150, 480)]
+        [
+            (EgressNode, 75, 320),
+            (RoboPortal, 250, 640),
+            (BioPortal, 150, 480),
+            (ObjectKind::ExophysicsEngine, 150, 640),
+            (ObjectKind::FusionCore, 150, 640),
+            (ObjectKind::RelayArray, 125, 480),
+            (ObjectKind::NavigationSpire, 150, 640),
+            (ObjectKind::PsionicAmplifier, 200, 800),
+            (ObjectKind::StructuralAnalyzer, 150, 640),
+        ]
     );
     assert_eq!(warp_in_recipe(Beacon, ObjectKind::Barracks), None);
     for &kind in ObjectKind::ALL {

@@ -37,6 +37,10 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `Sim::pending_builds`; a fuzz of the gate and the arrival; in modules by topic: `gate`, `arrival`,
   `pending`, `fuzz`). Unit tests: `deploy.rs`'s, `placement/tests/`
   (reservations, `Mode::Known`) and `transform/tests.rs` (the load hashed).
+- **The Colonists' tech buildings' tests** are `crates/sim/tests/tech_buildings.rs` (in `sim_gdo_colonists`: from an
+  established Beacon, each of the six warps in for its cost over its WarpInTime, its HP and Shields rising, on the
+  footprint the Warp In derives, and stands with its stats; a Beacon that can't pay warps nothing) and the golden
+  `colonists_tech_buildings`. The stat blocks are `defs/colonists/structures/<building>.rs`'s unit tests.
 - **Agent-built Tunnel tests** are `crates/sim/tests/builds/`, under `check_sites` (each site's worker held
   in it and nowhere else) after every tick: `flow` (the order paid at once, the site's HP and completion, the network
   and an Eject, the site's one command, the load kept, what enemies see and target, a cancel, a destruction, the

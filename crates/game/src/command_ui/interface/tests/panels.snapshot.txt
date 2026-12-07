@@ -97,7 +97,7 @@ DefaultState
 DefaultState
   Q BuildMenu(Basic) [Basic] "Warp In (Basic)" Common -> OpenMenu(Basic)
   W BuildMenu(Advanced) [Adv.] "Warp In (Advanced)" Common -> OpenMenu(Advanced)
-  offers [BuildMenu(Basic), BuildMenu(Advanced), WarpIn(EgressNode), WarpIn(RoboPortal), WarpIn(BioPortal)]
+  offers [BuildMenu(Basic), BuildMenu(Advanced), WarpIn(EgressNode), WarpIn(RoboPortal), WarpIn(BioPortal), WarpIn(ExophysicsEngine), WarpIn(FusionCore), WarpIn(RelayArray), WarpIn(NavigationSpire), WarpIn(PsionicAmplifier), WarpIn(StructuralAnalyzer)]
   right-click None
 BuildMenu(Basic)
   Q WarpIn(EgressNode) [EN] "Warp In Egress Node" Common -> AwaitWarpIn(EgressNode)
@@ -108,14 +108,14 @@ BuildMenu(Basic)
   D Planned(FluxReactor) [FR] "Warp In Flux Reactor" Unavailable why=NotYet -> Nothing
   Z Back [Back] "Back" Back -> Back
 BuildMenu(Advanced)
-  Q Planned(ExophysicsEngine) [EE] "Warp In Exophysics Engine" Unavailable why=NotYet -> Nothing
+  Q WarpIn(ExophysicsEngine) [EE] "Warp In Exophysics Engine" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Planned(Skysling) [SK] "Warp In Skysling" Unavailable why=NotYet -> Nothing
-  E Planned(FusionCore) [FC] "Warp In Fusion Core" Unavailable why=NotYet -> Nothing
+  E WarpIn(FusionCore) [FC] "Warp In Fusion Core" Disabled why=Refused(InsufficientCrystals) -> Nothing
   R Planned(PlasmaTurret) [PT] "Warp In Plasma Turret" Unavailable why=NotYet -> Nothing
-  A Planned(RelayArray) [RA] "Warp In Relay Array" Unavailable why=NotYet -> Nothing
-  S Planned(NavigationSpire) [NS] "Warp In Navigation Spire" Unavailable why=NotYet -> Nothing
-  D Planned(PsionicAmplifier) [PA] "Warp In Psionic Amplifier" Unavailable why=NotYet -> Nothing
-  F Planned(StructuralAnalyzer) [SA] "Warp In Structural Analyzer" Unavailable why=NotYet -> Nothing
+  A WarpIn(RelayArray) [RA] "Warp In Relay Array" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  S WarpIn(NavigationSpire) [NS] "Warp In Navigation Spire" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  D WarpIn(PsionicAmplifier) [PA] "Warp In Psionic Amplifier" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  F WarpIn(StructuralAnalyzer) [SA] "Warp In Structural Analyzer" Disabled why=Refused(InsufficientCrystals) -> Nothing
   Z Back [Back] "Back" Back -> Back
 
 == EgressNode
@@ -1001,4 +1001,34 @@ DefaultState
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Stop, EjectAll]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== ExophysicsEngine
+DefaultState
+  offers []
+  right-click None
+
+== FusionCore
+DefaultState
+  offers []
+  right-click None
+
+== RelayArray
+DefaultState
+  offers []
+  right-click None
+
+== NavigationSpire
+DefaultState
+  offers []
+  right-click None
+
+== PsionicAmplifier
+DefaultState
+  offers []
+  right-click None
+
+== StructuralAnalyzer
+DefaultState
+  offers []
+  right-click None
 

@@ -715,7 +715,13 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::Phantom
                 | ObjectKind::Specter
                 | ObjectKind::Prism
-                | ObjectKind::Pilgrim => None,
+                | ObjectKind::Pilgrim
+                | ObjectKind::ExophysicsEngine
+                | ObjectKind::FusionCore
+                | ObjectKind::RelayArray
+                | ObjectKind::NavigationSpire
+                | ObjectKind::PsionicAmplifier
+                | ObjectKind::StructuralAnalyzer => None,
             });
             let mut spawn = Spawn::new(kind, None, SpawnAt::Tile(TilePos::new(i * 6, 0)));
             spawn.settings = settings;

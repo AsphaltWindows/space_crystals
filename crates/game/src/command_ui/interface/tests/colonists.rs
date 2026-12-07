@@ -70,12 +70,25 @@ fn the_beacon_opens_two_warp_in_menus() {
 
     let advanced = panel(&beacon, InterfaceState::BuildMenu(BuildMenu::Advanced), &conditions);
     let looks: Vec<ButtonLook> = shown(&advanced).into_iter().map(|(_, _, look)| look).collect();
-    assert_eq!(looks, [vec![Unavailable; 8], vec![Back]].concat());
-    assert!(
-        CommandSlot::all()
-            .take(8)
-            .all(|s| press(&advanced, s) == SlotPress::Nothing)
-    );
+    let (live, planned) = (Common, Unavailable);
+    assert_eq!(looks, [live, planned, live, planned, live, live, live, live, Back]);
+    for (s, kind) in [
+        (slot(0, 0), ObjectKind::ExophysicsEngine),
+        (slot(0, 2), ObjectKind::FusionCore),
+        (slot(1, 0), ObjectKind::RelayArray),
+        (slot(1, 1), ObjectKind::NavigationSpire),
+        (slot(1, 2), ObjectKind::PsionicAmplifier),
+        (slot(1, 3), ObjectKind::StructuralAnalyzer),
+    ] {
+        assert_eq!(press(&advanced, s), SlotPress::AwaitWarpIn(kind), "{kind:?}");
+    }
+    for s in [slot(0, 1), slot(0, 3)] {
+        assert_eq!(
+            press(&advanced, s),
+            SlotPress::Nothing,
+            "the Skysling and the Plasma Turret, planned"
+        );
+    }
     assert_eq!(menu_of(BEACON, ROBO_PORTAL), Some(BuildMenu::Basic));
     assert_eq!(menu_of(BEACON, ObjectKind::Generator), None);
 }
@@ -303,6 +316,12 @@ fn the_colonists_commands() {
         WarpIn(ObjectKind::EgressNode),
         WarpIn(ROBO_PORTAL),
         WarpIn(ObjectKind::BioPortal),
+        WarpIn(ObjectKind::ExophysicsEngine),
+        WarpIn(ObjectKind::FusionCore),
+        WarpIn(ObjectKind::RelayArray),
+        WarpIn(ObjectKind::NavigationSpire),
+        WarpIn(ObjectKind::PsionicAmplifier),
+        WarpIn(ObjectKind::StructuralAnalyzer),
     ];
     assert_eq!(commands(BEACON), sorted(beacon));
     assert!(commands(ROBO_PORTAL).contains(&PanelCommand::Train(DRONE)));

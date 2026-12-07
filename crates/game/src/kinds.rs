@@ -127,6 +127,12 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::Prism => &syndicate::prism::KIND,
         ObjectKind::Pilgrim => &cults::pilgrim::KIND,
         ObjectKind::Bastion => &cults::bastion::KIND,
+        ObjectKind::ExophysicsEngine => &colonists::exophysics_engine::KIND,
+        ObjectKind::FusionCore => &colonists::fusion_core::KIND,
+        ObjectKind::RelayArray => &colonists::relay_array::KIND,
+        ObjectKind::NavigationSpire => &colonists::navigation_spire::KIND,
+        ObjectKind::PsionicAmplifier => &colonists::psionic_amplifier::KIND,
+        ObjectKind::StructuralAnalyzer => &colonists::structural_analyzer::KIND,
     }
 }
 

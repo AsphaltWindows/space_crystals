@@ -9,7 +9,7 @@ use sc_sim::{BuildingOrientation, Rally, Rotation, TileProblem, transform};
 use space_crystals::command_ui::{BuildMenu, PanelCommand, Planned, PointerDisplay};
 
 use super::*;
-use KeyCode::{KeyA, KeyC, KeyE, KeyF, KeyQ, KeyR, KeyS, KeyW, KeyX, KeyZ, ShiftLeft, Tab};
+use KeyCode::{KeyA, KeyC, KeyE, KeyF, KeyQ, KeyR, KeyW, KeyX, KeyZ, ShiftLeft, Tab};
 use ObjectKind::{BioPortal, EgressNode, RoboPortal};
 use PanelCommand::{BuildMenu as Menu, CancelTransform, WarpIn};
 
@@ -210,37 +210,69 @@ fn the_warp_in_ghost_is_red_where_a_unit_stands() {
     assert_eq!(constructions(&app), [(P1, vec![BEACON_A], robo)]);
 }
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: none of its tech buildings is in the game yet: eight
-/// unavailable slots and Back. Pressing one, by hotkey or button, issues nothing and says why.
+/// A selected tech building (`factions/colonists/structures/exophysics_engine.md`, and its five siblings) has no
+/// commands beyond selection: its panel is empty.
 #[test]
-fn the_advanced_menu_shows_its_eight_buildings_unavailable() {
-    use Planned::*;
+fn a_tech_building_has_an_empty_command_panel() {
+    use ObjectKind::{ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray, StructuralAnalyzer};
+    let kinds = [
+        ExophysicsEngine,
+        FusionCore,
+        RelayArray,
+        NavigationSpire,
+        PsionicAmplifier,
+        StructuralAnalyzer,
+    ];
+    let tile = |n: usize| TilePos::new(4 * n as i32 + 2, 3);
+    let mut app = colonists_game(0, |mut builder| {
+        for (n, kind) in kinds.into_iter().enumerate() {
+            builder = builder.spawn(kind, Some(P1), SpawnAt::Tile(tile(n)));
+        }
+        builder
+    });
+    for (n, kind) in kinds.into_iter().enumerate() {
+        let (w, h) = kind.def().tile_size().unwrap();
+        let centre = Vec2::new(
+            (tile(n).x as f32 + w as f32 / 2.0) * 64.0,
+            (tile(n).y as f32 + h as f32 / 2.0) * 64.0,
+        );
+        click(&mut app, centre, &[]);
+        assert_eq!(buttons(&mut app), [], "{kind:?}");
+    }
+}
+
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the six tech buildings are live Warp Ins and the Skysling and
+/// the Plasma Turret, not in the game yet, unavailable slots; and Back. Pressing an unavailable one, by hotkey or
+/// button, issues nothing and says why.
+#[test]
+fn the_advanced_menu_offers_its_six_buildings_and_two_unavailable() {
+    use ObjectKind::{ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray, StructuralAnalyzer};
+    use Planned::{PlasmaTurret, Skysling};
     let mut app = warp_in_game(1000);
     click(&mut app, BEACON_A_AT, &[]);
     tap(&mut app, &[], KeyW);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
-    let planned = [
-        (ExophysicsEngine, "EE"),
-        (Skysling, "SK"),
-        (FusionCore, "FC"),
-        (PlasmaTurret, "PT"),
-        (RelayArray, "RA"),
-        (NavigationSpire, "NS"),
-        (PsionicAmplifier, "PA"),
-        (StructuralAnalyzer, "SA"),
+    let live = |building| (PanelCommand::WarpIn(building), ButtonLook::Common);
+    let planned = |building| (PanelCommand::Planned(building), ButtonLook::Unavailable);
+    let menu = [
+        (live(ExophysicsEngine), "EE"),
+        (planned(Skysling), "SK"),
+        (live(FusionCore), "FC"),
+        (planned(PlasmaTurret), "PT"),
+        (live(RelayArray), "RA"),
+        (live(NavigationSpire), "NS"),
+        (live(PsionicAmplifier), "PA"),
+        (live(StructuralAnalyzer), "SA"),
     ];
     let mut expected: Vec<_> = CommandSlot::all()
-        .zip(planned)
-        .map(|(slot, (building, label))| {
-            let button = PanelButton::Command(PanelCommand::Planned(building));
-            (slot, button, ButtonLook::Unavailable, label)
-        })
+        .zip(menu)
+        .map(|(slot, ((command, look), label))| (slot, PanelButton::Command(command), look, label))
         .collect();
     expected.push((CommandSlot::BACK, PanelButton::Back, ButtonLook::Back, "Back"));
     expected.sort_by_key(|b| b.0);
     assert_eq!(buttons(&mut app), expected);
     assert_eq!(feedback(&app), None);
-    tap(&mut app, &[], KeyS);
+    tap(&mut app, &[], KeyW);
     assert_eq!(feedback(&app), Some("Not available yet"));
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     pause(&mut app);
@@ -248,7 +280,7 @@ fn the_advanced_menu_shows_its_eight_buildings_unavailable() {
     pause(&mut app);
     pause(&mut app);
     assert_eq!(feedback(&app), None, "it fades");
-    click_button(&mut app, slot(1, 3), &[]);
+    click_button(&mut app, slot(0, 3), &[]);
     assert_eq!(feedback(&app), Some("Not available yet"), "a click on the button too");
     assert_eq!(constructions(&app), []);
 }

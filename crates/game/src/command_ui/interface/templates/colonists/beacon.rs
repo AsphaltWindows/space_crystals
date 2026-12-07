@@ -45,18 +45,18 @@ const WARP_IN_BASIC: [Option<PanelCommand>; 12] = {
     ]
 };
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the tech buildings menu, none of which is in the game yet; Z
-/// is Back.
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the tech buildings menu, the Skysling and the Plasma Turret
+/// not in the game yet; Z is Back.
 #[rustfmt::skip]
 const WARP_IN_ADVANCED: [Option<PanelCommand>; 12] = {
-    use PanelCommand::Planned as P;
-    use Planned::{
-        ExophysicsEngine, FusionCore, NavigationSpire, PlasmaTurret, PsionicAmplifier, RelayArray, Skysling,
-        StructuralAnalyzer,
+    use ObjectKind::{
+        ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray, StructuralAnalyzer,
     };
+    use PanelCommand::{Planned as P, WarpIn as W};
+    use Planned::{PlasmaTurret, Skysling};
     [
-        Some(P(ExophysicsEngine)), Some(P(Skysling)),        Some(P(FusionCore)),       Some(P(PlasmaTurret)),
-        Some(P(RelayArray)),       Some(P(NavigationSpire)), Some(P(PsionicAmplifier)), Some(P(StructuralAnalyzer)),
+        Some(W(ExophysicsEngine)), Some(P(Skysling)),        Some(W(FusionCore)),       Some(P(PlasmaTurret)),
+        Some(W(RelayArray)),       Some(W(NavigationSpire)), Some(W(PsionicAmplifier)), Some(W(StructuralAnalyzer)),
         None,                      None,                     None,                      None,
     ]
 };

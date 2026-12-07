@@ -988,14 +988,14 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Q → S | ER | Warp In Essence Refinery | greyed: "Not available yet" |
 | Q → D | FR | Warp In Flux Reactor | greyed: "Not available yet" |
 | W | Adv. | Warp In (Advanced) | opens a menu |
-| W → Q | EE | Warp In Exophysics Engine | greyed: "Not available yet" |
+| W → Q | EE | Warp In Exophysics Engine | place it |
 | W → W | SK | Warp In Skysling | greyed: "Not available yet" |
-| W → E | FC | Warp In Fusion Core | greyed: "Not available yet" |
+| W → E | FC | Warp In Fusion Core | place it |
 | W → R | PT | Warp In Plasma Turret | greyed: "Not available yet" |
-| W → A | RA | Warp In Relay Array | greyed: "Not available yet" |
-| W → S | NS | Warp In Navigation Spire | greyed: "Not available yet" |
-| W → D | PA | Warp In Psionic Amplifier | greyed: "Not available yet" |
-| W → F | SA | Warp In Structural Analyzer | greyed: "Not available yet" |
+| W → A | RA | Warp In Relay Array | place it |
+| W → S | NS | Warp In Navigation Spire | place it |
+| W → D | PA | Warp In Psionic Amplifier | place it |
+| W → F | SA | Warp In Structural Analyzer | place it |
 
 **Before it is finished:** X Cancel Deployment.
 
@@ -1033,5 +1033,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
 **Before it is finished:** X Cancel Warp In, C Set Rally Point.
+
+No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA).
 
 <!-- generated: controls, end -->

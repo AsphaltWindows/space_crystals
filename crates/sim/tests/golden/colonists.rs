@@ -18,7 +18,7 @@ use sc_sim::{
 };
 
 use super::harness::{Game, Script};
-use super::units_of;
+use super::{P1, open, order, units_of};
 
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
@@ -264,5 +264,81 @@ impl Script for Players {
         assert!(self.struck > 0, "the Colonists hit back");
         let lost = |player| self.died.get(&player).copied().unwrap_or(0);
         assert!(lost(COLONISTS) > 0 && lost(GDO) > 0, "units died on either side");
+    }
+}
+
+/// [`tech_buildings`]'s last tick, 0:55: the longest Warp In, the Psionic Amplifier's 800 frames, is done.
+const TECH_END: Tick = 880;
+
+/// The Colonists' six tech buildings (`factions/colonists/economy.md > Warp In > Constructs List`): player 1, with 1000
+/// Space Crystals set by a debug command, warps in one of each from six Beacons in tick 2, while four Drones gather
+/// from a patch to an Egress Node. At the end the six stand, and the Drones have delivered.
+pub(crate) fn tech_buildings() -> Game {
+    use ObjectKind::{
+        CrystalPatch, EgressNode, ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray,
+        StructuralAnalyzer,
+    };
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{BuildingOrientation, DebugCommand, Faction, OrderKind, SimConfig, SpawnAt};
+    const BUILT: [ObjectKind; 6] = [
+        ExophysicsEngine,
+        FusionCore,
+        RelayArray,
+        NavigationSpire,
+        PsionicAmplifier,
+        StructuralAnalyzer,
+    ];
+    // The Beacons are objects 1 to 6, in two rows; the Egress Node is 7, the patch 8 and the Drones 9 to 12.
+    let spots = [(3, 3), (9, 3), (15, 3), (3, 12), (9, 12), (15, 12)];
+    let mut builder = ScenarioBuilder::new(&open(40, 20)).faction(P1, Faction::Colonists);
+    for (x, y) in spots {
+        builder = builder.spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(x, y)));
+    }
+    builder = builder
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(26, 8)))
+        .spawn(CrystalPatch, None, SpawnAt::Tile(TilePos::new(32, 8)));
+    for y in 8..12 {
+        builder = builder.spawn(Drone, Some(P1), SpawnAt::Point(TilePos::new(29, y).center()));
+    }
+    let player = |command| PlayerCommand { player: P1, command };
+    let mut commands = vec![(
+        1,
+        player(Command::Debug(DebugCommand::SetResources {
+            player: P1,
+            crystals: 1000,
+            supplies: 0,
+            alloys: 0,
+            essence: 0,
+            flux: 0,
+        })),
+    )];
+    commands.push((2, order(P1, 9..=12, OrderKind::Gather(ObjectId(8)))));
+    for (n, kind) in BUILT.into_iter().enumerate() {
+        let warp = Command::Construction {
+            objects: vec![ObjectId(n as u32 + 1)],
+            command: ConstructionCommand::WarpIn {
+                kind,
+                orientation: BuildingOrientation::default(),
+            },
+        };
+        commands.push((2, player(warp)));
+    }
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: TECH_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            for (n, kind) in BUILT.into_iter().enumerate() {
+                let o = sim.object(ObjectId(n as u32 + 1)).expect("the Beacon's building");
+                assert_eq!((o.kind, o.is_transforming()), (kind, false), "{kind:?} stands");
+            }
+            // The 925 Space Crystals of the six are paid; what the Drones delivered is on top of the 75 left.
+            let bank = sim.player(P1).map_or(0, |p| p.crystals);
+            assert!(bank > 75, "the Drones gathered meanwhile: {bank}");
+        },
     }
 }

@@ -44,7 +44,7 @@ unchecked.
   `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`, `defense.rs`, `factory.rs`,
   `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`, `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`,
   `syndicate_transport.rs`, `syndicate_burrow.rs`, `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): forty-seven games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `harness.rs`): forty-eight games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
@@ -76,7 +76,8 @@ unchecked.
   it trains eight Sabres and converts each to a Rifle Legionnaire to wait east of the Bio Portal, while player 2 plays
   `gdo_opening`'s Barracks line and sends its ten Peacekeepers to player 1's field in two waves of AttackMove: the
   Colonists' Shields take hits and units die on both sides. Both players' books balance every step, the Drones'
-  deliveries included, and every command the scripts give is one the gate takes. The Syndicate's games play
+  deliveries included, and every command the scripts give is one the gate takes. In `colonists_tech_buildings` (to 0:55,
+  on a test map) six Beacons warp in the six tech buildings while four Drones gather. The Syndicate's games play
   `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to 2:15) its
   Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third of them
   builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel expands

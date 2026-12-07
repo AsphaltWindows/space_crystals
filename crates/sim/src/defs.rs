@@ -300,6 +300,18 @@ kind_registry! {
     Pilgrim => cults::units::pilgrim::PILGRIM,
     /// `factions/cults/units/bastion.md`
     Bastion => cults::units::bastion::BASTION,
+    /// `factions/colonists/structures/exophysics_engine.md`
+    ExophysicsEngine => colonists::structures::exophysics_engine::EXOPHYSICS_ENGINE,
+    /// `factions/colonists/structures/fusion_core.md`
+    FusionCore => colonists::structures::fusion_core::FUSION_CORE,
+    /// `factions/colonists/structures/relay_array.md`
+    RelayArray => colonists::structures::relay_array::RELAY_ARRAY,
+    /// `factions/colonists/structures/navigation_spire.md`
+    NavigationSpire => colonists::structures::navigation_spire::NAVIGATION_SPIRE,
+    /// `factions/colonists/structures/psionic_amplifier.md`
+    PsionicAmplifier => colonists::structures::psionic_amplifier::PSIONIC_AMPLIFIER,
+    /// `factions/colonists/structures/structural_analyzer.md`
+    StructuralAnalyzer => colonists::structures::structural_analyzer::STRUCTURAL_ANALYZER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

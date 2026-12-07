@@ -38,9 +38,9 @@ fn follows_the_rule(kind: ObjectKind, squares: u32) -> bool {
     armor.full == armor.point * squares as f32
 }
 
-/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 47 do: the
-/// GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo Portal 1/16
-/// and Bio Portal 1/9; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
+/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 53 do: the
+/// GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo Portal 1/16,
+/// Bio Portal 1/9, and their six tech buildings 1/9 at 3x3 and 1/4 at 2x2; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
 /// Turret, raised, 1/1 (`factions/syndicate/structures/laser_turret.md`), and its six other expansions
 /// ([`every_expansion_has_point_armor_six`]); the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
 #[test]
@@ -85,11 +85,13 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::DefenseSystem,
         ObjectKind::DeploymentCenter,
         ObjectKind::EgressNode,
+        ObjectKind::ExophysicsEngine,
         ObjectKind::ExtractionFacility,
         ObjectKind::ExtractionPlate,
         ObjectKind::Factory,
         ObjectKind::FirstAidTent,
         ObjectKind::Forge,
+        ObjectKind::FusionCore,
         ObjectKind::Garrison,
         ObjectKind::Generator,
         ObjectKind::Gunworks,
@@ -98,24 +100,28 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::LaserTurret,
         ObjectKind::MachineShop,
         ObjectKind::MissileTurret,
+        ObjectKind::NavigationSpire,
         ObjectKind::NullChamber,
         ObjectKind::OpticsLab,
         ObjectKind::OrbitalCommand,
         ObjectKind::Outpost,
         ObjectKind::PropulsionLabs,
+        ObjectKind::PsionicAmplifier,
         ObjectKind::RadarStation,
         ObjectKind::RecruitmentHall,
+        ObjectKind::RelayArray,
         ObjectKind::RoboPortal,
         ObjectKind::ScrapHangar,
         ObjectKind::Shrine,
         ObjectKind::Storage,
+        ObjectKind::StructuralAnalyzer,
         ObjectKind::SupplyTower,
         ObjectKind::Temple,
         ObjectKind::Tunnel,
         ObjectKind::Vault,
         ObjectKind::VehicleAssembly,
     ];
-    assert_eq!(kinds, expected, "the 47 buildings of today");
+    assert_eq!(kinds, expected, "the 53 buildings of today");
 }
 
 /// The armour rule holds for the GDO buildings: each of the faction's nineteen at its design's PointArmor and
