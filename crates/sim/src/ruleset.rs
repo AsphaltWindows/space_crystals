@@ -69,11 +69,11 @@ impl Ruleset {
     /// The design's numbers: every def module's def, every base's, every faction's rules and every tuning module's
     /// `BUILTIN`. Generation 0.
     pub const BUILTIN: Ruleset = Ruleset {
-        defs: Table::new(ObjectKind::BUILTIN_DEFS),
-        bases: Table::new(UnitBase::BUILTIN_DEFS),
+        defs: Table::from_static(&ObjectKind::BUILTIN_DEFS),
+        bases: Table::from_static(&UnitBase::BUILTIN_DEFS),
         factions: FactionRules::BUILTIN,
         tuning: tuning::BUILTIN,
-        fields: Table::new(FieldKind::BUILTIN_DEFS),
+        fields: Table::from_static(&FieldKind::BUILTIN_DEFS),
     };
 
     /// The built-in rules ([`Ruleset::BUILTIN`]), to change.

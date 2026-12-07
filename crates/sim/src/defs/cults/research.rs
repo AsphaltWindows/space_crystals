@@ -48,7 +48,7 @@ impl crate::ruleset::Key for Tech {
 pub type Techs = crate::ruleset::Table<Tech, TechDef, 4>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order.
-pub const TECHS: Techs = Techs::new([
+pub const TECHS: Techs = Techs::from_static(&[
     ENHANCED_CONSTITUTION_L1,
     ENHANCED_CONSTITUTION_L2,
     IMPROVED_METABOLISM_L1,

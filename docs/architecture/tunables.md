@@ -14,7 +14,9 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
   (`tuning::Tuning`), and the ground fields' defs by kind (`PatchKind::def`). The design's numbers are the built-in
   ruleset (`Ruleset::BUILTIN`), made of the def modules' defs and the tuning modules' `BUILTIN`s. The sim reads it
   through `rules()`: `kind.def()`, `base.def()`, `tech.def()` and `ability.def()` do, and a tunable reads
-  `rules().tuning.<system>.<field>`.
+  `rules().tuning.<system>.<field>`. A table by key (`ruleset::Table`: the defs, bases, fields, techs and abilities)
+  keeps its values behind a pointer, the built-in array's or the heap's, so that a ruleset stays a few hundred bytes
+  however many kinds there are: one moved or deserialized by value doesn't fill a thread's stack.
   **A hot loop reads its tunables once**, before the loop (`let tuning = &rules().tuning.movement;`), and hands an
   inner helper what it needs (`elevation::sight_range_by`): each read is an atomic load and a branch, and a number the
   compiler can't see costs what a constant didn't (measured 2 to 5 % on the perf tests before hoisting).

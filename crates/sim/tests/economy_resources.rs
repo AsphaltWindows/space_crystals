@@ -8,7 +8,9 @@ use sc_sim::{
     Command, DebugCommand, ObjectId, ObjectKind, PlayerCommand, PlayerId, Reject, Replay, Sim, SimConfig, SpawnAt,
     SpawnSettings, Tick, TilePos,
 };
-const UNIT_CONTROL_CAP: u32 = sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap;
+fn unit_control_cap() -> u32 {
+    sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap
+}
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -155,7 +157,7 @@ fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goe
 #[test]
 fn unit_control_counts_the_units_in_the_game() {
     let mut t = base().start();
-    assert_eq!((t.sim().unit_control(P1), UNIT_CONTROL_CAP), (0, 200));
+    assert_eq!((t.sim().unit_control(P1), unit_control_cap()), (0, 200));
     let at = |x: i32, y: i32| SpawnAt::Point(TilePos::new(x, y).center());
     t.debug_at(1, spawn(PK, Some(P1), at(12, 5))) // 7
         .debug_at(1, spawn(PK, Some(P1), at(13, 5))) // 8

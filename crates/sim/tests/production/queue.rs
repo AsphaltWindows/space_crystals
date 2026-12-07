@@ -9,7 +9,9 @@ use sc_sim::{
 
 use super::{BARRACKS, P1, P2, PK, at, base, production, tile};
 const QUEUE_LIMIT: usize = sc_sim::tuning::production::BUILTIN.queue_limit;
-const UNIT_CONTROL_CAP: u32 = sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap;
+fn unit_control_cap() -> u32 {
+    sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap
+}
 
 pub(super) fn train(objects: &[ObjectId]) -> Command {
     production(objects, ProductionCommand::Train(PK))
@@ -163,7 +165,7 @@ fn unit_control_is_taken_when_production_starts() {
         builder = builder.spawn(PK, Some(P1), at(800.0 + 30.0 * col as f32, 500.0 + 30.0 * row as f32));
     }
     let mut t = builder.start();
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP - 1);
+    assert_eq!(t.sim().unit_control(P1), unit_control_cap() - 1);
     t.debug_at(1, crystals(P1, 1000));
     t.at(2, P1, train(&[BARRACKS])).at(2, P1, train(&[BARRACKS]));
     t.run(2);

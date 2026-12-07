@@ -843,3 +843,12 @@ fn a_fixed_fall_is_structure_and_its_frames_live() {
         change("Peacekeeper", "fall_ticks")
     );
 }
+
+/// A ruleset is moved, cloned and deserialized by value on the client's threads and the sim's, whose stacks are a few
+/// MiB, and a debug build keeps several copies of a value on the stack where it is built or moved: its tables'
+/// values are behind pointers (`Table`), so that a ruleset's size doesn't grow with the kinds and bases added.
+#[test]
+fn a_ruleset_holds_its_tables_behind_pointers() {
+    let size = std::mem::size_of::<Ruleset>();
+    assert!(size <= 1024, "a ruleset of {size} bytes");
+}

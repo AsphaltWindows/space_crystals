@@ -6,7 +6,9 @@
 
 use bevy::prelude::*;
 use sc_sim::{ArmyResource, Command, ObjectKind, PlayerId, ProductionCommand};
-const UNIT_CONTROL_CAP: u32 = sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap;
+fn unit_control_cap() -> u32 {
+    sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap
+}
 use space_crystals::command_ui::feedback::{NO_CRYSTALS_TEXT, TargetFeedback, TargetFeedbackView, UNIT_CONTROL_TEXT};
 use space_crystals::command_ui::{ButtonLook, InterfaceState, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
@@ -199,7 +201,7 @@ fn q_stays_available_at_the_unit_control_cap() {
         let sim = app.world().resource::<SimRes>();
         sim.production_status(ObjectId(id)).and_then(|status| status.blocked)
     };
-    assert_eq!(unit_control(&app), UNIT_CONTROL_CAP);
+    assert_eq!(unit_control(&app), unit_control_cap());
     click(&mut app, barracks_at(15), &[]);
     assert_eq!(look(&mut app, q()), Some(ButtonLook::Common), "at the cap");
     tap(&mut app, &[], KeyQ);
@@ -218,7 +220,7 @@ fn q_stays_available_at_the_unit_control_cap() {
     assert_eq!(given_since(&app, 1), [(P1, vec![15, 16], TRAIN)]);
     assert_eq!(([queued(&app, 15), queued(&app, 16)], bank(&app)), ([2, 1], 850));
     assert_eq!(waiting(&app, 16), Some(ArmyResource::UnitControl));
-    assert_eq!(unit_control(&app), UNIT_CONTROL_CAP);
+    assert_eq!(unit_control(&app), unit_control_cap());
 }
 
 /// `> ObjectInterfaceState[Barracks]`. Without one, E is greyed, says Requires a Career Campus when pressed and sends

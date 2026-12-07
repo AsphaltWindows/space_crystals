@@ -103,7 +103,7 @@ pub type Abilities = Table<AreaAbility, AbilityDef, 4>;
 
 /// The built-in numbers of the Cults' area abilities, in [`AreaAbility::CULTS`]'s order: the Shrine's here, the
 /// Prayer-mobile's in its def module.
-pub const ABILITIES: Abilities = Abilities::new([HEALTH_REGENERATION, ENERGY_REGENERATION, INSPIRE, SUPPRESS]);
+pub const ABILITIES: Abilities = Abilities::from_static(&[HEALTH_REGENERATION, ENERGY_REGENERATION, INSPIRE, SUPPRESS]);
 
 impl StateHash for AreaAbility {
     fn hash(&self, h: &mut StateHasher) {

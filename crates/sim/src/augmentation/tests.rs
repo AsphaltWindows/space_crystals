@@ -7,7 +7,7 @@ use super::*;
 use crate::combat::attack_speed::frames;
 use crate::defs::{MovementAttrs, ObjectKind};
 use crate::transform;
-const AUGMENTATION: crate::defs::AugmentationTable = crate::defs::FactionRules::BUILTIN.cults.augmentation;
+const AUGMENTATION: crate::defs::AugmentationTable = crate::defs::AUGMENTATION;
 
 fn levels(constitution: Level, metabolism: Level) -> Levels {
     Levels {

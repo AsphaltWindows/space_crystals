@@ -14,7 +14,9 @@ use sc_sim::{
 
 use super::queue::{bank, crystals, produced, queue, train, validate};
 use super::{BARRACKS, P1, PK, at, base, flat, production, tile};
-const UNIT_CONTROL_CAP: u32 = sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap;
+fn unit_control_cap() -> u32 {
+    sc_sim::FactionRules::BUILTIN.gdo.unit_control_cap
+}
 
 const UC: ArmyResource = ArmyResource::UnitControl;
 const BC: ArmyResource = ArmyResource::BeaconCapacity;
@@ -82,7 +84,7 @@ fn barracks_at_the_cap() -> TestSim {
         builder = builder.spawn(PK, Some(P1), at(1000.0 + 30.0 * col, 80.0 + 30.0 * row));
     }
     let mut t = builder.start();
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP);
+    assert_eq!(t.sim().unit_control(P1), unit_control_cap());
     t.debug_at(1, crystals(P1, 1000));
     t
 }
@@ -155,7 +157,11 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
             .any(|(_, e)| matches!(e, SimEvent::ProductionRefused { .. }))
     );
     assert_eq!(all.map(|b| front(t.sim(), b)), [(1, None), (1, None), (0, Some(UC))]);
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP, "198 alive, 2 in production");
+    assert_eq!(
+        t.sim().unit_control(P1),
+        unit_control_cap(),
+        "198 alive, 2 in production"
+    );
     assert_eq!(waits(&t), [(2, b4, UC)]);
     t.run_until(30);
     assert_eq!(front(t.sim(), b4), (0, Some(UC)), "it waits");
@@ -164,7 +170,7 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     t.debug_at(31, DebugCommand::Remove { id: ObjectId(8) });
     t.run_until(31);
     assert_eq!(front(t.sim(), b4), (1, None), "it starts in the tick there is room");
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP);
+    assert_eq!(t.sim().unit_control(P1), unit_control_cap());
 
     // The first two come out after their 80 frames, and the units behind them wait in the next tick.
     t.run_until(82);
@@ -177,7 +183,7 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
         [(1, None), (0, Some(UC))],
         "one room: the lower id"
     );
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP);
+    assert_eq!(t.sim().unit_control(P1), unit_control_cap());
 }
 
 /// Destroy a Beacon while a Drone is at 60%: it finishes (over capacity shown red); the next one waits. At 9 of 10 a
@@ -409,7 +415,7 @@ fn a_barracks_without_power_starts_nothing_and_takes_nothing() {
     t.run_until(51);
     let status = t.sim().production_status(barracks).unwrap();
     assert!(status.progress > 0, "it starts, at the ratio of 20/30");
-    assert_eq!(t.sim().unit_control(P1), UNIT_CONTROL_CAP);
+    assert_eq!(t.sim().unit_control(P1), unit_control_cap());
 }
 
 /// Determinism: a game with producers that wait replays to the same hashes, and a save made while one waits holds the

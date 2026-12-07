@@ -38,6 +38,8 @@ pub use colonists::ColonistsRules;
 pub use colonists::units::drone::BEACON_DEPLOYMENT;
 pub use colonists::units::weapon_conversion::CONVERT_TICKS;
 pub use cults::abilities::{Abilities, AbilityArea, AbilityDef, Affects, AreaAbility, BuffEffect};
+#[cfg(test)]
+pub(crate) use cults::augmentation::AUGMENTATION;
 pub use cults::augmentation::{AugmentationTable, IncrementEffects};
 pub use cults::research::{ResearchLine, Tech, TechDef, Techs};
 pub use cults::{CONSTRUCT_MENU, ConstructEntry, ConstructMenu, ConstructSlot, CultsRules};
