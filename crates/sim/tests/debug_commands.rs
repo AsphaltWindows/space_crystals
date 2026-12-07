@@ -3,7 +3,10 @@
 
 use sc_sim::scenario::DEFAULT_STARTING_AMOUNT;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{DebugCommand, ObjectId, ObjectKind, PlayerId, ResourceState, SimEvent, SpawnAt, TilePos, Vec2};
+use sc_sim::{
+    Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, ResourceState, SimEvent,
+    SpawnAt, TilePos, Vec2, underground,
+};
 
 /// 6 × 4 tiles, 384 × 256 su, with a low hill on the south edge whose top is corner (3, 4).
 const MAP: &str = "
@@ -168,4 +171,62 @@ fn commands_apply_in_order_within_a_tick() {
     ];
     assert_eq!(t.sim().events(), events);
     assert_eq!(ids(&t), [2]);
+}
+
+/// A Surface under way reserves the unit's spot as the type it surfaces into, which it becomes there with no other
+/// check (`sc_sim::underground::reserved_as`), so a teleport is checked as that type (`docs/movement.md > 3`): onto a
+/// cliff, which the burrowed type may drive under but the surfaced one can't stand on, refused; onto plain ground,
+/// taken, and the unit comes up there.
+#[test]
+fn set_position_checks_a_surfacing_unit_as_the_type_it_surfaces_into() {
+    // 8 × 4 tiles, flat, a cliff at tile (5, 1).
+    const CLIFF_MAP: &str = "
+        ........
+        .....c..
+        ........
+        ........
+
+        000000000
+        000000000
+        000000000
+        000000000
+        000000000
+    ";
+    let (p1, id) = (PlayerId(1), ObjectId(1));
+    let (burrowed, into) = (
+        ObjectKind::SubterraneanTransportBurrowed,
+        ObjectKind::SubterraneanTransport,
+    );
+    let mut t = ScenarioBuilder::new(CLIFF_MAP)
+        .spawn(burrowed, Some(p1), SpawnAt::Point(Vec2::new(96.0, 160.0)))
+        .start();
+    t.check_invariants(true);
+    t.order_at(1, p1, &[id], OrderKind::VehicleDeploy { into }, false);
+    t.run(3);
+    assert!(underground::reserves(t.sim().object(id).expect("the Transport")));
+    let debug = |command| PlayerCommand {
+        player: p1,
+        command: Command::Debug(command),
+    };
+    let teleport = |pos| debug(DebugCommand::SetPosition { id, pos });
+    let (cliff, plain) = (Vec2::new(352.0, 96.0), Vec2::new(160.0, 160.0));
+    assert_eq!(
+        t.sim()
+            .validate(&debug(spawn(burrowed, Some(p1), SpawnAt::Point(cliff)))),
+        Ok(())
+    );
+    assert_eq!(
+        t.sim().validate(&debug(spawn(into, Some(p1), SpawnAt::Point(cliff)))),
+        Err(Reject::Blocked)
+    );
+    assert_eq!(t.sim().validate(&teleport(cliff)), Err(Reject::Blocked));
+    assert_eq!(t.sim().validate(&teleport(plain)), Ok(()));
+    let next = t.sim().tick() + 1;
+    t.at(next, p1, teleport(plain).command);
+    while t.sim().object(id).expect("the Transport").kind == burrowed {
+        assert!(t.sim().tick() < next + 48, "up after its frames");
+        t.step();
+    }
+    let up = t.sim().object(id).expect("the Transport");
+    assert_eq!((up.kind, up.pos), (into, plain));
 }

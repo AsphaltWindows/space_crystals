@@ -71,7 +71,10 @@ impl Sim {
                 if !self.map.contains_point(pos) {
                     return Err(Reject::OffMap);
                 }
-                self.check_unit_fits(object.kind, pos, Some(id))?;
+                // A unit surfacing with its spot reserved stands as the type it surfaces into
+                // (`crate::underground::reserved_as`), and becomes it there with no other check.
+                let kind = crate::underground::reserved_as(object).unwrap_or(object.kind);
+                self.check_unit_fits(kind, pos, Some(id))?;
                 Ok(Checked::Teleport { id, pos })
             }
             DebugCommand::SetAutoTargeting { on } => Ok(Checked::AutoTargeting(on)),
@@ -177,7 +180,11 @@ impl Sim {
             let grid = match self.nav.nav().grid(class, size) {
                 Some(grid) => grid,
                 None => {
-                    debug_assert!(moving.is_none(), "a unit in the game without its grid");
+                    // A unit checked as the type it surfaces into may be the first of that type's grid.
+                    debug_assert!(
+                        (moving.and_then(|id| self.objects.get(&id))).is_none_or(|o| o.kind != kind),
+                        "a unit in the game without its grid"
+                    );
                     built = self.nav.fresh_grid(&self.map, class, size);
                     &built
                 }
