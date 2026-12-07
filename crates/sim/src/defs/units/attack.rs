@@ -99,6 +99,11 @@ pub struct AttackAttrs {
     /// HitInterval (`systems/mechanics/multi_hit_attacks.md`): ticks between two deliveries of one Firing. 0 for a
     /// single-hit attack, which has none.
     pub hit_interval: u8,
+    /// Damage by distance (`systems/mechanics/damage_by_distance.md`): its hit deals less the farther its target,
+    /// down to the falloff's MinDamage at its base Range, and its Damage is its MaxDamage (`crate::combat`'s
+    /// `falloff_damage`). For a single-target hit delivered at once (FullyConnected, TailDisjointed), whose gap
+    /// `Ruleset::check` asks for. `None` for every other attack, whose hits deal its Damage at any distance.
+    pub falloff: Option<Falloff>,
 }
 
 impl AttackAttrs {
@@ -123,7 +128,15 @@ impl AttackAttrs {
         fall_ticks: None,
         hit_count: 1,
         hit_interval: 0,
+        falloff: None,
     };
+}
+
+/// An attack's damage by distance ([`AttackAttrs::falloff`], `systems/mechanics/damage_by_distance.md`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Falloff {
+    /// MinDamage: a hit's damage at a gap of the attack's base Range, and beyond it.
+    pub min_damage: f32,
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >

@@ -174,5 +174,6 @@ fn only_targets_the_owner_sees_are_attacked() {
     assert!(volley.hits.is_empty());
 }
 
+mod damage_by_distance;
 mod multi_hit;
 mod tail_disjointed;

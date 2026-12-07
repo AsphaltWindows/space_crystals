@@ -17,7 +17,7 @@ use glam::Vec2;
 
 use super::area::{self, hits_domain};
 use super::targeting::Targets;
-use crate::defs::TargetDomain;
+use crate::defs::{AttackAttrs, Falloff, TargetDomain};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::map::Map;
@@ -29,7 +29,7 @@ use crate::ruleset::rules;
 use crate::shroud::Clouds;
 use crate::shroud::lattice::Union;
 use crate::toggle;
-use crate::units::{Tick, TilePos};
+use crate::units::{Tick, TilePos, gu};
 use crate::vision::{Hiding, Vision};
 
 /// One attack's effect on its target, waiting on the tick's list until every unit has acted: the attack's Damage, and
@@ -85,6 +85,22 @@ pub struct Taken {
     pub shields: f32,
     /// HP lost.
     pub hp: f32,
+}
+
+/// Damage by distance (`systems/mechanics/damage_by_distance.md`): the damage before armour of a hit of `attrs`,
+/// whose falloff is `falloff`, across a gap of `gap` space units, edge to edge (`systems/combat.md > Range
+/// Measurement`). It falls linearly from the attack's Damage (its MaxDamage) at a gap of 0 to MinDamage at its base
+/// Range, the def's without the ElevationModifier, and is rounded down; beyond that Range it is MinDamage. A whole
+/// number that a gap computed in `f32` misses by a hair still counts as reached: 5.9999 rounds down to 6, not 5.
+pub fn falloff_damage(attrs: &AttackAttrs, falloff: Falloff, gap: f32) -> f32 {
+    /// A technical slack, far above the error of a gap in `f32` and far below a point of damage.
+    const SLACK: f32 = 1e-3;
+    let range = gu(attrs.range);
+    if gap >= range {
+        return falloff.min_damage;
+    }
+    let near = 1.0 - gap.max(0.0) / range;
+    (falloff.min_damage + (attrs.damage - falloff.min_damage) * near + SLACK).floor()
 }
 
 /// `systems/combat.md > SingleTargetDamage`: `max((Damage × pre-armor multipliers − PointArmor) × directional

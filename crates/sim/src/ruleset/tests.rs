@@ -852,3 +852,22 @@ fn a_ruleset_holds_its_tables_behind_pointers() {
     let size = std::mem::size_of::<Ruleset>();
     assert!(size <= 1024, "a ruleset of {size} bytes");
 }
+
+/// An attack's falloff (damage by distance, `AttackAttrs::falloff`) is structure, and its MinDamage applies live.
+#[test]
+fn a_falloff_is_structure_and_its_min_damage_lives() {
+    let with = |min_damage: Option<f32>| {
+        let mut rules = Ruleset::builtin();
+        let unit = rules.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().unwrap();
+        unit.attack.as_mut().unwrap().falloff = min_damage.map(|min_damage| crate::defs::Falloff { min_damage });
+        rules
+    };
+    assert_eq!(with(Some(3.0)).structural_diff(&with(Some(5.0))), None);
+    assert_eq!(
+        with(None).structural_diff(&with(Some(3.0))),
+        Some(RuleField {
+            entry: "Peacekeeper",
+            field: "falloff",
+        })
+    );
+}

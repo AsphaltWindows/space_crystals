@@ -28,7 +28,8 @@ pub(super) fn fire(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>, event
     });
 }
 
-/// The single-target hit of `shooter`'s attack on `t` (`systems/combat.md > SingleTargetDamage`): its Damage against
+/// The single-target hit of `shooter`'s attack on `t` (`systems/combat.md > SingleTargetDamage`): its damage
+/// ([`Shooter::damage`], by distance for an attack with a falloff, across the gap to `t` as it lands) against
 /// `t`'s PointArmor, from the side the shooter stands on (`systems/units.md > UnitBase > DirectionalArmor`), where its
 /// shot leaves from (`Shooter::muzzle`).
 fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
@@ -40,7 +41,7 @@ fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
     hits.push(Hit::single(
         shooter.id,
         t.id,
-        shooter.damage(),
+        shooter.damage(t),
         t.pre_armor,
         t.point_armor,
         directional,

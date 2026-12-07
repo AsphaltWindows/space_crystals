@@ -16,7 +16,7 @@ mod tanks;
 mod worker;
 
 pub use attack::{
-    AttackAttrs, AttackType, BlastDomain, FullyConnectedSubtype, MELEE_CONTACT_GU, SurgeDef, TargetDomain,
+    AttackAttrs, AttackType, BlastDomain, Falloff, FullyConnectedSubtype, MELEE_CONTACT_GU, SurgeDef, TargetDomain,
     TargetLockDef, TargetType,
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};

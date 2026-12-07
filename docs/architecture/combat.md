@@ -27,6 +27,16 @@ ticks spent in it. Hashed and serialized like all state.
   Under AttackSpeed (`attack_speed::frames`) the HitInterval scales as the Firing does, rounded, at least 1 tick and at
   most what keeps the hits in it, and the Firing keeps HitCount ticks at the least. Tests:
   `combat/phases/tests/multi_hit.rs`.
+  **Damage by distance** (`systems/mechanics/damage_by_distance.md`; `AttackAttrs::falloff`, a `Falloff` holding
+  MinDamage, `None` for every built-in attack): the attack's Damage is its MaxDamage, and each single-target hit
+  (`Shooter::damage`, from `effects::hit`, so a FullyConnected hit and a TailDisjointed one on the object at its spot)
+  takes the gap edge to edge between the shooter's shape and its target's as it is delivered, each delivery of a
+  multi-hit attack its own. `damage::falloff_damage` falls linearly from MaxDamage at 0 to MinDamage at the def's
+  Range (no ElevationModifier), rounded down with a slack of 0.001 so that a whole number a gap in `f32` misses by a
+  hair counts (6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum damage as
+  any other; an attack upgrade's bonus, once research exists, goes after the falloff and before armour, in
+  `Shooter::damage`. An attack without a falloff computes no gap. `Ruleset::check` refuses a falloff on a projectile,
+  area or surge attack, and a MinDamage above the Damage. Tests: `combat/phases/tests/damage_by_distance.rs`.
 - **Queries**: `combat::may_move(&Object)` and `may_turn(&Object)`: whether the attack leaves the base free to move
   or turn this tick (`systems/combat.md > UnitBaseSource`: not while Aiming, Firing or in Cooldown; turret units
   always), and never while the unit converts its weapon (see Weapon Conversion). Phase 5d

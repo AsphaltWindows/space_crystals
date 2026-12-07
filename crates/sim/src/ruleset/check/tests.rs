@@ -395,3 +395,45 @@ fn a_multi_hit_attack_s_firing_holds_its_hits() {
         Some(("Peacekeeper", "hit_count", "must be positive"))
     );
 }
+
+/// A falloff (damage by distance) on the Peacekeeper's attack: one of MinDamage at most its Damage passes; one above
+/// it is refused, and so is one on a projectile attack (its own, made HeadDisjointed), each named where it is.
+#[test]
+fn a_falloff_is_an_instant_single_target_attack_s_within_its_damage() {
+    use crate::defs::Falloff;
+    let attack = |attack_type: Option<AttackType>, min_damage: f32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().expect("a unit");
+            let attack = unit.attack.as_mut().expect("an attack");
+            attack.falloff = Some(Falloff { min_damage });
+            if let Some(attack_type) = attack_type {
+                (attack.attack_type, attack.projectile_speed) = (attack_type, Some(10.0));
+            }
+        }
+    };
+    let damage = Ruleset::builtin().defs[ObjectKind::Peacekeeper]
+        .unit
+        .as_ref()
+        .unwrap()
+        .attack
+        .unwrap()
+        .damage;
+    assert_eq!(checked(&attack(None, damage)), None);
+    assert_eq!(checked(&attack(None, 1.0)), None);
+    assert_eq!(
+        checked(&attack(None, damage + 1.0)),
+        Some((
+            "Peacekeeper",
+            "min_damage",
+            "must be at most the attack's Damage (its MaxDamage)"
+        ))
+    );
+    assert_eq!(
+        checked(&attack(Some(AttackType::HeadDisjointed), 1.0)),
+        Some((
+            "Peacekeeper",
+            "falloff",
+            "must be a single-target attack's delivered at once (FullyConnected or TailDisjointed), without surges"
+        ))
+    );
+}

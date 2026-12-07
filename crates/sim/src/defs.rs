@@ -60,11 +60,12 @@ pub use syndicate::structures::tunnel::TRANSIT_DELAY_TICKS;
 pub use syndicate::{EJECT_MENU_ORDER, EXPAND_MENU, ExpandEntry, SyndicateRules};
 pub use units::{
     AmmoDef, AttackAttrs, AttackType, Augmentable, Between, BetweenSpeed, BlastDomain, CarrierArchetype, CarrierDef,
-    ContactStep, DockSide, Domain, DropOffChoice, FieldDef, FieldKind, FormAllows, FullyConnectedSubtype, LandingDef,
-    LoadDef, MELEE_CONTACT_GU, MidSwitch, ModeToggleDef, MovementAttrs, MovementModel, Nearest, ParadropDef, PatchKind,
-    Places, PurchaseRule, Rearm, RelayDef, RelayingDef, RepairDef, RepairPayment, RepairTargets, Resource,
-    ReverseSpeed, SlowDef, StockDef, SurgeDef, TankDef, TargetDomain, TargetLockDef, TargetType, TetherDef, ThrustDef,
-    ToggleCommand, ToggleDef, TurretAttrs, UnitBase, UnitBaseDef, UnitDef, VehicleDeploy, WorkerDef,
+    ContactStep, DockSide, Domain, DropOffChoice, Falloff, FieldDef, FieldKind, FormAllows, FullyConnectedSubtype,
+    LandingDef, LoadDef, MELEE_CONTACT_GU, MidSwitch, ModeToggleDef, MovementAttrs, MovementModel, Nearest,
+    ParadropDef, PatchKind, Places, PurchaseRule, Rearm, RelayDef, RelayingDef, RepairDef, RepairPayment,
+    RepairTargets, Resource, ReverseSpeed, SlowDef, StockDef, SurgeDef, TankDef, TargetDomain, TargetLockDef,
+    TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef, TurretAttrs, UnitBase, UnitBaseDef, UnitDef,
+    VehicleDeploy, WorkerDef,
 };
 
 /// The kind registry's macro: from the list of kinds below, each with its def, it makes [`ObjectKind`],

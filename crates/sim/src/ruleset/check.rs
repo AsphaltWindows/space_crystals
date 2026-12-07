@@ -28,10 +28,12 @@
 //!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
 //!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
 //!   (`SupplyTowerDef::spot_offset_su`). A multi-hit attack's Firing holds its deliveries (`AttackAttrs::hit_count`).
+//!   A falloff (`AttackAttrs::falloff`) is a single-target attack's delivered at once, without surges, and its
+//!   MinDamage is at most the attack's Damage.
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
-use crate::defs::{AttackAttrs, ObjectDef, ObjectKind, Refill};
+use crate::defs::{AttackAttrs, AttackType, ObjectDef, ObjectKind, Refill, TargetType};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
@@ -138,6 +140,24 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
                 "firing_ticks",
                 "must hold the hits: (hit_count - 1) × hit_interval + 1 ticks",
             );
+        }
+    }
+    // Damage by distance takes the gap to a single target as the hit is delivered (`combat::falloff_damage`): a
+    // projectile's has none defined, nor has an area's, and a surge's hit deals its charge's damage.
+    for attack in attacks(def) {
+        let Some(falloff) = attack.falloff else { continue };
+        let at_once = matches!(
+            attack.attack_type,
+            AttackType::FullyConnected(_) | AttackType::TailDisjointed
+        );
+        if !at_once || attack.target_type != TargetType::SingleTarget || attack.surge.is_some() {
+            return invalid(
+                "falloff",
+                "must be a single-target attack's delivered at once (FullyConnected or TailDisjointed), without surges",
+            );
+        }
+        if falloff.min_damage > attack.damage {
+            return invalid("min_damage", "must be at most the attack's Damage (its MaxDamage)");
         }
     }
     let production = def
