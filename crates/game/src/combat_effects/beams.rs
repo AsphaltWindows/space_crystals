@@ -1,17 +1,18 @@
-//! A Laser Battery's constant beam (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`):
-//! from the end of its aim, while its attack sequence runs on a target its turret has locked, a thin line The held
-//! beams ([`HeldBeams`]): through the next surge's aim at the target its last surge hit, and the tick between two
-//! sequences, while its turret through the next surge's aim at the target its last surge hit, and the tick between two
-//! sequences, while its turret still locks it. Its surges are the shots' tracers (`super::Tracer`, a surge's
-//! `SimEvent::Attacked`), brighter and thicker along the same line. Placeholder look. Like every shot it shows only
-//! over the viewer's Visible tiles (`super::visible_spans`).
+//! The held beams: a line from a shooter to its target for as long as its attack holds on it, drawn from the end of its
+//! aim. A Laser Battery's constant beam (`factions/syndicate/units/laser_battery.md > Attack: constant beam with
+//! surges`) is held through its sequences on a target its turret has locked, and between two surges
+//! ([`HeldBeams`]); its surges are the shots' tracers (`super::Tracer`, a surge's `SimEvent::Attacked`), brighter and
+//! thicker along the same line. A kind whose [`ShotStyle`] is [`ShotStyle::HeldBeam`] holds one on the target it attacks
+//! (its locked target, or its order's), through Firing, Cooldown and Reloading and the aims at the same target between,
+//! in its owner's colour; each of its hits flashes along it the same way. Placeholder look. Like every shot they show
+//! only over the viewer's Visible tiles (`super::visible_spans`).
 
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use sc_sim::{AttackPhase, ObjectId, ObjectKind, Sim, Tick, relay, surge};
 
-use super::visible_spans;
+use super::{ShotStyle, visible_spans};
 use crate::fog::Sight;
 use crate::object_render::flight_lift;
 use crate::tuning::ClientTuning;
@@ -24,6 +25,24 @@ pub struct Beam {
     pub to: Vec2,
     pub lift: (f32, f32),
     pub spans: Vec<(f32, f32)>,
+    /// Whose beam it is, for a held beam's colour (`ShotStyle::HeldBeam`); none: a Syndicate laser's red.
+    pub owner: Option<sc_sim::PlayerId>,
+}
+
+/// How `kind`'s shots are drawn (`ShotStyle::of`): what the beams are asked with, which tests replace.
+pub fn style_of(kind: ObjectKind) -> ShotStyle {
+    ShotStyle::of(Some(kind))
+}
+
+/// Whether `kind`'s style holds a beam on its target ([`ShotStyle::HeldBeam`]).
+fn holds(kind: ObjectKind, style: &impl Fn(ObjectKind) -> ShotStyle) -> bool {
+    style(kind) == ShotStyle::HeldBeam
+}
+
+/// The target `o`'s attack holds on: its turret's lock, or, for a held-beam kind, its order's target.
+fn tracked(o: &sc_sim::Object, held_kind: bool) -> Option<ObjectId> {
+    let state = o.attack.as_ref()?;
+    state.locked().or_else(|| held_kind.then_some(state.target).flatten())
 }
 
 /// The targets the beams hold between surges (module docs): for each object whose attack has surges, the target of
@@ -33,16 +52,28 @@ pub struct HeldBeams(BTreeMap<ObjectId, (ObjectId, Tick)>);
 
 impl HeldBeams {
     /// `attacker`'s shot at `target` in `tick` (`SimEvent::Attacked`): a surge, if its attack has them.
-    pub fn shot(&mut self, sim: &Sim, tick: Tick, attacker: ObjectId, target: ObjectId) {
-        if sim.object(attacker).is_some_and(|o| surge::of_kind(o.kind).is_some()) {
+    pub fn shot(
+        &mut self,
+        sim: &Sim,
+        tick: Tick,
+        attacker: ObjectId,
+        target: ObjectId,
+        style: impl Fn(ObjectKind) -> ShotStyle,
+    ) {
+        if sim
+            .object(attacker)
+            .is_some_and(|o| surge::of_kind(o.kind).is_some() || holds(o.kind, &style))
+        {
             self.0.insert(attacker, (target, tick));
         }
     }
 
-    /// Drops each hold whose object is gone, or whose turret locks another target or none.
-    pub fn prune(&mut self, sim: &Sim) {
-        self.0
-            .retain(|&id, &mut (target, _)| sim.object(id).and_then(|o| o.attack.as_ref()?.locked()) == Some(target));
+    /// Drops each hold whose object is gone, or whose attack is on another target or none, or whose target is gone.
+    pub fn prune(&mut self, sim: &Sim, style: impl Fn(ObjectKind) -> ShotStyle) {
+        self.0.retain(|&id, &mut (target, _)| {
+            sim.object(id).and_then(|o| tracked(o, holds(o.kind, &style))) == Some(target)
+                && sim.object(target).is_some()
+        });
     }
 
     /// The ticks since `id`'s last surge at `target`, if its beam holds on it.
@@ -62,7 +93,14 @@ fn cycle(kind: ObjectKind) -> Tick {
 
 /// The beams of every object whose attack has surges and is firing at a locked target now, or holds on it between two
 /// surges (`held`), as `sight` shows them.
-pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Beam> {
+pub fn beams(
+    sim: &Sim,
+    held: &HeldBeams,
+    sight: &Sight,
+    alpha: f32,
+    tuning: &ClientTuning,
+    style: impl Fn(ObjectKind) -> ShotStyle,
+) -> Vec<Beam> {
     let mut beams = Vec::new();
     let line = |o: &sc_sim::Object, target: &sc_sim::Object| {
         let from = o.prev_pos.lerp(o.pos, alpha);
@@ -72,16 +110,23 @@ pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &Cl
             flight_lift(o.kind, &tuning.look),
             flight_lift(target.kind, &tuning.look),
         );
-        (!spans.is_empty()).then_some(Beam { from, to, lift, spans })
+        let owner = holds(o.kind, &style).then_some(o.owner).flatten();
+        (!spans.is_empty()).then_some(Beam {
+            from,
+            to,
+            lift,
+            spans,
+            owner,
+        })
     };
     for o in sim
         .objects()
-        .filter(|o| surge::of_kind(o.kind).is_some() || relay::armed(o))
+        .filter(|o| surge::of_kind(o.kind).is_some() || holds(o.kind, &style) || relay::armed(o))
     {
         let Some(state) = o.attack.as_ref() else {
             continue;
         };
-        let Some(locked) = state.locked() else {
+        let Some(locked) = tracked(o, holds(o.kind, &style)) else {
             continue;
         };
         // An armed Prism's beam stays on its target while its turret locks it: its surges are its Batteries'.
@@ -91,7 +136,9 @@ pub fn beams(sim: &Sim, held: &HeldBeams, sight: &Sight, alpha: f32, tuning: &Cl
         }
         let since = held.since(sim, o.id, locked);
         let beam_on = match state.phase {
-            Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown | AttackPhase::Reloading) => true,
+            Some(AttackPhase::Firing { .. }) => true,
+            // A held beam ends with the attack on its target; a Battery's turret keeps its lock, which `locked` is.
+            Some(AttackPhase::Cooldown | AttackPhase::Reloading) => !holds(o.kind, &style) || since.is_some(),
             // The next surge's aim at the target it holds, and the tick between two sequences, until a surge is due.
             Some(AttackPhase::Aiming { target }) => target == locked && since.is_some(),
             None => since.is_some_and(|ticks| ticks < cycle(o.kind)),
@@ -127,6 +174,7 @@ pub fn relay_beams(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) 
                     to,
                     lift: (from_lift, to_lift),
                     spans,
+                    owner: None,
                 });
             }
         }
@@ -167,15 +215,15 @@ mod tests {
         let now = t.sim().tick();
         for (tick, e) in t.events().iter().filter(|(tick, _)| *tick == now) {
             if let SimEvent::Attacked { attacker, target, .. } = *e {
-                held.shot(t.sim(), *tick, attacker, target);
+                held.shot(t.sim(), *tick, attacker, target, style_of);
             }
         }
-        held.prune(t.sim());
+        held.prune(t.sim(), style_of);
     }
 
     fn drawn(t: &TestSim, held: &HeldBeams) -> Vec<Beam> {
         let sight = Sight::new(t.sim(), P1, true);
-        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN)
+        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN, style_of)
     }
 
     /// The beam is constant: none through the first aim, then one from the Battery to the Factory in every tick,
@@ -217,5 +265,161 @@ mod tests {
         t.run_until(120);
         hold(&mut held, &t);
         assert_eq!(drawn(&t, &held), [], "stopped");
+    }
+
+    /// The Militant, a stand-in for a kind with a held beam or a streak: only its style differs from a tracer's.
+    fn styled(style: ShotStyle) -> impl Fn(ObjectKind) -> ShotStyle + Copy {
+        move |kind| {
+            if kind == ObjectKind::Militant {
+                style
+            } else {
+                style_of(kind)
+            }
+        }
+    }
+
+    /// Player 1's Militant (1) ordered to attack player 2's Factory (2), with a second Factory (3) to the south.
+    fn militant() -> TestSim {
+        let scenario = ScenarioBuilder::new(&vec![".".repeat(32); 16].join("\n"))
+            .faction(P1, Faction::Cults)
+            .faction(P2, Faction::Gdo)
+            .spawn(ObjectKind::Militant, Some(P1), SpawnAt::Point(Vec2::new(352.0, 480.0)))
+            .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(8, 6)))
+            .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(8, 9)))
+            .build();
+        let mut t = TestSim::new(scenario);
+        t.without_auto_targeting();
+        t.order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false);
+        t
+    }
+
+    fn drawn_as(t: &TestSim, held: &HeldBeams, player: PlayerId, style: ShotStyle) -> Vec<Beam> {
+        let sight = Sight::new(t.sim(), player, true);
+        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN, styled(style))
+    }
+
+    fn step(t: &mut TestSim, held: &mut HeldBeams, tick: Tick, style: ShotStyle) {
+        t.run_until(tick);
+        let now = t.sim().tick();
+        for (at, e) in t.events().iter().filter(|(at, _)| *at == now) {
+            if let SimEvent::Attacked { attacker, target, .. } = *e {
+                held.shot(t.sim(), *at, attacker, target, styled(style));
+            }
+        }
+        held.prune(t.sim(), styled(style));
+    }
+
+    fn phase(t: &TestSim) -> Option<AttackPhase> {
+        t.sim()
+            .object(ObjectId(1))
+            .unwrap()
+            .attack
+            .as_ref()
+            .and_then(|a| a.phase)
+    }
+
+    /// A held beam is drawn in its owner's colour from the end of the aim through a whole cycle on one target, with
+    /// a hit (an `Attacked` event) in it, and not before the aim ends.
+    #[test]
+    fn a_held_beam_runs_from_the_end_of_the_aim_through_the_cycle() {
+        let mut t = militant();
+        let mut held = HeldBeams::default();
+        let (mut started, mut hits, mut beams_seen) = (false, 0, 0);
+        for tick in 1..200 {
+            step(&mut t, &mut held, tick, ShotStyle::HeldBeam);
+            let now_tick = t.sim().tick();
+            hits += t
+                .events()
+                .iter()
+                .filter(|(at, e)| *at == now_tick && matches!(e, SimEvent::Attacked { .. }))
+                .count();
+            let now = drawn_as(&t, &held, P1, ShotStyle::HeldBeam);
+            started |= matches!(phase(&t), Some(AttackPhase::Firing { .. }));
+            if !started {
+                assert_eq!(now, [], "before the aim ends, at {tick}");
+                continue;
+            }
+            let [beam] = &now[..] else {
+                panic!("one beam at {tick} ({:?}): {now:?}", phase(&t));
+            };
+            assert_eq!(beam.owner, Some(P1));
+            assert_eq!(beam.to, t.sim().object(ObjectId(2)).unwrap().pos);
+            beams_seen += 1;
+        }
+        assert!(hits >= 2 && beams_seen > 100, "{hits} hits, {beams_seen} beams");
+        // Not drawn as a line for any other style.
+        for style in [ShotStyle::Streak, ShotStyle::Tracer] {
+            assert_eq!(drawn_as(&t, &held, P1, style), [], "{style:?} is no held line");
+        }
+    }
+
+    /// The beam goes with the hold: on a new target (until its own Firing), on Stop, when the target dies, and
+    /// outside the viewer's sight.
+    #[test]
+    fn a_held_beam_goes_with_its_attack() {
+        let held_at = |tick: Tick| {
+            let mut t = militant();
+            let mut held = HeldBeams::default();
+            for tick in 1..=tick {
+                step(&mut t, &mut held, tick, ShotStyle::HeldBeam);
+            }
+            (t, held)
+        };
+        // A tick in the Reloading of the first sequence.
+        let mut reload = None;
+        let mut probe = militant();
+        for tick in 1..200 {
+            probe.run_until(tick);
+            if reload.is_none() && phase(&probe) == Some(AttackPhase::Reloading) {
+                reload = Some(tick);
+            }
+        }
+        let reload = reload.expect("the Militant reloads");
+        let (t, held) = held_at(reload);
+        assert_eq!(drawn_as(&t, &held, P1, ShotStyle::HeldBeam).len(), 1);
+        assert_eq!(
+            drawn_as(&t, &held, PlayerId(3), ShotStyle::HeldBeam),
+            [],
+            "out of sight"
+        );
+
+        let (mut t, mut held) = held_at(reload);
+        t.order_at(reload + 1, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(3)), false);
+        step(&mut t, &mut held, reload + 1, ShotStyle::HeldBeam);
+        step(&mut t, &mut held, reload + 2, ShotStyle::HeldBeam);
+        let target = t.sim().object(ObjectId(2)).unwrap().pos;
+        assert!(
+            drawn_as(&t, &held, P1, ShotStyle::HeldBeam)
+                .iter()
+                .all(|b| b.to != target),
+            "new target"
+        );
+
+        let (mut t, mut held) = held_at(reload);
+        t.order_at(reload + 1, P1, &[ObjectId(1)], OrderKind::Stop, false);
+        step(&mut t, &mut held, reload + 2, ShotStyle::HeldBeam);
+        assert_eq!(drawn_as(&t, &held, P1, ShotStyle::HeldBeam), [], "stopped");
+
+        let (mut t, mut held) = held_at(reload);
+        t.debug_at(reload + 1, sc_sim::DebugCommand::Remove { id: ObjectId(2) });
+        step(&mut t, &mut held, reload + 2, ShotStyle::HeldBeam);
+        assert_eq!(drawn_as(&t, &held, P1, ShotStyle::HeldBeam), [], "target gone");
+    }
+
+    /// A streak is a short segment that runs along the shot's path within its frames, gone with them.
+    #[test]
+    fn a_streak_travels_along_the_shot() {
+        use super::super::draw::streak_window;
+        let whole = (0.0, 1.0);
+        assert_eq!(streak_window(whole, 0.0), None);
+        let mid = streak_window(whole, 0.5).unwrap();
+        assert!(
+            mid.1 - mid.0 < 0.5 && mid.0 > 0.0,
+            "short, ahead of the shooter: {mid:?}"
+        );
+        let late = streak_window(whole, 0.9).unwrap();
+        assert!(late.0 > mid.0 && late.1 <= 1.0, "moves on: {late:?}");
+        assert_eq!(streak_window((0.0, 0.2), 0.9), None, "only over what the viewer sees");
+        assert_eq!(streak_window(whole, 1.0).map(|w| w.1), Some(1.0));
     }
 }

@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use sc_sim::Map;
 
-use super::beams::{Beam, beams, relay_beams};
+use super::beams::{Beam, beams, relay_beams, style_of};
 use super::blasts::blast_shape;
 use super::bomb_marks::{bomb_mark_shape, bomb_marks};
 use super::buffs::{buff_marks, mark_shape};
@@ -123,7 +123,7 @@ pub(super) fn draw_effects(
         blast_shape(&mut mesh, sim.map(), blast, t, z);
     }
     let relayed = relay_beams(&sim, &sight, alpha.0, tuning);
-    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning)
+    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning, style_of)
         .into_iter()
         .chain(relayed)
     {
@@ -134,7 +134,15 @@ pub(super) fn draw_effects(
     for tracer in &effects.tracers {
         let fade = 1.0 - age(&sim, alpha.0, tracer.tick) / feedback.tracer_ticks as f32;
         for span in shot_spans(&sim, &sight, tracer, tuning) {
-            tracer_line(&mut mesh, sim.map(), tracer, span, fade, z);
+            tracer_line(
+                &mut mesh,
+                sim.map(),
+                tracer,
+                ShotStyle::of(tracer.weapon),
+                span,
+                fade,
+                z,
+            );
         }
     }
     for flight in &effects.flights {
@@ -181,17 +189,35 @@ fn muzzle(map: &Map, ground: Vec2, lift: f32) -> Vec2 {
 /// A bright core inside a glow, both fading out, in the shot's style ([`ShotStyle`]: the glow in the shooter's colour,
 /// or a red laser): the part `span` of the line from the attacker's muzzle to the target's ([`visible_spans`]:
 /// fractions of the way).
-fn tracer_line(mesh: &mut ColorMesh, map: &Map, tracer: &Tracer, span: (f32, f32), fade: f32, z: f32) {
+/// A [`ShotStyle::Streak`] is only the part of it that has reached [`streak_window`]; a [`ShotStyle::HeldBeam`]'s hit
+/// is a flash along its beam, in the shooter's colour.
+fn tracer_line(
+    mesh: &mut ColorMesh,
+    map: &Map,
+    tracer: &Tracer,
+    style: ShotStyle,
+    span: (f32, f32),
+    fade: f32,
+    z: f32,
+) {
     let fade = fade.clamp(0.0, 1.0);
+    let span = if style == ShotStyle::Streak {
+        let Some(span) = streak_window(span, 1.0 - fade) else {
+            return;
+        };
+        span
+    } else {
+        span
+    };
     let (muzzle_from, muzzle_to) = (
         muzzle(map, tracer.from, tracer.lift.0),
         muzzle(map, tracer.to, tracer.lift.1),
     );
     let (from, to) = (muzzle_from.lerp(muzzle_to, span.0), muzzle_from.lerp(muzzle_to, span.1));
-    let (glow, core) = match ShotStyle::of(tracer.weapon) {
+    let (glow, core) = match style {
         // A grenade takes effect by its blast, never as a shot, and a missile where it lands: drawn as a
         // tracer, were they one.
-        ShotStyle::Tracer | ShotStyle::Grenade | ShotStyle::Missile => (
+        ShotStyle::Tracer | ShotStyle::Grenade | ShotStyle::Missile | ShotStyle::HeldBeam | ShotStyle::Streak => (
             lighten(player_color(tracer.owner).to_srgba(), 0.3),
             Srgba::rgb(1.0, 0.96, 0.7),
         ),
@@ -201,24 +227,30 @@ fn tracer_line(mesh: &mut ColorMesh, map: &Map, tracer: &Tracer, span: (f32, f32
     mesh.segment(from, to, 2.0, z, core.with_alpha(fade).into());
 }
 
-/// The part `span` of a Laser Battery's beam ([`Beam`]): a thin red line, constant, not fading.
+/// The part of a streak's `span` (fractions of the shot's path) that its bright segment covers `progress` of the way
+/// through the shot's frames (0 to 1): a fixed fraction of the path long, running from the shooter past the target,
+/// none outside `span`.
+pub fn streak_window(span: (f32, f32), progress: f32) -> Option<(f32, f32)> {
+    const LENGTH: f32 = 0.3;
+    let head = progress.clamp(0.0, 1.0) * (1.0 + LENGTH);
+    let (start, end) = ((head - LENGTH).max(span.0), head.min(span.1));
+    (end > start).then_some((start, end))
+}
+
+/// The part `span` of a beam ([`Beam`]): a thin line, constant, not fading: a Laser Battery's red, or a held beam's in
+/// its owner's colour.
 fn beam_line(mesh: &mut ColorMesh, map: &Map, beam: &Beam, span: (f32, f32), z: f32) {
+    let (glow, core) = match beam.owner {
+        Some(owner) => (
+            lighten(player_color(Some(owner)).to_srgba(), 0.3),
+            Srgba::rgb(1.0, 0.96, 0.7),
+        ),
+        None => (LASER_GLOW, LASER_CORE),
+    };
     let (a, b) = (muzzle(map, beam.from, beam.lift.0), muzzle(map, beam.to, beam.lift.1));
     let (from, to) = (a.lerp(b, span.0), a.lerp(b, span.1));
-    mesh.segment(
-        from,
-        to,
-        BEAM_GLOW_WIDTH,
-        z,
-        LASER_GLOW.with_alpha(BEAM_GLOW_ALPHA).into(),
-    );
-    mesh.segment(
-        from,
-        to,
-        BEAM_CORE_WIDTH,
-        z,
-        LASER_CORE.with_alpha(BEAM_CORE_ALPHA).into(),
-    );
+    mesh.segment(from, to, BEAM_GLOW_WIDTH, z, glow.with_alpha(BEAM_GLOW_ALPHA).into());
+    mesh.segment(from, to, BEAM_CORE_WIDTH, z, core.with_alpha(BEAM_CORE_ALPHA).into());
 }
 
 /// A dark scorch with a cross in the dead object's colour, fading out.

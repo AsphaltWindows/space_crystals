@@ -119,6 +119,12 @@ pub enum ShotStyle {
     /// effect where it lands, its burst showing there: the grenade's blast at its radius, its ring in its
     /// shooter's colour ([`blasts::ring_color`]), in the air if it was fired at an aircraft. Placeholder look.
     Missile,
+    /// A beam held on the target while the shooter attacks it, from the end of its aim ([`beams`]), in its colour; each
+    /// hit flashes along it as a tracer, brighter. Placeholder look.
+    HeldBeam,
+    /// A short, bright streak travelling from the shooter to the target within the shot's few frames
+    /// ([`draw::streak_window`]), not a held line. Placeholder look.
+    Streak,
 }
 
 impl ShotStyle {
@@ -497,7 +503,7 @@ fn collect_effects(
             let shooter = shooter_of(attacker);
             let target_kind = target.and_then(kind_of);
             if let Some(target) = target {
-                effects.held.shot(&sim, tick, attacker, target);
+                effects.held.shot(&sim, tick, attacker, target, beams::style_of);
             }
             effects.tracers.push(Tracer {
                 tick,
@@ -613,7 +619,7 @@ fn collect_effects(
     effects.flights.retain(|f| sim.tick() < f.lands_at);
     effects.blasts.retain(|b| shows(&sim, b.tick, feedback.blast_ticks));
     effects.casts.retain(|c| shows(&sim, c.tick, feedback.cast_ticks));
-    effects.held.prune(&sim);
+    effects.held.prune(&sim, beams::style_of);
 }
 
 #[cfg(test)]
