@@ -121,14 +121,14 @@ Each buildable structure has a Space Crystals (or other resource) cost and a War
 | Alloy Furnace | TBD | TBD |
 | Essence Refinery | TBD | TBD |
 | Flux Reactor | TBD | TBD |
-| Exophysics Engine | TBD | TBD |
+| Exophysics Engine | 150 Space Crystals (placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
 | Skysling | 150 Space Crystals (requires Exophysics Engine; placeholder) | 400 frames (25 seconds) (placeholder) |
-| Fusion Core | TBD | TBD |
+| Fusion Core | 150 Space Crystals (placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
 | Plasma Turret | 150 Space Crystals (requires Fusion Core; placeholder) | 400 frames (25 seconds) (placeholder) |
-| Relay Array | TBD | TBD |
-| Navigation Spire | TBD | TBD |
-| Psionic Amplifier | TBD | TBD |
-| Structural Analyzer | TBD | TBD |
+| Relay Array | 125 Space Crystals (placeholder, Q0230) | 480 frames (30 seconds) (placeholder) |
+| Navigation Spire | 150 Space Crystals (placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
+| Psionic Amplifier | 200 Space Crystals (placeholder, Q0230) | 800 frames (50 seconds) (placeholder) |
+| Structural Analyzer | 150 Space Crystals (placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
 
 ### HP/Shields Interpolation
 During the Warp In, the transforming structure's HP and Shields each linearly interpolate from the Beacon's own MaxHP/MaxShields toward the target building's MaxHP/MaxShields as the transformation progresses:

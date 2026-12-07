@@ -13,4 +13,7 @@ A facility that amplifies psionic power, allowing the Colonists' psionic units t
 ## Research
 Whether the Psionic Amplifier has upgrades: TBD.
 
-Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD. Warp In cost/time: see Warp In > Constructs List.
+**Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
+- Size **3x3**; SymmetryType AAAA; MaxHP **450**; MaxShields **50**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.
+- Warp In: **200 Space Crystals, 800 frames (50 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
+- ObjectInterfaceState: **no commands beyond selection** until its research is designed; research buttons are added then.

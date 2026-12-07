@@ -27,6 +27,10 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0231** (BLOCKING): portal upgrade line — cost/time, behaviour during the upgrade (production, cancel/refund, HP/Shields), queue on upgrade, Upgrade key, Heavy/Star Portal stats/exits/panels. Needs user.
+- **Q0232** (non-blocking; proceeding: stops at Range): does a Lancer keep closing in while firing (damage by distance)?
+- **Q0233** (non-blocking; proceeding: kept): Damage Ramp when the target leaves the turret arc — kept, reset or paused?
+- **Q0234** (non-blocking; proceeding on readings): six stasis/Transport edge cases (energy in stasis, stasis on a unit mid-transport, Transporter in stasis, crushing, conversion during Transport freeze, reloads during Transport delay).
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends

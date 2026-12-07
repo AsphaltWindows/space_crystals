@@ -2520,3 +2520,8 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Warden (user-named): Heavy Portal hover, Exophysics Engine, missile salvo vs air + slow AoE non-homing torpedo vs ground (Attack Ground), 360° slow turret, slow turning/high accel/high drag; Exophysics upgrades both (0545).
 - 2026-12-06: Damage Ramp mechanic (time-held, instant reset) for the coming treaded beam vehicle (0546).
 - 2026-12-07: Demolisher (user-named): Heavy Portal treaded, Structural Analyzer only, narrow turret, damage-ramp energy beam (Laser Battery look), semi-siege: outranges all static ground defenses (range 8 vs max 7 incl. high ground; Rocketmen can't lock in a Bunker) (0547).
+
+## 2026-12-07 — Q0230 answered (0548)
+- New Director questions Q0230–Q0234 recorded; user: go one by one.
+- Q0230: placeholder stats/cost/WarpInTime/panel for all six Colonists tech buildings (incl. Navigation Spire, Psionic Amplifier). Constructs List filled. Refined-resource costs deferred to the numbers pass (user).
+- Files: structures/{exophysics_engine,fusion_core,relay_array,navigation_spire,psionic_amplifier,structural_analyzer}.md, economy.md. Change entry 0548.

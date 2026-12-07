@@ -15,4 +15,7 @@ A facility that analyzes this world's local materials and conditions and transmi
 ### Rationale: why armor is not researched at the Alloy Furnace
 The refineries stay purely economic buildings. Refinery placement is driven by Drone logistics (near patches and Egress Nodes), while research buildings want safe placement; a refinery that also researched would force a bad trade-off, and a raid on it would cost both economy and research (Research rule 7). Every player builds an Alloy Furnace anyway, so armor there would come free with the economy — whereas every other Colonists upgrade or unlock is a commitment to a dedicated building.
 
-Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD. Warp In cost/time: see Warp In > Constructs List.
+**Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
+- Size **3x3**; SymmetryType AAAA; MaxHP **450**; MaxShields **50**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.
+- Warp In: **150 Space Crystals, 640 frames (40 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
+- ObjectInterfaceState: **no commands beyond selection** until its research is designed; research buttons are added then.
