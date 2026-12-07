@@ -2514,3 +2514,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Lancer's beam upgraded by Fusion Core energy weapon upgrades (0540).
 - 2026-12-06: Slinger redone (0541): missiles air only; converts to Rifle Slinger (Rifle Legionnaire's rifle) like the Legionnaire; Missile Slinger produced; per-weapon reloads keep running across switches. Star Portal glider started (all-rounder), paused.
 - 2026-12-06: Form names → Legionnaire (Sabre/Rifle), Slinger (Missile/Rifle); files renamed (0542).
+- 2026-12-06: Talon (user-named): Star Portal Glider, all-rounder, instant plasma bolts, ±30° turret, wide turn radius, unlimited ammo; placeholders (0543).
