@@ -51,17 +51,13 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             },
             damage: 400.0,
             range: 1.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 2,
             firing_ticks: 2,
             cooldown_ticks: 4,
             // Its one bomb comes back by rearming (`UnitDef::ammo`), not by a reload.
             reload_ticks: 0,
-            surge: None,
             fall_ticks: Some(24),
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.

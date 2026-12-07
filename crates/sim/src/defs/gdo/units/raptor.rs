@@ -50,16 +50,12 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 14.0,
             range: 6.0,
-            min_range: 0.0,
             projectile_speed: Some(14.0),
             aim_ticks: 4,
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 22,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),
         ..UnitDef::NONE

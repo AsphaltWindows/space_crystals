@@ -53,16 +53,12 @@ pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 18.0,
     range: 6.0,
-    min_range: 0.0,
     projectile_speed: Some(16.0),
     aim_ticks: 4,
     firing_ticks: 2,
     cooldown_ticks: 4,
     reload_ticks: 14,
-    surge: None,
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 #[cfg(test)]

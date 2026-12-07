@@ -44,16 +44,11 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 15.0,
             range: MELEE_CONTACT_GU,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 3,
             firing_ticks: 3,
             cooldown_ticks: 1,
             reload_ticks: 5,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(2),
         mode_toggle: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
@@ -79,16 +74,11 @@ mod tests {
                 target_type: TargetType::SingleTarget,
                 damage: 15.0,
                 range: MELEE_CONTACT_GU,
-                min_range: 0.0,
-                projectile_speed: None,
                 aim_ticks: 3,
                 firing_ticks: 3,
                 cooldown_ticks: 1,
                 reload_ticks: 5,
-                surge: None,
-                fall_ticks: None,
-                hit_count: 1,
-                hit_interval: 0,
+                ..AttackAttrs::BASE
             }
         );
         assert_eq!(gu(attack.range), 8.0, "8 space units, edge to edge");

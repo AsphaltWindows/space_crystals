@@ -59,16 +59,11 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 24.0,
     range: 5.0,
-    min_range: 0.0,
-    projectile_speed: None,
     aim_ticks: 4,
     firing_ticks: 1,
     cooldown_ticks: 3,
     reload_ticks: 16,
-    surge: None,
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 /// The Laser Turret's construction by a Tunnel (`StructureDef::expansion`;

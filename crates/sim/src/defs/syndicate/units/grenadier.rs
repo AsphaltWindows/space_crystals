@@ -47,16 +47,12 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             },
             damage: 100.0,
             range: 4.0,
-            min_range: 0.0,
             projectile_speed: Some(8.0),
             aim_ticks: 6,
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 28,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
         ..UnitDef::NONE

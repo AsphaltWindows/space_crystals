@@ -49,16 +49,12 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             // given.
             damage: 45.0,
             range: 5.0,
-            min_range: 0.0,
             projectile_speed: Some(14.0),
             aim_ticks: 2,
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 22,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),
         // `factions/gdo/units/hornet.md`: a designer placeholder.

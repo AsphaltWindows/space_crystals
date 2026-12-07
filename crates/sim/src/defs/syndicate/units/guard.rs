@@ -43,16 +43,11 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 18.0,
             range: 3.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 4,
             firing_ticks: 1,
             cooldown_ticks: 3,
             reload_ticks: 16,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
         ..UnitDef::NONE

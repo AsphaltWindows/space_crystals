@@ -18,16 +18,12 @@ pub(crate) const GRENADE: AttackAttrs = AttackAttrs {
     },
     damage: 100.0,
     range: 4.0,
-    min_range: 0.0,
     projectile_speed: Some(8.0),
     aim_ticks: 6,
     firing_ticks: 2,
     cooldown_ticks: 4,
     reload_ticks: 28,
-    surge: None,
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 /// The homing missile (`systems/combat.md > HeadDisjointed`), with the Rocketman's numbers from before its missiles
@@ -39,16 +35,12 @@ pub(crate) const MISSILE: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 20.0,
     range: 6.0,
-    min_range: 0.0,
     projectile_speed: Some(8.0),
     aim_ticks: 6,
     firing_ticks: 2,
     cooldown_ticks: 16,
     reload_ticks: 8,
-    surge: None,
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 /// A single-target DoublyDisjointed missile: the Rocketman's from before its missiles burst (a Universal attack of

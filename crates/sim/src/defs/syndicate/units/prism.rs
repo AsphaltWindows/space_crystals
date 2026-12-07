@@ -77,8 +77,6 @@ pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
         // Each surge deals its relaying units' surges (`crate::relay::Feed`), not a Damage of its own.
         damage: 0.0,
         range: 6.0,
-        min_range: 0.0,
-        projectile_speed: None,
         // The Battery's attack cycle, its surge interval of 16 frames, phase by phase
         // (`factions/syndicate/units/laser_battery.md > Placeholder stats`): Placeholder (not in the design: an armed
         // Prism's aim, "roughly" the Batteries' frequency).
@@ -86,10 +84,7 @@ pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
         firing_ticks: LASER.firing_ticks,
         cooldown_ticks: LASER.cooldown_ticks,
         reload_ticks: LASER.reload_ticks,
-        surge: None,
-        fall_ticks: None,
-        hit_count: 1,
-        hit_interval: 0,
+        ..AttackAttrs::BASE
     },
 };
 

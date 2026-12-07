@@ -31,16 +31,11 @@ pub(crate) const GUN: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 0.5,
     range: 3.0,
-    min_range: 0.0,
-    projectile_speed: None,
     aim_ticks: 0,
     firing_ticks: 1,
     cooldown_ticks: 1,
     reload_ticks: 2,
-    surge: None,
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 /// The base's TurnRate, degrees a tick: slow, so that a test sees the base turn over several ticks. MaxSpeed 5 su a

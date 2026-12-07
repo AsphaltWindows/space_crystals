@@ -41,16 +41,11 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 10.0,
             range: 4.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 3,
             firing_ticks: 2,
             cooldown_ticks: 7,
             reload_ticks: 4,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(2),
         mode_toggle: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
@@ -75,16 +70,11 @@ mod tests {
                 target_type: TargetType::SingleTarget,
                 damage: 10.0,
                 range: 4.0,
-                min_range: 0.0,
-                projectile_speed: None,
                 aim_ticks: 3,
                 firing_ticks: 2,
                 cooldown_ticks: 7,
                 reload_ticks: 4,
-                surge: None,
-                fall_ticks: None,
-                hit_count: 1,
-                hit_interval: 0,
+                ..AttackAttrs::BASE
             }
         );
     }

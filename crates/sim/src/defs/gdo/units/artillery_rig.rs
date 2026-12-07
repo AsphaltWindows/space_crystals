@@ -92,15 +92,11 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,
-            projectile_speed: None,
             aim_ticks: 16,
             firing_ticks: 16,
             cooldown_ticks: 8,
             reload_ticks: 64,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         // `> Modes`, `> Placeholder stats`: undeploying likewise always completes, and Deploy is available again only
         // once it has.

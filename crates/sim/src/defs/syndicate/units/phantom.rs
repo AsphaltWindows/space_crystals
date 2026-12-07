@@ -47,16 +47,11 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 12.0,
             range: 5.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 2,
             firing_ticks: 1,
             cooldown_ticks: 3,
             reload_ticks: 10,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(2),
         // `factions/syndicate/units/phantom.md`: a designer placeholder.

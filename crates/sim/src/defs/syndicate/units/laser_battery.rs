@@ -80,8 +80,6 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: SURGE_DAMAGE,
     range: 8.0,
-    min_range: 0.0,
-    projectile_speed: None,
     // The attack cycle is the surge interval, with a designer placeholder phase split (`> Attack: constant beam with
     // surges`). The armed Prism's attack takes the same four (`super::prism`).
     aim_ticks: 2,
@@ -89,9 +87,7 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     cooldown_ticks: 2,
     reload_ticks: 10,
     surge: Some(SURGE),
-    fall_ticks: None,
-    hit_count: 1,
-    hit_interval: 0,
+    ..AttackAttrs::BASE
 };
 
 /// `factions/syndicate/units/laser_battery.md`: what both of its types are.

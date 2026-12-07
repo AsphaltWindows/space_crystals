@@ -44,16 +44,12 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             // A short Aim keeps it smooth (the Aim value is a designer placeholder); no MinRange given.
             damage: 90.0,
             range: 6.0,
-            min_range: 0.0,
             projectile_speed: Some(20.0),
             aim_ticks: 2,
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 0,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette.

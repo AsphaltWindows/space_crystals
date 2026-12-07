@@ -18,16 +18,11 @@ fn attrs(aim: u32, firing: u32, cooldown: u32, reload: u32) -> AttackAttrs {
         target_type: TargetType::SingleTarget,
         damage: 10.0,
         range: 4.0,
-        min_range: 0.0,
-        projectile_speed: None,
         aim_ticks: aim,
         firing_ticks: firing,
         cooldown_ticks: cooldown,
         reload_ticks: reload,
-        surge: None,
-        fall_ticks: None,
-        hit_count: 1,
-        hit_interval: 0,
+        ..AttackAttrs::BASE
     }
 }
 

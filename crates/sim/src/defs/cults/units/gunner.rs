@@ -50,10 +50,7 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             firing_ticks: 4,
             cooldown_ticks: 6,
             reload_ticks: 8,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the
         // Recruits it consumes: one, the Recruit an Armory trains it from (`factions/cults/structures/armory.md >

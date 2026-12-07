@@ -46,16 +46,11 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 3.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         // `> Produced at - Airstrip`: its 1 Recruit is its Unit Control cost.
         unit_control_cost: Some(1),

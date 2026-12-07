@@ -59,10 +59,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 34,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(2),
         ..UnitDef::NONE

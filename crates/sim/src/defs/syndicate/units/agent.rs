@@ -42,16 +42,11 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 5.0,
             range: 2.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 3,
             firing_ticks: 1,
             cooldown_ticks: 2,
             reload_ticks: 14,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
         // `> Gathering`: the Drone's job rules apply to Agents.

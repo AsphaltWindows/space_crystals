@@ -91,18 +91,13 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             },
             damage: 150.0,
             range: MELEE_CONTACT_GU,
-            min_range: 0.0,
-            projectile_speed: None,
             // **Placeholder (not in the design: the explosion's timings)**: an Aim of 2 frames, the Recruit's, and its
             // blast at the end of a 1-frame Firing. The drone is gone then, so its Cooldown and Reload never run.
             aim_ticks: 2,
             firing_ticks: 1,
             cooldown_ticks: 0,
             reload_ticks: 0,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(0),
         // `factions/gdo/units/drone_operator.md`: a designer placeholder.

@@ -101,6 +101,31 @@ pub struct AttackAttrs {
     pub hit_interval: u8,
 }
 
+impl AttackAttrs {
+    /// The values an attack has unless its literal says otherwise: every literal ends with `..AttackAttrs::BASE`
+    /// and lists the fields it sets. A field most attacks share has its usual value here (no MinRange, projectile
+    /// speed, surges or fixed fall; a single hit). The fields every attack sets for itself (its type, domains,
+    /// Damage, Range and phase ticks) have neutral values, and each literal keeps them so a def reads as its design.
+    /// A new field goes at the end of the struct, with its usual value here.
+    pub const BASE: AttackAttrs = AttackAttrs {
+        attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
+        target_domain: TargetDomain::Ground,
+        target_type: TargetType::SingleTarget,
+        damage: 0.0,
+        range: 0.0,
+        min_range: 0.0,
+        projectile_speed: None,
+        aim_ticks: 0,
+        firing_ticks: 0,
+        cooldown_ticks: 0,
+        reload_ticks: 0,
+        surge: None,
+        fall_ticks: None,
+        hit_count: 1,
+        hit_interval: 0,
+    };
+}
+
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >
 /// Battery`, `factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]

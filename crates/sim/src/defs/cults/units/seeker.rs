@@ -48,16 +48,11 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 4.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         // `> Produced at - Chop Shop`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
         // Control cost is the Recruits it consumes.

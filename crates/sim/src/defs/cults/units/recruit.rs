@@ -41,16 +41,11 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: MELEE_CONTACT_GU,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 2,
             firing_ticks: 8,
             cooldown_ticks: 1,
             reload_ticks: 1,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
         // hall's capacity.

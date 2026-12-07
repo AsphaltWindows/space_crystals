@@ -52,16 +52,11 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             // Machine gun: damage and range, one shot every 4 frames (16 damage per second before armor).
             damage: 4.0,
             range: 6.0,
-            min_range: 0.0,
-            projectile_speed: None,
             aim_ticks: 1,
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
-            surge: None,
-            fall_ticks: None,
-            hit_count: 1,
-            hit_interval: 0,
+            ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),
         // `factions/gdo/units/twister.md > Mines`.
