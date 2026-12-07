@@ -52,7 +52,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time. The first build in a fresh worktree is slow, so give it a timeout of at least 30 minutes.
 
 ## Running beside you
-**E1a** adds six Colonists buildings: their defs in `crates/sim/src/defs/colonists/structures/`, `kind_registry!` in `defs.rs`, the client kinds and the Beacon's menu. Don't edit those files; don't add kinds.
+**The Colonists' entities** are added one phase at a time beside you (the six tech buildings, then the Slinger): defs under `crates/sim/src/defs/colonists/` (the Bio Portal's `bio_portal.rs` among them), `kind_registry!` in `defs.rs`, `weapon_conversion.rs`, the client kinds (`crates/game/src/kinds*`), the panels (`command_ui/interface/templates/`, `planned.rs`) and the hints. Don't edit those files; don't add kinds.
 
 ## Commits
 - **One commit:** `M9: a building upgraded in place to its next stage (0549)`. Every commit message ends with:
