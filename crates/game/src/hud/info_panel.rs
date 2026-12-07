@@ -260,6 +260,9 @@ fn object_info(sim: &Sim, sight: &Sight, shown: Shown, record: Option<&LastKnown
     if let Some((into, progress)) = owned.and_then(vehicle_deploy::under_way) {
         body.push(deploy_line(into, progress));
     }
+    if let Some(upgrade) = owned.and_then(|o| o.stage_upgrade) {
+        body.push(upgrade_line(upgrade.to, upgrade.progress));
+    }
     if let Some(record) = record {
         body.push(format!(
             "Last seen {} ago",
@@ -324,6 +327,14 @@ pub fn deploy_line(into: ObjectKind, progress: Progress) -> String {
         false => "Undeploying",
     };
     format!("{doing}: {}%", progress.percent())
+}
+
+/// What one of the local player's own buildings under upgrade in place to `to` shows (`sc_sim::Object::stage_upgrade`;
+/// `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`): `Upgrading to Heavy Portal:
+/// 50%`, its progress in whole percent rounded down. Placeholder (not in the design: what an upgrading building's panel
+/// shows), shown as a deploy's is.
+pub fn upgrade_line(to: ObjectKind, progress: Progress) -> String {
+    format!("Upgrading to {}: {}%", to.def().name, progress.percent())
 }
 
 /// The Space Crystals left in the patch under `plate`, a structure that mines (`factions/gdo/economy.md >

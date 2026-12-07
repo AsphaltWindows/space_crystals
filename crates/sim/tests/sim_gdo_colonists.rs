@@ -22,6 +22,7 @@ mod factory;
 #[path = "field_engineer/main.rs"]
 mod field_engineer;
 mod gdo_kinds;
+mod heavy_portal;
 #[path = "mines/main.rs"]
 mod mines;
 mod observer;

@@ -4,7 +4,7 @@
 use sc_sim::construction::site::BuildPrice;
 use sc_sim::{
     Ability, AreaAbility, ConstructionCommand, Constructor, HoldCommand, ObjectId, ObjectKind, OrderKind, PlayerId,
-    ProductionCommand, Progress, RecruitKind, Sim, TunnelCommand, construction, holding,
+    ProductionCommand, Progress, RecruitKind, Sim, TunnelCommand, UpgradeCommand, construction, holding,
 };
 
 use super::templates::{attack_slot, unfinished_grid};
@@ -356,6 +356,8 @@ pub enum SlotPress {
     /// A CommandIssuingTransition: the command's holding command, at once (`sc_sim::Command::Holding`): a pool
     /// building's Eject All, a Temple's release of one Recruit of a kind.
     Hold(PanelCommand, HoldCommand),
+    /// A CommandIssuingTransition: a building's upgrade or its cancel, at once (`sc_sim::Command::Upgrade`).
+    Upgrade(PanelCommand, UpgradeCommand),
     /// Back to the previous state (`InterfaceState::back`).
     Back,
     /// Nothing: an empty slot, or a button that can't be pressed now (a greyed-out one says why:
@@ -390,6 +392,8 @@ pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
                 SlotPress::Construct(command, construction)
             } else if let Some(tunnel) = command.tunnel() {
                 SlotPress::Tunnel(command, tunnel)
+            } else if let Some(upgrade) = command.upgrade() {
+                SlotPress::Upgrade(command, upgrade)
             } else if let Some(holding) = command.holding() {
                 SlotPress::Hold(command, holding)
             } else if let PanelCommand::KindMenu(kind) = command {

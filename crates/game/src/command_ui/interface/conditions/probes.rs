@@ -50,6 +50,11 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
             objects,
             command: ConstructionCommand::WarpIn { kind, orientation },
         }
+    } else if let Some(upgrade) = command.upgrade() {
+        Command::Upgrade {
+            objects,
+            command: upgrade,
+        }
     } else if let Some(tunnel) = command.tunnel() {
         Command::Tunnel {
             tunnel: *objects.first()?,

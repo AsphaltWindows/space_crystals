@@ -321,6 +321,8 @@ kind_registry! {
     Skysling => colonists::structures::skysling::SKYSLING,
     /// `factions/colonists/units/observer.md`
     Observer => colonists::units::observer::OBSERVER,
+    /// `factions/colonists/structures/heavy_portal.md`
+    HeavyPortal => colonists::structures::heavy_portal::HEAVY_PORTAL,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

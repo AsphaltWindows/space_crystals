@@ -229,8 +229,12 @@ mod tests {
             // selected unit can attack. That is the Peacekeeper (Shielded)'s and the Disciple's.
             let hidden = (!sc_sim::combat::takes_attack_orders(ty.kind)).then_some(PanelCommand::Attack);
             // Nor a Stop Relaying, which shows only while a Battery relays, or a Cancel Purchase, only while a
-            // purchase runs (`Conditions::shows`).
-            let conditional = [PanelCommand::StopRelaying, PanelCommand::CancelPurchase];
+            // purchase runs, or a Cancel Upgrade, only while an upgrade runs (`Conditions::shows`).
+            let conditional = [
+                PanelCommand::StopRelaying,
+                PanelCommand::CancelPurchase,
+                PanelCommand::CancelUpgrade,
+            ];
             for command in (commands(ty).into_iter()).filter(|&c| Some(c) != hidden && !conditional.contains(&c)) {
                 assert!(seen.contains(&command), "{ty:?}'s {command:?} is shown");
             }

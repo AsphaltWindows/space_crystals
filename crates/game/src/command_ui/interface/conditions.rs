@@ -175,6 +175,9 @@ pub struct Conditions {
     /// The deploy under way of the first unit of the ActiveGroup that deploys (`sc_sim::vehicle_deploy::
     /// under_way`), which R's bar shows ([`Conditions::deploy`]); none while none of them deploys.
     deploy: Option<Progress>,
+    /// Whether a recipient of the ActiveGroup's Cancel Production is upgrading in place, which its X cancels instead
+    /// ([`Conditions::key`]).
+    upgrading: bool,
     /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
@@ -278,6 +281,8 @@ impl Conditions {
             .filter_map(|&id| vehicle_deploy::under_way(sim.object(id)?))
             .map(|(_, progress)| progress)
             .next();
+        let upgrading = (group.iter().flat_map(|group| &group.instances))
+            .any(|&id| sim.object(id).is_some_and(|o| o.stage_upgrade.is_some()));
         let on = (commands.iter())
             .filter_map(|&command| match command {
                 PanelCommand::Toggle { lays, on: true } => Some((command, lays)),
@@ -306,6 +311,7 @@ impl Conditions {
             stored,
             purchase,
             deploy,
+            upgrading,
             on,
             relaying: group
                 .iter()
@@ -334,6 +340,7 @@ impl Conditions {
             stored: BTreeMap::new(),
             purchase: None,
             deploy: None,
+            upgrading: false,
             on: BTreeSet::new(),
             relaying: false,
         }
@@ -456,7 +463,7 @@ impl Conditions {
         self.network.get(&kind).copied().unwrap_or(0)
     }
 
-    /// What the slot of `command` shows now: a Temple's key, which holds its line's Level 1, the line's next level, the
+    /// What the slot of `command` shows now: a producer's X, which cancels its upgrade while one is under way (`PanelCommand::CancelUpgrade`); a Temple's key, which holds its line's Level 1, the line's next level, the
     /// first of its technologies the gate doesn't refuse as completed (`Reject::Researched`), and `In progress` while
     /// that one is queued or in progress (`Reject::ResearchUnderWay`: `PanelCommand::Researching`;
     /// `factions/cults/structures/temple.md > Placeholder stats`); nothing once the line is completed
@@ -466,6 +473,9 @@ impl Conditions {
         if let PanelCommand::Toggle { lays, .. } = command {
             let on = !self.on.contains(&lays);
             return Some(PanelCommand::Toggle { lays, on });
+        }
+        if command == PanelCommand::CancelProduction && self.upgrading {
+            return Some(PanelCommand::CancelUpgrade);
         }
         let PanelCommand::Research(tech) = command else {
             return Some(command);

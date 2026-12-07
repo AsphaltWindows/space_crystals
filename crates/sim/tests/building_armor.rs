@@ -38,9 +38,9 @@ fn follows_the_rule(kind: ObjectKind, squares: u32) -> bool {
     armor.full == armor.point * squares as f32
 }
 
-/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 54 do: the
+/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 55 do: the
 /// GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo Portal 1/16,
-/// Bio Portal 1/9, their six tech buildings 1/9 at 3x3 and 1/4 at 2x2, and the Skysling 2/8; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
+/// Bio Portal 1/9, Heavy Portal, their six tech buildings 1/9 at 3x3 and 1/4 at 2x2, and the Skysling 2/8; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
 /// Turret, raised, 1/1 (`factions/syndicate/structures/laser_turret.md`), and its six other expansions
 /// ([`every_expansion_has_point_armor_six`]); the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
 #[test]
@@ -95,6 +95,7 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::Garrison,
         ObjectKind::Generator,
         ObjectKind::Gunworks,
+        ObjectKind::HeavyPortal,
         ObjectKind::Hideout,
         ObjectKind::IndustrialPowerplant,
         ObjectKind::LaserTurret,
@@ -122,7 +123,7 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::Vault,
         ObjectKind::VehicleAssembly,
     ];
-    assert_eq!(kinds, expected, "the 54 buildings of today");
+    assert_eq!(kinds, expected, "the 55 buildings of today");
 }
 
 /// The armour rule holds for the GDO buildings: each of the faction's nineteen at its design's PointArmor and

@@ -140,7 +140,8 @@ DefaultState
   E Planned(PsionicUnit) [PU] "Train Psionic unit" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [Train(SabreLegionnaire), Train(SlingerMissile), CancelProduction, SetRallyPoint, Planned(PsionicUnit)]
+  V Upgrade(HeavyPortal) [Upgr.] "Upgrade to Heavy Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  offers [Train(SabreLegionnaire), Train(SlingerMissile), CancelProduction, SetRallyPoint, Planned(PsionicUnit), Upgrade(HeavyPortal), CancelUpgrade]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == SabreLegionnaire
@@ -1073,4 +1074,16 @@ DefaultState
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== HeavyPortal
+DefaultState
+  Q Planned(Lancer) [LC] "Train Lancer" Unavailable why=NotYet -> Nothing
+  W Planned(ShieldBattery) [SB] "Train Shield Battery" Unavailable why=NotYet -> Nothing
+  E Planned(Warden) [WR] "Train Warden" Unavailable why=NotYet -> Nothing
+  R Planned(Demolisher) [DM] "Train Demolisher" Unavailable why=NotYet -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  V Planned(StarPortal) [SP] "Upgrade to Star Portal" Unavailable why=NotYet -> Nothing
+  offers [CancelProduction, SetRallyPoint, Planned(Lancer), Planned(ShieldBattery), Planned(Warden), Planned(Demolisher), Planned(StarPortal)]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 

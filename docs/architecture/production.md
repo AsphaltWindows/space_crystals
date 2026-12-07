@@ -336,7 +336,7 @@ Portals > Portal Exits (energy doorway)`).
   `tests/invariants_state.rs`.
 - **Upgrades in place** (`stage_upgrade.rs`, `sim/stage_upgrades.rs`; `factions/colonists/structures/README.md > Portal
   Upgrade Line > Upgrading a portal`): a structure type with `StructureDef::upgrade` (a `Recipe`: the kind it becomes,
-  its Space Crystals and Supplies, its frames and its required types; `None` for every type so far) takes
+  its Space Crystals and Supplies, its frames and its required types; the Bio Portal's, to the Heavy Portal, is the first) takes
   `Command::Upgrade { objects, command }`, `UpgradeCommand::Start` (V) or `Cancel` (X). **The gate**
   (`Sim::check_stage_upgrade`): the player's objects with an upgrade (`NoUpgrade` for none); a Start goes in id order
   to each finished (`NotFinished`), not upgrading (`Upgrading`), with an empty build queue (`QueueNotEmpty`) and its
@@ -349,7 +349,10 @@ Portals > Portal Exits (energy doorway)`).
   tick in `Sim::step_upgrades`, the Tunnels' pass. **Completion** (`Sim::complete_stage_upgrade`): `Sim::change_kind`
   on the same placement, the HP and Shields moved with their maxima (`transform::follow_max`), the rally point kept.
   X refunds what was paid; a building destroyed mid-upgrade takes it with it, unrefunded. `SimEvent::StageUpgradeStarted`,
-  `StageUpgradeCompleted` (after its `KindChanged`) and `StageUpgradeCancelled` say so. Tests:
+  `StageUpgradeCompleted` (after its `KindChanged`) and `StageUpgradeCancelled` say so. **The panel** is generic, driven by
+  the def: `PanelCommand::Upgrade(kind)` in V (slot 11) for a producer whose def has an upgrade, greyed by the gate's
+  probe, and `PanelCommand::CancelUpgrade`, which takes X's place (`Conditions::upgrading`) while the building
+  upgrades; the InfoPanel shows `upgrade_line`. Tests:
   `sim/stage_upgrades/tests.rs`, with stand-in defs.
 - **The exit doorways** (`production::ExitDoor`, the one geometry for the release, the movement step and the
   invariants; `ExitDoor::of` reads the building's `ProductionDef::exits`, an `ExitRule`, against its sides as

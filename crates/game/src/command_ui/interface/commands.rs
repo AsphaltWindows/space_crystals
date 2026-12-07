@@ -151,6 +151,12 @@ pub enum PanelCommand {
     /// (`sc_sim::TunnelCommand::Upgrade`), greyed with the gate's reason (`sc_sim::Sim::can_upgrade`) and priced in its
     /// hint (`sc_sim::Sim::upgrade_price`).
     UpgradeTunnel,
+    /// A building's V, its upgrade in place to the stage of the type named (`sc_sim::UpgradeCommand::Start`;
+    /// `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`), at once, greyed with the
+    /// gate's reason and priced in its hint.
+    Upgrade(ObjectKind),
+    /// The X of a building under upgrade, which takes the place of its Cancel Production (`sc_sim::UpgradeCommand::Cancel`).
+    CancelUpgrade,
     /// A pool building's DefaultState Q Plain, W Constitution, E Metabolism and R Both
     /// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a StateOnlyTransition to
     /// `super::InterfaceState::KindMenu`. Each kind's button shows the unit with the count inside and is greyed if

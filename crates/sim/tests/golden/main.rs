@@ -467,3 +467,8 @@ fn golden_gdo_supplies() {
 fn golden_syndicate_specter() {
     golden("syndicate_specter", syndicate_specter::syndicate_specter);
 }
+
+#[test]
+fn golden_colonists_heavy_portal() {
+    golden("colonists_heavy_portal", colonists::heavy_portal);
+}

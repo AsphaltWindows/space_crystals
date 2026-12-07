@@ -209,6 +209,10 @@ pub(in crate::command_ui) fn press_command_slots(
             SlotPress::OpenAugmentStateMenu(unit, kind) => {
                 control.update(|state| state.interface = InterfaceState::AugmentStateMenu(unit, kind));
             }
+            SlotPress::Upgrade(command, upgrade) => {
+                let buildings = recipients(&state.selection, command);
+                outbox.upgrade(player, buildings, upgrade);
+            }
             SlotPress::Hold(command, holding) => {
                 let buildings = recipients(&state.selection, command);
                 outbox.hold(player, buildings, holding);

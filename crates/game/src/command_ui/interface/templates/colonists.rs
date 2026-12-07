@@ -6,6 +6,7 @@
 pub mod beacon;
 pub mod bio_portal;
 pub mod egress_node;
+pub mod heavy_portal;
 pub mod robo_portal;
 
 use sc_sim::{ObjectKind, transform};

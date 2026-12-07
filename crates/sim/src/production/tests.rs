@@ -230,6 +230,7 @@ fn the_types_that_produce_or_release_units_take_a_rally_point() {
         Barracks,
         RoboPortal,
         BioPortal,
+        HeavyPortal,
         Hideout,
         RecruitmentHall,
         Armory,

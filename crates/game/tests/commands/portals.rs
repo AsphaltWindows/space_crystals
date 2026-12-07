@@ -5,12 +5,14 @@
 
 use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
-use sc_sim::{Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, ProductionCommand, Rally, SpawnAt};
+use sc_sim::{
+    Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, ProductionCommand, Rally, SpawnAt, UpgradeCommand,
+};
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
 
 use super::*;
-use KeyCode::{KeyC, KeyQ, KeyW, KeyX};
+use KeyCode::{KeyC, KeyQ, KeyV, KeyW, KeyX};
 
 const P1: PlayerId = PlayerId(1);
 
@@ -96,6 +98,9 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, "Rally"),
         ]);
+        if portal == BIO_PORTAL {
+            shown.push((v(), c(PanelCommand::Upgrade(ObjectKind::HeavyPortal)), Common, "Upgr."));
+        }
         assert_eq!(buttons(&mut app), shown);
 
         tap(&mut app, &[], KeyQ);
@@ -193,4 +198,181 @@ fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
     assert_eq!(look(slot(1, 1)), Some((Common, "Patrol")));
     assert_eq!(look(slot(1, 0)), None, "no Attack");
     assert_eq!(look(slot(1, 2)), None, "no Attack Ground");
+}
+
+/// The Bio Portals in [`upgrade_game`], with the Heavy Portal, and where they are drawn: the first, the second below
+/// it, and the Heavy Portal to their right.
+const BIO_A: u32 = 1;
+const BIO_B: u32 = 2;
+const HEAVY: u32 = 3;
+const BIO_A_AT: Vec2 = Vec2::new(1632.0, 864.0); // tiles (24, 12) to (26, 14)
+const BIO_B_AT: Vec2 = Vec2::new(1632.0, 1248.0); // tiles (24, 18) to (26, 20)
+const HEAVY_AT: Vec2 = Vec2::new(2144.0, 864.0); // from tile (32, 12)
+
+/// The upgrade's V, in slot 11.
+fn v() -> CommandSlot {
+    slot(2, 3)
+}
+
+/// A game of player 1, the Colonists, with two Bio Portals and a Heavy Portal in the world view, and `crystals` Space
+/// Crystals.
+fn upgrade_game(crystals: u32) -> App {
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 18)))
+        .spawn(ObjectKind::HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(32, 12)));
+    let mut app = game_of(builder.build());
+    set_crystals(&mut app, crystals);
+    app
+}
+
+/// What the buttons show at `at`: button, look, label.
+fn button_at(app: &mut App, at: CommandSlot) -> Option<(PanelButton, ButtonLook, &'static str)> {
+    buttons(app).into_iter().find(|b| b.0 == at).map(|b| (b.1, b.2, b.3))
+}
+
+/// Every upgrade command given so far, as the sim received them: player, buildings, command.
+fn upgrades(app: &App) -> Vec<(PlayerId, Vec<u32>, UpgradeCommand)> {
+    let recorded = app.world().resource::<RecordedInputs>();
+    let pending = app.world().resource::<PendingCommands>();
+    let commands = recorded.ticks.iter().flat_map(|t| t.commands.iter()).chain(&pending.0);
+    commands
+        .filter_map(|c| match &c.command {
+            Command::Upgrade { objects, command } => {
+                Some((c.player, objects.iter().map(|id| id.0).collect(), *command))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// Every line of every text the HUD shows.
+fn lines(app: &mut App) -> Vec<String> {
+    let mut query = app.world_mut().query::<&Text>();
+    (query.iter(app.world()))
+        .flat_map(|t| t.0.lines().map(str::to_string).collect::<Vec<_>>())
+        .collect()
+}
+
+/// The Bio Portal's V is its upgrade to the Heavy Portal (`factions/colonists/structures/README.md > Portal Upgrade
+/// Line > Upgrading a portal`): live with an empty queue, greyed with a unit queued, and pressed it upgrades each
+/// selected portal, paying for each.
+#[test]
+fn the_bio_portals_v_is_live_with_an_empty_queue_and_upgrades_every_selected_portal() {
+    use ButtonLook::{Common, Disabled};
+    let upgrade = PanelButton::Command(PanelCommand::Upgrade(ObjectKind::HeavyPortal));
+    let mut app = upgrade_game(1000);
+    click(&mut app, BIO_A_AT, &[]);
+    assert_eq!(button_at(&mut app, v()), Some((upgrade, Common, "Upgr.")));
+    tap(&mut app, &[], KeyQ);
+    assert_eq!(button_at(&mut app, v()), Some((upgrade, Disabled, "Upgr.")));
+    tap(&mut app, &[], KeyV);
+    assert_eq!(upgrades(&app), [], "greyed, V sends nothing");
+    tap(&mut app, &[], KeyX);
+    assert_eq!(button_at(&mut app, v()), Some((upgrade, Common, "Upgr.")));
+
+    click(&mut app, BIO_A_AT, &[]);
+    add_box(&mut app, BIO_B_AT);
+    assert_eq!(selected(&app), [BIO_A, BIO_B]);
+    let before = bank(&app);
+    tap(&mut app, &[], KeyV);
+    assert_eq!(
+        upgrades(&app),
+        [(P1, vec![BIO_A, BIO_B], UpgradeCommand::Start)],
+        "one command for both"
+    );
+    assert_eq!(before - bank(&app), 300);
+}
+
+/// During an upgrade the portal's production is greyed, its X is Cancel Upgrade, which gives the Space Crystals back,
+/// and its C still sets the rally point.
+#[test]
+fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
+    use ButtonLook::{Common, Disabled};
+    let mut app = upgrade_game(1000);
+    click(&mut app, BIO_A_AT, &[]);
+    tap(&mut app, &[], KeyV);
+    assert_eq!(bank(&app), 1000 - 150);
+    let train = PanelButton::Command(PanelCommand::Train(ObjectKind::SabreLegionnaire));
+    assert_eq!(button_at(&mut app, slot(0, 0)), Some((train, Disabled, "SL")));
+    let cancel = PanelButton::Command(PanelCommand::CancelUpgrade);
+    assert_eq!(
+        button_at(&mut app, CommandSlot::CANCEL_PRODUCTION),
+        Some((cancel, Common, "Cancel"))
+    );
+    tap(&mut app, &[], KeyQ);
+    assert_eq!(productions(&app), [], "greyed, Q sends nothing");
+
+    tap(&mut app, &[], KeyC);
+    click(&mut app, GROUND, &[]);
+    let rally = production_of(&app, BIO_A).rally;
+    assert!(matches!(rally, Some(Rally::Point(p)) if near(p, GROUND)), "{rally:?}");
+
+    click(&mut app, BIO_A_AT, &[]);
+    tap(&mut app, &[], KeyX);
+    assert_eq!(
+        upgrades(&app),
+        [
+            (P1, vec![BIO_A], UpgradeCommand::Start),
+            (P1, vec![BIO_A], UpgradeCommand::Cancel)
+        ]
+    );
+    assert_eq!(bank(&app), 1000);
+    assert_eq!(button_at(&mut app, v()).map(|b| b.1), Some(Common));
+}
+
+/// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): its four
+/// vehicles in Q, W, E and R and its upgrade to the Star Portal in V, greyed `Planned` entries, and X and C.
+#[test]
+fn the_heavy_portals_panel_holds_its_vehicles_and_its_upgrade_as_planned_entries() {
+    use ButtonLook::{Common, Disabled, Unavailable};
+    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint};
+    use space_crystals::command_ui::interface::templates::Planned::{
+        Demolisher, Lancer, ShieldBattery, StarPortal, Warden,
+    };
+    let c = PanelButton::Command;
+    let mut app = upgrade_game(1000);
+    click(&mut app, HEAVY_AT, &[]);
+    assert_eq!(selected(&app), [HEAVY]);
+    assert_eq!(
+        buttons(&mut app),
+        [
+            (slot(0, 0), c(P(Lancer)), Unavailable, "LC"),
+            (slot(0, 1), c(P(ShieldBattery)), Unavailable, "SB"),
+            (slot(0, 2), c(P(Warden)), Unavailable, "WR"),
+            (slot(0, 3), c(P(Demolisher)), Unavailable, "DM"),
+            (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
+            (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, "Rally"),
+            (v(), c(P(StarPortal)), Unavailable, "SP"),
+        ]
+    );
+}
+
+/// An upgrading portal's InfoPanel says how far the upgrade is, `Upgrading to Heavy Portal: 50%` (placeholder line),
+/// and the line is gone once it is done.
+#[test]
+fn an_upgrading_portal_shows_its_progress_in_the_info_panel() {
+    let mut app = upgrade_game(1000);
+    click(&mut app, BIO_A_AT, &[]);
+    tap(&mut app, &[], KeyV);
+    updates(&mut app, 240);
+    let sim = app.world().resource::<SimRes>();
+    let upgrade = sim
+        .object(ObjectId(BIO_A))
+        .expect("in the game")
+        .stage_upgrade
+        .expect("under upgrade");
+    let percent = upgrade.progress.percent();
+    assert!((40..=60).contains(&percent), "{percent}%");
+    let line = format!("Upgrading to Heavy Portal: {percent}%");
+    assert!(lines(&mut app).contains(&line), "{line}: {:?}", lines(&mut app));
+
+    updates(&mut app, 400);
+    let sim = app.world().resource::<SimRes>();
+    assert_eq!(
+        sim.object(ObjectId(BIO_A)).expect("in the game").kind,
+        ObjectKind::HeavyPortal
+    );
+    assert!(!lines(&mut app).iter().any(|line| line.starts_with("Upgrading")));
 }

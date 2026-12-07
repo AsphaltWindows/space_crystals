@@ -5,7 +5,7 @@
 use sc_sim::defs::PatchKind;
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, AugmentOrder, ConstructionCommand, HoldCommand, ObjectKind, OrderKind,
-    ProductionCommand, RecruitKind, Tech, TunnelCommand, underground, vehicle_deploy,
+    ProductionCommand, RecruitKind, Tech, TunnelCommand, UpgradeCommand, underground, vehicle_deploy,
 };
 
 use super::super::{BuildMenu, Planned};
@@ -25,6 +25,7 @@ pub(super) enum Gives {
     Holding(HoldCommand),
     Construction(ConstructionCommand),
     Tunnel(TunnelCommand),
+    Upgrade(UpgradeCommand),
 }
 
 /// A command's full name ([`PanelCommand::name`]).
@@ -123,7 +124,7 @@ fn build_verb(kind: ObjectKind) -> &'static str {
 impl PanelCommand {
     /// The command's row: one per variant.
     pub(super) fn row(self) -> Row {
-        use Gives::{Construction, Holding, Order, Production, Tunnel};
+        use Gives::{Construction, Holding, Order, Production, Tunnel, Upgrade};
         use PanelCommand as C;
         match self {
             C::Move => Row::new("Move", "Move").target().queues(),
@@ -199,6 +200,12 @@ impl PanelCommand {
             C::UpgradeTunnel => Row::new("Upgr.", "Upgrade Tunnel")
                 .instance()
                 .gives(Tunnel(TunnelCommand::Upgrade)),
+            C::Upgrade(kind) => Row::new("Upgr.", named("Upgrade to", kind))
+                .instance()
+                .gives(Upgrade(UpgradeCommand::Start)),
+            C::CancelUpgrade => Row::new("Cancel", "Cancel Upgrade")
+                .instance()
+                .gives(Upgrade(UpgradeCommand::Cancel)),
             C::KindMenu(kind) => Row::new(kind_label(kind), Name::Parts([kind.name(), " Recruits", ""])).instance(),
             C::TrainFrom(kind, from) => Row::new(short_label(kind), named("Train", kind))
                 .instance()

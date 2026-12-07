@@ -546,3 +546,54 @@ pub(crate) fn observer() -> Game {
         },
     }
 }
+
+/// [`heavy_portal`]'s last tick, 0:40.
+const HEAVY_PORTAL_END: Tick = 720;
+
+/// The Heavy Portal (`factions/colonists/structures/heavy_portal.md`): player 1, with 500 Space Crystals set by a debug
+/// command, has its Bio Portal (1) upgrade in tick 3, cancel it in tick 100 and upgrade again in tick 200. At the end
+/// it is a Heavy Portal.
+pub(crate) fn heavy_portal() -> Game {
+    use ObjectKind::{BioPortal, HeavyPortal};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, SimConfig, SpawnAt, UpgradeCommand};
+    let builder = ScenarioBuilder::new(&open(20, 12))
+        .faction(P1, Faction::Colonists)
+        .spawn(BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(5, 4)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let upgrade = |command| {
+        player(Command::Upgrade {
+            objects: vec![ObjectId(1)],
+            command,
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (3, upgrade(UpgradeCommand::Start)),
+        (100, upgrade(UpgradeCommand::Cancel)),
+        (200, upgrade(UpgradeCommand::Start)),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: HEAVY_PORTAL_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            assert_eq!(sim.object(ObjectId(1)).map(|o| o.kind), Some(HeavyPortal));
+            assert_eq!(sim.player(P1).map(|p| p.crystals), Some(350), "paid once");
+        },
+    }
+}

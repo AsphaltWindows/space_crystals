@@ -644,6 +644,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::EgressNode
                 | ObjectKind::RoboPortal
                 | ObjectKind::BioPortal
+                | ObjectKind::HeavyPortal
                 | ObjectKind::SabreLegionnaire
                 | ObjectKind::RifleLegionnaire
                 | ObjectKind::PeacekeeperShielded

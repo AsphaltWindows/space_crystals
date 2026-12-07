@@ -60,6 +60,9 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
                 .map(|&unit| PanelCommand::Eject(unit)),
         );
     }
+    if upgrades(kind) {
+        commands.push(PanelCommand::CancelUpgrade);
+    }
     if expands(kind) {
         commands.extend(syndicate::expand_menu::kinds().map(PanelCommand::Expand));
     }
@@ -125,6 +128,7 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
             return expands(kind) && syndicate::expand_menu::kinds().any(|kind| kind == building);
         }
         PanelCommand::Planned(_) | PanelCommand::CancelTransform => return false,
+        PanelCommand::CancelUpgrade => return upgrades(kind),
         PanelCommand::TrainFrom(..) | PanelCommand::Release(_) => {
             return pools(kind) && cults::armory::kind_menus(kind).any(|entry| entry == command);
         }
@@ -169,6 +173,11 @@ fn menu_builds(kind: sc_sim::ObjectKind) -> impl Iterator<Item = PanelCommand> {
 /// that researches nothing.
 fn research_of(kind: sc_sim::ObjectKind) -> Option<&'static ResearchDef> {
     kind.def().structure.as_ref()?.research.as_ref()
+}
+
+/// Whether objects of `kind` upgrade in place (`StructureDef::upgrade`): their X may cancel it.
+fn upgrades(kind: sc_sim::ObjectKind) -> bool {
+    kind.def().structure.as_ref().is_some_and(|s| s.upgrade.is_some())
 }
 
 /// Whether objects of `kind` open the EjectMenu: the Tunnel.

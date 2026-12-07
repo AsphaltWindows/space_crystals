@@ -461,6 +461,7 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
         let mut bio = produces(ObjectKind::SabreLegionnaire, &[]);
         bio[1] = Some(Train(ObjectKind::SlingerMissile));
         bio[2] = Some(PanelCommand::Planned(Planned::PsionicUnit));
+        bio[11] = Some(PanelCommand::Upgrade(ObjectKind::HeavyPortal));
         bio
     });
     let mut aerospace = produces(ObjectKind::Phantom, &[]);

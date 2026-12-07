@@ -290,6 +290,11 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
             (slot(0, 2), c(P(Planned::PsionicUnit)), ButtonLook::Unavailable),
             (X, c(CancelProduction), ButtonLook::Group),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),
+            (
+                slot(2, 3),
+                c(PanelCommand::Upgrade(ObjectKind::HeavyPortal)),
+                ButtonLook::Group
+            ),
         ]
     );
     for command in [Train(sabre), CancelProduction] {

@@ -1,7 +1,9 @@
 //! What pressing a panel command gives the sim: an order, an ability, a production, holding, construction or Tunnel
 //! command, or nothing yet ([`PanelCommand::has_sim_command`]), and the building it makes.
 
-use sc_sim::{Ability, ConstructionCommand, HoldCommand, ObjectKind, OrderKind, ProductionCommand, TunnelCommand};
+use sc_sim::{
+    Ability, ConstructionCommand, HoldCommand, ObjectKind, OrderKind, ProductionCommand, TunnelCommand, UpgradeCommand,
+};
 
 use super::table::Gives;
 
@@ -78,6 +80,15 @@ impl PanelCommand {
     pub fn tunnel(self) -> Option<TunnelCommand> {
         match self.row().gives {
             Gives::Tunnel(tunnel) => Some(tunnel),
+            _ => None,
+        }
+    }
+
+    /// The upgrade command of a building's V and X (`sc_sim::Command::Upgrade`): Upgrade's start and Cancel Upgrade's
+    /// cancel, at once.
+    pub fn upgrade(self) -> Option<UpgradeCommand> {
+        match self.row().gives {
+            Gives::Upgrade(upgrade) => Some(upgrade),
             _ => None,
         }
     }

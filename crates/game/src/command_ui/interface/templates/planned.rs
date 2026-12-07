@@ -23,17 +23,31 @@ pub enum Planned {
     /// The Robo Portal's E, a Transporter, which isn't in the game yet (`factions/colonists/structures/robo_portal.md >
     /// Robo Portal ObjectInterfaceState`).
     Transporter,
+    /// The Heavy Portal's Q, W, E and R, its four vehicles (`factions/colonists/structures/heavy_portal.md >
+    /// Produces`), not in the game yet.
+    Lancer,
+    ShieldBattery,
+    Warden,
+    Demolisher,
+    /// The Heavy Portal's V, its upgrade to the next stage, not in the game yet
+    /// (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`).
+    StarPortal,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 6] = [
+    pub const ALL: [Planned; 11] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::PlasmaTurret,
         Planned::PsionicUnit,
         Planned::Transporter,
+        Planned::Lancer,
+        Planned::ShieldBattery,
+        Planned::Warden,
+        Planned::Demolisher,
+        Planned::StarPortal,
     ];
 
     /// Its name, the design's.
@@ -45,6 +59,11 @@ impl Planned {
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::PsionicUnit => "Psionic unit",
             Planned::Transporter => "Transporter",
+            Planned::Lancer => "Lancer",
+            Planned::ShieldBattery => "Shield Battery",
+            Planned::Warden => "Warden",
+            Planned::Demolisher => "Demolisher",
+            Planned::StarPortal => "Star Portal",
         }
     }
 
@@ -59,13 +78,26 @@ impl Planned {
             Planned::PlasmaTurret => "PT",
             Planned::PsionicUnit => "PU",
             Planned::Transporter => "TP",
+            Planned::Lancer => "LC",
+            Planned::ShieldBattery => "SB",
+            Planned::Warden => "WR",
+            Planned::Demolisher => "DM",
+            Planned::StarPortal => "SP",
         }
     }
 
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(self, Planned::PsionicUnit | Planned::Transporter)
+        matches!(
+            self,
+            Planned::PsionicUnit
+                | Planned::Transporter
+                | Planned::Lancer
+                | Planned::ShieldBattery
+                | Planned::Warden
+                | Planned::Demolisher
+        )
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.
@@ -77,7 +109,9 @@ impl Planned {
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
     /// buildings are constructed (`PanelCommand::Construct`).
     pub fn command_name(self) -> String {
-        if self.is_unit() {
+        if self == Planned::StarPortal {
+            "Upgrade to Star Portal".into()
+        } else if self.is_unit() {
             format!("Train {}", self.name())
         } else if self.is_constructed() {
             format!("Build {}", self.name())

@@ -11,6 +11,10 @@ use crate::kinds;
 /// `> Standard Slot Assignments`' (Z Back, X Cancel Production, C Set Rally Point).
 const TRAIN_SLOTS: usize = 8;
 
+/// V, the bottom row's last slot: a portal's upgrade (`factions/colonists/structures/heavy_portal.md >
+/// ObjectInterfaceState`).
+const UPGRADE_SLOT: usize = 11;
+
 /// A producing structure's DefaultState commands: Train each of the units of its `ProductionDef`, in the design's
 /// order, from Q on (Q, W, E, R, then A, S, D, F), but for a unit the design puts in a slot of its own, which takes
 /// that slot first ([`PanelTemplate::trains`]); X Cancel Production and C Set Rally Point (`> Standard Slot
@@ -53,5 +57,10 @@ pub(super) fn production_grid(kind: ObjectKind) -> [Option<PanelCommand>; 12] {
         grid[slot_index(CommandSlot::CANCEL_PRODUCTION)] = Some(PanelCommand::CancelProduction);
     }
     grid[slot_index(CommandSlot::RALLY_POINT)] = Some(PanelCommand::SetRallyPoint);
+    // V: its upgrade in place to the next stage, a building of the game or one held in its slot.
+    let upgrade = kind.def().structure.as_ref().and_then(|s| s.upgrade.as_ref());
+    if let Some(upgrade) = upgrade {
+        grid[UPGRADE_SLOT] = Some(PanelCommand::Upgrade(upgrade.kind));
+    }
     grid
 }

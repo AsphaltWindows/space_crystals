@@ -1066,10 +1066,25 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | E | PU | Train Psionic unit | greyed: "Not available yet" |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
+| V | Upgr. | Upgrade to Heavy Portal |  |
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
 **Before it is finished:** X Cancel Warp In, C Set Rally Point.
+
+#### Heavy Portal (HV)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | LC | Train Lancer | greyed: "Not available yet" |
+| W | SB | Train Shield Battery | greyed: "Not available yet" |
+| E | WR | Train Warden | greyed: "Not available yet" |
+| R | DM | Train Demolisher | greyed: "Not available yet" |
+| X | Cancel | Cancel Production |  |
+| C | Rally | Set Rally Point | click a target |
+| V | SP | Upgrade to Star Portal | greyed: "Not available yet" |
+
+**Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
 No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA), Skysling (SK).
 

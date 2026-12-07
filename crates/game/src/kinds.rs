@@ -137,6 +137,7 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::StructuralAnalyzer => &colonists::structural_analyzer::KIND,
         ObjectKind::Skysling => &colonists::skysling::KIND,
         ObjectKind::Observer => &colonists::observer::KIND,
+        ObjectKind::HeavyPortal => &colonists::heavy_portal::KIND,
     }
 }
 

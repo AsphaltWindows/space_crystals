@@ -235,7 +235,10 @@ fn the_gate_refuses_with_its_reasons() {
     let portal = game.portals[0];
     assert_eq!(game.validate(upgrade(&[portal])), Err(Reject::InsufficientCrystals));
     drop(_defs);
-    assert_eq!(game.validate(upgrade(&[portal])), Err(Reject::NoUpgrade));
+    let mut game = Game::new(1, 100);
+    let robo = game.portals[0];
+    game.sim.objects.get_mut(&robo).expect("the portal").kind = ObjectKind::RoboPortal;
+    assert_eq!(game.validate(upgrade(&[robo])), Err(Reject::NoUpgrade));
     let _defs = stand_ins();
     let mut game = Game::new(1, 1000);
     let portal = game.portals[0];

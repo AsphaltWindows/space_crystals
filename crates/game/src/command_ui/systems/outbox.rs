@@ -7,7 +7,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use sc_sim::{
     Ability, AreaAbility, Command, ConstructionCommand, HoldCommand, ObjectId, OrderKind, PlayerCommand, PlayerId,
-    ProductionCommand, Reject, TunnelCommand,
+    ProductionCommand, Reject, TunnelCommand, UpgradeCommand,
 };
 
 use crate::command_ui::OrderIssued;
@@ -234,6 +234,28 @@ impl OrderOutbox<'_> {
         };
         if let Err(reject) = self.sim.validate(&sent) {
             debug!("holding command {command:?} not given: {reject}");
+            return false;
+        }
+        self.pending.0.push(sent);
+        true
+    }
+
+    /// `player`'s buildings among `objects` carry out `command` (`Command::Upgrade`), at once: each upgrades, or
+    /// cancels its upgrade. Nothing when none of them is the player's, or when the sim would reject it
+    /// (`Sim::validate`, the predicates the panel greys the button out by).
+    pub(super) fn upgrade(&mut self, player: PlayerId, objects: Vec<ObjectId>, command: UpgradeCommand) -> bool {
+        let objects: Vec<ObjectId> = (objects.into_iter())
+            .filter(|&id| self.sim.object(id).is_some_and(|o| o.owner == Some(player)))
+            .collect();
+        if objects.is_empty() {
+            return false;
+        }
+        let sent = PlayerCommand {
+            player,
+            command: Command::Upgrade { objects, command },
+        };
+        if let Err(reject) = self.sim.validate(&sent) {
+            debug!("upgrade command {command:?} not given: {reject}");
             return false;
         }
         self.pending.0.push(sent);
