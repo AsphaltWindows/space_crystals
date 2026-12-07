@@ -53,7 +53,7 @@ fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_
     assert_eq!(o.augmentation, Augmentation::NONE, "lost: it isn't infantry");
     assert_eq!((o.hp, o.max_hp_with(research)), (Some(50.0), Some(50.0)), "full HP");
     assert_eq!(o.max_speed(research), MAX_SPEED);
-    let weapon = sc_sim::combat::weapon(o, research).expect("its machine gun");
+    let weapon = sc_sim::combat::cycling_weapon(o, research).expect("its machine gun");
     assert_eq!(weapon.damage, 3.0);
 }
 

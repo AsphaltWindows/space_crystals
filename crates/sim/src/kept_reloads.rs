@@ -46,7 +46,7 @@ impl StateHash for KeptReload {
 }
 
 /// What a weapon's reload is timed by: the tick of the Modes step it changes hands in, and the research its
-/// attributes follow (`combat::weapon`).
+/// attributes follow (`combat::weapons`).
 #[derive(Copy, Clone, Debug)]
 pub struct Clock<'a> {
     pub now: Tick,
@@ -62,13 +62,13 @@ impl Clock<'static> {
 }
 
 /// `o`'s weapon in hand, `weapon`, leaves it (module docs): if it is in its Reloading, the tick that ends it is kept.
-/// The caller then changes the weapon in hand (`combat::weapon` still reads `weapon` here).
+/// The caller then changes the weapon in hand (`combat::weapons` still reads `weapon` here).
 pub(crate) fn stash(o: &mut Object, weapon: Weapon, clock: Clock) {
     o.kept_reloads.retain(|kept| kept.weapon != weapon);
     let Some(attack) = (o.attack.as_ref()).filter(|attack| attack.phase == Some(AttackPhase::Reloading)) else {
         return;
     };
-    let reload = combat::weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
+    let reload = combat::cycling_weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
     let left = reload.saturating_sub(attack.elapsed);
     if left > 0 {
         let ready_at = clock.now.saturating_add(left);
@@ -76,7 +76,7 @@ pub(crate) fn stash(o: &mut Object, weapon: Weapon, clock: Clock) {
     }
 }
 
-/// `weapon` is in `o`'s hand again (module docs; `combat::weapon` reads it): its kept reload runs on for what is left
+/// `weapon` is in `o`'s hand again (module docs; `combat::weapons` reads it): its kept reload runs on for what is left
 /// of it, as if it had never left; past its tick, or with none kept, the weapon's sequence is as the caller left it.
 pub(crate) fn resume(o: &mut Object, weapon: Weapon, clock: Clock) {
     let Some(at) = o.kept_reloads.iter().position(|kept| kept.weapon == weapon) else {
@@ -87,7 +87,7 @@ pub(crate) fn resume(o: &mut Object, weapon: Weapon, clock: Clock) {
     if left == 0 {
         return;
     }
-    let reload = combat::weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
+    let reload = combat::cycling_weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
     if let Some(attack) = &mut o.attack {
         attack.phase = Some(AttackPhase::Reloading);
         attack.elapsed = reload.saturating_sub(left);

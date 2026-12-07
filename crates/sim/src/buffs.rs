@@ -21,7 +21,7 @@
 //!   regeneration. An object that a command brought into the game in the tick has its effects from the next one
 //!   (`docs/architecture/tick-pipeline.md > Tick pipeline`). Inspire's and Suppress's work through what reads them, in
 //!   each tick of the buff: the unit's top speed (`Object::movement`, [`movement_speed`]) and its weapon
-//!   (`combat::weapon`, [`attack_speed`]), and whether it may start an attack (`crate::suppress::holds_fire`).
+//!   (`combat::weapons`, [`attack_speed`]), and whether it may start an attack (`crate::suppress::holds_fire`).
 //! - **A change of kind** keeps the buffs whose ability affects the new kind (`Sim::change_kind`): a Recruit's Health
 //!   regeneration goes on in the Militant it is trained into, and is lost in a Seeker; a unit's Suppress goes
 //!   on in any unit kind (a Peacekeeper raising its Riot Shield keeps it).
@@ -278,7 +278,7 @@ pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
 
 /// `o`'s buffs' attack-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, for an infantry unit (its
 /// type's unit base, `UnitBase::is_infantry`; `factions/cults/units/prayer_mobile.md > Placeholder stats`), on
-/// whatever attack it fires: its own, after its Augmentations' (`combat::weapon`), and one borrowed inside a
+/// whatever attack it fires: its own, after its Augmentations' (`combat::weapons`), and one borrowed inside a
 /// building, which no Augmentation changes (`combat::occupants`). 1 for every other unit.
 pub(crate) fn attack_speed(o: &Object) -> SpeedFactor {
     if !o.def().unit.as_ref().is_some_and(|unit| unit.base.is_infantry()) {

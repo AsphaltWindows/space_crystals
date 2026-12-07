@@ -3,7 +3,7 @@
 
 use glam::Vec2;
 
-use crate::combat::{inside_min_range, within_range};
+use crate::combat::{Weapons, inside_min_range, within_range};
 use crate::defs::AttackAttrs;
 use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus, Mover, PathState};
@@ -239,10 +239,11 @@ pub(super) fn march(
         MoveStatus::Failed | MoveStatus::TargetLost | MoveStatus::Idle => return LegStatus::Failed,
     }
     leg.follow_path(unit.mover);
-    let Some(attrs) = unit.attrs() else {
+    let weapons = unit.weapons();
+    if !weapons.armed() {
         return LegStatus::Running;
-    };
-    if let Some((view, chase)) = acquire(unit, attrs, leg, world, reach) {
+    }
+    if let Some((view, chase)) = acquire(unit, weapons, leg, world, reach) {
         unit.engage(Some(view.id));
         unit.lock(Some(view.id));
         let mut pursuit = Pursuit::new(view.id);
@@ -267,7 +268,7 @@ pub(super) fn march(
 ///   tick, and the best within weapon range is taken now.
 fn acquire<'w>(
     unit: &Unit,
-    attrs: &AttackAttrs,
+    weapons: Weapons,
     leg: &mut Leg,
     world: &'w World,
     reach: &mut Reach,
@@ -279,15 +280,17 @@ fn acquire<'w>(
             c.in_range
                 || (on_leash
                     && !leg.rejects(c.view, version, unit.pos)
-                    && reach::near_route(unit, attrs, c.view, &leg.reference))
+                    && (weapons.for_target(c.view.domain))
+                        .is_some_and(|attrs| reach::near_route(unit, attrs, c.view, &leg.reference)))
         };
         let view = world.get(world.pick(unit, Scan::Sight, false, admit)?)?;
+        let attrs = weapons.for_target(view.domain)?;
         if in_range(unit, attrs, view, world) {
             return Some((view, None));
         }
         match reach::judge(unit, attrs, &leg.reference, view, world, reach) {
             Verdict::Reachable => return Some((view, Some(Judged::of(view, version)))),
-            Verdict::Unreachable => reject(unit, attrs, leg, Judged::by_reach(view, version, unit.pos), world),
+            Verdict::Unreachable => reject(unit, weapons, leg, Judged::by_reach(view, version, unit.pos), world),
             Verdict::Later => {
                 let id = world.pick(unit, Scan::Sight, false, |c| c.in_range)?;
                 return Some((world.get(id)?, None));
@@ -303,11 +306,12 @@ fn in_range(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World) -> b
 }
 
 /// The unit can't finish a chase of the enemy of `judged`: the rejection is kept ([`Leg::reject`]).
-fn reject(unit: &Unit, attrs: &AttackAttrs, leg: &mut Leg, judged: Judged, world: &World) {
+fn reject(unit: &Unit, weapons: Weapons, leg: &mut Leg, judged: Judged, world: &World) {
     leg.reject(judged, |judged| {
-        world
-            .get(judged.target)
-            .is_some_and(|t| world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t))
+        world.get(judged.target).is_some_and(|t| {
+            (weapons.for_target(t.domain))
+                .is_some_and(|attrs| world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t))
+        })
     });
 }
 
@@ -329,12 +333,13 @@ fn reject(unit: &Unit, attrs: &AttackAttrs, leg: &mut Leg, judged: Judged, world
 fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, reach: &mut Reach) -> bool {
     let id = pursuit.target;
     // Its Riot Shield is up (it can't attack now), or the target is destroyed.
-    let (Some(attrs), Some(target)) = (unit.attrs(), world.get(id)) else {
+    let weapons = unit.weapons();
+    let Some((target, attrs)) = world.get(id).and_then(|t| Some((t, weapons.for_target(t.domain)?))) else {
         return false;
     };
     if !world.valid_target(unit, attrs, target) {
         if let Some(judged) = leg.chase.filter(|judged| judged.target == id) {
-            reject(unit, attrs, leg, judged, world);
+            reject(unit, weapons, leg, judged, world);
         }
         return false;
     }
@@ -348,7 +353,7 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
             match reach::judge(unit, attrs, &leg.reference, target, world, reach) {
                 Verdict::Reachable => leg.chase = Some(Judged::of(target, version)),
                 Verdict::Unreachable => {
-                    reject(unit, attrs, leg, Judged::by_reach(target, version, unit.pos), world);
+                    reject(unit, weapons, leg, Judged::by_reach(target, version, unit.pos), world);
                     return false;
                 }
                 // No path to judge by this tick: the chase goes on as it was.
@@ -356,7 +361,7 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
             }
         } else if !reach::within_leash(unit.pos, &leg.reference) {
             // The chase took it beyond the leash after all (pushed aside, or after a target that crept on).
-            reject(unit, attrs, leg, Judged::by_reach(target, version, unit.pos), world);
+            reject(unit, weapons, leg, Judged::by_reach(target, version, unit.pos), world);
             return false;
         }
     }
@@ -364,7 +369,7 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
         Closing::InRange | Closing::Approaching => true,
         // The Failure rule, or as near as the unit gets: the design's triggers alone.
         Closing::GaveUp => {
-            reject(unit, attrs, leg, Judged::of(target, version), world);
+            reject(unit, weapons, leg, Judged::of(target, version), world);
             false
         }
     }

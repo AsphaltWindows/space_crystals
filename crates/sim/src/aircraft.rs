@@ -72,7 +72,7 @@ pub fn fresh(kind: ObjectKind) -> Option<AircraftState> {
 }
 
 /// Whether `o` may attack for its ammo: it has a round left, or its weapon never runs out (module docs). The reads of
-/// the units' weapons ask it (`combat::weapon`), every tick, for every unit.
+/// the units' weapons ask it (`combat::weapons`), every tick, for every unit.
 #[inline]
 pub fn armed(o: &Object) -> bool {
     o.aircraft.is_none_or(|aircraft| aircraft.ammo > 0)
@@ -96,7 +96,7 @@ pub fn rearms_in_network(kind: ObjectKind) -> bool {
 /// landing or down (`crate::landing`; `systems/mechanics/aircraft_landing.md > Landed aircraft (every archetype)`):
 /// on a slot it holds fire, as out of ammo, until an
 /// order lifts it off: phase 5e's `may_attack`, the threat it is to the others' scans (`combat::threat`) and its
-/// behaviours' attacks (`orders::world::Unit::attrs`) ask it. Which orders it takes doesn't change ([`armed`]): an
+/// behaviours' attacks (`orders::world::Unit::weapons`) ask it. Which orders it takes doesn't change ([`armed`]): an
 /// Attack lifts it off, and it attacks.
 #[inline]
 pub fn may_fire(o: &Object) -> bool {

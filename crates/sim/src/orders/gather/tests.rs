@@ -88,7 +88,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
             facing: 0.0,
             mover: &mut mover,
             attack: None,
-            weapon: None,
+            weapons: crate::combat::Weapons::NONE,
             max_speed: ObjectKind::Drone
                 .def()
                 .unit

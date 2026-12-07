@@ -5,7 +5,7 @@
 
 use glam::Vec2;
 
-use crate::combat::weapon_of;
+use crate::combat::weapons_of;
 use crate::command::DebugCommand;
 use crate::defs::ObjectKind;
 use crate::elevation::Elevation;
@@ -110,7 +110,7 @@ fn peacekeeper_off(edge: Vec2) -> SpawnAt {
 
 /// The radius of a unit of `kind` from `source` against a target on `target`, space units.
 fn radius(kind: ObjectKind, source: Elevation, target: Elevation) -> f32 {
-    Acquisition::of(kind, weapon_of(kind).unwrap()).radius(source, target)
+    Acquisition::of(kind, weapons_of(kind).cycling().unwrap()).radius(source, target)
 }
 
 /// The radius, part by part: the Guard's sight part (5 − 1 grid units, over 3 + 18 su); the Militant's weapon part
@@ -138,7 +138,7 @@ fn the_radius_is_the_larger_part_from_the_units_centre() {
 fn a_range_bonus_moves_the_weapon_part() {
     let gu = |n: f32| n * SU_PER_GU;
     let raised = |kind: ObjectKind, bonus: f32| {
-        let mut attrs = *weapon_of(kind).unwrap();
+        let mut attrs = *weapons_of(kind).cycling().unwrap();
         attrs.range += bonus;
         Acquisition::of(kind, &attrs).radius(LOW, LOW)
     };

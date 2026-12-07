@@ -80,7 +80,7 @@ impl Levels {
 }
 
 /// Every player's research, as the stat accessors read it (module docs): `Object::max_hp_with`, `Object::movement`,
-/// `Object::max_speed` and `combat::weapon` take one, and look up the unit's owner's [`Levels`] only for a unit that
+/// `Object::max_speed` and `combat::weapons` take one, and look up the unit's owner's [`Levels`] only for a unit that
 /// has an Augmentation. Copy and small, so that a system holding the objects mutably takes it beside them (a borrow
 /// of the players alone); the rest ask `Sim::research`.
 #[derive(Copy, Clone, Debug)]

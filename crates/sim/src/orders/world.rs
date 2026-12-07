@@ -14,7 +14,7 @@ use glam::Vec2;
 
 use crate::aircraft::AircraftState;
 use crate::augmentation::Research;
-use crate::combat::{self, AttackState, domain_allows, object_domain};
+use crate::combat::{self, AttackState, Weapons, domain_allows, object_domain};
 use crate::defs::{AttackAttrs, Domain, ObjectKind, TargetDomain, TurretAttrs, UnitDef};
 use crate::economy::Worker;
 use crate::elevation::Elevation;
@@ -88,9 +88,9 @@ pub(crate) struct Unit<'a> {
     pub facing: f32,
     pub mover: &'a mut Mover,
     pub attack: Option<&'a mut AttackState>,
-    /// The weapon in hand (`combat::weapon`): its form's, which a Legionnaire whose conversion waits still fights
-    /// with, as its Augmentations make it.
-    pub weapon: Option<&'a AttackAttrs>,
+    /// The weapons in hand (`combat::weapons`): its form's, which a Legionnaire whose conversion waits still fights
+    /// with, as its Augmentations make them.
+    pub weapons: Weapons<'a>,
     /// Its top speed with its Augmentations' at its owner's levels, and its Inspire's
     /// (`Object::max_speed`), before its mode's speed factor ([`Unit::max_speed`]).
     pub max_speed: f32,
@@ -137,14 +137,17 @@ impl<'a> Unit<'a> {
         self.max_speed
     }
 
-    /// Its attack, if it has one (`systems/combat.md > AttackAttributes`) and may use it now: the weapon in hand
-    /// ([`Unit::weapon`]). A unit whose Riot Shield is up has none (`factions/gdo/units/peacekeeper.md > Riot
+    /// Its weapons, if it has an attack (`systems/combat.md > AttackAttributes`) and may use it now: the weapons in
+    /// hand ([`Unit::weapons`](field@Unit::weapons)), of which each reader asks the one it needs ([`Weapons`]); else
+    /// none. A unit whose Riot Shield is up has none (`factions/gdo/units/peacekeeper.md > Riot
     /// Shield`: it cannot attack and does not auto-target enemies): its behaviours pick no target and let go of
     /// the one they engaged. Nor has an aircraft on an Airfield's slot, which holds fire there until an order
     /// lifts it off (`crate::aircraft::may_fire`; [`Unit::take_off`]).
-    pub fn attrs(&self) -> Option<&'a AttackAttrs> {
-        self.weapon
-            .filter(|_| self.attack.is_some() && self.may_attack && !self.on_slot())
+    pub fn weapons(&self) -> Weapons<'a> {
+        match self.attack.is_some() && self.may_attack && !self.on_slot() {
+            true => self.weapons,
+            false => Weapons::NONE,
+        }
     }
 
     /// The Airfield it is assigned to, if it is an aircraft with a base (`crate::aircraft::base_of`).
@@ -330,7 +333,7 @@ impl<'a> World<'a> {
                 destructible: o.hp.is_some(),
                 is_unit: o.mover.is_some(),
                 is_patch: matches!(o.resource, Some(ResourceState::CrystalPatch { .. })),
-                // The weapon in hand (`combat::weapon`: a Legionnaire's form's), a structure's
+                // The weapon in hand (`combat::weapons`: a Legionnaire's form's), a structure's
                 // once it is complete.
                 threat: combat::threat(o),
                 hiding: Hiding::of(o, vision),

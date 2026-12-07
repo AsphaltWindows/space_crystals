@@ -216,7 +216,7 @@ impl Sim {
     }
 
     /// Every player's research, which the units' augmented stats follow (`augmentation::Research`): what to
-    /// pass to `Object::max_hp_with`, `Object::movement`, `Object::max_speed` and `combat::weapon`.
+    /// pass to `Object::max_hp_with`, `Object::movement`, `Object::max_speed` and `combat::weapons`.
     pub fn research(&self) -> Research<'_> {
         Research::new(&self.players)
     }

@@ -82,5 +82,5 @@ fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
     );
     assert_eq!((hp(&t, both), gunner.max_speed(research)), ((50.0, 50.0), 4.6));
     let own = ObjectKind::Gunner.def().unit.as_ref().unwrap().attack;
-    assert_eq!(sc_sim::combat::weapon(gunner, Research::NONE), own);
+    assert_eq!(sc_sim::combat::cycling_weapon(gunner, Research::NONE), own);
 }

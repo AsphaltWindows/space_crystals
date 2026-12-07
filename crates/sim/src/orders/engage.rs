@@ -74,7 +74,7 @@ pub(super) enum Closing {
 /// mover's status) or its move to a spot. A move that failed, or ended as near as the unit gets to a target that hasn't
 /// moved since, gives the target up. A Glider strafes the target instead ([`strafe`]).
 pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash: Leash, world: &World) -> Closing {
-    let Some(attrs) = unit.attrs() else {
+    let Some(attrs) = unit.weapons().for_target(target.domain) else {
         return Closing::GaveUp;
     };
     if unit.glides() {
@@ -340,7 +340,7 @@ pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, aut
     }
     // A Glider can't back off: its passes carry it through and away. Placeholder (not in the design: a
     // Glider's target inside its MinRange; the Sparrow has none).
-    if let Some(attrs) = unit.attrs().filter(|_| !unit.glides()) {
+    if let Some(attrs) = unit.weapons().for_target(target.domain).filter(|_| !unit.glides()) {
         let from = TooNear {
             target: Some(id),
             pos: target.pos,
@@ -524,16 +524,18 @@ pub(super) fn hold(unit: &mut Unit, target: &mut Option<ObjectId>, world: &World
         }
         return;
     }
-    let Some(attrs) = unit.attrs() else {
+    let weapons = unit.weapons();
+    if !weapons.armed() {
         if target.take().is_some() {
             unit.engage(None);
         }
         return;
-    };
+    }
     if let Some(id) = *target {
-        let keeps = world
-            .get(id)
-            .is_some_and(|t| world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Weapon, t));
+        let keeps = world.get(id).is_some_and(|t| {
+            (weapons.for_target(t.domain))
+                .is_some_and(|attrs| world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Weapon, t))
+        });
         if !keeps {
             unit.engage(None);
             *target = None;
@@ -575,9 +577,9 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
                 let answered = (unit.attacked_by)
                     .filter(|&id| world.auto_targeting && Some(id) != skip)
                     .filter(|&id| {
-                        unit.attrs()
-                            .zip(world.get(id))
-                            .is_some_and(|(a, t)| answers(unit, a, t, world))
+                        (world.get(id)).is_some_and(|t| {
+                            (unit.weapons().for_target(t.domain)).is_some_and(|a| answers(unit, a, t, world))
+                        })
                     });
                 let picked = || world.pick(unit, Scan::Sight, false, |c| Some(c.view.id) != skip);
                 let Some(target) = answered.or_else(picked) else {
@@ -598,11 +600,13 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
             } => {
                 // `> Responding to attack while idle`: it engages as for any auto-acquired target, within its leash; so
                 // the attacker it answers stays its target beyond the reach, while alive, seen and a ValidTarget.
-                let target = unit.attrs().and_then(|attrs| {
-                    world.get(pursuit.target).filter(|t| match answering {
-                        true => answers(unit, attrs, t, world),
-                        false => world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t),
-                    })
+                let target = world.get(pursuit.target).filter(|t| {
+                    unit.weapons()
+                        .for_target(t.domain)
+                        .is_some_and(|attrs| match answering {
+                            true => answers(unit, attrs, t, world),
+                            false => world.valid_target(unit, attrs, t) && world.within(unit, attrs, Scan::Sight, t),
+                        })
                 });
                 let Some(target) = target else {
                     unit.engage(None);

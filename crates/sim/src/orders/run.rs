@@ -42,14 +42,14 @@ pub(crate) fn update(
         // (`systems/controls/behaviors.md > BaseAutoTargeting > Responding to attack while idle`).
         let attacked_by = o.attacked_by.take();
         // Not an aircraft out of ammo (`crate::aircraft::armed`): it picks no target and lets go of the one it
-        // engaged, as a unit behind its shield. One on an Airfield's slot holds fire too (`Unit::attrs`),
+        // engaged, as a unit behind its shield. One on an Airfield's slot holds fire too (`Unit::weapons`),
         // until an order lifts it off, in this tick for an order that starts in it (`Unit::take_off`).
         // Nor a unit locked in its relay, which attacks nothing of its own (`crate::relay`).
         let may_attack = toggle::allows_attack(o) && aircraft::armed(o) && !crate::relay::locked_in(o);
         let picks_own = crate::relay::armed(o);
         // Its weapon and its top speed, at its owner's levels, with its Inspire's.
-        let mut augmented = None;
-        let weapon = combat::weapon_ref(o, world.research, &mut augmented);
+        let mut slots = combat::WeaponSlots::default();
+        let weapons = combat::weapons(o, world.research, &mut slots);
         let max_speed = o.max_speed(world.research);
         let converting = toggle::holds_still(o);
         let tethered = tether::holds(o);
@@ -86,7 +86,7 @@ pub(crate) fn update(
             pos,
             facing: o.facing,
             mover,
-            weapon,
+            weapons,
             max_speed,
             attack: o.attack.as_mut(),
             may_attack,

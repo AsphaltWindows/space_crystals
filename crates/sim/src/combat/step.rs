@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 
 use super::{AttackPhase, Projectile, damage};
-use super::{Threats, occupants, phases, power, projectiles, structures, target_lock, targeting, weapon_ref};
+use super::{Threats, WeaponSlots, occupants, phases, power, projectiles, structures, target_lock, targeting, weapons};
 use crate::aircraft;
 use crate::augmentation::Research;
 use crate::events::SimEvent;
@@ -101,8 +101,8 @@ pub(crate) fn step(
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with; its shape and
         // its turn rate are its type's, the same in either form. A structure's is its type's. With its Augmentations'
         // effects.
-        let mut augmented = None;
-        let Some(attrs) = weapon_ref(o, research, &mut augmented) else {
+        let mut slots = WeaponSlots::default();
+        let Some(attrs) = weapons(o, research, &mut slots).cycling() else {
             continue;
         };
         if o.attack.is_none() {

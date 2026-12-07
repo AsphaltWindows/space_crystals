@@ -1,6 +1,6 @@
 //! The guard on the accessors (`docs/architecture/object-model-state.md > Object model > Augmented stats`): a unit's
 //! MaxHP, its speed and its weapon are read through those that apply its Augmentations (`Object::max_hp_with`,
-//! `Object::movement` or `movement_ref`, `Object::max_speed`, `combat::weapon` or `weapon_ref`), never past them. This
+//! `Object::movement` or `movement_ref`, `Object::max_speed`, `combat::weapons` or `cycling_weapon`), never past them. This
 //! test scans the sim's and the client's code for the reads past them, outside the definitions (`defs/`), the accessors
 //! (`augmentation/`) and the tests:
 //! - `.max_hp()`: `Object::max_hp`, the MaxHP before the Augmentations (and `LastKnown::max_hp`, a record's);
@@ -175,7 +175,7 @@ fn no_code_reads_a_unit_s_stats_past_the_accessors() {
     assert!(
         new.is_empty(),
         "reads past the accessors (`Object::max_hp_with`, `Object::movement`, `Object::max_speed`, \
-         `combat::weapon`): read through them, or allow each read with its reason: {new:#?}"
+         `combat::weapons`): read through them, or allow each read with its reason: {new:#?}"
     );
     let stale: Vec<&(String, &str)> = (allowed.iter())
         .filter(|&(key, n)| found.get(key) != Some(n))

@@ -50,6 +50,18 @@ ticks spent in it. Hashed and serialized like all state.
   a carrier, which resets the whole attack. An attack with no ramp under way pays one test of the `Option` per tick.
   `Ruleset::check` refuses a ramp on a projectile, area or surge attack, beside a falloff, a RampTime of 0 and a
   RampCap below 1. Tests: `combat/ramp/tests.rs`.
+- **The weapons in hand** (`combat/weapons.rs`; `systems/mechanics/multiple_weapons.md`): `combat::weapons(o,
+  research, &mut WeaponSlots)` is a `Weapons` view of the weapons `o` fights with now, its form's (`toggle::form`)
+  with its Augmentations and buffs applied (a copy in the caller's `WeaponSlots` only when they change it);
+  `combat::weapons_in_hand(o)` is the same before them (TargetDomains and ranges, which they leave as they are), and
+  `combat::weapons_of(kind)` a type's. A `Weapons` is a small `Copy` view, built per read with no allocation. Each
+  reader asks it by what it needs: `for_target(domain)` (the weapon whose TargetDomain takes a target: the
+  behaviours' scans, holds and pursuits, `can_attack_now`), `farthest()` (a scan's reach before it knows the
+  candidate), `ground()` (Attack Ground's), `cycling()` (the weapon whose attack cycle runs: phase 5e, a unit's
+  turret, kept reloads), `armed()`, `can_hit(domain)` and `targets_ground()` (the order gates), and `threat()` (the
+  union of the TargetDomains, `combat::threat`). Every unit holds one weapon today, so each returns it; a second
+  plugs in as `Weapons::second`. In the behaviours the view is `orders::world::Unit::weapons()`, empty while the unit
+  may not attack.
 - **Queries**: `combat::may_move(&Object)` and `may_turn(&Object)`: whether the attack leaves the base free to move
   or turn this tick (`systems/combat.md > UnitBaseSource`: not while Aiming, Firing or in Cooldown; turret units
   always), and never while the unit converts its weapon (see Weapon Conversion). Phase 5d
@@ -194,7 +206,7 @@ ticks spent in it. Hashed and serialized like all state.
   Rifle's to the Sabre (`toggle::converts_to`): its type switches at the press, and the unit converts to it (*Object
   model > Type and form*). The gate drops the units without another form (`Reject::LacksAbility` when none has one) and
   takes every other, whatever it is doing: a press is never refused. `Object::mode_toggle` holds the form the unit has
-  (`toggle::form`, whose weapon it fights with, `combat::weapon`) and the frames left of the conversion under way.
+  (`toggle::form`, whose weapon it fights with, `combat::weapons`) and the frames left of the conversion under way.
   **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's
   weapon (`toggle::waits`, *Changes that wait for an attack* below), and its conversion begins in the
   first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 4 frames
@@ -255,7 +267,7 @@ ticks spent in it. Hashed and serialized like all state.
   right-click on an enemy makes it follow; so does a type without a weapon (`UnitDef::attack` none, the Disciple:
   "AttackAttributes - None"), which has no `attack` capability and so never auto-targets; a Peacekeeper whose shield is
   on its way down takes one, accepted and held until the shield is down, and attacks once the shield is down. Meanwhile its behaviours see no
-  attack (`Unit::attrs`: no auto-targeting, Hold disengages), and 5e cancels an aim (`can_attack_now` is false); a shot
+  attack (`Unit::weapons`: no auto-targeting, Hold disengages), and 5e cancels an aim (`can_attack_now` is false); a shot
   already being fired lands. **Orders are kept**: an Attack it had goes on hold, following its target as a Move to it
   would (`AttackOrder::on_hold`), and attacks again once the shield is down; an AttackMove or a Patrol only moves
   meanwhile; the toggle never touches the queue, and Shift means nothing for it. Only once the shield is all the way up
@@ -394,7 +406,7 @@ ticks spent in it. Hashed and serialized like all state.
   stand_in, range_bonus_gu, bonus_for }>`**, the Garrison's: the Recruit fires the Militant's AttackAttributes (the
   design: Disciples and illusions don't fire from inside, so the Disciple, which has no weapon, has no stand-in either,
   and a Garrison holding only Disciples and illusions fires nothing and is no threat), the Militant and the Gunner their
-  own (`combat::weapon`) with **+1 grid unit of Range** (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon`
+  own (`combat::weapons`) with **+1 grid unit of Range** (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon`
   returns the attack as fired, owned, so the stand-in's is the Militant's def as it is). In 5e, after every object's own
   attack (`occupants::firing`, then `occupants::step`, a Garrison in operation from before the tick, its units by
   `(building, since, id)`), each unit inside runs its own `AttackState` (it keeps the one it had; one whose type has

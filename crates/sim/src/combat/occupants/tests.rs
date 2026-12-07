@@ -87,7 +87,7 @@ fn augmentations_leave_each_kinds_attack_from_inside_as_it_is() {
     both.augmentation = crate::augmentation::Augmentation::of(crate::augmentation::RecruitKind::Both);
     let militant = *weapon_of(ObjectKind::Militant).expect("the Militant's attack");
     assert_eq!(weapon(fire, &both, l2), Some(militant), "exactly the Militant's");
-    let damage = |o: &Object| crate::combat::weapon(o, l2).map(|attrs| attrs.damage);
+    let damage = |o: &Object| crate::combat::cycling_weapon(o, l2).map(|attrs| attrs.damage);
     assert!(damage(&both) > damage(recruit), "its own strike");
 }
 

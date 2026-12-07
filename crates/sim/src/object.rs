@@ -133,7 +133,7 @@ pub struct Object {
     /// for every other unit. It stays with the unit inside a building and when it is trained into infantry, and goes
     /// when it is trained into a vehicle or an aircraft (`Sim::train`), or changes into any kind that can't
     /// have it (`Sim::change_kind`). Its effects are read through the accessors (`Object::max_hp_with`,
-    /// `Object::movement`, `Object::max_speed`, `combat::weapon`), at its owner's current levels, never stored.
+    /// `Object::movement`, `Object::max_speed`, `combat::weapons`), at its owner's current levels, never stored.
     /// Optional in files and left out of them while it has neither, and hashed only then, so that states saved before
     /// it existed load and those without one hash as they did.
     #[serde(default, skip_serializing_if = "Augmentation::is_none")]

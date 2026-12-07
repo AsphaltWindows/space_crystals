@@ -43,7 +43,7 @@ pub(crate) struct Candidate<'v> {
 ///
 /// The sight part never takes a buff: the type's SightRange (a sight buff widens vision only,
 /// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`). The weapon part reads the attack's
-/// current effective Range: the attrs `combat::weapon` makes, with research and buffs, so a range bonus moves it too.
+/// current effective Range: the attrs `combat::weapons` makes, with research and buffs, so a range bonus moves it too.
 /// The ElevationModifier (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an
 /// attack does, ranged attacks only (`combat::max_range`).
 #[derive(Copy, Clone, Debug)]
@@ -58,7 +58,7 @@ pub(crate) struct Acquisition<'a> {
 }
 
 impl<'a> Acquisition<'a> {
-    /// The reach of a unit of `kind` armed with `attrs` (`orders::world::Unit::attrs`).
+    /// The reach of a unit of `kind` armed with `attrs` (`orders::world::Unit::weapons`).
     pub(crate) fn of(kind: ObjectKind, attrs: &'a AttackAttrs) -> Self {
         let def = kind.def();
         Self {
@@ -174,7 +174,9 @@ impl World<'_> {
         facing_only: bool,
         admit: impl Fn(&Candidate) -> bool,
     ) -> Option<ObjectId> {
-        let attrs = unit.attrs().filter(|_| self.auto_targeting)?;
+        let weapons = unit.weapons();
+        // The scan's reach: its farthest-reaching weapon's; each candidate is then judged by its own weapon's.
+        let attrs = weapons.farthest().filter(|_| self.auto_targeting)?;
         unit.owner?;
         let my_domain = unit.unit_def()?.domain();
         // Everything a scan can reach lies within its reach, plus the modifier, of what it measures from: the
@@ -210,6 +212,9 @@ impl World<'_> {
                         continue;
                     }
                     let gap = shape.gap(&view.shape);
+                    let Some(attrs) = weapons.for_target(view.domain) else {
+                        continue;
+                    };
                     if !Self::gap_within(unit, &acquisition, scan, gap, source, view)
                         || !self.valid_target(unit, attrs, view)
                     {

@@ -3,7 +3,7 @@
 //! Destruction`). Units inside are held off the map.
 
 use sc_sim::Target;
-use sc_sim::combat::weapon;
+use sc_sim::combat::cycling_weapon as weapon;
 
 use super::fire::targets;
 use super::*;

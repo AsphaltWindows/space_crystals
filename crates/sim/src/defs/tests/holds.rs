@@ -42,13 +42,13 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
         // A kind inside fires its stand-in's attack, or its own, or nothing (Disciples and illusions don't fire from
         // inside: they are only sheltered): every stand-in has an attack, and some kind inside fires.
         for &(kind, stand_in) in fire.stand_in {
-            let weapon = combat::weapon_of(stand_in);
+            let weapon = combat::weapons_of(stand_in).cycling();
             assert!(
                 weapon.is_some(),
                 "{name}: {kind:?} inside fires {stand_in:?}'s attack, which has none"
             );
         }
-        let fires = |kind: ObjectKind| combat::weapon_of(fire.weapon_kind(kind)).is_some();
+        let fires = |kind: ObjectKind| combat::weapons_of(fire.weapon_kind(kind)).cycling().is_some();
         assert!(
             holds.accepts.iter().any(|&kind| fires(kind)),
             "{name}: no one inside fires"

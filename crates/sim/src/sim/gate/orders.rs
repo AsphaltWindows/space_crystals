@@ -120,7 +120,7 @@ impl Sim {
         let domain = self.known_domain(player, id)?;
         let research = self.research();
         let hits = |o: &Object| {
-            switching(o, queue) || combat::can_hit(combat::weapon(o, research).map(|attrs| attrs.target_domain), domain)
+            switching(o, queue) || combat::weapons(o, research, &mut combat::WeaponSlots::default()).can_hit(domain)
         };
         ordered.retain(|id| self.objects.get(id).is_some_and(hits));
         if ordered.is_empty() {
@@ -136,8 +136,7 @@ impl Sim {
         let mut ordered = units;
         let research = self.research();
         let can = |o: &Object| {
-            switching(o, queue)
-                || combat::weapon(o, research).is_some_and(|attrs| combat::can_target_ground(attrs.attack_type))
+            switching(o, queue) || combat::weapons(o, research, &mut combat::WeaponSlots::default()).targets_ground()
         };
         ordered.retain(|id| self.objects.get(id).is_some_and(can));
         if ordered.is_empty() {

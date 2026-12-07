@@ -43,7 +43,7 @@ impl Sim {
     ///   path again if it walks on another grid. A unit that keeps an attack keeps what it engages (its order's
     ///   target); with another weapon in hand, its attack sequence starts again, the new weapon ready, and with the
     ///   same one it goes on as it was, a shot or a reload included. The weapon in hand is the
-    ///   form's (`combat::weapon`), which a pending Weapon Conversion holds (`Object::conversion`): a Legionnaire
+    ///   form's (`combat::weapons`), which a pending Weapon Conversion holds (`Object::conversion`): a Legionnaire
     ///   whose type a press switches keeps its weapon, and its attack, until its conversion ends
     ///   (`conversion::hold_form`); the Riot Shield's two types have the same weapon, as only the shield sets them
     ///   apart. A Riot Shield that the new kind shares keeps how far up it is,

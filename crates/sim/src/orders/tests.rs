@@ -79,11 +79,7 @@ fn tick(orders: &mut Orders, mover: &mut Mover, attack: Option<&mut AttackState>
         facing: 0.0,
         mover,
         attack,
-        weapon: ObjectKind::Peacekeeper
-            .def()
-            .unit
-            .as_ref()
-            .and_then(|unit| unit.attack.as_ref()),
+        weapons: crate::combat::weapons_of(ObjectKind::Peacekeeper),
         max_speed: ObjectKind::Peacekeeper
             .def()
             .unit
@@ -205,11 +201,7 @@ fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'
         facing: 0.0,
         mover,
         attack,
-        weapon: ObjectKind::Peacekeeper
-            .def()
-            .unit
-            .as_ref()
-            .and_then(|unit| unit.attack.as_ref()),
+        weapons: crate::combat::weapons_of(ObjectKind::Peacekeeper),
         max_speed: ObjectKind::Peacekeeper
             .def()
             .unit

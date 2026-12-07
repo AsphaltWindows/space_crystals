@@ -64,7 +64,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
     if !engaged && state.backing_off.is_none() {
         return true;
     }
-    let Some(attrs) = unit.attrs() else {
+    let Some(attrs) = unit.weapons().ground() else {
         unit.engage(None);
         return true;
     };

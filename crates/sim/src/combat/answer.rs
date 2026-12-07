@@ -36,7 +36,7 @@ pub(super) fn record(objects: &mut BTreeMap<ObjectId, Object>, held: &BTreeMap<O
 /// its own, which keeps it, nor one walking back to its
 /// IdleOrigin, which doesn't scan.
 fn answers(o: &Object) -> bool {
-    super::weapon_in_hand(o).is_some()
+    super::weapons_in_hand(o).armed()
         && (o.orders.as_ref()).is_some_and(|orders| orders.is_idle() && matches!(orders.auto, Auto::Watching { .. }))
 }
 

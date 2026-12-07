@@ -7,10 +7,10 @@ use sc_sim::{Augmentation, DebugCommand, Level, Levels, OrderKind, RecruitKind, 
 
 use super::*;
 
-/// Unit `id`'s weapon now, its Augmentations' and its buffs' included (`combat::weapon`).
+/// Unit `id`'s weapon now, its Augmentations' and its buffs' included (`combat::weapons`).
 fn weapon(t: &TestSim, id: ObjectId) -> AttackAttrs {
     let o = t.sim().object(id).unwrap_or_else(|| panic!("no unit {id:?}"));
-    sc_sim::combat::weapon(o, t.sim().research()).expect("armed")
+    sc_sim::combat::cycling_weapon(o, t.sim().research()).expect("armed")
 }
 
 /// A weapon's attack cycle: its AimDuration, FiringDuration, CooldownDuration and ReloadDuration, frames.
@@ -90,7 +90,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     assert!(after.len() >= 3 && after.iter().all(|&gap| gap == 12), "{after:?}");
 }
 
-/// The rest of Inspire's rules, read off the accessors (`Object::max_speed`, `combat::weapon`). Player 1's
+/// The rest of Inspire's rules, read off the accessors (`Object::max_speed`, `combat::weapons`). Player 1's
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
@@ -131,7 +131,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     });
     let at_l2 = |t: &TestSim, unit| {
         let o = t.sim().object(unit).expect("on the map");
-        (o.max_speed(l2), sc_sim::combat::weapon(o, l2).expect("armed"))
+        (o.max_speed(l2), sc_sim::combat::cycling_weapon(o, l2).expect("armed"))
     };
     charge(&mut t, pm, 150);
     let bare = |t: &TestSim, unit| (top_speed(t, unit), weapon(t, unit));

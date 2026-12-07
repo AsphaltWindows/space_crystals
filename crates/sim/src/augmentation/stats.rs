@@ -1,6 +1,6 @@
 //! What a unit's Augmentations do to its stats (`factions/cults/augmentation.md > Increments`, `> Augmentation
 //! Effects`), read through the accessors here: MaxHP ([`Object::max_hp_with`]), top speed ([`Object::movement`],
-//! [`Object::max_speed`]) and the weapon ([`augmented`] and [`attack_speed`], which `combat::weapon` applies). The numbers are data
+//! [`Object::max_speed`]) and the weapon ([`augmented`] and [`attack_speed`], which `combat::weapons` applies). The numbers are data
 //! (`defs::CultsRules::augmentation`); a unit's net increments are derived from them and its owner's levels whenever a
 //! stat is read, never stored ([`Increments`]). A unit without an Augmentation reads its kind's stats unchanged, at the
 //! cost of one branch. The same accessors multiply in an Inspire's top speed and faster attack
@@ -70,7 +70,7 @@ pub fn is_augmentable(kind: ObjectKind) -> bool {
 }
 
 // The loops of phases 5a, 5d and 5e read every unit's stats: a unit without an Augmentation costs them a branch, its
-// kind's numbers read by reference ([`Object::movement_ref`], `combat::weapon_ref`), and an augmented unit's amounts
+// kind's numbers read by reference ([`Object::movement_ref`], `combat::weapons`), and an augmented unit's amounts
 // are worked out out of line ([`augmented_increments`]). The hints keep the release build's split into codegen units
 // from leaving the calls out of line (`docs/architecture/object-model-state.md > Object model > Augmented stats`).
 impl Object {
@@ -251,7 +251,7 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     movement
 }
 
-/// `attrs`, the weapon that `o` holds (`combat::weapon`), as its Augmentations make its Damage
+/// `attrs`, the weapon that `o` holds (`combat::weapons`), as its Augmentations make its Damage
 /// (`factions/cults/augmentation.md > Increments`): an unarmed unit's (the Recruit's) melee Damage rises by one per net
 /// Constitution increment; no floor, so an Improved Metabolism Level 2 Recruit's Damage is 0, and each hit does the
 /// minimum. Its attack speed is [`attack_speed`]'s. An armed unit's is its kind's, as is that of every unit without an
@@ -279,7 +279,7 @@ fn takes_effects(o: &Object, attrs: &AttackAttrs) -> bool {
     if o.augmentation.is_none() || !augmentable(o.kind).is_some_and(|how| how.unarmed) {
         return false;
     }
-    o.def().unit.as_ref().and_then(|unit| unit.attack.as_ref()) == Some(attrs)
+    o.def().unit.is_some() && crate::combat::weapons_of(o.kind).iter().any(|own| own == attrs)
 }
 
 /// The weapon `attrs` of an unarmed unit with net `increments`, its Damage ([`augmented`]).

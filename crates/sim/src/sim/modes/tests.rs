@@ -98,7 +98,7 @@ fn a_toggle_mid_attack_switches_the_type_at_once_and_waits_for_the_cooldown() {
         assert!(toggle::waits(o) && !toggle::holds_still(o), "{phase:?}");
         assert_eq!(toggle::form(o), ObjectKind::RifleLegionnaire, "{phase:?}");
         assert_eq!(
-            combat::weapon(o, crate::augmentation::Research::NONE),
+            combat::cycling_weapon(o, crate::augmentation::Research::NONE),
             weapon_of_kind(ObjectKind::RifleLegionnaire),
             "{phase:?}"
         );

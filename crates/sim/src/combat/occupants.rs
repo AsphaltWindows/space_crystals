@@ -75,12 +75,12 @@ pub(super) fn firing(
 
 /// The attack unit `o` fires from a building whose occupants fire by `fire` (module docs): the stand-in type's, as its
 /// def has it, for a kind that fires another kind's ([`OccupantFire::weapon_kind`]), which no Augmentation changes,
-/// at its buffs' attack speed (`crate::buffs::attack_speed`), else its own weapon (`super::weapon`, the form's, with
+/// at its buffs' attack speed (`crate::buffs::attack_speed`), else its own weapon (`super::cycling_weapon`, the form's, with
 /// its Augmentations' at its owner's levels in `research`), its Range raised by its kind's bonus
 /// ([`OccupantFire::range_bonus`]). `None` for a unit without one.
 pub(super) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Option<AttackAttrs> {
     let mut attrs = if fire.fires_own(o.kind) {
-        super::weapon(o, research)?
+        super::cycling_weapon(o, research)?
     } else {
         let borrowed = super::weapon_of(fire.weapon_kind(o.kind))?;
         super::attack_speed::frames(borrowed, crate::buffs::attack_speed(o))

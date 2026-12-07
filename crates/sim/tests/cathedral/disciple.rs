@@ -51,7 +51,8 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     t.spawn_unit_at(1, RECRUIT, P2, Vec2::new(1150.0, 740.0));
     let hp = hurt_and_inside(&mut t, recruit, id(recruit.0 + 1), RecruitKind::Both);
     assert_eq!(hp, 47.0, "50, less a blow of 3");
-    let recruit_weapon = (t.sim().held_unit(recruit)).and_then(|held| combat::weapon(&held.object, t.sim().research()));
+    let recruit_weapon =
+        (t.sim().held_unit(recruit)).and_then(|held| combat::cycling_weapon(&held.object, t.sim().research()));
     assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 6)));
     assert_eq!(t.sim().pool_counts(C1), [0, 0, 0, 1]);
     let start = t.sim().tick() + 1;
@@ -72,7 +73,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     );
     assert_eq!(o.max_speed(research), 4.6);
     assert_eq!(
-        combat::weapon(o, research),
+        combat::cycling_weapon(o, research),
         None,
         "no weapon, so no damage nor firing part"
     );

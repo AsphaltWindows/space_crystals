@@ -37,7 +37,7 @@
 //!   ([`pre_armor_multiplier`]).
 //!
 //! - **Weapon Conversion** (`factions/colonists/units/weapon_conversion.md`, `crate::conversion`): a unit fights
-//!   with the weapon of the form it has ([`weapon`]), which isn't its type while a conversion is pending (the type
+//!   with the weapon of the form it has ([`weapons`]), which isn't its type while a conversion is pending (the type
 //!   switches at the press, the weapon when the conversion ends). A unit converting its weapon neither
 //!   moves nor turns ([`may_move`], [`may_turn`]) and attacks nothing: this phase skips it, and its attack sequence,
 //!   interrupted when the conversion started, begins again with the new weapon.
@@ -100,6 +100,7 @@ mod targeting;
 #[cfg(test)]
 pub(crate) mod testing;
 pub(crate) mod turret;
+mod weapons;
 
 use crate::sim::capabilities as cap;
 use glam::Vec2;
@@ -125,6 +126,7 @@ pub use targeting::{
     object_domain, reaches, reaches_point, takes_attack_orders, within_range,
 };
 pub use turret::{TurretState, turret_facing};
+pub use weapons::{WeaponSlots, Weapons};
 
 /// `systems/combat.md > AttackPhase`, one value of the design's BaseAttackChannel
 /// (`systems/controls/action_channels.md > BaseAttackChannel`). The phases run in this order; after Reloading the
@@ -177,42 +179,56 @@ pub fn mid_attack(o: &Object) -> bool {
         .is_some_and(|phase| !phase.interruptible())
 }
 
-/// The AttackAttributes of the weapon `o` fights with now (`systems/combat.md > AttackAttributes`): its form's
+/// The weapons `o` fights with now ([`Weapons`], `systems/combat.md > AttackAttributes`): its form's
 /// (`toggle::form`), which is its type's but while a Legionnaire's change of form is pending (its type is the
 /// form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object
 /// model > Type and form`), with its Augmentations' effects at its owner's levels in `research`
-/// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed), a copy. The one source of a unit's attack
-/// attributes for what it does in the world: phase 5e and the behaviours (`orders::world::Unit::attrs`), which read it
-/// by reference ([`weapon_ref`]). `None` for an object without an attack.
+/// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed). The one
+/// source of a unit's attack attributes for what it does in the world: phase 5e and the behaviours
+/// (`orders::world::Unit::weapons`), which ask its accessors by what they need. Each weapon is by reference: its
+/// def's without an Augmentation (nor a buff), else a copy made in `slots`, so nothing is copied for a unit without
+/// one (inlined into the loops over every unit, as the other accessors are: `augmentation/stats.rs`). An Inspire's
+/// faster attack comes after the Augmentations' effects (`buffs::attack_speed`), and both make one factor for the
+/// frames (`attack_speed::frames`, `systems/combat.md > AttackSpeed`). Empty for an object without an attack.
 #[inline]
-pub fn weapon(o: &Object, research: Research) -> Option<AttackAttrs> {
-    weapon_ref(o, research, &mut None).copied()
-}
-
-/// [`weapon`] by reference: the weapon in hand without an Augmentation (nor a buff), else made in
-/// `slot`. The read of the behaviours' and phase 5e's loops over every unit, with nothing copied for a unit without
-/// one (inlined into them, as the other accessors are: `augmentation/stats.rs`). An Inspire's faster attack comes
-/// after the Augmentations' effects (`buffs::attack_speed`), and both make one factor for the frames
-/// (`attack_speed::frames`, `systems/combat.md > AttackSpeed`).
-#[inline]
-pub fn weapon_ref<'a>(o: &Object, research: Research, slot: &'a mut Option<AttackAttrs>) -> Option<&'a AttackAttrs> {
-    let attrs = weapon_in_hand(o)?;
+pub fn weapons<'a>(o: &Object, research: Research, slots: &'a mut WeaponSlots) -> Weapons<'a> {
+    let Some(attrs) = weapon_in_hand(o) else {
+        return Weapons::NONE;
+    };
     if o.augmentation.is_none() && o.buffs.is_empty() {
-        return Some(attrs);
+        return Weapons::one(Some(attrs));
     }
     let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
     let augmented = augmentation::augmented(o, attrs, research);
-    Some(slot.insert(attack_speed::frames(&augmented, factor)))
+    Weapons::one(Some(slots.first().insert(attack_speed::frames(&augmented, factor))))
 }
 
-/// The weapon `o` holds as its form's type has it, before its Augmentations ([`weapon`]): for what they leave as it is,
-/// its TargetDomain and its ranges (the threat it is to the others' scans, [`can_attack_now`]).
+/// A copy of the weapon whose attack cycle runs on `o` ([`weapons`], [`Weapons::cycling`]), with research applied.
+#[inline]
+pub fn cycling_weapon(o: &Object, research: Research) -> Option<AttackAttrs> {
+    weapons(o, research, &mut WeaponSlots::default()).cycling().copied()
+}
+
+/// The weapons `o` holds as its form's type has them, before its Augmentations ([`weapons`]): for what they leave as
+/// they are, their TargetDomains and their ranges (the threat it is to the others' scans, [`can_attack_now`]).
+pub(crate) fn weapons_in_hand(o: &Object) -> Weapons<'static> {
+    Weapons::one(weapon_in_hand(o))
+}
+
+/// The one weapon `o` holds as its form's type has it ([`weapons_in_hand`]).
 fn weapon_in_hand(o: &Object) -> Option<&'static AttackAttrs> {
-    weapon_of(toggle::form(o)).or_else(|| crate::relay::armed_weapon(o))
+    weapons_of(toggle::form(o))
+        .cycling()
+        .or_else(|| crate::relay::armed_weapon(o))
 }
 
-/// The AttackAttributes of a unit of form `form` ([`weapon`]), or of a structure of type `form` that attacks
-/// (`StructureDef::attack`).
+/// The weapons of a unit of form `form` as its type has them ([`weapons`]), or of a structure of type `form` that
+/// attacks (`StructureDef::attack`).
+pub(crate) fn weapons_of(form: ObjectKind) -> Weapons<'static> {
+    Weapons::one(weapon_of(form))
+}
+
+/// The one weapon of [`weapons_of`]: `UnitDef::attack`, or `StructureDef::attack`.
 pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
     let def = form.def();
     match &def.unit {
@@ -221,7 +237,7 @@ pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
     }
 }
 
-/// The domain `o`'s own attack threatens: its weapon's TargetDomain ([`weapon`]), if it has an attack it can use: a
+/// The domain `o`'s own attack threatens: its weapons' TargetDomains together ([`Weapons::threat`]), if it has an attack it can use: a
 /// unit that attacks, a structure that attacks once complete (`Object::is_operational`: a site does nothing but
 /// cancel). What the auto-targeting scans rank first, threatening targets first (`systems/controls/behaviors.md >
 /// BaseAutoTargeting > Target Selection Priority`): the behaviours' (`orders::world`), and a structure's own pick
@@ -229,9 +245,9 @@ pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
 /// ammo (`crate::aircraft::armed`), which attacks nothing, nor one on an Airfield's slot, which holds fire there
 /// (`crate::aircraft::may_fire`).
 pub(crate) fn threat(o: &Object) -> Option<TargetDomain> {
-    weapon_in_hand(o)
+    weapons_in_hand(o)
+        .threat()
         .filter(|_| o.attack.is_some() && o.is_operational() && crate::aircraft::may_fire(o))
-        .map(|attack| attack.target_domain)
 }
 
 /// A unit's attack capability (`systems/combat.md > AttackAttributes`: only units that can attack have one).

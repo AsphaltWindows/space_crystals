@@ -15,7 +15,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   capability whose def part is unchanged keeps its state, a new one starts fresh, one the new kind lacks goes. A
   unit that stays a unit keeps its orders and its move, replanning if its grid changes; a
   kept attack keeps its target and restarts its sequence, or keeps its whole state when the weapon in hand
-  stays the same (`combat::weapon`: the Riot Shield's two types, and a Legionnaire pressed to convert, which keeps its
+  stays the same (`combat::weapons`: the Riot Shield's two types, and a Legionnaire pressed to convert, which keeps its
   form's weapon until its conversion ends; a shot or a reload goes on). Paid state the new kind has no place for (a production
   queue, a construction) is refunded first, as on removal. Call it before 5b (in the commands phase, or a step
   right after 5a), or sync the grids yourself (`paths::sync`). A caller whose new kind isn't functional yet (a
@@ -37,7 +37,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   unit may do between its forms and in each, `Between` and `FormAllows`). The state hash writes it where each mode's own
   state was, as a Riot Shield (`Object::riot_shield`) and as a Weapon Conversion (`Object::conversion`). What the unit
   does in the world reads the form, each through one function of `toggle.rs`: `toggle::form(o)` (its weapon's form, what
-  the client draws, `object_render::drawn_kind`), with `combat::weapon(o)` (its AttackAttributes: 5e, the behaviours,
+  the client draws, `object_render::drawn_kind`), with `combat::weapons(o)` (its AttackAttributes: 5e, the behaviours,
   the threat it is), `allows_attack(o)`, `damage_factor(o)`, `speed_factor(o)` and `holds_still(o)`;
   `riot_shield::mode(o)` tells a shield as the design does. The Modes step works the form toward the type
   (`toggle::step`): at once, or after a shot under way (Firing and Cooldown, `combat::mid_attack`; *Combat > Changes
@@ -49,8 +49,9 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
 - **Augmented stats** (amend it; `augmentation.rs`; `augmentation/stats.rs`; `augmentation/levels.rs`;
   `factions/cults/augmentation.md > Increments`): a unit's MaxHP, top speed and weapon are read through accessors that
   apply its Augmentations, and only through them: `Object::max_hp_with(research)`, `Object::movement(research)` and
-  `Object::max_speed(research)` (before the mode's `Mover::speed_factor`), and `combat::weapon(o, research) ->
-  Option<AttackAttrs>`, a copy; by reference, `Object::movement_ref` and `combat::weapon_ref` (below). The kind's
+  `Object::max_speed(research)` (before the mode's `Mover::speed_factor`), and `combat::weapons(o, research,
+  slots)` (a `Weapons` view by reference, `docs/architecture/combat.md`), or `combat::cycling_weapon(o, research)`, a
+  copy; by reference, `Object::movement_ref` (below). The kind's
   numbers (`ObjectDef::max_hp`, `UnitDef::movement`, `UnitDef::attack`) and `Object::max_hp` (a tier's, a site's, a
   transformation's) are the values before them. The effects table is data (`defs/cults/augmentation.rs`), and which
   kinds take Augmentations, armed or not, is `UnitDef::augmentable` (the four Cults infantry types, the Recruit alone
@@ -70,13 +71,13 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     take a `Research` beside them, a borrow of the players alone, which a `Sim` method couldn't be; code that has the
     `Sim` asks `Sim::research()`. Stats stored on the object would go stale when a level completes or a def changes
     (rejected alternative). A unit without an Augmentation costs a branch (`Augmentation::is_none`): the loops
-    over every unit (phases 5a, 5d and 5e) borrow its kind's numbers (`Object::movement_ref`, `combat::weapon_ref`,
+    over every unit (phases 5a, 5d and 5e) borrow its kind's numbers (`Object::movement_ref`, `combat::weapons`,
     which make an augmented unit's in a slot of the caller's), through accessors inlined into them, their augmented
     paths out of line (`augmented_increments`, `augmented_movement`); an augmented unit looks its owner up among the
     few players. The behaviours keep a unit's increments (`orders::world::Unit::increments`) and work out its top
     speed only where they need it. Measured (release, 10 interleaved rounds against build, load average
     1.5 to 2.2): `movement_perf` 0.481 ms and `recruits_perf` 0.078 ms a whole tick on both sides; a first version
-    that copied the numbers out (`Object::movement`, `combat::weapon` in the loops) ran `movement_perf` 2% slower.
+    that copied the numbers out (`Object::movement`, `combat::weapons` in the loops) ran `movement_perf` 2% slower.
   - **HP restored** goes up to `max_hp_with`: the repair's (`repair::damage`, whose MaxHP also sets its rate and its
     price's steps) and the regeneration's (`crate::hp_restoration::regeneration`). No repairer repairs infantry yet.
   - **HP when MaxHP changes**: `augmentation::follow_max`, applied by
@@ -94,7 +95,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     from another kind (a Recruit's or a Disciple's in the Garrison, the Militant's) is that kind's, read
     from its def (`combat::occupants::weapon`, `weapon_of`), and the effects apply to a unit's own attack only
     (`augmentation::augmented`; `factions/cults/structures/garrison.md`);
-    a Militant or a Gunner inside fires its own through `combat::weapon`.
+    a Militant or a Gunner inside fires its own through `combat::weapons`.
   - **The guard**: `tests/augmentation/raw_reads.rs` scans the sim's and the client's code, outside the defs, the
     accessors and the tests, for the reads past the accessors (`.max_hp()`, a `.movement` field, `weapon_of(`), and
     fails on any its list doesn't allow with a reason (a structure's MaxHP, a turn rate, a kind's weapon). A new read

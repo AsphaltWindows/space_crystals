@@ -12,7 +12,7 @@
 //!   column until the Temple.
 //! - **The effects** (`stats.rs`): a unit's MaxHP, speed and weapon are read through
 //!   accessors that apply its net increments ([`Increments`]): `Object::max_hp_with`, `Object::movement`,
-//!   `Object::max_speed` and `combat::weapon`. Its HP follows its MaxHP when its Augmentations change ([`follow_max`]):
+//!   `Object::max_speed` and `combat::weapons`. Its HP follows its MaxHP when its Augmentations change ([`follow_max`]):
 //!   the Altar sets them as its orders complete (`Sim::augment`), and `DebugCommand::SetAugmentation`
 //!   for tests and QA runs.
 //!   `tests/augmentation/raw_reads.rs` keeps the stats' raw reads out of the code outside the accessors

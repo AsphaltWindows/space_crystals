@@ -216,7 +216,7 @@ fn a_legionnaire_whose_conversion_holds_its_form_keeps_its_weapon() {
     assert_eq!((o.attack.as_ref(), o.conversion()), (Some(&firing), Some(held)));
     assert_eq!(crate::toggle::form(o), ObjectKind::SabreLegionnaire);
     assert_eq!(
-        crate::combat::weapon(o, crate::augmentation::Research::NONE),
+        crate::combat::cycling_weapon(o, crate::augmentation::Research::NONE),
         ObjectKind::SabreLegionnaire.def().unit.as_ref().unwrap().attack
     );
     assert_eq!(

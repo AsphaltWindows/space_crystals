@@ -11,7 +11,7 @@ use super::*;
 fn stats(t: &TestSim, unit: ObjectId) -> (Option<f32>, f32, u32, f32) {
     let research = t.sim().research();
     let o = t.sim().object(unit).expect("on the map");
-    let weapon = combat::weapon(o, research).expect("it strikes");
+    let weapon = combat::cycling_weapon(o, research).expect("it strikes");
     (
         o.max_hp_with(research),
         weapon.damage,

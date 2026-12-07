@@ -19,7 +19,7 @@ use crate::defs::{AttackAttrs, TurretAttrs};
 ///   (`DebugCommand::SetAutoTargeting`).
 /// - **While an Attack Ground engages a location**, nothing: the turret fires at the location, not a unit
 ///   (`systems/controls/command_behaviors.md > AttackingLocation`).
-/// - **A unit that can't attack now** (its Riot Shield up, `Unit::attrs`) locks nothing.
+/// - **A unit that can't attack now** (its Riot Shield up, `Unit::weapons`) locks nothing.
 pub(super) fn run(unit: &mut Unit, world: &World) {
     let Some(turret) = unit.turret() else {
         return;
@@ -31,7 +31,7 @@ pub(super) fn run(unit: &mut Unit, world: &World) {
         return;
     }
     let (locked, engaged) = (attack.locked(), attack.target);
-    let Some(attrs) = unit.attrs() else {
+    let Some(attrs) = unit.weapons().cycling() else {
         unit.lock(None);
         return;
     };

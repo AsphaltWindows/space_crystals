@@ -65,7 +65,7 @@ fn each_legionnaire_converts_to_its_other_form() {
 /// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a press flips the type, and the
 /// unit keeps the form it has, and its weapon, until its conversion ends; pressed again before its conversion started,
 /// it only changes the target.
-/// The weapon is the form's (`combat::weapon`) whatever the type. A unit without another form holds none.
+/// The weapon is the form's (`combat::weapons`) whatever the type. A unit without another form holds none.
 #[test]
 fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
     for kind in [SabreLegionnaire, RifleLegionnaire] {
@@ -77,12 +77,12 @@ fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
         assert_eq!(o.conversion(), Some(Conversion { form: kind, left: None }));
         assert_eq!((form(&o), waits(&o), holds_still(&o)), (kind, true, false));
         assert_eq!(
-            combat::weapon(&o, crate::augmentation::Research::NONE),
+            combat::cycling_weapon(&o, crate::augmentation::Research::NONE),
             weapon_of_kind(kind),
             "the weapon in hand"
         );
         assert_ne!(
-            combat::weapon(&o, crate::augmentation::Research::NONE),
+            combat::cycling_weapon(&o, crate::augmentation::Research::NONE),
             weapon_of_kind(other)
         );
         press(&mut o);
@@ -92,7 +92,7 @@ fn a_press_flips_the_type_and_the_form_stays_until_the_conversion() {
             "back to its form: nothing to do"
         );
         assert_eq!(
-            combat::weapon(&o, crate::augmentation::Research::NONE),
+            combat::cycling_weapon(&o, crate::augmentation::Research::NONE),
             weapon_of_kind(kind)
         );
     }
@@ -235,7 +235,7 @@ fn a_conversion_waits_for_the_firing_and_the_cooldown() {
         assert!(waits(o) && !holds_still(o), "{phase:?}");
         assert_eq!(o.attack.as_ref().unwrap().phase, Some(phase), "{phase:?}");
         assert_eq!(
-            combat::weapon(o, crate::augmentation::Research::NONE),
+            combat::cycling_weapon(o, crate::augmentation::Research::NONE),
             weapon_of_kind(RifleLegionnaire),
             "{phase:?}"
         );

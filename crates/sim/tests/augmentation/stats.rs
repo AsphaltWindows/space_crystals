@@ -37,7 +37,7 @@ fn levels(constitution: Level, metabolism: Level) -> Research<'static> {
 
 /// A Recruit's MaxHP, Damage, FiringDuration and MaxSpeed at `research`.
 fn recruit_stats(o: &Object, research: Research) -> (Option<f32>, f32, u32, f32) {
-    let weapon = combat::weapon(o, research).expect("a Recruit strikes");
+    let weapon = combat::cycling_weapon(o, research).expect("a Recruit strikes");
     (
         o.max_hp_with(research),
         weapon.damage,
@@ -93,7 +93,7 @@ fn armed_infantry_get_only_the_max_hp_and_the_speed() {
         let o = object(&t, unit);
         let own = o.def().unit.as_ref().expect("a unit").attack;
         assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(70.0), 5.8), "{:?}", o.kind);
-        assert_eq!(combat::weapon(o, l2), own, "{:?}", o.kind);
+        assert_eq!(combat::cycling_weapon(o, l2), own, "{:?}", o.kind);
     }
 }
 

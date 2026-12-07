@@ -56,7 +56,7 @@
 //!   - **No attacking** but by a Peacekeeper whose shield is all the way down (`toggle::allows_attack`): with the
 //!     shield up it can't attack, nor while raising or lowering; nor does a
 //!     Peacekeeper (Shielded) whose raise waits for its shot, which lands. The behaviours engage nothing and pick no
-//!     target (`orders::world::Unit::attrs`: no auto-targeting either), and phase 5e drops whatever is still engaged,
+//!     target (`orders::world::Unit::weapons`: no auto-targeting either), and phase 5e drops whatever is still engaged,
 //!     which cancels an aim (`combat::step`; Firing and Cooldown run on, so a shot already fired lands). An Attack
 //!     order the unit has goes on as a follow meanwhile (above), and attacks once the shield is down.
 //!   - Incoming damage × `FormAllows::damage_factor` (halved), a pre-armor multiplier from every direction

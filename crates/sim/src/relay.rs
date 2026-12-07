@@ -14,7 +14,7 @@
 //!   destroyed, or a link out of range: the chain breaks), the order ends and the unit goes back to its deployed
 //!   behaviour. A reading: the beam may take another path while one is left.
 //! - **The armed Prism** ([`Relay::Armed`]): the target of at least one chain. It attacks with its relay part's attack
-//!   ([`armed_weapon`], through `combat::weapon`), anything its owner sees within its Range, ground or air. It picks
+//!   ([`armed_weapon`], through `combat::weapons`), anything its owner sees within its Range, ground or air. It picks
 //!   its targets as a structure does (`combat::structures::pick`), except while an Attack order directs it
 //!   ([`picks_own`]: a specific target given to it). Each of its surges deals the sum of its relaying units' own
 //!   surges, each worked out from that unit's own charge, Amplify's mark included ([`Feed`], `crate::surge::next`).
@@ -95,7 +95,7 @@ pub fn references(o: &Object) -> &[ObjectId] {
     }
 }
 
-/// The attack of `o` while it is an armed Prism: its relay part's (`combat::weapon`).
+/// The attack of `o` while it is an armed Prism: its relay part's (`combat::weapons`).
 pub(crate) fn armed_weapon(o: &Object) -> Option<&'static AttackAttrs> {
     if !armed(o) {
         return None;
@@ -308,7 +308,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
     }
     for id in before.into_iter().filter(|id| !now.contains_key(id)) {
         if let Some(o) = objects.get_mut(&id) {
-            if armed(o) && o.def().unit.as_ref().is_some_and(|unit| unit.attack.is_none()) {
+            if armed(o) && o.def().unit.is_some() && !crate::combat::weapons_of(o.kind).armed() {
                 o.attack = None;
             }
             o.relay = None;

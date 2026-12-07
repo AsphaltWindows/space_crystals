@@ -17,7 +17,7 @@
 //!   phase 5a (`orders::vehicle_deploy`) the unit stands where it stopped, with no goal (a vehicle with momentum brakes
 //!   to a complete stop first, as at any order that stops it: `Mover::stop`, and its frames wait for that: the
 //!   timing, below); it engages nothing, its turret locks nothing and
-//!   picks nothing (it can't attack now, `orders::world::Unit::attrs`), so phase 5e starts no attack sequence for it, a
+//!   picks nothing (it can't attack now, `orders::world::Unit::weapons`), so phase 5e starts no attack sequence for it, a
 //!   shot already under way landing as it would; and with an order it yields to no one and nothing pushes it
 //!   (`movement::yielding`). It stays its type until the process completes, fully attackable.
 //! - **Not cancellable**: an order given meanwhile goes behind it (`Orders::give`, `Sim::drop_orders`): the last order
@@ -145,7 +145,7 @@ pub fn moves(kind: OrderKind) -> bool {
 
 /// The one `can_take(object, order)`: why `o`, as it is now, can't carry out an order of `kind`, if it can't; `target`
 /// is the domain of an Attack's target as `o`'s owner knows it (a structure stands on the ground), and `research` its
-/// owner's levels, which its weapon follows (`combat::weapon`). The gate asks it of every unit an order goes to but the
+/// owner's levels, which its weapon follows (`combat::weapons`). The gate asks it of every unit an order goes to but the
 /// ones that deploy (`Sim::check_order`), and a completed deploy of each order its unit held or queued
 /// (`Sim::step_vehicle_deploys`), so that both judge an order by the same rules: those of the unit on its own that a
 /// change of type can break, each the gate's.
@@ -182,9 +182,8 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
             if !combat::takes_attack_orders(o.kind) && !crate::relay::armed(o) {
                 return Err(Reject::CannotAttack);
             }
-            let weapon = combat::weapon(o, research);
             if let Some(domain) = target
-                && !combat::can_hit(weapon.map(|attrs| attrs.target_domain), domain)
+                && !combat::weapons(o, research, &mut combat::WeaponSlots::default()).can_hit(domain)
             {
                 return Err(Reject::CannotHit(id));
             }
@@ -194,8 +193,7 @@ pub fn can_take(o: &Object, kind: OrderKind, target: Option<Domain>, research: R
             }
         }
         OrderKind::AttackGround(_) => {
-            let weapon = combat::weapon(o, research);
-            if !weapon.is_some_and(|attrs| combat::can_target_ground(attrs.attack_type)) {
+            if !combat::weapons(o, research, &mut combat::WeaponSlots::default()).targets_ground() {
                 return Err(Reject::CannotTargetGround);
             }
             // As an Attack (`factions/syndicate/units/specter.md > Attack`).

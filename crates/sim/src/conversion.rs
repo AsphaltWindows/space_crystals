@@ -5,7 +5,7 @@
 //! (`docs/architecture/object-model-state.md > Object model > Type and form`):
 //! - its **type**, `Object::kind`, is the form it works toward: set at the press (`Sim::change_kind`, the same object).
 //!   Whatever commands the unit reads it: the client's selection, groups and panel, the gate, the default command;
-//! - its **form** (`toggle::form`) is the one it has in the world now, whose weapon it fights with (`combat::weapon`):
+//! - its **form** (`toggle::form`) is the one it has in the world now, whose weapon it fights with (`combat::weapons`):
 //!   the one it converts from, or still fights with while its conversion waits, as its `toggle::ModeToggle` holds it
 //!   (`Object::mode_toggle`, its [`Conversion`]), else its type. The forms share everything but the weapon (an
 //!   identical physical profile), so the shape, the sight and the speed are its type's as well as its form's.

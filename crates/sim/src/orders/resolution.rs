@@ -123,12 +123,7 @@ impl Abilities {
         Some(Self {
             kind: o.kind,
             transit: Transit::of(o.def().unit.as_ref()?.base),
-            attack: o
-                .def()
-                .unit
-                .as_ref()
-                .and_then(|unit| unit.attack.as_ref())
-                .map(|attack| attack.target_domain),
+            attack: combat::weapons_of(o.kind).threat(),
             // Not an aircraft out of ammo (`crate::aircraft::armed`).
             may_attack: combat::takes_attack_orders(o.kind) && aircraft::armed(o),
             worker: o.worker.is_some(),
