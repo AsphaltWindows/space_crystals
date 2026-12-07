@@ -5,6 +5,7 @@
 - `drone.md` — **Drone**: Worker: jobs, gathering, patch occupancy, deploying into Beacons
 - `shield_battery.md` — **Shield Battery**: Heavy Portal treaded support vehicle, no attack; energy: Overcharge, Regeneration Field, Stasis Shield
 - `transporter.md` — **Transporter**: Robo Portal hover aircraft; no capacity; energy; Transport teleports one own unit to it (25 energy × Beacon Capacity)
+- `demolisher.md` — **Demolisher**: Heavy Portal treaded semi-siege vehicle: ramping energy beam, range 8 (outranges every static ground defense), narrow turret
 - `warden.md` — **Warden**: Heavy Portal hover vehicle, two antimatter weapons: missile salvo vs air, AoE torpedo vs ground; slow turning, quick starts/stops
 - `talon.md` — **Talon**: Star Portal all-round glider: instant plasma bolts, air and ground, ±30° turret, wide turns, unlimited ammo
 - `observer.md` — **Observer**: Flying invisible detector machine (Robo Portal; was "Scout", then "Wisp")

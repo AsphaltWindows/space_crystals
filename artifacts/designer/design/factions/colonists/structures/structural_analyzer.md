@@ -7,7 +7,7 @@ A facility that analyzes this world's local materials and conditions and transmi
 ## TechPrerequisite - None (Colonists buildings have no TechPrerequisites)
 
 ## Unlocks
-- **Treaded vehicles** (TrackedVehicle base) at the Heavy Portal (Unit Prerequisite) — their treads and armor must be adapted to this world's terrain. First: the **Shield Battery** (which also needs a Fusion Core).
+- **Treaded vehicles** (TrackedVehicle base) at the Heavy Portal (Unit Prerequisite) — their treads and armor must be adapted to this world's terrain. The **Shield Battery** (which also needs a Fusion Core) and the **Demolisher**.
 
 ## Research
 - **Armor upgrades** — all Colonists armor upgrades are researched here: separate lines for **infantry**, **vehicle**, and **flying** unit armor. Buildings get no armor upgrades (their upgradeable protection is shield regeneration, via the Fusion Core). Levels, costs, and times TBD.

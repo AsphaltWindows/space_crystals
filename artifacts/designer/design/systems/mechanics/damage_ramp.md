@@ -1,6 +1,6 @@
 # Mechanic: Damage Ramp (beam held on one target)
 
-(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists Heavy Portal treaded beam vehicle, name pending.)
+(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists **Demolisher**.)
 
 An attack whose damage **grows the longer it stays on a single enemy** (user, 2026-12-06).
 
@@ -15,4 +15,4 @@ An attack whose damage **grows the longer it stays on a single enemy** (user, 20
 - **Shown**: the beam is drawn as a **constant line** to the target while the attack is held, as the Syndicate Laser Battery's (factions/syndicate/units/laser_battery.md); its look may grow with the ramp (visual only; HUD pass).
 
 ## Used by (index only)
-Colonists Heavy Portal treaded beam vehicle (name pending).
+Colonists Demolisher (factions/colonists/units/demolisher.md).
