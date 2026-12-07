@@ -350,3 +350,4 @@
 - **File questions as soon as a plan finds them:** with the user in the design session, the Designer answered Q0230 to Q0234 within 90 minutes, unblocking every M7 entity the same afternoon.
 - **A design rule can make placeholders the Director's to refuse:** `factions/colonists/economy.md > Warp In` keeps a building whose cost is TBD unavailable, so the Director asked for numbers (Q0230) instead of inventing them.
 - **Budgets this round** (calls used of given): M7-P 60/75 (read-only spike), MH2 48/45, R1 26/40, M8a 84/80, M1 60/55 (its final checks left to the Director's gate); all Opus, high.
+- **A design change can turn master red with no code change:** 0549's new portal text made an old test comment a "design quote" (`design_citations::copies`), and M1's gate caught it. After triaging design entries, run `cargo test -q -p sc_sim --test sim_game design_citations` on master (about a second once built).
