@@ -74,7 +74,18 @@ Bio Portal → Heavy Portal → Star Portal is a multi-stage construction: one b
 
 - A Heavy Portal can only be obtained by upgrading a Bio Portal in place, and a Star Portal only by upgrading a Heavy Portal in place. Neither can be Warped In directly from a Beacon.
 - Each stage **replaces** the previous stage's production. An upgraded portal can no longer bring in what the lower stage brought in: a Heavy Portal does not produce infantry, and a Star Portal produces neither infantry nor vehicles.
-- Upgrade cost, upgrade time, and behavior during an upgrade (production, cancellation/refund, HP/Shields): TBD.
+
+#### Upgrading a portal
+(user, 2026-12-07; Q0231 option a: **production stops**.) Upgrading commits the portal: it stops bringing in its current stage's units from the moment the upgrade is ordered, not only when it completes. That makes the upgrade a real trade-off.
+- **Command**: **V: Upgrade to Heavy Portal** on the Bio Portal, **V: Upgrade to Star Portal** on the Heavy Portal (V: the panel's free object-specific slot, systems/controls/interface.md > Standard Slot Assignments).
+- **Only with an empty build queue** (user): with any unit queued or in production, V is greyed (the unavailable-command feedback, systems/controls/interface.md > Pressing an unavailable command). The player finishes or cancels the queue first.
+- **Paid when ordered** (designer reading, as the Syndicate Tunnel's tier upgrade). Not enough resources: refused with the insufficient-resources feedback.
+- **During the upgrade** (user): it **produces nothing and nothing can be queued** (its production buttons are greyed). It **stays the lower stage** (its kind, stats, HP/Shields, open sides and panel) until the upgrade completes, with a progress bar. The rally point can still be set (designer reading) and is kept.
+- **X: Cancel Upgrade** (user: cancellable, **full refund**): the portal simply stays the lower stage. (X is free: the queue is empty during an upgrade.)
+- **Completion**: the portal **becomes the next stage** in place, same footprint and orientation, rally point kept. MaxHP and MaxShields change to the new stage's and **current HP and Shields change by the same amount**, so damage taken stays (designer reading, as Warp In and the Tunnel's tier upgrade).
+- **Destroyed during the upgrade**: the upgrade is lost with it, no refund (designer reading, as any building destroyed mid-work).
+- **Several portals selected** (designer reading, systems/controls/selection.md > No smart-casting): V goes to every selected portal that can upgrade (those with a queue are skipped); with resources for fewer, as many as possible upgrade, as in group production.
+- **Placeholders** (designer, 2026-12-07, Q0230/Q0231, user's standing permission): **Bio → Heavy: 150 Space Crystals, 480 frames (30 s)**; **Heavy → Star: 200 Space Crystals, 640 frames (40 s)**.
 
 ### The Robo Portal Is Standalone
 
@@ -108,7 +119,7 @@ With the Bio Portal as its own Warp In, building one does not stop Drone product
 4. **Can't get out**: if no direction is free, the unit stays half out at the edge of the footprint. It is a normal unit there (selectable, attackable, able to attack).
 5. **Next unit**: production of the next unit **continues up to 100%**, but that unit **doesn't come out until the previous units have vacated** the way out; it waits fully inside, as in the Exit Doorway rule (a waiting unit is refunded if the portal is destroyed, like any producer's).
 
-Heavy Portal and Star Portal: assumed to work the same way; their open sides are TBD with their sizes.
+Heavy Portal and Star Portal: the same way, with the Bio Portal's footprint and open sides (they are the same building upgraded in place; designer placeholder, 2026-12-07, Q0231). Aircraft leave the Star Portal by the same rule.
 
 ## Files
 

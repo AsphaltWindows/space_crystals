@@ -12,4 +12,17 @@ Third stage of the portal upgrade line (see Portals). A portal able to transport
 
 Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite; assumed to be produced here — to be confirmed). A psionic air unit requiring a Psionic Amplifier may also be produced here (tentative). The Observer is the one air unit not produced here: as a machine it comes from the Robo Portal.
 
-Size, SymmetryType, MaxHP, MaxShields, armor, SightRange, Groupable, exit behavior, upgrade cost/time, and ObjectInterfaceState: TBD.
+**Placeholder stats** (designer, 2026-12-07, Q0231, user's standing permission; tune in the numbers pass):
+- Size **3x3** (the Bio Portal's footprint, kept: upgraded in place); SymmetryType **AABB**, the same open sides as the Bio Portal it was; MaxHP **450**; MaxShields **35**; PointArmor **1**, FullArmor **9** (Building armor rule); SightRange **3 grid units**; Groupable true.
+- Exits: the portals' energy doorway, through its two open sides (README > Portals > Portal Exits).
+- Heavy → Star upgrade: **200 Space Crystals, 640 frames (40 s)** (README > Portal Upgrade Line > Upgrading a portal).
+- Instance state: as the Bio Portal's (RallyPoint, BuildQueue max 20, CurrentBuild, CurrentBuildProgress).
+
+## ObjectInterfaceState
+Standard production panel (as the Bio Portal's):
+```
+[Q] Talon                [W] —                   [E] —                    [R] —
+[A] —                    [S] —                   [D] —                    [F] —
+[Z] —                    [X] Cancel Production   [C] Set Rally Point   [V] —
+```
+Last stage: no further upgrade.

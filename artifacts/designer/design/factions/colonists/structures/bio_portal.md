@@ -22,6 +22,7 @@ The Bio Portal's two open sides are its "A" sides (AABB: **neighbouring** sides,
 - BuildQueue: array of ObjectEnum (max 20, including the unit currently in production; user, 2026-11-24)
 - CurrentBuild: ObjectEnum | None
 - CurrentBuildProgress: number (frames elapsed) | None
+- UpgradeProgress: number (frames elapsed) | None (upgrading to a Heavy Portal: README > Portal Upgrade Line > Upgrading a portal)
 
 ## RallyPoint behavior:
 When a unit finishes production and spawns, if RallyPoint is set, it is issued the default right-click command resolved against the RallyPoint target (same resolution rules as the produced unit's own Right-Click Resolution). If RallyPoint is None, the unit spawns with no command. If the RallyPoint references an ObjectInstance that no longer exists, the RallyPoint is reset to None. Rally points on enemy objects turn into ground rally points when the enemy leaves sight (systems/controls/interface.md > CommandPanel > Rally points on enemy objects). (Same pattern as GDO's Barracks and the Colonists' own Robo Portal.)
@@ -38,5 +39,7 @@ Legionnaire (Rifle) is not directly produced — it is reached only by convertin
 ```
 [Q] Legionnaire (Sabre)   [W] Slinger              [E] Psionic unit (TBD)   [R] —
 [A] —                   [S] —                   [D] —                    [F] —
-[Z] —                   [X] Cancel Production   [C] Set Rally Point      [V] —
+[Z] —                   [X] Cancel Production   [C] Set Rally Point      [V] Upgrade to Heavy Portal
 ```
+
+**V: Upgrade to Heavy Portal** (Q0231): only with an empty queue; production stops during the upgrade; X cancels it with a full refund (README > Portal Upgrade Line > Upgrading a portal).

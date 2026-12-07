@@ -2525,3 +2525,8 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - New Director questions Q0230–Q0234 recorded; user: go one by one.
 - Q0230: placeholder stats/cost/WarpInTime/panel for all six Colonists tech buildings (incl. Navigation Spire, Psionic Amplifier). Constructs List filled. Refined-resource costs deferred to the numbers pass (user).
 - Files: structures/{exophysics_engine,fusion_core,relay_array,navigation_spire,psionic_amplifier,structural_analyzer}.md, economy.md. Change entry 0548.
+
+## 2026-12-07 — Q0231 answered (0549)
+- User: portal upgrade option a (production stops; empty queue required; stays lower stage until done; cancel = full refund).
+- Designer: V key, paid when ordered, HP/Shields keep damage, multi-select as group production; placeholders for upgrade cost/time and Heavy/Star Portal stats (3x3 footprint kept, AABB), panels.
+- Files: structures/README.md, bio_portal.md, heavy_portal.md, star_portal.md. Change entry 0549.
