@@ -1,6 +1,6 @@
-# Rifle Legionnaire
+# Legionnaire (Rifle)
 
-The Colonists' basic ranged combat infantry. Shares an identical physical profile with the Sabre Legionnaire and may convert into one at will (see Weapon Conversion below). Not directly produced — reached only by converting a Sabre Legionnaire.
+The Colonists' basic ranged combat infantry. Shares an identical physical profile with the Legionnaire (Sabre) and may convert into one at will (see Weapon Conversion below). Not directly produced — reached only by converting a Legionnaire (Sabre).
 
 ## Entity Type - Unit
 ## Faction - Colonists
@@ -37,4 +37,4 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 - ReloadDuration: 4 frames
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus:
-- **R: Convert to Sabre Legionnaire** — Immediate command (CommandIssuingTransition). See Weapon Conversion below for eligibility and duration.
+- **R: Convert to Legionnaire (Sabre)** — Immediate command (CommandIssuingTransition). See Weapon Conversion below for eligibility and duration.

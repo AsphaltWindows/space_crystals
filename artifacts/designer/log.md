@@ -2513,3 +2513,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Stasis Shield units only; no stasis on a unit already in stasis (0539).
 - 2026-12-06: Lancer's beam upgraded by Fusion Core energy weapon upgrades (0540).
 - 2026-12-06: Slinger redone (0541): missiles air only; converts to Rifle Slinger (Rifle Legionnaire's rifle) like the Legionnaire; Missile Slinger produced; per-weapon reloads keep running across switches. Star Portal glider started (all-rounder), paused.
+- 2026-12-06: Form names → Legionnaire (Sabre/Rifle), Slinger (Missile/Rifle); files renamed (0542).

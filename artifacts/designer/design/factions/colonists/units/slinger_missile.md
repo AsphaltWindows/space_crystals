@@ -1,8 +1,8 @@
-# Missile Slinger
+# Slinger (Missile)
 
 (Named by the user, 2026-12-06; the Slinger's missile form. The Slinger was named 2026-11-29; it was "Lancer" before: a lance suggests a beam or spear, not missiles. The name "Lancer" now belongs to the Colonists hover beam vehicle, factions/colonists/units/lancer.md.)
 
-Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Rifle Slinger** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
+Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Slinger (Rifle)** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
 
 **Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger stays a flexible light infantry covering both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/combat.md > Multi-hit attacks), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
 
@@ -23,9 +23,9 @@ Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter
 - AttackType: **HeadDisjointed**: the missiles **home in** (can't miss). (So no Attack Ground.)
 - TargetDomain: **Air** (user, 2026-12-06; was Universal).
 - TargetType: SingleTarget.
-- Phase profile: **short Aim**, **short Cooldown**, **moderately long Reload**. Range **similar to the Rifle Legionnaire's** (user).
+- Phase profile: **short Aim**, **short Cooldown**, **moderately long Reload**. Range **similar to the Legionnaire (Rifle)'s** (user).
 - Upgrades: antimatter missiles, at the Exophysics Engine.
 - Placeholders: Damage **6 per missile** (18 per salvo); **HitInterval 2 frames**; Range **4 grid units**; ProjectileSpeed **16 su/frame**; **Aim 2, Firing 6** (deliveries at end − 4, end − 2, end), **Cooldown 2, Reload 14**: a 24-frame (1.5 s) cycle, about 12 damage per second before armor; against PointArmor 1, 15 per salvo.
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState (no D: Attack Ground, since HeadDisjointed can't target ground), plus:
-- **R: Convert to Rifle Slinger**: a mode switch (factions/colonists/units/weapon_conversion.md).
+- **R: Convert to Slinger (Rifle)**: a mode switch (factions/colonists/units/weapon_conversion.md).

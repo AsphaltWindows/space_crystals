@@ -27,16 +27,16 @@ The Bio Portal's two open sides are its "A" sides (AABB: **neighbouring** sides,
 When a unit finishes production and spawns, if RallyPoint is set, it is issued the default right-click command resolved against the RallyPoint target (same resolution rules as the produced unit's own Right-Click Resolution). If RallyPoint is None, the unit spawns with no command. If the RallyPoint references an ObjectInstance that no longer exists, the RallyPoint is reset to None. Rally points on enemy objects turn into ground rally points when the enemy leaves sight (systems/controls/interface.md > CommandPanel > Rally points on enemy objects). (Same pattern as GDO's Barracks and the Colonists' own Robo Portal.)
 
 ## Produces:
-- Sabre Legionnaire: 100 Space Crystals, 160 frames (10 seconds)
-- Slinger (comes out as a **Missile Slinger**; converts to a Rifle Slinger at will: factions/colonists/units/weapon_conversion.md > Slinger): 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
+- Legionnaire (Sabre): 100 Space Crystals, 160 frames (10 seconds)
+- Slinger (comes out as a **Slinger (Missile)**; converts to a Slinger (Rifle) at will: factions/colonists/units/weapon_conversion.md > Slinger): 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
 - Psionic unit (unnamed, not yet designed): cost/time TBD. Unit Prerequisite: player owns at least one Psionic Amplifier.
 
-Rifle Legionnaire is not directly produced — it is reached only by converting an existing Sabre Legionnaire (see Weapon Conversion below).
+Legionnaire (Rifle) is not directly produced — it is reached only by converting an existing Legionnaire (Sabre) (see Weapon Conversion below).
 
 ## Bio Portal ObjectInterfaceState
 (user, 2026-11-24) Standard production panel, same conventions as GDO's Barracks:
 ```
-[Q] Sabre Legionnaire   [W] Slinger              [E] Psionic unit (TBD)   [R] —
+[Q] Legionnaire (Sabre)   [W] Slinger              [E] Psionic unit (TBD)   [R] —
 [A] —                   [S] —                   [D] —                    [F] —
 [Z] —                   [X] Cancel Production   [C] Set Rally Point      [V] —
 ```

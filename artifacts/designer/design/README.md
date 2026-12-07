@@ -155,11 +155,11 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/observer.md` | Observer: flying invisible detector machine (Robo Portal; was "Scout", then "Wisp") |
 | `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |
-| `factions/colonists/units/missile_slinger.md` | Missile Slinger: Bio Portal light infantry, 3-missile homing salvo (multi-hit), air only; shared Slinger profile |
-| `factions/colonists/units/rifle_slinger.md` | Rifle Slinger: the Slinger's ground form (Rifle Legionnaire's plasma rifle) |
-| `factions/colonists/units/sabre_legionnaire.md` | Melee form of the Legionnaire |
-| `factions/colonists/units/rifle_legionnaire.md` | Ranged form of the Legionnaire |
-| `factions/colonists/units/weapon_conversion.md` | Sabre ↔ Rifle Legionnaire and Missile ↔ Rifle Slinger conversion rules |
+| `factions/colonists/units/slinger_missile.md` | Slinger (Missile): Bio Portal light infantry, 3-missile homing salvo (multi-hit), air only; shared Slinger profile |
+| `factions/colonists/units/slinger_rifle.md` | Slinger (Rifle): the Slinger's ground form (Legionnaire (Rifle)'s plasma rifle) |
+| `factions/colonists/units/legionnaire_sabre.md` | Melee form of the Legionnaire |
+| `factions/colonists/units/legionnaire_rifle.md` | Ranged form of the Legionnaire |
+| `factions/colonists/units/weapon_conversion.md` | Legionnaire (Sabre ↔ Rifle) and Slinger (Missile ↔ Rifle) conversion rules |
 
 ## archive/ — not live design
 | File | Contents |

@@ -2,10 +2,12 @@
 
 (Applies to the **Legionnaire** (Sabre ↔ Rifle) and, from 2026-12-06, the **Slinger** (Missile ↔ Rifle; user); the examples below use the Legionnaire. Slinger differences: Slinger section at the end.)
 
-Sabre Legionnaire and Rifle Legionnaire are two forms of the same underlying unit, sharing an identical physical profile (Silhouette, MaxHP, MaxShields, PointArmor, FullArmor, SightRange, UnitBase, UnitBaseAttributes, BeaconCapacityCost) and differing only in AttackAttributes. Either form may convert into the other at any time via the Convert command.
+**Naming** (user, 2026-12-06): the forms are written **Unit (Form)**: **Legionnaire (Sabre)**, **Legionnaire (Rifle)**, **Slinger (Missile)**, **Slinger (Rifle)** (replacing "Sabre Legionnaire", "Rifle Legionnaire", "Missile Slinger", "Rifle Slinger"), as the GDO's Peacekeeper / Peacekeeper (Shielded).
+
+Legionnaire (Sabre) and Legionnaire (Rifle) are two forms of the same underlying unit, sharing an identical physical profile (Silhouette, MaxHP, MaxShields, PointArmor, FullArmor, SightRange, UnitBase, UnitBaseAttributes, BeaconCapacityCost) and differing only in AttackAttributes. Either form may convert into the other at any time via the Convert command.
 
 ## Convert Command
-- Select Sabre Legionnaire(s) and/or Rifle Legionnaire(s). The two forms are separate SelectionGroups.
+- Select Legionnaire (Sabre)(s) and/or Legionnaire (Rifle)(s). The two forms are separate SelectionGroups.
 - Issue the Convert command (panel button R). **It goes only to the ActiveGroup** (user, 2026-11-25): with Sabres active, only the Sabres convert, to Rifles; the Rifles in the selection are untouched.
 - The unit converts in place over 4 frames
 
@@ -43,9 +45,9 @@ Once the 4-frame conversion has actually started, it runs to completion and cann
 
 **Not queueable** (user, 2026-11-24): Convert always happens immediately; holding Shift changes nothing (it is never placed in the order queue).
 
-## Slinger (Missile Slinger ↔ Rifle Slinger)
-(user, 2026-12-06) The Slinger converts between its **Missile** form (antimatter missiles, air only) and its **Rifle** form (the Rifle Legionnaire's plasma rifle, ground only) by the same Convert command and rules as the Legionnaire: hotkey **R**, the ActiveGroup only, 4 frames, no cost, target-form toggle, deferred during Firing/Cooldown, orders kept, not queueable. Both forms share the physical profile (factions/colonists/units/missile_slinger.md > Physical profile); HP and Shields carry over.
+## Slinger (Missile ↔ Rifle)
+(user, 2026-12-06) The Slinger converts between its **Missile** form (antimatter missiles, air only) and its **Rifle** form (the Legionnaire (Rifle)'s plasma rifle, ground only) by the same Convert command and rules as the Legionnaire: hotkey **R**, the ActiveGroup only, 4 frames, no cost, target-form toggle, deferred during Firing/Cooldown, orders kept, not queueable. Both forms share the physical profile (factions/colonists/units/slinger_missile.md > Physical profile); HP and Shields carry over.
 
 **Each weapon keeps its own reload** (user, 2026-12-06; replaces "New weapon starts ready" for the Slinger): a weapon's reload **keeps running while the other form is active**. After converting, the new weapon fires at once if its own reload has run out, otherwise when it does. So flipping to the rifle and back never skips the missiles' long reload (14 frames, longer than the 8-frame round trip). (The Legionnaire keeps "New weapon starts ready", safe with its short reloads.)
 
-**No automatic switching** (designer reading, as the Legionnaire): a Missile Slinger doesn't convert by itself to fight ground units, nor a Rifle Slinger for air; the player converts.
+**No automatic switching** (designer reading, as the Legionnaire): a Slinger (Missile) doesn't convert by itself to fight ground units, nor a Slinger (Rifle) for air; the player converts.

@@ -1,6 +1,6 @@
 # Lancer
 
-(Named by the user, 2026-12-01. The name was earlier given to the infantry now called the Slinger (factions/colonists/units/missile_slinger.md); it moved here because a lance suits a beam that charges in.)
+(Named by the user, 2026-12-01. The name was earlier given to the infantry now called the Slinger (factions/colonists/units/slinger_missile.md); it moved here because a lance suits a beam that charges in.)
 
 (user, 2026-12-01) The Colonists' **fast light vehicle**, built to go **head to head with the other factions' fast light vehicles** (the GDO Raptor, the Syndicate Assault Bike, the Cults Seeker). A hover vehicle with a **beam that does more damage the closer it is**: weak at the edge of its range, deadly up close. It wins by **closing the gap**, sliding in and keeping its beam on the target.
 
@@ -22,7 +22,7 @@
 ## AttackAttributes (user, 2026-12-01):
 - AttackType: **FullyConnected (Ranged)**: a **beam**; instant, can't miss (systems/combat.md > FullyConnected). Drawn as a **beam held on the target** while it attacks (designer reading); the damage lands at the end of Firing like any FullyConnected hit.
 - **Damage by distance** (systems/combat.md > Range Measurement > Damage by distance): more damage the closer the target.
-- TargetDomain: **Ground** only (user, 2026-12-01; the Missile Slinger and the Skysling cover air).
+- TargetDomain: **Ground** only (user, 2026-12-01; the Slinger (Missile) and the Skysling cover air).
 - TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
 - **Upgrades**: an **energy weapon**, upgraded by the Fusion Core's energy weapon upgrades (user, 2026-12-06; factions/colonists/structures/fusion_core.md > Research). The bonus is added per hit after the distance falloff (systems/combat.md > Damage by distance).
 

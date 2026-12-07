@@ -1,6 +1,6 @@
-# Sabre Legionnaire
+# Legionnaire (Sabre)
 
-The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares an identical physical profile with the Rifle Legionnaire and may convert into one at will (see Weapon Conversion below).
+The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares an identical physical profile with the Legionnaire (Rifle) and may convert into one at will (see Weapon Conversion below).
 
 ## Entity Type - Unit
 ## Faction - Colonists
@@ -36,4 +36,4 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 - ReloadDuration: 5 frames
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus:
-- **R: Convert to Rifle Legionnaire** — Immediate command (CommandIssuingTransition). See Weapon Conversion below for eligibility and duration.
+- **R: Convert to Legionnaire (Rifle)** — Immediate command (CommandIssuingTransition). See Weapon Conversion below for eligibility and duration.

@@ -20,7 +20,7 @@ Every Colonists unit is built on the homeworld and transported in through a port
 
 | Tech building | Surface support it provides | Unlocks |
 |---|---|---|
-| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger (Missile Slinger), Skysling |
+| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger (Slinger (Missile)), Skysling |
 | Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret; Shield Battery (with a Structural Analyzer) |
 | Relay Array | Surface-to-surface communications, carrying control and data across the surface | Observer, Transporter |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
@@ -89,7 +89,7 @@ Making the Bio Portal an upgrade of the Robo Portal was considered and rejected 
 Why no one would commit to a Bio Portal:
 
 1. **Nothing can attack before the first Bio Portal exists.** The Drone is unarmed (the only unarmed worker in the game), and the Colonists' first combat units come from the Bio Portal. So in a mirror match each player's scouting Drone can stay in the other's base indefinitely — nothing can remove it.
-2. **The upgrade would be a single, fully visible, all-or-nothing event.** It would happen on a building whose location the opponent knows from the start (each player starts with one Robo Portal), and it would end Drone production at that portal. Because every Beacon consumes a Drone, it would also stop Beacon Capacity growth: the starting 10 Beacon Capacity supports at most 5 Sabre Legionnaires.
+2. **The upgrade would be a single, fully visible, all-or-nothing event.** It would happen on a building whose location the opponent knows from the start (each player starts with one Robo Portal), and it would end Drone production at that portal. Because every Beacon consumes a Drone, it would also stop Beacon Capacity growth: the starting 10 Beacon Capacity supports at most 5 Legionnaires (Sabre).
 3. **The second player to upgrade would act with perfect information.** Seeing the opponent's upgrade start, they could keep producing Drones for roughly as long as the opposing army needs to cross the map, then upgrade, and meet the attack with the same number of Legionnaires and a larger economy.
 
 Result: upgrading first is the worse move, so both players wait, and the mirror match turns into a standoff over one building. Against other factions the standoff does not arise, because their units can attack from the start and force the timing.
