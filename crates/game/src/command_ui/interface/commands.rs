@@ -59,7 +59,7 @@ pub enum PanelCommand {
     RaiseShield,
     /// The same's: each Peacekeeper (Shielded) becomes a Peacekeeper, its shield going down from where it is, at once.
     LowerShield,
-    /// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`, and the Rifle Legionnaire's R: Convert
+    /// `factions/colonists/units/legionnaire_sabre.md > ObjectInterfaceState`, and the Rifle Legionnaire's R: Convert
     /// to Sabre Legionnaire: each form's own command, named for the form it converts to, so that in a selection of both
     /// it goes to the ActiveGroup alone (`factions/colonists/units/weapon_conversion.md > Convert Command`), as Raise
     /// and Lower Shield do. At once (`sc_sim::Ability::Convert`): it flips each unit's target form, and so its type, at

@@ -146,9 +146,9 @@ kind_registry! {
     RoboPortal => colonists::structures::robo_portal::ROBO_PORTAL,
     /// `factions/colonists/structures/bio_portal.md`
     BioPortal => colonists::structures::bio_portal::BIO_PORTAL,
-    /// `factions/colonists/units/sabre_legionnaire.md`
+    /// `factions/colonists/units/legionnaire_sabre.md`
     SabreLegionnaire => colonists::units::sabre_legionnaire::SABRE_LEGIONNAIRE,
-    /// `factions/colonists/units/rifle_legionnaire.md`
+    /// `factions/colonists/units/legionnaire_rifle.md`
     RifleLegionnaire => colonists::units::rifle_legionnaire::RIFLE_LEGIONNAIRE,
     /// `factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`: the Peacekeeper
     /// with its shield up

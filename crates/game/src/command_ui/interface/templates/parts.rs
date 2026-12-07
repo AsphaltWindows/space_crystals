@@ -83,7 +83,7 @@ fn riot_shield(kind: ObjectKind, grid: &mut Grid) {
 }
 
 /// A unit with another form, a Legionnaire: the Convert to that form in R
-/// (`factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`).
+/// (`factions/colonists/units/legionnaire_sabre.md > ObjectInterfaceState`).
 fn conversion(kind: ObjectKind, grid: &mut Grid) {
     if let Some(other) = toggle::converts_to(kind) {
         grid[R] = Some(PanelCommand::Convert(other));

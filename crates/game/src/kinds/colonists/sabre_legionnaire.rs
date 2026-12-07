@@ -1,4 +1,4 @@
-//! The Sabre Legionnaire (`factions/colonists/units/sabre_legionnaire.md`): a HeavyInfantry's square, the Rifle
+//! The Sabre Legionnaire (`factions/colonists/units/legionnaire_sabre.md`): a HeavyInfantry's square, the Rifle
 //! Legionnaire's too, as the Legionnaire's two forms share one silhouette
 //! (`factions/colonists/units/weapon_conversion.md`), which their labels tell apart. Its panel is
 //! the BasicCombatUnitInterfaceState, plus a Convert to Rifle Legionnaire in R

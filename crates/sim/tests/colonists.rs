@@ -173,7 +173,7 @@ fn each_kind_sees_with_its_sight_range() {
     }
 }
 
-/// `factions/colonists/units/sabre_legionnaire.md`: a melee attack (`systems/combat.md > FullyConnected > Melee`),
+/// `factions/colonists/units/legionnaire_sabre.md`: a melee attack (`systems/combat.md > FullyConnected > Melee`),
 /// at contact: the reach of 8 space units of the placeholder. Ordered to attack a Peacekeeper
 /// 200 su away, a Sabre Legionnaire closes in and strikes only once the gap between their edges is at most 8 su;
 /// four hits of 14 (Damage 15 less the Peacekeeper's PointArmor 1) destroy its 50 HP. The Peacekeeper doesn't shoot
@@ -264,7 +264,7 @@ fn a_sabre_legionnaire_takes_no_elevation_bonus() {
     );
 }
 
-/// `factions/colonists/units/rifle_legionnaire.md` (256 su) edge to edge, with the
+/// `factions/colonists/units/legionnaire_rifle.md` (256 su) edge to edge, with the
 /// ElevationModifier (`core/vision.md > ElevationModifier`). On level ground it reaches a Peacekeeper across a gap of
 /// exactly 256 su and not 257; from the top of the ramp (level 1) across 275 su, which it doesn't from 1 su lower
 /// (level 0); and uphill not across 200 su (3 grid units).

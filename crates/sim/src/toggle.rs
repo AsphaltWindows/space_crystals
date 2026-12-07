@@ -241,8 +241,8 @@ pub fn speed_factor(o: &Object) -> f32 {
 }
 
 /// The type a unit of type `kind` becomes at a Convert (`ToggleCommand::Flip`): its other form, if it has one
-/// (`factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`;
-/// `factions/colonists/units/rifle_legionnaire.md > ObjectInterfaceState`).
+/// (`factions/colonists/units/legionnaire_sabre.md > ObjectInterfaceState`;
+/// `factions/colonists/units/legionnaire_rifle.md > ObjectInterfaceState`).
 pub fn converts_to(kind: ObjectKind) -> Option<ObjectKind> {
     let def = def_of_kind(kind).filter(|def| def.command == ToggleCommand::Flip)?;
     pressed(def.forms, kind, Press::Flip)

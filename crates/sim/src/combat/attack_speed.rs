@@ -103,7 +103,7 @@ pub fn frames(attrs: &AttackAttrs, factor: SpeedFactor) -> AttackAttrs {
 }
 
 /// The HitInterval of a multi-hit attack whose Firing takes `firing` ticks at a speed factor
-/// (`systems/combat.md > Multi-hit attacks`): its own scaled as its Firing is, rounded to the nearest tick, halves up,
+/// (`systems/mechanics/multi_hit_attacks.md`): its own scaled as its Firing is, rounded to the nearest tick, halves up,
 /// and at least 1; and at most what keeps its deliveries within `firing` after a tick of lead-in, as
 /// `ruleset::check` holds the unscaled ones. A single-hit attack's, unchanged.
 fn hit_interval(attrs: &AttackAttrs, firing: u32) -> u8 {
@@ -216,7 +216,7 @@ mod tests {
         assert_eq!(SpeedFactor::percent(90).times(SpeedFactor::percent(25)).of(4.0), 9.5);
     }
 
-    /// A multi-hit attack's HitInterval scales with its cycle (`systems/combat.md > Multi-hit attacks`): 3 hits 4
+    /// A multi-hit attack's HitInterval scales with its cycle (`systems/mechanics/multi_hit_attacks.md`): 3 hits 4
     /// frames apart in a cycle of 4, 10, 4 and 2 frames. Twice as fast, the cycle is 2, 5, 2, 1 and the hits 2 apart,
     /// the first after a frame of Firing; ten times as fast, the Firing keeps the 3 frames that hold its hits 1 apart
     /// after its lead-in. A single-hit attack's stays without one.

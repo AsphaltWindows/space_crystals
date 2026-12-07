@@ -90,7 +90,7 @@ fn a_mixed_selection_shows_the_basic_combat_unit_grid() {
     assert_ne!(background(ButtonLook::Disabled), background(ButtonLook::Unavailable));
 }
 
-/// `factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState` R, Convert (`convert`): both Legionnaires
+/// `factions/colonists/units/legionnaire_sabre.md > ObjectInterfaceState` R, Convert (`convert`): both Legionnaires
 /// show the Guard's grid with their Convert in R, R: Convert to Rifle Legionnaire on the Sabre's, R: Convert to Sabre
 /// Legionnaire on the Rifle's (each form's own). The portals show the production panel (`portals`), the Beacon and the
 /// Drone their own (`warp_in`, `deploy`); the Egress Node its F (`colonists::gathering`).

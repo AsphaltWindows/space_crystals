@@ -1,4 +1,4 @@
-//! `systems/combat.md > Multi-hit attacks`, through the whole sim: no type of the design has a multi-hit attack yet,
+//! `systems/mechanics/multi_hit_attacks.md`, through the whole sim: no type of the design has a multi-hit attack yet,
 //! so a test gives one to the Guard (FullyConnected, or the homing missile, `combat::testing::MISSILE`) or to the
 //! Gunner (TailDisjointed) with `defs::test_defs`, against a Peacekeeper of player 2 given PointArmor 2.
 

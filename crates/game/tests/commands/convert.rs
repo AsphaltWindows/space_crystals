@@ -1,4 +1,4 @@
-//! Weapon Conversion in the command flow (`factions/colonists/units/sabre_legionnaire.md > ObjectInterfaceState`,
+//! Weapon Conversion in the command flow (`factions/colonists/units/legionnaire_sabre.md > ObjectInterfaceState`,
 //! `factions/colonists/units/weapon_conversion.md`): R, by hotkey or button, goes to the ActiveGroup alone, and flips
 //! its units' target form. Their type, and so their SelectionGroup, switches at the press, before the sim's next tick,
 //! also for a unit whose conversion waits for its shot; they join the other form's group, the ActiveGroup, which a

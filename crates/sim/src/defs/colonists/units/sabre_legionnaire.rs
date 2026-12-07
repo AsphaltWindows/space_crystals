@@ -1,4 +1,4 @@
-//! The Sabre Legionnaire — `factions/colonists/units/sabre_legionnaire.md`: the melee form of the Legionnaire
+//! The Sabre Legionnaire — `factions/colonists/units/legionnaire_sabre.md`: the melee form of the Legionnaire
 //! (`factions/colonists/units/weapon_conversion.md`).
 
 use super::weapon_conversion::LEGIONNAIRE_CONVERSION;
@@ -10,7 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
-/// `factions/colonists/units/sabre_legionnaire.md`: the melee form of the Legionnaire.
+/// `factions/colonists/units/legionnaire_sabre.md`: the melee form of the Legionnaire.
 /// `factions/colonists/units/weapon_conversion.md`: it shares the Rifle Legionnaire's physical profile and differs
 /// only in its AttackAttributes (a test keeps the two stat blocks so).
 pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {

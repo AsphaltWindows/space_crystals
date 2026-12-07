@@ -8,7 +8,8 @@
 /// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus
 /// or a unit of a portal's panel: a building's cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
 /// Constructs List`), and so is the rest of it; a unit's stats, cost and time are TBD
-/// (`factions/colonists/units/scout.md`, `factions/colonists/units/slinger.md`; the psionic unit has no section yet).
+/// (`factions/colonists/units/observer.md`, `factions/colonists/units/slinger_missile.md`; the psionic unit has no
+/// section yet).
 /// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions. The Cults' were the
 /// Construct menus' buildings the Recruits didn't build yet.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

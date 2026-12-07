@@ -236,7 +236,7 @@ const ATTACK_GROUND_SLOT: usize = 6;
 impl InterfaceTemplate {
     /// The template of `kind`'s ObjectInterfaceState, its module's (`crate::kinds`); none for types without commands:
     /// the map resources, and the structures that have none (the Generator, the Extraction Plate). The Legionnaires' is
-    /// the BasicCombatUnitInterfaceState plus their R (`factions/colonists/units/sabre_legionnaire.md >
+    /// the BasicCombatUnitInterfaceState plus their R (`factions/colonists/units/legionnaire_sabre.md >
     /// ObjectInterfaceState`: Convert, [`grid`]). Every type that produces units has the Production template; the
     /// Egress Node has its own, its F. Whatever its type, an object that transforms shows only its Cancel
     /// ([`TRANSFORMING_GRID`], `super::panel`) and resolves no right-click

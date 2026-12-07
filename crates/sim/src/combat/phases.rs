@@ -9,7 +9,7 @@
 //! `t + Aim + Firing − 1`, the last tick of Firing (tick `t` if both are 0). A new sequence starts at most once per
 //! tick, in the tick after the last one's Reloading ends, so a cycle takes Aim + Firing + Cooldown + Reload ticks.
 //!
-//! A multi-hit attack (`systems/combat.md > Multi-hit attacks`, [`AttackAttrs::hit_count`]) delivers HitCount times in
+//! A multi-hit attack (`systems/mechanics/multi_hit_attacks.md`, [`AttackAttrs::hit_count`]) delivers HitCount times in
 //! one Firing: at its end, as a single hit does, and HitInterval ticks apart before it, each tick a Firing's elapsed
 //! count reaches one ([`delivers_early`]). Each delivery is what the end of Firing does for its AttackType ([`deliver`]).
 //!
@@ -218,7 +218,7 @@ impl<'a> Shooter<'a> {
 
     /// The damage of its single-target hit: its surge's ([`Shooter::surge`]), else its attack's Damage. Each delivery
     /// of a multi-hit attack is a hit of its own, so a bonus to it applies once per damage instance
-    /// (`systems/combat.md > Multi-hit attacks`).
+    /// (`systems/mechanics/multi_hit_attacks.md`).
     pub(super) fn damage(&self) -> f32 {
         self.surge.map_or(self.attrs.damage, |surge| surge.damage)
     }
@@ -521,7 +521,7 @@ pub(super) fn run(
 }
 
 /// Whether `phase`, `elapsed` ticks in, is a multi-hit attack's Firing at one of its deliveries before the last
-/// (`systems/combat.md > Multi-hit attacks`): they come HitInterval ticks apart, back from the last, which is
+/// (`systems/mechanics/multi_hit_attacks.md`): they come HitInterval ticks apart, back from the last, which is
 /// [`end`]'s. Read off the Firing's own clock, so a sequence keeps no more state than a single hit's.
 fn delivers_early(attrs: &AttackAttrs, phase: AttackPhase, elapsed: u32) -> bool {
     if attrs.hit_count <= 1 || !matches!(phase, AttackPhase::Firing { .. } | AttackPhase::FiringAt { .. }) {
@@ -533,7 +533,7 @@ fn delivers_early(attrs: &AttackAttrs, phase: AttackPhase, elapsed: u32) -> bool
         && before_end / u32::from(attrs.hit_interval) < u32::from(attrs.hit_count)
 }
 
-/// One delivery of a Firing `phase` (`systems/combat.md > Multi-hit attacks`): what the end of a single-hit attack's
+/// One delivery of a Firing `phase` (`systems/mechanics/multi_hit_attacks.md`): what the end of a single-hit attack's
 /// Firing does, each delivery its own damage event. All go at the target or the location the sequence started on.
 /// One at a target since destroyed is wasted: no hit, no projectile. One at a locked location, or a burst round the
 /// attacker, lands whatever became of the target. Any other phase delivers nothing.
