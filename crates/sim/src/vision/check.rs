@@ -58,6 +58,12 @@ impl Vision {
             let at = self.sources.first().map_or(Vec2::ZERO, |s| s.eye.at);
             return Err((at, "the sight sources differ from a fresh build".into()));
         }
+        if let Some(have) =
+            (self.players.iter().zip(&fresh.players)).find_map(|(a, b)| (a.detected != b.detected).then_some(a))
+        {
+            let message = format!("player {}'s revealed objects differ from a fresh build", have.id.0);
+            return Err((Vec2::ZERO, message));
+        }
         for (have, want) in self.players.iter().zip(&fresh.players) {
             for (i, (&n, &m)) in have.seers.iter().zip(&want.seers).enumerate() {
                 let tile = TilePos::new((i % self.width as usize) as i32, (i / self.width as usize) as i32);

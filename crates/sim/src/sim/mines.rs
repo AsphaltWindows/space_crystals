@@ -65,7 +65,7 @@ impl Sim {
             if let Some(def) = mines::def_of(o.kind) {
                 self.projectiles.push(mines::blast(o, &def, self.tick));
             }
-            self.events.push(died(o));
+            self.events.push(died(o, &self.vision));
         }
         self.remove_objects(&due);
         paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);

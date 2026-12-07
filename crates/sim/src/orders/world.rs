@@ -333,7 +333,7 @@ impl<'a> World<'a> {
                 // The weapon in hand (`combat::weapon`: a Legionnaire's form's), a structure's
                 // once it is complete.
                 threat: combat::threat(o),
-                hiding: Hiding::of(o),
+                hiding: Hiding::of(o, vision),
             })
             .collect();
         let cells_wide = map.width().div_ceil(CELL_TILES).max(1);

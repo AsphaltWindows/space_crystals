@@ -219,9 +219,9 @@ impl Sighting {
         }
     }
 
-    /// What happens to `object` where it stands ([`Sighting::object_at`]), hidden as it is now (`Hiding::of`).
-    pub fn of(object: &Object) -> Self {
-        Self::object_at(object.owner, Hiding::of(object), object.pos)
+    /// What happens to `object` where it stands ([`Sighting::object_at`]), hidden as it is now by `vision` (`Hiding::of`).
+    pub fn of(object: &Object, vision: &sc_sim::vision::Vision) -> Self {
+        Self::object_at(object.owner, Hiding::of(object, vision), object.pos)
     }
 
     /// What happens to a unit of `owner`'s off the map ([`Place::OffMap`]): to its owner alone.
@@ -304,7 +304,7 @@ fn filter_events(sim: Res<SimRes>, mut messages: MessageReader<SimEventMessage>,
 /// `known`, ids in order.
 fn take_objects(sim: &Sim, known: &mut Vec<(ObjectId, Sighting)>) {
     known.clear();
-    known.extend(sim.objects().map(|o| (o.id, Sighting::of(o))));
+    known.extend(sim.objects().map(|o| (o.id, Sighting::of(o, sim.vision()))));
     known.extend((sim.held()).map(|held| (held.object.id, Sighting::off_map(held.object.owner))));
     known.sort_unstable_by_key(|&(id, _)| id);
 }
@@ -340,7 +340,7 @@ impl<'a> Arrival<'a> {
     /// ticks.
     fn seen(&self, id: ObjectId) -> Option<Sighting> {
         if let Some(o) = self.sim.object(id) {
-            return Some(Sighting::of(o));
+            return Some(Sighting::of(o, self.sim.vision()));
         }
         if let Some(held) = self.sim.held_unit(id) {
             return Some(Sighting::off_map(held.object.owner));

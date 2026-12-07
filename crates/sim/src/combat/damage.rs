@@ -30,7 +30,7 @@ use crate::shroud::Clouds;
 use crate::shroud::lattice::Union;
 use crate::toggle;
 use crate::units::{Tick, TilePos};
-use crate::vision::Hiding;
+use crate::vision::{Hiding, Vision};
 
 /// One attack's effect on its target, waiting on the tick's list until every unit has acted: the attack's Damage, and
 /// the target's modifiers as the shot found them (`systems/combat.md > DamageModifierOrder`), for [`resolve`]. A
@@ -177,6 +177,7 @@ pub fn directional_multiplier(facing: f32, to_source: Vec2) -> f32 {
 pub(super) fn apply(
     objects: &mut BTreeMap<ObjectId, Object>,
     hits: &[Hit],
+    vision: &Vision,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     let mut struck = Vec::new();
@@ -217,7 +218,7 @@ pub(super) fn apply(
                 kind: o.kind,
                 owner: o.owner,
                 pos: o.pos,
-                hiding: Hiding::of(o),
+                hiding: Hiding::of(o, vision),
             });
         }
     }

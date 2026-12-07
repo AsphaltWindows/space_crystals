@@ -41,7 +41,7 @@ use crate::mover::Mover;
 use crate::object::Object;
 use crate::ruleset::rules;
 use crate::shape::Shape;
-use crate::vision::Hiding;
+use crate::vision::{Hiding, Vision};
 
 /// One crush of the tick (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -174,6 +174,7 @@ pub(super) fn tell(
     objects: &BTreeMap<ObjectId, Object>,
     bodies: &[Body],
     crushed: &[Crush],
+    vision: &Vision,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     let mut dead = Vec::with_capacity(crushed.len());
@@ -186,7 +187,7 @@ pub(super) fn tell(
             kind: o.kind,
             owner: o.owner,
             pos: o.pos,
-            hiding: Hiding::of(o),
+            hiding: Hiding::of(o, vision),
             crusher: bodies[crush.by].id,
         });
         dead.push(o.id);

@@ -243,7 +243,7 @@ impl Sim {
     }
 
     /// All objects, in ascending `ObjectId` order.
-    pub fn objects(&self) -> impl Iterator<Item = &Object> + '_ {
+    pub fn objects(&self) -> impl Iterator<Item = &Object> + Clone + '_ {
         self.objects.values()
     }
 

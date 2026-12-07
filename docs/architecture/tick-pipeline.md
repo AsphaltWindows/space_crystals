@@ -248,7 +248,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      (Placeholder: the design says "released immediately").
    - 5f `Vision::update`: every player's sight from the objects as the tick leaves them, those this tick's commands
      spawned included, then the fog delays and the reveals that end (see Vision), then the scans: those
-     cast in the tick stamped, those that end withdrawn (`Vision::step_scans`, *Vision > Scans*). Combat in 5e reads
+     cast in the tick stamped, those that end withdrawn (`Vision::step_scans`, *Vision > Scans*), then the objects each player's detectors
+     reveal (`vision/detection.rs`, *Vision > Hidden objects*). Combat in 5e reads
      the vision of the tick before, and its hits reveal their attackers on top of it.
    - `update_supply_stations` (`core/map.md > SupplyDeliveryStation`).
    - `Vision::remember`: each player's records of the structures and resources in its sight take the tick's

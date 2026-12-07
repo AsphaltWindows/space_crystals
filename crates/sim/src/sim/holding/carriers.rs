@@ -88,7 +88,7 @@ impl Sim {
                 kind: held.object.kind,
                 owner: held.object.owner,
                 pos: carrier.pos,
-                hiding: Hiding::of(carrier),
+                hiding: Hiding::of(carrier, &self.vision),
             });
         }
     }

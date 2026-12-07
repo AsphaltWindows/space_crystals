@@ -56,6 +56,7 @@
 //! ([`Vision::new`]).
 
 mod check;
+pub mod detection;
 pub mod hidden;
 pub mod linger;
 mod memory;
@@ -83,7 +84,7 @@ use crate::object::Object;
 use crate::patches::Patches;
 use crate::units::{Tick, TilePos};
 
-pub use hidden::{Hiding, hidden_from};
+pub use hidden::{Hiding, PlayerSet, hidden_from};
 use memory::Footprints;
 pub use memory::LastKnown;
 pub use player::PlayerVision;
@@ -167,6 +168,8 @@ pub struct Vision {
     footprints: Footprints,
     /// The fields that block sight ([`smoke`]), as phase 5f last took them. Derived from the patches.
     smoke: Smoke,
+    /// The detectors in the world, as phase 5f last found them ([`detection`]). Derived from the objects.
+    detectors: Vec<detection::Detector>,
 }
 
 impl Vision {
@@ -193,6 +196,7 @@ impl Vision {
             hazes: BTreeMap::new(),
             footprints: Footprints::new(width, height),
             smoke: Smoke::new(width, height),
+            detectors: Vec::new(),
         }
     }
 
@@ -266,13 +270,21 @@ impl Vision {
     /// stamp the tiles they see, moved ones stamp again (only the tiles that differ change), and gone ones take their
     /// tiles away; tiles that become Visible become Explored too. A tile none sees any more stays Visible for the fog
     /// delay ([`linger`]); the tiles whose delay ends now turn Explored, and the reveals that end now are over
-    /// ([`reveal`]). Each player whose tiles changed state gets a new [`PlayerVision::revision`]. The memory follows
+    /// ([`reveal`]). Then each player's revealed objects ([`detection`]), from the detectors among `objects`. Each
+    /// player whose tiles changed state gets a new [`PlayerVision::revision`]. The memory follows
     /// ([`memory`]): which structures and resources each player sees now, from the tiles that changed state and the
     /// footprints that came or went, and the records of those seen gone are dropped. [`Vision::remember`] refreshes
     /// the records at the end of the tick. The ticks of successive updates never go down.
     ///
     /// The sim calls it on its own vision; it is public so that tests can time it and check it on a copy.
-    pub fn update<'a>(&mut self, map: &Map, objects: impl IntoIterator<Item = &'a Object>, tick: Tick) {
+    pub fn update<'a, I>(&mut self, map: &Map, objects: I, tick: Tick)
+    where
+        I: IntoIterator<Item = &'a Object>,
+        I::IntoIter: Clone,
+    {
+        let objects = objects.into_iter();
+        let all = objects.clone();
+        self.detectors.clear();
         let mut old = std::mem::take(&mut self.sources).into_iter().peekable();
         let mut kept = Vec::with_capacity(old.len());
         let mut footprints = self.footprints.walk();
@@ -282,7 +294,11 @@ impl Vision {
                 self.retire(&gone, tick);
             }
             let previous = old.next_if(|s| s.id == o.id);
-            match (previous, self.eye(map, o)) {
+            let eye = self.eye(map, o);
+            if let Some(detector) = eye.and_then(|eye| detection::Detector::of(o, eye.player, eye.at)) {
+                self.detectors.push(detector);
+            }
+            match (previous, eye) {
                 (Some(source), Some(eye)) if source.eye == eye => kept.push(source),
                 (Some(mut source), Some(eye)) => {
                     self.restamp(&mut source, eye, tick);
@@ -308,6 +324,7 @@ impl Vision {
         self.gather_haze();
         // The scans that end now, then those cast in the tick (`scans`).
         self.step_scans(tick);
+        self.detect(map, all);
         let changes = self.footprints.finish(footprints);
         for player in &mut self.players {
             player.expire(tick);
@@ -326,7 +343,7 @@ impl Vision {
         for player in &mut self.players {
             // Neutral objects are hidden from nobody (`hidden`); the rule holds here too, whatever the caller passes.
             let id = player.id;
-            let known = objects.clone().filter(|o| !hidden_from(o, id));
+            let known = objects.clone().filter(|o| !Hiding::own(o).hides_from(id));
             player.set_records(known.filter_map(|o| LastKnown::of(o, tick)));
         }
     }
@@ -519,6 +536,7 @@ impl StateHash for Vision {
             hazes: _,
             footprints: _,
             smoke: _,
+            detectors: _,
         } = self;
         h.len(players.len());
         for p in players {

@@ -391,6 +391,15 @@ pub struct ObjectDef {
     /// The units it holds inside, a building's or a vehicle's (`HoldDef`; `crate::holding`, `crate::carry`): its doors,
     /// how they fire from it, and what becomes of them when it is destroyed. `None` for a type that holds none.
     pub hold: Option<HoldDef>,
+    /// Hidden from every player but its owner for as long as it lives, by its type alone (`crate::vision::Hiding`;
+    /// `systems/mechanics/stealth_and_detection.md > Hidden`, `factions/colonists/units/observer.md > Stealth and
+    /// detection`).
+    pub always_invisible: bool,
+    /// Grid units, from its centre to a hidden object's edge, as sight (`core/vision.md > Visible`): it reveals the
+    /// hidden enemy objects within it to its owner (`crate::vision::detection`; `systems/mechanics/
+    /// stealth_and_detection.md > Detection`). 0 = no detector. A detector is a sight source too: its DetectionRadius is
+    /// within its SightRange (`factions/colonists/units/observer.md > Stealth and detection`).
+    pub detection_radius: f32,
 }
 
 impl ObjectDef {

@@ -9,18 +9,18 @@ use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::orders::launch;
 use crate::tether::{self, Fall, Tether};
-use crate::vision::Hiding;
+use crate::vision::{Hiding, Vision};
 use crate::{paths, stock};
 
 /// The death of `o`, a drone that ended (`crate::tether`): what it was and where, as a destroyed object's
 /// (`SimEvent::Died`), since its `Removed` event follows in the same tick.
-pub(super) fn died(o: &Object) -> SimEvent {
+pub(super) fn died(o: &Object, vision: &Vision) -> SimEvent {
     SimEvent::Died {
         id: o.id,
         kind: o.kind,
         owner: o.owner,
         pos: o.pos,
-        hiding: Hiding::of(o),
+        hiding: Hiding::of(o, vision),
     }
 }
 
@@ -163,7 +163,7 @@ impl Sim {
                 operator,
                 why: Fall::Operator,
             });
-            self.events.push(died(o));
+            self.events.push(died(o, &self.vision));
             drones.push(drone);
         }
         drones
@@ -189,7 +189,7 @@ impl Sim {
                     .push(Projectile::dropped(drone, o.owner, attack, o.pos, self.tick));
             }
             self.events.push(SimEvent::DroneFell { drone, operator, why });
-            self.events.push(died(o));
+            self.events.push(died(o, &self.vision));
             fallen.push(drone);
         }
         self.remove_objects(&fallen);

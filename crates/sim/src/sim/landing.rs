@@ -309,7 +309,7 @@ impl Sim {
             .collect();
         for id in &landed {
             if let Some(o) = self.objects.get(id) {
-                self.events.push(died(o));
+                self.events.push(died(o, &self.vision));
             }
         }
         landed

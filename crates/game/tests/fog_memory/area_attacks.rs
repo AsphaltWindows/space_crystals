@@ -161,7 +161,7 @@ fn a_hidden_hideout_under_a_blast_shows_nothing_to_the_other_players() {
     order(&mut app, P2, own_shooter, OrderKind::Stop);
     let (at, hiding) = {
         let o = app.world().resource::<SimRes>().object(hideout).unwrap();
-        (o.pos, Hiding::of(o))
+        (o.pos, Hiding::own(o))
     };
     let blasted = tick(&app) + 1;
     hand(

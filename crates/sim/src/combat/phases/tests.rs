@@ -46,9 +46,9 @@ fn world(bearing: f32) -> (Map, Targets, Vision) {
     for o in [me(Some(MINE)), foe] {
         objects.insert(o.id, o);
     }
-    let targets = Targets::snapshot(&map, &objects);
     let mut vision = Vision::new(&map, [MINE]);
     vision.update(&map, objects.values(), 0);
+    let targets = Targets::snapshot(&map, &objects, &vision);
     (map, targets, vision)
 }
 

@@ -206,7 +206,7 @@ pub(super) struct TargetView {
 pub(super) struct Targets(Vec<TargetView>);
 
 impl Targets {
-    pub(super) fn snapshot(map: &Map, objects: &BTreeMap<ObjectId, Object>) -> Self {
+    pub(super) fn snapshot(map: &Map, objects: &BTreeMap<ObjectId, Object>, vision: &Vision) -> Self {
         let views = objects
             .values()
             .filter(|o| o.hp.is_some())
@@ -227,7 +227,7 @@ impl Targets {
                     point_armor: o.armor().point,
                     full_armor: o.armor().full,
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),
-                    hiding: Hiding::of(o),
+                    hiding: Hiding::of(o, vision),
                 }
             })
             .collect();

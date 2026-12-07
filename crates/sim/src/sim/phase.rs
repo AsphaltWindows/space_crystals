@@ -205,6 +205,7 @@ impl Sim {
             scratch,
             self.tick,
             Research::new(&self.players),
+            &self.vision,
             &mut self.events,
         );
         // The crushed die in 5d, before 5e (`movement::crush`): they leave through the removal path, the grids

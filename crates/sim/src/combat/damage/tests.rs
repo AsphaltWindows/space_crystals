@@ -114,7 +114,15 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     let mut objects = BTreeMap::from([(ObjectId(2), target(crate::defs::ObjectKind::Drone, 10.0))]);
     let mut events = Vec::new();
     let hits = [hit(10.0, 0.0), hit(10.0, 0.0)];
-    assert_eq!(apply(&mut objects, &hits, &mut events), []);
+    assert_eq!(
+        apply(
+            &mut objects,
+            &hits,
+            &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
+            &mut events
+        ),
+        []
+    );
     let drone = &objects[&ObjectId(2)];
     assert_eq!((drone.shields, drone.hp), (Some(0.0), Some(10.0)));
     let took = |events: &[SimEvent]| -> Vec<(f32, f32)> {
@@ -130,7 +138,15 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     };
     assert_eq!(took(&events), [(10.0, 0.0), (0.0, 10.0)]);
     events.clear();
-    assert_eq!(apply(&mut objects, &[hit(10.0, 0.0)], &mut events), [ObjectId(2)]);
+    assert_eq!(
+        apply(
+            &mut objects,
+            &[hit(10.0, 0.0)],
+            &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
+            &mut events
+        ),
+        [ObjectId(2)]
+    );
     assert_eq!(took(&events), [(0.0, 10.0)]);
     assert!(matches!(events[1], SimEvent::Died { id: ObjectId(2), .. }));
 }
@@ -162,7 +178,7 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
     let sim = Sim::new(&builder.build());
     let mut objects: BTreeMap<ObjectId, Object> = sim.objects().map(|o| (o.id, o.clone())).collect();
     let hangar = objects[&ObjectId(1)].pos;
-    let targets = Targets::snapshot(sim.map(), &objects);
+    let targets = Targets::snapshot(sim.map(), &objects, sim.vision());
     let (mut clouds, mut events) = (Clouds::default(), Vec::new());
     let member = Member {
         id: ObjectId(9),
@@ -198,7 +214,12 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
     };
     assert!(events.contains(&released), "{events:?}");
     let before = objects[&ObjectId(1)].hp.unwrap();
-    apply(&mut objects, &hits, &mut events);
+    apply(
+        &mut objects,
+        &hits,
+        &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
+        &mut events,
+    );
     assert_eq!(objects[&ObjectId(1)].hp, Some(before - (share - 9.0)));
     assert!(
         clouds.list()[0].buffer == 0.0 && !clouds.due(12),

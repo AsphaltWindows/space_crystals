@@ -83,7 +83,7 @@ pub(crate) fn step(
     {
         return Vec::new();
     }
-    let targets = targeting::Targets::snapshot(map, objects).with_occupants(&Threats::of(objects, held));
+    let targets = targeting::Targets::snapshot(map, objects, vision).with_occupants(&Threats::of(objects, held));
     // Where each attack leaves from, kept only while there is a cloud to absorb its hits.
     let shrouded = !clouds.list().is_empty();
     let mut volley = phases::Volley::new(tick, shrouded);
@@ -216,7 +216,7 @@ pub(crate) fn step(
         damage::release(clouds, &targets, tick, &mut hits, events);
         own
     };
-    let mut dead = damage::apply(objects, &hits, events);
+    let mut dead = damage::apply(objects, &hits, vision, events);
     // The idle units an enemy damaged answer it in their next turn (`super::answer`).
     super::answer::record(objects, held, &hits);
     // The units their attack spent (`phases::Volley::spent`): the drones that exploded leave with the tick's
@@ -230,7 +230,7 @@ pub(crate) fn step(
             kind: o.kind,
             owner: o.owner,
             pos: o.pos,
-            hiding: Hiding::of(o),
+            hiding: Hiding::of(o, vision),
         });
         dead.push(id);
     }

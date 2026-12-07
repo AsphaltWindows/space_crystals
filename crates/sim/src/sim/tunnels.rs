@@ -284,7 +284,7 @@ impl Sim {
                 kind: o.kind,
                 owner: o.owner,
                 pos: o.pos,
-                hiding: Hiding::of(o),
+                hiding: Hiding::of(o, &self.vision),
             });
         }
         if dead.is_empty() {

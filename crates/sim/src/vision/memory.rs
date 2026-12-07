@@ -50,7 +50,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use super::hidden::hidden_from;
 use super::{PlayerVision, TileBits};
 use crate::construction::site::max_hp_seen;
 use crate::defs::{ObjectDef, ObjectKind};
@@ -353,7 +352,7 @@ impl PlayerVision {
         let in_sight = std::mem::take(&mut self.memory.in_sight);
         for &id in &in_sight {
             match object(id) {
-                Some(o) if o.owner == Some(self.id) || hidden_from(o, self.id) => self.forget(id),
+                Some(o) if o.owner == Some(self.id) || self.hiding(o).hides_from(self.id) => self.forget(id),
                 Some(o) => {
                     if let Some(record) = LastKnown::of(o, tick) {
                         self.store(record);
@@ -363,6 +362,11 @@ impl PlayerVision {
             }
         }
         self.memory.in_sight = in_sight;
+    }
+
+    /// Object `id` hides from the player again, no longer revealed (`super::detection`): its record, if any, goes.
+    pub(super) fn forget_hidden(&mut self, id: ObjectId) {
+        self.forget(id);
     }
 
     /// Object `id` became the player's (`super::Vision::forget_own`): its record, if any, goes.

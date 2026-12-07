@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::VisibilityState;
-use super::hidden::Hiding;
+use super::hidden::{Hiding, PlayerSet};
 use super::linger::Linger;
 use super::memory::Memory;
 use super::scans::{Scan, Scans};
@@ -102,6 +102,8 @@ pub struct PlayerVision {
     /// The tiles under smoke the player's sources would see were there no smoke, ascending ([`super::smoke`]'s
     /// haze). Derived, for display only.
     pub(super) haze: Vec<u32>,
+    /// The objects hidden from the player that its detectors reveal to it ([`super::detection`]), ascending. Derived.
+    pub(super) detected: Vec<ObjectId>,
 }
 
 impl PlayerVision {
@@ -121,6 +123,7 @@ impl PlayerVision {
             memory: Memory::new(tiles),
             scans: Scans::default(),
             haze: Vec::new(),
+            detected: Vec::new(),
         }
     }
 
@@ -205,11 +208,31 @@ impl PlayerVision {
     }
 
     /// How the player sees `object` ([`PlayerVision::object_box_state`] of the box its silhouette (a unit) or its
-    /// footprint (a structure or resource) makes, `combat::object_box`, and of whom it is hidden from now).
-    /// The box is where the object counts as being ([`PlayerVision::map_box`]).
+    /// footprint (a structure or resource) makes, `combat::object_box`, and of whom it is hidden from now,
+    /// [`PlayerVision::hiding`]). The box is where the object counts as being ([`PlayerVision::map_box`]).
     pub fn object_state(&self, object: &Object) -> VisibilityState {
         let (lo, hi) = self.map_box(object);
-        self.object_box_state(object.id, lo, hi, Hiding::of(object))
+        self.object_box_state(object.id, lo, hi, self.hiding(object))
+    }
+
+    /// Whether a detector of the player's reveals the object `id` to it (`super::detection`), as of the last phase 5f.
+    pub fn detects(&self, id: ObjectId) -> bool {
+        !self.detected.is_empty() && self.detected.binary_search(&id).is_ok()
+    }
+
+    /// The objects the player's detectors reveal to it, ascending (`super::detection`).
+    pub fn detected(&self) -> &[ObjectId] {
+        &self.detected
+    }
+
+    /// Whom `object` is hidden from, as far as the player can tell (`Hiding::of`): its own rule, and whether the
+    /// player's detectors reveal it.
+    pub(super) fn hiding(&self, object: &Object) -> Hiding {
+        let own = Hiding::own(object);
+        match own.hidden_by().is_some() && self.detects(object.id) {
+            true => own.revealed(PlayerSet::EMPTY.with(self.id)),
+            false => own,
+        }
     }
 
     /// The box of `object` (`combat::object_box`) where it counts as being (`Object::map_pos`): a Glider past the map's
@@ -395,6 +418,7 @@ impl StateHash for PlayerVision {
             memory: _,
             scans,
             haze: _,
+            detected: _,
         } = self;
         id.hash(h);
         h.len(explored.words.len());

@@ -153,6 +153,7 @@ pub(crate) fn step(
     scratch: &mut Scratch,
     tick: Tick,
     research: Research,
+    vision: &crate::vision::Vision,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     scratch.counters = MoveCounters::default();
@@ -501,7 +502,7 @@ pub(crate) fn step(
     yielding::apply(objects, &scratch.bodies, &mut scratch.requests, research);
     // The air units keep apart, from where the moves left them.
     air::separate(objects, first_new, map, &mut scratch.air);
-    crush::tell(objects, &scratch.bodies, &scratch.crushed, events)
+    crush::tell(objects, &scratch.bodies, &scratch.crushed, vision, events)
 }
 
 /// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: the hull

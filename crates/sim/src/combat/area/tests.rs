@@ -46,7 +46,11 @@ fn object(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Obje
 fn strike_on(objects: &BTreeMap<ObjectId, Object>, blast: &Blast) -> Vec<Hit> {
     let map = Map::new(16, 16);
     let mut hits = Vec::new();
-    strike(blast, &Targets::snapshot(&map, objects), &mut hits);
+    strike(
+        blast,
+        &Targets::snapshot(&map, objects, &crate::vision::Vision::new(&map, [])),
+        &mut hits,
+    );
     hits
 }
 
@@ -208,7 +212,7 @@ fn a_hidden_hideout_under_a_blast_takes_its_share() {
     let hideout = object(2, ObjectKind::Hideout, Some(PlayerId(1)), Vec2::new(256.0, 256.0));
     let centre = hideout.pos;
     assert_eq!(hideout.def().tile_size(), Some((2, 2)));
-    assert!(crate::vision::hidden_from(&hideout, PlayerId(2)));
+    assert!(crate::vision::Hiding::own(&hideout).hides_from(PlayerId(2)));
     let peacekeeper = object(
         3,
         ObjectKind::Peacekeeper,
@@ -228,11 +232,27 @@ fn a_hidden_hideout_under_a_blast_takes_its_share() {
     let taken = resolve(&on_hideout, None).hp;
     assert_eq!((taken * 10.0).round(), 926.0, "{taken}");
     let mut events = Vec::new();
-    assert_eq!(apply(&mut objects, &hits, &mut events), []);
+    assert_eq!(
+        apply(
+            &mut objects,
+            &hits,
+            &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
+            &mut events
+        ),
+        []
+    );
     assert_eq!(objects[&ObjectId(2)].hp, Some(400.0 - taken));
     objects.get_mut(&ObjectId(2)).unwrap().hp = Some(50.0);
     let hits = strike_on(&objects, &blast);
-    assert_eq!(apply(&mut objects, &hits, &mut events), [ObjectId(2)]);
+    assert_eq!(
+        apply(
+            &mut objects,
+            &hits,
+            &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
+            &mut events
+        ),
+        [ObjectId(2)]
+    );
     assert!(
         events
             .iter()
@@ -309,7 +329,7 @@ fn a_blast_over_a_popup_turret_meets_the_armour_of_its_form() {
         let mut turret = object(2, ObjectKind::LaserTurret, Some(PlayerId(1)), Vec2::new(256.0, 256.0));
         turret.popup = state;
         assert_eq!(
-            crate::vision::hidden_from(&turret, PlayerId(2)),
+            crate::vision::Hiding::own(&turret).hides_from(PlayerId(2)),
             state == Some(PopUp::LOWERED)
         );
         let blast = grenade(turret.pos, TargetDomain::Ground);
