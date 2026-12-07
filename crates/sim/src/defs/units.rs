@@ -390,8 +390,8 @@ impl CarrierDef {
 /// `systems/mechanics/aircraft_landing.md > Assigned base`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AmmoDef {
-    /// The rounds it carries, full, as it comes into the game: each shot spends one as it is fired or launched, and at
-    /// none it can't attack until it rearms. The Hornet's missiles, which it reloads at its assigned Airfield
+    /// The rounds it carries, full, as it comes into the game: each attack cycle spends one as it fires or launches
+    /// (`systems/mechanics/multi_hit_attacks.md`: a salvo one), and at none it can't attack until it rearms. The Hornet's missiles, which it reloads at its assigned Airfield
     /// (`factions/gdo/units/hornet.md > AttackAttributes`).
     pub max: u32,
     /// RearmTimePerAmmo, frames: rearming an aircraft takes RearmTimePerAmmo × missing ammo

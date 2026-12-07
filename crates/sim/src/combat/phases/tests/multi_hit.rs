@@ -212,3 +212,97 @@ fn an_area_attack_blasts_once_a_delivery() {
     let share = 100.0 * (24.0 * 24.0 / (PI * 40.0 * 40.0));
     assert_eq!(hits(&t), [share - 1.0, share - 1.0]);
 }
+
+/// A cycle's ammo round and surge charge (`systems/mechanics/multi_hit_attacks.md`): a shooter with ammo and surges,
+/// its 3 hits 2 ticks apart from tick 1 of a 12-tick cycle, spends one round and one surge with each cycle's first
+/// delivery, and each of its deliveries deals the surge's damage.
+#[test]
+fn a_cycle_spends_one_round_and_one_surge_with_its_first_delivery() {
+    let attrs = AttackAttrs {
+        hit_count: 3,
+        hit_interval: 2,
+        ..super::attrs(0, FIRING, COOLDOWN, RELOAD)
+    };
+    let (map, targets, vision) = world(0.0);
+    let mut shooter = Shooter::new(&map, &me(Some(MINE)), &attrs, vision.player(MINE), 0.0);
+    shooter.spends_rounds = true;
+    shooter.surge = Some(Surge { used: 40, damage: 30.0 });
+    let mut state = AttackState::default();
+    state.engage(Some(FOE));
+    let (mut hit, mut rounds, mut surges) = (Vec::new(), Vec::new(), Vec::new());
+    for tick in 1..=24 {
+        let mut volley = Volley::new(tick, false);
+        run(&mut state, &mut 0.0, &shooter, &targets, &mut volley, &mut Vec::new());
+        hit.extend(volley.hits.iter().map(|h| (tick, h.damage)));
+        rounds.extend(volley.rounds.iter().map(|id| (tick, *id)));
+        surges.extend(volley.surges.iter().map(|surge| (tick, *surge)));
+    }
+    assert_eq!(hit, [1, 3, 5, 13, 15, 17].map(|tick| (tick, 30.0)));
+    assert_eq!(rounds, [(1, ME), (13, ME)]);
+    assert_eq!(surges, [(1, (ME, 40)), (13, (ME, 40))]);
+}
+
+/// An aircraft's ammo counts salvos (`systems/mechanics/multi_hit_attacks.md`, `systems/mechanics/aircraft_landing.md
+/// > Rearming archetypes`): a Hornet given 4 rounds and the Guard's 3-hit salvo fires 4 full salvos, 12 hits, and is
+/// then out of ammo, its 4 rounds missing, so its rearm takes RearmTimePerAmmo × 4 (`crate::landing`).
+#[test]
+fn an_aircraft_with_4_rounds_fires_4_full_salvos() {
+    let hornet = TestDef::unit(ObjectKind::Hornet, |unit| {
+        unit.attack = Some(guard_salvo());
+        unit.ammo.as_mut().expect("the Hornet's ammo").max = 4;
+    });
+    let (_hornet, _target) = (hornet, target(10_000.0));
+    let mut t = scene(ObjectKind::Hornet, false);
+    t.run_until(600);
+    assert_eq!(hits(&t), [8.0; 12]);
+    let hit_ticks = ticks(&t, |e| matches!(e, SimEvent::Hit { target: TARGET, .. }));
+    for salvo in hit_ticks.chunks(3) {
+        assert_eq!(salvo, [salvo[0], salvo[0] + 2, salvo[0] + 4], "{hit_ticks:?}");
+    }
+    let hornet = t.sim().object(SHOOTER).unwrap();
+    let def = ObjectKind::Hornet.def().unit.as_ref().unwrap().ammo.unwrap();
+    assert_eq!(hornet.aircraft.unwrap().ammo, 0);
+    assert_eq!(def.max - hornet.aircraft.unwrap().ammo, 4);
+}
+
+/// A burst round the attacker keeps blasting after its target dies (`systems/mechanics/multi_hit_attacks.md`): the
+/// Guard's salvo made a blast of 200 su round it kills its target, a Prospector of player 2's given 1 HP, with its
+/// first, and the second and third still go off and hit a Guard of player 2's standing in the radius.
+#[test]
+fn a_burst_round_the_attacker_keeps_blasting_after_its_target_dies() {
+    const BYSTANDER: ObjectId = ObjectId(3);
+    let attack = AttackAttrs {
+        damage: 1_000.0,
+        target_type: TargetType::AoE {
+            radius: 200.0 / SU_PER_GU,
+            blast: BlastDomain::Attack,
+        },
+        ..guard_salvo()
+    };
+    let mut prospector = ObjectKind::Prospector.def().clone();
+    prospector.max_hp = Some(1.0);
+    let (_guard, _target) = (armed(ObjectKind::Guard, attack), TestDef::set(prospector));
+    let from = Vec2::new(300.0, 320.0);
+    let mut t = ScenarioBuilder::new(&"................\n".repeat(10)).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, ObjectKind::Guard, MINE, from)
+        .spawn_unit_at(1, ObjectKind::Prospector, P2, from + Vec2::new(24.0 + gu(3.0), 0.0))
+        .spawn_unit_at(1, ObjectKind::Guard, P2, from - Vec2::new(0.0, 64.0))
+        .order_at(2, MINE, &[SHOOTER], OrderKind::Attack(TARGET), false);
+    let end = firing_end(&mut t);
+    t.run_until(end + 1);
+    let blast = |e: &SimEvent| {
+        matches!(
+            e,
+            SimEvent::Blast {
+                attacker: Some(SHOOTER),
+                ..
+            }
+        )
+    };
+    assert_eq!(ticks(&t, blast), [end - 4, end - 2, end]);
+    let hit_on = |id: ObjectId| move |e: &SimEvent| matches!(e, SimEvent::Hit { target, .. } if *target == id);
+    assert_eq!(ticks(&t, hit_on(TARGET)), [end - 4]);
+    assert_eq!(ticks(&t, hit_on(BYSTANDER)), [end - 4, end - 2, end]);
+    assert!(t.sim().object(TARGET).is_none());
+}

@@ -3,8 +3,9 @@
 //! (ability)`). Shaped by the def: an attack with a [`SurgeDef`] (`AttackAttrs::surge`) on a type with an energy pool;
 //! nothing here names a type.
 //!
-//! - **A surge** is the attack's hit at the end of its Firing (`combat::phases`, a FullyConnected one). It uses the
-//!   def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked it ([`used`]), and
+//! - **A surge** is the attack's hit at the end of its Firing (`combat::phases`, a FullyConnected one); a multi-hit
+//!   attack's cycle spends one surge's charge, with its first delivery, and each delivery deals the surge that would
+//!   fire then. It uses the def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked it ([`used`]), and
 //!   deals `constant × used^(2/3)` ([`damage`]). Its charge is spent with the tick's hits (`combat::step`), before the
 //!   energy step regenerates the pool, so the pool charges every tick, attacking or not.
 //! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`): Aim + Firing + Cooldown +

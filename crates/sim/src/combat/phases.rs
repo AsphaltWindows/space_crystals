@@ -11,7 +11,9 @@
 //!
 //! A multi-hit attack (`systems/mechanics/multi_hit_attacks.md`, [`AttackAttrs::hit_count`]) delivers HitCount times in
 //! one Firing: at its end, as a single hit does, and HitInterval ticks apart before it, each tick a Firing's elapsed
-//! count reaches one ([`delivers_early`]). Each delivery is what the end of Firing does for its AttackType ([`deliver`]).
+//! count reaches one ([`delivers_early`]). Each delivery is what the end of Firing does for its AttackType ([`deliver`]),
+//! but for its ammo round and its surge's charge, which the cycle spends once, with its first delivery
+//! ([`opens_cycle`]).
 //!
 //! A DoublyDisjointed attack (`systems/combat.md > DoublyDisjointed`) aims at an object or at a location
 //! ([`AttackState::location`]), and locks the location at the end of Aiming: where its target stands then, or the
@@ -77,11 +79,11 @@ pub(super) struct Volley {
     /// The units whose attack was their end ([`Shooter::spent_by_attack`]): the drones that exploded, which
     /// leave with the tick's dead (`super::step`).
     pub spent: Vec<ObjectId>,
-    /// The aircraft that fired a round of their ammo ([`Shooter::spends_rounds`]), once per shot, in the order
-    /// they fired: `super::step` spends them (`crate::aircraft::spend`).
+    /// The aircraft that fired a round of their ammo ([`Shooter::spends_rounds`]), once per attack cycle, in the
+    /// order they fired: `super::step` spends them (`crate::aircraft::spend`).
     pub rounds: Vec<ObjectId>,
-    /// The surges fired ([`Shooter::surge`]), each with the charge it used, in the order they fired: `super::step`
-    /// spends them from their pools (`crate::surge::spend`).
+    /// The surges fired ([`Shooter::surge`]), each with the charge it used, once per attack cycle, in the order they
+    /// fired: `super::step` spends them from their pools (`crate::surge::spend`).
     pub surges: Vec<(ObjectId, u32)>,
 }
 
@@ -128,8 +130,8 @@ pub(super) struct Shooter<'a> {
     /// Its attack is its end (`UnitDef::tether`: the operator's drone, `crate::tether`): the end of its Firing spends
     /// it ([`Volley::spent`]).
     spent_by_attack: bool,
-    /// Each shot it fires or launches spends a round of its ammo ([`Volley::rounds`]): an aircraft that rearms
-    /// at an Airfield (`Object::aircraft`, `crate::aircraft`).
+    /// Each attack cycle it fires or launches spends a round of its ammo ([`Volley::rounds`]): an aircraft that
+    /// rearms at an Airfield (`Object::aircraft`, `crate::aircraft`).
     spends_rounds: bool,
     /// Its share of each tick, in `RATIO_ONE`s (`super::power`): a whole one but for a consumer's weapon at low
     /// Power.
@@ -511,7 +513,8 @@ pub(super) fn run(
         state.elapsed = state.elapsed.saturating_add(1);
         tick_left = false;
         if delivers_early(shooter.attrs, phase, state.elapsed) {
-            deliver(phase, shooter, targets, volley, events);
+            let opens = opens_cycle(shooter.attrs, shooter.attrs.firing_ticks - state.elapsed);
+            deliver(phase, opens, shooter, targets, volley, events);
         }
     }
     // A sequence over keeps no share of a tick: the next starts with none.
@@ -533,11 +536,33 @@ fn delivers_early(attrs: &AttackAttrs, phase: AttackPhase, elapsed: u32) -> bool
         && before_end / u32::from(attrs.hit_interval) < u32::from(attrs.hit_count)
 }
 
+/// Whether a multi-hit attack's delivery `before_end` ticks before the end of its Firing is its cycle's first
+/// (`systems/mechanics/multi_hit_attacks.md`): HitCount − 1 intervals before the end, or the earliest a Firing too short
+/// for them all holds. A single hit's is. Read off the Firing's clock as [`delivers_early`] is.
+fn opens_cycle(attrs: &AttackAttrs, before_end: u32) -> bool {
+    if attrs.hit_count <= 1 {
+        return true;
+    }
+    let interval = u32::from(attrs.hit_interval);
+    interval == 0
+        || before_end / interval + 1 >= u32::from(attrs.hit_count)
+        || before_end.saturating_add(interval) >= attrs.firing_ticks
+}
+
 /// One delivery of a Firing `phase` (`systems/mechanics/multi_hit_attacks.md`): what the end of a single-hit attack's
 /// Firing does, each delivery its own damage event. All go at the target or the location the sequence started on.
 /// One at a target since destroyed is wasted: no hit, no projectile. One at a locked location, or a burst round the
-/// attacker, lands whatever became of the target. Any other phase delivers nothing.
-fn deliver(phase: AttackPhase, shooter: &Shooter, targets: &Targets, volley: &mut Volley, events: &mut Vec<SimEvent>) {
+/// attacker, lands whatever became of the target. Any other phase delivers nothing. The cycle's first ([`opens_cycle`]:
+/// `opens`) spends its round of ammo and its surge's charge (`systems/mechanics/multi_hit_attacks.md`); the others deal
+/// the surge's damage all the same.
+fn deliver(
+    phase: AttackPhase,
+    opens: bool,
+    shooter: &Shooter,
+    targets: &Targets,
+    volley: &mut Volley,
+    events: &mut Vec<SimEvent>,
+) {
     match phase {
         AttackPhase::Firing { target } => {
             if shooter.bursts() {
@@ -550,10 +575,14 @@ fn deliver(phase: AttackPhase, shooter: &Shooter, targets: &Targets, volley: &mu
                 } else {
                     volley.origins.mark(volley.hits.len(), shooter.muzzle(t.pos));
                     fire(shooter, t, &mut volley.hits, events);
-                    shooter.spend_surge(volley);
+                    if opens {
+                        shooter.spend_surge(volley);
+                    }
                 }
                 // A round of its ammo, fired.
-                shooter.spend_round(volley);
+                if opens {
+                    shooter.spend_round(volley);
+                }
             }
         }
         AttackPhase::FiringAt { at, target } => {
@@ -568,7 +597,9 @@ fn deliver(phase: AttackPhase, shooter: &Shooter, targets: &Targets, volley: &mu
                 }
             }
             // A round of its ammo, launched at the locked location (the Hornet's missile).
-            shooter.spend_round(volley);
+            if opens {
+                shooter.spend_round(volley);
+            }
         }
         AttackPhase::Aiming { .. } | AttackPhase::AimingAt { .. } | AttackPhase::Cooldown | AttackPhase::Reloading => {}
     }
@@ -596,14 +627,14 @@ fn end(
         AttackPhase::AimingAt { at } => Some(AttackPhase::FiringAt { at, target: None }),
         AttackPhase::Firing { .. } => {
             // The last delivery, or a single hit's.
-            deliver(phase, shooter, targets, volley, events);
+            deliver(phase, opens_cycle(shooter.attrs, 0), shooter, targets, volley, events);
             if shooter.spent_by_attack {
                 volley.spent.push(shooter.id);
             }
             Some(AttackPhase::Cooldown)
         }
         AttackPhase::FiringAt { .. } => {
-            deliver(phase, shooter, targets, volley, events);
+            deliver(phase, opens_cycle(shooter.attrs, 0), shooter, targets, volley, events);
             Some(AttackPhase::Cooldown)
         }
         AttackPhase::Cooldown => Some(AttackPhase::Reloading),

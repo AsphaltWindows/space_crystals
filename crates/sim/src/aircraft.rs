@@ -2,8 +2,8 @@
 //! ammo (`UnitDef::ammo`, the Hornet) holds an [`AircraftState`]: the rounds it has left, and the Airfield it is
 //! assigned to, its base.
 //!
-//! - **Ammo**: full as it comes into the game ([`fresh`], `Sim::new_object`). Each shot spends a round as it is fired
-//!   or launched (`combat::phases`, phase 5e), and with none left the unit can't attack ([`armed`]), whatever weapon
+//! - **Ammo**: full as it comes into the game ([`fresh`], `Sim::new_object`). Each attack cycle spends a round as it
+//!   fires or launches its first delivery, a multi-hit attack's salvo one round (`combat::phases`, phase 5e), and with none left the unit can't attack ([`armed`]), whatever weapon
 //!   it holds: its behaviours give up their attacks and it acquires no target (phase 5a's and 5e's `may_attack`, as
 //!   behind a raised Riot Shield), it is no threat to the others' scans (`combat::threat`), its right-click attacks
 //!   nothing (`orders::resolution::Abilities::may_attack`), and the gate refuses it an Attack or an Attack Ground

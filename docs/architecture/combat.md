@@ -19,8 +19,9 @@ ticks spent in it. Hashed and serialized like all state.
   **Multi-hit attacks** (`systems/mechanics/multi_hit_attacks.md`; `AttackAttrs::hit_count`, `hit_interval`, 1 and 0
   for a single hit, which every built-in attack is): the Firing makes HitCount deliveries, the last at its end and the
   others HitInterval ticks apart before it, each found off the Firing's own clock (`phases::delivers_early`: no state
-  of its own). A delivery (`phases::deliver`) is what the end of a single hit's Firing does for its AttackType, events,
-  ammo round and surge included, and each is its own damage event. One at a target since destroyed is wasted; one at a
+  of its own). A delivery (`phases::deliver`) is what the end of a single hit's Firing does for its AttackType, events
+  and a surge's damage included, and each is its own damage event; the cycle spends one ammo round and one surge's
+  charge, with its first delivery (`phases::opens_cycle`, off the same clock), so an aircraft's ammo counts salvos. One at a target since destroyed is wasted; one at a
   locked spot, or a burst round the attacker, lands all the same; projectiles in flight fly on. `Ruleset::check`
   refuses a Firing shorter than `(hit_count − 1) × hit_interval + 1` ticks, or a HitInterval of 0 for several hits.
   Under AttackSpeed (`attack_speed::frames`) the HitInterval scales as the Firing does, rounded, at least 1 tick and at
