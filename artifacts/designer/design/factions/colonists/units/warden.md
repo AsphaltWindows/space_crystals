@@ -1,0 +1,37 @@
+# Warden
+
+(Named by the user, 2026-12-06.)
+
+(user, 2026-12-06) A Colonists **hover vehicle with two antimatter weapons**: a **missile salvo against air** and **torpedoes against ground**, with **no mode switching** (systems/mechanics/multiple_weapons.md). Quite different from the Lancer: it **turns slowly** (hull and turret alike) but **starts and stops quickly** (high thrust, high drag).
+
+## Entity Type - Unit
+## Faction - Colonists
+## UnitBase - HoverVehicle (systems/units.md > HoverVehicle)
+## Produced at - Heavy Portal
+## Unit Prerequisite - player owns at least one **Exophysics Engine** (user, 2026-12-06: its antimatter weapons need the Exophysics Engine to operate on this world, as the Slinger's and Skysling's)
+
+## TurretAttributes (user, 2026-12-06):
+- TurnAngle **360°**.
+- TurnRate **not too fast, comparable to the hull's** rotation speed (placeholder: **8°/frame**, the same as the hull).
+- Both weapons fire from this turret.
+
+## Weapons (systems/mechanics/multiple_weapons.md; user, 2026-12-06)
+One target at a time; **the target picks the weapon**; each weapon keeps its own reload. Both are **antimatter** weapons, upgraded by the **Exophysics Engine's** missile upgrades (user, 2026-12-06).
+
+### Antimatter missiles (against air)
+- **A salvo**, like the Slinger (Missile)'s (user): a **multi-hit attack** (systems/mechanics/multi_hit_attacks.md).
+- AttackType **HeadDisjointed** (homing, can't miss); TargetDomain **Air**; SingleTarget.
+
+### Antimatter torpedoes (against ground)
+- A **relatively slow projectile that doesn't home** (user): AttackType **DoublyDisjointed**, flying to where the target was at the end of Aiming, so it **can be dodged**. **Attack Ground is available** (user).
+- **Area blast** where it lands (user): TargetType **AoE** (systems/combat.md > AoEDamage).
+- TargetDomain **Ground** (units and buildings).
+- **MinRange** so it never fires close enough for its own blast to hit it (designer reading, as the Assault Bike's mortar, Q0184).
+
+**Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
+- Silhouette **64x48 su** (length x width); MaxHP **180**; MaxShields **120**; PointArmor **1**, FullArmor **1**; SightRange **8 grid units**; Groupable true; **BeaconCapacityCost 3**.
+- UnitBaseAttributes[HoverVehicle] (user: **much slower rotation, much faster acceleration and higher drag** than the Lancer): TurnRate **8°/frame** (Lancer 45); ForwardAcceleration **2.0 su/frame²**; OmniDirectionalAcceleration **0.8 su/frame²**; DragRatio **0.4 per frame** (Lancer 0.15). MaxSpeed equilibrium = (2.0 + 0.8) / 0.4 = **7 su/frame**, reached within a few frames; it also stops almost at once.
+- **Missiles**: Damage **8 per missile**, **HitCount 4** (32 per salvo), **HitInterval 2 frames**; Range **6 grid units**; ProjectileSpeed **18 su/frame**; **Aim 2, Firing 8, Cooldown 2, Reload 20**: a 32-frame (2 s) cycle, about 16 damage per second before armor.
+- **Torpedoes**: Damage **100 total** over **AoERadius 48 su**; Range **6 grid units**; **MinRange 1 grid unit**; ProjectileSpeed **6 su/frame** (slow; the Assault Bike's mortar is 8); **Aim 4, Firing 2, Cooldown 4, Reload 30**: one torpedo every 40 frames (2.5 s).
+- Cost: Heavy Portal, **175 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires an Exophysics Engine" until one stands).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState (Q Move, E Hold Position, A Attack, S Patrol, **D Attack Ground** (torpedoes), X Stop; no W Reverse: a HoverVehicle can't reverse).

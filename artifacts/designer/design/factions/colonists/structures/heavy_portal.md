@@ -9,6 +9,7 @@ Second stage of the portal upgrade line (see Portals). A portal able to transpor
 ## Produces:
 - **Lancer** (factions/colonists/units/lancer.md): 125 Space Crystals, 240 frames (15 seconds) (placeholder). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
 - **Shield Battery** (factions/colonists/units/shield_battery.md): 150 Space Crystals, 480 frames (30 seconds) (placeholder). Unit Prerequisite: player owns at least one Fusion Core and at least one Structural Analyzer. Hotkey **W** (designer placeholder).
+- **Warden** (factions/colonists/units/warden.md): 175 Space Crystals, 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine. Hotkey **E** (designer placeholder).
 - Further vehicles: not yet designed.
 
 Does not produce infantry. Hover vehicles require no building beyond the Heavy Portal; treaded (TrackedVehicle) vehicles require a Structural Analyzer (Unit Prerequisite).

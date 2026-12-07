@@ -2517,3 +2517,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Talon (user-named): Star Portal Glider, all-rounder, instant plasma bolts, ±30° turret, wide turn radius, unlimited ammo; placeholders (0543).
 - 2026-12-06: Talon concept recorded: hybrid space/atmosphere fighter, slower than the Dragonfly, less manoeuvrable than the Sparrow (rationale only; placeholders already match).
 - 2026-12-06: Multi-hit attacks and Damage by distance moved to systems/mechanics/ (user: mechanics in separate files); new Multiple Weapons mechanic (0544).
+- 2026-12-06: Warden (user-named): Heavy Portal hover, Exophysics Engine, missile salvo vs air + slow AoE non-homing torpedo vs ground (Attack Ground), 360° slow turret, slow turning/high accel/high drag; Exophysics upgrades both (0545).

@@ -1,6 +1,6 @@
 # Mechanic: Multiple Weapons
 
-(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists Heavy Portal antimatter hover vehicle, name pending: missiles against air, torpedoes against ground.)
+(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists **Warden**: missiles against air, torpedoes against ground.)
 
 A unit may carry **more than one weapon**, each with its own **AttackAttributes** (systems/combat.md), and **no mode switching** between them (unlike Weapon Conversion: factions/colonists/units/weapon_conversion.md). A unit's doc lists its weapons with their parameters.
 
@@ -13,4 +13,4 @@ A unit may carry **more than one weapon**, each with its own **AttackAttributes*
 - **Each weapon follows its own type's rules**: multi-hit (systems/mechanics/multi_hit_attacks.md), AoE, MinRange, projectile behaviour, and its own attack upgrades.
 
 ## Used by (index only)
-Colonists Heavy Portal antimatter hover vehicle (name pending): antimatter missile salvo (Air) and antimatter torpedo (Ground).
+Colonists Warden (factions/colonists/units/warden.md): antimatter missile salvo (Air) and antimatter torpedo (Ground).

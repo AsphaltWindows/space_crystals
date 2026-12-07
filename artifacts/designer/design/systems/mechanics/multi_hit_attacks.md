@@ -14,4 +14,4 @@
 - **Attack speed** (systems/combat.md > AttackSpeed; confirmed by the user, 2026-11-29): the HitInterval scales with the cycle in proportion, keeping the last delivery at the end of Firing; minimum 1 frame.
 
 ## Used by (index only)
-Colonists Slinger (Missile) (3 missiles), Skysling (5 missiles).
+Colonists Slinger (Missile) (3 missiles), Skysling (5 missiles), Warden's missiles (4).

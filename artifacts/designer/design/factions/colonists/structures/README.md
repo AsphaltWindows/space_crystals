@@ -20,7 +20,7 @@ Every Colonists unit is built on the homeworld and transported in through a port
 
 | Tech building | Surface support it provides | Unlocks |
 |---|---|---|
-| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter missiles | Slinger (Slinger (Missile)), Skysling |
+| Exophysics Engine | Computes this planet's surface physics (gravity, atmosphere, terrain) needed to guide antimatter weapons | Slinger (Missile), Skysling, Warden |
 | Fusion Core | Generates the fusion power its energy weapons draw on | Plasma Turret; Shield Battery (with a Structural Analyzer) |
 | Relay Array | Surface-to-surface communications, carrying control and data across the surface | Observer, Transporter |
 | Navigation Spire | Lighthouse-like navigation guidance for large aircraft | Large flying units |
@@ -37,7 +37,7 @@ All Colonists research is split by weapon/defense technology. These are **increm
 | Building | Researches |
 |---|---|
 | Fusion Core | Shield regeneration upgrades; energy weapon upgrades (beam/particle weapons, both Legionnaire weapons) |
-| Exophysics Engine | Antimatter missile upgrades |
+| Exophysics Engine | Antimatter weapon upgrades (missiles; the Warden's torpedoes too) |
 | Structural Analyzer | All armor upgrades (infantry, vehicle, flying) |
 
 Refineries are purely economic and research nothing (see Structural Analyzer > Rationale).
