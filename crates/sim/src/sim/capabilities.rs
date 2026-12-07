@@ -115,6 +115,7 @@ pub(crate) static CAPABILITIES: &[&dyn Capability] = &[
     &crate::combat::mines::FuseCapability,
     &crate::kept_reloads::KeptReloadsCapability,
     &crate::stage_upgrade::StageUpgradeCapability,
+    &crate::transport::TransportCapability,
 ];
 
 /// A new object `id` of `kind` with its core state and every capability its kind starts with.

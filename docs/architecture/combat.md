@@ -550,8 +550,21 @@ ticks spent in it. Hashed and serialized like all state.
   that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
   of range after a failed move) or the energy short. The order outlives its target (`Order::outlives_target`) so that
-  it is judged at its turn. Its effect (`OnUnitEffect`) is a placeholder until its users' come (the Transporter's
-  Transport, the Shield Battery's Overcharge and Stasis Shield). Tests: `sim/cast_on/tests.rs`.
+  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone) and `Transport`
+  (below); the Shield Battery's Overcharge and Stasis Shield to come. Tests: `sim/cast_on/tests.rs`.
+- **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
+  `OnUnitEffect::Transport`, its delay `OnUnitDef::delay` (ticks; `Ruleset::check` refuses 0). The effect's own targets
+  (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's
+  refusal goes there too). The cast (`Sim::freeze`) sets `Object::transport` (`Transport { caster, arrives }`, a
+  capability hashed and saved only while set), ends the target's orders, stops its mover and abandons its attack but
+  for a cooldown or a reload. During the delay the unit is held as a falling one: `Object::holds_orders`,
+  `orders::run` skips it, `movement` holds it still, phase 5e's `may_attack` is false (its reload runs on), the gate
+  gives it no ability; a Weapon Conversion runs on (`crate::toggle`). The economy phase's `Sim::step_falls` scan also
+  returns the units in a delay, of which `Sim::step_transports` puts those due at the caster (an aircraft beside it, a
+  ground unit below it or at the Paradrop's `nearest_spot`), with `SimEvent::Transported`. The caster removed, the
+  capability's `forget` releases the unit in place, idle; off the map any other way, `Sim::step_transports` does in
+  the next tick. The invariants count an arrival as a teleport (`testing/invariants.rs`). The client's query:
+  `Sim::transport_of`. Tests: `sim/transport/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

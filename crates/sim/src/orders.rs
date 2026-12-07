@@ -246,9 +246,11 @@ impl crate::object::Object {
     /// processes: a vehicle deploy, its current order ([`Orders::deploying`]: an order given goes behind it,
     /// [`Orders::give`]); a launch out of an air door (`Mover::launching`: its orders don't run, `orders::run`); and a
     /// take-off run along a runway (`Mover::takeoff`: its orders run, but it flies straight on, `movement::glider`).
-    /// And a fall (`crate::paradrop`): its orders don't run (`orders::run`) until it lands.
+    /// And a fall (`crate::paradrop`) and a Transport's delay (`crate::transport`): its orders don't run
+    /// (`orders::run`) until it lands, or arrives.
     pub fn holds_orders(&self) -> bool {
         let deploys = self.orders.as_ref().is_some_and(Orders::deploying);
-        deploys || crate::paradrop::falling(self) || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
+        let still = crate::paradrop::falling(self) || crate::transport::in_delay(self);
+        deploys || still || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
     }
 }

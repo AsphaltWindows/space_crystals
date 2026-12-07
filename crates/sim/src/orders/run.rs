@@ -57,7 +57,8 @@ pub(crate) fn update(
         // at the nearest edge tile. Its flight reads its true position (`movement::glider`).
         let pos = o.map_pos(world.map);
         // A falling unit holds its orders until it lands (`crate::paradrop`), as a launching one does (below).
-        let falling = crate::paradrop::falling(o);
+        // So does one in a Transport's delay, until it arrives (`crate::transport`).
+        let falling = crate::paradrop::falling(o) || crate::transport::in_delay(o);
         // Its parent's channel, for an illusion: the parent's turn came first.
         let parent_channel = o
             .illusion_of

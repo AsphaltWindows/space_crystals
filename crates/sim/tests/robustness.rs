@@ -452,6 +452,7 @@ fn fuzz_run(seed: u64) -> Run {
                 | SimEvent::OrderDropped { .. }
                 | SimEvent::Mirage { .. }
                 | SimEvent::CastOn { .. }
+                | SimEvent::Transported { .. }
                 | SimEvent::Boarded { .. }
                 | SimEvent::Unloaded { .. } => {}
             }

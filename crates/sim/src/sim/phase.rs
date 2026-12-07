@@ -345,8 +345,10 @@ impl Sim {
         // is aboard or has stopped coming (`sim/holding/carriers.rs`): after the landings, which brought them down.
         self.step_loads(first_new);
         // The falls, then the Drops (`sim/holding/drops.rs`, `crate::paradrop`), beside the unloads and for the same
-        // reasons: a unit that jumps in this tick counts its first frame of fall in the next.
-        self.step_falls();
+        // reasons: a unit that jumps in this tick counts its first frame of fall in the next. The Transports' arrivals
+        // (`sim/transport.rs`) with them, after 5d, so that each comes to where its caster's move left it.
+        let in_delay = self.step_falls();
+        self.step_transports(in_delay);
         self.step_drops(first_new);
         // The defeat check ends the economy phase: after every way a
         // structure leaves the game; before 5f, so that the units a defeat makes neutral are no one's eyes in its

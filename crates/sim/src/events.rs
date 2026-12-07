@@ -588,4 +588,9 @@ pub enum SimEvent {
         target: ObjectId,
         spell: crate::defs::OnUnitEffect,
     },
+    /// `unit` arrived at `caster` at the end of its Transport's delay (`crate::transport`).
+    Transported {
+        unit: ObjectId,
+        caster: ObjectId,
+    },
 }

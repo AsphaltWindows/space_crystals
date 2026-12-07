@@ -29,13 +29,19 @@ impl Sim {
         Ok(carriers)
     }
 
-    /// The falls (`crate::paradrop`): each falling unit's frame, those done landing where they are.
-    pub(in crate::sim) fn step_falls(&mut self) {
+    /// The falls (`crate::paradrop`): each falling unit's frame, those done landing where they are. In the same scan,
+    /// the units in a Transport's delay (`crate::transport`), in id order: those it returns.
+    pub(in crate::sim) fn step_falls(&mut self) -> Vec<ObjectId> {
+        let mut in_delay = Vec::new();
         for o in self.objects.values_mut() {
             if o.fall.as_mut().is_some_and(Fall::step) {
                 o.fall = None;
             }
+            if o.transport.is_some() {
+                in_delay.push(o.id);
+            }
         }
+        in_delay
     }
 
     /// The Drops (`crate::paradrop`): each carrier before `first_new` whose Drop is due (`Behaviour::Drop`: there,
@@ -123,7 +129,7 @@ impl Sim {
 /// - **Over wider ground no one stands on** (a lake, a mountain range): squares of points a grid unit apart, each
 ///   twice as wide as the last, nearest first. A fit within a square's inner circle is the nearest of its grid; the
 ///   square that covers the map takes any fit.
-fn nearest_spot(from: Vec2, tiles: u32, fits: impl Fn(Vec2) -> bool) -> Option<Vec2> {
+pub(in crate::sim) fn nearest_spot(from: Vec2, tiles: u32, fits: impl Fn(Vec2) -> bool) -> Option<Vec2> {
     if let Some(spot) = landing::field_points(from).find(|&p| fits(p)) {
         return Some(spot);
     }

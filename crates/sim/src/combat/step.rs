@@ -100,7 +100,11 @@ pub(crate) fn step(
         }
         // Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
-        let may_attack = toggle::allows_attack(o) && aircraft::may_fire(o) && !crate::relay::locked_in(o);
+        // Nor one in a Transport's delay (`crate::transport`), whose cooldown or reload runs on.
+        let may_attack = toggle::allows_attack(o)
+            && aircraft::may_fire(o)
+            && !crate::relay::locked_in(o)
+            && !crate::transport::in_delay(o);
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with; its shape and
         // its turn rate are its type's, the same in either form. A structure's is its type's. With its Augmentations'
         // effects.

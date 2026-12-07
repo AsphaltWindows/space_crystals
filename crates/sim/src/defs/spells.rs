@@ -122,6 +122,9 @@ pub struct OnUnitDef {
     pub range: Option<f32>,
     /// The units it may target.
     pub targets: CastTargets,
+    /// Ticks from the cast to its effect's end (a Transport's delay, `crate::transport`); 0 for an effect that is
+    /// all at the cast.
+    pub delay: u32,
 }
 
 /// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
@@ -167,12 +170,15 @@ pub enum CastTargets {
 pub enum OnUnitEffect {
     /// Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does.
     Mark,
+    /// The Transport (`crate::transport`): its target is frozen for [`OnUnitDef::delay`], then brought to its caster.
+    Transport,
 }
 
 impl crate::hash::StateHash for OnUnitEffect {
     fn hash(&self, h: &mut crate::hash::StateHasher) {
         match self {
             OnUnitEffect::Mark => h.tag(0),
+            OnUnitEffect::Transport => h.tag(1),
         }
     }
 }

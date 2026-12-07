@@ -9,7 +9,7 @@
 //! - `target` is a unit on the map, not a building; its owner's own unit, or, for a cast on any unit, another player's
 //!   unit that its owner sees now, detected if it is hidden (`PlayerVision::object_box_state`; the vision the last
 //!   tick left); and, for a cost by BeaconCapacityCost, a unit with one (`defs::CastCost`); else
-//!   [`Reject::InvalidCastTarget`];
+//!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`);
 //! - it has the energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: at the press, but for a queued
 //!   step, whose energy is judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`).
 //!
@@ -100,6 +100,14 @@ impl Sim {
         if !own && (def.targets == CastTargets::Own || !sees()) {
             return Err(Reject::InvalidCastTarget);
         }
+        // The effect's own targets (`crate::transport::takes`). A unit in stasis will be refused here too.
+        let takes = match spell {
+            OnUnitEffect::Mark => true,
+            OnUnitEffect::Transport => crate::transport::takes(caster, t),
+        };
+        if !takes {
+            return Err(Reject::InvalidCastTarget);
+        }
         let cost = (def.cost.on(unit.beacon_capacity_cost)).ok_or(Reject::InvalidCastTarget)?;
         if energy && !energy::has(o, cost) {
             return Err(Reject::NotEnoughEnergy);
@@ -135,11 +143,17 @@ impl Sim {
         if !energy::spend(pool, energy::units(cost)) {
             return Err(Reject::NotEnoughEnergy);
         }
+        let delay = self
+            .objects
+            .get(&caster)
+            .and_then(|o| def_of(o.kind, spell))
+            .map_or(0, |def| def.delay);
+        self.events.push(SimEvent::CastOn { caster, target, spell });
         match spell {
             // The event is all of it (`OnUnitEffect::Mark`).
             OnUnitEffect::Mark => {}
+            OnUnitEffect::Transport => self.freeze(caster, target, delay),
         }
-        self.events.push(SimEvent::CastOn { caster, target, spell });
         Ok(())
     }
 

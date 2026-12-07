@@ -412,7 +412,7 @@ impl AttackState {
     }
 
     /// The sequence ends without an attack.
-    fn cancel(&mut self) {
+    pub(crate) fn cancel(&mut self) {
         self.phase = None;
         self.elapsed = 0;
         self.power_carry = 0;

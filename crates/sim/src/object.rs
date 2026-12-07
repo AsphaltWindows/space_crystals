@@ -265,6 +265,10 @@ pub struct Object {
     /// object. Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stage_upgrade: Option<crate::stage_upgrade::StageUpgrade>,
+    /// Its Transport's delay while it is in one (`crate::transport`). `None` for every other object. Optional in files
+    /// and left out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transport: Option<crate::transport::Transport>,
 }
 
 impl Object {
@@ -319,6 +323,7 @@ impl Object {
             fuse: None,
             kept_reloads: Vec::new(),
             stage_upgrade: None,
+            transport: None,
         }
     }
 

@@ -27,7 +27,7 @@
 //!   Transport's passengers, with their room ([`Sim::room`]), Unload All, and their deaths with their carrier.
 
 mod carriers;
-mod drops;
+pub(super) mod drops;
 mod evacuation;
 mod takeoff;
 

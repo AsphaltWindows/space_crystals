@@ -531,3 +531,26 @@ fn a_second_weapon_is_one_the_first_doesn_t_overlap() {
     };
     assert_eq!(checked(&structure), refused("must not be a structure's"));
 }
+
+/// A Transport's target arrives in a tick after its cast's (`crate::transport`): its delay is positive.
+#[test]
+fn a_transport_s_delay_is_positive() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
+    let transport = |delay: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Transport,
+                cost: CastCost::PerCapacity(25.0),
+                range: None,
+                targets: CastTargets::Own,
+                delay,
+            })]);
+        }
+    };
+    assert_eq!(checked(&transport(16)), None);
+    assert_eq!(
+        checked(&transport(0)),
+        Some(("Hornet", "delay", "must be positive for a Transport"))
+    );
+}

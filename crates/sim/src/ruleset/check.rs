@@ -133,6 +133,12 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if let Some(why) = second_weapon(def) {
         return invalid("second_attack", why);
     }
+    // A Transport's target arrives in a tick after its cast's (`crate::transport`).
+    let spells = def.unit.as_ref().map_or(&[][..], |unit| unit.spells);
+    let transport = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Transport).cloned();
+    if spells.iter().filter_map(transport).any(|cast| cast.delay == 0) {
+        return invalid("delay", "must be positive for a Transport");
+    }
     // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in
     // (`crate::combat`'s phases).
     for attack in attacks(def).filter(|attack| attack.hit_count > 1) {

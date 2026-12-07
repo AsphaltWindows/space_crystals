@@ -148,15 +148,18 @@ pub struct Invariants {
     still: still::Still,
 }
 
-/// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`): they may "move" without a
-/// goal.
-fn teleported(inputs: &TickInputs) -> Vec<ObjectId> {
-    (inputs.commands.iter())
-        .filter_map(|c| match c.command {
-            Command::Debug(DebugCommand::SetPosition { id, .. }) => Some(id),
-            _ => None,
-        })
-        .collect()
+/// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
+/// brought to its caster in it (`SimEvent::Transported`, `crate::transport`): they may "move" without a goal.
+fn teleported(sim: &Sim, inputs: &TickInputs) -> Vec<ObjectId> {
+    let debug = (inputs.commands.iter()).filter_map(|c| match c.command {
+        Command::Debug(DebugCommand::SetPosition { id, .. }) => Some(id),
+        _ => None,
+    });
+    let transported = (sim.events().iter()).filter_map(|e| match *e {
+        SimEvent::Transported { unit, .. } => Some(unit),
+        _ => None,
+    });
+    debug.chain(transported).collect()
 }
 
 fn leg_of(o: &Object) -> Option<Tick> {
@@ -200,7 +203,7 @@ impl Invariants {
     /// Checks the state after a step that applied `inputs` (teleports are read from them: a teleported unit may
     /// "move" without a goal). Returns the first violation.
     pub fn check(&mut self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
-        let teleported = teleported(inputs);
+        let teleported = teleported(sim, inputs);
         // The units evacuated in this tick, which came onto the map overlapping.
         let evacuated: Vec<ObjectId> = (sim.events().iter())
             .filter_map(|e| match *e {
@@ -231,7 +234,7 @@ impl Invariants {
     }
 
     fn rules(&self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
-        let teleported = teleported(inputs);
+        let teleported = teleported(sim, inputs);
         let checks = Checks {
             seen: &self.seen,
             teleported: &teleported,

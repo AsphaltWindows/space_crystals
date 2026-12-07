@@ -199,6 +199,13 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             [W, W, N, W],
         ),
         (
+            SimEvent::Transported {
+                unit: UNIT,
+                caster: TUNNEL,
+            },
+            [W, W, N, W],
+        ),
+        (
             SimEvent::UnitProduced {
                 producer: TUNNEL,
                 unit: HELD,
