@@ -17,6 +17,7 @@
 ## TurretAttributes (user, 2026-12-06):
 - **Narrow turn angle**: TurnAngle **60° total** (±30°) (placeholder).
 - TurnRate **4°/frame** (placeholder; slow).
+- **A target slipping out of the arc resets the ramp** (user, 2026-12-07; Q0233; systems/mechanics/damage_ramp.md > Rules): units that flank and circle it keep its damage low while the hull turns.
 
 ## AttackAttributes (user, 2026-12-06):
 - AttackType: **FullyConnected (Ranged)**: an **energy beam**, instant, can't miss. **Drawn as a constant line** to its target while it attacks, as the Syndicate Laser Battery's beam (factions/syndicate/units/laser_battery.md); damage lands per hit at the end of Firing.

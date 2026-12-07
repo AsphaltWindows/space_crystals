@@ -2534,3 +2534,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0232 answered (0550)
 - User: Lancer stops at Range like every unit (for now); may adjust approach behaviour for all vehicles later (loose end added).
 - Files: units/lancer.md, systems/mechanics/damage_by_distance.md. Change entry 0550.
+
+## 2026-12-07 — Q0233 answered (0551)
+- User: Damage Ramp resets when the target leaves the turret's arc (flanking counterplay).
+- Files: systems/mechanics/damage_ramp.md, units/demolisher.md. Change entry 0551.
