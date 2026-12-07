@@ -92,6 +92,7 @@ mod occupants;
 mod phases;
 mod power;
 pub mod projectiles;
+pub mod ramp;
 mod step;
 mod structures;
 pub mod target_lock;
@@ -116,6 +117,7 @@ pub use area::{hits_domain, overlap};
 pub use damage::{Hit, Taken, directional_multiplier, falloff_damage, hit_damage, pre_armor_multiplier, resolve};
 pub(crate) use occupants::Threats;
 pub use projectiles::{Projectile, flight_of, flight_ticks};
+pub use ramp::Ramp;
 pub(crate) use step::step;
 pub use target_lock::TargetLock;
 pub use targeting::{
@@ -264,6 +266,11 @@ pub struct AttackState {
     /// every unit. Left out of files while 0, and out of the hash, as the location.
     #[serde(default, skip_serializing_if = "power_carry_is_none")]
     pub power_carry: u32,
+    /// The damage ramp under way ([`ramp`]), for an attack with one (`AttackAttrs::ramp`): the target it holds and
+    /// the tick of its first hit on it, until it leaves that target. Left out of files while unset, and out of the
+    /// hash, as the location.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ramp: Option<Ramp>,
 }
 
 /// Whether a sequence has no share of a tick banked ([`AttackState::power_carry`]): left out of files.
@@ -286,6 +293,11 @@ impl AttackState {
         if interrupted {
             self.cancel();
         }
+        // An order that engages another target, or nothing, ends the attack on the ramp's target
+        // (`systems/mechanics/damage_ramp.md > Rules`); one that engages the same target again keeps it.
+        if target != self.target && self.ramp.is_some_and(|ramp| Some(ramp.target) != target) {
+            self.end_ramp();
+        }
         self.target = target;
         self.location = None;
     }
@@ -301,6 +313,7 @@ impl AttackState {
         if interrupted {
             self.cancel();
         }
+        self.end_ramp();
         self.target = None;
         self.location = Some(at);
     }
@@ -317,6 +330,9 @@ impl AttackState {
             && turret.locked.is_some_and(is_gone)
         {
             turret.locked = None;
+        }
+        if self.ramp.is_some_and(|ramp| is_gone(ramp.target)) {
+            self.end_ramp();
         }
         // The target's death breaks the lock.
         if self.target_lock.is_some_and(|lock| is_gone(lock.target)) {
@@ -415,8 +431,10 @@ impl cap::Capability for AttackCapability {
         o.attack = match (o.attack.take(), fresh.attack.take()) {
             // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
             // the new type's starts centred with nothing locked.
+            // A mode change ends a damage ramp all the same (`systems/mechanics/damage_ramp.md > Rules`).
             (Some(old), Some(_)) if keeps_weapon => Some(AttackState {
                 turret: old.turret.filter(|_| turret::attrs_of(change.to).is_some()),
+                ramp: None,
                 ..old
             }),
             (Some(old), Some(fresh)) => Some(AttackState {

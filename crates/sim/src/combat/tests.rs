@@ -13,6 +13,7 @@ fn state(target: Option<u32>, phase: Option<AttackPhase>) -> AttackState {
         turret: None,
         target_lock: None,
         power_carry: 0,
+        ramp: None,
     }
 }
 

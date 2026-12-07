@@ -253,6 +253,10 @@ pub(crate) fn switch(o: &mut Object, kind: PatchKind, on: bool) {
     let (Some(def), Some(_)) = (tank_def(o.kind), toggle_def(o.kind, kind)) else {
         return;
     };
+    // A mode change ends a damage ramp under way (`systems/mechanics/damage_ramp.md > Rules`).
+    if let Some(attack) = &mut o.attack {
+        attack.end_ramp();
+    }
     let Some(tank) = &mut o.tanks else {
         return;
     };

@@ -45,6 +45,7 @@ use glam::Vec2;
 use super::damage::{Hit, Origins, falloff_damage};
 use super::power;
 use super::projectiles::Projectile;
+use super::ramp::{self, Holding};
 use super::targeting::{TargetView, Targets, domain_allows, reaches, reaches_point};
 use super::turret::{self, Source, TurretState};
 use super::{AttackPhase, AttackState};
@@ -368,7 +369,7 @@ impl<'a> Shooter<'a> {
 
     /// Whether the point `at` is within its turret's arc, on its base facing `facing` (`super::turret::in_arc`);
     /// always for an attack from its base or a structure's.
-    fn in_arc(&self, facing: f32, at: Vec2) -> bool {
+    pub(super) fn in_arc(&self, facing: f32, at: Vec2) -> bool {
         match self.source {
             Source::Turret(attrs) => turret::in_arc(&attrs, facing, self.pos, at),
             Source::Base | Source::Structure => true,
@@ -377,7 +378,7 @@ impl<'a> Shooter<'a> {
 
     /// The object its sequence aims at: its turret's LockedTarget (`super::turret`), else what its behaviour
     /// engages.
-    fn aimed(&self, state: &AttackState) -> Option<ObjectId> {
+    pub(super) fn aimed(&self, state: &AttackState) -> Option<ObjectId> {
         match self.source {
             Source::Turret(_) => state.locked(),
             Source::Base | Source::Structure => state.target,
@@ -436,6 +437,8 @@ pub(super) fn run(
     if let Source::Turret(attrs) = &shooter.source {
         turret::step(state, attrs, *facing, shooter, targets);
     }
+    // A damage ramp under way ends once the attack leaves its target (`super::ramp`): one test while none is.
+    ramp::check(state, *facing, shooter, targets);
     // A unit that holds its fire, suppressed, starts no sequence, and an aim under way is cancelled; a shot, a
     // cooldown or a reload under way runs on to its end (`crate::suppress`: **Placeholder (not in the design)**). It
     // keeps what it engages.
@@ -505,7 +508,11 @@ pub(super) fn run(
         let over = state.elapsed >= duration(shooter.attrs, phase)
             && aimed_at.is_none_or(|at| shooter.faces(*facing, state.turret, at));
         if over {
-            state.phase = end(phase, aimed_at, shooter, targets, volley, events);
+            let mut holding = Holding {
+                ramp: &mut state.ramp,
+                tick: volley.tick,
+            };
+            state.phase = end(phase, aimed_at, shooter, targets, &mut holding, volley, events);
             state.elapsed = 0;
             continue;
         }
@@ -520,7 +527,11 @@ pub(super) fn run(
         tick_left = false;
         if delivers_early(shooter.attrs, phase, state.elapsed) {
             let opens = opens_cycle(shooter.attrs, shooter.attrs.firing_ticks - state.elapsed);
-            deliver(phase, opens, shooter, targets, volley, events);
+            let mut holding = Holding {
+                ramp: &mut state.ramp,
+                tick: volley.tick,
+            };
+            deliver(phase, opens, shooter, targets, &mut holding, volley, events);
         }
     }
     // A sequence over keeps no share of a tick: the next starts with none.
@@ -566,6 +577,7 @@ fn deliver(
     opens: bool,
     shooter: &Shooter,
     targets: &Targets,
+    holding: &mut Holding,
     volley: &mut Volley,
     events: &mut Vec<SimEvent>,
 ) {
@@ -574,13 +586,13 @@ fn deliver(
             if shooter.bursts() {
                 // Round the attacker, whatever became of its target: the blast needs none.
                 volley.origins.mark(volley.hits.len(), shooter.pos);
-                strike(shooter, shooter.pos, target, targets, &mut volley.hits, events);
+                strike(shooter, shooter.pos, target, targets, holding, &mut volley.hits, events);
             } else if let Some(t) = target.and_then(|id| targets.get(id)) {
                 if shooter.homes() {
                     launch(shooter, t.pos, Some(t), volley, events);
                 } else {
                     volley.origins.mark(volley.hits.len(), shooter.muzzle(t.pos));
-                    fire(shooter, t, &mut volley.hits, events);
+                    fire(shooter, t, holding, &mut volley.hits, events);
                     if opens {
                         shooter.spend_surge(volley);
                     }
@@ -595,7 +607,7 @@ fn deliver(
             match shooter.attrs.attack_type {
                 AttackType::TailDisjointed => {
                     volley.origins.mark(volley.hits.len(), shooter.muzzle(at));
-                    strike(shooter, at, target, targets, &mut volley.hits, events);
+                    strike(shooter, at, target, targets, holding, &mut volley.hits, events);
                 }
                 _ => {
                     let aimed = target.and_then(|id| targets.get(id));
@@ -618,6 +630,7 @@ fn end(
     aimed_at: Option<Vec2>,
     shooter: &Shooter,
     targets: &Targets,
+    holding: &mut Holding,
     volley: &mut Volley,
     events: &mut Vec<SimEvent>,
 ) -> Option<AttackPhase> {
@@ -633,14 +646,30 @@ fn end(
         AttackPhase::AimingAt { at } => Some(AttackPhase::FiringAt { at, target: None }),
         AttackPhase::Firing { .. } => {
             // The last delivery, or a single hit's.
-            deliver(phase, opens_cycle(shooter.attrs, 0), shooter, targets, volley, events);
+            deliver(
+                phase,
+                opens_cycle(shooter.attrs, 0),
+                shooter,
+                targets,
+                holding,
+                volley,
+                events,
+            );
             if shooter.spent_by_attack {
                 volley.spent.push(shooter.id);
             }
             Some(AttackPhase::Cooldown)
         }
         AttackPhase::FiringAt { .. } => {
-            deliver(phase, opens_cycle(shooter.attrs, 0), shooter, targets, volley, events);
+            deliver(
+                phase,
+                opens_cycle(shooter.attrs, 0),
+                shooter,
+                targets,
+                holding,
+                volley,
+                events,
+            );
             Some(AttackPhase::Cooldown)
         }
         AttackPhase::Cooldown => Some(AttackPhase::Reloading),

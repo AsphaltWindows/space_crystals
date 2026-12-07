@@ -437,3 +437,45 @@ fn a_falloff_is_an_instant_single_target_attack_s_within_its_damage() {
         ))
     );
 }
+
+/// A damage ramp on the Peacekeeper's attack: RampTime 80 and RampCap 3 pass, and so does a cap of 1; a RampTime of
+/// 0, a cap below 1, one on a projectile attack and one beside a falloff are refused, each named where it is.
+#[test]
+fn a_ramp_is_an_instant_single_target_attack_s_without_a_falloff() {
+    use crate::defs::{Falloff, RampDef};
+    let attack = |time: u32, cap: f32, change: fn(&mut AttackAttrs)| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().expect("a unit");
+            let attack = unit.attack.as_mut().expect("an attack");
+            attack.ramp = Some(RampDef { time, cap });
+            change(attack);
+        }
+    };
+    let keep: fn(&mut AttackAttrs) = |_| {};
+    assert_eq!(checked(&attack(80, 3.0, keep)), None);
+    assert_eq!(checked(&attack(80, 1.0, keep)), None);
+    assert_eq!(
+        checked(&attack(0, 3.0, keep)),
+        Some(("Peacekeeper", "time", "must be positive"))
+    );
+    assert_eq!(
+        checked(&attack(80, 0.5, keep)),
+        Some(("Peacekeeper", "cap", "must be at least 1"))
+    );
+    let projectile: fn(&mut AttackAttrs) = |attack| {
+        (attack.attack_type, attack.projectile_speed) = (AttackType::HeadDisjointed, Some(10.0));
+    };
+    assert_eq!(
+        checked(&attack(80, 3.0, projectile)),
+        Some((
+            "Peacekeeper",
+            "ramp",
+            "must be a single-target attack's delivered at once (FullyConnected or TailDisjointed), without surges"
+        ))
+    );
+    let falloff: fn(&mut AttackAttrs) = |attack| attack.falloff = Some(Falloff { min_damage: 1.0 });
+    assert_eq!(
+        checked(&attack(80, 3.0, falloff)),
+        Some(("Peacekeeper", "ramp", "must not share its attack with a falloff"))
+    );
+}

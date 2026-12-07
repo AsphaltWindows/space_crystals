@@ -1,8 +1,8 @@
 //! The state hash of an attack's state (`hash.rs`): [`AttackState`] and the phase of its sequence ([`AttackPhase`]).
 //! The phases at a location are hashed so that the states of attacks without it hash as they did (the goldens stand):
 //! under tags after the others, the location engaged only while set. So is a unit's turret ([`TurretState`]): only
-//! while it has one; a Target Lock ([`TargetLock`]), only while one is under way; and a share of a tick banked at low
-//! Power, only while there is one.
+//! while it has one; a Target Lock ([`TargetLock`]), only while one is under way; a share of a tick banked at low
+//! Power, only while there is one; and a damage ramp, only while one is under way.
 
 use super::{AttackPhase, AttackState, TargetLock, TurretState};
 use crate::hash::{StateHash, StateHasher};
@@ -43,6 +43,7 @@ impl StateHash for AttackState {
             turret,
             target_lock,
             power_carry,
+            ramp,
         } = self;
         target.hash(h);
         phase.hash(h);
@@ -68,6 +69,12 @@ impl StateHash for AttackState {
         if *power_carry != 0 {
             h.tag(4);
             power_carry.hash(h);
+        }
+        // The same for a damage ramp under way (`super::ramp`): an attack without one hashes as it did.
+        if let Some(ramp) = ramp {
+            h.tag(5);
+            ramp.target.hash(h);
+            ramp.since.hash(h);
         }
     }
 }

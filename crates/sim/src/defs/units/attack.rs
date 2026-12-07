@@ -104,6 +104,10 @@ pub struct AttackAttrs {
     /// `falloff_damage`). For a single-target hit delivered at once (FullyConnected, TailDisjointed), whose gap
     /// `Ruleset::check` asks for. `None` for every other attack, whose hits deal its Damage at any distance.
     pub falloff: Option<Falloff>,
+    /// A damage ramp (`systems/mechanics/damage_ramp.md`): its hits on one target deal more the longer it holds that
+    /// target, up to the ramp's cap (`crate::combat`'s `ramp`). For a single-target hit delivered at once, as a
+    /// falloff, which `Ruleset::check` asks for. `None` for every other attack.
+    pub ramp: Option<RampDef>,
 }
 
 impl AttackAttrs {
@@ -129,6 +133,7 @@ impl AttackAttrs {
         hit_count: 1,
         hit_interval: 0,
         falloff: None,
+        ramp: None,
     };
 }
 
@@ -137,6 +142,15 @@ impl AttackAttrs {
 pub struct Falloff {
     /// MinDamage: a hit's damage at a gap of the attack's base Range, and beyond it.
     pub min_damage: f32,
+}
+
+/// An attack's damage ramp ([`AttackAttrs::ramp`], `systems/mechanics/damage_ramp.md > Rules`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RampDef {
+    /// RampTime, ticks: from the first hit on a target to the cap.
+    pub time: u32,
+    /// RampCap: the multiplier once the attack has held its target for RampTime.
+    pub cap: f32,
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >

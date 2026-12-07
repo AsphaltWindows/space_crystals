@@ -86,3 +86,28 @@ fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
     assert_eq!(sim.room(TRANSPORT), 2);
     assert_eq!(sim.events.len(), 2, "an Unloaded each: {:?}", sim.events);
 }
+
+/// `systems/mechanics/damage_ramp.md > Rules`: entering a carrier ends a damage ramp under way, with the rest of the
+/// attack (`Sim::take_off_map`).
+#[test]
+fn entering_a_carrier_ends_a_damage_ramp() {
+    let builder = ScenarioBuilder::new(POCKET)
+        .faction(P1, Faction::Syndicate)
+        .spawn(
+            ObjectKind::SubterraneanTransport,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(410.0, 192.0)),
+        )
+        .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(Vec2::new(624.0, 64.0)));
+    let mut sim = Sim::new(&builder.build());
+    sim.step(&Default::default());
+    let guard = ObjectId(2);
+    let ramp = crate::combat::Ramp {
+        target: TRANSPORT,
+        since: 1,
+    };
+    sim.objects.get_mut(&guard).unwrap().attack.as_mut().unwrap().ramp = Some(ramp);
+    assert!(sim.take_off_map(guard, Place::Carrier(TRANSPORT), true));
+    let held = sim.held_unit(guard).expect("aboard");
+    assert_eq!(held.object.attack.as_ref().unwrap().ramp, None);
+}

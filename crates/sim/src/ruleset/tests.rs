@@ -871,3 +871,22 @@ fn a_falloff_is_structure_and_its_min_damage_lives() {
         })
     );
 }
+
+/// An attack's damage ramp (`AttackAttrs::ramp`) is structure, and its RampTime and RampCap apply live.
+#[test]
+fn a_ramp_is_structure_and_its_time_and_cap_live() {
+    let with = |ramp: Option<(u32, f32)>| {
+        let mut rules = Ruleset::builtin();
+        let unit = rules.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().unwrap();
+        unit.attack.as_mut().unwrap().ramp = ramp.map(|(time, cap)| crate::defs::RampDef { time, cap });
+        rules
+    };
+    assert_eq!(with(Some((80, 3.0))).structural_diff(&with(Some((40, 2.0)))), None);
+    assert_eq!(
+        with(None).structural_diff(&with(Some((80, 3.0)))),
+        Some(RuleField {
+            entry: "Peacekeeper",
+            field: "ramp",
+        })
+    );
+}

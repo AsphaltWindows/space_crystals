@@ -43,6 +43,7 @@ fn make_busy(sim: &mut Sim, id: u32) {
             locked: false,
         }),
         power_carry: 0,
+        ramp: None,
     });
     obj(sim, id).set_riot_shield(Some(RiotShield { up: 4 }));
 }

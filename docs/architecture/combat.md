@@ -37,6 +37,19 @@ ticks spent in it. Hashed and serialized like all state.
   any other; an attack upgrade's bonus, once research exists, goes after the falloff and before armour, in
   `Shooter::damage`. An attack without a falloff computes no gap. `Ruleset::check` refuses a falloff on a projectile,
   area or surge attack, and a MinDamage above the Damage. Tests: `combat/phases/tests/damage_by_distance.rs`.
+
+  **Damage ramp** (`systems/mechanics/damage_ramp.md`; `AttackAttrs::ramp`, a `RampDef` of RampTime in ticks and
+  RampCap, `None` for every built-in attack; `combat::ramp`): `AttackState::ramp` holds the target and the tick of the
+  first hit on it (`Ramp`), saved and hashed (tag 5 of the attack state) only while set. `effects::hit` multiplies
+  `Shooter::damage` (after a falloff and upgrades, before armour) by `ramp::multiplier`, `1 + (cap − 1) · min(1,
+  held / RampTime)`, through `ramp::Holding`; the first hit on a target starts the ramp at ×1. Every reset goes through
+  `AttackState::end_ramp`: `ramp::check` at the top of `phases::run` (the attack aims at another target, a turret's
+  LockedTarget else the engaged target; or its target is gone, out of range, unseen or out of the turret's arc), an
+  `engage` of another target or of nothing (Stop, Move, an Attack elsewhere; an Attack on the same target keeps it),
+  `engage_ground`, `forget`, a kind change that keeps the weapon (`on_change_kind`), a toggle (`patches::switch`), and
+  a carrier, which resets the whole attack. An attack with no ramp under way pays one test of the `Option` per tick.
+  `Ruleset::check` refuses a ramp on a projectile, area or surge attack, beside a falloff, a RampTime of 0 and a
+  RampCap below 1. Tests: `combat/ramp/tests.rs`.
 - **Queries**: `combat::may_move(&Object)` and `may_turn(&Object)`: whether the attack leaves the base free to move
   or turn this tick (`systems/combat.md > UnitBaseSource`: not while Aiming, Firing or in Cooldown; turret units
   always), and never while the unit converts its weapon (see Weapon Conversion). Phase 5d

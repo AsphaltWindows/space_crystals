@@ -29,7 +29,8 @@
 //!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
 //!   (`SupplyTowerDef::spot_offset_su`). A multi-hit attack's Firing holds its deliveries (`AttackAttrs::hit_count`).
 //!   A falloff (`AttackAttrs::falloff`) is a single-target attack's delivered at once, without surges, and its
-//!   MinDamage is at most the attack's Damage.
+//!   MinDamage is at most the attack's Damage. A damage ramp (`AttackAttrs::ramp`) is one too, on an attack without a
+//!   falloff, its RampTime positive and its RampCap at least 1.
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
@@ -158,6 +159,30 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         }
         if falloff.min_damage > attack.damage {
             return invalid("min_damage", "must be at most the attack's Damage (its MaxDamage)");
+        }
+    }
+    // A damage ramp multiplies a single target's hit as it is delivered (`combat::ramp`), as a falloff does; their
+    // order isn't designed, so an attack has one or the other.
+    for attack in attacks(def) {
+        let Some(ramp) = attack.ramp else { continue };
+        let at_once = matches!(
+            attack.attack_type,
+            AttackType::FullyConnected(_) | AttackType::TailDisjointed
+        );
+        if !at_once || attack.target_type != TargetType::SingleTarget || attack.surge.is_some() {
+            return invalid(
+                "ramp",
+                "must be a single-target attack's delivered at once (FullyConnected or TailDisjointed), without surges",
+            );
+        }
+        if attack.falloff.is_some() {
+            return invalid("ramp", "must not share its attack with a falloff");
+        }
+        if ramp.time == 0 {
+            return invalid("time", "must be positive");
+        }
+        if ramp.cap.is_nan() || ramp.cap < 1.0 {
+            return invalid("cap", "must be at least 1");
         }
     }
     let production = def

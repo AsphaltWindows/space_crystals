@@ -7,6 +7,7 @@ use glam::Vec2;
 use super::super::area::{self, Blast};
 use super::super::damage::{Hit, directional_multiplier};
 use super::super::projectiles::Projectile;
+use super::super::ramp::Holding;
 use super::super::targeting::{TargetView, Targets};
 use super::{Shooter, Volley};
 use crate::defs::TargetType;
@@ -18,8 +19,14 @@ use crate::units::gu;
 /// the design says only "during" it; TailDisjointed attacks apply theirs at its end). A FullyConnected attack can't
 /// miss (`systems/combat.md > FullyConnected`): it lands on the target wherever the target is now. A
 /// HeadDisjointed attack launches its projectile instead ([`launch`]).
-pub(super) fn fire(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>, events: &mut Vec<SimEvent>) {
-    hit(shooter, t, hits);
+pub(super) fn fire(
+    shooter: &Shooter,
+    t: &TargetView,
+    holding: &mut Holding,
+    hits: &mut Vec<Hit>,
+    events: &mut Vec<SimEvent>,
+) {
+    hit(shooter, t, holding, hits);
     events.push(SimEvent::Attacked {
         attacker: shooter.id,
         target: t.id,
@@ -31,8 +38,8 @@ pub(super) fn fire(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>, event
 /// The single-target hit of `shooter`'s attack on `t` (`systems/combat.md > SingleTargetDamage`): its damage
 /// ([`Shooter::damage`], by distance for an attack with a falloff, across the gap to `t` as it lands) against
 /// `t`'s PointArmor, from the side the shooter stands on (`systems/units.md > UnitBase > DirectionalArmor`), where its
-/// shot leaves from (`Shooter::muzzle`).
-fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
+/// shot leaves from (`Shooter::muzzle`). A damage ramp multiplies that damage, before armour (`super::super::ramp`).
+fn hit(shooter: &Shooter, t: &TargetView, holding: &mut Holding, hits: &mut Vec<Hit>) {
     let directional = if t.directional_armor {
         directional_multiplier(t.facing, shooter.muzzle(t.pos) - t.pos)
     } else {
@@ -41,7 +48,7 @@ fn hit(shooter: &Shooter, t: &TargetView, hits: &mut Vec<Hit>) {
     hits.push(Hit::single(
         shooter.id,
         t.id,
-        shooter.damage(t),
+        shooter.damage(t) * holding.scale(shooter.attrs.ramp, t.id),
         t.pre_armor,
         t.point_armor,
         directional,
@@ -63,6 +70,7 @@ pub(super) fn strike(
     at: Vec2,
     target: Option<ObjectId>,
     targets: &Targets,
+    holding: &mut Holding,
     hits: &mut Vec<Hit>,
     events: &mut Vec<SimEvent>,
 ) {
@@ -87,7 +95,7 @@ pub(super) fn strike(
     let (from, to) = (shooter.muzzle(at), at);
     match at_the_spot(shooter, at, target, targets) {
         Some(t) => {
-            hit(shooter, t, hits);
+            hit(shooter, t, holding, hits);
             events.push(SimEvent::Attacked {
                 attacker: shooter.id,
                 target: t.id,

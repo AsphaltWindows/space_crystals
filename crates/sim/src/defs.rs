@@ -62,7 +62,7 @@ pub use units::{
     AmmoDef, AttackAttrs, AttackType, Augmentable, Between, BetweenSpeed, BlastDomain, CarrierArchetype, CarrierDef,
     ContactStep, DockSide, Domain, DropOffChoice, Falloff, FieldDef, FieldKind, FormAllows, FullyConnectedSubtype,
     LandingDef, LoadDef, MELEE_CONTACT_GU, MidSwitch, ModeToggleDef, MovementAttrs, MovementModel, Nearest,
-    ParadropDef, PatchKind, Places, PurchaseRule, Rearm, RelayDef, RelayingDef, RepairDef, RepairPayment,
+    ParadropDef, PatchKind, Places, PurchaseRule, RampDef, Rearm, RelayDef, RelayingDef, RepairDef, RepairPayment,
     RepairTargets, Resource, ReverseSpeed, SlowDef, StockDef, SurgeDef, TankDef, TargetDomain, TargetLockDef,
     TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef, TurretAttrs, UnitBase, UnitBaseDef, UnitDef,
     VehicleDeploy, WorkerDef,

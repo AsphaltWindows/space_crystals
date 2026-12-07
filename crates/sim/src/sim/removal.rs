@@ -273,6 +273,7 @@ mod tests {
             turret: None,
             target_lock: None,
             power_carry: 0,
+            ramp: None,
         });
         // Unit c holds its position and engaged b by itself; the idle unit d went for b on its own.
         let d = sim.insert_object(
