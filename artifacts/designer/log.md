@@ -2538,3 +2538,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0233 answered (0551)
 - User: Damage Ramp resets when the target leaves the turret's arc (flanking counterplay).
 - Files: systems/mechanics/damage_ramp.md, units/demolisher.md. Change entry 0551.
+
+## 2026-12-07 — Q0234 answered (0552)
+- User: all six Stasis/Transport edge-case readings confirmed.
+- Files: units/shield_battery.md, units/transporter.md, units/weapon_conversion.md, systems/units.md. Change entry 0552.

@@ -73,6 +73,7 @@ Applies to all ground units. Overlap caused by the rotation itself (a corner swe
 ### Crushing
 Units whose UnitBase can crush (TrackedVehicle, Mech, and a **DrillUnit in its above-ground mode**: user, 2026-11-26, Q0153; never underground) crush enemy units whose UnitBase has Crushable = true (Light Infantry).
 - **Effect**: instant death of the crushed unit.
+- **Not a unit in stasis** (user, 2026-12-07; Q0234): Light Infantry in stasis takes no damage, so it isn't crushed; it blocks the crusher like an idle vehicle (factions/colonists/units/shield_battery.md > Stasis Shield).
 - **Trigger**: the crusher's Silhouette overlaps a crushable enemy **while the crusher has any speed** (Locomotion = Moving, Reversing or **Stopping**: a braking or coasting crusher still crushes; user, 2026-11-27; Q0178).
 - **Pathing exception to hard collision**: crushers may path and drive through crushable enemies — those enemies are not obstacles to them.
 - **Stationary crushers do not overlap**: a crusher with no speed (Stationary and not turning; turning in place still crushes, below) remains a normal hard obstacle; crushable units cannot walk into it.

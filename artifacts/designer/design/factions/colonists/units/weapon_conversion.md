@@ -38,6 +38,8 @@ The Convert command follows the same interruption rules as any other command rel
 ## Completion
 Once the 4-frame conversion has actually started, it runs to completion and cannot be interrupted. If the target form changed meanwhile, the unit converts back right after (A toggle sets a target form, above). A deferred conversion hasn't started, so it is simply dropped when its target flips back.
 
+**During a Transport's delay** (user, 2026-12-07; Q0234): a conversion under way finishes while the unit is frozen for a Transport (the freeze stops moving, turning and attacking only; factions/colonists/units/transporter.md > Transport). A unit in **stasis** pauses its conversion until stasis ends (shield_battery.md > Stasis Shield: frozen in time).
+
 ## Orders are kept
 (user, 2026-11-24) Convert is a **mode switch, not an order**: it doesn't replace the unit's orders. The unit holds still for the 4 frames, then **carries on** with its current orders using the other weapon (e.g. an attack-move continues as Rifles). Same principle as the Peacekeeper's Riot Shield (factions/gdo/units/peacekeeper.md > Riot Shield > Orders are kept).
 

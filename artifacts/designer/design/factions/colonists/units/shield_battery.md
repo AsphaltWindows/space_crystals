@@ -38,6 +38,10 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - **Can't be moved by anything**: a **Transport** aimed at it is refused (user, 2026-12-06), and it can't be loaded into a carrier (designer reading). It is an obstacle to other units, as an idle vehicle (doesn't yield).
 - **No early release** (user, 2026-12-06): it always runs its full duration.
 - **A unit already in stasis can't be targeted by Stasis Shield** (user, 2026-12-06; replaces the designer reading "recast restarts the duration"): the click is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command), and no energy is spent. A Shift-queued Stasis Shield whose target is in stasis when its turn comes is dropped likewise.
+- **Energy in stasis** (user, 2026-12-07; Q0234): a unit's energy **doesn't regenerate**. A **drain toggle** that is on (e.g. a Shield Battery's own Regeneration Field) **stays on but is paused**: no drain and no effect on others until stasis ends, then it resumes.
+- **Stasis Shield on a unit being transported** (in a Transport's delay) is **refused** (user, 2026-12-07; Q0234), with the unavailable-command feedback and no energy spent, as a Transport aimed at a unit in stasis is.
+- **A Transporter put in stasis during a Transport's delay** (user, 2026-12-07; Q0234): the unit being transported **still arrives at the end of its delay**, at the frozen Transporter's position; the delay belongs to the transported unit. The Transporter can't cast anything while in stasis.
+- **Not crushed** (user, 2026-12-07; Q0234): Light Infantry in stasis takes no damage, so a crushing vehicle doesn't kill it; it **blocks** like an idle vehicle (systems/units.md > Crushing).
 - An aircraft in stasis stays where it is in the air (a glider included) (designer reading).
 - **Look**: a visible stasis shell round the unit, seen by every player who sees it (designer reading).
 
