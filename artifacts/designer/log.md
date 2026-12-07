@@ -2530,3 +2530,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - User: portal upgrade option a (production stops; empty queue required; stays lower stage until done; cancel = full refund).
 - Designer: V key, paid when ordered, HP/Shields keep damage, multi-select as group production; placeholders for upgrade cost/time and Heavy/Star Portal stats (3x3 footprint kept, AABB), panels.
 - Files: structures/README.md, bio_portal.md, heavy_portal.md, star_portal.md. Change entry 0549.
+
+## 2026-12-07 — Q0232 answered (0550)
+- User: Lancer stops at Range like every unit (for now); may adjust approach behaviour for all vehicles later (loose end added).
+- Files: units/lancer.md, systems/mechanics/damage_by_distance.md. Change entry 0550.

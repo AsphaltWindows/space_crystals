@@ -9,5 +9,7 @@
 - **Beyond the base Range** (e.g. with a range bonus, or ElevationModifier): **MinDamage**. The falloff is anchored to the base Range, so a range bonus never changes the damage at a given distance.
 - After the falloff, the hit is an ordinary damage event: **armor** and **attack upgrades** apply to it once (systems/combat.md > Damage Calculation; systems/mechanics/multi_hit_attacks.md).
 
+- **No closing-in behaviour** (user, 2026-12-07; Q0232): a unit with this attack approaches and stops at its Range like any unit; fighting closer is up to the player.
+
 ## Used by (index only)
 Colonists Lancer.

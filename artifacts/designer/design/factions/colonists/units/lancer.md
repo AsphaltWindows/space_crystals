@@ -4,6 +4,8 @@
 
 (user, 2026-12-01) The Colonists' **fast light vehicle**, built to go **head to head with the other factions' fast light vehicles** (the GDO Raptor, the Syndicate Assault Bike, the Cults Seeker). A hover vehicle with a **beam that does more damage the closer it is**: weak at the edge of its range, deadly up close. It wins by **closing the gap**, sliding in and keeping its beam on the target.
 
+**How close it fights** (user, 2026-12-07; Q0232): **like every unit**, an attacking Lancer **stops once its target is in Range** (systems/controls/command_behaviors.md > AttackingObject), so left to itself it fights at Range 4, for its MinDamage. **Getting close is the player's micro** (a Move in, then an Attack; or attacking while it slides in). No special closing-in behaviour for now; the user may revisit how vehicles approach their targets **for all vehicles** later.
+
 **Matchups this aims for** (designer, from the placeholder numbers below; to check in the numbers pass):
 - **Seeker** (machine gun, range 4, 360° turret): a real duel. The Lancer wins closer than about half its range; the Seeker wins at the edge of it.
 - **Raptor** (missiles, range 6, 60° turret): the Raptor wins at range; a Lancer that gets close, ideally outside the Raptor's turret arc, wins.
