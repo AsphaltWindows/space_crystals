@@ -392,7 +392,7 @@ mod tests {
                 "Z: Back",
             ),
             (hint_on(finished(Barracks), default, q, None), "Q: Train Peacekeeper"),
-            (hint_on(finished(RoboPortal), default, w, None), "W: Train Scout"),
+            (hint_on(finished(RoboPortal), default, w, None), "W: Train Observer"),
             (
                 hint_on(finished(Beacon), menu(BuildMenu::Basic), w, None),
                 "W: Warp In Robo Portal",

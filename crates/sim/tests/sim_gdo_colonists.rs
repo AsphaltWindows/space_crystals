@@ -24,6 +24,7 @@ mod field_engineer;
 mod gdo_kinds;
 #[path = "mines/main.rs"]
 mod mines;
+mod observer;
 #[path = "outpost/main.rs"]
 mod outpost;
 #[path = "riot_shield/main.rs"]

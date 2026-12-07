@@ -118,6 +118,50 @@ fn an_invisible_unit_is_hidden_from_the_enemy_but_not_from_area_damage() {
     assert!(hp < 10_000.0, "the blasts hurt it: {hp}");
 }
 
+/// The real Observer (always invisible, in the air) of player 2 beside player 1's Guard and Grenadier: no scan takes it
+/// and an Attack on it is refused, but a Grenadier's blast (made to hit air) on the ground beside it hurts it.
+#[test]
+fn an_observer_is_hurt_by_area_damage_that_hits_air() {
+    let _blast = TestDef::unit(ObjectKind::Grenadier, |unit| {
+        unit.attack.as_mut().expect("armed").target_domain = crate::defs::TargetDomain::Universal;
+    });
+    let mut t = ScenarioBuilder::new(&open())
+        .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(AT))
+        .spawn(
+            ObjectKind::Grenadier,
+            Some(P1),
+            SpawnAt::Point(AT - Vec2::new(0.0, 96.0)),
+        )
+        .spawn(
+            ObjectKind::Observer,
+            Some(P2),
+            SpawnAt::Point(AT + Vec2::new(gu(2.0), 0.0)),
+        )
+        .start();
+    let (guard, grenadier) = (
+        find(&t, ObjectKind::Guard, Some(P1)),
+        find(&t, ObjectKind::Grenadier, Some(P1)),
+    );
+    let observer = find(&t, ObjectKind::Observer, Some(P2));
+    t.run(30);
+    assert!(hidden(t.sim(), observer, P1) && seen(t.sim(), observer, P2));
+    assert!(!t.events().iter().any(|(_, e)| matches!(e, SimEvent::Attacked { .. })));
+    assert_eq!(
+        t.sim().validate(&attack(P1, guard, observer)),
+        Err(Reject::NotVisible(observer))
+    );
+    let o = t.sim().object(observer).unwrap();
+    let (hp, shields) = (o.hp.unwrap(), o.shields.unwrap_or(0.0));
+    let at = o.pos;
+    t.order_at(31, P1, &[grenadier], OrderKind::AttackGround(at), false);
+    t.run(150);
+    let o = t.sim().object(observer);
+    assert!(
+        o.is_none_or(|o| o.hp.unwrap() < hp || o.shields.unwrap_or(0.0) < shields),
+        "the blasts hurt it"
+    );
+}
+
 /// What player 2 hides in each way there is, `kind` spawned 2 grid units or so from player 1's Guard: hidden, then
 /// revealed once the Guard is a detector (visible and no longer refused as unseen), and hidden again once it isn't.
 fn revealed_by_a_detector(kind: ObjectKind, at: SpawnAt) {

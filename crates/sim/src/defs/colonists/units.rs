@@ -2,6 +2,7 @@
 //! Legionnaire are the two forms of one unit (`factions/colonists/units/weapon_conversion.md`).
 
 pub(crate) mod drone;
+pub(crate) mod observer;
 pub(crate) mod rifle_legionnaire;
 pub(crate) mod sabre_legionnaire;
 pub(crate) mod slinger_missile;

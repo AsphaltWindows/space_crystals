@@ -1,0 +1,87 @@
+//! The Observer — `factions/colonists/units/observer.md`: the Robo Portal's flying detector, always invisible and
+//! unarmed ([`RECIPE`]).
+
+use crate::defs::structures::Recipe;
+use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::math::PI;
+use crate::player::Faction;
+
+/// `factions/colonists/units/observer.md`: a HoverCraft in the air that hides by its type and detects within
+/// its DetectionRadius.
+pub(crate) const OBSERVER: ObjectDef = ObjectDef {
+    kind: ObjectKind::Observer,
+    name: "Observer",
+    faction: Some(Faction::Colonists),
+    category: Category::Unit,
+    // `> Placeholder stats`
+    footprint: Footprint::Silhouette { w: 32.0, h: 32.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 11.0,
+    max_hp: Some(40.0),
+    max_shields: Some(20.0),
+    armor: Armor { point: 0.0, full: 0.0 },
+    needs_flat_ground: false,
+    unit: Some(UnitDef {
+        base: UnitBase::HoverCraft,
+        // `> Placeholder stats`: UnitBaseAttributes[HoverCraft].
+        movement: MovementAttrs::Drag {
+            forward_acceleration: 0.5,
+            omni_directional_acceleration: 0.2,
+            drag_ratio: 0.1,
+            turn_rate: 15.0 * PI / 180.0,
+        },
+        turret: None,
+        attack: None,
+        beacon_capacity_cost: Some(1),
+        separation_radius: Some(40.0),
+        ..UnitDef::NONE
+    }),
+    always_invisible: true,
+    detection_radius: 10.0,
+    ..ObjectDef::NONE
+};
+
+/// `factions/colonists/units/observer.md > Cost` and `> Unit Prerequisite`: the Robo Portal's W; a Relay Array must
+/// stand.
+pub(crate) const RECIPE: Recipe = Recipe {
+    kind: ObjectKind::Observer,
+    cost: 75,
+    frames: 320,
+    requires: &[ObjectKind::RelayArray],
+    supplies: 0,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use glam::Vec2;
+
+    /// `factions/colonists/units/observer.md > Placeholder stats`.
+    #[test]
+    fn the_observer_follows_the_design() {
+        let def = ObjectKind::Observer.def();
+        assert_eq!(def.silhouette(), Some(Vec2::new(32.0, 32.0)));
+        assert_eq!(
+            (def.max_hp, def.max_shields, def.armor, def.sight_range),
+            (Some(40.0), Some(20.0), Armor { point: 0.0, full: 0.0 }, 11.0)
+        );
+        assert_eq!((def.always_invisible, def.detection_radius), (true, 10.0));
+        let unit = def.unit.as_ref().unwrap();
+        assert_eq!(
+            (
+                unit.base,
+                unit.attack,
+                unit.beacon_capacity_cost,
+                unit.separation_radius
+            ),
+            (UnitBase::HoverCraft, None, Some(1), Some(40.0))
+        );
+        assert_eq!(
+            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
+            (75, 320, &[ObjectKind::RelayArray][..])
+        );
+    }
+}

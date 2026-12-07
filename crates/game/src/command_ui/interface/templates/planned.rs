@@ -8,8 +8,7 @@
 /// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus
 /// or a unit of a portal's panel: a building's cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
 /// Constructs List`), and so is the rest of it; a unit's stats, cost and time are TBD
-/// (`factions/colonists/units/observer.md`, `factions/colonists/units/slinger_missile.md`; the psionic unit has no
-/// section yet).
+/// (the psionic unit has no section yet).
 /// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions. The Cults' were the
 /// Construct menus' buildings the Recruits didn't build yet.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -18,11 +17,12 @@ pub enum Planned {
     EssenceRefinery,
     FluxReactor,
     PlasmaTurret,
-    /// The Robo Portal's W (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`).
-    Scout,
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
+    /// The Robo Portal's E, a Transporter, which isn't in the game yet (`factions/colonists/structures/robo_portal.md >
+    /// Robo Portal ObjectInterfaceState`).
+    Transporter,
 }
 
 impl Planned {
@@ -32,8 +32,8 @@ impl Planned {
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::PlasmaTurret,
-        Planned::Scout,
         Planned::PsionicUnit,
+        Planned::Transporter,
     ];
 
     /// Its name, the design's.
@@ -43,14 +43,13 @@ impl Planned {
             Planned::EssenceRefinery => "Essence Refinery",
             Planned::FluxReactor => "Flux Reactor",
             Planned::PlasmaTurret => "Plasma Turret",
-            Planned::Scout => "Scout",
             Planned::PsionicUnit => "Psionic unit",
+            Planned::Transporter => "Transporter",
         }
     }
 
     /// Its button's label: a placeholder for its icon, the initials of its name, as a building warped in and a unit
-    /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
-    /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's
+    /// trained are labelled by their type's tag (`PanelCommand::label`). A command has its own, as the Tunnel's
     /// `Upgr.`; an entry's type takes its label with it into the game (`crate::kinds`).
     pub fn label(self) -> &'static str {
         match self {
@@ -58,15 +57,15 @@ impl Planned {
             Planned::EssenceRefinery => "ER",
             Planned::FluxReactor => "FR",
             Planned::PlasmaTurret => "PT",
-            Planned::Scout => "ST",
             Planned::PsionicUnit => "PU",
+            Planned::Transporter => "TP",
         }
     }
 
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(self, Planned::Scout | Planned::PsionicUnit)
+        matches!(self, Planned::PsionicUnit | Planned::Transporter)
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.
@@ -74,7 +73,7 @@ impl Planned {
         false
     }
 
-    /// The full name of its button (`PanelCommand::name`): the command it will be, `Train Scout` or `Warp In Alloy
+    /// The full name of its button (`PanelCommand::name`): the command it will be, `Train Psionic unit` or `Warp In Alloy
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
     /// buildings are constructed (`PanelCommand::Construct`).
     pub fn command_name(self) -> String {

@@ -5,7 +5,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/colonists/structures/robo_portal.md`: the Drones' producer.
+/// `factions/colonists/structures/robo_portal.md`: the Drones' and the Observers' producer.
 pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::RoboPortal,
     name: "Robo Portal",
@@ -29,13 +29,16 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
             // (energy doorway)`): the Robo Portal is fully symmetric (AAAA), so units may leave in any direction: its
             // four A sides are open, 360°.
             exits: ExitRule::Centre(&[SideLetter::A]),
-            recipes: &[Recipe {
-                kind: ObjectKind::Drone,
-                cost: 50,
-                frames: 160,
-                requires: &[],
-                supplies: 0,
-            }],
+            recipes: &[
+                Recipe {
+                    kind: ObjectKind::Drone,
+                    cost: 50,
+                    frames: 160,
+                    requires: &[],
+                    supplies: 0,
+                },
+                crate::defs::colonists::units::observer::RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -51,7 +54,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// It produces Drones, which leave its energy doorway in any direction, out through its four sides (all A, all
+    /// It produces Drones and Observers, which leave its energy doorway in any direction, out through its four sides (all A, all
     /// open).
     #[test]
     fn the_robo_portal_follows_the_design() {
@@ -71,13 +74,16 @@ mod tests {
             (production.exits, production.recipes),
             (
                 ExitRule::Centre(&[SideLetter::A]),
-                &[Recipe {
-                    kind: ObjectKind::Drone,
-                    cost: 50,
-                    frames: 160,
-                    requires: &[],
-                    supplies: 0,
-                }][..]
+                &[
+                    Recipe {
+                        kind: ObjectKind::Drone,
+                        cost: 50,
+                        frames: 160,
+                        requires: &[],
+                        supplies: 0,
+                    },
+                    crate::defs::colonists::units::observer::RECIPE
+                ][..]
             )
         );
     }

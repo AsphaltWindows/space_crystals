@@ -10,7 +10,7 @@ use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
 
 use super::*;
-use KeyCode::{KeyC, KeyQ, KeyX};
+use KeyCode::{KeyC, KeyQ, KeyW, KeyX};
 
 const P1: PlayerId = PlayerId(1);
 
@@ -52,15 +52,15 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
 }
 
 /// `factions/colonists/structures/robo_portal.md > Produces` and `factions/colonists/structures/bio_portal.md >
-/// Produces`, in the production panel, with the units not in the game yet unavailable in their slots (the Robo Portal's
-/// W Scout, the Bio Portal's W Slinger and E psionic unit): Q queues the unit and pays, X takes it off the queue and
+/// Produces`, in the production panel, with the units not in the game yet unavailable in their slots (the Bio Portal's
+/// W Slinger and E psionic unit; the Robo Portal's W Observer is greyed without a Relay Array): Q queues the unit and pays, X takes it off the queue and
 /// refunds it, C then a click sets the rally point, and so does a right-click (`systems/controls/interface.md >
 /// Production Building Default Right-Click`).
 #[test]
 fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     use ButtonLook::{Common, Disabled, Unavailable};
     use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
-    use space_crystals::command_ui::interface::templates::Planned::{PsionicUnit, Scout};
+    use space_crystals::command_ui::interface::templates::Planned::{PsionicUnit, Transporter};
     let c = PanelButton::Command;
     let cases = [
         (
@@ -69,7 +69,10 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
             ObjectKind::Drone,
             "DR",
             50,
-            vec![(slot(0, 1), c(P(Scout)), Unavailable, "ST")],
+            vec![
+                (slot(0, 1), c(Train(ObjectKind::Observer)), Disabled, "OB"),
+                (slot(0, 2), c(P(Transporter)), Unavailable, "TP"),
+            ],
         ),
         (
             BIO_PORTAL,
@@ -143,4 +146,51 @@ fn a_portal_at_its_beacon_capacity_queues_and_starts_once_there_is_room() {
     updates(&mut app, 2);
     let production = production_of(&app, ROBO_PORTAL);
     assert!(production.progress > 0 && !production.blocked, "it starts by itself");
+}
+
+/// The Robo Portal's W is the Observer: greyed without a Relay Array (`Requires a Relay Array`), live once one stands,
+/// where W queues it and pays 75 Space Crystals. A selected Observer's panel has Move, Hold Position, Patrol and Stop
+/// live, Reverse greyed, and no Attack or Attack Ground.
+#[test]
+fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::Train;
+    let w = |app: &mut App| buttons(app).into_iter().find(|b| b.0 == slot(0, 1)).unwrap();
+    let observer = PanelButton::Command(Train(ObjectKind::Observer));
+    let mut app = portal_game(0, 1000);
+    click(&mut app, ROBO_PORTAL_AT, &[]);
+    assert_eq!(w(&mut app), (slot(0, 1), observer, Disabled, "OB"));
+    // Low enough in the world view that a box around it starts below the top bar.
+    let observer_at = GROUND + Vec2::new(0.0, 200.0);
+
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
+        .spawn(ObjectKind::RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(40, 30)))
+        .spawn(ObjectKind::Observer, Some(P1), SpawnAt::Point(observer_at));
+    let mut app = game_of(builder.build());
+    set_crystals(&mut app, 1000);
+    click(&mut app, ROBO_PORTAL_AT, &[]);
+    assert_eq!(w(&mut app), (slot(0, 1), observer, Common, "OB"));
+    tap(&mut app, &[], KeyW);
+    assert_eq!(
+        productions(&app),
+        [(P1, vec![ROBO_PORTAL], ProductionCommand::Train(ObjectKind::Observer))]
+    );
+    assert_eq!(bank(&app), 1000 - 75);
+
+    drag(
+        &mut app,
+        observer_at - Vec2::splat(150.0),
+        observer_at + Vec2::splat(150.0),
+    );
+    assert_eq!((selected(&app), pos(&app, 3)), (vec![3], observer_at));
+    let shown = buttons(&mut app);
+    let look = |at| shown.iter().find(|b| b.0 == at).map(|b| (b.2, b.3));
+    assert_eq!(look(slot(0, 0)), Some((Common, "Move")));
+    assert_eq!(look(slot(0, 1)).map(|(look, _)| look), Some(ButtonLook::Unavailable));
+    assert_eq!(look(slot(0, 2)), Some((Common, "Hold")));
+    assert_eq!(look(slot(1, 1)), Some((Common, "Patrol")));
+    assert_eq!(look(slot(1, 0)), None, "no Attack");
+    assert_eq!(look(slot(1, 2)), None, "no Attack Ground");
 }

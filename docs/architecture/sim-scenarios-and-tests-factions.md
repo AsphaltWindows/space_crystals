@@ -47,6 +47,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   each; a ground unit and an aircraft beyond 7 grid units are left alone) and the golden `colonists_skysling` (a Beacon
   warps in an Exophysics Engine, another a Skysling, which shoots down an enemy Dragonfly). The client's are in
   `tests/commands/colonists/warp_in.rs` (the Warp In (Advanced) menu's Skysling greyed without an Engine and live with
+- **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array and trained with one, for 75 Space Crystals over 320 frames; it flies to the rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in `tests/commands/portals.rs`.
   one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.
 - **The Slinger's tests** are `crates/sim/tests/slinger.rs` (in `sim_gdo_colonists`: the Bio Portal refuses it without
   an Exophysics Engine and trains it with one for its cost and time; a salvo's three homing missiles 2 frames apart every

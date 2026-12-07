@@ -18,10 +18,9 @@ const TRAIN_SLOTS: usize = 8;
 ///
 /// - The Barracks: Q Build Peacekeeper, W Build Rocketman, E Build Field Engineer, X, C
 ///   (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`).
-/// - The Robo Portal: Q Drone, W Scout, X, C; the Bio Portal: Q Sabre Legionnaire, W Slinger, E psionic unit, X, C
+/// - The Robo Portal: Q Drone, W Observer, X, C; the Bio Portal: Q Sabre Legionnaire, W Slinger, E psionic unit, X, C
 ///   (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`,
-///   `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`). The Scout, the Slinger and the
-///   psionic unit aren't in the game (their stats, cost and time are TBD), so they aren't among the recipes: they show
+///   `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`). The psionic unit isn't in the game (its stats, cost and time are TBD), so it isn't among the recipes: it shows
 ///   in their slot, unavailable ([`PanelCommand::Planned`], [`PanelTemplate::planned`]).
 /// - The Recruitment Hall: C alone (`factions/cults/structures/recruitment_hall.md >
 ///   ObjectInterfaceState[RecruitmentHall]`). It recruits by itself (`ProductionDef::recruitment`), so its recipe, the

@@ -126,10 +126,11 @@ DefaultState
 == RoboPortal
 DefaultState
   Q Train(Drone) [DR] "Train Drone" Common -> Produce(Train(Drone), Train(Drone))
-  W Planned(Scout) [ST] "Train Scout" Unavailable why=NotYet -> Nothing
+  W Train(Observer) [OB] "Train Observer" Disabled why=Refused(Requires(RelayArray)) -> Nothing
+  E Planned(Transporter) [TP] "Train Transporter" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [Train(Drone), CancelProduction, SetRallyPoint, Planned(Scout)]
+  offers [Train(Drone), Train(Observer), CancelProduction, SetRallyPoint, Planned(Transporter)]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == BioPortal
@@ -1062,4 +1063,14 @@ DefaultState
 DefaultState
   offers []
   right-click None
+
+== Observer
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 

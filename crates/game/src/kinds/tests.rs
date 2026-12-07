@@ -4,7 +4,7 @@ use super::*;
 use crate::command_ui::interface::templates::Planned;
 
 /// Every type's short label is its own, and none is a planned unit's or building's button label (`SC` was both the
-/// crystal patch's and the Scout button's); the Peacekeeper's two types have two-letter labels of their own. The
+/// crystal patch's and a planned button's); the Peacekeeper's two types have two-letter labels of their own. The
 /// Agent's AG, the Hideout's HI, and a Tunnel's by tier, T1 to T3, T1 its type's. The Optics Lab's OL and the Chemical
 /// Plant's CP, their ExpandMenu placeholders' labels before them; the Grenadier's GR, its Hideout placeholder's. The
 /// Laser Turret's LT, which its placeholder entry in the ExpandMenu shares, being the same type's. The Cults' RT, MT,
@@ -137,10 +137,6 @@ fn every_label_is_its_own() {
     assert_eq!(
         [ObjectKind::Peacekeeper, ObjectKind::PeacekeeperShielded].map(short_label),
         ["PK", "PS"]
-    );
-    assert_eq!(
-        (short_label(ObjectKind::CrystalPatch), Planned::Scout.label()),
-        ("SC", "ST")
     );
 }
 

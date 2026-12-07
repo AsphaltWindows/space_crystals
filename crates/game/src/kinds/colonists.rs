@@ -8,6 +8,7 @@ pub mod egress_node;
 pub mod exophysics_engine;
 pub mod fusion_core;
 pub mod navigation_spire;
+pub mod observer;
 pub mod psionic_amplifier;
 pub mod relay_array;
 pub mod rifle_legionnaire;

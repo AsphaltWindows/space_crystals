@@ -451,10 +451,12 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
     barracks[2] = Some(Train(ObjectKind::FieldEngineer));
     barracks[3] = Some(Train(ObjectKind::DroneOperator));
     assert_eq!(grid(BARRACKS), barracks);
-    assert_eq!(
-        grid(ObjectKind::RoboPortal),
-        produces(ObjectKind::Drone, &[Planned::Scout])
-    );
+    assert_eq!(grid(ObjectKind::RoboPortal), {
+        let mut robo = produces(ObjectKind::Drone, &[]);
+        robo[1] = Some(Train(ObjectKind::Observer));
+        robo[2] = Some(PanelCommand::Planned(Planned::Transporter));
+        robo
+    });
     assert_eq!(grid(ObjectKind::BioPortal), {
         let mut bio = produces(ObjectKind::SabreLegionnaire, &[]);
         bio[1] = Some(Train(ObjectKind::SlingerMissile));

@@ -319,6 +319,8 @@ kind_registry! {
     SlingerRifle => colonists::units::slinger_rifle::SLINGER_RIFLE,
     /// `factions/colonists/structures/skysling.md`
     Skysling => colonists::structures::skysling::SKYSLING,
+    /// `factions/colonists/units/observer.md`
+    Observer => colonists::units::observer::OBSERVER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-342 marks.
+351 marks.
 
 ## GDO (6)
 
@@ -54,6 +54,11 @@ data files). Regenerate it before a playtest:
 - A Recruit healing under its Q keeps its buff and heals on: the buff was given at the moment of casting (`factions/cults/structures/shrine.md > Abilities`: units receive the buff for its duration; the most literal reading, Placeholder (not in the design: the caster's destruction)). (`crates/sim/tests/shrine/doors.rs`)
 - A Recruit that walks out of the circle at once heals its 30 HP all the same, and so does one that goes into the Shrine and heals there (Placeholder (not in the design): a buff works wherever its unit is). (`crates/sim/tests/shrine/health.rs`)
 - A command naming several casts from one, the first in id order with the energy (Placeholder (not in the design)): of two charged Shrines, the first pays; with the first short of it, the second. (`crates/sim/tests/shrine/refusals.rs`)
+
+## Colonists (2)
+
+- The Slinger (Missile) (`factions/colonists/units/slinger_missile.md`): the BasicCombatUnit template (its panel shows no D, since a HeadDisjointed attack can't target the ground), plus a Convert to Slinger (Rifle) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_missile.rs`)
+- The Slinger (Rifle) (`factions/colonists/units/slinger_rifle.md`): the BasicCombatUnit template, plus a Convert to Slinger (Missile) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_rifle.rs`)
 
 ## The rules (`crates/sim`)
 
@@ -118,8 +123,10 @@ data files). Regenerate it before a playtest:
 - `hug_step_su = 4.0`: Placeholder (not in the design: how finely a builder looks along the wall for room), space units: the wall-hug (`placement::Wall::hug`) tries the points of the wall this far apart, from the part of the footprint closest to the builder, so that a builder stands within this of the room the one beside it keeps (`Construction::build_standoff_su`). (`crates/sim/src/tuning/construction.rs`)
 - `respot_ticks = 16`: Placeholder (not in the design: how soon a builder that couldn't get within reach looks again): in the ticks that are multiples of this, a worker working from a spot beside a footprint whose walk is over out of reach of the footprint looks again for a free spot within reach, and walks there (`crate::spot_work`). (`crates/sim/src/tuning/construction.rs`)
 
-### Definitions (2)
+### Definitions (4)
 
+- This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost). (`crates/sim/src/defs/spells.rs`)
+- Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does. (`crates/sim/src/defs/spells.rs`)
 - **Q0189** `slot_offset_su: f32`: Placeholder (Q0189 point 4), the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su apart from the next. (`crates/sim/src/defs/structures.rs`)
 - `spot_offset_su: [f32; 2]`: Its one landing spot, from its centre, space units (`factions/gdo/economy.md > SupplyTower > SupplyTowerInstanceState`): Placeholder (not in the design: where on the tower a chopper lands), its centre. (`crates/sim/src/defs/supply_run.rs`)
 
@@ -145,11 +152,14 @@ data files). Regenerate it before a playtest:
 - A blocked spot moves its illusion to the nearest free one: where it fits by the rule of every unit put on the map (`Sim::check_unit_fits_facing`: on the map, its box clear of blocked tiles, of blocking footprints and of the units of its layer, its parent and the illusions placed before it among them), the first free point of the rings round the spot, from the nearest out, each ring's points from the one straight on from the Disciple round both ways in turn. Placeholder (not in the design: how finely and how far it looks, which of two spots as near it takes, and what becomes of an illusion with no free spot near): the rings `Spells::mirage_search_step_su` apart out to `Spells::mirage_search_radius_gu`, and an illusion with no free spot within them isn't made. (`crates/sim/src/mirage.rs`)
 - It starts idle. Placeholder (not in the design: what else of its parent's it has): nothing more. (`crates/sim/src/mirage.rs`)
 
-### Movement (29)
+### Movement (32)
 
 - **Q0192** It turns toward the point by at most its turn at its speed (MaxCentripetalAcceleration / v), but for a point inside the circle it flies turning its most at that speed (`circles`), which it would circle for ever, that the tick's turn can't bring ahead of it: it flies straight on until it can turn onto it, round again if it overflew it. Placeholder (Q0192 point 2), the designer's. (`crates/sim/src/movement/approach.rs`)
 - One tick of a Glider's landing along a runway (`Mover::touchdown`), its landing's frames `descent`: it holds as on any spot (`hold`), where its touch-down has it, slowing from where its landing began to its spot as from IdleSpeed to rest at an even rate (the distance left as the square of the share of its frames left), and on its spot once it is down. Placeholder (not in the design: how it slows along the runway). (`crates/sim/src/movement/approach.rs`)
 - Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and Placeholder (not in the design: how a unit braking by drag alone comes to rest): it holds still once a tick's thrust takes all its drag leaves (the HoverCraft). (`crates/sim/src/movement/drag.rs`)
+- `ARRIVED_WITHIN = 0.001`: How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design: arrivals land on the goal; this is float noise). (`crates/sim/src/movement/follow.rs`)
+- `BESIDE_GOAL_WITHIN = 1.0`: How near its goal a vehicle whose Silhouette turns, its step sliding along tiles, has arrived, in su. Placeholder (not in the design: a path ends where the unit's Silhouette, unturned, fits; turned a few degrees off square against a wall, it stays short by a fraction of a su). (`crates/sim/src/movement/follow.rs`)
+- `SCRAPE_GAIN = 0.001`: What a unit scraping along tiles must gain on its best remaining length for that to be progress, in su: above rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out). (`crates/sim/src/movement/stuck.rs`)
 - `stagger = 4`: `docs/movement.md > 5.6`: a unit runs its staggered checks in the ticks where `(tick + id) % stagger == 0`. Placeholder (not in the design): the movement implementation's; a quarter of the units check in each tick, and each unit four times a second. (`crates/sim/src/tuning/movement.rs`)
 - `jammed_ticks = 12`: `docs/movement.md > 6.3`: a unit that found no way forward for this many ticks in a row counts as stationary for the others. Placeholder (not in the design): the movement implementation's, three quarters of a second. (`crates/sim/src/tuning/movement.rs`)
 - `avoid_commit_ticks = 16`: `docs/movement.md > 6.3`, rule 4: a switch of `avoid_side` commits for this many ticks. Placeholder (not in the design): the movement implementation's, a second, so that a unit doesn't swap sides at every contact. (`crates/sim/src/tuning/movement.rs`)
@@ -354,10 +364,11 @@ data files). Regenerate it before a playtest:
 - A burrowed unit's visual: the outline of its body's extents, drawn in the blending material (`structures::underground_material`). Placeholder (not in the design: the art direction) (`factions/syndicate/units/subterranean_transport.md > Looks`). (`crates/game/src/object_render/units.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
-### Feedback (10)
+### Feedback (11)
 
 - `CANNOT_MOVE_TEXT = "Cannot move while deployed"`: The message of an order that would move units of a type that can't move (`Reject::CannotMove`; `factions/gdo/units/artillery_rig.md > Modes`), and of such an order a deploy dropped (`SimEvent::OrderDropped`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `DEPLOYING_TEXT = "Still switching modes"`: The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`; `factions/gdo/units/artillery_rig.md > Modes`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
+- `INVALID_CAST_TARGET_TEXT = "Invalid target"`: The message of a targeted unit cast on a unit it doesn't take, and of such a queued cast dropped at its turn (`Reject::InvalidCastTarget`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `flash_ticks = 8`: How long the flash of a given order lasts, ticks (`crate::command_ui::indicators`). Placeholder (not in the design): half a second. (`crates/game/src/tuning/feedback.rs`)
 - `feedback_ticks = 32`: How long a refused command's message shows, ticks (2 s; `crate::command_ui::feedback`). Placeholder (not in the design): the design says "short". (`crates/game/src/tuning/feedback.rs`)
 - `tracer_ticks = 5`: How long a tracer shows, ticks (`crate::combat_effects`). Placeholder (not in the design) until the art direction. (`crates/game/src/tuning/feedback.rs`)
@@ -389,8 +400,9 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (2)
+### Orders (3)
 
+- A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object. (`crates/game/src/command_ui/orders.rs`)
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
 

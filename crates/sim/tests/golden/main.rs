@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): forty-nine small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): fifty small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -271,6 +271,11 @@ fn golden_colonists_slinger() {
 #[test]
 fn golden_colonists_skysling() {
     golden("colonists_skysling", colonists::skysling);
+}
+
+#[test]
+fn golden_colonists_observer() {
+    golden("colonists_observer", colonists::observer);
 }
 
 #[test]

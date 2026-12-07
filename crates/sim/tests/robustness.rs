@@ -638,6 +638,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::ExtractionFacility
                 | ObjectKind::ExtractionPlate
                 | ObjectKind::Drone
+                | ObjectKind::Observer
                 | ObjectKind::Beacon
                 | ObjectKind::EgressNode
                 | ObjectKind::RoboPortal

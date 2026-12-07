@@ -482,3 +482,67 @@ pub(crate) fn skysling() -> Game {
         },
     }
 }
+
+/// [`observer`]'s last tick, 1:20.
+const OBSERVER_END: Tick = 1280;
+
+/// The Observer (`factions/colonists/units/observer.md`): player 1, with 500 Space Crystals set by a debug command and
+/// a Relay Array standing, has its Robo Portal (1) train an Observer in tick 3, rallied beside player 2's hidden mine
+/// (4). Once the Observer is there, in tick 700, the Rifle Legionnaire (5) is ordered to attack the mine, which it can
+/// only do because the Observer reveals it. At the end the mine is hurt or gone.
+pub(crate) fn observer() -> Game {
+    use ObjectKind::{EgressNode, Mine, Observer, RelayArray, RoboPortal};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target, Vec2};
+    let mine_at = Vec2::new(1000.0, 1000.0);
+    let builder = ScenarioBuilder::new(&open(40, 30))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(12, 6)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .spawn(RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(25, 12)))
+        .spawn(Mine, Some(PlayerId(2)), SpawnAt::Point(mine_at))
+        .spawn(Rifle, Some(P1), SpawnAt::Point(mine_at + Vec2::new(3.0 * 64.0, 0.0)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let production = |command| {
+        player(Command::Production {
+            objects: vec![ObjectId(1)],
+            command,
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            2,
+            production(ProductionCommand::SetRally(Target::Point(
+                mine_at + Vec2::new(8.0 * 64.0, 0.0),
+            ))),
+        ),
+        (3, production(ProductionCommand::Train(Observer))),
+        (700, order(P1, 5..=5, OrderKind::Attack(ObjectId(4)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: OBSERVER_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            assert!(sim.objects().any(|o| o.kind == Observer), "the Observer stands");
+            let mine = sim.object(ObjectId(4));
+            assert!(mine.is_none_or(|o| o.hp < o.max_hp()), "the Legionnaire hit the mine");
+        },
+    }
+}
