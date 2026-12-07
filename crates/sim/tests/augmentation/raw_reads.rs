@@ -6,7 +6,8 @@
 //! - `.max_hp()`: `Object::max_hp`, the MaxHP before the Augmentations (and `LastKnown::max_hp`, a record's);
 //! - `.movement` that isn't a call: a `UnitDef`'s movement numbers, before them (not the ruleset's movement tunables,
 //!   `rules().tuning.movement`);
-//! - `weapon_of(`: a kind's weapon (`combat::weapon_of`), before them.
+//! - `weapon_of(`: a kind's weapon (`combat::weapon_of`), before them;
+//! - `weapons_of(`: a kind's weapons (`combat::weapons_of`), before them.
 //!
 //! Each read the list below doesn't allow, with the reason it isn't a unit's augmented stat, fails it: a new read goes
 //! through the accessor, or joins the list with its reason. Comments are left out; a file's tests are left out from
@@ -19,6 +20,7 @@ use std::path::Path;
 const MAX_HP: &str = ".max_hp()";
 const MOVEMENT: &str = ".movement";
 const WEAPON_OF: &str = "weapon_of(";
+const WEAPONS_OF: &str = "weapons_of(";
 
 /// The reads past the accessors that stay: file, pattern, how many, and why.
 const ALLOWED: &[(&str, &str, usize, &str)] = &[
@@ -31,8 +33,51 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
     (
         "crates/sim/src/combat.rs",
         WEAPON_OF,
-        5,
-        "the accessor's own: its definition, and the weapon in hand; whether a kind has a weapon, and keeps it through a change (`AttackCapability`)",
+        2,
+        "the accessor's own: its definition; whether a kind has a weapon (`AttackCapability`)",
+    ),
+    (
+        "crates/game/src/combat_effects/bomb_marks.rs",
+        WEAPONS_OF,
+        1,
+        "whether a kind's weapons drop bombs (a fixed fall), which no Augmentation changes",
+    ),
+    (
+        "crates/game/src/command_ui/interface/templates.rs",
+        WEAPONS_OF,
+        1,
+        "whether a kind is armed, for its panel's attack commands",
+    ),
+    (
+        "crates/game/src/command_ui/interface/templates/offers.rs",
+        WEAPONS_OF,
+        1,
+        "whether one of a kind's weapons can target the ground (its AttackType), for Attack Ground",
+    ),
+    (
+        "crates/game/src/command_ui/resolution.rs",
+        WEAPONS_OF,
+        1,
+        "the domains a kind's weapons hit (their TargetDomains), which no Augmentation changes",
+    ),
+    (
+        "crates/sim/src/combat.rs",
+        WEAPONS_OF,
+        6,
+        "the accessor's own: its definition, the weapons in hand and the first; a kind's weapon types (`base_is_free`), \
+         and whether a kind keeps its weapons through a change (`AttackCapability`)",
+    ),
+    (
+        "crates/sim/src/orders/resolution.rs",
+        WEAPONS_OF,
+        1,
+        "the domains a kind's weapons hit (their TargetDomains), which no Augmentation changes",
+    ),
+    (
+        "crates/sim/src/relay.rs",
+        WEAPONS_OF,
+        1,
+        "whether a Prism's type has a weapon of its own",
     ),
     (
         "crates/sim/src/combat/occupants.rs",
@@ -157,7 +202,7 @@ fn no_code_reads_a_unit_s_stats_past_the_accessors() {
     for path in files.iter().filter(|path| !skipped(path)) {
         let text = fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
         let text = text.split("#[cfg(test)]\nmod tests {").next().unwrap_or("");
-        for pattern in [MAX_HP, MOVEMENT, WEAPON_OF] {
+        for pattern in [MAX_HP, MOVEMENT, WEAPON_OF, WEAPONS_OF] {
             let code = text.lines().map(|line| line.split("//").next().unwrap_or(""));
             let n: usize = code.map(|line| count(line, pattern)).sum();
             if n > 0 {

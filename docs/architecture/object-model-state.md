@@ -16,7 +16,10 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   unit that stays a unit keeps its orders and its move, replanning if its grid changes; a
   kept attack keeps its target and restarts its sequence, or keeps its whole state when the weapon in hand
   stays the same (`combat::weapons`: the Riot Shield's two types, and a Legionnaire pressed to convert, which keeps its
-  form's weapon until its conversion ends; a shot or a reload goes on). Paid state the new kind has no place for (a production
+  form's weapon until its conversion ends; a shot or a reload goes on). A unit with two weapons records the one in
+  hand in `AttackState::weapon` (the slot, changed only by `combat::take_weapon`; *Combat > The weapons in hand*): left
+  out of files while 0 and hashed only while not 0 (`combat/hash.rs`), so a one-weapon unit's state saves and hashes
+  as before; the other weapon's running reload waits in `kept_reloads`. Paid state the new kind has no place for (a production
   queue, a construction) is refunded first, as on removal. Call it before 5b (in the commands phase, or a step
   right after 5a), or sync the grids yourself (`paths::sync`). A caller whose new kind isn't functional yet (a
   building warping in) holds its functions back itself. The Warp In and its cancel are its first callers

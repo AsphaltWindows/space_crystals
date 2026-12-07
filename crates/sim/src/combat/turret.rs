@@ -151,7 +151,7 @@ pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, f
 ///   TurretSourceActions None); in Aiming, Reloading and with no sequence it turns (Turning).
 pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, shooter: &Shooter, targets: &Targets) {
     if let Some(locked) = state.locked()
-        && !targets.get(locked).is_some_and(|t| shooter.can_target(t))
+        && !targets.get(locked).is_some_and(|t| shooter.may_hold(t))
     {
         state.lock(None);
     }

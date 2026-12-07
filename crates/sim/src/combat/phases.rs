@@ -46,8 +46,9 @@ use super::damage::{Hit, Origins, falloff_damage};
 use super::power;
 use super::projectiles::Projectile;
 use super::ramp::{self, Holding};
-use super::targeting::{TargetView, Targets, domain_allows, reaches, reaches_point};
+use super::targeting::{TargetView, Targets, can_target_ground, domain_allows, reaches, reaches_point};
 use super::turret::{self, Source, TurretState};
+use super::weapons::{Threat, Weapons};
 use super::{AttackPhase, AttackState};
 use crate::defs::{AttackAttrs, AttackType, TargetType};
 use crate::economy::RATIO_ONE;
@@ -115,6 +116,11 @@ pub(super) struct Shooter<'a> {
     /// For the ground's elevation at a location it aims at.
     map: &'a Map,
     pub attrs: &'a AttackAttrs,
+    /// The domains all its weapons hit (`super::Weapons::threat`): its weapon's, or a unit's two
+    /// ([`Shooter::holding`]). A target in one of them stays engaged while the other weapon is in hand.
+    held: Threat,
+    /// One of its weapons can target the ground (`super::Weapons::targets_ground`): a location stays engaged.
+    ground: bool,
     /// (G) What is left of its TurnRate this tick (`systems/combat.md > LocomotionOrientationConstraints`), radians:
     /// one budget per tick, of which phase 5d may have spent some (`movement::Turns`). `f32::INFINITY` for the
     /// movement models whose turn rate depends on speed, and for a structure.
@@ -167,6 +173,8 @@ impl<'a> Shooter<'a> {
             elevation: Elevation::of_object(map, o),
             map,
             attrs,
+            held: Threat::of(attrs.target_domain),
+            ground: can_target_ground(attrs.attack_type),
             turn_left: unit.map_or(f32::INFINITY, |unit| movement::turn_rate(&unit.movement) - turned),
             source: Source::of(unit),
             sight,
@@ -198,6 +206,8 @@ impl<'a> Shooter<'a> {
             elevation: Elevation::of_object(map, building),
             map,
             attrs,
+            held: Threat::of(attrs.target_domain),
+            ground: can_target_ground(attrs.attack_type),
             turn_left: f32::INFINITY,
             source: Source::Structure,
             sight,
@@ -230,6 +240,23 @@ impl<'a> Shooter<'a> {
             (None, None) => self.attrs.damage,
             (None, Some(falloff)) => falloff_damage(self.attrs, falloff, self.gap(t)),
         }
+    }
+
+    /// A unit holding the two weapons `held` (`super::Weapons::two_held`), its sequence's with `attrs`: a target or a
+    /// location its other weapon takes stays engaged while a Firing or a Cooldown ends before the switch
+    /// (`super::take_weapon`).
+    pub(super) fn holding(self, held: Weapons) -> Self {
+        Self {
+            held: held.threat(),
+            ground: held.targets_ground(),
+            ..self
+        }
+    }
+
+    /// Whether one of its weapons can attack `t` at all (another object, in a domain one of them hits): what keeps a
+    /// target engaged, and a turret's lock, as [`Shooter::can_target`] does for the weapon in hand.
+    pub(super) fn may_hold(&self, t: &TargetView) -> bool {
+        t.id != self.id && self.held.hits(t.domain)
     }
 
     /// The same shooter, an armed Prism fed by `feed` (`crate::relay`): its surge deals the sum of its relaying
@@ -424,13 +451,13 @@ pub(super) fn run(
     // order that engaged it completes (`orders::update`). One its owner doesn't see stays engaged here: what to do
     // about it is the behaviour's.
     if let Some(target) = state.target
-        && !targets.get(target).is_some_and(|t| shooter.can_target(t))
+        && !targets.get(target).is_some_and(|t| shooter.may_hold(t))
     {
         state.engage(None);
     }
     // So is a location, for an attack that doesn't aim at one (module docs): the gate gives an Attack Ground
     // only to attacks that can target the ground, but a weapon may change under an order.
-    if state.location.is_some() && !shooter.locks() {
+    if state.location.is_some() && !shooter.ground {
         state.engage(None);
     }
     // A turret turns first, by its own TurnRate (`super::turret::step`); the base turned in phase 5d.

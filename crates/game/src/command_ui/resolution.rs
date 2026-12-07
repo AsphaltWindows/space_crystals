@@ -34,6 +34,7 @@
 //!   target is awaited, the pending command's look over a valid target, else Inactive (`resolution/pointer.rs`).
 
 use bevy::math::Vec2;
+use sc_sim::combat::Threat;
 use sc_sim::defs::{Domain, Transit};
 use sc_sim::hp_restoration::repair::repairs;
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, resolve};
@@ -192,11 +193,12 @@ impl UnitCapabilities {
                 .filter(|_| !transforming)
                 .map(|unit| Abilities {
                     kind,
-                    // An armed Prism attacks with its relay part's attack.
-                    attack: (unit.attack.map(|attack| attack.target_domain)).or_else(|| {
-                        let relay = unit.relay.as_ref().filter(|_| modes.armed(id));
-                        relay.map(|relay| relay.attack.target_domain)
-                    }),
+                    // The domains its weapons hit together; an armed Prism attacks with its relay part's attack.
+                    attack: match sc_sim::combat::weapons_of(kind).threat() {
+                        own if own.is_none() => (unit.relay.as_ref().filter(|_| modes.armed(id)))
+                            .map_or(own, |relay| Threat::of(relay.attack.target_domain)),
+                        own => own,
+                    },
                     may_attack: modes.can_attack(id),
                     worker: unit.worker.is_some(),
                     carrying: modes.carries(id),

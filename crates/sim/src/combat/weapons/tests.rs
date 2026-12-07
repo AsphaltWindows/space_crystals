@@ -33,7 +33,7 @@ fn gives_its_one(weapons: Weapons, weapon: &AttackAttrs) {
             crate::combat::can_hit(Some(weapon.target_domain), domain)
         );
     }
-    assert_eq!(weapons.threat(), Some(weapon.target_domain));
+    assert_eq!(weapons.threat(), crate::combat::Threat::of(weapon.target_domain));
     assert_eq!(
         weapons.targets_ground(),
         crate::combat::can_target_ground(weapon.attack_type)
@@ -82,7 +82,7 @@ fn an_unarmed_unit_has_none() {
         assert!(!view.armed());
         assert_eq!(
             (view.cycling(), view.farthest(), view.ground(), view.threat()),
-            (None, None, None, None)
+            (None, None, None, crate::combat::Threat::NONE)
         );
         for domain in DOMAINS {
             assert_eq!(view.for_target(domain), None);
@@ -93,3 +93,5 @@ fn an_unarmed_unit_has_none() {
     }
     assert_eq!(cycling_weapon(&o, Research::NONE), None);
 }
+
+mod two;

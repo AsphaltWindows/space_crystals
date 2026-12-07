@@ -8,7 +8,7 @@
 use glam::Vec2;
 
 use super::phases::Shooter;
-use super::targeting::{TargetView, Targets, domain_allows};
+use super::targeting::{TargetView, Targets};
 use super::{AttackPhase, AttackState};
 use crate::defs::Domain;
 use crate::ids::ObjectId;
@@ -45,7 +45,7 @@ pub(super) fn pick(state: &mut AttackState, shooter: &Shooter, targets: &Targets
     let own = targets.get(shooter.id).map_or(Domain::Ground, |t| t.domain);
     let mut best: Option<(bool, f32, ObjectId)> = None;
     for t in targets.all().iter().filter(|t| valid(t)) {
-        let harmless = !t.threat.is_some_and(|threat| domain_allows(threat, own));
+        let harmless = !t.threat.hits(own);
         let key = (harmless, shooter.gap(t), t.id);
         let better = best.is_none_or(|b| {
             (key.0.cmp(&b.0))

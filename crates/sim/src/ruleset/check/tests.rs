@@ -479,3 +479,55 @@ fn a_ramp_is_an_instant_single_target_attack_s_without_a_falloff() {
         Some(("Peacekeeper", "ramp", "must not share its attack with a falloff"))
     );
 }
+
+/// A second weapon (`UnitDef::second_attack`) is refused without a first, beside one whose TargetDomain overlaps it
+/// (Universal overlaps any), when both can target the ground, with a damage ramp, and on a structure; a Ground one
+/// beside an Air one passes.
+#[test]
+fn a_second_weapon_is_one_the_first_doesn_t_overlap() {
+    use crate::defs::{AttackAttrs, AttackType, RampDef, TargetDomain, UnitDef};
+    let weapon = |domain, attack_type| AttackAttrs {
+        attack_type,
+        target_domain: domain,
+        ..AttackAttrs::BASE
+    };
+    let air = weapon(TargetDomain::Air, AttackType::HeadDisjointed);
+    let ground = weapon(TargetDomain::Ground, AttackType::DoublyDisjointed);
+    let arm = |first: Option<AttackAttrs>, second: AttackAttrs| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Guard).unit.as_mut().unwrap();
+            unit.attack = first;
+            unit.second_attack = Some(second);
+        }
+    };
+    let refused = |why| Some(("Guard", "second_attack", why));
+    assert_eq!(checked(&arm(Some(air), ground)), None);
+    assert_eq!(checked(&arm(None, ground)), refused("needs a first weapon (attack)"));
+    let overlap = refused("must not share a TargetDomain with the first weapon");
+    assert_eq!(checked(&arm(Some(ground), ground)), overlap);
+    let universal = weapon(TargetDomain::Universal, AttackType::HeadDisjointed);
+    assert_eq!(checked(&arm(Some(universal), ground)), overlap);
+    let air_bombs = weapon(TargetDomain::Air, AttackType::DoublyDisjointed);
+    assert_eq!(
+        checked(&arm(Some(air_bombs), ground)),
+        refused("must not target the ground as the first weapon does")
+    );
+    let ramped = AttackAttrs {
+        ramp: Some(RampDef { time: 80, cap: 3.0 }),
+        ..air
+    };
+    assert_eq!(
+        checked(&arm(Some(ramped), ground)),
+        refused("must not go with a damage ramp")
+    );
+    // A structure's def that has a unit part with two weapons.
+    let structure = |r: &mut Ruleset| {
+        let airfield = r.defs.get_mut(ObjectKind::Airfield).structure.clone();
+        let def = r.defs.get_mut(ObjectKind::Guard);
+        def.structure = airfield;
+        let unit = def.unit.get_or_insert(UnitDef::NONE);
+        unit.attack = Some(air);
+        unit.second_attack = Some(ground);
+    };
+    assert_eq!(checked(&structure), refused("must not be a structure's"));
+}

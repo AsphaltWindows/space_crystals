@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::{P1, objects};
-use crate::combat::Threats;
+use crate::combat::{Threat, Threats};
 use crate::command::{Command, DebugCommand, HoldCommand};
 use crate::defs::test_defs::TestDef;
 use crate::defs::{ObjectKind, TargetDomain};
@@ -48,18 +48,34 @@ fn a_garrison_threatens_what_its_units_inside_could_attack() {
     };
     let threat = |ids: &[u32]| Threats::of(&buildings, &held(ids, Place::Building(garrison))).get(garrison);
     use TargetDomain::{Ground, Universal};
-    assert_eq!(threat(&[]), None, "empty");
-    assert_eq!(threat(&[militant]), Some(Universal), "a Militant");
-    assert_eq!(threat(&[recruit]), Some(Universal), "a Recruit, the stand-in's attack");
-    assert_eq!(threat(&[disciple]), None, "a Disciple, who fires nothing (0450)");
-    assert_eq!(threat(&[gunner, disciple]), Some(Ground), "a Gunner and a Disciple");
-    assert_eq!(threat(&[gunner]), Some(Ground), "a Gunner alone");
-    assert_eq!(threat(&[gunner, recruit]), Some(Universal));
-    assert_eq!(threat(&[recruit, militant, gunner, disciple]), Some(Universal), "full");
+    assert_eq!(threat(&[]), Threat::NONE, "empty");
+    assert_eq!(threat(&[militant]), Threat::of(Universal), "a Militant");
+    assert_eq!(
+        threat(&[recruit]),
+        Threat::of(Universal),
+        "a Recruit, the stand-in's attack"
+    );
+    assert_eq!(
+        threat(&[disciple]),
+        Threat::NONE,
+        "a Disciple, who fires nothing (0450)"
+    );
+    assert_eq!(
+        threat(&[gunner, disciple]),
+        Threat::of(Ground),
+        "a Gunner and a Disciple"
+    );
+    assert_eq!(threat(&[gunner]), Threat::of(Ground), "a Gunner alone");
+    assert_eq!(threat(&[gunner, recruit]), Threat::of(Universal));
+    assert_eq!(
+        threat(&[recruit, militant, gunner, disciple]),
+        Threat::of(Universal),
+        "full"
+    );
     let networked = Threats::of(&buildings, &held(&[militant], Place::Network));
-    assert_eq!(networked.get(garrison), None, "in the network");
+    assert_eq!(networked.get(garrison), Threat::NONE, "in the network");
     let gone = Threats::of(&BTreeMap::new(), &held(&[militant], Place::Building(garrison)));
-    assert_eq!(gone.get(garrison), None, "no such building");
+    assert_eq!(gone.get(garrison), Threat::NONE, "no such building");
 }
 
 /// Player 1's Garrison, with a Militant inside, and player 1's Guard, given a weapon that targets the

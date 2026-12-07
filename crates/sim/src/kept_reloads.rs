@@ -68,7 +68,7 @@ pub(crate) fn stash(o: &mut Object, weapon: Weapon, clock: Clock) {
     let Some(attack) = (o.attack.as_ref()).filter(|attack| attack.phase == Some(AttackPhase::Reloading)) else {
         return;
     };
-    let reload = combat::cycling_weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
+    let reload = reload_of(o, weapon, clock);
     let left = reload.saturating_sub(attack.elapsed);
     if left > 0 {
         let ready_at = clock.now.saturating_add(left);
@@ -87,11 +87,17 @@ pub(crate) fn resume(o: &mut Object, weapon: Weapon, clock: Clock) {
     if left == 0 {
         return;
     }
-    let reload = combat::cycling_weapon(o, clock.research).map_or(0, |attrs| attrs.reload_ticks);
+    let reload = reload_of(o, weapon, clock);
     if let Some(attack) = &mut o.attack {
         attack.phase = Some(AttackPhase::Reloading);
         attack.elapsed = reload.saturating_sub(left);
     }
+}
+
+/// The Reload of `weapon`, one of `o`'s form's in hand now, with research applied (`combat::weapons`).
+fn reload_of(o: &Object, weapon: Weapon, clock: Clock) -> u32 {
+    let mut slots = combat::WeaponSlots::default();
+    (combat::weapons(o, clock.research, &mut slots).slot(weapon.slot)).map_or(0, |attrs| attrs.reload_ticks)
 }
 
 /// `Object::kept_reloads` as a capability (`crate::sim::capabilities`): set only while a weapon is away in its

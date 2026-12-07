@@ -31,12 +31,17 @@ pub(super) fn run(unit: &mut Unit, world: &World) {
         return;
     }
     let (locked, engaged) = (attack.locked(), attack.target);
-    let Some(attrs) = unit.weapons().cycling() else {
+    let weapons = unit.weapons();
+    if !weapons.armed() {
         unit.lock(None);
         return;
-    };
+    }
     if let Some(id) = locked {
-        let keeps = Some(id) == engaged || world.get(id).is_some_and(|t| fireable(unit, attrs, &turret, t, world));
+        // Each candidate by the weapon that would fire at it (`systems/mechanics/multiple_weapons.md > Rules`).
+        let keeps = Some(id) == engaged
+            || world.get(id).is_some_and(|t| {
+                (weapons.for_target(t.domain)).is_some_and(|attrs| fireable(unit, attrs, &turret, t, world))
+            });
         if keeps {
             return;
         }

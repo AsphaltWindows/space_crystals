@@ -34,6 +34,7 @@
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
+use crate::combat::{Threat, can_target_ground};
 use crate::defs::{AttackAttrs, AttackType, ObjectDef, ObjectKind, Refill, TargetType};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
@@ -128,6 +129,9 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     };
     if recipe_frames(def).any(|frames| frames > LONGEST_RECIPE) {
         return invalid("frames", "must be at most 65535 ticks");
+    }
+    if let Some(why) = second_weapon(def) {
+        return invalid("second_attack", why);
     }
     // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in
     // (`crate::combat`'s phases).
@@ -289,9 +293,36 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
 fn attacks(def: &ObjectDef) -> impl Iterator<Item = &AttackAttrs> {
     let unit = def.unit.as_ref();
     let relay = unit.and_then(|unit| unit.relay.as_ref()).map(|relay| &relay.attack);
+    let second = unit.and_then(|unit| unit.second_attack.as_ref());
     let unit = unit.and_then(|unit| unit.attack.as_ref());
     let structure = def.structure.as_ref().and_then(|structure| structure.attack.as_ref());
-    unit.into_iter().chain(relay).chain(structure)
+    unit.into_iter().chain(second).chain(relay).chain(structure)
+}
+
+/// What a unit's second weapon (`UnitDef::second_attack`) must not be, if it is any
+/// (`systems/mechanics/multiple_weapons.md > Rules`; `crate::combat::Weapons`): without a first, nor on a structure;
+/// its TargetDomain may not overlap the first's (the target picks the one weapon that takes it), nor may both target
+/// the ground (an Attack Ground fires the one that can). Nor does either have a damage ramp: none is designed for a
+/// unit with two weapons, whose ramp would have to follow the weapon in hand.
+fn second_weapon(def: &ObjectDef) -> Option<&'static str> {
+    let unit = def.unit.as_ref()?;
+    let second = unit.second_attack.as_ref()?;
+    let Some(first) = &unit.attack else {
+        return Some("needs a first weapon (attack)");
+    };
+    if def.structure.is_some() {
+        return Some("must not be a structure's");
+    }
+    if Threat::of(first.target_domain).overlaps(Threat::of(second.target_domain)) {
+        return Some("must not share a TargetDomain with the first weapon");
+    }
+    if can_target_ground(first.attack_type) && can_target_ground(second.attack_type) {
+        return Some("must not target the ground as the first weapon does");
+    }
+    if first.ramp.is_some() || second.ramp.is_some() {
+        return Some("must not go with a damage ramp");
+    }
+    None
 }
 
 /// The frames of every recipe of `def`: what it constructs, warps in, produces, and the augmentation orders it takes.

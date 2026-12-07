@@ -269,7 +269,7 @@ impl InterfaceTemplate {
 /// ([`PanelTemplate::without_attacks`]: the Prayer-mobile).
 fn unit_grid(kind: ObjectKind, base: Grid) -> Grid {
     let mut grid = base;
-    if base == UNIT_GRID && kind.def().unit.as_ref().is_some_and(|unit| unit.attack.is_some()) {
+    if base == UNIT_GRID && kind.def().unit.is_some() && sc_sim::combat::weapons_of(kind).armed() {
         grid[ATTACK_SLOT] = Some(PanelCommand::Attack);
     }
     let template = kinds::of(kind).template;

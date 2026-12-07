@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use sc_sim::{AttackPhase, ObjectId, ObjectKind, Sim, Tick, relay, surge};
+use sc_sim::{AttackPhase, Object, ObjectId, ObjectKind, Sim, Tick, relay, surge};
 
 use super::{ShotStyle, visible_spans};
 use crate::fog::Sight;
@@ -83,9 +83,10 @@ impl HeldBeams {
     }
 }
 
-/// `kind`'s attack cycle, Aim + Firing + Cooldown + Reload ticks: the time from one surge to the next.
-fn cycle(kind: ObjectKind) -> Tick {
-    let attack = kind.def().unit.as_ref().and_then(|unit| unit.attack);
+/// `o`'s attack cycle, Aim + Firing + Cooldown + Reload ticks, of the weapon in hand (`AttackState::weapon`): the time
+/// from one surge to the next.
+fn cycle(o: &Object) -> Tick {
+    let attack = sc_sim::combat::weapons_in_hand(o).cycling();
     attack.map_or(0, |a| {
         Tick::from(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks)
     })
@@ -141,7 +142,7 @@ pub fn beams(
             Some(AttackPhase::Cooldown | AttackPhase::Reloading) => !holds(o.kind, &style) || since.is_some(),
             // The next surge's aim at the target it holds, and the tick between two sequences, until a surge is due.
             Some(AttackPhase::Aiming { target }) => target == locked && since.is_some(),
-            None => since.is_some_and(|ticks| ticks < cycle(o.kind)),
+            None => since.is_some_and(|ticks| ticks < cycle(o)),
             Some(_) => false,
         };
         let Some(target) = beam_on.then_some(locked).and_then(|id| sim.object(id)) else {

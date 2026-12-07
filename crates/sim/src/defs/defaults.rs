@@ -86,6 +86,7 @@ impl UnitDef {
         relay: None,
         builds: &[],
         shares_builds: false,
+        second_attack: None,
     };
 }
 

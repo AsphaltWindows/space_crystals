@@ -92,7 +92,7 @@ fn own_node() -> MapTarget {
 }
 
 /// A unit of the BasicCombatUnit template with an attack in `attack`, whose mode lets it attack or not.
-const fn combat_unit(attack: Option<TargetDomain>, may_attack: bool) -> UnitCapabilities {
+const fn combat_unit(attack: Threat, may_attack: bool) -> UnitCapabilities {
     UnitCapabilities {
         template: Some(InterfaceTemplate::BasicCombatUnit),
         abilities: Some(Abilities {
@@ -111,19 +111,19 @@ const fn combat_unit(attack: Option<TargetDomain>, may_attack: bool) -> UnitCapa
 }
 
 /// A combat unit with a ground attack, the Peacekeeper's and the Guard's.
-const ARMED: UnitCapabilities = combat_unit(Some(TargetDomain::Ground), true);
+const ARMED: UnitCapabilities = combat_unit(Threat::of(TargetDomain::Ground), true);
 /// The same with its Riot Shield up.
-const SHIELDED: UnitCapabilities = combat_unit(Some(TargetDomain::Ground), false);
+const SHIELDED: UnitCapabilities = combat_unit(Threat::of(TargetDomain::Ground), false);
 /// One without an attack, like the design's Supply Chopper (none exists yet).
-const UNARMED: UnitCapabilities = combat_unit(None, true);
+const UNARMED: UnitCapabilities = combat_unit(Threat::NONE, true);
 /// One that attacks anything.
-const UNIVERSAL: UnitCapabilities = combat_unit(Some(TargetDomain::Universal), true);
+const UNIVERSAL: UnitCapabilities = combat_unit(Threat::of(TargetDomain::Universal), true);
 /// A Drone: a worker without an attack, of the Drone's template; and one with a load.
 const DRONE: UnitCapabilities = UnitCapabilities {
     template: Some(InterfaceTemplate::Unit),
     abilities: Some(Abilities {
         kind: ObjectKind::Drone,
-        attack: None,
+        attack: Threat::NONE,
         may_attack: true,
         worker: true,
         carrying: false,
@@ -138,7 +138,7 @@ const LOADED_DRONE: UnitCapabilities = UnitCapabilities {
     template: Some(InterfaceTemplate::Unit),
     abilities: Some(Abilities {
         kind: ObjectKind::Drone,
-        attack: None,
+        attack: Threat::NONE,
         may_attack: true,
         worker: true,
         carrying: true,
@@ -565,7 +565,7 @@ fn a_one_way_unit_moves_to_an_own_tunnel_instead_of_entering_it() {
         let transit = Transit::of(kind.def().unit.as_ref().expect("a unit").base);
         let abilities = Abilities {
             kind,
-            attack: None,
+            attack: Threat::NONE,
             may_attack: false,
             worker: false,
             carrying: false,

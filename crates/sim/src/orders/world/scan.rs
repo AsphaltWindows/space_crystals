@@ -6,7 +6,7 @@
 use glam::Vec2;
 
 use super::{Unit, View, World};
-use crate::combat::{domain_allows, inside_min_range, max_range, turret, within_range};
+use crate::combat::{inside_min_range, max_range, turret, within_range};
 use crate::defs::{AttackAttrs, ObjectKind, TurretAttrs};
 use crate::elevation::{self, Elevation};
 use crate::ids::ObjectId;
@@ -215,8 +215,9 @@ impl World<'_> {
                     let Some(attrs) = weapons.for_target(view.domain) else {
                         continue;
                     };
-                    if !Self::gap_within(unit, &acquisition, scan, gap, source, view)
-                        || !self.valid_target(unit, attrs, view)
+                    // Its reach by the weapon that would hit it: the acquisition's weapon part, Range and MinRange.
+                    let reach = Acquisition { attrs, ..acquisition };
+                    if !Self::gap_within(unit, &reach, scan, gap, source, view) || !self.valid_target(unit, attrs, view)
                     {
                         continue;
                     }
@@ -228,7 +229,7 @@ impl World<'_> {
                     if !admit(&Candidate { view, in_range }) {
                         continue;
                     }
-                    let harmless = !view.threat.is_some_and(|threat| domain_allows(threat, my_domain));
+                    let harmless = !view.threat.hits(my_domain);
                     let key = (harmless, rotation_step(rotation), gap, view.id);
                     let better = best.is_none_or(|b| {
                         key.0

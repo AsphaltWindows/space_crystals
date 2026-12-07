@@ -15,7 +15,7 @@ use glam::Vec2;
 use crate::aircraft::AircraftState;
 use crate::augmentation::Research;
 use crate::combat::{self, AttackState, Weapons, domain_allows, object_domain};
-use crate::defs::{AttackAttrs, Domain, ObjectKind, TargetDomain, TurretAttrs, UnitDef};
+use crate::defs::{AttackAttrs, Domain, ObjectKind, TurretAttrs, UnitDef};
 use crate::economy::Worker;
 use crate::elevation::Elevation;
 use crate::ids::{ObjectId, PlayerId};
@@ -58,7 +58,7 @@ pub(crate) struct View {
     pub is_patch: bool,
     /// The TargetDomain of its attack, if it has one: whom it threatens (`systems/controls/behaviors.md >
     /// TurretAutonomousScanning`, priority 1); a building's units inside add theirs ([`World::with_occupants`]).
-    threat: Option<TargetDomain>,
+    threat: combat::Threat,
     /// Whom it is hidden from (`vision::hidden`), which [`World::sees`] asks.
     hiding: Hiding,
 }

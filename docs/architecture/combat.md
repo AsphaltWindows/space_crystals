@@ -16,6 +16,11 @@ ticks spent in it. Hashed and serialized like all state.
   Aiming turns the base towards the target at TurnRate (the attack writes `facing`) and lasts until it faces it
   within `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order, or a target that is gone or out
   of range, cancels an aim; a reload keeps counting. Firing and Cooldown run on whatever happens.
+  **A switch of weapon** (a unit with two, *The weapons in hand*) happens in 5e before a sequence starts or goes on
+  (`combat/step.rs`, `wanted`): when the engaged target needs the other weapon, `take_weapon` switches at once from
+  Aiming or Reloading, while a Firing or Cooldown runs to its end first, the unit keeping its target, lock or
+  location engaged meanwhile (`Shooter::holding`, `may_hold`). The new weapon starts with its own Aim, and fires once
+  its own reload is over.
   **Multi-hit attacks** (`systems/mechanics/multi_hit_attacks.md`; `AttackAttrs::hit_count`, `hit_interval`, 1 and 0
   for a single hit, which every built-in attack is): the Firing makes HitCount deliveries, the last at its end and the
   others HitInterval ticks apart before it, each found off the Firing's own clock (`phases::delivers_early`: no state
@@ -59,8 +64,20 @@ ticks spent in it. Hashed and serialized like all state.
   behaviours' scans, holds and pursuits, `can_attack_now`), `farthest()` (a scan's reach before it knows the
   candidate), `ground()` (Attack Ground's), `cycling()` (the weapon whose attack cycle runs: phase 5e, a unit's
   turret, kept reloads), `armed()`, `can_hit(domain)` and `targets_ground()` (the order gates), and `threat()` (the
-  union of the TargetDomains, `combat::threat`). Every unit holds one weapon today, so each returns it; a second
-  plugs in as `Weapons::second`. In the behaviours the view is `orders::world::Unit::weapons()`, empty while the unit
+  union of the TargetDomains, `combat::threat`). A one-weapon view returns its weapon to every question.
+  **A second weapon** is `UnitDef::second_attack`, its TargetDomain disjoint from the first's (`Ruleset::check`
+  refuses an overlap). One attack sequence runs at a time, with the weapon in
+  hand: `AttackState::weapon`, the slot (0 or 1) that `cycling()` returns, `hand()` reads and `slot(n)` gives;
+  `slot_for_target(domain)` and `ground_slot()` name the slot a target or Attack Ground needs. **`combat::take_weapon(o,
+  slot, Clock)`** is the one function that changes it: refused during Firing and Cooldown (the switch waits for their
+  end), else it stashes the old weapon's running reload in `kept_reloads` (each weapon's reload runs on while the
+  other fires), cancels the sequence (an Aim is dropped), sets the slot and resumes the new weapon's kept reload
+  (`kept_reloads::stash`/`resume` read their own slot's). `WeaponSlots` holds one copy per weapon, each changed from
+  its own attributes. **The turret and the scan per weapon**: a unit's turret (`orders/turret.rs`) and the
+  behaviours' scan (`World::pick`) judge each candidate by the weapon that would hit it (`for_target`: its
+  TargetDomain, its range for the reach, its MinRange). **`combat::Threat`** is a bitset of the domains a unit's
+  weapons hit together (`Threat::of`, `with`, `hits`): the threat the scans rank by and `orders::Abilities::attack`,
+  in place of one TargetDomain. In the behaviours the view is `orders::world::Unit::weapons()`, empty while the unit
   may not attack.
 - **Queries**: `combat::may_move(&Object)` and `may_turn(&Object)`: whether the attack leaves the base free to move
   or turn this tick (`systems/combat.md > UnitBaseSource`: not while Aiming, Firing or in Cooldown; turret units

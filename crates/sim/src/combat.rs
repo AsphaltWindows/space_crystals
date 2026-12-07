@@ -108,7 +108,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{self, Research};
 use crate::buffs;
-use crate::defs::{AttackAttrs, AttackType, ObjectKind, TargetDomain};
+use crate::defs::{AttackAttrs, AttackType, ObjectKind};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::tether;
@@ -126,7 +126,7 @@ pub use targeting::{
     object_domain, reaches, reaches_point, takes_attack_orders, within_range,
 };
 pub use turret::{TurretState, turret_facing};
-pub use weapons::{WeaponSlots, Weapons};
+pub use weapons::{Threat, WeaponSlots, Weapons};
 
 /// `systems/combat.md > AttackPhase`, one value of the design's BaseAttackChannel
 /// (`systems/controls/action_channels.md > BaseAttackChannel`). The phases run in this order; after Reloading the
@@ -192,15 +192,19 @@ pub fn mid_attack(o: &Object) -> bool {
 /// frames (`attack_speed::frames`, `systems/combat.md > AttackSpeed`). Empty for an object without an attack.
 #[inline]
 pub fn weapons<'a>(o: &Object, research: Research, slots: &'a mut WeaponSlots) -> Weapons<'a> {
-    let Some(attrs) = weapon_in_hand(o) else {
-        return Weapons::NONE;
-    };
-    if o.augmentation.is_none() && o.buffs.is_empty() {
-        return Weapons::one(Some(attrs));
+    let held = weapons_in_hand(o);
+    if !held.armed() || (o.augmentation.is_none() && o.buffs.is_empty()) {
+        return held;
     }
-    let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
-    let augmented = augmentation::augmented(o, attrs, research);
-    Weapons::one(Some(slots.first().insert(attack_speed::frames(&augmented, factor))))
+    // Each weapon takes the effects on its own, from its own attributes.
+    let apply = |attrs: &AttackAttrs| {
+        let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
+        attack_speed::frames(&augmentation::augmented(o, attrs, research), factor)
+    };
+    let (first, second) = slots.both();
+    let first = held.slot(0).map(|attrs| &*first.insert(apply(attrs)));
+    let second = held.slot(1).map(|attrs| &*second.insert(apply(attrs)));
+    Weapons::two(first, second).in_hand(held.hand())
 }
 
 /// A copy of the weapon whose attack cycle runs on `o` ([`weapons`], [`Weapons::cycling`]), with research applied.
@@ -210,44 +214,70 @@ pub fn cycling_weapon(o: &Object, research: Research) -> Option<AttackAttrs> {
 }
 
 /// The weapons `o` holds as its form's type has them, before its Augmentations ([`weapons`]): for what they leave as
-/// they are, their TargetDomains and their ranges (the threat it is to the others' scans, [`can_attack_now`]).
-pub(crate) fn weapons_in_hand(o: &Object) -> Weapons<'static> {
-    Weapons::one(weapon_in_hand(o))
+/// they are, their TargetDomains and their ranges (the threat it is to the others' scans, [`can_attack_now`]). The
+/// one in hand is its sequence's (`AttackState::weapon`). A Prism's relayed weapon when its type has none
+/// (`crate::relay::armed_weapon`).
+#[inline]
+pub fn weapons_in_hand(o: &Object) -> Weapons<'static> {
+    let held = weapons_of(toggle::form(o));
+    if !held.armed() {
+        return Weapons::one(crate::relay::armed_weapon(o));
+    }
+    held.in_hand(o.attack.as_ref().map_or(0, |attack| attack.weapon))
 }
 
-/// The one weapon `o` holds as its form's type has it ([`weapons_in_hand`]).
-fn weapon_in_hand(o: &Object) -> Option<&'static AttackAttrs> {
-    weapons_of(toggle::form(o))
-        .cycling()
-        .or_else(|| crate::relay::armed_weapon(o))
-}
-
-/// The weapons of a unit of form `form` as its type has them ([`weapons`]), or of a structure of type `form` that
-/// attacks (`StructureDef::attack`).
-pub(crate) fn weapons_of(form: ObjectKind) -> Weapons<'static> {
-    Weapons::one(weapon_of(form))
-}
-
-/// The one weapon of [`weapons_of`]: `UnitDef::attack`, or `StructureDef::attack`.
-pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
+/// The weapons of a unit of form `form` as its type has them ([`weapons`]): `UnitDef::attack` and
+/// `UnitDef::second_attack`; or of a structure of type `form` that attacks (`StructureDef::attack`).
+#[inline]
+pub fn weapons_of(form: ObjectKind) -> Weapons<'static> {
     let def = form.def();
     match &def.unit {
-        Some(unit) => unit.attack.as_ref(),
-        None => def.structure.as_ref()?.attack.as_ref(),
+        Some(unit) => Weapons::two(unit.attack.as_ref(), unit.second_attack.as_ref()),
+        None => Weapons::one(def.structure.as_ref().and_then(|structure| structure.attack.as_ref())),
     }
 }
 
-/// The domain `o`'s own attack threatens: its weapons' TargetDomains together ([`Weapons::threat`]), if it has an attack it can use: a
+/// The first weapon of [`weapons_of`]: `UnitDef::attack`, or `StructureDef::attack`.
+pub(crate) fn weapon_of(form: ObjectKind) -> Option<&'static AttackAttrs> {
+    weapons_of(form).slot(0)
+}
+
+/// `o`'s weapon in hand becomes the one in `slot`, the slot its sequence's target asks for
+/// (`systems/mechanics/multiple_weapons.md > Rules`): the one function that changes `AttackState::weapon`. Only where
+/// the sequence may be interrupted (`AttackPhase::interruptible`, or none runs): a Firing or a Cooldown ends first,
+/// and the caller asks again. The weapon that leaves keeps its reload running (`kept_reloads::stash`); the new one's
+/// sequence starts afresh, with its own Aim (and turret turn), or in what is left of its own reload
+/// (`kept_reloads::resume`). Whether it switched.
+pub(crate) fn take_weapon(o: &mut Object, slot: u8, clock: crate::kept_reloads::Clock) -> bool {
+    let Some(attack) = &o.attack else {
+        return false;
+    };
+    if attack.weapon == slot || attack.phase.is_some_and(|phase| !phase.interruptible()) {
+        return false;
+    }
+    let form = toggle::form(o);
+    let weapon = |slot| crate::kept_reloads::Weapon { form, slot };
+    crate::kept_reloads::stash(o, weapon(attack.weapon), clock);
+    if let Some(attack) = &mut o.attack {
+        attack.cancel();
+        attack.weapon = slot;
+    }
+    crate::kept_reloads::resume(o, weapon(slot), clock);
+    true
+}
+
+/// The domains `o`'s own attack threatens: its weapons' together ([`Weapons::threat`]), if it has an attack it can use: a
 /// unit that attacks, a structure that attacks once complete (`Object::is_operational`: a site does nothing but
 /// cancel). What the auto-targeting scans rank first, threatening targets first (`systems/controls/behaviors.md >
 /// BaseAutoTargeting > Target Selection Priority`): the behaviours' (`orders::world`), and a structure's own pick
 /// ([`structures`]), whose snapshots add what a building's units inside threaten ([`Threats`]). Not an aircraft out of
 /// ammo (`crate::aircraft::armed`), which attacks nothing, nor one on an Airfield's slot, which holds fire there
 /// (`crate::aircraft::may_fire`).
-pub(crate) fn threat(o: &Object) -> Option<TargetDomain> {
-    weapons_in_hand(o)
-        .threat()
-        .filter(|_| o.attack.is_some() && o.is_operational() && crate::aircraft::may_fire(o))
+pub(crate) fn threat(o: &Object) -> Threat {
+    match o.attack.is_some() && o.is_operational() && crate::aircraft::may_fire(o) {
+        true => weapons_in_hand(o).threat(),
+        false => Threat::NONE,
+    }
 }
 
 /// A unit's attack capability (`systems/combat.md > AttackAttributes`: only units that can attack have one).
@@ -287,6 +317,16 @@ pub struct AttackState {
     /// hash, as the location.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ramp: Option<Ramp>,
+    /// The slot of the weapon whose sequence runs (`Weapons::cycling`, `systems/mechanics/multiple_weapons.md`), 0
+    /// for the first: a unit with two weapons ([`take_weapon`]). Left out of files while 0, and out of the hash, as
+    /// the location.
+    #[serde(default, skip_serializing_if = "weapon_is_first")]
+    pub weapon: u8,
+}
+
+/// Whether the first weapon is in hand ([`AttackState::weapon`]): left out of files.
+fn weapon_is_first(slot: &u8) -> bool {
+    *slot == 0
 }
 
 /// Whether a sequence has no share of a tick banked ([`AttackState::power_carry`]): left out of files.
@@ -414,8 +454,8 @@ pub(crate) fn base_is_free(kind: ObjectKind, state: Option<&AttackState>) -> boo
     // The turret if the unit has one, else the base.
     let turret = unit.is_some_and(|unit| unit.has_turret());
     let launched = state.phase == Some(AttackPhase::Cooldown)
-        && unit
-            .and_then(|unit| unit.attack.as_ref())
+        && unit.is_some()
+        && (weapons_of(kind).slot(state.weapon))
             .is_some_and(|attack| matches!(attack.attack_type, AttackType::DoublyDisjointed));
     turret || launched || matches!(state.phase, None | Some(AttackPhase::Reloading))
 }
@@ -442,8 +482,8 @@ impl cap::Capability for AttackCapability {
     /// which a pending conversion holds whatever the type.
     fn on_change_kind(&self, o: &mut cap::Object, fresh: &mut cap::Object, change: &cap::KindChange) {
         let held = o.mode_toggle;
-        let keeps_weapon = weapon_of(crate::toggle::form_of(change.from, held.as_ref()))
-            == weapon_of(crate::toggle::form_of(change.to, held.as_ref()));
+        let keeps_weapon = weapons_of(crate::toggle::form_of(change.from, held.as_ref()))
+            == weapons_of(crate::toggle::form_of(change.to, held.as_ref()));
         o.attack = match (o.attack.take(), fresh.attack.take()) {
             // A turret goes with its type (`combat::turret`): a type without one has none; with a new weapon,
             // the new type's starts centred with nothing locked.

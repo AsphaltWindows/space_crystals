@@ -255,6 +255,10 @@ pub struct UnitDef {
     /// `Reject::SeveralConstructors`). Optional in files: false.
     #[serde(default)]
     pub shares_builds: bool,
+    /// `systems/mechanics/multiple_weapons.md`: a second weapon beside [`UnitDef::attack`], whose TargetDomain
+    /// doesn't overlap the first's (`ruleset/check.rs`); `combat::weapons` holds it as `Weapons::second`. `None` for a
+    /// unit with one weapon or none.
+    pub second_attack: Option<AttackAttrs>,
 }
 
 /// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).

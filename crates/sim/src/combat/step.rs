@@ -4,7 +4,10 @@
 use std::collections::BTreeMap;
 
 use super::{AttackPhase, Projectile, damage};
-use super::{Threats, WeaponSlots, occupants, phases, power, projectiles, structures, target_lock, targeting, weapons};
+use super::{
+    AttackState, Threats, WeaponSlots, Weapons, occupants, phases, power, projectiles, structures, target_lock,
+    targeting, weapons,
+};
 use crate::aircraft;
 use crate::augmentation::Research;
 use crate::events::SimEvent;
@@ -101,8 +104,16 @@ pub(crate) fn step(
         // The weapon in hand: the form's, which a Legionnaire whose conversion waits still fights with; its shape and
         // its turn rate are its type's, the same in either form. A structure's is its type's. With its Augmentations'
         // effects.
+        // A unit with two weapons: its sequence's target picks the one in hand (`super::take_weapon`).
+        let held = super::weapons_in_hand(o);
+        if held.two_held()
+            && let Some(slot) = (o.attack.as_ref()).and_then(|state| wanted(o.kind, state, held, &targets))
+        {
+            super::take_weapon(o, slot, crate::kept_reloads::Clock { now: tick, research });
+        }
         let mut slots = WeaponSlots::default();
-        let Some(attrs) = weapons(o, research, &mut slots).cycling() else {
+        let in_hand = weapons(o, research, &mut slots);
+        let Some(attrs) = in_hand.cycling() else {
             continue;
         };
         if o.attack.is_none() {
@@ -117,6 +128,9 @@ pub(crate) fn step(
         let may_fire = popup::may_fire(o);
         let sight = o.owner.and_then(|owner| vision.player(owner));
         let mut shooter = phases::Shooter::new(map, o, attrs, sight, turns.angle(o.id));
+        if in_hand.two_held() {
+            shooter = shooter.holding(in_hand);
+        }
         shooter.speed = power::speed(powered.as_ref(), o);
         // An armed Prism surges are its relaying units (`crate::relay::Feed`). It picks its own targets as a
         // structure does, but while an Attack order directs it.
@@ -250,4 +264,22 @@ pub(crate) fn step(
         }
     }
     dead
+}
+
+/// The slot of the weapon `held` that the sequence of a unit of `kind` in `state` wants
+/// (`systems/mechanics/multiple_weapons.md > Rules`): the one that can target the ground at a location
+/// (`Weapons::ground_slot`), else the one for the object it aims at (`Weapons::slot_for_target`): a turret's
+/// LockedTarget, a base's target. `None` while it aims at nothing, or at an object out of the game.
+fn wanted(
+    kind: crate::defs::ObjectKind,
+    state: &AttackState,
+    held: Weapons,
+    targets: &targeting::Targets,
+) -> Option<u8> {
+    if state.location.is_some() {
+        return Some(held.ground_slot());
+    }
+    let turret = kind.def().unit.as_ref().is_some_and(|unit| unit.has_turret());
+    let aimed = if turret { state.locked() } else { state.target }?;
+    Some(held.slot_for_target(targets.get(aimed)?.domain))
 }

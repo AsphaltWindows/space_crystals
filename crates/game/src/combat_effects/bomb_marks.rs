@@ -31,10 +31,9 @@ pub struct BombMark {
     pub color: Color,
 }
 
-/// Whether `weapon` drops bombs: its attack has a fixed fall.
+/// Whether `weapon` drops bombs: one of its weapons has a fixed fall.
 fn drops_bombs(weapon: Option<ObjectKind>) -> bool {
-    let attack = weapon.and_then(|kind| kind.def().unit.as_ref().and_then(|u| u.attack.as_ref()));
-    attack.is_some_and(|a| a.fall_ticks.is_some())
+    weapon.is_some_and(|kind| (sc_sim::combat::weapons_of(kind).iter()).any(|a| a.fall_ticks.is_some()))
 }
 
 /// The markers to draw: one for each bomb of `sight`'s player still falling.

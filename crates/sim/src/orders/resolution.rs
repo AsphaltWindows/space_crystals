@@ -58,7 +58,7 @@
 use glam::Vec2;
 
 use crate::construction::site::assists;
-use crate::defs::{CarrierDef, Domain, ObjectKind, TargetDomain, Transit};
+use crate::defs::{CarrierDef, Domain, ObjectKind, Transit};
 use crate::economy::gathering::worker_def;
 use crate::hp_restoration::repair::repairs;
 use crate::ids::ObjectId;
@@ -72,8 +72,9 @@ use crate::{aircraft, carry, combat};
 pub struct Abilities {
     /// Its type: what a building that holds units takes in (`Aimed::accepts`).
     pub kind: ObjectKind,
-    /// The TargetDomain of its attack (`systems/combat.md > AttackAttributes`); `None` for a unit without one.
-    pub attack: Option<TargetDomain>,
+    /// The domains its weapons hit together (`systems/combat.md > AttackAttributes`, `combat::Threat`); none for a
+    /// unit without one.
+    pub attack: combat::Threat,
     /// Its type takes Attack orders (`combat::takes_attack_orders`): not a Peacekeeper (Shielded), whose shield is up
     /// or on its way up (`toggle::takes_attack_orders`), nor a unit without a weapon. A Peacekeeper whose shield
     /// is on its way down takes them, and attacks once it is down.
@@ -114,7 +115,7 @@ impl Abilities {
     /// Whether the unit can attack a target in `domain`, as its owner knows it ([`Aimed::domain`]): it may
     /// attack now, and its weapon can hit that domain (`combat::can_hit`).
     pub fn attacks(&self, domain: Domain) -> bool {
-        self.may_attack && combat::can_hit(self.attack, domain)
+        self.may_attack && self.attack.hits(domain)
     }
 
     /// What `o` can do, if it takes orders (a unit, `Object::orders`).

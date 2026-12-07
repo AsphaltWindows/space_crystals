@@ -183,7 +183,7 @@ pub(super) struct TargetView {
     /// The domain its own attack threatens (`super::threat`), for a structure's own pick: threatening targets
     /// first (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`). A building's
     /// units inside add theirs ([`Targets::with_occupants`]).
-    pub threat: Option<TargetDomain>,
+    pub threat: super::Threat,
     pub pos: Vec2,
     pub facing: f32,
     pub shape: Shape,

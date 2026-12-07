@@ -29,10 +29,10 @@
 
 use std::collections::BTreeMap;
 
-use super::AttackState;
 use super::phases::{self, Shooter, Volley};
 use super::structures;
 use super::targeting::Targets;
+use super::{AttackState, Threat};
 use crate::augmentation::Research;
 use crate::defs::{AttackAttrs, OccupantFire, TargetDomain};
 use crate::events::SimEvent;
@@ -98,7 +98,7 @@ fn domain_inside(fire: &OccupantFire, o: &Object) -> Option<TargetDomain> {
 
 /// What the units inside threaten, building by building, as the target scans rank their targets: for each building
 /// whose occupants fire ([`fire_of`]: in operation) with a unit inside that has an attack there ([`domain_inside`]),
-/// the TargetDomain all their attacks cover ([`covering`]), in id order. An empty building isn't among them, nor one
+/// the domains all their attacks hit together (`super::Threat`), in id order. An empty building isn't among them, nor one
 /// whose units inside have no attack there: it threatens nobody.
 ///
 /// Both target snapshots, the behaviours' in phase 5a and phase 5e's, add it to the threat each object's own attack
@@ -106,14 +106,14 @@ fn domain_inside(fire: &OccupantFire, o: &Object) -> Option<TargetDomain> {
 /// `super::targeting::Targets::with_occupants`), each as it is taken (units go in after 5a): one pass over the held
 /// units, each building looked up once, so a scan still reads one value a target.
 #[derive(Debug)]
-pub(crate) struct Threats(Vec<(ObjectId, TargetDomain)>);
+pub(crate) struct Threats(Vec<(ObjectId, Threat)>);
 
 impl Threats {
     /// What the units of `held` threaten from inside the buildings among `objects` (the type's docs).
     pub(crate) fn of(objects: &BTreeMap<ObjectId, Object>, held: &BTreeMap<ObjectId, Held>) -> Self {
         // Each building looked up once, at its first unit: its fire, and what its units threaten so far. Units that
         // went in together have ids in a row, so the building found last is tried first.
-        let mut buildings: Vec<(ObjectId, Option<&'static OccupantFire>, Option<TargetDomain>)> = Vec::new();
+        let mut buildings: Vec<(ObjectId, Option<&'static OccupantFire>, Threat)> = Vec::new();
         for held in held.values() {
             let (Place::Building(id) | Place::Carrier(id)) = held.place else {
                 continue;
@@ -121,23 +121,23 @@ impl Threats {
             let i = match buildings.iter().rposition(|&(building, ..)| building == id) {
                 Some(i) => i,
                 None => {
-                    buildings.push((id, objects.get(&id).and_then(fire_of), None));
+                    buildings.push((id, objects.get(&id).and_then(fire_of), Threat::NONE));
                     buildings.len() - 1
                 }
             };
             let (_, fire, threat) = &mut buildings[i];
             // Universal covers every domain: the building's other units add nothing to it.
-            if *threat == Some(TargetDomain::Universal) {
+            if *threat == Threat::of(TargetDomain::Universal) {
                 continue;
             }
             if let Some(domain) = fire.and_then(|fire| domain_inside(fire, &held.object)) {
-                *threat = Some(threat.map_or(domain, |threat| covering(threat, domain)));
+                *threat = threat.with(Threat::of(domain));
             }
         }
         buildings.sort_unstable_by_key(|&(id, ..)| id);
         Self(
             (buildings.into_iter())
-                .filter_map(|(id, _, threat)| Some((id, threat?)))
+                .filter_map(|(id, _, threat)| (!threat.is_none()).then_some((id, threat)))
                 .collect(),
         )
     }
@@ -149,30 +149,22 @@ impl Threats {
         &self,
         views: &mut [V],
         id: impl Fn(&V) -> ObjectId,
-        threat: impl Fn(&mut V) -> &mut Option<TargetDomain>,
+        threat: impl Fn(&mut V) -> &mut Threat,
     ) {
         for &(building, inside) in &self.0 {
             if let Ok(i) = views.binary_search_by_key(&building, &id) {
                 let threat = threat(&mut views[i]);
-                *threat = Some(threat.map_or(inside, |own| covering(own, inside)));
+                *threat = threat.with(inside);
             }
         }
     }
 
     /// What the units inside `building` threaten, if it is one of them.
     #[cfg(test)]
-    pub(crate) fn get(&self, building: ObjectId) -> Option<TargetDomain> {
-        let i = self.0.binary_search_by_key(&building, |&(id, _)| id).ok()?;
-        Some(self.0[i].1)
+    pub(crate) fn get(&self, building: ObjectId) -> Threat {
+        let i = self.0.binary_search_by_key(&building, |&(id, _)| id);
+        i.map_or(Threat::NONE, |i| self.0[i].1)
     }
-}
-
-/// The TargetDomain that covers both `a` and `b`: theirs if they are the same, else Universal, which covers either.
-/// Technical: Ground with Air comes out Universal, which also covers the Underground that neither does
-/// (`super::domain_allows`). No building takes in both a Ground-only and an Air-only attack (the Garrison's are the
-/// Militant's, Universal, and the Gunner's, Ground), so no scan tells the two apart.
-fn covering(a: TargetDomain, b: TargetDomain) -> TargetDomain {
-    if a == b { a } else { TargetDomain::Universal }
 }
 
 /// Phase 5e's fire of the units `firing` ([`firing`]) from the buildings they are in (module docs), after every

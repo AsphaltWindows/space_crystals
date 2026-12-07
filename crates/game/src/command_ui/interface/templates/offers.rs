@@ -4,7 +4,7 @@
 use sc_sim::production::takes_rally;
 use sc_sim::{RecruitKind, ResearchDef, construction, transform};
 
-use super::{BuildMenu, PanelCommand, can_target_ground, constructs, cults, grid, menu_grid, place_slot, syndicate};
+use super::{BuildMenu, PanelCommand, constructs, cults, grid, menu_grid, place_slot, syndicate};
 use crate::selection::GroupType;
 
 /// The commands of an unfinished building, the Cancels of its two panels ([`TRANSFORMING_GRID`], [`SITE_GRID`]), and
@@ -148,9 +148,8 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
         // A base with CanReverse whose movement model backs up in the sim (`UnitDef::can_reverse`: a
         // TrackedVehicle too).
         PanelCommand::Reverse => unit.is_some_and(|unit| unit.can_reverse()),
-        PanelCommand::AttackGround => unit
-            .and_then(|unit| unit.attack)
-            .is_some_and(|attack| can_target_ground(attack.attack_type)),
+        // Any of its weapons that can (`systems/mechanics/multiple_weapons.md > Rules`).
+        PanelCommand::AttackGround => unit.is_some() && sc_sim::combat::weapons_of(kind).targets_ground(),
         _ => true,
     }
 }

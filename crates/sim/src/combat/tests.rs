@@ -14,6 +14,7 @@ fn state(target: Option<u32>, phase: Option<AttackPhase>) -> AttackState {
         target_lock: None,
         power_carry: 0,
         ramp: None,
+        weapon: 0,
     }
 }
 

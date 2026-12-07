@@ -44,6 +44,7 @@ impl StateHash for AttackState {
             target_lock,
             power_carry,
             ramp,
+            weapon,
         } = self;
         target.hash(h);
         phase.hash(h);
@@ -75,6 +76,11 @@ impl StateHash for AttackState {
             h.tag(5);
             ramp.target.hash(h);
             ramp.since.hash(h);
+        }
+        // The same for the second weapon in hand (`AttackState::weapon`): the first's hashes as it did.
+        if *weapon != 0 {
+            h.tag(6);
+            weapon.hash(h);
         }
     }
 }

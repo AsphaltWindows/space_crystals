@@ -3,7 +3,7 @@
 //! `factions/colonists/units/drone.md > Right-Click Resolution`), as a table of unit kinds against kinds of targets, in
 //! a game and as the pure rule.
 
-use sc_sim::combat::domain_allows;
+use sc_sim::combat::{Threat, domain_allows};
 use sc_sim::defs::{Domain, TargetDomain, Transit};
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, Chopper, resolve};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -171,7 +171,7 @@ fn the_default_order_of_each_unit_kind_on_each_kind_of_target() {
 fn the_rule_on_abilities_and_targets() {
     let armed = |domain| Abilities {
         kind: ObjectKind::Guard,
-        attack: Some(domain),
+        attack: Threat::of(domain),
         may_attack: true,
         worker: false,
         carrying: false,
@@ -183,7 +183,7 @@ fn the_rule_on_abilities_and_targets() {
     };
     let drone = |carrying| Abilities {
         kind: ObjectKind::Drone,
-        attack: None,
+        attack: Threat::NONE,
         may_attack: true,
         worker: true,
         carrying,
@@ -322,7 +322,7 @@ fn the_rule_on_abilities_and_targets() {
     for carrying in [false, true] {
         let recruit = Abilities {
             kind: ObjectKind::Recruit,
-            attack: Some(TargetDomain::Ground),
+            attack: Threat::of(TargetDomain::Ground),
             ..drone(carrying)
         };
         assert_eq!(resolve(recruit, Aim::Object(armory)), enter);
@@ -340,7 +340,7 @@ fn the_rule_on_abilities_and_targets() {
         for carrying in [false, true] {
             let recruit = Abilities {
                 kind: ObjectKind::Recruit,
-                attack: Some(TargetDomain::Ground),
+                attack: Threat::of(TargetDomain::Ground),
                 ..drone(carrying)
             };
             assert_eq!(resolve(recruit, Aim::Object(site)), assist, "{kind:?}");
@@ -359,13 +359,13 @@ fn the_rule_on_abilities_and_targets() {
     for carrying in [false, true] {
         let recruit = Abilities {
             kind: ObjectKind::Recruit,
-            attack: Some(TargetDomain::Ground),
+            attack: Threat::of(TargetDomain::Ground),
             transit: Transit::Infantry,
             ..drone(carrying)
         };
         let agent = Abilities {
             kind: ObjectKind::Agent,
-            attack: Some(TargetDomain::Ground),
+            attack: Threat::of(TargetDomain::Ground),
             gathers_supplies: true,
             transit: Transit::Infantry,
             ..drone(carrying)
@@ -480,7 +480,7 @@ fn the_rule_on_abilities_and_targets() {
     assert_eq!(resolve(bike, Aim::Object(transport)), follow, "a vehicle");
     let itself = Abilities {
         kind: ObjectKind::SubterraneanTransport,
-        attack: None,
+        attack: Threat::NONE,
         ..guard
     };
     assert_eq!(resolve(itself, Aim::Object(transport)), follow);
