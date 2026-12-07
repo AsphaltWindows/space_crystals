@@ -48,6 +48,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/multi_hit_attacks.md` | Multi-hit attacks: several deliveries per attack cycle (HitCount, HitInterval), ammo per cycle, upgrades per hit |
 | `systems/mechanics/damage_by_distance.md` | Damage by distance: MaxDamage point-blank to MinDamage at base Range |
 | `systems/mechanics/multiple_weapons.md` | Multiple weapons on one unit: weapons split targets by domain, one target at a time, separate reloads |
+| `systems/mechanics/damage_ramp.md` | Damage ramp: an attack's damage grows with the time held on one target, up to a cap; resets instantly on leaving it |
 | `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing and Docked carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
 

@@ -2518,3 +2518,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Talon concept recorded: hybrid space/atmosphere fighter, slower than the Dragonfly, less manoeuvrable than the Sparrow (rationale only; placeholders already match).
 - 2026-12-06: Multi-hit attacks and Damage by distance moved to systems/mechanics/ (user: mechanics in separate files); new Multiple Weapons mechanic (0544).
 - 2026-12-06: Warden (user-named): Heavy Portal hover, Exophysics Engine, missile salvo vs air + slow AoE non-homing torpedo vs ground (Attack Ground), 360° slow turret, slow turning/high accel/high drag; Exophysics upgrades both (0545).
+- 2026-12-06: Damage Ramp mechanic (time-held, instant reset) for the coming treaded beam vehicle (0546).
