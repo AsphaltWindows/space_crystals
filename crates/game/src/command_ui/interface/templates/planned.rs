@@ -21,8 +21,6 @@ pub enum Planned {
     PlasmaTurret,
     /// The Robo Portal's W (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`).
     Scout,
-    /// The Bio Portal's W (`factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`).
-    Slinger,
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
@@ -30,14 +28,13 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 8] = [
+    pub const ALL: [Planned; 7] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::Skysling,
         Planned::PlasmaTurret,
         Planned::Scout,
-        Planned::Slinger,
         Planned::PsionicUnit,
     ];
 
@@ -50,15 +47,13 @@ impl Planned {
             Planned::Skysling => "Skysling",
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::Scout => "Scout",
-            Planned::Slinger => "Slinger",
             Planned::PsionicUnit => "Psionic unit",
         }
     }
 
     /// Its button's label: a placeholder for its icon, the initials of its name, as a building warped in and a unit
     /// trained are labelled by their type's tag (`PanelCommand::label`). A one-word name's is its first and last
-    /// letters, as the Scout's `ST` (`SC` is the crystal patch's), or, with those taken, its first two and its last, as
-    /// the Slinger's `SLR` (`SR` is the Shrine's, `SL` the Sabre Legionnaire's). A command has its own, as the Tunnel's
+    /// letters, as the Scout's `ST` (`SC` is the crystal patch's). A command has its own, as the Tunnel's
     /// `Upgr.`; an entry's type takes its label with it into the game (`crate::kinds`).
     pub fn label(self) -> &'static str {
         match self {
@@ -68,7 +63,6 @@ impl Planned {
             Planned::Skysling => "SK",
             Planned::PlasmaTurret => "PT",
             Planned::Scout => "ST",
-            Planned::Slinger => "SLR",
             Planned::PsionicUnit => "PU",
         }
     }
@@ -76,7 +70,7 @@ impl Planned {
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(self, Planned::Scout | Planned::Slinger | Planned::PsionicUnit)
+        matches!(self, Planned::Scout | Planned::PsionicUnit)
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.

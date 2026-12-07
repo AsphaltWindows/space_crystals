@@ -54,6 +54,8 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::BioPortal => &colonists::bio_portal::KIND,
         ObjectKind::SabreLegionnaire => &colonists::sabre_legionnaire::KIND,
         ObjectKind::RifleLegionnaire => &colonists::rifle_legionnaire::KIND,
+        ObjectKind::SlingerMissile => &colonists::slinger_missile::KIND,
+        ObjectKind::SlingerRifle => &colonists::slinger_rifle::KIND,
         ObjectKind::PeacekeeperShielded => &gdo::peacekeeper::SHIELDED,
         ObjectKind::Agent => &syndicate::agent::KIND,
         ObjectKind::Tunnel => &syndicate::tunnel::KIND,

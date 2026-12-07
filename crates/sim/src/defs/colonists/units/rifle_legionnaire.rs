@@ -9,10 +9,25 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
 
+/// `factions/colonists/units/legionnaire_rifle.md > AttackAttributes`: the plasma rifle. The Slinger (Rifle) carries
+/// this same weapon (`factions/colonists/units/slinger_rifle.md > AttackAttributes`), so one retune moves both.
+pub(crate) const RIFLE_WEAPON: AttackAttrs = AttackAttrs {
+    attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
+    target_domain: TargetDomain::Ground,
+    target_type: TargetType::SingleTarget,
+    damage: 10.0,
+    range: 4.0,
+    aim_ticks: 3,
+    firing_ticks: 2,
+    cooldown_ticks: 7,
+    reload_ticks: 4,
+    ..AttackAttrs::BASE
+};
+
 /// `factions/colonists/units/legionnaire_rifle.md`: the ranged form of the Legionnaire, reached only by conversion.
 pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     kind: ObjectKind::RifleLegionnaire,
-    name: "Rifle Legionnaire",
+    name: "Legionnaire (Rifle)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
     footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
@@ -35,18 +50,7 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
-        attack: Some(AttackAttrs {
-            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
-            target_domain: TargetDomain::Ground,
-            target_type: TargetType::SingleTarget,
-            damage: 10.0,
-            range: 4.0,
-            aim_ticks: 3,
-            firing_ticks: 2,
-            cooldown_ticks: 7,
-            reload_ticks: 4,
-            ..AttackAttrs::BASE
-        }),
+        attack: Some(RIFLE_WEAPON),
         beacon_capacity_cost: Some(2),
         mode_toggle: Some(LEGIONNAIRE_CONVERSION), // `factions/colonists/units/weapon_conversion.md > Convert Command`
         ..UnitDef::NONE

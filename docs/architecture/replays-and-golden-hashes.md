@@ -77,7 +77,7 @@ unchecked.
   `gdo_opening`'s Barracks line and sends its ten Peacekeepers to player 1's field in two waves of AttackMove: the
   Colonists' Shields take hits and units die on both sides. Both players' books balance every step, the Drones'
   deliveries included, and every command the scripts give is one the gate takes. In `colonists_tech_buildings` (to 0:55,
-  on a test map) six Beacons warp in the six tech buildings while four Drones gather. The Syndicate's games play
+  on a test map) six Beacons warp in the six tech buildings while four Drones gather. In `colonists_slinger` (to 0:56, on a test map) a Bio Portal beside an Exophysics Engine trains two Slingers (Missile); one fires its salvos at a Dragonfly, the other converts to a Slinger (Rifle) and shoots a Peacekeeper. The Syndicate's games play
   `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to 2:15) its
   Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third of them
   builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel expands
@@ -95,7 +95,7 @@ unchecked.
   wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab, a Laser Turret from the
   Tunnel's ExpandMenu and four Guards at its patch. Three Militants die before the turret is destroyed, and then the
   Tunnel falls, which defeats player 2. Both players' books balance every step, player 2's Supplies too. In
-  `cults_garrison` (to 0:40, on a test map) three Militants and a Gunner go into a Garrison through its door, and four
+  `cults_garrison` (to 0:56, on a test map) three Militants and a Gunner go into a Garrison through its door, and four
   Agents and two Grenadiers attack-move onto it: the four fire from the footprint, farther than either, and kill an
   Agent; the Grenadiers' blasts land on it and hurt no one inside (`during`, every tick); one brings it down, and the
   four come out alive and unhurt and kill the rest (a Storage keeps player 1 in the game). In `cults_altar` (to 1:00, on

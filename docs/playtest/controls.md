@@ -948,27 +948,53 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | S | Drop | Set Drop-off Location | click a target |
 | X | Stop | Stop | Shift queues |
 
-#### Sabre Legionnaire (SL)
+#### Legionnaire (Sabre) (SL)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
-| R | Conv. | Convert to Rifle Legionnaire |  |
+| R | Conv. | Convert to Legionnaire (Rifle) |  |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
 | X | Stop | Stop | Shift queues |
 
-#### Rifle Legionnaire (RL)
+#### Legionnaire (Rifle) (RL)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
-| R | Conv. | Convert to Sabre Legionnaire |  |
+| R | Conv. | Convert to Legionnaire (Sabre) |  |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| X | Stop | Stop | Shift queues |
+
+#### Slinger (Missile) (SLM)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| R | Conv. | Convert to Slinger (Rifle) |  |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| X | Stop | Stop | Shift queues |
+
+#### Slinger (Rifle) (SLR)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| R | Conv. | Convert to Slinger (Missile) |  |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
@@ -1024,8 +1050,8 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
-| Q | SL | Train Sabre Legionnaire |  |
-| W | SLR | Train Slinger | greyed: "Not available yet" |
+| Q | SL | Train Legionnaire (Sabre) |  |
+| W | SLM | Train Slinger (Missile) | Requires an Exophysics Engine |
 | E | PU | Train Psionic unit | greyed: "Not available yet" |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

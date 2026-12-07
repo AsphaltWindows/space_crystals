@@ -313,7 +313,7 @@ mod tests {
     fn the_hint_names_a_button_as_the_design_does_on_its_panel() {
         use ObjectKind::{
             Barracks, Beacon, DeploymentCenter, Drone, EgressNode, ExtractionFacility, ExtractionPlate, Generator,
-            Peacekeeper, RifleLegionnaire, RoboPortal, SabreLegionnaire,
+            Peacekeeper, RifleLegionnaire, RoboPortal, SabreLegionnaire, SlingerMissile, SlingerRifle,
         };
         let slot = |row, column| CommandSlot::new(row, column).unwrap();
         let (q, w, r, s, x) = (slot(0, 0), slot(0, 1), slot(0, 3), slot(1, 1), slot(2, 1));
@@ -329,11 +329,19 @@ mod tests {
             ),
             (
                 hint_on(finished(SabreLegionnaire), default, r, None),
-                "R: Convert to Rifle Legionnaire",
+                "R: Convert to Legionnaire (Rifle)",
             ),
             (
                 hint_on(finished(RifleLegionnaire), default, r, None),
-                "R: Convert to Sabre Legionnaire",
+                "R: Convert to Legionnaire (Sabre)",
+            ),
+            (
+                hint_on(finished(SlingerMissile), default, r, None),
+                "R: Convert to Slinger (Rifle)",
+            ),
+            (
+                hint_on(finished(SlingerRifle), default, r, None),
+                "R: Convert to Slinger (Missile)",
             ),
             (
                 hint_on(GroupType::unfinished(Beacon), default, x, None),

@@ -41,6 +41,12 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   established Beacon, each of the six warps in for its cost over its WarpInTime, its HP and Shields rising, on the
   footprint the Warp In derives, and stands with its stats; a Beacon that can't pay warps nothing) and the golden
   `colonists_tech_buildings`. The stat blocks are `defs/colonists/structures/<building>.rs`'s unit tests.
+- **The Slinger's tests** are `crates/sim/tests/slinger.rs` (in `sim_gdo_colonists`: the Bio Portal refuses it without
+  an Exophysics Engine and trains it with one for its cost and time; a salvo's three homing missiles 2 frames apart every
+  24 frames, each 6 less a GDO Dragonfly's PointArmor 1; the rest of a salvo wasted on a dead target; each form takes
+  only its own targets, by order and by itself; a converted Slinger shoots as a Legionnaire (Rifle) does; a weapon keeps
+  its reload across two Converts) and the golden `colonists_slinger`. The stat blocks are
+  `defs/colonists/units/slinger_{missile,rifle}.rs`'s unit tests.
 - **Agent-built Tunnel tests** are `crates/sim/tests/builds/`, under `check_sites` (each site's worker held
   in it and nowhere else) after every tick: `flow` (the order paid at once, the site's HP and completion, the network
   and an Eject, the site's one command, the load kept, what enemies see and target, a cancel, a destruction, the

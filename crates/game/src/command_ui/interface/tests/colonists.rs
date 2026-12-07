@@ -273,7 +273,7 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
         shown(&finished),
         [
             (slot(0, 0), c(Train(sabre)), ButtonLook::Group),
-            (slot(0, 1), c(P(Planned::Slinger)), ButtonLook::Unavailable),
+            (slot(0, 1), c(Train(ObjectKind::SlingerMissile)), ButtonLook::Group),
             (slot(0, 2), c(P(Planned::PsionicUnit)), ButtonLook::Unavailable),
             (X, c(CancelProduction), ButtonLook::Group),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),

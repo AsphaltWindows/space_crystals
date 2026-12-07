@@ -313,6 +313,10 @@ kind_registry! {
     PsionicAmplifier => colonists::structures::psionic_amplifier::PSIONIC_AMPLIFIER,
     /// `factions/colonists/structures/structural_analyzer.md`
     StructuralAnalyzer => colonists::structures::structural_analyzer::STRUCTURAL_ANALYZER,
+    /// `factions/colonists/units/slinger_missile.md`
+    SlingerMissile => colonists::units::slinger_missile::SLINGER_MISSILE,
+    /// `factions/colonists/units/slinger_rifle.md`
+    SlingerRifle => colonists::units::slinger_rifle::SLINGER_RIFLE,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

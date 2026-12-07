@@ -30,6 +30,7 @@ mod outpost;
 mod riot_shield;
 #[path = "rocketman/main.rs"]
 mod rocketman;
+mod slinger;
 mod tech_buildings;
 #[path = "vehicle_deploy/main.rs"]
 mod vehicle_deploy;

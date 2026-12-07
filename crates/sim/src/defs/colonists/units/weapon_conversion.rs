@@ -1,6 +1,6 @@
 //! Weapon Conversion — `factions/colonists/units/weapon_conversion.md`: the Sabre Legionnaire and the Rifle Legionnaire
 //! are one unit in two forms, each converting into the other (`crate::toggle`). Both forms' defs carry the one
-//! [`LEGIONNAIRE_CONVERSION`].
+//! [`LEGIONNAIRE_CONVERSION`]; the Slinger's two forms carry [`SLINGER_CONVERSION`].
 
 use crate::defs::ObjectKind;
 use crate::defs::units::{Between, BetweenSpeed, FormAllows, MidSwitch, ModeToggleDef, ToggleCommand};
@@ -20,6 +20,14 @@ pub(crate) const LEGIONNAIRE_CONVERSION: ModeToggleDef = ModeToggleDef {
     },
     at: [FormAllows::PLAIN; 2],
     keeps_reloads: false,
+};
+
+/// The Slinger's conversion (`factions/colonists/units/weapon_conversion.md > Slinger (Missile ↔ Rifle)`): the
+/// Legionnaire's rules on its two forms, each weapon keeping its own reload meanwhile.
+pub(crate) const SLINGER_CONVERSION: ModeToggleDef = ModeToggleDef {
+    forms: [ObjectKind::SlingerMissile, ObjectKind::SlingerRifle],
+    keeps_reloads: true,
+    ..LEGIONNAIRE_CONVERSION
 };
 
 /// The Legionnaire's conversion time, ticks, as its def gives it (`ModeToggleDef::ticks`): its name for the tests that

@@ -13,4 +13,6 @@ pub mod relay_array;
 pub mod rifle_legionnaire;
 pub mod robo_portal;
 pub mod sabre_legionnaire;
+pub mod slinger_missile;
+pub mod slinger_rifle;
 pub mod structural_analyzer;

@@ -40,12 +40,14 @@ fn weapon_of_kind(kind: ObjectKind) -> Option<crate::defs::AttackAttrs> {
     kind.def().unit.as_ref().unwrap().attack
 }
 
-/// `factions/colonists/units/weapon_conversion.md > Convert Command`. The Legionnaires are the only kinds with another
-/// form.
+/// `factions/colonists/units/weapon_conversion.md > Convert Command`. The Legionnaires and the Slingers are the only kinds
+/// with another form.
 #[test]
 fn each_legionnaire_converts_to_its_other_form() {
     assert_eq!(converts_to(SabreLegionnaire), Some(RifleLegionnaire));
     assert_eq!(converts_to(RifleLegionnaire), Some(SabreLegionnaire));
+    assert_eq!(converts_to(ObjectKind::SlingerMissile), Some(ObjectKind::SlingerRifle));
+    assert_eq!(converts_to(ObjectKind::SlingerRifle), Some(ObjectKind::SlingerMissile));
     for &kind in ObjectKind::ALL {
         if let Some(other) = converts_to(kind) {
             assert_eq!(converts_to(other), Some(kind), "{kind:?} converts back");
@@ -56,7 +58,7 @@ fn each_legionnaire_converts_to_its_other_form() {
         .iter()
         .filter(|&&kind| converts_to(kind).is_some())
         .count();
-    assert_eq!(others, 2);
+    assert_eq!(others, 4);
 }
 
 /// (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a press flips the type, and the

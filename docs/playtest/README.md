@@ -122,8 +122,8 @@ Cults and the Colonists.
   - **The Colonists** fill their field with Drones, 3 to a patch, and the Drones their Robo Portals release deploy
     into Beacons to keep Beacon Capacity ahead of the army, two of each portal's next units. A Bio Portal warps in on
     the first Beacon, a second Robo Portal at 8 Drones, and two more Bio Portals as the Drones grow, each a tile clear
-    of their other buildings (Beacons aside), so that units always get out of it. They train Sabre Legionnaires,
-    converting every other one into a Rifle Legionnaire: a first wave of 8, then waves of 32.
+    of their other buildings (Beacons aside), so that units always get out of it. They train Legionnaires (Sabre),
+    converting every other one into a Legionnaire (Rifle): a first wave of 8, then waves of 32.
 - **rush** cuts its faction's opening short for an early army, sends a first wave of 6 as soon as they stand at its
   staging point, and then plays as standard. On `dev_skirmish`: the GDO builds its Barracks before its second
   Generator and trains Peacekeepers at once (its first wave leaves at about 1:40, standard's at 2:00); the Syndicate

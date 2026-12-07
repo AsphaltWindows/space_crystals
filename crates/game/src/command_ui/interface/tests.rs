@@ -455,10 +455,12 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
         grid(ObjectKind::RoboPortal),
         produces(ObjectKind::Drone, &[Planned::Scout])
     );
-    assert_eq!(
-        grid(ObjectKind::BioPortal),
-        produces(ObjectKind::SabreLegionnaire, &[Planned::Slinger, Planned::PsionicUnit])
-    );
+    assert_eq!(grid(ObjectKind::BioPortal), {
+        let mut bio = produces(ObjectKind::SabreLegionnaire, &[]);
+        bio[1] = Some(Train(ObjectKind::SlingerMissile));
+        bio[2] = Some(PanelCommand::Planned(Planned::PsionicUnit));
+        bio
+    });
     let mut aerospace = produces(ObjectKind::Phantom, &[]);
     aerospace[1] = Some(Train(ObjectKind::Specter));
     aerospace[2] = Some(Train(ObjectKind::Prism));

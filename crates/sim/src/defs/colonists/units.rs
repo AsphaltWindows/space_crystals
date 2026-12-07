@@ -4,4 +4,6 @@
 pub(crate) mod drone;
 pub(crate) mod rifle_legionnaire;
 pub(crate) mod sabre_legionnaire;
+pub(crate) mod slinger_missile;
+pub(crate) mod slinger_rifle;
 pub(crate) mod weapon_conversion;

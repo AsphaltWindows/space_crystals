@@ -15,7 +15,7 @@ use crate::player::Faction;
 /// only in its AttackAttributes (a test keeps the two stat blocks so).
 pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
     kind: ObjectKind::SabreLegionnaire,
-    name: "Sabre Legionnaire",
+    name: "Legionnaire (Sabre)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
     footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },

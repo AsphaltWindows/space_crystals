@@ -102,7 +102,9 @@ fn the_palette_lists_the_units_of_each_faction() {
                 vec![
                     ObjectKind::Drone,
                     ObjectKind::SabreLegionnaire,
-                    ObjectKind::RifleLegionnaire
+                    ObjectKind::RifleLegionnaire,
+                    ObjectKind::SlingerMissile,
+                    ObjectKind::SlingerRifle
                 ]
             )
         ]

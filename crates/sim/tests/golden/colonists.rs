@@ -342,3 +342,81 @@ pub(crate) fn tech_buildings() -> Game {
         },
     }
 }
+
+/// [`slinger`]'s last tick, 0:56.
+const SLINGER_END: Tick = 900;
+
+/// The Slinger in its two forms (`factions/colonists/units/slinger_missile.md`): player 1, with an Exophysics Engine
+/// standing and 500 Space Crystals set by a debug command, has its Bio Portal (1) train two Slingers (Missile) in tick
+/// 2; the second, Slinger 7, converts to a Slinger (Rifle) in tick 400 and shoots player 2's Peacekeeper, while the
+/// first fires its salvos at player 2's Dragonfly. At the end both have hit what they were sent at.
+pub(crate) fn slinger() -> Game {
+    use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, Peacekeeper, SlingerMissile, SlingerRifle};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt};
+    // The Bio Portal is object 1, the Egress Node 2, the Exophysics Engine 3, player 2's Peacekeeper 4 and Dragonfly 5;
+    // the Slingers come out as 6 and 7.
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(10, 8)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(3, 3)))
+        .spawn(ExophysicsEngine, Some(P1), SpawnAt::Tile(TilePos::new(3, 12)))
+        .spawn(
+            Peacekeeper,
+            Some(PlayerId(2)),
+            SpawnAt::Point(TilePos::new(15, 11).center()),
+        )
+        .spawn(
+            Dragonfly,
+            Some(PlayerId(2)),
+            SpawnAt::Point(TilePos::new(15, 6).center()),
+        );
+    let player = |command| PlayerCommand { player: P1, command };
+    let train = || {
+        player(Command::Production {
+            objects: vec![ObjectId(1)],
+            command: ProductionCommand::Train(SlingerMissile),
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (2, train()),
+        (2, train()),
+        (400, order(P1, 6..=6, OrderKind::Attack(ObjectId(5)))),
+        (
+            400,
+            player(Command::Ability {
+                units: vec![ObjectId(7)],
+                ability: Ability::Convert,
+            }),
+        ),
+        (410, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: SLINGER_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let kind = |n| sim.object(ObjectId(n)).map(|o| o.kind);
+            assert_eq!((kind(6), kind(7)), (Some(SlingerMissile), Some(SlingerRifle)));
+            let hurt = |n| sim.object(ObjectId(n)).is_none_or(|o| o.hp < o.max_hp());
+            assert!(hurt(5), "the salvos hit the Dragonfly");
+            assert!(hurt(4), "the rifle hit the Peacekeeper");
+        },
+    }
+}

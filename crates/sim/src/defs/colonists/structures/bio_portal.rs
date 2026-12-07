@@ -28,13 +28,16 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
             // `> Exit Behavior`: the two open sides are its A sides, and units leave in any direction through them (the
             // energy doorway at the centre): a half-circle of directions.
             exits: ExitRule::Centre(&[SideLetter::A]),
-            recipes: &[Recipe {
-                kind: ObjectKind::SabreLegionnaire,
-                cost: 100,
-                frames: 160,
-                requires: &[],
-                supplies: 0,
-            }],
+            recipes: &[
+                Recipe {
+                    kind: ObjectKind::SabreLegionnaire,
+                    cost: 100,
+                    frames: 160,
+                    requires: &[],
+                    supplies: 0,
+                },
+                crate::defs::colonists::units::slinger_missile::RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -50,8 +53,8 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// It produces Sabre Legionnaires, which leave its energy doorway through its two A sides (`> Exit Behavior`),
-    /// never Rifle Legionnaires.
+    /// It produces Legionnaires (Sabre), which leave its energy doorway through its two A sides (`> Exit Behavior`),
+    /// never Legionnaires (Rifle), and Slingers (Missile) once an Exophysics Engine stands.
     #[test]
     fn the_bio_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(
@@ -70,13 +73,22 @@ mod tests {
             (production.exits, production.recipes),
             (
                 ExitRule::Centre(&[SideLetter::A]),
-                &[Recipe {
-                    kind: ObjectKind::SabreLegionnaire,
-                    cost: 100,
-                    frames: 160,
-                    requires: &[],
-                    supplies: 0,
-                }][..]
+                &[
+                    Recipe {
+                        kind: ObjectKind::SabreLegionnaire,
+                        cost: 100,
+                        frames: 160,
+                        requires: &[],
+                        supplies: 0,
+                    },
+                    Recipe {
+                        kind: ObjectKind::SlingerMissile,
+                        cost: 125,
+                        frames: 192,
+                        requires: &[ObjectKind::ExophysicsEngine],
+                        supplies: 0,
+                    },
+                ][..]
             )
         );
         for &kind in ObjectKind::ALL {

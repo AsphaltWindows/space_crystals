@@ -134,12 +134,12 @@ DefaultState
 
 == BioPortal
 DefaultState
-  Q Train(SabreLegionnaire) [SL] "Train Sabre Legionnaire" Common -> Produce(Train(SabreLegionnaire), Train(SabreLegionnaire))
-  W Planned(Slinger) [SLR] "Train Slinger" Unavailable why=NotYet -> Nothing
+  Q Train(SabreLegionnaire) [SL] "Train Legionnaire (Sabre)" Common -> Produce(Train(SabreLegionnaire), Train(SabreLegionnaire))
+  W Train(SlingerMissile) [SLM] "Train Slinger (Missile)" Disabled why=Refused(Requires(ExophysicsEngine)) -> Nothing
   E Planned(PsionicUnit) [PU] "Train Psionic unit" Unavailable why=NotYet -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
-  offers [Train(SabreLegionnaire), CancelProduction, SetRallyPoint, Planned(Slinger), Planned(PsionicUnit)]
+  offers [Train(SabreLegionnaire), Train(SlingerMissile), CancelProduction, SetRallyPoint, Planned(PsionicUnit)]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == SabreLegionnaire
@@ -147,7 +147,7 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Convert(RifleLegionnaire) [Conv.] "Convert to Rifle Legionnaire" Common -> UseAbility(Convert(RifleLegionnaire), Convert)
+  R Convert(RifleLegionnaire) [Conv.] "Convert to Legionnaire (Rifle)" Common -> UseAbility(Convert(RifleLegionnaire), Convert)
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
@@ -160,7 +160,7 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Convert(SabreLegionnaire) [Conv.] "Convert to Sabre Legionnaire" Common -> UseAbility(Convert(SabreLegionnaire), Convert)
+  R Convert(SabreLegionnaire) [Conv.] "Convert to Legionnaire (Sabre)" Common -> UseAbility(Convert(SabreLegionnaire), Convert)
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
@@ -1031,4 +1031,30 @@ DefaultState
 DefaultState
   offers []
   right-click None
+
+== SlingerMissile
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Convert(SlingerRifle) [Conv.] "Convert to Slinger (Rifle)" Common -> UseAbility(Convert(SlingerRifle), Convert)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Convert(SlingerRifle)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== SlingerRifle
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Convert(SlingerMissile) [Conv.] "Convert to Slinger (Missile)" Common -> UseAbility(Convert(SlingerMissile), Convert)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Convert(SlingerMissile)]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
