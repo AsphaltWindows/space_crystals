@@ -1,6 +1,6 @@
 # Task E3: the Heavy Portal, the Bio Portal's upgrade (design change 0549, its first stage)
 
-Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, budget and handoff apply. **This is an entity phase**: you assemble a structure and its upgrade from what exists; the upgrade mechanic is built (M9). **Your budget is 60 tool calls, a hard limit.**
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, budget and handoff apply. **This is an entity phase**: you assemble a structure and its upgrade from what exists; the upgrade mechanic is built (M9). **Your budget is 80 tool calls, a hard limit.** Keep tool output short (head, grep, cut, `-q`): a large context makes every call expensive.
 
 ## The design
 - **The structure:** `factions/colonists/structures/heavy_portal.md` (31 lines, all of it): its placeholder stats (cite the heading above them: the design-citation test checks headings), its exits and its panel.
@@ -26,12 +26,12 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **The sim** (a test file of your own under `crates/sim/tests/`, in the program that holds the Colonists' tests; `tests/skysling.rs` is a near model): 0549's Verification: V refused with a unit queued and taken with an empty queue for 150; during the upgrade, a Train refused and the portal still a Bio Portal (its HP and Shields); X: the 150 back, a Bio Portal that trains again; a Bio Portal damaged by 50 HP upgraded: after 480 frames a Heavy Portal at 300/350 HP, the same rally point and position; two portals selected, the bank paying for one: one upgrades. A finished Heavy Portal's stats; the Beacon can't warp one in; it trains nothing yet.
 - **The client:** the Bio Portal's V live and greyed; its panel during an upgrade (production greyed, X Cancel Upgrade); the Heavy Portal's panel; the InfoPanel's progress line.
 - **One golden,** `colonists_heavy_portal`, with the other Colonists goldens: a Bio Portal's upgrade ordered, cancelled, ordered again and completed. No other golden may move.
-- **QA shots** at 720p (`docs/architecture/qa-mode.md`; units spawn at a world `Point`, buildings at a `Tile`): the Bio Portal's panel with V live (empty queue) and greyed (a unit queued); mid-upgrade (greyed production, the progress line); the Heavy Portal selected. Look at each PNG yourself; give their paths in your report.
+- **No QA shots:** the Director takes them.
 - **The docs:** `docs/architecture/sim-scenarios-and-tests-factions.md` (the Colonists' part), the regenerated controls doc, the panel snapshot, the guides' lists of what is greyed (`docs/playtest/m3.md`).
 
 ## Checks
 - **While you work:** the program with your sim tests, and `cargo test --workspace --test game`.
-- **At the end, once each** (by about 47 of your calls):
+- **At the end, once each** (by about 65 of your calls):
   - `cargo test --workspace --no-fail-fast` to the end;
   - `cargo fmt --all -- --check`;
   - `cargo clippy --workspace --all-targets -- -D warnings`;
@@ -56,4 +56,4 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Processes:** don't kill any, and don't leave cargo runs going when you report.
 
 ## Report
-At most 8 lines: the def and its kind's place; the Bio Portal's upgrade; the panels (V, X, the greyed production); the progress line; the client kind; the tests and the golden; the shots' paths and what they show; the checks and anything left.
+At most 8 lines: the def and its kind's place; the Bio Portal's upgrade; the panels (V, X, the greyed production); the progress line; the client kind; the tests and the golden; the checks and anything left.
