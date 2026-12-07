@@ -6,6 +6,8 @@
 
 **Role** (user, 2026-12-06): an **all-rounder** (chosen over anti-air only). The Colonists' first combat aircraft, and their only fast mobile unit that hits air.
 
+**Concept** (user, 2026-12-06): a **hybrid space/atmosphere fighter**. Built for both, it is a little **slower** than the GDO's Dragonfly, a fighter specialized for atmospheric combat, and **less manoeuvrable** than the Sparrow. The placeholders follow this: MaxSpeed 11 against the Dragonfly's 14; full-speed turn radius about 300 su against the Sparrow's 200.
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - Glider (must keep moving; circles when idle; systems/units.md)
