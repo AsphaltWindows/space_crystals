@@ -493,6 +493,23 @@ ticks spent in it. Hashed and serialized like all state.
   keyed on the local player) and in the SelectionPanel's portraits, and named "Disciple (illusion)", its R and F
   greyed (`"Illusions can't cast"`), and every other player a
   Disciple (`crates/game/tests/commands/mirage.rs`; the computer players', `crates/ai/src/view/tests.rs`).
+- **Targeted unit casts** (`sim/cast_on.rs`; `orders/cast_on.rs`; `systems/mechanics/energy_and_effects.md > Cast
+  archetypes > Targeted unit cast`, `systems/mechanics/energy_and_effects.md > Queueing`): a unit type's **`SpellDef::OnUnit`** (`OnUnitDef`: its effect, which
+  also names it among its type's spells; its cost, `CastCost::Fixed` or `CastCost::PerCapacity`, so much a point of the
+  target's BeaconCapacityCost; its range, edge to edge in grid units, or none for anywhere on the map; its targets,
+  `CastTargets::Own` or `Any`). **`Ability::CastOn { spell, target }`**: the gate (`Sim::check_cast_on`) takes it from
+  the first of the units in id order that may cast it (one cast a press), refusing a target the cast doesn't take
+  (`Reject::InvalidCastTarget`: not a unit on the map, a building, an enemy for an own-only cast, an enemy its owner
+  doesn't see, a hidden one undetected included) and a caster without the energy for that target
+  (`Reject::NotEnoughEnergy`), nothing spent. Within range, or without one, it casts at once in the commands phase
+  (`Sim::cast_on`: paid then, the effect and its `SimEvent::CastOn`), the caster's orders kept; out of range the gate
+  turns it into an **`OrderKind::CastOn`** given without Shift. Shift queues that order, its energy judged at its turn.
+  The order (`Behaviour::Approach`) closes in with `MoveGoal::Object` until the gap is within range, following a target
+  that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
+  Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
+  of range after a failed move) or the energy short. The order outlives its target (`Order::outlives_target`) so that
+  it is judged at its turn. Its effect (`OnUnitEffect`) is a placeholder until its users' come (the Transporter's
+  Transport, the Shield Battery's Overcharge and Stasis Shield). Tests: `sim/cast_on/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

@@ -148,6 +148,13 @@ pub const ROWS: &[Row] = &[
     untargeted("Shroud"),
     // A Mirage is cast where the Disciple stands once its step comes: no target.
     untargeted("Mirage"),
+    // A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit
+    // cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object.
+    Row {
+        kind: "CastOn",
+        indicator: look(MOVE_COLOR, Mark::Around),
+        pointer: PointerDisplay::Move,
+    },
     // `systems/controls/hud.md > Indicator assignments`; `systems/controls/hud.md`.
     Row {
         kind: "Reverse",

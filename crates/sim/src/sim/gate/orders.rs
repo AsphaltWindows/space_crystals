@@ -596,6 +596,8 @@ impl Sim {
                 .is_some_and(|(kind, _)| o.tanks.is_some() && patches::toggle_def(o.kind, kind).is_some()),
             // A unit whose attack has surges (`crate::surge`), in either of the Laser Battery's modes.
             Ability::Amplify => crate::surge::has(o),
+            // A unit whose type has the targeted unit cast (`sim/cast_on.rs`).
+            Ability::CastOn { spell, .. } => crate::sim::cast_on::def_of(o.kind, spell).is_some(),
         };
         let own = self.own_units(player, units, |_| true)?;
         if own.is_empty() {
@@ -613,6 +615,8 @@ impl Sim {
             return Err(Reject::LacksAbility);
         }
         let units = match ability {
+            // One caster, which casts at once or closes in first (`sim/cast_on.rs`).
+            Ability::CastOn { spell, target } => return self.check_ability_cast_on(&units, spell, target),
             Ability::Buy => self.check_buy(player, units)?,
             Ability::CancelPurchase => self.check_cancel_purchase(units)?,
             // No illusion, with the energy it costs: "**50 energy**" (`factions/cults/units/disciple.md >

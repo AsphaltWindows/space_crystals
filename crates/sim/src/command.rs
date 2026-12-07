@@ -188,6 +188,16 @@ pub enum Ability {
     /// (`crate::stock`), waiting or under way, is cancelled, and its price refunded in full. Its orders stay. Refused
     /// while none of them buys anything.
     CancelPurchase,
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`: one of the units casts its
+    /// targeted unit cast whose effect is `spell` (`defs::OnUnitDef`) on the unit `target` (`sim/cast_on.rs`): the
+    /// first in id order that may, one cast a press (`systems/controls/selection.md > No smart-casting`). Within its
+    /// range, or with none, it casts at once and its orders stay; out of range it is given the cast as its order
+    /// (`OrderKind::CastOn`), which replaces its others. Refused for a target the cast may not take and for a caster
+    /// without the energy it costs on that target.
+    CastOn {
+        spell: crate::defs::OnUnitEffect,
+        target: ObjectId,
+    },
 }
 
 impl Ability {
@@ -203,7 +213,8 @@ impl Ability {
             | Ability::Buy
             | Ability::CancelPurchase
             | Ability::Mirage
-            | Ability::Amplify => None,
+            | Ability::Amplify
+            | Ability::CastOn { .. } => None,
         }
     }
 

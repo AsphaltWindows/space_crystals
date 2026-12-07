@@ -43,7 +43,8 @@ impl Ability {
             | Ability::Mirage
             | Ability::Sludge { .. }
             | Ability::Cover { .. }
-            | Ability::Amplify => None,
+            | Ability::Amplify
+            | Ability::CastOn { .. } => None,
             Ability::Convert => toggle::converts_to(kind),
         }
     }
@@ -57,19 +58,24 @@ impl Sim {
     /// form is the type again being over. A worker's AssignedDropOff changes. A Buy
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
-    /// unit's orders kept.
+    /// unit's orders kept. A targeted unit cast is its one caster's, within range (`Sim::cast_on`), its orders kept.
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
             if ability == Ability::Mirage {
                 self.cast_mirage(id);
                 continue;
             }
+            if let Ability::CastOn { spell, target } = ability {
+                // The gate took it: within range, with the energy.
+                let _ = self.cast_on(id, spell, target);
+                continue;
+            }
             let Some(o) = self.objects.get_mut(&id) else {
                 continue;
             };
             match ability {
-                // Cast above, the unit's borrow free for the illusions it makes.
-                Ability::Mirage => {}
+                // Cast above, the unit's borrow free for the illusions it makes, and the targeted unit cast.
+                Ability::Mirage | Ability::CastOn { .. } => {}
                 // `factions/colonists/units/drone.md > Assigned Drop-off`.
                 Ability::SetDropOff(node) => {
                     if let Some(worker) = &mut o.worker {

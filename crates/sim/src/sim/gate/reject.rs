@@ -355,6 +355,10 @@ pub enum Reject {
     NotFinished(ObjectId),
     /// None of the buildings upgrades in place (`crate::stage_upgrade`): there is nothing to cancel.
     NotUpgrading,
+    /// The target isn't one the targeted unit cast takes (`sim/cast_on.rs`; `systems/mechanics/energy_and_effects.md >
+    /// Cast archetypes > Targeted unit cast`): not a unit on the map, a building, another player's unit for a cast on
+    /// own units only, or an enemy its caster's owner doesn't see.
+    InvalidCastTarget,
 }
 
 impl fmt::Display for Reject {
@@ -476,6 +480,7 @@ impl fmt::Display for Reject {
             Reject::QueueNotEmpty(id) => write!(f, "building {} has units queued", id.0),
             Reject::NotFinished(id) => write!(f, "building {} isn't finished", id.0),
             Reject::NotUpgrading => write!(f, "none of the buildings is upgrading"),
+            Reject::InvalidCastTarget => write!(f, "the cast doesn't take that target"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

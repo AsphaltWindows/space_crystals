@@ -11,7 +11,7 @@ use crate::ids::ObjectId;
 use crate::math::{self, PI};
 use crate::mirage;
 use crate::object::Object;
-use crate::orders::{self, OrderKind};
+use crate::orders::OrderKind;
 use crate::ruleset::rules;
 use crate::units::SU_PER_GU;
 
@@ -27,22 +27,16 @@ impl Sim {
         self.try_mirage(caster);
     }
 
-    /// The step right after phase 5a (`orders::mirage`): each unit whose queued Mirage 5a started ends it, and casts
-    /// it ([`Sim::cast_mirage`]), or drops it with a `SimEvent::OrderDropped` without the energy, the usual
-    /// unavailable-command feedback. Its queued orders go on from the next tick.
-    pub(super) fn step_mirages(&mut self, first_new: ObjectId) {
-        let casting: Vec<ObjectId> = (self.objects.range(..first_new))
-            .filter(|(_, o)| orders::mirage::casting(o))
-            .map(|(&id, _)| id)
-            .collect();
-        for id in casting {
-            if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
-                orders.current = None;
-            }
-            if !self.try_mirage(id) {
-                let order = OrderKind::Mirage;
-                self.events.push(SimEvent::OrderDropped { unit: id, order });
-            }
+    /// In the step right after phase 5a (`orders::mirage`, `Sim::step_casts`): `id`, whose queued Mirage 5a started,
+    /// ends it, and casts it ([`Sim::cast_mirage`]), or drops it with a `SimEvent::OrderDropped` without the energy,
+    /// the usual unavailable-command feedback. Its queued orders go on from the next tick.
+    pub(super) fn step_mirage(&mut self, id: ObjectId) {
+        if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
+            orders.current = None;
+        }
+        if !self.try_mirage(id) {
+            let order = OrderKind::Mirage;
+            self.events.push(SimEvent::OrderDropped { unit: id, order });
         }
     }
 

@@ -47,6 +47,7 @@ mod air_base;
 mod assist;
 mod attack_ground;
 pub mod build;
+pub(crate) mod cast_on;
 pub(crate) mod destinations;
 mod engage;
 mod enter;
@@ -142,10 +143,14 @@ impl Order {
     /// - **A Gather on its way to a spot** (`state::Gather::spot`: where its patch is or was, as its owner last knew
     ///   it): it goes on there and looks round, whatever its owner knows now. That is how a Gather ends for a vanished
     ///   target, a patch that ran out or one seen gone.
+    /// - **A targeted unit cast** (`OrderKind::CastOn`; `systems/mechanics/energy_and_effects.md > Queueing`): its target
+    ///   is judged when its turn comes, and the step is dropped then with the refusal feedback (`orders::cast_on`).
     pub fn outlives_target(&self, state: Option<&Behaviour>, remembered: bool) -> bool {
         let to_spot = matches!(state, Some(Behaviour::Gather(gather)) if gather.spot.is_some());
         let by_knowledge = self.kind.spec().by_knowledge && self.target().is_some();
-        to_spot || (remembered && by_knowledge)
+        // A targeted unit cast is judged when its turn comes, and dropped then with its feedback (`orders::cast_on`).
+        let cast = matches!(self.kind, OrderKind::CastOn { .. });
+        to_spot || cast || (remembered && by_knowledge)
     }
 }
 

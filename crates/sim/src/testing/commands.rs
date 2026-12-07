@@ -101,6 +101,13 @@ pub fn every_command() -> Vec<Command> {
         units: units.clone(),
         ability: Ability::Amplify,
     });
+    commands.push(Command::Ability {
+        units: units.clone(),
+        ability: Ability::CastOn {
+            spell: crate::defs::OnUnitEffect::Mark,
+            target: ObjectId(3),
+        },
+    });
     // The tanks' toggles, each on and off.
     commands.extend([true, false].map(|on| Command::Ability {
         units: units.clone(),
@@ -290,6 +297,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::CancelPurchase
                     | Ability::Mirage
                     | Ability::Amplify
+                    | Ability::CastOn { .. }
                     | Ability::Sludge { .. }
                     | Ability::Cover { .. },
                 ..

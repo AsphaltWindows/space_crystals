@@ -26,6 +26,15 @@ pub(super) fn rows(unit: Vec2) -> Vec<(SimEvent, [Seen; 4])> {
         ),
         (SimEvent::ShroudEnded { disciple: UNIT }, [W, W, N, W]),
         (SimEvent::ShroudEnded { disciple: DEAD }, [W, W, N, W]),
+        // A targeted unit cast happens to its target, as any object's event.
+        (
+            SimEvent::CastOn {
+                caster: DEAD,
+                target: UNIT,
+                spell: sc_sim::defs::OnUnitEffect::Mark,
+            },
+            [W, W, N, W],
+        ),
         (
             SimEvent::ShroudReleased {
                 circles: vec![(unit, 192.0), (unit + Vec2::new(320.0, 0.0), 192.0)],

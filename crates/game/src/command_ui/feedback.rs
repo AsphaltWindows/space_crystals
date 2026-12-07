@@ -212,6 +212,10 @@ pub const DEPLOYING_TEXT: &str = "Still switching modes";
 /// The message of an illusion's R or F, its spells (`Reject::IllusionsCantCast`; `factions/cults/units/disciple.md >
 /// Spells > Mirage`). Placeholder wording, which only the illusion's owner, who commands it, ever reads.
 pub const ILLUSIONS_CANT_CAST_TEXT: &str = "Illusions can't cast";
+/// The message of a targeted unit cast on a unit it doesn't take, and of such a queued cast dropped at its turn
+/// (`Reject::InvalidCastTarget`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`).
+/// Placeholder (not in the design: the wording).
+pub const INVALID_CAST_TARGET_TEXT: &str = "Invalid target";
 /// The message of a toggle switched on with its tank empty (`Reject::TankEmpty`;
 /// `factions/syndicate/units/shadebringer.md > Charges and recharging`). Placeholder wording.
 pub const TANK_EMPTY_TEXT: &str = "Tank empty";
@@ -441,6 +445,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::CannotMove => CANNOT_MOVE_TEXT,
         Reject::Deploying => DEPLOYING_TEXT,
         Reject::IllusionsCantCast => ILLUSIONS_CANT_CAST_TEXT,
+        Reject::InvalidCastTarget => INVALID_CAST_TARGET_TEXT,
         Reject::TankEmpty => TANK_EMPTY_TEXT,
         Reject::NoCharges => NO_CHARGES_TEXT,
         Reject::ChargesClaimed => CHARGES_CLAIMED_TEXT,

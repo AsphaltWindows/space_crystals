@@ -582,4 +582,10 @@ pub enum SimEvent {
         crystals: u32,
         supplies: u32,
     },
+    /// `caster` cast its targeted unit cast whose effect is `spell` on `target`, and paid it (`sim/cast_on.rs`).
+    CastOn {
+        caster: ObjectId,
+        target: ObjectId,
+        spell: crate::defs::OnUnitEffect,
+    },
 }

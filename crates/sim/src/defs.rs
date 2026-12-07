@@ -49,7 +49,7 @@ pub use gdo::units::peacekeeper::RIOT_SHIELD_TOGGLE_TICKS;
 pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
-pub use spells::{MirageDef, ShroudDef, SpellDef};
+pub use spells::{CastCost, CastTargets, MirageDef, OnUnitDef, OnUnitEffect, ShroudDef, SpellDef};
 pub use structures::{
     AirfieldDef, AugmentRecipe, BuilderGoes, ChamberDef, DropOff, ExitRule, ExpansionDef, HealDef, HealRate, HealWho,
     HoldsDef, MiningDef, OccupantFire, PopUpDef, ProductionDef, Recipe, RecruitmentDef, ResearchDef, SiteDef,

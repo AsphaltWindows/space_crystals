@@ -10,6 +10,11 @@
 //!   Inspire and Suppress, area abilities as the Shrine's are (`AreaAbility`), round the vehicle and ahead of it.
 //! - **Mirage** ([`SpellDef::Mirage`]) is an ability, applied at once in the commands phase, with no target
 //!   (`Ability::Mirage`, `crate::mirage`): it spends its cost then and makes the Disciple's illusions round it.
+//! - **A targeted unit cast** ([`SpellDef::OnUnit`]; `systems/mechanics/energy_and_effects.md > Cast archetypes >
+//!   Targeted unit cast`) acts on one unit the player picks (`Ability::CastOn`, `OrderKind::CastOn`, `sim/cast_on.rs`):
+//!   the Colonists Transporter's Transport (`factions/colonists/units/transporter.md > Transport`) and the Shield
+//!   Battery's Overcharge and Stasis Shield (`factions/colonists/units/shield_battery.md`). Its cost may depend on the
+//!   target ([`CastCost`]), paid at the cast.
 
 use serde::{Deserialize, Serialize};
 
@@ -27,6 +32,9 @@ pub enum SpellDef {
     /// `factions/cults/units/disciple.md > Spells > Mirage`: an instant spell that creates illusions of the Disciple
     /// (`crate::mirage`; its command, `Ability::Mirage`).
     Mirage(MirageDef),
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`: a cast on one unit
+    /// (module docs; `sim/cast_on.rs`).
+    OnUnit(OnUnitDef),
 }
 
 impl SpellDef {
@@ -37,6 +45,7 @@ impl SpellDef {
             SpellDef::Shroud(shroud) => shroud.needs,
             SpellDef::Cast(ability) => ability.def().cost,
             SpellDef::Mirage(mirage) => mirage.cost,
+            SpellDef::OnUnit(on_unit) => on_unit.cost.least(),
         }
     }
 
@@ -44,7 +53,7 @@ impl SpellDef {
     pub fn shroud(&self) -> Option<&ShroudDef> {
         match self {
             SpellDef::Shroud(shroud) => Some(shroud),
-            SpellDef::Cast(_) | SpellDef::Mirage(_) => None,
+            SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
         }
     }
 
@@ -52,7 +61,15 @@ impl SpellDef {
     pub fn cast(&self) -> Option<AreaAbility> {
         match self {
             SpellDef::Cast(ability) => Some(*ability),
-            SpellDef::Shroud(_) | SpellDef::Mirage(_) => None,
+            SpellDef::Shroud(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
+        }
+    }
+
+    /// Its numbers, if it is a cast on a unit whose effect is `effect`.
+    pub fn on_unit(&self, effect: OnUnitEffect) -> Option<&OnUnitDef> {
+        match self {
+            SpellDef::OnUnit(on_unit) if on_unit.effect == effect => Some(on_unit),
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
         }
     }
 
@@ -60,7 +77,7 @@ impl SpellDef {
     pub fn mirage(&self) -> Option<&MirageDef> {
         match self {
             SpellDef::Mirage(mirage) => Some(mirage),
-            SpellDef::Shroud(_) | SpellDef::Cast(_) => None,
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::OnUnit(_) => None,
         }
     }
 }
@@ -90,4 +107,72 @@ pub struct MirageDef {
     /// What the HP an illusion loses to a hit is multiplied by, after every step of `systems/combat.md >
     /// DamageModifierOrder` (`combat::damage::apply`).
     pub damage_taken: f32,
+}
+
+/// A targeted unit cast's numbers (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`;
+/// `sim/cast_on.rs`). A unit's cast is named by its effect: a type has at most one cast of each effect.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct OnUnitDef {
+    /// What it does to its target, at the cast.
+    pub effect: OnUnitEffect,
+    /// The energy it costs, paid at the cast.
+    pub cost: CastCost,
+    /// How near the target the caster must be to cast, edge to edge as a weapon's Range, grid units; `None`: anywhere
+    /// on the map. A caster out of range moves until it is in range (`orders::cast_on`).
+    pub range: Option<f32>,
+    /// The units it may target.
+    pub targets: CastTargets,
+}
+
+/// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum CastCost {
+    /// The same for every target.
+    Fixed(f32),
+    /// This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without
+    /// one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost).
+    PerCapacity(f32),
+}
+
+impl CastCost {
+    /// What it costs on a unit whose BeaconCapacityCost is `capacity`, if it can be cast on it.
+    pub fn on(self, capacity: Option<u32>) -> Option<f32> {
+        match self {
+            CastCost::Fixed(cost) => Some(cost),
+            CastCost::PerCapacity(each) => capacity.map(|capacity| each * capacity as f32),
+        }
+    }
+
+    /// The least it costs on any target: what the panel greys its command by ([`SpellDef::needs`]).
+    pub fn least(self) -> f32 {
+        match self {
+            CastCost::Fixed(cost) | CastCost::PerCapacity(cost) => cost,
+        }
+    }
+}
+
+/// The units a targeted unit cast may take ([`OnUnitDef::targets`]): never a building, and an enemy only while its
+/// caster's owner sees it, detected if it is hidden (`sim/cast_on.rs`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CastTargets {
+    /// Its caster's owner's units only.
+    Own,
+    /// Any unit, its caster's owner's or another player's.
+    Any,
+}
+
+/// What a targeted unit cast does to its target ([`OnUnitDef::effect`]), which also names the cast among its type's
+/// spells (`Ability::CastOn`). Each user's effect is its own variant.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum OnUnitEffect {
+    /// Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does.
+    Mark,
+}
+
+impl crate::hash::StateHash for OnUnitEffect {
+    fn hash(&self, h: &mut crate::hash::StateHasher) {
+        match self {
+            OnUnitEffect::Mark => h.tag(0),
+        }
+    }
 }

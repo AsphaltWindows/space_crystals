@@ -15,7 +15,7 @@ use super::state::Behaviour;
 use super::steps::{Kind, OrderGate, Run, Steps};
 use super::world::{Unit, World};
 use super::{Order, Target};
-use crate::defs::ObjectKind;
+use crate::defs::{ObjectKind, OnUnitEffect};
 use crate::ids::ObjectId;
 use crate::scenario::BuildingOrientation;
 use crate::sim::Reject;
@@ -130,6 +130,7 @@ impl Payload for Target {
 
 impl Payload for TilePos {}
 impl Payload for ObjectKind {}
+impl Payload for OnUnitEffect {}
 impl Payload for BuildingOrientation {}
 
 /// The first of a payload's answers.
@@ -439,6 +440,12 @@ order_registry! {
     /// casts at once instead (`Command::Ability`). Only a unit whose type casts Mirage takes it, not an illusion (the
     /// gate), whatever its energy at the press.
     Mirage => tag 50 { ends_at: EndsAt::Stands, tethered_ok: true },
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast` and
+    /// `systems/mechanics/energy_and_effects.md > Queueing`: the unit casts its targeted unit cast whose effect is `spell` on the unit `target`, closing in first to the cast's range
+    /// if it has one, and following a target that moves ([`cast_on`](super::cast_on)). It casts if it has the energy
+    /// and the target is still one the cast takes, paying then, else it is dropped. The first unit in id order that may
+    /// cast it takes it, its energy judged at the press unless it is queued (the gate).
+    CastOn { spell: OnUnitEffect, target: ObjectId } => tag 51 {},
 }
 
 #[cfg(test)]
@@ -506,6 +513,10 @@ pub(super) mod tests {
             OrderKind::Relay { prism: ObjectId(14) },
             OrderKind::Land(ObjectId(15)),
             OrderKind::Mirage,
+            OrderKind::CastOn {
+                spell: OnUnitEffect::Mark,
+                target: ObjectId(16),
+            },
         ]
     }
 
@@ -555,10 +566,11 @@ pub(super) mod tests {
             OrderKind::Relay { .. } => 31,
             OrderKind::Land { .. } => 32,
             OrderKind::Mirage => 33,
+            OrderKind::CastOn { .. } => 34,
         }
     }
 
-    const VARIANTS: usize = 34;
+    const VARIANTS: usize = 35;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {
