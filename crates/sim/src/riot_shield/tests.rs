@@ -8,6 +8,7 @@ use crate::defs::ObjectKind;
 use crate::defs::RIOT_SHIELD_TOGGLE_TICKS;
 use crate::ids::ObjectId;
 use crate::ids::PlayerId;
+use crate::kept_reloads::Clock;
 use crate::mover::Mover;
 use crate::object::Object;
 use crate::orders::Orders;
@@ -163,11 +164,11 @@ fn a_shield_goes_the_way_its_type_takes_it() {
         [(0, 2.0), (2, 0.5)],
         "a raise not begun: the shield down, its speed"
     );
-    step(&mut objects, ObjectId(2));
+    step(&mut objects, ObjectId(2), Clock::START);
     assert_eq!(course(&objects), [(1, 1.0), (2, 0.5)], "unit 2 is new");
     let mut seen = Vec::new();
     for _ in 0..T + 1 {
-        step(&mut objects, ObjectId(3));
+        step(&mut objects, ObjectId(3), Clock::START);
         seen.push(course(&objects));
     }
     assert_eq!(seen[0], [(2, 1.0), (1, 0.5)]);
@@ -196,7 +197,7 @@ fn a_deferred_raise_waits_for_the_shot() {
     );
     for phase in [AttackPhase::Firing { target: None }, AttackPhase::Cooldown] {
         objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(phase);
-        step(&mut objects, ObjectId(2));
+        step(&mut objects, ObjectId(2), Clock::START);
         assert_eq!(state(&objects), (ShieldMode::Deferred, 2.0), "{phase:?}");
     }
     objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(AttackPhase::Reloading);
@@ -205,7 +206,7 @@ fn a_deferred_raise_waits_for_the_shot() {
         ShieldMode::Raising { left: T },
         "it begins in the next step"
     );
-    step(&mut objects, ObjectId(2));
+    step(&mut objects, ObjectId(2), Clock::START);
     assert_eq!(state(&objects), (ShieldMode::Raising { left: T - 1 }, 1.0));
 }
 

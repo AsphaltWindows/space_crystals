@@ -19,6 +19,7 @@ pub(crate) const LEGIONNAIRE_CONVERSION: ModeToggleDef = ModeToggleDef {
         engages: true,
     },
     at: [FormAllows::PLAIN; 2],
+    keeps_reloads: false,
 };
 
 /// The Legionnaire's conversion time, ticks, as its def gives it (`ModeToggleDef::ticks`): its name for the tests that

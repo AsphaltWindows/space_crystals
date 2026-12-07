@@ -20,9 +20,11 @@
 //! can't be queued, as a mode switch does, `factions/syndicate/units/shadebringer.md > Placeholder stats`).
 
 use super::Sim;
+use crate::augmentation::Research;
 use crate::command::Ability;
 use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
+use crate::kept_reloads::Clock;
 use crate::network::Place;
 use crate::{patches, surge, toggle};
 
@@ -113,13 +115,17 @@ impl Sim {
     /// and the combat of the tick all see the mode it leaves, and a converted unit fights with its new weapon from the
     /// first phase of the tick. Neither changes a kind: the types changed at the press.
     pub(super) fn step_modes(&mut self, first_new: ObjectId) {
-        toggle::step(&mut self.objects, first_new);
+        let clock = Clock {
+            now: self.tick,
+            research: Research::new(&self.players),
+        };
+        toggle::step(&mut self.objects, first_new, clock);
         // A shield lowered as its unit went into a building that it fires from goes on down inside
         // (`Sim::lower_shield_to_fire`): only a Riot Shield goes into a building under way, so only a reversible
         // switch steps there.
         let inside = (self.held.values_mut()).filter(|held| matches!(held.place, Place::Building(_)));
         for held in inside.filter(|held| held.object.riot_shield().is_some()) {
-            toggle::step_one(&mut held.object);
+            toggle::step_one(&mut held.object, clock);
         }
     }
 }

@@ -25,7 +25,9 @@
 //!     Firing or in Cooldown (`combat::mid_attack`), finishes them with its form's weapon (`toggle::waits`); the
 //!     first Modes step after its Cooldown's last tick, before the Reloading that followed has run a tick, starts its
 //!     conversion. A press back to its form drops the waiting conversion (the shot already under way still finishes);
-//!   - **the start**: an aim or a reload under way ends, and the new weapon starts ready.
+//!   - **the start**: an aim or a reload under way ends, and the new weapon starts ready; with
+//!     `ModeToggleDef::keeps_reloads`, each weapon keeps its own reload instead (`crate::kept_reloads`): the old one's
+//!     runs on while it is away, and the new one, in hand at the end, reloads for what is left of its own.
 //!     The unit keeps what its order engages;
 //!   - **converting** (`toggle::holds_still`; `factions/colonists/units/weapon_conversion.md > Convert Command`): the
 //!     unit converts in place over its def's `ModeToggleDef::ticks`, 4 frames, and holds still. It neither moves nor

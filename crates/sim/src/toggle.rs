@@ -24,6 +24,9 @@
 //!   its type ([`form`]);
 //! - a switch that runs to its end changes the weapon: it starts with the new weapon's attack sequence ready
 //!   (`start`), and the unit has its new form, and fights with it, from the Modes step after the switch's last tick.
+//!   With [`ModeToggleDef::keeps_reloads`], each weapon keeps its own reload instead (`crate::kept_reloads`): the old
+//!   weapon's reload under way as the switch starts runs on while it is away, and the new weapon, in hand at the
+//!   switch's end, reloads for what is left of its own, if any.
 
 use std::collections::BTreeMap;
 
@@ -33,6 +36,7 @@ use crate::combat;
 use crate::conversion::Conversion;
 use crate::defs::{BetweenSpeed, MidSwitch, ModeToggleDef, ObjectKind, ToggleCommand};
 use crate::ids::ObjectId;
+use crate::kept_reloads::{self, Clock, Weapon};
 use crate::object::Object;
 use crate::riot_shield::RiotShield;
 use crate::sim::capabilities as cap;
@@ -279,9 +283,10 @@ pub(crate) fn settle(o: &mut Object) {
 /// The toggles' part of the Modes step: on each object before `first_new`, in id order
 /// (`docs/architecture/tick-pipeline.md > Tick pipeline`: one created this tick starts in the next), the switch goes a
 /// tick further toward its unit's type (module docs, [`step_one`]).
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) {
+/// `clock` times the weapons' kept reloads.
+pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, clock: Clock) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        step_one(o);
+        step_one(o, clock);
     }
 }
 
@@ -289,7 +294,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
 /// but for one that waits for the unit's shot; one that runs to its end takes its next tick, or, its ticks done,
 /// gives the unit its other form; then, if that isn't its type's, it starts toward it, unless it waits. The unit's
 /// speed follows.
-pub(crate) fn step_one(o: &mut Object) {
+pub(crate) fn step_one(o: &mut Object, clock: Clock) {
     let (Some(toggle), Some(def)) = (o.mode_toggle, def_of(o)) else {
         return;
     };
@@ -321,6 +326,9 @@ pub(crate) fn step_one(o: &mut Object) {
                 // `factions/colonists/units/weapon_conversion.md > Completion`: its ticks are done.
                 from = other(def.forms, from).unwrap_or(from);
                 o.mode_toggle = Some(ModeToggle { from, done: 0 });
+                if def.keeps_reloads {
+                    kept_reloads::resume(o, Weapon::of(from), clock);
+                }
             }
             // A type that is neither the form nor its other one (a hand-edited save) has nothing to switch to: as good
             // as there. A switch that ends here hasn't begun: one under way went on above.
@@ -328,7 +336,7 @@ pub(crate) fn step_one(o: &mut Object) {
             match toward(o, there, false) {
                 Toward::There => finish(o),
                 Toward::Waits => {}
-                Toward::Goes => start(o),
+                Toward::Goes => start(o, clock),
             }
         }
     }
@@ -336,8 +344,14 @@ pub(crate) fn step_one(o: &mut Object) {
 
 /// `o` starts a switch that runs to its end from its form, this tick its first: an aim or a reload under way ends
 /// (a Firing or a Cooldown never is: the switch waited for its end), the new weapon to start ready, and its speed
-/// follows (`BetweenSpeed::Still`: it can't move in this mode, so it makes way for no one, `Mover::can_move`).
-pub(crate) fn start(o: &mut Object) {
+/// follows (`BetweenSpeed::Still`: it can't move in this mode, so it makes way for no one, `Mover::can_move`). With
+/// [`ModeToggleDef::keeps_reloads`], the old weapon keeps its reload under way, timed by `clock` (module docs).
+pub(crate) fn start(o: &mut Object, clock: Clock) {
+    if let (Some(toggle), Some(def)) = (o.mode_toggle, def_of(o))
+        && def.keeps_reloads
+    {
+        kept_reloads::stash(o, Weapon::of(toggle.from), clock);
+    }
     if let Some(toggle) = &mut o.mode_toggle {
         toggle.done = 1;
     }

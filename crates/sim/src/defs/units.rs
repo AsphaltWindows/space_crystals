@@ -57,6 +57,12 @@ pub struct ModeToggleDef {
     pub between: Between,
     /// What each of `forms` allows once the unit is all the way in it, its type being that form.
     pub at: [FormAllows; 2],
+    /// Whether each form's weapon keeps its own reload through a switch (`crate::kept_reloads`), as the Slinger's do
+    /// (`factions/colonists/units/weapon_conversion.md > Slinger (Missile ↔ Rifle)`): a reload under way as the
+    /// switch starts keeps running while the weapon is away. Otherwise the new weapon starts ready
+    /// (`factions/colonists/units/weapon_conversion.md > Orders are kept`). Only a switch that runs to its end
+    /// changes the weapon.
+    pub keeps_reloads: bool,
 }
 
 /// What a press mid-switch does (`ModeToggleDef::mid_switch`).

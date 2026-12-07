@@ -31,6 +31,7 @@ pub(crate) mod hash;
 pub mod holding;
 pub mod hp_restoration;
 pub mod ids;
+pub mod kept_reloads;
 pub mod landing;
 pub mod map;
 pub mod math;

@@ -33,6 +33,7 @@ const PEACEKEEPER_RIOT_SHIELD: ModeToggleDef = ModeToggleDef {
             attacks: false,
         },
     ],
+    keeps_reloads: false,
 };
 
 /// `factions/gdo/units/peacekeeper.md`, shield down.

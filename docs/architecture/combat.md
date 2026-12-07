@@ -178,7 +178,9 @@ ticks spent in it. Hashed and serialized like all state.
   later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A toggle
   sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form; one
   converting finishes, then converts back (8 frames for the round trip); one converted converts back. A conversion
-  cancels an Aim or a Reload, keeping the target (the new weapon starts ready), and lasts `CONVERT_TICKS`, 4 frames: the
+  cancels an Aim or a Reload, keeping the target (the new weapon starts ready; with `ModeToggleDef::keeps_reloads`,
+  the Slinger's, each weapon keeps its own reload: `crate::kept_reloads` keeps the tick a reload under way ends in
+  while its weapon is away, and resumes it as the weapon is in hand again), and lasts `CONVERT_TICKS`, 4 frames: the
   unit holds still and doesn't turn (`may_move`, `may_turn`; its behaviours see it can't move; `Mover::speed_factor` 0,
   so it yields to nobody), its attack idles, and it can be attacked throughout
   (`factions/colonists/units/weapon_conversion.md > Vulnerability`). Pressed in tick `t`, it is of its new type from `t`

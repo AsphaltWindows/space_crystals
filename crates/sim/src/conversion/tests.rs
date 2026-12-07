@@ -5,6 +5,7 @@ use crate::combat::{self, AttackPhase, AttackState};
 use crate::defs::CONVERT_TICKS;
 use crate::defs::ObjectKind::{RifleLegionnaire, SabreLegionnaire};
 use crate::ids::ObjectId;
+use crate::kept_reloads::Clock;
 use crate::mover::Mover;
 use crate::object::Object;
 use crate::toggle::*;
@@ -105,7 +106,7 @@ fn a_conversion_interrupts_an_aim_or_a_reload_and_holds_the_unit() {
     for phase in [AttackPhase::Aiming { target: ObjectId(9) }, AttackPhase::Reloading] {
         let mut o = unit(SabreLegionnaire, Some(phase));
         press(&mut o);
-        start(&mut o);
+        start(&mut o, Clock::START);
         assert_eq!(
             o.conversion(),
             Some(Conversion {
@@ -150,7 +151,7 @@ fn a_conversion_takes_four_frames_then_completes() {
     let conversion = |objects: &BTreeMap<ObjectId, Object>, id| objects[&ObjectId(id)].conversion();
     let first_new = ObjectId(3);
     for frame in 1..=CONVERT_TICKS {
-        step(&mut objects, first_new);
+        step(&mut objects, first_new, Clock::START);
         let one = conversion(&objects, 1).unwrap();
         assert_eq!(one.form, SabreLegionnaire, "frame {frame}: the old form until the end");
         assert_eq!(one.frames_done(), Some(frame), "frame {frame}");
@@ -161,7 +162,7 @@ fn a_conversion_takes_four_frames_then_completes() {
         };
         assert_eq!(conversion(&objects, 3), Some(waiting), "created this tick: waits");
     }
-    step(&mut objects, first_new);
+    step(&mut objects, first_new, Clock::START);
     assert_eq!([conversion(&objects, 1), conversion(&objects, 2)], [None, None]);
     let forms = [1, 2].map(|id| form(&objects[&ObjectId(id)]));
     assert_eq!(forms, [RifleLegionnaire, SabreLegionnaire]);
@@ -175,7 +176,7 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     let mut objects = BTreeMap::from([(ObjectId(1), unit(SabreLegionnaire, None))]);
     let o = |objects: &BTreeMap<ObjectId, Object>| objects[&ObjectId(1)].clone();
     press(objects.get_mut(&ObjectId(1)).unwrap());
-    step(&mut objects, ObjectId(2));
+    step(&mut objects, ObjectId(2), Clock::START);
     press(objects.get_mut(&ObjectId(1)).unwrap());
     assert_eq!(o(&objects).kind, SabreLegionnaire, "its type flipped back");
     assert_eq!(
@@ -185,7 +186,7 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     );
     let mut seen = Vec::new();
     for _ in 1..2 * CONVERT_TICKS {
-        step(&mut objects, ObjectId(2));
+        step(&mut objects, ObjectId(2), Clock::START);
         seen.push(o(&objects).conversion().map(|c| (c.form, c.frames_done())));
     }
     assert_eq!(
@@ -201,7 +202,7 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
         ],
         "the Modes step that completes it starts it back"
     );
-    step(&mut objects, ObjectId(2));
+    step(&mut objects, ObjectId(2), Clock::START);
     assert_eq!((o(&objects).conversion(), form(&o(&objects))), (None, SabreLegionnaire));
 }
 
@@ -225,7 +226,7 @@ fn a_conversion_waits_for_the_firing_and_the_cooldown() {
         AttackPhase::Cooldown,
     ] {
         objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(phase);
-        step(&mut objects, ObjectId(2));
+        step(&mut objects, ObjectId(2), Clock::START);
         let o = &objects[&ObjectId(1)];
         assert!(waits(o) && !holds_still(o), "{phase:?}");
         assert_eq!(o.attack.as_ref().unwrap().phase, Some(phase), "{phase:?}");
@@ -236,7 +237,7 @@ fn a_conversion_waits_for_the_firing_and_the_cooldown() {
         );
     }
     objects.get_mut(&ObjectId(1)).unwrap().attack.as_mut().unwrap().phase = Some(AttackPhase::Reloading);
-    step(&mut objects, ObjectId(2));
+    step(&mut objects, ObjectId(2), Clock::START);
     let o = &objects[&ObjectId(1)];
     assert_eq!(o.conversion().unwrap().frames_done(), Some(1));
     assert_eq!(o.attack.as_ref().unwrap().phase, None, "no reload");

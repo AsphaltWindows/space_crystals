@@ -322,3 +322,30 @@ fn loading_rejects_broken_object_tables() {
 mod deploy_at;
 mod healing;
 mod held;
+
+/// A save mid-stash loads with the same state and hash; the kept reload is in the hash, and an object without one
+/// hashes as it would without the part.
+#[test]
+fn a_kept_reload_is_saved_and_hashed() {
+    let mut sim = Sim::new(&crate::scenarios::empty(8, 6));
+    let mut o = Object::new(ObjectId(sim.next_id), ObjectKind::SabreLegionnaire, None, Vec2::ZERO);
+    sim.next_id += 1;
+    let id = o.id;
+    o.attack = Some(crate::combat::AttackState::default());
+    sim.objects.insert(id, o);
+    let without = sim.state_hash();
+    let kept = crate::kept_reloads::KeptReload {
+        weapon: crate::kept_reloads::Weapon::of(ObjectKind::RifleLegionnaire),
+        ready_at: 7,
+    };
+    sim.objects.get_mut(&id).unwrap().kept_reloads = vec![kept];
+    let with = sim.state_hash();
+    assert_ne!(with, without);
+    let loaded: Sim = serde_json::from_str(&serde_json::to_string(&sim).unwrap()).unwrap();
+    assert_eq!(loaded.objects[&id].kept_reloads, [kept]);
+    assert_eq!(loaded.state_hash(), with);
+    sim.objects.get_mut(&id).unwrap().kept_reloads.clear();
+    assert_eq!(sim.state_hash(), without);
+    let json = serde_json::to_value(&sim.objects[&id]).unwrap();
+    assert!(json.get("kept_reloads").is_none(), "left out of files while empty");
+}

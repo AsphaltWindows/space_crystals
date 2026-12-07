@@ -256,6 +256,11 @@ pub struct Object {
     /// under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fuse: Option<crate::units::Tick>,
+    /// The reloads its weapons out of hand keep (`crate::kept_reloads`), each until the weapon is in hand again. Empty
+    /// for every other object. Optional in files and left out of them while empty, and hashed only while set, under a
+    /// tag of its own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kept_reloads: Vec<crate::kept_reloads::KeptReload>,
 }
 
 impl Object {
@@ -308,6 +313,7 @@ impl Object {
             relay: None,
             fall: None,
             fuse: None,
+            kept_reloads: Vec::new(),
         }
     }
 
@@ -426,14 +432,14 @@ mod tests {
         }
     }
 
-    /// A full `Object` literal names every field, the newest one included, so a line `fuse: None,` outside
+    /// A full `Object` literal names every field, the newest one included, so a line `kept_reloads: Vec::new(),` outside
     /// `object.rs` means an object built without `Object::new`.
     #[test]
     fn no_full_object_literal_outside_the_constructor() {
         let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut files = Vec::new();
         rust_files(&crates, &mut files);
-        let marker = ["fuse:", " None,"].concat();
+        let marker = ["kept_reloads:", " Vec::new(),"].concat();
         let offenders: Vec<_> = files
             .iter()
             .filter(|p| !p.ends_with("sim/src/object.rs"))
