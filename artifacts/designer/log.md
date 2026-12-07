@@ -2512,3 +2512,4 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - 2026-12-06: Shield Battery (user-designed): tracked, no attack, Heavy Portal, Fusion Core + Structural Analyzer; energy; Overcharge (+max and current, clamp at end), Regeneration Field (drain toggle), Stasis Shield (own/enemy, targetable but no damage, frozen in time, no early release, Transport refused) (0538).
 - 2026-12-06: Stasis Shield units only; no stasis on a unit already in stasis (0539).
 - 2026-12-06: Lancer's beam upgraded by Fusion Core energy weapon upgrades (0540).
+- 2026-12-06: Slinger redone (0541): missiles air only; converts to Rifle Slinger (Rifle Legionnaire's rifle) like the Legionnaire; Missile Slinger produced; per-weapon reloads keep running across switches. Star Portal glider started (all-rounder), paused.

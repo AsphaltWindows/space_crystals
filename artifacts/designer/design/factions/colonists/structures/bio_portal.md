@@ -28,7 +28,7 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued t
 
 ## Produces:
 - Sabre Legionnaire: 100 Space Crystals, 160 frames (10 seconds)
-- Slinger: 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
+- Slinger (comes out as a **Missile Slinger**; converts to a Rifle Slinger at will: factions/colonists/units/weapon_conversion.md > Slinger): 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
 - Psionic unit (unnamed, not yet designed): cost/time TBD. Unit Prerequisite: player owns at least one Psionic Amplifier.
 
 Rifle Legionnaire is not directly produced — it is reached only by converting an existing Sabre Legionnaire (see Weapon Conversion below).

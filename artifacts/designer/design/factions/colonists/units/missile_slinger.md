@@ -1,0 +1,31 @@
+# Missile Slinger
+
+(Named by the user, 2026-12-06; the Slinger's missile form. The Slinger was named 2026-11-29; it was "Lancer" before: a lance suggests a beam or spear, not missiles. The name "Lancer" now belongs to the Colonists hover beam vehicle, factions/colonists/units/lancer.md.)
+
+Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Rifle Slinger** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
+
+**Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger stays a flexible light infantry covering both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/combat.md > Multi-hit attacks), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
+
+## Entity Type - Unit
+## Faction - Colonists
+## UnitBase - LightInfantry (user, 2026-11-29: lighter than the Legionnaires' HeavyInfantry)
+## Produced at - Bio Portal (the Slinger comes out in this form; user, 2026-12-06)
+## Unit Prerequisite - player owns at least one Exophysics Engine
+
+## Physical profile (shared by both Slinger forms)
+**Placeholder stats** (designer, 2026-11-29, user's standing permission; tune in the numbers pass):
+- Silhouette **28x28 su**; MaxHP **40**; MaxShields **20** (60 in all, against a Legionnaire's 80); PointArmor 0, FullArmor 0; SightRange 5 grid units; Groupable true; **BeaconCapacityCost 2**.
+- UnitBaseAttributes[LightInfantry]: TurnRate 180°/frame; Acceleration and Deceleration infinite; MaxSpeed **4.5 su/frame** (Legionnaires 5); RuggedTerrainDefenseBonus 50%.
+- Cost: Bio Portal, **125 Space Crystals, 192 frames (12 s)**.
+
+## AttackAttributes (user, 2026-11-29; air only from 2026-12-06):
+- **Salvo = a multi-hit attack** (systems/combat.md > Multi-hit attacks): **HitCount 3** antimatter missiles per attack cycle, all at one target.
+- AttackType: **HeadDisjointed**: the missiles **home in** (can't miss). (So no Attack Ground.)
+- TargetDomain: **Air** (user, 2026-12-06; was Universal).
+- TargetType: SingleTarget.
+- Phase profile: **short Aim**, **short Cooldown**, **moderately long Reload**. Range **similar to the Rifle Legionnaire's** (user).
+- Upgrades: antimatter missiles, at the Exophysics Engine.
+- Placeholders: Damage **6 per missile** (18 per salvo); **HitInterval 2 frames**; Range **4 grid units**; ProjectileSpeed **16 su/frame**; **Aim 2, Firing 6** (deliveries at end − 4, end − 2, end), **Cooldown 2, Reload 14**: a 24-frame (1.5 s) cycle, about 12 damage per second before armor; against PointArmor 1, 15 per salvo.
+
+## ObjectInterfaceState: BasicCombatUnitInterfaceState (no D: Attack Ground, since HeadDisjointed can't target ground), plus:
+- **R: Convert to Rifle Slinger**: a mode switch (factions/colonists/units/weapon_conversion.md).

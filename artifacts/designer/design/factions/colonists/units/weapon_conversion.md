@@ -1,5 +1,7 @@
 # Weapon Conversion
 
+(Applies to the **Legionnaire** (Sabre ↔ Rifle) and, from 2026-12-06, the **Slinger** (Missile ↔ Rifle; user); the examples below use the Legionnaire. Slinger differences: Slinger section at the end.)
+
 Sabre Legionnaire and Rifle Legionnaire are two forms of the same underlying unit, sharing an identical physical profile (Silhouette, MaxHP, MaxShields, PointArmor, FullArmor, SightRange, UnitBase, UnitBaseAttributes, BeaconCapacityCost) and differing only in AttackAttributes. Either form may convert into the other at any time via the Convert command.
 
 ## Convert Command
@@ -40,3 +42,10 @@ Once the 4-frame conversion has actually started, it runs to completion and cann
 **New weapon starts ready** (user, 2026-11-24): after converting, the new weapon is ready to begin an attack; a reload in progress on the old weapon is not carried over. Safe with current numbers: a round-trip conversion costs 8 frames, longer than either form's ReloadDuration (4–5 frames), so flipping back and forth never skips a reload. **Revisit if a Legionnaire's ReloadDuration ever exceeds ~8 frames.**
 
 **Not queueable** (user, 2026-11-24): Convert always happens immediately; holding Shift changes nothing (it is never placed in the order queue).
+
+## Slinger (Missile Slinger ↔ Rifle Slinger)
+(user, 2026-12-06) The Slinger converts between its **Missile** form (antimatter missiles, air only) and its **Rifle** form (the Rifle Legionnaire's plasma rifle, ground only) by the same Convert command and rules as the Legionnaire: hotkey **R**, the ActiveGroup only, 4 frames, no cost, target-form toggle, deferred during Firing/Cooldown, orders kept, not queueable. Both forms share the physical profile (factions/colonists/units/missile_slinger.md > Physical profile); HP and Shields carry over.
+
+**Each weapon keeps its own reload** (user, 2026-12-06; replaces "New weapon starts ready" for the Slinger): a weapon's reload **keeps running while the other form is active**. After converting, the new weapon fires at once if its own reload has run out, otherwise when it does. So flipping to the rifle and back never skips the missiles' long reload (14 frames, longer than the 8-frame round trip). (The Legionnaire keeps "New weapon starts ready", safe with its short reloads.)
+
+**No automatic switching** (designer reading, as the Legionnaire): a Missile Slinger doesn't convert by itself to fight ground units, nor a Rifle Slinger for air; the player converts.
