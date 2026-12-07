@@ -54,7 +54,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time. The first build in a fresh worktree is slow, so give it a timeout of at least 30 minutes.
 
 ## Running beside you
-**M9** builds a building's upgrade in place: `crates/sim/src/defs/structures.rs` (`StructureDef`), `sim/transform.rs`, the production and gate modules, `command.rs`, the events, and the command arms in the client and `crates/ai`. Keep out of those.
+**M5a** builds targeted unit casts: `crates/sim/src/defs/spells.rs`, `command.rs`, `orders.rs` and `orders/*`, the gate modules (`sim/gate*`), `sim/casts.rs`, `energy.rs`, and the command arms in the client and `crates/ai`. Keep out of those.
 
 ## Commits
 - **One commit:** `E2: the Slinger in its two forms; the weapon forms' names (0524, 0541, 0542)`. Every commit message ends with:
