@@ -41,6 +41,13 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   established Beacon, each of the six warps in for its cost over its WarpInTime, its HP and Shields rising, on the
   footprint the Warp In derives, and stands with its stats; a Beacon that can't pay warps nothing) and the golden
   `colonists_tech_buildings`. The stat blocks are `defs/colonists/structures/<building>.rs`'s unit tests.
+- **The Skysling's tests** are `crates/sim/tests/skysling.rs` (in `sim_gdo_colonists`: the Beacon's Warp In is refused
+  without an Exophysics Engine and, with one, takes 150 Space Crystals over 400 frames, the HP and Shields rising from
+  the Beacon's; a salvo's five homing missiles 2 frames apart every 32 frames at the nearest aircraft, 8 before armour
+  each; a ground unit and an aircraft beyond 7 grid units are left alone) and the golden `colonists_skysling` (a Beacon
+  warps in an Exophysics Engine, another a Skysling, which shoots down an enemy Dragonfly). The client's are in
+  `tests/commands/colonists/warp_in.rs` (the Warp In (Advanced) menu's Skysling greyed without an Engine and live with
+  one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.
 - **The Slinger's tests** are `crates/sim/tests/slinger.rs` (in `sim_gdo_colonists`: the Bio Portal refuses it without
   an Exophysics Engine and trains it with one for its cost and time; a salvo's three homing missiles 2 frames apart every
   24 frames, each 6 less a GDO Dragonfly's PointArmor 1; the rest of a salvo wasted on a dead target; each form takes

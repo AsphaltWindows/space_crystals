@@ -24,8 +24,8 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        // `> Warp In > Constructs List`: the three buildings with a cost and a WarpInTime. The others are not in the
-        // game yet.
+        // `> Warp In > Constructs List`: the buildings with a cost and a WarpInTime. The Plasma Turret and the
+        // refineries are not in the game yet.
         warp_in: &[
             Recipe {
                 kind: ObjectKind::EgressNode,
@@ -90,6 +90,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
             },
+            super::skysling::RECIPE,
         ],
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
@@ -102,7 +103,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// The stat block, and its Warp In list (`> Warp In > Constructs List`): the three buildings with a cost and a
+    /// The stat block, and its Warp In list (`> Warp In > Constructs List`): the buildings with a cost and a
     /// WarpInTime. Ungroupable.
     #[test]
     fn the_beacon_follows_the_design() {
@@ -136,6 +137,7 @@ mod tests {
                 recipe(ObjectKind::NavigationSpire, 150, 640),
                 recipe(ObjectKind::PsionicAmplifier, 200, 800),
                 recipe(ObjectKind::StructuralAnalyzer, 150, 640),
+                crate::defs::colonists::structures::skysling::RECIPE,
             ]
         );
         // The Beacon is the one type with a Warp In list.

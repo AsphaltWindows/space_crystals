@@ -420,3 +420,65 @@ pub(crate) fn slinger() -> Game {
         },
     }
 }
+
+/// [`skysling`]'s last tick, 1:20.
+const SKYSLING_END: Tick = 1280;
+
+/// The Skysling (`factions/colonists/structures/skysling.md`): player 1, with 500 Space Crystals set by a debug command,
+/// has Beacon 1 warp in an Exophysics Engine in tick 2 and, once it stands, Beacon 2 warp in a Skysling in tick 700;
+/// player 2's Dragonfly (3) hovers within the Skysling's range. At the end the Skysling stands and the Dragonfly is
+/// shot down.
+pub(crate) fn skysling() -> Game {
+    use ObjectKind::{Dragonfly, ExophysicsEngine, Skysling};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{BuildingOrientation, DebugCommand, Faction, SimConfig, SpawnAt};
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(5, 4)))
+        .spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(10, 12)))
+        .spawn(
+            Dragonfly,
+            Some(PlayerId(2)),
+            SpawnAt::Point(TilePos::new(15, 13).center()),
+        );
+    let player = |command| PlayerCommand { player: P1, command };
+    let warp = |beacon, kind| {
+        player(Command::Construction {
+            objects: vec![ObjectId(beacon)],
+            command: ConstructionCommand::WarpIn {
+                kind,
+                orientation: BuildingOrientation::default(),
+            },
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (2, warp(1, ExophysicsEngine)),
+        (700, warp(2, Skysling)),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: SKYSLING_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let kind = |n| sim.object(ObjectId(n)).map(|o| o.kind);
+            assert_eq!((kind(1), kind(2)), (Some(ExophysicsEngine), Some(Skysling)));
+            assert!(sim.object(ObjectId(3)).is_none(), "the Dragonfly is shot down");
+        },
+    }
+}

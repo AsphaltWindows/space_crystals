@@ -723,6 +723,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::NavigationSpire
                 | ObjectKind::PsionicAmplifier
                 | ObjectKind::StructuralAnalyzer
+                | ObjectKind::Skysling
                 | ObjectKind::SlingerMissile
                 | ObjectKind::SlingerRifle => None,
             });

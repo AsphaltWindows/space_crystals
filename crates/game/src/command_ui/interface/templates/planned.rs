@@ -17,7 +17,6 @@ pub enum Planned {
     AlloyFurnace,
     EssenceRefinery,
     FluxReactor,
-    Skysling,
     PlasmaTurret,
     /// The Robo Portal's W (`factions/colonists/structures/robo_portal.md > Robo Portal ObjectInterfaceState`).
     Scout,
@@ -28,11 +27,10 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 7] = [
+    pub const ALL: [Planned; 6] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
-        Planned::Skysling,
         Planned::PlasmaTurret,
         Planned::Scout,
         Planned::PsionicUnit,
@@ -44,7 +42,6 @@ impl Planned {
             Planned::AlloyFurnace => "Alloy Furnace",
             Planned::EssenceRefinery => "Essence Refinery",
             Planned::FluxReactor => "Flux Reactor",
-            Planned::Skysling => "Skysling",
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::Scout => "Scout",
             Planned::PsionicUnit => "Psionic unit",
@@ -60,7 +57,6 @@ impl Planned {
             Planned::AlloyFurnace => "AF",
             Planned::EssenceRefinery => "ER",
             Planned::FluxReactor => "FR",
-            Planned::Skysling => "SK",
             Planned::PlasmaTurret => "PT",
             Planned::Scout => "ST",
             Planned::PsionicUnit => "PU",

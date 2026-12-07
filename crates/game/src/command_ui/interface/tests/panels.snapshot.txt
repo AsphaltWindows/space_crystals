@@ -97,7 +97,7 @@ DefaultState
 DefaultState
   Q BuildMenu(Basic) [Basic] "Warp In (Basic)" Common -> OpenMenu(Basic)
   W BuildMenu(Advanced) [Adv.] "Warp In (Advanced)" Common -> OpenMenu(Advanced)
-  offers [BuildMenu(Basic), BuildMenu(Advanced), WarpIn(EgressNode), WarpIn(RoboPortal), WarpIn(BioPortal), WarpIn(ExophysicsEngine), WarpIn(FusionCore), WarpIn(RelayArray), WarpIn(NavigationSpire), WarpIn(PsionicAmplifier), WarpIn(StructuralAnalyzer)]
+  offers [BuildMenu(Basic), BuildMenu(Advanced), WarpIn(EgressNode), WarpIn(RoboPortal), WarpIn(BioPortal), WarpIn(ExophysicsEngine), WarpIn(FusionCore), WarpIn(RelayArray), WarpIn(NavigationSpire), WarpIn(PsionicAmplifier), WarpIn(StructuralAnalyzer), WarpIn(Skysling)]
   right-click None
 BuildMenu(Basic)
   Q WarpIn(EgressNode) [EN] "Warp In Egress Node" Common -> AwaitWarpIn(EgressNode)
@@ -109,7 +109,7 @@ BuildMenu(Basic)
   Z Back [Back] "Back" Back -> Back
 BuildMenu(Advanced)
   Q WarpIn(ExophysicsEngine) [EE] "Warp In Exophysics Engine" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  W Planned(Skysling) [SK] "Warp In Skysling" Unavailable why=NotYet -> Nothing
+  W WarpIn(Skysling) [SK] "Warp In Skysling" Disabled why=Refused(Requires(ExophysicsEngine)) -> Nothing
   E WarpIn(FusionCore) [FC] "Warp In Fusion Core" Disabled why=Refused(InsufficientCrystals) -> Nothing
   R Planned(PlasmaTurret) [PT] "Warp In Plasma Turret" Unavailable why=NotYet -> Nothing
   A WarpIn(RelayArray) [RA] "Warp In Relay Array" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -1057,4 +1057,9 @@ DefaultState
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Convert(SlingerMissile)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== Skysling
+DefaultState
+  offers []
+  right-click None
 

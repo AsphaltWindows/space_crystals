@@ -1,0 +1,99 @@
+//! The Skysling — `factions/colonists/structures/skysling.md`: the Colonists' anti-air defence. Its numbers are the
+//! design's "Placeholder stats". Its salvo ([`SKYSLING_ATTACK`], `StructureDef::attack`) is a multi-hit attack
+//! (`systems/mechanics/multi_hit_attacks.md`), fired with the Laser Turret's targeting (`crate::combat::structures`);
+//! its Warp In entry is [`RECIPE`], held in the Beacon's list.
+
+use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
+use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::player::Faction;
+
+/// `factions/colonists/structures/skysling.md > Placeholder stats`.
+pub(crate) const SKYSLING: ObjectDef = ObjectDef {
+    kind: ObjectKind::Skysling,
+    name: "Skysling",
+    faction: Some(Faction::Colonists),
+    category: Category::Structure,
+    footprint: Footprint::Tiles { w: 2, h: 2 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 7.0,
+    max_hp: Some(200.0),
+    max_shields: Some(50.0),
+    armor: Armor { point: 2.0, full: 8.0 },
+    needs_flat_ground: true,
+    structure: Some(StructureDef {
+        symmetry: SymmetryType::AAAA,
+        build_radius_extension: 0,
+        power: 0,
+        // `factions/colonists/structures/skysling.md > TechPrerequisite`: held by the Beacon's recipe
+        // (`Recipe::requires`), as the Slinger's is by the Bio Portal's.
+        requires: &[],
+        attack: Some(SKYSLING_ATTACK),
+        ..StructureDef::NONE
+    }),
+    ..ObjectDef::NONE
+};
+
+/// `factions/colonists/economy.md > Warp In > Constructs List`, and `factions/colonists/structures/skysling.md >
+/// TechPrerequisite`: an Exophysics Engine must stand.
+pub(crate) const RECIPE: Recipe = Recipe {
+    kind: ObjectKind::Skysling,
+    cost: 150,
+    frames: 400,
+    requires: &[ObjectKind::ExophysicsEngine],
+    supplies: 0,
+};
+
+/// `factions/colonists/structures/skysling.md > AttackAttributes`: five homing missiles at one aircraft.
+pub(crate) const SKYSLING_ATTACK: AttackAttrs = AttackAttrs {
+    attack_type: AttackType::HeadDisjointed,
+    target_domain: TargetDomain::Air,
+    target_type: TargetType::SingleTarget,
+    damage: 8.0,
+    range: 7.0,
+    projectile_speed: Some(18.0),
+    aim_ticks: 2,
+    firing_ticks: 10,
+    cooldown_ticks: 2,
+    reload_ticks: 18,
+    hit_count: 5,
+    hit_interval: 2,
+    ..AttackAttrs::BASE
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `factions/colonists/structures/skysling.md > Placeholder stats`.
+    #[test]
+    fn the_skysling_follows_the_design() {
+        let structure = crate::defs::colonists::tests::assert_structure(
+            ObjectKind::Skysling,
+            (2, 2),
+            SymmetryType::AAAA,
+            200.0,
+            50.0,
+            (2.0, 8.0),
+            7.0,
+            true,
+        );
+        assert_eq!((structure.attack, structure.popup), (Some(SKYSLING_ATTACK), None));
+        let a = SKYSLING_ATTACK;
+        assert_eq!(
+            (a.attack_type, a.target_domain, a.target_type),
+            (AttackType::HeadDisjointed, TargetDomain::Air, TargetType::SingleTarget)
+        );
+        assert_eq!(
+            (a.damage, a.range, a.projectile_speed, a.hit_count, a.hit_interval),
+            (8.0, 7.0, Some(18.0), 5, 2)
+        );
+        assert_eq!(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks, 32);
+        assert_eq!(
+            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
+            (150, 400, &[ObjectKind::ExophysicsEngine][..])
+        );
+    }
+}

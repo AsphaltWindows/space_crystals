@@ -241,13 +241,15 @@ fn a_tech_building_has_an_empty_command_panel() {
     }
 }
 
-/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the six tech buildings are live Warp Ins and the Skysling and
-/// the Plasma Turret, not in the game yet, unavailable slots; and Back. Pressing an unavailable one, by hotkey or
-/// button, issues nothing and says why.
+/// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the six tech buildings are live Warp Ins, the Skysling is
+/// one too but greyed with its requirement until an Exophysics Engine stands (`warp_in_game` has none), and the Plasma
+/// Turret, not in the game yet, is an unavailable slot; and Back. Pressing an unavailable one, by hotkey or button,
+/// issues nothing and says why.
 #[test]
-fn the_advanced_menu_offers_its_six_buildings_and_two_unavailable() {
+fn the_advanced_menu_offers_its_buildings_and_the_skysling_waits_for_an_engine() {
+    use ObjectKind::Skysling;
     use ObjectKind::{ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray, StructuralAnalyzer};
-    use Planned::{PlasmaTurret, Skysling};
+    use Planned::PlasmaTurret;
     let mut app = warp_in_game(1000);
     click(&mut app, BEACON_A_AT, &[]);
     tap(&mut app, &[], KeyW);
@@ -256,7 +258,7 @@ fn the_advanced_menu_offers_its_six_buildings_and_two_unavailable() {
     let planned = |building| (PanelCommand::Planned(building), ButtonLook::Unavailable);
     let menu = [
         (live(ExophysicsEngine), "EE"),
-        (planned(Skysling), "SK"),
+        ((PanelCommand::WarpIn(Skysling), ButtonLook::Disabled), "SK"),
         (live(FusionCore), "FC"),
         (planned(PlasmaTurret), "PT"),
         (live(RelayArray), "RA"),
@@ -273,7 +275,8 @@ fn the_advanced_menu_offers_its_six_buildings_and_two_unavailable() {
     assert_eq!(buttons(&mut app), expected);
     assert_eq!(feedback(&app), None);
     tap(&mut app, &[], KeyW);
-    assert_eq!(feedback(&app), Some("Not available yet"));
+    assert_eq!(feedback(&app), Some("Requires an Exophysics Engine"));
+    assert_eq!(constructions(&app), []);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     pause(&mut app);
     pause(&mut app);
@@ -432,4 +435,38 @@ fn pressing_a_greyed_out_button_says_why() {
     assert_eq!(feedback(&app), Some("Not enough Space Crystals"));
     assert_eq!(constructions(&app), []);
     assert_eq!(placing(&app), Some(Placing::warp_in(ObjectId(BEACON_A), RoboPortal)));
+}
+
+/// With an Exophysics Engine standing the Skysling's button is live (`factions/colonists/structures/skysling.md >
+/// TechPrerequisite`), and pressing it awaits the Warp In's placement.
+#[test]
+fn the_skysling_is_live_with_an_exophysics_engine() {
+    let mut app = colonists_game(1000, |builder| {
+        let tile = |x, y| SpawnAt::Tile(TilePos::new(x, y));
+        (builder.spawn(ObjectKind::Beacon, Some(P1), tile(20, 11))).spawn(
+            ObjectKind::ExophysicsEngine,
+            Some(P1),
+            tile(10, 3),
+        )
+    });
+    click(&mut app, BEACON_A_AT, &[]);
+    tap(&mut app, &[], KeyW);
+    let skysling = buttons(&mut app)
+        .into_iter()
+        .find(|b| b.1 == PanelButton::Command(WarpIn(ObjectKind::Skysling)));
+    assert_eq!(skysling.map(|b| (b.2, b.3)), Some((ButtonLook::Common, "SK")));
+    tap(&mut app, &[], KeyW);
+    assert_eq!(feedback(&app), None);
+    assert!(placing(&app).is_some_and(|p| p.kind == ObjectKind::Skysling));
+}
+
+/// A selected Skysling (`factions/colonists/structures/skysling.md`) has no commands beyond selection: its panel is
+/// empty.
+#[test]
+fn a_skysling_has_an_empty_command_panel() {
+    let mut app = colonists_game(0, |builder| {
+        builder.spawn(ObjectKind::Skysling, Some(P1), SpawnAt::Tile(TilePos::new(4, 3)))
+    });
+    click(&mut app, Vec2::new(5.0 * 64.0, 4.0 * 64.0), &[]);
+    assert_eq!(buttons(&mut app), []);
 }

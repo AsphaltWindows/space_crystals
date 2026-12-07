@@ -1015,7 +1015,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Q → D | FR | Warp In Flux Reactor | greyed: "Not available yet" |
 | W | Adv. | Warp In (Advanced) | opens a menu |
 | W → Q | EE | Warp In Exophysics Engine | place it |
-| W → W | SK | Warp In Skysling | greyed: "Not available yet" |
+| W → W | SK | Warp In Skysling | place it; Requires an Exophysics Engine |
 | W → E | FC | Warp In Fusion Core | place it |
 | W → R | PT | Warp In Plasma Turret | greyed: "Not available yet" |
 | W → A | RA | Warp In Relay Array | place it |
@@ -1060,6 +1060,6 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 
 **Before it is finished:** X Cancel Warp In, C Set Rally Point.
 
-No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA).
+No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA), Skysling (SK).
 
 <!-- generated: controls, end -->
