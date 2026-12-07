@@ -2546,3 +2546,8 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Invisible units show as a refraction (0553)
 - User: undetected invisible units appear to enemies as a refraction/blur, like StarCraft cloaking. Readings: always (moving or still) in vision; not selectable/targetable; not on minimap; underground objects show nothing.
 - Files: systems/mechanics/stealth_and_detection.md, units/observer.md. Change entry 0553.
+
+## 2026-12-07 — Q0236 answered from the docs (0554); Q0235 recorded
+- Q0236: an Attack on the same target keeps the ramp (attack doesn't leave its target); reset-list wording clarified.
+- Q0235 (targeted cast vs caster's orders) recorded for the user.
+- Files: systems/mechanics/damage_ramp.md. Change entry 0554.
