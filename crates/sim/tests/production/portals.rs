@@ -256,8 +256,8 @@ fn nearer_end(d: Vec2, towards: Vec2) -> Vec2 {
     if key(ends[0]) >= key(ends[1]) { ends[0] } else { ends[1] }
 }
 
-/// The Bio Portal's arc in all 8 orientations (`factions/colonists/structures/bio_portal.md > Exit Behavior`: its two
-/// open sides are its A sides, top and right unturned, turning with it): towards a rally point in an open direction,
+/// The Bio Portal's arc in all 8 orientations (`factions/colonists/structures/bio_portal.md > Exit Behavior`; units
+/// leave by the top and right sides when unturned, and those turn with it): towards a rally point in an open direction,
 /// else by the nearer end of the arc (the clockwise one of two as near); with none, an open direction. Each Sabre walks
 /// out through an open side (invariant I2 holds it to the arc every tick) at 5 su a tick, and is clear of the portal
 /// within 33 ticks: 114 su from its centre straight across, √2 times as far along a diagonal.
