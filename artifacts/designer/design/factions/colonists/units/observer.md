@@ -17,6 +17,7 @@ The Colonists' only air unit not produced at the Star Portal: the Robo Portal ca
 - **Always invisible** (systems/mechanics/stealth_and_detection.md > Hidden): hidden from enemies for as long as it lives, with no upkeep and no condition. Enemies can see and target it only while it is inside one of their detectors' DetectionRadius. Area damage still hits it.
 - **Detector**: reveals hidden enemy objects (invisible units, and underground ones such as mines, Syndicate expansions and lowered turrets, burrowed DrillUnits) inside its **DetectionRadius**, which is **slightly shorter than its SightRange** (user), so whatever it reveals is also in its sight.
 - **Its owner** sees it drawn as an outline.
+- **Enemies** see it, when it is undetected inside their vision, only as a **refraction** (a faint blur in its shape) that can't be selected or targeted (user, 2026-12-07; stealth_and_detection.md > Invisible units show as a refraction).
 
 ## TurretAttributes - None
 ## AttackAttributes - None (unarmed)

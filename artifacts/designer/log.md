@@ -2542,3 +2542,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0234 answered (0552)
 - User: all six Stasis/Transport edge-case readings confirmed.
 - Files: units/shield_battery.md, units/transporter.md, units/weapon_conversion.md, systems/units.md. Change entry 0552.
+
+## 2026-12-07 — Invisible units show as a refraction (0553)
+- User: undetected invisible units appear to enemies as a refraction/blur, like StarCraft cloaking. Readings: always (moving or still) in vision; not selectable/targetable; not on minimap; underground objects show nothing.
+- Files: systems/mechanics/stealth_and_detection.md, units/observer.md. Change entry 0553.
