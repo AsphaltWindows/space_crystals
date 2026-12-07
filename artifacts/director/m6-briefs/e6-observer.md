@@ -42,7 +42,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time.
 
 ## Running beside you
-- **A sim mechanic** (M3a, the weapons' accessors) works in `crates/sim/src/combat*`, `orders/*`, `sim/gate/orders.rs`, `relay.rs`, `augmentation/stats.rs`, `movement/yielding.rs`, `ruleset/check.rs`. Keep out of those; an unarmed unit needs none of them.
+- **A sim mechanic** (M3b, a unit's second weapon) works in `crates/sim/src/combat*`, `orders/*`, `kept_reloads.rs`, `sim/gate/orders.rs`, `ruleset/check.rs`, `defs/units.rs` (a new `UnitDef` field), and the client's `templates/offers.rs`, `templates.rs`, `command_ui/resolution.rs` and `combat_effects/`. Keep out of those; an unarmed unit needs none of them.
 
 ## Commits
 - **One commit:** `E6: the Observer (0535, 0534)`. Every commit message ends with:
