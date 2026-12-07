@@ -85,6 +85,24 @@ pub enum Command {
     Schedule { towers: Vec<ObjectId>, station: ObjectId },
     /// Development / QA only — never offered to players in a real match.
     Debug(DebugCommand),
+    /// The player's buildings among `objects` take `command` (`crate::stage_upgrade`;
+    /// `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`): V upgrades each one that
+    /// can, while the bank pays; X cancels each one's upgrade. Ids that no longer exist, repeated ids and the player's
+    /// objects without an upgrade are dropped; the command is rejected if none can carry it out, or one of the objects
+    /// belongs to someone else.
+    Upgrade {
+        objects: Vec<ObjectId>,
+        command: UpgradeCommand,
+    },
+}
+
+/// A command to upgrade buildings in place ([`Command::Upgrade`], `crate::stage_upgrade`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UpgradeCommand {
+    /// V: start the upgrade to the next stage.
+    Start,
+    /// X: cancel the upgrade under way, for a full refund.
+    Cancel,
 }
 
 /// A command to a Tunnel ([`Command::Tunnel`]).

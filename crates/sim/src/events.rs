@@ -563,4 +563,23 @@ pub enum SimEvent {
         unit: ObjectId,
         carrier: ObjectId,
     },
+    /// Building `id` started its upgrade in place to a `to` (`crate::stage_upgrade`), and its owner paid for it. It
+    /// stays its kind until the upgrade completes.
+    StageUpgradeStarted {
+        id: ObjectId,
+        to: ObjectKind,
+    },
+    /// Building `id`'s upgrade is complete: it is a `kind` from now on, after its `KindChanged`.
+    StageUpgradeCompleted {
+        id: ObjectId,
+        kind: ObjectKind,
+    },
+    /// Building `id`'s upgrade to a `to` was cancelled (its X), and its owner got back what it paid: `crystals` Space
+    /// Crystals and `supplies` Supplies.
+    StageUpgradeCancelled {
+        id: ObjectId,
+        to: ObjectKind,
+        crystals: u32,
+        supplies: u32,
+    },
 }

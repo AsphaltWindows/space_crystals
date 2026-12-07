@@ -180,10 +180,17 @@ impl Sim {
 
     /// The upgrades' step of the economy phase, right after the sites (module docs): each Tunnel from before this tick
     /// (`first_new`) that upgrades, in id order, does a frame at full speed; one whose frames are done completes
-    /// ([`Sim::complete_upgrade`]).
+    /// ([`Sim::complete_upgrade`]). The buildings' upgrades in place run in the same pass and complete after the
+    /// Tunnels' (`sim/stage_upgrades.rs`, `Sim::complete_stage_upgrade`).
     pub(super) fn step_upgrades(&mut self, first_new: ObjectId) {
         let mut completed: Vec<(ObjectId, u8)> = Vec::new();
+        let mut stages: Vec<ObjectId> = Vec::new();
         for o in self.objects.range_mut(..first_new).map(|(_, o)| o) {
+            if let Some(upgrade) = &mut o.stage_upgrade
+                && upgrade.progress.step(RATIO_ONE)
+            {
+                stages.push(o.id);
+            }
             let Some(state) = o.tunnel.as_mut() else {
                 continue;
             };
@@ -195,6 +202,9 @@ impl Sim {
         }
         for (tunnel, to) in completed {
             self.complete_upgrade(tunnel, to);
+        }
+        for id in stages {
+            self.complete_stage_upgrade(id);
         }
     }
 

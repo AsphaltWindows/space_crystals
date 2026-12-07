@@ -69,6 +69,8 @@ impl Sim {
     ///   staff go)**. Its producers are the player's buildings of a type that has a RallyPoint ([`takes_rally`]),
     ///   finished or not: an unfinished one takes it too (a producing or releasing building can have its RallyPoint set
     ///   under construction or transformation); [`Reject::NoProducers`] if there is none.
+    /// - A building upgrading in place (`sim/stage_upgrades.rs`) takes every command but SetRally as if it produced
+    ///   nothing, and [`Reject::Upgrading`] if all the producers upgrade.
     ///
     ///  **Placeholder** (Rallying on a remembered (fogged) enemy structure: TBD with
     ///  Director): an object out of sight that the player remembers becomes a ground
@@ -81,7 +83,18 @@ impl Sim {
     ) -> Result<Checked, Reject> {
         let producers = match command {
             ProductionCommand::SetRally(_) => self.own_units(player, objects, |o| takes_rally(o.kind))?,
-            _ => self.own_units(player, objects, |o| o.is_operational() && producer(o).is_some())?,
+            _ => {
+                let mut producers = self.own_units(player, objects, |o| o.is_operational() && producer(o).is_some())?;
+                // A building upgrading in place takes no production command but Set Rally (`sim/stage_upgrades.rs`).
+                let upgrading = |id: &ObjectId| self.objects[id].stage_upgrade.is_some();
+                if let Some(&first) = producers.iter().find(|id| upgrading(id))
+                    && producers.iter().all(upgrading)
+                {
+                    return Err(Reject::Upgrading(first));
+                }
+                producers.retain(|id| !upgrading(id));
+                producers
+            }
         };
         if producers.is_empty() {
             return Err(Reject::NoProducers);

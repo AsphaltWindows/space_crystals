@@ -159,6 +159,7 @@ pub(super) fn holdings(app: &App) -> Vec<(PlayerId, Vec<u32>, HoldCommand)> {
             | Command::Tunnel { .. }
             | Command::Cast { .. }
             | Command::Schedule { .. }
+            | Command::Upgrade { .. }
             | Command::Debug(_) => None,
         })
         .collect()

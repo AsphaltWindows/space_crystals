@@ -334,6 +334,23 @@ Portals > Portal Exits (energy doorway)`).
   the same tick as an Altar's order, walking units; `doors.rs`: in at B, out of C one at a time, A/S/D/F; `saves.rs`;
   `neutral.rs`: the design's Verification), each tick under the invariants, whose negative tests are in
   `tests/invariants_state.rs`.
+- **Upgrades in place** (`stage_upgrade.rs`, `sim/stage_upgrades.rs`; `factions/colonists/structures/README.md > Portal
+  Upgrade Line > Upgrading a portal`): a structure type with `StructureDef::upgrade` (a `Recipe`: the kind it becomes,
+  its Space Crystals and Supplies, its frames and its required types; `None` for every type so far) takes
+  `Command::Upgrade { objects, command }`, `UpgradeCommand::Start` (V) or `Cancel` (X). **The gate**
+  (`Sim::check_stage_upgrade`): the player's objects with an upgrade (`NoUpgrade` for none); a Start goes in id order
+  to each finished (`NotFinished`), not upgrading (`Upgrading`), with an empty build queue (`QueueNotEmpty`) and its
+  required types owned (`Requires`), while the bank pays, each counting the ones before it (`InsufficientCrystals`,
+  `InsufficientSupplies`, given when none starts and one could have with more), as group production; a Cancel to each
+  that upgrades (`NotUpgrading`). Paid when ordered, the upgrade is `Object::stage_upgrade` (`StageUpgrade`: the
+  target, its `Progress` and what was paid; saved and hashed under tag 40 only while set; `Sim::stage_upgrade` for the
+  progress bar). **During it** the building stays its kind; `check_production` leaves it out of every production
+  command but `SetRally` (`Upgrading` when all the producers upgrade), so its queue stays empty. Its frames run one a
+  tick in `Sim::step_upgrades`, the Tunnels' pass. **Completion** (`Sim::complete_stage_upgrade`): `Sim::change_kind`
+  on the same placement, the HP and Shields moved with their maxima (`transform::follow_max`), the rally point kept.
+  X refunds what was paid; a building destroyed mid-upgrade takes it with it, unrefunded. `SimEvent::StageUpgradeStarted`,
+  `StageUpgradeCompleted` (after its `KindChanged`) and `StageUpgradeCancelled` say so. Tests:
+  `sim/stage_upgrades/tests.rs`, with stand-in defs.
 - **The exit doorways** (`production::ExitDoor`, the one geometry for the release, the movement step and the
   invariants; `ExitDoor::of` reads the building's `ProductionDef::exits`, an `ExitRule`, against its sides as
   placed, `sides`). Two kinds:

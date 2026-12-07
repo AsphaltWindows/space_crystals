@@ -343,6 +343,18 @@ pub enum Reject {
     /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: Amplify needs a target Prism with
     /// an active target).
     NoRelayTarget,
+    /// None of the buildings has an upgrade in place in its def (`crate::stage_upgrade`).
+    NoUpgrade,
+    /// The building upgrades in place already (`crate::stage_upgrade`): it takes no other upgrade, and no production
+    /// command but Set Rally (`factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`).
+    Upgrading(ObjectId),
+    /// The building has something in its build queue, which an upgrade in place needs empty
+    /// (`factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`).
+    QueueNotEmpty(ObjectId),
+    /// The building isn't finished: a site, or a building still warping in (`Object::is_operational`).
+    NotFinished(ObjectId),
+    /// None of the buildings upgrades in place (`crate::stage_upgrade`): there is nothing to cancel.
+    NotUpgrading,
 }
 
 impl fmt::Display for Reject {
@@ -459,6 +471,11 @@ impl fmt::Display for Reject {
             }
             Reject::Relaying => write!(f, "every unit is relaying: only Stop or another Relay"),
             Reject::NoRelayTarget => write!(f, "the Prism relayed to has no target"),
+            Reject::NoUpgrade => write!(f, "none of the buildings has an upgrade"),
+            Reject::Upgrading(id) => write!(f, "building {} is upgrading", id.0),
+            Reject::QueueNotEmpty(id) => write!(f, "building {} has units queued", id.0),
+            Reject::NotFinished(id) => write!(f, "building {} isn't finished", id.0),
+            Reject::NotUpgrading => write!(f, "none of the buildings is upgrading"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

@@ -206,6 +206,7 @@ fn constructions(app: &App) -> Vec<(PlayerId, Vec<u32>, ConstructionCommand)> {
             | Command::Holding { .. }
             | Command::Cast { .. }
             | Command::Schedule { .. }
+            | Command::Upgrade { .. }
             | Command::Debug(_) => None,
         })
         .collect()

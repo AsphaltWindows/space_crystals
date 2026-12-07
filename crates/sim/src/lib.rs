@@ -65,6 +65,7 @@ pub mod shroud;
 pub mod sides;
 pub mod sim;
 pub mod spot_work;
+pub mod stage_upgrade;
 pub mod stock;
 pub mod supply_run;
 pub mod suppress;
@@ -86,7 +87,9 @@ pub mod vision;
 
 pub use augmentation::{AugmentOrder, Augmentation, Increments, Level, Levels, RecruitKind, Research};
 pub use combat::{AttackPhase, AttackState};
-pub use command::{Ability, Command, DebugCommand, HoldCommand, PlayerCommand, TickInputs, TunnelCommand};
+pub use command::{
+    Ability, Command, DebugCommand, HoldCommand, PlayerCommand, TickInputs, TunnelCommand, UpgradeCommand,
+};
 pub use construction::{ConstructionCommand, Constructor};
 pub use defs::{
     AbilityArea, AreaAbility, Armor, Category, ExitRule, FactionRules, Footprint, MiningDef, ObjectDef, ObjectKind,

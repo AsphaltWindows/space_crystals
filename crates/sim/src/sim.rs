@@ -503,6 +503,7 @@ mod resources;
 mod rules;
 mod sites;
 mod spot_work;
+mod stage_upgrades;
 mod supply_run;
 #[cfg(test)]
 mod tests;

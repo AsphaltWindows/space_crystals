@@ -83,6 +83,8 @@ impl Sim {
             }
             // The towers' Scheduled Supply Delivery Station (`sim/supply_run.rs`).
             Checked::Schedule { towers, station } => self.schedule(&towers, station),
+            Checked::StartStageUpgrades { player, buildings } => self.start_stage_upgrades(player, &buildings),
+            Checked::CancelStageUpgrades { buildings } => self.cancel_stage_upgrades(&buildings),
             // The next tick starts on the command's rules (`sim/rules.rs`).
             Checked::SetRules => {
                 if let Command::Debug(DebugCommand::SetRules(rules)) = &cmd.command {

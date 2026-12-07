@@ -147,6 +147,10 @@ fn a_beacon_under_deployment_takes_only_cancel() {
                 objects: to_it.clone(),
                 command,
             },
+            Command::Upgrade { command, .. } => Command::Upgrade {
+                objects: to_it.clone(),
+                command,
+            },
             Command::Cast { ability, at, .. } => Command::Cast {
                 casters: to_it.clone(),
                 ability,

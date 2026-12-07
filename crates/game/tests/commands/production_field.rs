@@ -102,6 +102,7 @@ pub(crate) fn productions(app: &App) -> Vec<(PlayerId, Vec<u32>, ProductionComma
             | Command::Holding { .. }
             | Command::Cast { .. }
             | Command::Schedule { .. }
+            | Command::Upgrade { .. }
             | Command::Debug(_) => None,
         })
         .collect()

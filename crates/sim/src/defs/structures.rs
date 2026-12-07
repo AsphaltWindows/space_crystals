@@ -120,6 +120,11 @@ pub struct StructureDef {
     /// Archetype: Healing area`): the First Aid Tent's area, the Supply Tower's docked repair of its chopper. `None` for
     /// every other structure.
     pub heals: Option<HealDef>,
+    /// Its upgrade in place to its next stage (`crate::stage_upgrade`; `factions/colonists/structures/README.md >
+    /// Portal Upgrade Line`): the kind it becomes, its cost (Space Crystals and Supplies, paid when ordered), its frames
+    /// and the types its player must own. `None` for every structure without one. Optional in files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upgrade: Option<Recipe>,
 }
 
 /// A structure's Healing area, or its docked variant (`StructureDef::heals`, `crate::hp_restoration`;

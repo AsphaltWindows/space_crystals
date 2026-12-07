@@ -119,5 +119,6 @@ impl StructureDef {
         vault: None,
         supply_tower: None,
         heals: None,
+        upgrade: None,
     };
 }

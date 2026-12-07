@@ -484,6 +484,7 @@ fn orders(app: &App) -> Vec<Given> {
             | Command::Holding { .. }
             | Command::Cast { .. }
             | Command::Schedule { .. }
+            | Command::Upgrade { .. }
             | Command::Debug(_) => None,
         })
         .collect()
@@ -504,6 +505,7 @@ fn abilities(app: &App) -> Vec<(PlayerId, Vec<u32>, sc_sim::Ability)> {
             | Command::Holding { .. }
             | Command::Cast { .. }
             | Command::Schedule { .. }
+            | Command::Upgrade { .. }
             | Command::Debug(_) => None,
         })
         .collect()

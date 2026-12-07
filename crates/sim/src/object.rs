@@ -261,6 +261,10 @@ pub struct Object {
     /// tag of its own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub kept_reloads: Vec<crate::kept_reloads::KeptReload>,
+    /// Its upgrade in place to its next stage while one is under way (`crate::stage_upgrade`). `None` for every other
+    /// object. Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage_upgrade: Option<crate::stage_upgrade::StageUpgrade>,
 }
 
 impl Object {
@@ -314,6 +318,7 @@ impl Object {
             fall: None,
             fuse: None,
             kept_reloads: Vec::new(),
+            stage_upgrade: None,
         }
     }
 

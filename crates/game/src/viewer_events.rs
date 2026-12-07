@@ -442,6 +442,11 @@ impl<'a> Arrival<'a> {
             | SimEvent::UpgradeStarted { tunnel, .. }
             | SimEvent::UpgradeCompleted { tunnel, .. }
             | SimEvent::UpgradeCancelled { tunnel, .. } => self.owner(tunnel),
+            // A building upgrading in place stays its kind for everyone: the upgrade is its owner's business, and its
+            // completion is shown to all by its `KindChanged`.
+            SimEvent::StageUpgradeStarted { id, .. }
+            | SimEvent::StageUpgradeCompleted { id, .. }
+            | SimEvent::StageUpgradeCancelled { id, .. } => self.owner(id),
             SimEvent::Blast { at, .. } => Audience::Seen(Sighting::at(at)),
             // A Disciple's channel starting or ending happens to the Disciple. A release happens to the cloud, which
             // every player sees over their Visible tiles (`factions/cults/units/disciple.md > Spells > Shroud`): to

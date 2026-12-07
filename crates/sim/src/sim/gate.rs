@@ -124,6 +124,16 @@ pub(super) enum Checked {
         towers: Vec<ObjectId>,
         station: ObjectId,
     },
+    /// `buildings`: the player's buildings that start their upgrade in place, in id order, each paid for in turn
+    /// (`sim/stage_upgrades.rs`).
+    StartStageUpgrades {
+        player: PlayerId,
+        buildings: Vec<ObjectId>,
+    },
+    /// `buildings`: the player's buildings whose upgrade in place is cancelled, in id order.
+    CancelStageUpgrades {
+        buildings: Vec<ObjectId>,
+    },
 }
 
 impl Sim {
@@ -176,6 +186,7 @@ impl Sim {
             Command::Holding { objects, command } => self.check_holding(cmd.player, objects, *command),
             Command::Cast { casters, ability, at } => self.check_cast(cmd.player, casters, *ability, *at),
             Command::Schedule { towers, station } => self.check_schedule(cmd.player, towers, *station),
+            Command::Upgrade { objects, command } => self.check_stage_upgrade(cmd.player, objects, *command),
             Command::Debug(debug) => {
                 if !self.config.debug {
                     return Err(Reject::DebugDisabled);

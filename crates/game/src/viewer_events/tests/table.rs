@@ -412,6 +412,29 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             [W, N, N, N],
         ),
         (
+            SimEvent::StageUpgradeStarted {
+                id: TUNNEL,
+                to: ObjectKind::Factory,
+            },
+            [W, N, N, N],
+        ),
+        (
+            SimEvent::StageUpgradeCompleted {
+                id: TUNNEL,
+                kind: ObjectKind::Factory,
+            },
+            [W, N, N, N],
+        ),
+        (
+            SimEvent::StageUpgradeCancelled {
+                id: TUNNEL,
+                to: ObjectKind::Factory,
+                crystals: 150,
+                supplies: 0,
+            },
+            [W, N, N, N],
+        ),
+        (
             SimEvent::ProjectileLaunched {
                 shooter: UNIT,
                 target: Some(WATCHER),

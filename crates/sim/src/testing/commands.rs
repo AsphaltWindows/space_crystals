@@ -3,7 +3,7 @@
 
 use glam::Vec2;
 
-use crate::command::{Ability, Command, DebugCommand, HoldCommand, TunnelCommand};
+use crate::command::{Ability, Command, DebugCommand, HoldCommand, TunnelCommand, UpgradeCommand};
 use crate::construction::ConstructionCommand;
 use crate::defs::{AreaAbility, ObjectKind};
 use crate::ids::{ObjectId, PlayerId};
@@ -272,6 +272,12 @@ pub fn every_command() -> Vec<Command> {
         towers: units.clone(),
         station: ObjectId(11),
     });
+    commands.extend(
+        [UpgradeCommand::Start, UpgradeCommand::Cancel].map(|command| Command::Upgrade {
+            objects: units.clone(),
+            command,
+        }),
+    );
     for command in &commands {
         match command {
             Command::Order { .. } => {}
@@ -328,6 +334,10 @@ pub fn every_command() -> Vec<Command> {
                 ..
             } => {}
             Command::Schedule { .. } => {}
+            Command::Upgrade {
+                command: UpgradeCommand::Start | UpgradeCommand::Cancel,
+                ..
+            } => {}
             Command::Debug(
                 DebugCommand::Spawn {
                     at: SpawnAt::Point(_) | SpawnAt::Tile(_),

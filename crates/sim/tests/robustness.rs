@@ -395,6 +395,9 @@ fn fuzz_run(seed: u64) -> Run {
                 | SimEvent::ProductionRefused { .. }
                 | SimEvent::ProductionCancelled { .. }
                 | SimEvent::ProductionWaiting { .. }
+                | SimEvent::StageUpgradeStarted { .. }
+                | SimEvent::StageUpgradeCompleted { .. }
+                | SimEvent::StageUpgradeCancelled { .. }
                 | SimEvent::UnitProduced { .. }
                 | SimEvent::PlayerDefeated { .. }
                 | SimEvent::GameOver { .. }
