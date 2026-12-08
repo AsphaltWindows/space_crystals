@@ -34,6 +34,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             acceleration: Some(0.6),
             deceleration: Some(0.6),
             max_centripetal_acceleration: 0.6,
+            idle_circle_gu: None,
         },
         turret: None,
         attack: Some(AttackAttrs {
@@ -103,6 +104,7 @@ mod tests {
             acceleration: Some(0.6),
             deceleration: Some(0.6),
             max_centripetal_acceleration: 0.6,
+            idle_circle_gu: None,
         };
         assert_eq!((unit.movement, unit.turret), (glider, None));
         let attack = unit.attack.expect("its missile");

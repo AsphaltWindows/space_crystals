@@ -13,4 +13,5 @@ pub(crate) mod psionic_amplifier;
 pub(crate) mod relay_array;
 pub(crate) mod robo_portal;
 pub(crate) mod skysling;
+pub(crate) mod star_portal;
 pub(crate) mod structural_analyzer;

@@ -57,6 +57,8 @@ pub enum MovementAttrs {
         acceleration: Option<f32>,
         deceleration: Option<f32>,
         max_centripetal_acceleration: f32,
+        /// The radius of its idle circle, grid units; `None`: `Air::idle_circle_gu`.
+        idle_circle_gu: Option<f32>,
     },
 }
 

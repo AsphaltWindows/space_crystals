@@ -8,5 +8,6 @@ pub(crate) mod rifle_legionnaire;
 pub(crate) mod sabre_legionnaire;
 pub(crate) mod slinger_missile;
 pub(crate) mod slinger_rifle;
+pub(crate) mod talon;
 pub(crate) mod transporter;
 pub(crate) mod weapon_conversion;

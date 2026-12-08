@@ -204,8 +204,4 @@ fn a_heavy_portal_is_not_warped_in_and_trains_no_infantry() {
         validate(&t, production(2, train())).is_err(),
         "no Legionnaire in its list"
     );
-    assert!(
-        validate(&t, upgrade(&[id(2)], UpgradeCommand::Start)).is_err(),
-        "no stage after it yet"
-    );
 }

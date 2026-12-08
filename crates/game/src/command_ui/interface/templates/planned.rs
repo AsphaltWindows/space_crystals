@@ -24,14 +24,11 @@ pub enum Planned {
     ShieldBattery,
     Warden,
     Demolisher,
-    /// The Heavy Portal's V, its upgrade to the next stage, not in the game yet
-    /// (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`).
-    StarPortal,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 8] = [
+    pub const ALL: [Planned; 7] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
@@ -39,7 +36,6 @@ impl Planned {
         Planned::ShieldBattery,
         Planned::Warden,
         Planned::Demolisher,
-        Planned::StarPortal,
     ];
 
     /// Its name, the design's.
@@ -52,7 +48,6 @@ impl Planned {
             Planned::ShieldBattery => "Shield Battery",
             Planned::Warden => "Warden",
             Planned::Demolisher => "Demolisher",
-            Planned::StarPortal => "Star Portal",
         }
     }
 
@@ -68,7 +63,6 @@ impl Planned {
             Planned::ShieldBattery => "SB",
             Planned::Warden => "WR",
             Planned::Demolisher => "DM",
-            Planned::StarPortal => "SP",
         }
     }
 
@@ -90,9 +84,7 @@ impl Planned {
     /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
     /// buildings are constructed (`PanelCommand::Construct`).
     pub fn command_name(self) -> String {
-        if self == Planned::StarPortal {
-            "Upgrade to Star Portal".into()
-        } else if self.is_unit() {
+        if self.is_unit() {
             format!("Train {}", self.name())
         } else if self.is_constructed() {
             format!("Build {}", self.name())

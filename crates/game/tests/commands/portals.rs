@@ -323,13 +323,13 @@ fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
 }
 
 /// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): the Lancer live
-/// in Q (greyed without its 125 Space Crystals), its other three vehicles in W, E and R and its upgrade to the Star
-/// Portal in V greyed `Planned` entries, and X and C.
+/// in Q (greyed without its 125 Space Crystals), its other three vehicles in W, E and R greyed `Planned` entries, its
+/// upgrade to the Star Portal live in V, and X and C.
 #[test]
-fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_and_its_upgrade_as_planned_entries() {
+fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_as_planned_entries_and_its_upgrade() {
     use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
-    use space_crystals::command_ui::interface::templates::Planned::{Demolisher, ShieldBattery, StarPortal, Warden};
+    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train, Upgrade};
+    use space_crystals::command_ui::interface::templates::Planned::{Demolisher, ShieldBattery, Warden};
     let c = PanelButton::Command;
     let mut app = upgrade_game(124);
     click(&mut app, HEAVY_AT, &[]);
@@ -349,7 +349,7 @@ fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_and_its_upgra
             (slot(0, 3), c(P(Demolisher)), Unavailable, "DM"),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, "Rally"),
-            (v(), c(P(StarPortal)), Unavailable, "SP"),
+            (v(), c(Upgrade(ObjectKind::StarPortal)), Common, "Upgr."),
         ]
     );
 }

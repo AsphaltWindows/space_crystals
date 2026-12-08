@@ -730,6 +730,8 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::StructuralAnalyzer
                 | ObjectKind::Skysling
                 | ObjectKind::PlasmaTurret
+                | ObjectKind::StarPortal
+                | ObjectKind::Talon
                 | ObjectKind::SlingerMissile
                 | ObjectKind::SlingerRifle => None,
             });

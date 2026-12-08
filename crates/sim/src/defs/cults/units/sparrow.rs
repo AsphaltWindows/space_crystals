@@ -34,6 +34,7 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             acceleration: Some(0.5),
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
+            idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
@@ -96,6 +97,7 @@ mod tests {
             acceleration: Some(0.5),
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
+            idle_circle_gu: None,
         };
         assert_eq!(unit.movement, glider, "design change 0355: 0.5, was 1");
         let turret = unit.turret.expect("a turret");

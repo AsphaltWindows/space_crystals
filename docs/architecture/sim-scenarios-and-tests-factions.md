@@ -56,6 +56,16 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   (the Warp In (Advanced) menu's Plasma Turret greyed without a Fusion Core and live with one; its empty command
   panel) and its kind's unit test (the shot is a streak). The stat block is
   `defs/colonists/structures/plasma_turret.rs`'s unit test.
+- **The Star Portal's and the Talon's tests** are `crates/sim/tests/talon.rs` (in `sim_gdo_colonists`: a Heavy Portal's V
+  costs 200 Space Crystals and 640 frames, it trains nothing meanwhile and then is a Star Portal in place; no Warp In; a
+  Talon trained there costs 175 over 400 frames and leaves the doorway flying; its bolts hit a ground unit and an
+  aircraft for 8, 10 frames apart, never missing; its full-speed turn radius is about 300 su; on Hold it circles and
+  fires only at what comes into range; an idle one circles 96 su from its orbit, a Sparrow 64) and the golden `colonists_star_portal` (a Heavy Portal upgrades to a Star Portal
+  and trains a Talon, which shoots down an enemy Dragonfly). The client's are the Heavy Portal's panel (its V live) in
+  `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the Talon's kind's unit
+  test (the shot is a streak). The stat blocks are `defs/colonists/structures/star_portal.rs`'s and
+  `defs/colonists/units/talon.rs`'s unit tests. The Talon's idle circle is the Gliders' common one, not the design's
+  1.5 grid units.
 - **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array and trained with one, for 75 Space Crystals over 320 frames; it flies to the rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in `tests/commands/portals.rs`.
 - **The Transporter's tests** are `crates/sim/tests/transporter.rs` (in `sim_gdo_colonists`: E refused without a Relay Array and trained with one, for 125 Space Crystals over 400 frames; its 200 energy, 50 at the start, 0.75 a second; a Transport of a Drone for 25, frozen 16 ticks, arriving beside it; a target costing 50 refused at 40 energy; two Transporters transporting each other). The client's are in `tests/commands/portals.rs` (E greyed without a Relay Array) and the panel tests (F starts the targeting).
   one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.

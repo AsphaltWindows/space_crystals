@@ -329,6 +329,10 @@ kind_registry! {
     Transporter => colonists::units::transporter::TRANSPORTER,
     /// `factions/colonists/structures/plasma_turret.md`
     PlasmaTurret => colonists::structures::plasma_turret::PLASMA_TURRET,
+    /// `factions/colonists/structures/star_portal.md`
+    StarPortal => colonists::structures::star_portal::STAR_PORTAL,
+    /// `factions/colonists/units/talon.md`
+    Talon => colonists::units::talon::TALON,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

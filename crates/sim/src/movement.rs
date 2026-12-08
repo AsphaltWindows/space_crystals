@@ -293,7 +293,10 @@ pub(crate) fn step(
                 // Its landing approach, in place of its flight (`approach`).
                 approach::fly(&glider, &mut o.pos, &mut o.facing, &mut turned, mover, spot);
             } else {
-                // A Glider never stands, waits nor yields: it flies, whatever its attack does (`glider`).
+                // A Glider never stands, waits nor yields: it flies, whatever its attack does (`glider`). It flies over
+                // the building it came out of and circles back over it: its doorway is left for good.
+                mover.exit = None;
+                mover.exit_heading = None;
                 glider.fly(
                     &mut o.pos,
                     &mut o.facing,

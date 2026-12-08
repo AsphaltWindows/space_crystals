@@ -107,7 +107,8 @@ fn the_palette_lists_the_units_of_each_faction() {
                     ObjectKind::SlingerRifle,
                     ObjectKind::Observer,
                     ObjectKind::Lancer,
-                    ObjectKind::Transporter
+                    ObjectKind::Transporter,
+                    ObjectKind::Talon
                 ]
             )
         ]

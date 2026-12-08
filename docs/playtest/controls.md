@@ -1032,6 +1032,18 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | F | Trans | Transport | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Talon (TA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1104,7 +1116,17 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | R | DM | Train Demolisher | greyed: "Not available yet" |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
-| V | SP | Upgrade to Star Portal | greyed: "Not available yet" |
+| V | Upgr. | Upgrade to Star Portal |  |
+
+**Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
+
+#### Star Portal (SP)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | TA | Train Talon |  |
+| X | Cancel | Cancel Production |  |
+| C | Rally | Set Rally Point | click a target |
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 

@@ -1,5 +1,5 @@
-//! The Heavy Portal (`factions/colonists/structures/heavy_portal.md`): the Production template, with its vehicles and
-//! its upgrade, not in the game yet, in their slots
+//! The Heavy Portal (`factions/colonists/structures/heavy_portal.md`): the Production template, with its vehicles not
+//! in the game yet in their slots
 //! (`crate::command_ui::interface::templates::colonists::heavy_portal`).
 
 use crate::command_ui::interface::templates;

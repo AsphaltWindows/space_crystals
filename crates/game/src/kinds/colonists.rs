@@ -20,5 +20,7 @@ pub mod sabre_legionnaire;
 pub mod skysling;
 pub mod slinger_missile;
 pub mod slinger_rifle;
+pub mod star_portal;
 pub mod structural_analyzer;
+pub mod talon;
 pub mod transporter;

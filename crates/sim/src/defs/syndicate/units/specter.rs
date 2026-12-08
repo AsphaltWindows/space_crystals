@@ -37,6 +37,7 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             acceleration: Some(0.5),
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
+            idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -106,6 +107,7 @@ mod tests {
             acceleration: Some(0.5),
             deceleration: Some(0.5),
             max_centripetal_acceleration: 0.5,
+            idle_circle_gu: None,
         };
         assert_eq!(unit.movement, glider);
         assert_eq!(unit.turret, None, "it drops from its base");

@@ -838,3 +838,75 @@ pub(crate) fn transporter() -> Game {
         },
     }
 }
+
+/// [`star_portal`]'s last tick, 2:42.
+const STAR_PORTAL_END: Tick = 2600;
+
+/// The Star Portal (`factions/colonists/structures/star_portal.md`) and the Talon (`factions/colonists/units/talon.md`):
+/// player 1, with 500 Space Crystals set by a debug command, has its Heavy Portal (1) upgrade in tick 3 and, once it is a
+/// Star Portal, train a Talon (4) in tick 700; in tick 1100 and every 80 frames after, with the Talon out, it is ordered to attack player 2's
+/// Dragonfly (3), which hovers east of the portal. At the end the Star Portal stands, the Talon is flying and the
+/// Dragonfly is shot down.
+pub(crate) fn star_portal() -> Game {
+    use ObjectKind::{Dragonfly, EgressNode, HeavyPortal, StarPortal, Talon};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, UpgradeCommand};
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(6, 8)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .spawn(
+            Dragonfly,
+            Some(PlayerId(2)),
+            SpawnAt::Point(TilePos::new(15, 9).center()),
+        );
+    let player = |command| PlayerCommand { player: P1, command };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            3,
+            player(Command::Upgrade {
+                objects: vec![ObjectId(1)],
+                command: UpgradeCommand::Start,
+            }),
+        ),
+        (
+            700,
+            player(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(Talon),
+            }),
+        ),
+    ];
+    // The Talon loses sight of its target past each pass and its order ends: it is ordered again every 80 frames.
+    let mut commands = commands;
+    let again = (0..16)
+        .map(|n| 1100 + 80 * n)
+        .take_while(|&tick| tick < STAR_PORTAL_END);
+    commands.extend(again.map(|tick| (tick, order(P1, 4..=4, OrderKind::Attack(ObjectId(3))))));
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: STAR_PORTAL_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let kind = |n| sim.object(ObjectId(n)).map(|o| o.kind);
+            assert_eq!((kind(1), kind(4)), (Some(StarPortal), Some(Talon)));
+            assert!(sim.object(ObjectId(3)).is_none(), "the Dragonfly is shot down");
+        },
+    }
+}

@@ -1,6 +1,6 @@
 //! The Heavy Portal — `factions/colonists/structures/heavy_portal.md`.
 
-use crate::defs::structures::{ExitRule, ProductionDef, StructureDef, SymmetryType};
+use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
@@ -34,8 +34,15 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
             default_rally: None,
         }),
         requires: &[],
-        // `factions/colonists/structures/README.md > Portal Upgrade Line`: the Star Portal is a later stage.
-        upgrade: None,
+        // `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`: V upgrades it in place
+        // to the Star Portal.
+        upgrade: Some(Recipe {
+            kind: ObjectKind::StarPortal,
+            cost: 200,
+            frames: 640,
+            requires: &[],
+            supplies: 0,
+        }),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -60,7 +67,12 @@ mod tests {
             true,
         );
         assert!(structure.warp_in.is_empty());
-        assert!(structure.upgrade.is_none());
+        assert_eq!(
+            structure
+                .upgrade
+                .map(|upgrade| (upgrade.kind, upgrade.cost, upgrade.frames)),
+            Some((ObjectKind::StarPortal, 200, 640))
+        );
         assert_eq!(
             structure.production.unwrap().recipes,
             &[crate::defs::colonists::units::lancer::RECIPE][..]

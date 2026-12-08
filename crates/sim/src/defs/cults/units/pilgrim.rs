@@ -30,6 +30,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
             acceleration: Some(0.3),
             deceleration: Some(0.3),
             max_centripetal_acceleration: 0.25,
+            idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -101,6 +102,7 @@ mod tests {
             acceleration: Some(0.3),
             deceleration: Some(0.3),
             max_centripetal_acceleration: 0.25,
+            idle_circle_gu: None,
         };
         assert_eq!(unit.movement, glider);
         assert_eq!((unit.attack.is_none(), unit.turret.is_none()), (true, true), "unarmed");

@@ -17,7 +17,7 @@
 //!   (`systems/combat.md > LocomotionOrientationConstraints[GliderMovement]`), so its tightest circle at v has a radius
 //!   of v² / a. It turns, then flies its speed along its new facing: its Locomotion is always Moving.
 //! - **Circling** ([`Aim::Circle`]): without a goal it circles its orbit (`Mover::orbit`) at IdleSpeed, on the idle
-//!   circle's radius of `Air::idle_circle_gu`, clockwise: **Placeholder (not in the design: which way a Glider
+//!   circle (its own radius if the definition gives one, else `Air::idle_circle_gu`), clockwise: **Placeholder (not in the design: which way a Glider
 //!   circles)**. Its heading blends the circle's tangent with the way to the circle, by how far off the circle it is
 //!   (`Air::circle_pull`), plus half a tick's turn along the circle, so that from the circle it flies the chord to the
 //!   circle's next point. A Glider whose orbit isn't set yet (its goal ended, or it was stopped) circles the point of
@@ -75,6 +75,8 @@ pub(crate) struct Glider {
     pub deceleration: Option<f32>,
     /// MaxCentripetalAcceleration, space units per tick².
     pub max_centripetal_acceleration: f32,
+    /// The radius of its idle circle, space units.
+    pub idle_radius: f32,
 }
 
 /// What a Glider flies at in a tick (module docs).
@@ -99,21 +101,17 @@ impl Glider {
                 acceleration,
                 deceleration,
                 max_centripetal_acceleration,
+                idle_circle_gu,
             } => Some(Self {
                 idle_speed,
                 max_speed: max_speed.max(idle_speed),
                 acceleration,
                 deceleration,
                 max_centripetal_acceleration,
+                idle_radius: gu(idle_circle_gu.unwrap_or(rules().tuning.air.idle_circle_gu)),
             }),
             _ => None,
         }
-    }
-
-    /// The radius of its idle circle, space units (`Air::idle_circle_gu`).
-    pub(crate) fn idle_radius() -> f32 {
-        let tuning = &rules().tuning.air;
-        gu(tuning.idle_circle_gu)
     }
 
     /// The speed it flies at after `speed`, wanting `wanted`: by at most its Acceleration or Deceleration, within
@@ -183,7 +181,7 @@ impl Glider {
             aim => aim,
         };
         let toward = match aim {
-            Aim::Circle(centre) => circling(*pos, heading, centre, speed),
+            Aim::Circle(centre) => circling(*pos, heading, centre, speed, self.idle_radius),
             Aim::At { at, .. } => at - *pos,
             // No turn at all, not even the rounding of its facing's way through a vector and back.
             Aim::Straight => Vec2::ZERO,
@@ -211,7 +209,7 @@ impl Glider {
         let shape = Shape::rect(pos, half);
         let goal = match (mover.goal, chased) {
             (MoveGoal::None, _) => None,
-            (MoveGoal::Point(at), _) => Some((at, pos.distance(at) <= Self::idle_radius())),
+            (MoveGoal::Point(at), _) => Some((at, pos.distance(at) <= self.idle_radius)),
             (MoveGoal::Object { reach, .. }, Some(target)) => Some((target.pos, shape.gap(&target.shape) <= reach)),
             (MoveGoal::Object { .. }, None) => {
                 mover.finish(MoveStatus::TargetLost);
@@ -278,9 +276,8 @@ impl Glider {
 /// circle (module docs): the circle's tangent where it is, turned toward the circle by `Air::circle_pull` times its
 /// distance off the circle over the radius, and by half the turn of a tick on the circle. Its heading as it is right
 /// on the centre, from which every way leads out.
-fn circling(pos: Vec2, heading: Vec2, centre: Vec2, speed: f32) -> Vec2 {
+fn circling(pos: Vec2, heading: Vec2, centre: Vec2, speed: f32, radius: f32) -> Vec2 {
     let tuning = &rules().tuning.air;
-    let radius = Glider::idle_radius();
     let off = pos - centre;
     let distance = off.length();
     if distance <= f32::EPSILON * radius {

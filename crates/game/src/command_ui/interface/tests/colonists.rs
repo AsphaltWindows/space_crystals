@@ -376,6 +376,15 @@ fn the_colonists_commands() {
     let lancer = commands(ObjectKind::Lancer);
     assert!(lancer.contains(&PanelCommand::Attack) && !lancer.contains(&PanelCommand::AttackGround));
     assert!(lancer.contains(&Move) && lancer.contains(&Stop));
+    // The Talon's is the Lancer's: it flies and shoots up as well as down.
+    let talon = commands(ObjectKind::Talon);
+    assert!(talon.contains(&PanelCommand::Attack) && talon.contains(&Move) && talon.contains(&Stop));
+    // The Star Portal trains the Talon, and has no upgrade of its own; the Heavy Portal's is live.
+    let star = commands(ObjectKind::StarPortal);
+    assert!(star.contains(&PanelCommand::Train(ObjectKind::Talon)) && star.contains(&PanelCommand::SetRallyPoint));
+    assert!(star.contains(&PanelCommand::CancelProduction));
+    assert!(!star.iter().any(|c| matches!(c, PanelCommand::Upgrade(_))));
+    assert!(commands(ObjectKind::HeavyPortal).contains(&PanelCommand::Upgrade(ObjectKind::StarPortal)));
     for command in [WarpIn(ROBO_PORTAL), Deploy, CancelTransform, SelectReturningDrones] {
         assert!(command.instance_only(), "{command:?}");
     }
@@ -394,5 +403,31 @@ fn the_colonists_commands() {
         ]
         .map(PanelCommand::label),
         ["EN", "RP", "BP"]
+    );
+}
+
+/// The Star Portal's panel: Q trains the Talon, X cancels production, C sets the rally point; the Heavy Portal's V
+/// upgrades it.
+#[test]
+fn the_star_portal_trains_a_talon() {
+    use PanelCommand::{CancelProduction, SetRallyPoint, Train};
+    let star = Selection::new([(id(1), GroupType::from(ObjectKind::StarPortal))]);
+    let conditions = Conditions::default();
+    let panel_of = panel(&star, InterfaceState::DefaultState, &conditions);
+    let c = PanelButton::Command;
+    assert_eq!(
+        shown(&panel_of),
+        [
+            (slot(0, 0), c(Train(ObjectKind::Talon)), ButtonLook::Common),
+            (X, c(CancelProduction), ButtonLook::Common),
+            (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),
+        ]
+    );
+    let heavy = Selection::new([(id(1), GroupType::from(ObjectKind::HeavyPortal))]);
+    let panel_of = panel(&heavy, InterfaceState::DefaultState, &conditions);
+    assert!(
+        shown(&panel_of)
+            .iter()
+            .any(|(_, b, _)| *b == c(PanelCommand::Upgrade(ObjectKind::StarPortal)))
     );
 }

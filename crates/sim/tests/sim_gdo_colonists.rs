@@ -36,6 +36,7 @@ mod riot_shield;
 mod rocketman;
 mod skysling;
 mod slinger;
+mod talon;
 mod tech_buildings;
 mod transporter;
 #[path = "vehicle_deploy/main.rs"]
