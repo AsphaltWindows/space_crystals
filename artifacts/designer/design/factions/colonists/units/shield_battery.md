@@ -53,7 +53,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - SpeedTurnRadiusMovement: MaxSpeed **4 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 36 su; ReverseMaxSpeed 2.
 - Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second**.
 - **Overcharge** (hotkey **R**): **50 energy**; cast range **6 grid units**; **+50 MaxShields and Shields** for **20 s (320 frames)**.
-- **Regeneration Field** (hotkey **D**, toggles on/off): drains **2 energy per second**; needs **10 energy** to switch on; radius **5 grid units** from the Battery's centre; Shields regenerate **×3** (12 per second at the base rate; a Fusion Core upgrade raises the base it multiplies).
+- **Regeneration Field** (hotkey **D**, toggles on/off): drains **2 energy per second** while the Battery's own 0.75 per second regeneration goes on (Q0240): **net −1.25 per second**, so a full Battery (200) holds the field on for **160 s**; needs **10 energy** to switch on; radius **5 grid units** from the Battery's centre; Shields regenerate **×3** (12 per second at the base rate; a Fusion Core upgrade raises the base it multiplies).
 - **Stasis Shield** (hotkey **F**): **100 energy**; cast range **7 grid units**; **8 s (128 frames)**.
 - Cost: Heavy Portal, **150 Space Crystals, 480 frames (30 s)**; hotkey **W** (greyed until both a Fusion Core and a Structural Analyzer stand).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, W Reverse, E Hold Position, S Patrol, X Stop), plus **R: Overcharge**, **D: Regeneration Field** (on/off), **F: Stasis Shield**. Right-click: as a vehicle without an attack.

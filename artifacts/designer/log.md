@@ -2563,3 +2563,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0239 answered (0557)
 - User: the Lancer's momentum slide past Range is intended for now; review vehicle approach after all units and tech.
 - Files: units/lancer.md. Change entry 0557.
+
+## 2026-12-07 — Q0240 answered (0558)
+- User: energy regenerates while a drain toggle is on (net = regen − drain); Shield Battery field lasts 160 s from full.
+- Files: systems/mechanics/energy_and_effects.md, units/shield_battery.md. Change entry 0558.

@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 - **Q0235** (non-blocking; proceeding: in range = cast at once, orders kept; out of range = approach replaces orders, stands after): targeted unit cast without Shift and the caster's existing orders. Needs user.
-- **Q0240** (non-blocking; proceeding: keeps regenerating): does a Shield Battery's energy regenerate while its Regeneration Field drains? Needs user.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
