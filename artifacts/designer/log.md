@@ -2571,3 +2571,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0235 answered (0559)
 - User: targeted casts work like a turret: in range (or no range) cast at once and keep orders; out of range the cast is an order (approach, cast, stand); a newer cast overrides an earlier pending cast order, so the caster stops.
 - Files: systems/mechanics/energy_and_effects.md, units/shield_battery.md, units/transporter.md. Change entry 0559.
+
+## 2026-12-07 — Cast source / aimed Suppress (0560)
+- User: a caster's cast source is a turret with its own arc (not necessarily 360°). CastArc default 360° (Shield Battery, Transporter); Prayer-mobile 90°; Suppress becomes a Targeted direction cast (click a point; within arc cast at once and keep orders; outside, turn then cast then stand). Direction-only click, instant aim within the arc.
+- Files: systems/mechanics/energy_and_effects.md, cults/units/prayer_mobile.md, colonists/units/shield_battery.md, colonists/units/transporter.md. Change entry 0560.

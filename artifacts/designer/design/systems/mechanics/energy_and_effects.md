@@ -12,22 +12,35 @@ Three parts: **energy pools** (what casters spend), **cast archetypes** (how an 
 - **One press, one caster**: casters are **not Groupable** (each press casts from one caster, Tab to the next; systems/controls/selection.md > No smart-casting).
 - An ability pressed without enough energy is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command).
 
+## Cast source (like a turret)
+(user, 2026-12-07; Q0235 follow-up) Every caster casts from a **cast source** that works **like a turret**, with its own **CastArc** (its turn angle, relative to the caster's facing). The caster doesn't stop or turn to cast while the cast can be aimed within the CastArc (and the cast range, if any).
+- **CastArc 360°** unless the caster's doc gives a narrower one (designer reading): such a caster never turns to cast (Colonists Shield Battery, Transporter; the Shrine, a building).
+- **A narrower CastArc** (e.g. the Cults Prayer-mobile, 90°): a cast aimed outside it needs the caster to **turn** (and so is an order: Targeted unit cast > Casting and the caster's orders).
+- **Aiming within the arc is instant** (designer reading): the cast source has no turn rate of its own.
+- Casts **around the caster** or **on itself** need no aim.
+
 ## Cast archetypes
 
 ### Instant cast
 Pressed, it happens at once and spends its energy. Shape parameters:
-- **Around the caster** (e.g. a circle of radius r around it), **in front of it** (an arc of a given angle and length, aimed by the caster's facing), or **on itself** (e.g. creating objects beside it).
+- **Around the caster** (e.g. a circle of radius r around it) or **on itself** (e.g. creating objects beside it). (An arc in front, aimed by the caster's facing, was Suppress's shape until 2026-12-07; it is now a Targeted direction cast, below.)
 - **Who it affects** (e.g. own infantry; every unit, own and enemy alike; not buildings; air included or not).
 - An object is in the area when its **centre** is inside.
 
 ### Targeted area cast
 Pressed, the player left-clicks a point (in vision, if the doc says so); the area there is affected at once. Same shape and "who" parameters; centre inside.
 
+### Targeted direction cast
+(user, 2026-12-07; the Cults Prayer-mobile's Suppress) Pressed, the player left-clicks **a point**; the cast's shape (e.g. an **arc of a given angle and length** from the caster) is **aimed toward that point**. The click **sets the direction only** (designer reading): a point farther than the shape reaches doesn't make the caster move; the shape keeps its own length.
+- **Within the CastArc** (Cast source, above): cast at once; the caster **keeps its orders** (it carries on moving).
+- **Outside the CastArc**: the cast is an **order** and, without Shift, replaces the orders: the caster **turns** toward the point, casts, then **stands**.
+- Same "who" parameters as the other casts; an object is in the shape when its centre is inside.
+
 ### Targeted unit cast
 (user, 2026-12-03; the Colonists Transporter's Transport) Pressed, the player left-clicks **one unit** (on the main map or the minimap, if the doc allows); the cast acts on that unit. Parameters: **which units** are valid (e.g. any own unit, anywhere on the map); the **cost** (fixed, or depending on the target, e.g. 25 × its BeaconCapacityCost), paid at the cast; a **delay** before it takes effect and what the target does meanwhile; whether the caster is free during the delay.
-- **Casting and the caster's orders** (user, 2026-12-07; Q0235): the cast works **like a turret**: the caster doesn't need to stop or turn to cast.
+- **Casting and the caster's orders** (user, 2026-12-07; Q0235): the cast works **like a turret** (Cast source, above): the caster doesn't need to stop or turn to cast while the target is within its CastArc and cast range.
   - **Castable without changing its movement** (the target within the cast range, or a cast with no range such as Transport): it **casts at once and keeps going** with its current orders, as a turret fires on the move.
-  - **Out of range**: the cast **is an order** and, given without Shift, **replaces the orders** like any order: the caster moves until the target is in range (as an Attack approaches), casts, then **stands** (no orders left).
+  - **Out of range, or outside a narrower CastArc**: the cast **is an order** and, given without Shift, **replaces the orders** like any order: the caster moves until the target is in range (as an Attack approaches) and turns if it must, casts, then **stands** (no orders left).
   - **A new cast overrides an earlier cast order** (user): if the caster is still on its way to cast on a far target and is given (without Shift) another cast on a unit already in range, it casts the new one at once and the first cast order is **dropped**, so it **stops** (nothing left to do). (Designer reading: as any order given without Shift, the new cast replaces the whole queue in that case; it keeps the orders only when what the caster is doing is not a cast.)
   - With **Shift**, a cast is a queued step (Queueing, below).
 
@@ -46,7 +59,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - The unit's doc says what else switches them off (e.g. entering a network).
 
 ### Queueing
-An instant cast or a targeted unit cast is **Shift-queueable** as an order step when its doc says so (e.g. Mirage, Q0188; Transport, 2026-12-03): it casts when its turn comes if there is enough energy (and, for a targeted cast, the target is still valid), paying then; else it is dropped with the refusal feedback.
+An instant cast, a targeted direction cast or a targeted unit cast is **Shift-queueable** as an order step when its doc says so (e.g. Mirage, Q0188; Transport, 2026-12-03): it casts when its turn comes if there is enough energy (and, for a targeted cast, the target is still valid), paying then; else it is dropped with the refusal feedback.
 
 ## Timed effects (buffs and debuffs)
 - **Applied at the moment of casting** (Shrine rule, user, 2026-11-26): units in the area when it is cast receive it for its duration and **keep it** even if they leave; units entering afterward don't get it.
@@ -67,4 +80,4 @@ Effects laid **on the ground** for a time: a channelled cloud (Shroud), a trail 
 - **Who it affects** and how: parameters (e.g. everyone, own units included; not hover or air units).
 
 ## Used by (index only)
-Energy pools: Cults Disciple, Prayer-mobile, Shrine; Colonists Transporter, Shield Battery. Instant cast: Inspire, Suppress (Prayer-mobile), Mirage (Disciple). Targeted area cast: Shrine's two abilities. Targeted unit cast: Transport (Colonists Transporter); Overcharge, Stasis Shield (Colonists Shield Battery). Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer); Regeneration Field (Shield Battery, on its energy pool). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Overcharge, Stasis, Shrine regeneration and energy regeneration, Null Chamber exit buff.
+Energy pools: Cults Disciple, Prayer-mobile, Shrine; Colonists Transporter, Shield Battery. Instant cast: Inspire (Prayer-mobile), Mirage (Disciple). Targeted direction cast: Suppress (Prayer-mobile, CastArc 90°). Targeted area cast: Shrine's two abilities. Targeted unit cast: Transport (Colonists Transporter); Overcharge, Stasis Shield (Colonists Shield Battery). Channel: Shroud (Disciple). Drain toggle: Sludge, Cover (Shadebringer); Regeneration Field (Shield Battery, on its energy pool). Ground fields: Shroud's cloud, sludge and smoke trails. Timed effects: Inspire, Suppress, Overcharge, Stasis, Shrine regeneration and energy regeneration, Null Chamber exit buff.
