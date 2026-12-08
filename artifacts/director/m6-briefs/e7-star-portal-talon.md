@@ -3,7 +3,7 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` or other briefs. **This is an entity phase**: you assemble a structure and a unit from what exists; no new mechanic. Keep tool output short (head, grep, cut, `-q`), and read files by the lines you need: copy from the models below instead of reading widely.
 
 ## Your starting point
-Your worktree starts at origin/master. STARTING_POINT
+Your worktree starts at origin/master. Bring in E5 (the Plasma Turret and its golden `colonists_plasma_turret`), which the Director is gating now: `git merge --ff-only worktree-agent-a82592515a5f613cc`. Your golden comes after its golden in every list and count. If the gate finds something, the Director tells you.
 
 ## The design
 - **The structure:** `factions/colonists/structures/star_portal.md` (28 lines, all of it) and `factions/colonists/structures/README.md > Portal Upgrade Line` (`> Upgrading a portal`) and `> Portals` (`> Portal Exits`).
@@ -40,7 +40,7 @@ Your worktree starts at origin/master. STARTING_POINT
 - **Not run by you:** the seed sweep and the perf A/Bs. One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **M7b's finisher**, then the relay's rerouting (Stasis's interactions; 0563, 0564) in the sim: `stasis.rs`, `sim/stasis/`, `orders.rs`, `transport.rs`, `carry.rs`, `movement/` (`crush`, `yielding`, `air`, `glider`, `separate`, `collide`), `buffs`, `sim/cast_on.rs`, `sim/gate/reject.rs`, `relay.rs`. Keep out of those: an entity needs none of them.
 
 ## Commits
 - **One commit:** `E7: the Star Portal and the Talon (0543, 0549)`, amended as you go, its message ending with:
