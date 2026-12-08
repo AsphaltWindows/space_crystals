@@ -35,7 +35,7 @@ Your worktree starts at origin/master. Bring in the work: `git merge --ff-only w
 - One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **E4** (the Lancer) adds a Colonists unit: the sim's defs (`defs/colonists/`, `kind_registry!`), the client's `kinds/colonists/`, the panel's templates and snapshot, the controls doc, its client tests (`tests/commands/portals.rs` or a file of its own), `docs/playtest/m3.md`. Keep out of those.
 
 ## Don't
 - **The design:** don't change its rules. No sim state; no change to what the sim reveals.
