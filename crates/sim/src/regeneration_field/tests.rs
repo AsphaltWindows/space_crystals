@@ -276,3 +276,14 @@ fn a_field_on_survives_save_and_load() {
     assert_eq!(shields(&loaded, NEAR), shields(&sim, NEAR));
     assert_eq!(loaded.state_hash(), sim.state_hash());
 }
+
+/// A field switched on, saved and loaded, still regenerates the Shields round it, the loaded game's casters
+/// rebuilt from its objects (`Casters`).
+#[test]
+fn a_loaded_field_still_regenerates_shields() {
+    let (_defs, mut sim) = game(100.0);
+    hit(&mut sim, NEAR, 38.0);
+    step(&mut sim, vec![press(&[CASTER], true)]);
+    let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(&sim).unwrap()).unwrap();
+    assert_eq!(gain_in_a_second(&mut loaded, NEAR), 12.0);
+}

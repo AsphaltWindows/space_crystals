@@ -118,6 +118,10 @@ pub struct Sim {
     /// serialized or compared, and rebuilt on load.
     #[serde(skip_serializing)]
     nav: NavState,
+    /// The casters whose Regeneration Field was switched on (`regeneration_field::Casters`), derived from the objects:
+    /// not hashed, serialized or compared, and rebuilt on load.
+    #[serde(skip_serializing)]
+    field_casters: crate::regeneration_field::Casters,
     /// The rules the game plays by (`sim/rules.rs`): its generation, made the current one
     /// as each tick starts. Not part of [`Sim::state_hash`], so that a golden fails only when behaviour does.
     /// Serialized as the rules themselves while they aren't the built-in ones, and left out of files while they are.
@@ -193,6 +197,7 @@ impl Sim {
             events: Vec::new(),
             path_knowledge: PathKnowledge::default(),
             nav: NavState::unbuilt(&scenario.map.terrain),
+            field_casters: Default::default(),
             rules: Generation::BUILTIN,
             next_rules: None,
         }
@@ -336,6 +341,7 @@ impl Sim {
             vision,
             path_knowledge,
             nav: _,
+            field_casters: _,
             // The rules aren't the state: a golden on the built-in rules fails only when
             // behaviour changes, and a tuned game's state hashes by what the rules did to it.
             rules: _,

@@ -102,7 +102,7 @@ impl Sim {
                     }
                 }
                 // `crate::regeneration_field`: on or off at once, the unit's orders kept.
-                Ability::Field { on } => crate::regeneration_field::switch(o, on),
+                Ability::Field { on } => crate::regeneration_field::switch(o, on, &mut self.field_casters),
                 Ability::RiotShield { .. } | Ability::Convert => {
                     let Some(kind) = ability.switched_kind(o.kind) else {
                         continue;

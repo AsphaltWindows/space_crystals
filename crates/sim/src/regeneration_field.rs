@@ -14,14 +14,15 @@
 //! - **The drain** ([`drain`]; `crate::energy::step`): while on, its drain a second, in the energy's fixed point, every
 //!   tick, right after the energy's regeneration, which goes on under it (`systems/mechanics/energy_and_effects.md >
 //!   Drain toggle`). The tick that empties the energy switches it off.
-//! - **The aura** ([`Fields`]; `crate::shields::step`): the fields on are gathered once a tick, before the Shields
+//! - **The aura** ([`Fields`]; `crate::shields::step`): the fields on are gathered once a tick, from the casters switched on
+//!   ([`Casters`]), before the Shields
 //!   regenerate (none on, the regeneration is the plain one). An object of the caster's owner's, on the map, with
 //!   Shields, whose centre is within the field's radius of the caster's centre, edge included (`field::Disc`),
 //!   regenerates its Shields by the field's factor, up to its maximum now (an Overcharge's raised one included); under
 //!   several fields, by the highest factor, never their product. The caster's own Shields too. An object of another
 //!   player's, or without Shields, never.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::defs::{ObjectKind, RegenFieldDef};
 use crate::field::Disc;
@@ -42,13 +43,16 @@ pub fn is_on(o: &Object) -> bool {
 }
 
 /// `o` switches its field on or off (module docs; `Ability::Field`): on, with the energy it needs (the gate has
-/// refused the press otherwise). A unit without the field is left be.
-pub(crate) fn switch(o: &mut Object, on: bool) {
+/// refused the press otherwise), joining `casters`. A unit without the field is left be.
+pub(crate) fn switch(o: &mut Object, on: bool, casters: &mut Casters) {
     let Some(def) = def_of(o.kind) else {
         return;
     };
     match on {
-        true if crate::energy::has(o, def.needs) => o.regeneration_field = true,
+        true if crate::energy::has(o, def.needs) => {
+            o.regeneration_field = true;
+            casters.0.insert(o.id);
+        }
         true => {}
         false => o.regeneration_field = false,
     }
@@ -69,12 +73,37 @@ pub(crate) fn drain(o: &mut Object) {
     }
 }
 
+/// The casters whose field was switched on ([`switch`]), in id order: a superset of the fields on, which
+/// [`Fields::on`] reads and prunes, so that a tick without a field on walks no object. Derived from the objects, it
+/// changes no outcome: rebuilt on load, and neither saved, hashed nor compared.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Casters(BTreeSet<ObjectId>);
+
+impl Casters {
+    /// The casters among `objects` whose field is on.
+    pub(crate) fn of<'a>(objects: impl Iterator<Item = &'a Object>) -> Casters {
+        Casters(objects.filter(|o| is_on(o)).map(|o| o.id).collect())
+    }
+}
+
+impl PartialEq for Casters {
+    /// Derived data: two sims with equal objects have the same fields on.
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
 /// The fields on in a tick (module docs): each one's owner, its disc and its factor.
 pub(crate) struct Fields(Vec<(PlayerId, Disc, f32)>);
 
 impl Fields {
-    /// The fields of `objects` that are on now, in id order: an owned caster's whose type has the field.
-    pub(crate) fn on(objects: &BTreeMap<ObjectId, Object>) -> Fields {
+    /// The fields of `objects` that are on now, in id order: an owned caster's whose type has the field. Only
+    /// `casters` are read; one whose field is off, or that is gone (neither on the map nor `held`), leaves them.
+    pub(crate) fn on(
+        objects: &BTreeMap<ObjectId, Object>,
+        casters: &mut Casters,
+        held: impl Fn(ObjectId) -> bool,
+    ) -> Fields {
         let field = |o: &Object| {
             let def = def_of(o.kind)?;
             let disc = Disc {
@@ -83,7 +112,16 @@ impl Fields {
             };
             Some((o.owner?, disc, def.factor))
         };
-        Fields((objects.values()).filter(|o| is_on(o)).filter_map(field).collect())
+        let mut fields = Vec::new();
+        casters.0.retain(|&id| match objects.get(&id) {
+            Some(o) if is_on(o) => {
+                fields.extend(field(o));
+                true
+            }
+            Some(_) => false,
+            None => held(id),
+        });
+        Fields(fields)
     }
 
     /// Whether no field is on.

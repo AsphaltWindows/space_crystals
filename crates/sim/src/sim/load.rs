@@ -19,6 +19,7 @@ use crate::patches::Patches;
 use crate::paths::NavState;
 use crate::paths::knowledge::PathKnowledge;
 use crate::player::Player;
+use crate::regeneration_field::Casters;
 use crate::rng::Rng;
 use crate::ruleset::{self, Generation, Ruleset};
 use crate::shroud::Clouds;
@@ -211,6 +212,7 @@ impl TryFrom<SimState> for Sim {
         // game may have more, of units gone since, which no unit reads: the loaded game plays the same.
         let keys = super::navigation::walking_keys(&objects, &held);
         let nav = NavState::build(&map, &objects, &keys, &vision, &path_knowledge);
+        let field_casters = Casters::of(objects.values().chain(held.values().map(|h| &h.object)));
         Ok(Sim {
             tick,
             map,
@@ -231,6 +233,7 @@ impl TryFrom<SimState> for Sim {
             vision,
             path_knowledge,
             nav,
+            field_casters,
             rules,
             next_rules,
         })

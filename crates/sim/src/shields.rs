@@ -44,9 +44,8 @@ pub fn regenerate_by(shields: f32, max: f32, factor: f32) -> f32 {
 
 /// The regeneration of a tick (module docs): every object before `first_new` with Shields, in id order (an object
 /// created this tick has full Shields, and starts in the next, `docs/architecture/tick-pipeline.md > Tick pipeline`),
-/// by the factor of the Regeneration Fields it is in.
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) {
-    let fields = Fields::on(objects);
+/// by the factor of the Regeneration Fields it is in, `fields` (`Fields::on`).
+pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, fields: &Fields) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         if o.shields.is_none() {
             continue;
