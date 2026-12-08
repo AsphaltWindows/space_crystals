@@ -313,7 +313,7 @@ fn margin(attrs: &AttackAttrs) -> f32 {
 
 /// The MinimumTurnRadius of a unit of `def` on FixedTurnRadiusMovement, which no Augmentation changes; `None` for a
 /// unit that turns otherwise.
-fn turn_radius(def: &UnitDef) -> Option<f32> {
+pub(super) fn turn_radius(def: &UnitDef) -> Option<f32> {
     match def.movement {
         MovementAttrs::FixedTurnRadius {
             minimum_turn_radius, ..

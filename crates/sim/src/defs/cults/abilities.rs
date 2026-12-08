@@ -137,9 +137,11 @@ pub enum AbilityArea {
     AtPoint,
     /// A circle round its caster: Inspire's (`factions/cults/units/prayer_mobile.md > Placeholder stats`).
     AroundCaster,
-    /// An arc of `arc` radians in all, centred on its caster's facing, from its caster's centre out to the radius:
-    /// Suppress's.
-    Ahead { arc: f32 },
+    /// An arc of `arc` radians in all, from its caster's centre out to the radius, centred on the direction from its
+    /// caster to the point it is cast at, the point setting the direction only (its caster's facing for a point at its
+    /// centre): Suppress's, a targeted direction cast (`systems/mechanics/energy_and_effects.md > Cast archetypes >
+    /// Targeted direction cast`).
+    Toward { arc: f32 },
     /// A circle round any point of the map the player casts it at, seen or not: Scan's.
     AnyPoint,
 }

@@ -1,5 +1,5 @@
 //! The casts round a caster or ahead of it (`SimEvent::Cast` of an ability whose area is `AbilityArea::AroundCaster` or
-//! `AbilityArea::Ahead`: a Prayer-mobile's Inspire and Suppress), shown where they were cast for
+//! `AbilityArea::Toward`: a Prayer-mobile's Inspire and Suppress), shown where they were cast for
 //! `FeedbackTuning::cast_ticks`: Inspire's circle of 4 grid units round the vehicle as a gold ring that settles to its
 //! radius and fades, over a faint disc; Suppress's arc as a red wedge that fades, its edges brighter. The units the
 //! cast took in carry its buff's mark meanwhile (`super::buffs`). A Shrine's cast at a point shows nothing of its own,
@@ -43,7 +43,7 @@ impl CastFlash {
     pub fn shown_for(ability: AreaAbility) -> bool {
         matches!(
             ability.def().area,
-            AbilityArea::AroundCaster | AbilityArea::Ahead { .. }
+            AbilityArea::AroundCaster | AbilityArea::Toward { .. }
         )
     }
 }
@@ -67,7 +67,7 @@ pub(super) fn cast_shape(mesh: &mut ColorMesh, map: &Map, cast: &CastFlash, t: f
     };
     let center = point(0.0, 0.0);
     match def.area {
-        AbilityArea::Ahead { arc } => {
+        AbilityArea::Toward { arc } => {
             let (from, to) = (cast.facing - arc / 2.0, cast.facing + arc / 2.0);
             let steps = 16;
             let angle = |i: usize| from + (to - from) * i as f32 / steps as f32;

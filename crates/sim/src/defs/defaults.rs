@@ -14,7 +14,8 @@ use super::{Armor, Category, Footprint, ObjectDef, ObjectKind, StructureDef, Uni
 
 impl ObjectDef {
     /// The struct-update default of every object type's literal (module docs): no faction, MaxHP or MaxShields, no
-    /// unit or structure attributes, no per-object settings and no energy pool; not invisible, and no detector.
+    /// unit or structure attributes, no per-object settings and no energy pool; not invisible, and no detector; a
+    /// CastArc of a full turn.
     pub(crate) const NONE: ObjectDef = ObjectDef {
         kind: ObjectKind::CrystalPatch,
         name: "",
@@ -37,6 +38,7 @@ impl ObjectDef {
         hold: None,
         always_invisible: false,
         detection_radius: 0.0,
+        cast_arc: crate::math::TAU,
     };
 }
 

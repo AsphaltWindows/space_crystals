@@ -15,7 +15,7 @@ use super::state::Behaviour;
 use super::steps::{Kind, OrderGate, Run, Steps};
 use super::world::{Unit, World};
 use super::{Order, Target};
-use crate::defs::{ObjectKind, OnUnitEffect};
+use crate::defs::{AreaAbility, ObjectKind, OnUnitEffect};
 use crate::ids::ObjectId;
 use crate::scenario::BuildingOrientation;
 use crate::sim::Reject;
@@ -131,6 +131,7 @@ impl Payload for Target {
 impl Payload for TilePos {}
 impl Payload for ObjectKind {}
 impl Payload for OnUnitEffect {}
+impl Payload for AreaAbility {}
 impl Payload for BuildingOrientation {}
 
 /// The first of a payload's answers.
@@ -446,6 +447,12 @@ order_registry! {
     /// and the target is still one the cast takes, paying then, else it is dropped. The first unit in id order that may
     /// cast it takes it, its energy judged at the press unless it is queued (the gate).
     CastOn { spell: OnUnitEffect, target: ObjectId } => tag 51 {},
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`: the unit turns until the
+    /// direction to `at`, space units, is within its CastArc, then casts the area ability `ability` aimed toward it and
+    /// stands ([`cast_toward`](super::cast_toward)); dropped if it may no longer cast it then. Given only by a
+    /// `Command::Cast` aimed outside its caster's CastArc, or replacing a cast order (`Sim::casts_at_once`), never
+    /// queued: a `Command::Order` of it is refused (the gate).
+    CastToward { ability: AreaAbility, at: Vec2 } => tag 52 { moves: true },
 }
 
 #[cfg(test)]
@@ -517,6 +524,10 @@ pub(super) mod tests {
                 spell: OnUnitEffect::Mark,
                 target: ObjectId(16),
             },
+            OrderKind::CastToward {
+                ability: AreaAbility::Suppress,
+                at: Vec2::new(11.0, 12.0),
+            },
         ]
     }
 
@@ -567,10 +578,11 @@ pub(super) mod tests {
             OrderKind::Land { .. } => 32,
             OrderKind::Mirage => 33,
             OrderKind::CastOn { .. } => 34,
+            OrderKind::CastToward { .. } => 35,
         }
     }
 
-    const VARIANTS: usize = 35;
+    const VARIANTS: usize = 36;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {

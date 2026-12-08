@@ -1,8 +1,10 @@
 //! The casts of the area abilities (`Command::Cast`; `factions/cults/structures/shrine.md >
 //! Abilities`): the gate's checks ([`Sim::check_cast`]), the part of them the panel greys Q and W by
 //! ([`Sim::can_cast`]), and the cast, in the commands phase ([`Sim::cast`]), whose buffs are `crate::buffs`'.
-//! The Prayer-mobile's Inspire and Suppress are casts too, round it and ahead of it (`AbilityArea`), which its R and F
-//! send at once (instant, no target). So is the Radar Station's Scan, free but on a
+//! The Prayer-mobile's Inspire and Suppress are casts too (`AbilityArea`): Inspire round it, which its R sends at once
+//! (instant, no target), and Suppress toward the point its F is aimed at (a targeted direction cast, `crate::suppress`):
+//! aimed within its CastArc it is cast at once, else the gate gives it as its order (`orders::cast_toward`), cast at
+//! the order's turn (`Sim::step_casts`). So is the Radar Station's Scan, free but on a
 //! cooldown (`crate::cooldown`), cast at any point of the map, whose effect is sight (`crate::vision::scans`).
 //!
 //! The gate takes a cast when:
@@ -20,8 +22,9 @@
 //!   a Place is judged by knowledge: its tile is Visible, else [`Reject::OutOfSight`].
 //!   Scan's point is anywhere on the map, seen or not (a left-click on any point of the map;
 //!   `AbilityArea::AnyPoint`), else [`Reject::OffMap`].
-//!   An ability cast round or ahead of its caster takes its area from the caster, where the last tick left
-//!   it, its position and its facing, and the command's point names nothing: the client sends the caster's position.
+//!   An ability cast round its caster takes its area from the caster, where the last tick left it, and the command's
+//!   point names nothing: the client sends the caster's position. A direction cast's point (Suppress's) sets its
+//!   direction only, its facing for a point at its centre: it need be neither on the map nor seen.
 //!
 //! "No cooldowns": a Shrine with the energy casts again in the next tick, or the same one; so does a
 //! Prayer-mobile (`factions/cults/units/prayer_mobile.md > Placeholder stats` gives none). A Radar Station
@@ -99,7 +102,18 @@ impl Sim {
                     return Err(Reject::OffMap);
                 }
             }
-            AbilityArea::AroundCaster | AbilityArea::Ahead { .. } => {}
+            AbilityArea::AroundCaster => {}
+            // Aimed at the point, which sets the direction only: at once within its CastArc, else its order
+            // (`Sim::casts_at_once`, `orders::cast_toward`).
+            AbilityArea::Toward { .. } => {
+                if !self.casts_at_once(caster, at, true) {
+                    return Ok(Checked::Order {
+                        units: vec![caster],
+                        kind: crate::orders::OrderKind::CastToward { ability, at },
+                        queue: false,
+                    });
+                }
+            }
         }
         Ok(Checked::Cast { caster, ability, at })
     }
@@ -137,9 +151,14 @@ impl Sim {
         if ability.cooldown() > 0 {
             o.cooldown = Some(cooldown::start(ability.cooldown()));
         }
+        // Suppress's arc is centred on the direction to its point, its facing for a point at its centre.
+        let facing = match def.area {
+            AbilityArea::Toward { .. } if at != pos => crate::math::vector_angle(at - pos),
+            _ => facing,
+        };
         let at = match def.area {
             AbilityArea::AtPoint | AbilityArea::AnyPoint => at,
-            AbilityArea::AroundCaster | AbilityArea::Ahead { .. } => pos,
+            AbilityArea::AroundCaster | AbilityArea::Toward { .. } => pos,
         };
         match def.effect {
             BuffEffect::Sight => {

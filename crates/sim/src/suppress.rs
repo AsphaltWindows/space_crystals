@@ -8,10 +8,16 @@
 //!   ticks, the cast's own included, and the Buffs step ends it after its last (`docs/architecture/tick-pipeline.md >
 //!   Tick pipeline`). A unit already suppressed has it restarted by a recast: **Placeholder (not in the design)**, as
 //!   Inspire's recast restarts the duration. The vehicle isn't in its own arc, and has no weapon anyway.
-//! - **The arc** ([`in_arc`]): from the vehicle's centre along its facing, as the last tick left them, 45° to each
-//!   side, bounds included, out to 5 grid units from its centre, the edge included: **Placeholder (not in the design:
-//!   the bounds)**, as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). A unit is in it by
-//!   its centre, air units by where they count as being (`Object::pos`).
+//! - **The aim** (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`): F carries a
+//!   point, which sets the direction only: no approach and no range on it, so a point far off aims the same 5 grid
+//!   units. A point at the vehicle's centre names no direction: the arc goes along its facing (the computer players
+//!   send that). Aimed within its CastArc (`ObjectDef::cast_arc`), it screeches at once and keeps its orders; outside
+//!   it, the cast becomes its order, which drives it round until the point is within its arc, screeches, and leaves it
+//!   standing (`Sim::casts_at_once`, `orders::cast_toward`).
+//! - **The arc** ([`in_arc`]): from the vehicle's centre, where the last tick left it, along the direction to the
+//!   point, 45° to each side, bounds included, out to 5 grid units from its centre, the edge included: **Placeholder
+//!   (not in the design: the bounds)**, as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`).
+//!   A unit is in it by its centre, air units by where they count as being (`Object::pos`).
 //! - **What it stops**: a unit that holds fire ([`holds_fire`]) starts no attack sequence (`combat::phases::run`), on
 //!   the map or firing from inside a building (`combat::occupants`: one suppressed outside that goes in stays so
 //!   there), so it fires nothing, shot, projectile or strike. A Rocketman's Target Lock is kept, but fires nothing: its

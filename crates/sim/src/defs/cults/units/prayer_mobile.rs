@@ -11,7 +11,7 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/cults/units/prayer_mobile.md`: a pure caster. Its energy (`> Energy`, `crate::energy`) feeds its two
-/// abilities (`> Abilities`, each cast at once by a `Command::Cast`, `crate::buffs`); its TechPrerequisite is its
+/// abilities (`> Abilities`, each cast by a `Command::Cast`, `crate::buffs`); its TechPrerequisite is its
 /// recipe's at the Chop Shop (`> TechPrerequisite`, `Recipe::requires`).
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
@@ -46,8 +46,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         attack: None,
         // `> Produced at - Chop Shop`: its 2 Recruits are its Unit Control cost.
         unit_control_cost: Some(2),
-        // `> Placeholder stats`: Inspire and Suppress, each cast at once with no target, from where the vehicle stands
-        // (`Command::Cast`).
+        // `> Placeholder stats`: Inspire, cast round the vehicle, and Suppress, aimed at a point (`Command::Cast`).
         spells: &[
             SpellDef::Cast(AreaAbility::Inspire),
             SpellDef::Cast(AreaAbility::Suppress),
@@ -61,6 +60,8 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         refill: Refill::PerSecond(0.5),
         min: 0.0,
     }),
+    // Placeholder (`> Placeholder stats`).
+    cast_arc: PI / 2.0,
     ..ObjectDef::NONE
 };
 
@@ -85,7 +86,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
 pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     name: "Suppress",
     cost: 100.0,
-    area: AbilityArea::Ahead { arc: PI / 2.0 },
+    area: AbilityArea::Toward { arc: PI / 2.0 },
     radius: 5.0,
     affects: Affects::EveryUnit,
     effect: BuffEffect::HoldFire,
@@ -150,6 +151,12 @@ mod tests {
             (energy.max, energy.start, energy.refill),
             (200.0, PoolStart::At(50.0), Refill::PerSecond(0.5))
         );
+        assert_eq!(def.cast_arc, PI / 2.0, "its CastArc, 90° in all");
+        assert_eq!(
+            ObjectKind::Shrine.def().cast_arc,
+            crate::math::TAU,
+            "a full turn by default"
+        );
         assert_eq!(
             unit.spells,
             [
@@ -191,7 +198,7 @@ mod tests {
             (suppress.name, suppress.cost, suppress.radius, suppress.duration),
             ("Suppress", 100.0, 5.0, 4.0)
         );
-        assert_eq!(suppress.area, AbilityArea::Ahead { arc: PI / 2.0 }, "90° in all");
+        assert_eq!(suppress.area, AbilityArea::Toward { arc: PI / 2.0 }, "90° in all");
         assert_eq!(
             (suppress.affects, suppress.effect),
             (Affects::EveryUnit, BuffEffect::HoldFire)

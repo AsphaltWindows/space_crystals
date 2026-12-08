@@ -174,11 +174,18 @@ ticks spent in it. Hashed and serialized like all state.
   them. The client marks each buff a seen
   unit has beside its HP bar's place (`combat_effects/buffs.rs`, *Client architecture*).
 - **Inspire and Suppress** (`buffs.rs`; `suppress.rs`; `defs/cults/units/prayer_mobile.rs`;
-  `factions/cults/units/prayer_mobile.md`): the Prayer-mobile's two casts are area abilities too, which a unit casts at
-  once from where it stands (`UnitDef::spells`, `SpellDef::Cast`: R and F, cast at once with no target; `buffs::casts`), its
-  area taken from the caster as the last tick left it (`AbilityDef::area`: the Shrine's `AtPoint`, Inspire's
-  `AroundCaster`, a circle of 4 grid units round it, and Suppress's `Ahead { arc }`, 90° ahead of its facing and 5 grid
-  units long, `suppress::in_arc`, its bounds and edge inside: a Placeholder). The caster isn't in its own area.
+  `factions/cults/units/prayer_mobile.md`): the Prayer-mobile's two casts are area abilities too, which a unit casts
+  from where it stands (`UnitDef::spells`, `SpellDef::Cast`; `buffs::casts`), its area taken from the caster as the
+  last tick left it (`AbilityDef::area`: the Shrine's `AtPoint`, Inspire's `AroundCaster`, a circle of 4 grid units
+  round it, cast at once with no target, and Suppress's `Toward { arc }`, a targeted direction cast: 90° centred on the
+  direction from the vehicle to the command's point, which sets the direction only, its facing for a point at its
+  centre, and 5 grid units long, `suppress::in_arc`, its bounds and edge inside: a Placeholder). Suppress aimed within
+  the vehicle's CastArc (`ObjectDef::cast_arc`, 90°) is cast at once, its orders kept; outside it the gate gives it as
+  an **`OrderKind::CastToward`** (`orders/cast_toward.rs`; *Targeted unit casts* below for the one rule,
+  `Sim::casts_at_once`), which drives it round its turning circle until the point is within its arc, then casts it in
+  the step after 5a (`Sim::step_casts`, paid then) or drops it with `SimEvent::OrderDropped`, and leaves it standing.
+  It is never queued: the gate refuses it as a `Command::Order` (`Reject::LacksAbility`). The caster isn't in its own
+  area.
   `Affects::Own(kinds)` takes in its owner's units of those kinds, Inspire's the four infantry kinds;
   `Affects::EveryUnit`, Suppress's, every unit of any owner, air units too, but no structure. **Inspire**
   (`BuffEffect::Inspire`) adds 1.5 su a tick to the unit's MaxSpeed on top of its Augmentations'
@@ -558,6 +565,11 @@ ticks spent in it. Hashed and serialized like all state.
   it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
   `Overcharge` and `Stasis` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
   Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
+  **At once or an order** (`Sim::casts_at_once`, `systems/mechanics/energy_and_effects.md > Cast source (like a
+  turret)`): the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the
+  caster's orders kept, when it is aimed within the caster's CastArc (`ObjectDef::cast_arc`, a full turn but the
+  Prayer-mobile's 90°; `cast_on::within_cast_arc`), its target is within range (a direction cast has none), and the
+  caster isn't on a cast order (`CastOn` or `CastToward`); else it becomes the caster's order.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
   `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's

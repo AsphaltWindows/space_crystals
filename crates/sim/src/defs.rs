@@ -437,6 +437,10 @@ pub struct ObjectDef {
     /// stealth_and_detection.md > Detection`). 0 = no detector. A detector is a sight source too: its DetectionRadius is
     /// within its SightRange (`factions/colonists/units/observer.md > Stealth and detection`).
     pub detection_radius: f32,
+    /// Its cast source's CastArc, radians in all, centred on its facing (`systems/mechanics/energy_and_effects.md >
+    /// Cast source (like a turret)`): one aimed beyond it is an order, which turns the caster first (`sim/cast_on.rs`).
+    /// A full turn ([`crate::math::TAU`]) for a caster that never turns to cast, and for every type that casts nothing.
+    pub cast_arc: f32,
 }
 
 impl ObjectDef {

@@ -148,10 +148,12 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   and on a tile Visible to the player now, as the last tick left their vision (`OutOfSight`; `Sim::sees_point`, which
   the client's cast cursor and its click use too). `Sim::can_cast` is
   the checks but the point's, what the panel greys Q and W by. "No cooldowns": the Shrine casts again as soon as it
-  has the energy. `SimEvent::Cast` says where it went. A cast round its caster or ahead of it (the
-  Prayer-mobile's Inspire and Suppress, *Combat > Inspire and Suppress*) has no point to check: `at` names nothing (the
-  client sends the caster's position), the area is the caster's as the last tick left it, and `SimEvent::Cast` carries
-  the caster's position and its `facing`, which the client draws Suppress's arc along. A caster of an ability
+  has the energy. `SimEvent::Cast` says where it went. A cast round its caster (the Prayer-mobile's Inspire, *Combat >
+  Inspire and Suppress*) has no point to check: `at` names nothing (the client sends the caster's position). Suppress's
+  point sets its direction only: it need only be finite (`OffMap`), and the gate makes it an `OrderKind::CastToward`
+  when it lies outside the vehicle's CastArc. The area is the caster's as the last tick left it, and `SimEvent::Cast`
+  carries the caster's position and, for Suppress, the direction its arc is centred on (`facing`), which the client
+  draws its arc along. A caster of an ability
   with a cooldown casts only once it is over: the first in id order with the energy and no cooldown casts, and
   `CoolingDown` if every one with the energy waits; a Scan's point needs only be on the map (`AbilityArea::AnyPoint`,
   `OffMap` else, a point that isn't finite among them).

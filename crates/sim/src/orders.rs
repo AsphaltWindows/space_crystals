@@ -48,6 +48,7 @@ mod assist;
 mod attack_ground;
 pub mod build;
 pub(crate) mod cast_on;
+pub(crate) mod cast_toward;
 pub(crate) mod destinations;
 mod engage;
 mod enter;

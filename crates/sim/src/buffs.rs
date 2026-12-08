@@ -262,7 +262,7 @@ pub fn in_area(ability: AreaAbility, at: Vec2, facing: f32, pos: Vec2) -> bool {
     let def = ability.def();
     match def.area {
         AbilityArea::AtPoint | AbilityArea::AroundCaster | AbilityArea::AnyPoint => in_circle(ability, at, pos),
-        AbilityArea::Ahead { arc } => suppress::in_arc(at, facing, arc, gu(def.radius), pos),
+        AbilityArea::Toward { arc } => suppress::in_arc(at, facing, arc, gu(def.radius), pos),
     }
 }
 

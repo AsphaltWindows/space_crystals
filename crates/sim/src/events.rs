@@ -492,8 +492,9 @@ pub enum SimEvent {
     },
     /// `caster`, a Shrine, cast `ability` at `at`, space units, and paid its energy (`Command::Cast`): its
     /// owner's units in the circle hold its buff from this tick on (`crate::buffs`). Seen where it was cast, as a
-    /// blast is. A Prayer-mobile's Inspire or Suppress, `at` its centre as it cast, `facing` its facing then
-    /// (radians), which Suppress's arc lies along (`AbilityArea::Ahead`); a Shrine's facing, which nothing reads.
+    /// blast is. A Prayer-mobile's Inspire or Suppress, `at` its centre as it cast, `facing` (radians) its facing
+    /// then for Inspire, and for Suppress the direction its arc is centred on, toward the point it was aimed at
+    /// (`AbilityArea::Toward`, `crate::suppress`); a Shrine's facing, which nothing reads.
     Cast {
         caster: ObjectId,
         ability: AreaAbility,

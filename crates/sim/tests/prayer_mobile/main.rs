@@ -1,5 +1,5 @@
 //! The Prayer-mobile (`factions/cults/units/prayer_mobile.md`): the Cults' caster vehicle, trained at the Chop Shop,
-//! whose energy pays for two abilities cast at once, Inspire round it and Suppress ahead of it (`Command::Cast`,
+//! whose energy pays for two abilities, Inspire round it and Suppress toward a point (`Command::Cast`,
 //! `sc_sim::buffs`, `sc_sim::suppress`), played through the gate, one test binary:
 //! - `energy`: it starts at 50 of its 200 and regenerates 0.5 a second: neither ability at first, Inspire's 75 after
 //!   50 s, Suppress's 100 after 100 s;
@@ -10,6 +10,9 @@
 //!   Sparrow in the arc is suppressed and a building isn't, nor a unit just outside the 90° or the 5 grid units; a
 //!   Rocketman suppressed while it locks keeps its lock and fires its first missile once the 4 s are over; a suppressed
 //!   Disciple goes on channelling Shroud;
+//! - `aimed`: Suppress aimed at a point: within its 90° CastArc at once, its orders kept, the point setting the
+//!   direction only; behind it, an order that curves it round, screeches and leaves it standing, or is dropped when
+//!   its energy is gone; the gate refusing that order sent alone and a point not finite;
 //! - `production`: the Chop Shop's E is refused without a Temple; with one, two Recruits come out a Prayer-mobile 400
 //!   ticks later, with its pool;
 //! - `saves`: a game with both abilities under way goes on alike after a save and in a replay, the buffs saved only
@@ -17,6 +20,7 @@
 //!
 //! Every test runs under the invariants of `TestSim`, the buff invariant F1 among them (`testing/invariants/buffs.rs`).
 
+mod aimed;
 mod energy;
 mod inspire;
 mod production;

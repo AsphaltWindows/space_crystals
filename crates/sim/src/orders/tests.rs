@@ -324,6 +324,7 @@ fn every_kind_starts_by_its_own_steps() {
             OrderKind::LayMine(_) => matches!(state, Behaviour::LayMine { .. }),
             OrderKind::VehicleDeployAt { .. } => matches!(state, Behaviour::Deploy(_)),
             OrderKind::CastOn { .. } => matches!(state, Behaviour::Approach(_)),
+            OrderKind::CastToward { .. } => matches!(state, Behaviour::Approach(_)),
             _ => matches!(state, Behaviour::Plain),
         };
         assert!(own, "{kind:?} starts {state:?}");
@@ -400,6 +401,7 @@ fn every_kind_checks_by_its_own_steps() {
         "Land Err(UnknownObject(ObjectId(15)))",
         "Mirage Err(LacksAbility)",
         "CastOn Err(LacksAbility)",
+        "CastToward Err(LacksAbility)",
     ];
     assert_eq!(answers, expected, "{answers:#?}");
 }

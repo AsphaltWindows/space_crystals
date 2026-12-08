@@ -155,6 +155,10 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::Around),
         pointer: PointerDisplay::Move,
     },
+    // A targeted direction cast turning its caster toward a point, which sets a direction only
+    // (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`): no mark at the point.
+    // Placeholder (not in the design: its indicator).
+    untargeted("CastToward"),
     // `systems/controls/hud.md > Indicator assignments`; `systems/controls/hud.md`.
     Row {
         kind: "Reverse",

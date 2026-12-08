@@ -16,8 +16,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    the state the commands before it left, so a cost is paid from the bank as they left it and a Place is checked
    with the footprints they placed (see *Economy > Construction*). A `Command::Cast` pays its energy and gives
    its buffs here, to the units where the last tick left them (*Combat > Buffs*); a
-   Prayer-mobile's Inspire and Suppress too, round it and ahead of it as the last tick left it (*Combat > Inspire and
-   Suppress*).
+   Prayer-mobile's Inspire and Suppress too, round it and toward Suppress's point, from where the last tick left it
+   (*Combat > Inspire and Suppress*).
 5. **Systems**, each walking the objects in id order, one function per module (`docs/movement.md > 4`):
    - Modes, `Sim::step_modes` (`sim/modes.rs`, beside `Sim::use_ability`, which applies the ability commands and
      switches a toggled unit's type at the press): each unit's form goes a step toward its type (*Object model > Type

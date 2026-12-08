@@ -1,6 +1,15 @@
 //! Targeted unit casts in a game (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`;
 //! `defs::OnUnitDef`): the gate's checks ([`Sim::check_cast_on`]), the cast ([`Sim::cast_on`]) and the step that casts
-//! the orders phase 5a brought to their cast ([`Sim::step_casts`], `orders::cast_on`).
+//! the orders phase 5a brought to their cast ([`Sim::step_casts`], `orders::cast_on`, and the targeted direction
+//! casts', `orders::cast_toward`).
+//!
+//! **At once or an order** ([`Sim::casts_at_once`], the one rule of the targeted unit and direction casts;
+//! `systems/mechanics/energy_and_effects.md > Cast source (like a turret)`): a caster casts from a cast source with its
+//! CastArc (`ObjectDef::cast_arc`, a full turn unless its type gives a narrower one). A cast given without Shift that it
+//! can aim within its CastArc ([`within_cast_arc`]), at a target within range (a direction cast has none), while what
+//! it is doing isn't a cast order, is made at once, its orders kept; else it is given as its order, which replaces its
+//! others and leaves it standing after the cast. A unit cast's order closes in to its range and doesn't turn: every
+//! caster of one has a full CastArc. **Placeholder (not in the design: no such caster with a narrower arc)**.
 //!
 //! The gate takes a cast on `target` from the first of the units, in id order, whose type has the cast
 //! (`UnitDef::spells`, `SpellDef::on_unit`), else [`Reject::LacksAbility`], not an illusion, else
@@ -20,13 +29,16 @@
 //! command`). The range isn't the gate's: a caster out of range is given the cast as its order, and closes in first
 //! (`orders::cast_on`).
 
+use glam::Vec2;
+
 use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::command::Ability;
-use crate::defs::{CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, SpellDef};
+use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, SpellDef};
 use crate::energy;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
+use crate::math::{self, TAU};
 use crate::orders::{self, OrderKind};
 use crate::shape::Shape;
 use crate::units::SU_PER_GU;
@@ -35,6 +47,16 @@ use crate::units::SU_PER_GU;
 pub(crate) fn def_of(kind: ObjectKind, spell: OnUnitEffect) -> Option<&'static OnUnitDef> {
     let unit = kind.def().unit.as_ref()?;
     unit.spells.iter().find_map(|s| s.on_unit(spell))
+}
+
+/// Whether a cast by a caster of type `kind` at `pos` facing `facing`, aimed at `at`, is aimed within its CastArc
+/// (module docs; `ObjectDef::cast_arc`): the direction to `at` within half the arc of its facing, bounds included.
+/// Always for a full turn, and for a point at `pos`, which names no direction: the facing's, as the cast takes then
+/// (`crate::suppress`).
+pub(crate) fn within_cast_arc(kind: ObjectKind, pos: Vec2, facing: f32, at: Vec2) -> bool {
+    let arc = kind.def().cast_arc;
+    let to = at - pos;
+    arc >= TAU || to == Vec2::ZERO || math::wrap_angle(math::vector_angle(to) - facing).abs() <= arc / 2.0
 }
 
 impl Sim {
@@ -71,7 +93,8 @@ impl Sim {
         target: ObjectId,
     ) -> Result<Checked, Reject> {
         let caster = self.check_cast_on(units, spell, target, true)?;
-        if self.casts_at_once(caster, spell, target) {
+        let at = self.objects.get(&target).map_or(Vec2::ZERO, |t| t.pos);
+        if self.casts_at_once(caster, at, self.in_cast_range(caster, spell, target)) {
             let ability = Ability::CastOn { spell, target };
             return Ok(Checked::Ability {
                 units: vec![caster],
@@ -122,17 +145,24 @@ impl Sim {
         Ok(cost)
     }
 
-    /// Whether a cast of `spell` on `target` given without Shift is cast at once, `caster`'s orders kept, rather than
-    /// given as its order, which replaces them and leaves it standing after the cast
-    /// (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`, Casting and the caster's
-    /// orders): when the target is within range, or the cast has none, and what the caster is doing isn't a cast
-    /// approach. Replacing a cast approach, the new cast is still made in the same tick when in range
-    /// (`orders::cast_on`, `Sim::step_casts`).
-    fn casts_at_once(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> bool {
-        let approaching = (self.objects.get(&caster))
-            .and_then(|o| o.orders.as_ref()?.current.as_ref())
-            .is_some_and(|active| matches!(active.order.kind, OrderKind::CastOn { .. }));
-        !approaching && self.in_cast_range(caster, spell, target)
+    /// Whether a targeted cast aimed at `at` given without Shift is cast at once, `caster`'s orders kept, rather than
+    /// given as its order, which replaces them and leaves it standing after the cast (module docs, the one rule;
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`, Casting and the caster's
+    /// orders, and `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`): when it is
+    /// aimed within its CastArc from where the caster is and the way it faces, as the last tick left them
+    /// ([`within_cast_arc`]), its target is within range (`in_range`), and what the caster is doing isn't a cast order.
+    /// Replacing a cast order, the new cast is still made in the same tick when it may be (`orders::cast_on`, `orders::cast_toward`, `Sim::step_casts`).
+    pub(super) fn casts_at_once(&self, caster: ObjectId, at: Vec2, in_range: bool) -> bool {
+        let Some(o) = self.objects.get(&caster) else {
+            return false;
+        };
+        let casting = (o.orders.as_ref().and_then(|orders| orders.current.as_ref())).is_some_and(|active| {
+            matches!(
+                active.order.kind,
+                OrderKind::CastOn { .. } | OrderKind::CastToward { .. }
+            )
+        });
+        !casting && in_range && within_cast_arc(o.kind, o.pos, o.facing, at)
     }
 
     /// Whether `target` is within `caster`'s range for `spell`, edge to edge (`defs::OnUnitDef::range`): always for a
@@ -178,29 +208,66 @@ impl Sim {
     }
 
     /// The step right after phase 5a: each unit whose queued Mirage 5a started (`orders::mirage`), or whose targeted
-    /// unit cast 5a brought to its cast (`orders::cast_on`), ends that order and casts it, or drops it with a
-    /// `SimEvent::OrderDropped`, the refusal feedback. Its queued orders go on from the next tick. One scan for both.
+    /// unit or direction cast 5a brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and
+    /// casts it, or drops it with a `SimEvent::OrderDropped`, the refusal feedback. Its queued orders go on from the
+    /// next tick. One scan for the three.
     pub(super) fn step_casts(&mut self, first_new: ObjectId) {
-        let casting: Vec<(ObjectId, Option<(OnUnitEffect, ObjectId)>)> = (self.objects.range(..first_new))
-            .filter_map(|(&id, o)| match orders::mirage::casting(o) {
-                true => Some((id, None)),
-                false => orders::cast_on::casting(o).map(|cast| (id, Some(cast))),
+        let casting: Vec<(ObjectId, Casting)> = (self.objects.range(..first_new))
+            .filter_map(|(&id, o)| {
+                if orders::mirage::casting(o) {
+                    return Some((id, Casting::Mirage));
+                }
+                let on = orders::cast_on::casting(o).map(|(spell, target)| Casting::On(spell, target));
+                let toward = || orders::cast_toward::casting(o).map(|(ability, at)| Casting::Toward(ability, at));
+                on.or_else(toward).map(|cast| (id, cast))
             })
             .collect();
         for (id, cast) in casting {
-            let Some((spell, target)) = cast else {
+            if let Casting::Mirage = cast {
                 self.step_mirage(id);
                 continue;
-            };
+            }
             if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
                 orders.current = None;
             }
-            if self.cast_on(id, spell, target).is_err() {
-                let order = OrderKind::CastOn { spell, target };
+            let dropped = match cast {
+                Casting::On(spell, target) => {
+                    (self.cast_on(id, spell, target).is_err()).then_some(OrderKind::CastOn { spell, target })
+                }
+                Casting::Toward(ability, at) => {
+                    (!self.cast_toward(id, ability, at)).then_some(OrderKind::CastToward { ability, at })
+                }
+                Casting::Mirage => None,
+            };
+            if let Some(order) = dropped {
                 self.events.push(SimEvent::OrderDropped { unit: id, order });
             }
         }
     }
+
+    /// `caster`'s targeted direction cast of `ability` toward `at`, at its order's turn (`orders::cast_toward`):
+    /// whether it cast it, if it may now (`Sim::can_cast`: its energy, judged now) and `at` is within its CastArc.
+    fn cast_toward(&mut self, caster: ObjectId, ability: AreaAbility, at: Vec2) -> bool {
+        let Some(o) = self.objects.get(&caster) else {
+            return false;
+        };
+        let may = (o.owner).is_some_and(|player| self.can_cast(player, &[caster], ability).is_ok());
+        if !may || !within_cast_arc(o.kind, o.pos, o.facing, at) {
+            return false;
+        }
+        self.cast(caster, ability, at);
+        true
+    }
+}
+
+/// What a unit's current order brings it to cast in the step after phase 5a (`Sim::step_casts`).
+enum Casting {
+    /// Its queued Mirage.
+    Mirage,
+    /// Its targeted unit cast of the spell on the target.
+    On(OnUnitEffect, ObjectId),
+    /// Its targeted direction cast of the ability toward the point.
+    Toward(AreaAbility, Vec2),
 }
 
 #[cfg(test)]
