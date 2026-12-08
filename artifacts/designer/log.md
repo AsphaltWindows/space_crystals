@@ -2587,3 +2587,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0243 answered (0563)
 - User: target Prism in stasis cancels the relay; a link in stasis reroutes via an alternative path, else cancels.
 - Files: syndicate/units/laser_battery.md, colonists/units/shield_battery.md. Change entry 0563.
+
+## 2026-12-07 — Relay reroutes on any chain break (0564)
+- User: rerouting applies to destroyed links and links out of range too.
+- Files: syndicate/units/laser_battery.md. Change entry 0564.
