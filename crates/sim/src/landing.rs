@@ -449,7 +449,7 @@ pub(crate) fn claim(pads: &Pads, users: &[User], only: Option<ObjectId>) -> [Opt
 /// that leaves it down, rearms one frame on, at the speed its Airfield's owner's Power in `power` gives the Airfield
 /// (`economy::power::summaries`, `PowerSummary::speed`), its first round begun in the frame it comes down; a round
 /// whose frames are done is in its ammo, what the frame had left over going on to the next round, until it is full. A
-/// full one rearms nothing.
+/// full one rearms nothing, nor does one in stasis, its round holding its frame (`crate::stasis`).
 pub(crate) fn rearm(objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<PlayerId, PowerSummary>) {
     let speed = |airfield: &Object| {
         airfield.owner.map_or(RATIO_ONE, |owner| {
@@ -457,7 +457,7 @@ pub(crate) fn rearm(objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<P
         })
     };
     let rearming: Vec<(ObjectId, u32)> = (objects.values())
-        .filter(|o| down(o))
+        .filter(|o| down(o) && !crate::stasis::holds(o))
         .filter_map(|o| Some((o.id, objects.get(&at(o)?).map_or(RATIO_ONE, speed))))
         .collect();
     for (id, speed) in rearming {

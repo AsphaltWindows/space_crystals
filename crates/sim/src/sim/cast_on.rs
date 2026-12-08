@@ -10,7 +10,9 @@
 //!   unit that its owner sees now, detected if it is hidden (`PlayerVision::object_box_state`; the vision the last
 //!   tick left); and, for a cost by BeaconCapacityCost, a unit with one (`defs::CastCost`); else
 //!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`,
-//!   `crate::overcharge::takes`, `crate::stasis::takes`);
+//!   `crate::overcharge::takes`), but for a unit in stasis, which no cast affects, [`Reject::TargetInStasis`]
+//!   (`crate::stasis::untouched`), and one in a Transport's delay that a Stasis is aimed at,
+//!   [`Reject::TargetBeingTransported`] (`crate::stasis::takes`);
 //! - it has the energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: at the press, but for a queued
 //!   step, whose energy is judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`).
 //!
@@ -101,12 +103,14 @@ impl Sim {
         if !own && (def.targets == CastTargets::Own || !sees()) {
             return Err(Reject::InvalidCastTarget);
         }
-        // The effect's own targets (`crate::transport::takes`). A unit in stasis will be refused here too.
+        // No cast affects a unit in stasis (`crate::stasis::untouched`).
+        crate::stasis::untouched(t)?;
+        // The effect's own targets (`crate::transport::takes`).
         let takes = match spell {
             OnUnitEffect::Mark => true,
             OnUnitEffect::Transport => crate::transport::takes(caster, t),
             OnUnitEffect::Overcharge => crate::overcharge::takes(t),
-            OnUnitEffect::Stasis => crate::stasis::takes(t),
+            OnUnitEffect::Stasis => crate::stasis::takes(t).map(|()| true)?,
         };
         if !takes {
             return Err(Reject::InvalidCastTarget);

@@ -247,10 +247,10 @@ impl crate::object::Object {
     /// [`Orders::give`]); a launch out of an air door (`Mover::launching`: its orders don't run, `orders::run`); and a
     /// take-off run along a runway (`Mover::takeoff`: its orders run, but it flies straight on, `movement::glider`).
     /// And a fall (`crate::paradrop`) and a Transport's delay (`crate::transport`): its orders don't run
-    /// (`orders::run`) until it lands, or arrives.
+    /// (`orders::run`) until it lands, or arrives. And a stasis (`crate::stasis`): its orders don't run until it ends.
     pub fn holds_orders(&self) -> bool {
         let deploys = self.orders.as_ref().is_some_and(Orders::deploying);
-        let still = crate::paradrop::falling(self) || crate::transport::in_delay(self);
+        let still = crate::paradrop::falling(self) || crate::transport::in_delay(self) || crate::stasis::holds(self);
         deploys || still || self.mover.as_ref().is_some_and(crate::mover::Mover::holds_orders)
     }
 }

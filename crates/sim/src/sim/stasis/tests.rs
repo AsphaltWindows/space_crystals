@@ -207,7 +207,7 @@ fn a_unit_in_stasis_and_a_building_are_no_targets() {
     cast_now(&mut sim, CASTER, BIKE);
     assert_eq!(
         sim.validate(&cast_by(SECOND, BIKE)),
-        Err(Reject::InvalidCastTarget),
+        Err(Reject::TargetInStasis),
         "in stasis"
     );
     assert_eq!(
@@ -237,7 +237,7 @@ fn a_unit_in_a_transports_delay_and_an_unseen_enemy_are_no_targets() {
     });
     assert_eq!(
         sim.validate(&cast_by(CASTER, OWN)),
-        Err(Reject::InvalidCastTarget),
+        Err(Reject::TargetBeingTransported),
         "in a delay"
     );
 }
@@ -273,3 +273,4 @@ fn a_stasis_under_way_survives_save_and_load() {
 /// Frozen in time, in a game of its own.
 mod frozen;
 mod paused;
+mod untouched;

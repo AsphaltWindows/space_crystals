@@ -46,7 +46,8 @@ impl Sim {
         for user in users.iter().filter(|user| user.home == Some(at) && user.on.is_none()) {
             let takes = room > 0;
             room = room.saturating_sub(1);
-            let Some(o) = self.objects.get_mut(&user.id) else {
+            // One in stasis flies on to nothing and lands nowhere till it ends, keeping its place (`crate::stasis`).
+            let Some(o) = self.objects.get_mut(&user.id).filter(|o| !crate::stasis::holds(o)) else {
                 continue;
             };
             let (Some(def), Some(half)) = (landing::def_of(o.kind), o.def().half_extents()) else {

@@ -45,8 +45,10 @@ impl Sim {
             .filter_map(|(&id, o)| Some((id, o.mover.as_mut()?.field.take()?)))
             .collect();
         for (_, o) in self.objects.range_mut(..first_new) {
+            // One in stasis holds its frame (`crate::stasis`).
             if let Some(landing) = &mut o.landing
                 && !landing.descent.done()
+                && o.stasis.is_none()
             {
                 landing.descent.step(RATIO_ONE);
             }
@@ -93,7 +95,11 @@ impl Sim {
         let claims = landing::claim(&pads, users, only);
         let reach = rules().tuning.air.landing_reach_su;
         let tick = self.tick;
-        let flying = users.iter().filter(|user| user.home == Some(at) && user.on.is_none());
+        // One in stasis flies on to nothing and lands nowhere till it ends (`crate::stasis`).
+        let frozen = |id: ObjectId| (self.objects.get(&id)).is_some_and(crate::stasis::holds);
+        let flying: Vec<&User> = (users.iter())
+            .filter(|user| user.home == Some(at) && user.on.is_none() && !frozen(user.id))
+            .collect();
         for user in flying {
             if only.is_some_and(|only| only != user.id) {
                 self.end_flight(user.id);

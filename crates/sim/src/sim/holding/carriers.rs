@@ -153,7 +153,7 @@ impl Sim {
     /// the map ([`Reject::NotOwned`], [`Reject::UnknownObject`]), and of them those other than it that take it in
     /// (`network::lets_in`: their hold takes its base, with no Supplies aboard), else [`Reject::NotAccepted`]. Their
     /// room is judged as the unit gets there, as an Enter's is. A carrier with Supplies aboard takes none
-    /// ([`Reject::CarriesSupplies`]).
+    /// ([`Reject::CarriesSupplies`]). Nor a unit in stasis ([`Reject::TargetInStasis`]).
     pub(crate) fn check_load(
         &self,
         player: PlayerId,
@@ -175,6 +175,8 @@ impl Sim {
             return Err(Reject::CarriesSupplies);
         }
         let target = self.referenced(unit, Some(player))?;
+        // Nothing moves a unit in stasis (`crate::stasis`).
+        crate::stasis::untouched(target)?;
         let kind = target.kind;
         let taking: Vec<ObjectId> = (loaders.into_iter())
             .filter(|&id| id != unit)
@@ -190,12 +192,12 @@ impl Sim {
     /// current order is an Unload All, in id order, once it is at rest (`Mover::momentum`: it brakes off its speed from
     /// the order's start, which stopped it), ends it and unloads ([`Sim::unload`]); one that doesn't load now
     /// (`carry::loads`: a hand-edited save's, or a Docked carrier not docked as a queued one starts) ends it
-    /// with no unload. A Landing carrier on a targeted one waits until it is down in the field
-    /// (`landing::Spot::Field`), then ends it, unloads and takes off by itself
+    /// with no unload; one in stasis does nothing, its order kept (`crate::stasis`). A Landing carrier on a targeted
+    /// one waits until it is down in the field (`landing::Spot::Field`), then ends it, unloads and takes off by itself
     /// (`systems/mechanics/carrying.md > Landing carrier`; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
         let unloading: Vec<ObjectId> = (self.objects.range(..first_new))
-            .filter(|(_, o)| unload::unloading(o))
+            .filter(|(_, o)| unload::unloading(o) && !crate::stasis::holds(o))
             .map(|(&id, _)| id)
             .collect();
         for carrier in unloading {
@@ -231,9 +233,11 @@ impl Sim {
     /// onto it, once: an Enter, in place of the unit's orders (`Orders::give`), which boards it as any Enter does
     /// (`Sim::board`). The order ends, the carrier taking off by itself (`landing::lift_off`), once the unit is off the
     /// map (aboard, or out of the game), or is no longer on its way after it was sent (`carry::boarding`: it got there
-    /// with no room, or its owner ordered it otherwise).
+    /// with no room, or its owner ordered it otherwise). A Load of a unit in stasis not yet sent is dropped, with its
+    /// `SimEvent::OrderDropped`: nothing moves it (`crate::stasis`). A carrier in stasis does nothing, its order kept.
     pub(in crate::sim) fn step_loads(&mut self, first_new: ObjectId) {
         let loading: Vec<(ObjectId, ObjectId, bool)> = (self.objects.range(..first_new))
+            .filter(|(_, o)| !crate::stasis::holds(o))
             .filter_map(|(&id, o)| {
                 let active = o.orders.as_ref()?.current.as_ref()?;
                 match (active.order.kind, &active.state) {
@@ -249,6 +253,11 @@ impl Sim {
             let down = self.loads_now(c) && carry::in_the_field(c);
             let done = match self.objects.get(&unit) {
                 None => true,
+                Some(target) if !called && crate::stasis::holds(target) => {
+                    let order = OrderKind::Load(unit);
+                    self.events.push(SimEvent::OrderDropped { unit: carrier, order });
+                    true
+                }
                 Some(_) if !down => false,
                 Some(target) => called && !carry::boarding(target, carrier),
             };

@@ -40,9 +40,26 @@
 //!   relays nothing (`relay::step`).
 //! - **No work on it**: a repairer's repair of it restores and costs nothing, the order kept, so that it repairs once
 //!   the stasis is over (`Sim::step_repairs`; Placeholder (Q0242 point 1)); a Healing area heals it no more (above).
+//!   No new timed effect reaches it: an area buff passes it by (`buffs::give`), and every targeted unit cast on it, a
+//!   Stasis, a Transport or an Overcharge, is refused ([`untouched`], `Sim::may_cast_on`: `Reject::TargetInStasis`); a
+//!   queued one whose target is in stasis at its turn is dropped, nothing spent (`Sim::step_casts`).
+//! - **Its orders held** (`Object::holds_orders`): an order given during it is given as usual, with Shift behind its
+//!   queue, else in place of it, and none runs until it ends; given none, its own go on after.
+//! - **Nothing moves it** (`factions/colonists/units/shield_battery.md > Stasis Shield`): a carrier's Load of it is
+//!   refused ([`untouched`], `Sim::check_load`), or dropped while its unit isn't sent yet (`Sim::step_loads`); it
+//!   boards and enters nothing (`Sim::step_entries`). In movement its body is an idle vehicle's that doesn't yield
+//!   (`movement::scratch::body_of`, `movement::yielding::can_yield`): no push, no sidestep, and not crushable, so a
+//!   crusher is blocked by it. Air separation pushes others off it, never it (`movement::air`): an aircraft or a glider
+//!   holds its place in the air.
+//! - **A carrier or an aircraft in stasis**: a carrier loads and unloads nothing (`Sim::step_unloads`); an aircraft
+//!   flies to land nowhere, its landing holding its frame (`Sim::step_landings`), and rearms nothing
+//!   (`landing::rearm`); a supply chopper's run waits (`supply_run::step`). A Transporter in stasis casts nothing (the
+//!   gate's), but a Transport it cast still lands its unit at its delay's end, beside it where it is frozen
+//!   (`Sim::step_transports`).
 
 use crate::object::Object;
 use crate::orders::OrderKind;
+use crate::sim::Reject;
 use crate::sim::capabilities as cap;
 use crate::units::Tick;
 
@@ -52,9 +69,22 @@ pub fn holds(o: &Object) -> bool {
     o.stasis.is_some()
 }
 
-/// Whether a Stasis may be cast on `t`, a unit (module docs).
-pub(crate) fn takes(t: &Object) -> bool {
-    !holds(t) && !crate::transport::in_delay(t)
+/// Whether a Stasis may be cast on `t`, a unit not in stasis ([`untouched`]), or why not (module docs).
+pub(crate) fn takes(t: &Object) -> Result<(), Reject> {
+    match crate::transport::in_delay(t) {
+        true => Err(Reject::TargetBeingTransported),
+        false => Ok(()),
+    }
+}
+
+/// Whether another's act may affect or move `t`, a targeted unit cast on it or a carrier's Load of it, or why not:
+/// not while it is in stasis (module docs).
+#[inline]
+pub(crate) fn untouched(t: &Object) -> Result<(), Reject> {
+    match holds(t) {
+        true => Err(Reject::TargetInStasis),
+        false => Ok(()),
+    }
 }
 
 /// Whether `o`'s stasis ends with tick `tick`, its last (module docs).

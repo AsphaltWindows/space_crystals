@@ -84,7 +84,8 @@ pub(super) fn separate(
                 pos: o.pos,
                 radius,
                 strength,
-                moves: o.id < first_new,
+                // One in stasis pushes the others, but isn't pushed (`crate::stasis`).
+                moves: o.id < first_new && !crate::stasis::holds(o),
             });
         }
     }

@@ -14,15 +14,16 @@ fn unit() -> Object {
 #[test]
 fn a_unit_in_stasis_or_in_a_transports_delay_is_no_target() {
     let mut o = unit();
-    assert!(takes(&o) && !holds(&o));
+    assert!(takes(&o).is_ok() && untouched(&o).is_ok() && !holds(&o));
     o.stasis = Some(10);
-    assert!(holds(&o) && !takes(&o), "already in stasis");
+    assert!(holds(&o), "in stasis");
+    assert_eq!(untouched(&o), Err(Reject::TargetInStasis), "already in stasis");
     o.stasis = None;
     o.transport = Some(Transport {
         caster: ObjectId(2),
         arrives: 10,
     });
-    assert!(!takes(&o), "in a delay");
+    assert_eq!(takes(&o), Err(Reject::TargetBeingTransported), "in a delay");
 }
 
 /// Cast in tick 5 for 3 ticks: in stasis in ticks 5, 6 and 7, released at the end of 7.

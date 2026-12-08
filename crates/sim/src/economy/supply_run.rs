@@ -44,7 +44,8 @@ pub(super) fn step(
     events: &mut Vec<SimEvent>,
 ) {
     let down: Vec<ObjectId> = (objects.range(..first_new).map(|(_, o)| o))
-        .filter(|o| o.chopper.is_some() && crate::landing::down(o))
+        // One in stasis does nothing (`crate::stasis`).
+        .filter(|o| o.chopper.is_some() && crate::landing::down(o) && !crate::stasis::holds(o))
         .map(|o| o.id)
         .collect();
     for id in down {

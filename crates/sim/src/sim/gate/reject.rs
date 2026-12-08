@@ -361,6 +361,11 @@ pub enum Reject {
     InvalidCastTarget,
     /// The units that would take the ability are in stasis (`crate::stasis`): none acts until its stasis ends.
     InStasis,
+    /// The target is in stasis (`crate::stasis`), which nothing affects or moves: a targeted unit cast on it (a
+    /// Stasis, a Transport, an Overcharge) or a carrier's Load of it.
+    TargetInStasis,
+    /// The target is in a Transport's delay (`crate::transport`), which no Stasis takes.
+    TargetBeingTransported,
 }
 
 impl fmt::Display for Reject {
@@ -484,6 +489,8 @@ impl fmt::Display for Reject {
             Reject::NotUpgrading => write!(f, "none of the buildings is upgrading"),
             Reject::InvalidCastTarget => write!(f, "the cast doesn't take that target"),
             Reject::InStasis => write!(f, "the units are in stasis"),
+            Reject::TargetInStasis => write!(f, "the target is in stasis"),
+            Reject::TargetBeingTransported => write!(f, "the target is being transported"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

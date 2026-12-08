@@ -70,8 +70,8 @@ The design is `docs/movement.md > 6` (binding), and the code is
   blocked its way to step aside. Requests are collected during the step and applied after it in the order made (the
   lowest id that asked wins); the unit then takes one short sidestep (`Mover::sidestep`, hashed state) in its own turn
   from the next tick on, through `World::is_free` like every move. `yielding::can_yield` is the one place that says who
-  yields (an owner, no order at all, no goal, not in an attack sequence, `Mover::can_move`: the hook for units that
-  can't move in their mode), and `yields_to` to whom (its owner's units, but not the group order it arrived with). A
+  yields (an owner, no order at all, no goal, not in an attack sequence, not in stasis (`crate::stasis`), `Mover::can_move`:
+  the hook for units that can't move in their mode), and `yields_to` to whom (its owner's units, but not the group order it arrived with). A
   blocked sidestep passes the request on, at most `Movement::yield_chain_depth` deep. Moving units never yield or swap.
   A lone unit squarely in the way steps at 45° to the mover's way; a unit that is only clipped, or stands in the way of
   a mover walking between the units of a group, steps straight across it, and such a mover asks the units on both sides
@@ -111,7 +111,10 @@ The design is `docs/movement.md > 6` (binding), and the code is
   meet them and those not yet moved don't move, and `movement::step` returns them: `Sim::step` removes them at the end
   of 5d through the removal path (grids synced, a Disciple's Shroud ended, before 5e), each with a `SimEvent::Crushed {
   id, kind, owner, pos, hiding, crusher }` in place of a `Died`. It isn't damage: no `Hit`, no Shields. Never kill a
-  unit in movement any other way.
+  unit in movement any other way. **A unit in stasis** (`crate::stasis`) is never crushed and never moved: its body
+  (`scratch::body_of`) is an idle vehicle's that doesn't yield, whatever its mover keeps for afterwards (no velocity
+  nor heading, stationary, on no way, not crushable), so a crusher is blocked by it and goes round it as round a Guard;
+  air separation (`air::separate`) pushes others off it but never it.
 - **The exit doorway** (`core/entities.md > Structure Type > Exit Doorway`; a portal's energy doorway;
   `production/exit.rs`; `production::ExitDoor`) is the one exception against tiles, and the one case in which a unit's
   box overlaps a structure. A unit a producer released (or a building that holds units let out, `Sim::release_held`) has

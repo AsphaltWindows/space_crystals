@@ -141,6 +141,7 @@ impl Sim {
         let ready = |&&(tower, chopper): &&(ObjectId, ObjectId)| {
             self.objects.get(&chopper).is_some_and(|o| {
                 o.orders.as_ref().is_some_and(|orders| orders.is_idle())
+                    && !crate::stasis::holds(o)
                     && landing::down(o)
                     && landing::at(o) == Some(tower)
             })

@@ -601,7 +601,7 @@ ticks spent in it. Hashed and serialized like all state.
 - **The Stasis** (`crate::stasis`, whose module docs are the rules as built; `sim/stasis.rs`;
   `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
   duration `OnUnitDef::time` (`Ruleset::check` refuses 0). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
-  not a unit already in stasis, nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
+  not a unit already in stasis (as for every targeted cast), nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
   tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and changes
   nothing else, but for a channel (a Shroud), which ends as at a cancel (`stasis::breaks_channel`: its cloud lingers,
   what is queued runs after): what the unit was doing is paused, not ended. The economy phase's `Sim::step_falls` scan releases it at
@@ -620,8 +620,20 @@ ticks spent in it. Hashed and serialized like all state.
   (`spot_work::at_work`, so no site's builder nor repairer; `Sim::step_spots` keeps its claim but moves and ends
   nothing), nor at a repair (`Sim::step_repairs`), a gathering's timed work (`gathering::step`), an arrival
   (`Sim::step_deployments`), a launch (`Sim::step_launches`) or a relay (`relay::step`). A repair of a unit in stasis
-  restores and costs nothing, the order kept (Placeholder (Q0242 point 1)). The client's query: `Sim::stasis_of`.
-  Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`.
+  restores and costs nothing, the order kept (Placeholder (Q0242 point 1)). Nothing affects or moves it: every
+  targeted unit cast on it is refused in `Sim::may_cast_on` (`stasis::untouched`, `Reject::TargetInStasis`: a Stasis,
+  a Transport, an Overcharge), a Stasis on a unit in a Transport's delay with `Reject::TargetBeingTransported`, and a
+  queued one whose target is in stasis at its turn is dropped (`Sim::step_casts`); no area buff reaches it
+  (`buffs::give`); a carrier's Load of it is refused (`Sim::check_load`) or, its unit not yet sent, dropped
+  (`Sim::step_loads`, `SimEvent::OrderDropped`), and it boards and enters nothing (`Sim::step_entries`); a carrier in
+  stasis loads and unloads nothing. Its orders are held (`Object::holds_orders`): one given during it is given as
+  usual (Shift appends, else replaces) and runs after. In movement it is an idle obstacle that doesn't yield and isn't
+  crushed (`movement-and-collision.md > Crushing`). An aircraft in stasis holds its place in the air, isn't pushed
+  apart (`air::separate`), lands nowhere (`Sim::step_landings` keeps its frame) and rearms nothing (`landing::rearm`); a
+  supply chopper's run waits (`supply_run::step`). A Transporter put in stasis during a delay still lands its unit at
+  the delay's end, beside itself where it is frozen (`Sim::step_transports`). The client's query: `Sim::stasis_of`.
+  Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`,
+  `sim/stasis/tests/untouched.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

@@ -274,8 +274,8 @@ fn reaches(ability: AreaAbility, caster: ObjectId, owner: PlayerId, o: &Object) 
 }
 
 /// `owner`'s `caster` casts `ability` from `at`, facing `facing`, in tick `tick` (module docs): its buff, until `tick`
-/// and its duration, to every unit in `objects` it takes in whose centre is in its area ([`in_area`]), restarted for
-/// one that has it. How many units it reached.
+/// and its duration, to every unit in `objects` it takes in whose centre is in its area ([`in_area`]) and that is not
+/// in stasis (`crate::stasis`), restarted for one that has it. How many units it reached.
 pub(crate) fn give(
     objects: &mut BTreeMap<ObjectId, Object>,
     caster: ObjectId,
@@ -285,8 +285,10 @@ pub(crate) fn give(
     tick: Tick,
 ) -> usize {
     let until = tick.saturating_add(ability.duration());
-    let reached =
-        (objects.values_mut()).filter(|o| reaches(ability, caster, owner, o) && in_area(ability, at, facing, o.pos));
+    // A unit in stasis takes no new effect (`factions/colonists/units/shield_battery.md > Stasis Shield`).
+    let reached = (objects.values_mut()).filter(|o| {
+        reaches(ability, caster, owner, o) && in_area(ability, at, facing, o.pos) && !crate::stasis::holds(o)
+    });
     let mut count = 0;
     for o in reached {
         hold(o, BuffKind::Area(ability), until);

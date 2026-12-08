@@ -152,10 +152,12 @@ pub(super) fn oriented_of(o: &Object, half: Vec2) -> Option<space::Oriented> {
 
 /// A unit as the others see it this tick; `movement`, its movement numbers (`Object::movement`); `half`, half its
 /// Silhouette. One that turns with the facing lies along it ([`oriented_of`]), its box the bounding box of
-/// that.
+/// that. One in stasis (`crate::stasis`) is an idle vehicle that doesn't yield, whatever its mover keeps for
+/// afterwards: it stands, on no way, and no crusher goes through it.
 pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half: Vec2) -> Body {
+    let frozen = crate::stasis::holds(o);
     // Also while it waits for a path: a unit that just planned again is still on its way.
-    let on_its_way = mover.goal != MoveGoal::None;
+    let on_its_way = mover.goal != MoveGoal::None && !frozen;
     let oriented = oriented_of(o, half);
     Body {
         id: o.id,
@@ -163,18 +165,18 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
         pos: o.pos,
         half: oriented.map_or(half, |oriented| oriented.bound_half()),
         oriented,
-        velocity: mover.velocity,
-        heading: heading_of(o.pos, mover),
-        stationary: mover.is_stationary(),
+        velocity: if frozen { Vec2::ZERO } else { mover.velocity },
+        heading: if frozen { Vec2::ZERO } else { heading_of(o.pos, mover) },
+        stationary: frozen || mover.is_stationary(),
         progress: on_its_way.then_some(mover.last_progress),
-        arrived_with: mover.group.filter(|_| mover.status == MoveStatus::Arrived),
+        arrived_with: mover.group.filter(|_| mover.status == MoveStatus::Arrived && !frozen),
         yields: yielding::can_yield(o, mover, movement),
         gathers: gather::on_gather_job(o),
-        leads: stuck::leads(mover),
+        leads: stuck::leads(mover) && !frozen,
         moved: mover.last_progress,
         // Set for the unit's own turn alone (`super::crush::drives`).
         crushes: false,
-        crushable: o.def().unit.as_ref().is_some_and(|unit| unit.base_def().crushable),
+        crushable: !frozen && o.def().unit.as_ref().is_some_and(|unit| unit.base_def().crushable),
     }
 }
 

@@ -96,6 +96,8 @@ impl Sim {
         let entering: Vec<(ObjectId, ObjectId, Enter, bool)> = self
             .objects
             .range(..first_new)
+            // One in stasis goes in nowhere, its order kept (`crate::stasis`).
+            .filter(|(_, o)| !crate::stasis::holds(o))
             .filter_map(|(&id, o)| {
                 let active = o.orders.as_ref()?.current.as_ref()?;
                 match (active.order.kind, &active.state) {
