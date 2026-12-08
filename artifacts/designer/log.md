@@ -2579,3 +2579,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0241 answered (0561)
 - User: stasis breaks a channel (Shroud ends; cloud lingers 1.5 s; nothing resumes).
 - Files: units/shield_battery.md, systems/mechanics/energy_and_effects.md, cults/units/disciple.md. Change entry 0561.
+
+## 2026-12-07 — Q0242 answered (0562); Q0243 recorded
+- User: nothing can affect a unit in stasis (no heal/repair; reading: no new buffs/debuffs).
+- Files: units/shield_battery.md, systems/mechanics/hp_restoration.md. Change entry 0562.
