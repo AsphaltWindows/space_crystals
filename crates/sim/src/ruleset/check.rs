@@ -149,6 +149,23 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("amount", "must be positive for an Overcharge");
         }
     }
+    // A Regeneration Field drains, reaches and speeds by something, and switches on with some energy or none
+    // (`crate::regeneration_field`).
+    for field in spells.iter().filter_map(|spell| spell.field()) {
+        let positive = |value: f32| value > 0.0;
+        if !positive(field.drain) {
+            return invalid("drain", "must be positive for a Regeneration Field");
+        }
+        if !positive(field.radius) {
+            return invalid("radius", "must be positive for a Regeneration Field");
+        }
+        if !positive(field.factor) {
+            return invalid("factor", "must be positive for a Regeneration Field");
+        }
+        if field.needs.is_nan() || field.needs < 0.0 {
+            return invalid("needs", "must not be negative for a Regeneration Field");
+        }
+    }
     // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in
     // (`crate::combat`'s phases).
     for attack in attacks(def).filter(|attack| attack.hit_count > 1) {

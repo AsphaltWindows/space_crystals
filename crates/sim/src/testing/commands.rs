@@ -299,7 +299,8 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::Amplify
                     | Ability::CastOn { .. }
                     | Ability::Sludge { .. }
-                    | Ability::Cover { .. },
+                    | Ability::Cover { .. }
+                    | Ability::Field { .. },
                 ..
             } => {}
             Command::Production { command, .. } => match command {

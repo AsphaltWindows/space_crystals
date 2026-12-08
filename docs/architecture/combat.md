@@ -580,9 +580,24 @@ ticks spent in it. Hashed and serialized like all state.
   by the amount up to the raised maximum. `Object::max_shields` adds the amount (`overcharge::raise`, a fast path
   without buffs), on top of a transforming object's interpolated maximum, so regeneration, damage, the hit-point
   invariant, `SetRules` and the client's bars and InfoPanel follow it; `Sim::change_kind` and a cancelled transform keep
-  it on a kind with Shields (`overcharge::holds`; a Drone deploying into a Beacon keeps it, a Placeholder). At the
-  wear-off the Shields are cut down to the maximum (`overcharge::cut`), those below it kept. The client marks it with a
-  cross in the shield bar's blue (`combat_effects/buffs.rs`). Tests: `overcharge/tests.rs`, `sim/overcharge/tests.rs`.
+  it on a unit with Shields (`overcharge::holds`: a Weapon Conversion keeps the raise and the time left), and a unit
+  that becomes a building loses it at once, its Shields cut down to the new maximum as at a wear-off
+  (`factions/colonists/units/shield_battery.md > Overcharge`). At the wear-off the Shields are cut down to the maximum
+  (`overcharge::cut`), those below it kept. The client marks it with a cross in the shield bar's blue
+  (`combat_effects/buffs.rs`). Tests: `overcharge/tests.rs`, `sim/overcharge/tests.rs`.
+- **The Regeneration Field** (`crate::regeneration_field`, whose module docs are the rules as built;
+  `factions/colonists/units/shield_battery.md > Regeneration Field`): `SpellDef::Field` (`RegenFieldDef`: its drain a
+  second, the energy it needs to switch on, its radius in grid units and its factor; `Ruleset::check` refuses a drain,
+  radius or factor not above 0 and a negative `needs`). A drain toggle on its caster's energy
+  (`systems/mechanics/energy_and_effects.md > Drain toggle`): `Ability::Field { on }` switches it at once in the
+  commands phase, its orders kept, the gate refusing to switch on below `needs` (`Reject::NotEnoughEnergy`). While on
+  (`Object::regeneration_field`, a capability hashed under tag 42 and saved only while on) the energy step drains it
+  each tick after the caster's regeneration, which goes on (`systems/mechanics/energy_and_effects.md > Drain toggle`),
+  by `energy::drain`, and the tick that empties the energy switches it off.
+  The Shields step gathers the fields on once a tick (`regeneration_field::Fields`; none on, the plain path): an object
+  of the caster's owner's with Shields, its centre within the radius of the caster's, regenerates by the factor
+  (`shields::regenerate_by`), up to its maximum (an Overcharge's raised one included); under several fields by the
+  highest factor, never their product. Tests: `regeneration_field/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

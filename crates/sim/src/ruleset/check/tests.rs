@@ -584,3 +584,48 @@ fn an_overcharge_s_amount_and_duration_are_positive() {
         Some(("Hornet", "amount", "must be positive for an Overcharge"))
     );
 }
+
+/// A Regeneration Field (`crate::regeneration_field`) drains, reaches and speeds by something, and needs no negative
+/// energy; a field given to a type is structure, its numbers apply live.
+#[test]
+fn a_regeneration_field_s_numbers_are_positive_and_live() {
+    use crate::defs::{RegenFieldDef, SpellDef};
+    let field = |drain: f32, needs: f32, radius: f32, factor: f32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::Field(RegenFieldDef {
+                drain,
+                needs,
+                radius,
+                factor,
+            })]);
+        }
+    };
+    let refused = |name, why| Some(("Hornet", name, why));
+    assert_eq!(checked(&field(2.0, 10.0, 5.0, 3.0)), None);
+    assert_eq!(checked(&field(2.0, 0.0, 5.0, 3.0)), None);
+    assert_eq!(
+        checked(&field(0.0, 10.0, 5.0, 3.0)),
+        refused("drain", "must be positive for a Regeneration Field")
+    );
+    assert_eq!(
+        checked(&field(2.0, -1.0, 5.0, 3.0)),
+        refused("needs", "must not be negative for a Regeneration Field")
+    );
+    assert_eq!(
+        checked(&field(2.0, 10.0, 0.0, 3.0)),
+        refused("radius", "must be positive for a Regeneration Field")
+    );
+    assert_eq!(
+        checked(&field(2.0, 10.0, 5.0, -3.0)),
+        refused("factor", "must be positive for a Regeneration Field")
+    );
+    let with = |drain, needs, radius, factor| {
+        let mut rules = Ruleset::builtin();
+        field(drain, needs, radius, factor)(&mut rules);
+        rules
+    };
+    let on = with(2.0, 10.0, 5.0, 3.0);
+    assert!(Ruleset::builtin().structural_diff(&on).is_some(), "a new field");
+    assert_eq!(on.structural_diff(&with(1.0, 20.0, 6.0, 2.0)), None, "its numbers");
+}

@@ -597,6 +597,8 @@ impl Sim {
             Ability::Amplify => crate::surge::has(o),
             // A unit whose type has the targeted unit cast (`sim/cast_on.rs`).
             Ability::CastOn { spell, .. } => crate::sim::cast_on::def_of(o.kind, spell).is_some(),
+            // A unit whose type has a Regeneration Field (`crate::regeneration_field`).
+            Ability::Field { .. } => crate::regeneration_field::def_of(o.kind).is_some(),
         };
         let own = self.own_units(player, units, |_| true)?;
         if own.is_empty() {
@@ -625,13 +627,16 @@ impl Sim {
             Ability::Mirage => self.check_spell(units, |spell| matches!(spell, SpellDef::Mirage(_)))?,
             // On, only with a charge left; off, every unit with the tank.
             Ability::Sludge { on: true } | Ability::Cover { on: true } => self.check_charged(units, ability)?,
+            // On, only with the energy it needs (`crate::regeneration_field`); off, every unit with the field.
+            Ability::Field { on: true } => self.check_spell(units, |spell| spell.field().is_some())?,
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
             Ability::RiotShield { .. }
             | Ability::SetDropOff(_)
             | Ability::Convert
             | Ability::Sludge { on: false }
-            | Ability::Cover { on: false } => units,
+            | Ability::Cover { on: false }
+            | Ability::Field { on: false } => units,
         };
         Ok(Checked::Ability { units, ability })
     }

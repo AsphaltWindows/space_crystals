@@ -44,7 +44,8 @@ impl Ability {
             | Ability::Sludge { .. }
             | Ability::Cover { .. }
             | Ability::Amplify
-            | Ability::CastOn { .. } => None,
+            | Ability::CastOn { .. }
+            | Ability::Field { .. } => None,
             Ability::Convert => toggle::converts_to(kind),
         }
     }
@@ -58,7 +59,8 @@ impl Sim {
     /// form is the type again being over. A worker's AssignedDropOff changes. A Buy
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
-    /// unit's orders kept. A targeted unit cast is its one caster's, within range (`Sim::cast_on`), its orders kept.
+    /// unit's orders kept, and so does a Regeneration Field (`regeneration_field::switch`). A targeted unit cast is
+    /// its one caster's, within range (`Sim::cast_on`), its orders kept.
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
             if ability == Ability::Mirage {
@@ -99,6 +101,8 @@ impl Sim {
                         patches::switch(o, kind, on);
                     }
                 }
+                // `crate::regeneration_field`: on or off at once, the unit's orders kept.
+                Ability::Field { on } => crate::regeneration_field::switch(o, on),
                 Ability::RiotShield { .. } | Ability::Convert => {
                     let Some(kind) = ability.switched_kind(o.kind) else {
                         continue;

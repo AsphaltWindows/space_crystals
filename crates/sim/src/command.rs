@@ -198,6 +198,10 @@ pub enum Ability {
         spell: crate::defs::OnUnitEffect,
         target: ObjectId,
     },
+    /// `factions/colonists/units/shield_battery.md > Regeneration Field`: switch the field on (`on`) or off
+    /// (`crate::regeneration_field`), a drain toggle on each unit's energy, by the Sludge's rule: the command says
+    /// which, it keeps orders and isn't queueable. Switching on is refused for a unit below the energy it needs.
+    Field { on: bool },
 }
 
 impl Ability {
@@ -214,7 +218,8 @@ impl Ability {
             | Ability::CancelPurchase
             | Ability::Mirage
             | Ability::Amplify
-            | Ability::CastOn { .. } => None,
+            | Ability::CastOn { .. }
+            | Ability::Field { .. } => None,
         }
     }
 

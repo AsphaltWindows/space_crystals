@@ -251,6 +251,12 @@ impl Sim {
         self.objects.get(&id)
     }
 
+    /// The object `id`, to edit in a test outside `crate::sim`.
+    #[cfg(test)]
+    pub(crate) fn object_mut(&mut self, id: ObjectId) -> Option<&mut Object> {
+        self.objects.get_mut(&id)
+    }
+
     /// The Prisms of `player`'s that `units` can relay to, in id order: what the gate's Relay takes
     /// (`crate::relay::reachable`), which the client highlights while the Relay awaits its target.
     pub fn relay_targets(&self, player: PlayerId, units: &[ObjectId]) -> Vec<ObjectId> {

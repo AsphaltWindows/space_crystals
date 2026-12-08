@@ -15,6 +15,9 @@
 //!   the Colonists Transporter's Transport (`factions/colonists/units/transporter.md > Transport`) and the Shield
 //!   Battery's Overcharge and Stasis Shield (`factions/colonists/units/shield_battery.md`). Its cost may depend on the
 //!   target ([`CastCost`]), paid at the cast.
+//! - **A drain toggle on the energy** ([`SpellDef::Field`]; `systems/mechanics/energy_and_effects.md > Drain toggle`)
+//!   is switched on and off (`Ability::Field`) and drains the energy while on: the Shield Battery's Regeneration Field
+//!   (`crate::regeneration_field`).
 
 use serde::{Deserialize, Serialize};
 
@@ -35,6 +38,9 @@ pub enum SpellDef {
     /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`: a cast on one unit
     /// (module docs; `sim/cast_on.rs`).
     OnUnit(OnUnitDef),
+    /// `factions/colonists/units/shield_battery.md > Regeneration Field`: a drain toggle on the caster's energy, an
+    /// aura that speeds its owner's Shields' regeneration round it (`crate::regeneration_field`).
+    Field(RegenFieldDef),
 }
 
 impl SpellDef {
@@ -46,6 +52,7 @@ impl SpellDef {
             SpellDef::Cast(ability) => ability.def().cost,
             SpellDef::Mirage(mirage) => mirage.cost,
             SpellDef::OnUnit(on_unit) => on_unit.cost.least(),
+            SpellDef::Field(field) => field.needs,
         }
     }
 
@@ -53,7 +60,7 @@ impl SpellDef {
     pub fn shroud(&self) -> Option<&ShroudDef> {
         match self {
             SpellDef::Shroud(shroud) => Some(shroud),
-            SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
+            SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
         }
     }
 
@@ -61,7 +68,7 @@ impl SpellDef {
     pub fn cast(&self) -> Option<AreaAbility> {
         match self {
             SpellDef::Cast(ability) => Some(*ability),
-            SpellDef::Shroud(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
+            SpellDef::Shroud(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
         }
     }
 
@@ -69,6 +76,18 @@ impl SpellDef {
     pub fn on_unit(&self, effect: OnUnitEffect) -> Option<&OnUnitDef> {
         match self {
             SpellDef::OnUnit(on_unit) if on_unit.effect == effect => Some(on_unit),
+            SpellDef::Shroud(_)
+            | SpellDef::Cast(_)
+            | SpellDef::Mirage(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_) => None,
+        }
+    }
+
+    /// Its numbers, if it is a Regeneration Field.
+    pub fn field(&self) -> Option<&RegenFieldDef> {
+        match self {
+            SpellDef::Field(field) => Some(field),
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
         }
     }
@@ -77,7 +96,7 @@ impl SpellDef {
     pub fn mirage(&self) -> Option<&MirageDef> {
         match self {
             SpellDef::Mirage(mirage) => Some(mirage),
-            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::OnUnit(_) => None,
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
         }
     }
 }
@@ -107,6 +126,20 @@ pub struct MirageDef {
     /// What the HP an illusion loses to a hit is multiplied by, after every step of `systems/combat.md >
     /// DamageModifierOrder` (`combat::damage::apply`).
     pub damage_taken: f32,
+}
+
+/// A Regeneration Field's numbers (`factions/colonists/units/shield_battery.md > Placeholder stats`;
+/// `crate::regeneration_field`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RegenFieldDef {
+    /// The energy it drains while on, points a second.
+    pub drain: f32,
+    /// The least energy it switches on with, points.
+    pub needs: f32,
+    /// How far from the caster's centre an object's centre may be for the field to take it in, grid units.
+    pub radius: f32,
+    /// What the Shields' regeneration of an object it takes in is multiplied by.
+    pub factor: f32,
 }
 
 /// A targeted unit cast's numbers (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`;

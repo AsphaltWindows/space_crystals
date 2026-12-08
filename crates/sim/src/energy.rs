@@ -23,7 +23,8 @@
 //!   start.
 //! - **Spending** is the spells' (Shroud's drain, the Shrine's casts), each from its own
 //!   order or command, through [`spend`]: all of a cost or nothing, never below 0. What a spell needs to start, [`has`]
-//!   tells (`defs::SpellDef::needs`).
+//!   tells (`defs::SpellDef::needs`). A drain toggle on the energy (`crate::regeneration_field`) drains it in this
+//!   step instead, right after the object's regeneration, through [`drain`]: as much as there is, down to 0.
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
@@ -33,6 +34,7 @@ use crate::ids::ObjectId;
 use crate::network::{Held, Place};
 use crate::object::Object;
 use crate::pool::{self, Pool, Regen};
+use crate::regeneration_field;
 
 pub use crate::pool::{ONE, per_tick, points, units};
 
@@ -85,7 +87,8 @@ pub fn enough(energy: u32, points: f32) -> bool {
 }
 
 /// Spends `cost` of `energy` (`Object::energy`'s units), if it has that much, and says whether it did: a
-/// spell's spending, all of it or nothing (Shroud's drain, a tick's, `orders::shroud`). The one way energy goes down.
+/// spell's spending, all of it or nothing (Shroud's drain, a tick's, `orders::shroud`). The one way energy goes down
+/// but a drain toggle's ([`drain`]).
 pub fn spend(energy: &mut u32, cost: u32) -> bool {
     let mut pool = Pool {
         level: *energy,
@@ -94,6 +97,18 @@ pub fn spend(energy: &mut u32, cost: u32) -> bool {
     let spent = pool.spend(cost);
     *energy = pool.level;
     spent
+}
+
+/// Drains `by` of `energy` (`Object::energy`'s units), down to 0 at most, and says whether it is empty: a drain
+/// toggle's tick (`crate::regeneration_field`, module docs).
+pub fn drain(energy: &mut u32, by: u32) -> bool {
+    let mut pool = Pool {
+        level: *energy,
+        max: *energy,
+    };
+    pool.drain(by);
+    *energy = pool.level;
+    pool.is_empty()
 }
 
 /// How many units each building holds (`Place::Building`), whether reserved for an order, on their way out or not.
@@ -129,8 +144,9 @@ fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
     o.energy = Some(pool.level);
 }
 
-/// The regeneration of a tick (module docs): every object before `first_new` with energy, in id order, then every held
-/// unit's, which holds no one (an object created in this tick has its start, and regenerates from the next one,
+/// The regeneration of a tick (module docs), each object's followed by its drain toggle's
+/// (`regeneration_field::drain`): every object before `first_new` with energy, in id order, then every held unit's,
+/// which holds no one (an object created in this tick has its start, and regenerates from the next one,
 /// `docs/architecture/tick-pipeline.md > Tick pipeline`).
 pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>, first_new: ObjectId) {
     // The units inside each building, counted once, for the first pool that regenerates by them.
@@ -141,11 +157,13 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, held: &mut BTreeMap
                 let counts = counts.get_or_insert_with(|| inside(held));
                 counts.get(&id).copied().unwrap_or(0)
             });
+            regeneration_field::drain(o);
         }
     }
     for h in held.range_mut(..first_new).map(|(_, h)| h) {
         if h.object.energy.is_some() {
             regenerate_object(&mut h.object, |_| 0);
+            regeneration_field::drain(&mut h.object);
         }
     }
 }
