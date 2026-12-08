@@ -4113,6 +4113,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0236 | **Does a new Attack order on the same target reset the damage ramp?** (M4) | no: an Attack on the target already held keeps the ramp; one on another target resets it | answered by 0554 (2026-12-07): the working assumption, as built |
 | Q0237 | **Which unit does a left-click on the minimap pick for a targeted unit cast?** (E8a) | no: the nearest valid target among the units whose mark the click touches; touching none, an invalid target click | open |
 | Q0238 | **Does an Overcharge survive its unit's transformation?** (M6a) | no: it carries over to any form with Shields (`overcharge::holds`, one function) | open |
+| Q0239 | **Where does an attacking Lancer come to rest?** (E4) | no: as built, it brakes when its target comes into Range and slides on (rests at 3.34 GU from 8 GU, every hit still 3); `an_attack_from_afar_comes_to_rest_at_its_range` is `#[ignore]`d meanwhile | open |
 
 ## Design change entries
 Last triaged: 0530.
