@@ -43,6 +43,7 @@ Placeholder looks until the art pass.
 - **Left-click or drag** on the minimap: the camera centres on that point (follows the drag).
 - **Right-click** on the minimap: the selection's **right-click on that ground point**, as a right-click on ground in the main view (systems/controls/interface.md > RightClickResolution; usually a Move). Designer's placeholder: the minimap targets only ground, never an object.
 - **While a target command waits** (AwaitingTarget, e.g. Attack, Move): a **left-click** on the minimap targets that ground point (e.g. Attack Move there), as a left-click on ground would (designer's placeholder). Building placement (AwaitingPlacement) is not possible from the minimap.
+- **Picking a unit on the minimap** (user, 2026-12-07; Q0237; for a targeted unit cast whose doc allows the minimap, e.g. the Colonists Transport): a left-click picks the **nearest valid target to the clicked point among the units whose mark the click touches** (the mark's drawn size plus a pixel or two). A click that touches no valid unit's mark is an **invalid target click**: ignored, with the invalid-target feedback, and the targeting stays (systems/controls/interface.md > AwaitingTarget). In a clump the player gets the unit nearest the click; to pick one particular unit, click it on the main map.
 
 ### Alerts
 (user, 2026-11-26: minimal alerts)

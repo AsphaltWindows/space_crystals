@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 - **Q0235** (non-blocking; proceeding: in range = cast at once, orders kept; out of range = approach replaces orders, stands after): targeted unit cast without Shift and the caster's existing orders. Needs user.
-- **Q0237** (non-blocking; proceeding: nearest valid unit whose minimap mark the click touches, else invalid-target feedback): minimap pick for a targeted unit cast (Transport). Needs user.
 - **Q0239** (non-blocking; proceeding: the slide is intended): an attacking Lancer brakes when the target enters Range and slides to ~3.3 GU; brake ahead to rest at Range? Ties to the vehicle-approach loose end. Needs user.
 - **Q0240** (non-blocking; proceeding: keeps regenerating): does a Shield Battery's energy regenerate while its Regeneration Field drains? Needs user.
 

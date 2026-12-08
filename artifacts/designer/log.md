@@ -2555,3 +2555,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0238 answered (0555); Q0239, Q0240 recorded
 - User: Overcharge kept through weapon switches, lost when a Drone becomes a Beacon (a building).
 - Files: units/shield_battery.md. Change entry 0555.
+
+## 2026-12-07 — Q0237 answered (0556)
+- User: minimap pick = nearest valid unit whose mark the click touches; otherwise invalid-target feedback.
+- Files: systems/controls/hud.md, units/transporter.md. Change entry 0556.
