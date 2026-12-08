@@ -1180,6 +1180,12 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
     at all (`tests/movement_drag/`, from the wrong side).
   - **I5 and I7, separating**: a unit without a goal may move, and be other than at rest, if it has no command
     and its box overlapped another unit's a tick earlier (6.8).
+  - **I5 and I6, out of a building**: a unit moves only in the movement step, from where it stood a tick earlier,
+    and gets repaths back only with a new leg, unless the tick put it somewhere (a debug teleport, a Transport
+    bringing it to its caster). A unit that comes out of a building is new to the map, its mover reset, and is
+    checked against nothing of the tick before. So is one evacuated onto its building's footprint
+    (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`) in the tick it went in,
+    though it stood on the map a tick earlier.
   - **I1** is unchanged: DragMovement adds no way for two boxes to come to overlap (every position is committed through
     `World::is_free`), and a separating pair is covered by the rule for a pair that already overlapped a tick earlier.
   Amended for Gliders and the soft separation (`testing/invariants/gliders.rs`), and one more:

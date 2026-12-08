@@ -24,7 +24,8 @@
 //!   not required: its own faction's within [`STANDARD_BEATS_PASSIVE`], another faction's within [`LIMIT`]; the report
 //!   lists whether it did. It prints a table of who won, when, how many units each side trained, when its first wave
 //!   left, its mean bank and income from 3:00 to 10:00, and what `Ai::think` cost: `cargo test -p sc_ai --release
-//!   --test ai games::ai_games -- --ignored --nocapture`.
+//!   --test ai games::ai_games -- --ignored --nocapture`. `AI_GAMES_ONLY=<text>` plays only the games whose label (the
+//!   table's first column) contains it; a game that fails a check is named, with its seed, in the panic.
 //! - **The Colonists** ([`colonists`]): their default run and determinism.
 //! - **The map explored from the start** (`core/vision.md > Starting exploration`): the client starts its games so by
 //!   default, while these games keep the sim's default, unexplored, and `ai_games` pins it off for its rows, so that
@@ -36,6 +37,7 @@ mod colonists;
 mod harness;
 
 use std::fs;
+use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 
 use sc_ai::tuning::syndicate::AGENTS_PER_HATCH;
@@ -356,6 +358,7 @@ fn the_same_rush_game_ends_the_same() {
 #[ignore = "a report, in release: cargo test -p sc_ai --release --test ai games::ai_games -- --ignored --nocapture"]
 fn ai_games() {
     let with_ai = sc_ai::factions::with_ai();
+    let only = std::env::var("AI_GAMES_ONLY").ok();
     let mut rows = Vec::new();
     let mut think = Cost::default();
     for (flag, scenario) in maps() {
@@ -366,8 +369,19 @@ fn ai_games() {
                 // default), so that they compare with master's.
                 scenario.setup.config.start_explored = false;
                 for profiles in pairings(a == b) {
+                    let game = label(&flag, [a, b], profiles);
+                    if only.as_ref().is_some_and(|only| !game.contains(only.as_str())) {
+                        continue;
+                    }
                     let ais = [(P1, profiles[0]), (P2, profiles[1])];
-                    let report = play(&scenario, &ais, LIMIT, Checks::All);
+                    let played = panic::catch_unwind(AssertUnwindSafe(|| play(&scenario, &ais, LIMIT, Checks::All)));
+                    let report = played.unwrap_or_else(|payload| {
+                        let text = payload.downcast_ref::<&str>().map(|s| (*s).to_owned());
+                        let text = text
+                            .or_else(|| payload.downcast_ref::<String>().cloned())
+                            .unwrap_or_default();
+                        panic!("{game}, seed {}: {text}", scenario.setup.seed)
+                    });
                     think.add(&report.think);
                     rows.push(Row {
                         map: flag.clone(),
@@ -437,7 +451,12 @@ fn ai_games() {
             [Standard, Standard] => assert!(ended, "{}: standard against standard ends in a defeat", row.label()),
             [Rush, Passive] | [Passive, Rush] => {
                 let rush = row.player(Rush).expect("a rush");
-                let standard = rows.iter().find(|r| r.is_standard_of(row)).expect("standard's row");
+                let standard = rows.iter().find(|r| r.is_standard_of(row));
+                let Some(standard) = standard else {
+                    // `AI_GAMES_ONLY` may have left it out.
+                    assert!(only.is_some(), "{}: standard's row", row.label());
+                    continue;
+                };
                 let (early, late) = (row.report.side(rush).first_wave, standard.report.side(rush).first_wave);
                 assert!(
                     early.is_some_and(|early| late.is_none_or(|late| early < late)),
@@ -518,10 +537,15 @@ impl Row {
     }
 
     fn label(&self) -> String {
-        let [a, b] = self.factions.map(|f| format!("{f:?}").to_lowercase());
-        let [x, y] = self.profiles.map(|p| p.name());
-        format!("{} --factions {a},{b} --ai 1:{x},2:{y}", self.map)
+        label(&self.map, self.factions, self.profiles)
     }
+}
+
+/// A game of `ai_games` as the client's flags start it, which `AI_GAMES_ONLY` matches and a failure names.
+fn label(map: &str, factions: [Faction; 2], profiles: [Profile; 2]) -> String {
+    let [a, b] = factions.map(|f| format!("{f:?}").to_lowercase());
+    let [x, y] = profiles.map(|p| p.name());
+    format!("{map} --factions {a},{b} --ai 1:{x},2:{y}")
 }
 
 /// `ai_games`' table: a line for each game, with each side's first wave, mean bank and income from 3:00 to 10:00

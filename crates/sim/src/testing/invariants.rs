@@ -230,6 +230,12 @@ impl Invariants {
                 _ => None,
             })
             .collect();
+        // One that went into its building in this tick, before the building went (`sim/network/entries.rs`, right
+        // after 5a), was on the map a tick earlier: it comes back as every unit out of a building does, its Mover
+        // reset (`Sim::take_off_map`), and is checked as new to the map, not against where it stood then.
+        for unit in &evacuated {
+            self.seen.remove(unit);
+        }
         let arrivals = overlaps::Arrivals::of(sim, &evacuated);
         let result = self
             .check_units(sim, &teleported, &evacuated)
