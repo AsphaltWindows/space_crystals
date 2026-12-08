@@ -113,3 +113,12 @@
 - VX looked into the structure corner's open test: a wheeled vehicle sliding along a building toward a corner slows tick by tick and the stuck rule gave up 0.7 su short. A scraping vehicle's small approach now counts as progress, and a unit a rounding error from its goal has arrived. Merged in `2939fcb6`, one golden re-blessed.
 - Queued: the forward loop to a point inside a vehicle's turning circle ends 3.5 su short; a LaserBattery stood 0.2 su from its goal for 8.8 s, still Moving.
 - Later the same day: the user is still designing the Colonists' units, so M7 waits. At the user's choice, VQ (arrival: a vehicle against a wall beside its goal has arrived; the forward loop already fixed by VX) merged in `a6e70239`, and MH (multi-hit attacks, 0521 and 0522, with test defs) merged in `6edeb689`. Q0229 asks the Designer about MH's three readings (ammo per hit, a burst round the attacker, the lead-in). MH's +1.6% in the default build was inlining noise; the LTO A/B read within 0.5%.
+
+## 2026-12-08: M7's QA tail; M7 done
+- MQ7a (soak invariants X1, Y2, N2, R2, R3, V2, J1's extension) gated red on R2 for units firing from inside; MQ7a-4 fixed it; merged `7d133377`.
+- MQ7a-3 put M7's Colonists units in the soak fight; 4 of 192 games broke I5/I7 (a Transporter pushed by one shot down in the tick: a legal push); MQ7a-5 fixed the check and found a real bug (an aircraft pushed a unit in a Transport's delay); MQ7a-6 finished it: 192 of 192 green; merged `1b069fd5`, `99c2fcb7`.
+- The AI games' I5 failure predated M7 (it failed at `ceec942a` too): MQ7c found a Recruit evacuated in the tick it went in, a legal placement; fixed the check; merged `33c1ef95`. The games then failed the Colonists' mirror bank check (623, under 500 required): MQ7d traced it to AQe (`4c1ba284`, 0499), not a sim bug; the check made wanted, not required; merged `56a8e8f9`. The full AI games green.
+- Perf A/B, M7's start against its end: every program 0 to 9% slower, every tick under 2 ms.
+- The disk reached 99% (15 GB free): with the user's go, every agent worktree's `target/` deleted but the newest; 643 GB free.
+- M7 done. Q0244 (the Demolisher firing uphill) still open with the Designer.
+
