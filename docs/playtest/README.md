@@ -10,8 +10,11 @@ What to try in each milestone is in its own notes:
   with each slice's work (so far the Airstrip and the Sparrow, the Minimap and its alerts, full screen, the playtest
   menu and the map explored from the start, the Arsenal and the Rocketman, the Chop Shop and the Seeker, crushing,
   the Hand of Heaven, and the Prayer-mobile).
-- [M6](m6.md), the current guide: the GDO's and the Syndicate's remaining buildings and units, and the Cults' Bastion,
+- [M6](m6.md), the previous guide: the GDO's and the Syndicate's remaining buildings and units, and the Cults' Bastion,
   Pilgrim, Disciple spells and Inspire, with what M6 leaves out, how to get each and what to try.
+- [M7](m7.md), the current guide: the Colonists' remaining content (the tech buildings, the Heavy and Star Portals, the
+  Slinger, Lancer, Observer, Transporter, Talon, Demolisher, Warden and Shield Battery) and the Prayer-mobile's aimed
+  Suppress, with what M7 leaves out, how to get each and what to try.
 
 Two lists are generated from the code: [the controls](controls.md), every key and every faction's command panels,
 which a test keeps current; and [the placeholders](placeholders.md), every number and rule the code marks as a
