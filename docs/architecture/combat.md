@@ -555,9 +555,9 @@ ticks spent in it. Hashed and serialized like all state.
   that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
   of range after a failed move) or the energy short. The order outlives its target (`Order::outlives_target`) so that
-  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport` and
-  `Overcharge` (below); the Shield Battery's Stasis Shield to come. `OnUnitDef::time` is an effect's time in ticks (the
-  Transport's delay, the Overcharge's duration), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
+  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
+  `Overcharge` and `Stasis` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
+  Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
   `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's
@@ -598,6 +598,17 @@ ticks spent in it. Hashed and serialized like all state.
   of the caster's owner's with Shields, its centre within the radius of the caster's, regenerates by the factor
   (`shields::regenerate_by`), up to its maximum (an Overcharge's raised one included); under several fields by the
   highest factor, never their product. Tests: `regeneration_field/tests.rs`.
+- **The Stasis** (`crate::stasis`, whose module docs are the rules as built; `sim/stasis.rs`;
+  `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
+  duration `OnUnitDef::time` (`Ruleset::check` refuses 0). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
+  not a unit already in stasis, nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
+  tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and changes
+  nothing else: what the unit was doing is paused, not ended. The economy phase's `Sim::step_falls` scan releases it at
+  the end of its last tick (`stasis::ends`): no early release. While set, `combat::damage::apply` skips every hit on it
+  (single-target and area; no `SimEvent::Hit`), though it stays a target; `orders::run` runs none of its orders;
+  `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
+  gate gives it no ability (`Reject::InStasis` when only units in stasis would take it). The client's query:
+  `Sim::stasis_of`. Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

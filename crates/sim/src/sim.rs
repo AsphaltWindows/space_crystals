@@ -512,6 +512,7 @@ mod rules;
 mod sites;
 mod spot_work;
 mod stage_upgrades;
+mod stasis;
 mod supply_run;
 #[cfg(test)]
 mod tests;

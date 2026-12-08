@@ -10,7 +10,7 @@
 //!   unit that its owner sees now, detected if it is hidden (`PlayerVision::object_box_state`; the vision the last
 //!   tick left); and, for a cost by BeaconCapacityCost, a unit with one (`defs::CastCost`); else
 //!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`,
-//!   `crate::overcharge::takes`);
+//!   `crate::overcharge::takes`, `crate::stasis::takes`);
 //! - it has the energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: at the press, but for a queued
 //!   step, whose energy is judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`).
 //!
@@ -106,6 +106,7 @@ impl Sim {
             OnUnitEffect::Mark => true,
             OnUnitEffect::Transport => crate::transport::takes(caster, t),
             OnUnitEffect::Overcharge => crate::overcharge::takes(t),
+            OnUnitEffect::Stasis => crate::stasis::takes(t),
         };
         if !takes {
             return Err(Reject::InvalidCastTarget);
@@ -154,6 +155,7 @@ impl Sim {
             OnUnitEffect::Mark => {}
             OnUnitEffect::Transport => self.freeze(caster, target, time),
             OnUnitEffect::Overcharge => self.overcharge(target, amount, time),
+            OnUnitEffect::Stasis => self.stasis(target, time),
         }
         Ok(())
     }

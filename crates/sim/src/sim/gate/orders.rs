@@ -608,15 +608,20 @@ impl Sim {
             self.check_drop_off(player, node)?;
         }
         // A falling unit can't act (`crate::paradrop`): it has no ability until it lands; nor one in a Transport's
-        // delay until it arrives (`crate::transport`).
-        let acts = |o: &crate::object::Object| !crate::paradrop::falling(o) && !crate::transport::in_delay(o);
-        let units: Vec<ObjectId> = own
-            .into_iter()
-            .filter(|id| (self.objects.get(id)).is_some_and(|o| has(o) && acts(o)))
-            .collect();
-        if units.is_empty() {
-            return Err(Reject::LacksAbility);
+        // delay until it arrives (`crate::transport`), nor one in stasis until it ends (`crate::stasis`), which names
+        // the refusal of a press only units in stasis would take.
+        let acts = |o: &crate::object::Object| {
+            !crate::paradrop::falling(o) && !crate::transport::in_delay(o) && !crate::stasis::holds(o)
+        };
+        let able = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| has(o) && acts(o));
+        if !own.iter().any(able) {
+            let frozen = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| has(o) && crate::stasis::holds(o));
+            return Err(match own.iter().any(frozen) {
+                true => Reject::InStasis,
+                false => Reject::LacksAbility,
+            });
         }
+        let units: Vec<ObjectId> = own.into_iter().filter(able).collect();
         let units = match ability {
             // One caster, which casts at once or closes in first (`sim/cast_on.rs`).
             Ability::CastOn { spell, target } => return self.check_ability_cast_on(&units, spell, target),

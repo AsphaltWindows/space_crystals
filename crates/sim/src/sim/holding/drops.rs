@@ -30,12 +30,17 @@ impl Sim {
     }
 
     /// The falls (`crate::paradrop`): each falling unit's frame, those done landing where they are. In the same scan,
-    /// the units in a Transport's delay (`crate::transport`), in id order: those it returns.
+    /// the units in stasis whose last tick this is are released (`crate::stasis`), and the units in a Transport's
+    /// delay (`crate::transport`), in id order, are those it returns.
     pub(in crate::sim) fn step_falls(&mut self) -> Vec<ObjectId> {
         let mut in_delay = Vec::new();
+        let tick = self.tick;
         for o in self.objects.values_mut() {
             if o.fall.as_mut().is_some_and(Fall::step) {
                 o.fall = None;
+            }
+            if crate::stasis::ends(o, tick) {
+                o.stasis = None;
             }
             if o.transport.is_some() {
                 in_delay.push(o.id);

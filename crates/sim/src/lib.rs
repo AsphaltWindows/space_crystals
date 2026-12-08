@@ -68,6 +68,7 @@ pub mod sides;
 pub mod sim;
 pub mod spot_work;
 pub mod stage_upgrade;
+pub mod stasis;
 pub mod stock;
 pub mod supply_run;
 pub mod suppress;

@@ -98,6 +98,10 @@ pub(crate) fn step(
         if toggle::holds_still(o) {
             continue;
         }
+        // A unit in stasis attacks nothing, its attack sequence and turret kept as they are (`crate::stasis`).
+        if crate::stasis::holds(o) {
+            continue;
+        }
         // Not an aircraft out of ammo (`aircraft::armed`), as behind a raised Riot Shield, nor one on
         // an Airfield's slot, which holds fire there (`aircraft::may_fire`).
         // Nor one in a Transport's delay (`crate::transport`), whose cooldown or reload runs on.

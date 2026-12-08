@@ -201,6 +201,10 @@ pub(super) fn apply(
         let Some(o) = objects.get_mut(&hit.target) else {
             continue;
         };
+        // A unit in stasis takes nothing (`crate::stasis`): the hit lands and does nothing.
+        if crate::stasis::holds(o) {
+            continue;
+        }
         // An illusion's double damage (`crate::mirage`): the HP the hit takes, after every step of `systems/combat.md >
         // DamageModifierOrder`, a release's share too.
         let factor = mirage::damage_taken(o);

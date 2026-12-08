@@ -211,6 +211,8 @@ pub enum OnUnitEffect {
     /// The Overcharge (`crate::overcharge`): its own target's MaxShields and Shields raised by [`OnUnitDef::amount`]
     /// for [`OnUnitDef::time`].
     Overcharge,
+    /// The Stasis (`crate::stasis`): its target held still and untouchable for [`OnUnitDef::time`].
+    Stasis,
 }
 
 impl crate::hash::StateHash for OnUnitEffect {
@@ -219,6 +221,7 @@ impl crate::hash::StateHash for OnUnitEffect {
             OnUnitEffect::Mark => h.tag(0),
             OnUnitEffect::Transport => h.tag(1),
             OnUnitEffect::Overcharge => h.tag(2),
+            OnUnitEffect::Stasis => h.tag(3),
         }
     }
 }

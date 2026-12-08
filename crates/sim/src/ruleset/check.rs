@@ -149,6 +149,11 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("amount", "must be positive for an Overcharge");
         }
     }
+    // A Stasis holds its target for some ticks (`crate::stasis`).
+    let stasis = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Stasis).cloned();
+    if spells.iter().filter_map(stasis).any(|cast| cast.time == 0) {
+        return invalid("time", "must be positive for a Stasis");
+    }
     // A Regeneration Field drains, reaches and speeds by something, and switches on with some energy or none
     // (`crate::regeneration_field`).
     for field in spells.iter().filter_map(|spell| spell.field()) {

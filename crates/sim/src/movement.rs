@@ -222,6 +222,10 @@ pub(crate) fn step(
         if o.id >= first_new || scratch.crushed.iter().any(|crush| crush.victim == me) {
             continue;
         }
+        // A unit in stasis is left as it is, its mover's velocity and path kept for afterwards (`crate::stasis`).
+        if crate::stasis::holds(o) {
+            continue;
+        }
         // An aircraft rising out of an air door holds still, keeping its goal, until its rise is over
         // (`Mover::rises`).
         // A falling unit holds still, on its landing spot (`crate::paradrop`), and so does one in a Transport's delay

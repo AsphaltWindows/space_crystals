@@ -585,6 +585,30 @@ fn an_overcharge_s_amount_and_duration_are_positive() {
     );
 }
 
+/// A Stasis holds its target for some ticks (`crate::stasis`): its duration is positive.
+#[test]
+fn a_stasis_s_duration_is_positive() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
+    let stasis = |time: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Stasis,
+                cost: CastCost::Fixed(100.0),
+                range: Some(7.0),
+                targets: CastTargets::Any,
+                time,
+                amount: 0.0,
+            })]);
+        }
+    };
+    assert_eq!(checked(&stasis(128)), None);
+    assert_eq!(
+        checked(&stasis(0)),
+        Some(("Hornet", "time", "must be positive for a Stasis"))
+    );
+}
+
 /// A Regeneration Field (`crate::regeneration_field`) drains, reaches and speeds by something, and needs no negative
 /// energy; a field given to a type is structure, its numbers apply live.
 #[test]
