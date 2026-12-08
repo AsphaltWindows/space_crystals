@@ -36,6 +36,7 @@ mod rocketman;
 mod skysling;
 mod slinger;
 mod tech_buildings;
+mod transporter;
 #[path = "vehicle_deploy/main.rs"]
 mod vehicle_deploy;
 #[path = "warp_in/main.rs"]

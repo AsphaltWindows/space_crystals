@@ -2,7 +2,7 @@
 //! (whether it awaits a target, goes to one instance alone, is queued by Shift), what a press gives the sim and the
 //! building it makes. The methods of `names.rs`, `flow.rs` and `sim.rs` read it. A new command adds its row here.
 
-use sc_sim::defs::PatchKind;
+use sc_sim::defs::{OnUnitEffect, PatchKind};
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, AugmentOrder, ConstructionCommand, HoldCommand, ObjectKind, OrderKind,
     ProductionCommand, RecruitKind, Tech, TunnelCommand, UpgradeCommand, underground, vehicle_deploy,
@@ -243,6 +243,7 @@ impl PanelCommand {
                     _ => row,
                 }
             }
+            C::CastOn(effect) => Row::new(on_unit_label(effect), on_unit_name(effect)).target().queues(),
             C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
             C::Launch => Row::new("Launch", "Launch Drone")
                 .queues()
@@ -311,6 +312,24 @@ fn cast_label(ability: AreaAbility) -> &'static str {
         AreaAbility::Inspire => "Insp.",
         AreaAbility::Suppress => "Suppr.",
         AreaAbility::Scan => "Scan",
+    }
+}
+
+/// The label of a unit cast on a unit (`PanelCommand::CastOn`).
+fn on_unit_label(effect: OnUnitEffect) -> &'static str {
+    match effect {
+        OnUnitEffect::Mark => "Mark",
+        OnUnitEffect::Transport => "Trans",
+        OnUnitEffect::Overcharge => "Overc.",
+    }
+}
+
+/// The full name of a unit cast on a unit.
+fn on_unit_name(effect: OnUnitEffect) -> &'static str {
+    match effect {
+        OnUnitEffect::Mark => "Mark",
+        OnUnitEffect::Transport => "Transport",
+        OnUnitEffect::Overcharge => "Overcharge",
     }
 }
 

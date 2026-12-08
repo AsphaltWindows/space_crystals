@@ -6,7 +6,7 @@
 //! ([`super::PanelTemplate::slots`]).
 
 use sc_sim::combat::mines;
-use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, SpellDef, StructureDef, UnitDef};
+use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, OnUnitEffect, SpellDef, StructureDef, UnitDef};
 use sc_sim::{AreaAbility, ObjectKind, RecruitKind, construction, holding};
 use sc_sim::{aircraft, mirage, supply_run, surge, tether, toggle, vehicle_deploy};
 
@@ -21,12 +21,13 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 26] = [
+pub const PARTS: [Part; 27] = [
     riot_shield,
     conversion,
     shroud,
     target_lock,
     casts,
+    casts_on,
     stock,
     ammo,
     vehicle_deploy,
@@ -125,6 +126,18 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
             AreaAbility::EnergyRegeneration => W,
         };
         grid[slot] = Some(PanelCommand::Cast(ability));
+    }
+}
+
+/// A unit's targeted casts on a unit (`sc_sim::defs::SpellDef::OnUnit`): the Transporter's Transport in F
+/// (`factions/colonists/units/transporter.md > Placeholder stats`).
+fn casts_on(kind: ObjectKind, grid: &mut Grid) {
+    let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
+    if spells
+        .iter()
+        .any(|spell| spell.on_unit(OnUnitEffect::Transport).is_some())
+    {
+        grid[F] = Some(PanelCommand::CastOn(OnUnitEffect::Transport));
     }
 }
 

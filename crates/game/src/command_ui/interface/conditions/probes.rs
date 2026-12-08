@@ -2,6 +2,7 @@
 //! button would send, to the objects it would go to ([`refusal`]), and the Build order that stands for a placement not
 //! yet made ([`build_probe`]).
 
+use sc_sim::defs::OnUnitEffect;
 use sc_sim::{
     BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
     Reject, Sim, TilePos, Vec2,
@@ -33,6 +34,9 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
     }
     if let PanelCommand::Cast(ability) = command {
         return sim.can_cast(player, &objects, ability).err();
+    }
+    if let PanelCommand::CastOn(effect) = command {
+        return cast_on_refusal(sim, &objects, effect);
     }
     let sent = if let Some(production) = command.production() {
         Command::Production {
@@ -121,6 +125,20 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
         matches!(command, PanelCommand::WarpIn(_) | PanelCommand::Build(_)) && matches!(reject, Reject::Unplaceable(_));
     let aimed = command == PanelCommand::Thrust && reject == Reject::ThrustAtSelf;
     (!placed && !aimed).then_some(reject)
+}
+
+/// Whether a cast on a unit (`PanelCommand::CastOn`) can be started: its button is greyed while no recipient has the
+/// energy the spell needs (`sc_sim::defs::SpellDef::needs`), the gate's `Reject::NotEnoughEnergy`. The target is the
+/// click's, so the rest of the gate's checks wait for it.
+fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Option<Reject> {
+    let able = objects.iter().filter_map(|&id| sim.object(id)).any(|object| {
+        let spells = object.kind.def().unit.as_ref().map_or(&[][..], |unit| unit.spells);
+        spells
+            .iter()
+            .find(|spell| spell.on_unit(effect).is_some())
+            .is_some_and(|spell| sc_sim::energy::has(object, spell.needs()))
+    });
+    (!able).then_some(Reject::NotEnoughEnergy)
 }
 
 /// The Build order an Agent's W or a Recruits' Construct menu entry would send (`PanelCommand::Build`, to the command's

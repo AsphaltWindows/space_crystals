@@ -80,10 +80,7 @@ fn the_egress_nodes_f_shows_only_with_drones_to_select() {
 #[test]
 fn the_portals_show_their_units_not_in_the_game_yet() {
     use PanelCommand::Planned as P;
-    let cases = [
-        (ObjectKind::BioPortal, vec![(slot(0, 2), Planned::PsionicUnit, "PU")]),
-        (ObjectKind::RoboPortal, vec![(slot(0, 2), Planned::Transporter, "TP")]),
-    ];
+    let cases = [(ObjectKind::BioPortal, vec![(slot(0, 2), Planned::PsionicUnit, "PU")])];
     for (portal, planned) in cases {
         let selection = Selection::new([(id(5), portal)]);
         let shown = panel(&selection, InterfaceState::DefaultState, &Conditions::default());
@@ -104,8 +101,5 @@ fn the_portals_show_their_units_not_in_the_game_yet() {
         }
         assert_eq!(shown.get(slot(0, 3)), None, "{portal:?}: R stays free");
     }
-    assert_eq!(
-        [Planned::PsionicUnit, Planned::Transporter].map(Planned::name),
-        ["Psionic unit", "Transporter"]
-    );
+    assert_eq!([Planned::PsionicUnit].map(Planned::name), ["Psionic unit"]);
 }

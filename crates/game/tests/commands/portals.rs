@@ -62,7 +62,7 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
 fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     use ButtonLook::{Common, Disabled, Unavailable};
     use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
-    use space_crystals::command_ui::interface::templates::Planned::{PsionicUnit, Transporter};
+    use space_crystals::command_ui::interface::templates::Planned::PsionicUnit;
     let c = PanelButton::Command;
     let cases = [
         (
@@ -73,7 +73,7 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
             50,
             vec![
                 (slot(0, 1), c(Train(ObjectKind::Observer)), Disabled, "OB"),
-                (slot(0, 2), c(P(Transporter)), Unavailable, "TP"),
+                (slot(0, 2), c(Train(ObjectKind::Transporter)), Disabled, "TP"),
             ],
         ),
         (

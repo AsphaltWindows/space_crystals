@@ -7,7 +7,7 @@ mod names;
 mod sim;
 mod table;
 
-use sc_sim::defs::PatchKind;
+use sc_sim::defs::{OnUnitEffect, PatchKind};
 use sc_sim::{AreaAbility, AugmentOrder, ObjectKind, RecruitKind, Tech};
 
 use super::{BuildMenu, Planned};
@@ -222,6 +222,10 @@ pub enum PanelCommand {
     /// (`sc_sim::Sim::can_cast`: `sc_sim::Reject::NotEnoughEnergy`); a click on a point out of vision is an invalid
     /// target (`crate::command_ui::resolution::target_resolution`).
     Cast(AreaAbility),
+    /// A unit's targeted cast on another unit (`sc_sim::defs::SpellDef::OnUnit`), the Transporter's Transport in F
+    /// (`factions/colonists/units/transporter.md > Transport`): awaits the target unit. Greyed while no recipient has
+    /// the energy for it (`sc_sim::Reject::NotEnoughEnergy`).
+    CastOn(OnUnitEffect),
     /// The Rocketman's R (`factions/gdo/units/rocketman.md > Placeholder stats`): awaits its target, where a left-click
     /// on an enemy unit or structure that the player sees now gives a Target Lock order on it
     /// (`sc_sim::OrderKind::TargetLock`, `crate::command_ui::resolution::target_order`) to every selected Rocketman,

@@ -325,6 +325,8 @@ kind_registry! {
     HeavyPortal => colonists::structures::heavy_portal::HEAVY_PORTAL,
     /// `factions/colonists/units/lancer.md`
     Lancer => colonists::units::lancer::LANCER,
+    /// `factions/colonists/units/transporter.md`
+    Transporter => colonists::units::transporter::TRANSPORTER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

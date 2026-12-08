@@ -156,7 +156,11 @@ mod tests {
             .filter(|kind| (kind.def().unit.as_ref()).is_some_and(|unit| !unit.spells.is_empty()));
         assert_eq!(
             casters.collect::<Vec<_>>(),
-            [&ObjectKind::Disciple, &ObjectKind::PrayerMobile],
+            [
+                &ObjectKind::Disciple,
+                &ObjectKind::PrayerMobile,
+                &ObjectKind::Transporter
+            ],
             "the casters so far: (M5-N11) the Prayer-mobile's are casts (`SpellDef::Cast`)"
         );
         let channels =

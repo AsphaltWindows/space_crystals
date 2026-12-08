@@ -1021,6 +1021,17 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | S | Patrol | Patrol | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Transporter (TP)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| F | Trans | Transport | click a target; Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1060,7 +1071,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 |---|---|---|---|
 | Q | DR | Train Drone |  |
 | W | OB | Train Observer | Requires a Relay Array |
-| E | TP | Train Transporter | greyed: "Not available yet" |
+| E | TP | Train Transporter | Requires a Relay Array |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
 

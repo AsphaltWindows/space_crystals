@@ -473,6 +473,8 @@ pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Re
             };
             valid.then_some(Resolved::Cast(ability, target.ground))
         }
+        // The click that casts it is not resolved yet: any click is an invalid target.
+        PanelCommand::CastOn(_) => None,
         PanelCommand::ScheduleDeliveries => station_target(target).map(Resolved::Schedule),
         _ => target_order(pending, target).map(Resolved::Order),
     }

@@ -38,6 +38,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 crate::defs::colonists::units::observer::RECIPE,
+                crate::defs::colonists::units::transporter::RECIPE,
             ],
             recruitment: None,
             augment: &[],
@@ -82,7 +83,8 @@ mod tests {
                         requires: &[],
                         supplies: 0,
                     },
-                    crate::defs::colonists::units::observer::RECIPE
+                    crate::defs::colonists::units::observer::RECIPE,
+                    crate::defs::colonists::units::transporter::RECIPE
                 ][..]
             )
         );

@@ -20,9 +20,6 @@ pub enum Planned {
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
-    /// The Robo Portal's E, a Transporter, which isn't in the game yet (`factions/colonists/structures/robo_portal.md >
-    /// Robo Portal ObjectInterfaceState`).
-    Transporter,
     /// The Heavy Portal's W, E and R, its other three vehicles (`factions/colonists/structures/heavy_portal.md >
     /// Produces`), not in the game yet.
     ShieldBattery,
@@ -35,13 +32,12 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 10] = [
+    pub const ALL: [Planned; 9] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::PlasmaTurret,
         Planned::PsionicUnit,
-        Planned::Transporter,
         Planned::ShieldBattery,
         Planned::Warden,
         Planned::Demolisher,
@@ -56,7 +52,6 @@ impl Planned {
             Planned::FluxReactor => "Flux Reactor",
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::PsionicUnit => "Psionic unit",
-            Planned::Transporter => "Transporter",
             Planned::ShieldBattery => "Shield Battery",
             Planned::Warden => "Warden",
             Planned::Demolisher => "Demolisher",
@@ -74,7 +69,6 @@ impl Planned {
             Planned::FluxReactor => "FR",
             Planned::PlasmaTurret => "PT",
             Planned::PsionicUnit => "PU",
-            Planned::Transporter => "TP",
             Planned::ShieldBattery => "SB",
             Planned::Warden => "WR",
             Planned::Demolisher => "DM",
@@ -87,11 +81,7 @@ impl Planned {
     pub fn is_unit(self) -> bool {
         matches!(
             self,
-            Planned::PsionicUnit
-                | Planned::Transporter
-                | Planned::ShieldBattery
-                | Planned::Warden
-                | Planned::Demolisher
+            Planned::PsionicUnit | Planned::ShieldBattery | Planned::Warden | Planned::Demolisher
         )
     }
 

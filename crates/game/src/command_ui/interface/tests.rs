@@ -26,6 +26,7 @@ mod supply_tower;
 mod syndicate;
 mod temple;
 mod transport;
+mod transporter;
 mod twister;
 mod unfinished;
 
@@ -454,7 +455,7 @@ fn every_producer_gets_the_production_panel_of_its_recipes() {
     assert_eq!(grid(ObjectKind::RoboPortal), {
         let mut robo = produces(ObjectKind::Drone, &[]);
         robo[1] = Some(Train(ObjectKind::Observer));
-        robo[2] = Some(PanelCommand::Planned(Planned::Transporter));
+        robo[2] = Some(Train(ObjectKind::Transporter));
         robo
     });
     assert_eq!(grid(ObjectKind::BioPortal), {
