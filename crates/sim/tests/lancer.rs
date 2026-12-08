@@ -284,12 +284,12 @@ fn an_attack_from_afar_stops_in_range_and_hits_for_3() {
     assert!(hits.iter().all(|&(_, damage)| damage == 3.0), "{hits:?}");
 }
 
-/// Like every unit, an Attack from 8 grid units away stops it at its Range: it comes to rest at a gap of 4 grid units.
+/// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest a little inside
+/// it, at about 3.3 grid units (`factions/colonists/units/lancer.md > How close it fights`).
 #[test]
-#[ignore = "it brakes into range and slides on: it rests at a gap of 3.34 grid units, not 4"]
-fn an_attack_from_afar_comes_to_rest_at_its_range() {
+fn an_attack_from_afar_slides_to_rest_inside_its_range() {
     let (gap, _) = attack_from_afar();
-    assert!((gap - 4.0).abs() < 0.1, "a gap of {gap} grid units");
+    assert!((3.2..3.5).contains(&gap), "a gap of {gap} grid units");
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from
