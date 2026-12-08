@@ -25,6 +25,11 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 
 ### Targeted unit cast
 (user, 2026-12-03; the Colonists Transporter's Transport) Pressed, the player left-clicks **one unit** (on the main map or the minimap, if the doc allows); the cast acts on that unit. Parameters: **which units** are valid (e.g. any own unit, anywhere on the map); the **cost** (fixed, or depending on the target, e.g. 25 × its BeaconCapacityCost), paid at the cast; a **delay** before it takes effect and what the target does meanwhile; whether the caster is free during the delay.
+- **Casting and the caster's orders** (user, 2026-12-07; Q0235): the cast works **like a turret**: the caster doesn't need to stop or turn to cast.
+  - **Castable without changing its movement** (the target within the cast range, or a cast with no range such as Transport): it **casts at once and keeps going** with its current orders, as a turret fires on the move.
+  - **Out of range**: the cast **is an order** and, given without Shift, **replaces the orders** like any order: the caster moves until the target is in range (as an Attack approaches), casts, then **stands** (no orders left).
+  - **A new cast overrides an earlier cast order** (user): if the caster is still on its way to cast on a far target and is given (without Shift) another cast on a unit already in range, it casts the new one at once and the first cast order is **dropped**, so it **stops** (nothing left to do). (Designer reading: as any order given without Shift, the new cast replaces the whole queue in that case; it keeps the orders only when what the caster is doing is not a cast.)
+  - With **Shift**, a cast is a queued step (Queueing, below).
 
 ### Channel
 (user, 2026-11-26; the Disciple's Shroud) Pressed, the caster **keeps an effect going** while its energy **drains gradually**.

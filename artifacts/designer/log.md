@@ -2567,3 +2567,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0240 answered (0558)
 - User: energy regenerates while a drain toggle is on (net = regen − drain); Shield Battery field lasts 160 s from full.
 - Files: systems/mechanics/energy_and_effects.md, units/shield_battery.md. Change entry 0558.
+
+## 2026-12-07 — Q0235 answered (0559)
+- User: targeted casts work like a turret: in range (or no range) cast at once and keep orders; out of range the cast is an order (approach, cast, stand); a newer cast overrides an earlier pending cast order, so the caster stops.
+- Files: systems/mechanics/energy_and_effects.md, units/shield_battery.md, units/transporter.md. Change entry 0559.

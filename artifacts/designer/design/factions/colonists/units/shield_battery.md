@@ -14,7 +14,7 @@
 
 ## Energy
 Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Overcharge** and **Stasis Shield** are **Targeted unit casts**; the **Regeneration Field** is a **Drain toggle** on the Battery's own energy. Not Groupable (one cast spends one Battery's energy).
-- **Cast range** (designer reading): a targeted cast needs the target within the cast range (edge to edge, as weapon Range); out of range, the Battery moves until it is in range, then casts (as an Attack order approaches).
+- **Cast range** (designer reading): a targeted cast needs the target within the cast range (edge to edge, as weapon Range). **Like a turret** (user, 2026-12-07; Q0235; energy_and_effects.md > Targeted unit cast > Casting and the caster's orders): in range, the Battery casts at once and **keeps driving** on its orders; out of range, the cast is an order that **replaces** them: it drives into range, casts, then stands. A new cast on a unit in range while it is driving to cast on a far one **drops the far one**, so it stops.
 
 ## Overcharge
 (user, 2026-12-06) Targets **one own unit** (with Shields). A **timed effect** (buff):
