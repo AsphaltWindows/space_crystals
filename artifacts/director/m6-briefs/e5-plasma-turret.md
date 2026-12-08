@@ -2,6 +2,9 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` or other briefs. **This is an entity phase**: you assemble a structure from what exists; no new mechanic. **The Skysling (E1b) is your model throughout**: the same kind of building, warped in from the same menu, one slot to its right. Keep tool output short (head, grep, cut, `-q`), and read files by the lines you need.
 
+## Your starting point
+Your worktree starts at origin/master. Bring in E8b (the Transport's minimap pick, shimmer and its golden `colonists_transporter`), which the Director is gating now: `git merge --ff-only worktree-agent-a14f3e12f66294c55`. Your golden comes after its golden in every list and count. If the gate finds something, the Director tells you.
+
 ## The design
 - **The structure:** `factions/colonists/structures/plasma_turret.md` (20 lines, all of it): its TechPrerequisite, its AttackAttributes and its placeholder stats (cite the heading above them: the design-citation test checks headings).
 - **The change entry** `artifacts/designer/changes/0529-plasma-turret.md`: its Verification is your acceptance.
@@ -39,7 +42,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Not run by you:** the seed sweep and the perf A/Bs. One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **M7a-3, then M7a-4** (Stasis, frozen in time) in the sim: `shields.rs`, `energy.rs`, `buffs`, `regeneration_field.rs`, `patches`, `hp_restoration`, `stasis.rs`, `sim/stasis/`, `sim/transform.rs`, `vehicle_deploy.rs`, `toggle.rs`, `stock.rs`. Keep out of those: a structure's def needs none of them.
 
 ## Commits
 - **One commit:** `E5: the Plasma Turret (0529)`, amended as you go, its message ending with:
