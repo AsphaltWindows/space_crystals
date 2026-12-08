@@ -41,7 +41,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **E4-2** finishes the Lancer: `crates/sim/src/movement.rs` (a hull turning while it coasts), `combat/turret.rs`'s docs, the Lancer's def and the Heavy Portal's recipes (`defs/colonists/`, `kind_registry!`), the client's kinds and panels, `crates/sim/tests/lancer.rs`, the goldens' list. Keep out of those.
 
 ## Commits
 - **One commit:** `M6a: Overcharge (0538)`. Every commit message ends with:
