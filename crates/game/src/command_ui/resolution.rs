@@ -469,7 +469,7 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
 /// too, while the player sees it (`factions/cults/structures/shrine.md > Placeholder stats`; [`MapTarget::seen`]); a
 /// point out of vision is an invalid target. A click over a unit casts on the ground under it: **Placeholder (not in
 /// the design: a point is read as the ground under the cursor, whatever stands there)**. A Radar Station's Scan takes
-/// any point on the map, seen or not (`factions/gdo/structures/radar_station.md > Placeholder stats`; the gate's
+/// any point on the map, seen or not, as does a Suppress, whose point is a direction (`factions/gdo/structures/radar_station.md > Placeholder stats`; the gate's
 /// `sc_sim::AbilityArea::AnyPoint`): a point off it is an invalid target. A Supply Tower's Schedule Deliveries takes a
 /// Supply Delivery Station ([`station_target`]). A targeted unit cast takes any object, which the gate judges
 /// (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`): the ground is an invalid target.
@@ -479,7 +479,7 @@ pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Re
         PanelCommand::SetDropOff => drop_off_target(target).map(|node| Resolved::Ability(Ability::SetDropOff(node))),
         PanelCommand::Cast(ability) => {
             let valid = match ability.def().area {
-                AbilityArea::AnyPoint => target.on_map,
+                AbilityArea::AnyPoint | AbilityArea::Toward { .. } => target.on_map,
                 _ => target.seen,
             };
             valid.then_some(Resolved::Cast(ability, target.ground))

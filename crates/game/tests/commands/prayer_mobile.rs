@@ -1,6 +1,6 @@
 //! The Prayer-mobile in the client (`factions/cults/units/prayer_mobile.md > Placeholder stats`): R casts Inspire at
 //! once, from where the vehicle stands, and the Recruits round it show Inspire's mark and the cast its ring; F casts
-//! Suppress, instant and untargeted, into an arc in front of the vehicle:
+//! Suppress toward a point it awaits, into an arc centred on that direction:
 //! the units in its arc, the enemy's and its own alike, show Suppress's mark and the cast its wedge; with too little
 //! energy left, each is greyed and says so. The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/prayer_mobile.rs`), the casts themselves the sim's (`crates/sim/tests/prayer_mobile`).
@@ -10,7 +10,7 @@ use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{AreaAbility, Faction, ObjectKind, PlayerId, SpawnAt};
 use space_crystals::combat_effects::{CombatEffects, shows_cast};
 use space_crystals::command_ui::feedback::NOT_ENOUGH_ENERGY_TEXT;
-use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
+use space_crystals::command_ui::{ButtonLook, InterfaceState, PanelButton, PanelCommand};
 use space_crystals::fog::Sight;
 
 use super::armory::{buttons, tick, until};
@@ -18,7 +18,7 @@ use super::shrine::{ONE, buffs, casts, energy, marks, set_energy};
 use super::temple::said;
 use super::*;
 use AreaAbility::{Inspire, Suppress};
-use KeyCode::{KeyF, KeyR};
+use KeyCode::{Escape, KeyF, KeyR};
 
 const P1: PlayerId = PlayerId(1);
 
@@ -86,7 +86,7 @@ fn r_and_f(app: &mut App) -> [(PanelButton, ButtonLook); 2] {
 /// and a mark on the units suppressed. At 200 energy, selected, the Prayer-mobile's R and F are lit. R sends one cast
 /// of Inspire from the one vehicle, at its own point, at once: it pays 75, and its two Recruits within 4 grid units get
 /// the buff, each marked beside it, and the cast's ring shows where it stood for a second; the Recruit 350 su off gets
-/// nothing. F sends Suppress the same way: it pays 100, and the three Militants in its arc, the enemy's two and player
+/// nothing. F awaits a point, and a click sends Suppress at it: it pays 100, and the three Militants in its arc, the enemy's two and player
 /// 1's one, are suppressed and marked, the one at its side isn't, nor are the Recruits behind it; its wedge shows
 /// facing east. With 25 energy left both keys are greyed and say Not enough energy, sending nothing.
 #[test]
@@ -123,9 +123,15 @@ fn r_inspires_the_recruits_round_it_and_f_suppresses_the_units_ahead_of_it() {
     );
 
     tap(&mut app, &[], KeyF);
+    assert_eq!(interface(&app), InterfaceState::awaiting(suppress), "F awaits a point");
+    assert_eq!(casts(&app).len(), 1, "nothing sent yet");
+    let aim = PRAYER_MOBILE_AT + Vec2::new(600.0, 0.0);
+    click(&mut app, aim, &[]);
     let sent = casts(&app);
     assert_eq!(sent.len(), 2);
     assert_eq!((sent[1].1.as_slice(), sent[1].2), (&[PRAYER_MOBILE][..], Suppress));
+    assert!(near(sent[1].3, aim), "at the clicked point: {}", sent[1].3);
+    assert_eq!(interface(&app), InterfaceState::DefaultState, "the target given");
     updates(&mut app, 1);
     assert_eq!(energy(&app, PRAYER_MOBILE) / ONE, 25, "100 paid");
     for militant in AHEAD.into_iter().chain([OWN_AHEAD]) {
@@ -152,10 +158,33 @@ fn r_inspires_the_recruits_round_it_and_f_suppresses_the_units_ahead_of_it() {
     assert_eq!(said(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
     tap(&mut app, &[], KeyF);
     assert_eq!(said(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
+    assert_eq!(
+        interface(&app),
+        InterfaceState::DefaultState,
+        "no point awaited without the energy"
+    );
     assert_eq!(casts(&app).len(), 2, "nothing more sent");
     let since = tick(&app);
     until(&mut app, 40, |app| {
         tick(app) > since + space_crystals::tuning::feedback::BUILTIN.cast_ticks
     });
     assert_eq!(drawn_casts(&app), [], "faded");
+}
+
+/// F awaits a point and a right-click or Escape cancels it, sending nothing; a click then sends nothing either (the
+/// command is dropped), and the next F awaits again.
+#[test]
+fn right_click_and_escape_cancel_the_suppress_targeting() {
+    let mut app = prayer_mobile_game(200);
+    click(&mut app, PRAYER_MOBILE_AT, &[]);
+    let await_suppress = InterfaceState::awaiting(PanelCommand::Cast(Suppress));
+    tap(&mut app, &[], KeyF);
+    assert_eq!(interface(&app), await_suppress);
+    right_click(&mut app, PRAYER_MOBILE_AT + Vec2::new(600.0, 0.0), &[]);
+    assert_eq!(interface(&app), InterfaceState::DefaultState, "right-click cancels");
+    tap(&mut app, &[], KeyF);
+    assert_eq!(interface(&app), await_suppress);
+    tap(&mut app, &[], Escape);
+    assert_eq!(interface(&app), InterfaceState::DefaultState, "Escape cancels");
+    assert_eq!(casts(&app), [], "nothing sent");
 }

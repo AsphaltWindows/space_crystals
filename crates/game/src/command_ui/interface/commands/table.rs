@@ -239,7 +239,7 @@ impl PanelCommand {
             C::Cast(ability) => {
                 let row = Row::new(cast_label(ability), ability.def().name).instance();
                 match ability.def().area {
-                    AbilityArea::AtPoint | AbilityArea::AnyPoint => row.target(),
+                    AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Toward { .. } => row.target(),
                     _ => row,
                 }
             }

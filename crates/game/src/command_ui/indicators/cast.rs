@@ -29,10 +29,10 @@ pub fn radius(ability: AreaAbility) -> f32 {
 
 /// Whether a click at the ground point `at` casts `ability` for `player`, as the gate judges its point
 /// (`crate::command_ui::resolution::target_resolution`): a Shrine's cast a point the player sees now
-/// (`Sim::sees_point`), a Scan any point on the map (`AbilityArea::AnyPoint`).
+/// (`Sim::sees_point`), a Scan or a Suppress (a direction only) any point on the map.
 pub fn takes_point(sim: &Sim, player: PlayerId, ability: AreaAbility, at: Vec2) -> bool {
     match ability.def().area {
-        AbilityArea::AnyPoint => sim.map().contains_point(at),
+        AbilityArea::AnyPoint | AbilityArea::Toward { .. } => sim.map().contains_point(at),
         _ => sim.sees_point(player, at),
     }
 }
@@ -43,6 +43,50 @@ pub fn awaited(interface: InterfaceState) -> Option<AreaAbility> {
     match interface.pending()? {
         PanelCommand::Cast(ability) => Some(ability),
         _ => None,
+    }
+}
+
+/// The edge directions of the wedge of a direction cast of arc `arc` from `from` toward the pointer at `to`, radians
+/// (`sc_sim::math`: 0 east): centred on the direction to `to`. A pointer on `from` itself gives the wedge along east.
+pub fn wedge_edges(from: Vec2, to: Vec2, arc: f32) -> (f32, f32) {
+    let centre = (to - from).try_normalize().map_or(0.0, |d| d.to_angle());
+    (centre - arc / 2.0, centre + arc / 2.0)
+}
+
+/// Draws the wedge of a direction cast of `ability` from the caster at `from` toward the pointer at `to`, at `z`: a
+/// faint fill and its edges, in the Cast pink while a click there casts it (`valid`), else grey. **Placeholder (not in
+/// the design: the look of the wedge while awaiting)**.
+pub(super) fn draw_wedge(
+    mesh: &mut ColorMesh,
+    map: &Map,
+    ability: AreaAbility,
+    from: Vec2,
+    to: Vec2,
+    valid: bool,
+    z: f32,
+) {
+    let AbilityArea::Toward { arc } = ability.def().area else {
+        return;
+    };
+    let color = if valid { CAST_COLOR } else { OUT_OF_SIGHT_COLOR };
+    let r = radius(ability);
+    let (a, b) = wedge_edges(from, to, arc);
+    let steps = 16;
+    let point = |angle: f32| view_to_world(drawn_position(map, from + Vec2::from_angle(angle) * r));
+    let angle = |i: usize| a + (b - a) * i as f32 / steps as f32;
+    let centre = view_to_world(drawn_position(map, from));
+    let fill = color.with_alpha(FILL_ALPHA);
+    for i in 0..steps {
+        mesh.triangle(
+            [centre, point(angle(i)), point(angle(i + 1))].map(|p| p.extend(z)),
+            fill,
+        );
+    }
+    for i in 0..steps {
+        mesh.segment(point(angle(i)), point(angle(i + 1)), WIDTH, z, color);
+    }
+    for side in [a, b] {
+        mesh.segment(centre, point(side), WIDTH, z, color);
     }
 }
 
@@ -63,5 +107,31 @@ pub(super) fn draw(mesh: &mut ColorMesh, map: &Map, ability: AreaAbility, at: Ve
     }
     for i in 0..SEGMENTS {
         mesh.segment(edge(i), edge(i + 1), WIDTH, z, color);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::f32::consts::{FRAC_PI_2, PI};
+
+    use super::*;
+
+    /// The wedge is centred on the direction to the pointer, for a pointer ahead and one behind, 90° wide.
+    #[test]
+    fn wedge_centres_on_the_pointer() {
+        let from = Vec2::new(100.0, 100.0);
+        let (a, b) = wedge_edges(from, from + Vec2::new(50.0, 0.0), FRAC_PI_2);
+        assert!((a + FRAC_PI_2 / 2.0).abs() < 1e-5 && (b - FRAC_PI_2 / 2.0).abs() < 1e-5);
+        let (a, b) = wedge_edges(from, from - Vec2::new(50.0, 0.0), FRAC_PI_2);
+        assert!(((a + b) / 2.0 - PI).abs() < 1e-5 && (b - a - FRAC_PI_2).abs() < 1e-5);
+    }
+
+    /// The Suppress's radius is its 5 grid units.
+    #[test]
+    fn wedge_reaches_the_ability_radius() {
+        assert_eq!(
+            radius(AreaAbility::Suppress),
+            AreaAbility::Suppress.def().radius * SU_PER_GU
+        );
     }
 }

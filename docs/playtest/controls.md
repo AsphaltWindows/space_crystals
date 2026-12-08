@@ -755,7 +755,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | E | Hold | Hold Position | Shift queues |
 | R | Insp. | Inspire |  |
 | S | Patrol | Patrol | click a target; Shift queues |
-| F | Suppr. | Suppress |  |
+| F | Suppr. | Suppress | click a target |
 | X | Stop | Stop | Shift queues |
 
 #### Pilgrim (PG)

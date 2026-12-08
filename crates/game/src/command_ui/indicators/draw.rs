@@ -125,7 +125,15 @@ pub(super) fn draw_indicators(
             && let Some(ground) = pointer.ground.filter(|_| !pointer.over_ui)
         {
             let valid = cast::takes_point(sim, sight.player(), ability, ground);
-            cast::draw(&mut mesh, sim.map(), ability, ground, valid, z);
+            if matches!(ability.def().area, sc_sim::AbilityArea::Toward { .. }) {
+                // A direction cast: the wedge from each selected caster toward the pointer.
+                for caster in own_selected(sim, &states, sight.player()) {
+                    let from = caster.prev_pos.lerp(caster.pos, alpha.0);
+                    cast::draw_wedge(&mut mesh, sim.map(), ability, from, ground, valid, z);
+                }
+            } else {
+                cast::draw(&mut mesh, sim.map(), ability, ground, valid, z);
+            }
         }
         // Round the operators of the selected drones and of the selected operators whose drones are out, the
         // leashes.
