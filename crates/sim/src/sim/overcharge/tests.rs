@@ -228,10 +228,35 @@ fn the_gate_refuses_what_it_does_not_take_and_out_of_range_the_caster_closes_in(
     assert!(sim.object(CASTER).unwrap().pos.distance(start) > 500.0, "it closed in");
 }
 
-/// A Drone deploying into a Beacon under it keeps it (`overcharge::holds`): the raise stays on its maximum through the
-/// change of kind, and wears off at its time.
+/// A Legionnaire converting its weapon under it keeps it (`overcharge::holds`): the new form has the raised maximum
+/// and the time left, and it wears off on schedule.
 #[test]
-fn a_drone_deploying_into_a_beacon_keeps_it() {
+fn a_unit_converting_its_weapon_keeps_it() {
+    let (_defs, mut sim) = game(50.0);
+    cast_now(&mut sim, TARGET);
+    let until = sim.object(TARGET).unwrap().buffs[0].until;
+    run(&mut sim, 100);
+    let convert = command(Command::Ability {
+        units: vec![TARGET],
+        ability: Ability::Convert,
+    });
+    step(&mut sim, vec![convert]);
+    let o = sim.object(TARGET).unwrap();
+    assert_eq!(o.kind, ObjectKind::SabreLegionnaire);
+    assert_eq!(o.buffs[0].until, until, "the time left");
+    let base = ObjectKind::SabreLegionnaire.def().max_shields.unwrap();
+    assert_eq!(shields(&sim, TARGET), (base + AMOUNT, base + AMOUNT));
+    // As uninterrupted: the cast's frame and 318 more, still raised (100 frames and the conversion's already passed).
+    run(&mut sim, TIME - 2 - 101);
+    assert_eq!(shields(&sim, TARGET).1, base + AMOUNT, "not yet");
+    run(&mut sim, 1);
+    assert_eq!(shields(&sim, TARGET), (base, base), "worn off");
+}
+
+/// A Drone deploying into a Beacon under it loses it as it becomes the Beacon (`overcharge::holds`): its Shields no
+/// higher than the Beacon's maximum at that moment.
+#[test]
+fn a_drone_deploying_into_a_beacon_loses_it() {
     let (_defs, mut sim) = game(50.0);
     let base = ObjectKind::Drone.def().max_shields.unwrap();
     cast_now(&mut sim, DRONE);
@@ -247,18 +272,16 @@ fn a_drone_deploying_into_a_beacon_keeps_it() {
     step(&mut sim, vec![order]);
     let mut frames = 2;
     while sim.object(DRONE).unwrap().kind != ObjectKind::Beacon {
-        let o = sim.object(DRONE).unwrap();
-        assert_eq!(crate::overcharge::raise(o), AMOUNT);
-        assert!(o.shields.unwrap() <= o.max_shields().unwrap());
+        assert_eq!(crate::overcharge::raise(sim.object(DRONE).unwrap()), AMOUNT);
         assert!(frames < TIME, "deployed under it");
         step(&mut sim, Vec::new());
         frames += 1;
     }
-    let beacon = ObjectKind::Beacon.def().max_shields.unwrap();
-    assert_eq!(shields(&sim, DRONE).1, beacon + AMOUNT);
-    run(&mut sim, TIME - frames);
-    assert_eq!(shields(&sim, DRONE).1, beacon);
-    assert!(shields(&sim, DRONE).0 <= beacon);
+    let o = sim.object(DRONE).unwrap();
+    assert!(o.buffs.is_empty(), "ended");
+    let beacon = o.max_shields().unwrap();
+    assert!(beacon <= ObjectKind::Beacon.def().max_shields.unwrap());
+    assert!(o.shields.unwrap() <= beacon);
 }
 
 /// Saved and loaded mid-buff: the same state and hash, then and at the wear-off.

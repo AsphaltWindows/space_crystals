@@ -13,15 +13,16 @@
 //!   so that every reader of the maximum follows it: the regeneration (`crate::shields`, up to the raised maximum),
 //!   the hit-points invariant, a change of rules (`sim/rules.rs`), the client's bars and InfoPanel. A transforming
 //!   object's own maximum is the interpolated one (`crate::transform`): the raise stays on top of it as it changes,
-//!   and a cancel keeps the fraction of the raised maximum. A change of kind keeps it on a kind with Shields
-//!   ([`holds`]: a Drone deploying into a Beacon keeps it; `buffs::BuffKind::affects`), its Shields within the new
-//!   maximum and the amount (`Sim::change_kind`).
+//!   and a cancel keeps the fraction of the raised maximum. A change of kind keeps it on a unit with Shields
+//!   ([`holds`]; `buffs::BuffKind::affects`: a Weapon Conversion keeps the raise and the time left), its Shields
+//!   within the new maximum and the amount; a unit that becomes a building loses it at once, its Shields cut down to
+//!   the new maximum as at a wear-off (`Sim::change_kind`; `factions/colonists/units/shield_battery.md > Overcharge`).
 //! - **The wear-off** ([`cut`]; `buffs::step`, in the tick of its last effect): the maximum drops back and the
 //!   Shields are cut down to it; Shields below it stay as they are.
 //! - **Its look**: its buff's mark beside the unit's bars (the client's `combat_effects::buffs`).
 
 use crate::buffs::{self, Buff, BuffKind};
-use crate::defs::{ObjectKind, OnUnitEffect};
+use crate::defs::{Category, ObjectKind, OnUnitEffect};
 use crate::object::Object;
 use crate::units::Tick;
 
@@ -31,10 +32,10 @@ pub fn takes(t: &Object) -> bool {
     t.def().max_shields.is_some_and(|max| max > 0.0)
 }
 
-/// Whether an object of `kind` holds an Overcharge: one whose type has Shields (module docs), a building included.
-/// Placeholder (not in the design: a unit that becomes a building under it keeps it).
+/// Whether an object of `kind` holds an Overcharge: a unit whose type has Shields (module docs); a building never.
 pub fn holds(kind: ObjectKind) -> bool {
-    kind.def().max_shields.is_some()
+    let def = kind.def();
+    def.category == Category::Unit && def.max_shields.is_some()
 }
 
 /// What `o`'s buffs add to its MaxShields now (module docs): its Overcharge's amount, 0 without one.

@@ -55,7 +55,10 @@ fn units_with_shields_are_its_targets_and_objects_with_them_hold_it() {
         Some(PlayerId(1)),
         Vec2::ZERO
     )));
-    assert!(holds(ObjectKind::RifleLegionnaire) && holds(ObjectKind::Beacon));
+    assert!(
+        holds(ObjectKind::RifleLegionnaire) && !holds(ObjectKind::Beacon),
+        "units only"
+    );
     assert!(!holds(ObjectKind::Recruit));
     assert_eq!(longest(), 0, "no built-in type casts it");
 }
