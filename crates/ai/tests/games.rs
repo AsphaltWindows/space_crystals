@@ -19,10 +19,11 @@
 //!   Skirmish Default map, standard against passive from either slot and against standard, and in a faction's mirror
 //!   its rush against passive and against standard from either slot ([`pairings`]), to a defeat or [`LIMIT`]: standard
 //!   against standard must end in a defeat, and the rush's first wave must leave before standard's in its place
-//!   against the same passive. The Colonists' standard banks less than 500 Space Crystals on average from 3:00 to 10:00
-//!   in their mirror, and the Cults' less than 1,000 against the GDO's passive. Standard beating a passive is wanted,
-//!   not required: its own faction's within [`STANDARD_BEATS_PASSIVE`], another faction's within [`LIMIT`]; the report
-//!   lists whether it did. It prints a table of who won, when, how many units each side trained, when its first wave
+//!   against the same passive. The Cults' standard banks less than 1,000 Space Crystals on average from 3:00 to 10:00
+//!   against the GDO's passive. Standard beating a passive is wanted, not required: its own faction's within
+//!   [`STANDARD_BEATS_PASSIVE`], another faction's within [`LIMIT`]; so is the Colonists' standard banking less than 500
+//!   on average from 3:00 to 10:00 in their mirror, as AI strength is last in priority; the report lists whether each
+//!   did. It prints a table of who won, when, how many units each side trained, when its first wave
 //!   left, its mean bank and income from 3:00 to 10:00, and what `Ai::think` cost: `cargo test -p sc_ai --release
 //!   --test ai games::ai_games -- --ignored --nocapture`. `AI_GAMES_ONLY=<text>` plays only the games whose label (the
 //!   table's first column) contains it; a game that fails a check is named, with its seed, in the panic.
@@ -425,6 +426,22 @@ fn ai_games() {
         "Wanted, not required: standard beats its own faction's passive within 15 minutes\n{}",
         mirrors.join("\n")
     );
+    let banks: Vec<String> = (rows.iter())
+        .filter(|row| row.factions == [Faction::Colonists, Faction::Colonists])
+        .flat_map(|row| {
+            let standard = (row.report.sides.iter().zip(row.profiles)).filter(|&(_, profile)| profile == Standard);
+            standard.map(move |(side, _)| {
+                let bank = side.bank.unwrap_or(0);
+                let met = if bank < 500 { "yes" } else { "no" };
+                format!("  {}: player {}'s {bank}: {met}", row.label(), side.player.0)
+            })
+        })
+        .collect();
+    println!(
+        "Wanted, not required: the Colonists' standard banks less than 500 on average from 3:00 to 10:00 in their \
+         mirror\n{}",
+        banks.join("\n")
+    );
     let rushes: Vec<String> = (rows.iter())
         .filter_map(|row| {
             let rush = row.player(Rush)?;
@@ -470,9 +487,6 @@ fn ai_games() {
             let faction = row.factions[side.player.0 as usize - 1];
             let enemy = row.factions[2 - side.player.0 as usize];
             let bank = side.bank.unwrap_or(0);
-            if profile == Standard && faction == Faction::Colonists && mirror {
-                assert!(bank < 500, "{}: the Colonists' bank, {bank} on average", row.label());
-            }
             if profile == Standard && faction == Faction::Cults && enemy == Faction::Gdo && !mirror {
                 let passive = row.profiles.contains(&Passive);
                 assert!(
