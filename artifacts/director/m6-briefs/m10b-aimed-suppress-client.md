@@ -3,7 +3,7 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` or other briefs. **Your phase is client UI**, small. Keep tool output short (head, grep, cut, `-q`), and read the functions named here, not whole files.
 
 ## Your starting point
-STARTING_POINT
+Your worktree starts at origin/master. Bring in M10a (the sim's CastArc and the aimed Suppress), which the Director is gating now: `git merge --ff-only worktree-agent-ae2351c4bb16abdf5`. If the gate finds something, the Director tells you. M10a also left you: the `CastToward` order's row in the client's order table (`crates/game/src/command_ui/orders.rs`, `untargeted`, a placeholder): show its point as the other targeted orders show theirs, if that is a small change.
 
 ## The design
 - `systems/mechanics/energy_and_effects.md > Targeted direction cast` (and `> Cast source (like a turret)`), `factions/cults/units/prayer_mobile.md` (Suppress: press F, left-click a point; the 90°, 5 grid-unit screech arc centred on that direction).
@@ -35,7 +35,7 @@ STARTING_POINT
 - **Not run by you:** the seed sweep and the perf A/Bs. **One cargo command at a time, each with run_in_background**, waiting for its notification before the next (a foreground command that times out keeps running, and a retry queues another behind it).
 
 ## Running beside you
-RUNNING_BESIDE
+- **E10-2** (the Warden): its def, the Heavy Portal's panel, the client's kinds, its projectile look (`combat_effects`' projectile drawing), a new golden, `command_ui/resolution/tests.rs`. Keep out of those: if you need a test in `resolution/tests.rs`, put it in a file of your own.
 
 ## Commits
 - **One commit:** `M10b: the aimed Suppress in the client (0560)`, amended as you go, its message ending with:
