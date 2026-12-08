@@ -28,6 +28,7 @@
 mod alerts;
 mod frame;
 mod input;
+mod pick;
 pub mod raster;
 
 use bevy::asset::RenderAssetUsages;
@@ -52,6 +53,7 @@ use raster::{Terrain, marks, paint};
 pub use alerts::{MinimapAlerts, Ping, PingLayer, PingRing, ring_at};
 pub use frame::MinimapFrame;
 pub use input::{MinimapClick, MinimapPointer, MinimapPress};
+pub use pick::{PICK_SLACK_TEXELS, pick_unit};
 
 /// The fog and object layers are redrawn at most about 15 times a second: often enough for units to move smoothly at
 /// the sim's 16 ticks a second, seldom enough to cost nothing. A technical constant.

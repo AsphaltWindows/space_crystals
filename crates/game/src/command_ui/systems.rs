@@ -31,11 +31,15 @@ use sc_sim::{Ability, ObjectId, OrderKind, ProductionCommand, Reject, Target};
 
 use super::interface::{InterfaceState, Modes, PanelCommand, WhyUnavailable, commandable, recipients};
 use super::resolution::{
-    MapTarget, Resolved, capabilities, object_right_click, relay_reach, target_orders, target_resolution, thrust_aim,
+    MapTarget, Resolved, capabilities, cast_on_target, object_right_click, relay_reach, target_orders,
+    target_resolution, thrust_aim,
 };
 use super::{CommandRefused, InvalidTarget};
-use crate::hud::minimap::MinimapPointer;
+use crate::camera::map_extent_su;
+use crate::hud::minimap::raster::dot_at;
+use crate::hud::minimap::{MinimapFrame, MinimapPointer, pick_unit};
 use crate::input::{ActionState, Bindings, InputAction, MapClick, Modifiers};
+use crate::platform::SurfaceSize;
 use crate::selection::LocalControl;
 use crate::tuning::ClientTuning;
 
@@ -155,12 +159,14 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 ///   (`Reject::InvalidCastTarget`: the caster itself, an enemy, a unit in a delay or the effect doesn't take) and the
 ///   ground are invalid targets; too little energy for the target is a refused click.
 /// - **On the minimap**: a press that goes down on the minimap is a targeting click on the ground point it shows there
-///   (`MapTarget::on_ground`: the designer's placeholder, ground only), by the same rules; the command flow takes it,
-///   so that it moves no camera (`crate::hud::minimap::MinimapPress::targets`).
+///   (`MapTarget::on_ground`: the designer's placeholder, ground only), by the same rules; for a targeted unit cast, on
+///   the unit it picks there ([`minimap_pick`]). The command flow takes it, so that it moves no camera
+///   (`crate::hud::minimap::MinimapPress::targets`).
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub(super) fn click_targets(
     actions: Res<ActionState>,
     tuning: Res<ClientTuning>,
+    size: Res<SurfaceSize>,
     mut minimap: ResMut<MinimapPointer>,
     mut pressed: ResMut<TargetPress>,
     mut control: LocalControl,
@@ -179,11 +185,11 @@ pub(super) fn click_targets(
             Some((PressedOn::Map, press.screen, target))
         } else if let Some(press) = minimap.press.as_mut() {
             press.targets = true;
-            Some((
-                PressedOn::Minimap,
-                press.screen,
-                MapTarget::on_ground(sim, player, press.ground),
-            ))
+            let target = match pending {
+                PanelCommand::CastOn(_) => minimap_pick(&control, *size, press.ground),
+                _ => MapTarget::on_ground(sim, player, press.ground),
+            };
+            Some((PressedOn::Minimap, press.screen, target))
         } else {
             None
         };
@@ -221,6 +227,21 @@ pub(super) fn click_targets(
     if awaited.is_none() || (actions.pointer().press.is_none() && minimap.press.is_none()) {
         pressed.0 = None;
     }
+}
+
+/// What a press at the ground point `ground` on the minimap is on while a targeted unit cast awaits its target
+/// (`systems/controls/hud.md > Minimap > Using it`, Picking a unit on the minimap): the player's own unit
+/// [`pick_unit`] picks among those the minimap draws, of those the gate would take the cast on
+/// ([`cast_on_target`]), else the ground there, an invalid target.
+fn minimap_pick(control: &LocalControl, size: SurfaceSize, ground: Vec2) -> MapTarget {
+    let (sim, player, state) = (control.sim(), control.player(), control.state());
+    let frame = MinimapFrame::on(size, map_extent_su(sim.map()));
+    let units = (sim.objects())
+        .filter(|object| object.owner == Some(player))
+        .filter_map(|object| Some((object.id, dot_at(sim.map(), object)?)));
+    let on = |id| MapTarget::on_object(sim, player, id, ground);
+    let valid = |id| cast_on_target(sim, player, &state.selection, state.interface, &on(id)).is_some();
+    pick_unit(&frame, ground, units, valid).map_or_else(|| MapTarget::on_ground(sim, player, ground), on)
 }
 
 /// Gives what the targeting click `click` resolves to ([`target_resolution`]) to its command's recipients: an order to

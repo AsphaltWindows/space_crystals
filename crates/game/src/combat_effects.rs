@@ -56,6 +56,7 @@ pub mod casts;
 mod draw;
 pub mod locks;
 pub mod projectiles;
+pub mod shimmers;
 
 use bevy::prelude::*;
 use sc_sim::network::{Held, Place};

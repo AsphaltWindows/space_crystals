@@ -208,7 +208,10 @@ these.
   while their point on the ground is Visible), the reticle of each Target Lock of the local player's units round its
   target while they see it (`combat_effects/locks.rs`; `lock_marks`; who sees it and its look are Placeholders): an
   amber arc that fills clockwise over LockOnDuration outside the order's marker, four ticks closing in and a faint
-  aiming line, a red ring once locked; and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
+  aiming line, a red ring once locked; the shimmer of each unit in a Transport's delay (`sc_sim::transport::in_delay`)
+  that the local player sees, whoever owns it (`combat_effects/shimmers.rs`; `shimmers`; its look a Placeholder): a
+  pale cyan ring round its body, its alpha pulsing three times a second by the sim's time, gone at the arrival, which
+  draws nothing; and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
   `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
   (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
   (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)

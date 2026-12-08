@@ -29,19 +29,19 @@ const AWAIT_ATTACK: InterfaceState = InterfaceState::awaiting(PanelCommand::Atta
 const GROUND: Vec2 = Vec2::new(2000.0, 1000.0);
 
 /// The minimap's frame in `app`.
-fn frame(app: &App) -> MinimapFrame {
+pub(super) fn frame(app: &App) -> MinimapFrame {
     let size = *app.world().resource::<SurfaceSize>();
     MinimapFrame::on(size, map_extent_su(app.world().resource::<SimRes>().map()))
 }
 
 /// Where the camera looks.
-fn camera(app: &App) -> Vec2 {
+pub(super) fn camera(app: &App) -> Vec2 {
     app.world().resource::<CameraView>().center
 }
 
 /// Where the camera looks once centred on the ground point `ground`: at its drawn position, kept on the map
 /// (`clamp_center`) as the camera keeps every view.
-fn centred_on(app: &App, ground: Vec2) -> Vec2 {
+pub(super) fn centred_on(app: &App, ground: Vec2) -> Vec2 {
     let size = *app.world().resource::<SurfaceSize>();
     let insets = *app.world().resource::<ViewportInsets>();
     let map: &Map = app.world().resource::<SimRes>().map();

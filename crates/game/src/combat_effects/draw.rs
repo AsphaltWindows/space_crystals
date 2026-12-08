@@ -1,6 +1,6 @@
 //! The effects' mesh: one vertex-coloured, alpha-blended mesh in the overlays layer, rebuilt every frame while
 //! anything shows, with the death markers at the back, then the casts and the blasts on the ground, the tracers, the
-//! projectiles in the air, the HP bars, the buffs' marks and the Target Locks' reticles (placeholders until the art
+//! projectiles in the air, the shimmers of the units in a Transport's delay, the HP bars, the buffs' marks and the Target Locks' reticles (placeholders until the art
 //! direction).
 
 use bevy::prelude::*;
@@ -14,6 +14,7 @@ use super::burrowing::{reserved_spots, spot_shape};
 use super::casts::cast_shape;
 use super::locks::{lock_marks, lock_shape};
 use super::projectiles::{homing_missiles, missile_shape, projectile_shape};
+use super::shimmers::{shimmer_shape, shimmers};
 use super::{
     CombatEffects, CombatEffectsMesh, DeathMarker, HpBar, ShotStyle, Tracer, age, hp_bars, shot_spans, shows_blast,
     shows_cast, shows_death, shows_flight,
@@ -160,6 +161,9 @@ pub(super) fn draw_effects(
     }
     for bar in hp_bars(&sim, &sight, alpha.0, tuning, |id| selection.contains(id)) {
         hp_bar_shape(&mut mesh, bar, tuning.look.bar_height, z);
+    }
+    for shimmer in shimmers(&sim, &sight, alpha.0, tuning) {
+        shimmer_shape(&mut mesh, &shimmer, z);
     }
     for mark in buff_marks(&sim, &sight, alpha.0, tuning) {
         mark_shape(&mut mesh, mark, z);

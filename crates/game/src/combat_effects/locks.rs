@@ -71,14 +71,14 @@ pub fn lock_marks(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -
 
 /// The middle of `o`'s body as drawn now: at its interpolated position, at its body's height (an aircraft's in the
 /// air, as `look` lifts it), view space.
-fn body_center(sim: &Sim, o: &Object, alpha: f32, look: &LookTuning) -> Vec2 {
+pub(super) fn body_center(sim: &Sim, o: &Object, alpha: f32, look: &LookTuning) -> Vec2 {
     let pos = o.prev_pos.lerp(o.pos, alpha);
     drawn_at_height(pos, body_height(sim.map(), o, pos, look))
 }
 
 /// How far `o`'s body reaches from its middle, su: a unit's silhouette's corners however it turns, a structure's
 /// footprint's longer half.
-fn reach(o: &Object) -> f32 {
+pub(super) fn reach(o: &Object) -> f32 {
     match (o.def().half_extents(), o.placement.as_ref()) {
         (Some(half), _) => half.length(),
         (None, Some(p)) => p.w.max(p.h) as f32 * SU_PER_GU / 2.0,

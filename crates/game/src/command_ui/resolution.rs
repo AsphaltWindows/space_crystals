@@ -126,6 +126,13 @@ impl MapTarget {
         Self::of(sim, player, CursorTarget::Ground(ground), ground)
     }
 
+    /// The player's own object `id`, picked at the ground point `ground` without the main map's hit test: what a
+    /// click on the minimap picks for a targeted unit cast (`systems/controls/hud.md > Minimap > Using it`,
+    /// `crate::hud::minimap::pick_unit`), as `player` sees it in `sim`.
+    pub fn on_object(sim: &Sim, player: PlayerId, id: ObjectId, ground: Vec2) -> Self {
+        Self::of(sim, player, CursorTarget::FriendlyObject(id), ground)
+    }
+
     fn of(sim: &Sim, player: PlayerId, target: CursorTarget, ground: Vec2) -> Self {
         Self {
             target,

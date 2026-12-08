@@ -672,3 +672,99 @@ pub(crate) fn lancer() -> Game {
         },
     }
 }
+
+/// [`transporter`]'s last tick, 1:15.
+const TRANSPORTER_END: Tick = 1200;
+
+/// The Transporter (`factions/colonists/units/transporter.md`): player 1, with 500 Space Crystals set by a debug
+/// command and a Relay Array standing, has its Robo Portal (1) train a Transporter (7) in tick 3. In tick 600 it is
+/// moved on, with a Transport on the Lancer (5), far off, Shift-queued after the move; in tick 1040, its energy built
+/// up again, it casts a Transport on the Drone (4) at once. At the end both have arrived beside it.
+pub(crate) fn transporter() -> Game {
+    use ObjectKind::{EgressNode, Lancer, RelayArray, RoboPortal, Storage, Transporter};
+    use sc_sim::defs::OnUnitEffect;
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target, Vec2};
+    let (transporter, drone, lancer) = (ObjectId(7), ObjectId(4), ObjectId(5));
+    let builder = ScenarioBuilder::new(&open(40, 30))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Cults)
+        .spawn(RoboPortal, Some(P1), SpawnAt::Tile(TilePos::new(12, 6)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .spawn(RelayArray, Some(P1), SpawnAt::Tile(TilePos::new(25, 12)))
+        .spawn(Drone, Some(P1), SpawnAt::Point(Vec2::new(300.0, 1600.0)))
+        .spawn(Lancer, Some(P1), SpawnAt::Point(Vec2::new(2200.0, 1700.0)))
+        .spawn(Storage, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(36, 1)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let production = |command| {
+        player(Command::Production {
+            objects: vec![ObjectId(1)],
+            command,
+        })
+    };
+    let transport = |target| OrderKind::CastOn {
+        spell: OnUnitEffect::Transport,
+        target,
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            2,
+            production(ProductionCommand::SetRally(Target::Point(Vec2::new(1500.0, 700.0)))),
+        ),
+        (3, production(ProductionCommand::Train(Transporter))),
+        (
+            600,
+            order(P1, 7..=7, OrderKind::Move(Target::Point(Vec2::new(1800.0, 1100.0)))),
+        ),
+        (
+            601,
+            player(Command::Order {
+                units: vec![transporter],
+                kind: transport(lancer),
+                queue: true,
+            }),
+        ),
+        (
+            1040,
+            player(Command::Ability {
+                units: vec![transporter],
+                ability: Ability::CastOn {
+                    spell: OnUnitEffect::Transport,
+                    target: drone,
+                },
+            }),
+        ),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: TRANSPORTER_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let at = |id| sim.object(ObjectId(id)).map(|o| o.pos);
+            let carrier = at(7).expect("the Transporter was trained");
+            for (what, id) in [("the Lancer", 5), ("the Drone", 4)] {
+                let unit = at(id).unwrap_or_else(|| panic!("{what} stands"));
+                assert!(
+                    unit.distance(carrier) < 3.0 * 64.0,
+                    "{what} arrived: {unit} by {carrier}"
+                );
+                assert!(sim.transport_of(ObjectId(id)).is_none(), "{what} is out of its delay");
+            }
+        },
+    }
+}

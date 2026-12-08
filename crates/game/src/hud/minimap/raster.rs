@@ -140,6 +140,14 @@ fn live_mark(map: &Map, object: &Object) -> Mark {
     }
 }
 
+/// Where the minimap draws the live `object` as a dot, if it does ([`Shape::Dot`]): a unit, not a footprint.
+pub fn dot_at(map: &Map, object: &Object) -> Option<Vec2> {
+    match live_mark(map, object).shape {
+        Shape::Dot(at) => Some(at),
+        Shape::Footprint(_) => None,
+    }
+}
+
 /// What `sight` shows of the objects of `sim` (module docs), in drawing order: the records it shows on Explored
 /// tiles, dimmed (map resources first), then the live objects it sees, map resources, structures and units.
 pub fn marks(sim: &Sim, sight: &Sight) -> Vec<Mark> {

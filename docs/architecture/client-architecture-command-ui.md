@@ -114,8 +114,12 @@ Drones, through one command flow.
   refuses with `Reject::InvalidCastTarget` (the caster itself, an enemy, a unit in a delay or that the effect doesn't
   take), are invalid targets; any other refusal (too little energy for that target) is a refused click: a
   `CommandRefused` naming the reason, the target still awaited (`give_targeted`'s `Clicked`). Its pointer is Attack over
-  an object the gate would take as a queued cast (`resolution::cast_on_target`, without the energy), else Inactive. A
-  click without Shift returns to DefaultState. A Shift-click (`Queue` held
+  an object the gate would take as a queued cast (`resolution::cast_on_target`, without the energy), else Inactive. On
+  the minimap (`systems/controls/hud.md > Minimap > Using it`), its press is on the unit `hud::minimap::pick_unit`
+  picks (`systems.rs::minimap_pick`, `MapTarget::on_object`): of the player's own units whose dot the press touches
+  (the dot's drawn square, `raster::dot_texels`, and `PICK_SLACK_TEXELS` round it, on both axes) and that
+  `cast_on_target` takes, the nearest the pressed ground point, ties to the lower id; touching none, the ground there,
+  an invalid target. From there it is a map click. A click without Shift returns to DefaultState. A Shift-click (`Queue` held
   as the button went down, where the click counts) queues its order, one more in each unit's queue, and keeps the target
   awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`, first in `Input`, after a
   targeting press still held has had its click), while before the first queued click it changes nothing (TBD, its
