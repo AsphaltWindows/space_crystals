@@ -78,7 +78,7 @@ pub(super) fn firing(
 /// at its buffs' attack speed (`crate::buffs::attack_speed`), else its own weapon (`super::cycling_weapon`, the form's, with
 /// its Augmentations' at its owner's levels in `research`), its Range raised by its kind's bonus
 /// ([`OccupantFire::range_bonus`]). `None` for a unit without one.
-pub(super) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Option<AttackAttrs> {
+pub(crate) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Option<AttackAttrs> {
     let mut attrs = if fire.fires_own(o.kind) {
         super::cycling_weapon(o, research)?
     } else {

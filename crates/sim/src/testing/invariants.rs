@@ -24,9 +24,16 @@
 //! carrier of its owner's in the game that takes it: `carriers`), the Chopper's cargo invariant U2 (a Supply Chopper
 //! carries units or Supplies, never both, held ones too: `carriers`), the relay invariant J1 (each lock a chain of its
 //! owner's Prisms on the map that the chain's rules link, onto an armed Prism that names its unit, and each armed
-//! Prism's units locked onto it, or its lock just dropped: `relays`), the thrust invariant Q1 (no unit has spent more
-//! thrust charges than its type's, held units too: `thrusts`), the standing invariants Y1 (a unit that deploys or is
-//! deployed doesn't move, but to brake) and Z1 (a mine stays where it was laid: `still`), and an ASCII picture of the map with its units for
+//! Prism's units locked onto it, or its lock just dropped, and no Prism in stasis a link or armed: `relays`), the
+//! thrust invariant Q1 (no unit has spent more thrust charges than its type's, held units too: `thrusts`), the
+//! standing invariants Y1 (a unit that deploys or is deployed doesn't move, but to brake) and Z1 (a mine stays where it
+//! was laid: `still`), the stasis invariant X1 (only units in stasis, within the longest Stasis Shield's time, none
+//! held nor in a Transport's delay, each frozen from a check to the next) and the delay invariant Y2 (a Transport's
+//! delay within the longest one's, the unit in it unmoved: `frozen`), the field invariant N2 (a Regeneration Field on
+//! only on a type that has one and with energy, held units too: `fields`), the reload invariant R2 (each weapon's own
+//! clock within 0 and its Reload, held units too) and the ramp invariant R3 (a damage ramp on a weapon that has one,
+//! back at its start on a new target: `reloads`), the detection invariant V2 (an object its own rule hides from a
+//! player isn't in their sight with no detector of theirs covering it: `detection`), and an ASCII picture of the map with its units for
 //! readable failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
@@ -38,7 +45,10 @@ mod banks;
 pub(crate) mod buffs;
 mod carriers;
 mod clouds;
+mod detection;
 pub(crate) mod energy;
+pub(crate) mod fields;
+mod frozen;
 mod gliders;
 mod hit_points;
 pub(crate) mod illusions;
@@ -49,6 +59,7 @@ mod overlaps;
 mod picture;
 mod projectiles;
 pub(crate) mod relays;
+pub(crate) mod reloads;
 mod research;
 pub(crate) mod reservations;
 mod still;
@@ -90,7 +101,7 @@ pub use picture::ascii;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Violation {
     /// "I1" … "I7", "V1", "K1", "P1", "O1", "R1", "H1", "B1", "A1", "E1", "T1", "C1", "F1", "G1", "W1", "S1", "D1",
-    /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1".
+    /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1", "X1", "Y2", "N2", "R2", "R3", "V2".
     pub invariant: &'static str,
     pub message: String,
     /// Where on the map to look.
@@ -104,6 +115,8 @@ pub(crate) struct Checks<'a> {
     pub(crate) teleported: &'a [ObjectId],
     /// The armed Prisms' dropped locks the check of the tick before found, for J1.
     pub(crate) dropped: &'a relays::Dropped,
+    /// The weapons' clocks the check of the tick before found, for R2.
+    pub(crate) clocks: &'a reloads::Clocks,
 }
 
 /// What the checker remembers of a unit from the tick before.
@@ -146,6 +159,10 @@ pub struct Invariants {
     dropped: relays::Dropped,
     /// Where the deploying and deployed units and the mines stood the tick before, for Y1 and Z1.
     still: still::Still,
+    /// The units in stasis or in a Transport's delay the tick before, as they were, for X1 and Y2.
+    frozen: frozen::Frozen,
+    /// The weapons' clocks of the tick before, for R2 and R3.
+    clocks: reloads::Clocks,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
@@ -197,6 +214,8 @@ impl Invariants {
             lingering: clouds::Lingering::of(sim),
             dropped: relays::Dropped::of(sim),
             still: still::Still::of(sim),
+            frozen: frozen::Frozen::of(sim),
+            clocks: reloads::Clocks::of(sim),
         }
     }
 
@@ -223,8 +242,8 @@ impl Invariants {
     }
 
     /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
-    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1 and Z1, which hold whatever the input and cost little. Not the movement invariants,
-    /// whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
+    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1, Z1, X1, Y2, N2, R2, R3 and V2, which hold whatever the input and cost
+    /// little. Not the movement invariants, whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
     /// planning grids and make most of a check's cost. For a harness of many games of random input:
     /// `tests/robustness.rs`, whose seed sweep V1 and K1 would take from 5 s to 26 s.
     pub fn check_rules(&mut self, sim: &Sim, inputs: &TickInputs) -> Result<(), Violation> {
@@ -239,6 +258,7 @@ impl Invariants {
             seen: &self.seen,
             teleported: &teleported,
             dropped: &self.dropped,
+            clocks: &self.clocks,
         };
         projectiles::projectiles(sim)
             .and_then(|()| hit_points::hit_points(sim))
@@ -248,6 +268,9 @@ impl Invariants {
             .and_then(|()| gliders::gliders(sim, &self.seen))
             .and_then(|()| carriers::carriers(sim))
             .and_then(|()| still::still(sim, &self.still, &teleported))
+            .and_then(|()| frozen::frozen(sim, &self.frozen))
+            .and_then(|()| reloads::ramps(sim, &self.clocks))
+            .and_then(|()| detection::detection(sim))
             // Those of the capabilities, each with its own (`sim/capabilities.rs`).
             .and_then(|()| (CAPABILITIES.iter()).try_for_each(|capability| capability.invariant(sim, &checks)))
     }

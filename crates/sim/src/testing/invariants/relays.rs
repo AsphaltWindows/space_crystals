@@ -12,6 +12,9 @@
 //!   is gone (`relay::forget`), and a change of kind drops a unit's lock; the next relay step finds the chain again or
 //!   disarms the Prism. So an armed Prism's unit may have no lock, and an armed Prism no unit, at one check only: the
 //!   check of the tick before must not have found the same ([`Dropped`]).
+//! - **Stasis** (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > A Prism in stasis`): no
+//!   Prism in stasis is a link of a lock or armed. The casts run before the relay step, which reroutes round it or
+//!   ends the relay in the same tick, so with no grace tick.
 
 use std::collections::BTreeSet;
 
@@ -68,6 +71,9 @@ pub(crate) fn relays(sim: &Sim, before: &Dropped) -> Result<(), Violation> {
                 if relay::relay_of(o.kind).is_none() {
                     return fail("is armed, of a type that takes no relay".to_string());
                 }
+                if o.stasis.is_some() {
+                    return fail("is armed, in stasis".to_string());
+                }
                 if units.is_empty() && before.0.contains(&(o.id, None)) {
                     return fail("is armed by no unit, two checks running".to_string());
                 }
@@ -114,6 +120,9 @@ fn lock(sim: &Sim, o: &Object, chain: &[ObjectId]) -> Result<(), String> {
             .link_range;
         if link.owner != o.owner {
             return Err(format!("locks through #{}, {:?}'s", id.0, link.owner));
+        }
+        if link.stasis.is_some() {
+            return Err(format!("locks through #{}, in stasis", id.0));
         }
         match before {
             None if o.pos.distance(link.pos) > gu(reach) => {
@@ -187,7 +196,8 @@ mod tests {
     /// The negative test: a lock through a Prism out of the game, an enemy's, one out of link range, one beyond
     /// reach, one twice, through what takes no relay, or onto an unarmed Prism, and an armed Prism a unit doesn't
     /// lock onto, break J1, which the state as saved keeps, and so does an armed Prism whose unit's lock the removal
-    /// path dropped, or with its unit forgotten, for one check: at the next, it breaks J1.
+    /// path dropped, or with its unit forgotten, for one check: at the next, it breaks J1. A Prism of the chain in
+    /// stasis, or the armed one, breaks J1 at once.
     #[test]
     fn a_lock_through_what_the_chain_rules_refuse_breaks_j1() {
         assert_eq!(check(saved()), Ok(()), "as saved");
@@ -241,5 +251,7 @@ mod tests {
             &|json| object(json, 2)["relay"] = json!({ "Armed": [1] }),
             "whose relay is Some(Lock",
         );
+        broken(&|json| object(json, 2)["stasis"] = json!(50), "#2, in stasis");
+        broken(&|json| object(json, 3)["stasis"] = json!(50), "in stasis");
     }
 }

@@ -159,6 +159,10 @@ impl cap::Capability for FieldCapability {
         }
     }
 
+    fn invariant(&self, sim: &cap::Sim, _checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::fields::fields(sim)
+    }
+
     /// Off in a type without the field (module docs).
     fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
         if def_of(change.to).is_none() {

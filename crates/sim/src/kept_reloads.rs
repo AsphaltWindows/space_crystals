@@ -121,6 +121,10 @@ impl cap::Capability for KeptReloadsCapability {
             o.kept_reloads.clear();
         }
     }
+
+    fn invariant(&self, sim: &cap::Sim, checks: &cap::Checks) -> Result<(), cap::Violation> {
+        crate::testing::invariants::reloads::reloads(sim, checks.clocks)
+    }
 }
 
 #[cfg(test)]

@@ -228,7 +228,7 @@ fn a_carriers_load_of_a_unit_in_stasis_is_refused_or_dropped() {
     step(&mut sim, vec![load.clone()]);
     let still = pos(&sim, NEXT);
     // In stasis from the next tick, as `freeze` puts it.
-    sim.object_mut(NEXT).unwrap().stasis = Some(sim.tick + 1 + 400);
+    sim.object_mut(NEXT).unwrap().stasis = Some(sim.tick + 1 + 120);
     assert_eq!(sim.validate(&load), Err(Reject::TargetInStasis));
     let dropped = Cell::new(false);
     until(
@@ -253,7 +253,7 @@ fn a_unit_in_stasis_in_a_friends_way_stays_and_the_friend_goes_round() {
         (ObjectKind::RifleLegionnaire, P1, Vec2::new(300.0, 700.0)),
     ];
     let (_defs, mut sim) = game(Faction::Colonists, &units);
-    freeze(&mut sim, FIRST, 600);
+    freeze(&mut sim, FIRST, 120);
     let still = pos(&sim, FIRST);
     step(&mut sim, vec![move_to(NEXT, B, false)]);
     until(
@@ -273,7 +273,7 @@ fn a_crusher_driving_into_light_infantry_in_stasis_crushes_nothing() {
         (ObjectKind::Peacekeeper, P2, Vec2::new(600.0, 700.0)),
     ];
     let (_defs, mut sim) = game(Faction::Cults, &units);
-    freeze(&mut sim, NEXT, 600);
+    freeze(&mut sim, NEXT, 120);
     let (still, hp) = (pos(&sim, NEXT), sim.object(NEXT).unwrap().hp);
     step(&mut sim, vec![move_to(FIRST, B, false)]);
     let events = until(

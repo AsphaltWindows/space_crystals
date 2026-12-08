@@ -142,6 +142,13 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "the movement model, which no Augmentation changes",
     ),
     (
+        "crates/sim/src/testing/invariants/reloads.rs",
+        WEAPONS_OF,
+        1,
+        "R2's check of a kept reload: a weapon of a form the unit may be out of, which `combat::weapons` doesn't read, \
+         and its type's Reload, the floor of its bound (the effects on it are read through `combat::weapons`)",
+    ),
+    (
         "crates/sim/src/testing/reach.rs",
         WEAPON_OF,
         1,

@@ -116,7 +116,7 @@ use crate::toggle;
 
 pub use area::{hits_domain, overlap};
 pub use damage::{Hit, Taken, directional_multiplier, falloff_damage, hit_damage, pre_armor_multiplier, resolve};
-pub(crate) use occupants::Threats;
+pub(crate) use occupants::{Threats, weapon as occupant_weapon};
 pub use projectiles::{Projectile, flight_of, flight_ticks};
 pub use ramp::Ramp;
 pub(crate) use step::step;
