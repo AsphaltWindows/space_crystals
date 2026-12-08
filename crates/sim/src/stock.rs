@@ -149,7 +149,8 @@ pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Ve
         let Some(stock) = &mut o.stock else {
             continue;
         };
-        let Some(progress) = &mut stock.buying else {
+        // A purchase in stasis holds its frame (`crate::stasis`).
+        let Some(progress) = stock.buying.as_mut().filter(|_| o.stasis.is_none()) else {
             continue;
         };
         if !progress.step(RATIO_ONE) {

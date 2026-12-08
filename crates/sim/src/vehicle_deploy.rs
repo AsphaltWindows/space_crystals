@@ -283,7 +283,8 @@ fn at_rest(o: &Object) -> bool {
 
 /// One frame of `o`'s deploy, if it deploys at rest (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it
 /// becomes once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while
-/// frames are left, while it still brakes (no frame taken: [`switching`]) or for a unit that doesn't deploy.
+/// frames are left, while it still brakes (no frame taken: [`switching`]), in stasis (`crate::stasis`) or for a unit that
+/// doesn't deploy.
 pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
     if !at_rest(o) {
         return None;
@@ -295,6 +296,8 @@ pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
         _ => return None,
     };
     match &mut active.state {
+        // A deploy in stasis holds its frame (`crate::stasis`).
+        Behaviour::VehicleDeploy(_) if o.stasis.is_some() => None,
         Behaviour::VehicleDeploy(progress) => progress.step(RATIO_ONE).then_some((into, at)),
         _ => None,
     }

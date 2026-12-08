@@ -54,6 +54,7 @@ impl Sim {
     ///   on, and with none on the whole map its order ends ([`Sim::no_spot`]): the site waits for its own Recruits to
     ///   step off (`sim/builds/shared.rs`), so none may stand still there.
     pub(super) fn step_spots(&mut self, first_new: ObjectId) {
+        // One in stasis keeps its claim, but takes no spot, ends no work and walks nowhere (`crate::stasis`).
         let workers: Vec<(ObjectId, Work)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| Some((id, work_of(o)?)))
             .collect();
@@ -64,6 +65,7 @@ impl Sim {
         for (id, work) in workers {
             match self.work_place(id, work) {
                 Some(at) => placed.push((id, work, at)),
+                None if self.objects.get(&id).is_some_and(crate::stasis::holds) => {}
                 None => self.end_work(id),
             }
         }
@@ -76,7 +78,8 @@ impl Sim {
         let mut spotless: Vec<(f32, ObjectId, Work, Placement)> = (placed.iter())
             .filter(|(_, work, _)| work.spot.is_none())
             .filter_map(|&(id, work, at)| {
-                let gap = Shape::of(self.objects.get(&id)?).gap(&Shape::footprint(&at));
+                let o = self.objects.get(&id).filter(|o| !crate::stasis::holds(o))?;
+                let gap = Shape::of(o).gap(&Shape::footprint(&at));
                 Some((gap, id, work, at))
             })
             .collect();
@@ -106,7 +109,7 @@ impl Sim {
                 continue;
             };
             let over = o.mover.as_ref().is_some_and(|mover| mover.status != MoveStatus::Moving);
-            if !over {
+            if !over || crate::stasis::holds(o) {
                 continue;
             }
             let stranded = on_site(o.kind, o.pos, &at);
@@ -289,7 +292,8 @@ impl Sim {
             let Some(spot) = work.spot else {
                 continue;
             };
-            let heading = (self.objects.get(&id).and_then(|o| o.mover.as_ref())).and_then(|mover| match mover.goal {
+            let unit = self.objects.get(&id).filter(|o| !crate::stasis::holds(o));
+            let heading = (unit.and_then(|o| o.mover.as_ref())).and_then(|mover| match mover.goal {
                 MoveGoal::Point(goal) if mover.status == MoveStatus::Moving && goal != spot => Some(goal),
                 _ => None,
             });

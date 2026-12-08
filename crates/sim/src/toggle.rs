@@ -298,6 +298,10 @@ pub(crate) fn step_one(o: &mut Object, clock: Clock) {
     let (Some(toggle), Some(def)) = (o.mode_toggle, def_of(o)) else {
         return;
     };
+    // A switch in stasis holds where it is (`crate::stasis`).
+    if crate::stasis::holds(o) {
+        return;
+    }
     match def.mid_switch {
         MidSwitch::Reverse => {
             let done = toggle.done;

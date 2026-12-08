@@ -603,7 +603,8 @@ ticks spent in it. Hashed and serialized like all state.
   duration `OnUnitDef::time` (`Ruleset::check` refuses 0). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
   not a unit already in stasis, nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
   tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and changes
-  nothing else: what the unit was doing is paused, not ended. The economy phase's `Sim::step_falls` scan releases it at
+  nothing else, but for a channel (a Shroud), which ends as at a cancel (`stasis::breaks_channel`: its cloud lingers,
+  what is queued runs after): what the unit was doing is paused, not ended. The economy phase's `Sim::step_falls` scan releases it at
   the end of its last tick (`stasis::ends`): no early release. While set, `combat::damage::apply` skips every hit on it
   (single-target and area; no `SimEvent::Hit`), though it stays a target; `orders::run` runs none of its orders;
   `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
@@ -613,8 +614,14 @@ ticks spent in it. Hashed and serialized like all state.
   (`regeneration_field::Fields::on` skips it, kept in `Casters`) and a tank's toggles draining and laying nothing
   (`patches::lay`), and no sludge slows it (`patches::slow`). `buffs::step` gives it `stasis::pause` in place of its
   buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a
-  drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. The client's query:
-  `Sim::stasis_of`. Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`.
+  drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. Its progress holds, each
+  step that counts it skipping it: a transformation (`Sim::step_transforms`), a vehicle deploy (`vehicle_deploy::step`),
+  a toggle's switch (`toggle::step_one`) and a purchase (`stock::step`). It works for no one: not at a spot
+  (`spot_work::at_work`, so no site's builder nor repairer; `Sim::step_spots` keeps its claim but moves and ends
+  nothing), nor at a repair (`Sim::step_repairs`), a gathering's timed work (`gathering::step`), an arrival
+  (`Sim::step_deployments`), a launch (`Sim::step_launches`) or a relay (`relay::step`). A repair of a unit in stasis
+  restores and costs nothing, the order kept (Placeholder (Q0242 point 1)). The client's query: `Sim::stasis_of`.
+  Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

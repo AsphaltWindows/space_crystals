@@ -151,6 +151,10 @@ pub fn at_work(
 ) -> Option<ObjectId> {
     let order = o.orders.as_ref()?.current.as_ref()?.order.kind;
     let target = target_of(order)?;
+    // One in stasis works at nothing (`crate::stasis`).
+    if crate::stasis::holds(o) {
+        return None;
+    }
     let t = objects.get(&target).filter(|t| suits(order, o, t, research))?;
     let walking = o.mover.as_ref().is_some_and(|mover| mover.status == MoveStatus::Moving);
     (!walking && Shape::of(o).gap(&Shape::of(t)) <= rules().tuning.construction.build_reach_su).then_some(target)

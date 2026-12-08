@@ -171,7 +171,8 @@ impl Sim {
     pub(super) fn step_transforms(&mut self, first_new: ObjectId) {
         let mut completed = Vec::new();
         for o in self.objects.range_mut(..first_new).map(|(_, o)| o) {
-            if !o.is_transforming() {
+            // A transformation in stasis holds its frame (`crate::stasis`).
+            if !o.is_transforming() || crate::stasis::holds(o) {
                 continue;
             }
             let before = (o.max_hp(), o.max_shields());

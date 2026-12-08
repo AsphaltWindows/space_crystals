@@ -351,7 +351,7 @@ impl Sim {
                 match (active.order.kind, &active.state) {
                     (OrderKind::Deploy { .. } | OrderKind::VehicleDeployAt { .. }, Behaviour::Deploy(walk))
                     | (OrderKind::Build { .. }, Behaviour::Build(walk))
-                        if walk.arrived =>
+                        if walk.arrived && !crate::stasis::holds(o) =>
                     {
                         Some((id, active.order.kind))
                     }

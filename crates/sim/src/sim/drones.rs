@@ -97,7 +97,7 @@ impl Sim {
     /// Launch, in id order, ends it, and launches its drone if it may ([`Sim::launch`]).
     pub(super) fn step_launches(&mut self, first_new: ObjectId) {
         let launching: Vec<ObjectId> = (self.objects.range(..first_new))
-            .filter(|(_, o)| launch::launching(o))
+            .filter(|(_, o)| launch::launching(o) && !crate::stasis::holds(o))
             .map(|(&id, _)| id)
             .collect();
         for operator in launching {

@@ -180,6 +180,10 @@ pub(super) fn step(
         let (Some(def), Some((kind, gather))) = (worker_def(o.kind), job(orders)) else {
             continue;
         };
+        // A worker in stasis holds its frame (`crate::stasis`).
+        if o.stasis.is_some() {
+            continue;
+        }
         match &mut gather.phase {
             // `factions/colonists/units/drone.md > Gathering`: MiningDuration; `factions/syndicate/units/agent.md >
             // Gathering > Supplies`: PickUpDuration at a station.

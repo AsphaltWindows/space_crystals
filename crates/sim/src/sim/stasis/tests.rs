@@ -39,24 +39,9 @@ const TIME: u32 = 128;
 
 /// The game of the module docs, one tick in.
 fn game() -> (Vec<TestDef>, Sim) {
-    let mut caster = ObjectKind::SabreLegionnaire.def().clone();
-    caster.energy = Some(PoolDef {
-        max: 200.0,
-        start: PoolStart::At(200.0),
-        refill: Refill::PerSecond(0.0),
-        min: 0.0,
-    });
-    caster.unit.as_mut().unwrap().spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
-        effect: OnUnitEffect::Stasis,
-        cost: CastCost::Fixed(100.0),
-        range: Some(7.0),
-        targets: CastTargets::Any,
-        time: TIME,
-        amount: 0.0,
-    })]);
     let mut bike = ObjectKind::AssaultBike.def().clone();
     bike.max_hp = Some(5000.0);
-    let defs = vec![TestDef::set(caster), TestDef::set(bike)];
+    let defs = vec![caster(), TestDef::set(bike)];
     let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));
     let scenario = ScenarioBuilder::new(&format!("{}\n", ".".repeat(60)).repeat(22))
         .faction(P1, Faction::Colonists)
@@ -73,6 +58,27 @@ fn game() -> (Vec<TestDef>, Sim) {
     let mut sim = Sim::new(&scenario);
     step(&mut sim, Vec::new());
     (defs, sim)
+}
+
+/// The module docs' caster: a Sabre Legionnaire with the Shield Battery's energy, full and not regenerating, and its
+/// Stasis Shield.
+fn caster() -> TestDef {
+    let mut caster = ObjectKind::SabreLegionnaire.def().clone();
+    caster.energy = Some(PoolDef {
+        max: 200.0,
+        start: PoolStart::At(200.0),
+        refill: Refill::PerSecond(0.0),
+        min: 0.0,
+    });
+    caster.unit.as_mut().unwrap().spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+        effect: OnUnitEffect::Stasis,
+        cost: CastCost::Fixed(100.0),
+        range: Some(7.0),
+        targets: CastTargets::Any,
+        time: TIME,
+        amount: 0.0,
+    })]);
+    TestDef::set(caster)
 }
 
 fn cast_by(caster: ObjectId, target: ObjectId) -> PlayerCommand {
@@ -266,3 +272,4 @@ fn a_stasis_under_way_survives_save_and_load() {
 
 /// Frozen in time, in a game of its own.
 mod frozen;
+mod paused;
