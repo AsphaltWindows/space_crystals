@@ -2,6 +2,12 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (its "Determinism" and "Tunables" sections at most) or other briefs. **Your phase is a mechanic** in the sim; the Shield Battery itself, its D button and its look are a later phase's (E11). Keep tool output short (head, grep, cut, `-q`), and read files by the lines you need.
 
+## First: design change 0555 (it answers the Director's Q0238), its own commit
+- **The design:** `artifacts/designer/changes/0555-overcharge-through-transformation.md` and `factions/colonists/units/shield_battery.md > Overcharge` (Through a transformation): a unit switching forms keeps its Overcharge (the raised maximum and the time left); a unit becoming a building loses it at once, its Shields cut down to the new maximum, as at a wear-off.
+- **The change:** `overcharge::holds` (`crates/sim/src/overcharge.rs`) to units only, its doc no longer a placeholder (and the module docs' line on it). `Sim::change_kind` (`crates/sim/src/sim/kinds.rs`) clamps the Shields with `overcharge::raise` before `buffs.rs` drops the buffs the new kind doesn't hold (`o.buffs.retain(...)`, about line 393): make the clamp see the buffs that stay.
+- **The tests** (`crates/sim/src/sim/overcharge/tests.rs`): `a_drone_deploying_into_a_beacon_keeps_it` (line 234) rewritten to 0555's second Verification item; its first item added (a unit converting its weapon keeps the raise and the time, and it wears off on schedule: a Rifle Legionnaire's or a Slinger's conversion, `defs/colonists/units/slinger_rifle.rs`, or `TestDef`s with Shields).
+- **Commit it first, on its own:** `M6a-3: Overcharge ends when its unit becomes a building (0555)`, then go on with the Regeneration Field in a second commit.
+
 ## The design
 - `factions/colonists/units/shield_battery.md > Regeneration Field` (5 lines), and its placeholder stats' Energy and Regeneration Field lines, for your test caster's numbers: MaxEnergy 200, 50 at the start, 0.75 a second; the field drains 2 energy a second, needs 10 to switch on, reaches 5 grid units from the caster's centre, and makes Shields regenerate ×3 (12 a second at the base 4).
 - `systems/mechanics/energy_and_effects.md > Drain toggle` (5 lines).
@@ -58,4 +64,4 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Processes:** don't kill any, and don't leave cargo runs going when you report.
 
 ## Report
-At most 8 lines: the def and the press; the drain and Q0240's one place; the aura (where, how the fields are gathered); the state, save and hash; the check; the tests; the checks and anything left; the handoff for E11 (the def's values, what the D button and the look need).
+At most 9 lines: 0555's change and its tests; the def and the press; the drain and Q0240's one place; the aura (where, how the fields are gathered); the state, save and hash; the check; the tests; the checks and anything left; the handoff for E11 (the def's values, what the D button and the look need).
