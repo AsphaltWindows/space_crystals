@@ -9,6 +9,7 @@ mod colonists;
 mod conversion;
 #[path = "defense_system/main.rs"]
 mod defense_system;
+mod demolisher;
 #[path = "deploy/main.rs"]
 mod deploy;
 #[path = "deploy_gate/main.rs"]

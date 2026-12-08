@@ -6,7 +6,7 @@ use crate::player::Faction;
 use crate::sides::SideLetter;
 
 /// `factions/colonists/structures/heavy_portal.md > Placeholder stats`: the vehicles' producer, reached only by
-/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds the vehicles in the game: the Lancer.
+/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds the vehicles in the game: the Lancer and the Demolisher.
 pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::HeavyPortal,
     name: "Heavy Portal",
@@ -28,7 +28,10 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
         production: Some(ProductionDef {
             // `> Placeholder stats`: the portals' energy doorway, through its two open sides.
             exits: ExitRule::Centre(&[SideLetter::A]),
-            recipes: &[crate::defs::colonists::units::lancer::RECIPE],
+            recipes: &[
+                crate::defs::colonists::units::lancer::RECIPE,
+                crate::defs::colonists::units::demolisher::RECIPE,
+            ],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -52,8 +55,8 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// `> Placeholder stats`: 3x3 AABB, 350 HP, 25 Shields, armor 1 and 9, sight 3, groupable; no Warp In; the Lancer
-    /// its one recipe.
+    /// `> Placeholder stats`: 3x3 AABB, 350 HP, 25 Shields, armor 1 and 9, sight 3, groupable; no Warp In; the Lancer and
+    /// the Demolisher its recipes.
     #[test]
     fn the_heavy_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(
@@ -75,7 +78,10 @@ mod tests {
         );
         assert_eq!(
             structure.production.unwrap().recipes,
-            &[crate::defs::colonists::units::lancer::RECIPE][..]
+            &[
+                crate::defs::colonists::units::lancer::RECIPE,
+                crate::defs::colonists::units::demolisher::RECIPE
+            ][..]
         );
     }
 }

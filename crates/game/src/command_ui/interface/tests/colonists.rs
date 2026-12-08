@@ -3,9 +3,10 @@
 
 use std::collections::BTreeSet;
 
-use sc_sim::ConstructionCommand;
+use sc_sim::{ConstructionCommand, Reject};
 
 use super::*;
+use crate::command_ui::feedback::unavailable_text;
 use crate::command_ui::resolution::UnitCapabilities;
 use crate::editor::orientation::Turn;
 use crate::selection::GroupType;
@@ -430,4 +431,37 @@ fn the_star_portal_trains_a_talon() {
             .iter()
             .any(|(_, b, _)| *b == c(PanelCommand::Upgrade(ObjectKind::StarPortal)))
     );
+}
+
+/// `factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`: the Heavy Portal's R trains the Demolisher,
+/// greyed as the gate refuses it (`Reject::Requires`), saying `Requires a Structural Analyzer`, until its owner has one.
+#[test]
+fn the_heavy_portals_r_trains_the_demolisher_once_a_structural_analyzer_stands() {
+    use PanelCommand::Train;
+    const DEMOLISHER: ObjectKind = ObjectKind::Demolisher;
+    let heavy = Selection::new([(id(1), GroupType::from(ObjectKind::HeavyPortal))]);
+    let r = slot(0, 3);
+    let without = Conditions::default().refusing(Train(DEMOLISHER), Reject::Requires(ObjectKind::StructuralAnalyzer));
+    let menu = panel(&heavy, InterfaceState::DefaultState, &without);
+    let shown = menu.get(r).expect("R is shown");
+    assert_eq!(
+        (shown.button, shown.look),
+        (PanelButton::Command(Train(DEMOLISHER)), ButtonLook::Disabled)
+    );
+    assert_eq!(shown.why.map(unavailable_text), Some("Requires a Structural Analyzer"));
+    assert_eq!(press(&menu, r), SlotPress::Nothing);
+    let with = panel(&heavy, InterfaceState::DefaultState, &Conditions::default());
+    let shown = with.get(r).expect("R is shown");
+    assert_eq!(
+        (shown.button, shown.look),
+        (PanelButton::Command(Train(DEMOLISHER)), ButtonLook::Common)
+    );
+}
+
+/// The Demolisher's panel is the basic combat unit's without Attack Ground: its beam needs a unit to hit.
+#[test]
+fn the_demolisher_has_the_basic_combat_panel_without_attack_ground() {
+    let demolisher = commands(ObjectKind::Demolisher);
+    assert!(demolisher.contains(&PanelCommand::Attack) && !demolisher.contains(&PanelCommand::AttackGround));
+    assert!(demolisher.contains(&PanelCommand::Move) && demolisher.contains(&PanelCommand::Stop));
 }

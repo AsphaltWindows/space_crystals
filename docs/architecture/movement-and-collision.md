@@ -283,7 +283,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **GliderMovement** (`movement/glider.rs`; `Glider::fly`; `docs/movement.md > 6.9`): a Glider (the Sparrow) flies
   instead of following a path, and collides with nothing. Its speed is `Mover::momentum`'s length, always between
   IdleSpeed and MaxSpeed, its turn in a tick at most `MaxCentripetalAcceleration / v`, and its Locomotion always Moving.
-  Without a goal it circles its `Mover::orbit` at IdleSpeed on 1 grid unit (`tuning::air::Air::idle_circle_gu`); with a
+  Without a goal it circles its `Mover::orbit` at IdleSpeed on the type's own radius (`MovementAttrs::Glider::idle_circle_gu`, the Talon's 1.5 grid units) or, where it gives none, on 1 grid unit (`tuning::air::Air::idle_circle_gu`); with a
   point it arrives within that circle and circles the point from then on; an Attack or an Attack Ground makes a strafing
   run (`Mover::strafe`, `Pass`: toward the target, over it, on until out of range, back at full speed), set by
   `orders::engage::close_in` and `orders::attack_ground`. **Where a pass ends** is the one range check measured at the

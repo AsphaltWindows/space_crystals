@@ -1,0 +1,121 @@
+//! The Demolisher — `factions/colonists/units/demolisher.md`: the Heavy Portal's semi-siege tracked vehicle
+//! ([`RECIPE`]). Its ground-only energy beam is held on one target and ramps (`systems/mechanics/damage_ramp.md`), from
+//! a narrow turret arc (`crate::combat::turret`), and out-ranges every static anti-ground defence.
+//!
+//! Not built: the energy-weapon upgrade at the Fusion Core (its research is not in the game).
+
+use crate::defs::structures::Recipe;
+use crate::defs::units::{
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RampDef, TargetDomain, TargetType, TurretAttrs,
+    UnitBase, UnitDef,
+};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::math::PI;
+use crate::player::Faction;
+
+/// `factions/colonists/units/demolisher.md > Placeholder stats`.
+pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
+    kind: ObjectKind::Demolisher,
+    name: "Demolisher",
+    faction: Some(Faction::Colonists),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 80.0, h: 56.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 8.0,
+    max_hp: Some(400.0),
+    max_shields: Some(200.0),
+    armor: Armor { point: 3.0, full: 3.0 },
+    needs_flat_ground: false,
+    unit: Some(UnitDef {
+        base: UnitBase::TrackedVehicle,
+        movement: MovementAttrs::SpeedTurnRadius {
+            track_width: 44.0,
+            acceleration: Some(0.3),
+            deceleration: Some(1.0),
+            max_speed: 3.5,
+            reverse_max_speed: 1.75,
+        },
+        rugged_terrain_defense_bonus: None,
+        // `factions/colonists/units/demolisher.md > TurretAttributes`.
+        turret: Some(TurretAttrs {
+            turn_angle: PI / 3.0,
+            turn_rate: 4.0 * PI / 180.0,
+        }),
+        // `factions/colonists/units/demolisher.md > AttackAttributes`, with its ramp from the placeholder stats.
+        attack: Some(AttackAttrs {
+            attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
+            target_domain: TargetDomain::Ground,
+            target_type: TargetType::SingleTarget,
+            damage: 6.0,
+            range: 8.0,
+            aim_ticks: 2,
+            firing_ticks: 1,
+            cooldown_ticks: 1,
+            reload_ticks: 4,
+            ramp: Some(RampDef { time: 80, cap: 3.0 }),
+            ..AttackAttrs::BASE
+        }),
+        beacon_capacity_cost: Some(4),
+        ..UnitDef::NONE
+    }),
+    ..ObjectDef::NONE
+};
+
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: the Heavy Portal's R, once a Structural Analyzer stands.
+pub(crate) const RECIPE: Recipe = Recipe {
+    kind: ObjectKind::Demolisher,
+    cost: 250,
+    frames: 560,
+    requires: &[ObjectKind::StructuralAnalyzer],
+    supplies: 0,
+};
+
+#[cfg(test)]
+mod tests {
+    use glam::Vec2;
+
+    use super::*;
+
+    /// The placeholder stats: a TrackedVehicle, 80x56, 400 HP and 200 Shields, armour 3/3, sight 8, 4 Beacon Capacity;
+    /// a 60° turret turning 4° a frame; a ground-only beam of 6 over 8 grid units, one hit every 8 frames, ramping to
+    /// three times over 80 frames.
+    #[test]
+    fn the_demolisher_follows_the_design() {
+        let def = ObjectKind::Demolisher.def();
+        assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(80.0, 56.0)));
+        assert_eq!(
+            (def.max_hp, def.max_shields, def.armor, def.sight_range),
+            (Some(400.0), Some(200.0), Armor { point: 3.0, full: 3.0 }, 8.0)
+        );
+        let unit = def.unit.as_ref().unwrap();
+        assert_eq!(
+            (unit.base, unit.beacon_capacity_cost),
+            (UnitBase::TrackedVehicle, Some(4))
+        );
+        assert!((unit.movement.max_speed() - 3.5).abs() < 1e-4);
+        let turret = unit.turret.expect("its turret");
+        assert!((turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
+        let attack = unit.attack.expect("its beam");
+        assert_eq!(attack.target_domain, TargetDomain::Ground);
+        assert_eq!((attack.damage, attack.range, attack.min_range), (6.0, 8.0, 0.0));
+        assert_eq!(
+            (
+                attack.aim_ticks,
+                attack.firing_ticks,
+                attack.cooldown_ticks,
+                attack.reload_ticks
+            ),
+            (2, 1, 1, 4)
+        );
+        assert_eq!(attack.ramp, Some(RampDef { time: 80, cap: 3.0 }));
+        let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
+        assert_eq!(
+            heavy.production.and_then(|p| p.recipe(ObjectKind::Demolisher)),
+            Some(&RECIPE)
+        );
+    }
+}

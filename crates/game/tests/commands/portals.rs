@@ -323,13 +323,14 @@ fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
 }
 
 /// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): the Lancer live
-/// in Q (greyed without its 125 Space Crystals), its other three vehicles in W, E and R greyed `Planned` entries, its
-/// upgrade to the Star Portal live in V, and X and C.
+/// in Q (greyed without its 125 Space Crystals), its Shield Battery and Warden in W and E greyed `Planned` entries, the
+/// Demolisher in R (greyed without a Structural Analyzer, live with one), its upgrade to the Star Portal live in V, and
+/// X and C.
 #[test]
-fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_as_planned_entries_and_its_upgrade() {
+fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entries_and_its_upgrade() {
     use ButtonLook::{Common, Disabled, Unavailable};
     use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train, Upgrade};
-    use space_crystals::command_ui::interface::templates::Planned::{Demolisher, ShieldBattery, Warden};
+    use space_crystals::command_ui::interface::templates::Planned::{ShieldBattery, Warden};
     let c = PanelButton::Command;
     let mut app = upgrade_game(124);
     click(&mut app, HEAVY_AT, &[]);
@@ -346,11 +347,29 @@ fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_as_planned_en
             (slot(0, 0), c(Train(ObjectKind::Lancer)), Common, "LC"),
             (slot(0, 1), c(P(ShieldBattery)), Unavailable, "SB"),
             (slot(0, 2), c(P(Warden)), Unavailable, "WR"),
-            (slot(0, 3), c(P(Demolisher)), Unavailable, "DM"),
+            (slot(0, 3), c(Train(ObjectKind::Demolisher)), Disabled, "DM"),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, "Rally"),
             (v(), c(Upgrade(ObjectKind::StarPortal)), Common, "Upgr."),
         ]
+    );
+    // With a Structural Analyzer standing, R is live.
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 18)))
+        .spawn(ObjectKind::HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(32, 12)))
+        .spawn(
+            ObjectKind::StructuralAnalyzer,
+            Some(P1),
+            SpawnAt::Tile(TilePos::new(40, 30)),
+        );
+    let mut app = game_of(builder.build());
+    set_crystals(&mut app, 1000);
+    click(&mut app, HEAVY_AT, &[]);
+    assert_eq!(
+        button_at(&mut app, slot(0, 3)),
+        Some((c(Train(ObjectKind::Demolisher)), Common, "DM"))
     );
 }
 

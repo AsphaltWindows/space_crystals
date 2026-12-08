@@ -3,6 +3,7 @@
 
 pub mod beacon;
 pub mod bio_portal;
+pub mod demolisher;
 pub mod drone;
 pub mod egress_node;
 pub mod exophysics_engine;

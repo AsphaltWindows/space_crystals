@@ -333,6 +333,8 @@ kind_registry! {
     StarPortal => colonists::structures::star_portal::STAR_PORTAL,
     /// `factions/colonists/units/talon.md`
     Talon => colonists::units::talon::TALON,
+    /// `factions/colonists/units/demolisher.md`
+    Demolisher => colonists::units::demolisher::DEMOLISHER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

@@ -1080,11 +1080,11 @@ DefaultState
   Q Train(Lancer) [LC] "Train Lancer" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Planned(ShieldBattery) [SB] "Train Shield Battery" Unavailable why=NotYet -> Nothing
   E Planned(Warden) [WR] "Train Warden" Unavailable why=NotYet -> Nothing
-  R Planned(Demolisher) [DM] "Train Demolisher" Unavailable why=NotYet -> Nothing
+  R Train(Demolisher) [DM] "Train Demolisher" Disabled why=Refused(Requires(StructuralAnalyzer)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
   V Upgrade(StarPortal) [Upgr.] "Upgrade to Star Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  offers [Train(Lancer), CancelProduction, SetRallyPoint, Planned(ShieldBattery), Planned(Warden), Planned(Demolisher), Upgrade(StarPortal), CancelUpgrade]
+  offers [Train(Lancer), Train(Demolisher), CancelProduction, SetRallyPoint, Planned(ShieldBattery), Planned(Warden), Upgrade(StarPortal), CancelUpgrade]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Lancer
@@ -1132,5 +1132,16 @@ DefaultState
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== Demolisher
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 

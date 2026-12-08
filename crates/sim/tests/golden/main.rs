@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): fifty-six small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): fifty-seven small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -14,7 +14,7 @@
 //!
 //! The games are defined in `units.rs` (small games of units on test maps: a duel, an AttackMove battle, a
 //! group move through a choke, a patrol and a chase into the fog), `gdo.rs` (the GDO opening on `dev_skirmish`),
-//! `colonists.rs` (the Colonists' eleven), `syndicate.rs` (the Syndicate's two), `cults.rs` (the Cults' two),
+//! `colonists.rs` (the Colonists' twelve), `syndicate.rs` (the Syndicate's two), `cults.rs` (the Cults' two),
 //! `cults_bastion.rs` (a Bastion built, boarded, driven and brought down), `garrison.rs` (a Garrison's four against
 //! Agents and Grenadiers), `bunker.rs` (a Bunker built by a Field Engineer, its four Peacekeepers firing on Agents,
 //! one of them with its shield lowered, and out alive as it falls), `altar.rs` (three Militants augmented at an Altar,
@@ -491,4 +491,9 @@ fn golden_colonists_plasma_turret() {
 #[test]
 fn golden_colonists_star_portal() {
     golden("colonists_star_portal", colonists::star_portal);
+}
+
+#[test]
+fn golden_colonists_demolisher() {
+    golden("colonists_demolisher", colonists::demolisher);
 }

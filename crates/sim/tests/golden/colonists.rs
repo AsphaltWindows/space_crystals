@@ -910,3 +910,66 @@ pub(crate) fn star_portal() -> Game {
         },
     }
 }
+
+/// [`demolisher`]'s last tick, 2:05.
+const DEMOLISHER_END: Tick = 2000;
+
+/// The Demolisher (`factions/colonists/units/demolisher.md`): player 1, with a Heavy Portal (1), a Structural Analyzer (3)
+/// and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in tick 640 east to
+/// within sight of player 2's Missile Turret (2) and in tick 1000 orders it to attack it, from beyond the turret's Range.
+/// A second turret (5) far off keeps player 2 in the game. At the end the Demolisher (6) stands whole and the turret is
+/// destroyed.
+pub(crate) fn demolisher() -> Game {
+    use ObjectKind::{Demolisher, EgressNode, HeavyPortal, MissileTurret, StructuralAnalyzer};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target};
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(4, 8)))
+        .spawn(MissileTurret, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(26, 9)))
+        .spawn(StructuralAnalyzer, Some(P1), SpawnAt::Tile(TilePos::new(4, 3)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
+        .spawn(MissileTurret, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(37, 17)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            3,
+            player(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(Demolisher),
+            }),
+        ),
+        (
+            640,
+            order(P1, 6..=6, OrderKind::Move(Target::Point(super::point(18, 9)))),
+        ),
+        (1000, order(P1, 6..=6, OrderKind::Attack(ObjectId(2)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: DEMOLISHER_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let demolisher = sim.object(ObjectId(6)).expect("the Demolisher stands");
+            assert_eq!(demolisher.kind, Demolisher);
+            assert_eq!(demolisher.hp, Some(400.0), "the turret never reached it");
+            assert!(sim.object(ObjectId(2)).is_none(), "the turret is destroyed");
+        },
+    }
+}
