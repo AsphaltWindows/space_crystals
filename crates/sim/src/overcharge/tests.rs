@@ -60,5 +60,9 @@ fn units_with_shields_are_its_targets_and_objects_with_them_hold_it() {
         "units only"
     );
     assert!(!holds(ObjectKind::Recruit));
-    assert_eq!(longest(), 0, "no built-in type casts it");
+    assert_eq!(
+        longest(),
+        320,
+        "the Shield Battery's Overcharge is the longest of any built-in type"
+    );
 }

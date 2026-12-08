@@ -1,0 +1,120 @@
+//! The Shield Battery — `factions/colonists/units/shield_battery.md`: the Heavy Portal's unarmed tracked support vehicle
+//! ([`RECIPE`]), whose energy feeds three abilities: Overcharge (`crate::overcharge`) and the Stasis Shield
+//! (`crate::stasis`), targeted unit casts, and the Regeneration Field (`crate::regeneration_field`), a drain toggle.
+
+use crate::defs::structures::Recipe;
+use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
+use crate::defs::{
+    Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect, PoolDef,
+    PoolStart, Refill, RegenFieldDef, SpellDef,
+};
+use crate::player::Faction;
+
+/// `factions/colonists/units/shield_battery.md > Placeholder stats`.
+pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
+    kind: ObjectKind::ShieldBattery,
+    name: "Shield Battery",
+    faction: Some(Faction::Colonists),
+    category: Category::Unit,
+    footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
+    selectable: true,
+    destructible: true,
+    groupable: false,
+    sight_range: 8.0,
+    max_hp: Some(200.0),
+    max_shields: Some(150.0),
+    armor: Armor { point: 2.0, full: 2.0 },
+    needs_flat_ground: false,
+    unit: Some(UnitDef {
+        base: UnitBase::TrackedVehicle,
+        movement: MovementAttrs::SpeedTurnRadius {
+            track_width: 36.0,
+            acceleration: Some(0.3),
+            deceleration: Some(1.0),
+            max_speed: 4.0,
+            reverse_max_speed: 2.0,
+        },
+        rugged_terrain_defense_bonus: None,
+        turret: None,
+        attack: None,
+        beacon_capacity_cost: Some(3),
+        spells: &[
+            // `> Overcharge`: an own unit.
+            SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Overcharge,
+                cost: CastCost::Fixed(50.0),
+                range: Some(6.0),
+                targets: CastTargets::Own,
+                time: 320,
+                amount: 50.0,
+            }),
+            // `> Regeneration Field`.
+            SpellDef::Field(RegenFieldDef {
+                drain: 2.0,
+                needs: 10.0,
+                radius: 5.0,
+                factor: 3.0,
+            }),
+            // `> Stasis Shield`: one unit, own or enemy.
+            SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Stasis,
+                cost: CastCost::Fixed(100.0),
+                range: Some(7.0),
+                targets: CastTargets::Any,
+                time: 128,
+                amount: 0.0,
+            }),
+        ],
+        ..UnitDef::NONE
+    }),
+    energy: Some(PoolDef {
+        max: 200.0,
+        start: PoolStart::At(50.0),
+        refill: Refill::PerSecond(0.75),
+        min: 0.0,
+    }),
+    ..ObjectDef::NONE
+};
+
+/// `factions/colonists/units/shield_battery.md > Placeholder stats` and `> Unit Prerequisite`: the Heavy Portal's W; a
+/// Fusion Core and a Structural Analyzer must stand.
+pub(crate) const RECIPE: Recipe = Recipe {
+    kind: ObjectKind::ShieldBattery,
+    cost: 150,
+    frames: 480,
+    requires: &[ObjectKind::FusionCore, ObjectKind::StructuralAnalyzer],
+    supplies: 0,
+};
+
+#[cfg(test)]
+mod tests {
+    use glam::Vec2;
+
+    use super::*;
+
+    /// The placeholder stats: a TrackedVehicle, 64x48, 200 HP and 150 Shields, armour 2/2, sight 8, Beacon Capacity 3,
+    /// no attack; its energy; its three spells and its recipe.
+    #[test]
+    fn the_shield_battery_follows_the_design() {
+        let def = ObjectKind::ShieldBattery.def();
+        assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 48.0)));
+        assert_eq!(
+            (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
+            (Some(200.0), Some(150.0), Armor { point: 2.0, full: 2.0 }, 8.0, false)
+        );
+        let unit = def.unit.as_ref().unwrap();
+        assert_eq!(
+            (unit.base, unit.beacon_capacity_cost, unit.attack),
+            (UnitBase::TrackedVehicle, Some(3), None)
+        );
+        assert!((unit.movement.max_speed() - 4.0).abs() < 1e-4);
+        assert_eq!(def.energy.unwrap().max, 200.0);
+        assert_eq!(unit.spells.len(), 3);
+        let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
+        assert_eq!(
+            heavy.production.and_then(|p| p.recipe(ObjectKind::ShieldBattery)),
+            Some(&RECIPE)
+        );
+    }
+}

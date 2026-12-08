@@ -290,6 +290,13 @@ impl PanelCommand {
                 let name = Name::Parts([toggle_name(lays), if on { " On" } else { " Off" }, ""]);
                 Row::new(label, name).gives(Gives::Ability(Ability::switching(lays, on)))
             }
+            C::Field { on } => {
+                let (label, name) = match on {
+                    true => ("Field", "Regeneration Field On"),
+                    false => ("F.Off", "Regeneration Field Off"),
+                };
+                Row::new(label, name).gives(Gives::Ability(Ability::Field { on }))
+            }
             C::UnloadAll => Row::new("Unload", "Unload All")
                 .queues()
                 .gives(Order(OrderKind::UnloadAll)),

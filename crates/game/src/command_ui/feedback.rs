@@ -150,6 +150,12 @@ pub const RESEARCHED_TEXT: &str = "Already researched";
 /// The message of a spell pressed while none of its casters has the energy it needs (`Reject::NotEnoughEnergy`;
 /// `factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`). Placeholder wording.
 pub const NOT_ENOUGH_ENERGY_TEXT: &str = "Not enough energy";
+/// The message of a Stasis Shield or a Transport aimed at a unit in stasis (`Reject::TargetInStasis`;
+/// `factions/colonists/units/shield_battery.md > Stasis Shield`). Placeholder wording.
+pub const TARGET_IN_STASIS_TEXT: &str = "Target is in stasis";
+/// The message of a Stasis Shield aimed at a unit being transported (`Reject::TargetBeingTransported`;
+/// `factions/colonists/units/shield_battery.md > Stasis Shield`). Placeholder wording.
+pub const TARGET_BEING_TRANSPORTED_TEXT: &str = "Target is being transported";
 /// The message of a Scan pressed while its station cools down (`Reject::CoolingDown`;
 /// `factions/gdo/structures/radar_station.md > Placeholder stats`). Placeholder wording.
 pub const COOLING_DOWN_TEXT: &str = "Cooling down";
@@ -432,6 +438,8 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::Researched(_) => RESEARCHED_TEXT,
         Reject::RequiresTech(tech) => requires_tech_text(tech),
         Reject::NotEnoughEnergy => NOT_ENOUGH_ENERGY_TEXT,
+        Reject::TargetInStasis => TARGET_IN_STASIS_TEXT,
+        Reject::TargetBeingTransported => TARGET_BEING_TRANSPORTED_TEXT,
         Reject::DroneOut => DRONE_OUT_TEXT,
         Reject::StockFull(item) => stock_full_text(item),
         Reject::PurchaseUnderWay => PURCHASE_UNDER_WAY_TEXT,

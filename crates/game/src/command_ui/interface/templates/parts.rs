@@ -21,7 +21,7 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 27] = [
+pub const PARTS: [Part; 28] = [
     riot_shield,
     conversion,
     shroud,
@@ -34,6 +34,7 @@ pub const PARTS: [Part; 27] = [
     surge,
     mirage,
     tanks,
+    regeneration_field,
     supply_tower,
     deploy,
     worker,
@@ -130,14 +131,26 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
 }
 
 /// A unit's targeted casts on a unit (`sc_sim::defs::SpellDef::OnUnit`): the Transporter's Transport in F
-/// (`factions/colonists/units/transporter.md > Placeholder stats`).
+/// (`factions/colonists/units/transporter.md > Placeholder stats`), the Shield Battery's Overcharge in R and Stasis
+/// Shield in F (`factions/colonists/units/shield_battery.md > Placeholder stats`).
 fn casts_on(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
-    if spells
-        .iter()
-        .any(|spell| spell.on_unit(OnUnitEffect::Transport).is_some())
-    {
-        grid[F] = Some(PanelCommand::CastOn(OnUnitEffect::Transport));
+    for (effect, slot) in [
+        (OnUnitEffect::Transport, F),
+        (OnUnitEffect::Overcharge, R),
+        (OnUnitEffect::Stasis, F),
+    ] {
+        if spells.iter().any(|spell| spell.on_unit(effect).is_some()) {
+            grid[slot] = Some(PanelCommand::CastOn(effect));
+        }
+    }
+}
+
+/// `sc_sim::regeneration_field::def_of`, the Shield Battery's: its field, switched on, in D
+/// (`factions/colonists/units/shield_battery.md > Placeholder stats`); its key turns about ([`Conditions::key`]).
+fn regeneration_field(kind: ObjectKind, grid: &mut Grid) {
+    if sc_sim::regeneration_field::def_of(kind).is_some() {
+        grid[D] = Some(PanelCommand::Field { on: true });
     }
 }
 

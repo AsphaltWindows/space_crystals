@@ -337,6 +337,8 @@ kind_registry! {
     Demolisher => colonists::units::demolisher::DEMOLISHER,
     /// `factions/colonists/units/warden.md`
     Warden => colonists::units::warden::WARDEN,
+    /// `factions/colonists/units/shield_battery.md`
+    ShieldBattery => colonists::units::shield_battery::SHIELD_BATTERY,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

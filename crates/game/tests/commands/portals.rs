@@ -323,14 +323,13 @@ fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
 }
 
 /// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): the Lancer live
-/// in Q (greyed without its 125 Space Crystals), its Shield Battery in W a greyed `Planned` entry, the Warden in E (greyed without an Exophysics Engine, live with one), the
+/// in Q (greyed without its 125 Space Crystals), its Shield Battery in W (greyed without a Fusion Core and a Structural Analyzer, live with both), the Warden in E (greyed without an Exophysics Engine, live with one), the
 /// Demolisher in R (greyed without a Structural Analyzer, live with one), its upgrade to the Star Portal live in V, and
 /// X and C.
 #[test]
 fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entries_and_its_upgrade() {
-    use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train, Upgrade};
-    use space_crystals::command_ui::interface::templates::Planned::ShieldBattery;
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{CancelProduction, SetRallyPoint, Train, Upgrade};
     let c = PanelButton::Command;
     let mut app = upgrade_game(124);
     click(&mut app, HEAVY_AT, &[]);
@@ -345,7 +344,7 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
         buttons(&mut app),
         [
             (slot(0, 0), c(Train(ObjectKind::Lancer)), Common, "LC"),
-            (slot(0, 1), c(P(ShieldBattery)), Unavailable, "SB"),
+            (slot(0, 1), c(Train(ObjectKind::ShieldBattery)), Disabled, "SB"),
             (slot(0, 2), c(Train(ObjectKind::Warden)), Disabled, "WD"),
             (slot(0, 3), c(Train(ObjectKind::Demolisher)), Disabled, "DM"),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelProduction), Disabled, "Cancel"),
@@ -353,7 +352,21 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
             (v(), c(Upgrade(ObjectKind::StarPortal)), Common, "Upgr."),
         ]
     );
-    // With a Structural Analyzer and an Exophysics Engine standing, R and E are live.
+    // One of the two buildings the Shield Battery needs is not enough.
+    let one = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 18)))
+        .spawn(ObjectKind::HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(32, 12)))
+        .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
+    let mut app = game_of(one.build());
+    set_crystals(&mut app, 1000);
+    click(&mut app, HEAVY_AT, &[]);
+    assert_eq!(
+        button_at(&mut app, slot(0, 1)),
+        Some((c(Train(ObjectKind::ShieldBattery)), Disabled, "SB"))
+    );
+    // With a Structural Analyzer, an Exophysics Engine and a Fusion Core standing, W, E and R are live.
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Colonists)
         .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
@@ -368,10 +381,15 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
             ObjectKind::ExophysicsEngine,
             Some(P1),
             SpawnAt::Tile(TilePos::new(40, 36)),
-        );
+        )
+        .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
     let mut app = game_of(builder.build());
     set_crystals(&mut app, 1000);
     click(&mut app, HEAVY_AT, &[]);
+    assert_eq!(
+        button_at(&mut app, slot(0, 1)),
+        Some((c(Train(ObjectKind::ShieldBattery)), Common, "SB"))
+    );
     assert_eq!(
         button_at(&mut app, slot(0, 2)),
         Some((c(Train(ObjectKind::Warden)), Common, "WD"))

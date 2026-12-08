@@ -136,6 +136,9 @@ mod tests {
             if let PanelCommand::Toggle { lays, .. } = command {
                 conditions.push(base.clone().toggled_on(lays));
             }
+            if let PanelCommand::Field { .. } = command {
+                conditions.push(base.clone().field_switched_on());
+            }
         }
         let commands = grid(ty.kind).into_iter().flatten();
         let mut states = vec![InterfaceState::DefaultState];

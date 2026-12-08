@@ -734,6 +734,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::Talon
                 | ObjectKind::Demolisher
                 | ObjectKind::Warden
+                | ObjectKind::ShieldBattery
                 | ObjectKind::SlingerMissile
                 | ObjectKind::SlingerRifle => None,
             });

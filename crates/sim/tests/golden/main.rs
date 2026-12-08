@@ -502,3 +502,8 @@ fn golden_colonists_demolisher() {
 fn golden_colonists_warden() {
     golden("colonists_warden", colonists::warden);
 }
+
+#[test]
+fn golden_colonists_shield_battery() {
+    golden("colonists_shield_battery", colonists::shield_battery);
+}

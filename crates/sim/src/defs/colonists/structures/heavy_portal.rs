@@ -6,8 +6,8 @@ use crate::player::Faction;
 use crate::sides::SideLetter;
 
 /// `factions/colonists/structures/heavy_portal.md > Placeholder stats`: the vehicles' producer, reached only by
-/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds its vehicles: the Lancer, the Demolisher
-/// and the Warden.
+/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds its vehicles: the Lancer, the Demolisher,
+/// the Warden and the Shield Battery.
 pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::HeavyPortal,
     name: "Heavy Portal",
@@ -33,6 +33,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
                 crate::defs::colonists::units::lancer::RECIPE,
                 crate::defs::colonists::units::demolisher::RECIPE,
                 crate::defs::colonists::units::warden::RECIPE,
+                crate::defs::colonists::units::shield_battery::RECIPE,
             ],
             recruitment: None,
             augment: &[],
@@ -83,7 +84,8 @@ mod tests {
             &[
                 crate::defs::colonists::units::lancer::RECIPE,
                 crate::defs::colonists::units::demolisher::RECIPE,
-                crate::defs::colonists::units::warden::RECIPE
+                crate::defs::colonists::units::warden::RECIPE,
+                crate::defs::colonists::units::shield_battery::RECIPE
             ][..]
         );
     }

@@ -1046,3 +1046,92 @@ pub(crate) fn warden() -> Game {
         },
     }
 }
+
+/// [`shield_battery`]'s last tick, 4:03.
+const SHIELD_BATTERY_END: Tick = 3900;
+
+/// The Shield Battery (`factions/colonists/units/shield_battery.md`): player 1, with a Heavy Portal (1), a Fusion Core
+/// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals set by a debug command,
+/// trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the Battery is out it
+/// Overcharges the Lancer in tick 520 and switches its field on in tick 780, when it has 10 energy again; the field
+/// runs it dry. In tick 3800, with 100 energy again, it holds player 2's other Peacekeeper (7) in stasis. A Missile
+/// Turret (8) far off keeps player 2 in the game.
+pub(crate) fn shield_battery() -> Game {
+    use ObjectKind::{
+        EgressNode, FusionCore, HeavyPortal, Lancer, MissileTurret, Peacekeeper, ShieldBattery, StructuralAnalyzer,
+    };
+    use sc_sim::defs::OnUnitEffect;
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Ability, DebugCommand, Faction, ProductionCommand, SimConfig, SpawnAt};
+    let gdo = Some(PlayerId(2));
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(6, 8)))
+        .spawn(FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(6, 3)))
+        .spawn(StructuralAnalyzer, Some(P1), SpawnAt::Tile(TilePos::new(12, 3)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
+        .spawn(Lancer, Some(P1), SpawnAt::Point(TilePos::new(12, 9).center()))
+        .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(16, 9).center()))
+        .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(10, 13).center()))
+        .spawn(MissileTurret, gdo, SpawnAt::Tile(TilePos::new(37, 17)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let cast = |tick, spell, target| {
+        let ability = Ability::CastOn {
+            spell,
+            target: ObjectId(target),
+        };
+        (
+            tick,
+            player(Command::Ability {
+                units: vec![ObjectId(9)],
+                ability,
+            }),
+        )
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            3,
+            player(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(ShieldBattery),
+            }),
+        ),
+        cast(520, OnUnitEffect::Overcharge, 5),
+        (
+            780,
+            player(Command::Ability {
+                units: vec![ObjectId(9)],
+                ability: Ability::Field { on: true },
+            }),
+        ),
+        cast(3800, OnUnitEffect::Stasis, 7),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: SHIELD_BATTERY_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let battery = sim.object(ObjectId(9)).expect("the Shield Battery stands");
+            assert_eq!(battery.kind, ShieldBattery);
+            assert!(!sc_sim::regeneration_field::is_on(battery), "the field ran dry");
+            let held = sim.object(ObjectId(7)).expect("the Peacekeeper stands");
+            assert!(sc_sim::stasis::holds(held), "held in stasis at the end");
+        },
+    }
+}

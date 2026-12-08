@@ -612,3 +612,16 @@ fn a_right_click_on_an_aircraft_and_on_a_ground_unit_attacks_with_two_weapons() 
     assert_eq!(unit_right_click(warden, &enemy()), Some(OrderKind::Attack(id(6))));
     assert_eq!(unit_right_click(ARMED, &aircraft()), Some(object(7)));
 }
+
+/// A click on a unit gives the Shield Battery's pending cast on it; the ground gives nothing.
+#[test]
+fn a_click_on_a_unit_gives_the_pending_cast_on_it() {
+    use sc_sim::defs::OnUnitEffect::{Overcharge, Stasis};
+    let friendly = on(CursorTarget::FriendlyObject(id(2)), true, Domain::Ground);
+    for spell in [Overcharge, Stasis] {
+        assert_eq!(
+            target_resolution(PanelCommand::CastOn(spell), &friendly),
+            Some(Resolved::CastOn(spell, id(2)))
+        );
+    }
+}

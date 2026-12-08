@@ -7,6 +7,7 @@ pub(crate) mod lancer;
 pub(crate) mod observer;
 pub(crate) mod rifle_legionnaire;
 pub(crate) mod sabre_legionnaire;
+pub(crate) mod shield_battery;
 pub(crate) mod slinger_missile;
 pub(crate) mod slinger_rifle;
 pub(crate) mod talon;

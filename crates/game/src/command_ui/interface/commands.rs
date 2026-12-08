@@ -296,6 +296,14 @@ pub enum PanelCommand {
         lays: PatchKind,
         on: bool,
     },
+    /// The Shield Battery's D (`factions/colonists/units/shield_battery.md > Regeneration Field`): switches its field
+    /// on (`on`) or off, at once (`sc_sim::Ability::Field`). Its key shows it switching off while every one of its
+    /// recipients has the field on, and on otherwise (`super::Conditions::key`), as a tank's toggle's does. An ability,
+    /// which keeps the orders and which Shift doesn't queue. Greyed while the gate would refuse it: switched on, while
+    /// none of its recipients has the energy to start it (`sc_sim::Reject::NotEnoughEnergy`).
+    Field {
+        on: bool,
+    },
     /// A carrier's F (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`; `sc_sim::carry`): an
     /// Unload All order, at once (`sc_sim::OrderKind::UnloadAll`), to every carrier of the ActiveGroup, each putting
     /// its passengers on the map round it once it is at rest. Shift queues it, as any unit order (so Shift-F after a

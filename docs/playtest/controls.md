@@ -1067,6 +1067,19 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | D | AtkGnd | Attack Ground | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Shield Battery (SB)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues |
+| E | Hold | Hold Position | Shift queues |
+| R | Overc. | Overcharge | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | Field | Regeneration Field On |  |
+| F | Stasis | Stasis Shield | click a target; Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1134,7 +1147,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | LC | Train Lancer |  |
-| W | SB | Train Shield Battery | greyed: "Not available yet" |
+| W | SB | Train Shield Battery | Requires a Fusion Core; Requires a Structural Analyzer |
 | E | WD | Train Warden | Requires an Exophysics Engine |
 | R | DM | Train Demolisher | Requires a Structural Analyzer |
 | X | Cancel | Cancel Production |  |

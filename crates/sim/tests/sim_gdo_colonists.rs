@@ -35,6 +35,7 @@ mod plasma_turret;
 mod riot_shield;
 #[path = "rocketman/main.rs"]
 mod rocketman;
+mod shield_battery;
 mod skysling;
 mod slinger;
 mod talon;

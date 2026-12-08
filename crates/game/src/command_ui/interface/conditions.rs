@@ -181,6 +181,8 @@ pub struct Conditions {
     /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
+    /// Whether the field of every recipient of the Shield Battery's D is on (`PanelCommand::Field`).
+    field_on: bool,
     /// Whether a unit of the ActiveGroup relays (`sc_sim::relay::locked_in`), which shows its Stop Relaying.
     relaying: bool,
 }
@@ -299,6 +301,14 @@ impl Conditions {
             })
             .map(|(_, lays)| lays)
             .collect();
+        let field = PanelCommand::Field { on: true };
+        let field_on = commands.contains(&field) && {
+            let units = recipients(selection, field);
+            !units.is_empty()
+                && units
+                    .into_iter()
+                    .all(|id| sim.object(id).is_some_and(sc_sim::regeneration_field::is_on))
+        };
         Self {
             modes: Modes::of(sim, selection),
             constructor: first.and_then(|o| o.constructor),
@@ -313,6 +323,7 @@ impl Conditions {
             deploy,
             upgrading,
             on,
+            field_on,
             relaying: group
                 .iter()
                 .flat_map(|group| &group.instances)
@@ -342,8 +353,15 @@ impl Conditions {
             deploy: None,
             upgrading: false,
             on: BTreeSet::new(),
+            field_on: false,
             relaying: false,
         }
+    }
+
+    /// The same, with the Regeneration Field on for every recipient: for the unit tests.
+    pub fn field_switched_on(mut self) -> Self {
+        self.field_on = true;
+        self
     }
 
     /// The same, with the toggle of the tanks that lay `lays`' patches on for every recipient: for the unit
@@ -473,6 +491,9 @@ impl Conditions {
         if let PanelCommand::Toggle { lays, .. } = command {
             let on = !self.on.contains(&lays);
             return Some(PanelCommand::Toggle { lays, on });
+        }
+        if let PanelCommand::Field { .. } = command {
+            return Some(PanelCommand::Field { on: !self.field_on });
         }
         if command == PanelCommand::CancelProduction && self.upgrading {
             return Some(PanelCommand::CancelUpgrade);

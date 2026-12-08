@@ -20,6 +20,7 @@ mod recruit;
 mod relay;
 mod rocketman;
 mod shadebringer;
+mod shield_battery;
 mod shrine;
 mod snapshot;
 mod supply_tower;
