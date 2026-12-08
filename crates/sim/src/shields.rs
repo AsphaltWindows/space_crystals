@@ -47,7 +47,7 @@ pub fn regenerate_by(shields: f32, max: f32, factor: f32) -> f32 {
 /// by the factor of the Regeneration Fields it is in, `fields` (`Fields::on`).
 pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, fields: &Fields) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        if o.shields.is_none() {
+        if o.shields.is_none() || crate::stasis::holds(o) {
             continue;
         }
         let max = o.max_shields();

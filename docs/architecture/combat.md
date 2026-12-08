@@ -607,8 +607,14 @@ ticks spent in it. Hashed and serialized like all state.
   the end of its last tick (`stasis::ends`): no early release. While set, `combat::damage::apply` skips every hit on it
   (single-target and area; no `SimEvent::Hit`), though it stays a target; `orders::run` runs none of its orders;
   `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
-  gate gives it no ability (`Reject::InStasis` when only units in stasis would take it). The client's query:
-  `Sim::stasis_of`. Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`.
+  gate gives it no ability (`Reject::InStasis` when only units in stasis would take it). Frozen in time: its Shields
+  (`shields::step`), HP in a Healing area (`hp_restoration::healing::step`) and energy (`energy::step`) don't
+  regenerate; its drain toggles stay on but paused, a Regeneration Field draining nothing and giving no aura
+  (`regeneration_field::Fields::on` skips it, kept in `Casters`) and a tank's toggles draining and laying nothing
+  (`patches::lay`), and no sludge slows it (`patches::slow`). `buffs::step` gives it `stasis::pause` in place of its
+  buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a
+  drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. The client's query:
+  `Sim::stasis_of`. Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

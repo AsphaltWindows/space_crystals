@@ -80,6 +80,9 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, research: Research,
         return;
     }
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
+        if crate::stasis::holds(o) {
+            continue;
+        }
         if let Some(per_second) = rate_for(&sources, o) {
             regenerate(o, Rate::Flat(per_second), research);
         }

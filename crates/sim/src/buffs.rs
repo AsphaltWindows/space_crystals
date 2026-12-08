@@ -351,7 +351,8 @@ fn step_object(o: &mut Object, research: Research, tick: Tick) {
 }
 
 /// The buffs' tick `tick` (module docs): every object before `first_new` with a buff, in id order, then every held
-/// unit's, at their owners' research (`research`, for their MaxHP).
+/// unit's, at their owners' research (`research`, for their MaxHP). An object in stasis has its clocks paused instead
+/// (`crate::stasis::pause`).
 pub(crate) fn step(
     objects: &mut BTreeMap<ObjectId, Object>,
     held: &mut BTreeMap<ObjectId, Held>,
@@ -360,7 +361,9 @@ pub(crate) fn step(
     tick: Tick,
 ) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        if !o.buffs.is_empty() {
+        if crate::stasis::holds(o) {
+            crate::stasis::pause(o);
+        } else if !o.buffs.is_empty() {
             step_object(o, research, tick);
         }
     }

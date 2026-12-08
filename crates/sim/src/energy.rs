@@ -152,7 +152,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, held: &mut BTreeMap
     // The units inside each building, counted once, for the first pool that regenerates by them.
     let mut counts = None;
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        if o.energy.is_some() {
+        if o.energy.is_some() && !crate::stasis::holds(o) {
             regenerate_object(o, |id| {
                 let counts = counts.get_or_insert_with(|| inside(held));
                 counts.get(&id).copied().unwrap_or(0)

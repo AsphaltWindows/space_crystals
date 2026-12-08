@@ -263,3 +263,6 @@ fn a_stasis_under_way_survives_save_and_load() {
     assert_eq!(loaded.stasis_of(BIKE), None);
     assert_eq!(loaded.state_hash(), sim.state_hash());
 }
+
+/// Frozen in time, in a game of its own.
+mod frozen;

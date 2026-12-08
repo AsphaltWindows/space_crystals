@@ -115,7 +115,10 @@ impl Fields {
         let mut fields = Vec::new();
         casters.0.retain(|&id| match objects.get(&id) {
             Some(o) if is_on(o) => {
-                fields.extend(field(o));
+                // Paused in stasis, and on again after it (`crate::stasis`).
+                if !crate::stasis::holds(o) {
+                    fields.extend(field(o));
+                }
                 true
             }
             Some(_) => false,

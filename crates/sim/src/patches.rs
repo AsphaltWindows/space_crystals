@@ -298,7 +298,7 @@ pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patche
     }
     let spacing = rules().tuning.patches.spacing;
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
-        if !o.tanks.is_some_and(|tank| tank.any_on()) {
+        if !o.tanks.is_some_and(|tank| tank.any_on()) || crate::stasis::holds(o) {
             continue;
         }
         let points = PatchKind::ALL.map(|kind| lay_point(o, kind.def()));
@@ -355,7 +355,11 @@ pub(crate) fn slow(objects: &mut BTreeMap<ObjectId, Object>, patches: &Patches, 
     let until = tick.saturating_add(1).saturating_add(slow_after(&slow));
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         // The cheap tests first: most objects of a map, its crystals and its buildings, have no mover.
-        if o.mover.is_none() || !slowed_by(&slow, o.kind) || !patches.covers(PatchKind::Sludge, o.pos) {
+        if o.mover.is_none()
+            || crate::stasis::holds(o)
+            || !slowed_by(&slow, o.kind)
+            || !patches.covers(PatchKind::Sludge, o.pos)
+        {
             continue;
         }
         buffs::hold(o, BuffKind::Sludge, until);
