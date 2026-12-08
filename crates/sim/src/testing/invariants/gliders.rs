@@ -21,7 +21,8 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::{Seen, Violation};
-use crate::defs::{Domain, MovementAttrs, UnitDef};
+use crate::defs::{Domain, MovementAttrs, ObjectKind, UnitDef};
+use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::landing;
 use crate::mover::{Locomotion, MoveGoal};
@@ -97,9 +98,14 @@ pub(super) fn glides(o: &Object) -> bool {
 /// separation pushes it in a tick, its base's share of `Air::separation_push_su`
 /// (`UnitBaseDef::separation_strength`), space units.
 fn separation(o: &Object) -> Option<(f32, f32)> {
-    let unit = o.def().unit.as_ref()?;
+    o.mover.as_ref().and_then(|_| kind_separation(o.kind))
+}
+
+/// [`separation`] for a unit of `kind`.
+fn kind_separation(kind: ObjectKind) -> Option<(f32, f32)> {
+    let unit = kind.def().unit.as_ref()?;
     let base = unit.base_def();
-    if unit.domain() != Domain::Air || o.mover.is_none() {
+    if unit.domain() != Domain::Air {
         return None;
     }
     Some((
@@ -117,19 +123,42 @@ pub(super) fn push_allowance(o: &Object) -> f32 {
 /// Whether `o`, which moved without a goal of its own, may have been pushed by the soft separation (I5, I7): it is an
 /// air unit with a SeparationRadius, it moved by at most the most the separation pushes it ([`separation`]), and
 /// another such unit is near enough to have pushed it: within the larger of their two radii of where `o` was before
-/// the push (its last position), give or take the other's own push.
-pub(super) fn pushed(sim: &Sim, o: &Object) -> bool {
+/// the push (its last position), give or take the other's own push. The other may have left the spot it pushed from
+/// after the movement step ([`pushers_gone`]); `seen` are the units of the tick before, and `teleported` those put
+/// somewhere in this tick.
+pub(super) fn pushed(sim: &Sim, o: &Object, seen: &BTreeMap<ObjectId, Seen>, teleported: &[ObjectId]) -> bool {
     let Some((radius, push)) = separation(o) else {
         return false;
     };
+    let near = |at: Vec2, (r, other_push): (f32, f32)| {
+        at.distance(o.prev_pos) < radius.max(r) + other_push * (1.0 + SPEED_TOLERANCE)
+    };
     let moved = o.pos.distance(o.prev_pos);
     moved <= push * (1.0 + SPEED_TOLERANCE) + SPEED_TOLERANCE
-        && sim.objects().any(|other| {
-            other.id != o.id
-                && separation(other).is_some_and(|(r, other_push)| {
-                    other.pos.distance(o.prev_pos) < radius.max(r) + other_push * (1.0 + SPEED_TOLERANCE)
-                })
-        })
+        && (sim
+            .objects()
+            .any(|other| other.id != o.id && separation(other).is_some_and(|s| near(other.pos, s)))
+            || (pushers_gone(sim, seen, teleported).into_iter()).any(|(id, at, s)| id != o.id && near(at, s)))
+}
+
+/// The air units with a SeparationRadius that pushed in this tick's movement step (phase 5d) from a spot they left
+/// after it: one that died later in the tick (in its combat, 5e), where it died (`SimEvent::Died`), and one a
+/// Transport brought to its caster in the economy phase (`crate::transport`, among the `teleported`), where it was a
+/// tick earlier, as its delay held it in the step. Each with its id, that spot and its [`separation`].
+fn pushers_gone(
+    sim: &Sim,
+    seen: &BTreeMap<ObjectId, Seen>,
+    teleported: &[ObjectId],
+) -> Vec<(ObjectId, Vec2, (f32, f32))> {
+    let died = (sim.events().iter()).filter_map(|e| match *e {
+        SimEvent::Died { id, kind, pos, .. } if seen.contains_key(&id) => Some((id, pos, kind_separation(kind)?)),
+        _ => None,
+    });
+    let brought = (teleported.iter()).filter_map(|&id| {
+        let (o, before) = (sim.object(id)?, seen.get(&id)?);
+        Some((id, before.pos, separation(o)?))
+    });
+    died.chain(brought).collect()
 }
 
 #[cfg(test)]

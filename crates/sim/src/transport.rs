@@ -5,11 +5,11 @@
 //! - **The targets**: any of the caster's own units but the caster, one already in a Transport's delay
 //!   ([`in_delay`]) and one whose vehicle deploy is under way (`crate::vehicle_deploy::is_deploying`) ([`takes`]).
 //! - **The delay** ([`Transport`], `Object::transport`): from the cast to its tick, the target neither moves nor turns
-//!   (`movement`) nor attacks (`combat::step`): its orders end at the cast, as its attack sequence but for a cooldown
-//!   or a reload, which run on (`Sim::freeze`). Orders given to it meanwhile are held (`Object::holds_orders`;
-//!   `orders::run` runs none) and start the tick after it arrives, and the gate gives it no ability
-//!   (`Sim::check_ability`). Not stopped: a Weapon Conversion under way (`crate::toggle`), its reloads, the damage
-//!   it takes.
+//!   (`movement`; nor does another aircraft push it, `movement::air`) nor attacks (`combat::step`): its orders end at
+//!   the cast, as its attack sequence but for a cooldown or a reload, which run on (`Sim::freeze`). Orders given to
+//!   it meanwhile are held (`Object::holds_orders`; `orders::run` runs none) and start the tick after it arrives, and
+//!   the gate gives it no ability (`Sim::check_ability`). Not stopped: a Weapon Conversion under way
+//!   (`crate::toggle`), its reloads, the damage it takes.
 //! - **The arrival** (`Sim::step_transports`, in the economy phase): at its caster's position then, an aircraft in
 //!   the air beside it, a ground unit on the ground below it, else at the nearest spot where it fits, as a Paradrop's
 //!   landing spot (`sim/holding/drops.rs`, `nearest_spot`); with `SimEvent::Transported`.

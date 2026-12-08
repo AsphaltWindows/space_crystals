@@ -1186,8 +1186,9 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
   - **I3**: an air unit with a SeparationRadius may move `Air::separation_push_su` more than its speed in a tick
     (its base's share of it: a Glider half a space unit).
   - **I5 and I7**: a Glider moves, and has momentum, without a goal and after it arrived; an air unit with a
-    SeparationRadius may move without a goal by at most `Air::separation_push_su` (its base's share), while
-    another such unit is near enough to have pushed it.
+    SeparationRadius may move without a goal by at most `Air::separation_push_su` (its base's share), if
+    another such unit was near enough to have pushed it in the movement step, where it was then: also one that died
+    later in the tick, or that a Transport brought to its caster in its economy phase.
   - **G1**: every Glider that was in the game a tick earlier flies (Locomotion Moving) at a speed between its
     IdleSpeed and its MaxSpeed, its velocity its momentum (its own flight; the push comes on top), and its
     `Object::map_pos` is on the map. One stopped after its flight in the tick (its Attack's target died in 5e) shows

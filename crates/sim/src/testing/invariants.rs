@@ -448,8 +448,8 @@ impl Invariants {
             let separating = (overlapped.contains(&o.id) || evacuated.contains(&o.id) || landed_on.contains(&o.id))
                 && o.orders.as_ref().is_some_and(|orders| orders.is_idle());
             // A Glider flies whether or not it has a goal (G1), and an air unit near another may be pushed off
-            // it (`movement::air`).
-            let flying = glides || gliders::pushed(sim, o);
+            // it (`movement::air`), also by one that left after the movement step (`gliders::pushers_gone`).
+            let flying = glides || gliders::pushed(sim, o, &self.seen, teleported);
             // A thrust's burst moves it whether or not it has a goal (`crate::thrust`).
             let thrusting = burst.is_some();
             // A unit that turned in place toward its aim in this tick without a goal

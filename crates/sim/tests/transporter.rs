@@ -5,13 +5,14 @@ use sc_sim::defs::OnUnitEffect;
 use sc_sim::energy;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerCommand, PlayerId, ProductionCommand, Reject,
-    SimEvent, SpawnAt, TICKS_PER_SECOND, TilePos, Vec2,
+    Ability, Command, DebugCommand, Faction, MoveGoal, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
+    ProductionCommand, Reject, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, TilePos, Vec2,
 };
 
-use ObjectKind::{Drone, EgressNode, RelayArray, RifleLegionnaire, RoboPortal, Transporter};
+use ObjectKind::{Drone, EgressNode, RelayArray, RifleLegionnaire, RoboPortal, Rocketman, Transporter};
 
 const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
 
 fn id(n: u32) -> ObjectId {
     ObjectId(n)
@@ -194,4 +195,65 @@ fn two_transporters_transport_each_other() {
     let mut moved: Vec<ObjectId> = arrivals(&t).into_iter().map(|(_, unit)| unit).collect();
     moved.sort();
     assert_eq!(moved, [id(1), id(2)]);
+}
+
+/// A Transporter pushed by another's soft separation (`systems/units.md > Air Collision`) moves without a goal in the
+/// tick the other dies in, pushed in the movement step before the other died in the combat (I5 and I7,
+/// `docs/movement.md > 8`): Transporter 2, ordered onto idle Transporter 1 again and again, keeps pressing on it while
+/// Rocketmen of player 2 shoot it down.
+#[test]
+fn a_transporter_pushed_by_one_shot_down_in_the_tick_moves_without_a_goal() {
+    let mut t = field()
+        .spawn(Transporter, Some(P1), point(700.0, 500.0))
+        .spawn(Transporter, Some(P1), point(560.0, 500.0))
+        .spawn(Rocketman, Some(P2), point(600.0, 680.0))
+        .spawn(Rocketman, Some(P2), point(640.0, 680.0))
+        .spawn(Rocketman, Some(P2), point(680.0, 680.0))
+        .start();
+    for tick in (1..400).step_by(8) {
+        let onto = OrderKind::Move(Target::Point(Vec2::new(700.0, 500.0)));
+        t.order_at(tick, P1, &[id(2)], onto, false);
+    }
+    t.order_at(1, P2, &[id(3), id(4), id(5)], OrderKind::Attack(id(2)), false);
+    let mut pushed_as_it_died = None;
+    while pushed_as_it_died.is_none() && t.sim().tick() < 400 {
+        t.step();
+        let tick = t.sim().tick();
+        let a = t.sim().object(id(1)).unwrap();
+        let died = (t.events().iter())
+            .any(|(at, e)| *at == tick && matches!(e, SimEvent::Died { id: dead, .. } if *dead == id(2)));
+        if died {
+            assert!(a.mover.as_ref().unwrap().goal == MoveGoal::None, "Transporter 1 idle");
+            pushed_as_it_died = Some(a.pos.distance(a.prev_pos));
+        }
+    }
+    let moved = pushed_as_it_died.expect("Transporter 2 shot down");
+    assert!(moved > 0.0, "Transporter 1 pushed in the tick Transporter 2 died in");
+}
+
+/// A Transporter in a Transport's delay holds still (`factions/colonists/units/transporter.md > Transport`), though
+/// another aircraft keeps too close to it (`systems/units.md > Air Collision`): the soft separation pushes the other
+/// one alone, until it arrives.
+#[test]
+fn a_transporter_in_a_transports_delay_is_not_pushed_by_another_aircraft() {
+    let mut t = field()
+        .spawn(Transporter, Some(P1), point(300.0, 700.0))
+        .spawn(Transporter, Some(P1), point(1000.0, 400.0))
+        .spawn(Transporter, Some(P1), point(1030.0, 400.0))
+        .start();
+    cast(&mut t, 1, 1, 2);
+    let cast_on = t.pos(2);
+    while arrivals(&t).is_empty() && t.sim().tick() < 30 {
+        t.step();
+        if arrivals(&t).is_empty() {
+            assert_eq!(
+                t.pos(2),
+                cast_on,
+                "frozen where it was cast on, in tick {}",
+                t.sim().tick()
+            );
+        }
+    }
+    assert_eq!(arrivals(&t).len(), 1, "it arrived");
+    assert!(t.pos(3).x > 1050.0, "the other one pushed off it alone: {}", t.pos(3));
 }

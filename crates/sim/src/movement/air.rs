@@ -15,6 +15,8 @@
 //! The pairs come from a spatial index: the movement's own grid ([`Layer`]), each air unit listed in the cell of its
 //! centre, so that a unit looks only at the cells within the largest radius of it. Units spawned in this tick are
 //! pushed against but not pushed, as they don't move in their spawn tick (`docs/movement.md > 4`).
+//! So are the units that may not move: one in stasis (`crate::stasis`) and one in a Transport's delay
+//! (`crate::transport`).
 //!
 //! An aircraft on an Airfield's slot, landing or down (`crate::landing::at`), is out of the separation: it is neither
 //! pushed nor pushes, its slot holding it, so that one flying in to land beside it, or passing over the Airfield,
@@ -84,8 +86,8 @@ pub(super) fn separate(
                 pos: o.pos,
                 radius,
                 strength,
-                // One in stasis pushes the others, but isn't pushed (`crate::stasis`).
-                moves: o.id < first_new && !crate::stasis::holds(o),
+                // One in stasis or in a Transport's delay pushes the others, but isn't pushed (module docs).
+                moves: o.id < first_new && !crate::stasis::holds(o) && !crate::transport::in_delay(o),
             });
         }
     }
