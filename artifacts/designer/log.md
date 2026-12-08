@@ -2559,3 +2559,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0237 answered (0556)
 - User: minimap pick = nearest valid unit whose mark the click touches; otherwise invalid-target feedback.
 - Files: systems/controls/hud.md, units/transporter.md. Change entry 0556.
+
+## 2026-12-07 — Q0239 answered (0557)
+- User: the Lancer's momentum slide past Range is intended for now; review vehicle approach after all units and tech.
+- Files: units/lancer.md. Change entry 0557.
