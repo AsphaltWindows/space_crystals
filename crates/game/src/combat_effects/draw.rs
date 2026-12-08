@@ -30,7 +30,7 @@ use crate::tuning::ClientTuning;
 /// does a projectile (`super::projectiles`).
 pub(super) const MUZZLE_LIFT: f32 = 8.0;
 /// A shield bar's fill (placeholder colour, until the art direction).
-const SHIELD_FILL: Color = Color::srgb(0.35, 0.72, 1.0);
+pub(super) const SHIELD_FILL: Color = Color::srgb(0.35, 0.72, 1.0);
 /// An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP
 /// bar's green, yellow and red and the shield bar's blue.
 const ENERGY_FILL: Color = Color::srgb(0.72, 0.45, 1.0);

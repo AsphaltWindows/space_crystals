@@ -113,10 +113,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                 PUNCHES.set(BTreeMap::new());
                 STRIDE.set(0.0);
             }
-            let inspire = Buff {
-                ability: AreaAbility::Inspire.into(),
-                until: INSPIRE + INSPIRE_TICKS,
-            };
+            let inspire = Buff::new(AreaAbility::Inspire.into(), INSPIRE + INSPIRE_TICKS);
             // A buff works in the tick of its cast and every tick before its `until`, and ends with the last of them.
             let inspired = (INSPIRE..INSPIRE + INSPIRE_TICKS - 1).contains(&tick);
             for id in RECRUITS {
@@ -155,10 +152,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                     .count() as u32
             };
             if tick == SUPPRESS {
-                let suppress = Buff {
-                    ability: AreaAbility::Suppress.into(),
-                    until: SUPPRESS + SUPPRESS_TICKS,
-                };
+                let suppress = Buff::new(AreaAbility::Suppress.into(), SUPPRESS + SUPPRESS_TICKS);
                 let taken: BTreeSet<ObjectId> = (sim.objects())
                     .filter(|o| o.buffs.contains(&suppress))
                     .map(|o| o.id)

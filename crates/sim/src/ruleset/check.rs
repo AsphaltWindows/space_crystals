@@ -136,8 +136,18 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     // A Transport's target arrives in a tick after its cast's (`crate::transport`).
     let spells = def.unit.as_ref().map_or(&[][..], |unit| unit.spells);
     let transport = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Transport).cloned();
-    if spells.iter().filter_map(transport).any(|cast| cast.delay == 0) {
-        return invalid("delay", "must be positive for a Transport");
+    if spells.iter().filter_map(transport).any(|cast| cast.time == 0) {
+        return invalid("time", "must be positive for a Transport");
+    }
+    // An Overcharge raises its target's MaxShields for a time (`crate::overcharge`): by something, for some ticks.
+    let overcharge = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Overcharge).cloned();
+    for cast in spells.iter().filter_map(overcharge) {
+        if cast.time == 0 {
+            return invalid("time", "must be positive for an Overcharge");
+        }
+        if cast.amount.is_nan() || cast.amount <= 0.0 {
+            return invalid("amount", "must be positive for an Overcharge");
+        }
     }
     // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in
     // (`crate::combat`'s phases).

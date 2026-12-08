@@ -137,8 +137,10 @@ impl Sim {
             }
             _ => restored,
         };
-        // Shields keep the same fraction, with no minimum needed (`crate::shields`).
-        let restored = t.from.def().max_shields;
+        // Shields keep the same fraction, with no minimum needed (`crate::shields`), of the maxima an Overcharge
+        // raises (`crate::overcharge`).
+        let raise = crate::overcharge::raise(o);
+        let restored = t.from.def().max_shields.map(|max| max + raise);
         let shields = match (o.shields, o.max_shields(), restored) {
             (Some(shields), Some(max), Some(restored)) => Some(keep_fraction(shields, max, restored)),
             _ => restored,

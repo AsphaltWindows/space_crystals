@@ -137,17 +137,11 @@ pub(crate) fn cults_shrine() -> Game {
             for id in AGENTS {
                 assert_eq!(buffs(sim, id), [], "tick {tick}: Agent #{id}");
             }
-            let heal = Buff {
-                ability: AreaAbility::HealthRegeneration.into(),
-                until: HEAL + HEAL_TICKS,
-            };
+            let heal = Buff::new(AreaAbility::HealthRegeneration.into(), HEAL + HEAL_TICKS);
             // A buff works in the tick of its cast and every tick before its `until`, and ends with the last of them.
             let healing = (HEAL..HEAL + HEAL_TICKS).contains(&tick);
             let heal_held = (HEAL..HEAL + HEAL_TICKS - 1).contains(&tick);
-            let boost = Buff {
-                ability: AreaAbility::EnergyRegeneration.into(),
-                until: BOOST + BOOST_TICKS,
-            };
+            let boost = Buff::new(AreaAbility::EnergyRegeneration.into(), BOOST + BOOST_TICKS);
             let boosted = (BOOST..BOOST + BOOST_TICKS).contains(&tick);
             let boost_held = (BOOST..BOOST + BOOST_TICKS - 1).contains(&tick);
             let hit = |unit: u32| -> f32 {

@@ -1,5 +1,5 @@
 //! The Transport (`factions/colonists/units/transporter.md > Transport`): a targeted unit cast
-//! (`OnUnitEffect::Transport`, `sim/cast_on.rs`) that freezes its target for its delay (`OnUnitDef::delay`), then
+//! (`OnUnitEffect::Transport`, `sim/cast_on.rs`) that freezes its target for its delay (`OnUnitDef::time`), then
 //! brings it to its caster.
 //!
 //! - **The targets**: any of the caster's own units but the caster, one already in a Transport's delay

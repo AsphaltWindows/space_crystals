@@ -536,7 +536,7 @@ fn a_second_weapon_is_one_the_first_doesn_t_overlap() {
 #[test]
 fn a_transport_s_delay_is_positive() {
     use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
-    let transport = |delay: u32| {
+    let transport = |time: u32| {
         move |r: &mut Ruleset| {
             let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
             unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
@@ -544,13 +544,43 @@ fn a_transport_s_delay_is_positive() {
                 cost: CastCost::PerCapacity(25.0),
                 range: None,
                 targets: CastTargets::Own,
-                delay,
+                time,
+                amount: 0.0,
             })]);
         }
     };
     assert_eq!(checked(&transport(16)), None);
     assert_eq!(
         checked(&transport(0)),
-        Some(("Hornet", "delay", "must be positive for a Transport"))
+        Some(("Hornet", "time", "must be positive for a Transport"))
+    );
+}
+
+/// An Overcharge raises its target's MaxShields for a time (`crate::overcharge`): its amount and its duration are
+/// positive.
+#[test]
+fn an_overcharge_s_amount_and_duration_are_positive() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
+    let overcharge = |time: u32, amount: f32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Overcharge,
+                cost: CastCost::Fixed(50.0),
+                range: Some(6.0),
+                targets: CastTargets::Own,
+                time,
+                amount,
+            })]);
+        }
+    };
+    assert_eq!(checked(&overcharge(320, 50.0)), None);
+    assert_eq!(
+        checked(&overcharge(0, 50.0)),
+        Some(("Hornet", "time", "must be positive for an Overcharge"))
+    );
+    assert_eq!(
+        checked(&overcharge(320, 0.0)),
+        Some(("Hornet", "amount", "must be positive for an Overcharge"))
     );
 }

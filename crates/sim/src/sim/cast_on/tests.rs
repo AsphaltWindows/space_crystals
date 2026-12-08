@@ -39,7 +39,8 @@ fn spell(cost: CastCost, range: Option<f32>, targets: CastTargets) -> OnUnitDef 
         cost,
         range,
         targets,
-        delay: 0,
+        time: 0,
+        amount: 0.0,
     }
 }
 

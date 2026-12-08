@@ -4,8 +4,9 @@
 //! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up, its Suppress's a red X, on every unit
 //! Suppress took in, of any player; the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
 //! range bonus (`sc_sim::network::services`); the sludge's slow a murky green chevron pointing down, Inspire's turned
-//! over (`sc_sim::patches`), on every unit the sludge holds back, of any player. Every player who sees the unit sees
-//! them, as its bars: **Placeholder (not in the design: who sees a buff, and its look)**.
+//! over (`sc_sim::patches`), on every unit the sludge holds back, of any player; an Overcharge's a cross in the shield
+//! bar's blue (`sc_sim::overcharge`). Every player who sees the unit sees them, as its bars: **Placeholder (not in the
+//! design: who sees a buff, and its look)**.
 
 use bevy::prelude::*;
 use sc_sim::buffs::BuffKind;
@@ -71,6 +72,10 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
         BuffKind::Area(ability) => ability,
         BuffKind::Sludge => {
             chevron(mesh, center, -1.0, SLUDGE_COLOR, z);
+            return;
+        }
+        BuffKind::Overcharge => {
+            cross(mesh, center, super::draw::SHIELD_FILL, z);
             return;
         }
         BuffKind::NullChamber => {

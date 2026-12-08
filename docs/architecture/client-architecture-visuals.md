@@ -190,7 +190,7 @@ these.
   of its HP bar's place, whether the bar shows or not, green for Health regeneration and violet for Energy regeneration,
   in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look
   are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a pale blue diamond; the
-  Sludge's slow a murky green chevron; downward), where a cast round its caster or ahead of it was seen, for
+  Sludge's slow a murky green chevron; the Overcharge's a cross in the shield bar's blue; downward), where a cast round its caster or ahead of it was seen, for
   `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc and Suppress's red wedge along
   `SimEvent::Cast::facing`, fading (`combat_effects/casts.rs`, `CastFlash`; a placeholder look; under the blasts, as
   each shows only while its point's tile is Visible), and a fading marker for each `SimEvent::Died` and

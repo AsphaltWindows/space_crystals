@@ -102,7 +102,9 @@ impl Sim {
         o.placement = placement;
         let max_hp = new.max_hp.map(|max| augmentation::max_hp_of(max, increments));
         o.hp = max_hp.map(|max| o.hp.map_or(max, |hp| hp.min(max)));
-        o.shields = (new.max_shields).map(|max| o.shields.map_or(max, |shields| shields.min(max)));
+        // Its Shields within the new kind's MaxShields and the Overcharge it keeps (`crate::overcharge`).
+        let raise = crate::overcharge::raise(o);
+        o.shields = (new.max_shields).map(|max| o.shields.map_or(max, |shields| shields.min(max + raise)));
         o.resource = None;
         self.events.push(SimEvent::KindChanged { id, from, to: kind });
         true

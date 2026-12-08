@@ -49,7 +49,8 @@ fn game_on(map: &str, energy: f32, more: impl FnOnce(ScenarioBuilder) -> Scenari
         cost: CastCost::PerCapacity(25.0),
         range: None,
         targets: CastTargets::Own,
-        delay: DELAY,
+        time: DELAY,
+        amount: 0.0,
     })]);
     let guards = vec![TestDef::set(caster)];
     let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));

@@ -74,10 +74,7 @@ fn an_inspired_disciple_s_illusions_move_at_its_speed_and_lose_the_buff_with_it(
     let until = c + INSPIRE_TICKS;
     assert_eq!(
         buffs(&t, 1),
-        [Buff {
-            ability: AreaAbility::Inspire.into(),
-            until
-        }],
+        [Buff::new(AreaAbility::Inspire.into(), until)],
         "inspired"
     );
     let inspired = top_speed(&t, 1);

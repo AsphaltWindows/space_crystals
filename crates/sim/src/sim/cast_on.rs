@@ -9,7 +9,8 @@
 //! - `target` is a unit on the map, not a building; its owner's own unit, or, for a cast on any unit, another player's
 //!   unit that its owner sees now, detected if it is hidden (`PlayerVision::object_box_state`; the vision the last
 //!   tick left); and, for a cost by BeaconCapacityCost, a unit with one (`defs::CastCost`); else
-//!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`);
+//!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`,
+//!   `crate::overcharge::takes`);
 //! - it has the energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: at the press, but for a queued
 //!   step, whose energy is judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`).
 //!
@@ -104,6 +105,7 @@ impl Sim {
         let takes = match spell {
             OnUnitEffect::Mark => true,
             OnUnitEffect::Transport => crate::transport::takes(caster, t),
+            OnUnitEffect::Overcharge => crate::overcharge::takes(t),
         };
         if !takes {
             return Err(Reject::InvalidCastTarget);
@@ -143,16 +145,15 @@ impl Sim {
         if !energy::spend(pool, energy::units(cost)) {
             return Err(Reject::NotEnoughEnergy);
         }
-        let delay = self
-            .objects
-            .get(&caster)
+        let (time, amount) = (self.objects.get(&caster))
             .and_then(|o| def_of(o.kind, spell))
-            .map_or(0, |def| def.delay);
+            .map_or((0, 0.0), |def| (def.time, def.amount));
         self.events.push(SimEvent::CastOn { caster, target, spell });
         match spell {
             // The event is all of it (`OnUnitEffect::Mark`).
             OnUnitEffect::Mark => {}
-            OnUnitEffect::Transport => self.freeze(caster, target, delay),
+            OnUnitEffect::Transport => self.freeze(caster, target, time),
+            OnUnitEffect::Overcharge => self.overcharge(target, amount, time),
         }
         Ok(())
     }

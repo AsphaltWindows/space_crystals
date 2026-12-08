@@ -146,6 +146,25 @@ fn an_own_worker_shows_what_it_carries_and_where_it_delivers() {
     assert_eq!(panel(&sim, P2, 2).body, idle.body, "another player's");
 }
 
+/// An Overcharge raises the MaxShields the panel shows by its amount, while it lasts
+/// (`factions/colonists/units/shield_battery.md > Overcharge`; `sc_sim::overcharge`): player 1's Drone (1), its 10
+/// Shields Overcharged by 50 (a saved state edited: no built-in type casts it yet).
+#[test]
+fn an_overcharged_unit_shows_its_raised_shields() {
+    let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
+        .faction(P1, sc_sim::Faction::Colonists)
+        .spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(Vec2::new(544.0, 160.0)))
+        .start();
+    assert_eq!(panel(t.sim(), P1, 1).body[2], "Shields 10 / 10");
+    let mut state = serde_json::to_value(t.sim()).unwrap();
+    let objects = state["objects"].as_array_mut().unwrap();
+    let drone = objects.iter_mut().find(|o| o["id"] == 1).unwrap();
+    drone["shields"] = serde_json::json!(60.0);
+    drone["buffs"] = serde_json::json!([{ "ability": "Overcharge", "until": 320, "max_shields": 50.0 }]);
+    let sim: Sim = serde_json::from_value(state).unwrap();
+    assert_eq!(panel(&sim, P1, 1).body[2], "Shields 60 / 60");
+}
+
 /// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`).
 /// Placeholder wording, as for crystals.
 #[test]

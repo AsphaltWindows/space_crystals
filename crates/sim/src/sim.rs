@@ -493,6 +493,7 @@ mod mirage;
 mod modes;
 mod navigation;
 mod network;
+mod overcharge;
 mod phase;
 mod popups;
 mod preview;

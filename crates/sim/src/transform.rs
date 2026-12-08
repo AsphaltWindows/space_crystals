@@ -178,12 +178,17 @@ impl Object {
     }
 
     /// Its MaxShields now, as [`Object::max_hp`]: a Robo Portal warped in halfway from a Beacon has 10 + (20 - 10) ×
-    /// 0.5 = 15. `None` for an object without Shields. The current Shields stay within it (`crate::shields`).
+    /// 0.5 = 15. `None` for an object without Shields. The current Shields stay within it (`crate::shields`). An
+    /// Overcharge raises it while it works, on top of the interpolated one too (`crate::overcharge::raise`).
     pub fn max_shields(&self) -> Option<f32> {
         let to = self.def().max_shields;
-        match &self.transform {
+        let own = match &self.transform {
             Some(t) => t.maximum(t.from.def().max_shields, to),
             None => to,
+        };
+        match self.buffs.is_empty() {
+            true => own,
+            false => own.map(|max| max + crate::overcharge::raise(self)),
         }
     }
 }

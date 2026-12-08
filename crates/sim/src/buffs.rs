@@ -46,12 +46,13 @@ use crate::hp_restoration::regeneration::{Rate, regenerate};
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::{Held, services};
 use crate::object::Object;
+use crate::overcharge;
 use crate::patches;
 use crate::suppress;
 use crate::units::{Tick, gu};
 
 /// A buff a unit holds (`Object::buffs`): its ability's effect, or the Null Chamber's, until `until`.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Buff {
     /// What it is of: the ability whose effect it is, or the Null Chamber exit buff ([`BuffKind`]). It is `ability` in
     /// files.
@@ -60,21 +61,48 @@ pub struct Buff {
     /// (`AreaAbility::duration`); the Null Chamber's, the tick its unit left the network and the buff's
     /// duration ([`BuffKind::duration`]). It works in every tick before it.
     pub until: Tick,
+    /// What it adds to its unit's MaxShields while it works (`Object::max_shields`): an Overcharge's amount
+    /// (`crate::overcharge`), 0 for every other buff. Hashed, and in files, only for an Overcharge's.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub max_shields: f32,
+}
+
+/// Whether `amount` is 0: a [`Buff::max_shields`] a file leaves out.
+fn is_zero(amount: &f32) -> bool {
+    *amount == 0.0
+}
+
+impl Buff {
+    /// A buff of `ability` until `until`, which raises no maximum.
+    pub fn new(ability: BuffKind, until: Tick) -> Buff {
+        Buff {
+            ability,
+            until,
+            max_shields: 0.0,
+        }
+    }
 }
 
 impl StateHash for Buff {
     fn hash(&self, h: &mut StateHasher) {
-        let Buff { ability, until } = self;
+        let Buff {
+            ability,
+            until,
+            max_shields,
+        } = self;
         ability.hash(h);
         until.hash(h);
+        if *ability == BuffKind::Overcharge {
+            max_shields.hash(h);
+        }
     }
 }
 
 /// What a buff is of ([`Buff::ability`]): an area ability's effect, the Null Chamber
 /// exit buff (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`, `network::services`), or
-/// the sludge's slow (`crate::patches`). Ordered as the abilities are, the Null Chamber's and the slow after them: a
-/// unit's buffs keep that order. In files by its name: an ability's (`"HealthRegeneration"`), `"NullChamber"` and
-/// `"Sludge"`, which no ability is called. Hashed as its ability, and the others as numbers past every ability's
+/// the sludge's slow (`crate::patches`), or an Overcharge (`crate::overcharge`). Ordered as the abilities are, the
+/// others after them: a unit's buffs keep that order. In files by its name: an ability's (`"HealthRegeneration"`),
+/// `"NullChamber"`, `"Sludge"` and `"Overcharge"`, which no ability is called. Hashed as its ability, and the others as numbers past every ability's
 /// place.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(from = "SavedKind", into = "SavedKind")]
@@ -86,6 +114,9 @@ pub enum BuffKind {
     /// The sludge slow (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`): held while in a sludge patch and
     /// for the slow's time after (`SlowDef::after`, `patches::slow`).
     Sludge,
+    /// An Overcharge (`crate::overcharge`), for its cast's duration (`OnUnitDef::time`): it raises its unit's
+    /// MaxShields by its [`Buff::max_shields`].
+    Overcharge,
 }
 
 impl BuffKind {
@@ -93,7 +124,7 @@ impl BuffKind {
     pub fn ability(self) -> Option<AreaAbility> {
         match self {
             BuffKind::Area(ability) => Some(ability),
-            BuffKind::NullChamber | BuffKind::Sludge => None,
+            BuffKind::NullChamber | BuffKind::Sludge | BuffKind::Overcharge => None,
         }
     }
 
@@ -113,6 +144,7 @@ impl BuffKind {
             BuffKind::Area(ability) => ability.affects(kind),
             BuffKind::NullChamber => services::manned(kind),
             BuffKind::Sludge => patches::slows(kind),
+            BuffKind::Overcharge => overcharge::holds(kind),
         }
     }
 
@@ -123,6 +155,7 @@ impl BuffKind {
             BuffKind::Area(ability) => ability.duration(),
             BuffKind::NullChamber => services::duration(),
             BuffKind::Sludge => patches::slow_duration(),
+            BuffKind::Overcharge => overcharge::longest(),
         }
     }
 }
@@ -142,6 +175,7 @@ impl StateHash for BuffKind {
             BuffKind::NullChamber => (1u32 << 16).hash(h),
             // The next number past it.
             BuffKind::Sludge => (2u32 << 16).hash(h),
+            BuffKind::Overcharge => (3u32 << 16).hash(h),
         }
     }
 }
@@ -159,6 +193,7 @@ enum SavedKind {
 enum OtherBuff {
     NullChamber,
     Sludge,
+    Overcharge,
 }
 
 impl From<SavedKind> for BuffKind {
@@ -167,6 +202,7 @@ impl From<SavedKind> for BuffKind {
             SavedKind::Area(ability) => BuffKind::Area(ability),
             SavedKind::Other(OtherBuff::NullChamber) => BuffKind::NullChamber,
             SavedKind::Other(OtherBuff::Sludge) => BuffKind::Sludge,
+            SavedKind::Other(OtherBuff::Overcharge) => BuffKind::Overcharge,
         }
     }
 }
@@ -177,6 +213,7 @@ impl From<BuffKind> for SavedKind {
             BuffKind::Area(ability) => SavedKind::Area(ability),
             BuffKind::NullChamber => SavedKind::Other(OtherBuff::NullChamber),
             BuffKind::Sludge => SavedKind::Other(OtherBuff::Sludge),
+            BuffKind::Overcharge => SavedKind::Other(OtherBuff::Overcharge),
         }
     }
 }
@@ -185,10 +222,16 @@ impl From<BuffKind> for SavedKind {
 /// so does exiting the Tunnel Network again, for the Null Chamber's), else it is added, its buffs keeping their kinds'
 /// order.
 pub(crate) fn hold(o: &mut Object, ability: BuffKind, until: Tick) {
-    match o.buffs.iter_mut().find(|buff| buff.ability == ability) {
-        Some(buff) => buff.until = until,
+    keep(o, Buff::new(ability, until));
+}
+
+/// `o` holds `buff`: one of its kind it holds already is restarted, and raises its maximum by `buff`'s now (an
+/// Overcharge recast); else it is added, as [`hold`] adds one.
+pub(crate) fn keep(o: &mut Object, buff: Buff) {
+    match o.buffs.iter_mut().find(|held| held.ability == buff.ability) {
+        Some(held) => *held = buff,
         None => {
-            o.buffs.push(Buff { ability, until });
+            o.buffs.push(buff);
             o.buffs.sort_by_key(|buff| buff.ability);
         }
     }
@@ -299,7 +342,12 @@ fn step_object(o: &mut Object, research: Research, tick: Tick) {
             regenerate(o, Rate::Flat(per_second), research);
         }
     }
+    let raised = o.buffs.iter().any(|buff| buff.max_shields != 0.0);
     o.buffs.retain(|buff| buff.until > tick.saturating_add(1));
+    // An Overcharge that wore off takes its unit's Shields down to its maximum (`crate::overcharge`).
+    if raised {
+        overcharge::cut(o);
+    }
 }
 
 /// The buffs' tick `tick` (module docs): every object before `first_new` with a buff, in id order, then every held

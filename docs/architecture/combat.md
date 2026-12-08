@@ -168,7 +168,10 @@ ticks spent in it. Hashed and serialized like all state.
   Chamber*; `BuffKind::duration` and `affects` in place of an `AbilityDef`'s, `effect()` `None`); an area ability's
   hashes and saves as the ability did, so no state moved. So is the sludge's slow (`BuffKind::Sludge`, *The Vault and
   the Sludge*): held while a unit's centre is in a sludge patch and for 2 s after, its top speeds × 0.6
-  (`patches::speed_factor`). F1 (*Movement and collision > Invariants*) checks them. The client marks each buff a seen
+  (`patches::speed_factor`). So is the Overcharge's (`BuffKind::Overcharge`, *The Overcharge*), the one buff that
+  carries an amount: `Buff::max_shields`, which `Object::max_shields` adds (hashed, and in files, only for it); at its
+  wear-off `buffs::step_object` cuts the Shields down to the maximum. F1 (*Movement and collision > Invariants*) checks
+  them. The client marks each buff a seen
   unit has beside its HP bar's place (`combat_effects/buffs.rs`, *Client architecture*).
 - **Inspire and Suppress** (`buffs.rs`; `suppress.rs`; `defs/cults/units/prayer_mobile.rs`;
   `factions/cults/units/prayer_mobile.md`): the Prayer-mobile's two casts are area abilities too, which a unit casts at
@@ -552,10 +555,11 @@ ticks spent in it. Hashed and serialized like all state.
   that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
   of range after a failed move) or the energy short. The order outlives its target (`Order::outlives_target`) so that
-  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone) and `Transport`
-  (below); the Shield Battery's Overcharge and Stasis Shield to come. Tests: `sim/cast_on/tests.rs`.
+  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport` and
+  `Overcharge` (below); the Shield Battery's Stasis Shield to come. `OnUnitDef::time` is an effect's time in ticks (the
+  Transport's delay, the Overcharge's duration), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
-  `OnUnitEffect::Transport`, its delay `OnUnitDef::delay` (ticks; `Ruleset::check` refuses 0). The effect's own targets
+  `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's
   refusal goes there too). The cast (`Sim::freeze`) sets `Object::transport` (`Transport { caster, arrives }`, a
   capability hashed and saved only while set), ends the target's orders, stops its mover and abandons its attack but
@@ -567,6 +571,18 @@ ticks spent in it. Hashed and serialized like all state.
   capability's `forget` releases the unit in place, idle; off the map any other way, `Sim::step_transports` does in
   the next tick. The invariants count an arrival as a teleport (`testing/invariants.rs`). The client's query:
   `Sim::transport_of`. Tests: `sim/transport/tests.rs`.
+- **The Overcharge** (`crate::overcharge`, whose module docs are the rules as built; `sim/overcharge.rs`;
+  `factions/colonists/units/shield_battery.md > Overcharge`): `OnUnitEffect::Overcharge`, its duration
+  `OnUnitDef::time` and its amount `OnUnitDef::amount` (`Ruleset::check` refuses a time of 0 and an amount not above 0).
+  Its own targets (`overcharge::takes`, in `Sim::may_cast_on`): units whose type has Shields. The cast
+  (`Sim::overcharge`, `overcharge::give`) gives the target a `BuffKind::Overcharge` buff (*Buffs* above) until the cast's
+  tick and the time, its amount in `Buff::max_shields`, a recast restarting it (`buffs::keep`), and raises its Shields
+  by the amount up to the raised maximum. `Object::max_shields` adds the amount (`overcharge::raise`, a fast path
+  without buffs), on top of a transforming object's interpolated maximum, so regeneration, damage, the hit-point
+  invariant, `SetRules` and the client's bars and InfoPanel follow it; `Sim::change_kind` and a cancelled transform keep
+  it on a kind with Shields (`overcharge::holds`; a Drone deploying into a Beacon keeps it, a Placeholder). At the
+  wear-off the Shields are cut down to the maximum (`overcharge::cut`), those below it kept. The client marks it with a
+  cross in the shield bar's blue (`combat_effects/buffs.rs`). Tests: `overcharge/tests.rs`, `sim/overcharge/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

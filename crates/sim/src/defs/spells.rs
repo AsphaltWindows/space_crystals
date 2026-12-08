@@ -122,9 +122,12 @@ pub struct OnUnitDef {
     pub range: Option<f32>,
     /// The units it may target.
     pub targets: CastTargets,
-    /// Ticks from the cast to its effect's end (a Transport's delay, `crate::transport`); 0 for an effect that is
-    /// all at the cast.
-    pub delay: u32,
+    /// Its effect's time, ticks from the cast to the effect's end: a Transport's delay (`crate::transport`), an
+    /// Overcharge's duration (`crate::overcharge`), a Stasis Shield's duration; 0 for an effect that is all at the cast.
+    pub time: u32,
+    /// How much its effect gives: an Overcharge's MaxShields and Shields (`crate::overcharge`); 0 for an effect
+    /// without an amount.
+    pub amount: f32,
 }
 
 /// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
@@ -170,8 +173,11 @@ pub enum CastTargets {
 pub enum OnUnitEffect {
     /// Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does.
     Mark,
-    /// The Transport (`crate::transport`): its target is frozen for [`OnUnitDef::delay`], then brought to its caster.
+    /// The Transport (`crate::transport`): its target is frozen for [`OnUnitDef::time`], then brought to its caster.
     Transport,
+    /// The Overcharge (`crate::overcharge`): its own target's MaxShields and Shields raised by [`OnUnitDef::amount`]
+    /// for [`OnUnitDef::time`].
+    Overcharge,
 }
 
 impl crate::hash::StateHash for OnUnitEffect {
@@ -179,6 +185,7 @@ impl crate::hash::StateHash for OnUnitEffect {
         match self {
             OnUnitEffect::Mark => h.tag(0),
             OnUnitEffect::Transport => h.tag(1),
+            OnUnitEffect::Overcharge => h.tag(2),
         }
     }
 }
