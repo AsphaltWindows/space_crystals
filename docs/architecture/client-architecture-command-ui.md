@@ -105,7 +105,17 @@ Drones, through one command flow.
   where it went down (16, a placeholder: more than the normal `input.drag_threshold_px`, which holds everywhere else),
   and beyond it a drag, which does nothing (the selection's input ignores it, no box is drawn, the target is still
   awaited); a click that gives nothing (an invalid target, or an order the sim rejects) keeps targeting and sends an
-  `InvalidTarget` message, Shift held or not. A click without Shift returns to DefaultState. A Shift-click (`Queue` held
+  `InvalidTarget` message, Shift held or not. A targeted unit cast (`PanelCommand::CastOn`, the Transporter's Transport;
+  `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`) resolves a click on any object to
+  `Resolved::CastOn(effect, object)` (`target_resolution`) and leaves the target to the gate (`Sim::validate`): a click
+  sends one `Command::Ability` (`Ability::CastOn`, from the one caster the gate picks), a Shift-click queues one
+  `Command::Order` (`OrderKind::CastOn`, its energy judged at its turn:
+  `systems/mechanics/energy_and_effects.md > Queueing`). The ground, and an object the gate
+  refuses with `Reject::InvalidCastTarget` (the caster itself, an enemy, a unit in a delay or that the effect doesn't
+  take), are invalid targets; any other refusal (too little energy for that target) is a refused click: a
+  `CommandRefused` naming the reason, the target still awaited (`give_targeted`'s `Clicked`). Its pointer is Attack over
+  an object the gate would take as a queued cast (`resolution::cast_on_target`, without the energy), else Inactive. A
+  click without Shift returns to DefaultState. A Shift-click (`Queue` held
   as the button went down, where the click counts) queues its order, one more in each unit's queue, and keeps the target
   awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`, first in `Input`, after a
   targeting press still held has had its click), while before the first queued click it changes nothing (TBD, its

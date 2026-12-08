@@ -27,7 +27,9 @@ use bevy::window::{CursorIcon, CursorOptions, CustomCursor, CustomCursorImage, P
 use super::indicators::relay;
 use super::indicators::{AGGRESSIVE_COLOR, ATTACK_COLOR, GATHER_COLOR, MOVE_COLOR, RETURN_COLOR};
 use super::interface::{Modes, commandable};
-use super::resolution::{MapTarget, PointerDisplay, UnitCapabilities, capabilities, pointer_display_reaching};
+use super::resolution::{
+    MapTarget, PointerDisplay, UnitCapabilities, capabilities, cast_on_target, pointer_display_reaching,
+};
 use crate::fog::LocalSight;
 use crate::input::{ActionState, RawInput};
 use crate::selection::markers::relation_color;
@@ -156,7 +158,8 @@ fn update_pointer_look(
                 Vec::new()
             };
             let target = MapTarget::at(sim, player, &objects, view, ground);
-            let reachable = relay::highlights(sim, player, &state.selection, state.interface);
+            let mut reachable = relay::highlights(sim, player, &state.selection, state.interface);
+            reachable.extend(cast_on_target(sim, player, &state.selection, state.interface, &target));
             let placing = state
                 .interface
                 .placing()

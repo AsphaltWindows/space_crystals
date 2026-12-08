@@ -27,7 +27,7 @@ mod panel;
 mod placing;
 
 use bevy::prelude::*;
-use sc_sim::{ObjectId, OrderKind, ProductionCommand, Reject, Target};
+use sc_sim::{Ability, ObjectId, OrderKind, ProductionCommand, Reject, Target};
 
 use super::interface::{InterfaceState, Modes, PanelCommand, WhyUnavailable, commandable, recipients};
 use super::resolution::{
@@ -134,6 +134,9 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 /// - **An invalid target**: a click that gives nothing, on a target the command can't use (the Inactive pointer), is
 ///   ignored and the target is still awaited, with Shift too; an [`InvalidTarget`] message tells the player
 ///   (`super::feedback`).
+/// - **A refused click**: a click on a target the command can use that the sim refuses for a reason that is not the
+///   target's is ignored too, and the target is still awaited; a [`CommandRefused`] message names the reason
+///   (`systems/controls/interface.md > Pressing an unavailable command`). Only a targeted unit cast's click gives one.
 /// - **Set Rally Point** (`factions/gdo/structures/barracks.md`): the rally point goes to the command's recipients,
 ///   every selected producer of the ActiveGroup, as one `Command::Production`; a click on the producer itself clears
 ///   its rally point. A rally point isn't queued, so a Shift-click sets it and ends the targeting like a plain click
@@ -145,9 +148,16 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 /// - **A Shrine's cast**: a click on a point the player sees now casts the ability there from the one Shrine of the
 ///   ActiveGroup, as one `Command::Cast`, and returns to DefaultState; a Shift-click too, like a rally point's
 ///   (`PanelCommand::queues`). A point out of vision is an invalid target.
+/// - **A targeted unit cast** (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`): a click
+///   on an object casts on it at once, as one `Command::Ability` (`sc_sim::Ability::CastOn`), from one of the
+///   recipients, which the gate picks; a Shift-click queues it, as one `Command::Order` (`OrderKind::CastOn`), judged
+///   without the energy (`systems/mechanics/energy_and_effects.md > Queueing`). A target the gate refuses
+///   (`Reject::InvalidCastTarget`: the caster itself, an enemy, a unit in a delay or the effect doesn't take) and the
+///   ground are invalid targets; too little energy for the target is a refused click.
 /// - **On the minimap**: a press that goes down on the minimap is a targeting click on the ground point it shows there
 ///   (`MapTarget::on_ground`: the designer's placeholder, ground only), by the same rules; the command flow takes it,
 ///   so that it moves no camera (`crate::hud::minimap::MinimapPress::targets`).
+#[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub(super) fn click_targets(
     actions: Res<ActionState>,
     tuning: Res<ClientTuning>,
@@ -156,6 +166,7 @@ pub(super) fn click_targets(
     mut control: LocalControl,
     mut outbox: OrderOutbox,
     mut invalid: MessageWriter<InvalidTarget>,
+    mut refused: MessageWriter<CommandRefused>,
 ) {
     let awaited = control.state().interface.pending();
     if let Some(pending) = awaited
@@ -192,16 +203,19 @@ pub(super) fn click_targets(
             .take()
             .filter(|p| awaited == Some(p.pending) && p.clicked(released, tuning.input.targeting_click_allowance_px))
     {
-        let pending = click.pending;
-        if !give_targeted(&control, &mut outbox, click) {
-            invalid.write(InvalidTarget {
-                command: pending,
-                tick: control.sim().tick(),
-            });
-        } else if click.queue && pending.queues() {
-            control.update(|state| state.interface = InterfaceState::AwaitingTarget { pending, queued: true });
-        } else {
-            control.update(|state| state.interface = InterfaceState::DefaultState);
+        let (pending, tick) = (click.pending, control.sim().tick());
+        match give_targeted(&control, &mut outbox, click) {
+            Clicked::Invalid => {
+                invalid.write(InvalidTarget { command: pending, tick });
+            }
+            Clicked::Refused(reject) => {
+                let why = WhyUnavailable::Refused(reject);
+                refused.write(CommandRefused { why, tick });
+            }
+            Clicked::Given if click.queue && pending.queues() => {
+                control.update(|state| state.interface = InterfaceState::AwaitingTarget { pending, queued: true });
+            }
+            Clicked::Given => control.update(|state| state.interface = InterfaceState::DefaultState),
         }
     }
     if awaited.is_none() || (actions.pointer().press.is_none() && minimap.press.is_none()) {
@@ -213,18 +227,19 @@ pub(super) fn click_targets(
 /// each unit as [`target_orders`] has it, queued if it was a Shift-click, the rally point to all the producers, the
 /// ability to all the units, the cast to the Shrine, or the schedule to the Supply Towers. Whether anything was given:
 /// nothing for a target the command can't use, nor for an Attack none of the recipients can carry out on its target,
-/// nor when the sim would take none of it.
-fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: PressedTarget) -> bool {
+/// nor when the sim would take none of it: an invalid target, or for a targeted unit cast, a refused click when the
+/// gate refuses it for another reason than its target.
+fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: PressedTarget) -> Clicked {
     let state = control.state();
     let recipients = recipients(&state.selection, click.pending);
     let target = thrust_aim(click.pending, click.target, &recipients);
     if click.pending == PanelCommand::Relay {
         let reachable = control.sim().relay_targets(control.player(), &recipients);
         if !relay_reach(click.pending, &target, &reachable) {
-            return false;
+            return Clicked::Invalid;
         }
     }
-    match target_resolution(click.pending, &target) {
+    let given = match target_resolution(click.pending, &target) {
         None => false,
         Some(Resolved::Order(kind)) => {
             let modes = Modes::of(control.sim(), &state.selection);
@@ -238,7 +253,30 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         Some(Resolved::Ability(ability)) => outbox.use_ability(control.player(), recipients, ability),
         Some(Resolved::Cast(ability, at)) => outbox.cast(control.player(), recipients, ability, at),
         Some(Resolved::Schedule(station)) => outbox.schedule(control.player(), recipients, station),
-    }
+        Some(Resolved::CastOn(spell, on)) => {
+            let player = control.player();
+            let cast = match click.queue {
+                true => outbox.try_give(player, recipients, OrderKind::CastOn { spell, target: on }, true),
+                false => outbox.try_use_ability(player, recipients, Ability::CastOn { spell, target: on }),
+            };
+            return match cast {
+                Ok(()) => Clicked::Given,
+                Err(Reject::InvalidCastTarget) => Clicked::Invalid,
+                Err(reject) => Clicked::Refused(reject),
+            };
+        }
+    };
+    if given { Clicked::Given } else { Clicked::Invalid }
+}
+
+/// What became of a targeting click ([`give_targeted`]).
+enum Clicked {
+    /// The command went to the sim.
+    Given,
+    /// An invalid target: nothing went.
+    Invalid,
+    /// Refused by the sim for a reason that is not the target's: nothing went.
+    Refused(Reject),
 }
 
 /// `systems/controls/interface.md > RightClickResolution`: a right-click on the map (the ContextCommand action's click)
@@ -337,7 +375,7 @@ fn right_click(
             // Every producer rallies on the same target: what was clicked.
             Some(Resolved::Rally(on)) => rally.get_or_insert_with(|| (on, Vec::new())).1.push(id),
             // No right-click uses an ability, nor casts, nor schedules deliveries.
-            Some(Resolved::Ability(_) | Resolved::Cast(..) | Resolved::Schedule(_)) | None => {}
+            Some(Resolved::Ability(_) | Resolved::Cast(..) | Resolved::Schedule(_) | Resolved::CastOn(..)) | None => {}
         }
     }
     let given = outbox.give_each(player, orders, queue);

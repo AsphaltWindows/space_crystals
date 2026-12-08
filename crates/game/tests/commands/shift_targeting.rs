@@ -29,7 +29,7 @@ fn feedback_shown(app: &App) -> bool {
 
 /// A left click at the view point `view` that holds and lets go of no key itself: the button goes down in one
 /// frame and up in the next, a frame each.
-fn bare_click(app: &mut App, view: Vec2) {
+pub(super) fn bare_click(app: &mut App, view: Vec2) {
     let screen = screen_at(app, view);
     input(app).cursor = Some(screen);
     input(app).mouse.press(MouseButton::Left);

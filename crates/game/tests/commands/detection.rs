@@ -117,7 +117,7 @@ fn poke(app: &mut App, id: u32) -> (Vec<u32>, Vec<OrderKind>) {
 }
 
 /// Where object `id`'s own visual is drawn, hidden or not: a flying unit's above its place on the ground.
-fn drawn_at(app: &mut App, id: u32) -> Vec2 {
+pub(super) fn drawn_at(app: &mut App, id: u32) -> Vec2 {
     let mut query = app.world_mut().query::<(&ObjectVisual, &Transform)>();
     query
         .iter(app.world())

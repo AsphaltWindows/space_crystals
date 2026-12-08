@@ -52,7 +52,9 @@
 //! `prayer_mobile`, on another. The Disciple's Mirage (F casting it, the illusions as their owner sees them, washed out
 //! and named `Disciple (illusion)`, with their parent's energy and their spells greyed, and as the other player sees
 //! them after F2, Disciples): `mirage`, on another. The Shadebringer's Sludge (R switching it on and off, its Move
-//! kept, its trail drawn and its tank's bar): `sludge`, on a Syndicate field.
+//! kept, its trail drawn and its tank's bar): `sludge`, on a Syndicate field. The Transporter's Transport (F awaiting a
+//! unit under the Attack pointer, a click casting it, Shift-clicks queueing it, the invalid targets, a refusal for the
+//! energy, the cancels): `transporter_ui`, on a Colonists field.
 //!
 //! The Recruit's UI (its panel and its two Construct menus, the Assist, Enter and gathering pointers, Tab over Recruits
 //! and Militants, the group's placement with its Shift chain, and a Hall placed flush against the map's edge; the
@@ -123,6 +125,7 @@ mod supplies;
 mod syndicate_panels;
 mod targeting;
 mod temple;
+mod transporter_ui;
 mod tunnel_areas;
 mod tunnel_network;
 mod tunnel_upgrade;

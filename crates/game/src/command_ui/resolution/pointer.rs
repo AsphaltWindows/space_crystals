@@ -72,7 +72,8 @@ impl PointerDisplay {
     /// AwaitingTarget[CommandType]`). Set Drop-off over a drop-off shows ReturnResources: **placeholder**, the rules
     /// have no AwaitingTarget\[SetDropOffLocation\] row, and its target is the drop-off point the loads will return to.
     /// A cast shows Cast. A Schedule Deliveries shows GatherResources (`systems/controls/hud.md > Resolution Rules >
-    /// AwaitingTarget[CommandType]`).
+    /// AwaitingTarget[CommandType]`). A targeted unit cast shows Attack: **Placeholder (not in the design: no row names
+    /// it; a cast picks its unit as an Attack does)**.
     pub fn of(resolved: Resolved) -> Self {
         match resolved {
             Resolved::Order(kind) => Self::of_order(kind),
@@ -81,6 +82,7 @@ impl PointerDisplay {
             Resolved::Ability(_) => PointerDisplay::Inactive,
             Resolved::Cast(..) => PointerDisplay::Cast,
             Resolved::Schedule(_) => PointerDisplay::GatherResources,
+            Resolved::CastOn(..) => PointerDisplay::Attack,
         }
     }
 }
@@ -95,7 +97,8 @@ pub fn pointer_display(interface: InterfaceState, units: &[UnitCapabilities], ta
 }
 
 /// [`pointer_display`] while the Relay awaits its target: `reachable` is the Prisms the selected Batteries reach
-/// (`sc_sim::Sim::relay_targets`), the set a click is judged by ([`relay_reach`]).
+/// (`sc_sim::Sim::relay_targets`), the set a click is judged by ([`relay_reach`]). While a targeted unit cast awaits
+/// its target, `reachable` is the hovered object if the gate would take the cast on it (`crate::command_ui::cursor`).
 pub fn pointer_display_reaching(
     interface: InterfaceState,
     units: &[UnitCapabilities],
@@ -142,7 +145,8 @@ pub fn right_click_display(units: &[UnitCapabilities], target: &MapTarget) -> Po
 /// `units` repairs ([`repaired_by`]): over one that none of them repairs, an Agent's over a Storage, the gate would
 /// refuse the click. A Supply Chopper's Drop Off Supplies' and Attach to Tower's over an own Supply Tower free for one
 /// of them ([`tower_free`]): over one another chopper is attached to, the gate would refuse the click
-/// (`sc_sim::Reject::TowerTaken`). A Relay's over a Prism that is not one of `reachable`: Inactive.
+/// (`sc_sim::Reject::TowerTaken`). A Relay's over a Prism that is not one of `reachable`: Inactive. So is a
+/// targeted unit cast's over an object that is not one of `reachable`, the units the gate would let it take.
 fn awaiting_display(
     pending: PanelCommand,
     units: &[UnitCapabilities],
@@ -151,6 +155,9 @@ fn awaiting_display(
 ) -> PointerDisplay {
     match (pending, target.target) {
         (PanelCommand::Relay, _) if !relay_reach(pending, target, reachable) => PointerDisplay::Inactive,
+        (PanelCommand::CastOn(_), on) if !on.object().is_some_and(|id| reachable.contains(&id)) => {
+            PointerDisplay::Inactive
+        }
         (PanelCommand::Repair, _) if !repaired_by(units, target) => PointerDisplay::Inactive,
         (PanelCommand::DropOffSupplies | PanelCommand::AttachToTower, _) if !tower_free(units, target) => {
             PointerDisplay::Inactive

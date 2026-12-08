@@ -102,9 +102,19 @@ impl OrderOutbox<'_> {
     /// `player`'s `units` use `ability` (`Command::Ability`), at once: an ability isn't queued. Nothing when none of
     /// them is the player's, or when the sim would reject it (`Sim::validate`: e.g. none of them has the ability).
     pub(super) fn use_ability(&mut self, player: PlayerId, units: Vec<ObjectId>, ability: Ability) -> bool {
+        self.try_use_ability(player, units, ability).is_ok()
+    }
+
+    /// [`Self::use_ability`], with the sim's refusal (`Reject::NoUnits` when none of the units is the player's).
+    pub(super) fn try_use_ability(
+        &mut self,
+        player: PlayerId,
+        units: Vec<ObjectId>,
+        ability: Ability,
+    ) -> Result<(), Reject> {
         let units = self.own_units(player, units);
         if units.is_empty() {
-            return false;
+            return Err(Reject::NoUnits);
         }
         let command = PlayerCommand {
             player,
@@ -112,10 +122,10 @@ impl OrderOutbox<'_> {
         };
         if let Err(reject) = self.sim.validate(&command) {
             debug!("ability {ability:?} not used: {reject}");
-            return false;
+            return Err(reject);
         }
         self.pending.0.push(command);
-        true
+        Ok(())
     }
 
     /// `player`'s producers among `objects` carry out `command` (`Command::Production`), one command for all of them,

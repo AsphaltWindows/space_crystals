@@ -35,16 +35,16 @@
 
 use bevy::math::Vec2;
 use sc_sim::combat::Threat;
-use sc_sim::defs::{Domain, Transit};
+use sc_sim::defs::{Domain, OnUnitEffect, Transit};
 use sc_sim::hp_restoration::repair::repairs;
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, resolve};
 use sc_sim::production::takes_rally;
 use sc_sim::{
-    Ability, AbilityArea, AreaAbility, ObjectId, ObjectKind, OrderKind, PlayerId, Sim, Target, TargetView,
-    vehicle_deploy,
+    Ability, AbilityArea, AreaAbility, Command, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Sim, Target,
+    TargetView, vehicle_deploy,
 };
 
-use super::interface::{InterfaceTemplate, Modes, PanelCommand};
+use super::interface::{InterfaceState, InterfaceTemplate, Modes, PanelCommand, recipients};
 use crate::selection::{Relation, Selectables, Selection};
 
 mod pointer;
@@ -249,6 +249,9 @@ pub enum Resolved {
     Cast(AreaAbility, Vec2),
     /// A Supply Tower's Schedule Deliveries from the station (`Command::Schedule`). No right-click gives one.
     Schedule(ObjectId),
+    /// A targeted unit cast of the effect on the object (`sc_sim::Ability::CastOn`), whatever it is: the gate judges
+    /// it (`Sim::validate`). No right-click gives one.
+    CastOn(OnUnitEffect, ObjectId),
 }
 
 /// `systems/controls/interface.md > RightClickResolution` for one selected object: a unit's order
@@ -461,7 +464,8 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
 /// the design: a point is read as the ground under the cursor, whatever stands there)**. A Radar Station's Scan takes
 /// any point on the map, seen or not (`factions/gdo/structures/radar_station.md > Placeholder stats`; the gate's
 /// `sc_sim::AbilityArea::AnyPoint`): a point off it is an invalid target. A Supply Tower's Schedule Deliveries takes a
-/// Supply Delivery Station ([`station_target`]).
+/// Supply Delivery Station ([`station_target`]). A targeted unit cast takes any object, which the gate judges
+/// (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`): the ground is an invalid target.
 pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Resolved> {
     match pending {
         PanelCommand::SetRallyPoint => Some(Resolved::Rally(rally_target(target))),
@@ -473,11 +477,33 @@ pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Re
             };
             valid.then_some(Resolved::Cast(ability, target.ground))
         }
-        // The click that casts it is not resolved yet: any click is an invalid target.
-        PanelCommand::CastOn(_) => None,
+        PanelCommand::CastOn(spell) => target.target.object().map(|id| Resolved::CastOn(spell, id)),
         PanelCommand::ScheduleDeliveries => station_target(target).map(Resolved::Schedule),
         _ => target_order(pending, target).map(Resolved::Order),
     }
+}
+
+/// While a targeted unit cast awaits its target (`interface`), the object under `target` if the gate would take the
+/// cast on it from the command's recipients in `selection`, `player`'s (`Sim::validate`), as it judges a queued step:
+/// without the energy, judged at its turn. A unit the caster lacks the energy for is a valid target then, which a click
+/// is refused on (`super::systems::click_targets`). The object the pointer shows a valid target over.
+pub fn cast_on_target(
+    sim: &Sim,
+    player: PlayerId,
+    selection: &Selection,
+    interface: InterfaceState,
+    target: &MapTarget,
+) -> Option<ObjectId> {
+    let pending @ PanelCommand::CastOn(spell) = interface.pending()? else {
+        return None;
+    };
+    let id = target.target.object()?;
+    let command = Command::Order {
+        units: recipients(selection, pending),
+        kind: OrderKind::CastOn { spell, target: id },
+        queue: true,
+    };
+    sim.validate(&PlayerCommand { player, command }).ok().map(|_| id)
 }
 
 /// `factions/colonists/units/drone.md > Drone ObjectInterfaceState > S: Set Drop-off Location` (no refinery is in the
