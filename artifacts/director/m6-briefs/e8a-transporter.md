@@ -44,7 +44,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - One cargo command at a time.
 
 ## Running beside you
-- RUNNING_BESIDE
+- **M6a-2** finishes Overcharge, another targeted unit cast: `crates/sim/src/defs/spells.rs` (it renames `OnUnitDef::delay` to `time`), `sim/cast_on.rs` (`may_cast_on`), `buffs.rs`, `transform.rs`, `overcharge.rs`, `sim/overcharge.rs`, `sim/kinds.rs`, `sim/transform.rs`, `ruleset/check.rs`, the client's `combat_effects/buffs.rs` and `draw.rs`, `docs/architecture/combat.md` and the buffs' doc. Keep out of those. Write the Transporter's def with the field as your worktree has it (`delay`): the Director renames it at the merge. If the client needs the sim's target check for a cast, add a small public function beside `may_cast_on` that calls it, without reshaping it, and say so in your report.
 
 ## Commits
 - **One commit:** `E8a: the Transporter (0536, 0537)`. Every commit message ends with:
