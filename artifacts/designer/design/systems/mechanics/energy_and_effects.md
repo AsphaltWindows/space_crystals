@@ -47,7 +47,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 ### Channel
 (user, 2026-11-26; the Disciple's Shroud) Pressed, the caster **keeps an effect going** while its energy **drains gradually**.
 - **Parameters**: drain per second; **minimum energy to start**; what the caster can do meanwhile (e.g. can't move).
-- **What ends it**: only the caster's **death**, a **cancel** (Stop, or any other order **given without Shift**; casting another of its abilities if its doc says so), or running **out of energy**. **Taking damage doesn't end it.** A Shift-queued order waits and runs when the channel ends (systems/controls/commands.md > Unit Command; Q0171).
+- **What ends it**: only the caster's **death**, a **cancel** (Stop, or any other order **given without Shift**; casting another of its abilities if its doc says so), or running **out of energy**, or being put in **stasis** (user, 2026-12-07; Q0241; factions/colonists/units/shield_battery.md > Stasis Shield). **Taking damage doesn't end it.** A Shift-queued order waits and runs when the channel ends (systems/controls/commands.md > Unit Command; Q0171).
 - **After it ends** the effect may **linger** for a set time (parameter; e.g. Shroud's cloud, 1.5 s, stays where it was).
 
 ### Drain toggle

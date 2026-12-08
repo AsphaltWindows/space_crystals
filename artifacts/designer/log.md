@@ -2575,3 +2575,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Cast source / aimed Suppress (0560)
 - User: a caster's cast source is a turret with its own arc (not necessarily 360°). CastArc default 360° (Shield Battery, Transporter); Prayer-mobile 90°; Suppress becomes a Targeted direction cast (click a point; within arc cast at once and keep orders; outside, turn then cast then stand). Direction-only click, instant aim within the arc.
 - Files: systems/mechanics/energy_and_effects.md, cults/units/prayer_mobile.md, colonists/units/shield_battery.md, colonists/units/transporter.md. Change entry 0560.
+
+## 2026-12-07 — Q0241 answered (0561)
+- User: stasis breaks a channel (Shroud ends; cloud lingers 1.5 s; nothing resumes).
+- Files: units/shield_battery.md, systems/mechanics/energy_and_effects.md, cults/units/disciple.md. Change entry 0561.
