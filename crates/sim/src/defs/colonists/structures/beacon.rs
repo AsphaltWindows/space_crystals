@@ -24,8 +24,8 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        // `> Warp In > Constructs List`: the buildings with a cost and a WarpInTime. The Plasma Turret and the
-        // refineries are not in the game yet.
+        // `> Warp In > Constructs List`: the buildings with a cost and a WarpInTime. The refineries are not in the game
+        // yet.
         warp_in: &[
             Recipe {
                 kind: ObjectKind::EgressNode,
@@ -91,6 +91,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 supplies: 0,
             },
             super::skysling::RECIPE,
+            super::plasma_turret::RECIPE,
         ],
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
@@ -138,6 +139,7 @@ mod tests {
                 recipe(ObjectKind::PsionicAmplifier, 200, 800),
                 recipe(ObjectKind::StructuralAnalyzer, 150, 640),
                 crate::defs::colonists::structures::skysling::RECIPE,
+                crate::defs::colonists::structures::plasma_turret::RECIPE,
             ]
         );
         // The Beacon is the one type with a Warp In list.

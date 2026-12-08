@@ -17,7 +17,7 @@ const X: CommandSlot = CommandSlot::CANCEL_PRODUCTION;
 
 /// `factions/colonists/economy.md > Beacon > Beacon ObjectInterfaceState`: DefaultState opens Warp In (Basic) in Q and
 /// Warp In (Advanced) in W, a second build menu beside Basic's; Basic has the three buildings in the game in
-/// Q, W and E and the three refineries unavailable in A, S and D; Advanced the six tech buildings and the Skysling live and the Plasma Turret unavailable; each menu has
+/// Q, W and E and the three refineries unavailable in A, S and D; Advanced the six tech buildings and the two defences live; each menu has
 /// Back in Z. A building enters its placement on the Beacon, which goes back to its menu; an unavailable one does
 /// nothing and says it isn't in the game yet.
 #[test]
@@ -70,12 +70,15 @@ fn the_beacon_opens_two_warp_in_menus() {
 
     let advanced = panel(&beacon, InterfaceState::BuildMenu(BuildMenu::Advanced), &conditions);
     let looks: Vec<ButtonLook> = shown(&advanced).into_iter().map(|(_, _, look)| look).collect();
-    let (live, planned) = (Common, Unavailable);
-    assert_eq!(looks, [live, live, live, planned, live, live, live, live, Back]);
+    assert_eq!(
+        looks,
+        [Common, Common, Common, Common, Common, Common, Common, Common, Back]
+    );
     for (s, kind) in [
         (slot(0, 0), ObjectKind::ExophysicsEngine),
         (slot(0, 1), ObjectKind::Skysling),
         (slot(0, 2), ObjectKind::FusionCore),
+        (slot(0, 3), ObjectKind::PlasmaTurret),
         (slot(1, 0), ObjectKind::RelayArray),
         (slot(1, 1), ObjectKind::NavigationSpire),
         (slot(1, 2), ObjectKind::PsionicAmplifier),
@@ -83,10 +86,19 @@ fn the_beacon_opens_two_warp_in_menus() {
     ] {
         assert_eq!(press(&advanced, s), SlotPress::AwaitWarpIn(kind), "{kind:?}");
     }
+    let no_core = Conditions::default().refusing(
+        WarpIn(ObjectKind::PlasmaTurret),
+        Reject::Requires(ObjectKind::FusionCore),
+    );
+    let no_core = panel(&beacon, InterfaceState::BuildMenu(BuildMenu::Advanced), &no_core);
     assert_eq!(
-        press(&advanced, slot(0, 3)),
-        SlotPress::Nothing,
-        "the Plasma Turret, planned"
+        no_core.get(slot(0, 3)).map(|s| s.look),
+        Some(Disabled),
+        "the Plasma Turret without a Fusion Core"
+    );
+    assert_eq!(
+        no_core.get(slot(0, 3)).and_then(|s| s.why),
+        Some(WhyUnavailable::Refused(Reject::Requires(ObjectKind::FusionCore)))
     );
     let no_engine = Conditions::default().refusing(
         WarpIn(ObjectKind::Skysling),
@@ -341,6 +353,7 @@ fn the_colonists_commands() {
         WarpIn(ObjectKind::PsionicAmplifier),
         WarpIn(ObjectKind::StructuralAnalyzer),
         WarpIn(ObjectKind::Skysling),
+        WarpIn(ObjectKind::PlasmaTurret),
     ];
     assert_eq!(commands(BEACON), sorted(beacon));
     assert!(commands(ROBO_PORTAL).contains(&PanelCommand::Train(DRONE)));
@@ -371,8 +384,8 @@ fn the_colonists_commands() {
         "every selected Drone's (question Q0040 point 9)"
     );
     assert!(Deploy.queues() && !WarpIn(ROBO_PORTAL).queues());
-    assert!(!PanelCommand::Planned(Planned::PlasmaTurret).has_sim_command());
-    assert_eq!(Planned::PlasmaTurret.name(), "Plasma Turret");
+    assert!(!PanelCommand::Planned(Planned::AlloyFurnace).has_sim_command());
+    assert_eq!(Planned::AlloyFurnace.name(), "Alloy Furnace");
     assert_eq!(
         [
             WarpIn(ObjectKind::EgressNode),

@@ -51,6 +51,7 @@ fn the_beacon_warps_in_its_buildings() {
             (ObjectKind::PsionicAmplifier, 200, 800),
             (ObjectKind::StructuralAnalyzer, 150, 640),
             (ObjectKind::Skysling, 150, 400),
+            (ObjectKind::PlasmaTurret, 150, 400),
         ]
     );
     assert_eq!(warp_in_recipe(Beacon, ObjectKind::Barracks), None);

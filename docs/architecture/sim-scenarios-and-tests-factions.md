@@ -47,6 +47,15 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   each; a ground unit and an aircraft beyond 7 grid units are left alone) and the golden `colonists_skysling` (a Beacon
   warps in an Exophysics Engine, another a Skysling, which shoots down an enemy Dragonfly). The client's are in
   `tests/commands/colonists/warp_in.rs` (the Warp In (Advanced) menu's Skysling greyed without an Engine and live with
+- **The Plasma Turret's tests** are `crates/sim/tests/plasma_turret.rs` (in `sim_gdo_colonists`: the Beacon's Warp In is
+  refused without a Fusion Core and, with one, takes 150 Space Crystals over 400 frames, the HP and Shields rising from
+  the Beacon's; a hit of 20 before armour at the end of each Firing, every 20 frames, on the nearest ground unit within
+  6 grid units; it keeps its target while a nearer unit comes; an aircraft and a ground unit beyond range are left
+  alone) and the golden `colonists_plasma_turret` (a Beacon warps in a Fusion Core, another a Plasma Turret, which
+  shoots down an enemy Peacekeeper walking into its range). The client's are in `tests/commands/colonists/warp_in.rs`
+  (the Warp In (Advanced) menu's Plasma Turret greyed without a Fusion Core and live with one; its empty command
+  panel) and its kind's unit test (the shot is a streak). The stat block is
+  `defs/colonists/structures/plasma_turret.rs`'s unit test.
 - **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array and trained with one, for 75 Space Crystals over 320 frames; it flies to the rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in `tests/commands/portals.rs`.
 - **The Transporter's tests** are `crates/sim/tests/transporter.rs` (in `sim_gdo_colonists`: E refused without a Relay Array and trained with one, for 125 Space Crystals over 400 frames; its 200 energy, 50 at the start, 0.75 a second; a Transport of a Drone for 25, frozen 16 ticks, arriving beside it; a target costing 50 refused at 40 energy; two Transporters transporting each other). The client's are in `tests/commands/portals.rs` (E greyed without a Relay Array) and the panel tests (F starts the targeting).
   one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.

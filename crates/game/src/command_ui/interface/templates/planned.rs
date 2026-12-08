@@ -16,7 +16,6 @@ pub enum Planned {
     AlloyFurnace,
     EssenceRefinery,
     FluxReactor,
-    PlasmaTurret,
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
@@ -32,11 +31,10 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 9] = [
+    pub const ALL: [Planned; 8] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
-        Planned::PlasmaTurret,
         Planned::PsionicUnit,
         Planned::ShieldBattery,
         Planned::Warden,
@@ -50,7 +48,6 @@ impl Planned {
             Planned::AlloyFurnace => "Alloy Furnace",
             Planned::EssenceRefinery => "Essence Refinery",
             Planned::FluxReactor => "Flux Reactor",
-            Planned::PlasmaTurret => "Plasma Turret",
             Planned::PsionicUnit => "Psionic unit",
             Planned::ShieldBattery => "Shield Battery",
             Planned::Warden => "Warden",
@@ -67,7 +64,6 @@ impl Planned {
             Planned::AlloyFurnace => "AF",
             Planned::EssenceRefinery => "ER",
             Planned::FluxReactor => "FR",
-            Planned::PlasmaTurret => "PT",
             Planned::PsionicUnit => "PU",
             Planned::ShieldBattery => "SB",
             Planned::Warden => "WR",

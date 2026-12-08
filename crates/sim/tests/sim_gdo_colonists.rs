@@ -29,6 +29,7 @@ mod mines;
 mod observer;
 #[path = "outpost/main.rs"]
 mod outpost;
+mod plasma_turret;
 #[path = "riot_shield/main.rs"]
 mod riot_shield;
 #[path = "rocketman/main.rs"]

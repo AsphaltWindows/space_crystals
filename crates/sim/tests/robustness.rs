@@ -729,6 +729,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::PsionicAmplifier
                 | ObjectKind::StructuralAnalyzer
                 | ObjectKind::Skysling
+                | ObjectKind::PlasmaTurret
                 | ObjectKind::SlingerMissile
                 | ObjectKind::SlingerRifle => None,
             });

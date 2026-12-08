@@ -1049,7 +1049,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | W → Q | EE | Warp In Exophysics Engine | place it |
 | W → W | SK | Warp In Skysling | place it; Requires an Exophysics Engine |
 | W → E | FC | Warp In Fusion Core | place it |
-| W → R | PT | Warp In Plasma Turret | greyed: "Not available yet" |
+| W → R | PT | Warp In Plasma Turret | place it; Requires a Fusion Core |
 | W → A | RA | Warp In Relay Array | place it |
 | W → S | NS | Warp In Navigation Spire | place it |
 | W → D | PA | Warp In Psionic Amplifier | place it |
@@ -1108,6 +1108,6 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA), Skysling (SK).
+No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA), Skysling (SK), Plasma Turret (PT).
 
 <!-- generated: controls, end -->

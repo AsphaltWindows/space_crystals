@@ -242,25 +242,24 @@ fn a_tech_building_has_an_empty_command_panel() {
 }
 
 /// `> Beacon ObjectInterfaceState > Warp In (Advanced)`: the six tech buildings are live Warp Ins, the Skysling is
-/// one too but greyed with its requirement until an Exophysics Engine stands (`warp_in_game` has none), and the Plasma
-/// Turret, not in the game yet, is an unavailable slot; and Back. Pressing an unavailable one, by hotkey or button,
+/// one too but greyed with its requirement until an Exophysics Engine stands (`warp_in_game` has none), and so is the
+/// Plasma Turret, until a Fusion Core stands; and Back. Pressing an unavailable one, by hotkey or button,
 /// issues nothing and says why.
 #[test]
-fn the_advanced_menu_offers_its_buildings_and_the_skysling_waits_for_an_engine() {
+fn the_advanced_menu_offers_its_buildings_and_the_defences_wait_for_their_tech() {
+    use ObjectKind::PlasmaTurret;
     use ObjectKind::Skysling;
     use ObjectKind::{ExophysicsEngine, FusionCore, NavigationSpire, PsionicAmplifier, RelayArray, StructuralAnalyzer};
-    use Planned::PlasmaTurret;
     let mut app = warp_in_game(1000);
     click(&mut app, BEACON_A_AT, &[]);
     tap(&mut app, &[], KeyW);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     let live = |building| (PanelCommand::WarpIn(building), ButtonLook::Common);
-    let planned = |building| (PanelCommand::Planned(building), ButtonLook::Unavailable);
     let menu = [
         (live(ExophysicsEngine), "EE"),
         ((PanelCommand::WarpIn(Skysling), ButtonLook::Disabled), "SK"),
         (live(FusionCore), "FC"),
-        (planned(PlasmaTurret), "PT"),
+        ((PanelCommand::WarpIn(PlasmaTurret), ButtonLook::Disabled), "PT"),
         (live(RelayArray), "RA"),
         (live(NavigationSpire), "NS"),
         (live(PsionicAmplifier), "PA"),
@@ -284,7 +283,11 @@ fn the_advanced_menu_offers_its_buildings_and_the_skysling_waits_for_an_engine()
     pause(&mut app);
     assert_eq!(feedback(&app), None, "it fades");
     click_button(&mut app, slot(0, 3), &[]);
-    assert_eq!(feedback(&app), Some("Not available yet"), "a click on the button too");
+    assert_eq!(
+        feedback(&app),
+        Some("Requires a Fusion Core"),
+        "a click on the button too"
+    );
     assert_eq!(constructions(&app), []);
 }
 
@@ -466,6 +469,36 @@ fn the_skysling_is_live_with_an_exophysics_engine() {
 fn a_skysling_has_an_empty_command_panel() {
     let mut app = colonists_game(0, |builder| {
         builder.spawn(ObjectKind::Skysling, Some(P1), SpawnAt::Tile(TilePos::new(4, 3)))
+    });
+    click(&mut app, Vec2::new(5.0 * 64.0, 4.0 * 64.0), &[]);
+    assert_eq!(buttons(&mut app), []);
+}
+
+/// With a Fusion Core standing the Plasma Turret's button is live (`factions/colonists/structures/plasma_turret.md >
+/// TechPrerequisite`), and pressing it awaits the Warp In's placement.
+#[test]
+fn the_plasma_turret_is_live_with_a_fusion_core() {
+    let mut app = colonists_game(1000, |builder| {
+        let tile = |x, y| SpawnAt::Tile(TilePos::new(x, y));
+        (builder.spawn(ObjectKind::Beacon, Some(P1), tile(20, 11))).spawn(ObjectKind::FusionCore, Some(P1), tile(10, 3))
+    });
+    click(&mut app, BEACON_A_AT, &[]);
+    tap(&mut app, &[], KeyW);
+    let turret = buttons(&mut app)
+        .into_iter()
+        .find(|b| b.1 == PanelButton::Command(WarpIn(ObjectKind::PlasmaTurret)));
+    assert_eq!(turret.map(|b| (b.2, b.3)), Some((ButtonLook::Common, "PT")));
+    tap(&mut app, &[], KeyR);
+    assert_eq!(feedback(&app), None);
+    assert!(placing(&app).is_some_and(|p| p.kind == ObjectKind::PlasmaTurret));
+}
+
+/// A selected Plasma Turret (`factions/colonists/structures/plasma_turret.md > Placeholder stats`) has no commands
+/// beyond selection: its panel is empty.
+#[test]
+fn a_plasma_turret_has_an_empty_command_panel() {
+    let mut app = colonists_game(0, |builder| {
+        builder.spawn(ObjectKind::PlasmaTurret, Some(P1), SpawnAt::Tile(TilePos::new(4, 3)))
     });
     click(&mut app, Vec2::new(5.0 * 64.0, 4.0 * 64.0), &[]);
     assert_eq!(buttons(&mut app), []);

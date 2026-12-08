@@ -483,6 +483,76 @@ pub(crate) fn skysling() -> Game {
     }
 }
 
+/// [`plasma_turret`]'s last tick, 1:30.
+const PLASMA_TURRET_END: Tick = 1440;
+
+/// The Plasma Turret (`factions/colonists/structures/plasma_turret.md`): player 1, with 500 Space Crystals set by a
+/// debug command, has Beacon 1 warp in a Fusion Core in tick 2 and, once it stands, Beacon 2 warp in a Plasma Turret in
+/// tick 700; in tick 1100, with the turret standing, player 2's Peacekeeper (3) is ordered to walk into its range. At the
+/// end the turret stands and the Peacekeeper is dead.
+pub(crate) fn plasma_turret() -> Game {
+    use ObjectKind::{FusionCore, Peacekeeper, PlasmaTurret};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{BuildingOrientation, DebugCommand, Faction, OrderKind, SimConfig, SpawnAt, Target};
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(5, 4)))
+        .spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(10, 12)))
+        .spawn(
+            Peacekeeper,
+            Some(PlayerId(2)),
+            SpawnAt::Point(TilePos::new(30, 13).center()),
+        );
+    let player = |command| PlayerCommand { player: P1, command };
+    let warp = |beacon, kind| {
+        player(Command::Construction {
+            objects: vec![ObjectId(beacon)],
+            command: ConstructionCommand::WarpIn {
+                kind,
+                orientation: BuildingOrientation::default(),
+            },
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (2, warp(1, FusionCore)),
+        (700, warp(2, PlasmaTurret)),
+        (
+            1100,
+            order(
+                PlayerId(2),
+                3..=3,
+                OrderKind::Move(Target::Point(TilePos::new(16, 13).center())),
+            ),
+        ),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: PLASMA_TURRET_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let kind = |n| sim.object(ObjectId(n)).map(|o| o.kind);
+            assert_eq!((kind(1), kind(2)), (Some(FusionCore), Some(PlasmaTurret)));
+            assert!(sim.object(ObjectId(3)).is_none(), "the Peacekeeper is shot down");
+        },
+    }
+}
+
 /// [`observer`]'s last tick, 1:20.
 const OBSERVER_END: Tick = 1280;
 

@@ -8,6 +8,7 @@ pub(crate) mod exophysics_engine;
 pub(crate) mod fusion_core;
 pub(crate) mod heavy_portal;
 pub(crate) mod navigation_spire;
+pub(crate) mod plasma_turret;
 pub(crate) mod psionic_amplifier;
 pub(crate) mod relay_array;
 pub(crate) mod robo_portal;

@@ -327,6 +327,8 @@ kind_registry! {
     Lancer => colonists::units::lancer::LANCER,
     /// `factions/colonists/units/transporter.md`
     Transporter => colonists::units::transporter::TRANSPORTER,
+    /// `factions/colonists/structures/plasma_turret.md`
+    PlasmaTurret => colonists::structures::plasma_turret::PLASMA_TURRET,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The
