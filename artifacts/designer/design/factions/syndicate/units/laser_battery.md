@@ -80,6 +80,11 @@ Converts the **entire remaining battery** into the **next surge**. A single big 
 
 **Chain breaks** (user, 2026-11-25): if the chain breaks (a Prism on it is destroyed or a link goes out of range), the Batteries **stop relaying automatically** and go back to ordinary deployed behavior.
 
+**A Prism in stasis** (user, 2026-12-07; Q0243; Colonists Stasis Shield, factions/colonists/units/shield_battery.md: nothing can affect a unit in stasis, so a frozen Prism reflects nothing):
+- **The target Prism** put in stasis: the relay is **cancelled** (the Batteries stop relaying, as at a chain break; nothing resumes when the stasis ends).
+- **A Prism in the chain** put in stasis: the Batteries **automatically take an alternative path** to the same target Prism, through Prisms not in stasis, if one exists (each Battery re-locks onto its nearest Prism leading to the target, as when the order was given). With **no alternative path**, the relay is **cancelled**.
+- (Designer readings: a Prism in stasis is never part of a path, so it isn't highlighted as a target or link while frozen; the relay **keeps** an alternative path after the stasis ends, it doesn't switch back; with several Batteries, a Battery that has no path left stops relaying while the others carry on.)
+
 Ranges (placeholders below):
 - link range between Prisms, and Battery-to-Prism range;
 

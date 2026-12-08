@@ -2583,3 +2583,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Q0242 answered (0562); Q0243 recorded
 - User: nothing can affect a unit in stasis (no heal/repair; reading: no new buffs/debuffs).
 - Files: units/shield_battery.md, systems/mechanics/hp_restoration.md. Change entry 0562.
+
+## 2026-12-07 — Q0243 answered (0563)
+- User: target Prism in stasis cancels the relay; a link in stasis reroutes via an alternative path, else cancels.
+- Files: syndicate/units/laser_battery.md, colonists/units/shield_battery.md. Change entry 0563.
