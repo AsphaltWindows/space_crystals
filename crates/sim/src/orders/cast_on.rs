@@ -1,5 +1,6 @@
 //! A targeted unit cast as an order (`OrderKind::CastOn`; `systems/mechanics/energy_and_effects.md > Cast archetypes >
-//! Targeted unit cast`, `> Queueing`), given by a cast out of range (`Ability::CastOn`) or queued with Shift.
+//! Targeted unit cast`, `> Queueing`), given by a cast out of range or replacing a cast approach
+//! (`Ability::CastOn`, `Sim::casts_at_once`), or queued with Shift.
 //!
 //! - **The approach** ([`Behaviour::Approach`]): a cast with a range closes in on its target until the gap between
 //!   them, edge to edge, is within it (`defs::OnUnitDef::range`), as an Attack closes in to its weapon's Range

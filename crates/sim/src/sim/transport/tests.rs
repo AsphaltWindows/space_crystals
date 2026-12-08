@@ -514,3 +514,20 @@ fn a_drone_that_has_started_deploying_is_refused() {
         Some(Reject::InvalidCastTarget)
     );
 }
+
+/// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast` (Casting and the caster's orders):
+/// flying a route, the caster Transports a unit, a cast without a range, and flies on along it.
+#[test]
+fn a_caster_flying_a_route_transports_a_unit_and_flies_on() {
+    let (_defs, mut sim) = game(50.0);
+    step(
+        &mut sim,
+        vec![move_to(CASTER, X.x, X.y, false), move_to(CASTER, Y.x, Y.y, true)],
+    );
+    run(&mut sim, 5);
+    step(&mut sim, vec![cast_by(CASTER, DRONE)]);
+    assert!(sim.transport_of(DRONE).is_some(), "cast at once");
+    assert_eq!(destination(&sim, CASTER), Some(X), "its route kept");
+    until(&mut sim, |sim| destination(sim, CASTER) == Some(Y));
+    until(&mut sim, |sim| pos(sim, CASTER).distance(Y) < 20.0);
+}

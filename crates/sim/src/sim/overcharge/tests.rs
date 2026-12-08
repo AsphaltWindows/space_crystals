@@ -300,3 +300,85 @@ fn an_overcharge_under_way_survives_save_and_load() {
     assert_eq!(shields(&loaded, TARGET), (BASE, BASE));
     assert_eq!(loaded.state_hash(), sim.state_hash());
 }
+
+fn move_to(x: f32, y: f32) -> PlayerCommand {
+    command(Command::Order {
+        units: vec![CASTER],
+        kind: OrderKind::Move(crate::orders::Target::Point(Vec2::new(x, y))),
+        queue: false,
+    })
+}
+
+/// The kind of `CASTER`'s current order, if any.
+fn current(sim: &Sim) -> Option<OrderKind> {
+    let orders = sim.object(CASTER).unwrap().orders.as_ref()?;
+    orders.current.as_ref().map(|active| active.order.kind)
+}
+
+/// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast` (Casting and the caster's orders):
+/// driving across the map, the caster overcharges a unit within range at once and drives on to its destination.
+#[test]
+fn a_cast_in_range_keeps_the_casters_orders() {
+    let (_defs, mut sim) = game(200.0);
+    let to = Vec2::new(2400.0, 1100.0);
+    step(&mut sim, vec![move_to(to.x, to.y)]);
+    run(&mut sim, 3);
+    cast_now(&mut sim, TARGET);
+    assert!(matches!(current(&sim), Some(OrderKind::Move(_))), "its Move kept");
+    let at_cast = sim.object(CASTER).unwrap().pos;
+    run(&mut sim, 1200);
+    let pos = sim.object(CASTER).unwrap().pos;
+    assert!(pos.distance(to) < 100.0, "it drove on: {pos}");
+    assert!(pos.distance(at_cast) > 1500.0);
+}
+
+/// Out of range, the cast replaces the caster's orders: off its route, it drives until in range, casts and stays there.
+#[test]
+fn a_cast_out_of_range_replaces_the_orders_and_the_caster_stays_after() {
+    let (_defs, mut sim) = game(200.0);
+    step(&mut sim, vec![move_to(300.0, 1300.0)]);
+    run(&mut sim, 3);
+    step(&mut sim, vec![cast(FAR)]);
+    assert!(
+        matches!(current(&sim), Some(OrderKind::CastOn { .. })),
+        "the approach replaced its Move"
+    );
+    for _ in 0..2000 {
+        if !sim.object(FAR).unwrap().buffs.is_empty() {
+            break;
+        }
+        step(&mut sim, Vec::new());
+    }
+    assert_eq!(shields(&sim, FAR), (90.0, 90.0));
+    assert_eq!(current(&sim), None, "no orders left");
+    let orders = sim.object(CASTER).unwrap().orders.as_ref();
+    assert!(orders.is_none_or(|orders| orders.queue.is_empty()));
+    let at_cast = sim.object(CASTER).unwrap().pos;
+    run(&mut sim, 60);
+    assert!(sim.object(CASTER).unwrap().pos.distance(at_cast) < 1.0, "it stays");
+}
+
+/// On its way to a far target, given a cast on a unit within range: it casts that at once and stops, the far cast
+/// dropped.
+#[test]
+fn a_cast_in_range_replaces_a_cast_approach_and_the_caster_stops() {
+    let (_defs, mut sim) = game(200.0);
+    step(&mut sim, vec![cast(FAR)]);
+    run(&mut sim, 5);
+    assert!(matches!(current(&sim), Some(OrderKind::CastOn { .. })), "on its way");
+    let before = energy_of(&sim, CASTER);
+    let events = step(&mut sim, vec![cast(TARGET)]);
+    let casts = (events.iter()).filter(|e| matches!(e, SimEvent::CastOn { .. }));
+    assert_eq!(casts.count(), 1, "at once");
+    assert_eq!(crate::overcharge::raise(sim.object(TARGET).unwrap()), AMOUNT);
+    assert!(energy_of(&sim, CASTER) < before - 49.0, "paid");
+    assert_eq!(current(&sim), None, "the far cast dropped");
+    run(&mut sim, 10);
+    let at = sim.object(CASTER).unwrap().pos;
+    run(&mut sim, TIME - 20);
+    assert!(sim.object(CASTER).unwrap().pos.distance(at) < 1.0, "it stopped");
+    assert!(
+        sim.object(FAR).unwrap().buffs.is_empty(),
+        "the far unit isn't overcharged"
+    );
+}

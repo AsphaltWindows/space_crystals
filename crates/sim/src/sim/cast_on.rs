@@ -60,8 +60,8 @@ impl Sim {
         Err(refusal)
     }
 
-    /// The gate's `Ability::CastOn` (module docs): the caster casts at once within the cast's range, or with none, its
-    /// orders kept; out of it, it is given the cast as its order, which replaces its others.
+    /// The gate's `Ability::CastOn` (module docs): the caster casts at once, its orders kept, when it may
+    /// ([`Self::casts_at_once`]); else it is given the cast as its order, which replaces its others.
     pub(super) fn check_ability_cast_on(
         &self,
         units: &[ObjectId],
@@ -69,7 +69,7 @@ impl Sim {
         target: ObjectId,
     ) -> Result<Checked, Reject> {
         let caster = self.check_cast_on(units, spell, target, true)?;
-        if self.in_cast_range(caster, spell, target) {
+        if self.casts_at_once(caster, spell, target) {
             let ability = Ability::CastOn { spell, target };
             return Ok(Checked::Ability {
                 units: vec![caster],
@@ -116,6 +116,19 @@ impl Sim {
             return Err(Reject::NotEnoughEnergy);
         }
         Ok(cost)
+    }
+
+    /// Whether a cast of `spell` on `target` given without Shift is cast at once, `caster`'s orders kept, rather than
+    /// given as its order, which replaces them and leaves it standing after the cast
+    /// (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`, Casting and the caster's
+    /// orders): when the target is within range, or the cast has none, and what the caster is doing isn't a cast
+    /// approach. Replacing a cast approach, the new cast is still made in the same tick when in range
+    /// (`orders::cast_on`, `Sim::step_casts`).
+    fn casts_at_once(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> bool {
+        let approaching = (self.objects.get(&caster))
+            .and_then(|o| o.orders.as_ref()?.current.as_ref())
+            .is_some_and(|active| matches!(active.order.kind, OrderKind::CastOn { .. }));
+        !approaching && self.in_cast_range(caster, spell, target)
     }
 
     /// Whether `target` is within `caster`'s range for `spell`, edge to edge (`defs::OnUnitDef::range`): always for a
