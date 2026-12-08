@@ -34,3 +34,4 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **R7** (`59c83176`): `OrderKind` 49 (`VehicleDeployAt`). **SCa, SCb, ST2a, SAa, GPa, ST2b:** none. **SAb** (finished by SAb2): the `AttackOrder` hash sub-tag 6 (`home`, hashed only while Some). Every reservation above is void.
 - **From 2026-11-29, no reservations:** a phase that needs a tag takes the next above the highest in its namespace in the code as it finds it, and names it in its report. Two phases in flight that both add one: the second to merge renumbers at its rebase.
 - **S6b1** (`f96e38dd`): `OrderKind` 50 (`Mirage`).
+- **M5a/M7a-1** (`OrderKind` 51 `CastOn`, the Transport's and Stasis's targeted unit casts; capability tag 43, `Object::stasis`), recorded late. **M10a** (finished by M10a-2): `OrderKind` 52 (`CastToward`, a targeted direction cast turning toward its point).
