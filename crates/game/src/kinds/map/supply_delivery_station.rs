@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "SDS",
     look: Look::SupplyDeliveryStation,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

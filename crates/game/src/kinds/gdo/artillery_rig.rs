@@ -20,6 +20,7 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     template: artillery_rig::MOBILE,
 };
 
@@ -27,6 +28,7 @@ pub const KIND: ClientKind = ClientKind {
 pub const DEPLOYED: ClientKind = ClientKind {
     label: "ARD",
     shot: Some(ShotStyle::Tracer),
+    slow_shot: None,
     template: artillery_rig::DEPLOYED,
     ..KIND
 };

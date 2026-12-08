@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "BP",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::colonists::bio_portal::TEMPLATE,
 };

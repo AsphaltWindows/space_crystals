@@ -12,5 +12,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "AP",
     look: Look::Runway,
     shot: None,
+    slow_shot: None,
     template: TEMPLATE,
 };

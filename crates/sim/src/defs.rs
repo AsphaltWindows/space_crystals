@@ -335,6 +335,8 @@ kind_registry! {
     Talon => colonists::units::talon::TALON,
     /// `factions/colonists/units/demolisher.md`
     Demolisher => colonists::units::demolisher::DEMOLISHER,
+    /// `factions/colonists/units/warden.md`
+    Warden => colonists::units::warden::WARDEN,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "SC",
     look: Look::CrystalPatch,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

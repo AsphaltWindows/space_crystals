@@ -1055,6 +1055,18 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | S | Patrol | Patrol | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Warden (WD)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1123,7 +1135,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 |---|---|---|---|
 | Q | LC | Train Lancer |  |
 | W | SB | Train Shield Battery | greyed: "Not available yet" |
-| E | WR | Train Warden | greyed: "Not available yet" |
+| E | WD | Train Warden | Requires an Exophysics Engine |
 | R | DM | Train Demolisher | Requires a Structural Analyzer |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

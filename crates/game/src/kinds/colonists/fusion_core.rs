@@ -8,5 +8,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "FC",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

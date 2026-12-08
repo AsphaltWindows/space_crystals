@@ -19,21 +19,19 @@ pub enum Planned {
     /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
     /// ObjectInterfaceState`).
     PsionicUnit,
-    /// The Heavy Portal's W and E, its other two vehicles (`factions/colonists/structures/heavy_portal.md >
+    /// The Heavy Portal's W, its other vehicle (`factions/colonists/structures/heavy_portal.md >
     /// Produces`), not in the game yet.
     ShieldBattery,
-    Warden,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 6] = [
+    pub const ALL: [Planned; 5] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::PsionicUnit,
         Planned::ShieldBattery,
-        Planned::Warden,
     ];
 
     /// Its name, the design's.
@@ -44,7 +42,6 @@ impl Planned {
             Planned::FluxReactor => "Flux Reactor",
             Planned::PsionicUnit => "Psionic unit",
             Planned::ShieldBattery => "Shield Battery",
-            Planned::Warden => "Warden",
         }
     }
 
@@ -58,14 +55,13 @@ impl Planned {
             Planned::FluxReactor => "FR",
             Planned::PsionicUnit => "PU",
             Planned::ShieldBattery => "SB",
-            Planned::Warden => "WR",
         }
     }
 
     /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
     /// ExpandMenu or the Deployment Center's build menus.
     pub fn is_unit(self) -> bool {
-        matches!(self, Planned::PsionicUnit | Planned::ShieldBattery | Planned::Warden)
+        matches!(self, Planned::PsionicUnit | Planned::ShieldBattery)
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.

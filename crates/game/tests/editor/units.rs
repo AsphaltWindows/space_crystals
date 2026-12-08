@@ -109,7 +109,8 @@ fn the_palette_lists_the_units_of_each_faction() {
                     ObjectKind::Lancer,
                     ObjectKind::Transporter,
                     ObjectKind::Talon,
-                    ObjectKind::Demolisher
+                    ObjectKind::Demolisher,
+                    ObjectKind::Warden
                 ]
             )
         ]

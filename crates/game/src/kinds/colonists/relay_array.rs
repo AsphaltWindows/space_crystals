@@ -8,5 +8,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "RA",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

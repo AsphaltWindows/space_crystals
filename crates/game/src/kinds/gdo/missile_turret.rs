@@ -14,5 +14,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "MTT",
     look: Look::Turret,
     shot: Some(ShotStyle::Missile),
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

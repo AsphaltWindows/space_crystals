@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "DC",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::gdo::deployment_center::TEMPLATE,
 };

@@ -1079,12 +1079,12 @@ DefaultState
 DefaultState
   Q Train(Lancer) [LC] "Train Lancer" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Planned(ShieldBattery) [SB] "Train Shield Battery" Unavailable why=NotYet -> Nothing
-  E Planned(Warden) [WR] "Train Warden" Unavailable why=NotYet -> Nothing
+  E Train(Warden) [WD] "Train Warden" Disabled why=Refused(Requires(ExophysicsEngine)) -> Nothing
   R Train(Demolisher) [DM] "Train Demolisher" Disabled why=Refused(Requires(StructuralAnalyzer)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
   V Upgrade(StarPortal) [Upgr.] "Upgrade to Star Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  offers [Train(Lancer), Train(Demolisher), CancelProduction, SetRallyPoint, Planned(ShieldBattery), Planned(Warden), Upgrade(StarPortal), CancelUpgrade]
+  offers [Train(Lancer), Train(Demolisher), Train(Warden), CancelProduction, SetRallyPoint, Planned(ShieldBattery), Upgrade(StarPortal), CancelUpgrade]
   right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 
 == Lancer
@@ -1143,5 +1143,17 @@ DefaultState
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop]
+  right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
+
+== Warden
+DefaultState
+  Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
+  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
+  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
+  D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
+  X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 

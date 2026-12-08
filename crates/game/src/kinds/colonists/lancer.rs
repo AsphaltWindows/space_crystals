@@ -15,6 +15,7 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: Some(ShotStyle::HeldBeam),
+    slow_shot: None,
     template: PanelTemplate {
         without_attacks: true,
         ..PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)

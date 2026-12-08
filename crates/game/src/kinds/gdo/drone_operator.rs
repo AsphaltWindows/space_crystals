@@ -24,6 +24,7 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     template: drone_operator::TEMPLATE,
 };
 
@@ -35,5 +36,6 @@ pub const DRONE: ClientKind = ClientKind {
         tagged: true,
     },
     shot: Some(ShotStyle::Tracer),
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::Unit),
 };

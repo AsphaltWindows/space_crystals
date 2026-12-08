@@ -12,6 +12,7 @@ pub const KIND: ClientKind = ClientKind {
     label: "PT",
     look: Look::Turret,
     shot: Some(ShotStyle::Streak),
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };
 

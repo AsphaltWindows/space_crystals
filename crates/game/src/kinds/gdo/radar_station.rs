@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "RS",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::gdo::radar_station::TEMPLATE,
 };

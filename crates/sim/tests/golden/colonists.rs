@@ -483,7 +483,7 @@ pub(crate) fn skysling() -> Game {
     }
 }
 
-/// [`plasma_turret`]'s last tick, 1:30.
+/// [`plasma_turret`]'s last tick, 1:53.
 const PLASMA_TURRET_END: Tick = 1440;
 
 /// The Plasma Turret (`factions/colonists/structures/plasma_turret.md`): player 1, with 500 Space Crystals set by a
@@ -970,6 +970,79 @@ pub(crate) fn demolisher() -> Game {
             assert_eq!(demolisher.kind, Demolisher);
             assert_eq!(demolisher.hp, Some(400.0), "the turret never reached it");
             assert!(sim.object(ObjectId(2)).is_none(), "the turret is destroyed");
+        },
+    }
+}
+
+/// [`warden`]'s last tick, 1:53.
+const WARDEN_END: Tick = 1800;
+
+/// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
+/// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
+/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4), in tick 900 a
+/// Peacekeeper (5) and in tick 1200 the Peacekeeper beside it (6): the missiles shoot the aircraft down, and a
+/// torpedo's blast takes the two Peacekeepers together. A Missile Turret (7) far off keeps player 2 in the game. At the end the Warden (8) stands and the three are destroyed.
+pub(crate) fn warden() -> Game {
+    use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, HeavyPortal, MissileTurret, Peacekeeper, Warden};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target};
+    let gdo = Some(PlayerId(2));
+    let at = |x: f32, y: f32| SpawnAt::Point(TilePos::new(0, 0).center() + sc_sim::Vec2::new(x, y));
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(6, 8)))
+        .spawn(ExophysicsEngine, Some(P1), SpawnAt::Tile(TilePos::new(6, 3)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
+        .spawn(Dragonfly, gdo, SpawnAt::Point(TilePos::new(15, 9).center()))
+        .spawn(Peacekeeper, gdo, at(15.5 * 64.0, 11.5 * 64.0))
+        .spawn(Peacekeeper, gdo, at(15.5 * 64.0 + 28.0, 11.5 * 64.0))
+        .spawn(MissileTurret, gdo, SpawnAt::Tile(TilePos::new(37, 17)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            3,
+            player(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(Warden),
+            }),
+        ),
+        (
+            420,
+            order(P1, 8..=8, OrderKind::Move(Target::Point(TilePos::new(9, 9).center()))),
+        ),
+        (600, order(P1, 8..=8, OrderKind::Attack(ObjectId(4)))),
+        (900, order(P1, 8..=8, OrderKind::Attack(ObjectId(5)))),
+        (1200, order(P1, 8..=8, OrderKind::Attack(ObjectId(6)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: WARDEN_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            assert_eq!(
+                sim.object(ObjectId(8)).map(|o| o.kind),
+                Some(Warden),
+                "the Warden stands"
+            );
+            for n in 4..=6 {
+                assert!(sim.object(ObjectId(n)).is_none(), "object {n} is destroyed");
+            }
         },
     }
 }

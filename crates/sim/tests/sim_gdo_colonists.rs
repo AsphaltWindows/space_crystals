@@ -42,5 +42,6 @@ mod tech_buildings;
 mod transporter;
 #[path = "vehicle_deploy/main.rs"]
 mod vehicle_deploy;
+mod warden;
 #[path = "warp_in/main.rs"]
 mod warp_in;

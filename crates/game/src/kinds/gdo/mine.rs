@@ -14,5 +14,6 @@ pub const KIND: ClientKind = ClientKind {
         tagged: false,
     },
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

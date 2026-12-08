@@ -11,6 +11,7 @@ pub const KIND: ClientKind = ClientKind {
     label: TIER_LABELS[0],
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: syndicate::tunnel::TEMPLATE,
 };
 

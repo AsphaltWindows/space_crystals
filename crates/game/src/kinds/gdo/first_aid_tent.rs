@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "FAT",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: TEMPLATE,
 };

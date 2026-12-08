@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "CC",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

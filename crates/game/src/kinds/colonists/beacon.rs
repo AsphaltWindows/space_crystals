@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "BN",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::colonists::beacon::TEMPLATE,
 };

@@ -14,6 +14,7 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     template: PanelTemplate {
         without_attacks: true,
         // S, the BasicCombatUnit's Patrol (`CommandSlot::all` order).

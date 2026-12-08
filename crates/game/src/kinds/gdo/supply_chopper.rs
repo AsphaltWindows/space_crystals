@@ -17,6 +17,7 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     // Hold Position in E, which its design gives it (`factions/gdo/units/supply_chopper.md >
     // ObjectInterfaceState[SupplyChopper]`) though it doesn't glide.
     template: PanelTemplate {

@@ -465,3 +465,12 @@ fn the_demolisher_has_the_basic_combat_panel_without_attack_ground() {
     assert!(demolisher.contains(&PanelCommand::Attack) && !demolisher.contains(&PanelCommand::AttackGround));
     assert!(demolisher.contains(&PanelCommand::Move) && demolisher.contains(&PanelCommand::Stop));
 }
+
+/// The Warden's panel is the basic combat unit's with D, Attack Ground (its torpedoes); its Reverse is not offered (a hover vehicle
+/// can't back up).
+#[test]
+fn the_warden_has_the_basic_combat_panel_with_attack_ground_and_no_reverse() {
+    let warden = commands(ObjectKind::Warden);
+    assert!(warden.contains(&PanelCommand::Attack) && warden.contains(&PanelCommand::AttackGround));
+    assert!(warden.contains(&PanelCommand::Move) && warden.contains(&PanelCommand::Stop));
+}

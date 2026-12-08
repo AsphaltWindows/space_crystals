@@ -25,3 +25,4 @@ pub mod star_portal;
 pub mod structural_analyzer;
 pub mod talon;
 pub mod transporter;
+pub mod warden;

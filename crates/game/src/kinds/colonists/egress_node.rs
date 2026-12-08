@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "EN",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::colonists::egress_node::TEMPLATE,
 };

@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "HV",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::colonists::heavy_portal::TEMPLATE,
 };

@@ -10,5 +10,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "BR",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: gdo::barracks::TEMPLATE,
 };

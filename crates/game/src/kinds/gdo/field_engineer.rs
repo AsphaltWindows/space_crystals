@@ -14,5 +14,6 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     template: gdo::field_engineer::TEMPLATE,
 };

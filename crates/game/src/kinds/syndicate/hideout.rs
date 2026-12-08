@@ -11,5 +11,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "HI",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: syndicate::hideout::TEMPLATE,
 };

@@ -15,5 +15,6 @@ pub const KIND: ClientKind = ClientKind {
         tagged: true,
     },
     shot: Some(ShotStyle::Missile),
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::BasicCombatUnit),
 };

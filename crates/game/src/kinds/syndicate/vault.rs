@@ -12,5 +12,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "VT",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

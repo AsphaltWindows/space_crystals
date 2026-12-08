@@ -31,6 +31,9 @@ pub struct ClientKind {
     pub look: Look,
     /// How its shots are drawn ([`ShotStyle::of`]); none for a kind without a weapon.
     pub shot: Option<ShotStyle>,
+    /// How its non-homing projectiles are drawn ([`ShotStyle::of_flight`]) where they differ from its `shot`: a kind
+    /// whose second weapon is a slow shell beside homing missiles.
+    pub slow_shot: Option<ShotStyle>,
     /// Its panel template: its ObjectInterfaceState template, and what its own panel adds to it.
     pub template: PanelTemplate,
 }
@@ -140,6 +143,7 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::StarPortal => &colonists::star_portal::KIND,
         ObjectKind::Talon => &colonists::talon::KIND,
         ObjectKind::Demolisher => &colonists::demolisher::KIND,
+        ObjectKind::Warden => &colonists::warden::KIND,
         ObjectKind::Observer => &colonists::observer::KIND,
         ObjectKind::HeavyPortal => &colonists::heavy_portal::KIND,
         ObjectKind::Lancer => &colonists::lancer::KIND,

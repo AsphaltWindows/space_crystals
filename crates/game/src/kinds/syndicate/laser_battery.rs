@@ -22,6 +22,7 @@ pub const MOBILE: ClientKind = ClientKind {
         tagged: true,
     },
     shot: Some(ShotStyle::RedLaser),
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::BasicCombatUnit),
 };
 

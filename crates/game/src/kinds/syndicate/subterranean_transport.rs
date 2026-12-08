@@ -18,6 +18,7 @@ pub const SURFACED: ClientKind = ClientKind {
         tagged: true,
     },
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::Unit),
 };
 

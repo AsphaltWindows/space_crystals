@@ -13,5 +13,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "VA",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: syndicate::vehicle_assembly::TEMPLATE,
 };

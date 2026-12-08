@@ -13,5 +13,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "AD",
     look: Look::Pads,
     shot: None,
+    slow_shot: None,
     template: gdo::airfield::TEMPLATE,
 };

@@ -733,6 +733,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::StarPortal
                 | ObjectKind::Talon
                 | ObjectKind::Demolisher
+                | ObjectKind::Warden
                 | ObjectKind::SlingerMissile
                 | ObjectKind::SlingerRifle => None,
             });

@@ -11,5 +11,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "RH",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::Production),
 };

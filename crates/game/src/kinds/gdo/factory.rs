@@ -12,5 +12,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "FY",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: gdo::factory::TEMPLATE,
 };

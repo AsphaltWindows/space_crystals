@@ -13,5 +13,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "AA",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: syndicate::aerospace_assembly::TEMPLATE,
 };

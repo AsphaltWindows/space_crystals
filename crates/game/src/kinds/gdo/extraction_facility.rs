@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "EF",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::gdo::extraction_facility::TEMPLATE,
 };

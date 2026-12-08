@@ -96,7 +96,7 @@ impl Flight {
     /// length halfway, over a line from the shooter's muzzle (`draw::MUZZLE_LIFT` up) down to the ground it lands on;
     /// a missile's at a muzzle's height all the way, flat, from its shooter's body to its target's.
     pub fn height(&self, progress: f32) -> f32 {
-        if ShotStyle::of(self.weapon) == ShotStyle::Missile {
+        if ShotStyle::of_flight(self.weapon) == ShotStyle::Missile {
             return MUZZLE_LIFT;
         }
         let arc = 4.0 * ARC * self.from.distance(self.to) * progress * (1.0 - progress);
@@ -136,7 +136,7 @@ pub fn shows_flight(sim: &Sim, sight: &Sight, flight: &Flight, progress: f32) ->
 pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight, progress: f32, z: f32) {
     let ground = flight.ground(progress);
     let drawn = drawn_at_height(ground, map.height_at(ground));
-    if ShotStyle::of(flight.weapon) == ShotStyle::Missile {
+    if ShotStyle::of_flight(flight.weapon) == ShotStyle::Missile {
         let heading = flight.drawn(map, 1.0) - flight.drawn(map, 0.0);
         let missile = Missile {
             body: flight.drawn(map, progress),
@@ -157,7 +157,7 @@ pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight,
     );
     let body = lighten(player_color(flight.owner).to_srgba(), 0.35);
     oval(mesh, center, Vec2::splat(RADIUS - 0.5), z, body.into());
-    if ShotStyle::of(flight.weapon) == ShotStyle::Grenade {
+    if ShotStyle::of_flight(flight.weapon) == ShotStyle::Grenade {
         let fuse = center + Vec2::new(RADIUS * 0.5, RADIUS);
         oval(mesh, fuse, Vec2::splat(FUSE_RADIUS), z, FUSE);
     }

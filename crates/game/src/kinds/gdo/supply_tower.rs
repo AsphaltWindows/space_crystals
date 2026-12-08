@@ -11,5 +11,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "SPT",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: supply_tower::TEMPLATE,
 };

@@ -11,5 +11,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "DS",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::gdo::defense_system::TEMPLATE,
 };

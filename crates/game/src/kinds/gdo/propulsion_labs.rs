@@ -11,5 +11,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "PL",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::NONE,
 };

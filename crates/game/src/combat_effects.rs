@@ -140,6 +140,14 @@ impl ShotStyle {
     }
 }
 
+impl ShotStyle {
+    /// The style of a non-homing projectile in flight, fired in the form `weapon`: its kind's `slow_shot`, else its `shot`.
+    pub fn of_flight(weapon: Option<ObjectKind>) -> Self {
+        let kind = weapon.map(crate::kinds::of);
+        kind.and_then(|k| k.slow_shot.or(k.shot)).unwrap_or(ShotStyle::Tracer)
+    }
+}
+
 /// An object that died in `tick`, where it stood (`SimEvent::Died`, `SimEvent::Crushed`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeathMarker {
@@ -575,7 +583,12 @@ fn collect_effects(
                             .map(lift)
                     })
                 };
-                let missile = ShotStyle::of(weapon) == ShotStyle::Missile;
+                let style = if landed.is_some() {
+                    ShotStyle::of_flight(weapon)
+                } else {
+                    ShotStyle::of(weapon)
+                };
+                let missile = style == ShotStyle::Missile;
                 let height = if radius > 0.0 && !missile {
                     0.0
                 } else {

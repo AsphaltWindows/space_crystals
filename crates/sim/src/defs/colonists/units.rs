@@ -11,4 +11,5 @@ pub(crate) mod slinger_missile;
 pub(crate) mod slinger_rifle;
 pub(crate) mod talon;
 pub(crate) mod transporter;
+pub(crate) mod warden;
 pub(crate) mod weapon_conversion;

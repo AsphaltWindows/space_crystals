@@ -6,7 +6,8 @@ use crate::player::Faction;
 use crate::sides::SideLetter;
 
 /// `factions/colonists/structures/heavy_portal.md > Placeholder stats`: the vehicles' producer, reached only by
-/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds the vehicles in the game: the Lancer and the Demolisher.
+/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds its vehicles: the Lancer, the Demolisher
+/// and the Warden.
 pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::HeavyPortal,
     name: "Heavy Portal",
@@ -31,6 +32,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
             recipes: &[
                 crate::defs::colonists::units::lancer::RECIPE,
                 crate::defs::colonists::units::demolisher::RECIPE,
+                crate::defs::colonists::units::warden::RECIPE,
             ],
             recruitment: None,
             augment: &[],
@@ -56,7 +58,7 @@ mod tests {
     use super::*;
 
     /// `> Placeholder stats`: 3x3 AABB, 350 HP, 25 Shields, armor 1 and 9, sight 3, groupable; no Warp In; the Lancer and
-    /// the Demolisher its recipes.
+    /// the Demolisher and the Warden its recipes.
     #[test]
     fn the_heavy_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(
@@ -80,7 +82,8 @@ mod tests {
             structure.production.unwrap().recipes,
             &[
                 crate::defs::colonists::units::lancer::RECIPE,
-                crate::defs::colonists::units::demolisher::RECIPE
+                crate::defs::colonists::units::demolisher::RECIPE,
+                crate::defs::colonists::units::warden::RECIPE
             ][..]
         );
     }

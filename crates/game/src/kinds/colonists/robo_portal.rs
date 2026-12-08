@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "RP",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: templates::colonists::robo_portal::TEMPLATE,
 };

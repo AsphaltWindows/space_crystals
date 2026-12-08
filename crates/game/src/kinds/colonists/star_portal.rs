@@ -9,5 +9,6 @@ pub const KIND: ClientKind = ClientKind {
     label: "SP",
     look: Look::Structure,
     shot: None,
+    slow_shot: None,
     template: PanelTemplate::of(InterfaceTemplate::Production),
 };
