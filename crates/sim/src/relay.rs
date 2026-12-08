@@ -8,11 +8,17 @@
 //!   reach, then from Prism to Prism, each link within link range (a breadth-first search). Otherwise it is
 //!   [`Reject::RelayUnreachable`]. A unit with no Prism within its reach reaches none, and no relay targets are
 //!   highlighted.
+//! - **The search sees** the owner's Prisms not in stasis (`factions/syndicate/units/laser_battery.md > Relay
+//!   (ability, deployed only) > A Prism in stasis`): a Prism in stasis is no link, no target and not reachable.
 //! - **The chain** ([`step`], each tick right before phase 5e, from the positions 5d left): each relaying unit locks
 //!   onto its nearest Prism that the target can be reached from, and its beam follows the search's shortest path from
-//!   there to the target ([`Relay::Lock`]). The chain is found again each tick. When none is left (a Prism on it
-//!   destroyed, or a link out of range: the chain breaks), the order ends and the unit goes back to its deployed
-//!   behaviour. A reading: the beam may take another path while one is left.
+//!   there to the target ([`Relay::Lock`]). The lock is kept while it holds ([`holds`]): its first Prism within the
+//!   unit's reach, each next linked to the one before, each still there, its owner's and not in stasis, its last the
+//!   order's target; a shorter path found meanwhile, or a Prism's stasis ending, changes nothing. When it breaks (a
+//!   Prism on it destroyed or put in stasis, a link out of range, or a Relay to another target) the unit re-locks as
+//!   above, onto another path if one is left (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed
+//!   only) > Chain breaks`). With none left, the target among them, the order ends and the unit goes back to its
+//!   deployed behaviour, each unit on its own; nothing resumes after.
 //! - **The armed Prism** ([`Relay::Armed`]): the target of at least one chain. It attacks with its relay part's attack
 //!   ([`armed_weapon`], through `combat::weapons`), anything its owner sees within its Range, ground or air. It picks
 //!   its targets as a structure does (`combat::structures::pick`), except while an Attack order directs it
@@ -25,7 +31,8 @@
 //!   [`Reject::NoRelayTarget`]).
 //! - **Ranges** are measured centre to centre, and each relaying unit takes the nearest Prism that leads to the target
 //!   (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
-//! - **Cost**: [`step`] passes once over the objects. The search runs only for the players with a relay.
+//! - **Cost**: [`step`] passes once over the objects. The search runs only for a group (an owner and a target) with a
+//!   unit whose lock doesn't hold, once per group.
 
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
@@ -43,7 +50,7 @@ use crate::sim::Reject;
 use crate::surge;
 use crate::units::gu;
 
-/// An object's part in a relay (`Object::relay`), found again each tick ([`step`]).
+/// An object's part in a relay (`Object::relay`), checked each tick ([`step`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Relay {
     /// A relaying unit's lock: the Prisms its beam goes through, the one it locked onto first, the target last.
@@ -129,19 +136,22 @@ struct Node {
     link: f32,
 }
 
-/// The Prisms of `owner`, in id order.
+/// `o` as a Prism of `owner`'s that the search sees: one of its, not in stasis (module docs).
+fn node(o: &Object, owner: PlayerId) -> Option<Node> {
+    if o.owner != Some(owner) || crate::stasis::holds(o) {
+        return None;
+    }
+    let relay = relay_of(o.kind)?;
+    Some(Node {
+        id: o.id,
+        pos: o.pos,
+        link: gu(relay.link_range),
+    })
+}
+
+/// The Prisms of `owner` that the search sees, in id order.
 fn prisms(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId) -> Vec<Node> {
-    (objects.values())
-        .filter(|o| o.owner == Some(owner))
-        .filter_map(|o| {
-            let relay = relay_of(o.kind)?;
-            Some(Node {
-                id: o.id,
-                pos: o.pos,
-                link: gu(relay.link_range),
-            })
-        })
-        .collect()
+    objects.values().filter_map(|o| node(o, owner)).collect()
 }
 
 /// Whether Prisms `a` and `b` are linked: each within the other's link range.
@@ -171,11 +181,43 @@ fn search(nodes: &[Node], from: impl Iterator<Item = usize>) -> Vec<Option<usize
     parent
 }
 
+/// Whether `at` is within `o`'s reach, if its type relays.
+fn reaches(o: &Object, at: Vec2) -> bool {
+    relaying_of(o.kind).is_some_and(|def| o.pos.distance(at) <= gu(def.reach))
+}
+
 /// The Prisms within `o`'s reach, if its type relays.
-fn within_reach<'n>(o: &Object, nodes: &'n [Node]) -> impl Iterator<Item = usize> + 'n {
-    let reach = relaying_of(o.kind).map(|def| gu(def.reach));
-    let pos = o.pos;
-    (0..nodes.len()).filter(move |&i| reach.is_some_and(|reach| pos.distance(nodes[i].pos) <= reach))
+fn within_reach<'a>(o: &'a Object, nodes: &'a [Node]) -> impl Iterator<Item = usize> + 'a {
+    (0..nodes.len()).filter(move |&i| reaches(o, nodes[i].pos))
+}
+
+/// Whether the relaying unit `o`'s lock `chain` still holds toward `target` (module docs): its first Prism within
+/// `o`'s reach, each next linked to the one before, each a Prism of `owner`'s that the search sees, its last `target`.
+fn holds(
+    objects: &BTreeMap<ObjectId, Object>,
+    o: &Object,
+    owner: PlayerId,
+    target: ObjectId,
+    chain: &[ObjectId],
+) -> bool {
+    if chain.last() != Some(&target) {
+        return false;
+    }
+    let mut before: Option<Node> = None;
+    for id in chain {
+        let Some(node) = objects.get(id).and_then(|prism| node(prism, owner)) else {
+            return false;
+        };
+        let held = match &before {
+            None => reaches(o, node.pos),
+            Some(before) => linked(before, &node),
+        };
+        if !held {
+            return false;
+        }
+        before = Some(node);
+    }
+    true
 }
 
 /// The Prisms of `owner`'s that `units` can relay to, in id order: those reachable from every one of them (module
@@ -278,18 +320,33 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
     let mut nodes: Option<(PlayerId, Vec<Node>)> = None;
     for group in relays.chunk_by(|a, b| (a.0, a.1) == (b.0, b.1)) {
         let (owner, target) = (group[0].0, group[0].1);
-        if nodes.as_ref().is_none_or(|(of, _)| *of != owner) {
-            nodes = Some((owner, prisms(objects, owner)));
-        }
-        let Some((_, nodes)) = &nodes else {
-            continue;
-        };
-        let toward = match nodes.iter().position(|node| node.id == target) {
-            Some(t) => search(nodes, std::iter::once(t)),
-            None => vec![None; nodes.len()],
-        };
+        // The search from the target, run once one of the group's units has no lock that holds.
+        let mut toward: Option<Vec<Option<usize>>> = None;
         for &(.., unit) in group {
             let o = &objects[&unit];
+            let mut arm = |lock: Vec<ObjectId>| {
+                match now.entry(target).or_insert_with(|| Relay::Armed(Vec::new())) {
+                    Relay::Armed(units) => units.push(unit),
+                    Relay::Lock(_) => {}
+                }
+                now.insert(unit, Relay::Lock(lock));
+            };
+            if let Some(Relay::Lock(chain)) = &o.relay
+                && holds(objects, o, owner, target, chain)
+            {
+                arm(chain.clone());
+                continue;
+            }
+            if nodes.as_ref().is_none_or(|(of, _)| *of != owner) {
+                nodes = Some((owner, prisms(objects, owner)));
+            }
+            let Some((_, nodes)) = &nodes else {
+                continue;
+            };
+            let toward = toward.get_or_insert_with(|| match nodes.iter().position(|node| node.id == target) {
+                Some(t) => search(nodes, std::iter::once(t)),
+                None => vec![None; nodes.len()],
+            });
             let nearest = within_reach(o, nodes)
                 .filter(|&i| toward[i].is_some())
                 .min_by(|&i, &j| o.pos.distance(nodes[i].pos).total_cmp(&o.pos.distance(nodes[j].pos)));
@@ -302,11 +359,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
                 chain.push(nodes[next].id);
                 i = next;
             }
-            match now.entry(target).or_insert_with(|| Relay::Armed(Vec::new())) {
-                Relay::Armed(units) => units.push(unit),
-                Relay::Lock(_) => {}
-            }
-            now.insert(unit, Relay::Lock(chain));
+            arm(chain);
         }
     }
     for id in before.into_iter().filter(|id| !now.contains_key(id)) {

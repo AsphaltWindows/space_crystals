@@ -619,7 +619,8 @@ ticks spent in it. Hashed and serialized like all state.
   a toggle's switch (`toggle::step_one`) and a purchase (`stock::step`). It works for no one: not at a spot
   (`spot_work::at_work`, so no site's builder nor repairer; `Sim::step_spots` keeps its claim but moves and ends
   nothing), nor at a repair (`Sim::step_repairs`), a gathering's timed work (`gathering::step`), an arrival
-  (`Sim::step_deployments`), a launch (`Sim::step_launches`) or a relay (`relay::step`). A repair of a unit in stasis
+  (`Sim::step_deployments`), a launch (`Sim::step_launches`) or a relay (`relay::step`), a Prism in stasis being
+  no link nor target of one. A repair of a unit in stasis
   restores and costs nothing, the order kept (Placeholder (Q0242 point 1)). Nothing affects or moves it: every
   targeted unit cast on it is refused in `Sim::may_cast_on` (`stasis::untouched`, `Reject::TargetInStasis`: a Stasis,
   a Transport, an Overcharge), a Stasis on a unit in a Transport's delay with `Reject::TargetBeingTransported`, and a
@@ -665,7 +666,10 @@ ticks spent in it. Hashed and serialized like all state.
 - **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
   only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
   Prism is reachable from each: a Prism within its reach, then Prism to Prism within `RelayDef::link_range`, centre to
-  centre. `relay::step`, right before 5e, locks each relaying unit to the nearest Prism with a route to the target
-  (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from `RelayDef::attack`, the Battery's cycle) and
-  returns each armed Prism's `Feed`: its surge deals the sum of its units' own and spends each one's share
-  (`Volley::surges`). No chain left ends the order. Tests: `tests/relay/`.
+  centre; a Prism in stasis is none of these. `relay::step`, right before 5e, locks each relaying unit to the nearest
+  Prism with a route to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
+  `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its units'
+  own and spends each one's share (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still
+  there, linked and not in stasis, the last the target); a broken one re-locks the same way, the search run only for a
+  group with a broken lock. No chain left, the target gone or in stasis among them, ends the unit's order. Tests:
+  `tests/relay/`, `relay/tests.rs`.
