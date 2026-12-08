@@ -94,6 +94,7 @@ mod colonists;
 mod computer;
 mod construction;
 mod convert;
+mod detection;
 mod drone_operator_ui;
 mod expansions;
 mod factory;

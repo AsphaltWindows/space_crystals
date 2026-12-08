@@ -1,6 +1,6 @@
 //! What the local player is shown (`core/vision.md`): a [`Sight`] through the visions it watches, the best state
 //! any of them gives a tile or an object, the records shown on Explored tiles, and the revisions that say when what
-//! it shows may have changed.
+//! it shows may have changed. [`Sight::refracts`] says when an enemy's undetected invisible unit is shown as a refraction.
 
 use bevy::math::Vec2;
 use sc_sim::defs::PatchKind;
@@ -209,6 +209,20 @@ impl<'a> Sight<'a> {
     /// draw only these of the live objects; Explored tiles show [records](Sight::remembered) instead.
     pub fn sees(&self, object: &Object) -> bool {
         object.owner == Some(self.player) || self.object(object) == VisibilityState::Visible
+    }
+
+    /// Whether the player is shown the refraction of `object` (`systems/mechanics/stealth_and_detection.md > Invisible
+    /// units show as a refraction`): an invisible unit of another player's that it doesn't see (no detector of theirs
+    /// reveals it) while a tile it covers is Visible. Never while the fog doesn't apply, which shows the unit itself.
+    pub fn refracts(&self, object: &Object) -> bool {
+        self.fog.is_some()
+            && object.def().always_invisible
+            && object.owner.is_some_and(|owner| owner != self.player)
+            && !self.sees(object)
+            && {
+                let (lo, hi) = sc_sim::combat::object_box(object);
+                self.visions().any(|v| v.sees_box(lo, hi))
+            }
     }
 
     /// What Explored tiles show (`core/vision.md > Explored`): the records of the structures and resources the

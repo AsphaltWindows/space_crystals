@@ -155,6 +155,11 @@ these.
   body, with no head, turned to its turret's facing (`sc_sim::combat::turret_facing`); the sim keeps no turret facing of
   the tick before, so the barrel's `TurretTrack` remembers the last two ticks it saw and interpolates between them, and
   on a round body, which turns with the unit, the barrel turns by the turret's facing less the body's.
+  **An always-invisible unit** (`ObjectDef::always_invisible`: the Observer, the Mine) of the local player's is drawn as the same
+  kind of outline (`MeshKey::burrowed`, `units::burrowed_mesh`). Another player's is drawn only through `Sight::sees`: as itself while
+  one of the viewer's detectors reveals it, otherwise not at all, except that while a Visible tile lies under its box
+  (`Sight::refracts`) `object_render/refraction.rs` (`sync_refractions`) draws a faint wobbling ellipse in the blending material at its
+  drawn position. The `Refraction` entity carries no `ObjectVisual`, so picking, targeting and the minimap's `marks` never see it.
 - **Path overlay** (`path_overlay.rs`, P or `--show-paths`): each unit's remaining path (`Mover::remaining_path`) as
   a thin line from where the unit is drawn, cut into short pieces lifted by the terrain's height, in the overlays
   layer, and a frame around each unit in the colour of its move's status (`status_color`: green moving, amber held

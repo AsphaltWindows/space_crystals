@@ -1,6 +1,9 @@
 //! Placeholder visuals for sim objects (`docs/architecture/client-architecture-visuals.md > Client
 //! architecture > Visuals`).
 //!
+//! An always-invisible unit of the local player's is drawn as an outline ([`MeshKey`]); an enemy's undetected one as a
+//! refraction of its own ([`refraction`]).
+//!
 //! The sim is the source of truth. Each visual is a separate entity linked to its object by
 //! [`ObjectVisual`]. Visuals are created and despawned by diffing them against `Sim::objects` (scenario
 //! spawns emit no events); one whose object is now drawn otherwise ([`MeshKey`]) is made anew: an object
@@ -49,6 +52,7 @@ mod load;
 mod look;
 mod pads;
 mod parachute;
+mod refraction;
 mod remembered;
 mod resources;
 mod runway;
@@ -89,6 +93,7 @@ pub struct RiotShieldVisual(pub ObjectId);
 pub use flight::{FlightShadow, body_height, flies, flight_lift, object_lift};
 pub use load::{LoadMarker, carries};
 pub use look::{Look, UnitShape};
+pub use refraction::{Refraction, Refractions};
 pub use remembered::{RememberedVisual, RememberedVisuals};
 pub use site::SiteProgress;
 pub use structures::{StructureTag, underground};
@@ -120,9 +125,11 @@ struct MeshKey {
     /// as one ([`illusion_color`]; `factions/cults/units/disciple.md > Spells > Mirage`). The debug player
     /// switch (F2) changes it, which makes the visual anew.
     illusion: bool,
-    /// Whether the object is a burrowed unit (`sc_sim::underground::is_underground`), drawn as an outline
-    /// ([`units::burrowed_mesh`]) in the blending material: its owner sees it so, and others only while it is detected
-    /// (`sc_sim::vision::hidden`).
+    /// Whether the object is a burrowed unit (`sc_sim::underground::is_underground`), or an always invisible one
+    /// (`ObjectDef::always_invisible`) of the local player's, drawn as an outline ([`units::burrowed_mesh`]) in the
+    /// blending material: its owner sees it so, and others only while it is detected (`sc_sim::vision::hidden`; a
+    /// detected invisible unit shows to them as it is, and an undetected one as a refraction, [`refraction`]). The
+    /// debug player switch (F2) changes it.
     burrowed: bool,
 }
 
@@ -161,7 +168,8 @@ impl MeshKey {
             transforming: object.is_transforming(),
             site: object.is_site(),
             lowered: sc_sim::popup::is_lowered(object),
-            burrowed: object.def().unit.is_some() && sc_sim::underground::is_underground(object.kind),
+            burrowed: (object.def().unit.is_some() && sc_sim::underground::is_underground(object.kind))
+                || (object.def().always_invisible && object.owner == Some(viewer)),
             illusion: object.owner == Some(viewer) && sc_sim::mirage::is_illusion(object),
             ..Self::of(drawn_kind(object), object.owner, placement, object.tunnel.clone())
         }
@@ -202,6 +210,8 @@ pub struct ObjectVisualAssets {
     barrel: Option<Handle<Mesh>>,
     /// An air unit's shadow ([`flight`]).
     shadows: BTreeMap<ObjectKind, Handle<Mesh>>,
+    /// The refractions' meshes, by kind ([`refraction`]).
+    refractions: BTreeMap<ObjectKind, Handle<Mesh>>,
     /// A falling passenger's canopy ([`parachute`]).
     parachute: Option<Handle<Mesh>>,
 }
@@ -224,6 +234,7 @@ impl Plugin for ObjectRenderPlugin {
         app.init_resource::<ObjectVisualAssets>()
             .init_resource::<ObjectVisuals>()
             .init_resource::<RememberedVisuals>()
+            .init_resource::<refraction::Refractions>()
             .add_systems(Update, sync_object_visuals.in_set(ClientSystems::SyncSim))
             .add_systems(
                 Update,
@@ -235,6 +246,7 @@ impl Plugin for ObjectRenderPlugin {
                     site::place_site_progress,
                     turret::place_barrels,
                     remembered::sync_remembered_visuals,
+                    refraction::sync_refractions,
                 )
                     .in_set(ClientSystems::Present),
             );

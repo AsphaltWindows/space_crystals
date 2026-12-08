@@ -44,6 +44,31 @@ fn only_its_owner_sees_a_burrowed_transport() {
     assert!(!Sight::new(sim, P2, true).sees(o));
 }
 
+/// An always invisible unit (the Observer) is an outline to its owner alone: another player who sees or detects it has
+/// it drawn as it is.
+#[test]
+fn an_observer_is_an_outline_to_its_owner_alone() {
+    let t = with(ObjectKind::Observer);
+    let o = t.sim().objects().find(|o| o.owner == Some(P1)).unwrap();
+    let own = MeshKey::of_object(o, P1);
+    assert!(own.burrowed && own.underground());
+    let other = MeshKey::of_object(o, P2);
+    assert!(!other.burrowed && !other.underground());
+}
+
+/// An enemy's undetected Observer on a tile the viewer sees is a refraction, its owner's never, and a Guard never.
+#[test]
+fn only_an_enemys_undetected_invisible_unit_refracts() {
+    let t = with(ObjectKind::Observer);
+    let sim = t.sim();
+    let o = sim.objects().find(|o| o.owner == Some(P1)).unwrap();
+    let guard = sim.objects().find(|o| o.owner == Some(P2)).unwrap();
+    assert!(Sight::new(sim, P2, true).refracts(o) && !Sight::new(sim, P2, true).sees(o));
+    assert!(!Sight::new(sim, P1, true).refracts(o), "its owner sees it");
+    assert!(!Sight::new(sim, P2, false).refracts(o), "the fog off shows it as it is");
+    assert!(!Sight::new(sim, P1, true).refracts(guard));
+}
+
 /// A burrowed Transport's tag is as faint as its outline's fill, and a surfaced one's is opaque.
 #[test]
 fn a_burrowed_units_tag_is_faint() {
