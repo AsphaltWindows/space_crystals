@@ -3,7 +3,7 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` or other briefs. **Your phase is a mechanic** in the sim, small: one module (`crates/sim/src/relay.rs`, about 390 lines) and its tests. Keep tool output short (head, grep, cut, `-q`).
 
 ## Your starting point
-STARTING_POINT
+Your worktree starts at origin/master. Bring in M7b (Stasis's interactions, with 0562: nothing can affect a unit in stasis), which the Director is gating now: `git merge --ff-only worktree-agent-a5fcd5781200c38df`. If the gate finds something, the Director tells you. Read `crates/sim/src/stasis.rs`'s module docs once (Stasis as built, its parts on what a unit in stasis takes no part in) before `crate::relay`'s.
 
 ## The design
 - `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`: read it all once (about 50 lines), above all its **Chain breaks** and **A Prism in stasis** paragraphs, and **The relay**'s first bullet (each Battery locks onto its nearest Prism that leads to the target).
@@ -45,7 +45,7 @@ STARTING_POINT
 - **Not run by you:** the seed sweep and the perf A/Bs. One cargo command at a time.
 
 ## Running beside you
-RUNNING_BESIDE
+- **E7-2** (the Star Portal and the Talon): new defs, `kind_registry!`, the portals' recipes, `movement/glider.rs`' idle circle, the client's kinds and panels, a new golden. Keep out of those: the relay needs none of them.
 
 ## Commits
 - **One commit:** `M7c: the relay with Prisms in stasis, its locks kept and rerouted (0563, 0564)`, amended as you go, its message ending with:
