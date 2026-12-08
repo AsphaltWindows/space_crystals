@@ -18,6 +18,7 @@
 use std::collections::BTreeMap;
 
 use sc_sim::buffs;
+use sc_sim::defs::OnUnitEffect;
 use sc_sim::{
     Ability, AreaAbility, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
     PlayerId, Rng, SU_PER_GU, Sim, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, Tick, TilePos, Vec2,
@@ -26,14 +27,31 @@ use sc_sim::{
 use super::Tally;
 
 use ObjectKind::{
-    AssaultBike, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Militant, Peacekeeper, PrayerMobile,
-    Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, Shrine, Sparrow,
+    AssaultBike, Demolisher, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Lancer, Militant,
+    Observer, Peacekeeper, PrayerMobile, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, ShieldBattery,
+    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, Talon, Transporter, Warden,
 };
 
 /// Each faction's extras for the fight, spawned by their home: the Cults' Recruits go into their Shrine.
 const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
     (Faction::Gdo, &[(Peacekeeper, 4), (Rocketman, 2), (FieldEngineer, 1)]),
-    (Faction::Colonists, &[(SabreLegionnaire, 3), (RifleLegionnaire, 2)]),
+    (
+        Faction::Colonists,
+        &[
+            (SabreLegionnaire, 3),
+            (RifleLegionnaire, 2),
+            (SlingerMissile, 1),
+            (SlingerRifle, 1),
+            (Skysling, 1),
+            (Lancer, 1),
+            (Warden, 1),
+            (Demolisher, 1),
+            (Talon, 1),
+            (Observer, 1),
+            (Transporter, 1),
+            (ShieldBattery, 1),
+        ],
+    ),
     (Faction::Syndicate, &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2)]),
     (
         Faction::Cults,
@@ -62,6 +80,10 @@ const CORNER_TIME: Tick = 15 * TICKS_PER_SECOND;
 const SHROUD_RANGE: f32 = 6.0 * SU_PER_GU;
 const LOCK_RANGE: f32 = 12.0 * SU_PER_GU;
 const SHROUD_GAP: Tick = 10 * TICKS_PER_SECOND;
+/// How often a Slinger converts, a Transporter transports and a Shield Battery switches its Regeneration Field.
+const CONVERT_GAP: Tick = 12 * TICKS_PER_SECOND;
+const TRANSPORT_GAP: Tick = 20 * TICKS_PER_SECOND;
+const FIELD_GAP: Tick = 15 * TICKS_PER_SECOND;
 
 /// The fight (module docs): spawned in its first two ticks (the Shrines in the first, the units in the second), then
 /// played from its third.
@@ -137,17 +159,25 @@ impl Fight {
                 takes
             };
             if tick == self.from {
+                let mut avoid = None;
                 if faction == Faction::Cults
                     && let Some(origin) = shrine_site(sim, player, home)
                     && give(spawn(Shrine, player, SpawnAt::Tile(origin)))
                 {
                     self.pending.push((player, Shrine, Vec2::ZERO));
+                    avoid = Some(origin.center());
+                }
+                // The structures, before the units: a unit's spot is checked against them.
+                for (kind, pos) in spots(sim, player, home, meet, true, avoid) {
+                    if give(spawn(kind, player, at(kind, pos))) {
+                        self.pending.push((player, kind, pos));
+                    }
                 }
                 continue;
             }
             if tick == self.from + 1 {
-                for (kind, pos) in spots(sim, player, home, meet) {
-                    if give(spawn(kind, player, SpawnAt::Point(pos))) {
+                for (kind, pos) in spots(sim, player, home, meet, false, None) {
+                    if give(spawn(kind, player, at(kind, pos))) {
                         self.pending.push((player, kind, pos));
                     }
                 }
@@ -197,6 +227,8 @@ impl Fight {
                     ));
                 } else if cornered && tick < corner_ends {
                     // Circling its corner until then.
+                } else if o.kind == Skysling {
+                    // A structure: it stands where it spawned.
                 } else if (cornered && tick == corner_ends) || first || reorder {
                     attackers.push(o.id);
                 }
@@ -229,6 +261,37 @@ impl Fight {
                     Rocketman if !matches!(current, Some(OrderKind::TargetLock(_))) => {
                         if let Some(enemy) = nearest_enemy(sim, player, o.pos, LOCK_RANGE) {
                             give(order(o.id, OrderKind::TargetLock(enemy)));
+                        }
+                    }
+                    SlingerMissile | SlingerRifle if (tick - self.from).is_multiple_of(CONVERT_GAP) => {
+                        give(ability(o.id, Ability::Convert));
+                    }
+                    Transporter if (tick - self.from).is_multiple_of(TRANSPORT_GAP) => {
+                        let cargo = (army.iter()).filter(|u| u.id != o.id && u.kind != Skysling);
+                        let tried = cargo.map(|u| cast_on(o.id, OnUnitEffect::Transport, u.id));
+                        for command in tried {
+                            if sim
+                                .validate(&PlayerCommand {
+                                    player,
+                                    command: command.clone(),
+                                })
+                                .is_ok()
+                            {
+                                give(command);
+                                break;
+                            }
+                        }
+                    }
+                    ShieldBattery => {
+                        let n = (tick - self.from) / FIELD_GAP;
+                        if (tick - self.from).is_multiple_of(FIELD_GAP) {
+                            give(ability(o.id, Ability::Field { on: n % 3 != 2 }));
+                        }
+                        if let Some(hurt) = (army.iter()).find(|u| u.hp.zip(u.max_hp()).is_some_and(|(h, m)| h < m)) {
+                            give(cast_on(o.id, OnUnitEffect::Overcharge, hurt.id));
+                        }
+                        if let Some(enemy) = nearest_enemy(sim, player, o.pos, LOCK_RANGE) {
+                            give(cast_on(o.id, OnUnitEffect::Stasis, enemy));
                         }
                     }
                     PrayerMobile => {
@@ -299,7 +362,9 @@ impl Fight {
                     let Some(o) = sim.object(id) else { continue };
                     let Some(owner) = o.owner else { continue };
                     let found = (self.pending.iter()).position(|&(player, kind, pos)| {
-                        player == owner && kind == o.kind && (kind == Shrine || o.pos.distance(pos) < 1.0)
+                        player == owner
+                            && kind == o.kind
+                            && (matches!(kind, Shrine | Skysling) || o.pos.distance(pos) < SU_PER_GU)
                     });
                     if let Some(i) = found {
                         self.pending.swap_remove(i);
@@ -385,6 +450,20 @@ fn spawn(kind: ObjectKind, owner: PlayerId, at: SpawnAt) -> Command {
     })
 }
 
+/// Where `kind` spawns for a lattice point `p`: a structure on the tile it is in (its centre then differs from `p`),
+/// a unit at the point.
+fn at(kind: ObjectKind, p: Vec2) -> SpawnAt {
+    match kind {
+        k if is_structure(k) => SpawnAt::Tile(TilePos::containing(p)),
+        _ => SpawnAt::Point(p),
+    }
+}
+
+/// Whether `kind` is one of the extras that is a structure: it spawns on a tile, before the units.
+fn is_structure(kind: ObjectKind) -> bool {
+    kind == Skysling
+}
+
 /// An order to one unit, not queued.
 fn order(unit: ObjectId, kind: OrderKind) -> Command {
     Command::Order {
@@ -409,6 +488,19 @@ fn mirage(caster: ObjectId) -> Command {
         units: vec![caster],
         ability: Ability::Mirage,
     }
+}
+
+/// `units`' `ability`.
+fn ability(unit: ObjectId, ability: Ability) -> Command {
+    Command::Ability {
+        units: vec![unit],
+        ability,
+    }
+}
+
+/// `caster`'s spell `spell` on `target`.
+fn cast_on(caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> Command {
+    ability(caster, Ability::CastOn { spell, target })
 }
 
 /// Where `player`'s Shrine spawns: the first origin the gate takes, nearest their home first, within the extras'
@@ -441,13 +533,21 @@ fn shrine_site(sim: &Sim, player: PlayerId, home: Vec2) -> Option<TilePos> {
 /// The spots `player`'s extras spawn at (their faction's [`EXTRAS`], in order): points of a lattice of [`STEP`]
 /// round their `home`, at least [`CLEAR`] from it, nearest `toward` first, each the first the gate takes for its kind,
 /// and none within a step of another.
-fn spots(sim: &Sim, player: PlayerId, home: Vec2, toward: Vec2) -> Vec<(ObjectKind, Vec2)> {
+fn spots(
+    sim: &Sim,
+    player: PlayerId,
+    home: Vec2,
+    toward: Vec2,
+    structures: bool,
+    avoid: Option<Vec2>,
+) -> Vec<(ObjectKind, Vec2)> {
     let Some(faction) = sim.player(player).map(|p| p.faction) else {
         return Vec::new();
     };
     let kinds = (EXTRAS.iter())
         .filter(|&&(f, _)| f == faction)
-        .flat_map(|&(_, extras)| extras.iter().flat_map(|&(kind, n)| std::iter::repeat_n(kind, n)));
+        .flat_map(|&(_, extras)| extras.iter().flat_map(|&(kind, n)| std::iter::repeat_n(kind, n)))
+        .filter(|&kind| is_structure(kind) == structures);
     let mut lattice: Vec<Vec2> = ((-REACH..=REACH).flat_map(|j| (-REACH..=REACH).map(move |i| (i, j))))
         .map(|(i, j)| home + Vec2::new(i as f32, j as f32) * STEP)
         .filter(|p| p.distance(home) >= CLEAR && sim.map().contains_point(*p))
@@ -455,14 +555,21 @@ fn spots(sim: &Sim, player: PlayerId, home: Vec2, toward: Vec2) -> Vec<(ObjectKi
     lattice.sort_by(|a, b| (a.distance_squared(toward)).total_cmp(&b.distance_squared(toward)));
     let mut taken: Vec<(ObjectKind, Vec2)> = Vec::new();
     for kind in kinds {
+        // A structure's footprint is a tile or more across: it keeps a further step from the others, which spawn in
+        // the same tick, each checked as the game stands before it.
+        let gap = if structures { 2.0 * STEP } else { STEP };
         let fits = |p: Vec2| {
             let c = PlayerCommand {
                 player,
-                command: spawn(kind, player, SpawnAt::Point(p)),
+                command: spawn(kind, player, at(kind, p)),
             };
             sim.validate(&c).is_ok()
         };
-        let free = (lattice.iter().copied()).find(|&p| taken.iter().all(|&(_, q)| q.distance(p) >= STEP) && fits(p));
+        let free = (lattice.iter().copied()).find(|&p| {
+            taken.iter().all(|&(_, q)| q.distance(p) >= gap)
+                && avoid.is_none_or(|a| a.distance(p) >= 3.0 * STEP)
+                && fits(p)
+        });
         if let Some(p) = free {
             taken.push((kind, p));
         }

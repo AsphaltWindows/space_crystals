@@ -193,6 +193,40 @@ fn the_turrets_do_fire_when_it_is_in_their_reach() {
     }
 }
 
+/// A Missile Turret fires at the Demolisher too, once it is powered: a Generator of its owner stands (with none
+/// generated the Power ratio is 0 and a turret never fires, as `defense_system` has it; unpowered, it never fired at
+/// the Demolisher at any distance). The turret stands on tile column 10, 4.75 grid units from it (centre to centre) on
+/// level ground, inside the turret's own Range: its missile launches and hits.
+#[test]
+fn a_powered_missile_turret_fires_at_a_demolisher_within_its_range() {
+    let launches = |t: &TestSim| {
+        (t.events().iter())
+            .filter(|(_, e)| matches!(e, SimEvent::ProjectileLaunched { shooter, .. } if *shooter == id(2)))
+            .count()
+    };
+    let scene = |powered: bool| {
+        let mut b = field(&flat()).spawn(Demolisher, Some(P1), point(400.0, 448.0)).spawn(
+            MissileTurret,
+            Some(P2),
+            SpawnAt::Tile(TilePos::new(10, 6)),
+        );
+        if powered {
+            b = b.spawn(ObjectKind::Generator, Some(P2), SpawnAt::Tile(TilePos::new(1, 1)));
+        }
+        let mut t = b.start();
+        t.order_at(60, P1, &[id(1)], OrderKind::Attack(id(2)), false);
+        t.run(150);
+        t
+    };
+    let t = scene(true);
+    assert!(launches(&t) > 0, "the turret never launched a missile");
+    assert!(
+        hits(&t).iter().any(|&(_, a, tg, _)| (a, tg) == (2, 1)),
+        "its missiles never hit"
+    );
+    assert_eq!(launches(&scene(false)), 0, "unpowered, it fires");
+}
+
 /// 40 x 14 tiles; level 1 from tile 4 east.
 fn high_ground() -> String {
     let level = vec![format!("{}{}", "0".repeat(4), "1".repeat(37)); 15].join("\n");
