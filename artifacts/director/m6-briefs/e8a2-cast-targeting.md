@@ -2,6 +2,9 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` or other briefs. **An earlier agent (E8a) read the code and wrote a plan:** `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/e8a-plan.md`, its "Goal 4" (yours) and "Client tests". Follow it, and read only the lines it names: the client's files are large, so read them by line ranges, never whole. Keep tool output short (head, grep, cut, `-q`).
 
+## Your starting point
+Your worktree starts at origin/master. Bring in E8a-1 (the Transporter) and a small Lancer test change, which the Director is gating now: `git merge --ff-only worktree-agent-aa3a68b8ee1362a23`. If the gate finds something, the Director tells you.
+
 ## The design
 - `factions/colonists/units/transporter.md > Transport` (its Targeting and Queueing lines).
 - `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast` and `> Queueing`.
@@ -10,7 +13,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Not this phase:** the minimap's unit pick, the shimmer, the arrival's effect, the golden (E8b).
 
 ## As built
-- **E8a-1** (merged): the Transporter; its F button, `PanelCommand::CastOn(OnUnitEffect)` (`.target().queues()`), which starts the targeting; `resolution.rs::target_resolution` resolves it to nothing yet, so every click is an invalid target click. RUNNING_E8A1_NOTES
+- **E8a-1** (being gated by the Director; your starting point): the Transporter; its F button, `PanelCommand::CastOn(OnUnitEffect)` (`commands/table.rs`: `.target().queues()`, `Gives::Nothing`, labels from `on_unit_label` and `on_unit_name`), which starts the targeting (`AwaitTarget(CastOn(Transport))`); `resolution.rs::target_resolution` resolves `CastOn(_)` to `None`, so every click is an invalid target click: resolve it there. F is greyed only for energy (`cast_on_refusal` in `interface/conditions/probes.rs`); the target's checks are the gate's. Its client test: `crates/game/src/command_ui/interface/tests/transporter.rs`.
 - **The sim's gate for casts:** `crates/sim/src/sim/cast_on.rs` (`check_cast_on`, `may_cast_on`): it refuses the caster itself, an enemy, a unit in a delay, a Drone deploying, a unit in stasis, too little energy, and picks the first caster in id order that may. A queued step is judged without energy and dropped at its turn when it can't pay (`crates/sim/src/orders/cast_on.rs`).
 
 ## Goal (the plan's Goal 4)
@@ -39,7 +42,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 - **Not run by you:** the seed sweep and the perf A/Bs. One cargo command at a time.
 
 ## Running beside you
-- **M6b** (the Regeneration Field) in the sim: `defs/spells.rs`, `command.rs`, `shields.rs`, `energy.rs`, `sim/modes.rs`, `overcharge.rs`, `sim/kinds.rs`. Keep out of those, but for the least arm an exhaustive match needs.
+- **M6b** (the Regeneration Field, being merged) adds `Ability::Field { on }` and `SpellDef::Field` in the sim; a sim phase on Stasis (M7a) may start in `crates/sim`. Keep out of the sim, but for the least arm an exhaustive match needs.
 
 ## Commits
 - **One commit:** `E8a-2: the targeting of a targeted unit cast (0536, 0537)`, amended as you go, its message ending with:
