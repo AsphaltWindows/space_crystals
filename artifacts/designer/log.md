@@ -2551,3 +2551,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Q0236: an Attack on the same target keeps the ramp (attack doesn't leave its target); reset-list wording clarified.
 - Q0235 (targeted cast vs caster's orders) recorded for the user.
 - Files: systems/mechanics/damage_ramp.md. Change entry 0554.
+
+## 2026-12-07 — Q0238 answered (0555); Q0239, Q0240 recorded
+- User: Overcharge kept through weapon switches, lost when a Drone becomes a Beacon (a building).
+- Files: units/shield_battery.md. Change entry 0555.

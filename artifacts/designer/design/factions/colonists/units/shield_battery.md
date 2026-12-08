@@ -21,6 +21,9 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - On the cast, the unit gets **+X MaxShields and +X current Shields** (user).
 - For the duration, its **natural shield regeneration** refills up to the **raised maximum** (user).
 - When it **wears off**, MaxShields drop back and current Shields are **cut down to no more than the maximum** (user).
+- **Through a transformation** (user, 2026-12-07; Q0238):
+  - **A unit switching forms keeps it** (e.g. a Slinger or Legionnaire converting its weapon: factions/colonists/units/weapon_conversion.md): same unit, so the raised maximum and the remaining time carry over.
+  - **A unit becoming a building loses it** (a Drone deploying into a Beacon: factions/colonists/economy.md > Beacon Deployment), because Overcharge is for units only: it ends when the unit becomes a structure, and its Shields are cut down to no more than the new maximum at once (as when it wears off).
 - **Recast on the same unit** (designer reading, energy_and_effects.md > Timed effects: doesn't stack with itself): restarts the duration and grants +X current Shields again, up to the raised maximum.
 
 ## Regeneration Field
