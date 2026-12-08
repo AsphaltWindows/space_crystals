@@ -23,9 +23,8 @@ pub enum Planned {
     /// The Robo Portal's E, a Transporter, which isn't in the game yet (`factions/colonists/structures/robo_portal.md >
     /// Robo Portal ObjectInterfaceState`).
     Transporter,
-    /// The Heavy Portal's Q, W, E and R, its four vehicles (`factions/colonists/structures/heavy_portal.md >
+    /// The Heavy Portal's W, E and R, its other three vehicles (`factions/colonists/structures/heavy_portal.md >
     /// Produces`), not in the game yet.
-    Lancer,
     ShieldBattery,
     Warden,
     Demolisher,
@@ -36,14 +35,13 @@ pub enum Planned {
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 11] = [
+    pub const ALL: [Planned; 10] = [
         Planned::AlloyFurnace,
         Planned::EssenceRefinery,
         Planned::FluxReactor,
         Planned::PlasmaTurret,
         Planned::PsionicUnit,
         Planned::Transporter,
-        Planned::Lancer,
         Planned::ShieldBattery,
         Planned::Warden,
         Planned::Demolisher,
@@ -59,7 +57,6 @@ impl Planned {
             Planned::PlasmaTurret => "Plasma Turret",
             Planned::PsionicUnit => "Psionic unit",
             Planned::Transporter => "Transporter",
-            Planned::Lancer => "Lancer",
             Planned::ShieldBattery => "Shield Battery",
             Planned::Warden => "Warden",
             Planned::Demolisher => "Demolisher",
@@ -78,7 +75,6 @@ impl Planned {
             Planned::PlasmaTurret => "PT",
             Planned::PsionicUnit => "PU",
             Planned::Transporter => "TP",
-            Planned::Lancer => "LC",
             Planned::ShieldBattery => "SB",
             Planned::Warden => "WR",
             Planned::Demolisher => "DM",
@@ -93,7 +89,6 @@ impl Planned {
             self,
             Planned::PsionicUnit
                 | Planned::Transporter
-                | Planned::Lancer
                 | Planned::ShieldBattery
                 | Planned::Warden
                 | Planned::Demolisher

@@ -13,7 +13,10 @@
 //!   Heaven, whose launcher turns 20° in all) stops where its target is in range, outside the arc as well
 //!   (`orders::engage`, `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`,
 //!   `Mover::turn_to`), which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette
-//!   stays free (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. Only toward
+//!   stays free (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A
+//!   HoverVehicle (the Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum
+//!   not following its facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md >
+//!   TurretAttributes`). Only toward
 //!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
 //!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
 //!   `factions/cults/units/hand_of_heaven.md > TurretAttributes` (the launcher barely turns, so the vehicle turns its

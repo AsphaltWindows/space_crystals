@@ -6,8 +6,7 @@ use crate::player::Faction;
 use crate::sides::SideLetter;
 
 /// `factions/colonists/structures/heavy_portal.md > Placeholder stats`: the vehicles' producer, reached only by
-/// upgrading a Bio Portal in place (it has no Warp In recipe). Its vehicles are not in the game yet, so its list is
-/// empty.
+/// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds the vehicles in the game: the Lancer.
 pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
     kind: ObjectKind::HeavyPortal,
     name: "Heavy Portal",
@@ -29,7 +28,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
         production: Some(ProductionDef {
             // `> Placeholder stats`: the portals' energy doorway, through its two open sides.
             exits: ExitRule::Centre(&[SideLetter::A]),
-            recipes: &[],
+            recipes: &[crate::defs::colonists::units::lancer::RECIPE],
             recruitment: None,
             augment: &[],
             default_rally: None,
@@ -46,8 +45,8 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// `> Placeholder stats`: 3x3 AABB, 350 HP, 25 Shields, armor 1 and 9, sight 3, groupable; no Warp In; no recipes
-    /// yet.
+    /// `> Placeholder stats`: 3x3 AABB, 350 HP, 25 Shields, armor 1 and 9, sight 3, groupable; no Warp In; the Lancer
+    /// its one recipe.
     #[test]
     fn the_heavy_portal_follows_the_design() {
         let structure = crate::defs::colonists::tests::assert_structure(
@@ -62,6 +61,9 @@ mod tests {
         );
         assert!(structure.warp_in.is_empty());
         assert!(structure.upgrade.is_none());
-        assert!(structure.production.unwrap().recipes.is_empty());
+        assert_eq!(
+            structure.production.unwrap().recipes,
+            &[crate::defs::colonists::units::lancer::RECIPE][..]
+        );
     }
 }

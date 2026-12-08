@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): fifty small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): fifty-three small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -471,4 +471,9 @@ fn golden_syndicate_specter() {
 #[test]
 fn golden_colonists_heavy_portal() {
     golden("colonists_heavy_portal", colonists::heavy_portal);
+}
+
+#[test]
+fn golden_colonists_lancer() {
+    golden("colonists_lancer", colonists::lancer);
 }

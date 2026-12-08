@@ -8,7 +8,6 @@ use super::Planned;
 /// The Heavy Portal's panel template: its vehicles and its V held in their slots.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
     planned: &[
-        (0, Planned::Lancer),
         (1, Planned::ShieldBattery),
         (2, Planned::Warden),
         (3, Planned::Demolisher),

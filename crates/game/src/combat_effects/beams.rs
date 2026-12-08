@@ -407,6 +407,38 @@ mod tests {
         assert_eq!(drawn_as(&t, &held, P1, ShotStyle::HeldBeam), [], "target gone");
     }
 
+    /// The Lancer's beam (`factions/colonists/units/lancer.md > AttackAttributes`) is held on its target through its
+    /// cycles, in the real kind's style, from where it stands to its target, and gone once it stops.
+    #[test]
+    fn a_lancers_beam_is_held_on_its_target_while_it_attacks() {
+        let scenario = ScenarioBuilder::new(&vec![".".repeat(32); 16].join("\n"))
+            .faction(P1, Faction::Colonists)
+            .faction(P2, Faction::Cults)
+            .spawn(ObjectKind::Lancer, Some(P1), SpawnAt::Point(Vec2::new(352.0, 480.0)))
+            .spawn(ObjectKind::Seeker, Some(P2), SpawnAt::Point(Vec2::new(532.0, 480.0)))
+            .build();
+        assert_eq!(style_of(ObjectKind::Lancer), ShotStyle::HeldBeam);
+        let mut t = TestSim::new(scenario);
+        t.without_auto_targeting();
+        t.order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false);
+        let mut held = HeldBeams::default();
+        for tick in 1..60 {
+            t.run_until(tick);
+            hold(&mut held, &t);
+            if tick >= 12 {
+                let [beam] = &drawn(&t, &held)[..] else {
+                    panic!("one beam at {tick}: {:?}", drawn(&t, &held));
+                };
+                assert_eq!(beam.from, t.sim().object(ObjectId(1)).unwrap().pos);
+                assert_eq!(beam.to, t.sim().object(ObjectId(2)).unwrap().pos);
+            }
+        }
+        t.order_at(61, P1, &[ObjectId(1)], OrderKind::Stop, false);
+        t.run_until(72);
+        hold(&mut held, &t);
+        assert_eq!(drawn(&t, &held), [], "stopped");
+    }
+
     /// A streak is a short segment that runs along the shot's path within its frames, gone with them.
     #[test]
     fn a_streak_travels_along_the_shot() {

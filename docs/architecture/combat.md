@@ -388,7 +388,9 @@ ticks spent in it. Hashed and serialized like all state.
   unit at rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette
   stays free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the target, out of
   the contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way; the spin crushes as
-  any spin in place does. One whose turn the tiles cut where it stands and wherever that creep would take it can't aim
+  any spin in place does. A HoverVehicle that still slides (the Lancer) turns so at its TurnRate as it brakes off its
+  momentum the way it was going (`movement::turn_while_sliding`), its momentum not following its facing; the
+  HoverCraft, drifting by its drag alone, turns once it holds still. One whose turn the tiles cut where it stands and wherever that creep would take it can't aim
   from where it stands, and repositions (*Behaviours*; `orders/aim.rs`). Only what its base engages turns its hull: a
   lock its turret keeps on its own (on Hold, on a Move) turns none. **A base that can't turn in place with a narrow
   turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the Assault Bike's 40°,

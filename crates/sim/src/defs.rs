@@ -323,6 +323,8 @@ kind_registry! {
     Observer => colonists::units::observer::OBSERVER,
     /// `factions/colonists/structures/heavy_portal.md`
     HeavyPortal => colonists::structures::heavy_portal::HEAVY_PORTAL,
+    /// `factions/colonists/units/lancer.md`
+    Lancer => colonists::units::lancer::LANCER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

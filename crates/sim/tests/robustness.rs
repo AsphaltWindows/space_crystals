@@ -645,6 +645,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::RoboPortal
                 | ObjectKind::BioPortal
                 | ObjectKind::HeavyPortal
+                | ObjectKind::Lancer
                 | ObjectKind::SabreLegionnaire
                 | ObjectKind::RifleLegionnaire
                 | ObjectKind::PeacekeeperShielded

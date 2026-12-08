@@ -8,6 +8,7 @@ pub mod egress_node;
 pub mod exophysics_engine;
 pub mod fusion_core;
 pub mod heavy_portal;
+pub mod lancer;
 pub mod navigation_spire;
 pub mod observer;
 pub mod psionic_amplifier;

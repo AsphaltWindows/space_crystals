@@ -359,6 +359,10 @@ fn the_colonists_commands() {
     assert!(!offers(GroupType::unfinished(ROBO_PORTAL), PanelCommand::Train(DRONE)));
     assert_eq!(commands(DRONE), sorted(vec![Move, Deploy, Stop, SetDropOff]));
     assert_eq!(commands(ObjectKind::EgressNode), [SelectReturningDrones]);
+    // The Lancer's panel is the basic combat unit's without D: its beam needs a unit to hit.
+    let lancer = commands(ObjectKind::Lancer);
+    assert!(lancer.contains(&PanelCommand::Attack) && !lancer.contains(&PanelCommand::AttackGround));
+    assert!(lancer.contains(&Move) && lancer.contains(&Stop));
     for command in [WarpIn(ROBO_PORTAL), Deploy, CancelTransform, SelectReturningDrones] {
         assert!(command.instance_only(), "{command:?}");
     }

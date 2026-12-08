@@ -597,3 +597,78 @@ pub(crate) fn heavy_portal() -> Game {
         },
     }
 }
+
+/// [`lancer`]'s last tick, 0:50.
+const LANCER_END: Tick = 800;
+
+/// The Lancer (`factions/colonists/units/lancer.md`): player 1, with 500 Space Crystals set by a debug command, has its
+/// Heavy Portal (1) train a Lancer (5) in tick 3, rallied 8 grid units short of player 2's Cults Seeker (3). Once it is
+/// there, in tick 400, it is moved in next to the Seeker, closing the gap, and in tick 430 it attacks it. At the end
+/// the Seeker is hurt or gone.
+pub(crate) fn lancer() -> Game {
+    use ObjectKind::{EgressNode, HeavyPortal, Lancer, Seeker, Storage};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target, Vec2};
+    let seeker_at = Vec2::new(1800.0, 700.0);
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Cults)
+        .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(6, 8)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .spawn(Seeker, Some(PlayerId(2)), SpawnAt::Point(seeker_at))
+        .spawn(Storage, Some(PlayerId(2)), SpawnAt::Tile(TilePos::new(36, 1)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let production = |command| {
+        player(Command::Production {
+            objects: vec![ObjectId(1)],
+            command,
+        })
+    };
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            2,
+            production(ProductionCommand::SetRally(Target::Point(
+                seeker_at - Vec2::new(8.0 * 64.0 + 60.0, 0.0),
+            ))),
+        ),
+        (3, production(ProductionCommand::Train(Lancer))),
+        (
+            400,
+            order(
+                P1,
+                5..=5,
+                OrderKind::Move(Target::Point(seeker_at - Vec2::new(70.0, 0.0))),
+            ),
+        ),
+        (430, order(P1, 5..=5, OrderKind::Attack(ObjectId(3)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: LANCER_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            assert_eq!(
+                sim.object(ObjectId(5)).map(|o| o.kind),
+                Some(Lancer),
+                "the Lancer was trained"
+            );
+            let seeker = sim.object(ObjectId(3));
+            assert!(seeker.is_none_or(|o| o.hp < o.max_hp()), "the Lancer hit the Seeker");
+        },
+    }
+}

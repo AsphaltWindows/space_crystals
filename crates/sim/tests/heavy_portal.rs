@@ -2,7 +2,7 @@
 //! (`factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`): V needs an empty queue and
 //! pays 150 Space Crystals when ordered; the portal is a Bio Portal, producing nothing, for 480 frames; X refunds in
 //! full; the finished Heavy Portal keeps the portal's damage, rally point and place. It can't be warped in and trains
-//! nothing yet.
+//! only vehicles.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
@@ -170,9 +170,9 @@ fn the_bank_pays_for_one_of_two() {
     assert_eq!((upgrading(1), upgrading(2)), (true, false));
 }
 
-/// A finished Heavy Portal has the stats of its file, a Beacon can't warp one in, and it trains nothing yet.
+/// A finished Heavy Portal has the stats of its file, a Beacon can't warp one in, and it trains no infantry.
 #[test]
-fn a_heavy_portal_is_not_warped_in_and_trains_nothing_yet() {
+fn a_heavy_portal_is_not_warped_in_and_trains_no_infantry() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 20].join("\n"))
         .faction(P1, Faction::Colonists)
         .spawn(Beacon, Some(P1), SpawnAt::Tile(TilePos::new(12, 8)))
@@ -200,7 +200,10 @@ fn a_heavy_portal_is_not_warped_in_and_trains_nothing_yet() {
         },
     };
     assert!(validate(&t, warp).is_err(), "it is only an upgrade");
-    assert!(validate(&t, production(2, train())).is_err(), "no unit to train yet");
+    assert!(
+        validate(&t, production(2, train())).is_err(),
+        "no Legionnaire in its list"
+    );
     assert!(
         validate(&t, upgrade(&[id(2)], UpgradeCommand::Start)).is_err(),
         "no stage after it yet"

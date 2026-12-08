@@ -322,23 +322,28 @@ fn during_an_upgrade_production_is_greyed_x_cancels_it_and_c_still_rallies() {
     assert_eq!(button_at(&mut app, v()).map(|b| b.1), Some(Common));
 }
 
-/// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): its four
-/// vehicles in Q, W, E and R and its upgrade to the Star Portal in V, greyed `Planned` entries, and X and C.
+/// The Heavy Portal's panel (`factions/colonists/structures/heavy_portal.md > ObjectInterfaceState`): the Lancer live
+/// in Q (greyed without its 125 Space Crystals), its other three vehicles in W, E and R and its upgrade to the Star
+/// Portal in V greyed `Planned` entries, and X and C.
 #[test]
-fn the_heavy_portals_panel_holds_its_vehicles_and_its_upgrade_as_planned_entries() {
+fn the_heavy_portals_panel_holds_the_lancer_and_its_other_vehicles_and_its_upgrade_as_planned_entries() {
     use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint};
-    use space_crystals::command_ui::interface::templates::Planned::{
-        Demolisher, Lancer, ShieldBattery, StarPortal, Warden,
-    };
+    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
+    use space_crystals::command_ui::interface::templates::Planned::{Demolisher, ShieldBattery, StarPortal, Warden};
     let c = PanelButton::Command;
+    let mut app = upgrade_game(124);
+    click(&mut app, HEAVY_AT, &[]);
+    assert_eq!(
+        button_at(&mut app, slot(0, 0)),
+        Some((c(Train(ObjectKind::Lancer)), Disabled, "LC"))
+    );
     let mut app = upgrade_game(1000);
     click(&mut app, HEAVY_AT, &[]);
     assert_eq!(selected(&app), [HEAVY]);
     assert_eq!(
         buttons(&mut app),
         [
-            (slot(0, 0), c(P(Lancer)), Unavailable, "LC"),
+            (slot(0, 0), c(Train(ObjectKind::Lancer)), Common, "LC"),
             (slot(0, 1), c(P(ShieldBattery)), Unavailable, "SB"),
             (slot(0, 2), c(P(Warden)), Unavailable, "WR"),
             (slot(0, 3), c(P(Demolisher)), Unavailable, "DM"),

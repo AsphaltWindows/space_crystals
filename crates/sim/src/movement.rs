@@ -379,6 +379,23 @@ pub(crate) fn step(
                 &mut scratch.requests,
             );
             false
+        } else if let Some(toward) = turn_to.filter(|_| mover.goal == MoveGoal::None && !terms.drag_only)
+            && let Some(Model::Drag(drag)) = Model::of(movement, mover, terms)
+        {
+            // Sliding, stopped by its behaviour to aim with its hull: a HoverVehicle's momentum doesn't follow its
+            // facing, so it turns as it coasts on.
+            turn_while_sliding(
+                &mut o.pos,
+                &mut o.facing,
+                &mut turned,
+                toward,
+                mover,
+                movement,
+                &drag,
+                &mut world,
+                &mut scratch.touched,
+            );
+            false
         } else {
             step_unit_on(
                 &mut o.pos,
@@ -558,6 +575,37 @@ fn turn_in_place(
     }
     *turned = math::wrap_angle(*facing - start).abs();
     stand(mover);
+    mover.orientation = Orientation::Turning(toward);
+}
+
+/// [`turn_in_place`] for a unit with momentum whose DragMovement slides it whichever way it faces (a HoverVehicle,
+/// `systems/units.md > HoverVehicle`; `factions/colonists/units/lancer.md > TurretAttributes`): it turns toward `toward`
+/// by its TurnRate, as far as its Silhouette stays free (`World::turn`), then brakes off its momentum along the way it
+/// was going ([`drag::Drag::coast`]). The HoverCraft, which drifts by its drag alone, doesn't come here: it turns once
+/// it holds still. `touched` is scratch.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the unit's state, split into the borrows the step holds"
+)]
+fn turn_while_sliding(
+    pos: &mut Vec2,
+    facing: &mut f32,
+    turned: &mut f32,
+    toward: Vec2,
+    mover: &mut Mover,
+    movement: &MovementAttrs,
+    drag: &drag::Drag,
+    world: &mut World,
+    touched: &mut Vec<usize>,
+) {
+    let start = *facing;
+    let dir = toward - *pos;
+    if dir != Vec2::ZERO {
+        math::turn_toward(facing, math::wrap_angle(math::vector_angle(dir)), turn_rate(movement));
+        *facing = world.turn(*pos, start, *facing).facing;
+    }
+    *turned = math::wrap_angle(*facing - start).abs();
+    drag.coast(pos, *facing, mover, world, touched);
     mover.orientation = Orientation::Turning(toward);
 }
 

@@ -1010,6 +1010,17 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | S | Patrol | Patrol | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Lancer (LC)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1076,7 +1087,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
-| Q | LC | Train Lancer | greyed: "Not available yet" |
+| Q | LC | Train Lancer |  |
 | W | SB | Train Shield Battery | greyed: "Not available yet" |
 | E | WR | Train Warden | greyed: "Not available yet" |
 | R | DM | Train Demolisher | greyed: "Not available yet" |
