@@ -78,6 +78,7 @@ pub(super) fn blast_shape(mesh: &mut ColorMesh, map: &Map, blast: &Blast, t: f32
         mesh,
         center,
         blast.radius * (0.75 + 0.25 * t),
+        RING_WIDTH,
         ring_color(blast).with_alpha(0.9 * (1.0 - t)),
         z,
     );
@@ -105,12 +106,19 @@ fn impact_shape(mesh: &mut ColorMesh, map: &Map, blast: &Blast, t: f32, z: f32) 
         let disc: Vec<Vec2> = (0..SEGMENTS).map(|i| center + direction(i) * radius).collect();
         mesh.polygon(&disc, z, FLASH.with_alpha(0.8 * flash).into());
     }
-    ring(mesh, center, radius, RING.with_alpha(0.9 * (1.0 - t)).into(), z);
+    ring(
+        mesh,
+        center,
+        radius,
+        RING_WIDTH,
+        RING.with_alpha(0.9 * (1.0 - t)).into(),
+        z,
+    );
 }
 
-/// A ring of [`RING_WIDTH`] round `center` (Bevy world space), `radius` su to its middle.
-fn ring(mesh: &mut ColorMesh, center: Vec2, radius: f32, color: Color, z: f32) {
-    let (inner, outer) = ((radius - RING_WIDTH / 2.0).max(0.0), radius + RING_WIDTH / 2.0);
+/// A ring `width` su wide round `center` (Bevy world space), `radius` su to its middle.
+pub(super) fn ring(mesh: &mut ColorMesh, center: Vec2, radius: f32, width: f32, color: Color, z: f32) {
+    let (inner, outer) = ((radius - width / 2.0).max(0.0), radius + width / 2.0);
     for i in 0..SEGMENTS {
         let (a, b) = (direction(i), direction(i + 1));
         let corners = [

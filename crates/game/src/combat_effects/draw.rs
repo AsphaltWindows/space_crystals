@@ -15,6 +15,7 @@ use super::casts::cast_shape;
 use super::locks::{lock_marks, lock_shape};
 use super::projectiles::{homing_missiles, missile_shape, projectile_shape};
 use super::shimmers::{shimmer_shape, shimmers};
+use super::stasis_looks::{field_ring_shape, field_rings, shell_shape, stasis_shells};
 use super::{
     CombatEffects, CombatEffectsMesh, DeathMarker, HpBar, ShotStyle, Tracer, age, hp_bars, shot_spans, shows_blast,
     shows_cast, shows_death, shows_flight,
@@ -111,6 +112,9 @@ pub(super) fn draw_effects(
     let (tuning, feedback) = (&*tuning, &tuning.feedback);
     let z = 0.0;
     let mut mesh = ColorMesh::triangles();
+    for ring in field_rings(&sim, &sight, alpha.0) {
+        field_ring_shape(&mut mesh, ring, z);
+    }
     for death in effects.deaths.iter().filter(|d| shows_death(&sight, d)) {
         let fade = 1.0 - age(&sim, alpha.0, death.tick) / feedback.death_marker_ticks as f32;
         death_marker(&mut mesh, sim.map(), death, fade, z);
@@ -158,6 +162,9 @@ pub(super) fn draw_effects(
     let selection = states.selection(sight.player());
     for spot in reserved_spots(&sim, &sight) {
         spot_shape(&mut mesh, spot, z);
+    }
+    for shell in stasis_shells(&sim, &sight, alpha.0, tuning) {
+        shell_shape(&mut mesh, shell, z);
     }
     for bar in hp_bars(&sim, &sight, alpha.0, tuning, |id| selection.contains(id)) {
         hp_bar_shape(&mut mesh, bar, tuning.look.bar_height, z);

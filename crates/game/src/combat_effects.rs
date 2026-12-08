@@ -57,6 +57,9 @@ mod draw;
 pub mod locks;
 pub mod projectiles;
 pub mod shimmers;
+pub mod stasis_looks;
+#[cfg(test)]
+mod stasis_looks_tests;
 
 use bevy::prelude::*;
 use sc_sim::network::{Held, Place};
