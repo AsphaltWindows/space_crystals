@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0244** (non-blocking; proceeding: Range 8, uphill even 7 v 7): Demolisher firing uphill at a high-ground turret — Range 9, keep 8, or beam ignores uphill penalty? Needs user.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
@@ -120,7 +119,7 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 
 ## Insights
 - **Unit costs stay Space Crystals-only for now** (user, 2026-12-07): whether any unit (e.g. psionic units) costs Essence/Flux is decided in the numbers pass, together with stats; keep assigning placeholder costs myself.
-- **Demolisher range rule** (user, 2026-12-06): the Demolisher must outrange every static anti-ground defense, high ground included (today max 6, 7 on high ground; Demolisher 8). Check it whenever a turret's/garrison's range or a garrisonable infantry's range changes.
+- **Demolisher range rule** (user, 2026-12-06): the Demolisher must outrange every static anti-ground defense, high ground included (today max 6, 7 on high ground; Demolisher 8). Check it whenever a turret's/garrison's range or a garrisonable infantry's range changes. Uphill (Demolisher low, turret high) it is even 7 v 7, accepted for now (Q0244); revisit in the numbers pass.
 - **Mechanics go in separate files** (user, 2026-12-06): any new shared rule (e.g. multi-hit, damage by distance, multiple weapons) gets its own `systems/mechanics/*.md`, not a section in combat.md or a unit doc.
 - **Docs organization (user, 2026-11-28; Q0193)**: shared mechanics live in `design/systems/mechanics/`, one file each, defined **independently of units**, usually as a few **archetypes**; unit docs say "Uses <mechanic>, <archetype>" + parameters + exceptions only. New mechanic → its doc first. Migration done 2026-11-28 (0471–0483): carrying, modes, aircraft_landing, garrisoning, hp_restoration, energy_and_effects (casts, drain toggles, timed effects, ground fields), production, construction, spawned_objects, gathering. Left in unit docs as single-unit mechanics: Rocketman Target Lock, Laser Battery Relay/Amplify, Prism Thrust, Shroud damage spreading. New units: write "Uses <mechanic>, <archetype>" + parameters; new mechanic → doc first.
 - User: buffs must not change unit behaviour (e.g. extra sight widens vision, not target scans), since that may be undesirable (Q0187).

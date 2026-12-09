@@ -2591,3 +2591,7 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-07 — Relay reroutes on any chain break (0564)
 - User: rerouting applies to destroyed links and links out of range too.
 - Files: syndicate/units/laser_battery.md. Change entry 0564.
+
+## 2026-12-09 — Q0244 answered (0565)
+- User: Demolisher Range stays 8; uphill vs high-ground turret is an even 7 v 7 for now; revisit in numbers pass.
+- Files: units/demolisher.md. Change entry 0565.
