@@ -27,6 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0244** (non-blocking; proceeding: Range 8, uphill even 7 v 7): Demolisher firing uphill at a high-ground turret — Range 9, keep 8, or beam ignores uphill penalty? Needs user.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 ## Loose Ends
