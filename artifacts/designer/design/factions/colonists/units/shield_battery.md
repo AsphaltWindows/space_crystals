@@ -34,23 +34,10 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - It switches off when energy runs out, as every drain toggle.
 
 ## Stasis Shield
-(user, 2026-12-06) Targets **one unit, own or enemy**; **units only**, never buildings (user, 2026-12-06) (an enemy must be visible, i.e. detected if hidden). For its duration the unit is in **stasis**:
-- It **can't move, turn, attack or use abilities**, and **takes no damage** (single-target or area).
-- **Nothing can affect it** (user, 2026-12-07; Q0242), good or bad: besides damage, **no healing or repair** reaches it (a healing area skips it; a repairer's work lands and does nothing, costs nothing, and its repair order stays on, so it repairs once stasis ends), and (designer reading, from the user's "nothing can affect the unit") **no new buffs or debuffs** are applied to it (e.g. Inspire, Suppress, Overcharge, Stasis Shield itself), nor any other effect (being crushed, transported or loaded: below). The stated exception: stasis itself breaks a channel (below).
-- It **can still be targeted** (user): attacks on it land and **do nothing**. So enemies may waste fire on an own unit in stasis, and an enemy in stasis may draw an army's fire (as its targeting picks it).
-- **Frozen in time** (user, 2026-12-06): no HP or Shield regeneration; its **timed effects pause** and resume afterwards with the time they had left; any attack sequence or ability under way, transformation or production progress stops where it is and resumes after (designer reading, from "frozen in time").
-- **Orders**: its current orders resume when stasis ends; orders given to it during stasis are held and carried out after (designer reading).
-- **Can't be moved by anything**: a **Transport** aimed at it is refused (user, 2026-12-06), and it can't be loaded into a carrier (designer reading). It is an obstacle to other units, as an idle vehicle (doesn't yield).
-- **No early release** (user, 2026-12-06): it always runs its full duration.
-- **A unit already in stasis can't be targeted by Stasis Shield** (user, 2026-12-06; replaces the designer reading "recast restarts the duration"): the click is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command), and no energy is spent. A Shift-queued Stasis Shield whose target is in stasis when its turn comes is dropped likewise.
-- **Energy in stasis** (user, 2026-12-07; Q0234): a unit's energy **doesn't regenerate**. A **drain toggle** that is on (e.g. a Shield Battery's own Regeneration Field) **stays on but is paused**: no drain and no effect on others until stasis ends, then it resumes.
-- **Stasis Shield on a unit being transported** (in a Transport's delay) is **refused** (user, 2026-12-07; Q0234), with the unavailable-command feedback and no energy spent, as a Transport aimed at a unit in stasis is.
-- **A Transporter put in stasis during a Transport's delay** (user, 2026-12-07; Q0234): the unit being transported **still arrives at the end of its delay**, at the frozen Transporter's position; the delay belongs to the transported unit. The Transporter can't cast anything while in stasis.
-- **Stasis breaks a channel** (user, 2026-12-07; Q0241): a unit channelling (e.g. a Cults Disciple's Shroud) **ends its channel** when put in stasis, as a cancel would; nothing resumes after (an exception to "frozen in time"). Its effect ends as at any channel's end (Shroud's cloud lingers 1.5 s where it was, then vanishes and releases its buffer). The owner must start the channel again after the stasis.
-- **A Syndicate Prism in stasis** (user, 2026-12-07; Q0243) reflects nothing: frozen as the relay's target Prism, the relay is cancelled; frozen as a link, the relay reroutes around it if it can, else it is cancelled (factions/syndicate/units/laser_battery.md > Relay > A Prism in stasis).
-- **Not crushed** (user, 2026-12-07; Q0234): Light Infantry in stasis takes no damage, so a crushing vehicle doesn't kill it; it **blocks** like an idle vehicle (systems/units.md > Crushing).
-- An aircraft in stasis stays where it is in the air (a glider included) (designer reading).
-- **Look**: a visible stasis shell round the unit, seen by every player who sees it (designer reading).
+(user, 2026-12-06) Puts **one unit, own or enemy**, in **stasis** (systems/mechanics/stasis.md: it can't act and nothing can affect it, frozen in time, no early release; rules moved there 2026-12-11, unchanged).
+- **Targets**: **units only**, never buildings (user, 2026-12-06); an enemy must be visible, i.e. detected if hidden.
+- **A unit already in stasis can't be targeted** (user, 2026-12-06): the click is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command), and no energy is spent. A Shift-queued Stasis Shield whose target is in stasis when its turn comes is dropped likewise. Likewise refused on a unit being transported (Q0234).
+- Duration, cost and cast range: placeholder stats below.
 
 **Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
 - Silhouette **64x48 su** (length x width); MaxHP **200**; MaxShields **150**; PointArmor **2**, FullArmor **2**; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 3**.

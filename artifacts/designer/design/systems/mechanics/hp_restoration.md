@@ -30,4 +30,4 @@ An object **regenerates a percentage of its MaxHP per second** (or a flat amount
 ## Used by (index only)
 Repair: Cults Recruits (own buildings and vehicles, a landed Pilgrim), GDO Field Engineers (buildings and vehicles), Syndicate Agents (Tunnels, free; Laser Turrets). Healing area: GDO First Aid Tent; docked: Supply Chopper on its Supply Tower. Regeneration: units inside the Syndicate Tunnel Network (1%/s), Syndicate expansions (1%/s), the Cults Shrine's health regeneration (+2 HP/s buff).
 
-**Units in stasis** (user, 2026-12-07; Q0242): no archetype restores HP or Shields to a unit in stasis (factions/colonists/units/shield_battery.md > Stasis Shield: nothing can affect it). A healing area skips it; a repairer's work lands and does nothing, costs nothing, and the repair order stays on.
+**Units in stasis** (user, 2026-12-07; Q0242): no archetype restores HP or Shields to a unit in stasis (systems/mechanics/stasis.md: nothing can affect it). A healing area skips it; a repairer's work lands and does nothing, costs nothing, and the repair order stays on.

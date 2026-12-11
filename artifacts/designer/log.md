@@ -2595,3 +2595,8 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 ## 2026-12-09 — Q0244 answered (0565)
 - User: Demolisher Range stays 8; uphill vs high-ground turret is an even 7 v 7 for now; revisit in numbers pass.
 - Files: units/demolisher.md. Change entry 0565.
+
+## 2026-12-11 — Psion (0566, 0567)
+- Stasis rules moved to systems/mechanics/stasis.md (no rule change; cooldowns pause; effects on others continue) (0566).
+- User designed the Colonists psionic infantry, the Psion (tentative name): heavy infantry, anti-vehicle disruptor; Disable (tether on ground vehicles, fixed duration + leash), Phase Anchor → Phase Shift (two-stage blink, projectile over everything, fizzles), Preserve (self-stasis, Disable holds); all cooldowns, no energy; attack TBD. New mechanics: ability_cooldowns, disable, anchored_teleport (0567).
+- Files: psion.md, 4 mechanics files, bio_portal, psionic_amplifier, structures/README, units/README, design/README, shield_battery and pointer updates.

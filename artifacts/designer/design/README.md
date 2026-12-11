@@ -51,6 +51,10 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/damage_ramp.md` | Damage ramp: an attack's damage grows with the time held on one target, up to a cap; resets instantly on leaving it |
 | `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing and Docked carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
+| `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preserve) |
+| `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
+| `systems/mechanics/disable.md` | Disable (tether): a targeted cast that fully shuts down a target for a time, broken by a leash |
+| `systems/mechanics/anchored_teleport.md` | Anchored teleport: a two-stage blink (launch a projectile, teleport to it in flight) |
 
 ## factions/ — one folder per faction
 | File | Contents |
@@ -157,6 +161,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Regeneration Field (drain toggle), Stasis Shield (own or enemy) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
+| `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preserve self-stasis); cooldowns |
 | `factions/colonists/units/demolisher.md` | Demolisher: Heavy Portal treaded semi-siege vehicle (Structural Analyzer): damage-ramp energy beam, outranges every static ground defense |
 | `factions/colonists/units/warden.md` | Warden: Heavy Portal hover vehicle with two weapons (missile salvo vs air, AoE torpedo vs ground; Exophysics Engine) |
 | `factions/colonists/units/talon.md` | Talon: Star Portal all-round combat glider (plasma bolts, air and ground, ±30° turret, wide turns) |

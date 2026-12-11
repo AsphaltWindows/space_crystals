@@ -30,14 +30,14 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued t
 ## Produces:
 - Legionnaire (Sabre): 100 Space Crystals, 160 frames (10 seconds)
 - Slinger (comes out as a **Slinger (Missile)**; converts to a Slinger (Rifle) at will: factions/colonists/units/weapon_conversion.md > Slinger): 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
-- Psionic unit (unnamed, not yet designed): cost/time TBD. Unit Prerequisite: player owns at least one Psionic Amplifier.
+- **Psion** (factions/colonists/units/psion.md): 150 Space Crystals, 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Psionic Amplifier.
 
 Legionnaire (Rifle) is not directly produced — it is reached only by converting an existing Legionnaire (Sabre) (see Weapon Conversion below).
 
 ## Bio Portal ObjectInterfaceState
 (user, 2026-11-24) Standard production panel, same conventions as GDO's Barracks:
 ```
-[Q] Legionnaire (Sabre)   [W] Slinger              [E] Psionic unit (TBD)   [R] —
+[Q] Legionnaire (Sabre)   [W] Slinger              [E] Psion                [R] —
 [A] —                   [S] —                   [D] —                    [F] —
 [Z] —                   [X] Cancel Production   [C] Set Rally Point      [V] Upgrade to Heavy Portal
 ```

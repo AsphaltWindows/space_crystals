@@ -7,7 +7,7 @@ A facility that amplifies psionic power, allowing the Colonists' psionic units t
 ## TechPrerequisite - None (Colonists buildings have no TechPrerequisites)
 
 ## Unlocks
-- **Psionic unit** at the Bio Portal (Unit Prerequisite). Unnamed, not yet designed.
+- **Psion** production at the Bio Portal (Unit Prerequisite; factions/colonists/units/psion.md; 2026-12-11).
 - **Psionic air unit** at the Star Portal (Unit Prerequisite) — tentative; not yet decided whether this unit exists.
 
 ## Research
