@@ -130,7 +130,7 @@ pub mod placing;
 pub mod templates;
 
 pub use commands::PanelCommand;
-pub use conditions::{Conditions, Modes, WhyUnavailable};
+pub use conditions::{Conditions, Cooldown, Modes, WhyUnavailable};
 pub use panel::{
     ButtonLook, Panel, PanelButton, PanelSlot, SlotPress, commandable, is_common, panel, press, recipients,
 };

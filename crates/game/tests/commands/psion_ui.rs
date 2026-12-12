@@ -8,7 +8,9 @@ use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Ability, Faction};
 use space_crystals::command_ui::PanelCommand;
-use space_crystals::command_ui::feedback::{INVALID_TARGET_TEXT, TargetFeedback};
+use space_crystals::command_ui::feedback::{IN_STASIS_TEXT, INVALID_TARGET_TEXT, TargetFeedback};
+use space_crystals::hud::command_panel::{CommandButton, CooldownSeconds};
+use space_crystals::hud::progress_bar::ProgressFill;
 
 use super::detection::drawn_at;
 use super::shift_targeting::bare_click;
@@ -138,4 +140,71 @@ fn r_f_f_and_d_disable_launch_shift_and_preserve() {
     assert!(psion.pos.y > 1010.0, "shifted toward the point: {}", psion.pos);
     assert!(sc_sim::stasis::holds(psion));
     assert!(sim.object(ObjectId(BIKE)).is_some_and(sc_sim::disable::holds));
+}
+
+/// The cooldown `slot`'s button draws, if any: its bar's fill and the share it shows, and its seconds' text and what it
+/// says.
+fn drawn_cooldown(app: &mut App, slot: CommandSlot) -> Option<((Entity, f32), (Entity, String))> {
+    let mut buttons = app.world_mut().query::<(Entity, &CommandButton)>();
+    let mut fills = app.world_mut().query::<(Entity, &ProgressFill, &ChildOf)>();
+    let mut seconds = app
+        .world_mut()
+        .query_filtered::<(Entity, &Text, &ChildOf), With<CooldownSeconds>>();
+    let mut parents = app.world_mut().query::<&ChildOf>();
+    let world = app.world();
+    let (button, _) = buttons.iter(world).find(|(_, b)| b.slot == slot)?;
+    let fill = (fills.iter(world))
+        .find(|(_, _, track)| parents.get(world, track.parent()).is_ok_and(|on| on.parent() == button))
+        .map(|(fill, shown, _)| (fill, shown.0))?;
+    let text = (seconds.iter(world))
+        .find(|(_, _, on)| on.parent() == button)
+        .map(|(text, shown, _)| (text, shown.0.clone()))?;
+    Some((fill, text))
+}
+
+/// After the Disable, R draws its cooldown, a bar and the whole seconds left, both counting down in place, the button
+/// not rebuilt; R pressed says the Disable is cooling down, and in Preserve's stasis that the Psion is in stasis. Once
+/// the cooldown ends, R draws none.
+#[test]
+fn r_draws_the_disables_cooldown_and_says_why_it_is_greyed() {
+    let mut app = psion_game();
+    let r = slot(0, 3);
+    assert_eq!(drawn_cooldown(&mut app, r), None);
+    tap(&mut app, &[], KeyR);
+    let bike_at = pos(&app, BIKE);
+    click(&mut app, bike_at, &[]);
+    updates(&mut app, 2);
+    let ((fill, first), (text, said)) = drawn_cooldown(&mut app, r).expect("R draws its cooldown");
+    assert!(first > 0.9 && first <= 1.0, "{first}");
+    let left = |app: &App| {
+        let sim = app.world().resource::<SimRes>();
+        let psion = sim.object(ObjectId(PSION)).unwrap();
+        sc_sim::ability_cooldown::left(psion, sc_sim::defs::SpellKey::OnUnit(OnUnitEffect::Disable)).unwrap()
+    };
+    let seconds = |ticks: u32| ticks.div_ceil(sc_sim::units::TICKS_PER_SECOND).to_string();
+    assert_eq!(said, seconds(left(&app)));
+    updates(&mut app, 40);
+    let ((moved, later), (counted, now)) = drawn_cooldown(&mut app, r).expect("still cooling down");
+    assert_eq!((moved, counted), (fill, text), "drawn in place");
+    assert!(later < first, "{first} then {later}");
+    assert_eq!(now, seconds(left(&app)));
+    assert_ne!(now, said);
+    app.world_mut().resource_mut::<TargetFeedback>().since = None;
+    tap(&mut app, &[], KeyR);
+    assert_eq!(interface(&app), InterfaceState::DefaultState);
+    let feedback = |app: &App| {
+        let feedback = app.world().resource::<TargetFeedback>();
+        feedback.since.map(|_| feedback.text)
+    };
+    assert_eq!(feedback(&app), Some("Disable is cooling down"));
+    tap(&mut app, &[], KeyD);
+    updates(&mut app, 2);
+    tap(&mut app, &[], KeyR);
+    assert_eq!(feedback(&app), Some(IN_STASIS_TEXT));
+    let sim = app.world().resource::<SimRes>();
+    let ends = sim.tick() + 2000;
+    while app.world().resource::<SimRes>().tick() < ends && drawn_cooldown(&mut app, r).is_some() {
+        updates(&mut app, 16);
+    }
+    assert_eq!(drawn_cooldown(&mut app, r), None);
 }

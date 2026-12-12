@@ -47,7 +47,7 @@ use bevy::prelude::*;
 use sc_sim::{ObjectId, OrderKind, PlacementProblem, Tick};
 
 pub use interface::{
-    BuildMenu, Builder, ButtonLook, Conditions, InterfaceState, InterfaceTemplate, Modes, Panel, PanelButton,
+    BuildMenu, Builder, ButtonLook, Conditions, Cooldown, InterfaceState, InterfaceTemplate, Modes, Panel, PanelButton,
     PanelCommand, PanelSlot, Placing, Planned, WhyUnavailable,
 };
 pub use resolution::{CursorTarget, MapTarget, PointerDisplay, Resolved, UnitCapabilities};

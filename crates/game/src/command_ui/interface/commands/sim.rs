@@ -1,6 +1,7 @@
 //! What pressing a panel command gives the sim: an order, an ability, a production, holding, construction or Tunnel
 //! command, or nothing yet ([`PanelCommand::has_sim_command`]), and the building it makes.
 
+use sc_sim::defs::SpellKey;
 use sc_sim::{
     Ability, ConstructionCommand, HoldCommand, ObjectKind, OrderKind, ProductionCommand, TunnelCommand, UpgradeCommand,
 };
@@ -10,6 +11,26 @@ use super::table::Gives;
 use super::PanelCommand;
 
 impl PanelCommand {
+    /// The spell whose cooldown the command's ability starts and waits for (`sc_sim::ability_cooldown`): a cast on a
+    /// unit's, a cast on itself's and the anchor's launch. `None` for the others.
+    pub fn spell(self) -> Option<SpellKey> {
+        match self {
+            PanelCommand::CastOn(effect) => Some(SpellKey::OnUnit(effect)),
+            PanelCommand::CastSelf(effect) => Some(SpellKey::OnSelf(effect)),
+            PanelCommand::PhaseAnchor => Some(SpellKey::Anchor),
+            _ => None,
+        }
+    }
+
+    /// The command that casts `spell` ([`Self::spell`]).
+    pub fn of_spell(spell: SpellKey) -> PanelCommand {
+        match spell {
+            SpellKey::OnUnit(effect) => PanelCommand::CastOn(effect),
+            SpellKey::OnSelf(effect) => PanelCommand::CastSelf(effect),
+            SpellKey::Anchor => PanelCommand::PhaseAnchor,
+        }
+    }
+
     /// The order of a unit command that needs no target: Hold Position's, Stop's, a Disciple's Shroud,
     /// channelled where it stands, a Drone Operator's Launch Drone, over itself, an aircraft's
     /// Return to Base, to its Airfield, a vehicle's Deploy or Undeploy, where it stands, into the type named,

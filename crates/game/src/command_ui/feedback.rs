@@ -53,16 +53,17 @@
 //! long enough to read its file and member. It ages by the sim's ticks, so a QA screenshot of a tick always shows it
 //! alike. It never takes the pointer: clicks pass through it to the map.
 
-use std::sync::LazyLock;
+use std::collections::BTreeMap;
+use std::sync::{LazyLock, Mutex};
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use sc_sim::{
     ArmyResource, Command, ObjectId, ObjectKind, OrderKind, PlacementCheck, PlacementProblem, PlayerCommand, PlayerId,
-    Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem, aircraft,
+    Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem, aircraft, defs::SpellKey,
 };
 
-use super::{CommandRefused, DataRefused, InvalidPlacement, InvalidTarget, WhyUnavailable};
+use super::{CommandRefused, DataRefused, InvalidPlacement, InvalidTarget, PanelCommand, WhyUnavailable};
 use crate::fog::LocalSight;
 use crate::hud::HUD_BAR_HEIGHT_VH;
 use crate::sim_driver::SimRes;
@@ -159,6 +160,21 @@ pub const TARGET_BEING_TRANSPORTED_TEXT: &str = "Target is being transported";
 /// The message of a Scan pressed while its station cools down (`Reject::CoolingDown`;
 /// `factions/gdo/structures/radar_station.md > Placeholder stats`). Placeholder wording.
 pub const COOLING_DOWN_TEXT: &str = "Cooling down";
+/// The message of a command of units in stasis (`Reject::InStasis`, `sc_sim::stasis`).
+/// Placeholder wording.
+pub const IN_STASIS_TEXT: &str = "Cannot act in stasis";
+/// The message of a command of disabled units (`Reject::Disabled`, `sc_sim::disable`).
+/// Placeholder wording.
+pub const DISABLED_TEXT: &str = "Cannot act while disabled";
+/// The message of a Disable aimed at a unit disabled already (`Reject::TargetDisabled`,
+/// `sc_sim::disable`). Placeholder wording.
+pub const TARGET_DISABLED_TEXT: &str = "Target is already disabled";
+/// The message of a Phase Anchor while the caster's anchor flies (`Reject::AnchorInFlight`;
+/// `systems/mechanics/anchored_teleport.md`). Placeholder wording.
+pub const ANCHOR_IN_FLIGHT_TEXT: &str = "Anchor already in flight";
+/// The message of a Phase Shift with no anchor in flight (`Reject::NoAnchor`; `systems/mechanics/anchored_teleport.md`).
+/// Placeholder wording.
+pub const NO_ANCHOR_TEXT: &str = "No anchor in flight";
 /// The message of a Drop Off pressed while none of its workers carries a load (`Reject::NothingToDeliver`;
 /// `factions/syndicate/units/agent.md > Agent ObjectInterfaceState`). Placeholder wording.
 pub const NOTHING_CARRIED_TEXT: &str = "Not carrying resources";
@@ -398,7 +414,21 @@ pub fn unavailable_text(why: WhyUnavailable) -> &'static str {
         WhyUnavailable::NotForThisType => NOT_FOR_TYPE_TEXT,
         WhyUnavailable::NotYet => NOT_YET_TEXT,
         WhyUnavailable::UnderConstruction => UNDER_CONSTRUCTION_TEXT,
+        WhyUnavailable::CoolingDown(spell) => cooling_down_text(spell),
     }
+}
+
+/// The message of a spell pressed while it cools down (`systems/mechanics/ability_cooldowns.md`;
+/// `systems/controls/interface.md > Pressing an unavailable command`): the spell's name and `is cooling down`, as in
+/// `Disable is cooling down`. Each spell's is made once, the first time one is asked for, and lives as long as the
+/// game, as [`requires_text`]'s do.
+pub fn cooling_down_text(spell: SpellKey) -> &'static str {
+    static TEXTS: Mutex<BTreeMap<SpellKey, &'static str>> = Mutex::new(BTreeMap::new());
+    let mut texts = TEXTS.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    texts.entry(spell).or_insert_with(|| {
+        let name = PanelCommand::of_spell(spell).name();
+        format!("{name} is cooling down").leak()
+    })
 }
 
 /// The message of a command the gate refuses (`sc_sim::Reject`), as a greyed-out button or a Warp In click says it, the
@@ -445,6 +475,11 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::PurchaseUnderWay => PURCHASE_UNDER_WAY_TEXT,
         Reject::StockEmpty => STOCK_EMPTY_TEXT,
         Reject::CoolingDown => COOLING_DOWN_TEXT,
+        Reject::InStasis => IN_STASIS_TEXT,
+        Reject::Disabled => DISABLED_TEXT,
+        Reject::TargetDisabled => TARGET_DISABLED_TEXT,
+        Reject::AnchorInFlight => ANCHOR_IN_FLIGHT_TEXT,
+        Reject::NoAnchor => NO_ANCHOR_TEXT,
         Reject::AirfieldFull => AIRFIELD_FULL_TEXT,
         Reject::NoBase => NO_BASE_TEXT,
         Reject::NoNetworkBase => NO_NETWORK_BASE_TEXT,

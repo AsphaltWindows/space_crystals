@@ -31,7 +31,7 @@ use crate::sim_driver::{LocalPlayer, SimRes};
 /// Sizes of a button's label and hotkey (placeholders).
 const LABEL_VH: f32 = 1.5;
 const HOTKEY_VH: f32 = 1.2;
-/// The size of an EjectMenu tile's count (placeholder).
+/// The size of an EjectMenu tile's count (placeholder), and of a cooldown's seconds left.
 const COUNT_VH: f32 = 1.3;
 /// The room a label leaves on each side, inside the button's border (placeholder).
 const LABEL_MARGIN_VH: f32 = 0.2;
@@ -49,6 +49,10 @@ pub struct CommandButton {
     pub shown: PanelSlot,
 }
 
+/// The seconds left of a button's cooldown, which [`update_command_panel`] counts down in place.
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct CooldownSeconds;
+
 /// The panel shown, the slots' hotkey labels, and the buttons' entities.
 #[derive(Resource, Default, Debug)]
 pub struct CommandPanelView {
@@ -60,6 +64,8 @@ pub struct CommandPanelView {
     entities: Vec<Entity>,
     /// The fills of the buttons' progress bars, by slot.
     bars: Vec<(CommandSlot, Entity)>,
+    /// The fills of the buttons' cooldown bars and their seconds' texts, by slot.
+    cooldowns: Vec<(CommandSlot, Entity, Entity)>,
 }
 
 /// The label of `slot`'s hotkey: its first key binding, e.g. "Q" (`> CommandPanel > Grid Layout`, rebindable).
@@ -114,8 +120,8 @@ impl PanelSource<'_> {
     }
 }
 
-/// Rebuilds the buttons when the panel, the bindings or the surface size changes, but for the progress its bars show,
-/// which they show in place.
+/// Rebuilds the buttons when the panel, the bindings or the surface size changes, but for the progress its bars show
+/// and the cooldowns' time left, which they show in place.
 pub(super) fn update_command_panel(
     mut commands: Commands,
     source: PanelSource,
@@ -123,6 +129,7 @@ pub(super) fn update_command_panel(
     sections: Query<(Entity, &HudSection)>,
     mut labels: Query<(&SectionLabel, &mut Node)>,
     mut fills: Query<(&mut ProgressFill, &mut Node), Without<SectionLabel>>,
+    mut seconds: Query<&mut Text, With<CooldownSeconds>>,
 ) {
     let surface = source.size.logical();
     let shown = source.panel();
@@ -133,6 +140,17 @@ pub(super) fn update_command_panel(
                 let progress = shown.get(slot).and_then(|button| button.progress);
                 if let (Some(progress), Ok((mut fill, mut node))) = (progress, fills.get_mut(fill)) {
                     progress_bar::show(&mut fill, &mut node, progress.ratio());
+                }
+            }
+            for &(slot, fill, text) in &view.cooldowns {
+                let Some(cooldown) = shown.get(slot).and_then(|button| button.cooldown) else {
+                    continue;
+                };
+                if let Ok((mut fill, mut node)) = fills.get_mut(fill) {
+                    progress_bar::show(&mut fill, &mut node, cooldown.ratio());
+                }
+                if let Ok(mut text) = seconds.get_mut(text) {
+                    text.0 = cooldown.seconds().to_string();
                 }
             }
             view.panel = shown;
@@ -160,6 +178,7 @@ pub(super) fn update_command_panel(
     let origin = section_rect(HudSection::CommandPanel, surface).min + Vec2::splat(SECTION_BORDER_PX);
     let mut entities = Vec::new();
     let mut bars = Vec::new();
+    let mut cooldowns = Vec::new();
     for (slot, button) in shown.slots() {
         let Some(button) = button else {
             continue;
@@ -179,10 +198,19 @@ pub(super) fn update_command_panel(
         if let Some(progress) = button.progress {
             bars.push((slot, progress_bar::spawn(&mut commands, entity, progress.ratio())));
         }
+        if let Some(cooldown) = button.cooldown {
+            let fill = progress_bar::spawn(&mut commands, entity, cooldown.ratio());
+            cooldowns.push((
+                slot,
+                fill,
+                spawn_seconds(&mut commands, entity, button, cooldown.seconds()),
+            ));
+        }
         entities.push(entity);
     }
     view.entities = entities;
     view.bars = bars;
+    view.cooldowns = cooldowns;
     view.panel = shown;
     view.surface = Some(surface);
 }
@@ -282,6 +310,27 @@ fn spawn_button_content(commands: &mut Commands, button: Entity, shown: PanelSlo
     ));
 }
 
+/// A cooldown's seconds left, `seconds`, in the top-right corner of `button`, the text [`update_command_panel`] counts
+/// down. Returns its entity.
+fn spawn_seconds(commands: &mut Commands, button: Entity, shown: PanelSlot, seconds: u32) -> Entity {
+    let (_, _, color) = colors(shown.look);
+    commands
+        .spawn((
+            Name::new("Command button cooldown"),
+            CooldownSeconds,
+            Node {
+                position_type: PositionType::Absolute,
+                right: vh(0.4),
+                top: vh(0.2),
+                ..default()
+            },
+            text(seconds.to_string(), COUNT_VH, color),
+            TextLayout::no_wrap(),
+            ChildOf(button),
+        ))
+        .id()
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
@@ -305,6 +354,7 @@ mod tests {
                 count: None,
                 price: None,
                 progress: None,
+                cooldown: None,
             }
             .label()
         };

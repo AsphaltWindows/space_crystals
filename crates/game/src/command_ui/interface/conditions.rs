@@ -94,10 +94,10 @@ mod probes;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use sc_sim::defs::PatchKind;
+use sc_sim::defs::{PatchKind, SpellKey};
 use sc_sim::{
-    Constructor, ObjectId, ObjectKind, PlayerId, Progress, RecruitKind, Reject, Sim, combat, relay, stock,
-    vehicle_deploy,
+    Constructor, ObjectId, ObjectKind, PlayerId, Progress, RecruitKind, Reject, Sim, ability_cooldown, combat, relay,
+    stock, vehicle_deploy,
 };
 
 use sc_sim::construction::site::BuildPrice;
@@ -128,6 +128,33 @@ pub enum WhyUnavailable {
     NotYet,
     /// A Place button's building is still under construction.
     UnderConstruction,
+    /// The gate would refuse a cast because every recipient able to cast the spell is cooling down from it
+    /// (`Reject::CoolingDown`, `systems/mechanics/ability_cooldowns.md`), which names the spell.
+    CoolingDown(SpellKey),
+}
+
+/// A spell's cooldown under way, which its button shows (`systems/mechanics/ability_cooldowns.md`): the ticks left
+/// (`sc_sim::ability_cooldown::left`) of the spell's Cooldown (`sc_sim::defs::SpellDef::cooldown`).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Cooldown {
+    pub left: u32,
+    pub total: u32,
+}
+
+impl Cooldown {
+    /// The share of the Cooldown left, from 1 when it starts to 0 when it ends.
+    pub fn ratio(&self) -> f32 {
+        if self.total == 0 {
+            0.0
+        } else {
+            self.left as f32 / self.total as f32
+        }
+    }
+
+    /// The whole seconds left, any part of a second counted as one.
+    pub fn seconds(&self) -> u32 {
+        self.left.div_ceil(sc_sim::units::TICKS_PER_SECOND)
+    }
 }
 
 /// What the game allows a selection's commands now: its units' [`Modes`], the ActiveGroup's constructor state, and
@@ -145,6 +172,9 @@ pub struct Conditions {
     /// The production and construction commands and the toggles the gate would refuse now, for the objects they go
     /// to ([`recipients`]).
     refused: BTreeMap<PanelCommand, Reject>,
+    /// The cooldown under way of each spell command the ActiveGroup may show ([`PanelCommand::spell`]), while every
+    /// recipient of it is cooling down from the spell: the least time left among them ([`Conditions::cooldown`]).
+    cooldowns: BTreeMap<PanelCommand, Cooldown>,
     /// The Drones the active Egress Node's F selects (`sc_sim::Sim::returning_drones`), in id order: none while the
     /// ActiveGroup isn't a node that offers F.
     returning: Vec<ObjectId>,
@@ -254,6 +284,9 @@ impl Conditions {
         let refused = (commands.iter())
             .filter_map(|&command| Some((command, probes::refusal(sim, player, selection, command)?)))
             .collect();
+        let cooldowns = (commands.iter())
+            .filter_map(|&command| Some((command, cooldown(sim, selection, command)?)))
+            .collect();
         let prices = (commands.iter())
             .filter_map(|&command| match command {
                 PanelCommand::Build(kind) => Some((command, sim.build_price(player, kind)?)),
@@ -321,6 +354,7 @@ impl Conditions {
             modes: Modes::of(sim, selection),
             constructor: first.and_then(|o| o.constructor),
             refused,
+            cooldowns,
             returning,
             network,
             prices,
@@ -352,6 +386,7 @@ impl Conditions {
             modes,
             constructor: None,
             refused: BTreeMap::new(),
+            cooldowns: BTreeMap::new(),
             returning: Vec::new(),
             network: BTreeMap::new(),
             prices: BTreeMap::new(),
@@ -390,6 +425,12 @@ impl Conditions {
     /// The same, with the ActiveGroup's constructor in state `constructor`: for the unit tests.
     pub fn with_constructor(mut self, constructor: Constructor) -> Self {
         self.constructor = Some(constructor);
+        self
+    }
+
+    /// The same, with `command`'s spell cooling down, `left` ticks of `total` left: for the unit tests.
+    pub fn cooling(mut self, command: PanelCommand, left: u32, total: u32) -> Self {
+        self.cooldowns.insert(command, Cooldown { left, total });
         self
     }
 
@@ -543,6 +584,13 @@ impl Conditions {
         }
     }
 
+    /// The cooldown under way of spell command `command`'s spell, which its button shows: while every recipient of it
+    /// is cooling down from it, the least time left among them. None for a command without a spell, and so for the
+    /// Psion's F while it is Phase Shift ([`Conditions::key`]).
+    pub fn cooldown(&self, command: PanelCommand) -> Option<Cooldown> {
+        self.cooldowns.get(&command).copied()
+    }
+
     /// Why the gate would refuse production or construction command or toggle `command` now, if it would.
     pub fn refusal(&self, command: PanelCommand) -> Option<Reject> {
         self.refused.get(&command).copied()
@@ -649,7 +697,34 @@ impl Conditions {
                 let ready = self.constructor.and_then(|c| c.ready());
                 (ready != Some(building)).then_some(WhyUnavailable::UnderConstruction)
             }
-            _ => self.refusal(command).map(WhyUnavailable::Refused),
+            _ => self.refusal(command).map(|reject| match (reject, command.spell()) {
+                (Reject::CoolingDown, Some(spell)) => WhyUnavailable::CoolingDown(spell),
+                _ => WhyUnavailable::Refused(reject),
+            }),
         }
     }
+}
+
+/// The cooldown of spell command `command`'s spell under way on `selection`'s recipients of it, while every one that
+/// has the spell is cooling down from it ([`Conditions::cooldown`]): the least ticks left, of the spell's Cooldown.
+fn cooldown(sim: &Sim, selection: &Selection, command: PanelCommand) -> Option<Cooldown> {
+    let spell = command.spell()?;
+    let mut least: Option<Cooldown> = None;
+    for object in recipients(selection, command)
+        .into_iter()
+        .filter_map(|id| sim.object(id))
+    {
+        let spells = object.kind.def().unit.as_ref().map_or(&[][..], |unit| unit.spells);
+        let Some(def) = spells.iter().find(|def| def.key() == Some(spell)) else {
+            continue;
+        };
+        let left = ability_cooldown::left(object, spell)?;
+        if least.is_none_or(|least| left < least.left) {
+            least = Some(Cooldown {
+                left,
+                total: def.cooldown(),
+            });
+        }
+    }
+    least
 }

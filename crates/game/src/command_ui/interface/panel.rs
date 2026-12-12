@@ -8,7 +8,9 @@ use sc_sim::{
 };
 
 use super::templates::{attack_slot, unfinished_grid};
-use super::{BuildMenu, Conditions, InterfaceState, PanelCommand, WhyUnavailable, offers, slot_index, state_grid};
+use super::{
+    BuildMenu, Conditions, Cooldown, InterfaceState, PanelCommand, WhyUnavailable, offers, slot_index, state_grid,
+};
 use crate::input::CommandSlot;
 use crate::selection::{GroupType, Selection};
 
@@ -71,6 +73,9 @@ pub struct PanelSlot {
     /// while its drone is bought, the sim's; none on the other buttons, on a Place button once its building is ready,
     /// and on a Build Drone while nothing is bought.
     pub progress: Option<Progress>,
+    /// The cooldown under way of the button's spell, which it shows as a bar and the seconds left
+    /// ([`Conditions::cooldown`]); none on the other buttons, and on a spell's once its cooldown ends.
+    pub cooldown: Option<Cooldown>,
 }
 
 impl PanelSlot {
@@ -130,12 +135,13 @@ impl Panel {
         self.slots[slot_index(slot)] = Some(shown);
     }
 
-    /// Whether it shows what `other` shows, but for how far its progress bars have come ([`PanelSlot::progress`]):
-    /// the same buttons, the same of them with a bar.
+    /// Whether it shows what `other` shows, but for how far its progress bars have come ([`PanelSlot::progress`]) and
+    /// its cooldowns ([`PanelSlot::cooldown`]): the same buttons, the same of them with a bar, and with a cooldown.
     pub fn same_but_progress(&self, other: &Panel) -> bool {
         let unfilled = |slot: &Option<PanelSlot>| {
             slot.map(|shown| PanelSlot {
                 progress: shown.progress.map(|_| Progress::default()),
+                cooldown: shown.cooldown.map(|_| Cooldown::default()),
                 ..shown
             })
         };
@@ -242,6 +248,7 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
                 count,
                 price: conditions.price(command),
                 progress: progress(active.kind, command, conditions),
+                cooldown: conditions.cooldown(command),
             },
         );
     }
@@ -253,6 +260,7 @@ pub fn panel(selection: &Selection, interface: InterfaceState, conditions: &Cond
             count: None,
             price: None,
             progress: None,
+            cooldown: None,
         };
         panel.set(CommandSlot::BACK, back);
     }
