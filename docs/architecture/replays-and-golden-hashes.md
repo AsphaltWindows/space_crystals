@@ -26,6 +26,18 @@ unchecked.
   recording complete to its last tick (`Recorder::close`) and records the new game to a file of its own
   (`RecordingNames`): `replays/<UTC date>_<time>_<map>.json` of its start, or with `--record <stem>.json`
   `<stem>.restart1.json`, `<stem>.restart2.json`, … beside it.
+- **Saved games** (`core/game_flow.md > Replays > Saving`): every game started from the Custom Game screen is
+  recorded into `replays/` (`AppConfig::menu_recordings`, the `MenuRecordings` resource; none with `--no-record` and in
+  QA runs), named by the local date and time it started, `2026-12-12 14-30-05.json` (`replay::local_now`, from the
+  `jiff` crate: the sim reads no clock; `replay::saved_path`, `_2`, `_3`, … when taken). The recording closes at the end
+  of the game, at Quit and at Restart, which gives the local player's leave first, so a game left early ends where it
+  was left, in the leaver's defeat. `--game`'s and `--record`'s naming is unchanged.
+- **Replay info** (`sc_sim::ReplayInfo`, `Replay::info`, optional: a replay saved before it loads with none; the sim
+  and the state hash never read it): the start's local date and time, the map's name, each player's name, faction (the
+  rolled one), computer profile and result (`GameResult`: Victory, Defeat or Draw from the `Outcome`; none while the game
+  has no outcome), and the end tick. The recorder sets it at the launch and brings it up to date at every save.
+  `replay_json` writes it first, on one line, so `replay::read_info(path)` reads it from the file's first lines
+  without parsing or running the replay: the list of replays uses that.
 - **Playback** (`--replay`, `crates/game/src/replay/playback.rs`): the game starts from the replay's scenario with its
   game options, and each step applies the recorded inputs of its tick and nothing else. The local player can't give
   commands: the command UI's input set (`CommandUiSystems::Input`) doesn't run, and anything else pending is dropped.

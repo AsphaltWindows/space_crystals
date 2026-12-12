@@ -12,7 +12,7 @@ pub mod record;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use sc_sim::Replay;
+use sc_sim::{Replay, ReplayInfo};
 
 pub use playback::{Playback, PlaybackPlugin};
 pub use record::{RecordPlugin, Recorder, RecordingNames};
@@ -41,11 +41,59 @@ pub fn replay_json(replay: &Replay) -> Result<String, String> {
         .map(serde_json::to_string)
         .collect::<Result<_, _>>()
         .map_err(error)?;
+    // The info comes first, on one line, so that a list can read it without the rest of the file ([`read_info`]).
+    let info = match &replay.info {
+        Some(info) => format!("  \"info\": {},\n", serde_json::to_string(info).map_err(error)?),
+        None => String::new(),
+    };
     Ok(format!(
-        "{{\n  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \"checkpoints\": [\n    {}\n  ]\n}}\n",
+        "{{\n{info}  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \"checkpoints\": [\n    {}\n  ]\n}}\n",
         lines(inputs),
         lines(checkpoints)
     ))
+}
+
+/// The info of the replay file at `path` ([`sc_sim::ReplayInfo`]), read without running the replay or reading its
+/// inputs: the recorder writes it on the first line after the opening brace ([`replay_json`]). `Ok(None)` for a
+/// replay with no info (one saved before it existed).
+pub fn read_info(path: &Path) -> Result<Option<ReplayInfo>, String> {
+    use std::io::{BufRead, BufReader};
+    let file = std::fs::File::open(path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
+    let mut lines = BufReader::new(file).lines().skip(1);
+    let Some(Ok(line)) = lines.next() else { return Ok(None) };
+    let Some(json) = line.trim().strip_prefix("\"info\":") else {
+        return Ok(None);
+    };
+    serde_json::from_str(json.trim().trim_end_matches(','))
+        .map(Some)
+        .map_err(|e| format!("{}: the replay's info can't be read: {e}", path.display()))
+}
+
+/// The local date and time now, as the replay's info and its file name give it: `2026-12-12 14:30:05`.
+pub fn local_now() -> String {
+    let now = jiff::ZonedDateTime::now();
+    format!(
+        "{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
+        now.year(),
+        now.month(),
+        now.day(),
+        now.hour(),
+        now.minute(),
+        now.second()
+    )
+}
+
+/// The file a game that started at `started` ([`local_now`]'s text) is saved to in `dir`: its date and time
+/// (`2026-12-12 14-30-05.json`), `_2`, `_3` and on when a game started in the same second.
+pub fn saved_path(dir: &Path, started: &str) -> PathBuf {
+    let stem = started.replace(':', "-");
+    let mut path = dir.join(format!("{stem}.json"));
+    let mut n = 2;
+    while path.exists() {
+        path = dir.join(format!("{stem}_{n}.json"));
+        n += 1;
+    }
+    path
 }
 
 /// Writes `replay` to `path` ([`replay_json`]), atomically ([`files::write_atomically`]): a crash while saving

@@ -24,6 +24,7 @@ use super::widgets::{self, Dropdown, ListRow, MenuButton, SelectList, WidgetBox,
 use crate::ai_players::AiSlot;
 use crate::editor::files::{default_maps_dir, list_maps, load};
 use crate::hud::{LABEL_COLOR, TEXT_COLOR};
+use crate::replay::RecordingNames;
 
 /// Placeholder sizes, in percent of the surface height.
 const TEXT_VH: f32 = 2.8;
@@ -67,6 +68,11 @@ pub enum CustomGameWidget {
     /// Why a start was refused.
     Problem,
 }
+
+/// The folder the games started from the menus are saved in as replays, named by their date and time; none records
+/// nothing (`--no-record`, QA runs and tests, which set one when they want it).
+#[derive(Resource, Clone, Debug, Default)]
+pub struct MenuRecordings(pub Option<PathBuf>);
 
 /// Where the screen looks for maps: `maps/` at the repository root. A test points it elsewhere.
 #[derive(Resource, Clone, Debug)]
@@ -142,6 +148,7 @@ pub(super) struct CustomGamePlugin;
 impl Plugin for CustomGamePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CustomGameMaps>()
+            .init_resource::<MenuRecordings>()
             .init_resource::<MapChoices>()
             .add_systems(OnEnter(AppScreen::CustomGame), spawn_custom_game)
             .add_systems(
@@ -289,6 +296,7 @@ pub fn build_launch(
     factions: [FactionChoice; 2],
     profile: Profile,
     seed: u64,
+    recordings: Option<&Path>,
 ) -> Result<Launch, String> {
     let map = choice.map.clone().ok_or("the map can't be read")?;
     let mut setup = GameSetup::skirmish(&map, &factions, seed).map_err(|e| e.to_string())?;
@@ -306,7 +314,7 @@ pub fn build_launch(
             player: PlayerId(2),
             profile,
         }],
-        recording: None,
+        recording: recordings.map(|dir| (dir.to_path_buf(), RecordingNames::Saved)),
         restarts: 0,
     })
 }
@@ -319,6 +327,7 @@ fn use_custom_game(
     dropdowns: Query<(&CustomGameWidget, &Dropdown)>,
     lists: Query<&SelectList>,
     choices: Res<MapChoices>,
+    recordings: Res<MenuRecordings>,
     mut texts: Query<(&CustomGameWidget, &mut Text)>,
     mut next: ResMut<NextState<AppScreen>>,
     mut commands: Commands,
@@ -340,7 +349,7 @@ fn use_custom_game(
                     faction(CustomGameWidget::Player1Faction),
                     faction(CustomGameWidget::Player2Faction),
                 ];
-                let result = build_launch(choice, factions, profile, clock_seed());
+                let result = build_launch(choice, factions, profile, clock_seed(), recordings.0.as_deref());
                 for (part, mut shown) in &mut texts {
                     if *part == CustomGameWidget::Problem {
                         shown.0 = result.as_ref().err().cloned().unwrap_or_default();

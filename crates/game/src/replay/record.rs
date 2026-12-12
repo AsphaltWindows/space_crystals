@@ -26,9 +26,9 @@ use std::time::SystemTime;
 
 use bevy::prelude::*;
 use bevy::window::ExitSystems;
-use sc_sim::{Replay, Scenario, Tick};
+use sc_sim::{GameResult, PlayerId, Replay, ReplayInfo, Scenario, Tick};
 
-use super::{recording_path, save_replay};
+use super::{recording_path, save_replay, saved_path};
 use crate::sim_driver::{RecordedInputs, SimRes, StepSim};
 
 /// How often the recording is written while the game runs: every this many ticks of game time (10 s). A QA setting,
@@ -44,13 +44,17 @@ pub enum RecordingNames {
     Numbered,
     /// A new `replays/<UTC time>_<map>.json` for each game ([`recording_path`]): the naming of the default recording.
     Dated,
+    /// A new `<local date and time>.json` for each game, in the folder the launch's recording path names
+    /// ([`saved_path`]): the naming of the games started from the menus.
+    Saved,
 }
 
 impl RecordingNames {
     /// The file the game started by restart `restart` (1 for the first) records to, the launch's game recording to
-    /// `first`, on the map `map_name`.
-    pub fn restart_path(self, first: &Path, restart: u32, map_name: &str) -> PathBuf {
+    /// `first`, on the map `map_name`, started at `started` ([`super::local_now`]).
+    pub fn restart_path(self, first: &Path, restart: u32, map_name: &str, started: &str) -> PathBuf {
         match self {
+            RecordingNames::Saved => saved_path(first, started),
             RecordingNames::Numbered => {
                 let stem = first
                     .file_stem()
@@ -108,6 +112,11 @@ impl Recorder {
             self.save(sim);
             self.stopped = true;
         }
+    }
+
+    /// Gives the recording its info, which every save brings up to date.
+    pub fn set_info(&mut self, info: ReplayInfo) {
+        self.replay.info = Some(info);
     }
 
     /// The recording so far.
@@ -203,11 +212,27 @@ fn save_recording(mut exits: MessageReader<AppExit>, sim: Res<SimRes>, mut recor
 }
 
 impl Recorder {
+    /// Brings the info up to date: the last tick recorded and, while the recorded game is the sim's, what each player
+    /// saw if it is over.
+    fn refresh_info(&mut self, sim: &SimRes) {
+        let end = self.replay.end_tick();
+        let Some(info) = self.replay.info.as_mut() else { return };
+        info.end_tick = end;
+        if self.stopped || sim.generation() != self.generation {
+            return;
+        }
+        for (i, player) in info.players.iter_mut().enumerate() {
+            let result = PlayerId::from_index(i).zip(sim.outcome());
+            player.result = result.map(|(id, outcome)| GameResult::of(outcome, id));
+        }
+    }
+
     /// Writes the file now, with a checkpoint of `sim`'s latest tick while it is still the recorded game.
     fn save(&mut self, sim: &SimRes) {
         if !self.stopped && sim.generation() == self.generation {
             self.replay.checkpoint(sim);
         }
+        self.refresh_info(sim);
         let end = self.replay.end_tick();
         if self.saved_at.is_none() {
             info!("Recording the game to {}", self.path.display());

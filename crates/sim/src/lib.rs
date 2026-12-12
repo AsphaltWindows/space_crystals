@@ -120,7 +120,7 @@ pub use production::{
 };
 pub use progress::Progress;
 pub use recruitment::{Capacity, Claims, HallState};
-pub use replay::{Checkpoint, Desync, Replay, ReplayError};
+pub use replay::{Checkpoint, Desync, GameResult, Replay, ReplayError, ReplayInfo, ReplayPlayer};
 pub use riot_shield::{RiotShield, ShieldMode};
 pub use rng::Rng;
 pub use ruleset::{Ruleset, rules};

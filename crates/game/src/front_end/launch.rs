@@ -40,7 +40,7 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use sc_sim::{Command, PlayerCommand, PlayerId, Scenario, Sim};
+use sc_sim::{Command, PlayerCommand, PlayerId, ReplayInfo, ReplayPlayer, Scenario, Sim};
 
 use super::{AppScreen, idle_scenario};
 use crate::ai_players::{AiPlayers, AiSlot};
@@ -49,7 +49,7 @@ use crate::hud::minimap::MinimapPointer;
 use crate::input::Modal;
 use crate::playtest_menu::PlaytestMenu;
 use crate::replay::record::record_step;
-use crate::replay::{Recorder, RecordingNames};
+use crate::replay::{Recorder, RecordingNames, local_now, saved_path};
 use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, RecordedInputs, SimControl, SimRes, step_now};
 
 /// A game as it is launched: what [`start_game`] starts, and the playtest menu's Restart starts again. A resource
@@ -71,12 +71,34 @@ pub struct Launch {
 impl Launch {
     /// The file this start of the game records to, if it is recorded: the launch's own, or a restart's
     /// (`RecordingNames::restart_path`).
-    fn recording_path(&self) -> Option<PathBuf> {
+    fn recording_path(&self, started: &str) -> Option<PathBuf> {
         let (first, names) = self.recording.as_ref()?;
-        Some(match self.restarts {
-            0 => first.clone(),
-            restart => names.restart_path(first, restart, self.scenario.name()),
+        Some(match (self.restarts, names) {
+            (0, RecordingNames::Saved) => saved_path(first, started),
+            (0, _) => first.clone(),
+            (restart, names) => names.restart_path(first, restart, self.scenario.name(), started),
         })
+    }
+
+    /// What a list of replays shows of this game, which started at `started` ([`local_now`]); the results come when
+    /// the game is over (`Recorder`).
+    fn info(&self, started: &str) -> ReplayInfo {
+        let players = (self.scenario.setup.players.iter().enumerate())
+            .map(|(i, player)| ReplayPlayer {
+                name: player.name.clone(),
+                faction: player.faction,
+                computer: (self.ai.iter())
+                    .find(|slot| PlayerId::from_index(i) == Some(slot.player))
+                    .map(|slot| slot.profile.name().to_string()),
+                result: None,
+            })
+            .collect();
+        ReplayInfo {
+            started: started.to_string(),
+            map: self.scenario.name().to_string(),
+            players,
+            end_tick: 0,
+        }
     }
 }
 
@@ -95,8 +117,10 @@ pub fn start_game(world: &mut World, launch: Launch) {
     world.insert_resource(MinimapPointer::default());
     let players = AiPlayers::start(&launch.ai, &scenario, world.resource::<SimRes>());
     world.insert_resource(players);
-    if let Some(path) = launch.recording_path() {
-        let recorder = Recorder::start(path, &scenario, world.resource::<SimRes>());
+    let started = local_now();
+    if let Some(path) = launch.recording_path(&started) {
+        let mut recorder = Recorder::start(path, &scenario, world.resource::<SimRes>());
+        recorder.set_info(launch.info(&started));
         world.insert_resource(recorder);
     }
     world.insert_resource(LoadedScenario(scenario));

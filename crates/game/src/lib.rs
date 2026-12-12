@@ -170,6 +170,9 @@ pub struct AppConfig {
     /// How the recordings of restarted games ([`playtest_menu`]) are named: beside [`AppConfig::record`],
     /// numbered (`--record`'s, and the default here), or each a new dated one in `replays/` (the default recording's).
     pub recording_names: RecordingNames,
+    /// The folder the games started from the main menu are saved in as replays (`front_end::MenuRecordings`): `replays/`,
+    /// but none with `--no-record`, in QA runs and in tests.
+    pub menu_recordings: Option<PathBuf>,
     /// Play this recorded game back instead of playing `scenario` (`--replay`, `replay::playback`), whose
     /// scenario it then is ([`AppConfig::playback`]).
     pub playback: Option<PlaybackSource>,
@@ -207,6 +210,7 @@ impl AppConfig {
             editor: None,
             record: None,
             recording_names: RecordingNames::Numbered,
+            menu_recordings: None,
             playback: None,
             ai: Vec::new(),
             tuning: None,
@@ -278,6 +282,7 @@ pub fn build_app(config: AppConfig) -> App {
         .add_plugins(FrontEndPlugin { start: config.start })
         // The client's feel tunables: the built-in ones, which a data directory tunes (`DataPlugin`).
         .init_resource::<ClientTuning>()
+        .insert_resource(front_end::custom_game::MenuRecordings(config.menu_recordings.clone()))
         // Mode-independent: everything a view of the map needs.
         .add_plugins((
             SimDriverPlugin {

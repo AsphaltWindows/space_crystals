@@ -349,6 +349,7 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
     } else {
         AppScreen::InGame
     };
+    let menu_recordings = (!options.no_record && !qa.is_active()).then(|| replay::REPLAYS_DIR.into());
     Ok(AppConfig {
         scenario,
         player,
@@ -360,6 +361,7 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
         editor,
         record,
         recording_names,
+        menu_recordings,
         playback,
         ai: options.ai,
         tuning,

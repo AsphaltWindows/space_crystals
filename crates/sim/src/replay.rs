@@ -8,6 +8,9 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::command::TickInputs;
+use crate::economy::Outcome;
+use crate::ids::PlayerId;
+use crate::player::Faction;
 use crate::scenario::{Scenario, ScenarioProblem};
 use crate::sim::Sim;
 use crate::units::Tick;
@@ -39,6 +42,59 @@ pub struct Replay {
     /// can't detect a desync.
     #[serde(default)]
     pub checkpoints: Vec<Checkpoint>,
+    /// What a list of replays shows of the game, without running it; none in a replay saved before it existed, or
+    /// one recorded with no names. The sim never reads it: playback and the state hash ignore it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub info: Option<ReplayInfo>,
+}
+
+/// What a player saw at the end of the recorded game (`core/game_flow.md > Load Replay`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GameResult {
+    Victory,
+    Defeat,
+    Draw,
+}
+
+impl GameResult {
+    /// What `player` saw when the game ended with `outcome`.
+    pub fn of(outcome: &Outcome, player: PlayerId) -> Self {
+        match (outcome.is_draw(), outcome.is_winner(player)) {
+            (true, _) => GameResult::Draw,
+            (false, true) => GameResult::Victory,
+            (false, false) => GameResult::Defeat,
+        }
+    }
+}
+
+/// One player of a recorded game, as the list of replays shows them.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReplayPlayer {
+    pub name: String,
+    /// The faction the player played: the rolled one when they chose Random.
+    pub faction: Faction,
+    /// The name of the computer player's profile; none for a human.
+    #[serde(default)]
+    pub computer: Option<String>,
+    /// What the player saw at the end; none while the game has no outcome (a recording stopped at its tick).
+    #[serde(default)]
+    pub result: Option<GameResult>,
+}
+
+/// What a list of replays shows of a game (`core/game_flow.md > Load Replay`), written by the client's recorder and
+/// read without running the replay.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReplayInfo {
+    /// The local date and time the game started, `2026-12-12 14:30:05`: text the client wrote, since the sim reads
+    /// no clock.
+    pub started: String,
+    pub map: String,
+    /// The players in id order (`players[i]` is `PlayerId(i + 1)`).
+    pub players: Vec<ReplayPlayer>,
+    /// The last tick recorded: where the game ended, or was left.
+    pub end_tick: Tick,
 }
 
 /// The game played back from a replay differs from the recorded one ([`Replay::verify`]).
@@ -97,6 +153,7 @@ impl Replay {
             scenario,
             inputs: Vec::new(),
             checkpoints: Vec::new(),
+            info: None,
         }
     }
 

@@ -105,6 +105,7 @@ fn the_clients_recording_replays_to_the_same_state_hashes() {
             scenario: app.world().resource::<LoadedScenario>().0.clone(),
             inputs: app.world().resource::<RecordedInputs>().ticks.clone(),
             checkpoints: Vec::new(),
+            info: None,
         };
         assert_eq!(replay.scenario.setup.config, sim_config);
         let mut bare = replay.start();
