@@ -13,12 +13,14 @@ pub fn usage() -> String {
 Usage: cargo run -- [flags]
 
 Main menu:
-  --menu                      Open the main menu (core/game_flow.md) instead of starting a game: only
-                              Exit works yet. Not with the flags that start a game, the editor or a
+  --menu                      Open the main menu (core/game_flow.md). A launch with no flag that picks
+                              a game, the editor or a replay opens it too, so this flag has nothing
+                              left to do. Not with the flags that start a game, the editor or a
                               replay; a QA run's screenshots and exit are at tick 0
-                              (e.g. --menu --screenshot 0:menu.png)
+                              (e.g. --screenshot 0:menu.png)
 
-Game:
+Game (each flag below, and --game, starts a game directly instead of the main menu):
+  --game                      Start the default game ({DEFAULT_SCENARIO}) with no other flag
   --scenario <name>           Start a built-in map: {names} (default {DEFAULT_SCENARIO})
   --map <file.json>           Start a map file instead
                               (both with the default setup: a GDO player in every slot, player n in slot n)

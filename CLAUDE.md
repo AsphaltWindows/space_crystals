@@ -5,7 +5,7 @@ A real-time strategy game in early development, written in Rust (Edition 2024) w
 # Project Structure
 
 - **Design documents (the spec)**: `artifacts/designer/design/**/*.md` — index: `artifacts/designer/design/README.md`. Cross-references are written `path/file.md > Section`.
-- **Code**: Cargo workspace at the repo root — `crates/sim` (`sc_sim`: deterministic game simulation, no Bevy dependency) and `crates/game` (`space_crystals`: the Bevy client). Architecture and coding rules: `ARCHITECTURE.md`. `cargo run` starts the game; `cargo test` tests both crates.
+- **Code**: Cargo workspace at the repo root — `crates/sim` (`sc_sim`: deterministic game simulation, no Bevy dependency) and `crates/game` (`space_crystals`: the Bevy client). Architecture and coding rules: `ARCHITECTURE.md`. `cargo run` opens the main menu (`cargo run -- --game` starts a game at once); `cargo test` tests both crates.
 - **Old prototype**: deleted when the rebuild started; recoverable from git tag `pipeline-archive` (reference only, diverges from the design).
 - **Agent prompts**: `.claude/agents/{designer,director}.md`
 - **Per-agent artifacts**: `artifacts/{designer,director}/` — each agent is the sole writer of its own directory.

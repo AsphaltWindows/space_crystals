@@ -58,7 +58,7 @@ impl WidgetBox {
         Rect::new(left, self.y * vh, left + self.w * vh, (self.y + self.h) * vh)
     }
 
-    fn node(self) -> Node {
+    pub fn node(self) -> Node {
         Node {
             position_type: PositionType::Absolute,
             left: percent(50),

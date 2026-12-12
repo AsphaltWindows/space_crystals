@@ -1,6 +1,8 @@
 //! The front end (`core/game_flow.md`), headless: an app started at the main menu shows its four options, runs no
-//! sim, holds the input, and its Exit closes the game at once (`core/game_flow.md > Main Menu`).
+//! sim, holds the input, and its Custom Game opens its screen and its Exit closes the game at once
+//! (`core/game_flow.md > Main Menu`).
 
+mod custom_game;
 mod widgets;
 
 use bevy::ecs::message::Messages;
@@ -79,11 +81,7 @@ fn the_main_menu_shows_its_options_and_runs_no_sim() {
 fn exit_closes_the_game() {
     let mut app = main_menu();
     app.update();
-    for greyed in [
-        MainMenuButton::CustomGame,
-        MainMenuButton::MapEditor,
-        MainMenuButton::LoadReplay,
-    ] {
+    for greyed in [MainMenuButton::MapEditor, MainMenuButton::LoadReplay] {
         click(&mut app, greyed);
         assert_eq!(exits(&app), [], "{greyed:?} does nothing yet");
     }

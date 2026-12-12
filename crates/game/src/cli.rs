@@ -76,7 +76,11 @@ pub struct CliOptions {
     pub export_data: Option<PathBuf>,
     /// `--tuning`: the game's data directory, read before the first tick and while it runs.
     pub tuning: Option<PathBuf>,
-    /// `--menu`: open the main menu instead of starting a game.
+    /// `--game`: start the default game directly (the other flags that pick a game imply it).
+    pub game: bool,
+    /// `--player` was given.
+    pub player_given: bool,
+    /// `--menu`: open the main menu. A launch that picks no game, the editor or a replay opens it too.
     pub menu: bool,
     /// `--widgets`: open the QA screen of the menus' widgets (`--menu`'s rules apply).
     pub widgets: bool,
@@ -112,6 +116,8 @@ impl Default for CliOptions {
             no_record: false,
             export_data: None,
             tuning: None,
+            game: false,
+            player_given: false,
             menu: false,
             widgets: false,
             help: false,
@@ -136,7 +142,11 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
             "--factions" => options.factions = Some(parse_factions(&value()?)?),
             "--ai" => options.ai = ai::parse_ai(&value()?)?,
             "--editor-script" => options.editor_script = Some(value()?.into()),
-            "--player" => options.player = parse_player(&value()?)?,
+            "--player" => {
+                options.player = parse_player(&value()?)?;
+                options.player_given = true;
+            }
+            "--game" => options.game = true,
             "--window-size" => options.window_size = parse_size(&value()?)?,
             "--fast" => options.fast = true,
             "--no-debug" => options.debug = false,
@@ -170,7 +180,11 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
 /// Loads the map, or the replay, and checks the flags against it and each other. A game's map gets the default
 /// setup (a GDO player in every slot), or the factions of `--factions`, and must be valid; the editor opens invalid
 /// maps too, to fix them, and lists their problems. A replay brings its scenario, players and game options included.
-pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
+pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
+    // A launch that picks no game, the editor or a replay opens the main menu (`core/game_flow.md > Main Menu`).
+    if !options.menu && !options.picks_something() {
+        options.menu = true;
+    }
     let player = PlayerId(options.player);
     if options.editor_script.is_some() && !options.editor {
         return Err("--editor-script needs --editor".into());
@@ -353,22 +367,35 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
     })
 }
 
-/// `--menu` opens the main menu, which starts no game yet: not with the flags that pick or set up a game, the editor
+impl CliOptions {
+    /// The flags that pick a game, the editor or a replay.
+    fn picks(&self) -> [(bool, &'static str); 12] {
+        [
+            (self.game, "--game"),
+            (self.scenario.is_some(), "--scenario"),
+            (self.map.is_some(), "--map"),
+            (self.factions.is_some(), "--factions"),
+            (!self.ai.is_empty(), "--ai"),
+            (self.player_given, "--player"),
+            (self.editor, "--editor"),
+            (self.replay.is_some(), "--replay"),
+            (self.record.is_some(), "--record"),
+            (self.tuning.is_some(), "--tuning"),
+            (self.commands.is_some(), "--commands"),
+            (self.input_script.is_some(), "--input-script"),
+        ]
+    }
+
+    /// Whether a flag picks a game, the editor or a replay: with none, the launch opens the main menu.
+    fn picks_something(&self) -> bool {
+        self.picks().iter().any(|(given, _)| *given)
+    }
+}
+
+/// `--menu` opens the main menu, which starts no game: not with the flags that pick or set up a game, the editor
 /// or a replay.
 fn menu_conflicts(options: &CliOptions) -> Result<(), String> {
-    let conflicts = [
-        (options.scenario.is_some(), "--scenario"),
-        (options.map.is_some(), "--map"),
-        (options.factions.is_some(), "--factions"),
-        (!options.ai.is_empty(), "--ai"),
-        (options.editor, "--editor"),
-        (options.replay.is_some(), "--replay"),
-        (options.record.is_some(), "--record"),
-        (options.tuning.is_some(), "--tuning"),
-        (options.commands.is_some(), "--commands"),
-        (options.input_script.is_some(), "--input-script"),
-    ];
-    match conflicts.into_iter().find(|(given, _)| *given) {
+    match options.picks().into_iter().find(|(given, _)| *given) {
         Some((_, flag)) => Err(format!(
             "--menu opens the main menu, which starts no game: not with {flag}"
         )),

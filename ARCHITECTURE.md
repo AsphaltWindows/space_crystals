@@ -60,7 +60,7 @@ pub const DEFAULT_PATCH_AMOUNT: u32 = 1500;
 
 | Command | Use |
 |---|---|
-| `cargo run [-- <flags>]` | Runs the game, the only binary. Flags: `docs/architecture/qa-mode.md > QA mode`. |
+| `cargo run [-- <flags>]` | Runs the game, the only binary: with no flag it opens the main menu, `--game` starts a game at once. Flags: `docs/architecture/qa-mode.md > QA mode`. |
 | `cargo test --workspace` | Runs all tests. `cargo test -p sc_sim` tests the sim alone and skips Bevy, but Cargo resolves the sim's dependencies apart from a `--workspace` build, so running both compiles the sim twice. |
 | `cargo test -p sc_sim --test sim_air holding::` | Runs one test file's tests (here `tests/holding/`'s): the integration tests are modules of a few test programs, and the filter is the file's module. The client's: `cargo test -p space_crystals --test game commands::`. |
 | `cargo test --workspace -- --ignored seed_sweep` | The seed sweep, about 6 s. |

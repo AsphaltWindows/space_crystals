@@ -11,8 +11,8 @@ const DEFAULT_OPTIONS: SimConfig = SimConfig {
 };
 
 #[test]
-fn no_flags_start_the_default_game_in_a_window() {
-    let config = into_config(parse(&[]).unwrap()).unwrap();
+fn no_flags_start_the_main_menu_and_game_starts_the_default_game_in_a_window() {
+    let config = into_config(parse(&args("--game")).unwrap()).unwrap();
     assert_eq!(config.scenario.name(), DEFAULT_SCENARIO);
     assert_eq!(config.player, PlayerId(1));
     assert_eq!(config.display, DisplayMode::Window);
@@ -32,6 +32,7 @@ fn no_flags_start_the_default_game_in_a_window() {
 fn a_game_starts_in_borderless_full_screen_and_windowed_and_qa_runs_in_a_window() {
     use bevy::window::{MonitorSelection, WindowMode};
     let window = |flags: &str| {
+        let flags = &format!("--game {flags}");
         let config = into_config(parse(&args(flags)).unwrap()).unwrap();
         crate::platform_plugin(&config).primary_window()
     };
@@ -243,17 +244,17 @@ fn the_usage_names_every_faction() {
 
 #[test]
 fn qa_flags_render_offscreen_and_windowless_runs_must_end() {
-    let config = into_config(parse(&args("--screenshot 3:s.png --screenshot 1:t.png")).unwrap()).unwrap();
+    let config = into_config(parse(&args("--game --screenshot 3:s.png --screenshot 1:t.png")).unwrap()).unwrap();
     assert_eq!(config.display, DisplayMode::Offscreen);
     assert_eq!(config.qa.exit_at_tick, Some(3));
-    let windowed = into_config(parse(&args("--screenshot 3:s.png --windowed")).unwrap()).unwrap();
+    let windowed = into_config(parse(&args("--game --screenshot 3:s.png --windowed")).unwrap()).unwrap();
     assert_eq!(
         (windowed.display, windowed.qa.exit_at_tick),
         (DisplayMode::Window, None)
     );
-    let headless = into_config(parse(&args("--headless --exit-at-tick 4")).unwrap()).unwrap();
+    let headless = into_config(parse(&args("--game --headless --exit-at-tick 4")).unwrap()).unwrap();
     assert_eq!(headless.display, DisplayMode::Headless);
-    assert!(into_config(parse(&args("--headless")).unwrap()).is_err());
+    assert!(into_config(parse(&args("--game --headless")).unwrap()).is_err());
 }
 
 #[test]
@@ -385,7 +386,7 @@ fn a_map_file_over_the_largest_side_is_an_error() {
 
 #[test]
 fn games_are_recorded_unless_told_otherwise() {
-    let config = into_config(parse(&[]).unwrap()).unwrap();
+    let config = into_config(parse(&args("--game")).unwrap()).unwrap();
     let path = config.record.expect("a game is recorded");
     let name = path.file_name().unwrap().to_string_lossy().into_owned();
     assert!(
@@ -393,9 +394,9 @@ fn games_are_recorded_unless_told_otherwise() {
         "{name}"
     );
     for unrecorded in [
-        "--no-record",
-        "--headless --exit-at-tick 5",
-        "--screenshot 3:s.png",
+        "--game --no-record",
+        "--game --headless --exit-at-tick 5",
+        "--game --screenshot 3:s.png",
         "--editor",
     ] {
         let config = into_config(parse(&args(unrecorded)).unwrap()).unwrap();
@@ -476,24 +477,32 @@ fn a_map_file_round_trips_through_json() {
     assert!(scenario.unwrap_err().contains("is not a map file"));
 }
 
-/// The command line picks the first screen (`crate::front_end`): `--menu` the main menu, with no game to set up and
-/// its QA ticks at 0; `--editor` the editor, anything else a game.
+/// The command line picks the first screen (`crate::front_end`): a launch with no flag that picks a game, the editor
+/// or a replay (and `--menu`, which means the same) the main menu, with no game to set up and its QA ticks at 0;
+/// `--game` and the flags that pick a game start one; `--editor` the editor.
 #[test]
 fn the_flags_pick_the_first_screen() {
     let start = |a: &str| into_config(parse(&args(a)).unwrap()).map(|c| c.start);
-    assert_eq!(start(""), Ok(AppScreen::InGame));
+    assert_eq!(start(""), Ok(AppScreen::MainMenu));
+    assert_eq!(start("--headless --exit-at-tick 0"), Ok(AppScreen::MainMenu));
+    assert_eq!(start("--game"), Ok(AppScreen::InGame));
+    assert_eq!(start("--game --headless --exit-at-tick 3"), Ok(AppScreen::InGame));
     assert_eq!(
         start("--scenario empty --headless --exit-at-tick 3"),
         Ok(AppScreen::InGame)
     );
+    assert_eq!(start("--player 2 --headless --exit-at-tick 3"), Ok(AppScreen::InGame));
+    assert_eq!(start("--ai 2 --headless --exit-at-tick 3"), Ok(AppScreen::InGame));
     assert_eq!(start("--editor --headless --exit-at-tick 0"), Ok(AppScreen::Editor));
     let menu = into_config(parse(&args("--menu --headless --exit-at-tick 0")).unwrap()).unwrap();
     assert_eq!(menu.start, AppScreen::MainMenu);
     assert_eq!(start("--widgets --headless --exit-at-tick 0"), Ok(AppScreen::Widgets));
     assert_eq!(menu.record, None);
     for flag in [
+        "--game",
         "--scenario empty",
         "--ai 2",
+        "--player 1",
         "--editor",
         "--record r.json",
         "--tuning .",
@@ -502,5 +511,7 @@ fn the_flags_pick_the_first_screen() {
         assert!(error.contains("--menu"), "{flag}: {error}");
     }
     let error = start("--menu --headless --exit-at-tick 5").unwrap_err();
+    assert!(error.contains("tick 5 never comes"), "{error}");
+    let error = start("--headless --exit-at-tick 5").unwrap_err();
     assert!(error.contains("tick 5 never comes"), "{error}");
 }

@@ -41,11 +41,27 @@ screenshots and exit work on a menu, at tick 0. A system outside those sets that
 `.run_if(world_shown)`. The sim's resources (`SimRes`, `LoadedScenario`, `LocalPlayer`, ...) exist on every screen:
 before any game they hold `front_end::idle_scenario()`, an empty map no menu shows.
 
-**The command line.** The flags pick the first screen: `--menu` the main menu, `--editor` the editor, `--replay` the
-replay viewer, anything else a game (`AppConfig::new` too, so tests start in a game). Leaving a game started so
-returns to the main menu too; a QA run still exits at its tick. `--menu` refuses the flags
-that set up a game, and a QA run on it takes its screenshots and exits at tick 0:
-`cargo run -- --menu --screenshot 0:menu.png`.
+**The command line.** The flags pick the first screen: `--editor` the editor, `--replay` the replay viewer, a game by
+`--game` (the default game) or any flag that picks one (`--scenario`, `--map`, `--factions`, `--ai`, `--player`,
+`--record`, `--tuning`, `--commands`, `--input-script`), and with none of these the main menu (`--menu` is still
+accepted and means the same; `AppConfig::new` starts in a game, so tests start in one). Leaving a game started so
+returns to the main menu too; a QA run still exits at its tick. The menu refuses the flags that set up a game
+(`--menu --map ...` is an error), and a QA run on it takes its screenshots and exits at tick 0:
+`cargo run -- --screenshot 0:menu.png`. Today's default game: `cargo run -- --game`.
+
+### Custom Game
+
+`front_end/custom_game.rs`: Player 1's row (name, faction dropdown) and Player 2's (name with the computer's profile,
+faction dropdown, profile dropdown from `sc_ai::Profile::ALL`), the map list, the picked map's name and description,
+Start and Back. The parts carry a `CustomGameWidget` marker, for the tests that click them. The list shows every file
+of `CustomGameMaps` (`maps/` at the repository root; a test points it at another folder) with two or more start
+positions, scanned on entering the screen (`scan_maps`): a map whose scenario fails `Scenario::validate`, or a file
+that is no map, is greyed with its first problem and can't be picked. Start is greyed until a map is picked; it rolls
+the setup from the clock (`GameSetup::skirmish`: Random factions, distinct random slots), names the players
+(`player_names`: `Player 1`, `Player 2 (computer "rush")`), builds the `Launch` (player 1 local, the computer on
+player 2 with the dropdown's profile, no recording yet) and calls `start_game`; the launch keeps the rolled setup, so
+the playtest menu's Restart plays the same game, and Quit returns to the main menu. A roll or validation that fails
+shows its text above Start. Tests: `crates/game/tests/front_end/custom_game.rs`.
 
 ### Launch and teardown
 
