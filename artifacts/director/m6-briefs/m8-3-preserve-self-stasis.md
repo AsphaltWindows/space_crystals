@@ -3,8 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Then the M8 plan, `/home/iv/dev/space_crystals/artifacts/director/m8-plan.md`: the adoption note, sections 2.2 and 6, and M8-3 in 3. Don't read `ARCHITECTURE.md` whole (grep it) or other briefs. **This is a mechanic phase**: generic, driven by def data, tested with a test def; the Psion gets it in M8-7. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A5 | head -40`). Start no timers or sleeps of your own. **Compile after each step**, not after many.
 
 ## Your first command
-Bring in M8-2 (ability cooldowns; the Director is gating it now: if the gate finds something, he tells you), seed your build cache, then build, in the background:
-`git merge --ff-only worktree-agent-aa078761067cb2a1e && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a442fd70ba58a3e02/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
+Bring in M8-2 (ability cooldowns, one commit; the Director is gating it now: if the gate finds something, he tells you), seed your build cache, then build, in the background:
+`git cherry-pick e3443e73 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a442fd70ba58a3e02/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 - `factions/colonists/units/psion.md > Preserve` and its placeholder line (D: 48 frames of stasis, cooldown 480 frames): the unit puts **itself** in stasis, the same stasis as the Shield Battery's Stasis Shield; instant, no target; **no early release**.

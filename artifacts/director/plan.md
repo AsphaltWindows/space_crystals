@@ -4172,7 +4172,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0245 | **A vehicle's process under way when Disable lands** (M8-P) | answered by **0571**: it pauses where it is and resumes on release, as in stasis (the working assumption); folded into M8-4b |
 | Q0246 | **Can a disabled vehicle be pushed?** (M8-P) | answered by **0572**: no, held as a unit in stasis (the working assumption); folded into M8-4a |
 | Q0247 | **The Psion: the anchor without its Psion; Preserve's cooldown in its own stasis** (M8-P) | answered by **0573**: both working assumptions (the anchor vanishes when its Psion dies, flies on through a Transport, Phase Shift unusable during the Transport's delay; cooldowns pause in stasis with no exception: Preserve ready after 33 s); folded into M8-3 and M8-5 |
-| Q0248 | **The Map Editor from the main menu: what it opens with** (M9-P) | no: needed by M9-E1; assumption: a new default map, as the editor opens today without a file |
+| Q0248 | **The Map Editor from the main menu: what it opens with** (M9-P) | answered by **0574**: a new default map, as the editor opens today without a file (the working assumption); folded into M9-E1 |
 | Q0249 | **The replay list: a game left early; the players' names** (M9-P) | no: needed by M9-R1 and R2; assumptions: "Unfinished"; "Player 1" and "Computer (rush)" |
 
 ## Design change entries
@@ -4722,4 +4722,5 @@ Last triaged: 0570.
 | 0571 **Disable pauses a process under way** (answers Q0245) | queued: folded into **M8-4b** (deploy, transform, burrow, unload paused at stasis's pause points; resumed on release; the Disable not refused mid-process). Verification: an Artillery Rig mid-deploy, a DrillUnit mid-burrow, a carrier mid-unload |
 | 0572 **A disabled vehicle can't be pushed** (answers Q0246) | queued: folded into **M8-4a** (held as a unit in stasis: an obstacle that doesn't yield); the leash breaks only by the Psion moving or blinking away, a Transport, death or stasis |
 | 0573 **Phase Anchor when the Psion dies or is Transported; Preserve's cooldown pauses in its own stasis** (answers Q0247) | queued: folded into **M8-3** (Preserve ready `cooldown + time` after use; M8-2's step already pauses in stasis) and **M8-5** (the anchor removed with its caster; Phase Shift refused while its caster is in a Transport's delay, usable after arrival) |
+| 0574 **The Map Editor opens on a new default map** (answers Q0248) | queued: folded into **M9-E1** (no change to the editor's start; the main menu's entry and the way back) |
 | 0014 GDO Airfield and aircraft | queued (Later: air) | |
