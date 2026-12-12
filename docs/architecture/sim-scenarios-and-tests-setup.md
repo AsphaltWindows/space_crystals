@@ -14,7 +14,10 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   - The **game setup** (`GameSetup`) says who plays: the players (`PlayerSetup`: name, faction, slot), the RNG seed
     and the game options (`SimConfig`). `Scenario::new(map)` gives every slot a GDO player (`GameSetup::default_for`),
     as `--map` and `--scenario` do (`--factions` picks each slot's, `GameSetup::per_slot`); the editor's play-test
-    panel builds its own.
+    panel builds its own. `GameSetup::skirmish(map, &[FactionChoice], seed)` is the Custom Game's roll: each
+    `Random` becomes one of `Faction::ALL` and the players take distinct slots at random, both from an `Rng` seeded
+    by `seed` (the client brings the seed); fewer slots than players is `SetupProblem::TooFewSlots`. The result is an
+    ordinary setup, so a replay and a restart keep what was rolled.
   - `Sim::try_new` creates the map's objects first, in list order (so their ids ascend in it), leaving out those of
     slots no player takes, then each player's Starting Layout for its faction at its slot (`Scenario::start_objects`,
     `scenario/validate/start.rs`). A slot's objects belong to the player who takes it. A layout's Cults units start in

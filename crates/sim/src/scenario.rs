@@ -49,7 +49,7 @@ pub use settings::{
     DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_AMOUNT, DEFAULT_STARTING_SUPPLIES,
     SettingsProblem, SpawnSettings,
 };
-pub use setup::{DEFAULT_SEED, GameSetup, PlayerSetup};
+pub use setup::{DEFAULT_SEED, FactionChoice, GameSetup, PlayerSetup, SetupProblem};
 pub use starting::StartingConditions;
 pub(crate) use validate::{locate_oriented, place_spawn};
 
