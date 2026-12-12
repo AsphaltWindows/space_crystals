@@ -205,6 +205,15 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
+        // A Disable happens to its target, as any object's event.
+        (
+            SimEvent::Disabled {
+                unit: UNIT,
+                caster: TUNNEL,
+                until: 80,
+            },
+            [W, W, N, W],
+        ),
         (
             SimEvent::UnitProduced {
                 producer: TUNNEL,

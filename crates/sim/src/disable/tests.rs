@@ -403,7 +403,7 @@ fn a_disabled_unit_has_no_ability() {
     assert_eq!(sim.validate(&press), Ok(()), "released");
 }
 
-/// 0572's Verification (`systems/mechanics/disable.md > Rules`, Fully shut down): a disabled vehicle in a friend's way
+/// `systems/mechanics/disable.md > Rules`, Fully shut down: a disabled vehicle in a friend's way
 /// stays, and the friend goes round it.
 #[test]
 fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
