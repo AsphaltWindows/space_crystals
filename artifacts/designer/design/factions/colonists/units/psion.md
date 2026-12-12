@@ -2,7 +2,7 @@
 
 (Named by the user, 2026-12-11, tentatively ("Psion is good maybe"). Was the Bio Portal's unnamed "psionic unit".)
 
-(user, 2026-12-11) The Colonists' **psionic infantry**: a **slippery anti-vehicle disruptor**. It **shuts down a ground vehicle** with a psionic tether (**Disable**), gets in and out with a **two-stage blink** (**Phase Anchor**, then **Phase Shift**), and saves itself by putting **itself in stasis** (**Preserve**), during which its Disable holds. Every ability runs on its **own cooldown**; it has **no energy**.
+(user, 2026-12-11) The Colonists' **psionic infantry**: a **slippery anti-vehicle disruptor**. It **shuts down a ground vehicle** with a psionic tether (**Disable**), gets in and out with a **two-stage blink** (**Phase Anchor**, then **Phase Shift**), and saves itself by putting **itself in stasis** (**Preserve**), during which its Disable holds. Every ability runs on its **own cooldown**; it has **no energy**. Between abilities it fights with a **strong melee attack** (user, 2026-12-12), so its kit pulls it in close: blink next to a vehicle, Disable it (a disabled vehicle can't fire back) and cut it down.
 
 (Design note, user, 2026-12-11: an AoE psionic caster was also considered, since the Colonists have little ground area damage; the user preferred this unit for the infantry, partly to avoid a copy of another game's psionic caster. Area damage may come from another unit, e.g. the tentative psionic aircraft.)
 
@@ -12,7 +12,12 @@
 ## Produced at - Bio Portal
 ## Unit Prerequisite - player owns at least one **Psionic Amplifier** (factions/colonists/structures/psionic_amplifier.md)
 ## TurretAttributes - None
-## AttackAttributes - **TBD** (user, 2026-12-11: undecided between none, a weak psionic attack and a real attack). Until decided: **no attack**.
+## AttackAttributes
+(user, 2026-12-12) A **strong melee attack**: **slower than the Legionnaire (Sabre)'s but more damage per hit**, with a **relatively low cooldown**, so it stays a real fighter between abilities. A general-purpose attack, not limited to vehicles.
+- AttackType: **FullyConnected (Melee)** (systems/combat.md > Melee): reach 8 su, as every melee attack for now.
+- TargetDomain: **Ground** (melee).
+- TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
+- **Upgrades**: the Fusion Core's **energy weapon upgrades**, as the Legionnaire (Sabre)'s melee weapon (designer reading; factions/colonists/structures/fusion_core.md > Research).
 
 ## Abilities
 All use **Ability Cooldowns** (systems/mechanics/ability_cooldowns.md): no energy, each on its own timer. **Groupable false** (designer reading: abilities used one Psion at a time, the caster rule; systems/controls/selection.md > No smart-casting).
@@ -33,5 +38,6 @@ All use **Ability Cooldowns** (systems/mechanics/ability_cooldowns.md): no energ
 - **Phase Anchor** (hotkey **F**, then left-click a point): projectile speed **16 su/frame**; MaxDistance **8 grid units** (512 su: a full flight takes 32 frames, 2 s); Cooldown **15 s (240 frames)**.
 - **Phase Shift** (hotkey **F** again: while a projectile is in flight, the F button **becomes Phase Shift**, so the player presses F, clicks, then F to jump; designer reading).
 - **Preserve** (hotkey **D**): **3 s (48 frames)** of stasis; Cooldown **30 s (480 frames)**.
+- Attack: Damage **30 per hit**; Range melee (8 su reach); **Aim 4, Firing 4, Cooldown 2, Reload 6**: one hit every **16 frames (1 s)**, **30 damage per second** before armor (Legionnaire (Sabre): 15 every 12 frames, 20 per second).
 - Cost: Bio Portal, **150 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires a Psionic Amplifier" until one stands).
-- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** while it has no attack (Q Move, E Hold Position, S Patrol, X Stop), plus **R: Disable**, **F: Phase Anchor / Phase Shift**, **D: Preserve**. Right-click: as an unarmed unit (Move; Follow on a unit).
+- ObjectInterfaceState: **BasicCombatUnitInterfaceState** (Q Move, E Hold Position, A Attack, S Patrol, X Stop; no W Reverse, no D Attack Ground), plus **R: Disable**, **F: Phase Anchor / Phase Shift**, **D: Preserve** (D is free: a melee attack has no Attack Ground). Right-click: as a combat unit (Attack on an enemy; Move otherwise).

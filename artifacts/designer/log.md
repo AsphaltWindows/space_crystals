@@ -2600,3 +2600,6 @@ Done this session: Mirage + Shroud linger; Garrison no-fire for Disciples; rally
 - Stasis rules moved to systems/mechanics/stasis.md (no rule change; cooldowns pause; effects on others continue) (0566).
 - User designed the Colonists psionic infantry, the Psion (tentative name): heavy infantry, anti-vehicle disruptor; Disable (tether on ground vehicles, fixed duration + leash), Phase Anchor → Phase Shift (two-stage blink, projectile over everything, fizzles), Preserve (self-stasis, Disable holds); all cooldowns, no energy; attack TBD. New mechanics: ability_cooldowns, disable, anchored_teleport (0567).
 - Files: psion.md, 4 mechanics files, bio_portal, psionic_amplifier, structures/README, units/README, design/README, shield_battery and pointer updates.
+
+## 2026-12-12 — Psion melee attack (0568)
+User: the Psion gets a strong melee attack, slower than the Sabre but more damage, relatively low cooldown. Written: psion.md (AttackAttributes, placeholders 30 dmg / 16 frames, full BasicCombatUnitInterfaceState), fusion_core.md (Psion melee under energy weapon upgrades, designer reading), READMEs. Change entry 0568.
