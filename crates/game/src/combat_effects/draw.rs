@@ -6,12 +6,14 @@
 use bevy::prelude::*;
 use sc_sim::Map;
 
+use super::anchors::{anchor_marks, anchor_shape};
 use super::beams::{Beam, beams, relay_beams, style_of};
 use super::blasts::blast_shape;
 use super::bomb_marks::{bomb_mark_shape, bomb_marks};
 use super::buffs::{buff_marks, mark_shape};
 use super::burrowing::{reserved_spots, spot_shape};
 use super::casts::cast_shape;
+use super::disables::{disabled_marks, disabled_shape, tether_shape, tethers};
 use super::locks::{lock_marks, lock_shape};
 use super::projectiles::{homing_missiles, missile_shape, projectile_shape};
 use super::shimmers::{shimmer_shape, shimmers};
@@ -165,6 +167,15 @@ pub(super) fn draw_effects(
     }
     for shell in stasis_shells(&sim, &sight, alpha.0, tuning) {
         shell_shape(&mut mesh, shell, z);
+    }
+    for mark in disabled_marks(&sim, &sight, alpha.0, tuning) {
+        disabled_shape(&mut mesh, mark, z);
+    }
+    for tether in tethers(&sim, &sight, alpha.0, tuning) {
+        tether_shape(&mut mesh, tether, z);
+    }
+    for mark in anchor_marks(&sim, &sight, alpha.0) {
+        anchor_shape(&mut mesh, mark, z);
     }
     for bar in hp_bars(&sim, &sight, alpha.0, tuning, |id| selection.contains(id)) {
         hp_bar_shape(&mut mesh, bar, tuning.look.bar_height, z);

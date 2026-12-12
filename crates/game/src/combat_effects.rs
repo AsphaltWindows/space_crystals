@@ -45,6 +45,7 @@
 
 #[cfg(test)]
 mod ammo_tests;
+pub mod anchors;
 pub mod beams;
 pub mod blasts;
 pub mod bomb_marks;
@@ -53,9 +54,12 @@ pub mod burrowing;
 #[cfg(test)]
 mod burrowing_tests;
 pub mod casts;
+pub mod disables;
 mod draw;
 pub mod locks;
 pub mod projectiles;
+#[cfg(test)]
+mod psion_looks_tests;
 pub mod shimmers;
 pub mod stasis_looks;
 #[cfg(test)]

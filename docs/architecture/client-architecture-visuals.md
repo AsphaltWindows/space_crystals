@@ -211,7 +211,12 @@ these.
   aiming line, a red ring once locked; the shimmer of each unit in a Transport's delay (`sc_sim::transport::in_delay`)
   that the local player sees, whoever owns it (`combat_effects/shimmers.rs`; `shimmers`; its look a Placeholder): a
   pale cyan ring round its body, its alpha pulsing three times a second by the sim's time, gone at the arrival, which
-  draws nothing; and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
+  draws nothing; the Phase Anchor in flight (`combat_effects/anchors.rs`; `anchor_marks`, from `Sim::anchor_of`; its look
+  a Placeholder): an amber diamond in a ring flying straight over everything, drawn while the point under it is Visible;
+  a Disable's tether (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the
+  caster to the target, seen by a viewer who sees either end, and the disabled look on the target (`disabled_marks`): a
+  violet ring slashed through, seen by whoever sees the target (both Placeholders, apart from the shell's cyan and the
+  beams); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
   `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
   (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
   (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)
