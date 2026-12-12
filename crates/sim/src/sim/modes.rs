@@ -47,8 +47,7 @@ impl Ability {
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
             | Ability::PhaseAnchor { .. }
-            | Ability::PhaseShift
-            | Ability::Field { .. } => None,
+            | Ability::PhaseShift => None,
             Ability::Convert => toggle::converts_to(kind),
         }
     }
@@ -62,7 +61,7 @@ impl Sim {
     /// form is the type again being over. A worker's AssignedDropOff changes. A Buy
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
-    /// unit's orders kept, and so does a Regeneration Field (`regeneration_field::switch`). A targeted unit cast is
+    /// unit's orders kept. A targeted unit cast is
     /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
     /// (`Sim::cast_self`), its orders kept, and so are an anchor's launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`).
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
@@ -124,8 +123,6 @@ impl Sim {
                         patches::switch(o, kind, on);
                     }
                 }
-                // `crate::regeneration_field`: on or off at once, the unit's orders kept.
-                Ability::Field { on } => crate::regeneration_field::switch(o, on, &mut self.field_casters),
                 Ability::RiotShield { .. } | Ability::Convert => {
                     let Some(kind) = ability.switched_kind(o.kind) else {
                         continue;

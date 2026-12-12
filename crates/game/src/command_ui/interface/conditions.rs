@@ -211,8 +211,6 @@ pub struct Conditions {
     /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
-    /// Whether the field of every recipient of the Shield Battery's D is on (`PanelCommand::Field`).
-    field_on: bool,
     /// Whether a unit of the ActiveGroup relays (`sc_sim::relay::locked_in`), which shows its Stop Relaying.
     relaying: bool,
     /// Whether the anchor of the recipient of the Psion's F flies (`sc_sim::Sim::anchor_of`), which makes its key
@@ -337,14 +335,6 @@ impl Conditions {
             })
             .map(|(_, lays)| lays)
             .collect();
-        let field = PanelCommand::Field { on: true };
-        let field_on = commands.contains(&field) && {
-            let units = recipients(selection, field);
-            !units.is_empty()
-                && units
-                    .into_iter()
-                    .all(|id| sim.object(id).is_some_and(sc_sim::regeneration_field::is_on))
-        };
         let anchor = PanelCommand::PhaseAnchor;
         let anchor_flies = commands.contains(&anchor)
             && recipients(selection, anchor)
@@ -365,7 +355,6 @@ impl Conditions {
             deploy,
             upgrading,
             on,
-            field_on,
             anchor_flies,
             relaying: group
                 .iter()
@@ -397,7 +386,6 @@ impl Conditions {
             deploy: None,
             upgrading: false,
             on: BTreeSet::new(),
-            field_on: false,
             relaying: false,
             anchor_flies: false,
         }
@@ -406,12 +394,6 @@ impl Conditions {
     /// The same, with the anchor of the recipient of the Psion's F in flight: for the unit tests.
     pub fn anchor_flying(mut self) -> Self {
         self.anchor_flies = true;
-        self
-    }
-
-    /// The same, with the Regeneration Field on for every recipient: for the unit tests.
-    pub fn field_switched_on(mut self) -> Self {
-        self.field_on = true;
         self
     }
 
@@ -549,9 +531,6 @@ impl Conditions {
         if let PanelCommand::Toggle { lays, .. } = command {
             let on = !self.on.contains(&lays);
             return Some(PanelCommand::Toggle { lays, on });
-        }
-        if let PanelCommand::Field { .. } = command {
-            return Some(PanelCommand::Field { on: !self.field_on });
         }
         if command == PanelCommand::PhaseAnchor && self.anchor_flies {
             return Some(PanelCommand::PhaseShift);

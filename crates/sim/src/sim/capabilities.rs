@@ -116,7 +116,6 @@ pub(crate) static CAPABILITIES: &[&dyn Capability] = &[
     &crate::kept_reloads::KeptReloadsCapability,
     &crate::stage_upgrade::StageUpgradeCapability,
     &crate::transport::TransportCapability,
-    &crate::regeneration_field::FieldCapability,
     &crate::stasis::StasisCapability,
     &crate::ability_cooldown::AbilityCooldownsCapability,
     &crate::disable::DisabledCapability,

@@ -277,8 +277,7 @@ impl Sim {
         // The Shields regenerate: after 5e's hits and the removal of the dead, so that the dead
         // never do; before the economy, whose transformations then raise them with their maxima.
         observe(Phase::Shields);
-        let held = &self.held;
-        let fields = Fields::on(&self.objects, &mut self.field_casters, |id| held.contains_key(&id));
+        let fields = Fields::of(self.objects.values());
         shields::step(&mut self.objects, first_new, &fields);
         // The energy pools regenerate, right after the Shields and for the same reasons:
         // the dead never do, and the units the economy brings into the game start at their start in their first tick

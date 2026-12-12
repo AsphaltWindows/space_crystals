@@ -136,9 +136,6 @@ mod tests {
             if let PanelCommand::Toggle { lays, .. } = command {
                 conditions.push(base.clone().toggled_on(lays));
             }
-            if let PanelCommand::Field { .. } = command {
-                conditions.push(base.clone().field_switched_on());
-            }
             // A Phase Anchor in flight, whose key is then Phase Shift.
             if command == PanelCommand::PhaseAnchor {
                 conditions.push(base.clone().anchor_flying());

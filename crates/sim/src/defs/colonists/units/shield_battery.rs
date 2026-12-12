@@ -1,6 +1,7 @@
 //! The Shield Battery — `factions/colonists/units/shield_battery.md`: the Heavy Portal's unarmed tracked support vehicle
-//! ([`RECIPE`]), whose energy feeds three abilities: Overcharge (`crate::overcharge`) and the Stasis Shield
-//! (`crate::stasis`), targeted unit casts, and the Regeneration Field (`crate::regeneration_field`), a drain toggle.
+//! ([`RECIPE`]), whose energy feeds two targeted unit casts, Overcharge (`crate::overcharge`) and the Stasis Shield
+//! (`crate::stasis`), round which a passive aura, the Regeneration Field, speeds its owner's Shields
+//! (`crate::regeneration_field`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
@@ -52,13 +53,6 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 leash: None,
                 queueable: true,
             }),
-            // `> Regeneration Field`.
-            SpellDef::Field(RegenFieldDef {
-                drain: 2.0,
-                needs: 10.0,
-                radius: 5.0,
-                factor: 3.0,
-            }),
             // `> Stasis Shield`: one unit, own or enemy.
             SpellDef::OnUnit(OnUnitDef {
                 effect: OnUnitEffect::Stasis,
@@ -73,6 +67,11 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 queueable: true,
             }),
         ],
+        // `> Regeneration Field`.
+        regeneration_field: Some(RegenFieldDef {
+            radius: 5.0,
+            bonus: 2.0,
+        }),
         ..UnitDef::NONE
     }),
     energy: Some(PoolDef {
@@ -101,7 +100,7 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a TrackedVehicle, 64x48, 200 HP and 150 Shields, armour 2/2, sight 8, Beacon Capacity 3,
-    /// no attack; its energy; its three spells and its recipe.
+    /// no attack; its energy; its two spells, its Regeneration Field and its recipe.
     #[test]
     fn the_shield_battery_follows_the_design() {
         let def = ObjectKind::ShieldBattery.def();
@@ -118,7 +117,14 @@ mod tests {
         );
         assert!((unit.movement.max_speed() - 4.0).abs() < 1e-4);
         assert_eq!(def.energy.unwrap().max, 200.0);
-        assert_eq!(unit.spells.len(), 3);
+        assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
+        assert_eq!(
+            unit.regeneration_field,
+            Some(RegenFieldDef {
+                radius: 5.0,
+                bonus: 2.0
+            })
+        );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(
             heavy.production.and_then(|p| p.recipe(ObjectKind::ShieldBattery)),

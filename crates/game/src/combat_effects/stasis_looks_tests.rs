@@ -67,16 +67,15 @@ fn a_unit_in_stasis_shows_a_shell_to_whoever_sees_it() {
     assert_eq!(shells(&t, P1), 0, "stasis over");
 }
 
-/// A Battery with its field on gets a ring of the field's radius round it; one with it off none.
+/// A Battery whose field gives gets a ring of the field's radius round it; one held, in its own Stasis Shield, none,
+/// and the ring is back once the stasis ends.
 #[test]
-fn a_field_that_is_on_shows_a_ring_of_its_radius() {
+fn a_field_that_gives_shows_a_ring_of_its_radius() {
     let mut t = game();
     let rings = |t: &TestSim, player| {
         let sim = t.sim();
         field_rings(sim, &Sight::new(sim, player, true), 1.0)
     };
-    assert!(rings(&t, P1).is_empty(), "off");
-    ability(&mut t, Ability::Field { on: true });
     let radius = sc_sim::regeneration_field::def_of(ObjectKind::ShieldBattery)
         .unwrap()
         .radius
@@ -86,6 +85,11 @@ fn a_field_that_is_on_shows_a_ring_of_its_radius() {
     assert_eq!(on[0].radius, radius);
     assert_eq!(rings(&t, P2).len(), 1, "seen by the foe that sees it too");
     assert!(rings(&t, PlayerId(3)).is_empty(), "hidden by the fog");
-    ability(&mut t, Ability::Field { on: false });
-    assert!(rings(&t, P1).is_empty(), "off again");
+    let target = id_of(&t, ObjectKind::ShieldBattery);
+    let spell = OnUnitEffect::Stasis;
+    ability(&mut t, Ability::CastOn { spell, target });
+    assert!(sc_sim::stasis::holds(t.sim().object(target).unwrap()));
+    assert!(rings(&t, P1).is_empty(), "held");
+    t.run_until(t.sim().tick() + 200);
+    assert_eq!(rings(&t, P1).len(), 1, "released");
 }

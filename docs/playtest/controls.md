@@ -1076,7 +1076,6 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | E | Hold | Hold Position | Shift queues |
 | R | Overc. | Overcharge | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | Field | Regeneration Field On |  |
 | F | Stasis | Stasis Shield | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 

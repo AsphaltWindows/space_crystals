@@ -25,9 +25,8 @@
 //!   alone refused with [`crate::sim::Reject::InStasis`] (`Sim::check_ability`).
 //! - **Frozen in time** (`factions/colonists/units/shield_battery.md > Stasis Shield`): nothing regenerates, its Shields
 //!   (`shields::step`), its HP in a Healing area (`hp_restoration::healing::step`; a Health buff's is paused with the
-//!   buff) nor its energy (`energy::step`). A drain toggle on stays on, paused: a Regeneration Field drains nothing
-//!   (`energy::step`) and gives no aura (`regeneration_field::Fields::on` leaves it out but keeps it among the
-//!   `Casters`); a tank's toggles drain and lay nothing (`patches::lay`). No sludge slows it (`patches::slow`), so that
+//!   buff) nor its energy (`energy::step`). A drain toggle on stays on, paused: a tank's toggles drain and lay nothing
+//!   (`patches::lay`). Its passive auras stop: a Regeneration Field gives nothing (`crate::regeneration_field`). No sludge slows it (`patches::slow`), so that
 //!   none restarts its paused slow. Each drains and works again from the tick after its stasis.
 //! - **Its clocks paused** ([`pause`], in `buffs::step` in place of its buffs' tick): its timed effects and the
 //!   absolute ticks it keeps move on a tick in each tick of its stasis, by its duration over the stasis, so that each

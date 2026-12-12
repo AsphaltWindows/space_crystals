@@ -1,56 +1,120 @@
 //! The field invariant N2 (`crate::regeneration_field`; `factions/colonists/units/shield_battery.md > Regeneration
-//! Field`): a Regeneration Field is on only on a type that has one, and never with no energy: the tick that empties
-//! the energy switches it off. Held units too. Its drain and its aura are its module's tests'.
+//! Field`): from a check to the next, an object's Shields rise by at most a tick's regeneration plus one field's bonus,
+//! never two fields' (they don't stack), and by more than the regeneration alone only inside a field of its owner's
+//! that gives (none round a held unit). Checked on the objects on the map at both checks whose kind and maximum
+//! Shields stayed as they were: a change of either (a transformation, a deploy, an Overcharge, a new rule) moves the
+//! Shields by its own rule. A field is counted if it gave at either check, round where the object stood at either, so
+//! that a unit that moves or a field that starts or stops in the tick's later phases breaks nothing.
+
+use std::collections::BTreeMap;
+
+use glam::Vec2;
 
 use super::Violation;
-use crate::object::Object;
-use crate::regeneration_field;
+use crate::defs::ObjectKind;
+use crate::ids::{ObjectId, PlayerId};
+use crate::regeneration_field::Fields;
+use crate::ruleset::rules;
 use crate::sim::Sim;
 
-/// N2 (module docs).
-pub(crate) fn fields(sim: &Sim) -> Result<(), Violation> {
-    let held = sim.held().map(|held| &held.object);
-    for o in sim.objects().chain(held) {
-        if let Some(problem) = on_wrongly(o) {
-            return Err(Violation {
-                invariant: "N2",
-                message: format!("#{} ({:?}) {problem}", o.id.0, o.kind),
-                at: o.pos,
-            });
-        }
-    }
-    Ok(())
+/// What a rounding error may add to a tick's gain, Shields.
+const SLACK: f32 = 1e-3;
+
+/// An object's Shields at a check, with what N2 compares.
+#[derive(Clone, Debug)]
+struct Was {
+    kind: ObjectKind,
+    owner: Option<PlayerId>,
+    pos: Vec2,
+    shields: f32,
+    max: Option<f32>,
 }
 
-/// What breaks N2 in `o`, if anything.
-fn on_wrongly(o: &Object) -> Option<String> {
-    if !regeneration_field::is_on(o) {
-        return None;
+/// The objects' Shields and the fields that gave at a check, for N2 at the next.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Regenerated {
+    objects: BTreeMap<ObjectId, Was>,
+    fields: Fields,
+}
+
+impl Regenerated {
+    /// Those of `sim` now.
+    pub(crate) fn of(sim: &Sim) -> Self {
+        let objects = (sim.objects())
+            .filter_map(|o| {
+                let was = Was {
+                    kind: o.kind,
+                    owner: o.owner,
+                    pos: o.pos,
+                    shields: o.shields?,
+                    max: o.max_shields(),
+                };
+                Some((o.id, was))
+            })
+            .collect();
+        Self {
+            objects,
+            fields: Fields::of(sim.objects()),
+        }
     }
-    if regeneration_field::def_of(o.kind).is_none() {
-        return Some("has its Regeneration Field on, of a type without one".to_string());
-    }
-    match o.energy {
-        Some(energy) if energy > 0 => None,
-        energy => Some(format!("has its Regeneration Field on with energy {energy:?}")),
+
+    /// N2 (module docs), from these, the last check's, to `sim` now.
+    pub(crate) fn check(&self, sim: &Sim) -> Result<(), Violation> {
+        let base = rules().tuning.shields.shield_regen_per_tick;
+        let now = Self::of(sim);
+        for (id, is) in &now.objects {
+            let Some(was) = self.objects.get(id) else {
+                continue;
+            };
+            if was.kind != is.kind || was.max != is.max {
+                continue;
+            }
+            let gain = is.shields - was.shields;
+            if gain <= base + SLACK {
+                continue;
+            }
+            let bonus = (is.owner)
+                .and_then(|owner| {
+                    let at = |fields: &Fields, pos| fields.bonus_at(owner, pos);
+                    [
+                        at(&self.fields, was.pos),
+                        at(&self.fields, is.pos),
+                        at(&now.fields, was.pos),
+                        at(&now.fields, is.pos),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .reduce(f32::max)
+                })
+                .unwrap_or(0.0);
+            if gain > base + bonus + SLACK {
+                return Err(Violation {
+                    invariant: "N2",
+                    message: format!(
+                        "#{} ({:?}) regained {gain} Shields in a tick, more than its {base} plus a field's {bonus}",
+                        id.0, is.kind
+                    ),
+                    at: is.pos,
+                });
+            }
+        }
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use glam::Vec2;
-    use serde_json::json;
 
     use super::*;
     use crate::command::TickInputs;
-    use crate::defs::ObjectKind;
     use crate::ids::PlayerId;
     use crate::scenario::SpawnAt;
     use crate::testing::ScenarioBuilder;
-    use crate::testing::invariants::Invariants;
 
-    /// Player 1's Shield Battery (1), its field on, and its Transporter (2), edited by `edit`.
-    fn check(edit: impl Fn(&mut Vec<serde_json::Value>)) -> Result<(), Violation> {
+    /// Player 1's Shield Battery (1) and its Lancer (2) beside it, and player 2's Lancer (3) beside it, the Lancers
+    /// damaged, a tick in.
+    fn game() -> Sim {
         let builder = ScenarioBuilder::new(&"..........\n".repeat(8))
             .spawn(
                 ObjectKind::ShieldBattery,
@@ -58,27 +122,40 @@ mod tests {
                 SpawnAt::Point(Vec2::new(112.0, 112.0)),
             )
             .spawn(
-                ObjectKind::Transporter,
+                ObjectKind::Lancer,
                 Some(PlayerId(1)),
-                SpawnAt::Point(Vec2::new(240.0, 112.0)),
+                SpawnAt::Point(Vec2::new(176.0, 112.0)),
+            )
+            .spawn(
+                ObjectKind::Lancer,
+                Some(PlayerId(2)),
+                SpawnAt::Point(Vec2::new(112.0, 176.0)),
             );
-        let mut json = serde_json::to_value(Sim::new(&builder.build())).expect("a state serializes");
-        let objects = json["objects"].as_array_mut().expect("the objects are a list");
-        objects[0]["regeneration_field"] = json!(true);
-        edit(objects);
-        let sim: Sim = serde_json::from_value(json).expect("the edited state loads");
-        Invariants::new(&sim).check_rules(&sim, &TickInputs::default())
+        let mut sim = Sim::new(&builder.build());
+        for id in [2, 3] {
+            sim.object_mut(ObjectId(id)).unwrap().shields = Some(0.0);
+        }
+        sim.step(&TickInputs::default());
+        sim
     }
 
-    /// The negative test: a field on with no energy, or on a type without one, breaks N2; one on with energy keeps it.
+    /// The negative test: the field's bonus once keeps N2; a gain of two fields' bonus, or of one on an enemy's
+    /// unit, breaks it.
     #[test]
-    fn a_field_on_with_no_energy_or_no_field_breaks_n2() {
-        assert_eq!(check(|_| {}), Ok(()), "on, with energy");
-        let empty = check(|objects| objects[0]["energy"] = json!(0)).unwrap_err();
-        assert_eq!(empty.invariant, "N2", "{empty:?}");
-        assert!(empty.message.contains("with energy Some(0)"), "{empty:?}");
-        let none = check(|objects| objects[1]["regeneration_field"] = json!(true)).unwrap_err();
-        assert_eq!(none.invariant, "N2", "{none:?}");
-        assert!(none.message.contains("without one"), "{none:?}");
+    fn a_gain_beyond_the_rate_and_one_field_s_bonus_breaks_n2() {
+        let mut sim = game();
+        let mut before = Regenerated::of(&sim);
+        sim.step(&TickInputs::default());
+        assert_eq!(before.check(&sim), Ok(()), "the regeneration and one field's bonus");
+        before = Regenerated::of(&sim);
+        let own = sim.object_mut(ObjectId(2)).unwrap();
+        *own.shields.as_mut().unwrap() += 0.25 + 0.25;
+        let twice = before.check(&sim).unwrap_err();
+        assert_eq!(twice.invariant, "N2", "{twice:?}");
+        assert!(twice.message.contains("#2"), "{twice:?}");
+        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() -= 0.5;
+        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() += 0.25 + 0.125;
+        let enemy = before.check(&sim).unwrap_err();
+        assert!(enemy.message.contains("#3"), "{enemy:?}");
     }
 }

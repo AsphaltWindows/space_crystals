@@ -29,8 +29,9 @@
 //! standing invariants Y1 (a unit that deploys or is deployed doesn't move, but to brake) and Z1 (a mine stays where it
 //! was laid: `still`), the stasis invariant X1 (only units in stasis, within the longest Stasis Shield's time, none
 //! held nor in a Transport's delay, each frozen from a check to the next) and the delay invariant Y2 (a Transport's
-//! delay within the longest one's, the unit in it unmoved: `frozen`), the field invariant N2 (a Regeneration Field on
-//! only on a type that has one and with energy, held units too: `fields`), the reload invariant R2 (each weapon's own
+//! delay within the longest one's, the unit in it unmoved: `frozen`), the field invariant N2 (from a check to the next, Shields
+//! rise by at most a tick's regeneration plus one Regeneration Field's bonus, and by more than the regeneration only
+//! inside a field of their owner's that gives: `fields`), the reload invariant R2 (each weapon's own
 //! clock within 0 and its Reload, held units too) and the ramp invariant R3 (a damage ramp on a weapon that has one,
 //! back at its start on a new target: `reloads`), the detection invariant V2 (an object its own rule hides from a
 //! player isn't in their sight with no detector of theirs covering it: `detection`), and an ASCII picture of the map with its units for
@@ -163,6 +164,8 @@ pub struct Invariants {
     frozen: frozen::Frozen,
     /// The weapons' clocks of the tick before, for R2 and R3.
     clocks: reloads::Clocks,
+    /// The Shields and the Regeneration Fields of the tick before, for N2.
+    regenerated: fields::Regenerated,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
@@ -217,6 +220,7 @@ impl Invariants {
             still: still::Still::of(sim),
             frozen: frozen::Frozen::of(sim),
             clocks: reloads::Clocks::of(sim),
+            regenerated: fields::Regenerated::of(sim),
         }
     }
 
@@ -276,6 +280,7 @@ impl Invariants {
             .and_then(|()| carriers::carriers(sim))
             .and_then(|()| still::still(sim, &self.still, &teleported))
             .and_then(|()| frozen::frozen(sim, &self.frozen))
+            .and_then(|()| self.regenerated.check(sim))
             .and_then(|()| reloads::ramps(sim, &self.clocks))
             .and_then(|()| detection::detection(sim))
             // Those of the capabilities, each with its own (`sim/capabilities.rs`).

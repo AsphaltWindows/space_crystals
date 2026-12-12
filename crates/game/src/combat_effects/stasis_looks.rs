@@ -1,7 +1,7 @@
 //! The Shield Battery's looks (`factions/colonists/units/shield_battery.md > Stasis Shield`, `> Regeneration Field`):
 //! a pale shell round each unit in stasis (`sc_sim::stasis`), drawn over its body under its bars, which every player
-//! who sees the unit sees; and a faint ring of the field's radius on the ground round each Battery whose field is on
-//! (`sc_sim::regeneration_field`), in its owner's colour, under everything else, seen as the Battery's bars are. The
+//! who sees the unit sees; and a faint ring of the field's radius on the ground round each Battery whose field gives,
+//! not held (`sc_sim::regeneration_field::gives`), in its owner's colour, under everything else, seen as the Battery's bars are. The
 //! shell is the design's, its colour and size **Placeholder (not in the design: the shell's look)**; the ring's look and
 //! who sees it are **Placeholder (not in the design: the field's look, who sees it)**.
 
@@ -52,10 +52,10 @@ pub fn stasis_shells(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning
         .collect()
 }
 
-/// The rings to draw: one round each object `sight` sees whose Regeneration Field is on, as far as the field reaches.
+/// The rings to draw: one round each object `sight` sees whose Regeneration Field gives, as far as the field reaches.
 pub fn field_rings(sim: &Sim, sight: &Sight, alpha: f32) -> Vec<FieldRing> {
     (sim.objects())
-        .filter(|o| sc_sim::regeneration_field::is_on(o) && sight.sees(o))
+        .filter(|o| sc_sim::regeneration_field::gives(o) && sight.sees(o))
         .filter_map(|o| {
             let def = sc_sim::regeneration_field::def_of(o.kind)?;
             let pos = o.prev_pos.lerp(o.pos, alpha);

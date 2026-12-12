@@ -80,10 +80,9 @@ const CORNER_TIME: Tick = 15 * TICKS_PER_SECOND;
 const SHROUD_RANGE: f32 = 6.0 * SU_PER_GU;
 const LOCK_RANGE: f32 = 12.0 * SU_PER_GU;
 const SHROUD_GAP: Tick = 10 * TICKS_PER_SECOND;
-/// How often a Slinger converts, a Transporter transports and a Shield Battery switches its Regeneration Field.
+/// How often a Slinger converts and a Transporter transports.
 const CONVERT_GAP: Tick = 12 * TICKS_PER_SECOND;
 const TRANSPORT_GAP: Tick = 20 * TICKS_PER_SECOND;
-const FIELD_GAP: Tick = 15 * TICKS_PER_SECOND;
 
 /// The fight (module docs): spawned in its first two ticks (the Shrines in the first, the units in the second), then
 /// played from its third.
@@ -283,10 +282,6 @@ impl Fight {
                         }
                     }
                     ShieldBattery => {
-                        let n = (tick - self.from) / FIELD_GAP;
-                        if (tick - self.from).is_multiple_of(FIELD_GAP) {
-                            give(ability(o.id, Ability::Field { on: n % 3 != 2 }));
-                        }
                         if let Some(hurt) = (army.iter()).find(|u| u.hp.zip(u.max_hp()).is_some_and(|(h, m)| h < m)) {
                             give(cast_on(o.id, OnUnitEffect::Overcharge, hurt.id));
                         }

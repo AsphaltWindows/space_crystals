@@ -50,8 +50,8 @@ pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
 pub use spells::{
-    AnchorDef, CastCost, CastTargets, MirageDef, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, RegenFieldDef,
-    ShroudDef, SpellDef, SpellKey,
+    AnchorDef, CastCost, CastTargets, MirageDef, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, ShroudDef, SpellDef,
+    SpellKey,
 };
 pub use structures::{
     AirfieldDef, AugmentRecipe, BuilderGoes, ChamberDef, DropOff, ExitRule, ExpansionDef, HealDef, HealRate, HealWho,
@@ -65,10 +65,10 @@ pub use units::{
     AmmoDef, AttackAttrs, AttackType, Augmentable, Between, BetweenSpeed, BlastDomain, CarrierArchetype, CarrierDef,
     ContactStep, DockSide, Domain, DropOffChoice, Falloff, FieldDef, FieldKind, FormAllows, FullyConnectedSubtype,
     LandingDef, LoadDef, MELEE_CONTACT_GU, MidSwitch, ModeToggleDef, MovementAttrs, MovementModel, Nearest,
-    ParadropDef, PatchKind, Places, PurchaseRule, RampDef, Rearm, RelayDef, RelayingDef, RepairDef, RepairPayment,
-    RepairTargets, Resource, ReverseSpeed, SlowDef, StockDef, SurgeDef, TankDef, TargetDomain, TargetLockDef,
-    TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef, TurretAttrs, UnitBase, UnitBaseDef, UnitDef,
-    VehicleDeploy, WorkerDef,
+    ParadropDef, PatchKind, Places, PurchaseRule, RampDef, Rearm, RegenFieldDef, RelayDef, RelayingDef, RepairDef,
+    RepairPayment, RepairTargets, Resource, ReverseSpeed, SlowDef, StockDef, SurgeDef, TankDef, TargetDomain,
+    TargetLockDef, TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef, TurretAttrs, UnitBase, UnitBaseDef,
+    UnitDef, VehicleDeploy, WorkerDef,
 };
 
 /// The kind registry's macro: from the list of kinds below, each with its def, it makes [`ObjectKind`],

@@ -1053,9 +1053,9 @@ const SHIELD_BATTERY_END: Tick = 3900;
 /// The Shield Battery (`factions/colonists/units/shield_battery.md`): player 1, with a Heavy Portal (1), a Fusion Core
 /// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals set by a debug command,
 /// trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the Battery is out it
-/// Overcharges the Lancer in tick 520 and switches its field on in tick 780, when it has 10 energy again; the field
-/// runs it dry. In tick 3800, with 100 energy again, it holds player 2's other Peacekeeper (7) in stasis. A Missile
-/// Turret (8) far off keeps player 2 in the game.
+/// Overcharges the Lancer in tick 520; its Regeneration Field, passive, speeds the Shields round it throughout. In
+/// tick 3800 it holds player 2's other Peacekeeper (7) in stasis. A Missile Turret (8) far off keeps player 2 in the
+/// game.
 pub(crate) fn shield_battery() -> Game {
     use ObjectKind::{
         EgressNode, FusionCore, HeavyPortal, Lancer, MissileTurret, Peacekeeper, ShieldBattery, StructuralAnalyzer,
@@ -1109,13 +1109,6 @@ pub(crate) fn shield_battery() -> Game {
             }),
         ),
         cast(520, OnUnitEffect::Overcharge, 5),
-        (
-            780,
-            player(Command::Ability {
-                units: vec![ObjectId(9)],
-                ability: Ability::Field { on: true },
-            }),
-        ),
         cast(3800, OnUnitEffect::Stasis, 7),
     ];
     Game {
@@ -1129,7 +1122,7 @@ pub(crate) fn shield_battery() -> Game {
         expect: |sim| {
             let battery = sim.object(ObjectId(9)).expect("the Shield Battery stands");
             assert_eq!(battery.kind, ShieldBattery);
-            assert!(!sc_sim::regeneration_field::is_on(battery), "the field ran dry");
+            assert!(sc_sim::regeneration_field::gives(battery), "its field gives");
             let held = sim.object(ObjectId(7)).expect("the Peacekeeper stands");
             assert!(sc_sim::stasis::holds(held), "held in stasis at the end");
         },

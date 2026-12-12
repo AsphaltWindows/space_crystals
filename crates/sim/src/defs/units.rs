@@ -259,6 +259,19 @@ pub struct UnitDef {
     /// doesn't overlap the first's (`ruleset/check.rs`); `combat::weapons` holds it as `Weapons::second`. `None` for a
     /// unit with one weapon or none.
     pub second_attack: Option<AttackAttrs>,
+    /// `factions/colonists/units/shield_battery.md > Regeneration Field`: a passive aura that speeds its owner's
+    /// Shields' regeneration round the unit (`crate::regeneration_field`). `None` for a unit without one.
+    pub regeneration_field: Option<RegenFieldDef>,
+}
+
+/// A Regeneration Field's numbers (`factions/colonists/units/shield_battery.md > Placeholder stats`;
+/// `crate::regeneration_field`): a passive aura's, with no energy and no cost.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RegenFieldDef {
+    /// How far from the unit's centre an object's centre may be for the field to take it in, grid units.
+    pub radius: f32,
+    /// What it adds to the Shields' regeneration of an object it takes in, Shields a second.
+    pub bonus: f32,
 }
 
 /// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).

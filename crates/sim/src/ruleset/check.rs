@@ -196,21 +196,14 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     {
         return invalid("cooldown", "must be positive for a cast that costs no energy");
     }
-    // A Regeneration Field drains, reaches and speeds by something, and switches on with some energy or none
-    // (`crate::regeneration_field`).
-    for field in spells.iter().filter_map(|spell| spell.field()) {
+    // A Regeneration Field reaches and adds something (`crate::regeneration_field`).
+    if let Some(field) = def.unit.as_ref().and_then(|unit| unit.regeneration_field) {
         let positive = |value: f32| value > 0.0;
-        if !positive(field.drain) {
-            return invalid("drain", "must be positive for a Regeneration Field");
-        }
         if !positive(field.radius) {
             return invalid("radius", "must be positive for a Regeneration Field");
         }
-        if !positive(field.factor) {
-            return invalid("factor", "must be positive for a Regeneration Field");
-        }
-        if field.needs.is_nan() || field.needs < 0.0 {
-            return invalid("needs", "must not be negative for a Regeneration Field");
+        if !positive(field.bonus) {
+            return invalid("bonus", "must be positive for a Regeneration Field");
         }
     }
     // A multi-hit attack's Firing holds its deliveries, HitInterval ticks apart, after a tick of lead-in

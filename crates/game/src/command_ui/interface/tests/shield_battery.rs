@@ -1,5 +1,5 @@
 //! The Shield Battery's panel as plain data (`factions/colonists/units/shield_battery.md > Placeholder stats`): the
-//! movement commands, R and F awaiting a unit target, and D switching its field on or off by the recipients' state.
+//! movement commands, R and F awaiting a unit target, and D empty (its Regeneration Field is passive).
 
 use sc_sim::defs::OnUnitEffect;
 
@@ -15,15 +15,16 @@ fn panel_with(conditions: &Conditions) -> Panel {
 }
 
 /// The movement commands and no attack command; R and F, the two casts, await a unit target (the click's cast is in
-/// `resolution`'s tests); D turns the field on while it is off and off while it is on.
+/// `resolution`'s tests); D is empty.
 #[test]
-fn the_shield_batterys_panel_has_movement_two_unit_casts_and_the_field() {
-    use PanelCommand::{Field, HoldPosition, Move, Patrol, Reverse, Stop};
-    let off = panel_with(&Conditions::with_modes(Modes::default()));
-    let on = panel_with(&Conditions::with_modes(Modes::default()).field_switched_on());
-    let commands: Vec<_> = shown(&off).into_iter().map(|(at, button, _)| (at, button)).collect();
+fn the_shield_batterys_panel_has_movement_and_two_unit_casts() {
+    use PanelCommand::{HoldPosition, Move, Patrol, Reverse, Stop};
+    let shown_panel = panel_with(&Conditions::with_modes(Modes::default()));
+    let commands: Vec<_> = (shown(&shown_panel).into_iter())
+        .map(|(at, button, _)| (at, button))
+        .collect();
     let c = PanelButton::Command;
-    let (d, r, f) = (slot(1, 2), slot(0, 3), slot(1, 3));
+    let (r, f) = (slot(0, 3), slot(1, 3));
     assert_eq!(
         commands,
         [
@@ -32,22 +33,13 @@ fn the_shield_batterys_panel_has_movement_two_unit_casts_and_the_field() {
             (slot(0, 2), c(HoldPosition)),
             (r, c(R)),
             (slot(1, 1), c(Patrol)),
-            (d, c(Field { on: true })),
             (f, c(F)),
             (slot(2, 1), c(Stop)),
         ]
     );
-    assert_eq!(press(&off, r), SlotPress::AwaitTarget(R));
-    assert_eq!(press(&off, f), SlotPress::AwaitTarget(F));
-    assert_eq!(
-        press(&off, d),
-        SlotPress::UseAbility(Field { on: true }, Ability::Field { on: true })
-    );
-    assert_eq!(on.get(d).map(|s| s.button), Some(c(Field { on: false })));
-    assert_eq!(
-        press(&on, d),
-        SlotPress::UseAbility(Field { on: false }, Ability::Field { on: false })
-    );
+    assert!(shown_panel.get(slot(1, 2)).is_none(), "D is empty");
+    assert_eq!(press(&shown_panel, r), SlotPress::AwaitTarget(R));
+    assert_eq!(press(&shown_panel, f), SlotPress::AwaitTarget(F));
 }
 
 /// A Stasis Shield refused for its target says so: the unit is in stasis, or is being transported.

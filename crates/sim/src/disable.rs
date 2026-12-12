@@ -30,6 +30,8 @@
 //!   (`Sim::step_unloads`); it relays nothing, its lock dropped and its Relay kept (`relay::step`); on an Enter it goes
 //!   in nowhere (`Sim::step_entries`); a Load of it waits to send for it. Each goes on from where it was once it is
 //!   released. The cast is never refused for a process under way, a DrillUnit's surfacing included.
+//! - **Its passive auras stop** (`systems/mechanics/disable.md > Rules`, Its passive auras stop): a Regeneration Field
+//!   gives nothing while it is disabled, and gives again once it is released (`crate::regeneration_field::gives`).
 //! - **Its ends** ([`end`], [`DisableEnd`]; `systems/mechanics/disable.md > Rules`, Leash, Also ends, Holds through
 //!   the caster's stasis), each with a `SimEvent::DisableEnded` naming it, once; released, it acts again from the next
 //!   tick, its orders resuming where they were:

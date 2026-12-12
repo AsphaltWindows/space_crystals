@@ -21,7 +21,7 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 30] = [
+pub const PARTS: [Part; 29] = [
     riot_shield,
     conversion,
     shroud,
@@ -36,7 +36,6 @@ pub const PARTS: [Part; 30] = [
     surge,
     mirage,
     tanks,
-    regeneration_field,
     supply_tower,
     deploy,
     worker,
@@ -166,14 +165,6 @@ fn casts_self(kind: ObjectKind, grid: &mut Grid) {
     let effect = OnSelfEffect::Stasis;
     if spells.iter().any(|spell| spell.on_self(effect).is_some()) {
         grid[D] = Some(PanelCommand::CastSelf(effect));
-    }
-}
-
-/// `sc_sim::regeneration_field::def_of`, the Shield Battery's: its field, switched on, in D
-/// (`factions/colonists/units/shield_battery.md > Placeholder stats`); its key turns about ([`Conditions::key`]).
-fn regeneration_field(kind: ObjectKind, grid: &mut Grid) {
-    if sc_sim::regeneration_field::def_of(kind).is_some() {
-        grid[D] = Some(PanelCommand::Field { on: true });
     }
 }
 

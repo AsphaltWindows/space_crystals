@@ -269,10 +269,6 @@ pub struct Object {
     /// and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transport: Option<crate::transport::Transport>,
-    /// Whether its Regeneration Field is on (`crate::regeneration_field`). `false` for every other object. Optional in
-    /// files and left out of them while `false`, and hashed only while set, under a tag of its own.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub regeneration_field: bool,
     /// The tick its stasis ends in while it is in stasis (`crate::stasis`). `None` for every other object. Optional in
     /// files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -345,7 +341,6 @@ impl Object {
             kept_reloads: Vec::new(),
             stage_upgrade: None,
             transport: None,
-            regeneration_field: false,
             stasis: None,
             ability_cooldowns: Vec::new(),
             disabled: None,

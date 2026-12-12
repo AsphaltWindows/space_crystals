@@ -432,3 +432,43 @@ fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
         "risen"
     );
 }
+
+/// A raised Shields rate leaves the Regeneration Field's bonus flat (`sc_sim::regeneration_field`; the Fusion Core's
+/// shield upgrade, not built yet, raises the rate as these rules do): with the rate at 8 a second, a Lancer within a
+/// Shield Battery's field regains 10 a second and one out of it 8. Player 2's two Peacekeepers shoot the two Lancers'
+/// Shields down and are removed; the rules change in the same tick.
+#[test]
+fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
+    let _one = one_at_a_time();
+    let (battery, within, without) = (ObjectId(1), ObjectId(2), ObjectId(3));
+    let shooters = [ObjectId(4), ObjectId(5)];
+    let mut t = ScenarioBuilder::new(MAP).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, ObjectKind::ShieldBattery, P1, Vec2::new(100.0, 250.0))
+        .spawn_unit_at(1, ObjectKind::Lancer, P1, Vec2::new(300.0, 250.0))
+        .spawn_unit_at(1, ObjectKind::Lancer, P1, Vec2::new(700.0, 250.0))
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, Vec2::new(300.0, 450.0))
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, Vec2::new(700.0, 450.0))
+        .order_at(2, P2, &[shooters[0]], OrderKind::Attack(within), false)
+        .order_at(2, P2, &[shooters[1]], OrderKind::Attack(without), false);
+    let shields = |t: &TestSim, id: ObjectId| t.sim().object(id).and_then(|o| o.shields).expect("Shields");
+    t.run_until(2);
+    while (shields(&t, within) > 20.0 || shields(&t, without) > 20.0) && t.sim().tick() < 600 {
+        t.step();
+    }
+    let at = t.sim().tick() + 1;
+    let mut rules = Ruleset::builtin();
+    rules.tuning.shields.shield_regen_per_tick = 0.5;
+    for id in shooters {
+        t.debug_at(at, DebugCommand::Remove { id });
+    }
+    t.debug_at(at, set_rules(&rules)).run_until(at + 4);
+    assert!(sc_sim::regeneration_field::gives(
+        t.sim().object(battery).expect("the Battery")
+    ));
+    let before = [shields(&t, within), shields(&t, without)];
+    assert!(before.iter().all(|&s| s < 30.0), "shot down: {before:?}");
+    t.run(8);
+    let gained = [shields(&t, within) - before[0], shields(&t, without) - before[1]];
+    assert_eq!(gained, [5.0, 4.0], "half a second: 10 and 8 a second");
+}

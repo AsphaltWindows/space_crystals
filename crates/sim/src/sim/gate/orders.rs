@@ -596,8 +596,6 @@ impl Sim {
             Ability::Amplify => crate::surge::has(o),
             // A unit whose type has the targeted unit cast (`sim/cast_on.rs`).
             Ability::CastOn { spell, .. } => crate::sim::cast_on::def_of(o.kind, spell).is_some(),
-            // A unit whose type has a Regeneration Field (`crate::regeneration_field`).
-            Ability::Field { .. } => crate::regeneration_field::def_of(o.kind).is_some(),
             // A unit whose type has the cast on itself (`sim/cast_self.rs`).
             Ability::CastSelf { spell } => crate::sim::cast_self::def_of(o.kind, spell).is_some(),
             // A unit whose type launches an anchor (`sim/anchor.rs`).
@@ -639,8 +637,6 @@ impl Sim {
             Ability::Mirage => self.check_spell(units, |spell| matches!(spell, SpellDef::Mirage(_)))?,
             // On, only with a charge left; off, every unit with the tank.
             Ability::Sludge { on: true } | Ability::Cover { on: true } => self.check_charged(units, ability)?,
-            // On, only with the energy it needs (`crate::regeneration_field`); off, every unit with the field.
-            Ability::Field { on: true } => self.check_spell(units, |spell| spell.field().is_some())?,
             // Each that is ready, with the energy it costs (`sim/cast_self.rs`).
             Ability::CastSelf { spell } => self.check_cast_self(units, spell)?,
             // Each that is ready, its anchor not in flight, with the energy it costs (`sim/anchor.rs`), toward the
@@ -664,8 +660,7 @@ impl Sim {
             | Ability::SetDropOff(_)
             | Ability::Convert
             | Ability::Sludge { on: false }
-            | Ability::Cover { on: false }
-            | Ability::Field { on: false } => units,
+            | Ability::Cover { on: false } => units,
         };
         Ok(Checked::Ability { units, ability })
     }

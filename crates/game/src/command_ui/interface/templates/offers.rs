@@ -81,7 +81,6 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
     }
     let toggles = (grid(kind).into_iter().flatten()).filter_map(|command| match command {
         PanelCommand::Toggle { lays, .. } => Some(PanelCommand::Toggle { lays, on: false }),
-        PanelCommand::Field { .. } => Some(PanelCommand::Field { on: false }),
         PanelCommand::PhaseAnchor => Some(PanelCommand::PhaseShift),
         _ => None,
     });
@@ -141,9 +140,6 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
         PanelCommand::Build(_) if menu_builds(kind).any(|build| build == command) => return true,
         PanelCommand::Research(tech) | PanelCommand::Researching(tech) => {
             return research_of(kind).is_some_and(|research| research.offers(tech));
-        }
-        PanelCommand::Field { on: false } => {
-            return grid(kind).contains(&Some(PanelCommand::Field { on: true }));
         }
         PanelCommand::Toggle { lays, on: false } => {
             return grid(kind).contains(&Some(PanelCommand::Toggle { lays, on: true }));

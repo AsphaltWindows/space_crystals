@@ -1,6 +1,6 @@
 //! The Shield Battery (`factions/colonists/units/shield_battery.md`): the Heavy Portal trains it for 150 Space Crystals
 //! over 480 frames once a Fusion Core and a Structural Analyzer stand; its energy, its Overcharge, its Regeneration
-//! Field and its Stasis Shield, with the real def.
+//! Field (a passive aura) and its Stasis Shield, with the real def.
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 
@@ -151,13 +151,6 @@ fn cast(spell: OnUnitEffect, target: ObjectId) -> Command {
     }
 }
 
-fn field(on: bool) -> Command {
-    Command::Ability {
-        units: vec![BATTERY],
-        ability: Ability::Field { on },
-    }
-}
-
 /// The placeholder stats, as the sim holds a spawned one: its body, its energy (200, starting at 50, 0.75 a second).
 #[test]
 fn a_shield_battery_has_the_designs_stats_and_energy() {
@@ -215,12 +208,13 @@ fn an_overcharge_out_of_range_drives_into_range_and_casts() {
     );
 }
 
-/// The field: 10 energy to switch on, 2 a second while on (net 1.25 with its regeneration), Shields ×3 round it, off
-/// when the energy runs out.
+/// The field, always on: Shields shot off a unit within 3 grid units come back at 6 a second, the rate's 4 and the
+/// field's 2, with no command and no energy spent.
 #[test]
-fn the_field_triples_shields_round_it_drains_and_goes_off_when_energy_runs_out() {
+fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
     let mut t = game().start();
     t.step().step();
+    assert!(regeneration_field::gives(t.sim().object(BATTERY).unwrap()));
     // Shields shot off the near Rifle by an enemy that is then removed.
     t.spawn_unit_at(
         t.sim().tick() + 1,
@@ -243,41 +237,15 @@ fn the_field_triples_shields_round_it_drains_and_goes_off_when_energy_runs_out()
     let tick = t.sim().tick();
     t.debug_at(tick + 1, DebugCommand::Remove { id: enemy });
     t.run_until(tick + 2);
-    // Shields come back at a quarter a tick (up to 10): over four ticks, a unit.
+    // Over four ticks, 6 a second is 1.5.
     let low = shields(&t, NEAR);
-    t.run(4);
-    let off = shields(&t, NEAR) - low;
-    assert!((off - 1.0).abs() < 0.01, "{off}");
-    t.at(t.sim().tick() + 1, P1, field(true));
-    t.step().step();
-    assert!(regeneration_field::is_on(t.sim().object(BATTERY).unwrap()));
-    let low = shields(&t, NEAR);
-    let drain_from = energy_of(&t, BATTERY);
+    let energy_from = energy_of(&t, BATTERY);
     t.run(4);
     let on = shields(&t, NEAR) - low;
-    assert!((on - 3.0).abs() < 0.01, "tripled: {on} against {off}");
+    assert!((on - 1.5).abs() < 0.01, "{on}");
     t.run(TICKS_PER_SECOND - 4);
-    let drained = drain_from - energy_of(&t, BATTERY);
-    assert!((drained - 1.25).abs() < 0.2, "net 1.25 a second: {drained}");
-    // It runs dry: 50 energy at 1.25 net a second is some 40 seconds.
-    t.run(TICKS_PER_SECOND * 45);
-    assert!(
-        !regeneration_field::is_on(t.sim().object(BATTERY).unwrap()),
-        "off at 0 energy"
-    );
-}
-
-/// It needs 10 energy to switch on.
-#[test]
-fn the_field_needs_10_energy_to_switch_on() {
-    let mut t = game().start();
-    t.step().step();
-    t.at(3, P1, cast(OnUnitEffect::Overcharge, NEAR));
-    t.run_until(5);
-    // 50 spent: 0 left, 10 comes after about 13 seconds.
-    assert_eq!(validate(&t, field(true)).err(), Some(Reject::NotEnoughEnergy));
-    t.run_until(5 + TICKS_PER_SECOND * 14);
-    assert_eq!(validate(&t, field(true)), Ok(()));
+    let gained = energy_of(&t, BATTERY) - energy_from;
+    assert!((gained - 0.75).abs() < 0.2, "its regeneration alone: {gained}");
 }
 
 /// Stasis on an enemy unit: 100 energy, 128 frames. Refused on a building and on a unit already in stasis, nothing

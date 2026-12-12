@@ -40,12 +40,6 @@ fn game() -> (Vec<TestDef>, Sim) {
             leash: None,
             queueable: true,
         }),
-        SpellDef::Field(RegenFieldDef {
-            drain: 2.0,
-            needs: 10.0,
-            radius: 5.0,
-            factor: 3.0,
-        }),
         // So that an Overcharge given in a test lasts as a cast's would (`overcharge::longest`).
         SpellDef::OnUnit(OnUnitDef {
             effect: OnUnitEffect::Overcharge,
@@ -60,6 +54,10 @@ fn game() -> (Vec<TestDef>, Sim) {
             queueable: true,
         }),
     ]);
+    caster.unit.as_mut().unwrap().regeneration_field = Some(RegenFieldDef {
+        radius: 5.0,
+        bonus: 2.0,
+    });
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();
     rifle.max_shields = Some(1000.0);
     let unit = rifle.unit.as_mut().unwrap();
@@ -114,23 +112,15 @@ fn set_energy(sim: &mut Sim, id: ObjectId, points: f32) {
 }
 
 /// `factions/colonists/units/shield_battery.md > Stasis Shield`: a damaged unit's Shields don't
-/// regenerate, by themselves or under a Regeneration Field, and go on from where they stopped after it.
+/// regenerate, though it stands in a Regeneration Field, and go on from where they stopped after it, the field's bonus
+/// included.
 #[test]
-fn its_shields_dont_regenerate_in_stasis_nor_under_a_field() {
-    for field in [false, true] {
-        let (_defs, mut sim) = game();
-        if field {
-            step(&mut sim, vec![press(CASTER, Ability::Field { on: true })]);
-        }
-        sim.object_mut(SHIELDED).unwrap().shields = Some(0.0);
-        frozen(&mut sim, CASTER, SHIELDED, |sim| shields(sim, SHIELDED));
-        step(&mut sim, Vec::new());
-        assert_eq!(
-            shields(&sim, SHIELDED),
-            if field { 0.75 } else { 0.25 },
-            "field {field}"
-        );
-    }
+fn its_shields_dont_regenerate_in_stasis_though_in_a_field() {
+    let (_defs, mut sim) = game();
+    sim.object_mut(SHIELDED).unwrap().shields = Some(0.0);
+    frozen(&mut sim, CASTER, SHIELDED, |sim| shields(sim, SHIELDED));
+    step(&mut sim, Vec::new());
+    assert_eq!(shields(&sim, SHIELDED), 0.375);
 }
 
 /// Nor does its HP heal within a Healing area (`crate::hp_restoration::healing`).
@@ -159,28 +149,6 @@ fn its_energy_doesnt_regenerate_in_stasis() {
     frozen(&mut sim, SECOND, CASTER, |sim| energy_of(sim, CASTER));
     step(&mut sim, Vec::new());
     assert!(energy_of(&sim, CASTER) > 50.0);
-}
-
-/// `> Energy in stasis`: a caster in stasis with its Regeneration Field on keeps it on, but it drains nothing and
-/// speeds no Shields round it (they regenerate at the plain rate); after it, both again.
-#[test]
-fn a_field_on_in_stasis_drains_nothing_and_has_no_aura() {
-    let (_defs, mut sim) = game();
-    set_energy(&mut sim, CASTER, 150.0);
-    step(&mut sim, vec![press(CASTER, Ability::Field { on: true })]);
-    sim.object_mut(SHIELDED).unwrap().shields = Some(0.0);
-    let since = sim.tick;
-    frozen(&mut sim, SECOND, CASTER, |sim| {
-        let caster = sim.object(CASTER).unwrap();
-        let plain = (sim.tick - since) as f32 * 0.25;
-        let on = crate::regeneration_field::is_on(caster);
-        (caster.energy, on, shields(sim, SHIELDED) - plain)
-    });
-    let (energy, regenerated) = (energy_of(&sim, CASTER), shields(&sim, SHIELDED));
-    step(&mut sim, Vec::new());
-    assert!(crate::regeneration_field::is_on(sim.object(CASTER).unwrap()));
-    assert!(energy_of(&sim, CASTER) < energy, "drains again");
-    assert_eq!(shields(&sim, SHIELDED) - regenerated, 0.75, "its aura again");
 }
 
 /// The newest end of [`SHADE`]'s sludge patches, if it has one on the ground.

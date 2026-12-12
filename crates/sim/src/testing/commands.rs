@@ -309,8 +309,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::PhaseAnchor { .. }
                     | Ability::PhaseShift
                     | Ability::Sludge { .. }
-                    | Ability::Cover { .. }
-                    | Ability::Field { .. },
+                    | Ability::Cover { .. },
                 ..
             } => {}
             Command::Production { command, .. } => match command {

@@ -612,18 +612,17 @@ ticks spent in it. Hashed and serialized like all state.
   (`overcharge::cut`), those below it kept. The client marks it with a cross in the shield bar's blue
   (`combat_effects/buffs.rs`). Tests: `overcharge/tests.rs`, `sim/overcharge/tests.rs`.
 - **The Regeneration Field** (`crate::regeneration_field`, whose module docs are the rules as built;
-  `factions/colonists/units/shield_battery.md > Regeneration Field`): `SpellDef::Field` (`RegenFieldDef`: its drain a
-  second, the energy it needs to switch on, its radius in grid units and its factor; `Ruleset::check` refuses a drain,
-  radius or factor not above 0 and a negative `needs`). A drain toggle on its caster's energy
-  (`systems/mechanics/energy_and_effects.md > Drain toggle`): `Ability::Field { on }` switches it at once in the
-  commands phase, its orders kept, the gate refusing to switch on below `needs` (`Reject::NotEnoughEnergy`). While on
-  (`Object::regeneration_field`, a capability hashed under tag 42 and saved only while on) the energy step drains it
-  each tick after the caster's regeneration, which goes on (`systems/mechanics/energy_and_effects.md > Drain toggle`),
-  by `energy::drain`, and the tick that empties the energy switches it off.
-  The Shields step gathers the fields on once a tick (`regeneration_field::Fields`; none on, the plain path): an object
-  of the caster's owner's with Shields, its centre within the radius of the caster's, regenerates by the factor
+  `factions/colonists/units/shield_battery.md > Regeneration Field`): a passive aura, no command, no energy, no state
+  (nothing saved or hashed). `UnitDef::regeneration_field` (`RegenFieldDef`: its radius in grid units and its bonus a
+  second, in Shields' points; `Ruleset::check` refuses either not above 0). `regeneration_field::gives`: an owned unit
+  on the map of a type with the field, not held (`acts::held`; `systems/mechanics/stasis.md`,
+  `systems/mechanics/disable.md`). The phase gathers the fields that give once a tick, just before `shields::step`
+  (`regeneration_field::Fields::of`; none, the plain path): an object of the giver's owner's with Shields, its centre
+  within the radius of the giver's, edge included, regenerates at its rate plus the bonus, flat
   (`shields::regenerate_by`), up to its maximum (an Overcharge's raised one included); under several fields by the
-  highest factor, never their product. Tests: `regeneration_field/tests.rs`.
+  highest bonus once, never their sum. The client rings each Battery whose field gives
+  (`combat_effects/stasis_looks.rs`). Tests: `regeneration_field/tests.rs`, invariant N2
+  (`testing/invariants/fields.rs`).
 - **The Stasis** (`crate::stasis`, whose module docs are the rules as built; `sim/stasis.rs`;
   `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
   duration `OnUnitDef::time` (`Ruleset::check` refuses 0); also a cast on itself (*Casts on itself*, below). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
@@ -636,8 +635,8 @@ ticks spent in it. Hashed and serialized like all state.
   `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
   gate gives it no ability (`Reject::InStasis` when only units in stasis would take it). Frozen in time: its Shields
   (`shields::step`), HP in a Healing area (`hp_restoration::healing::step`) and energy (`energy::step`) don't
-  regenerate; its drain toggles stay on but paused, a Regeneration Field draining nothing and giving no aura
-  (`regeneration_field::Fields::on` skips it, kept in `Casters`) and a tank's toggles draining and laying nothing
+  regenerate; its Regeneration Field gives nothing (`regeneration_field::gives`); its drain toggles stay on but
+  paused, a tank's toggles draining and laying nothing
   (`patches::lay`), and no sludge slows it (`patches::slow`). `buffs::step` gives it `stasis::pause` in place of its
   buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a
   drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. Its progress holds, each
