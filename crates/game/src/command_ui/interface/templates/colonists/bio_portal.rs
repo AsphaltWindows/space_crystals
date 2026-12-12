@@ -1,11 +1,12 @@
 //! The Bio Portal's panel (`factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`): the
-//! Production template, with Q Legionnaire (Sabre), W Slinger (Missile), E a psionic unit, X and C.
+//! Production template, with Q Legionnaire (Sabre), W Slinger (Missile), E the Psion, X and C.
+
+use sc_sim::ObjectKind;
 
 use super::super::{InterfaceTemplate, PanelTemplate};
-use super::Planned;
 
-/// The Bio Portal's panel template: its E Psionic unit (TBD), not in the game yet, in its slot.
+/// The Bio Portal's panel template: the Psion's Train in E.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
-    planned: &[(2, Planned::PsionicUnit)],
+    trains: &[(2, ObjectKind::Psion)],
     ..PanelTemplate::of(InterfaceTemplate::Production)
 };

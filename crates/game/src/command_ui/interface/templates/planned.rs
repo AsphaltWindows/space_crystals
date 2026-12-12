@@ -5,10 +5,8 @@
 //! (`factions/gdo/structures/deployment_center.md > Two build menus`). An entry is replaced by the real command when
 //! its feature goes in.
 
-/// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus
-/// or a unit of a portal's panel: a building's cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
-/// Constructs List`), and so is the rest of it; a unit's stats, cost and time are TBD
-/// (the psionic unit has no section yet).
+/// A panel entry that isn't in the game yet (module docs). The Colonists' are a building of the Beacon's Warp In menus: its cost and WarpInTime are TBD (`factions/colonists/economy.md > Warp In >
+/// Constructs List`), and so is the rest of it.
 /// The Syndicate's are the ExpandMenu's entries that aren't in the game yet: its expansions. The Cults' were the
 /// Construct menus' buildings the Recruits didn't build yet.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -16,19 +14,11 @@ pub enum Planned {
     AlloyFurnace,
     EssenceRefinery,
     FluxReactor,
-    /// The Bio Portal's E, a psionic unit (TBD) (`factions/colonists/structures/bio_portal.md > Bio Portal
-    /// ObjectInterfaceState`).
-    PsionicUnit,
 }
 
 impl Planned {
     /// Every one, in declaration order.
-    pub const ALL: [Planned; 4] = [
-        Planned::AlloyFurnace,
-        Planned::EssenceRefinery,
-        Planned::FluxReactor,
-        Planned::PsionicUnit,
-    ];
+    pub const ALL: [Planned; 3] = [Planned::AlloyFurnace, Planned::EssenceRefinery, Planned::FluxReactor];
 
     /// Its name, the design's.
     pub fn name(self) -> &'static str {
@@ -36,7 +26,6 @@ impl Planned {
             Planned::AlloyFurnace => "Alloy Furnace",
             Planned::EssenceRefinery => "Essence Refinery",
             Planned::FluxReactor => "Flux Reactor",
-            Planned::PsionicUnit => "Psionic unit",
         }
     }
 
@@ -48,14 +37,7 @@ impl Planned {
             Planned::AlloyFurnace => "AF",
             Planned::EssenceRefinery => "ER",
             Planned::FluxReactor => "FR",
-            Planned::PsionicUnit => "PU",
         }
-    }
-
-    /// Whether it is a unit, of a production panel; else a building, of the Beacon's Warp In menus, the Tunnel's
-    /// ExpandMenu or the Deployment Center's build menus.
-    pub fn is_unit(self) -> bool {
-        self == Planned::PsionicUnit
     }
 
     /// Whether it is a building of the Deployment Center's build menus: none is, every one of them live.
@@ -63,13 +45,11 @@ impl Planned {
         false
     }
 
-    /// The full name of its button (`PanelCommand::name`): the command it will be, `Train Psionic unit` or `Warp In Alloy
-    /// Furnace`, as a unit in the game is trained and a building warped in; `Build Factory`, as the Deployment Center's
-    /// buildings are constructed (`PanelCommand::Construct`).
+    /// The full name of its button (`PanelCommand::name`): the command it will be, `Warp In Alloy Furnace`, as a
+    /// building in the game is warped in; `Build Factory`, as the Deployment Center's buildings are constructed
+    /// (`PanelCommand::Construct`).
     pub fn command_name(self) -> String {
-        if self.is_unit() {
-            format!("Train {}", self.name())
-        } else if self.is_constructed() {
+        if self.is_constructed() {
             format!("Build {}", self.name())
         } else {
             format!("Warp In {}", self.name())

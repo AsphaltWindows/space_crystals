@@ -55,14 +55,13 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
 
 /// `factions/colonists/structures/robo_portal.md > Produces` and `factions/colonists/structures/bio_portal.md >
 /// Produces`, in the production panel, with the units not in the game yet unavailable in their slots (the Bio Portal's
-/// W Slinger and E psionic unit; the Robo Portal's W Observer is greyed without a Relay Array): Q queues the unit and pays, X takes it off the queue and
+/// W Slinger and E Psion; the Robo Portal's W Observer is greyed without a Relay Array): Q queues the unit and pays, X takes it off the queue and
 /// refunds it, C then a click sets the rally point, and so does a right-click (`systems/controls/interface.md >
 /// Production Building Default Right-Click`).
 #[test]
 fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
-    use ButtonLook::{Common, Disabled, Unavailable};
-    use PanelCommand::{CancelProduction, Planned as P, SetRallyPoint, Train};
-    use space_crystals::command_ui::interface::templates::Planned::PsionicUnit;
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{CancelProduction, SetRallyPoint, Train};
     let c = PanelButton::Command;
     let cases = [
         (
@@ -84,7 +83,7 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
             100,
             vec![
                 (slot(0, 1), c(Train(ObjectKind::SlingerMissile)), Disabled, "SLM"),
-                (slot(0, 2), c(P(PsionicUnit)), Unavailable, "PU"),
+                (slot(0, 2), c(Train(ObjectKind::Psion)), Disabled, "PS"),
             ],
         ),
     ];

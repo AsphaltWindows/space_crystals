@@ -74,32 +74,3 @@ fn the_egress_nodes_f_shows_only_with_drones_to_select() {
     assert_eq!(press(&shown, f), SlotPress::SelectReturningDrones);
     assert_eq!(grid(NODE)[slot_index(f)], Some(PanelCommand::SelectReturningDrones));
 }
-
-/// Buildings and units whose costs are TBD show in their slot, unavailable: pressing one does nothing and says it isn't
-/// in the game yet.
-#[test]
-fn the_portals_show_their_units_not_in_the_game_yet() {
-    use PanelCommand::Planned as P;
-    let cases = [(ObjectKind::BioPortal, vec![(slot(0, 2), Planned::PsionicUnit, "PU")])];
-    for (portal, planned) in cases {
-        let selection = Selection::new([(id(5), portal)]);
-        let shown = panel(&selection, InterfaceState::DefaultState, &Conditions::default());
-        for (at, unit, label) in planned {
-            let button = shown.get(at).unwrap();
-            assert_eq!(
-                (button.button, button.look, button.why, button.label()),
-                (
-                    PanelButton::Command(P(unit)),
-                    ButtonLook::Unavailable,
-                    Some(WhyUnavailable::NotYet),
-                    label
-                ),
-                "{portal:?}"
-            );
-            assert_eq!(press(&shown, at), SlotPress::Nothing);
-            assert!(!offers(portal, P(unit)));
-        }
-        assert_eq!(shown.get(slot(0, 3)), None, "{portal:?}: R stays free");
-    }
-    assert_eq!([Planned::PsionicUnit].map(Planned::name), ["Psionic unit"]);
-}

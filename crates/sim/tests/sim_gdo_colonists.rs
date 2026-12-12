@@ -31,6 +31,7 @@ mod observer;
 #[path = "outpost/main.rs"]
 mod outpost;
 mod plasma_turret;
+mod psion;
 #[path = "riot_shield/main.rs"]
 mod riot_shield;
 #[path = "rocketman/main.rs"]

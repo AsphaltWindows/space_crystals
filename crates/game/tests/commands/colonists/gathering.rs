@@ -12,7 +12,6 @@ mod returning;
 
 use sc_sim::orders::state::{Behaviour, Gather, GatherPhase};
 use space_crystals::command_ui::indicators::{Indicator, MOVE_COLOR, RallyIndicator, rally_indicators};
-use space_crystals::command_ui::interface::templates::Planned;
 use space_crystals::command_ui::{PanelCommand, PointerDisplay};
 use space_crystals::fog::Sight;
 use space_crystals::hud::info_panel::InfoText;
@@ -339,34 +338,4 @@ fn a_portal_rallied_on_a_patch_marks_the_patch() {
         }]
     );
     assert!(drawn_vertices(&mut app) > 0);
-}
-
-/// Buildings and units whose costs are TBD show in their slot, unavailable: the Bio Portal's E psionic unit.
-/// Pressing one, by its hotkey or on the panel, trains nothing and says why.
-#[test]
-fn a_portals_units_not_in_the_game_yet_are_unavailable() {
-    use KeyCode::KeyE;
-    use Planned::PsionicUnit;
-    let mut app = gathering_game();
-    set_crystals(&mut app, 1000);
-    let bio = [(slot(0, 2), PsionicUnit, KeyE, "PU")];
-    for (portal, planned) in [(BIO_PORTAL, &bio[..])] {
-        click(&mut app, home(portal), &[]);
-        assert_eq!(selected(&app), [portal]);
-        let shown = buttons(&mut app);
-        for &(at, unit, key, label) in planned {
-            let button = PanelButton::Command(PanelCommand::Planned(unit));
-            assert!(
-                shown.contains(&(at, button, ButtonLook::Unavailable, label)),
-                "{shown:?}"
-            );
-            assert_eq!(says(&mut app, |app| tap(app, &[], key)), Some("Not available yet"));
-            assert_eq!(
-                says(&mut app, |app| click_button(app, at, &[])),
-                Some("Not available yet")
-            );
-        }
-    }
-    assert_eq!(productions(&app), []);
-    assert_eq!(bank(&app), 1000);
 }

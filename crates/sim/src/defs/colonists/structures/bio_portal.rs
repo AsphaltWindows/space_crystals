@@ -37,6 +37,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 crate::defs::colonists::units::slinger_missile::RECIPE,
+                crate::defs::colonists::units::psion::RECIPE,
             ],
             recruitment: None,
             augment: &[],

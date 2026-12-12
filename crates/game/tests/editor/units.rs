@@ -111,7 +111,8 @@ fn the_palette_lists_the_units_of_each_faction() {
                     ObjectKind::Talon,
                     ObjectKind::Demolisher,
                     ObjectKind::Warden,
-                    ObjectKind::ShieldBattery
+                    ObjectKind::ShieldBattery,
+                    ObjectKind::Psion
                 ]
             )
         ]

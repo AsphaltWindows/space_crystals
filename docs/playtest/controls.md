@@ -1080,6 +1080,17 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | F | Stasis | Stasis Shield | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Psion (PS)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| A | Attack | Attack | click a target; Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1133,7 +1144,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 |---|---|---|---|
 | Q | SL | Train Legionnaire (Sabre) |  |
 | W | SLM | Train Slinger (Missile) | Requires an Exophysics Engine |
-| E | PU | Train Psionic unit | greyed: "Not available yet" |
+| E | PS | Train Psion | Requires a Psionic Amplifier |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
 | V | Upgr. | Upgrade to Heavy Portal |  |

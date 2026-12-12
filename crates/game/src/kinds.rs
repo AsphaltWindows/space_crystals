@@ -143,6 +143,7 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
         ObjectKind::StarPortal => &colonists::star_portal::KIND,
         ObjectKind::Talon => &colonists::talon::KIND,
         ObjectKind::Demolisher => &colonists::demolisher::KIND,
+        ObjectKind::Psion => &colonists::psion::KIND,
         ObjectKind::Warden => &colonists::warden::KIND,
         ObjectKind::ShieldBattery => &colonists::shield_battery::KIND,
         ObjectKind::Observer => &colonists::observer::KIND,

@@ -13,6 +13,7 @@ pub mod lancer;
 pub mod navigation_spire;
 pub mod observer;
 pub mod plasma_turret;
+pub mod psion;
 pub mod psionic_amplifier;
 pub mod relay_array;
 pub mod rifle_legionnaire;

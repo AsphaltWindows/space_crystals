@@ -284,7 +284,7 @@ fn whatever_transforms_shows_cancel_and_a_portal_its_rally_point() {
 /// common command in either group: it goes to all three.
 #[test]
 fn finished_and_unfinished_portals_have_their_own_panels() {
-    use PanelCommand::{CancelProduction, CancelTransform, Planned as P, SetRallyPoint, Train};
+    use PanelCommand::{CancelProduction, CancelTransform, SetRallyPoint, Train};
     let bio = ObjectKind::BioPortal;
     let sabre = ObjectKind::SabreLegionnaire;
     let mut portals = Selection::new([
@@ -300,7 +300,7 @@ fn finished_and_unfinished_portals_have_their_own_panels() {
         [
             (slot(0, 0), c(Train(sabre)), ButtonLook::Group),
             (slot(0, 1), c(Train(ObjectKind::SlingerMissile)), ButtonLook::Group),
-            (slot(0, 2), c(P(Planned::PsionicUnit)), ButtonLook::Unavailable),
+            (slot(0, 2), c(Train(ObjectKind::Psion)), ButtonLook::Group),
             (X, c(CancelProduction), ButtonLook::Group),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),
             (
@@ -464,6 +464,39 @@ fn the_demolisher_has_the_basic_combat_panel_without_attack_ground() {
     let demolisher = commands(ObjectKind::Demolisher);
     assert!(demolisher.contains(&PanelCommand::Attack) && !demolisher.contains(&PanelCommand::AttackGround));
     assert!(demolisher.contains(&PanelCommand::Move) && demolisher.contains(&PanelCommand::Stop));
+}
+
+/// `factions/colonists/structures/bio_portal.md > Bio Portal ObjectInterfaceState`: the Bio Portal's E trains the Psion,
+/// greyed as the gate refuses it, saying `Requires a Psionic Amplifier`, until its owner has one.
+#[test]
+fn the_bio_portals_e_trains_the_psion_once_a_psionic_amplifier_stands() {
+    use PanelCommand::Train;
+    const PSION: ObjectKind = ObjectKind::Psion;
+    let bio = Selection::new([(id(1), GroupType::from(ObjectKind::BioPortal))]);
+    let e = slot(0, 2);
+    let without = Conditions::default().refusing(Train(PSION), Reject::Requires(ObjectKind::PsionicAmplifier));
+    let menu = panel(&bio, InterfaceState::DefaultState, &without);
+    let shown = menu.get(e).expect("E is shown");
+    assert_eq!(
+        (shown.button, shown.look),
+        (PanelButton::Command(Train(PSION)), ButtonLook::Disabled)
+    );
+    assert_eq!(shown.why.map(unavailable_text), Some("Requires a Psionic Amplifier"));
+    assert_eq!(press(&menu, e), SlotPress::Nothing);
+    let with = panel(&bio, InterfaceState::DefaultState, &Conditions::default());
+    let shown = with.get(e).expect("E is shown");
+    assert_eq!(
+        (shown.button, shown.look),
+        (PanelButton::Command(Train(PSION)), ButtonLook::Common)
+    );
+}
+
+/// The Psion's panel is the basic combat unit's without Attack Ground: a melee attack needs a unit to hit.
+#[test]
+fn the_psion_has_the_basic_combat_panel_without_attack_ground() {
+    let psion = commands(ObjectKind::Psion);
+    assert!(psion.contains(&PanelCommand::Attack) && !psion.contains(&PanelCommand::AttackGround));
+    assert!(psion.contains(&PanelCommand::Move) && psion.contains(&PanelCommand::Stop));
 }
 
 /// The Warden's panel is the basic combat unit's with D, Attack Ground (its torpedoes); its Reverse is not offered (a hover vehicle
