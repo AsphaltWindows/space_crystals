@@ -58,4 +58,4 @@ The replay list shows the saved replays, newest first (designer reading). For ea
 **Later** (user, 2026-12-12): hotkeys for the viewer's controls; replay management (deleting, renaming).
 
 ## Map Editor
-Opens the map editor with everything designed so far (core/map_editor.md; core/map.md). **Leaving the editor returns to the main menu**; if the map has unsaved changes, the player is asked whether to save first (designer reading).
+Opens the map editor with everything designed so far (core/map_editor.md; core/map.md). **It opens on a new default map** (user, 2026-12-12; Q0248), with **New** (the map creation settings: core/map_editor.md > Map Creation) and **Open** (the saved maps) a click away. **Leaving the editor returns to the main menu**; if the map has unsaved changes, the player is asked whether to save first (designer reading).

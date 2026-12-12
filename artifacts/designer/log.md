@@ -2618,3 +2618,6 @@ User: option 1 (held, like stasis). disable.md Rules updated. Change entry 0572.
 
 ## 2026-12-12 — Q0247: Phase Anchor edge cases; Preserve cooldown 33 s (0573)
 User: (a) both parts. anchored_teleport.md (caster dies → projectile vanishes; Transported → Phase Shift after arrival, not during the delay); ability_cooldowns.md (no self-stasis exception). Change entry 0573.
+
+## 2026-12-12 — Q0248: Map Editor opens on a new default map (0574)
+User: option 1. game_flow.md > Map Editor. Change entry 0574.
