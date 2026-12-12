@@ -2639,3 +2639,6 @@ User: option a. game_rules.md > End of Game. Change entry 0579.
 
 ## 2026-12-12 — Q0251: surfacing counts as on the surface (0580)
 User asked whether a surfacing DrillUnit reserves its spot (yes, already): that made the "underground until complete" reading an invisible obstacle, so user chose option 2: visible and targetable from the start of surfacing; mode changes at completion. subterranean_transport.md, units.md, combat.md, disable.md, stealth_and_detection.md. Change entry 0580. All Director questions answered (through Q0251).
+
+## 2026-12-12 — Psion abilities Shift-queueable (0581, Q0252 in part)
+User asked why the Psion's abilities weren't queueable: it was a designer reading (blink) and default silence (Disable, Preserve). User: all queueable; Phase Shift only once the anchor has actually launched; a queued Preserve drops orders behind it. anchored_teleport.md, disable.md, psion.md, ability_cooldowns.md, energy_and_effects.md. Change entry 0581. Q0252's general rule still open.

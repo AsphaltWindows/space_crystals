@@ -15,6 +15,7 @@ A **targeted unit cast** (systems/mechanics/energy_and_effects.md > Targeted uni
 - **Also ends** when the caster or the target dies, or the target is put in stasis (designer reading: nothing can affect a unit in stasis, systems/mechanics/stasis.md, so the Disable ends; it doesn't pause).
 - **Holds through the caster's stasis** (user, 2026-12-11): a caster put in stasis (e.g. the Psion's own Preserve) keeps its Disable running; the duration keeps counting (it is an effect on the target, which isn't frozen). The leash still applies (the caster can't move in stasis anyway).
 - **Shown** (designer reading): a visible tether line between caster and target, and a disabled look on the target, to every player who sees them.
+- **Shift-queueable** (user, 2026-12-12; energy_and_effects.md > Queueing): Shift + Disable + click adds a Disable step to the caster's order queue. When its turn comes, it is cast (approaching first if out of cast range) if the target is still valid and the cooldown ready; else it is dropped with the refusal feedback.
 - **Casting**: like a turret, from the caster's cast source (energy_and_effects.md > Cast source); out of cast range it is an order (the caster approaches, casts, then stands; energy_and_effects.md > Targeted unit cast > Casting and the caster's orders).
 
 ## Used by (index only)

@@ -29,6 +29,8 @@
 ## Open Director Questions
 
 
+- **Q0252** (non-blocking; Psion part answered 0581): general rule for Shift on a cast that isn't Shift-queueable (cast at once / refused).
+
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
@@ -122,6 +124,7 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 - **Colonists faction — econ loop plus first combat units now defined**: Drone, Beacon, Warp In mechanic, Egress Node, Roboport, Bioport, Starting Conditions, and the first two combat units (Sabre Legionnaire, Rifle Legionnaire) are all fully stated (see colonists_objects.md summary in TOC above). Still open: Beacon's own ObjectInterfaceState (should expose Warp In as a command — never formalized which panel button/flow triggers it), Roboport's and Bioport's full ObjectInterfaceState (which panel button queues a unit into BuildQueue, how RallyPoint is set via panel — explicitly deferred by user across multiple sessions, not yet resumed), and Shield regen upgrades (still a placeholder noted in combat.md, "discuss later"). Colonists now have combat capability but still only one unit line (two forms of the same Legionnaire) — no Vehicle/Mech/Air combat units yet, unlike the analogous gaps already tracked for GDO/Syndicate. If/when new Colonists buildings are added, remember to also add their row to the Constructs List table in the Warp In section (colonists_objects.md) — cost/time is easy to forget since it lives in a separate section from the building's own stat block.
 
 ## Insights
+- **Flag designer readings on queueability/ability details explicitly to the user** (2026-12-12: the user asked "when did we decide that?" about the Psion not being queueable — it was an unflagged-in-chat designer reading).
 - **Unit costs stay Space Crystals-only for now** (user, 2026-12-07): whether any unit (e.g. psionic units) costs Essence/Flux is decided in the numbers pass, together with stats; keep assigning placeholder costs myself.
 - **Demolisher range rule** (user, 2026-12-06): the Demolisher must outrange every static anti-ground defense, high ground included (today max 6, 7 on high ground; Demolisher 8). Check it whenever a turret's/garrison's range or a garrisonable infantry's range changes. Uphill (Demolisher low, turret high) it is even 7 v 7, accepted for now (Q0244); revisit in the numbers pass.
 - **Mechanics go in separate files** (user, 2026-12-06): any new shared rule (e.g. multi-hit, damage by distance, multiple weapons) gets its own `systems/mechanics/*.md`, not a section in combat.md or a unit doc.

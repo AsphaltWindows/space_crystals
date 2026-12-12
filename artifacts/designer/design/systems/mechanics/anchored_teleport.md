@@ -18,7 +18,9 @@ A blink in **two stages, two named abilities** (user, 2026-12-11): the unit firs
 - **While the unit can't act** (in stasis, or disabled): Phase Shift can't be used; the projectile flies on and fizzles if the flight ends first (designer reading).
 - **The caster dies during the flight** (user, 2026-12-12; Q0247): the projectile **vanishes at once** (nothing is left to teleport).
 - **The caster is moved during the flight** (user, 2026-12-12; Q0247), e.g. Transported by a Colonists Transporter (factions/colonists/units/transporter.md): the projectile flies on unchanged, and **Phase Shift can still be used after the caster arrives**, as long as the projectile is still in flight. During the Transport's delay the caster is frozen and can't use it (as while disabled or in stasis, above).
-- Neither stage is Shift-queueable (designer reading).
+- **Both stages are Shift-queueable** (user, 2026-12-12; replaces the designer reading "neither stage is Shift-queueable"; systems/mechanics/energy_and_effects.md > Queueing):
+  - **Stage 1** (Shift + launch + click a point) adds a launch step to the order queue; when its turn comes it launches if the cooldown is ready, else it is dropped with the refusal feedback (systems/mechanics/ability_cooldowns.md).
+  - **Stage 2 isn't available until stage 1 has actually been used** (user): only while a projectile is **in flight** can it be pressed, with or without Shift. A launch that is merely queued doesn't make it available. Shift + stage 2 adds a teleport step to the queue; when its turn comes, the unit teleports to the projectile if it is still in flight, else the step is dropped (the projectile has fizzled).
 
 ## Used by (index only)
 Colonists Psion: Phase Anchor (stage 1), Phase Shift (stage 2) (factions/colonists/units/psion.md).

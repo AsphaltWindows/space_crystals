@@ -2,7 +2,7 @@
 
 (Named by the user, 2026-12-11, tentatively ("Psion is good maybe"). Was the Bio Portal's unnamed "psionic unit".)
 
-(user, 2026-12-11) The Colonists' **psionic infantry**: a **slippery anti-vehicle disruptor**. It **shuts down a ground vehicle** with a psionic tether (**Disable**), gets in and out with a **two-stage blink** (**Phase Anchor**, then **Phase Shift**), and saves itself by putting **itself in stasis** (**Preserve**), during which its Disable holds. Every ability runs on its **own cooldown**; it has **no energy**. Between abilities it fights with a **strong melee attack** (user, 2026-12-12), so its kit pulls it in close: blink next to a vehicle, Disable it (a disabled vehicle can't fire back) and cut it down.
+(user, 2026-12-11) The Colonists' **psionic infantry**: a **slippery anti-vehicle disruptor**. It **shuts down a ground vehicle** with a psionic tether (**Disable**), gets in and out with a **two-stage blink** (**Phase Anchor**, then **Phase Shift**), and saves itself by putting **itself in stasis** (**Preserve**), during which its Disable holds. Every ability runs on its **own cooldown**; it has **no energy**. All its abilities are **Shift-queueable** (user, 2026-12-12; Phase Shift only once Phase Anchor has actually launched). Between abilities it fights with a **strong melee attack** (user, 2026-12-12), so its kit pulls it in close: blink next to a vehicle, Disable it (a disabled vehicle can't fire back) and cut it down.
 
 (Design note, user, 2026-12-11: an AoE psionic caster was also considered, since the Colonists have little ground area damage; the user preferred this unit for the infantry, partly to avoid a copy of another game's psionic caster. Area damage may come from another unit, e.g. the tentative psionic aircraft.)
 
@@ -30,6 +30,7 @@ All use **Ability Cooldowns** (systems/mechanics/ability_cooldowns.md): no energ
 
 ### Preserve
 (user, 2026-12-11) Puts the **Psion itself** in **stasis** (systems/mechanics/stasis.md: the same stasis as the Shield Battery's Stasis Shield): it can't act and nothing can affect it, for a short fixed time, **no early release**. A **Disable** it cast **holds** through it (user). Instant cast, no target.
+- **Shift-queueable** (user, 2026-12-12): Shift + Preserve adds a Preserve step to the order queue, used when its turn comes (if the cooldown is ready; else dropped with the refusal feedback). **When a queued Preserve goes off, every order queued behind it is dropped** (user: they wouldn't be executable); the Psion is idle when the stasis ends.
 
 **Placeholder stats** (designer, 2026-12-11, user's standing permission; tune in the numbers pass):
 - Silhouette **32x32 su**; MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
