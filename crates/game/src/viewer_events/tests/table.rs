@@ -215,6 +215,13 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             [W, W, N, W],
         ),
         (
+            SimEvent::DisableEnded {
+                unit: UNIT,
+                why: sc_sim::disable::DisableEnd::Leash,
+            },
+            [W, W, N, W],
+        ),
+        (
             SimEvent::UnitProduced {
                 producer: TUNNEL,
                 unit: HELD,

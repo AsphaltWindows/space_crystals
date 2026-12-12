@@ -23,18 +23,31 @@
 //!   `movement::yielding::can_yield`): no push, no sidestep, not crushable; the others path around it.
 //! - **Not in stasis** (`systems/mechanics/disable.md > Rules`): it takes damage, is attacked and cast on, its clocks
 //!   run (its Shields regenerate, its cooldowns and reloads count down).
-//! - **Its end** ([`ends`], `Sim::step_disables`, in the economy phase): released at the end of its last tick, so that
-//!   it acts again from the next; its orders resume where they were.
+//! - **Its ends** ([`end`], [`DisableEnd`]; `systems/mechanics/disable.md > Rules`, Leash, Also ends, Holds through
+//!   the caster's stasis), each with a `SimEvent::DisableEnded` naming it, once; released, it acts again from the next
+//!   tick, its orders resuming where they were:
+//!   - **its time**: released at the end of its last tick (`Sim::step_disables`, in the economy phase);
+//!   - **the leash** ([`past_leash`]): its caster and it farther apart than its caster's Disable's leash
+//!     (`OnUnitDef::leash`), edge to edge as the cast range, judged in the same step, after movement and the
+//!     Transports' arrivals, so that the caster walking away and the target Transported away both break it in their
+//!     tick;
+//!   - **its caster gone**: removed from the game or taken off the map, at its removal (`Sim::forget_references`);
+//!   - **stasis**: the target put in stasis, at the cast (`Sim::stasis`). The caster's stasis changes nothing: its
+//!     Disable holds, its time runs on and the leash still binds.
+//!
+//!   A target removed takes its Disable with it (its `Removed` is all).
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::OnUnitDef;
+use crate::defs::{OnUnitDef, OnUnitEffect};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
+use crate::map::Map;
 use crate::object::Object;
+use crate::shape::Shape;
 use crate::sim::Reject;
 use crate::sim::capabilities as cap;
-use crate::units::Tick;
+use crate::units::{Tick, gu};
 
 /// A unit disabled (module docs): who cast it, and the tick it is released in.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,11 +82,38 @@ pub(crate) fn takes(def: &OnUnitDef, t: &Object) -> Result<(), Reject> {
     }
 }
 
-/// Whether `o`'s Disable ends with tick `tick`, its last (module docs).
-#[inline]
-pub(crate) fn ends(o: &Object, tick: Tick) -> bool {
-    o.disabled
-        .is_some_and(|disabled| disabled.until <= tick.saturating_add(1))
+/// Why a Disable ended (module docs, `SimEvent::DisableEnded`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DisableEnd {
+    /// Its time ran out.
+    Time,
+    /// Its caster and its target got farther apart than its leash.
+    Leash,
+    /// Its caster left the game or the map.
+    CasterGone,
+    /// Its target was put in stasis.
+    Stasis,
+}
+
+/// Whether and why `o`'s Disable ends with tick `tick` (module docs): its time, else its caster `caster` gone (`None`)
+/// or past the leash. `None` for a unit not disabled, or whose Disable holds.
+pub(crate) fn end(o: &Object, caster: Option<&Object>, map: &Map, tick: Tick) -> Option<DisableEnd> {
+    let disabled = o.disabled?;
+    if disabled.until <= tick.saturating_add(1) {
+        return Some(DisableEnd::Time);
+    }
+    match caster {
+        None => Some(DisableEnd::CasterGone),
+        Some(caster) => past_leash(o, caster, map).then_some(DisableEnd::Leash),
+    }
+}
+
+/// Whether `target` is beyond `caster`'s Disable's leash from it (module docs): the gap between their shapes where they
+/// count as being on `map` (`Shape::on_map`, as the cast range) longer than the leash. A caster of a type without the
+/// cast or without a leash (a hand-edited save's) holds it on no leash.
+pub fn past_leash(target: &Object, caster: &Object, map: &Map) -> bool {
+    let leash = crate::sim::cast_on::def_of(caster.kind, OnUnitEffect::Disable).and_then(|def| def.leash);
+    leash.is_some_and(|leash| Shape::on_map(target, map).gap(&Shape::on_map(caster, map)) > gu(leash))
 }
 
 /// `Object::disabled` as a capability (`crate::sim::capabilities`): set only while the unit is disabled.
@@ -86,6 +126,13 @@ impl cap::Capability for DisabledCapability {
 
     fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
         cap::tagged(h, 45, &o.disabled);
+    }
+
+    /// A Disable whose caster is gone ends (module docs), its event sent by `Sim::forget_references`.
+    fn forget(&self, o: &mut Object, gone: &cap::Gone) {
+        if o.disabled.is_some_and(|disabled| gone.is(disabled.caster)) {
+            o.disabled = None;
+        }
     }
 }
 

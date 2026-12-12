@@ -13,9 +13,11 @@ impl Sim {
     }
 
     /// `target` is in stasis for `duration` ticks from this one (`crate::stasis`): nothing else of it changes, so that
-    /// what it was doing goes on afterwards, but for a channel, which ends ([`crate::stasis::breaks_channel`]).
+    /// what it was doing goes on afterwards, but for a channel, which ends ([`crate::stasis::breaks_channel`]), and a
+    /// Disable on it, which ends (`crate::disable`). A Disable it cast holds.
     pub(super) fn stasis(&mut self, target: ObjectId, duration: u32) {
         let until = self.tick.saturating_add(duration);
+        self.end_disable(target, crate::disable::DisableEnd::Stasis);
         if let Some(t) = self.objects.get_mut(&target) {
             t.stasis = Some(until);
             crate::stasis::breaks_channel(t);

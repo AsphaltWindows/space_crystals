@@ -11,6 +11,7 @@
 //! - **A channel breaks** (`factions/colonists/units/shield_battery.md > Stasis Shield`; [`breaks_channel`], at the
 //!   cast, `Sim::stasis`): a unit channelling (a Disciple's Shroud) ends its channel as a cancel would, its cloud
 //!   lingering as at any channel's end (`crate::shroud`); nothing resumes after, and what it had queued runs then.
+//! - **A Disable on it ends** at the cast (`crate::disable`, `Sim::stasis`); one it cast holds.
 //! - **The state** (`Object::stasis`): the unit is in stasis from the tick of the cast until the tick it holds, the
 //!   cast's tick and the duration: its last tick in stasis is the one before (`Sim::stasis`). The economy phase's scan
 //!   of the falls releases it at the end of that last tick ([`ends`], `Sim::step_falls`): it always runs its full

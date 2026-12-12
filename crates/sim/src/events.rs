@@ -601,4 +601,9 @@ pub enum SimEvent {
         caster: ObjectId,
         until: crate::units::Tick,
     },
+    /// `unit`'s Disable ended for `why` (`crate::disable`): it acts again from the next tick.
+    DisableEnded {
+        unit: ObjectId,
+        why: crate::disable::DisableEnd,
+    },
 }

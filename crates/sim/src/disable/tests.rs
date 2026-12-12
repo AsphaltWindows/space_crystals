@@ -13,7 +13,7 @@ use crate::ids::PlayerId;
 use crate::orders::{OrderKind, Target};
 use crate::player::Faction;
 use crate::scenario::SpawnAt;
-use crate::sim::Sim;
+use crate::sim::{Sim, SimConfig};
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
 use crate::units::TilePos;
@@ -42,7 +42,8 @@ fn game(units: &[(ObjectKind, PlayerId, SpawnAt)]) -> (Vec<TestDef>, Sim) {
     let defs = vec![caster(), TestDef::set(bike)];
     let mut builder = ScenarioBuilder::new(&format!("{}\n", ".".repeat(60)).repeat(22))
         .faction(P1, Faction::Colonists)
-        .faction(P2, Faction::Syndicate);
+        .faction(P2, Faction::Syndicate)
+        .config(SimConfig::DEBUG);
     for &(kind, owner, at) in units {
         builder = builder.spawn(kind, Some(owner), at);
     }
@@ -461,4 +462,227 @@ fn a_recast_waits_for_the_casters_cooldown() {
     run(&mut sim, COOLDOWN - TIME - 1);
     assert_eq!(sim.ability_cooldown(CASTER, DISABLE), None);
     assert_eq!(sim.validate(&cast(P1, CASTER, BIKE, false)), Ok(()));
+}
+
+/// A test def giving `kind` a free targeted unit cast `effect` on `targets` anywhere on the map, for `time`, in place
+/// of its own casts: a Stasis or a Transport.
+fn with_cast(kind: ObjectKind, effect: OnUnitEffect, targets: CastTargets, time: u32) -> TestDef {
+    let mut def = kind.def().clone();
+    def.unit.as_mut().unwrap().spells = Vec::leak(vec![SpellDef::OnUnit(crate::defs::OnUnitDef {
+        effect,
+        cost: CastCost::Free,
+        range: None,
+        targets,
+        time,
+        amount: 0.0,
+        cooldown: 0,
+        bases: &[],
+        leash: None,
+        queueable: true,
+    })]);
+    TestDef::set(def)
+}
+
+fn cast_by(player: PlayerId, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> PlayerCommand {
+    PlayerCommand {
+        player,
+        command: Command::Ability {
+            units: vec![caster],
+            ability: Ability::CastOn { spell, target },
+        },
+    }
+}
+
+fn remove(id: ObjectId) -> PlayerCommand {
+    PlayerCommand {
+        player: P1,
+        command: Command::Debug(crate::command::DebugCommand::Remove { id }),
+    }
+}
+
+/// The Disables' ends in `events`.
+fn ends_in(events: &[SimEvent]) -> Vec<(ObjectId, DisableEnd)> {
+    (events.iter())
+        .filter_map(|event| match event {
+            SimEvent::DisableEnded { unit, why } => Some((*unit, *why)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Steps `sim` until `done` holds after a step, at most `limit` ticks, asserting that [`BIKE`] stays disabled until
+/// then, and no Disable ends: that step's events.
+fn step_until(sim: &mut Sim, limit: u32, mut done: impl FnMut(&Sim, &[SimEvent]) -> bool) -> Vec<SimEvent> {
+    for _ in 0..limit {
+        let events = step(sim, Vec::new());
+        if done(sim, &events) {
+            return events;
+        }
+        assert!(sim.disabled_of(BIKE).is_some(), "held, tick {}", sim.tick());
+        assert_eq!(ends_in(&events), Vec::new(), "tick {}", sim.tick());
+    }
+    panic!("not within {limit} ticks");
+}
+
+/// Its time's end sends its event, once, in its last tick.
+#[test]
+fn a_disable_ends_at_its_time_with_its_event_once() {
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    let events = step_until(&mut sim, TIME, |sim, _| sim.disabled_of(BIKE).is_none());
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Time)]);
+    for _ in 0..10 {
+        assert_eq!(ends_in(&step(&mut sim, Vec::new())), Vec::new());
+    }
+}
+
+/// `systems/mechanics/disable.md > Rules`, Leash: the caster walked away breaks the tether in
+/// the tick it passes the leash, edge to edge, not before, and the vehicle acts from the next.
+#[test]
+fn walking_the_caster_past_the_leash_ends_the_disable_in_that_tick() {
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(800.0, 700.0)),
+        // Player 1's eyes on the Bike, beyond the caster's sight.
+        (ObjectKind::SabreLegionnaire, P1, at(1100.0, 850.0)),
+        (ObjectKind::AssaultBike, P2, at(1200.0, 700.0)),
+    ]);
+    let quiet = crate::command::DebugCommand::SetAutoTargeting { on: false };
+    step(
+        &mut sim,
+        vec![PlayerCommand {
+            player: P1,
+            command: Command::Debug(quiet),
+        }],
+    );
+    let past = |sim: &Sim| {
+        let (bike, caster) = (sim.object(BIKE).unwrap(), sim.object(CASTER).unwrap());
+        past_leash(bike, caster, sim.map())
+    };
+    cast_now(&mut sim, CASTER, BIKE);
+    let to = Vec2::new(1200.0, 300.0);
+    step(&mut sim, vec![move_to(P2, BIKE, to)]);
+    let still = pos(&sim, BIKE);
+    step(&mut sim, vec![move_to(P1, CASTER, Vec2::new(40.0, 700.0))]);
+    let events = step_until(&mut sim, TIME - 3, |sim, _| {
+        let ended = sim.disabled_of(BIKE).is_none();
+        assert_eq!(
+            ended,
+            past(sim),
+            "judged where the moves left them, tick {}",
+            sim.tick()
+        );
+        assert_eq!(pos(sim, BIKE), still);
+        ended
+    });
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Leash)]);
+    step(&mut sim, Vec::new());
+    assert_ne!(pos(&sim, BIKE), still, "under way from the next tick");
+    until(&mut sim, 400, |sim| arrived(sim, BIKE, to), |_| {});
+}
+
+/// `systems/mechanics/disable.md > Rules`, Leash: the disabled vehicle's owner may Transport it
+/// (the Transport refuses no disabled unit, `crate::transport::takes`), and its arrival far off breaks the tether.
+#[test]
+fn transporting_the_disabled_vehicle_away_ends_the_disable_at_its_arrival() {
+    const DELAY: u32 = 20;
+    const HORNET: ObjectId = ObjectId(4);
+    let _transport = with_cast(ObjectKind::Hornet, OnUnitEffect::Transport, CastTargets::Own, DELAY);
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 700.0)),
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 800.0)),
+        (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
+        (ObjectKind::Hornet, P2, at(3000.0, 700.0)),
+    ]);
+    cast_now(&mut sim, CASTER, BIKE);
+    step(&mut sim, vec![cast_by(P2, HORNET, OnUnitEffect::Transport, BIKE)]);
+    assert!(sim.transport_of(BIKE).is_some(), "the Transport cast");
+    let events = step_until(&mut sim, DELAY + 2, |_, events| {
+        (events.iter()).any(|event| matches!(event, SimEvent::Transported { unit: BIKE, .. }))
+    });
+    assert_eq!(sim.disabled_of(BIKE), None, "ended at the arrival");
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Leash)]);
+}
+
+/// `systems/mechanics/disable.md > Rules`, Also ends: the caster gone, its Disable ends in that tick, once.
+#[test]
+fn the_caster_removed_ends_its_disable_at_once() {
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    run(&mut sim, 5);
+    let events = step(&mut sim, vec![remove(CASTER)]);
+    assert!(sim.object(CASTER).is_none());
+    assert_eq!(sim.disabled_of(BIKE), None);
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::CasterGone)]);
+    for _ in 0..TIME {
+        assert_eq!(ends_in(&step(&mut sim, Vec::new())), Vec::new());
+    }
+}
+
+/// The target removed takes its Disable with it: no event, nothing left naming its caster, through a save.
+#[test]
+fn the_target_removed_leaves_nothing_behind() {
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    let events = step(&mut sim, vec![remove(BIKE)]);
+    assert!(sim.object(BIKE).is_none());
+    assert_eq!(ends_in(&events), Vec::new());
+    assert!(sim.objects().all(|o| o.disabled.is_none()));
+    let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(&sim).unwrap()).unwrap();
+    assert_eq!(loaded.state_hash(), sim.state_hash());
+    assert!(loaded.objects().all(|o| o.disabled.is_none()));
+    for _ in 0..TIME + 5 {
+        assert_eq!(ends_in(&step(&mut loaded, Vec::new())), Vec::new());
+    }
+}
+
+/// `systems/mechanics/disable.md > Rules`, Also ends: the target put in stasis has its Disable ended at the cast, and
+/// isn't disabled after the stasis.
+#[test]
+fn the_target_put_in_stasis_has_its_disable_ended_at_the_cast() {
+    const RIFLE: ObjectId = ObjectId(4);
+    const STASIS: u32 = 30;
+    let _stasis = with_cast(
+        ObjectKind::RifleLegionnaire,
+        OnUnitEffect::Stasis,
+        CastTargets::Any,
+        STASIS,
+    );
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    let events = step(&mut sim, vec![cast_by(P1, RIFLE, OnUnitEffect::Stasis, BIKE)]);
+    assert!(sim.stasis_of(BIKE).is_some(), "the stasis cast");
+    assert_eq!(sim.disabled_of(BIKE), None, "ended at the cast");
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Stasis)]);
+    for _ in 0..STASIS + 2 {
+        assert_eq!(ends_in(&step(&mut sim, Vec::new())), Vec::new());
+    }
+    assert_eq!(sim.stasis_of(BIKE), None);
+    assert_eq!(sim.disabled_of(BIKE), None, "not disabled after the stasis");
+}
+
+/// `systems/mechanics/disable.md > Rules`, Holds through the caster's stasis: its time runs on, and it ends at its
+/// time, the caster still in stasis.
+#[test]
+fn the_caster_put_in_stasis_keeps_its_disable_to_its_time() {
+    const RIFLE: ObjectId = ObjectId(4);
+    let _stasis = with_cast(
+        ObjectKind::RifleLegionnaire,
+        OnUnitEffect::Stasis,
+        CastTargets::Any,
+        4 * TIME,
+    );
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    let disabled = sim.disabled_of(BIKE);
+    step(&mut sim, vec![cast_by(P1, RIFLE, OnUnitEffect::Stasis, CASTER)]);
+    assert!(sim.stasis_of(CASTER).is_some(), "the stasis cast");
+    let events = step_until(&mut sim, TIME, |sim, _| {
+        if sim.disabled_of(BIKE).is_some() {
+            assert_eq!(sim.disabled_of(BIKE), disabled, "its time runs on");
+        }
+        sim.disabled_of(BIKE).is_none()
+    });
+    assert!(sim.stasis_of(CASTER).is_some(), "the caster still in stasis");
+    assert_eq!(sim.tick() + 1, disabled.unwrap().until, "at its time");
+    assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Time)]);
 }

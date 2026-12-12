@@ -142,6 +142,8 @@ impl Sim {
     /// death). The orders that outlive their targets stay ([`forget`]). So do the projectiles aimed at them, which fly
     /// on to where they were locked (`combat::projectiles::forget`).
     pub(super) fn forget_references(&mut self, gone: &[ObjectId]) {
+        // A Disable whose caster is gone ends (`crate::disable`): its event, before its capability clears it.
+        self.casters_gone(gone);
         let vision = &self.vision;
         let held = self.held.values_mut().map(|held| &mut held.object);
         for o in self.objects.values_mut().chain(held) {
