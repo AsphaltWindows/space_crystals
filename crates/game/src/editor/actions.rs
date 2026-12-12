@@ -21,6 +21,7 @@ use super::tools::{BRUSH_SIZES, EditorTools, ElevationMode, TOP_ELEVATION, Tool}
 use crate::ClientMode;
 use crate::camera::{CameraView, CameraZoom, ViewportInsets};
 use crate::coords::drawn_position;
+use crate::front_end::AppScreen;
 use crate::map_render::MapView;
 use crate::platform::SurfaceSize;
 use crate::tuning::ClientTuning;
@@ -142,6 +143,8 @@ pub enum EditorAction {
     PlayTest,
     /// Closes the editor (the window's close button). With unsaved changes, it must be asked for twice.
     Quit,
+    /// Returns to the main menu (`core/game_flow.md > Map Editor`), discarding unsaved changes.
+    Leave,
 }
 
 impl EditorAction {
@@ -166,6 +169,7 @@ impl EditorAction {
                 | A::ToggleSlopes
                 | A::RefreshFiles
                 | A::Quit
+                | A::Leave
         )
     }
 }
@@ -212,6 +216,7 @@ pub struct Editor<'w> {
     /// without a data directory.
     pub tuning: Res<'w, ClientTuning>,
     pub exit: MessageWriter<'w, AppExit>,
+    pub screen: ResMut<'w, NextState<AppScreen>>,
 }
 
 /// Applies the queued actions in order, generating the locked part of a symmetric map after each one that changed
@@ -336,6 +341,7 @@ impl Editor<'_> {
             EditorAction::ToggleSlopes => self.ui.slopes = !self.ui.slopes,
             EditorAction::RefreshFiles => self.files.refresh(),
             EditorAction::Quit => self.quit(),
+            EditorAction::Leave => self.leave(),
             // Handled by `apply_editor_actions`.
             EditorAction::PlayTest => {}
         }

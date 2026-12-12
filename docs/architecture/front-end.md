@@ -134,6 +134,15 @@ the click doesn't reach the map.
 Tests: `crates/game/tests/front_end/replay_list.rs`, `crates/game/tests/front_end/replay_viewer.rs`,
 `crates/game/tests/front_end/replay_seek.rs`.
 
+### Map Editor
+
+The main menu's Map Editor enters `AppScreen::Editor`, and the editor opens on a new default map (`core/game_flow.md >
+Map Editor`); `--editor` starts on the same screen with the command line's map. The editor sets itself up on entering
+the screen and tears itself down on leaving it (*Map editor > Entering and leaving*): it sets `ClientMode::Editor`
+and back to `ClientMode::Game`, and on leaving puts the sim back to the empty one of before any game. The toolbar's
+Main Menu leaves it for the main menu, from `--editor` too. A play-test stays on the editor's screen. A game's start
+and a replay's set `ClientMode::Game` too. Tests: `crates/game/tests/front_end/map_editor.rs`.
+
 ### Launch and teardown
 
 `front_end/launch.rs`; its module docs list every piece of state. A game starts with

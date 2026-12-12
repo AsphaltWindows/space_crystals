@@ -1,6 +1,6 @@
 //! The main menu (`core/game_flow.md > Main Menu`): a column of buttons in a panel centred on the surface, over a
 //! background that covers it all, in the colours of the HUD's bars and sections; the button under the cursor lights
-//! up. Custom Game, Load Replay and Exit work; the Map Editor shows greyed, and a click on it does nothing.
+//! up. Custom Game, Map Editor and Load Replay open their screens, Exit closes the game.
 //!
 //! The options are [`widgets`] buttons; [`MainMenuLayout`] says where they are, for the tests that click them.
 
@@ -48,14 +48,6 @@ impl MainMenuButton {
             MainMenuButton::LoadReplay => "Load Replay",
             MainMenuButton::Exit => "Exit",
         }
-    }
-
-    /// Whether the option works yet: the others show greyed until their screens exist.
-    pub fn enabled(self) -> bool {
-        matches!(
-            self,
-            MainMenuButton::CustomGame | MainMenuButton::LoadReplay | MainMenuButton::Exit
-        )
     }
 }
 
@@ -164,13 +156,14 @@ fn spawn_main_menu(mut commands: Commands) {
             for (i, button) in MainMenuButton::ALL.into_iter().enumerate() {
                 root.spawn((
                     button,
-                    widgets::menu_button(MainMenuLayout::widget_box(i), button.label(), button.enabled()),
+                    widgets::menu_button(MainMenuLayout::widget_box(i), button.label(), true),
                 ));
             }
         });
 }
 
-/// Does what a click on an option says: Custom Game and Load Replay open their screens, Exit closes the game at once.
+/// Does what a click on an option says: Custom Game, Map Editor (on a new default map: `crate::editor::enter_editor`)
+/// and Load Replay open their screens, Exit closes the game at once.
 fn use_main_menu(
     mut events: MessageReader<WidgetEvent>,
     buttons: Query<&MainMenuButton>,
@@ -181,6 +174,7 @@ fn use_main_menu(
         let WidgetEvent::Clicked(entity) = event else { continue };
         match buttons.get(*entity) {
             Ok(MainMenuButton::CustomGame) => next.set(AppScreen::CustomGame),
+            Ok(MainMenuButton::MapEditor) => next.set(AppScreen::Editor),
             Ok(MainMenuButton::LoadReplay) => next.set(AppScreen::ReplayList),
             Ok(MainMenuButton::Exit) => {
                 info!("Main menu: exit");

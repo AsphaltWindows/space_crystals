@@ -3,6 +3,7 @@
 //! (`core/game_flow.md > Main Menu`).
 
 mod custom_game;
+mod map_editor;
 mod replay_list;
 mod replay_seek;
 mod replay_viewer;
@@ -79,13 +80,11 @@ fn the_main_menu_shows_its_options_and_runs_no_sim() {
     assert_eq!(*app.world().resource::<Modal>(), Modal(false));
 }
 
-/// Exit closes the game at once; a greyed option and a click beside the buttons do nothing.
+/// Exit closes the game at once.
 #[test]
 fn exit_closes_the_game() {
     let mut app = main_menu();
     app.update();
-    click(&mut app, MainMenuButton::MapEditor);
-    assert_eq!(exits(&app), [], "the Map Editor does nothing yet");
     click(&mut app, MainMenuButton::Exit);
     assert_eq!(exits(&app), [AppExit::Success]);
 }

@@ -4,14 +4,28 @@ Read this when you touch the map editor.
 
 ## Map editor
 
-`cargo run -- --editor [file.json]` opens the map editor (`crates/game/src/editor.rs` and `editor/`). It edits a map
+`cargo run -- --editor [file.json]`, or the main menu's Map Editor, opens the map editor (`crates/game/src/editor.rs`
+and `editor/`). It edits a map
 (`MapDef`) and saves it as a map file (see Sim scenarios and tests). F1 in the editor lists the mouse and keys.
 
 - **Starting**: with a file that exists, the editor opens it. With a file that doesn't exist yet, it starts a new map
   that Ctrl+S saves there. Without a file, it starts a new map with the creation dialog's defaults (Skirmish Default,
   64×48, 180° rotation, 2 slots), and `--editor --scenario <name>` opens a built-in scenario's map. A file that
   doesn't parse exits with code 2. A file that parses but fails validation still opens, with its problems listed, so
-  that it can be fixed; `--player` is not checked against it (play-tests fall back to the first slot).
+  that it can be fixed; `--player` is not checked against it (play-tests fall back to the first slot). The main
+  menu's Map Editor opens a new map with the creation dialog's defaults, as `--editor` without a file does.
+- **Entering and leaving** (`AppScreen::Editor`; *Front end > Map Editor*): `EditorPlugin` is always added, and its
+  systems run only on the editor's screen, its play-tests included. Entering it (`editor::enter_editor`, in
+  `OnEnter`) sets the editor up afresh on `EditorEntry`'s map (`--editor`'s on the first entry, `EditorStart`; a new
+  default map otherwise, `EditorStart::new_map`): every editor resource new (the document, whose revisions follow the
+  last document's so that every cache keyed by a revision sees a change, the tools, selection, dialogs, problems and
+  play-test setup), `ConfirmClose`, `ClientMode::Editor`, the editor's viewport insets, the sim showing the map paused
+  at tick 0 and the camera at the local player's start view; the UI and the overlay spawn after it, with
+  `DespawnOnExit(AppScreen::Editor)`. A UI list spawned anew rebuilds whatever it last showed (`ui::lists::rebuild`).
+  Leaving it (`editor::leave_editor`, in `OnExit`) removes those resources, `ConfirmClose` included, sets
+  `ClientMode::Game` and the game's insets, and puts the sim back to the empty one of before any game
+  (`front_end::launch::idle_sim`). The toolbar's Main Menu (`EditorAction::Leave`) shows the main menu at once,
+  discarding unsaved changes.
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and

@@ -11,6 +11,7 @@ use super::actions::{Editor, EditorAction};
 use super::files::{self, MAX_MAP_SIDE, MIN_MAP_SIDE};
 use crate::camera::slot_center;
 use crate::coords::drawn_position;
+use crate::front_end::AppScreen;
 
 /// The longest map description the editor takes (placeholder).
 pub const MAX_DESCRIPTION_CHARS: usize = 400;
@@ -267,5 +268,11 @@ impl Editor<'_> {
         if self.confirmed(EditorAction::Quit) {
             self.exit.write(AppExit::Success);
         }
+    }
+
+    /// Shows the main menu, which tears the editor down (`super::leave_editor`).
+    pub(super) fn leave(&mut self) {
+        self.finish_gesture();
+        self.screen.set(AppScreen::MainMenu);
     }
 }

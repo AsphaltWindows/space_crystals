@@ -15,6 +15,7 @@ use crate::editor::layouts::check::LayoutPreview;
 use crate::editor::objects;
 use crate::editor::state::EditorCursor;
 use crate::editor::tools::{EditorTools, Tool};
+use crate::front_end::AppScreen;
 use crate::object_render::placeholder_mesh;
 use crate::platform::SurfaceSize;
 
@@ -175,7 +176,8 @@ pub(super) fn place_slot_labels(
         }
     }
     let wanted = (wanted, scale);
-    if shown.as_ref() == Some(&wanted) {
+    // Leaving the editor despawns the labels.
+    if shown.as_ref() == Some(&wanted) && labels.iter().count() == wanted.0.len() {
         return;
     }
     for entity in &labels {
@@ -190,6 +192,7 @@ pub(super) fn place_slot_labels(
         let alpha = if label.editable { 1.0 } else { GENERATED_ALPHA };
         commands.spawn((
             Name::new("Slot label"),
+            DespawnOnExit(AppScreen::Editor),
             SlotLabel,
             Text2d::new(label.text.clone()),
             TextFont::from_font_size(FontSize::Px(LABEL_PX)),

@@ -18,7 +18,7 @@ use space_crystals::sim_driver::SimRes;
 use space_crystals::{AppConfig, build_app};
 
 /// A folder with `a_good.json` (two slots) and `b_bad.json` (a start position off its map).
-fn maps_dir(tag: &str) -> PathBuf {
+pub(super) fn maps_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("sc_custom_game_{tag}_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut good = scenarios::dev_skirmish_map();
@@ -33,7 +33,7 @@ fn maps_dir(tag: &str) -> PathBuf {
 }
 
 /// A headless app at the main menu, its map folder `dir`.
-fn menu(dir: PathBuf) -> App {
+pub(super) fn menu(dir: PathBuf) -> App {
     let mut config = AppConfig::main_menu();
     config.display = DisplayMode::Headless;
     let mut app = build_app(config);
@@ -66,14 +66,14 @@ fn part(app: &mut App, which: CustomGameWidget) -> (Entity, WidgetBox) {
         .unwrap_or_else(|| panic!("no {which:?}"))
 }
 
-fn click_part(app: &mut App, which: CustomGameWidget) {
+pub(super) fn click_part(app: &mut App, which: CustomGameWidget) {
     let (_, b) = part(app, which);
     let at = b.rect(app.world().resource::<SurfaceSize>().logical()).center();
     click_at(app, at);
 }
 
 /// The main menu's Custom Game, clicked.
-fn open_custom_game(app: &mut App) {
+pub(super) fn open_custom_game(app: &mut App) {
     let size = app.world().resource::<SurfaceSize>().logical();
     let at = MainMenuLayout::of(size).button(MainMenuButton::CustomGame).center();
     click_at(app, at);
@@ -82,7 +82,7 @@ fn open_custom_game(app: &mut App) {
 }
 
 /// Clicks row `i` of the map list.
-fn click_row(app: &mut App, i: usize) {
+pub(super) fn click_row(app: &mut App, i: usize) {
     let (_, b) = part(app, CustomGameWidget::MapList);
     let size = app.world().resource::<SurfaceSize>().logical();
     let top = b.rect(size).min;

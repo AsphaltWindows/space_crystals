@@ -1,4 +1,4 @@
-//! The editor UI's fixed structure, spawned once. Lists and texts that follow the document are filled in by
+//! The editor UI's fixed structure, spawned on each entry into the editor and despawned when it is left. Lists and texts that follow the document are filled in by
 //! [`super::lists`] and [`super::texts`], and the text fields by [`super::fields::refresh_fields`].
 
 use bevy::prelude::*;
@@ -19,6 +19,7 @@ use crate::ClientMode;
 use crate::editor::actions::EditorAction;
 use crate::editor::objects::palette_groups;
 use crate::editor::tools::{BRUSH_SIZES, ElevationMode, Tool};
+use crate::front_end::AppScreen;
 
 pub fn spawn_editor_ui(mut commands: Commands) {
     spawn_toolbar(&mut commands);
@@ -45,6 +46,7 @@ fn spawn_toolbar(commands: &mut Commands) {
     commands
         .spawn((
             Name::new("Editor toolbar"),
+            DespawnOnExit(AppScreen::Editor),
             ShownIn(ClientMode::Editor),
             Node {
                 position_type: PositionType::Absolute,
@@ -84,6 +86,7 @@ fn spawn_toolbar(commands: &mut Commands) {
             bar.spawn(button("Whole map", EditorAction::FitMap));
             bar.spawn(button("Play-test (F5)", EditorAction::PlayTest));
             bar.spawn(button("Help (F1)", EditorAction::ToggleHelp));
+            bar.spawn(button("Main Menu", EditorAction::Leave));
         });
 }
 
@@ -112,6 +115,7 @@ fn spawn_side_panel(
     let frame = commands
         .spawn((
             Name::new(name),
+            DespawnOnExit(AppScreen::Editor),
             ShownIn(ClientMode::Editor),
             Node {
                 position_type: PositionType::Absolute,
@@ -295,6 +299,7 @@ fn spawn_properties(commands: &mut Commands) {
 fn spawn_status_line(commands: &mut Commands) {
     commands.spawn((
         Name::new("Editor status line"),
+        DespawnOnExit(AppScreen::Editor),
         ShownIn(ClientMode::Editor),
         Node {
             position_type: PositionType::Absolute,
@@ -342,6 +347,7 @@ fn spawn_status_line(commands: &mut Commands) {
 fn spawn_overlays(commands: &mut Commands) {
     commands.spawn((
         Name::new("Editor help"),
+        DespawnOnExit(AppScreen::Editor),
         HelpOverlay,
         Node {
             position_type: PositionType::Absolute,

@@ -81,7 +81,7 @@ use crate::camera::GameCameraPlugin;
 use crate::combat_effects::CombatEffectsPlugin;
 use crate::command_ui::CommandUiPlugin;
 use crate::data::DataPlugin;
-use crate::editor::{EditorConfig, EditorPlugin};
+use crate::editor::{EditorConfig, EditorPlugin, EditorStart};
 use crate::fog::FogPlugin;
 use crate::front_end::launch::{self, Launch};
 use crate::front_end::{AppScreen, FrontEndPlugin};
@@ -120,7 +120,7 @@ pub enum ClientSystems {
 pub enum ClientMode {
     /// Playing a scenario.
     Game,
-    /// Editing a map (`--editor`): the sim shows the map, paused at tick 0.
+    /// Editing a map (`AppScreen::Editor`): the sim shows the map, paused at tick 0.
     Editor,
     /// Playing the edited map from the editor, which comes back afterwards.
     PlayTest,
@@ -278,7 +278,8 @@ pub fn build_app(config: AppConfig) -> App {
             )
                 .chain(),
         )
-        .insert_resource(if editing { ClientMode::Editor } else { ClientMode::Game })
+        // The editor sets its own mode while it shows (`editor::enter_editor`).
+        .insert_resource(ClientMode::Game)
         .add_plugins(FrontEndPlugin { start: config.start })
         // The client's feel tunables: the built-in ones, which a data directory tunes (`DataPlugin`).
         .init_resource::<ClientTuning>()
@@ -323,12 +324,16 @@ pub fn build_app(config: AppConfig) -> App {
     if let Some(dir) = config.tuning.filter(|_| !playback && !editing) {
         app.add_plugins(DataPlugin { dir });
     }
-    if let Some(editor) = config.editor {
-        app.add_plugins(EditorPlugin {
+    // Always there: the main menu's Map Editor opens it on a new default map, `--editor` on the command line's.
+    app.add_plugins(EditorPlugin {
+        first: config.editor.map(|editor| EditorStart {
             config: editor,
-            scenario: config.scenario,
-        });
-    } else if let Some(source) = config.playback {
+            scenario: config.scenario.clone(),
+            player: config.player,
+        }),
+        config: config.scenario.setup.config,
+    });
+    if let Some(source) = config.playback {
         // A replay of the command line starts as one of the replay list.
         launch::start_playback(app.world_mut(), source, config.player);
     } else if game {

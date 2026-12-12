@@ -49,7 +49,6 @@ use bevy::prelude::*;
 use sc_sim::{Command, PlayerCommand, PlayerId, ReplayInfo, ReplayPlayer, Scenario, Sim};
 
 use super::{AppScreen, idle_scenario};
-use crate::PlaybackSource;
 use crate::ai_players::{AiPlayers, AiSlot};
 use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
 use crate::fog::FogOfWar;
@@ -62,6 +61,7 @@ use crate::replay::{Playback, Recorder, RecordingNames, local_now, saved_path};
 use crate::sim_driver::{
     LoadedScenario, LocalPlayer, Pace, PendingCommands, RecordedInputs, SimControl, SimRes, step_now,
 };
+use crate::{ClientMode, PlaybackSource};
 
 /// A game as it is launched: what [`start_game`] starts, and the playtest menu's Restart starts again. A resource
 /// while the game runs.
@@ -132,6 +132,7 @@ pub fn start_game(world: &mut World, launch: Launch) {
     }
     world.insert_resource(LoadedScenario(scenario));
     world.insert_resource(Modal(false));
+    world.insert_resource(ClientMode::Game);
     world.insert_resource(launch);
     show(world, AppScreen::InGame);
 }
@@ -156,6 +157,7 @@ pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerI
     }
     world.insert_resource(LoadedScenario(scenario));
     world.insert_resource(Modal(false));
+    world.insert_resource(ClientMode::Game);
     show(world, AppScreen::ReplayViewer);
 }
 
@@ -163,12 +165,17 @@ pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerI
 pub fn quit_to_menu(world: &mut World) {
     leave_game(world);
     end_game(world);
+    idle_sim(world);
+    show(world, AppScreen::MainMenu);
+    info!("The game was left for the main menu");
+}
+
+/// The sim back to the empty one of before any game (`super::idle_scenario`), with no inputs pending and no pause.
+pub(crate) fn idle_sim(world: &mut World) {
     let scenario = idle_scenario();
     world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
     reset_inputs(world);
     world.insert_resource(LoadedScenario(scenario));
-    show(world, AppScreen::MainMenu);
-    info!("The game was left for the main menu");
 }
 
 /// The local player leaves the running game (module docs): their `Command::Leave` stepped in one tick, recorded, if a
@@ -219,7 +226,7 @@ fn end_game(world: &mut World) {
 }
 
 /// The camera at `player`'s start view of `scenario`, at the default zoom, with no grab or minimap press under way.
-fn reset_camera(world: &mut World, scenario: &Scenario, player: PlayerId) {
+pub(crate) fn reset_camera(world: &mut World, scenario: &Scenario, player: PlayerId) {
     let center = start_view(scenario, player, world.resource::<SimRes>().map());
     world.insert_resource(CameraView { center });
     world.resource_mut::<CameraZoom>().0 = 1.0;
@@ -228,7 +235,7 @@ fn reset_camera(world: &mut World, scenario: &Scenario, player: PlayerId) {
 }
 
 /// No pending or recorded inputs, no pause, and no replay's seek.
-fn reset_inputs(world: &mut World) {
+pub(crate) fn reset_inputs(world: &mut World) {
     world.resource_mut::<PendingCommands>().0.clear();
     world.resource_mut::<RecordedInputs>().ticks.clear();
     let mut control = world.resource_mut::<SimControl>();

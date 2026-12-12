@@ -53,20 +53,24 @@ pub struct ProblemList;
 #[derive(Component)]
 pub struct SpawnFieldList;
 
-/// Replaces the children of the single `L` list when `wanted` differs from what it shows.
+/// Replaces the children of the single `L` list when `wanted` differs from what it shows. A list spawned since the
+/// last call (the editor's UI is spawned anew on each entry) shows nothing yet.
 pub(super) fn rebuild<L: Component, T: PartialEq>(
     commands: &mut Commands,
-    list: &Query<Entity, With<L>>,
+    list: &Query<(Entity, Ref<L>)>,
     shown: &mut Option<T>,
     wanted: T,
     fill: impl FnOnce(&mut ChildSpawnerCommands, &T),
 ) {
+    let Ok((entity, added)) = list.single() else {
+        return;
+    };
+    if added.is_added() {
+        *shown = None;
+    }
     if shown.as_ref() == Some(&wanted) {
         return;
     }
-    let Ok(entity) = list.single() else {
-        return;
-    };
     let mut list = commands.entity(entity);
     list.despawn_children();
     list.with_children(|children| fill(children, &wanted));
@@ -88,7 +92,7 @@ fn swatch(color: Color) -> impl Bundle {
 pub fn rebuild_presets(
     mut commands: Commands,
     doc: Res<EditorDoc>,
-    list: Query<Entity, With<PresetList>>,
+    list: Query<(Entity, Ref<PresetList>)>,
     mut shown: Local<Option<Vec<(String, TileLook)>>>,
 ) {
     if shown.is_some() && !doc.is_changed() {
@@ -118,7 +122,7 @@ pub fn rebuild_preset_editor(
     mut commands: Commands,
     doc: Res<EditorDoc>,
     tools: Res<EditorTools>,
-    list: Query<Entity, With<PresetEditor>>,
+    list: Query<(Entity, Ref<PresetEditor>)>,
     mut shown: Local<Option<(TilePresetId, Option<String>)>>,
 ) {
     if shown.is_some() && !doc.is_changed() && !tools.is_changed() {
@@ -177,7 +181,7 @@ fn default_preset_line(preset: &sc_sim::TilePreset) -> String {
 pub fn rebuild_owners(
     mut commands: Commands,
     doc: Res<EditorDoc>,
-    list: Query<Entity, With<OwnerList>>,
+    list: Query<(Entity, Ref<OwnerList>)>,
     mut shown: Local<Option<(Vec<SlotId>, bool)>>,
 ) {
     if shown.is_some() && !doc.is_changed() {
@@ -217,7 +221,7 @@ pub struct SlotRow {
 pub fn rebuild_slots(
     mut commands: Commands,
     doc: Res<EditorDoc>,
-    list: Query<Entity, With<SlotList>>,
+    list: Query<(Entity, Ref<SlotList>)>,
     mut shown: Local<Option<(Vec<SlotRow>, bool)>>,
 ) {
     if shown.is_some() && !doc.is_changed() {
@@ -277,7 +281,7 @@ pub fn rebuild_play_test(
     mut commands: Commands,
     doc: Res<EditorDoc>,
     setup: Res<PlayTestSetup>,
-    list: Query<Entity, With<PlayTestList>>,
+    list: Query<(Entity, Ref<PlayTestList>)>,
     mut shown: Local<Option<Vec<(SlotId, Faction)>>>,
 ) {
     if shown.is_some() && !doc.is_changed() && !setup.is_changed() {
@@ -317,7 +321,7 @@ pub fn rebuild_play_test(
 pub fn rebuild_files(
     mut commands: Commands,
     files: Res<EditorFiles>,
-    list: Query<Entity, With<FileList>>,
+    list: Query<(Entity, Ref<FileList>)>,
     mut shown: Local<Option<Vec<PathBuf>>>,
 ) {
     if shown.is_some() && !files.is_changed() {
@@ -343,7 +347,7 @@ pub fn rebuild_spawn_fields(
     mut commands: Commands,
     doc: Res<EditorDoc>,
     selection: Res<EditorSelection>,
-    list: Query<Entity, With<SpawnFieldList>>,
+    list: Query<(Entity, Ref<SpawnFieldList>)>,
     mut shown: Local<Option<Option<(usize, ObjectKind)>>>,
 ) {
     if shown.is_some() && !doc.is_changed() && !selection.is_changed() {
@@ -381,7 +385,7 @@ pub fn rebuild_problems(
     mut commands: Commands,
     doc: Res<EditorDoc>,
     problems: Res<EditorProblems>,
-    list: Query<Entity, With<ProblemList>>,
+    list: Query<(Entity, Ref<ProblemList>)>,
     mut shown: Local<Option<Vec<ProblemLine>>>,
 ) {
     if shown.is_some() && !problems.is_changed() {

@@ -54,6 +54,14 @@ impl EditorDoc {
         }
     }
 
+    /// A new document whose revisions follow `before`, the revision of the document it comes after.
+    pub fn following(before: u64, map: MapDef, path: Option<PathBuf>) -> Self {
+        Self {
+            revision: before + 1,
+            ..Self::new(map, path)
+        }
+    }
+
     /// Replaces the document, e.g. when a file is opened: the history starts over.
     pub fn replace(&mut self, map: MapDef, path: Option<PathBuf>) {
         let revision = self.revision + 1;

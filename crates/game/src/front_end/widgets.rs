@@ -259,14 +259,15 @@ impl Plugin for WidgetsPlugin {
 }
 
 /// Hovers, clicks and scrolls the widgets. An open dropdown takes the click: a pick closes it, a click elsewhere
-/// closes it and nothing else happens.
+/// closes it and nothing else happens. A widget takes no click in the frame it appears: that press opened its screen
+/// (such as the playtest menu's Quit, which shows the main menu before this frame's `Update`).
 pub(super) fn use_widgets(
     actions: Res<ActionState>,
     size: Res<SurfaceSize>,
     mut hover: ResMut<WidgetHover>,
-    buttons: Query<(Entity, &WidgetBox, &MenuButton)>,
-    mut dropdowns: Query<(Entity, &WidgetBox, &mut Dropdown)>,
-    mut lists: Query<(Entity, &WidgetBox, &mut SelectList)>,
+    buttons: Query<(Entity, Ref<WidgetBox>, &MenuButton)>,
+    mut dropdowns: Query<(Entity, Ref<WidgetBox>, &mut Dropdown)>,
+    mut lists: Query<(Entity, Ref<WidgetBox>, &mut SelectList)>,
     mut events: MessageWriter<WidgetEvent>,
 ) {
     let surface = size.logical();
@@ -294,7 +295,7 @@ pub(super) fn use_widgets(
     for (entity, b, button) in &buttons {
         if button.enabled && b.rect(surface).contains(at) {
             over = Some((entity, 0));
-            if click {
+            if click && !b.is_added() {
                 events.write(WidgetEvent::Clicked(entity));
             }
         }
@@ -302,7 +303,7 @@ pub(super) fn use_widgets(
     for (entity, b, mut dropdown) in &mut dropdowns {
         if b.rect(surface).contains(at) {
             over = Some((entity, 0));
-            if click {
+            if click && !b.is_added() {
                 dropdown.open = true;
             }
         }
@@ -315,7 +316,7 @@ pub(super) fn use_widgets(
         };
         if list.rows[row].unavailable.is_none() {
             over = Some((entity, row));
-            if click {
+            if click && !b.is_added() {
                 list.selected = Some(row);
                 events.write(WidgetEvent::Selected {
                     list: entity,

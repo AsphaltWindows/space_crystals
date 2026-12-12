@@ -108,6 +108,11 @@ fn another_game_on_another_map_starts_after_quit() {
         "the leaver defeated"
     );
     updates(&mut app, 5);
+    assert_eq!(
+        screen(&app),
+        AppScreen::MainMenu,
+        "Quit's click opens nothing on the main menu beneath it"
+    );
 
     let flags = ["--factions", "syndicate,gdo", "--ai", "2:passive"];
     let b = config(&[&flags[..], &["--record", &second.display().to_string()]].concat());

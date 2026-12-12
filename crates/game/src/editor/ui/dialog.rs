@@ -13,6 +13,7 @@ use crate::editor::actions::EditorAction;
 use crate::editor::creation::NewMapField;
 use crate::editor::files::MAX_MAP_SIDE;
 use crate::editor::tools::symmetry_label;
+use crate::front_end::AppScreen;
 
 /// The dialog panel's width.
 const DIALOG_VH: f32 = 60.0;
@@ -31,6 +32,7 @@ pub fn spawn_new_map_dialog(commands: &mut Commands) {
     commands
         .spawn((
             Name::new("New map dialog"),
+            DespawnOnExit(AppScreen::Editor),
             NewMapOverlay,
             Node {
                 position_type: PositionType::Absolute,

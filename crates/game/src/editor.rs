@@ -38,7 +38,7 @@ pub mod view;
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use sc_sim::{Faction, MapDef, Scenario, Sim, SlotId};
+use sc_sim::{Faction, MapDef, PlayerId, Scenario, Sim, SimConfig, SlotId};
 
 use self::actions::{EditorAction, EditorActions, PendingConfirmation, PlayTestRequest, apply_editor_actions};
 use self::creation::NewMapDialog;
@@ -49,9 +49,10 @@ use self::playtest::PlayTestSetup;
 use self::state::{EditorCursor, EditorFiles, EditorProblems, EditorSelection, EditorStatus, EditorUi, StatusLevel};
 use self::tools::EditorTools;
 use crate::camera::ViewportInsets;
+use crate::front_end::{AppScreen, launch};
 use crate::hud::HUD_INSETS;
 use crate::platform::ConfirmClose;
-use crate::sim_driver::{LoadedScenario, LocalPlayer, SimRes};
+use crate::sim_driver::{LoadedScenario, LocalPlayer, SimControl, SimRes};
 use crate::{ClientMode, ClientSystems};
 
 /// How the editor starts.
@@ -77,10 +78,52 @@ pub enum EditorSystems {
     Sync,
 }
 
-pub struct EditorPlugin {
+/// What an entry into the editor opens.
+#[derive(Clone, Debug)]
+pub struct EditorStart {
     pub config: EditorConfig,
     /// The map as it starts, and the game setup whose players, seed and game options its play-tests start with.
     pub scenario: Scenario,
+    /// The local player, whose slot play-tests are played from.
+    pub player: PlayerId,
+}
+
+impl EditorStart {
+    /// A new default map (`core/game_flow.md > Map Editor`), as `--editor` without a file opens, whose play-tests run
+    /// with `config`'s game options.
+    pub fn new_map(config: SimConfig) -> Self {
+        let mut scenario = Scenario::new(files::new_map(files::NEW_MAP_NAME));
+        scenario.setup.config = config;
+        Self {
+            config: EditorConfig {
+                path: None,
+                maps_dir: files::default_maps_dir(),
+                script: Vec::new(),
+            },
+            scenario,
+            player: PlayerId(1),
+        }
+    }
+}
+
+/// What the next entry into the editor opens: the command line's editor on the first, a new default map otherwise.
+#[derive(Resource, Debug)]
+struct EditorEntry {
+    first: Option<EditorStart>,
+    /// The game options of play-tests on a new default map: the command line's.
+    config: SimConfig,
+    /// The last document's revision, which the next document's follow, so that every cache of what a revision showed
+    /// sees a change.
+    revision: u64,
+}
+
+/// The editor (`AppScreen::Editor`): its state is set up on each entry into the screen ([`enter_editor`]) and removed
+/// when it is left ([`leave_editor`]); its systems run only on that screen, its play-tests included.
+pub struct EditorPlugin {
+    /// The editor of the command line (`--editor`), which the client starts on; `None` when it starts elsewhere.
+    pub first: Option<EditorStart>,
+    /// The game options of play-tests on a new default map.
+    pub config: SimConfig,
 }
 
 /// The play-test setup that `scenario`'s setup describes, played from `slot` (the first slot if the map has no
@@ -124,41 +167,21 @@ fn starting_status(map: &MapDef, path: Option<&std::path::Path>, problems: usize
 
 impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<crate::tuning::ClientTuning>();
-        let map = &self.scenario.map;
-        let player = app.world().resource::<LocalPlayer>().0;
-        let playtest = play_test_setup(&self.scenario, SlotId(player.0));
-        let problems = playtest.problems(map);
-        // Logged at startup (`log_starting_status`): a headless run's logger arrives after the plugins are built.
-        let status = starting_status(map, self.config.path.as_deref(), problems.len());
-        let tools = EditorTools {
-            slot: map.source_slot(playtest.slot),
-            ..default()
-        };
-        app.insert_resource(EditorDoc::new(map.clone(), self.config.path.clone()))
-            .insert_resource(tools)
-            .insert_resource(status)
-            .insert_resource(playtest)
-            .insert_resource(EditorFiles::new(self.config.maps_dir.clone()))
-            .insert_resource(EditorProblems(problems))
-            .insert_resource(EditorActions(self.config.script.iter().cloned().collect()))
-            .insert_resource(ui::EDITOR_INSETS)
-            // The editor confirms closing the window when there are unsaved changes.
-            .init_resource::<ConfirmClose>()
-            .init_resource::<NewMapDialog>()
-            .init_resource::<EditorSelection>()
-            .init_resource::<EditorCursor>()
-            .init_resource::<EditorUi>()
-            .init_resource::<Gesture>()
-            .init_resource::<PlayTestRequest>()
-            .init_resource::<PendingConfirmation>()
-            .init_resource::<playtest::PlayTestState>()
-            .init_resource::<LayoutPreview>()
+        let editing = in_state(AppScreen::Editor);
+        app.init_resource::<crate::tuning::ClientTuning>()
+            .insert_resource(EditorEntry {
+                first: self.first.clone(),
+                config: self.config,
+                revision: 0,
+            })
+            .add_systems(OnEnter(AppScreen::Editor), enter_editor)
+            .add_systems(OnExit(AppScreen::Editor), leave_editor)
             .configure_sets(
                 Update,
                 (EditorSystems::Input, EditorSystems::Apply, EditorSystems::Sync)
                     .chain()
-                    .before(ClientSystems::SyncSim),
+                    .before(ClientSystems::SyncSim)
+                    .run_if(editing),
             )
             .add_systems(
                 Update,
@@ -179,13 +202,92 @@ impl Plugin for EditorPlugin {
                         .in_set(EditorSystems::Sync),
                 ),
             )
-            .add_systems(Startup, log_starting_status)
             .add_plugins((overlay::EditorOverlayPlugin, ui::EditorUiPlugin));
     }
 }
 
-fn log_starting_status(status: Res<EditorStatus>) {
+/// Inserts a fresh `R`, replacing the one there may be.
+fn reset<R: Resource + FromWorld>(world: &mut World) {
+    let fresh = R::from_world(world);
+    world.insert_resource(fresh);
+}
+
+/// On entering the editor's screen, sets the editor up on the [`EditorEntry`]'s map: every editor resource fresh (the
+/// document, its selection, tools, dialogs, problems and play-test setup), the window's close asking the editor first
+/// ([`ConfirmClose`]), `ClientMode::Editor`, the sim showing the map paused at tick 0, and the camera at the local
+/// player's start view. The UI and the overlay spawn after it.
+pub(crate) fn enter_editor(world: &mut World) {
+    let mut entry = world.resource_mut::<EditorEntry>();
+    let (config, revision) = (entry.config, entry.revision);
+    let start = entry.first.take().unwrap_or_else(|| EditorStart::new_map(config));
+    let EditorStart {
+        config: editor,
+        scenario,
+        player,
+    } = start;
+    let map = &scenario.map;
+    let playtest = play_test_setup(&scenario, SlotId(player.0));
+    let problems = playtest.problems(map);
+    let status = starting_status(map, editor.path.as_deref(), problems.len());
     status.log();
+    let tools = EditorTools {
+        slot: map.source_slot(playtest.slot),
+        ..default()
+    };
+    world.insert_resource(EditorDoc::following(revision, map.clone(), editor.path));
+    world.insert_resource(tools);
+    world.insert_resource(status);
+    world.insert_resource(playtest);
+    world.insert_resource(EditorFiles::new(editor.maps_dir));
+    world.insert_resource(EditorProblems(problems));
+    world.insert_resource(EditorActions(editor.script.into_iter().collect()));
+    // The editor confirms closing the window when there are unsaved changes.
+    world.insert_resource(ConfirmClose);
+    reset::<NewMapDialog>(world);
+    reset::<EditorSelection>(world);
+    reset::<EditorCursor>(world);
+    reset::<EditorUi>(world);
+    reset::<Gesture>(world);
+    reset::<PlayTestRequest>(world);
+    reset::<PendingConfirmation>(world);
+    reset::<playtest::PlayTestState>(world);
+    reset::<LayoutPreview>(world);
+    world.insert_resource(ui::EDITOR_INSETS);
+    world.insert_resource(ClientMode::Editor);
+    world.resource_mut::<SimRes>().replace(Sim::preview(&scenario).0);
+    launch::reset_inputs(world);
+    world.resource_mut::<SimControl>().paused = true;
+    world.resource_mut::<LocalPlayer>().0 = player;
+    launch::reset_camera(world, &scenario, player);
+    world.insert_resource(LoadedScenario(scenario));
+}
+
+/// On leaving the editor's screen (for the main menu), tears the editor down: its resources removed, the window's
+/// close the client's own again, `ClientMode::Game`, the game's viewport insets, and the sim back to the empty one of
+/// before any game. Its UI and overlay are despawned (`DespawnOnExit`). A running play-test ends with it.
+fn leave_editor(world: &mut World) {
+    if let Some(doc) = world.remove_resource::<EditorDoc>() {
+        world.resource_mut::<EditorEntry>().revision = doc.revision();
+    }
+    world.remove_resource::<EditorTools>();
+    world.remove_resource::<EditorStatus>();
+    world.remove_resource::<PlayTestSetup>();
+    world.remove_resource::<EditorFiles>();
+    world.remove_resource::<EditorProblems>();
+    world.remove_resource::<EditorActions>();
+    world.remove_resource::<ConfirmClose>();
+    world.remove_resource::<NewMapDialog>();
+    world.remove_resource::<EditorSelection>();
+    world.remove_resource::<EditorCursor>();
+    world.remove_resource::<EditorUi>();
+    world.remove_resource::<Gesture>();
+    world.remove_resource::<PlayTestRequest>();
+    world.remove_resource::<PendingConfirmation>();
+    world.remove_resource::<playtest::PlayTestState>();
+    world.remove_resource::<LayoutPreview>();
+    world.insert_resource(ClientMode::Game);
+    world.insert_resource(HUD_INSETS);
+    launch::idle_sim(world);
 }
 
 /// What the editor's preview was last brought up to date with: the document's revision, and the faction whose

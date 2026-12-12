@@ -32,6 +32,7 @@ use super::playtest::PlayTestSetup;
 use super::state::{EditorSelection, EditorUi};
 use super::tools::{EditorTools, Tool};
 use crate::camera::ViewportInsets;
+use crate::front_end::AppScreen;
 use crate::map_render::MapView;
 use crate::{ClientMode, ClientSystems};
 
@@ -88,7 +89,10 @@ pub struct EditorUiPlugin;
 impl Plugin for EditorUiPlugin {
     fn build(&self, app: &mut App) {
         app.add_observer(queue_button_action)
-            .add_systems(Startup, layout::spawn_editor_ui)
+            .add_systems(
+                OnEnter(AppScreen::Editor),
+                layout::spawn_editor_ui.after(super::enter_editor),
+            )
             // Review finding: fields commit before the frame's actions apply and before any list is rebuilt, so
             // that neither a click elsewhere nor a rebuild loses the text.
             .add_systems(Update, fields::commit_fields.in_set(EditorSystems::Input))
@@ -116,7 +120,8 @@ impl Plugin for EditorUiPlugin {
                     (style_buttons, show_by_mode),
                 )
                     .chain()
-                    .in_set(ClientSystems::Present),
+                    .in_set(ClientSystems::Present)
+                    .run_if(in_state(AppScreen::Editor)),
             );
     }
 }

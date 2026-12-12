@@ -33,6 +33,7 @@ use super::terrain;
 use super::tools::{EditorTools, Tool};
 use crate::camera::{CameraZoom, ViewportInsets, clamp_center, viewport_rect, visible_extent_su};
 use crate::coords::{DrawLayer, drawn_bounds, drawn_position};
+use crate::front_end::AppScreen;
 use crate::hud::HUD_INSETS;
 use crate::platform::SurfaceSize;
 use crate::shapes::ColorMesh;
@@ -86,17 +87,19 @@ pub struct EditorOverlayPlugin;
 
 impl Plugin for EditorOverlayPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_overlay).add_systems(
-            Update,
-            (
-                draw_overlay,
-                tints::draw_slopes,
-                tints::draw_locked,
-                markers::place_ghosts,
-                markers::place_slot_labels,
-            )
-                .in_set(ClientSystems::Present),
-        );
+        app.add_systems(OnEnter(AppScreen::Editor), spawn_overlay.after(super::enter_editor))
+            .add_systems(
+                Update,
+                (
+                    draw_overlay,
+                    tints::draw_slopes,
+                    tints::draw_locked,
+                    markers::place_ghosts,
+                    markers::place_slot_labels,
+                )
+                    .in_set(ClientSystems::Present)
+                    .run_if(in_state(AppScreen::Editor)),
+            );
     }
 }
 
@@ -116,6 +119,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     let locked_mesh = meshes.reserve_handle();
     commands.spawn((
         Name::new("Editor overlay"),
+        DespawnOnExit(AppScreen::Editor),
         OverlayMesh,
         Mesh2d(mesh.clone()),
         MeshMaterial2d(materials.add(blend(Color::WHITE))),
@@ -129,6 +133,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     ] {
         let mut tint = commands.spawn((
             Name::new(name),
+            DespawnOnExit(AppScreen::Editor),
             Mesh2d(handle.clone()),
             MeshMaterial2d(materials.add(blend(Color::WHITE))),
             Transform::from_xyz(0.0, 0.0, DrawLayer::Terrain.base_z()),
@@ -150,6 +155,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     for image in 0..MAX_GHOSTS {
         commands.spawn((
             Name::new("Editor ghost"),
+            DespawnOnExit(AppScreen::Editor),
             Ghost { image },
             Mesh2d::default(),
             MeshMaterial2d(assets.ghost_ok.clone()),

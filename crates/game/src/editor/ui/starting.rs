@@ -109,7 +109,7 @@ pub fn rebuild_layout_panel(
     doc: Res<EditorDoc>,
     tools: Res<EditorTools>,
     problems: Res<EditorProblems>,
-    list: Query<Entity, With<LayoutPanel>>,
+    list: Query<(Entity, Ref<LayoutPanel>)>,
     mut shown: Local<Option<LayoutView>>,
 ) {
     if shown.is_some() && !doc.is_changed() && !tools.is_changed() && !problems.is_changed() {
