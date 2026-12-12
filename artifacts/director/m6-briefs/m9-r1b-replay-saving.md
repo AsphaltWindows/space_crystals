@@ -3,14 +3,15 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Then the M9 plan, `/home/iv/dev/space_crystals/artifacts/director/m9-plan.md`: the adoption note (item 3: the name and the time crate) and M9-R1. Don't read `ARCHITECTURE.md` whole (grep it) or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.**
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master (M9-R1a merged: leaving is a defeat). Seed your build cache, then build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ae562b6bab684b69f/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 `core/game_flow.md > Replays > Saving` (every game saved, always: at its end, and when left early, the replay ending where it was left; named by the date and time, e.g. `2026-12-12 14-30-05`) and `> Load Replay` (what the list will show of each: its date and time, the map, the two players with their names and factions, the result; a game left early shows the leaver's Defeat), with `> Custom Game > Players` (the names: "Player 1", "Player 2 (computer "rush")").
 
 ## As built
 - **The recording:** `crates/sim/src/replay.rs` (`sc_sim::Replay`, the file format); the client's recorder (`crates/game/src/replay.rs`, `replay/record.rs`, `Recorder::close`); `Launch.recording: Option<(PathBuf, RecordingNames)>` (`front_end/launch.rs`); a game started from the Custom Game screen records nothing today (`custom_game::build_launch` sets `recording: None`; `AppConfig::main_menu` has no record path).
-- **Leaving (M9-R1a):** Quit and Restart give the local player's `Command::Leave` and step that tick before the recording closes, so a left game's recording ends with the leave and its `Outcome` (`SimRes::outcome()`; `replay.run().outcome()`).
+- **Leaving (M9-R1a):** `front_end::launch::leave_game`, at the start of `quit_to_menu` and `restart`, gives the local player's `Command::Leave`, steps that tick (`sim_driver::step_now`) and records it (`record_step`), before the recording closes; nothing when there is no `Launch`, the game is over, or the local player sits in a computer's seat. So a left game's recording ends at the leave's tick, its last inputs holding `PlayerCommand { player, command: Command::Leave }`; its result from a playback: `replay.run_checked()?.outcome()` (`Outcome { tick, winners }`; `player(id).defeated_at`). A game that ended before Quit records no leave and ends at `outcome.tick`. Its tests: `crates/game/tests/playtest_menu/{leaving,quit}.rs`.
 - **The names:** `Launch.scenario.setup.players[i].name` holds "Player 1" and "Player 2 (computer "<profile>")"; the profile also in `Launch.ai` (`AiSlot`).
 
 ## Goal

@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Then the M8 plan, `/home/iv/dev/space_crystals/artifacts/director/m8-plan.md`: section 2.4 and section 6 (items 6, 8). Don't read `ARCHITECTURE.md` whole (grep it) or other briefs. **This is a mechanic phase with one concern**: the launch and the flight; the teleport (Phase Shift) is M8-5b's. Generic, driven by def data, tested with a test def; the Psion gets it in M8-7. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.**
 
 ## Your first command
-SEED_COMMAND
+Your worktree starts at origin/master (M8-4b2 merged: what a Disable pauses). Seed your build cache, then build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a325e5a723822f9db/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 - `systems/mechanics/anchored_teleport.md`: the intro, **Stage 1: launch** (all), and in Stage 2 the bullets **Not used before the flight ends** (it fizzles), **The caster dies during the flight** (it vanishes at once) and **The caster is moved during the flight** (it flies on unchanged); **Neither stage is Shift-queueable**.
@@ -11,7 +12,7 @@ SEED_COMMAND
 
 ## As built
 - **Spells and cooldowns:** `defs/spells.rs` (`SpellDef::{OnUnit, OnSelf, ...}`, `SpellKey` with its hash sub-tags, `SpellDef::cooldown`, `CastCost::Free`, `SpellDef::is_free`); `crate::ability_cooldown` (`ready` at the gate, `start` at the cast); the self-cast's whole path as the model of an instant cast at once in the commands phase: `Ability::CastSelf`, `sim/cast_self.rs`, its hook in `sim/gate/orders.rs`, its cast in `use_ability` (`sim/modes.rs`).
-- **Can act:** `crate::acts::can_act` (falling, a Transport's delay, stasis, disabled: none of them).
+- **Can act:** `crate::acts::can_act` (falling, a Transport's delay, stasis, disabled: none of them); `crate::acts::held` (stasis or disabled: a process's progress holds).
 - **The removal path** (`sim/removal.rs`, `forget_references`: how a capability forgets a removed object); **capability tags** (`sim/capabilities.rs`: the next free number, 46 if none was taken since).
 
 ## Goal
