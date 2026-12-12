@@ -21,6 +21,7 @@ mod factions;
 mod fog;
 #[path = "fog_memory/main.rs"]
 mod fog_memory;
+mod front_end;
 #[path = "game_end/main.rs"]
 mod game_end;
 mod hud;

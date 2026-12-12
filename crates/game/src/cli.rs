@@ -15,6 +15,7 @@ use sc_sim::{Faction, GameSetup, MapDef, PlayerId, Scenario, SimConfig, Tick, sc
 use crate::ai_players::AiSlot;
 use crate::editor::actions::EditorAction;
 use crate::editor::{EditorConfig, files};
+use crate::front_end::{self, AppScreen};
 use crate::platform::DisplayMode;
 use crate::qa::{QaConfig, ScreenshotRequest};
 use crate::replay::RecordingNames;
@@ -75,6 +76,8 @@ pub struct CliOptions {
     pub export_data: Option<PathBuf>,
     /// `--tuning`: the game's data directory, read before the first tick and while it runs.
     pub tuning: Option<PathBuf>,
+    /// `--menu`: open the main menu instead of starting a game.
+    pub menu: bool,
     pub help: bool,
 }
 
@@ -107,6 +110,7 @@ impl Default for CliOptions {
             no_record: false,
             export_data: None,
             tuning: None,
+            menu: false,
             help: false,
         }
     }
@@ -148,6 +152,7 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
             "--no-record" => options.no_record = true,
             "--export-data" => options.export_data = Some(value()?.into()),
             "--tuning" => options.tuning = Some(value()?.into()),
+            "--menu" => options.menu = true,
             "-h" | "--help" => options.help = true,
             other => return Err(format!("unknown flag {other:?}")),
         }
@@ -168,8 +173,13 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         Some(path) => Some(playback_source(&options, path)?),
         None => None,
     };
+    if options.menu {
+        menu_conflicts(&options)?;
+    }
     let (mut scenario, editor) = if let Some(source) = &playback {
         (source.replay.scenario.clone(), None)
+    } else if options.menu {
+        (front_end::idle_scenario(), None)
     } else if options.editor {
         // Review finding: no player check here. A map without that slot still opens, and play-tests start as its
         // first slot instead.
@@ -276,10 +286,22 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
             ));
         }
     }
+    if options.menu
+        && let Some(tick) = qa
+            .screenshots
+            .iter()
+            .map(|s| s.tick)
+            .chain(qa.exit_at_tick)
+            .find(|t| *t > 0)
+    {
+        return Err(format!(
+            "the main menu runs no game, so its tick stays 0 and tick {tick} never comes: use tick 0"
+        ));
+    }
     for path in qa.screenshots.iter().map(|s| &s.path).chain(&qa.dump_state) {
         create_parent_dir(path)?;
     }
-    let no_game = editor.is_some() || playback.is_some();
+    let no_game = editor.is_some() || playback.is_some() || options.menu;
     let record = record_file(
         options.record.as_ref(),
         options.no_record,
@@ -293,6 +315,16 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         RecordingNames::Numbered
     } else {
         RecordingNames::Dated
+    };
+    // The first screen; leaving it goes to the main menu (`crate::front_end`).
+    let start = if options.menu {
+        AppScreen::MainMenu
+    } else if editor.is_some() {
+        AppScreen::Editor
+    } else if playback.is_some() {
+        AppScreen::ReplayViewer
+    } else {
+        AppScreen::InGame
     };
     Ok(AppConfig {
         scenario,
@@ -308,7 +340,31 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         playback,
         ai: options.ai,
         tuning,
+        start,
     })
+}
+
+/// `--menu` opens the main menu, which starts no game yet: not with the flags that pick or set up a game, the editor
+/// or a replay.
+fn menu_conflicts(options: &CliOptions) -> Result<(), String> {
+    let conflicts = [
+        (options.scenario.is_some(), "--scenario"),
+        (options.map.is_some(), "--map"),
+        (options.factions.is_some(), "--factions"),
+        (!options.ai.is_empty(), "--ai"),
+        (options.editor, "--editor"),
+        (options.replay.is_some(), "--replay"),
+        (options.record.is_some(), "--record"),
+        (options.tuning.is_some(), "--tuning"),
+        (options.commands.is_some(), "--commands"),
+        (options.input_script.is_some(), "--input-script"),
+    ];
+    match conflicts.into_iter().find(|(given, _)| *given) {
+        Some((_, flag)) => Err(format!(
+            "--menu opens the main menu, which starts no game: not with {flag}"
+        )),
+        None => Ok(()),
+    }
 }
 
 /// The replay of `--replay`, which must be valid. It brings its own map, game options and commands.

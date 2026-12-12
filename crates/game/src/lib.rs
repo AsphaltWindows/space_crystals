@@ -4,6 +4,8 @@
 //! QA mode. Read `docs/architecture/client-architecture-visuals.md > Client architecture` before changing anything here.
 //!
 //! [`build_app`] assembles one plugin per feature module:
+//! - [`front_end`]: the screen the client shows ([`front_end::AppScreen`]), the main menu, and the gate that runs
+//!   the world only on a screen that shows it;
 //! - [`platform`]: a window, in borderless full screen by default, an offscreen image (QA) or no rendering at all
 //!   (tests), and the cursor kept in the window;
 //! - [`sim_driver`]: owns the `Sim` and steps it in `FixedUpdate`, 16 ticks per second;
@@ -49,6 +51,7 @@ pub mod data;
 pub mod door_arrows;
 pub mod editor;
 pub mod fog;
+pub mod front_end;
 pub mod hud;
 pub mod input;
 pub mod kinds;
@@ -80,6 +83,7 @@ use crate::command_ui::CommandUiPlugin;
 use crate::data::DataPlugin;
 use crate::editor::{EditorConfig, EditorPlugin};
 use crate::fog::FogPlugin;
+use crate::front_end::{AppScreen, FrontEndPlugin};
 use crate::hud::HudPlugin;
 use crate::input::{ActionInputPlugin, InputContext};
 use crate::map_render::MapRenderPlugin;
@@ -174,6 +178,9 @@ pub struct AppConfig {
     /// The game's data directory (`--tuning`, [`data`]): games only, with debug commands on. `None` in
     /// [`AppConfig::new`], so tests and goldens never read one.
     pub tuning: Option<PathBuf>,
+    /// The first screen ([`front_end`]): the game in [`AppConfig::new`], the replay in [`AppConfig::playback`], the
+    /// editor in [`AppConfig::editor`], the main menu in [`AppConfig::main_menu`].
+    pub start: AppScreen,
 }
 
 /// A replay to play back, and the file it came from.
@@ -202,6 +209,16 @@ impl AppConfig {
             playback: None,
             ai: Vec::new(),
             tuning: None,
+            start: AppScreen::InGame,
+        }
+    }
+
+    /// The main menu in a 1280×720 window, without QA. Until a game starts, the sim holds an empty map, which no
+    /// screen shows ([`front_end`]).
+    pub fn main_menu() -> Self {
+        Self {
+            start: AppScreen::MainMenu,
+            ..Self::new(front_end::idle_scenario())
         }
     }
 
@@ -212,6 +229,7 @@ impl AppConfig {
         Self {
             scenario: scenario.clone(),
             playback: Some(PlaybackSource { file, replay }),
+            start: AppScreen::ReplayViewer,
             ..Self::new(scenario)
         }
     }
@@ -220,6 +238,7 @@ impl AppConfig {
     pub fn editor(scenario: Scenario, editor: EditorConfig) -> Self {
         Self {
             editor: Some(editor),
+            start: AppScreen::Editor,
             ..Self::new(scenario)
         }
     }
@@ -254,6 +273,7 @@ pub fn build_app(config: AppConfig) -> App {
                 .chain(),
         )
         .insert_resource(if editing { ClientMode::Editor } else { ClientMode::Game })
+        .add_plugins(FrontEndPlugin { start: config.start })
         // The client's feel tunables: the built-in ones, which a data directory tunes (`DataPlugin`).
         .init_resource::<ClientTuning>()
         // Mode-independent: everything a view of the map needs.

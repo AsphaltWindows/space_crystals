@@ -475,3 +475,31 @@ fn a_map_file_round_trips_through_json() {
     assert_eq!(loaded.unwrap(), map);
     assert!(scenario.unwrap_err().contains("is not a map file"));
 }
+
+/// The command line picks the first screen (`crate::front_end`): `--menu` the main menu, with no game to set up and
+/// its QA ticks at 0; `--editor` the editor, anything else a game.
+#[test]
+fn the_flags_pick_the_first_screen() {
+    let start = |a: &str| into_config(parse(&args(a)).unwrap()).map(|c| c.start);
+    assert_eq!(start(""), Ok(AppScreen::InGame));
+    assert_eq!(
+        start("--scenario empty --headless --exit-at-tick 3"),
+        Ok(AppScreen::InGame)
+    );
+    assert_eq!(start("--editor --headless --exit-at-tick 0"), Ok(AppScreen::Editor));
+    let menu = into_config(parse(&args("--menu --headless --exit-at-tick 0")).unwrap()).unwrap();
+    assert_eq!(menu.start, AppScreen::MainMenu);
+    assert_eq!(menu.record, None);
+    for flag in [
+        "--scenario empty",
+        "--ai 2",
+        "--editor",
+        "--record r.json",
+        "--tuning .",
+    ] {
+        let error = start(&format!("--menu {flag}")).unwrap_err();
+        assert!(error.contains("--menu"), "{flag}: {error}");
+    }
+    let error = start("--menu --headless --exit-at-tick 5").unwrap_err();
+    assert!(error.contains("tick 5 never comes"), "{error}");
+}

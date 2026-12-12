@@ -8,6 +8,7 @@ Pass the flags with `cargo run -- <flags>`; `cargo run -- --help` lists them. Th
 
 | Flag | Effect |
 |---|---|
+| `--menu` | Opens the main menu instead of a game (`docs/architecture/front-end.md`). Not with the flags that start a game, the editor or a replay; its screenshots and exit are at tick 0, where its sim stays. |
 | `--scenario <name>` | Starts a built-in scenario (`sc_sim::scenarios::NAMES`) with its default setup. Default `dev_skirmish`. |
 | `--map <file.json>` | Plays a map file (a `MapDef`, see Sim scenarios and tests) instead, with the default setup: a GDO player in every slot. Excludes `--scenario`. Exits with code 2, listing the problems, if `Sim::try_new` rejects it. |
 | `--factions <f1,f2,...>` | The factions of the players in slots 1, 2, … (`gdo`, `colonists`, `syndicate`, `cults`, any case), for the default `--scenario`, a named one or a `--map`; the slots not named stay GDO (`GameSetup::per_slot`). More factions than slots is an error. Not with `--editor` or `--replay` (a replay records its setup). |

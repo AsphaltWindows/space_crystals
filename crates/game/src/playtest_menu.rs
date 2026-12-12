@@ -30,6 +30,7 @@ use sc_sim::{PlayerId, Scenario};
 use crate::ClientSystems;
 use crate::ai_players::AiSlot;
 use crate::command_ui::CommandUiSystems;
+use crate::front_end::world_shown;
 use crate::input::{ActionState, InputAction, Modal, ReadActions};
 use crate::platform::SurfaceSize;
 use crate::replay::RecordingNames;
@@ -108,7 +109,7 @@ impl Plugin for PlaytestMenuPlugin {
             .add_systems(Startup, panel::spawn_menu)
             // Right after the frame's input is read, so that the pause holds from this frame's step on, and the frame's
             // systems already see the input the menu holds.
-            .add_systems(PreUpdate, use_menu.after(ReadActions))
+            .add_systems(PreUpdate, use_menu.after(ReadActions).run_if(world_shown))
             .add_systems(Update, panel::show_menu.in_set(ClientSystems::Present));
     }
 }

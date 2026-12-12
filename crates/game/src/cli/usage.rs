@@ -12,6 +12,12 @@ pub fn usage() -> String {
         "\
 Usage: cargo run -- [flags]
 
+Main menu:
+  --menu                      Open the main menu (core/game_flow.md) instead of starting a game: only
+                              Exit works yet. Not with the flags that start a game, the editor or a
+                              replay; a QA run's screenshots and exit are at tick 0
+                              (e.g. --menu --screenshot 0:menu.png)
+
 Game:
   --scenario <name>           Start a built-in map: {names} (default {DEFAULT_SCENARIO})
   --map <file.json>           Start a map file instead

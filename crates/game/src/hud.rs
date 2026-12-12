@@ -37,6 +37,7 @@ mod top_bar_notes;
 use bevy::prelude::*;
 
 use crate::camera::ViewportInsets;
+use crate::front_end::{AppScreen, world_shown};
 use crate::platform::SurfaceSize;
 use crate::replay::Playback;
 use crate::selection::SelectionSystems;
@@ -196,9 +197,13 @@ impl Plugin for HudPlugin {
     }
 }
 
-/// The HUD belongs to the game: the map editor hides it, and its play-test shows it.
-fn show_hud_in_game_modes(mode: Res<ClientMode>, mut bars: Query<&mut Visibility, With<HudRoot>>) {
-    let visibility = if mode.is_game() {
+/// The HUD belongs to the game: the map editor hides it, and its play-test shows it. A menu screen hides it too.
+fn show_hud_in_game_modes(
+    mode: Res<ClientMode>,
+    screen: Option<Res<State<AppScreen>>>,
+    mut bars: Query<&mut Visibility, With<HudRoot>>,
+) {
+    let visibility = if mode.is_game() && world_shown(screen) {
         Visibility::Inherited
     } else {
         Visibility::Hidden

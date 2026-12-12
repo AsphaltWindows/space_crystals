@@ -14,6 +14,7 @@ use bevy::input::InputPlugin;
 use bevy::prelude::*;
 use bevy::render::RenderPlugin;
 use bevy::render::render_resource::TextureFormat;
+use bevy::state::app::StatesPlugin;
 use bevy::window::{
     ExitCondition, PresentMode, PrimaryWindow, WindowCloseRequested, WindowFocused, WindowMode, WindowRef,
     WindowResolution,
@@ -177,7 +178,8 @@ impl Plugin for PlatformPlugin {
             }
             DisplayMode::Headless => {
                 app.add_plugins(MinimalPlugins.set(ScheduleRunnerPlugin::run_loop(frame_wait)))
-                    .add_plugins((TransformPlugin, AssetPlugin::default(), InputPlugin))
+                    // `MinimalPlugins` has no states; `DefaultPlugins` does (the client's screens, `crate::front_end`).
+                    .add_plugins((TransformPlugin, AssetPlugin::default(), InputPlugin, StatesPlugin))
                     // No window ever asks to close, but tests send the message to drive the editor's confirmation;
                     // nor is one ever focused, but tests give the app a window of their own and focus it.
                     .add_message::<WindowCloseRequested>()

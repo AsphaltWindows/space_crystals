@@ -262,6 +262,7 @@ your task touches. Cite a section as `docs/architecture/<file>.md > Section`.
 | `docs/architecture/client-architecture-input-and-selection.md` | Input contexts and bindings, selection. |
 | `docs/architecture/client-architecture-command-ui.md` | The command panel and each unit's and building's panel. |
 | `docs/architecture/client-architecture-placement-and-tests.md` | Panel visuals, placement, Bevy code, client tests, generated docs. |
+| `docs/architecture/front-end.md` | The screens (`AppScreen`), the main menu, the run condition of the world's systems. |
 | `docs/architecture/qa-mode.md` | Running and scripting the game for QA; QA flags. |
 | `docs/architecture/replays-and-golden-hashes.md` | Replay files, saves, the state hash, golden replays. |
 | `docs/architecture/map-editor.md` | The map editor. |
