@@ -8,7 +8,6 @@ use crate::command::Ability;
 use crate::construction::site::assists;
 use crate::defs::SpellDef;
 use crate::defs::ToggleCommand;
-use crate::energy;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 use crate::orders::{OrderGate, OrderKind};
@@ -244,7 +243,7 @@ impl Sim {
 
     /// The gate for a spell's order: the units of `units` whose type casts the spell (the one of their type's
     /// `UnitDef::spells` that `is_spell` picks) take it, else [`Reject::LacksAbility`]; and of them only those with the
-    /// energy it needs to start (`defs::SpellDef::needs`, `energy::has`), else [`Reject::NotEnoughEnergy`]: Shroud's
+    /// energy it needs to start (`defs::SpellDef::affordable`), else [`Reject::NotEnoughEnergy`]: Shroud's
     /// needs at least **10 energy** to start (`factions/cults/units/disciple.md > Placeholder stats > Shroud
     /// numbers`). The check of every spell, the Prayer-mobile's to come too (`factions/cults/units/prayer_mobile.md`).
     /// Of the units whose type casts it, the illusions don't ([`Reject::IllusionsCantCast`],
@@ -256,7 +255,7 @@ impl Sim {
         is_spell: impl Fn(&SpellDef) -> bool,
     ) -> Result<Vec<ObjectId>, Reject> {
         let ready: Vec<ObjectId> = (self.casters(units, is_spell)?.into_iter())
-            .filter(|(o, spell)| energy::has(o, spell.needs()))
+            .filter(|(o, spell)| spell.affordable(o))
             .map(|(o, _)| o.id)
             .collect();
         if ready.is_empty() {

@@ -51,6 +51,7 @@ fn casters() -> TestDef {
             targets,
             time,
             amount,
+            cooldown: 0,
         })
     };
     caster.unit.as_mut().unwrap().spells = Vec::leak(vec![
@@ -75,6 +76,7 @@ fn casters() -> TestDef {
             targets: CastTargets::Own,
             time: DELAY,
             amount: 0.0,
+            cooldown: 0,
         }),
     ]);
     TestDef::set(caster)

@@ -47,6 +47,7 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
             targets: CastTargets::Own,
             time: 16,
             amount: 0.0,
+            cooldown: 0,
         })],
         ..UnitDef::NONE
     }),

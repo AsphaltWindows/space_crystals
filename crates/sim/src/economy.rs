@@ -51,8 +51,9 @@ use crate::player::Player;
 /// GDOResources > Power > When a building's Power counts`). In order:
 /// 1. every player's power, from the structures present ([`PowerSummary`]);
 /// 2. the constructors (`crate::construction::step`), then the producers, each at its speed
-///    ([`PowerSummary::speed`]), and the casters' cooldowns (`crate::cooldown::step`), and
-///    the aircraft down on an Airfield rearm, at its speed too (`crate::landing::rearm`);
+///    ([`PowerSummary::speed`]), and the casters' cooldowns (`crate::cooldown::step`), and the abilities'
+///    cooldowns, at no Power's speed (`crate::ability_cooldown::step`), and the aircraft down on an Airfield rearm, at
+///    its speed (`crate::landing::rearm`);
 /// 3. the plates mine (`mining::step`), the plates created this tick from the next one on;
 /// 4. the workers' timed work (`gathering::step`): mining takes its load from the
 ///    patch, a pick-up its Supply from the station, and a drop-off pays the bank. After the plates, so
@@ -72,6 +73,7 @@ pub(crate) fn step(
     let power = power::summaries(objects.values());
     crate::construction::step(objects, &power, first_new, events);
     crate::cooldown::step(objects, &power);
+    crate::ability_cooldown::step(objects);
     crate::landing::rearm(objects, &power);
     mining::step(objects, players, &power, first_new, events);
     let depleted = gathering::step(objects, players, first_new, events);

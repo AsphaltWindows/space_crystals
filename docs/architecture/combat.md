@@ -550,21 +550,35 @@ ticks spent in it. Hashed and serialized like all state.
 - **Targeted unit casts** (`sim/cast_on.rs`; `orders/cast_on.rs`; `systems/mechanics/energy_and_effects.md > Cast
   archetypes > Targeted unit cast`, `systems/mechanics/energy_and_effects.md > Queueing`): a unit type's **`SpellDef::OnUnit`** (`OnUnitDef`: its effect, which
   also names it among its type's spells; its cost, `CastCost::Fixed` or `CastCost::PerCapacity`, so much a point of the
-  target's BeaconCapacityCost; its range, edge to edge in grid units, or none for anywhere on the map; its targets,
+  target's BeaconCapacityCost, or `CastCost::Free`, which a unit without an energy pool casts, no energy checked or
+  spent (`SpellDef::affordable`); its range, edge to edge in grid units, or none for anywhere on the map; its targets,
   `CastTargets::Own` or `Any`). **`Ability::CastOn { spell, target }`**: the gate (`Sim::check_cast_on`) takes it from
   the first of the units in id order that may cast it (one cast a press), refusing a target the cast doesn't take
   (`Reject::InvalidCastTarget`: not a unit on the map, a building, an enemy for an own-only cast, an enemy its owner
-  doesn't see, a hidden one undetected included) and a caster without the energy for that target
-  (`Reject::NotEnoughEnergy`), nothing spent. Within range, or without one, it casts at once in the commands phase
+  doesn't see, a hidden one undetected included), a caster whose cooldown of the cast is under way
+  (`Reject::CoolingDown`, below) and a caster without the energy for that target (`Reject::NotEnoughEnergy`), nothing
+  spent. Within range, or without one, it casts at once in the commands phase
   (`Sim::cast_on`: paid then, the effect and its `SimEvent::CastOn`), the caster's orders kept; out of range the gate
-  turns it into an **`OrderKind::CastOn`** given without Shift. Shift queues that order, its energy judged at its turn.
+  turns it into an **`OrderKind::CastOn`** given without Shift. Shift queues that order, its cooldown and energy judged
+  at its turn.
   The order (`Behaviour::Approach`) closes in with `MoveGoal::Object` until the gap is within range, following a target
   that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
-  of range after a failed move) or the energy short. The order outlives its target (`Order::outlives_target`) so that
-  it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
+  of range after a failed move), the energy short or its cooldown under way. The order outlives its target
+  (`Order::outlives_target`) so that it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
   `Overcharge` and `Stasis` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
   Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
+  **Ability cooldowns** (`ability_cooldown.rs`, `sim/ability_cooldown.rs`; `systems/mechanics/ability_cooldowns.md`):
+  `OnUnitDef::cooldown`, ticks (0: none; `SpellDef::cooldown`; `Ruleset::check` refuses 0 for a `CastCost::Free` cast).
+  The cast (`Sim::cast_on`, at once or at its order's turn) starts the caster's timer of that spell
+  (`ability_cooldown::start`); a refused press or a dropped step starts none, and a new unit has none. The timers are
+  `Object::ability_cooldowns` (capability tag 44, saved and hashed only while one runs), sorted entries
+  `AbilityCooldown { spell, left }` keyed by `SpellKey` (`SpellDef::key`: the spell's kind and effect, never its place
+  in `UnitDef::spells`, so they stay right across `SetRules`). Each spell its own timer; `Sim::may_cast_on` refuses one
+  under way (`Reject::CoolingDown`). The economy phase (`ability_cooldown::step`, beside the Radar Station's
+  `cooldown::step`, at no Power's speed) takes a tick off each and drops it at 0, skipping a caster in stasis: cast in
+  tick `t` with a cooldown of `n`, cast again from `t + n`, and `t + n + s` across a stasis of `s` ticks. The client's
+  query: `Sim::ability_cooldown(unit, spell) -> Option<(left, total)>`. Tests: `sim/ability_cooldown/tests.rs`.
   **At once or an order** (`Sim::casts_at_once`, `systems/mechanics/energy_and_effects.md > Cast source (like a
   turret)`): the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the
   caster's orders kept, when it is aimed within the caster's CastArc (`ObjectDef::cast_arc`, a full turn but the
@@ -628,7 +642,8 @@ ticks spent in it. Hashed and serialized like all state.
   buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a
   drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. Its progress holds, each
   step that counts it skipping it: a transformation (`Sim::step_transforms`), a vehicle deploy (`vehicle_deploy::step`),
-  a toggle's switch (`toggle::step_one`) and a purchase (`stock::step`). It works for no one: not at a spot
+  a toggle's switch (`toggle::step_one`), a purchase (`stock::step`) and its ability cooldowns
+  (`ability_cooldown::step`). It works for no one: not at a spot
   (`spot_work::at_work`, so no site's builder nor repairer; `Sim::step_spots` keeps its claim but moves and ends
   nothing), nor at a repair (`Sim::step_repairs`), a gathering's timed work (`gathering::step`), an arrival
   (`Sim::step_deployments`), a launch (`Sim::step_launches`) or a relay (`relay::step`), a Prism in stasis being

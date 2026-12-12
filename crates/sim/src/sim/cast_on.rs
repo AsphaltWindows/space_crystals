@@ -22,8 +22,13 @@
 //!   `crate::overcharge::takes`), but for a unit in stasis, which no cast affects, [`Reject::TargetInStasis`]
 //!   (`crate::stasis::untouched`), and one in a Transport's delay that a Stasis is aimed at,
 //!   [`Reject::TargetBeingTransported`] (`crate::stasis::takes`);
-//! - it has the energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: at the press, but for a queued
-//!   step, whose energy is judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`).
+//! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else [`Reject::CoolingDown`]; and it has the
+//!   energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: both at the press, but for a queued step,
+//!   judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`). A cast that costs no energy
+//!   (`defs::CastCost::Free`) needs no energy pool, and checks and spends none.
+//!
+//! The cast starts its cooldown (`crate::ability_cooldown::start`), at once or when its order reaches it; a refused
+//! or dropped cast starts none.
 //!
 //! Refused, nothing is spent: the unavailable-command feedback (`systems/controls/interface.md > Pressing an unavailable
 //! command`). The range isn't the gate's: a caster out of range is given the cast as its order, and closes in first
@@ -33,8 +38,9 @@ use glam::Vec2;
 
 use super::Sim;
 use super::gate::{Checked, Reject};
+use crate::ability_cooldown;
 use crate::command::Ability;
-use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, SpellDef};
+use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, SpellDef, SpellKey};
 use crate::energy;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
@@ -61,22 +67,22 @@ pub(crate) fn within_cast_arc(kind: ObjectKind, pos: Vec2, facing: f32, at: Vec2
 
 impl Sim {
     /// The gate's checks of a cast of `spell` on `target` by one of `units`, the player's own (module docs): the one
-    /// that casts it. `energy`: whether its energy is judged now.
+    /// that casts it. `now`: whether its cooldown and energy are judged now.
     pub(crate) fn check_cast_on(
         &self,
         units: &[ObjectId],
         spell: OnUnitEffect,
         target: ObjectId,
-        energy: bool,
+        now: bool,
     ) -> Result<ObjectId, Reject> {
         let is_spell = |s: &SpellDef| s.on_unit(spell).is_some();
         let mut casters = self.check_caster(units.to_vec(), is_spell)?;
         casters.sort_unstable();
         let mut refusal = Reject::InvalidCastTarget;
         for caster in casters {
-            match self.may_cast_on(caster, spell, target, energy) {
+            match self.may_cast_on(caster, spell, target, now) {
                 Ok(_) => return Ok(caster),
-                // A caster that takes the target but lacks the energy names the refusal.
+                // A caster that takes the target but lacks the energy, or waits out its cooldown, names the refusal.
                 Err(reject) if refusal == Reject::InvalidCastTarget => refusal = reject,
                 Err(_) => {}
             }
@@ -109,16 +115,13 @@ impl Sim {
     }
 
     /// What `caster` would pay to cast `spell` on `target` now, energy points, or why it may not (module docs; the
-    /// energy only if `energy`).
-    fn may_cast_on(
-        &self,
-        caster: ObjectId,
-        spell: OnUnitEffect,
-        target: ObjectId,
-        energy: bool,
-    ) -> Result<f32, Reject> {
+    /// cooldown and the energy only if `now`).
+    fn may_cast_on(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId, now: bool) -> Result<f32, Reject> {
         let o = self.objects.get(&caster).ok_or(Reject::LacksAbility)?;
         let def = def_of(o.kind, spell).ok_or(Reject::LacksAbility)?;
+        if now {
+            ability_cooldown::ready(o, SpellKey::OnUnit(spell))?;
+        }
         let t = self.objects.get(&target).ok_or(Reject::InvalidCastTarget)?;
         let unit = t.def().unit.as_ref().ok_or(Reject::InvalidCastTarget)?;
         let own = o.owner.is_some() && t.owner == o.owner;
@@ -139,7 +142,7 @@ impl Sim {
             return Err(Reject::InvalidCastTarget);
         }
         let cost = (def.cost.on(unit.beacon_capacity_cost)).ok_or(Reject::InvalidCastTarget)?;
-        if energy && !energy::has(o, cost) {
+        if now && !def.cost.is_free() && !energy::has(o, cost) {
             return Err(Reject::NotEnoughEnergy);
         }
         Ok(cost)
@@ -181,21 +184,29 @@ impl Sim {
     }
 
     /// `caster` casts `spell` on `target`, if it may now and the target is within range (module docs): it pays the
-    /// cost from its energy, and the effect applies, with its `SimEvent::CastOn`. Why not, else; nothing is spent then.
+    /// cost from its energy, its cooldown starts, and the effect applies, with its `SimEvent::CastOn`. Why not, else;
+    /// nothing is spent or started then.
     pub(super) fn cast_on(&mut self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> Result<(), Reject> {
         let cost = self.may_cast_on(caster, spell, target, true)?;
         if !self.in_cast_range(caster, spell, target) {
             return Err(Reject::InvalidCastTarget);
         }
-        let Some(pool) = self.objects.get_mut(&caster).and_then(|o| o.energy.as_mut()) else {
-            return Err(Reject::NotEnoughEnergy);
+        let Some(def) = (self.objects.get(&caster)).and_then(|o| def_of(o.kind, spell)) else {
+            return Err(Reject::LacksAbility);
         };
-        if !energy::spend(pool, energy::units(cost)) {
-            return Err(Reject::NotEnoughEnergy);
+        let Some(o) = self.objects.get_mut(&caster) else {
+            return Err(Reject::LacksAbility);
+        };
+        if !def.cost.is_free() {
+            let Some(pool) = o.energy.as_mut() else {
+                return Err(Reject::NotEnoughEnergy);
+            };
+            if !energy::spend(pool, energy::units(cost)) {
+                return Err(Reject::NotEnoughEnergy);
+            }
         }
-        let (time, amount) = (self.objects.get(&caster))
-            .and_then(|o| def_of(o.kind, spell))
-            .map_or((0, 0.0), |def| (def.time, def.amount));
+        ability_cooldown::start(o, SpellKey::OnUnit(spell), def.cooldown);
+        let (time, amount) = (def.time, def.amount);
         self.events.push(SimEvent::CastOn { caster, target, spell });
         match spell {
             // The event is all of it (`OnUnitEffect::Mark`).

@@ -31,7 +31,8 @@
 //!   sequence's `elapsed`, stands still where the step that runs it skips it.
 //! - **Its progress held**: each counter of what it is becoming or buying holds its frame, the step that counts it
 //!   skipping it: a transformation (`Sim::step_transforms`), a vehicle deploy (`vehicle_deploy::step`), a Riot Shield
-//!   or a Weapon Conversion on its way (`toggle::step_one`) and a purchase (`stock::step`).
+//!   or a Weapon Conversion on its way (`toggle::step_one`), a purchase (`stock::step`) and its abilities' cooldowns
+//!   (`ability_cooldown::step`).
 //! - **No work by it**: most of its work is its orders', which don't run. The steps that read a worker's order outside
 //!   them skip it, its order kept: it works at no spot (`spot_work::at_work`: no frame for a site, no HP for a
 //!   repair); the spots' step keeps its claim, but gives it no spot, sends it nowhere and ends nothing of it

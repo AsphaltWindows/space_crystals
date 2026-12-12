@@ -77,6 +77,7 @@ fn caster() -> TestDef {
         targets: CastTargets::Any,
         time: TIME,
         amount: 0.0,
+        cooldown: 0,
     })]);
     TestDef::set(caster)
 }

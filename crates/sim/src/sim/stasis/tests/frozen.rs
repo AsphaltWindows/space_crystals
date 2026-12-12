@@ -35,6 +35,7 @@ fn game() -> (Vec<TestDef>, Sim) {
             targets: CastTargets::Any,
             time: TIME,
             amount: 0.0,
+            cooldown: 0,
         }),
         SpellDef::Field(RegenFieldDef {
             drain: 2.0,
@@ -50,6 +51,7 @@ fn game() -> (Vec<TestDef>, Sim) {
             targets: CastTargets::Own,
             time: 320,
             amount: 50.0,
+            cooldown: 0,
         }),
     ]);
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();

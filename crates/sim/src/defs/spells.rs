@@ -84,6 +84,29 @@ impl SpellDef {
         }
     }
 
+    /// What names it among its type's spells for its cooldown (`crate::ability_cooldown`), if it may have one.
+    pub fn key(&self) -> Option<SpellKey> {
+        match self {
+            SpellDef::OnUnit(on_unit) => Some(SpellKey::OnUnit(on_unit.effect)),
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => None,
+        }
+    }
+
+    /// Its Cooldown, ticks (`crate::ability_cooldown`): 0 for a spell without one.
+    pub fn cooldown(&self) -> u32 {
+        match self {
+            SpellDef::OnUnit(on_unit) => on_unit.cooldown,
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => 0,
+        }
+    }
+
+    /// Whether a unit may start it on its energy: one that costs none ([`CastCost::Free`]) always, with no energy pool
+    /// too; else one with the energy it needs ([`Self::needs`], `energy::has`).
+    pub fn affordable(&self, o: &crate::object::Object) -> bool {
+        let free = matches!(self, SpellDef::OnUnit(on_unit) if on_unit.cost.is_free());
+        free || crate::energy::has(o, self.needs())
+    }
+
     /// Its numbers, if it is a Regeneration Field.
     pub fn field(&self) -> Option<&RegenFieldDef> {
         match self {
@@ -161,6 +184,9 @@ pub struct OnUnitDef {
     /// How much its effect gives: an Overcharge's MaxShields and Shields (`crate::overcharge`); 0 for an effect
     /// without an amount.
     pub amount: f32,
+    /// Its Cooldown, ticks from the cast until its caster may cast it again (`crate::ability_cooldown`); 0 for a cast
+    /// without one.
+    pub cooldown: u32,
 }
 
 /// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
@@ -171,6 +197,9 @@ pub enum CastCost {
     /// This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without
     /// one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost).
     PerCapacity(f32),
+    /// No energy (`systems/mechanics/ability_cooldowns.md`): a caster without an energy pool casts it, and no energy
+    /// is checked or spent.
+    Free,
 }
 
 impl CastCost {
@@ -179,13 +208,20 @@ impl CastCost {
         match self {
             CastCost::Fixed(cost) => Some(cost),
             CastCost::PerCapacity(each) => capacity.map(|capacity| each * capacity as f32),
+            CastCost::Free => Some(0.0),
         }
+    }
+
+    /// Whether it costs no energy ([`CastCost::Free`]).
+    pub fn is_free(self) -> bool {
+        self == CastCost::Free
     }
 
     /// The least it costs on any target: what the panel greys its command by ([`SpellDef::needs`]).
     pub fn least(self) -> f32 {
         match self {
             CastCost::Fixed(cost) | CastCost::PerCapacity(cost) => cost,
+            CastCost::Free => 0.0,
         }
     }
 }
@@ -213,6 +249,25 @@ pub enum OnUnitEffect {
     Overcharge,
     /// The Stasis (`crate::stasis`): its target held still and untouchable for [`OnUnitDef::time`].
     Stasis,
+}
+
+/// A spell's name among its type's spells for its cooldown (`SpellDef::key`, `crate::ability_cooldown`): from what the
+/// spell is, never from where it is in the list, so a caster's timers stay its spells' when the rules change.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum SpellKey {
+    /// A targeted unit cast, by its effect: a type has at most one of each ([`OnUnitDef`]).
+    OnUnit(OnUnitEffect),
+}
+
+impl crate::hash::StateHash for SpellKey {
+    fn hash(&self, h: &mut crate::hash::StateHasher) {
+        match self {
+            SpellKey::OnUnit(effect) => {
+                h.tag(0);
+                effect.hash(h);
+            }
+        }
+    }
 }
 
 impl crate::hash::StateHash for OnUnitEffect {

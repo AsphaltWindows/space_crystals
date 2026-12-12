@@ -546,6 +546,7 @@ fn a_transport_s_delay_is_positive() {
                 targets: CastTargets::Own,
                 time,
                 amount: 0.0,
+                cooldown: 0,
             })]);
         }
     };
@@ -553,6 +554,32 @@ fn a_transport_s_delay_is_positive() {
     assert_eq!(
         checked(&transport(0)),
         Some(("Hornet", "time", "must be positive for a Transport"))
+    );
+}
+
+/// A cast that costs no energy is limited by its Cooldown (`crate::ability_cooldown`): its Cooldown is positive.
+#[test]
+fn a_free_cast_s_cooldown_is_positive() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
+    let cast = |cost: CastCost, cooldown: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Mark,
+                cost,
+                range: None,
+                targets: CastTargets::Own,
+                time: 0,
+                amount: 0.0,
+                cooldown,
+            })]);
+        }
+    };
+    assert_eq!(checked(&cast(CastCost::Free, 80)), None);
+    assert_eq!(checked(&cast(CastCost::Fixed(50.0), 0)), None, "limited by its energy");
+    assert_eq!(
+        checked(&cast(CastCost::Free, 0)),
+        Some(("Hornet", "cooldown", "must be positive for a cast that costs no energy"))
     );
 }
 
@@ -571,6 +598,7 @@ fn an_overcharge_s_amount_and_duration_are_positive() {
                 targets: CastTargets::Own,
                 time,
                 amount,
+                cooldown: 0,
             })]);
         }
     };
@@ -599,6 +627,7 @@ fn a_stasis_s_duration_is_positive() {
                 targets: CastTargets::Any,
                 time,
                 amount: 0.0,
+                cooldown: 0,
             })]);
         }
     };

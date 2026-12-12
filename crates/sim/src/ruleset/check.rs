@@ -154,6 +154,12 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if spells.iter().filter_map(stasis).any(|cast| cast.time == 0) {
         return invalid("time", "must be positive for a Stasis");
     }
+    // A cast that costs no energy is limited by its Cooldown (`systems/mechanics/ability_cooldowns.md`).
+    let free =
+        |spell: &&crate::defs::SpellDef| matches!(spell, crate::defs::SpellDef::OnUnit(cast) if cast.cost.is_free());
+    if spells.iter().filter(free).any(|spell| spell.cooldown() == 0) {
+        return invalid("cooldown", "must be positive for a cast that costs no energy");
+    }
     // A Regeneration Field drains, reaches and speeds by something, and switches on with some energy or none
     // (`crate::regeneration_field`).
     for field in spells.iter().filter_map(|spell| spell.field()) {

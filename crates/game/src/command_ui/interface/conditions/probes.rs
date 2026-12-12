@@ -128,7 +128,7 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
 }
 
 /// Whether a cast on a unit (`PanelCommand::CastOn`) can be started: its button is greyed while no recipient has the
-/// energy the spell needs (`sc_sim::defs::SpellDef::needs`), the gate's `Reject::NotEnoughEnergy`. The target is the
+/// energy the spell needs (`sc_sim::defs::SpellDef::affordable`), the gate's `Reject::NotEnoughEnergy`. The target is the
 /// click's, so the rest of the gate's checks wait for it.
 fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Option<Reject> {
     let able = objects.iter().filter_map(|&id| sim.object(id)).any(|object| {
@@ -136,7 +136,7 @@ fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Opt
         spells
             .iter()
             .find(|spell| spell.on_unit(effect).is_some())
-            .is_some_and(|spell| sc_sim::energy::has(object, spell.needs()))
+            .is_some_and(|spell| spell.affordable(object))
     });
     (!able).then_some(Reject::NotEnoughEnergy)
 }

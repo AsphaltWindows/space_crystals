@@ -60,6 +60,7 @@ fn game(energy: f32) -> (Vec<TestDef>, Sim) {
             targets: CastTargets::Own,
             time: 320,
             amount: 50.0,
+            cooldown: 0,
         }),
     ]);
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();

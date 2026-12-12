@@ -41,6 +41,7 @@ fn spell(cost: CastCost, range: Option<f32>, targets: CastTargets) -> OnUnitDef 
         targets,
         time: 0,
         amount: 0.0,
+        cooldown: 0,
     }
 }
 

@@ -485,6 +485,7 @@ impl Sim {
     }
 }
 
+mod ability_cooldown;
 mod aircraft;
 mod builds;
 pub(crate) mod capabilities;

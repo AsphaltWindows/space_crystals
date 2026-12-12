@@ -541,6 +541,30 @@ fn a_mirage_is_structure_and_its_numbers_live() {
     );
 }
 
+/// A targeted unit cast's Cooldown (`crate::ability_cooldown`) applies live; whether it costs energy is structure.
+#[test]
+fn a_cast_s_cooldown_lives_and_a_free_cost_is_structure() {
+    use crate::defs::{CastCost, SpellDef};
+    let builtin = Ruleset::builtin();
+    let changed = |change: &dyn Fn(&mut SpellDef)| {
+        let mut rules = Ruleset::builtin();
+        let battery = rules.defs.get_mut(ObjectKind::ShieldBattery).unit.as_mut().unwrap();
+        let mut spells = battery.spells.to_vec();
+        spells.iter_mut().for_each(change);
+        battery.spells = Vec::leak(spells);
+        builtin.structural_diff(&rules)
+    };
+    let cast = |change: fn(&mut crate::defs::OnUnitDef)| {
+        move |spell: &mut SpellDef| {
+            if let SpellDef::OnUnit(cast) = spell {
+                change(cast);
+            }
+        }
+    };
+    assert_eq!(changed(&cast(|c| c.cooldown = 160)), None, "its Cooldown");
+    assert!(changed(&cast(|c| c.cost = CastCost::Free)).is_some(), "no energy");
+}
+
 /// The Shadebringer's tank, the fields and the Vault's service (`crate::patches`, `network::services`): their numbers
 /// apply live (a tank's capacity, refill and least charge, a toggle's drain, a field's radius, life and slow, the
 /// Vault's slots, and the trail's spacing, a tunable); having a tank, whether it starts full, its toggles and what they

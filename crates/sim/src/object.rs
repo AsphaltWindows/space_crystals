@@ -277,6 +277,11 @@ pub struct Object {
     /// files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stasis: Option<crate::units::Tick>,
+    /// Its abilities' cooldowns under way (`crate::ability_cooldown`), one per spell, sorted by it. Empty for every
+    /// other object. Optional in files and left out of them while empty, and hashed only while set, under a tag of its
+    /// own.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ability_cooldowns: Vec<crate::ability_cooldown::AbilityCooldown>,
 }
 
 impl Object {
@@ -334,6 +339,7 @@ impl Object {
             transport: None,
             regeneration_field: false,
             stasis: None,
+            ability_cooldowns: Vec::new(),
         }
     }
 
