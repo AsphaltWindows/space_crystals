@@ -33,6 +33,8 @@
 - **Q0248** (non-blocking): what the Map Editor opens on from the main menu.
 - **Q0249** (non-blocking): replay list result for a game left early; player names.
 
+Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
+
 ## Loose Ends
 - **Game flow / menus** (0569, 0570, core/game_flow.md): LATER per user: replay viewer hotkeys, replay management, anything other than 1v1 vs AI. Also open: results screen contents (game_rules); a real in-game menu to replace the temporary Playtest menu.
 - **Psion** (0567; melee 0568): strong melee attack (30 per hit, 1 s; Fusion Core upgrades = designer reading); name tentative ("Psion is good maybe"). **Colonists ground AoE gap** remains (only the Warden's torpedo): candidate = tentative psionic aircraft (Star Portal, Psionic Amplifier).
