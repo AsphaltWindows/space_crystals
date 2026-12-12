@@ -2621,3 +2621,6 @@ User: (a) both parts. anchored_teleport.md (caster dies → projectile vanishes;
 
 ## 2026-12-12 — Q0248: Map Editor opens on a new default map (0574)
 User: option 1. game_flow.md > Map Editor. Change entry 0574.
+
+## 2026-12-12 — Q0249: leaving is a defeat; player names (0575)
+User: leaving = defeat for the leaver in general; names "Player 1" / "Player 2 (computer "rush")". game_rules.md (End of Game), game_flow.md. Change entry 0575. All Director questions answered (through Q0249).

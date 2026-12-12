@@ -17,6 +17,8 @@ Shown when the game opens. Options (user):
 - **Player 1**: the **human** player.
 - **Player 2**: a **computer player** (core/game_rules.md > Computer players).
 
+**Player names** (user, 2026-12-12; Q0249): shown as **Player 1** and **Player 2 (computer "rush")**, the computer's profile in quotes, on the Custom Game screen and in the replay list.
+
 Each player has a **faction dropdown**: **GDO, Colonists, Syndicate, Cults** or **Random** (user). Random picks one of the four at random when the game starts.
 
 Player 2 also has a **profile dropdown** listing the computer player's profiles (user; e.g. standard, rush, passive). The profiles are still the Director's playtest placeholders (core/game_rules.md > Computer players).
@@ -39,11 +41,11 @@ The in-game menu is still the temporary **Playtest menu** (core/game_rules.md > 
 ## Replays
 
 ### Saving
-(user, 2026-12-12) **Every game is saved as a replay, always**: when the game ends (Victory, Defeat or Draw: core/game_rules.md > End of Game), and also when it is **left before the end** (Quit, Restart; the replay then ends where the game was left).
+(user, 2026-12-12) **Every game is saved as a replay, always**: when the game ends (Victory, Defeat or Draw: core/game_rules.md > End of Game), and also when it is **left before the end** (Quit, Restart; the replay then ends where the game was left). **Leaving counts as a defeat** for the player who left (user, 2026-12-12; Q0249; core/game_rules.md > End of Game), so the replay's result is Defeat for them and Victory for the other player.
 - **Saved automatically**, named by the **date and time** of the game (user): e.g. `2026-12-12 14-30-05`.
 
 ### Load Replay
-The replay list shows the saved replays, newest first (designer reading). For each, it shows its date and time, the map, the two players with their factions, and the result (designer reading). Picking one opens it in the replay viewer; **Back** returns to the main menu.
+The replay list shows the saved replays, newest first (designer reading). For each, it shows its date and time, the map, the two players with their names (Player names, above) and factions, and the result (designer reading; a game left early shows the leaver's Defeat: Q0249). Picking one opens it in the replay viewer; **Back** returns to the main menu.
 
 ### Replay viewer
 (user, 2026-12-12) Rewatch a saved game.
