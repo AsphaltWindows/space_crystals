@@ -26,6 +26,13 @@
 //! - **Kept**, the client's own settings rather than the game's: the fog toggle (F3), the path overlay (P), the grid
 //!   (G), the pace (`--fast`), the window, the bindings, and QA's queue, whose ticks are the running game's.
 //!
+//! **Leaving is a defeat** (`core/game_rules.md > End of Game`): Quit and the playtest menu's Restart, in a game that
+//! isn't over, first give the local player's `Command::Leave` and step that one tick as the step system does
+//! ([`leave_game`]: recorded, its events forwarded), so that the recording ends with the leave and the game's result.
+//! None when the gate would refuse it (the game over, the player defeated), nor from a computer player's seat (a
+//! game of computer players only, watched); the replay viewer and the editor's play-test have no [`Launch`], and a
+//! QA run exits without Quit.
+//!
 //! **Quit** ([`quit_to_menu`]) tears the game down: its recording written one last time and stopped, the computer
 //! players, the launch and the recorder gone, the sim back to the empty one of before any game
 //! (`super::idle_scenario`), and the main menu shown, whose screen hides the world's views until the next game.
@@ -33,7 +40,7 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use sc_sim::{PlayerId, Scenario, Sim};
+use sc_sim::{Command, PlayerCommand, PlayerId, Scenario, Sim};
 
 use super::{AppScreen, idle_scenario};
 use crate::ai_players::{AiPlayers, AiSlot};
@@ -41,8 +48,9 @@ use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
 use crate::hud::minimap::MinimapPointer;
 use crate::input::Modal;
 use crate::playtest_menu::PlaytestMenu;
+use crate::replay::record::record_step;
 use crate::replay::{Recorder, RecordingNames};
-use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, RecordedInputs, SimControl, SimRes};
+use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, RecordedInputs, SimControl, SimRes, step_now};
 
 /// A game as it is launched: what [`start_game`] starts, and the playtest menu's Restart starts again. A resource
 /// while the game runs.
@@ -97,8 +105,9 @@ pub fn start_game(world: &mut World, launch: Launch) {
     show(world, AppScreen::InGame);
 }
 
-/// Tears the running game down and shows the main menu (module docs).
+/// Tears the running game down and shows the main menu (module docs), after the local player's leave.
 pub fn quit_to_menu(world: &mut World) {
+    leave_game(world);
     end_game(world);
     let scenario = idle_scenario();
     world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
@@ -106,6 +115,35 @@ pub fn quit_to_menu(world: &mut World) {
     world.insert_resource(LoadedScenario(scenario));
     show(world, AppScreen::MainMenu);
     info!("The game was left for the main menu");
+}
+
+/// The local player leaves the running game (module docs): their `Command::Leave` stepped in one tick, recorded, if a
+/// launched game runs, the gate accepts it and they don't sit in a computer player's seat.
+pub(crate) fn leave_game(world: &mut World) {
+    let Some(launch) = world.get_resource::<Launch>() else {
+        return;
+    };
+    let player = world.resource::<LocalPlayer>().0;
+    if launch.ai.iter().any(|slot| slot.player == player) {
+        return;
+    }
+    let leave = PlayerCommand {
+        player,
+        command: Command::Leave,
+    };
+    if world.resource::<SimRes>().validate(&leave).is_err() {
+        return;
+    }
+    world.resource_mut::<PendingCommands>().0.push(leave);
+    let stepped = world.run_system_cached(step_now);
+    let recorded = match world.contains_resource::<Recorder>() {
+        true => world.run_system_cached(record_step),
+        false => Ok(()),
+    };
+    if let Err(error) = stepped.and(recorded) {
+        error!("Leaving the game: {error}");
+    }
+    info!("{player:?} left the game at tick {}", world.resource::<SimRes>().tick());
 }
 
 /// Ends the running game's own state, if a game runs: its recording written one last time, with a checkpoint of its

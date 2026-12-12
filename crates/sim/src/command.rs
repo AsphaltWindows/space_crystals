@@ -94,6 +94,9 @@ pub enum Command {
         objects: Vec<ObjectId>,
         command: UpgradeCommand,
     },
+    /// `core/game_rules.md > End of Game` (leaving a game is a defeat): the player leaves the game, by the playtest
+    /// menu's Quit or Restart, and is defeated in this tick, structures or not (`economy::defeat`).
+    Leave,
 }
 
 /// A command to upgrade buildings in place ([`Command::Upgrade`], `crate::stage_upgrade`).

@@ -287,11 +287,20 @@ section of its own.
     counts, plates included): `defeat::step` compares the owners of structures as the tick started with those as it
     ends, so a player who never owned a structure (a sandbox's) is never defeated, and nobody is once the game is
     over. `Player::defeated_at` (hashed, `#[serde(default)]`), `SimEvent::PlayerDefeated`.
+  - **Leaving** (`core/game_rules.md > End of Game`, leaving a game is a defeat): `Command::Leave`, which the gate
+    accepts from a player in the game, not defeated, while it isn't over. The commands phase hands its leavers to
+    `defeat::step`, which defeats them with the players whose structures are gone, in the same tick, structures or not:
+    the same `defeated_at`, event, On Defeat and end of game. The leave adds no state (it lives within its tick), so no
+    hash or golden moves. A leaver's buildings become neutral right after (`Sim::abandon_buildings`, `sim/abandon.rs`,
+    Placeholder (Q0250)): each left as a destroyed Tunnel leaves its expansions (`Sim::abandon_building`: queue
+    refunded with its cancels, rally cleared, a pop-up turret lowered, attacks dropped), a Syndicate expansion
+    decaying too.
   - **On defeat**: the player's remaining objects, units only since they own no structure, become neutral (`owner:
     None`): orders cleared, attack disengaged, mover stopped, and `Mover::repath` (see *Navigation > Path knowledge > No
     owner*). Neutral, they give no vision, never auto-target and are never auto-targeted, never yield, and any player
     may destroy them with an explicit Attack. A raised Riot Shield stays raised, and an attack already Firing or in
-    Cooldown runs its course. No producer is ever handed over: a defeated player owns none. The gate refuses every
+    Cooldown runs its course. No producer is ever handed over: a defeated player owns none, but for a leaver, whose
+    buildings are abandoned first (*Leaving*). The gate refuses every
     command of a defeated player (`Reject::Defeated`), and a debug spawn of an object for them, so a defeated player
     owns nothing for good. Their units in a Tunnel Network are destroyed instead (`Sim::clear_defeated_networks`). A
     Syndicate player's expansions that a lost Tunnel left neutral no longer count, so losing the last Tunnel defeats a

@@ -60,7 +60,6 @@
 //! [`Vision::forget_own`]: crate::vision::Vision::forget_own
 
 use super::Sim;
-use crate::combat::AttackState;
 use crate::construction::site::{Builder, expansion_def};
 use crate::defs::ObjectKind;
 use crate::economy::{RATIO_ONE, Refund};
@@ -70,7 +69,6 @@ use crate::nav::TileRect;
 use crate::network;
 use crate::object::Object;
 use crate::paths;
-use crate::popup::{self, PopUp};
 use crate::progress::Progress;
 use crate::ruleset::rules;
 use crate::sim::capabilities as cap;
@@ -193,19 +191,11 @@ impl Sim {
     }
 
     /// Expansion `id` becomes neutral (module docs): its work in progress lost, its queue refunded, its rally point
-    /// cleared; it starts to decay. A turret is down at once, and its attack goes: no target, and no shot or reload
-    /// under way, so that it never fires again while neutral (`crate::popup`).
-    fn neutralise(&mut self, id: ObjectId) {
-        self.abandon_work(id);
+    /// cleared, a turret down at once and its attack gone (`Sim::abandon_building`); it starts to decay.
+    pub(super) fn neutralise(&mut self, id: ObjectId) {
+        self.abandon_building(id);
         if let Some(o) = self.objects.get_mut(&id) {
-            o.owner = None;
             o.decay = Some(Progress::new(DECAY_TICKS));
-            if popup::def_of(o.kind).is_some() {
-                o.popup = Some(PopUp::LOWERED);
-            }
-            if let Some(attack) = &mut o.attack {
-                *attack = AttackState::default();
-            }
         }
     }
 
@@ -213,7 +203,7 @@ impl Sim {
     /// `SimEvent::ProductionCancelled`: the unit in production (`Production::in_production`: begun, or finished and
     /// waiting inside) refunds nothing, the others their full cost to its owner. Its rally point goes too: a neutral
     /// producer has none.
-    fn abandon_work(&mut self, id: ObjectId) {
+    pub(super) fn abandon_work(&mut self, id: ObjectId) {
         let Some(o) = self.objects.get_mut(&id) else {
             return;
         };

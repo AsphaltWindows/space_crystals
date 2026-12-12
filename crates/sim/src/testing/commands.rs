@@ -291,6 +291,7 @@ pub fn every_command() -> Vec<Command> {
             command,
         }),
     );
+    commands.push(Command::Leave);
     for command in &commands {
         match command {
             Command::Order { .. } => {}
@@ -349,7 +350,7 @@ pub fn every_command() -> Vec<Command> {
                     | AreaAbility::Scan,
                 ..
             } => {}
-            Command::Schedule { .. } => {}
+            Command::Schedule { .. } | Command::Leave => {}
             Command::Upgrade {
                 command: UpgradeCommand::Start | UpgradeCommand::Cancel,
                 ..

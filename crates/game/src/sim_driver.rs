@@ -223,6 +223,26 @@ fn step_sim(
     if control.step_once {
         control.step_once = false;
     }
+    advance(&mut sim, &mut pending, &mut recorded, &mut events);
+}
+
+/// One tick, whatever [`SimControl`] says: the pending commands drained into `TickInputs`, the step, its inputs
+/// recorded and its events forwarded. Leaving a game steps its leave so (`crate::front_end::launch`).
+pub(crate) fn step_now(
+    mut sim: ResMut<SimRes>,
+    mut pending: ResMut<PendingCommands>,
+    mut recorded: ResMut<RecordedInputs>,
+    mut events: MessageWriter<SimEventMessage>,
+) {
+    advance(&mut sim, &mut pending, &mut recorded, &mut events);
+}
+
+fn advance(
+    sim: &mut SimRes,
+    pending: &mut PendingCommands,
+    recorded: &mut RecordedInputs,
+    events: &mut MessageWriter<SimEventMessage>,
+) {
     let inputs = TickInputs {
         commands: std::mem::take(&mut pending.0),
     };

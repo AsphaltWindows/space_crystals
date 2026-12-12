@@ -5,10 +5,12 @@
 
 use bevy::prelude::*;
 
-use crate::front_end::launch::{Launch, start_game};
+use crate::front_end::launch::{Launch, leave_game, start_game};
 
-/// Starts the game over as it was launched (module docs).
+/// Starts the game over as it was launched (module docs), after the local player's leave of the running game
+/// (`crate::front_end::launch`: leaving is a defeat).
 pub(crate) fn restart(world: &mut World) {
+    leave_game(world);
     let mut launch = world.resource::<Launch>().clone();
     launch.restarts += 1;
     let restarts = launch.restarts;

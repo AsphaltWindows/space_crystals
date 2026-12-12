@@ -7,14 +7,16 @@ use super::gate::Checked;
 use crate::aircraft;
 use crate::augmentation::{self, Research};
 use crate::command::{Command, DebugCommand, PlayerCommand};
-use crate::ids::ObjectId;
+use crate::ids::{ObjectId, PlayerId};
 use crate::orders::{Order, OrderGroup, OrderKind, destinations};
 
 impl Sim {
     /// `docs/architecture/commands-events-replays.md > Commands, events and replays`: every command passes the gate ([`Sim::validate`]) first.
     /// A rejected one changes nothing; player input never panics the sim. The one rejection the sim reports is a
     /// Place the placement check refuses (`Sim::report_refusal`).
-    pub(super) fn apply_command(&mut self, cmd: &PlayerCommand) {
+    ///
+    /// A leave adds its player to `leavers` (once), whom the tick's defeat check defeats (`economy::defeat`).
+    pub(super) fn apply_command(&mut self, cmd: &PlayerCommand, leavers: &mut Vec<PlayerId>) {
         let checked = match self.check(cmd) {
             Ok(checked) => checked,
             Err(reject) => return self.report_refusal(cmd, reject),
@@ -85,6 +87,11 @@ impl Sim {
             Checked::Schedule { towers, station } => self.schedule(&towers, station),
             Checked::StartStageUpgrades { player, buildings } => self.start_stage_upgrades(player, &buildings),
             Checked::CancelStageUpgrades { buildings } => self.cancel_stage_upgrades(&buildings),
+            Checked::Leave => {
+                if !leavers.contains(&cmd.player) {
+                    leavers.push(cmd.player);
+                }
+            }
             // The next tick starts on the command's rules (`sim/rules.rs`).
             Checked::SetRules => {
                 if let Command::Debug(DebugCommand::SetRules(rules)) = &cmd.command {

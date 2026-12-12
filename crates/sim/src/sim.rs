@@ -485,6 +485,7 @@ impl Sim {
     }
 }
 
+mod abandon;
 mod ability_cooldown;
 mod aircraft;
 mod builds;

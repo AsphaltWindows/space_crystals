@@ -106,8 +106,10 @@ impl Sim {
         observe(Phase::DefeatOwners);
         let owned_before = defeat::structure_owners(&self.objects, &self.players, self.outcome.as_ref());
         observe(Phase::Commands);
+        // The players whose leave the gate accepted, defeated in the defeat check (`economy::defeat`).
+        let mut leavers = Vec::new();
         for cmd in &inputs.commands {
-            self.apply_command(cmd);
+            self.apply_command(cmd, &mut leavers);
         }
         observe(Phase::Behaviours);
         // Modes (`sim/modes.rs`): after the commands, so that a toggle counts from its own tick; before 5a, so that
@@ -365,10 +367,13 @@ impl Sim {
             &mut self.players,
             &mut self.outcome,
             &owned_before,
+            &leavers,
             self.tick,
             &mut self.events,
         );
-        // A defeated player's network goes with their last structure (`sim/network.rs`).
+        // A leaver's buildings become neutral (`sim/abandon.rs`), then a defeated player's network goes with their last
+        // structure (`sim/network.rs`).
+        self.abandon_buildings();
         self.clear_defeated_networks();
         // The clouds of the channels that ended since 5a, by a death in 5e or a defeat's cleared orders
         // (`shroud::Clouds::settle`; a crush in 5d settled them before 5e): after every way a channel ends;

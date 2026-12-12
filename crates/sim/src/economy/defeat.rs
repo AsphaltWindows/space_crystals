@@ -10,7 +10,12 @@
 //!   never counted, and a player who loses their last structure and gains one in the same tick isn't defeated. The
 //!   defeat is recorded in hashed state (`Player::defeated_at`) with a [`SimEvent::PlayerDefeated`], and the gate
 //!   refuses every command from that player from then on (`Reject::Defeated`).
-//! - **On defeat**: the player's units become neutral ([`to_neutral`]).
+//! - **Leaving** (`core/game_rules.md > End of Game`, leaving a game is a defeat): a player whose `Command::Leave` the
+//!   gate accepts is defeated by the same check in the same tick, whether they own a structure or not, and whether or
+//!   not they ever owned one. The leave lives only within its tick (the commands phase hands [`step`] its leavers), so
+//!   it adds no state.
+//! - **On defeat**: the player's units become neutral ([`to_neutral`]), and a leaver's buildings too
+//!   (`Sim::abandon_buildings`).
 //! - **Sides** ([`allied`]): the sim has no team or alliance data, so every player is their own side.
 //! - **End of game**: the defeat that leaves at most one side standing ends the game ([`Outcome`]); when it leaves
 //!   none, the game is a draw.
@@ -105,8 +110,9 @@ fn owners_now(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
 }
 
 /// The defeat check, the last step of the economy phase: each player of `owned_before` (who owned a structure as the
-/// tick started, [`structure_owners`]) who owns none now is defeated in this tick, in id order: `Player::defeated_at`,
-/// a [`SimEvent::PlayerDefeated`], and their units become neutral ([`to_neutral`]). Then, if at most one side is left
+/// tick started, [`structure_owners`]) who owns none now, and each of `leavers` (whose leave the gate accepted in this
+/// tick's commands), is defeated in this tick, in id order: `Player::defeated_at`, a [`SimEvent::PlayerDefeated`],
+/// and their units become neutral ([`to_neutral`]); a leaver's buildings follow right after (`Sim::abandon_buildings`). Then, if at most one side is left
 /// with a player who isn't defeated, the game ends in this tick ([`Outcome`], with a [`SimEvent::GameOver`] after the
 /// defeats). Only a tick with a defeat can end the game, so a game that starts with a single side (a sandbox with one
 /// player) goes on.
@@ -118,18 +124,22 @@ pub(crate) fn step(
     players: &mut [Player],
     outcome: &mut Option<Outcome>,
     owned_before: &[PlayerId],
+    leavers: &[PlayerId],
     tick: Tick,
     events: &mut Vec<SimEvent>,
 ) {
-    if owned_before.is_empty() || outcome.is_some() {
+    if (owned_before.is_empty() && leavers.is_empty()) || outcome.is_some() {
         return;
     }
     let owned_now = owners_now(objects);
-    let defeated: Vec<PlayerId> = owned_before
+    let mut defeated: Vec<PlayerId> = owned_before
         .iter()
         .copied()
         .filter(|p| owned_now.binary_search(p).is_err())
+        .chain(leavers.iter().copied())
         .collect();
+    defeated.sort_unstable();
+    defeated.dedup();
     if defeated.is_empty() {
         return;
     }
@@ -148,9 +158,9 @@ pub(crate) fn step(
     }
 }
 
-/// `core/game_rules.md > On Defeat`: the objects of the `defeated` players stay on the map and belong to no one from
-/// now on. By T8 they are units only: a defeated player owns no structure. So no producer is ever handed over with its
-/// queue, and a unit leaving the doorway of its producer was let go when the
+/// `core/game_rules.md > On Defeat`: the units of the `defeated` players stay on the map and belong to no one from
+/// now on. Only a leaver can still own a structure here; their buildings are left to `Sim::abandon_buildings`, so no
+/// producer is handed over with its queue, and a unit leaving the doorway of its producer was let go when the
 /// building was removed.
 ///
 /// Each unit:
@@ -170,13 +180,9 @@ pub(crate) fn step(
 /// ValidTarget`).
 fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], tick: Tick) {
     for o in objects.values_mut() {
-        if !o.owner.is_some_and(|owner| defeated.contains(&owner)) {
+        if !o.owner.is_some_and(|owner| defeated.contains(&owner)) || o.def().category == Category::Structure {
             continue;
         }
-        debug_assert!(
-            o.def().category != Category::Structure,
-            "a defeated player owns no structure (plan decision T8)"
-        );
         if !o.augmentation.is_none() {
             o.kept_research = o.owner;
         }

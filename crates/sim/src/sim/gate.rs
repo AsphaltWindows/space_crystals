@@ -134,6 +134,8 @@ pub(super) enum Checked {
     CancelStageUpgrades {
         buildings: Vec<ObjectId>,
     },
+    /// The player leaves the game (`Command::Leave`): defeated in this tick (`economy::defeat`).
+    Leave,
 }
 
 impl Sim {
@@ -187,6 +189,8 @@ impl Sim {
             Command::Cast { casters, ability, at } => self.check_cast(cmd.player, casters, *ability, *at),
             Command::Schedule { towers, station } => self.check_schedule(cmd.player, towers, *station),
             Command::Upgrade { objects, command } => self.check_stage_upgrade(cmd.player, objects, *command),
+            // Step 1 is its only check: a player in the game, not defeated, while it isn't over.
+            Command::Leave => Ok(Checked::Leave),
             Command::Debug(debug) => {
                 if !self.config.debug {
                     return Err(Reject::DebugDisabled);

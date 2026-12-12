@@ -78,6 +78,10 @@ the camera's bounds are the map's every frame (its first view is the launch's; t
 one only when no launch has: the editor, a playback, the menu). A game of the command line starts through it too
 (`build_app`), and the playtest menu's Restart starts the running `Launch` again (its `restarts` counted, for the
 replay's name).
+Quit and Restart in a game that isn't over first give the local player's `Command::Leave` and step that one tick as
+`step_sim` does (`launch::leave_game`, `sim_driver::step_now`, then the recorder's `record_step`), so the recording
+ends with the leave and the result (`core/game_rules.md > End of Game`, leaving a game is a defeat); none when the gate
+refuses it (the game over, the player defeated) or the local player sits in a computer player's seat.
 `quit_to_menu` tears the game down: the recording written one last time (`Recorder::close`) and removed, `AiPlayers`
 and `Launch` removed, the playtest menu closed, the sim back to `idle_scenario()`, and `AppScreen::MainMenu`; the
 views stay hidden until the next game rebuilds them. The playtest menu (`PlaytestMenuPlugin`), the computer players

@@ -6,6 +6,7 @@
 //! of its own (`restart`). The menu at the game's end is `game_end::menu`'s, and the input it holds
 //! `selection::menu`'s.
 
+mod leaving;
 mod quit;
 mod restart;
 

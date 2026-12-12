@@ -160,7 +160,8 @@ fn a_beacon_under_deployment_takes_only_cancel() {
                 towers: to_it.clone(),
                 station,
             },
-            Command::Debug(_) => continue,
+            // A leave names no object.
+            Command::Debug(_) | Command::Leave => continue,
         };
         if gate(&t, P1, command.clone()).is_ok() {
             taken.push(command);

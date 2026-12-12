@@ -17,6 +17,7 @@
 
 mod defeat;
 mod end_of_game;
+mod leaving;
 mod on_defeat;
 mod saves;
 

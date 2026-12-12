@@ -59,10 +59,11 @@ fn quit_returns_to_the_main_menu() {
 }
 
 /// The brief's acceptance: game A, on the 30 × 12 structures map, recorded, with a selection; Quit to the main menu,
-/// which writes A's replay; game B, on the 64 × 48 skirmish map, the Syndicate against the GDO's computer player,
-/// started from there. B at tick 20 shows exactly what a fresh launch of B shows at tick 20 (the sim, the local
-/// player, the camera clamped to B's map, no selection, the objects drawn, the fog's and the minimap's images); the
-/// terrain's and the fog's meshes are B's map's; B's computer player is the only one, and B records to its own file.
+/// which gives the local player's leave and writes A's replay, ending with it; game B, on the 64 × 48 skirmish map, the
+/// Syndicate against the GDO's computer player, started from there. B at tick 20 shows exactly what a fresh launch of B
+/// shows at tick 20 (the sim, the local player, the camera clamped to B's map, no selection, the objects drawn, the
+/// fog's and the minimap's images); the terrain's and the fog's meshes are B's map's; B's computer player is the only
+/// one, and B records to its own file.
 #[test]
 fn another_game_on_another_map_starts_after_quit() {
     let dir = temp_dir("quit");
@@ -76,7 +77,7 @@ fn another_game_on_another_map_starts_after_quit() {
         .map(|o| (o.id, o.kind))
         .unwrap();
     app.world_mut().resource_mut::<ControlStates>().of_mut(P1).selection = Selection::new([unit]);
-    let at_quit = (tick(&app), sim(&app).state_hash());
+    let at_quit = tick(&app);
 
     quit(&mut app);
     assert_eq!(screen(&app), AppScreen::MainMenu);
@@ -88,8 +89,24 @@ fn another_game_on_another_map_starts_after_quit() {
         assert!(!gone, "the game's own resources go");
     }
     let replay = load_replay(&first).unwrap();
-    assert_eq!(replay.end_tick(), at_quit.0, "A's replay, written at Quit");
-    assert_eq!(replay.run().state_hash(), at_quit.1);
+    let leave = at_quit + 1;
+    assert_eq!(
+        replay.end_tick(),
+        leave,
+        "A's replay, written at Quit, ends with the local player's leave"
+    );
+    let last = replay.inputs.last().unwrap();
+    assert!(
+        last.commands
+            .iter()
+            .any(|c| c.player == P1 && c.command == Command::Leave)
+    );
+    let played = replay.run_checked().expect("the checkpoints match");
+    assert_eq!(
+        played.player(P1).unwrap().defeated_at,
+        Some(leave),
+        "the leaver defeated"
+    );
     updates(&mut app, 5);
 
     let flags = ["--factions", "syndicate,gdo", "--ai", "2:passive"];
@@ -124,7 +141,7 @@ fn another_game_on_another_map_starts_after_quit() {
     assert_eq!(app.world().resource::<Recorder>().path, second, "B's own recording");
     assert_eq!(
         load_replay(&first).unwrap().end_tick(),
-        at_quit.0,
+        leave,
         "A's replay stays as it was"
     );
     std::fs::remove_dir_all(&dir).unwrap();

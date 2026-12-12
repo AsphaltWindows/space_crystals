@@ -166,7 +166,7 @@ impl Plugin for RecordPlugin {
 /// Records the step that just ran with the inputs it applied (`RecordedInputs`), and a checkpoint at every
 /// `CHECKPOINT_INTERVAL`-th tick. Runs after every step, so it sees each one; the step that ends the game completes
 /// the recording.
-fn record_step(sim: Res<SimRes>, recorded: Res<RecordedInputs>, mut recorder: ResMut<Recorder>) {
+pub(crate) fn record_step(sim: Res<SimRes>, recorded: Res<RecordedInputs>, mut recorder: ResMut<Recorder>) {
     if recorder.stopped {
         return;
     }

@@ -160,6 +160,7 @@ pub(super) fn holdings(app: &App) -> Vec<(PlayerId, Vec<u32>, HoldCommand)> {
             | Command::Cast { .. }
             | Command::Schedule { .. }
             | Command::Upgrade { .. }
+            | Command::Leave
             | Command::Debug(_) => None,
         })
         .collect()
