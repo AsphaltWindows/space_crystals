@@ -6,8 +6,8 @@
 //!
 //! **A replay** starts the same way ([`start_playback`], from the replay list or `--replay`): its scenario's new sim,
 //! the view of the player it is watched as and the [`Playback`] that feeds it the recorded inputs (`crate::replay::playback`), in place of
-//! the launch, the computer players and the recording; the pace the playback's speed controls change is given back
-//! when it ends.
+//! the launch, the computer players and the recording. It starts in full vision (the fog off); the pace the
+//! playback's speed controls change and the fog toggle are given back when it ends.
 //!
 //! What a game's client state is, and how a start sets it (from every resource a game inserts):
 //! - **Here**: the sim, a new one of the launch's scenario, whose setup brings the map, the slots' players and
@@ -51,6 +51,7 @@ use super::{AppScreen, idle_scenario};
 use crate::PlaybackSource;
 use crate::ai_players::{AiPlayers, AiSlot};
 use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
+use crate::fog::FogOfWar;
 use crate::hud::minimap::MinimapPointer;
 use crate::input::Modal;
 use crate::playtest_menu::PlaytestMenu;
@@ -135,8 +136,8 @@ pub fn start_game(world: &mut World, launch: Launch) {
 }
 
 /// Starts playing `source`'s replay back (module docs), ending the running game or playback if there is one, and
-/// shows it (`AppScreen::ReplayViewer`) as `player` sees it (the replay list: player 1; `--replay`: the command
-/// line's player). The replay's scenario must be valid (`Scenario::validate`).
+/// shows it (`AppScreen::ReplayViewer`) in full vision, `player` local (the replay list: player 1; `--replay`: the
+/// command line's player). The replay's scenario must be valid (`Scenario::validate`).
 pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerId) {
     end_game(world);
     let PlaybackSource { file, replay } = source;
@@ -146,7 +147,9 @@ pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerI
     world.resource_mut::<LocalPlayer>().0 = player;
     reset_camera(world, &scenario, player);
     let pace = *world.resource::<Pace>();
-    world.insert_resource(Playback::new(file, replay, pace));
+    let fog = world.get_resource::<FogOfWar>().is_none_or(|fog| fog.enabled);
+    world.insert_resource(FogOfWar { enabled: false });
+    world.insert_resource(Playback::new(file, replay, pace, fog));
     if let Err(error) = world.run_system_cached(check_checkpoint) {
         error!("Starting the playback: {error}");
     }
@@ -198,7 +201,7 @@ pub(crate) fn leave_game(world: &mut World) {
 
 /// Ends the running game's own state, if a game runs: its recording written one last time, with a checkpoint of its
 /// last tick, and stopped; its recorder, computer players and launch removed; the playtest menu closed. Ends a
-/// playback too: removed, the client's pace given back.
+/// playback too: removed, the client's pace and fog of war given back.
 fn end_game(world: &mut World) {
     if let Some(mut recorder) = world.remove_resource::<Recorder>() {
         recorder.close(world.resource::<SimRes>());
@@ -207,6 +210,9 @@ fn end_game(world: &mut World) {
     world.remove_resource::<Launch>();
     if let Some(playback) = world.remove_resource::<Playback>() {
         world.insert_resource(playback.pace_before);
+        world.insert_resource(FogOfWar {
+            enabled: playback.fog_before,
+        });
     }
     world.insert_resource(PlaytestMenu::Closed);
 }

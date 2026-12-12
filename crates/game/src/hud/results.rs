@@ -22,6 +22,7 @@ use sc_sim::{Faction, PlayerId, Sim, TICKS_PER_SECOND, Tick};
 
 use super::{TEXT_COLOR, TOP_BAR_HEIGHT_VH, set_text};
 use crate::editor::objects::faction_name;
+use crate::replay::Playback;
 use crate::sim_driver::{LocalPlayer, SimRes};
 use crate::{ClientMode, ClientSystems};
 
@@ -187,9 +188,11 @@ fn spawn_results_screen(mut commands: Commands) {
     ));
 }
 
-/// Shows the local player's results screen while they have left the game, in a game or a play-test.
+/// Shows the local player's results screen while they have left the game, in a game or a play-test; never in a
+/// replay's playback (`crate::front_end::replay_viewer`).
 fn show_results_screen(
     mode: Res<ClientMode>,
+    playback: Option<Res<Playback>>,
     sim: Res<SimRes>,
     player: Res<LocalPlayer>,
     mut screens: Query<&mut Visibility, With<ResultsScreen>>,
@@ -198,7 +201,7 @@ fn show_results_screen(
     if !mode.is_changed() && !sim.is_changed() && !player.is_changed() {
         return;
     }
-    let results = Results::of(&sim, player.0).filter(|_| mode.is_game());
+    let results = Results::of(&sim, player.0).filter(|_| mode.is_game() && playback.is_none());
     let shown = if results.is_some() {
         Visibility::Inherited
     } else {

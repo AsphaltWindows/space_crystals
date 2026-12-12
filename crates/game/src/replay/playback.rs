@@ -45,17 +45,22 @@ pub struct Playback {
     checked: Option<Tick>,
     /// The client's pace before the playback, which its speed controls change: given back when it ends.
     pub(crate) pace_before: Pace,
+    /// Whether the fog of war was on before the playback, which starts in full vision (`crate::fog::FogOfWar`):
+    /// given back when it ends.
+    pub(crate) fog_before: bool,
 }
 
 impl Playback {
-    /// The playback of `replay`, read from `file`, from its start; `pace` is the client's.
-    pub fn new(file: PathBuf, replay: Replay, pace: Pace) -> Self {
+    /// The playback of `replay`, read from `file`, from its start; `pace` is the client's, `fog` whether its fog of
+    /// war is on.
+    pub fn new(file: PathBuf, replay: Replay, pace: Pace, fog: bool) -> Self {
         Self {
             file,
             replay,
             desync: None,
             checked: None,
             pace_before: pace,
+            fog_before: fog,
         }
     }
 

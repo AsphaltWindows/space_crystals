@@ -408,8 +408,8 @@ fn leaving_the_fastest_pace_runs_no_burst_of_ticks() {
 
 /// F2 switches the player and F3 the fog in a playback as in a game with debug commands, even when the recorded game
 /// had none: they only change what the replay shows. F2 is the selection's own switch (`selection::systems`), so it
-/// switches once, not twice, and each player keeps their ControlState as in a game. The top bar says while the
-/// fog is off, as in a game.
+/// switches once, not twice, and each player keeps their ControlState as in a game. A playback starts in full vision
+/// (the fog off); the top bar says while the fog is off, as in a game.
 #[test]
 fn playback_switches_the_player_and_the_fog_even_without_debug_commands() {
     for debug in [false, true] {
@@ -433,12 +433,17 @@ fn playback_switches_the_player_and_the_fog_even_without_debug_commands() {
         tap(&mut app, KeyCode::F2);
         assert_eq!(app.world().resource::<LocalPlayer>().0, P1, "debug {debug}");
         assert_eq!(selection_in_use(&app), [ObjectId(1)], "debug {debug}");
-        tap(&mut app, KeyCode::F3);
-        assert!(!app.world().resource::<FogOfWar>().enabled, "debug {debug}");
+        assert!(
+            !app.world().resource::<FogOfWar>().enabled,
+            "full vision at the start, debug {debug}"
+        );
         assert_eq!(notes(&mut app), ["Fog off (F3)"], "debug {debug}");
         tap(&mut app, KeyCode::F3);
         assert!(app.world().resource::<FogOfWar>().enabled, "debug {debug}");
         assert_eq!(notes(&mut app), [""; 0], "debug {debug}");
+        tap(&mut app, KeyCode::F3);
+        assert!(!app.world().resource::<FogOfWar>().enabled, "debug {debug}");
+        assert_eq!(notes(&mut app), ["Fog off (F3)"], "debug {debug}");
     }
 }
 

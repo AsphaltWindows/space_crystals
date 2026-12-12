@@ -107,10 +107,10 @@ fn a_player_defeated_earlier_sees_the_draw_on_the_results_screen() {
     }
 }
 
-/// In a replay: played back as player 3, the playback shows their results screen from their defeat on, as the game did;
-/// the debug player switch shows the others' views, the game going on in them.
+/// In a replay, played back as player 3: no player's results screen or outcome banner shows, not even from their
+/// defeat on (the viewer shows the game's result neutrally at its end), in their view or another's.
 #[test]
-fn a_replay_shows_the_results_screen_of_a_player_who_left() {
+fn a_replay_shows_no_players_results_screen() {
     let mut scenario = three_way();
     scenario.setup.config = SimConfig::DEBUG;
     let mut replay = Replay::new(scenario);
@@ -130,18 +130,8 @@ fn a_replay_shows_the_results_screen_of_a_player_who_left() {
     replay.checkpoint(&sim);
 
     let mut app = game_as(AppConfig::playback(replay, PathBuf::from("left.json")), P3);
-    run_until(&mut app, 9);
-    assert_eq!(results_screen(&mut app), None);
     run_until(&mut app, 12);
-    assert_eq!(
-        results_screen(&mut app),
-        lines([
-            "DEFEATED",
-            "Player 3 (GDO)",
-            "Defeated at 0:00 (tick 10)",
-            "The game goes on for the other players",
-        ])
-    );
+    assert_eq!((results_screen(&mut app), banner(&mut app)), (None, None));
     view_as(&mut app, P1);
     assert_eq!((results_screen(&mut app), banner(&mut app)), (None, None));
 }

@@ -80,12 +80,38 @@ then sets a new `Sim` of the replay's scenario, `LoadedScenario`, `LocalPlayer` 
 the camera's start view, zoom and grab, the minimap's press, `Modal` off, the `Playback` resource (which keeps the
 client's `Pace`, for the end) after checking tick 0 against the recording, and `AppScreen::ReplayViewer`.
 `PlaybackPlugin` is always added; its systems run while a `Playback` is there. `--replay` starts through it too
-(`build_app`). The viewer's own UI is `front_end/replay_viewer.rs`, spawned on entering `ReplayViewer`: **Leave**, a
-`menu_button` in the world view's top-right corner below the top bar (`ReplayViewerButton::widget_box`, placed again
-when the surface's shape changes), above the HUD. The viewer doesn't hold the input, so a press of
-`InputAction::Select` over it is its click, and the button takes UI picking so the click doesn't reach the map.
-Leave calls `quit_to_menu`, whose `end_game` removes the `Playback` and gives the pace back: no step after it, the
-sim back to `idle_scenario()`, the main menu shown. Tests: `crates/game/tests/front_end/replay_list.rs`.
+(`build_app`). A playback starts in full vision: `start_playback` turns the fog off, and the `Playback` keeps the
+fog toggle from before as it keeps the pace (`fog_before`, `pace_before`), both given back by `end_game`. The
+game's own banner and results screen (`hud/outcome.rs`, `hud/results.rs`) don't show in a playback.
+
+The viewer's own UI is `front_end/replay_viewer.rs`, spawned on entering `ReplayViewer` (`DespawnOnExit`), above the
+HUD: `menu_button`s, each a `ReplayViewerButton` placed by `ReplayViewerButton::widget_box` (in the world view below
+the top bar, clear of the HUD Bar and the minimap; placed again when the surface's shape changes). The viewer doesn't
+hold the input, so a press of `InputAction::Select` over a button is its click, and the buttons take UI picking so
+the click doesn't reach the map.
+- **Vision** (top left): `Vision(ReplayVision::Full)` and one `Vision(ReplayVision::Player(id))` per player of the
+  replay's sim. Full vision is `FogOfWar { enabled: false }`; a player's view is the fog on with `LocalPlayer` that
+  player, so the fog layer, the object visuals, the minimap, the InfoPanel and what can be selected all follow it
+  (`fog::LocalSight`). The sim keeps every player's vision and memory (`Sim::vision`, `PlayerVision::remembered`),
+  so a view is that player's own at any tick. The shown vision is derived from those two resources
+  (`ReplayVision::shown`), so the debug keys (F2, F3) move it too.
+- **Speed** (left of Leave): `Pause` toggles `SimControl::paused` (not once the playback is over); `Speed(ReplaySpeed)`
+  sets `Pace` to the first four of `playback::SPEEDS` (`Pace::Scaled` 0.5, 1, 2, 4) and resumes a paused playback.
+- **Leave** (top right): `quit_to_menu`, whose `end_game` removes the `Playback` and gives the pace and the fog back:
+  no step after it, the sim back to `idle_scenario()`, the main menu shown.
+- The current vision, speed or pause has a `CURRENT_BORDER` border (`ReplayViewerButton::is_current`).
+- **The progress bar** (`replay_viewer/progress.rs`, `ReplayProgressBar` at `PROGRESS_BAR`, centred above the HUD
+  Bar): the share played (`ReplayProgress::at(tick, end_tick)`) filled from the left, and `played / length` in game
+  time (`hud::results::game_time`). `ToggleBar`, right of it, flips `ProgressBarShown` (reset to shown on entering
+  the viewer) and says what it does next (Hide bar / Show bar). The bar takes UI picking; a click on it does nothing
+  yet.
+- **The result** (`replay_viewer/result.rs`): once the playback is over (its tick at `Playback::end_tick`, or the
+  sim's outcome), `ReplayResultBanner` across the world view shows `ReplayResult::of(sim, replay)`: the title (`<name>
+  wins`, `Draw`, or that the recording ends before the game did) and each player's name, faction and result, a
+  player whose `Command::Leave` is in the recording marked as having left. It never takes the pointer; the controls
+  and Leave keep working.
+
+Tests: `crates/game/tests/front_end/replay_list.rs`, `crates/game/tests/front_end/replay_viewer.rs`.
 
 ### Launch and teardown
 

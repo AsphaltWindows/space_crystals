@@ -4,6 +4,7 @@
 
 mod custom_game;
 mod replay_list;
+mod replay_viewer;
 mod widgets;
 
 use bevy::ecs::message::Messages;

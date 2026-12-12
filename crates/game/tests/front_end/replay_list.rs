@@ -296,9 +296,11 @@ fn a_click_on_leave_selects_nothing_beneath_it() {
 
     let world = app.world_mut();
     let pickable = *world
-        .query_filtered::<&Pickable, With<ReplayViewerButton>>()
-        .single(world)
-        .expect("one Leave button");
+        .query::<(&Pickable, &ReplayViewerButton)>()
+        .iter(world)
+        .find(|(_, b)| **b == ReplayViewerButton::Leave)
+        .expect("a Leave button")
+        .0;
     assert!(pickable.should_block_lower && pickable.is_hoverable, "{pickable:?}");
 
     click_at(&mut app, at);

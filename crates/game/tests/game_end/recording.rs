@@ -84,5 +84,9 @@ fn a_playback_pauses_at_the_end_of_the_game() {
     assert_eq!(tick(&app), 10);
     assert!(app.world().resource::<SimControl>().paused);
     assert_eq!(app.world().resource::<Playback>().desync, None);
-    assert_eq!(banner(&mut app), shown("VICTORY", "The game is over"));
+    assert_eq!(
+        banner(&mut app),
+        None,
+        "a playback shows the result neutrally, not as a player's"
+    );
 }

@@ -20,6 +20,7 @@ use sc_sim::{Player, PlayerId, Sim};
 use super::results::{self, RESULTS_Z};
 use super::{TEXT_COLOR, set_text};
 use crate::command_ui::CommandUiSystems;
+use crate::replay::Playback;
 use crate::sim_driver::{LocalPlayer, SimRes};
 use crate::{ClientMode, ClientSystems};
 
@@ -163,15 +164,17 @@ fn spawn_banner(mut commands: Commands) {
     ));
 }
 
-/// Shows the local player's banner, if they have one, in a game or a play-test.
+/// Shows the local player's banner, if they have one, in a game or a play-test; never in a replay's playback, whose
+/// viewer shows the result its own way (`crate::front_end::replay_viewer`).
 fn show_banner(
     mode: Res<ClientMode>,
+    playback: Option<Res<Playback>>,
     sim: Res<SimRes>,
     player: Res<LocalPlayer>,
     mut bands: Query<&mut Visibility, With<OutcomeBanner>>,
     mut texts: Query<(&BannerText, &mut Text, &mut TextColor)>,
 ) {
-    let banner = Banner::of(&sim, player.0).filter(|_| mode.is_game());
+    let banner = Banner::of(&sim, player.0).filter(|_| mode.is_game() && playback.is_none());
     let shown = if banner.is_some() {
         Visibility::Inherited
     } else {
