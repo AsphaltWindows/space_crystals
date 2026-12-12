@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (grep it), the plans or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.**
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master (M8-5a merged: the anchor in flight). Seed your build cache, then build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a79a83588e555e661/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 - `systems/mechanics/anchored_teleport.md > Stage 1: launch`: the anchor **seen by every player who sees the space it crosses**, flying straight over everything (no lob); no vision of its own.
