@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work": its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` (grep it if you must), the plans or other briefs. **This is a mechanic phase with one concern**: the teleport. Generic, driven by the anchor spell's data, tested with test defs; the Psion gets it in M8-7. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.** If the context message comes before the tests have run, hand off with everything written and the sim compiling: a finisher runs the tests and checks.
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master (M8-5a merged: the anchor's launch and flight). Seed your build cache, then build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a79a83588e555e661/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 `systems/mechanics/anchored_teleport.md > Stage 2: teleport`, every bullet (available only while the anchor flies; pressed with no target click, the unit teleports at once to where the anchor is now, and the anchor is gone; the arrival as a Transport's: there if it can stand there, else the nearest free walkable spot, high ground and past walls included, no vision needed; a teleport isn't an order: the unit keeps its orders and carries them on from where it arrives; not while the unit can't act; a Transported caster can shift after it arrives while the anchor still flies; not Shift-queueable).
