@@ -48,6 +48,9 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
             time: 16,
             amount: 0.0,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         })],
         ..UnitDef::NONE
     }),

@@ -17,11 +17,12 @@
 //! (`systems/controls/selection.md > No smart-casting`). It may when
 //! - `target` is a unit on the map, not a building; its owner's own unit, or, for a cast on any unit, another player's
 //!   unit that its owner sees now, detected if it is hidden (`PlayerVision::object_box_state`; the vision the last
-//!   tick left); and, for a cost by BeaconCapacityCost, a unit with one (`defs::CastCost`); else
-//!   [`Reject::InvalidCastTarget`], as for a unit its effect doesn't take (`crate::transport::takes`,
-//!   `crate::overcharge::takes`), but for a unit in stasis, which no cast affects, [`Reject::TargetInStasis`]
-//!   (`crate::stasis::untouched`), and one in a Transport's delay that a Stasis is aimed at,
-//!   [`Reject::TargetBeingTransported`] (`crate::stasis::takes`);
+//!   tick left), and for a cast on enemies only (`CastTargets::Enemy`), only that; and, for a cost by
+//!   BeaconCapacityCost, a unit with one (`defs::CastCost`); else [`Reject::InvalidCastTarget`], as for a unit its
+//!   effect doesn't take (`crate::transport::takes`, `crate::overcharge::takes`, `crate::disable::takes`), but for a
+//!   unit in stasis, which no cast affects, [`Reject::TargetInStasis`] (`crate::stasis::untouched`), one in a
+//!   Transport's delay that a Stasis is aimed at, [`Reject::TargetBeingTransported`] (`crate::stasis::takes`), and one
+//!   disabled already that a Disable is aimed at, [`Reject::TargetDisabled`] (`crate::disable::takes`);
 //! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else [`Reject::CoolingDown`]; and it has the
 //!   energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: both at the press, but for a queued step,
 //!   judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`). A cast that costs no energy
@@ -129,6 +130,9 @@ impl Sim {
         if !own && (def.targets == CastTargets::Own || !sees()) {
             return Err(Reject::InvalidCastTarget);
         }
+        if def.targets == CastTargets::Enemy && (own || t.owner.is_none()) {
+            return Err(Reject::InvalidCastTarget);
+        }
         // No cast affects a unit in stasis (`crate::stasis::untouched`).
         crate::stasis::untouched(t)?;
         // The effect's own targets (`crate::transport::takes`).
@@ -137,6 +141,7 @@ impl Sim {
             OnUnitEffect::Transport => crate::transport::takes(caster, t),
             OnUnitEffect::Overcharge => crate::overcharge::takes(t),
             OnUnitEffect::Stasis => crate::stasis::takes(t).map(|()| true)?,
+            OnUnitEffect::Disable => crate::disable::takes(def, t).map(|()| true)?,
         };
         if !takes {
             return Err(Reject::InvalidCastTarget);
@@ -214,6 +219,7 @@ impl Sim {
             OnUnitEffect::Transport => self.freeze(caster, target, time),
             OnUnitEffect::Overcharge => self.overcharge(target, amount, time),
             OnUnitEffect::Stasis => self.stasis(target, time),
+            OnUnitEffect::Disable => self.disable(caster, target, time),
         }
         Ok(())
     }

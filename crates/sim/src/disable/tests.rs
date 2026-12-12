@@ -1,0 +1,464 @@
+//! Disable through the whole sim (`crate::disable`), cast by Sabre Legionnaires a test def gives a free Disable on its
+//! own cooldown, on vehicles only, with a leash, not Shift-queueable ([`caster`]), on player 2's Assault Bike, a
+//! turreted vehicle a test def makes hard to kill, which player 1's Rifle Legionnaire and Grenadier attack ([`game`]).
+
+use glam::Vec2;
+
+use super::*;
+use crate::command::{Ability, Command, PlayerCommand, TickInputs};
+use crate::defs::test_defs::TestDef;
+use crate::defs::{CastCost, CastTargets, ObjectKind, OnUnitEffect, SpellDef, SpellKey, UnitBase};
+use crate::events::SimEvent;
+use crate::ids::PlayerId;
+use crate::orders::{OrderKind, Target};
+use crate::player::Faction;
+use crate::scenario::SpawnAt;
+use crate::sim::Sim;
+use crate::testing::ScenarioBuilder;
+use crate::testing::invariants::Invariants;
+use crate::units::TilePos;
+
+const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
+/// Player 1's Sabre Legionnaires with the cast.
+const CASTER: ObjectId = ObjectId(1);
+const SECOND: ObjectId = ObjectId(2);
+/// Player 2's Assault Bike within the cast's range.
+const BIKE: ObjectId = ObjectId(3);
+/// Player 1's Assault Bike, which player 2's Bike may disable.
+const OWN_BIKE: ObjectId = ObjectId(6);
+const TIME: u32 = 80;
+const COOLDOWN: u32 = 320;
+const DISABLE: SpellKey = SpellKey::OnUnit(OnUnitEffect::Disable);
+const A: Vec2 = Vec2::new(600.0, 1100.0);
+const B: Vec2 = Vec2::new(1000.0, 700.0);
+
+/// Player 1 of the Colonists and player 2 of the Syndicate, with `units` at their points, their ids from 1 on, and
+/// the test defs: [`caster`]'s and the Assault Bike's, hard to kill and with the same Disable. One tick in.
+fn game(units: &[(ObjectKind, PlayerId, SpawnAt)]) -> (Vec<TestDef>, Sim) {
+    let mut bike = ObjectKind::AssaultBike.def().clone();
+    bike.max_hp = Some(5000.0);
+    bike.unit.as_mut().unwrap().spells = disable();
+    let defs = vec![caster(), TestDef::set(bike)];
+    let mut builder = ScenarioBuilder::new(&format!("{}\n", ".".repeat(60)).repeat(22))
+        .faction(P1, Faction::Colonists)
+        .faction(P2, Faction::Syndicate);
+    for &(kind, owner, at) in units {
+        builder = builder.spawn(kind, Some(owner), at);
+    }
+    let mut sim = Sim::new(&builder.build());
+    step(&mut sim, Vec::new());
+    (defs, sim)
+}
+
+fn at(x: f32, y: f32) -> SpawnAt {
+    SpawnAt::Point(Vec2::new(x, y))
+}
+
+/// The module docs' game: the casters, the Bike, its attackers, player 1's Rifle Legionnaire and Grenadier, and
+/// player 1's Bike.
+fn bike_game() -> (Vec<TestDef>, Sim) {
+    game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 700.0)),
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 800.0)),
+        (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
+        (ObjectKind::RifleLegionnaire, P1, at(750.0, 620.0)),
+        (ObjectKind::Grenadier, P1, at(760.0, 780.0)),
+        (ObjectKind::AssaultBike, P1, at(780.0, 700.0)),
+    ])
+}
+
+/// The test Disable: free, on enemy vehicles of five bases, a leash beyond its range, not Shift-queueable.
+fn disable() -> &'static [SpellDef] {
+    Vec::leak(vec![SpellDef::OnUnit(crate::defs::OnUnitDef {
+        effect: OnUnitEffect::Disable,
+        cost: CastCost::Free,
+        range: Some(7.0),
+        targets: CastTargets::Enemy,
+        time: TIME,
+        amount: 0.0,
+        cooldown: COOLDOWN,
+        bases: &[
+            UnitBase::WheeledVehicle,
+            UnitBase::TrackedVehicle,
+            UnitBase::HoverVehicle,
+            UnitBase::Mech,
+            UnitBase::DrillUnit,
+        ],
+        leash: Some(10.0),
+        queueable: false,
+    })])
+}
+
+/// The module docs' caster: a Sabre Legionnaire with [`disable`].
+fn caster() -> TestDef {
+    let mut caster = ObjectKind::SabreLegionnaire.def().clone();
+    caster.unit.as_mut().unwrap().spells = disable();
+    TestDef::set(caster)
+}
+
+/// `caster`'s owner's Disable of `target`, pressed, or Shift-queued as an order.
+fn cast(player: PlayerId, caster: ObjectId, target: ObjectId, queue: bool) -> PlayerCommand {
+    let spell = OnUnitEffect::Disable;
+    let command = match queue {
+        false => Command::Ability {
+            units: vec![caster],
+            ability: Ability::CastOn { spell, target },
+        },
+        true => Command::Order {
+            units: vec![caster],
+            kind: OrderKind::CastOn { spell, target },
+            queue: true,
+        },
+    };
+    PlayerCommand { player, command }
+}
+
+fn move_to(player: PlayerId, unit: ObjectId, to: Vec2) -> PlayerCommand {
+    PlayerCommand {
+        player,
+        command: Command::Order {
+            units: vec![unit],
+            kind: OrderKind::Move(Target::Point(to)),
+            queue: false,
+        },
+    }
+}
+
+fn step(sim: &mut Sim, commands: Vec<PlayerCommand>) -> Vec<SimEvent> {
+    sim.step(&TickInputs { commands });
+    sim.events().to_vec()
+}
+
+fn run(sim: &mut Sim, ticks: u32) {
+    for _ in 0..ticks {
+        step(sim, Vec::new());
+    }
+}
+
+/// Player 1's `caster` disables `target` in range: at once, for [`TIME`] from this tick, its cooldown started.
+fn cast_now(sim: &mut Sim, caster: ObjectId, target: ObjectId) {
+    let events = step(sim, vec![cast(P1, caster, target, false)]);
+    let until = sim.tick() + TIME;
+    assert_eq!(sim.disabled_of(target), Some(Disabled { caster, until }));
+    assert!(events.contains(&SimEvent::Disabled {
+        unit: target,
+        caster,
+        until
+    }));
+    assert_eq!(sim.ability_cooldown(caster, DISABLE), Some((COOLDOWN - 1, COOLDOWN)));
+}
+
+/// Where `id` stands and faces, its turret's facing and its mover's velocity.
+fn pose(sim: &Sim, id: ObjectId) -> (Vec2, f32, Option<f32>, Vec2) {
+    let o = sim.object(id).unwrap();
+    let velocity = o.mover.as_ref().unwrap().velocity;
+    (o.pos, o.facing, crate::combat::turret_facing(o), velocity)
+}
+
+fn pos(sim: &Sim, id: ObjectId) -> Vec2 {
+    sim.object(id).unwrap().pos
+}
+
+/// Steps `sim` until `done` holds, at most `limit` ticks, checking the movement invariants after each
+/// (`crate::testing::invariants`) and asserting `each` after each.
+fn until(sim: &mut Sim, limit: u32, mut done: impl FnMut(&Sim) -> bool, mut each: impl FnMut(&Sim)) {
+    let mut invariants = Invariants::new(sim);
+    let inputs = TickInputs { commands: Vec::new() };
+    for _ in 0..limit {
+        if done(sim) {
+            return;
+        }
+        sim.step(&inputs);
+        if let Err(violation) = invariants.check(sim, &inputs) {
+            panic!("tick {}: {violation:?}", sim.tick());
+        }
+        each(sim);
+    }
+    assert!(done(sim), "not within {limit} ticks");
+}
+
+fn near(sim: &Sim, id: ObjectId, to: Vec2) -> bool {
+    pos(sim, id).distance(to) < 1.0
+}
+
+/// Whether `id` has carried out its orders, standing within two grid units of `to`: a fast vehicle stops past its
+/// goal.
+fn arrived(sim: &Sim, id: ObjectId, to: Vec2) -> bool {
+    let o = sim.object(id).unwrap();
+    let done = (o.orders.as_ref()).is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty());
+    done && o.pos.distance(to) < crate::units::gu(2.0)
+}
+
+/// Whether `id` attacked in `events`, a shot or a launch.
+fn fired(events: &[SimEvent], id: ObjectId) -> bool {
+    events.iter().any(|event| match event {
+        SimEvent::Attacked { attacker, .. } => *attacker == id,
+        SimEvent::ProjectileLaunched { shooter, .. } => *shooter == id,
+        _ => false,
+    })
+}
+
+/// `systems/mechanics/disable.md > Rules`, Which targets: each refused, nothing started; a DrillUnit on the surface
+/// taken, then refused to a second Disable.
+#[test]
+fn a_disable_takes_only_an_enemy_vehicle_of_its_bases_on_the_surface_and_free() {
+    const TANK: ObjectId = ObjectId(3);
+    const INFANTRY: ObjectId = ObjectId(4);
+    const AIRCRAFT: ObjectId = ObjectId(5);
+    const OWN: ObjectId = ObjectId(6);
+    const BURROWED: ObjectId = ObjectId(7);
+    const DRILL: ObjectId = ObjectId(8);
+    const BUILDING: ObjectId = ObjectId(9);
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 700.0)),
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 800.0)),
+        (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
+        (ObjectKind::RifleLegionnaire, P2, at(500.0, 500.0)),
+        (ObjectKind::Hornet, P2, at(400.0, 450.0)),
+        (ObjectKind::AssaultBike, P1, at(550.0, 880.0)),
+        (ObjectKind::SubterraneanTransportBurrowed, P2, at(600.0, 560.0)),
+        (ObjectKind::SubterraneanTransport, P2, at(150.0, 600.0)),
+        (ObjectKind::Beacon, P2, SpawnAt::Tile(TilePos::new(2, 17))),
+    ]);
+    let none = |_: &mut Sim| {};
+    let in_stasis = |sim: &mut Sim| sim.object_mut(TANK).unwrap().stasis = Some(sim.tick() + 50);
+    let out_of_stasis = |sim: &mut Sim| sim.object_mut(TANK).unwrap().stasis = None;
+    type Row = (&'static str, fn(&mut Sim), ObjectId, ObjectId, bool, Result<(), Reject>);
+    let rows: [Row; 10] = [
+        (
+            "infantry",
+            none,
+            CASTER,
+            INFANTRY,
+            false,
+            Err(Reject::InvalidCastTarget),
+        ),
+        (
+            "an aircraft",
+            none,
+            CASTER,
+            AIRCRAFT,
+            false,
+            Err(Reject::InvalidCastTarget),
+        ),
+        (
+            "a building",
+            none,
+            CASTER,
+            BUILDING,
+            false,
+            Err(Reject::InvalidCastTarget),
+        ),
+        (
+            "an own vehicle",
+            none,
+            CASTER,
+            OWN,
+            false,
+            Err(Reject::InvalidCastTarget),
+        ),
+        (
+            "underground",
+            none,
+            CASTER,
+            BURROWED,
+            false,
+            Err(Reject::InvalidCastTarget),
+        ),
+        ("in stasis", in_stasis, CASTER, TANK, false, Err(Reject::TargetInStasis)),
+        (
+            "Shift-queued",
+            out_of_stasis,
+            CASTER,
+            TANK,
+            true,
+            Err(Reject::NotQueueable),
+        ),
+        ("on the surface", none, CASTER, DRILL, false, Ok(())),
+        ("a second", none, SECOND, DRILL, false, Err(Reject::TargetDisabled)),
+        (
+            "the first's caster",
+            none,
+            CASTER,
+            TANK,
+            false,
+            Err(Reject::CoolingDown),
+        ),
+    ];
+    for (name, setup, caster, target, queue, expected) in rows {
+        setup(&mut sim);
+        let before = sim.disabled_of(target);
+        let cooldown = sim.ability_cooldown(caster, DISABLE);
+        let command = cast(P1, caster, target, queue);
+        assert_eq!(sim.validate(&command), expected, "{name}");
+        step(&mut sim, vec![command]);
+        match expected {
+            Ok(()) => {
+                let until = sim.tick() + TIME;
+                assert_eq!(sim.disabled_of(target), Some(Disabled { caster, until }), "{name}");
+                assert_eq!(
+                    sim.ability_cooldown(caster, DISABLE),
+                    Some((COOLDOWN - 1, COOLDOWN)),
+                    "{name}"
+                );
+            }
+            Err(_) => {
+                assert_eq!(sim.disabled_of(target), before, "{name}: nothing taken");
+                let left = sim.ability_cooldown(caster, DISABLE).map(|(left, _)| left);
+                assert_eq!(left, cooldown.map(|(left, _)| left - 1), "{name}: no cooldown started");
+            }
+        }
+    }
+    let SpellDef::OnUnit(def) = &disable()[0] else {
+        unreachable!()
+    };
+    for (name, id) in [
+        ("infantry", INFANTRY),
+        ("an aircraft", AIRCRAFT),
+        ("a building", BUILDING),
+        ("underground", BURROWED),
+    ] {
+        let refused = takes(def, sim.object(id).unwrap());
+        assert_eq!(refused, Err(Reject::InvalidCastTarget), "{name}, seen or not");
+    }
+}
+
+/// `systems/mechanics/disable.md > Rules`, Fully shut down: player 2's Bike under way and fighting stops dead at the
+/// cast, moves, turns and fires at nothing for exactly its time, and still takes damage; then it fires again and its
+/// own order resumes.
+#[test]
+fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_takes_damage() {
+    let (_defs, mut sim) = bike_game();
+    step(&mut sim, vec![move_to(P2, BIKE, A)]);
+    run(&mut sim, 6);
+    assert_ne!(pose(&sim, BIKE).3, Vec2::ZERO, "under way");
+    cast_now(&mut sim, CASTER, BIKE);
+    let still = pose(&sim, BIKE);
+    assert_eq!(still.3, Vec2::ZERO, "stopped dead");
+    let mut damage = 0.0;
+    // The cast's tick and the time's other ticks but the last.
+    for _ in 2..TIME {
+        let events = step(&mut sim, Vec::new());
+        assert!(!fired(&events, BIKE), "fired, tick {}", sim.tick());
+        for event in &events {
+            if let SimEvent::Hit {
+                target, damage: hit, ..
+            } = event
+            {
+                damage += if *target == BIKE { *hit } else { 0.0 };
+            }
+        }
+        assert_eq!(pose(&sim, BIKE), still, "held, tick {}", sim.tick());
+        assert!(sim.disabled_of(BIKE).is_some());
+    }
+    assert!(damage > 0.0, "it takes damage");
+    let events = step(&mut sim, Vec::new());
+    assert!(!fired(&events, BIKE));
+    assert_eq!(pose(&sim, BIKE), still, "held in its last tick");
+    assert_eq!(sim.disabled_of(BIKE), None, "released after its last tick");
+    let events = step(&mut sim, Vec::new());
+    assert_ne!(pose(&sim, BIKE).0, still.0, "under way again at once");
+    let mut again = fired(&events, BIKE);
+    for _ in 0..100 {
+        again |= fired(&step(&mut sim, Vec::new()), BIKE);
+    }
+    assert!(again, "it fires again");
+    until(&mut sim, 400, |sim| arrived(sim, BIKE, A), |_| {});
+}
+
+/// An order given to it meanwhile is held and runs after it: to `B`, never on towards `A`.
+#[test]
+fn an_order_given_to_a_disabled_unit_is_held_and_runs_after() {
+    let (_defs, mut sim) = bike_game();
+    step(&mut sim, vec![move_to(P2, BIKE, A)]);
+    run(&mut sim, 6);
+    cast_now(&mut sim, CASTER, BIKE);
+    let still = pos(&sim, BIKE);
+    step(&mut sim, vec![move_to(P2, BIKE, B)]);
+    run(&mut sim, TIME - 2);
+    assert_eq!(sim.disabled_of(BIKE), None);
+    assert_eq!(pos(&sim, BIKE), still, "held");
+    until(
+        &mut sim,
+        400,
+        |sim| near(sim, BIKE, B),
+        // But for its turn's arc, a few space units.
+        |sim| assert!(pos(sim, BIKE).y <= still.y + 16.0, "not towards A"),
+    );
+}
+
+/// A disabled unit presses no ability: refused, and named so; once released, it may.
+#[test]
+fn a_disabled_unit_has_no_ability() {
+    let (_defs, mut sim) = bike_game();
+    let press = cast(P2, BIKE, OWN_BIKE, false);
+    assert_eq!(sim.validate(&press), Ok(()));
+    cast_now(&mut sim, CASTER, BIKE);
+    assert_eq!(sim.validate(&press), Err(Reject::Disabled));
+    step(&mut sim, vec![press.clone()]);
+    assert_eq!(sim.disabled_of(OWN_BIKE), None);
+    assert_eq!(sim.ability_cooldown(BIKE, DISABLE), None);
+    run(&mut sim, TIME - 2);
+    assert_eq!(sim.validate(&press), Ok(()), "released");
+}
+
+/// 0572's Verification (`systems/mechanics/disable.md > Rules`, Fully shut down): a disabled vehicle in a friend's way
+/// stays, and the friend goes round it.
+#[test]
+fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
+        (ObjectKind::AssaultBike, P2, at(300.0, 700.0)),
+    ]);
+    let (first, friend) = (ObjectId(1), ObjectId(2));
+    let until_tick = sim.tick() + 1 + 300;
+    sim.object_mut(first).unwrap().disabled = Some(Disabled {
+        caster: friend,
+        until: until_tick,
+    });
+    step(&mut sim, Vec::new());
+    let still = pos(&sim, first);
+    step(&mut sim, vec![move_to(P2, friend, B)]);
+    until(
+        &mut sim,
+        280,
+        |sim| near(sim, friend, B),
+        |sim| assert_eq!(pos(sim, first), still, "tick {}", sim.tick()),
+    );
+    assert!(sim.disabled_of(first).is_some(), "still disabled");
+}
+
+/// Saved and loaded mid-Disable: the same state and hash, then and after its end.
+#[test]
+fn a_disable_under_way_survives_save_and_load() {
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    run(&mut sim, 30);
+    let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(&sim).unwrap()).unwrap();
+    assert_eq!(loaded.disabled_of(BIKE), sim.disabled_of(BIKE));
+    assert!(loaded.disabled_of(BIKE).is_some());
+    assert_eq!(loaded.state_hash(), sim.state_hash());
+    run(&mut loaded, TIME);
+    run(&mut sim, TIME);
+    assert_eq!(loaded.disabled_of(BIKE), None);
+    assert_eq!(loaded.state_hash(), sim.state_hash());
+}
+
+/// The caster's cooldown runs through the Disable and past it, refusing a recast, then lets it.
+#[test]
+fn a_recast_waits_for_the_casters_cooldown() {
+    let (_defs, mut sim) = bike_game();
+    cast_now(&mut sim, CASTER, BIKE);
+    run(&mut sim, TIME);
+    assert_eq!(sim.disabled_of(BIKE), None);
+    assert_eq!(sim.validate(&cast(P1, CASTER, BIKE, false)), Err(Reject::CoolingDown));
+    assert_eq!(
+        sim.validate(&cast(P1, SECOND, BIKE, false)),
+        Ok(()),
+        "another caster's own"
+    );
+    run(&mut sim, COOLDOWN - TIME - 1);
+    assert_eq!(sim.ability_cooldown(CASTER, DISABLE), None);
+    assert_eq!(sim.validate(&cast(P1, CASTER, BIKE, false)), Ok(()));
+}

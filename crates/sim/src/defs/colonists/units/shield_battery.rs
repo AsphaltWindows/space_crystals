@@ -48,6 +48,9 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 time: 320,
                 amount: 50.0,
                 cooldown: 0,
+                bases: &[],
+                leash: None,
+                queueable: true,
             }),
             // `> Regeneration Field`.
             SpellDef::Field(RegenFieldDef {
@@ -65,6 +68,9 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 time: 128,
                 amount: 0.0,
                 cooldown: 0,
+                bases: &[],
+                leash: None,
+                queueable: true,
             }),
         ],
         ..UnitDef::NONE

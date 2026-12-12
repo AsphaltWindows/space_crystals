@@ -608,18 +608,22 @@ impl Sim {
         if let Ability::SetDropOff(node) = ability {
             self.check_drop_off(player, node)?;
         }
-        // A falling unit can't act (`crate::paradrop`): it has no ability until it lands; nor one in a Transport's
-        // delay until it arrives (`crate::transport`), nor one in stasis until it ends (`crate::stasis`), which names
-        // the refusal of a press only units in stasis would take.
-        let acts = |o: &crate::object::Object| {
-            !crate::paradrop::falling(o) && !crate::transport::in_delay(o) && !crate::stasis::holds(o)
-        };
-        let able = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| has(o) && acts(o));
+        // A unit that can't act has no ability until it can (`crate::acts::can_act`): a falling one until it lands
+        // (`crate::paradrop`), one in a Transport's delay until it arrives (`crate::transport`), one in stasis or
+        // disabled until that ends (`crate::stasis`, `crate::disable`), which name the refusal of a press only units in
+        // stasis, or disabled, would take.
+        let able = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| has(o) && crate::acts::can_act(o));
         if !own.iter().any(able) {
-            let frozen = |id: &ObjectId| (self.objects.get(id)).is_some_and(|o| has(o) && crate::stasis::holds(o));
-            return Err(match own.iter().any(frozen) {
-                true => Reject::InStasis,
-                false => Reject::LacksAbility,
+            let any = |state: fn(&crate::object::Object) -> bool| {
+                own.iter()
+                    .any(|id| (self.objects.get(id)).is_some_and(|o| has(o) && state(o)))
+            };
+            return Err(if any(crate::stasis::holds) {
+                Reject::InStasis
+            } else if any(crate::disable::holds) {
+                Reject::Disabled
+            } else {
+                Reject::LacksAbility
             });
         }
         let units: Vec<ObjectId> = own.into_iter().filter(able).collect();

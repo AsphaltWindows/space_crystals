@@ -25,7 +25,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::AreaAbility;
+use crate::defs::{AreaAbility, UnitBase};
 
 /// A spell of a unit's type, with its numbers (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -243,6 +243,16 @@ pub struct OnUnitDef {
     /// Its Cooldown, ticks from the cast until its caster may cast it again (`crate::ability_cooldown`); 0 for a cast
     /// without one.
     pub cooldown: u32,
+    /// The unit bases it may target, beside [`OnUnitDef::targets`]: a Disable's ground vehicles (`crate::disable`);
+    /// empty for a cast on a unit of any base.
+    #[serde(deserialize_with = "super::leak::slice")]
+    pub bases: &'static [UnitBase],
+    /// How far apart its caster and its target may get, edge to edge as [`OnUnitDef::range`], before its effect ends
+    /// early, grid units: a Disable's leash (`crate::disable`); `None` for a cast without one.
+    pub leash: Option<f32>,
+    /// Whether it may be Shift-queued as an order (`systems/mechanics/energy_and_effects.md > Queueing`): a queued
+    /// `OrderKind::CastOn` of a cast that may not is refused (`Reject::NotQueueable`).
+    pub queueable: bool,
 }
 
 /// A cast on itself's numbers (`systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
@@ -315,6 +325,8 @@ pub enum CastTargets {
     Own,
     /// Any unit, its caster's owner's or another player's.
     Any,
+    /// Another player's units only (`crate::disable`).
+    Enemy,
 }
 
 /// What a targeted unit cast does to its target ([`OnUnitDef::effect`]), which also names the cast among its type's
@@ -330,6 +342,9 @@ pub enum OnUnitEffect {
     Overcharge,
     /// The Stasis (`crate::stasis`): its target held still and untouchable for [`OnUnitDef::time`].
     Stasis,
+    /// The Disable (`crate::disable`): its target shut down and held in place for [`OnUnitDef::time`], while its
+    /// caster stays within [`OnUnitDef::leash`].
+    Disable,
 }
 
 /// A spell's name among its type's spells for its cooldown (`SpellDef::key`, `crate::ability_cooldown`): from what the
@@ -364,6 +379,7 @@ impl crate::hash::StateHash for OnUnitEffect {
             OnUnitEffect::Transport => h.tag(1),
             OnUnitEffect::Overcharge => h.tag(2),
             OnUnitEffect::Stasis => h.tag(3),
+            OnUnitEffect::Disable => h.tag(4),
         }
     }
 }

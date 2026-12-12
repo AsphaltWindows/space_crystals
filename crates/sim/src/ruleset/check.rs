@@ -154,6 +154,26 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if spells.iter().filter_map(stasis).any(|cast| cast.time == 0) {
         return invalid("time", "must be positive for a Stasis");
     }
+    // A Disable holds its target for some ticks, and its leash reaches beyond its cast range, edge to edge as both
+    // are (`crate::disable`).
+    let disable = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Disable).cloned();
+    for cast in spells.iter().filter_map(disable) {
+        if cast.time == 0 {
+            return invalid("time", "must be positive for a Disable");
+        }
+        let Some(leash) = cast.leash.filter(|leash| !leash.is_nan()) else {
+            return invalid("leash", "a Disable must have one");
+        };
+        if cast.range.is_none_or(|range| leash <= range) {
+            return invalid("leash", "must be longer than the cast range for a Disable");
+        }
+    }
+    // A cast is named by its effect among its type's spells (`defs::SpellKey`): one of each.
+    let mut keys: Vec<crate::defs::SpellKey> = spells.iter().filter_map(crate::defs::SpellDef::key).collect();
+    keys.sort_unstable();
+    if keys.windows(2).any(|pair| pair[0] == pair[1]) {
+        return invalid("spells", "must have at most one cast of each effect");
+    }
     // A stasis on itself holds its caster for some ticks (`sim/cast_self.rs`).
     let on_self = |spell: &crate::defs::SpellDef| spell.on_self(crate::defs::OnSelfEffect::Stasis).cloned();
     if spells.iter().filter_map(on_self).any(|cast| cast.time == 0) {

@@ -470,6 +470,8 @@ impl<'a> Arrival<'a> {
             SimEvent::CastOn { target, .. } => self.object(target),
             // A unit appears beside its Transport's caster, as out of a carrier.
             SimEvent::Transported { unit, .. } => self.object(unit),
+            // A Disable happens to its target, whoever is shown it.
+            SimEvent::Disabled { unit, .. } => self.object(unit),
             // A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
             // comes out of it onto the map, as out of one (`sc_sim::carry`).
             SimEvent::Boarded { carrier, .. } => self.object(carrier),

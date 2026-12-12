@@ -50,6 +50,9 @@ fn free(effect: OnUnitEffect, range: Option<f32>, time: u32, cooldown: u32) -> S
         time,
         amount: 0.0,
         cooldown,
+        bases: &[],
+        leash: None,
+        queueable: true,
     })
 }
 

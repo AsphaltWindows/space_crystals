@@ -77,7 +77,7 @@ fn in_attack_sequence(o: &Object) -> bool {
 /// - It isn't on a landing spot (`Object::landing`): an aircraft down on open ground stands in the ground layer as an
 ///   obstacle that never moves (`landing::blocks_ground`; `systems/mechanics/aircraft_landing.md > Landed aircraft
 ///   (every archetype)`).
-/// - It isn't in stasis (`crate::stasis`): nothing moves it.
+/// - It isn't in stasis (`crate::stasis`) nor disabled (`crate::disable`): nothing moves it.
 pub(super) fn can_yield(o: &Object, mover: &Mover, movement: &MovementAttrs) -> bool {
     o.def().unit.as_ref().is_some_and(|unit| unit.yields())
         && o.owner.is_some()
@@ -90,6 +90,7 @@ pub(super) fn can_yield(o: &Object, mover: &Mover, movement: &MovementAttrs) -> 
         && !crate::tether::holds(o)
         && o.landing.is_none()
         && !crate::stasis::holds(o)
+        && !crate::disable::holds(o)
 }
 
 /// Whether `other` yields to a moving unit of `owner` that moves under the order group `group`.

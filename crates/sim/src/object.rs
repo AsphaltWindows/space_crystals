@@ -282,6 +282,10 @@ pub struct Object {
     /// own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ability_cooldowns: Vec<crate::ability_cooldown::AbilityCooldown>,
+    /// Its Disable while it is disabled (`crate::disable`). `None` for every other object. Optional in files and left
+    /// out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disabled: Option<crate::disable::Disabled>,
 }
 
 impl Object {
@@ -340,6 +344,7 @@ impl Object {
             regeneration_field: false,
             stasis: None,
             ability_cooldowns: Vec::new(),
+            disabled: None,
         }
     }
 

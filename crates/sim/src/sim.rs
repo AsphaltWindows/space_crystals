@@ -495,6 +495,7 @@ mod casts;
 mod commands;
 mod construction;
 mod deploy;
+mod disable;
 mod drones;
 mod expansions;
 mod gate;

@@ -58,8 +58,9 @@ pub(crate) fn update(
         let pos = o.map_pos(world.map);
         // A falling unit holds its orders until it lands (`crate::paradrop`), as a launching one does (below).
         // So does one in a Transport's delay, until it arrives (`crate::transport`).
-        // And one in stasis, whose orders are kept for afterwards (`crate::stasis`).
-        let falling = crate::paradrop::falling(o) || crate::transport::in_delay(o) || crate::stasis::holds(o);
+        // And one in stasis, whose orders are kept for afterwards (`crate::stasis`), and one disabled
+        // (`crate::disable`): none of them can act (`crate::acts::can_act`).
+        let falling = !crate::acts::can_act(o);
         // Its parent's channel, for an illusion: the parent's turn came first.
         let parent_channel = o
             .illusion_of

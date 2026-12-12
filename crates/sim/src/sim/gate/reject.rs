@@ -366,6 +366,12 @@ pub enum Reject {
     TargetInStasis,
     /// The target is in a Transport's delay (`crate::transport`), which no Stasis takes.
     TargetBeingTransported,
+    /// The target is disabled already (`crate::disable`): a second Disable doesn't stack.
+    TargetDisabled,
+    /// The units that would take the ability are disabled (`crate::disable`): none acts until its Disable ends.
+    Disabled,
+    /// The targeted unit cast may not be Shift-queued (`defs::OnUnitDef::queueable`).
+    NotQueueable,
 }
 
 impl fmt::Display for Reject {
@@ -491,6 +497,9 @@ impl fmt::Display for Reject {
             Reject::InStasis => write!(f, "the units are in stasis"),
             Reject::TargetInStasis => write!(f, "the target is in stasis"),
             Reject::TargetBeingTransported => write!(f, "the target is being transported"),
+            Reject::TargetDisabled => write!(f, "the target is disabled already"),
+            Reject::Disabled => write!(f, "the units are disabled"),
+            Reject::NotQueueable => write!(f, "the cast can't be queued"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

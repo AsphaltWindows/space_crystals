@@ -78,6 +78,9 @@ fn caster() -> TestDef {
         time: TIME,
         amount: 0.0,
         cooldown: 0,
+        bases: &[],
+        leash: None,
+        queueable: true,
     })]);
     TestDef::set(caster)
 }

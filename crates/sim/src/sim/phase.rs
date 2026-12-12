@@ -352,6 +352,9 @@ impl Sim {
         // (`sim/transport.rs`) with them, after 5d, so that each comes to where its caster's move left it.
         let in_delay = self.step_falls();
         self.step_transports(in_delay);
+        // The Disables whose end comes release their units (`sim/disable.rs`, `crate::disable`), beside the
+        // stasis's release and for the same reason: a unit released at the end of its last tick acts from the next.
+        self.step_disables();
         self.step_drops(first_new);
         // The defeat check ends the economy phase: after every way a
         // structure leaves the game; before 5f, so that the units a defeat makes neutral are no one's eyes in its

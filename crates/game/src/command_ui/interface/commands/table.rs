@@ -329,6 +329,7 @@ fn on_unit_label(effect: OnUnitEffect) -> &'static str {
         OnUnitEffect::Transport => "Trans",
         OnUnitEffect::Overcharge => "Overc.",
         OnUnitEffect::Stasis => "Stasis",
+        OnUnitEffect::Disable => "Disable",
     }
 }
 
@@ -339,6 +340,7 @@ fn on_unit_name(effect: OnUnitEffect) -> &'static str {
         OnUnitEffect::Transport => "Transport",
         OnUnitEffect::Overcharge => "Overcharge",
         OnUnitEffect::Stasis => "Stasis Shield",
+        OnUnitEffect::Disable => "Disable",
     }
 }
 

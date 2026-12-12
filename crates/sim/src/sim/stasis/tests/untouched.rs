@@ -52,6 +52,9 @@ fn casters() -> TestDef {
             time,
             amount,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         })
     };
     caster.unit.as_mut().unwrap().spells = Vec::leak(vec![
@@ -77,6 +80,9 @@ fn casters() -> TestDef {
             time: DELAY,
             amount: 0.0,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         }),
     ]);
     TestDef::set(caster)

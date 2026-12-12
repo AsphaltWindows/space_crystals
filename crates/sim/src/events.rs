@@ -594,4 +594,11 @@ pub enum SimEvent {
         unit: ObjectId,
         caster: ObjectId,
     },
+    /// `caster`'s Disable shut `unit` down until the tick `until`, its release's (`crate::disable`), with the cast's
+    /// `SimEvent::CastOn`.
+    Disabled {
+        unit: ObjectId,
+        caster: ObjectId,
+        until: crate::units::Tick,
+    },
 }

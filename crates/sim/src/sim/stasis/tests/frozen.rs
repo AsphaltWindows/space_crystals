@@ -36,6 +36,9 @@ fn game() -> (Vec<TestDef>, Sim) {
             time: TIME,
             amount: 0.0,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         }),
         SpellDef::Field(RegenFieldDef {
             drain: 2.0,
@@ -52,6 +55,9 @@ fn game() -> (Vec<TestDef>, Sim) {
             time: 320,
             amount: 50.0,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         }),
     ]);
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();

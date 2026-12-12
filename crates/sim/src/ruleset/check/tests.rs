@@ -547,6 +547,9 @@ fn a_transport_s_delay_is_positive() {
                 time,
                 amount: 0.0,
                 cooldown: 0,
+                bases: &[],
+                leash: None,
+                queueable: true,
             })]);
         }
     };
@@ -603,6 +606,9 @@ fn a_free_cast_s_cooldown_is_positive() {
                 time: 0,
                 amount: 0.0,
                 cooldown,
+                bases: &[],
+                leash: None,
+                queueable: true,
             })]);
         }
     };
@@ -630,6 +636,9 @@ fn an_overcharge_s_amount_and_duration_are_positive() {
                 time,
                 amount,
                 cooldown: 0,
+                bases: &[],
+                leash: None,
+                queueable: true,
             })]);
         }
     };
@@ -659,6 +668,9 @@ fn a_stasis_s_duration_is_positive() {
                 time,
                 amount: 0.0,
                 cooldown: 0,
+                bases: &[],
+                leash: None,
+                queueable: true,
             })]);
         }
     };
@@ -666,6 +678,98 @@ fn a_stasis_s_duration_is_positive() {
     assert_eq!(
         checked(&stasis(0)),
         Some(("Hornet", "time", "must be positive for a Stasis"))
+    );
+}
+
+/// A Disable holds its target for some ticks and keeps it on a leash longer than its cast range (`crate::disable`).
+#[test]
+fn a_disable_s_duration_is_positive_and_its_leash_outreaches_its_range() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef};
+    let disable = |time: u32, range: Option<f32>, leash: Option<f32>| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Disable,
+                cost: CastCost::Free,
+                range,
+                targets: CastTargets::Enemy,
+                time,
+                amount: 0.0,
+                cooldown: 320,
+                bases: &[],
+                leash,
+                queueable: false,
+            })]);
+        }
+    };
+    let refused = |name, why| Some(("Hornet", name, why));
+    assert_eq!(checked(&disable(80, Some(5.0), Some(8.0))), None);
+    assert_eq!(
+        checked(&disable(0, Some(5.0), Some(8.0))),
+        refused("time", "must be positive for a Disable")
+    );
+    assert_eq!(
+        checked(&disable(80, Some(5.0), None)),
+        refused("leash", "a Disable must have one")
+    );
+    let shorter = "must be longer than the cast range for a Disable";
+    assert_eq!(
+        checked(&disable(80, Some(5.0), Some(5.0))),
+        refused("leash", shorter),
+        "as long"
+    );
+    assert_eq!(checked(&disable(80, Some(5.0), Some(4.0))), refused("leash", shorter));
+    assert_eq!(
+        checked(&disable(80, None, Some(8.0))),
+        refused("leash", shorter),
+        "no range"
+    );
+}
+
+/// A type's casts are named by their effects (`defs::SpellKey`): two of one effect are refused, targeted casts or casts
+/// on itself, but a targeted cast and a cast on itself of the same effect are two casts.
+#[test]
+fn a_type_has_at_most_one_cast_of_each_effect() {
+    use crate::defs::{CastCost, CastTargets, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, SpellDef};
+    let on_unit = |effect| {
+        SpellDef::OnUnit(OnUnitDef {
+            effect,
+            cost: CastCost::Fixed(50.0),
+            range: Some(6.0),
+            targets: CastTargets::Any,
+            time: 80,
+            amount: 0.0,
+            cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
+        })
+    };
+    let on_self = || {
+        SpellDef::OnSelf(OnSelfDef {
+            effect: OnSelfEffect::Stasis,
+            cost: CastCost::Fixed(50.0),
+            time: 80,
+            cooldown: 0,
+        })
+    };
+    let spells = |spells: Vec<SpellDef>| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(spells.clone());
+        }
+    };
+    let twice = Some(("Hornet", "spells", "must have at most one cast of each effect"));
+    let (stasis, mark) = (OnUnitEffect::Stasis, OnUnitEffect::Mark);
+    assert_eq!(checked(&spells(vec![on_unit(stasis), on_unit(mark), on_self()])), None);
+    assert_eq!(
+        checked(&spells(vec![on_unit(stasis), on_unit(mark), on_unit(stasis)])),
+        twice
+    );
+    assert_eq!(
+        checked(&spells(vec![on_self(), on_unit(mark), on_self()])),
+        twice,
+        "on itself"
     );
 }
 

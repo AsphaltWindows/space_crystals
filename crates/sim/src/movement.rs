@@ -229,8 +229,9 @@ pub(crate) fn step(
         // An aircraft rising out of an air door holds still, keeping its goal, until its rise is over
         // (`Mover::rises`).
         // A falling unit holds still, on its landing spot (`crate::paradrop`), and so does one in a Transport's delay
-        // (`crate::transport`).
-        let frozen = crate::paradrop::falling(o) || crate::transport::in_delay(o);
+        // (`crate::transport`) and one disabled, its goal and path kept (`crate::disable`): the units that can't act
+        // but for those in stasis, left above.
+        let frozen = !crate::acts::can_act(o);
         let rising = o.mover.as_mut().is_some_and(Mover::rises) || frozen;
         // `systems/combat.md > UnitBaseSource`: while its attack aims, fires or cools down, a unit's base neither
         // moves nor turns (the attack turns it while aiming, in phase 5e).

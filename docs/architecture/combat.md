@@ -566,7 +566,7 @@ ticks spent in it. Hashed and serialized like all state.
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
   of range after a failed move), the energy short or its cooldown under way. The order outlives its target
   (`Order::outlives_target`) so that it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
-  `Overcharge` and `Stasis` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
+  `Overcharge`, `Stasis` and `Disable` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
   Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
   **Ability cooldowns** (`ability_cooldown.rs`, `sim/ability_cooldown.rs`; `systems/mechanics/ability_cooldowns.md`):
   `OnUnitDef::cooldown`, ticks (0: none; `SpellDef::cooldown`; `Ruleset::check` refuses 0 for a `CastCost::Free` cast).
@@ -662,6 +662,28 @@ ticks spent in it. Hashed and serialized like all state.
   the delay's end, beside itself where it is frozen (`Sim::step_transports`). The client's query: `Sim::stasis_of`.
   Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`,
   `sim/stasis/tests/untouched.rs`.
+- **The Disable** (`crate::disable`, whose module docs are the rules as built; `sim/disable.rs`;
+  `systems/mechanics/disable.md > Rules`): `OnUnitEffect::Disable` (hash sub-tag 4), cast on another player's unit
+  only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's unit bases (`OnUnitDef::bases`, empty for
+  any), on the surface (`underground::is_underground`), not disabled already (`disable::takes`, in `Sim::may_cast_on`;
+  `Reject::TargetDisabled`) and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash`
+  (grid units, edge to edge) and `OnUnitDef::queueable` (false: a Shift-queued `OrderKind::CastOn` of it is refused at
+  the gate, `Reject::NotQueueable`) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not
+  longer than its range (or with no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast
+  (`Sim::disable`) sets `Object::disabled` (`Disabled { caster, until }`, the cast's tick and the time; a capability
+  hashed under tag 45 and saved only while set), stops the unit dead where it is (velocity, momentum and sidestep
+  gone, its mover's goal and path kept) and abandons its attack sequence as `Sim::freeze` does (a cooldown or a
+  reload runs on), pushes `SimEvent::Disabled`, and starts the caster's cooldown; its orders are kept. **Can't act**
+  (`crate::acts::can_act`, the one test of falling, a Transport's delay, stasis and a Disable): `orders::run` runs none
+  of its orders, `Object::holds_orders` holds those given meanwhile, `movement::step` holds it where it stands (its
+  goal, path and stuck clock kept), phase 5e drops what its attack engages and locks so that it fires at nothing and
+  its turret holds its facing, and the gate gives it no ability (`Reject::Disabled` when only disabled units, none in
+  stasis, would take it). Unlike a unit in stasis it is not untouched: it takes damage, is cast on and buffed, and its
+  clocks run (Shields, cooldowns, reloads). **Held**: in movement an idle obstacle that doesn't yield, isn't pushed and
+  isn't crushed (`movement::scratch::body_of`, `movement::yielding::can_yield`), the others pathing round it. The
+  economy phase's `Sim::step_disables`, right after `Sim::step_transports`, releases it at the end of its last tick
+  (`disable::ends`), its orders resuming from the next. The client's query: `Sim::disabled_of`. Tests:
+  `disable/tests.rs`.
 - **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
   `factions/colonists/units/psion.md > Preserve`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown })`**,
   named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect

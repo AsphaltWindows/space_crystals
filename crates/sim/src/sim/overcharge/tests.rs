@@ -56,6 +56,9 @@ fn game(energy: f32) -> (Vec<TestDef>, Sim) {
         time: TIME,
         amount: AMOUNT,
         cooldown: 0,
+        bases: &[],
+        leash: None,
+        queueable: true,
     })]);
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();
     rifle.max_shields = Some(BASE);

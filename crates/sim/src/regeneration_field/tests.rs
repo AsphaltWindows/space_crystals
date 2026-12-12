@@ -61,6 +61,9 @@ fn game(energy: f32) -> (Vec<TestDef>, Sim) {
             time: 320,
             amount: 50.0,
             cooldown: 0,
+            bases: &[],
+            leash: None,
+            queueable: true,
         }),
     ]);
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();

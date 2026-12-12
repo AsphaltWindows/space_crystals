@@ -86,8 +86,9 @@ pub(super) fn separate(
                 pos: o.pos,
                 radius,
                 strength,
-                // One in stasis or in a Transport's delay pushes the others, but isn't pushed (module docs).
-                moves: o.id < first_new && !crate::stasis::holds(o) && !crate::transport::in_delay(o),
+                // One that can't act, in stasis or in a Transport's delay, pushes the others, but isn't pushed
+                // (module docs; `crate::acts::can_act`).
+                moves: o.id < first_new && crate::acts::can_act(o),
             });
         }
     }

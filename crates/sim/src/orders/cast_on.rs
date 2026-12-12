@@ -24,7 +24,8 @@ use crate::sim::Reject;
 use crate::units::SU_PER_GU;
 
 /// The gate: the first unit in id order that may cast it on `target` takes it, one cast a press
-/// (`Sim::check_cast_on`); its energy is judged at the press unless the order is queued, and then at its turn.
+/// (`Sim::check_cast_on`); its energy is judged at the press unless the order is queued, and then at its turn. A cast
+/// that may not be queued (`OnUnitDef::queueable`) is refused Shift-queued, [`Reject::NotQueueable`].
 impl Steps for kinds::CastOn {
     fn check(
         &self,
@@ -33,6 +34,10 @@ impl Steps for kinds::CastOn {
         (spell, target): (OnUnitEffect, ObjectId),
     ) -> Result<Vec<ObjectId>, Reject> {
         let caster = gate.sim.check_cast_on(&units, spell, target, !gate.queue)?;
+        let queueable = (gate.sim.object(caster)).and_then(|o| crate::sim::cast_on::def_of(o.kind, spell));
+        if gate.queue && queueable.is_some_and(|def| !def.queueable) {
+            return Err(Reject::NotQueueable);
+        }
         Ok(vec![caster])
     }
 

@@ -12,6 +12,7 @@
 //! - Every gameplay number cites its design section (`path/file.md > Section`).
 
 pub mod ability_cooldown;
+pub mod acts;
 pub mod aircraft;
 pub mod augmentation;
 pub mod buffs;
@@ -23,6 +24,7 @@ pub mod conversion;
 pub mod cooldown;
 pub mod defs;
 pub mod deploy;
+pub mod disable;
 pub mod economy;
 pub mod elevation;
 pub mod energy;

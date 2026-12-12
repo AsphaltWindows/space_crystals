@@ -587,6 +587,75 @@ fn a_cast_s_cooldown_lives_and_a_free_cost_is_structure() {
     assert!(changed(&cast(|c| c.cost = CastCost::Free)).is_some(), "no energy");
 }
 
+/// A targeted unit cast's bases, whether it has a leash and whether it may be Shift-queued are structure, as a Disable
+/// and a cast on enemies only are; a leash's length applies live (`crate::disable`).
+#[test]
+fn a_cast_s_bases_leash_and_queueing_are_structure_and_a_leash_s_length_lives() {
+    use crate::defs::{CastTargets, OnUnitDef, OnUnitEffect, SpellDef, UnitBase};
+    let changed = |from: fn(&mut OnUnitDef), to: fn(&mut OnUnitDef)| {
+        let with = |change: fn(&mut OnUnitDef)| {
+            let mut rules = Ruleset::builtin();
+            let battery = rules.defs.get_mut(ObjectKind::ShieldBattery).unit.as_mut().unwrap();
+            let mut spells = battery.spells.to_vec();
+            for spell in &mut spells {
+                if let SpellDef::OnUnit(cast) = spell {
+                    change(cast);
+                }
+            }
+            battery.spells = Vec::leak(spells);
+            rules
+        };
+        with(from).structural_diff(&with(to))
+    };
+    let none = |_: &mut OnUnitDef| {};
+    let leashed = |c: &mut OnUnitDef| c.leash = Some(9.0);
+    assert!(changed(none, |c| c.bases = &[UnitBase::Mech]).is_some(), "its bases");
+    assert!(
+        changed(|c| c.bases = &[UnitBase::Mech], |c| c.bases = &[UnitBase::HoverVehicle]).is_some(),
+        "a base"
+    );
+    assert!(changed(none, leashed).is_some(), "a leash");
+    assert_eq!(changed(leashed, |c| c.leash = Some(12.0)), None, "its length");
+    assert!(changed(none, |c| c.queueable = false).is_some(), "not queueable");
+    assert!(
+        changed(none, |c| c.effect = OnUnitEffect::Disable).is_some(),
+        "a Disable"
+    );
+    assert!(
+        changed(none, |c| c.targets = CastTargets::Enemy).is_some(),
+        "enemies only"
+    );
+}
+
+/// A Disable's def, its bases, leash and queueing, reads back as it was written (`a_ruleset_reads_back_as_it_was_written`).
+#[test]
+fn a_disable_reads_back_as_it_was_written() {
+    use crate::defs::{CastCost, CastTargets, OnUnitDef, OnUnitEffect, SpellDef, UnitBase};
+    let mut rules = Ruleset::builtin();
+    let unit = rules.defs.get_mut(ObjectKind::SabreLegionnaire).unit.as_mut().unwrap();
+    unit.spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+        effect: OnUnitEffect::Disable,
+        cost: CastCost::Free,
+        range: Some(5.0),
+        targets: CastTargets::Enemy,
+        time: 80,
+        amount: 0.0,
+        cooldown: 320,
+        bases: &[UnitBase::WheeledVehicle, UnitBase::Mech],
+        leash: Some(8.0),
+        queueable: false,
+    })]);
+    let json = serde_json::to_value(&rules).unwrap();
+    let cast = &json["defs"]["SabreLegionnaire"]["unit"]["spells"][0]["OnUnit"];
+    assert_eq!(
+        (&cast["leash"], &cast["queueable"]),
+        (&serde_json::json!(8.0), &serde_json::json!(false))
+    );
+    let back: Ruleset = serde_json::from_value(json).unwrap();
+    assert_eq!(back, rules);
+    assert!(back.check().is_none(), "a valid Disable");
+}
+
 /// The Shadebringer's tank, the fields and the Vault's service (`crate::patches`, `network::services`): their numbers
 /// apply live (a tank's capacity, refill and least charge, a toggle's drain, a field's radius, life and slow, the
 /// Vault's slots, and the trail's spacing, a tunable); having a tank, whether it starts full, its toggles and what they
