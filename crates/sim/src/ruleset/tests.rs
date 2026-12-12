@@ -563,6 +563,28 @@ fn a_cast_on_itself_is_structure_and_its_numbers_live() {
     assert_eq!(rules.structural_diff(&with(60, 320)), None, "its numbers");
 }
 
+/// An anchor's launch (`crate::anchor`) is structure, its speed, MaxDistance and Cooldown live numbers.
+#[test]
+fn an_anchor_is_structure_and_its_numbers_live() {
+    use crate::defs::{AnchorDef, CastCost, SpellDef};
+    let with = |speed: f32, max_distance: f32, cooldown: u32| {
+        let mut rules = Ruleset::builtin();
+        let unit = rules.defs.get_mut(ObjectKind::SabreLegionnaire).unit.as_mut().unwrap();
+        let mut spells = unit.spells.to_vec();
+        spells.push(SpellDef::Anchor(AnchorDef {
+            speed,
+            max_distance,
+            cost: CastCost::Free,
+            cooldown,
+        }));
+        unit.spells = Vec::leak(spells);
+        rules
+    };
+    let rules = with(16.0, 8.0, 240);
+    assert!(Ruleset::builtin().structural_diff(&rules).is_some(), "a new spell");
+    assert_eq!(rules.structural_diff(&with(12.0, 6.0, 320)), None, "its numbers");
+}
+
 /// A targeted unit cast's Cooldown (`crate::ability_cooldown`) applies live; whether it costs energy is structure.
 #[test]
 fn a_cast_s_cooldown_lives_and_a_free_cost_is_structure() {

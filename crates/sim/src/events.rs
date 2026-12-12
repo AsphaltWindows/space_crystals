@@ -606,4 +606,16 @@ pub enum SimEvent {
         unit: ObjectId,
         why: crate::disable::DisableEnd,
     },
+    /// `unit` launched its anchor from `from`, to fly to `to` by the tick `lands_at` (`crate::anchor`).
+    AnchorLaunched {
+        unit: ObjectId,
+        from: Vec2,
+        to: Vec2,
+        lands_at: crate::units::Tick,
+    },
+    /// `unit`'s anchor reached the end of its flight at `at` unused, and is gone (`crate::anchor`).
+    AnchorFizzled {
+        unit: ObjectId,
+        at: Vec2,
+    },
 }

@@ -710,6 +710,23 @@ ticks spent in it. Hashed and serialized like all state.
   untouched. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
+- **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its first stage, the
+  launch. **`SpellDef::Anchor(AnchorDef { speed, max_distance, cost, cooldown })`** (speed SU a tick, MaxDistance grid
+  units; one a type, `SpellKey::Anchor`, hash sub-tag 2). **`Ability::PhaseAnchor { at }`**: the gate clamps `at` onto
+  the map (`Reject::OffMap` if not finite), takes the units with the spell that can act (`crate::acts::can_act`), then
+  `Sim::check_anchor` keeps each that may now: no illusion, its cooldown ready (`Reject::CoolingDown`, checked first),
+  no anchor in flight (`Reject::AnchorInFlight`, only met with a Cooldown shorter than the flight), its energy for a
+  cost. Each launches at once in the commands phase (`Sim::use_ability`, `Sim::launch_anchor`), its orders kept (a
+  CastArc of a full turn), its cooldown started, `SimEvent::AnchorLaunched { unit, from, to, lands_at }`. Not queueable:
+  no order carries it. The anchor is its caster's state, **`Object::anchor: Option<Anchor { from, to, launched,
+  lands_at }>`** (capability tag 46, saved and hashed only while set): `to` is `at`, or the point at MaxDistance along
+  the line; the flight is `ceil(reach / speed)` ticks, from the reach, not `to`'s distance (512 SU at 16 SU a tick: 32
+  ticks). Its position is derived, `Anchor::at(tick)`, a lerp by the ticks elapsed, so a caster Transported or moved
+  leaves it flying on unchanged, and so does its stasis. It is in flight through the commands phase of `lands_at`,
+  where it is at `to`, and fizzles in that tick's economy phase (`Sim::step_anchors`, after the Disables' ends:
+  `SimEvent::AnchorFizzled { unit, at }`), the cooldown staying spent; its caster removed, it goes with it, with no
+  event. The client's query: `Sim::anchor_of` (where it is now, and the anchor). `Ruleset::check` refuses a speed or
+  MaxDistance not above 0, and a free one's Cooldown of 0. Tests: `anchor/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

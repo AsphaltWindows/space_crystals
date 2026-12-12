@@ -456,7 +456,9 @@ fn fuzz_run(seed: u64) -> Run {
                 | SimEvent::Boarded { .. }
                 | SimEvent::Unloaded { .. }
                 | SimEvent::Disabled { .. }
-                | SimEvent::DisableEnded { .. } => {}
+                | SimEvent::DisableEnded { .. }
+                | SimEvent::AnchorLaunched { .. }
+                | SimEvent::AnchorFizzled { .. } => {}
             }
         }
         unit_steps += sim

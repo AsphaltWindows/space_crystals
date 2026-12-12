@@ -22,6 +22,9 @@
 //!   cast`) has no target and acts on its caster, at once in the commands phase (`Ability::CastSelf`,
 //!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`). It isn't queueable: no
 //!   order carries it.
+//! - **An anchor's launch** ([`SpellDef::Anchor`]; `systems/mechanics/anchored_teleport.md > Stage 1: launch`) is a
+//!   targeted point cast, at once in the commands phase (`Ability::PhaseAnchor`, `crate::anchor`): it sends an anchor
+//!   flying from its caster toward the point. It isn't queueable either.
 
 use serde::{Deserialize, Serialize};
 
@@ -48,6 +51,9 @@ pub enum SpellDef {
     /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`, on itself: a cast with no target,
     /// at once, whose effect is on its caster (module docs; `sim/cast_self.rs`).
     OnSelf(OnSelfDef),
+    /// `systems/mechanics/anchored_teleport.md > Stage 1: launch`: a targeted point cast that launches an anchor
+    /// toward the point (module docs; `crate::anchor`).
+    Anchor(AnchorDef),
 }
 
 impl SpellDef {
@@ -61,6 +67,7 @@ impl SpellDef {
             SpellDef::OnUnit(on_unit) => on_unit.cost.least(),
             SpellDef::Field(field) => field.needs,
             SpellDef::OnSelf(on_self) => on_self.cost.least(),
+            SpellDef::Anchor(anchor) => anchor.cost.least(),
         }
     }
 
@@ -72,7 +79,8 @@ impl SpellDef {
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
             | SpellDef::Field(_)
-            | SpellDef::OnSelf(_) => None,
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
         }
     }
 
@@ -84,7 +92,8 @@ impl SpellDef {
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
             | SpellDef::Field(_)
-            | SpellDef::OnSelf(_) => None,
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
         }
     }
 
@@ -97,7 +106,8 @@ impl SpellDef {
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
             | SpellDef::Field(_)
-            | SpellDef::OnSelf(_) => None,
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
         }
     }
 
@@ -106,6 +116,7 @@ impl SpellDef {
         match self {
             SpellDef::OnUnit(on_unit) => Some(SpellKey::OnUnit(on_unit.effect)),
             SpellDef::OnSelf(on_self) => Some(SpellKey::OnSelf(on_self.effect)),
+            SpellDef::Anchor(_) => Some(SpellKey::Anchor),
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => None,
         }
     }
@@ -115,6 +126,7 @@ impl SpellDef {
         match self {
             SpellDef::OnUnit(on_unit) => on_unit.cooldown,
             SpellDef::OnSelf(on_self) => on_self.cooldown,
+            SpellDef::Anchor(anchor) => anchor.cooldown,
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => 0,
         }
     }
@@ -130,6 +142,7 @@ impl SpellDef {
         match self {
             SpellDef::OnUnit(on_unit) => on_unit.cost.is_free(),
             SpellDef::OnSelf(on_self) => on_self.cost.is_free(),
+            SpellDef::Anchor(anchor) => anchor.cost.is_free(),
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => false,
         }
     }
@@ -143,7 +156,8 @@ impl SpellDef {
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
             | SpellDef::Field(_)
-            | SpellDef::OnSelf(_) => None,
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
         }
     }
 
@@ -163,7 +177,8 @@ impl SpellDef {
             | SpellDef::Cast(_)
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
-            | SpellDef::OnSelf(_) => None,
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
         }
     }
 
@@ -173,6 +188,20 @@ impl SpellDef {
             SpellDef::Mirage(mirage) => Some(mirage),
             SpellDef::Shroud(_)
             | SpellDef::Cast(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_)
+            | SpellDef::Anchor(_) => None,
+        }
+    }
+
+    /// Its numbers, if it is an anchor's launch.
+    pub fn anchor(&self) -> Option<&AnchorDef> {
+        match self {
+            SpellDef::Anchor(anchor) => Some(anchor),
+            SpellDef::Shroud(_)
+            | SpellDef::Cast(_)
+            | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
             | SpellDef::Field(_)
             | SpellDef::OnSelf(_) => None,
@@ -271,6 +300,21 @@ pub struct OnSelfDef {
     pub cooldown: u32,
 }
 
+/// An anchor's launch's numbers (`systems/mechanics/anchored_teleport.md > Stage 1: launch`; `crate::anchor`): cast at
+/// once toward a point, with no range. A type has at most one ([`SpellKey::Anchor`]).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct AnchorDef {
+    /// The anchor's speed, SU a tick.
+    pub speed: f32,
+    /// The farthest it flies, from its caster along the line to the point, grid units: its MaxDistance.
+    pub max_distance: f32,
+    /// The energy it costs, paid at the launch; a cost by BeaconCapacityCost is by its caster's.
+    pub cost: CastCost,
+    /// Its Cooldown, ticks from the launch until its caster may launch again (`crate::ability_cooldown`); 0 for one
+    /// without one.
+    pub cooldown: u32,
+}
+
 /// What a cast on itself does to its caster ([`OnSelfDef::effect`]), which also names the cast among its type's spells
 /// (`Ability::CastSelf`). Each user's effect is its own variant.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -355,6 +399,8 @@ pub enum SpellKey {
     OnUnit(OnUnitEffect),
     /// A cast on itself, by its effect: a type has at most one of each ([`OnSelfDef`]).
     OnSelf(OnSelfEffect),
+    /// The anchor's launch: a type has at most one ([`AnchorDef`]).
+    Anchor,
 }
 
 impl crate::hash::StateHash for SpellKey {
@@ -368,6 +414,7 @@ impl crate::hash::StateHash for SpellKey {
                 h.tag(1);
                 effect.hash(h);
             }
+            SpellKey::Anchor => h.tag(2),
         }
     }
 }

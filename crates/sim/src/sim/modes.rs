@@ -46,6 +46,7 @@ impl Ability {
             | Ability::Amplify
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
+            | Ability::PhaseAnchor { .. }
             | Ability::Field { .. } => None,
             Ability::Convert => toggle::converts_to(kind),
         }
@@ -62,7 +63,7 @@ impl Sim {
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept, and so does a Regeneration Field (`regeneration_field::switch`). A targeted unit cast is
     /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
-    /// (`Sim::cast_self`), its orders kept.
+    /// (`Sim::cast_self`), its orders kept, and so is an anchor's launch (`Sim::launch_anchor`).
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
             if ability == Ability::Mirage {
@@ -79,12 +80,17 @@ impl Sim {
                 let _ = self.cast_self(id, spell);
                 continue;
             }
+            if let Ability::PhaseAnchor { at } = ability {
+                // The gate took it: ready, none in flight, with the energy, toward a point on the map.
+                let _ = self.launch_anchor(id, at);
+                continue;
+            }
             let Some(o) = self.objects.get_mut(&id) else {
                 continue;
             };
             match ability {
                 // Cast above, the unit's borrow free for the illusions it makes, and the targeted unit cast.
-                Ability::Mirage | Ability::CastOn { .. } | Ability::CastSelf { .. } => {}
+                Ability::Mirage | Ability::CastOn { .. } | Ability::CastSelf { .. } | Ability::PhaseAnchor { .. } => {}
                 // `factions/colonists/units/drone.md > Assigned Drop-off`.
                 Ability::SetDropOff(node) => {
                     if let Some(worker) = &mut o.worker {

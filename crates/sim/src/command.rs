@@ -148,7 +148,7 @@ pub enum HoldCommand {
 }
 
 /// An ability a unit uses at once ([`Command::Ability`]).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Ability {
     /// `factions/gdo/units/peacekeeper.md > Riot Shield`: raise the shield (`raise`) or lower it
     /// (`crate::riot_shield`), which makes the unit a Peacekeeper (Shielded) or a Peacekeeper at once, its shield then
@@ -211,6 +211,12 @@ pub enum Ability {
     /// at once too, the unit's orders kept. Refused for a unit whose cooldown of it is under way and for one without
     /// the energy it costs.
     CastSelf { spell: crate::defs::OnSelfEffect },
+    /// `systems/mechanics/anchored_teleport.md > Stage 1: launch`: each unit launches its anchor (`defs::AnchorDef`)
+    /// from where it is toward the point `at`, at once (`crate::anchor`; `sim/anchor.rs`), the gate clamping the point
+    /// onto the map. Not queueable: no order carries it, so a press with Shift launches at once too, the unit's orders
+    /// kept. Refused for a unit whose cooldown of it is under way, then for one whose anchor is still in flight, and
+    /// for one without the energy it costs.
+    PhaseAnchor { at: Vec2 },
 }
 
 impl Ability {
@@ -229,6 +235,7 @@ impl Ability {
             | Ability::Amplify
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
+            | Ability::PhaseAnchor { .. }
             | Ability::Field { .. } => None,
         }
     }

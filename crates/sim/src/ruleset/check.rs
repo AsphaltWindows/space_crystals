@@ -179,6 +179,15 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if spells.iter().filter_map(on_self).any(|cast| cast.time == 0) {
         return invalid("time", "must be positive for a Stasis");
     }
+    // An anchor flies at some speed, some way (`crate::anchor`): its flight's ticks are its reach over its speed.
+    for anchor in spells.iter().filter_map(|spell| spell.anchor()) {
+        if anchor.speed.is_nan() || anchor.speed <= 0.0 {
+            return invalid("speed", "must be positive for an anchor");
+        }
+        if anchor.max_distance.is_nan() || anchor.max_distance <= 0.0 {
+            return invalid("max_distance", "must be positive for an anchor");
+        }
+    }
     // A cast that costs no energy is limited by its Cooldown (`systems/mechanics/ability_cooldowns.md`).
     if spells
         .iter()

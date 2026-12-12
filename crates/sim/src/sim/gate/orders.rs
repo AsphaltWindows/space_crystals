@@ -600,6 +600,8 @@ impl Sim {
             Ability::Field { .. } => crate::regeneration_field::def_of(o.kind).is_some(),
             // A unit whose type has the cast on itself (`sim/cast_self.rs`).
             Ability::CastSelf { spell } => crate::sim::cast_self::def_of(o.kind, spell).is_some(),
+            // A unit whose type launches an anchor (`sim/anchor.rs`).
+            Ability::PhaseAnchor { .. } => crate::sim::anchor::def_of(o.kind).is_some(),
         };
         let own = self.own_units(player, units, |_| true)?;
         if own.is_empty() {
@@ -641,6 +643,19 @@ impl Sim {
             Ability::Field { on: true } => self.check_spell(units, |spell| spell.field().is_some())?,
             // Each that is ready, with the energy it costs (`sim/cast_self.rs`).
             Ability::CastSelf { spell } => self.check_cast_self(units, spell)?,
+            // Each that is ready, its anchor not in flight, with the energy it costs (`sim/anchor.rs`), toward the
+            // point clamped onto the map as an order's.
+            Ability::PhaseAnchor { at } => {
+                if !at.is_finite() {
+                    return Err(Reject::OffMap);
+                }
+                let at = self.map.clamp_point(at);
+                let units = self.check_anchor(units)?;
+                return Ok(Checked::Ability {
+                    units,
+                    ability: Ability::PhaseAnchor { at },
+                });
+            }
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
             Ability::RiotShield { .. }

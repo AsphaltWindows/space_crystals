@@ -286,6 +286,10 @@ pub struct Object {
     /// out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub disabled: Option<crate::disable::Disabled>,
+    /// Its anchor in flight, for a caster that launched one (`crate::anchor`). `None` for every other object. Optional
+    /// in files and left out of them while `None`, and hashed only while set, under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<crate::anchor::Anchor>,
 }
 
 impl Object {
@@ -345,6 +349,7 @@ impl Object {
             stasis: None,
             ability_cooldowns: Vec::new(),
             disabled: None,
+            anchor: None,
         }
     }
 

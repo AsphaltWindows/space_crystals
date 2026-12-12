@@ -306,6 +306,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::Amplify
                     | Ability::CastOn { .. }
                     | Ability::CastSelf { .. }
+                    | Ability::PhaseAnchor { .. }
                     | Ability::Sludge { .. }
                     | Ability::Cover { .. }
                     | Ability::Field { .. },

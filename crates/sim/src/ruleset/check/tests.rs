@@ -591,6 +591,36 @@ fn a_self_stasis_lasts_and_free_has_a_cooldown() {
     );
 }
 
+/// An anchor (`crate::anchor`) flies at a positive speed to a positive MaxDistance, and, free, has a positive Cooldown.
+#[test]
+fn an_anchor_flies_some_way_and_free_has_a_cooldown() {
+    use crate::defs::{AnchorDef, CastCost, SpellDef};
+    let anchor = |speed: f32, max_distance: f32, cooldown: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::Anchor(AnchorDef {
+                speed,
+                max_distance,
+                cost: CastCost::Free,
+                cooldown,
+            })]);
+        }
+    };
+    assert_eq!(checked(&anchor(16.0, 8.0, 240)), None);
+    assert_eq!(
+        checked(&anchor(0.0, 8.0, 240)),
+        Some(("Hornet", "speed", "must be positive for an anchor"))
+    );
+    assert_eq!(
+        checked(&anchor(16.0, 0.0, 240)),
+        Some(("Hornet", "max_distance", "must be positive for an anchor"))
+    );
+    assert_eq!(
+        checked(&anchor(16.0, 8.0, 0)),
+        Some(("Hornet", "cooldown", "must be positive for a cast that costs no energy"))
+    );
+}
+
 /// A cast that costs no energy is limited by its Cooldown (`crate::ability_cooldown`): its Cooldown is positive.
 #[test]
 fn a_free_cast_s_cooldown_is_positive() {

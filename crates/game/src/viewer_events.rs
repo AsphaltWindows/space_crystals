@@ -474,6 +474,9 @@ impl<'a> Arrival<'a> {
             SimEvent::Disabled { unit, .. } => self.object(unit),
             // A Disable ends on its target, whoever is shown it.
             SimEvent::DisableEnded { unit, .. } => self.object(unit),
+            // An anchor's launch happens to its caster, whoever is shown it; its fizzle where it ends, as a blast.
+            SimEvent::AnchorLaunched { unit, .. } => self.object(unit),
+            SimEvent::AnchorFizzled { at, .. } => Audience::Seen(Sighting::at(at)),
             // A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
             // comes out of it onto the map, as out of one (`sc_sim::carry`).
             SimEvent::Boarded { carrier, .. } => self.object(carrier),

@@ -221,6 +221,18 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
+        // An anchor launched happens to its caster; one that fizzled, to whoever sees where its flight ended, as a
+        // blast.
+        (
+            SimEvent::AnchorLaunched {
+                unit: UNIT,
+                from: unit,
+                to: watcher,
+                lands_at: 20,
+            },
+            [W, W, N, W],
+        ),
+        (SimEvent::AnchorFizzled { unit: UNIT, at: unit }, [W, W, N, W]),
         (
             SimEvent::UnitProduced {
                 producer: TUNNEL,

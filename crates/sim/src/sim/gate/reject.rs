@@ -372,6 +372,8 @@ pub enum Reject {
     Disabled,
     /// The targeted unit cast may not be Shift-queued (`defs::OnUnitDef::queueable`).
     NotQueueable,
+    /// The caster's anchor is still in flight (`crate::anchor`): it has one at a time.
+    AnchorInFlight,
 }
 
 impl fmt::Display for Reject {
@@ -500,6 +502,7 @@ impl fmt::Display for Reject {
             Reject::TargetDisabled => write!(f, "the target is disabled already"),
             Reject::Disabled => write!(f, "the units are disabled"),
             Reject::NotQueueable => write!(f, "the cast can't be queued"),
+            Reject::AnchorInFlight => write!(f, "the anchor is still in flight"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

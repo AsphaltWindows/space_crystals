@@ -14,6 +14,7 @@
 pub mod ability_cooldown;
 pub mod acts;
 pub mod aircraft;
+pub mod anchor;
 pub mod augmentation;
 pub mod buffs;
 pub mod carry;
