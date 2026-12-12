@@ -108,6 +108,13 @@ mod tests {
                         requires: &[ObjectKind::ExophysicsEngine],
                         supplies: 0,
                     },
+                    Recipe {
+                        kind: ObjectKind::Psion,
+                        cost: 150,
+                        frames: 400,
+                        requires: &[ObjectKind::PsionicAmplifier],
+                        supplies: 0,
+                    },
                 ][..]
             )
         );

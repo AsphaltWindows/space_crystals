@@ -137,7 +137,7 @@ DefaultState
 DefaultState
   Q Train(SabreLegionnaire) [SL] "Train Legionnaire (Sabre)" Common -> Produce(Train(SabreLegionnaire), Train(SabreLegionnaire))
   W Train(SlingerMissile) [SLM] "Train Slinger (Missile)" Disabled why=Refused(Requires(ExophysicsEngine)) -> Nothing
-  E Train(Psion) [PS] "Train Psion" Disabled why=Refused(Requires(PsionicAmplifier)) -> Nothing
+  E Train(Psion) [PSI] "Train Psion" Disabled why=Refused(Requires(PsionicAmplifier)) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
   V Upgrade(HeavyPortal) [Upgr.] "Upgrade to Heavy Portal" Disabled why=Refused(InsufficientCrystals) -> Nothing

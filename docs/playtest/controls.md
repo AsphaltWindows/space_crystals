@@ -1080,7 +1080,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | F | Stasis | Stasis Shield | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
-#### Psion (PS)
+#### Psion (PSI)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
@@ -1144,7 +1144,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 |---|---|---|---|
 | Q | SL | Train Legionnaire (Sabre) |  |
 | W | SLM | Train Slinger (Missile) | Requires an Exophysics Engine |
-| E | PS | Train Psion | Requires a Psionic Amplifier |
+| E | PSI | Train Psion | Requires a Psionic Amplifier |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
 | V | Upgr. | Upgrade to Heavy Portal |  |
