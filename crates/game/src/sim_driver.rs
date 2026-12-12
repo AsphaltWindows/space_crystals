@@ -23,11 +23,16 @@ use crate::ClientSystems;
 pub struct SimRes {
     sim: Sim,
     generation: u32,
+    game: u32,
 }
 
 impl SimRes {
     pub fn new(sim: Sim) -> Self {
-        Self { sim, generation: 0 }
+        Self {
+            sim,
+            generation: 0,
+            game: 0,
+        }
     }
 
     pub fn sim(&self) -> &Sim {
@@ -40,8 +45,22 @@ impl SimRes {
         self.generation
     }
 
+    /// Changes whenever a different game is swapped in ([`SimRes::replace`]), but not when the same game is, at
+    /// another tick ([`SimRes::seek`]): what keeps object ids, such as the selection, starts over only then.
+    pub fn game(&self) -> u32 {
+        self.game
+    }
+
     /// Swaps in a different simulation, e.g. when the map editor loads or edits a scenario.
     pub fn replace(&mut self, sim: Sim) {
+        self.sim = sim;
+        self.generation = self.generation.wrapping_add(1);
+        self.game = self.game.wrapping_add(1);
+    }
+
+    /// Swaps in the same game at another tick (a replay's seek, `crate::replay::seek`): views rebuild, as the
+    /// [`SimRes::generation`] changes, but its ids still name the same objects ([`SimRes::game`]).
+    pub fn seek(&mut self, sim: Sim) {
         self.sim = sim;
         self.generation = self.generation.wrapping_add(1);
     }
@@ -113,13 +132,18 @@ pub struct SimControl {
     pub step_once: bool,
     /// Step up to this tick, then wait. QA holds the sim at each screenshot tick until the capture is saved.
     pub hold_at: Option<Tick>,
+    /// A replay's seek is under way (`crate::replay::seek`): the sim stands still till the seek replaces it.
+    pub seeking: bool,
 }
 
 impl SimControl {
-    /// Whether `sim` may advance a tick now: not paused (or one step asked for), not held, and its game not
-    /// over (`core/game_rules.md > End of Game`).
+    /// Whether `sim` may advance a tick now: not paused (or one step asked for), not held or seeking, and its game
+    /// not over (`core/game_rules.md > End of Game`).
     pub fn may_step(&self, sim: &Sim) -> bool {
-        (!self.paused || self.step_once) && self.hold_at.is_none_or(|hold| sim.tick() < hold) && sim.outcome().is_none()
+        (!self.paused || self.step_once)
+            && self.hold_at.is_none_or(|hold| sim.tick() < hold)
+            && !self.seeking
+            && sim.outcome().is_none()
     }
 }
 

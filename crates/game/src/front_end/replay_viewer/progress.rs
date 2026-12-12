@@ -1,7 +1,8 @@
 //! The replay viewer's progress bar (`core/game_flow.md > Replays > Replay viewer`): how far into the game the
 //! playback is, the share of the recording played (its tick against `Playback::end_tick`) filled from the left, with
 //! the game time played and the replay's length. Its toggle hides and shows it ([`ProgressBarShown`]). It takes the
-//! mouse's UI picking, so a click on it doesn't reach the map; a click does nothing else yet.
+//! mouse's UI picking, so a click on it doesn't reach the map; the click jumps to the tick at its share of the bar
+//! ([`tick_at`]). While the jump takes, the bar shows how far it has got (`Playback::shown_tick`).
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -67,6 +68,13 @@ impl ReplayProgress {
     pub fn text(&self) -> String {
         format!("{} / {}", self.played, self.length)
     }
+}
+
+/// The tick a click at `x` on `bar`, the bar's rectangle, jumps to in a replay that ends at `end`: the click's share
+/// of the bar's width times `end`, rounded, and within `0..=end`.
+pub fn tick_at(bar: Rect, x: f32, end: Tick) -> Tick {
+    let share = ((x - bar.min.x) / bar.width().max(1.0)).clamp(0.0, 1.0);
+    ((f64::from(share) * f64::from(end)).round() as Tick).min(end)
 }
 
 /// The bar's root.
@@ -142,7 +150,7 @@ pub(super) fn show_bar(
     let Some(playback) = playback else {
         return;
     };
-    let progress = ReplayProgress::at(sim.tick(), playback.end_tick());
+    let progress = ReplayProgress::at(playback.shown_tick(sim.tick()), playback.end_tick());
     for mut node in &mut played {
         let width = percent(progress.share * 100.0);
         if node.width != width {

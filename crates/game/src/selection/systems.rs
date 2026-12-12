@@ -35,7 +35,7 @@ use crate::viewer_events::ViewerEvents;
 /// becomes the ActiveGroup if theirs is gone; and the ActiveGroup whose last member left gives way to the
 /// next group in Tab order. The type a mode toggle pressed for the next tick switches it to counts as its
 /// type from the press (`PendingCommands::kind_of`, which `ControlState::toggle` took at the
-/// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::generation`)
+/// press), so that the selection keeps it until the sim has it too. A replaced sim (`SimRes::game`)
 /// starts every ControlState over, because its ids name other objects.
 pub(super) fn sync_control_states(
     sim: Res<SimRes>,
@@ -45,9 +45,9 @@ pub(super) fn sync_control_states(
     events: Res<ViewerEvents>,
     mut states: ResMut<ControlStates>,
 ) {
-    if states.generation != Some(sim.generation()) {
+    if states.generation != Some(sim.game()) {
         states.by_player.clear();
-        states.generation = Some(sim.generation());
+        states.generation = Some(sim.game());
         return;
     }
     if events.is_empty() && !sim.is_changed() && !fog.is_changed() && !mode.is_changed() {

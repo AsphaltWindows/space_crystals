@@ -12,7 +12,7 @@ use super::{CameraView, start_view};
 use crate::sim_driver::{LoadedScenario, LocalPlayer, SimRes};
 
 /// Where each player's camera was when the local client switched away from them, and whom the camera shows now, in
-/// which sim ([`SimRes::generation`]).
+/// which sim ([`SimRes::game`]).
 #[derive(Resource, Default, Debug)]
 pub struct PlayerCameras {
     left: BTreeMap<PlayerId, Vec2>,
@@ -37,7 +37,7 @@ pub(super) fn switch_cameras(
     mut cameras: ResMut<PlayerCameras>,
     mut view: ResMut<CameraView>,
 ) {
-    let now = (player.0, sim.generation());
+    let now = (player.0, sim.game());
     if cameras.shown == Some(now) {
         return;
     }

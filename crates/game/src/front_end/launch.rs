@@ -17,8 +17,9 @@
 //!   computer players, new ones of the launch's slots and profiles ([`AiPlayers::start`]); the recording, the previous
 //!   game's written one last time and stopped, and the new game's started (`crate::replay::record`); the playtest
 //!   menu, closed, with the input it held; and the launch itself, which the playtest menu's Restart starts again.
-//! - **By the new sim's generation** (`SimRes::generation`), as for a play-test: the selections, control groups and
-//!   interface states (`crate::selection::ControlStates`), the players' cameras of the debug switch, the visuals of
+//! - **By the new sim's generation** (`SimRes::generation`), as for a play-test, or its game (`SimRes::game`) for the
+//!   selections, control groups and interface states (`crate::selection::ControlStates`) and the players' cameras of
+//!   the debug switch, which a replay's seek keeps: the visuals of
 //!   objects and of remembered records, the viewer events, the combat effects, the Shroud's clouds, the command
 //!   indicators and the targeting feedback, the notices, the selected doors' arrows, the fog's and the minimap's
 //!   layers, and the minimap's alerts, their pings and the latest that Space jumps to
@@ -226,13 +227,14 @@ fn reset_camera(world: &mut World, scenario: &Scenario, player: PlayerId) {
     world.insert_resource(MinimapPointer::default());
 }
 
-/// No pending or recorded inputs, and no pause.
+/// No pending or recorded inputs, no pause, and no replay's seek.
 fn reset_inputs(world: &mut World) {
     world.resource_mut::<PendingCommands>().0.clear();
     world.resource_mut::<RecordedInputs>().ticks.clear();
     let mut control = world.resource_mut::<SimControl>();
     control.paused = false;
     control.step_once = false;
+    control.seeking = false;
 }
 
 /// Goes to `screen`, unless the client shows it already (a game started from the command line starts on its screen).

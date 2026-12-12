@@ -8,6 +8,7 @@
 
 pub mod playback;
 pub mod record;
+pub mod seek;
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};

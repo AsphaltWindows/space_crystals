@@ -61,7 +61,7 @@ fn replay(len: Tick, leaves: &[(Tick, PlayerId)]) -> Replay {
 }
 
 /// A headless viewer playing `replay` back from the command line, a fixed step of real time per frame.
-fn viewer(replay: Replay) -> App {
+pub(super) fn viewer(replay: Replay) -> App {
     let mut config = AppConfig::playback(replay, PathBuf::from("test.json"));
     config.display = DisplayMode::Headless;
     let mut app = build_app(config);
@@ -78,18 +78,18 @@ fn screen(app: &App) -> AppScreen {
     *app.world().resource::<State<AppScreen>>().get()
 }
 
-fn tick(app: &App) -> Tick {
+pub(super) fn tick(app: &App) -> Tick {
     app.world().resource::<SimRes>().tick()
 }
 
-fn updates(app: &mut App, n: usize) {
+pub(super) fn updates(app: &mut App, n: usize) {
     for _ in 0..n {
         app.update();
     }
 }
 
 /// A click on `button` over the UI, then a frame for its effect.
-fn click(app: &mut App, button: ReplayViewerButton) {
+pub(super) fn click(app: &mut App, button: ReplayViewerButton) {
     let size = app.world().resource::<SurfaceSize>().logical();
     let mut input = app.world_mut().resource_mut::<InjectedInput>();
     input.cursor = Some(button.widget_box(size).rect(size).center());
@@ -126,7 +126,7 @@ fn fog_layer_drawn(app: &mut App) -> bool {
     *query.single(world).unwrap() != Visibility::Hidden
 }
 
-fn vision(app: &App) -> ReplayVision {
+pub(super) fn vision(app: &App) -> ReplayVision {
     let world = app.world();
     ReplayVision::shown(*world.resource::<FogOfWar>(), world.resource::<LocalPlayer>().0)
 }
@@ -142,7 +142,7 @@ fn current(app: &mut App) -> Vec<ReplayViewerButton> {
         .collect()
 }
 
-fn single<C: Component, D: Component + Clone>(app: &mut App) -> D {
+pub(super) fn single<C: Component, D: Component + Clone>(app: &mut App) -> D {
     let world = app.world_mut();
     let mut query = world.query_filtered::<&D, With<C>>();
     query.single(world).unwrap().clone()

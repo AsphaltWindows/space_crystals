@@ -6,6 +6,7 @@
 //!
 //! The game is checked against the recording's checkpoints at its start and after every step (`Replay::verify`). The
 //! first desync is logged as an error, shown in the top bar (`crate::hud`) and fails a QA run; the playback goes on.
+//! The viewer's progress bar seeks in the playback ([`super::seek`]).
 //!
 //! Controls ([`InputAction`], placeholder keys: the design has no replays yet): pause and resume, play one tick,
 //! slower and faster through [`SPEEDS`]. The player switch (F2) and the fog toggle (F3) work as in a game with debug
@@ -15,8 +16,9 @@
 use std::path::PathBuf;
 
 use bevy::prelude::*;
-use sc_sim::{Desync, Replay, Tick};
+use sc_sim::{Desync, Replay, Sim, Tick};
 
+use super::seek::{KeptStates, Seek, SeekBudget, advance_seek};
 use crate::ClientSystems;
 use crate::command_ui::CommandUiSystems;
 use crate::input::{ActionState, InputAction};
@@ -42,7 +44,11 @@ pub struct Playback {
     /// The first checkpoint that the game played back didn't match.
     pub desync: Option<Desync>,
     /// The last tick compared with the recording ([`check_checkpoint`]).
-    checked: Option<Tick>,
+    pub(super) checked: Option<Tick>,
+    /// The states kept to seek from (`super::seek`).
+    pub(super) kept: KeptStates,
+    /// The seek under way.
+    pub(super) seek: Option<Seek>,
     /// The client's pace before the playback, which its speed controls change: given back when it ends.
     pub(crate) pace_before: Pace,
     /// Whether the fog of war was on before the playback, which starts in full vision (`crate::fog::FogOfWar`):
@@ -59,6 +65,8 @@ impl Playback {
             replay,
             desync: None,
             checked: None,
+            kept: KeptStates::default(),
+            seek: None,
             pace_before: pace,
             fog_before: fog,
         }
@@ -89,6 +97,20 @@ impl Playback {
         }
         status
     }
+
+    /// Compares `sim`, the recorded game played back to its tick, with the recording's checkpoint there, if it has
+    /// one ([`Replay::verify`]). Only the first desync is reported: after it, the game differs anyway.
+    pub(super) fn check(&mut self, sim: &Sim, qa: &mut QaState) {
+        if self.desync.is_some() {
+            return;
+        }
+        if let Err(desync) = self.replay.verify(sim) {
+            let message = format!("replay {}: {desync}", self.file.display());
+            error!("{message}");
+            qa.failures.push(message);
+            self.desync = Some(desync);
+        }
+    }
 }
 
 /// Plays the [`Playback`] back, while there is one.
@@ -97,12 +119,24 @@ pub struct PlaybackPlugin;
 impl Plugin for PlaybackPlugin {
     fn build(&self, app: &mut App) {
         let playing = resource_exists::<Playback>;
-        app.configure_sets(Update, CommandUiSystems::Input.run_if(not(playing)))
+        app.init_resource::<SeekBudget>()
+            .configure_sets(Update, CommandUiSystems::Input.run_if(not(playing)))
             .add_systems(
                 FixedUpdate,
-                (feed_recorded_inputs.before(StepSim), check_checkpoint.after(StepSim)).run_if(playing),
+                (feed_recorded_inputs.before(StepSim), check_checkpoint.after(StepSim))
+                    .run_if(playing)
+                    .run_if(not(seeking)),
             )
-            .add_systems(Update, playback_keys.in_set(ClientSystems::Actions).run_if(playing));
+            .add_systems(
+                Update,
+                (
+                    advance_seek.before(ClientSystems::SyncSim).run_if(playing),
+                    playback_keys
+                        .in_set(ClientSystems::Actions)
+                        .run_if(playing)
+                        .run_if(not(seeking)),
+                ),
+            );
     }
 }
 
@@ -128,20 +162,22 @@ fn feed_recorded_inputs(
     }
 }
 
-/// Compares the game with the recording's checkpoint of its tick, if it has one, once per tick. Only the first
-/// desync is reported: after it, the game differs anyway.
+/// Whether a seek is under way (`super::seek`): the game shown stands still, and the controls but Leave and the
+/// progress bar wait.
+pub fn seeking(playback: Option<Res<Playback>>) -> bool {
+    playback.is_some_and(|playback| playback.seek.is_some())
+}
+
+/// Compares the game with the recording's checkpoint of its tick, if it has one ([`Playback::check`]), and keeps
+/// it to seek from if it is a tick to keep (`super::seek::KeptStates`), once per tick.
 pub(crate) fn check_checkpoint(sim: Res<SimRes>, mut playback: ResMut<Playback>, mut qa: ResMut<QaState>) {
     let tick = sim.tick();
-    if playback.checked == Some(tick) || playback.desync.is_some() {
+    if playback.checked == Some(tick) {
         return;
     }
     playback.checked = Some(tick);
-    if let Err(desync) = playback.replay.verify(&sim) {
-        let message = format!("replay {}: {desync}", playback.file.display());
-        error!("{message}");
-        qa.failures.push(message);
-        playback.desync = Some(desync);
-    }
+    playback.check(&sim, &mut qa);
+    playback.kept.keep(&sim);
 }
 
 /// The playback controls.

@@ -103,15 +103,36 @@ the click doesn't reach the map.
 - **The progress bar** (`replay_viewer/progress.rs`, `ReplayProgressBar` at `PROGRESS_BAR`, centred above the HUD
   Bar): the share played (`ReplayProgress::at(tick, end_tick)`) filled from the left, and `played / length` in game
   time (`hud::results::game_time`). `ToggleBar`, right of it, flips `ProgressBarShown` (reset to shown on entering
-  the viewer) and says what it does next (Hide bar / Show bar). The bar takes UI picking; a click on it does nothing
-  yet.
+  the viewer) and says what it does next (Hide bar / Show bar). The bar takes UI picking; a click on it seeks
+  (below).
+- **Seeking** (`replay/seek.rs`): a click on the shown bar (`use_buttons`) asks `Playback::seek_to` for the tick at
+  its share of the bar (`progress::tick_at`: share × `end_tick`, within `0..=end_tick`), at any time, paused or over.
+  The `Playback` keeps clones of the sim every `KEEP_INTERVAL` ticks (`KeptStates`): `check_checkpoint` keeps the
+  ones play passes (tick 0 at the start), the seek those it passes. Measured on a computer-against-computer game of
+  `dev_skirmish` (up to about 130 objects): a clone takes about 300 KB and 0.1 ms, and the test build steps 10 to 25
+  ticks a millisecond; at 256 ticks, a 60-minute replay keeps 225 states, about 70 MB, and a jump steps at most 256
+  ticks past its kept state, about 25 ms. A seek starts from the latest of the kept states,
+  the shown sim and the seek under way at or before its target (none if the shown sim is there), and steps a sim of
+  its own with the recording's inputs in `advance_seek` (`Update`, before `ClientSystems::SyncSim`), for at most
+  `SeekBudget` (`SEEK_FRAME_BUDGET`) a frame but at least a tick, verifying every checkpoint it passes as play does
+  (`Playback::check`: the first desync is kept, logged and a QA failure). Meanwhile `SimControl::seeking` holds the
+  shown sim (`may_step`), the playback's own systems and keys wait (`playback::seeking`), the bar shows the seek's
+  tick (`Playback::shown_tick`), and only Leave and a new click on the bar (which retargets the seek) act. At the
+  target, `SimRes::seek` swaps the seek's sim in: the `generation` changes, so whatever was built from events (combat
+  effects, viewer events, notices, alerts, the views) starts over, and no `SimEventMessage` is written for the ticks
+  stepped through; `SimRes::game` doesn't, so the selection (`ControlStates`) and the cameras kept per player stay,
+  the selection dropping the objects that don't exist at the target as usual. `RecordedInputs` becomes the
+  recording's inputs up to the tick reached, `Playback.checked` that tick. The view, `Pace`, `SimControl::paused`,
+  `ProgressBarShown` and the camera are untouched: a playback paused at its end stays paused after a jump back,
+  where Pause and the speeds work again, and the result banner follows the sim's tick and outcome by itself.
 - **The result** (`replay_viewer/result.rs`): once the playback is over (its tick at `Playback::end_tick`, or the
   sim's outcome), `ReplayResultBanner` across the world view shows `ReplayResult::of(sim, replay)`: the title (`<name>
   wins`, `Draw`, or that the recording ends before the game did) and each player's name, faction and result, a
   player whose `Command::Leave` is in the recording marked as having left. It never takes the pointer; the controls
   and Leave keep working.
 
-Tests: `crates/game/tests/front_end/replay_list.rs`, `crates/game/tests/front_end/replay_viewer.rs`.
+Tests: `crates/game/tests/front_end/replay_list.rs`, `crates/game/tests/front_end/replay_viewer.rs`,
+`crates/game/tests/front_end/replay_seek.rs`.
 
 ### Launch and teardown
 

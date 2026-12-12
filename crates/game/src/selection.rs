@@ -45,7 +45,7 @@ use crate::{ClientMode, ClientSystems};
 #[derive(Resource, Debug, Default)]
 pub struct ControlStates {
     by_player: BTreeMap<PlayerId, ControlState>,
-    /// The `SimRes::generation` the states belong to: a replaced sim starts them over, since its ids name other
+    /// The `SimRes::game` the states belong to: a replaced sim starts them over, since its ids name other
     /// objects.
     generation: Option<u32>,
 }

@@ -10,7 +10,9 @@
 //! - **Speed**, left of Leave: pause and the [`ReplaySpeed`]s (`Pace::Scaled`). A speed resumes a paused playback;
 //!   pause pauses and resumes it. Leaving gives the pace from before the playback back (`launch::end_game`).
 //! - **Leave**, in the top-right corner: ends the playback and returns to the main menu ([`quit_to_menu`]).
-//! - **The progress bar** ([`progress`]), above the HUD Bar, and its Hide / Show toggle beside it.
+//! - **The progress bar** ([`progress`]), above the HUD Bar, and its Hide / Show toggle beside it. A click on the
+//!   bar jumps to that moment of the replay, backward or forward (`crate::replay::seek`); while the jump takes, only
+//!   Leave and the bar act.
 //! - **The result** ([`result`]): at the end, a banner across the world view.
 //!
 //! The current vision, speed or pause has a bright border ([`CURRENT_BORDER`]).
@@ -39,7 +41,7 @@ use crate::replay::Playback;
 use crate::replay::playback::SPEEDS;
 use crate::sim_driver::{LocalPlayer, Pace, SimControl, SimRes};
 
-pub use progress::{PROGRESS_BAR, ProgressBarShown, ReplayProgress, ReplayProgressBar, ReplayProgressText};
+pub use progress::{PROGRESS_BAR, ProgressBarShown, ReplayProgress, ReplayProgressBar, ReplayProgressText, tick_at};
 pub use result::{ReplayResult, ReplayResultBanner, ReplayResultText};
 
 /// Placeholder: the buttons' sizes, gaps and margins, in percent of the surface height.
@@ -206,7 +208,7 @@ impl Plugin for ReplayViewerPlugin {
                 Update,
                 (
                     place_buttons,
-                    use_buttons,
+                    use_buttons.before(crate::replay::seek::advance_seek),
                     mark_current,
                     progress::show_bar,
                     result::show_banner,
@@ -259,7 +261,7 @@ fn place_buttons(size: Res<SurfaceSize>, mut buttons: Query<(&ReplayViewerButton
 #[derive(bevy::ecs::system::SystemParam)]
 struct ViewerControls<'w> {
     sim: Res<'w, SimRes>,
-    playback: Option<Res<'w, Playback>>,
+    playback: Option<ResMut<'w, Playback>>,
     fog: ResMut<'w, FogOfWar>,
     local: ResMut<'w, LocalPlayer>,
     control: ResMut<'w, SimControl>,
@@ -304,7 +306,9 @@ impl ViewerControls<'_> {
 }
 
 /// A press of Select over a button is its click: Leave ends the playback for the main menu; the others change the
-/// vision, the pace, the pause or the bar ([`ViewerControls::press`]).
+/// vision, the pace, the pause or the bar ([`ViewerControls::press`]). A click on the progress bar, while it shows,
+/// jumps to the tick at its share of the bar ([`progress::tick_at`], `Playback::seek_to`). While a seek is under
+/// way, only Leave and the bar act.
 fn use_buttons(
     actions: Res<ActionState>,
     size: Res<SurfaceSize>,
@@ -315,13 +319,23 @@ fn use_buttons(
     let Some(at) = actions.cursor().filter(|_| actions.just_pressed(InputAction::Select)) else {
         return;
     };
+    let seeking = controls.playback.as_ref().is_some_and(|p| p.seeking().is_some());
     for (&button, b, state) in &buttons {
         if state.enabled && b.rect(size.logical()).contains(at) {
             match button {
                 ReplayViewerButton::Leave => commands.queue(quit_to_menu),
+                _ if seeking => {}
                 _ => controls.press(button),
             }
         }
+    }
+    let bar = PROGRESS_BAR.rect(size.logical());
+    if controls.bar_shown.0
+        && bar.contains(at)
+        && let Some(playback) = controls.playback.as_mut()
+    {
+        let target = progress::tick_at(bar, at.x, playback.end_tick());
+        playback.seek_to(target, &controls.sim);
     }
 }
 
