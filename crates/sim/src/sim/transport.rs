@@ -6,7 +6,7 @@ use glam::Vec2;
 use super::Sim;
 use super::holding::drops::nearest_spot;
 use crate::combat::AttackPhase;
-use crate::defs::Domain;
+use crate::defs::{Domain, ObjectKind};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::math;
@@ -96,10 +96,17 @@ impl Sim {
             }
             _ => below,
         };
+        self.arrival_near(unit, kind, facing, from)
+    }
+
+    /// Where `unit`, of type `kind` facing `facing`, arrives when it is put down at `at` with no walk there (a
+    /// Transport's arrival, a teleport to its anchor: `crate::anchor`): at `at` if it fits there, else at the nearest
+    /// spot on the map where it does, wherever that is (high ground, past walls); `None` if it fits nowhere.
+    pub(super) fn arrival_near(&self, unit: ObjectId, kind: ObjectKind, facing: f32, at: Vec2) -> Option<Vec2> {
         let fits =
             |p: Vec2| self.map.contains_point(p) && self.check_unit_fits_facing(kind, p, facing, Some(unit)).is_ok();
         let tiles = self.map.width().max(self.map.height());
-        nearest_spot(from, tiles, fits)
+        nearest_spot(at, tiles, fits)
     }
 }
 

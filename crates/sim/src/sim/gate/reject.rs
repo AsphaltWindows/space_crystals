@@ -374,6 +374,8 @@ pub enum Reject {
     NotQueueable,
     /// The caster's anchor is still in flight (`crate::anchor`): it has one at a time.
     AnchorInFlight,
+    /// The caster has no anchor in flight to teleport to (`crate::anchor`).
+    NoAnchor,
 }
 
 impl fmt::Display for Reject {
@@ -503,6 +505,7 @@ impl fmt::Display for Reject {
             Reject::Disabled => write!(f, "the units are disabled"),
             Reject::NotQueueable => write!(f, "the cast can't be queued"),
             Reject::AnchorInFlight => write!(f, "the anchor is still in flight"),
+            Reject::NoAnchor => write!(f, "no anchor is in flight"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

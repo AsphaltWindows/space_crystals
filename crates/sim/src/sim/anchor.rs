@@ -1,5 +1,6 @@
-//! Anchors in a game (`crate::anchor`): the gate's checks ([`Sim::check_anchor`]), the launch ([`Sim::launch_anchor`]),
-//! at once in the commands phase (`Ability::PhaseAnchor`), the fizzle ([`Sim::step_anchors`]) and the client's query
+//! Anchors in a game (`crate::anchor`): the gate's checks ([`Sim::check_anchor`], [`Sim::check_shift`]), the launch
+//! ([`Sim::launch_anchor`]) and the teleport to the anchor ([`Sim::phase_shift`]), each at once in the commands phase
+//! (`Ability::PhaseAnchor`, `Ability::PhaseShift`), the fizzle ([`Sim::step_anchors`]) and the client's query
 //! ([`Sim::anchor_of`]).
 //!
 //! The gate takes the press for each of its units that may launch now, every one of them launching toward the point
@@ -15,6 +16,10 @@
 //!   needs no energy pool.
 //!
 //! Refused, nothing is spent or started.
+//!
+//! The gate takes a shift for each of its units that has the spell, can act (as above) and has its anchor in flight,
+//! else `Reject::NoAnchor`: through the commands phase of the anchor's last tick, its fizzle coming in that tick's
+//! economy phase. A unit in a Transport's delay can't act; arrived, it may shift while its anchor still flies.
 
 use glam::Vec2;
 
@@ -97,6 +102,45 @@ impl Sim {
             to: anchor.to,
             lands_at: anchor.lands_at,
         });
+        Ok(())
+    }
+
+    /// The gate's `Ability::PhaseShift` (module docs), of `units`, which have it and can act: those whose anchor is in
+    /// flight, else `Reject::NoAnchor`.
+    pub(super) fn check_shift(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+        let shifting: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| self.objects.get(id).is_some_and(|o| o.anchor.is_some()))
+            .collect();
+        match shifting.is_empty() {
+            true => Err(Reject::NoAnchor),
+            false => Ok(shifting),
+        }
+    }
+
+    /// `unit` teleports to where its anchor is in this tick, if it has one in flight (`crate::anchor`): there if it
+    /// fits there, else at the nearest spot where it does (`Sim::arrival_near`, as a Transport's arrival). Its
+    /// position is set with no slide from the old one, its path redone from there toward the goal it had, its orders
+    /// kept; the anchor is gone, with `SimEvent::PhaseShifted`. `Reject::NoAnchor` without one; with no spot on the
+    /// map where it fits, nothing happens and its anchor flies on.
+    pub(super) fn phase_shift(&mut self, unit: ObjectId) -> Result<(), Reject> {
+        let tick = self.tick;
+        let o = self.objects.get(&unit).ok_or(Reject::NoAnchor)?;
+        let anchor = o.anchor.ok_or(Reject::NoAnchor)?;
+        let (from, kind, facing) = (o.pos, o.kind, o.facing);
+        let Some(to) = self.arrival_near(unit, kind, facing, anchor.at(tick)) else {
+            return Ok(());
+        };
+        let Some(o) = self.objects.get_mut(&unit) else {
+            return Ok(());
+        };
+        o.anchor = None;
+        o.pos = to;
+        o.prev_pos = to;
+        if let Some(mover) = &mut o.mover {
+            mover.repath(tick);
+            mover.momentum = Vec2::ZERO;
+        }
+        self.events.push(SimEvent::PhaseShifted { unit, from, to });
         Ok(())
     }
 

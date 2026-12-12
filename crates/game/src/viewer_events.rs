@@ -470,6 +470,8 @@ impl<'a> Arrival<'a> {
             SimEvent::CastOn { target, .. } => self.object(target),
             // A unit appears beside its Transport's caster, as out of a carrier.
             SimEvent::Transported { unit, .. } => self.object(unit),
+            // A unit appears at its anchor, as at its Transport's caster.
+            SimEvent::PhaseShifted { unit, .. } => self.object(unit),
             // A Disable happens to its target, whoever is shown it.
             SimEvent::Disabled { unit, .. } => self.object(unit),
             // A Disable ends on its target, whoever is shown it.

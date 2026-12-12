@@ -601,7 +601,7 @@ impl Sim {
             // A unit whose type has the cast on itself (`sim/cast_self.rs`).
             Ability::CastSelf { spell } => crate::sim::cast_self::def_of(o.kind, spell).is_some(),
             // A unit whose type launches an anchor (`sim/anchor.rs`).
-            Ability::PhaseAnchor { .. } => crate::sim::anchor::def_of(o.kind).is_some(),
+            Ability::PhaseAnchor { .. } | Ability::PhaseShift => crate::sim::anchor::def_of(o.kind).is_some(),
         };
         let own = self.own_units(player, units, |_| true)?;
         if own.is_empty() {
@@ -656,6 +656,8 @@ impl Sim {
                     ability: Ability::PhaseAnchor { at },
                 });
             }
+            // Each whose anchor is in flight (`sim/anchor.rs`).
+            Ability::PhaseShift => self.check_shift(units)?,
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
             Ability::RiotShield { .. }

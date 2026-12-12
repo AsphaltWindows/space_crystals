@@ -217,6 +217,11 @@ pub enum Ability {
     /// kept. Refused for a unit whose cooldown of it is under way, then for one whose anchor is still in flight, and
     /// for one without the energy it costs.
     PhaseAnchor { at: Vec2 },
+    /// `systems/mechanics/anchored_teleport.md > Stage 2: teleport`: each unit teleports to where its anchor is now
+    /// (`crate::anchor`; `sim/anchor.rs`), at once, its anchor gone. Not queueable: no order carries it, so a press
+    /// with Shift shifts at once too, the unit's orders kept and carried on from where it arrives. Refused for a unit
+    /// without an anchor in flight.
+    PhaseShift,
 }
 
 impl Ability {
@@ -236,6 +241,7 @@ impl Ability {
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
             | Ability::PhaseAnchor { .. }
+            | Ability::PhaseShift
             | Ability::Field { .. } => None,
         }
     }

@@ -166,14 +166,15 @@ pub struct Invariants {
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
-/// brought to its caster in it (`SimEvent::Transported`, `crate::transport`): they may "move" without a goal.
+/// brought to its caster in it (`SimEvent::Transported`, `crate::transport`), and those that teleported to their anchor
+/// (`SimEvent::PhaseShifted`, `crate::anchor`): they may "move" without a goal.
 fn teleported(sim: &Sim, inputs: &TickInputs) -> Vec<ObjectId> {
     let debug = (inputs.commands.iter()).filter_map(|c| match c.command {
         Command::Debug(DebugCommand::SetPosition { id, .. }) => Some(id),
         _ => None,
     });
     let transported = (sim.events().iter()).filter_map(|e| match *e {
-        SimEvent::Transported { unit, .. } => Some(unit),
+        SimEvent::Transported { unit, .. } | SimEvent::PhaseShifted { unit, .. } => Some(unit),
         _ => None,
     });
     debug.chain(transported).collect()

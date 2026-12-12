@@ -205,6 +205,15 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
+        // A unit teleported to its anchor, as one Transported.
+        (
+            SimEvent::PhaseShifted {
+                unit: UNIT,
+                from: watcher,
+                to: unit,
+            },
+            [W, W, N, W],
+        ),
         // A Disable happens to its target, as any object's event.
         (
             SimEvent::Disabled {

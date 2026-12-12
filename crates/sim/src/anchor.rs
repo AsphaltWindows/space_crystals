@@ -1,4 +1,4 @@
-//! Anchored Teleport's first stage (`systems/mechanics/anchored_teleport.md`): an anchor launched by its caster
+//! Anchored Teleport (`systems/mechanics/anchored_teleport.md`): an anchor launched by its caster
 //! (`defs::AnchorDef`, `SpellDef::Anchor`), flying in a straight line until its flight ends. It is its caster's state
 //! (`Object::anchor`), not a projectile of the store: it hits nothing, nothing blocks it, and a caster has one at most.
 //!
@@ -17,8 +17,14 @@
 //! - **Its caster gone**: it goes with it at once, being its state (`systems/mechanics/anchored_teleport.md > Stage 2:
 //!   teleport`, The caster dies during the flight), with no event.
 //!
+//! - **The teleport** (`Ability::PhaseShift`, `Sim::phase_shift` in `sim/anchor.rs`): while it flies, its caster, if
+//!   it can act, teleports at once in the commands phase to where it is in that tick, else to the nearest spot where
+//!   the caster fits (as a Transport's arrival, `sim/transport.rs`), keeping its orders, and the anchor is gone
+//!   (`SimEvent::PhaseShifted`; `systems/mechanics/anchored_teleport.md > Stage 2: teleport`).
+//!
 //! **Not queueable** (`systems/mechanics/anchored_teleport.md > Stage 2: teleport`, Neither stage is Shift-queueable):
-//! no order carries it, so a press with Shift launches at once too. The client's query is `Sim::anchor_of`.
+//! no order carries either, so a press with Shift launches or shifts at once too. The client's query is
+//! `Sim::anchor_of`.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};

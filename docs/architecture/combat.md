@@ -710,8 +710,8 @@ ticks spent in it. Hashed and serialized like all state.
   untouched. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
-- **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its first stage, the
-  launch. **`SpellDef::Anchor(AnchorDef { speed, max_distance, cost, cooldown })`** (speed SU a tick, MaxDistance grid
+- **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its two stages, the
+  launch and the teleport. **`SpellDef::Anchor(AnchorDef { speed, max_distance, cost, cooldown })`** (speed SU a tick, MaxDistance grid
   units; one a type, `SpellKey::Anchor`, hash sub-tag 2). **`Ability::PhaseAnchor { at }`**: the gate clamps `at` onto
   the map (`Reject::OffMap` if not finite), takes the units with the spell that can act (`crate::acts::can_act`), then
   `Sim::check_anchor` keeps each that may now: no illusion, its cooldown ready (`Reject::CoolingDown`, checked first),
@@ -726,7 +726,16 @@ ticks spent in it. Hashed and serialized like all state.
   where it is at `to`, and fizzles in that tick's economy phase (`Sim::step_anchors`, after the Disables' ends:
   `SimEvent::AnchorFizzled { unit, at }`), the cooldown staying spent; its caster removed, it goes with it, with no
   event. The client's query: `Sim::anchor_of` (where it is now, and the anchor). `Ruleset::check` refuses a speed or
-  MaxDistance not above 0, and a free one's Cooldown of 0. Tests: `anchor/tests.rs`.
+  MaxDistance not above 0, and a free one's Cooldown of 0. **`Ability::PhaseShift`** (no target): the gate takes the
+  units with the spell that can act (else `Reject::InStasis`, `Reject::Disabled`, or `Reject::LacksAbility` in a
+  Transport's delay), then `Sim::check_shift` keeps those with an anchor in flight (`Reject::NoAnchor`): so through the
+  commands phase of `lands_at`, not a tick later. Each shifts at once in the commands phase (`Sim::phase_shift`), not
+  queueable, no cost or cooldown of its own: to `Anchor::at(tick)`, else the nearest spot where it fits
+  (`Sim::arrival_near` in `sim/transport.rs`, the Transport's arrival's search, no vision needed); its position and
+  previous position set, its momentum zeroed, its path redone toward the goal it had (`Mover::repath`), its orders
+  kept; the anchor cleared, `SimEvent::PhaseShifted { unit, from, to }`. A Disable its caster cast ends in that tick's
+  `Sim::step_disables` if the shift took it past the leash. The invariants count a shifted unit as teleported. Tests:
+  `anchor/tests.rs`, `anchor/tests/shift.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each

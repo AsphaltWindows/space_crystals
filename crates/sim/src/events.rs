@@ -618,4 +618,11 @@ pub enum SimEvent {
         unit: ObjectId,
         at: Vec2,
     },
+    /// `unit` teleported from `from` to `to`, at or beside where its anchor was, and the anchor is gone
+    /// (`crate::anchor`).
+    PhaseShifted {
+        unit: ObjectId,
+        from: Vec2,
+        to: Vec2,
+    },
 }

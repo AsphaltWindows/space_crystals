@@ -38,6 +38,8 @@ const DELAY: u32 = 20;
 
 const KEY: SpellKey = SpellKey::Anchor;
 
+mod shift;
+
 fn anchor(speed: f32, cooldown: u32) -> AnchorDef {
     AnchorDef {
         speed,
@@ -49,9 +51,23 @@ fn anchor(speed: f32, cooldown: u32) -> AnchorDef {
 
 /// The game of the module docs, its anchor `def`, one tick in.
 fn game_with(def: AnchorDef) -> (Vec<TestDef>, Sim) {
+    game_on(&open_map(), vec![SpellDef::Anchor(def)], |builder| builder)
+}
+
+/// 60 × 22 open tiles.
+fn open_map() -> String {
+    format!("{}\n", ".".repeat(60)).repeat(22)
+}
+
+/// The game of the module docs on `map`, its caster's spells `spells`, `more` spawned after the rest, one tick in.
+fn game_on(
+    map: &str,
+    spells: Vec<SpellDef>,
+    more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder,
+) -> (Vec<TestDef>, Sim) {
     let mut caster = ObjectKind::SabreLegionnaire.def().clone();
     caster.energy = None;
-    caster.unit.as_mut().unwrap().spells = Vec::leak(vec![SpellDef::Anchor(def)]);
+    caster.unit.as_mut().unwrap().spells = Vec::leak(spells);
     let mut hornet = ObjectKind::Hornet.def().clone();
     hornet.unit.as_mut().unwrap().spells = Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
         effect: OnUnitEffect::Transport,
@@ -67,14 +83,14 @@ fn game_with(def: AnchorDef) -> (Vec<TestDef>, Sim) {
     })]);
     let defs = vec![TestDef::set(caster), TestDef::set(hornet)];
     let at = |p: Vec2| SpawnAt::Point(p);
-    let builder = ScenarioBuilder::new(&format!("{}\n", ".".repeat(60)).repeat(22))
+    let builder = ScenarioBuilder::new(map)
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Colonists)
         .config(SimConfig::DEBUG)
         .spawn(ObjectKind::SabreLegionnaire, Some(P1), at(FROM))
         .spawn(ObjectKind::RifleLegionnaire, Some(P2), at(Vec2::new(300.0, 1200.0)))
         .spawn(ObjectKind::Hornet, Some(P1), at(Vec2::new(3000.0, 700.0)));
-    let mut sim = Sim::new(&builder.build());
+    let mut sim = Sim::new(&more(builder).build());
     step(&mut sim, Vec::new());
     (defs, sim)
 }
