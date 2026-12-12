@@ -2612,3 +2612,6 @@ User: replays start in full vision; viewer hotkeys, replay management and anythi
 
 ## 2026-12-12 — Q0245: Disable pauses a process under way (0571)
 User: option 1. disable.md Rules updated. Change entry 0571.
+
+## 2026-12-12 — Q0246: a disabled vehicle can't be pushed (0572)
+User: option 1 (held, like stasis). disable.md Rules updated. Change entry 0572.
