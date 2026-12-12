@@ -7,7 +7,7 @@ mod names;
 mod sim;
 mod table;
 
-use sc_sim::defs::{OnUnitEffect, PatchKind};
+use sc_sim::defs::{OnSelfEffect, OnUnitEffect, PatchKind};
 use sc_sim::{AreaAbility, AugmentOrder, ObjectKind, RecruitKind, Tech};
 
 use super::{BuildMenu, Planned};
@@ -223,9 +223,24 @@ pub enum PanelCommand {
     /// target (`crate::command_ui::resolution::target_resolution`).
     Cast(AreaAbility),
     /// A unit's targeted cast on another unit (`sc_sim::defs::SpellDef::OnUnit`), the Transporter's Transport in F
-    /// (`factions/colonists/units/transporter.md > Transport`): awaits the target unit. Greyed while no recipient has
-    /// the energy for it (`sc_sim::Reject::NotEnoughEnergy`).
+    /// (`factions/colonists/units/transporter.md > Transport`), the Psion's Disable in R
+    /// (`factions/colonists/units/psion.md > Placeholder stats`): awaits the target unit. Shift queues it if its def
+    /// lets it be queued (`sc_sim::defs::OnUnitDef::queueable`), and casts at once otherwise. Greyed while no recipient
+    /// could cast it: without the energy for it (`sc_sim::Reject::NotEnoughEnergy`), unable to act
+    /// (`sc_sim::acts::can_act`), or cooling down (`sc_sim::Reject::CoolingDown`).
     CastOn(OnUnitEffect),
+    /// The Psion's F (`factions/colonists/units/psion.md > Placeholder stats`; `sc_sim::anchor`): awaits a point, where
+    /// a left-click launches its anchor toward it (`sc_sim::Ability::PhaseAnchor`), at once, by the one Psion of the
+    /// ActiveGroup, the Psion being Ungroupable; Shift changes nothing. While its anchor flies, its F is
+    /// [`PanelCommand::PhaseShift`] instead (`super::Conditions::key`). Greyed while the gate would refuse it.
+    PhaseAnchor,
+    /// The Psion's F while its anchor flies: the teleport to it (`sc_sim::Ability::PhaseShift`), at once, by the one
+    /// Psion of the ActiveGroup. Greyed while the gate would refuse it.
+    PhaseShift,
+    /// A unit's cast on itself (`sc_sim::defs::SpellDef::OnSelf`), the Psion's Preserve in D
+    /// (`factions/colonists/units/psion.md > Placeholder stats`): at once (`sc_sim::Ability::CastSelf`), by the one unit
+    /// of the ActiveGroup; Shift changes nothing. Greyed while the gate would refuse it.
+    CastSelf(OnSelfEffect),
     /// The Rocketman's R (`factions/gdo/units/rocketman.md > Placeholder stats`): awaits its target, where a left-click
     /// on an enemy unit or structure that the player sees now gives a Target Lock order on it
     /// (`sc_sim::OrderKind::TargetLock`, `crate::command_ui::resolution::target_order`) to every selected Rocketman,

@@ -2,7 +2,7 @@
 //! (whether it awaits a target, goes to one instance alone, is queued by Shift), what a press gives the sim and the
 //! building it makes. The methods of `names.rs`, `flow.rs` and `sim.rs` read it. A new command adds its row here.
 
-use sc_sim::defs::{OnUnitEffect, PatchKind};
+use sc_sim::defs::{OnSelfEffect, OnUnitEffect, PatchKind};
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, AugmentOrder, ConstructionCommand, HoldCommand, ObjectKind, OrderKind,
     ProductionCommand, RecruitKind, Tech, TunnelCommand, UpgradeCommand, underground, vehicle_deploy,
@@ -243,7 +243,17 @@ impl PanelCommand {
                     _ => row,
                 }
             }
-            C::CastOn(effect) => Row::new(on_unit_label(effect), on_unit_name(effect)).target().queues(),
+            C::CastOn(effect) => {
+                let row = Row::new(on_unit_label(effect), on_unit_name(effect)).target();
+                if on_unit_queueable(effect) { row.queues() } else { row }
+            }
+            C::PhaseAnchor => Row::new("Anchor", "Phase Anchor").target().instance(),
+            C::PhaseShift => Row::new("Shift", "Phase Shift")
+                .instance()
+                .gives(Gives::Ability(Ability::PhaseShift)),
+            C::CastSelf(effect) => Row::new(on_self_label(effect), on_self_name(effect))
+                .instance()
+                .gives(Gives::Ability(Ability::CastSelf { spell: effect })),
             C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
             C::Launch => Row::new("Launch", "Launch Drone")
                 .queues()
@@ -329,8 +339,18 @@ fn on_unit_label(effect: OnUnitEffect) -> &'static str {
         OnUnitEffect::Transport => "Trans",
         OnUnitEffect::Overcharge => "Overc.",
         OnUnitEffect::Stasis => "Stasis",
-        OnUnitEffect::Disable => "Disable",
+        OnUnitEffect::Disable => "Disab.",
     }
+}
+
+/// Whether a cast on a unit of `effect` may be Shift-queued, as its def says (`sc_sim::defs::OnUnitDef::queueable`):
+/// the Psion's Disable may not.
+fn on_unit_queueable(effect: OnUnitEffect) -> bool {
+    (ObjectKind::ALL.iter())
+        .filter_map(|kind| kind.def().unit.as_ref())
+        .flat_map(|unit| unit.spells)
+        .filter_map(|spell| spell.on_unit(effect))
+        .any(|cast| cast.queueable)
 }
 
 /// The full name of a unit cast on a unit.
@@ -341,6 +361,21 @@ fn on_unit_name(effect: OnUnitEffect) -> &'static str {
         OnUnitEffect::Overcharge => "Overcharge",
         OnUnitEffect::Stasis => "Stasis Shield",
         OnUnitEffect::Disable => "Disable",
+    }
+}
+
+/// The label of a unit's cast on itself (`PanelCommand::CastSelf`).
+fn on_self_label(effect: OnSelfEffect) -> &'static str {
+    match effect {
+        OnSelfEffect::Stasis => "Pres.",
+    }
+}
+
+/// The full name of a unit's cast on itself: the Psion's stasis is its Preserve
+/// (`factions/colonists/units/psion.md > Preserve`).
+fn on_self_name(effect: OnSelfEffect) -> &'static str {
+    match effect {
+        OnSelfEffect::Stasis => "Preserve",
     }
 }
 

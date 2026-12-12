@@ -185,6 +185,9 @@ pub struct Conditions {
     field_on: bool,
     /// Whether a unit of the ActiveGroup relays (`sc_sim::relay::locked_in`), which shows its Stop Relaying.
     relaying: bool,
+    /// Whether the anchor of the recipient of the Psion's F flies (`sc_sim::Sim::anchor_of`), which makes its key
+    /// Phase Shift ([`Conditions::key`]).
+    anchor_flies: bool,
 }
 
 impl Conditions {
@@ -309,6 +312,11 @@ impl Conditions {
                     .into_iter()
                     .all(|id| sim.object(id).is_some_and(sc_sim::regeneration_field::is_on))
         };
+        let anchor = PanelCommand::PhaseAnchor;
+        let anchor_flies = commands.contains(&anchor)
+            && recipients(selection, anchor)
+                .into_iter()
+                .any(|id| sim.anchor_of(id).is_some());
         Self {
             modes: Modes::of(sim, selection),
             constructor: first.and_then(|o| o.constructor),
@@ -324,6 +332,7 @@ impl Conditions {
             upgrading,
             on,
             field_on,
+            anchor_flies,
             relaying: group
                 .iter()
                 .flat_map(|group| &group.instances)
@@ -355,7 +364,14 @@ impl Conditions {
             on: BTreeSet::new(),
             field_on: false,
             relaying: false,
+            anchor_flies: false,
         }
+    }
+
+    /// The same, with the anchor of the recipient of the Psion's F in flight: for the unit tests.
+    pub fn anchor_flying(mut self) -> Self {
+        self.anchor_flies = true;
+        self
     }
 
     /// The same, with the Regeneration Field on for every recipient: for the unit tests.
@@ -486,7 +502,8 @@ impl Conditions {
     /// that one is queued or in progress (`Reject::ResearchUnderWay`: `PanelCommand::Researching`;
     /// `factions/cults/structures/temple.md > Placeholder stats`); nothing once the line is completed
     /// (`core/tech_and_research.md > Research > Shared Rules`). A tank's toggle, which holds it switching on: switching
-    /// off while every one of its recipients has it on, on otherwise (module docs). Any other command itself.
+    /// off while every one of its recipients has it on, on otherwise (module docs). The Psion's F, Phase Shift while
+    /// its anchor flies (`factions/colonists/units/psion.md > Placeholder stats`). Any other command itself.
     pub fn key(&self, command: PanelCommand) -> Option<PanelCommand> {
         if let PanelCommand::Toggle { lays, .. } = command {
             let on = !self.on.contains(&lays);
@@ -494,6 +511,9 @@ impl Conditions {
         }
         if let PanelCommand::Field { .. } = command {
             return Some(PanelCommand::Field { on: !self.field_on });
+        }
+        if command == PanelCommand::PhaseAnchor && self.anchor_flies {
+            return Some(PanelCommand::PhaseShift);
         }
         if command == PanelCommand::CancelProduction && self.upgrading {
             return Some(PanelCommand::CancelUpgrade);

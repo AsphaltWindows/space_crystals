@@ -109,6 +109,7 @@ mod portals;
 mod prayer_mobile;
 mod production;
 mod production_field;
+mod psion_ui;
 mod radar_station;
 mod rally;
 mod recruit_ui;

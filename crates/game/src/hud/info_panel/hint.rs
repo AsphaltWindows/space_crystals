@@ -139,6 +139,10 @@ mod tests {
             if let PanelCommand::Field { .. } = command {
                 conditions.push(base.clone().field_switched_on());
             }
+            // A Phase Anchor in flight, whose key is then Phase Shift.
+            if command == PanelCommand::PhaseAnchor {
+                conditions.push(base.clone().anchor_flying());
+            }
         }
         let commands = grid(ty.kind).into_iter().flatten();
         let mut states = vec![InterfaceState::DefaultState];

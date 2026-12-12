@@ -2,11 +2,12 @@
 //! button would send, to the objects it would go to ([`refusal`]), and the Build order that stands for a placement not
 //! yet made ([`build_probe`]).
 
-use sc_sim::defs::OnUnitEffect;
+use sc_sim::defs::{OnUnitEffect, SpellKey};
 use sc_sim::{
-    BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
-    Reject, Sim, TilePos, Vec2,
+    Ability, BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand,
+    PlayerId, Reject, Sim, TilePos, Vec2,
 };
+use sc_sim::{ability_cooldown, acts, disable, stasis};
 
 use super::super::{PanelCommand, recipients};
 use crate::selection::Selection;
@@ -79,6 +80,12 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
             kind: OrderKind::Thrust(Vec2::ZERO),
             queue: false,
         }
+    } else if command == PanelCommand::PhaseAnchor {
+        // The gate's checks of the launch don't read the point.
+        Command::Ability {
+            units: objects,
+            ability: Ability::PhaseAnchor { at: Vec2::ZERO },
+        }
     } else if command == PanelCommand::Drop {
         // The gate's checks of the carrier don't read the point.
         Command::Order {
@@ -127,18 +134,38 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
     (!placed && !aimed).then_some(reject)
 }
 
-/// Whether a cast on a unit (`PanelCommand::CastOn`) can be started: its button is greyed while no recipient has the
-/// energy the spell needs (`sc_sim::defs::SpellDef::affordable`), the gate's `Reject::NotEnoughEnergy`. The target is the
-/// click's, so the rest of the gate's checks wait for it.
+/// Whether a cast on a unit (`PanelCommand::CastOn`) can be started, as the gate judges a caster before its target:
+/// greyed while none of the recipients with the spell can act (`sc_sim::acts::can_act`: `Reject::InStasis`,
+/// `Reject::Disabled`, as the gate names them), or while every one that can is cooling down from it
+/// (`sc_sim::ability_cooldown::left`, `Reject::CoolingDown`), or while none of those has the energy it needs
+/// (`sc_sim::defs::SpellDef::affordable`, `Reject::NotEnoughEnergy`). The target is the click's, so the rest of the
+/// gate's checks wait for it.
 fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Option<Reject> {
-    let able = objects.iter().filter_map(|&id| sim.object(id)).any(|object| {
-        let spells = object.kind.def().unit.as_ref().map_or(&[][..], |unit| unit.spells);
-        spells
-            .iter()
-            .find(|spell| spell.on_unit(effect).is_some())
-            .is_some_and(|spell| spell.affordable(object))
-    });
-    (!able).then_some(Reject::NotEnoughEnergy)
+    let casters: Vec<_> = (objects.iter().filter_map(|&id| sim.object(id)))
+        .filter_map(|object| {
+            let spells = object.kind.def().unit.as_ref().map_or(&[][..], |unit| unit.spells);
+            Some((object, spells.iter().find(|spell| spell.on_unit(effect).is_some())?))
+        })
+        .collect();
+    let able: Vec<_> = casters.iter().filter(|(object, _)| acts::can_act(object)).collect();
+    if able.is_empty() {
+        let any = |state: fn(&sc_sim::Object) -> bool| casters.iter().any(|(object, _)| state(object));
+        return Some(if any(stasis::holds) {
+            Reject::InStasis
+        } else if any(disable::holds) {
+            Reject::Disabled
+        } else {
+            Reject::LacksAbility
+        });
+    }
+    let ready: Vec<_> = (able.into_iter())
+        .filter(|(object, _)| ability_cooldown::left(object, SpellKey::OnUnit(effect)).is_none())
+        .collect();
+    if ready.is_empty() {
+        return Some(Reject::CoolingDown);
+    }
+    let affordable = ready.iter().any(|(object, spell)| spell.affordable(object));
+    (!affordable).then_some(Reject::NotEnoughEnergy)
 }
 
 /// The Build order an Agent's W or a Recruits' Construct menu entry would send (`PanelCommand::Build`, to the command's

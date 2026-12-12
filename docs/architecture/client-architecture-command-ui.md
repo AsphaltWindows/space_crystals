@@ -118,13 +118,27 @@ Drones, through one command flow.
   picks (`systems.rs::minimap_pick`, `MapTarget::on_object`): of the player's own units whose dot the press touches
   (the dot's drawn square, `raster::dot_texels`, and `PICK_SLACK_TEXELS` round it, on both axes) and that
   `cast_on_target` takes, the nearest the pressed ground point, ties to the lower id; touching none, the ground there,
-  an invalid target. From there it is a map click. A click without Shift returns to DefaultState. A Shift-click (`Queue` held
+  an invalid target. From there it is a map click. A cast the defs make unqueueable (`OnUnitDef::queueable`: the
+  Psion's Disable) isn't queued: the `CastOn` row queues only when some type's cast of that effect is queueable
+  (`table.rs::on_unit_queueable`), and a Shift-click on its target sends the `Command::Ability` at once, the queue
+  untouched, as the sim does for every cast no order carries (`systems.rs`: a queued order only when Shift is held and
+  the command queues; Placeholder (Q0252)). A click without Shift returns to DefaultState. A Shift-click (`Queue` held
   as the button went down, where the click counts) queues its order, one more in each unit's queue, and keeps the target
   awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`, first in `Input`, after a
   targeting press still held has had its click), while before the first queued click it changes nothing (TBD, its
   proposed default). Esc, a right-click and Back cancel, Shift held or not. The player's changes of the selection or the
   ActiveGroup cancel targeting (`LocalControl::update`), and so does every control group recall, of the same selection
   too; removals by the game (deaths) don't, unless the whole ActiveGroup is gone (`ControlState::retain`).
+- **The Psion's abilities** (`factions/colonists/units/psion.md > Abilities`; ungroupable, so one caster): **R**, the
+  Disable, is the targeted unit cast above (`templates/parts.rs::casts_on`). **F**, the Phase Anchor
+  (`PanelCommand::PhaseAnchor`, `parts.rs::anchor`), awaits a point: a click anywhere on the map, seen or not, gives
+  `Ability::PhaseAnchor { at }` (`target_resolution`), off it an invalid target. While the anchor of F's recipient flies
+  (`Conditions::anchor_flies`, from `Sim::anchor_of`), F is **Phase Shift** (`PanelCommand::PhaseShift`, swapped in by
+  `Conditions::key` as a Field's key is), giving `Ability::PhaseShift` at once; once the anchor lands, F is the Phase
+  Anchor again (`templates/offers.rs` offers both). **D**, Preserve (`PanelCommand::CastSelf(OnSelfEffect::Stasis)`,
+  `parts.rs::casts_self`), gives `Ability::CastSelf` at once. None queues. Each is greyed while no recipient can act
+  (`Reject::InStasis`, `Reject::Disabled`: `sc_sim::acts::can_act`), then while it cools down (`Reject::CoolingDown`;
+  `probes.rs`, `cast_on_refusal` for R). Tests: `interface/tests/psion.rs`, `tests/commands/psion_ui.rs`.
 - **Construction** (`factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`; `factions/gdo/economy.md > ExtractionFacility >
   ObjectInterfaceState[ExtractionFacility]`): the constructors' commands are `PanelCommand`s too: `BuildMenu(menu)` (the

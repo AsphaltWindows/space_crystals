@@ -155,7 +155,8 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 /// - **A targeted unit cast** (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`): a click
 ///   on an object casts on it at once, as one `Command::Ability` (`sc_sim::Ability::CastOn`), from one of the
 ///   recipients, which the gate picks; a Shift-click queues it, as one `Command::Order` (`OrderKind::CastOn`), judged
-///   without the energy (`systems/mechanics/energy_and_effects.md > Queueing`). A target the gate refuses
+///   without the energy (`systems/mechanics/energy_and_effects.md > Queueing`), if its def lets it be queued
+///   (`PanelCommand::queues`), and casts at once like a plain click otherwise (a Psion's Disable). A target the gate refuses
 ///   (`Reject::InvalidCastTarget`: the caster itself, an enemy, a unit in a delay or the effect doesn't take) and the
 ///   ground are invalid targets; too little energy for the target is a refused click.
 /// - **On the minimap**: a press that goes down on the minimap is a targeting click on the ground point it shows there
@@ -276,7 +277,7 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         Some(Resolved::Schedule(station)) => outbox.schedule(control.player(), recipients, station),
         Some(Resolved::CastOn(spell, on)) => {
             let player = control.player();
-            let cast = match click.queue {
+            let cast = match click.queue && click.pending.queues() {
                 true => outbox.try_give(player, recipients, OrderKind::CastOn { spell, target: on }, true),
                 false => outbox.try_use_ability(player, recipients, Ability::CastOn { spell, target: on }),
             };

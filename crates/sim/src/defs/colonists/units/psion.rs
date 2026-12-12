@@ -1,15 +1,19 @@
 //! The Psion — `factions/colonists/units/psion.md`: the Bio Portal's psionic infantry ([`RECIPE`]), a heavy infantryman
-//! with a strong ground-only melee attack (`systems/combat.md > Melee`).
+//! with a strong ground-only melee attack (`systems/combat.md > Melee`), and three abilities on their own cooldowns
+//! (`factions/colonists/units/psion.md > Abilities`, `crate::ability_cooldown`), with no energy: Disable
+//! (`crate::disable`), Phase Anchor and Phase Shift (`crate::anchor`), and Preserve (`crate::stasis`).
 //!
-//! Not built: its abilities (Disable, Phase Anchor and Phase Shift, Preserve), and the energy-weapon upgrades of the
-//! Fusion Core (their research is not in the game).
+//! Not built: the energy-weapon upgrades of the Fusion Core (their research is not in the game).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, TargetDomain, TargetType,
     UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{
+    AnchorDef, Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnSelfDef, OnSelfEffect,
+    OnUnitDef, OnUnitEffect, SpellDef,
+};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -53,6 +57,42 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(2),
+        // `factions/colonists/units/psion.md > Placeholder stats`: R, F (then F again: Phase Shift, with no def of
+        // its own), D.
+        spells: &[
+            SpellDef::OnUnit(OnUnitDef {
+                effect: OnUnitEffect::Disable,
+                cost: CastCost::Free,
+                range: Some(5.0),
+                targets: CastTargets::Enemy,
+                time: 80,
+                amount: 0.0,
+                cooldown: 320,
+                // `systems/mechanics/disable.md`: ground vehicles only.
+                bases: &[
+                    UnitBase::WheeledVehicle,
+                    UnitBase::TrackedVehicle,
+                    UnitBase::HoverVehicle,
+                    UnitBase::Mech,
+                    UnitBase::DrillUnit,
+                ],
+                leash: Some(8.0),
+                // `systems/mechanics/energy_and_effects.md > Queueing`.
+                queueable: false,
+            }),
+            SpellDef::Anchor(AnchorDef {
+                speed: 16.0,
+                max_distance: 8.0,
+                cost: CastCost::Free,
+                cooldown: 240,
+            }),
+            SpellDef::OnSelf(OnSelfDef {
+                effect: OnSelfEffect::Stasis,
+                cost: CastCost::Free,
+                time: 48,
+                cooldown: 480,
+            }),
+        ],
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
@@ -75,7 +115,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a HeavyInfantry, 32x32, 50 HP and 50 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
-    /// groupable; a ground-only melee attack of 30, one hit every 16 frames.
+    /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable, Phase Anchor and Preserve, free,
+    /// on their own cooldowns.
     #[test]
     fn the_psion_follows_the_design() {
         let def = ObjectKind::Psion.def();
@@ -104,6 +145,38 @@ mod tests {
                 attack.reload_ticks
             ),
             (4, 4, 2, 6)
+        );
+        let disable = unit
+            .spells
+            .iter()
+            .find_map(|spell| spell.on_unit(OnUnitEffect::Disable))
+            .unwrap();
+        assert_eq!(
+            (
+                disable.cost,
+                disable.range,
+                disable.targets,
+                disable.time,
+                disable.cooldown,
+                disable.leash
+            ),
+            (CastCost::Free, Some(5.0), CastTargets::Enemy, 80, 320, Some(8.0))
+        );
+        assert_eq!((disable.bases.len(), disable.queueable), (5, false));
+        assert!(!disable.bases.contains(&UnitBase::HeavyInfantry));
+        let anchor = unit.spells.iter().find_map(SpellDef::anchor).unwrap();
+        assert_eq!(
+            (anchor.speed, anchor.max_distance, anchor.cost, anchor.cooldown),
+            (16.0, 8.0, CastCost::Free, 240)
+        );
+        let preserve = unit
+            .spells
+            .iter()
+            .find_map(|spell| spell.on_self(OnSelfEffect::Stasis))
+            .unwrap();
+        assert_eq!(
+            (preserve.cost, preserve.time, preserve.cooldown),
+            (CastCost::Free, 48, 480)
         );
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),

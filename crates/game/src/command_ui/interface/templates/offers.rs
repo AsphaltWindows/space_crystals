@@ -29,7 +29,8 @@ fn unfinished_offers(kind: sc_sim::ObjectKind, command: PanelCommand) -> bool {
 /// its ExpandMenu; a pool building's KindMenus' entries, every kind's; an Altar's AugmentMenus' tiles and entries,
 /// every type's and state's; a Recruit's buildings of its Construct menus; a research structure's keys, each of its
 /// technologies' and the same in progress; each of a unit's toggles both ways, as its key shows it
-/// (`PanelCommand::Toggle`). In order, each once.
+/// (`PanelCommand::Toggle`), and a Phase Anchor's Phase Shift, which its key becomes (`PanelCommand::PhaseShift`). In
+/// order, each once.
 pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
     let GroupType { kind, unfinished } = ty.into();
     if unfinished {
@@ -81,6 +82,7 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
     let toggles = (grid(kind).into_iter().flatten()).filter_map(|command| match command {
         PanelCommand::Toggle { lays, .. } => Some(PanelCommand::Toggle { lays, on: false }),
         PanelCommand::Field { .. } => Some(PanelCommand::Field { on: false }),
+        PanelCommand::PhaseAnchor => Some(PanelCommand::PhaseShift),
         _ => None,
     });
     commands.extend(toggles.collect::<Vec<_>>());
@@ -106,7 +108,7 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
 /// Agent's) and those of the build menus it opens (the Recruit's Construct menus: [`menu_builds`]). A research
 /// structure offers the Research of each technology it researches (`StructureDef::research`), its keys showing their
 /// line's next level, and the same in progress. A unit with tanks offers each tank's toggle both ways, its key showing
-/// the way a press switches it (`PanelCommand::Toggle`).
+/// the way a press switches it (`PanelCommand::Toggle`); one with a Phase Anchor offers its Phase Shift.
 pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
     let GroupType { kind, unfinished } = ty.into();
     if unfinished {
@@ -146,6 +148,7 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
         PanelCommand::Toggle { lays, on: false } => {
             return grid(kind).contains(&Some(PanelCommand::Toggle { lays, on: true }));
         }
+        PanelCommand::PhaseShift => return grid(kind).contains(&Some(PanelCommand::PhaseAnchor)),
         _ => {}
     }
     if !grid(kind).contains(&Some(command)) {

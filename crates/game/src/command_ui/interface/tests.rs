@@ -16,6 +16,7 @@ mod pilgrim;
 mod place_buttons;
 mod prayer_mobile;
 mod prism;
+mod psion;
 mod recruit;
 mod relay;
 mod rocketman;

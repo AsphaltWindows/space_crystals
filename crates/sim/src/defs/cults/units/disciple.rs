@@ -160,7 +160,8 @@ mod tests {
                 &ObjectKind::Disciple,
                 &ObjectKind::PrayerMobile,
                 &ObjectKind::Transporter,
-                &ObjectKind::ShieldBattery
+                &ObjectKind::ShieldBattery,
+                &ObjectKind::Psion
             ],
             "the casters so far: (M5-N11) the Prayer-mobile's are casts (`SpellDef::Cast`)"
         );

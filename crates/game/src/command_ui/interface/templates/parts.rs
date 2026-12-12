@@ -6,7 +6,7 @@
 //! ([`super::PanelTemplate::slots`]).
 
 use sc_sim::combat::mines;
-use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, OnUnitEffect, SpellDef, StructureDef, UnitDef};
+use sc_sim::defs::{DropOff, DropOffChoice, ExitRule, OnSelfEffect, OnUnitEffect, SpellDef, StructureDef, UnitDef};
 use sc_sim::{AreaAbility, ObjectKind, RecruitKind, construction, holding};
 use sc_sim::{aircraft, mirage, supply_run, surge, tether, toggle, vehicle_deploy};
 
@@ -21,13 +21,15 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 28] = [
+pub const PARTS: [Part; 30] = [
     riot_shield,
     conversion,
     shroud,
     target_lock,
     casts,
     casts_on,
+    anchor,
+    casts_self,
     stock,
     ammo,
     vehicle_deploy,
@@ -132,17 +134,38 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
 
 /// A unit's targeted casts on a unit (`sc_sim::defs::SpellDef::OnUnit`): the Transporter's Transport in F
 /// (`factions/colonists/units/transporter.md > Placeholder stats`), the Shield Battery's Overcharge in R and Stasis
-/// Shield in F (`factions/colonists/units/shield_battery.md > Placeholder stats`).
+/// Shield in F (`factions/colonists/units/shield_battery.md > Placeholder stats`), the Psion's Disable in R
+/// (`factions/colonists/units/psion.md > Placeholder stats`).
 fn casts_on(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
     for (effect, slot) in [
         (OnUnitEffect::Transport, F),
         (OnUnitEffect::Overcharge, R),
         (OnUnitEffect::Stasis, F),
+        (OnUnitEffect::Disable, R),
     ] {
         if spells.iter().any(|spell| spell.on_unit(effect).is_some()) {
             grid[slot] = Some(PanelCommand::CastOn(effect));
         }
+    }
+}
+
+/// A unit's anchor (`sc_sim::defs::SpellDef::Anchor`): the Psion's Phase Anchor in F, which becomes its Phase Shift while
+/// the anchor flies ([`Conditions::key`]; `factions/colonists/units/psion.md > Placeholder stats`).
+fn anchor(kind: ObjectKind, grid: &mut Grid) {
+    let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
+    if spells.iter().any(|spell| spell.anchor().is_some()) {
+        grid[F] = Some(PanelCommand::PhaseAnchor);
+    }
+}
+
+/// A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`): the Psion's Preserve in D
+/// (`factions/colonists/units/psion.md > Placeholder stats`).
+fn casts_self(kind: ObjectKind, grid: &mut Grid) {
+    let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
+    let effect = OnSelfEffect::Stasis;
+    if spells.iter().any(|spell| spell.on_self(effect).is_some()) {
+        grid[D] = Some(PanelCommand::CastSelf(effect));
     }
 }
 

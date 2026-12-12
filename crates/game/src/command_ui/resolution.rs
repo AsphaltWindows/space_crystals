@@ -473,6 +473,8 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
 /// `sc_sim::AbilityArea::AnyPoint`): a point off it is an invalid target. A Supply Tower's Schedule Deliveries takes a
 /// Supply Delivery Station ([`station_target`]). A targeted unit cast takes any object, which the gate judges
 /// (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`): the ground is an invalid target.
+/// A Psion's Phase Anchor takes any point on the map, seen or not, as a Scan does, its anchor flying toward it
+/// (`systems/mechanics/anchored_teleport.md > Stage 1: launch`): a point off it is an invalid target.
 pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Resolved> {
     match pending {
         PanelCommand::SetRallyPoint => Some(Resolved::Rally(rally_target(target))),
@@ -485,6 +487,9 @@ pub fn target_resolution(pending: PanelCommand, target: &MapTarget) -> Option<Re
             valid.then_some(Resolved::Cast(ability, target.ground))
         }
         PanelCommand::CastOn(spell) => target.target.object().map(|id| Resolved::CastOn(spell, id)),
+        PanelCommand::PhaseAnchor => {
+            (target.on_map).then_some(Resolved::Ability(Ability::PhaseAnchor { at: target.ground }))
+        }
         PanelCommand::ScheduleDeliveries => station_target(target).map(Resolved::Schedule),
         _ => target_order(pending, target).map(Resolved::Order),
     }
