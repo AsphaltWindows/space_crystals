@@ -5,7 +5,10 @@
 //!   Hideout so far) that has an owner is hidden from every other player. Its owner always knows it, and a neutral one
 //!   is hidden from nobody.
 //! - **A unit underground**: a unit whose type's Domain is Underground (`UnitDef::domain`; the burrowed Subterranean
-//!   Transport, as every DrillUnit underground: `systems/units.md > DrillUnit`), hidden the same way, by its type.
+//!   Transport, as every DrillUnit underground: `systems/units.md > DrillUnit`), hidden the same way, by its type,
+//!   until it starts surfacing (`crate::underground::reserves`): from then on it is on the surface, hidden from
+//!   nobody (`systems/mechanics/stealth_and_detection.md > Hidden`). [`Hiding::own`] reads its state;
+//!   [`Hiding::of_kind`] hides it by its type alone.
 //! - **A mine** (`ObjectDef::mine`): hidden the same way, by its type.
 //! - **An always invisible type** (`ObjectDef::always_invisible`): hidden the same way, by its type.
 //! - **A lowered pop-up turret**: hidden the same way while it is fully lowered, and seen like any structure while it
@@ -36,6 +39,7 @@ use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::popup;
 use crate::sim::Sim;
+use crate::underground;
 
 use super::Vision;
 
@@ -94,13 +98,17 @@ impl Hiding {
     /// alone, as the pop-up turret's, hidden while fully lowered.
     pub fn own(object: &Object) -> Self {
         // A pop-up turret while it is fully lowered, as an expansion: by its state, which its kind doesn't tell.
-        match popup::is_lowered(object) {
-            true => Self {
+        if popup::is_lowered(object) {
+            return Self {
                 owner: object.owner,
                 revealed: PlayerSet::EMPTY,
-            },
-            false => Self::of_kind(object.kind, object.owner),
+            };
         }
+        // A DrillUnit that has started surfacing, on the surface though its type is still the underground one.
+        if underground::reserves(object) {
+            return Self::default();
+        }
+        Self::of_kind(object.kind, object.owner)
     }
 
     /// Whom an object of `kind` that `owner` owns is hidden from by its own rule, the one [`Hiding::own`] applies to a

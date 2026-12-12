@@ -96,7 +96,8 @@ or `Visible` for each player, and each player remembers the structures and resou
   state changes).
 - **Hidden objects** (`vision/hidden.rs`, `systems/mechanics/stealth_and_detection.md`): an object's own rule,
   `Hiding::own`, hides it from every player but its owner: an owned underground structure (a Syndicate expansion,
-  `StructureDef::underground`), a mine, a unit whose Domain is Underground, an always invisible type
+  `StructureDef::underground`), a mine, a unit whose Domain is Underground until it starts surfacing (`underground::reserves`: from then on on the
+  surface, `systems/mechanics/stealth_and_detection.md > Hidden`), an always invisible type
   (`ObjectDef::always_invisible`), or a fully lowered pop-up turret (`popup::is_lowered`, by its state, which its kind
   doesn't tell: seen and remembered like any structure while it rises, stands or retracts). A neutral one is hidden from
   nobody (`factions/syndicate/tunnels.md > Losing Tunnels`; a neutral turret is lowered for good). **Detection**

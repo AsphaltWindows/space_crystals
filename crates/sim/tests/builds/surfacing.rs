@@ -96,9 +96,11 @@ fn a_lingering_ghost_over_its_spot_fails_as_its_agent_arrives_while_it_surfaces(
     assert_eq!((ghosts(&t, P1), sites(&t)), (vec![], vec![]));
 }
 
-/// Player 2's Prospector (2), beside [`SITE`], is ordered to deploy into its Outpost there while player 1's Transport
-/// (1) surfaces under it. Player 2 sees nothing underground, so the gate takes the order; the site is checked on the
-/// truth as the Prospector arrives, and the deploy fails with the unit's problem: it stays a Prospector.
+/// Player 2's Prospector (2), beside [`SITE`], is ordered to deploy into its Outpost there over player 1's burrowed
+/// Transport (1), which player 2 doesn't see, so the gate takes the order; then the Transport surfaces under it, and
+/// player 2, who now sees it (`systems/units.md > UnitCollision > Underground Collision`), would be refused the same
+/// order. The site is checked on the truth as the Prospector arrives, and the deploy fails with the unit's problem:
+/// it stays a Prospector.
 #[test]
 fn a_prospectors_outpost_over_its_spot_fails_on_arrival_while_it_surfaces() {
     let scenario = (ScenarioBuilder::new(&flat(40, 20)))
@@ -109,11 +111,12 @@ fn a_prospectors_outpost_over_its_spot_fails_on_arrival_while_it_surfaces() {
     let mut t = scenario.start();
     t.without_auto_targeting();
     step(&mut t);
-    surface(&mut t, 1);
     let into = ObjectKind::Outpost;
     let deploy = order(&[2], OrderKind::VehicleDeployAt { into, origin: SITE }, false);
     assert_eq!(gate(&t, P2, deploy.clone()), Ok(()), "unseen");
-    next(&mut t, P2, deploy);
+    next(&mut t, P2, deploy.clone());
+    surface(&mut t, 1);
+    assert!(gate(&t, P2, deploy).is_err(), "seen while it surfaces");
     let problems = until_failed(&mut t, 2);
     assert_eq!(object(&t, id(1)).kind, BURROWED, "while it surfaces");
     assert!(on_unit(&problems), "{problems:?}");

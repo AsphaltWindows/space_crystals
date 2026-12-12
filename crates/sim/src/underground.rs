@@ -8,9 +8,16 @@
 //! - **No collision** (`Domain::hard_collision`): it is in no collision layer (`movement::scratch::layer_of`), so it
 //!   passes through the other underground units and every surface unit, and none of them through it; nor does it
 //!   crush (`UnitDef::crushes`, its base's).
-//! - **Hidden** from every player but its owner, by its type (`vision::Hiding::of_kind`): the others neither see nor
-//!   record it, and so can't target it (`systems/combat.md > ValidTarget` 2). Area damage still hits it
-//!   (`combat::area`). Nothing hidden blocks it, so its moves reveal nothing.
+//! - **Hidden** from every player but its owner, by its type (`vision::Hiding::of_kind`), while it is below ground
+//!   ([`below_ground`]): the others neither see nor record it, and so can't target it (`systems/combat.md >
+//!   ValidTarget` 2). Area damage still hits it (`combat::area`). Nothing hidden blocks it, so its moves reveal
+//!   nothing.
+//! - **On the surface from the start of its surfacing** (`systems/units.md > UnitCollision > Underground Collision`,
+//!   `systems/mechanics/stealth_and_detection.md > Hidden`): from the frame its spot is reserved ([`reserves`]) it is
+//!   hidden from no one (`vision::Hiding::own`), a Ground target (`combat::object_domain`, `systems/combat.md >
+//!   ValidTarget` 3) and the Disable's (`disable::takes`, `systems/mechanics/disable.md > Rules`), though its type,
+//!   and so its mode, stay the underground one until it is up. Burrowing needs nothing of its own: the unit's type is
+//!   the surfaced one until it is underground.
 //! - **Surface's check** (`Sim::check_surface`): the tile itself, not a path. The surfaced type's Silhouette, where
 //!   the unit stands and facing as it does, must lie on tiles its surface grid lets it onto (a tracked vehicle's: not
 //!   Rugged, not water, no building), and overlap no above-ground unit; an expansion is no obstacle, nor is a plateau
@@ -64,6 +71,13 @@ pub fn surfaces_into(into: ObjectKind) -> bool {
 /// obstacle (`movement::scratch::obstacle_layer`).
 pub fn reserves(o: &Object) -> bool {
     reserved_as(o).is_some()
+}
+
+/// Whether `o` is below ground now: a unit of an underground type ([`is_underground`]) that hasn't started surfacing
+/// ([`reserves`]). Only such a unit is hidden by its type, out of the Ground attacks' reach and no Disable's target
+/// (module docs); `false` for any other object.
+pub fn below_ground(o: &Object) -> bool {
+    is_underground(o.kind) && !reserves(o)
 }
 
 /// The type `o` surfaces into while its spot is reserved ([`reserves`]): a placement takes the spot as that ground

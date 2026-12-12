@@ -18,6 +18,9 @@
 //!   on its way (the next one if that is taken first) and drives in, and with no such spot on its route both are
 //!   dropped; an Unload All held while it burrows is dropped, and one held while it surfaces runs once it is up, its
 //!   passengers aboard throughout;
+//! - `on_the_surface`: seen by an enemy who sees its spot and a Ground target from its surfacing's first frame done,
+//!   hurt by a Peacekeeper then, an anti-air Twister's no target; one out of sight unseen; seen and a target while it
+//!   burrows, hidden once underground;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.
@@ -27,6 +30,7 @@ mod burrowing;
 mod combat;
 mod death;
 mod network;
+mod on_the_surface;
 mod production;
 mod saves;
 mod surfacing;

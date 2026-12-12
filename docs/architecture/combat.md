@@ -665,7 +665,7 @@ ticks spent in it. Hashed and serialized like all state.
 - **The Disable** (`crate::disable`, whose module docs are the rules as built; `sim/disable.rs`;
   `systems/mechanics/disable.md > Rules`): `OnUnitEffect::Disable` (hash sub-tag 4), cast on another player's unit
   only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's unit bases (`OnUnitDef::bases`, empty for
-  any), on the surface (`underground::is_underground`), not disabled already (`disable::takes`, in `Sim::may_cast_on`;
+  any), on the surface (`underground::below_ground`: a DrillUnit surfacing included), not disabled already (`disable::takes`, in `Sim::may_cast_on`;
   `Reject::TargetDisabled`) and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash`
   (grid units, edge to edge) and `OnUnitDef::queueable` (false: a Shift-queued `OrderKind::CastOn` of it is refused at
   the gate, `Reject::NotQueueable`) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not

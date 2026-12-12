@@ -145,23 +145,33 @@ fn a_drill_unit_disabled_mid_burrow_stays_on_the_surface_and_is_attacked() {
     ticks_until(&mut sim, 60, |sim| sim.object(FIRST).unwrap().kind == into);
 }
 
-/// A Subterranean Transport surfacing is underground until it is up, so the cast doesn't take it
-/// (`systems/mechanics/disable.md > Rules`, Which targets); disabled as the cast would, its Surface holds its frame and
-/// goes on after.
+/// A burrowed Subterranean Transport is no target, but one surfacing is on the surface (`crate::underground::reserves`;
+/// `systems/mechanics/disable.md > Rules`, Which targets): the cast takes it from its first frame done, its Surface
+/// holds its frame, its spot still reserved, and goes on after, until it is up.
 #[test]
-fn a_drill_unit_surfacing_is_no_target_and_held_its_surface_waits() {
+fn a_drill_unit_surfacing_is_a_target_and_its_surface_waits() {
     let (_defs, mut sim) = held_game(&[(ObjectKind::SubterraneanTransportBurrowed, P2, at(600.0, 700.0))]);
+    assert_eq!(
+        sim.validate(&cast(P1, CASTER, FIRST, false)),
+        Err(Reject::InvalidCastTarget),
+        "burrowed"
+    );
     let into = ObjectKind::SubterraneanTransport;
     step(
         &mut sim,
         vec![order(P2, vec![FIRST], OrderKind::VehicleDeploy { into })],
     );
+    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 1));
+    assert_eq!(
+        sim.validate(&cast(P1, CASTER, FIRST, false)),
+        Ok(()),
+        "its first frame done"
+    );
     ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 10));
-    step(&mut sim, vec![cast(P1, CASTER, FIRST, false)]);
-    assert_eq!(sim.disabled_of(FIRST), None, "not taken");
     let (done, total) = deploying(&sim).unwrap();
-    paused(&mut sim, FIRST, true, Vec::new(), |sim| {
-        (deploying(sim), sim.object(FIRST).unwrap().kind)
+    paused(&mut sim, FIRST, false, Vec::new(), |sim| {
+        let o = sim.object(FIRST).unwrap();
+        (deploying(sim), o.kind, crate::underground::reserves(o))
     });
     let rest = ticks_until(&mut sim, total, |sim| sim.object(FIRST).unwrap().kind == into);
     assert_eq!(rest, total - done, "the rest of its frames");

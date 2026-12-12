@@ -3,8 +3,8 @@
 //! another player's unit its caster's owner sees (`CastTargets::Enemy`), for its `OnUnitDef::time`.
 //!
 //! - **Its targets** ([`takes`]; `systems/mechanics/disable.md > Rules`, Which targets): a unit, never a building (the
-//!   gate's, `sim/cast_on.rs`), of one of the cast's unit bases (`OnUnitDef::bases`), not underground
-//!   (`crate::underground::is_underground`), not in stasis (`crate::stasis::untouched`), and not disabled already,
+//!   gate's, `sim/cast_on.rs`), of one of the cast's unit bases (`OnUnitDef::bases`), not below ground
+//!   (`crate::underground::below_ground`: a DrillUnit surfacing is on the surface), not in stasis (`crate::stasis::untouched`), and not disabled already,
 //!   else `Reject::TargetDisabled`. Refused, nothing is spent and no cooldown starts.
 //! - **The state** (`Object::disabled`, [`Disabled`]): its caster, and the tick it is released in, the cast's tick and
 //!   the duration; its last tick disabled is the one before (`Sim::disable`).
@@ -29,7 +29,7 @@
 //!   no one in, the unit waiting beside it (`Sim::board`), sends for no one (`Sim::step_loads`) and lets no one out
 //!   (`Sim::step_unloads`); it relays nothing, its lock dropped and its Relay kept (`relay::step`); on an Enter it goes
 //!   in nowhere (`Sim::step_entries`); a Load of it waits to send for it. Each goes on from where it was once it is
-//!   released. The cast is never refused for a process under way; a surfacing DrillUnit is underground, no target.
+//!   released. The cast is never refused for a process under way, a DrillUnit's surfacing included.
 //! - **Its ends** ([`end`], [`DisableEnd`]; `systems/mechanics/disable.md > Rules`, Leash, Also ends, Holds through
 //!   the caster's stasis), each with a `SimEvent::DisableEnded` naming it, once; released, it acts again from the next
 //!   tick, its orders resuming where they were:
@@ -80,7 +80,7 @@ pub fn holds(o: &Object) -> bool {
 /// docs): one of its bases, on the surface, not disabled already.
 pub(crate) fn takes(def: &OnUnitDef, t: &Object) -> Result<(), Reject> {
     let listed = (t.def().unit.as_ref()).is_some_and(|unit| def.bases.is_empty() || def.bases.contains(&unit.base));
-    if !listed || crate::underground::is_underground(t.kind) {
+    if !listed || crate::underground::below_ground(t) {
         return Err(Reject::InvalidCastTarget);
     }
     match holds(t) {

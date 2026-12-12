@@ -1,6 +1,6 @@
 //! A leaver's buildings (`core/game_rules.md > End of Game`, leaving a game is a defeat;
 //! `core/game_rules.md > On Defeat`). A player defeated by the structure count owns none, so only a leaver can be
-//! defeated with buildings. Placeholder (Q0250): they become neutral in the tick of leaving, as the leaver's units do
+//! defeated with buildings. They become neutral in the tick of leaving, as the leaver's units do
 //! (`economy::defeat`); this module is the one place that decides it. Each building is left as a destroyed Tunnel
 //! leaves its expansions (`sim/tunnels.rs`, [`Sim::abandon_building`]): its work in progress lost, its queue refunded
 //! to its owner, its rally point cleared, a pop-up turret lowered and every attack dropped; a completed Syndicate

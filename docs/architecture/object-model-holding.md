@@ -395,7 +395,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   targeting's `kind_domain`, the movement layers and crushing, the scans, the releases and the parking, placement, the
   popups, the planning grids, the sludge's slow, the overlap invariant), so the surfaced Transport is a Ground unit that
   crushes and turns as a tracked vehicle, on the ground layer, a Ground attack's target and not an anti-air one's
-  (`Reject::CannotHit`), slowed by the sludge, and the burrowed one keeps its DrillUnit base's Underground. **Aboard**,
+  (`Reject::CannotHit`), slowed by the sludge, and the burrowed one keeps its DrillUnit base's Underground, but for a Ground target from the start of its surfacing
+  (`combat::object_domain`, `underground::reserves`). **Aboard**,
   a passenger is held at `Place::Carrier(carrier)` (`Sim::passengers`: longest aboard first, by `Held::since` then id),
   so the store's references, hash, saves and defeat hold for it, and it goes wherever its carrier goes, into the Tunnel
   Network too: `Sim::network` lists `Place::Network` alone (the EjectMenu shows the carrier, not its passengers), the

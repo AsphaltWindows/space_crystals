@@ -23,7 +23,8 @@ pub fn object_box(o: &Object) -> (Vec2, Vec2) {
 }
 
 /// The domain an object is targeted in: its type's ([`kind_domain`]), but Ground for an aircraft down on an Airfield's
-/// slot. Every reader of an object's domain asks it: the scans and ValidTarget ([`can_attack_now`], `orders::world`),
+/// slot and for a DrillUnit that has started surfacing (`crate::underground::reserves`, `systems/units.md >
+/// UnitCollision > Underground Collision`). Every reader of an object's domain asks it: the scans and ValidTarget ([`can_attack_now`], `orders::world`),
 /// the blasts and the projectiles (`super::Targets`), the gate's `Reject::CannotHit` (`Sim::known_domain`) and the
 /// right-click (`orders::resolution`). Collision and separation go by the type's domain (`UnitDef::domain`): a landed
 /// aircraft stays on the air layer (`movement::air`).
@@ -35,6 +36,9 @@ pub fn object_domain(o: &Object) -> Domain {
     // carrier)`).
     if crate::paradrop::falling(o) {
         return Domain::Air;
+    }
+    if crate::underground::reserves(o) {
+        return Domain::Ground;
     }
     kind_domain(o.kind)
 }
@@ -68,8 +72,8 @@ pub fn domain_allows(attack: TargetDomain, target: Domain) -> bool {
             true
         }
         // A surfaced Underground unit (`systems/units.md > DrillUnit`, its above-ground mode) is a Ground target by its
-        // type's own Domain (`UnitDef::domain`,: the surfaced Subterranean Transport), so an Underground one is
-        // underground, and no single-target attack targets it.
+        // type's own Domain (`UnitDef::domain`,: the surfaced Subterranean Transport), and one surfacing by
+        // `object_domain`'s, so an Underground one is below ground, and no single-target attack targets it.
         (TargetDomain::Ground, Domain::Underground) => false,
         (TargetDomain::Ground, Domain::Air) | (TargetDomain::Air, Domain::Ground | Domain::Underground) => false,
     }
