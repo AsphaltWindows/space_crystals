@@ -96,8 +96,8 @@ impl Sim {
         let entering: Vec<(ObjectId, ObjectId, Enter, bool)> = self
             .objects
             .range(..first_new)
-            // One in stasis goes in nowhere, its order kept (`crate::stasis`).
-            .filter(|(_, o)| !crate::stasis::holds(o))
+            // One in stasis or disabled goes in nowhere, its order kept (`crate::acts::held`).
+            .filter(|(_, o)| !crate::acts::held(o))
             .filter_map(|(&id, o)| {
                 let active = o.orders.as_ref()?.current.as_ref()?;
                 match (active.order.kind, &active.state) {
@@ -318,6 +318,8 @@ impl Sim {
     ///   `carry::places`), on its way or at the end of its walk alike. With no room, the order ends as below, `full`,
     ///   as at a full building: **Placeholder (not in the design: a unit that gets to a full
     ///   Transport)**.
+    /// - **The carrier is in stasis or disabled** (`crate::acts::held`), and suits it, near it with room: it waits
+    ///   beside it, and boards once it is released.
     /// - **The carrier doesn't suit it, or its walk ended short of it** (the normal Failure rule,
     ///   as at an entry path): the order fails (`SimEvent::EnterFailed`).
     /// - Otherwise it walks on, after the carrier.
@@ -339,8 +341,9 @@ impl Sim {
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
         let room = places.is_some_and(|places| places <= self.room(carrier));
         match (suits, near) {
-            // A Landing carrier not down yet, which lands for it (`carry::enterable`): it waits beside it.
-            (true, true) if room && !loads => {}
+            // A Landing carrier not down yet, which lands for it (`carry::enterable`), or one in stasis or disabled,
+            // which takes no one in (`crate::acts::held`): it waits beside it.
+            (true, true) if room && (!loads || crate::acts::held(c)) => {}
             (true, true) if room => {
                 if self.take_off_map(unit, Place::Carrier(carrier), true) {
                     self.events.push(SimEvent::Boarded { unit, carrier });

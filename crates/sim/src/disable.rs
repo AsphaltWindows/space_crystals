@@ -23,6 +23,13 @@
 //!   `movement::yielding::can_yield`): no push, no sidestep, not crushable; the others path around it.
 //! - **Not in stasis** (`systems/mechanics/disable.md > Rules`): it takes damage, is attacked and cast on, its clocks
 //!   run (its Shields regenerate, its cooldowns and reloads count down).
+//! - **Its process under way paused** ([`crate::acts::held`]; `systems/mechanics/disable.md > Rules`, A process under
+//!   way pauses), as in stasis, but for its clocks: a vehicle deploy, undeploy, burrow or surface
+//!   (`vehicle_deploy::step`) and a transformation (`Sim::step_transforms`) hold their frames; as a carrier it takes
+//!   no one in, the unit waiting beside it (`Sim::board`), sends for no one (`Sim::step_loads`) and lets no one out
+//!   (`Sim::step_unloads`); it relays nothing, its lock dropped and its Relay kept (`relay::step`); on an Enter it goes
+//!   in nowhere (`Sim::step_entries`); a Load of it waits to send for it. Each goes on from where it was once it is
+//!   released. The cast is never refused for a process under way; a surfacing DrillUnit is underground, no target.
 //! - **Its ends** ([`end`], [`DisableEnd`]; `systems/mechanics/disable.md > Rules`, Leash, Also ends, Holds through
 //!   the caster's stasis), each with a `SimEvent::DisableEnded` naming it, once; released, it acts again from the next
 //!   tick, its orders resuming where they were:

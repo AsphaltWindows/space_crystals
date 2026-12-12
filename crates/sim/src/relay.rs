@@ -304,9 +304,9 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
         if o.relay.is_some() {
             before.push(id);
         }
-        // One in stasis relays nothing, its order kept for afterwards (`crate::stasis`).
+        // One in stasis or disabled relays nothing, its order kept for afterwards (`crate::acts::held`).
         if let (Some(owner), Some(OrderKind::Relay { prism })) = (o.owner, current(o))
-            && !crate::stasis::holds(o)
+            && !crate::acts::held(o)
         {
             relays.push((owner, prism, id));
         }

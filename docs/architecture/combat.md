@@ -680,7 +680,14 @@ ticks spent in it. Hashed and serialized like all state.
   its turret holds its facing, and the gate gives it no ability (`Reject::Disabled` when only disabled units, none in
   stasis, would take it). Unlike a unit in stasis it is not untouched: it takes damage, is cast on and buffed, and its
   clocks run (Shields, cooldowns, reloads). **Held**: in movement an idle obstacle that doesn't yield, isn't pushed and
-  isn't crushed (`movement::scratch::body_of`, `movement::yielding::can_yield`), the others pathing round it. The
+  isn't crushed (`movement::scratch::body_of`, `movement::yielding::can_yield`), the others pathing round it. **Its
+  process under way paused** (`crate::acts::held`, stasis or a Disable; `systems/mechanics/disable.md > Rules`, A
+  process under way pauses): a vehicle deploy, undeploy, burrow or surface (`vehicle_deploy::step`) and a
+  transformation (`Sim::step_transforms`) hold their frames; as a carrier it takes no one in (`Sim::board`: the unit
+  waits beside it), sends for no one (`Sim::step_loads`) and lets no one out (`Sim::step_unloads`), its passengers
+  staying aboard; as a Laser Battery it relays nothing (`relay::step`: its lock dropped, its Relay kept), and a
+  disabled unit on an Enter goes in nowhere (`Sim::step_entries`); a Load waits to send for a disabled unit. Each goes
+  on from where it was once released; the Disable is never refused for a process under way. The
   economy phase's `Sim::step_disables`, right after `Sim::step_transports` (so after 5d's moves and the Transports'
   arrivals), ends it at the end of its last tick, or once its caster is farther from it than its caster's Disable's
   leash, edge to edge on the map (`disable::end`, `disable::past_leash`; the caster walking away, the target Transported
@@ -688,7 +695,7 @@ ticks spent in it. Hashed and serialized like all state.
   `forget` clears it) and when the target is put in stasis (`Sim::stasis`); the caster's stasis changes nothing. A
   removed target takes its state with it. Each end pushes `SimEvent::DisableEnded { unit, why }` once
   (`DisableEnd::{Time, Leash, CasterGone, Stasis}`, via `Sim::end_disable` but at a removal); its orders resume from
-  the next tick. The client's query: `Sim::disabled_of`. Tests: `disable/tests.rs`.
+  the next tick. The client's query: `Sim::disabled_of`. Tests: `disable/tests.rs`, `disable/tests/paused.rs`.
 - **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
   `factions/colonists/units/psion.md > Preserve`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown })`**,
   named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect

@@ -686,3 +686,5 @@ fn the_caster_put_in_stasis_keeps_its_disable_to_its_time() {
     assert_eq!(sim.tick() + 1, disabled.unwrap().until, "at its time");
     assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Time)]);
 }
+
+mod paused;

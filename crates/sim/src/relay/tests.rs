@@ -219,6 +219,30 @@ mod breaks {
         assert_eq!(lock(&t, 1), chain(&[3, 4]), "no switch back");
     }
 
+    /// A Battery disabled (`crate::disable`; here by player 2's Peacekeeper, as the cast would) relays nothing, its
+    /// order kept: the target Prism disarmed and no surge for the Disable's ticks. Released, it locks on again and the
+    /// surges land.
+    #[test]
+    fn a_disabled_battery_relays_nothing_and_takes_its_relay_up_after() {
+        let (_pk, mut t) = field(&[A], &[B, T]);
+        relay(&mut t, &[1], 3);
+        assert_eq!(lock(&t, 1), chain(&[2, 3]));
+        let until = t.sim().tick() + 1 + 40;
+        let disabled = crate::disable::Disabled {
+            caster: ObjectId(4),
+            until,
+        };
+        t.sim_mut().object_mut(ObjectId(1)).unwrap().disabled = Some(disabled);
+        t.step();
+        assert_eq!(lock(&t, 1), None, "relays nothing");
+        assert!(ordered(&t, 1), "its order kept");
+        assert_eq!(lock(&t, 3), None, "disarmed");
+        assert_eq!(hits(&mut t, 3, 39), 0);
+        assert_eq!(t.sim().disabled_of(ObjectId(1)), None, "released");
+        assert!(hits(&mut t, 3, 40) >= 1, "the surges land again");
+        assert_eq!(lock(&t, 1), chain(&[2, 3]));
+    }
+
     /// No other path: the relay ends, and nothing restarts after the stasis.
     #[test]
     fn with_no_other_path_a_prism_in_stasis_ends_the_relay() {

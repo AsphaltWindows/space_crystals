@@ -192,12 +192,12 @@ impl Sim {
     /// current order is an Unload All, in id order, once it is at rest (`Mover::momentum`: it brakes off its speed from
     /// the order's start, which stopped it), ends it and unloads ([`Sim::unload`]); one that doesn't load now
     /// (`carry::loads`: a hand-edited save's, or a Docked carrier not docked as a queued one starts) ends it
-    /// with no unload; one in stasis does nothing, its order kept (`crate::stasis`). A Landing carrier on a targeted
+    /// with no unload; one in stasis or disabled does nothing, its order kept (`crate::acts::held`). A Landing carrier on a targeted
     /// one waits until it is down in the field (`landing::Spot::Field`), then ends it, unloads and takes off by itself
     /// (`systems/mechanics/carrying.md > Landing carrier`; `landing::lift_off`).
     pub(in crate::sim) fn step_unloads(&mut self, first_new: ObjectId) {
         let unloading: Vec<ObjectId> = (self.objects.range(..first_new))
-            .filter(|(_, o)| unload::unloading(o) && !crate::stasis::holds(o))
+            .filter(|(_, o)| unload::unloading(o) && !crate::acts::held(o))
             .map(|(&id, _)| id)
             .collect();
         for carrier in unloading {
@@ -234,10 +234,11 @@ impl Sim {
     /// (`Sim::board`). The order ends, the carrier taking off by itself (`landing::lift_off`), once the unit is off the
     /// map (aboard, or out of the game), or is no longer on its way after it was sent (`carry::boarding`: it got there
     /// with no room, or its owner ordered it otherwise). A Load of a unit in stasis not yet sent is dropped, with its
-    /// `SimEvent::OrderDropped`: nothing moves it (`crate::stasis`). A carrier in stasis does nothing, its order kept.
+    /// `SimEvent::OrderDropped`: nothing moves it (`crate::stasis`); one disabled is sent for once it is released
+    /// (`crate::disable`). A carrier in stasis or disabled does nothing, its order kept (`crate::acts::held`).
     pub(in crate::sim) fn step_loads(&mut self, first_new: ObjectId) {
         let loading: Vec<(ObjectId, ObjectId, bool)> = (self.objects.range(..first_new))
-            .filter(|(_, o)| !crate::stasis::holds(o))
+            .filter(|(_, o)| !crate::acts::held(o))
             .filter_map(|(&id, o)| {
                 let active = o.orders.as_ref()?.current.as_ref()?;
                 match (active.order.kind, &active.state) {
@@ -258,7 +259,7 @@ impl Sim {
                     self.events.push(SimEvent::OrderDropped { unit: carrier, order });
                     true
                 }
-                Some(_) if !down => false,
+                Some(target) if !down || (!called && crate::disable::holds(target)) => false,
                 Some(target) => called && !carry::boarding(target, carrier),
             };
             if done {

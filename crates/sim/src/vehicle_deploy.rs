@@ -283,12 +283,13 @@ fn at_rest(o: &Object) -> bool {
 
 /// One frame of `o`'s deploy, if it deploys at rest (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it
 /// becomes once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while
-/// frames are left, while it still brakes (no frame taken: [`switching`]), in stasis (`crate::stasis`) or for a unit that
-/// doesn't deploy.
+/// frames are left, while it still brakes (no frame taken: [`switching`]), in stasis or disabled (`crate::acts::held`)
+/// or for a unit that doesn't deploy.
 pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
     if !at_rest(o) {
         return None;
     }
+    let held = crate::acts::held(o);
     let active = o.orders.as_mut()?.current.as_mut()?;
     let (into, at) = match active.order.kind {
         OrderKind::VehicleDeploy { into } => (into, None),
@@ -296,8 +297,8 @@ pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
         _ => return None,
     };
     match &mut active.state {
-        // A deploy in stasis holds its frame (`crate::stasis`).
-        Behaviour::VehicleDeploy(_) if o.stasis.is_some() => None,
+        // A deploy in stasis or disabled holds its frame (`crate::acts::held`).
+        Behaviour::VehicleDeploy(_) if held => None,
         Behaviour::VehicleDeploy(progress) => progress.step(RATIO_ONE).then_some((into, at)),
         _ => None,
     }
