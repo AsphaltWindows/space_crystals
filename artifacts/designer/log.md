@@ -2636,3 +2636,6 @@ User: option a. shield_battery.md; general "passive auras stop" rule in disable.
 
 ## 2026-12-12 — Q0250: a leaver's buildings become neutral (0579)
 User: option a. game_rules.md > End of Game. Change entry 0579.
+
+## 2026-12-12 — Q0251: surfacing counts as on the surface (0580)
+User asked whether a surfacing DrillUnit reserves its spot (yes, already): that made the "underground until complete" reading an invisible obstacle, so user chose option 2: visible and targetable from the start of surfacing; mode changes at completion. subterranean_transport.md, units.md, combat.md, disable.md, stealth_and_detection.md. Change entry 0580. All Director questions answered (through Q0251).

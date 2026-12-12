@@ -27,6 +27,7 @@ Brings it back to its above-ground mode. **It can't surface on top of a building
 
 ## Burrowing and surfacing work like vehicle deploy
 (user, 2026-11-25) Burrow and Surface use **Unit Modes, Deploy archetype** (systems/mechanics/modes.md): each takes time, is a queueable order, can't be cancelled once started, and the unit changes mode only when the process completes; the last order given meanwhile is held, and orders it can't carry out in its new mode are dropped.
+- **Surfacing counts as on the surface** (user, 2026-12-12; Q0251): from the moment it **starts surfacing**, it is **visible to every player and targetable** (Ground attacks, Disable), as a surfaced unit, though its mode only changes at completion (it can't unload until then). It physically occupies its reserved spot (systems/units.md > Underground Collision > Reserved while surfacing), so it can be seen and hit there. **Burrowing** mirrors this: it stays on the surface, visible and targetable, until burrowing completes. Surfacing is therefore a vulnerable moment.
 
 ## Looks
 (user, 2026-11-29; Q0220; placeholders until the art pass)

@@ -92,7 +92,7 @@ An enemy object, **unit or structure**, is a valid target for an attacker if all
 
 1. The enemy is a Destructible ObjectInstance
 2. The enemy is visible to the attacker's owner
-3. The enemy's domain is compatible with the attacker's AttackAttributes.TargetDomain (Ground attacks can target Ground and surfaced Underground units, Air attacks can target Air units, Universal attacks can target any unit)
+3. The enemy's domain is compatible with the attacker's AttackAttributes.TargetDomain (Ground attacks can target Ground and surfaced Underground units, including one that is surfacing (Q0251), Air attacks can target Air units, Universal attacks can target any unit)
 
 Range and arc checks are applied separately by the specific behavior or context using ValidTarget. (ValidTarget covers enemies for automatic targeting. An explicit Attack order may also target own and neutral destructible objects: systems/controls/commands.md > Attack.)
 

@@ -7,7 +7,7 @@ Some objects are **hidden** from enemies; **detectors** reveal them. An object's
 ## Hidden
 (user, 2026-12-03) **Hidden and invisible are the same thing.** A hidden object is one that **enemies can't target**, and can't see except as a refraction (invisible units only; below), even inside their sight. It covers both:
 - **Invisible units** (e.g. the Colonists Observer, always invisible);
-- **Underground objects** (e.g. GDO Twister mines; Syndicate expansions and lowered Laser Turrets; a DrillUnit underground, such as the Syndicate Subterranean Transport).
+- **Underground objects** (e.g. GDO Twister mines; Syndicate expansions and lowered Laser Turrets; a DrillUnit underground, such as the Syndicate Subterranean Transport; one that has **started surfacing** is no longer hidden: Q0251).
 
 Rules (designer proposal, confirmed by the user, 2026-12-03):
 - **Its owner always sees it**, drawn as an **outline** (as the burrowed Subterranean Transport: factions/syndicate/units/subterranean_transport.md).
