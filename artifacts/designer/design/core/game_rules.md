@@ -16,7 +16,7 @@ In a normal game, a player is **defeated when they own no buildings**. This appl
 - A defeated player stays defeated: nothing they had can be commanded or build again.
 
 ## End of Game
-(user, 2026-11-24) When only **one player or team** is left undefeated, it **wins**. Every player sees Victory or Defeat, the game stops, and the replay is saved.
+(user, 2026-11-24) When only **one player or team** is left undefeated, it **wins**. Every player sees Victory or Defeat, the game stops, and the replay is saved (core/game_flow.md > Replays).
 
 **Draw** (user, 2026-11-24): if the last remaining players or teams are all defeated **in the same tick** (e.g. they destroy each other's last buildings simultaneously), nobody is left undefeated: the game ends as a **draw**. Nobody wins, and every player sees "Draw".
 
@@ -27,7 +27,7 @@ In a normal game, a player is **defeated when they own no buildings**. This appl
 **A defeated Syndicate player's units inside the Tunnel Network** (user, 2026-11-25; Q0069) are **destroyed**, not turned neutral: no exit remains.
 
 ## Computer players (playtest tool)
-(user, 2026-11-27; Q0147) For now, computer players are a **playtest tool**, not a player-facing feature: started from the command line, taking any player's slot. Their behavior (profiles such as standard, rush and passive; build orders) is the Director's placeholder; the Designer writes a proper design when computer players become a feature.
+(user, 2026-11-27; Q0147) For now, computer players are a **playtest tool**, not a player-facing feature: started from the command line, taking any player's slot. **Also chosen in the Custom Game menu** (user, 2026-12-12; core/game_flow.md > Custom Game): Player 2 is a computer player, with a **profile dropdown**. Their behavior (profiles such as standard, rush and passive; build orders) is the Director's placeholder; the Designer writes a proper design when computer players become a feature.
 - **Fair knowledge**: a computer player sees only what its own objects see and remembers what it has seen, as the fog of war does for a human player (core/vision.md). It also knows the map and every player's starting location. It never sees the whole map.
 - It issues the same commands a player can, under the same rules.
 
@@ -35,8 +35,8 @@ In a normal game, a player is **defeated when they own no buildings**. This appl
 (user, 2026-11-26) A simple **temporary** menu for playtests, until a real in-game menu is designed.
 - **Opens** when the **game ends** (Victory, Defeat or Draw, shown with it; End of Game) and when the player presses **F10** during the game.
 - **Options**:
-  - **Restart**: starts the same game over from the beginning: the same map, player slots, factions and computer players (with their profiles) as the current game was started with.
-  - **Quit**: closes the game.
+  - **Restart**: starts the same game over from the beginning: the same map, player slots, factions and computer players (with their profiles) as the current game was started with. A **Random** faction or start position (core/game_flow.md > Custom Game) keeps what it was rolled as (designer reading, 2026-12-12).
+  - **Quit**: **returns to the main menu** (user, 2026-12-12; core/game_flow.md: everything returns to the main menu; replaces "closes the game"). The game is saved as a replay (core/game_flow.md > Replays).
   - **Resume** (F10 menu only): closes the menu. **F10** again does the same.
 - **While the F10 menu is open the game is paused** (designer's placeholder, 2026-11-26; playtests are local games, so nothing else runs on). The game-end menu appears over the stopped game.
 - No confirmation step (designer's placeholder): the menu itself is the deliberate step.

@@ -1,6 +1,6 @@
 # Map Editor
 
-The map editor creates and edits maps. It supports **every object** in the game (user's request), so maps can contain terrain, elevation, resources and starting bases, and anything the game can place. Maps are saved as files the game loads.
+The map editor creates and edits maps. It supports **every object** in the game (user's request), so maps can contain terrain, elevation, resources and starting bases, and anything the game can place. Maps are saved as files the game loads. Opened from the main menu; leaving it returns there (core/game_flow.md > Map Editor).
 
 What a map contains is defined in core/map.md (tiles, tile presets, corner heights, resources). This file covers map types, creation settings and editor-specific features. All decisions here: user, 2026-11-23.
 
