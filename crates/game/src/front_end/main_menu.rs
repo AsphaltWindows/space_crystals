@@ -2,30 +2,22 @@
 //! background that covers it all, in the colours of the HUD's bars and sections; the button under the cursor lights
 //! up. Only Exit works yet; the other options show greyed, and a click on one does nothing.
 //!
-//! [`MainMenuLayout`] places the buttons, and finds the one under a click, so both agree without UI picking (headless
-//! tests have none), as the playtest menu's layout does (`crate::playtest_menu::MenuLayout`).
+//! The options are [`widgets`] buttons; [`MainMenuLayout`] says where they are, for the tests that click them.
 
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
 use super::AppScreen;
-use crate::hud::{BAR_BACKGROUND, SECTION_BACKGROUND, SECTION_BORDER, TEXT_COLOR};
-use crate::input::{ActionState, InputAction};
-use crate::platform::SurfaceSize;
+use super::widgets::{self, WidgetBox, WidgetEvent, use_widgets};
+use crate::hud::{BAR_BACKGROUND, SECTION_BORDER};
 
-/// Placeholder sizes, in percent of the surface height: a button, the gap between two, the panel's padding and the
-/// labels' text.
+/// Placeholder sizes, in percent of the surface height: a button, the gap between two and the panel's padding.
 const BUTTON_WIDTH_VH: f32 = 30.0;
 const BUTTON_HEIGHT_VH: f32 = 6.0;
 const GAP_VH: f32 = 1.5;
 const PADDING_VH: f32 = 2.5;
-const LABEL_TEXT_VH: f32 = 2.8;
-/// The panel's and the buttons' border, in logical pixels.
+/// The panel's border, in logical pixels.
 const BORDER_PX: f32 = 1.0;
-/// The button under the cursor (placeholder).
-const HOVERED_BACKGROUND: Color = Color::srgb(0.20, 0.23, 0.29);
-/// The label of an option that doesn't work yet (placeholder).
-const GREYED_TEXT: Color = Color::srgb(0.36, 0.39, 0.44);
 /// Behind the panel, all over the surface: the world camera's clear colour, which is off on a menu (placeholder).
 const SCREEN_BACKGROUND: Color = Color::srgb(0.02, 0.02, 0.03);
 /// Over every other UI node, which a world screen may have left behind.
@@ -82,19 +74,19 @@ impl MainMenuLayout {
         )
     }
 
+    /// Where a button is, as a widget.
+    fn widget_box(index: usize) -> WidgetBox {
+        let top = 50.0 - Self::panel_vh().y / 2.0 + PADDING_VH + index as f32 * (BUTTON_HEIGHT_VH + GAP_VH);
+        WidgetBox::new(-BUTTON_WIDTH_VH / 2.0, top, BUTTON_WIDTH_VH, BUTTON_HEIGHT_VH)
+    }
+
     /// The layout on a surface of `surface` logical pixels.
     pub fn of(surface: Vec2) -> Self {
         let vh = surface.y / 100.0;
-        let size = Self::panel_vh() * vh;
-        let panel = Rect::from_center_size(surface / 2.0, size);
+        let panel = Rect::from_center_size(surface / 2.0, Self::panel_vh() * vh);
         let buttons = (MainMenuButton::ALL.iter())
             .enumerate()
-            .map(|(i, &button)| {
-                let top = panel.min.y + (PADDING_VH + i as f32 * (BUTTON_HEIGHT_VH + GAP_VH)) * vh;
-                let left = panel.min.x + PADDING_VH * vh;
-                let rect = Rect::new(left, top, left + BUTTON_WIDTH_VH * vh, top + BUTTON_HEIGHT_VH * vh);
-                (button, rect)
-            })
+            .map(|(i, &button)| (button, Self::widget_box(i).rect(surface)))
             .collect();
         Self { panel, buttons }
     }
@@ -124,7 +116,10 @@ pub(super) struct MainMenuPlugin;
 impl Plugin for MainMenuPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(AppScreen::MainMenu), spawn_main_menu)
-            .add_systems(Update, use_main_menu.run_if(in_state(AppScreen::MainMenu)));
+            .add_systems(
+                Update,
+                use_main_menu.after(use_widgets).run_if(in_state(AppScreen::MainMenu)),
+            );
     }
 }
 
@@ -156,73 +151,34 @@ fn spawn_main_menu(mut commands: Commands) {
                 Node {
                     width: Val::Vh(panel.x),
                     height: Val::Vh(panel.y),
-                    padding: UiRect::all(Val::Vh(PADDING_VH)),
-                    row_gap: Val::Vh(GAP_VH),
-                    flex_direction: FlexDirection::Column,
                     border: UiRect::all(px(BORDER_PX)),
                     ..default()
                 },
                 BackgroundColor(BAR_BACKGROUND),
                 BorderColor::all(SECTION_BORDER),
                 Pickable::IGNORE,
-            ))
-            .with_children(|panel| {
-                for button in MainMenuButton::ALL {
-                    let text = if button.enabled() { TEXT_COLOR } else { GREYED_TEXT };
-                    panel.spawn((
-                        Name::new(button.label()),
-                        button,
-                        Node {
-                            width: Val::Vh(BUTTON_WIDTH_VH),
-                            height: Val::Vh(BUTTON_HEIGHT_VH),
-                            flex_shrink: 0.0,
-                            justify_content: JustifyContent::Center,
-                            align_items: AlignItems::Center,
-                            border: UiRect::all(px(BORDER_PX)),
-                            ..default()
-                        },
-                        BackgroundColor(SECTION_BACKGROUND),
-                        BorderColor::all(SECTION_BORDER),
-                        Pickable::IGNORE,
-                        children![(
-                            Text::new(button.label()),
-                            TextFont::from_font_size(FontSize::Vh(LABEL_TEXT_VH)),
-                            TextColor(text),
-                            Pickable::IGNORE,
-                        )],
-                    ));
-                }
-            });
+            ));
+            for (i, button) in MainMenuButton::ALL.into_iter().enumerate() {
+                root.spawn((
+                    button,
+                    widgets::menu_button(MainMenuLayout::widget_box(i), button.label(), button.enabled()),
+                ));
+            }
         });
 }
 
-/// Lights the working button under the cursor, and does what a click on one says: Exit closes the game at once.
+/// Does what a click on an option says: Exit closes the game at once.
 fn use_main_menu(
-    actions: Res<ActionState>,
-    size: Res<SurfaceSize>,
-    mut buttons: Query<(&MainMenuButton, &mut BackgroundColor)>,
+    mut events: MessageReader<WidgetEvent>,
+    buttons: Query<&MainMenuButton>,
     mut exit: MessageWriter<AppExit>,
 ) {
-    let layout = MainMenuLayout::of(size.logical());
-    let hovered = (actions.cursor())
-        .and_then(|at| layout.button_at(at))
-        .filter(|button| button.enabled());
-    for (&button, mut background) in &mut buttons {
-        let color = if hovered == Some(button) {
-            HOVERED_BACKGROUND
-        } else {
-            SECTION_BACKGROUND
-        };
-        background.set_if_neq(BackgroundColor(color));
-    }
-    if !actions.modal_pressed(InputAction::Select) {
-        return;
-    }
-    match hovered {
-        Some(MainMenuButton::Exit) => {
+    for event in events.read() {
+        if let WidgetEvent::Clicked(entity) = event
+            && let Ok(MainMenuButton::Exit) = buttons.get(*entity)
+        {
             info!("Main menu: exit");
             exit.write(AppExit::Success);
         }
-        Some(MainMenuButton::CustomGame | MainMenuButton::MapEditor | MainMenuButton::LoadReplay) | None => {}
     }
 }

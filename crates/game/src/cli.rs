@@ -78,6 +78,8 @@ pub struct CliOptions {
     pub tuning: Option<PathBuf>,
     /// `--menu`: open the main menu instead of starting a game.
     pub menu: bool,
+    /// `--widgets`: open the QA screen of the menus' widgets (`--menu`'s rules apply).
+    pub widgets: bool,
     pub help: bool,
 }
 
@@ -111,6 +113,7 @@ impl Default for CliOptions {
             export_data: None,
             tuning: None,
             menu: false,
+            widgets: false,
             help: false,
         }
     }
@@ -153,6 +156,10 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
             "--export-data" => options.export_data = Some(value()?.into()),
             "--tuning" => options.tuning = Some(value()?.into()),
             "--menu" => options.menu = true,
+            "--widgets" => {
+                options.menu = true;
+                options.widgets = true;
+            }
             "-h" | "--help" => options.help = true,
             other => return Err(format!("unknown flag {other:?}")),
         }
@@ -317,7 +324,9 @@ pub fn into_config(options: CliOptions) -> Result<AppConfig, String> {
         RecordingNames::Dated
     };
     // The first screen; leaving it goes to the main menu (`crate::front_end`).
-    let start = if options.menu {
+    let start = if options.widgets {
+        AppScreen::Widgets
+    } else if options.menu {
         AppScreen::MainMenu
     } else if editor.is_some() {
         AppScreen::Editor

@@ -12,6 +12,20 @@ The design is `core/game_flow.md`. The code is `crates/game/src/front_end.rs` an
 `AppConfig::start`. `StatesPlugin` comes with `DefaultPlugins`; the headless platform (`platform.rs`) adds it to
 `MinimalPlugins`.
 
+**Widgets.** `front_end/widgets.rs`: a button (`menu_button`), a dropdown (`dropdown`) and a selectable list
+(`select_list`), in the HUD's colours. A widget is an absolute node with a `WidgetBox` (percent of the surface's height,
+x from its horizontal centre); the same box gives its node and the rectangle a click is tested against, so it works in
+a window and in a headless test (no UI picking, as the main menu's and the playtest menu's layouts). A screen spawns
+widgets under its root, holds the input (`Modal`) and reads `WidgetEvent` (`Clicked`, `Picked`, `Selected`); a screen
+that lets a widget be found adds its own component beside it (the main menu's `MainMenuButton`). A value is the
+component: `Dropdown::selected` / `value()`, `SelectList::selected`, which the screen may set (no event). A greyed
+button (`enabled: false`) and a greyed row (`ListRow::unavailable(text, reason)`, which shows its reason) take no click;
+an open dropdown takes the next click (a pick closes it with the option, a click elsewhere closes it unchanged); a list
+longer than its box scrolls with the wheel (`ActionState::modal_wheel`, over the list; `scroll` is in rows). The nodes
+under a widget are rebuilt when its component or the hovered part (`WidgetHover`) changes. A test clicks at a box's
+`rect` through `InjectedInput`, or sends the event. `--widgets` opens `AppScreen::Widgets` (`front_end/gallery.rs`), one
+of each, for QA: `cargo run -- --widgets --screenshot 0:widgets.png`. Tests: `crates/game/tests/front_end/widgets.rs`.
+
 **Entering and leaving.** A screen is entered by setting `NextState<AppScreen>`; the transition runs before `Update`.
 A menu screen spawns its UI in `OnEnter(its screen)`, with `DespawnOnExit(its screen)` on its root, so leaving it
 despawns it; its systems run with `in_state(its screen)`. Its root covers the whole surface, opaque, at the top

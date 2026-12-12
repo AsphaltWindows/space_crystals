@@ -489,6 +489,7 @@ fn the_flags_pick_the_first_screen() {
     assert_eq!(start("--editor --headless --exit-at-tick 0"), Ok(AppScreen::Editor));
     let menu = into_config(parse(&args("--menu --headless --exit-at-tick 0")).unwrap()).unwrap();
     assert_eq!(menu.start, AppScreen::MainMenu);
+    assert_eq!(start("--widgets --headless --exit-at-tick 0"), Ok(AppScreen::Widgets));
     assert_eq!(menu.record, None);
     for flag in [
         "--scenario empty",

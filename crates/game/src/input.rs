@@ -56,6 +56,8 @@ pub struct ActionState {
     pointer: Pointer,
     /// The actions pressed this frame while a modal UI holds the input ([`Modal`]); empty otherwise.
     modal_pressed: BTreeSet<InputAction>,
+    /// How far the wheel turned this frame while a modal UI holds the input, in lines (positive: up).
+    modal_wheel: f32,
 }
 
 impl ActionState {
@@ -112,6 +114,12 @@ impl ActionState {
     /// too.
     pub fn modal_pressed(&self, action: InputAction) -> bool {
         self.modal_pressed.contains(&action)
+    }
+
+    /// How far the wheel turned this frame while a modal UI holds the input ([`Modal`]), in lines: positive away
+    /// from the user (up). Zero when no modal UI holds it.
+    pub fn modal_wheel(&self) -> f32 {
+        self.modal_wheel
     }
 }
 
@@ -320,6 +328,7 @@ fn read_actions(
     let shown_before = std::mem::take(&mut state.held);
     state.just_pressed.clear();
     state.just_released.clear();
+    let wheel_lines;
     {
         let buttons = Buttons {
             keys: [
@@ -358,6 +367,7 @@ fn read_actions(
         state.held.extend(roles);
         // The wheel turns the action of its most specific binding.
         let lines = devices.wheel_lines() + std::mem::take(&mut injected.wheel);
+        wheel_lines = if lines.is_finite() { lines } else { 0.0 };
         state.wheel = (lines != 0.0 && lines.is_finite())
             .then(|| bindings.resolve_wheel(context, modifiers))
             .flatten()
@@ -384,6 +394,7 @@ fn read_actions(
     state.just_pressed.extend(state.held.difference(&previous).copied());
     tracking.held = state.held.clone();
     state.modal_pressed.clear();
+    state.modal_wheel = 0.0;
     if devices.modal.as_deref().is_some_and(|m| m.0) {
         // A modal UI holds the input: the presses are its own, and the systems see only what passes it.
         state.modal_pressed = std::mem::take(&mut state.just_pressed);
@@ -392,6 +403,7 @@ fn read_actions(
             .collect();
         state.held.retain(|a| a.passes_modal());
         state.wheel = None;
+        state.modal_wheel = wheel_lines;
     }
     // What the systems no longer see held ends: released, or taken by a modal UI.
     state

@@ -7,8 +7,10 @@
 //! finds them missing: before any game they hold an empty scenario. A menu screen spawns its UI when it is entered
 //! and despawns it when it is left (`DespawnOnExit`), and holds the input ([`Modal`]) while it shows.
 
+pub mod gallery;
 pub mod launch;
 pub mod main_menu;
+pub mod widgets;
 
 use bevy::prelude::*;
 use sc_sim::{Scenario, scenarios};
@@ -23,6 +25,8 @@ use crate::sim_driver::StepSim;
 pub enum AppScreen {
     /// `core/game_flow.md > Main Menu`.
     MainMenu,
+    /// One of each widget, for QA (`--widgets`); not in the design.
+    Widgets,
     /// `core/game_flow.md > Custom Game`.
     CustomGame,
     /// `core/game_flow.md > Replays`: the list of the recorded games.
@@ -69,7 +73,11 @@ impl Plugin for FrontEndPlugin {
                 (ClientSystems::SyncSim, ClientSystems::Actions, ClientSystems::Present).run_if(world_shown),
             )
             .add_systems(Update, show_world.run_if(state_changed::<AppScreen>))
-            .add_plugins(main_menu::MainMenuPlugin);
+            .add_plugins((
+                widgets::WidgetsPlugin,
+                main_menu::MainMenuPlugin,
+                gallery::GalleryPlugin,
+            ));
     }
 }
 

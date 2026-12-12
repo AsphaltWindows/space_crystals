@@ -1,6 +1,8 @@
 //! The front end (`core/game_flow.md`), headless: an app started at the main menu shows its four options, runs no
 //! sim, holds the input, and its Exit closes the game at once (`core/game_flow.md > Main Menu`).
 
+mod widgets;
+
 use bevy::ecs::message::Messages;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
