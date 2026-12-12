@@ -28,8 +28,31 @@ screenshots and exit work on a menu, at tick 0. A system outside those sets that
 before any game they hold `front_end::idle_scenario()`, an empty map no menu shows.
 
 **The command line.** The flags pick the first screen: `--menu` the main menu, `--editor` the editor, `--replay` the
-replay viewer, anything else a game (`AppConfig::new` too, so tests start in a game). `--menu` refuses the flags
+replay viewer, anything else a game (`AppConfig::new` too, so tests start in a game). Leaving a game started so
+returns to the main menu too; a QA run still exits at its tick. `--menu` refuses the flags
 that set up a game, and a QA run on it takes its screenshots and exits at tick 0:
 `cargo run -- --menu --screenshot 0:menu.png`.
 
-**Tests.** `crates/game/tests/front_end.rs`.
+### Launch and teardown
+
+`front_end/launch.rs`; its module docs list every piece of state. A game starts with
+`start_game(world, Launch)`, on any screen: a `Launch` is the scenario (map, slots' players and factions, seed, game
+options), the local player, the computer players with their profiles, the recording (its file and how restarts name
+theirs) and the restart count. It ends the running game if there is one, then sets: a new `Sim` (`SimRes::replace`,
+a new generation), `LoadedScenario`, `LocalPlayer`, the pending and recorded inputs, the pause, the camera's start
+view, zoom and grab, the minimap's press, `AiPlayers` (new, of the launch's slots), the `Recorder` (if recorded), the
+playtest menu closed, `Modal` off, the `Launch` itself, and `AppScreen::InGame`. The rest follows the sim: views,
+selections, control groups, alerts and effects by its generation; the terrain's and grid's meshes, the minimap's
+terrain and the fog layer by its map (`MapView::builds`; the fog's texture is replaced when the map's size changes);
+the camera's bounds are the map's every frame (its first view is the launch's; the camera's `Startup` system sets
+one only when no launch has: the editor, a playback, the menu). A game of the command line starts through it too
+(`build_app`), and the playtest menu's Restart starts the running `Launch` again (its `restarts` counted, for the
+replay's name).
+`quit_to_menu` tears the game down: the recording written one last time (`Recorder::close`) and removed, `AiPlayers`
+and `Launch` removed, the playtest menu closed, the sim back to `idle_scenario()`, and `AppScreen::MainMenu`; the
+views stay hidden until the next game rebuilds them. The playtest menu (`PlaytestMenuPlugin`), the computer players
+(`AiPlayersPlugin`) and the recorder (`RecordPlugin`) are always added: their systems run while their resource
+(`Launch`, `AiPlayers`, `Recorder`) is there, so not on a menu, in the editor or in a replay's playback. A QA run
+records only with `--record`, as before.
+
+**Tests.** `crates/game/tests/front_end.rs`; Quit and the next game: `crates/game/tests/playtest_menu/quit.rs`.

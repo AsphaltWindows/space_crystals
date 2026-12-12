@@ -9,9 +9,9 @@
 //!   ([`crate::sim_driver::RecordedInputs`]), so the replay plays them back. A replay's playback never
 //!   has computer players: its recorded commands are theirs (`crate::cli` refuses `--ai` with
 //!   `--replay`).
-//! - **A restart** (the playtest menu's Restart, `crate::playtest_menu`) makes new computer players from
-//!   the same slots and profiles, for the new game at its tick 0 ([`AiPlayers::start`]), as the launch
-//!   did.
+//! - **Each start of a game** (`crate::front_end::launch::start_game`, the playtest menu's Restart included)
+//!   makes new computer players from its launch's slots and profiles, for the new game at its tick 0
+//!   ([`AiPlayers::start`]); leaving the game removes them.
 //! - **The local player's input**: while the local player is a computer player's, the command flow's
 //!   input (`CommandUiSystems::Input`: keyboard, mouse and the command panel) doesn't run, so the client
 //!   gives that player no command; selecting and looking still work. The debug player switch (F2) still
@@ -24,7 +24,7 @@ use sc_sim::{PlayerId, Scenario};
 
 use crate::command_ui::CommandUiSystems;
 use crate::qa::inject_commands;
-use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, SimControl, SimRes, StepSim};
+use crate::sim_driver::{LocalPlayer, PendingCommands, SimControl, SimRes, StepSim};
 
 /// One computer player of `--ai`: the player it plays, and how.
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
@@ -75,25 +75,26 @@ impl AiPlayers {
     }
 }
 
-/// Plays the players of `slots` by computer (module docs). Added after the sim driver, whose game they join.
-pub struct AiPlayersPlugin {
-    pub slots: Vec<AiSlot>,
-}
+/// Plays a game's computer players (module docs): those of the [`AiPlayers`] its launch inserts
+/// (`crate::front_end::launch`), none while it isn't there. Added after the sim driver.
+pub struct AiPlayersPlugin;
 
 impl Plugin for AiPlayersPlugin {
     fn build(&self, app: &mut App) {
-        let world = app.world();
-        let (sim, scenario) = (world.resource::<SimRes>(), &world.resource::<LoadedScenario>().0);
-        let players = AiPlayers::start(&self.slots, scenario, sim);
-        app.insert_resource(players)
-            .configure_sets(Update, CommandUiSystems::Input.run_if(local_player_is_human))
-            .add_systems(FixedUpdate, think.before(StepSim).after(inject_commands));
+        app.configure_sets(Update, CommandUiSystems::Input.run_if(local_player_is_human))
+            .add_systems(
+                FixedUpdate,
+                think
+                    .before(StepSim)
+                    .after(inject_commands)
+                    .run_if(resource_exists::<AiPlayers>),
+            );
     }
 }
 
 /// Whether the local player is nobody's computer player's: only then does the command flow's input run.
-pub fn local_player_is_human(player: Res<LocalPlayer>, ais: Res<AiPlayers>) -> bool {
-    !ais.controls(player.0)
+pub fn local_player_is_human(player: Res<LocalPlayer>, ais: Option<Res<AiPlayers>>) -> bool {
+    ais.is_none_or(|ais| !ais.controls(player.0))
 }
 
 /// Each computer player's commands for the coming tick, if the sim steps to it now (module docs).

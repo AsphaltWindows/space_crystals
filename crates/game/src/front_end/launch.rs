@@ -1,0 +1,142 @@
+//! Starting a game and leaving it (`core/game_flow.md > In a game`; `docs/architecture/front-end.md > Launch and
+//! teardown`), in-process, as many times as the player likes: [`start_game`] starts the game of a [`Launch`] on any
+//! screen, and [`quit_to_menu`] tears it down and shows the main menu. A game started from the command line starts
+//! through [`start_game`] too (`crate::build_app`), and the playtest menu's Restart calls it with the running game's own
+//! launch (`crate::playtest_menu::restart`).
+//!
+//! What a game's client state is, and how a start sets it (from every resource a game inserts):
+//! - **Here**: the sim, a new one of the launch's scenario, whose setup brings the map, the slots' players and
+//!   factions, the seed and the game options (`SimConfig::start_explored`); the scenario loaded; the local player, the
+//!   launch's (the debug player switch, F2, may have changed it); the pending and recorded inputs; the pause; the
+//!   camera: the local player's start view, the zoom, a middle-button grab under way; the minimap's press; the
+//!   computer players, new ones of the launch's slots and profiles ([`AiPlayers::start`]); the recording, the previous
+//!   game's written one last time and stopped, and the new game's started (`crate::replay::record`); the playtest
+//!   menu, closed, with the input it held; and the launch itself, which the playtest menu's Restart starts again.
+//! - **By the new sim's generation** (`SimRes::generation`), as for a play-test: the selections, control groups and
+//!   interface states (`crate::selection::ControlStates`), the players' cameras of the debug switch, the visuals of
+//!   objects and of remembered records, the viewer events, the combat effects, the Shroud's clouds, the command
+//!   indicators and the targeting feedback, the notices, the selected doors' arrows, the fog's and the minimap's
+//!   layers, and the minimap's alerts, their pings and the latest that Space jumps to
+//!   (`crate::hud::minimap::MinimapAlerts`). The outcome banner and the results screen follow `Sim::outcome`, which
+//!   the new sim hasn't.
+//! - **By the map** (`crate::map_render::MapView::builds`): the terrain's and the grid's meshes, rebuilt when the sim's
+//!   map is another; the minimap's terrain, baked again on a new build; the fog layer's mesh, and its texture when the
+//!   map's size changes. The camera's bounds are the map's drawn area every frame.
+//! - **Derived every frame**: the HUD's panels, the placement ghost and its areas, the pointer.
+//! - **Kept**, the client's own settings rather than the game's: the fog toggle (F3), the path overlay (P), the grid
+//!   (G), the pace (`--fast`), the window, the bindings, and QA's queue, whose ticks are the running game's.
+//!
+//! **Quit** ([`quit_to_menu`]) tears the game down: its recording written one last time and stopped, the computer
+//! players, the launch and the recorder gone, the sim back to the empty one of before any game
+//! (`super::idle_scenario`), and the main menu shown, whose screen hides the world's views until the next game.
+
+use std::path::PathBuf;
+
+use bevy::prelude::*;
+use sc_sim::{PlayerId, Scenario, Sim};
+
+use super::{AppScreen, idle_scenario};
+use crate::ai_players::{AiPlayers, AiSlot};
+use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
+use crate::hud::minimap::MinimapPointer;
+use crate::input::Modal;
+use crate::playtest_menu::PlaytestMenu;
+use crate::replay::{Recorder, RecordingNames};
+use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, RecordedInputs, SimControl, SimRes};
+
+/// A game as it is launched: what [`start_game`] starts, and the playtest menu's Restart starts again. A resource
+/// while the game runs.
+#[derive(Resource, Clone, Debug)]
+pub struct Launch {
+    /// The map and the game setup: the slots' players and factions, the seed and the game options.
+    pub scenario: Scenario,
+    /// The local player at launch (the debug player switch, F2, may have changed it since).
+    pub player: PlayerId,
+    /// The computer players, with their profiles (`--ai`).
+    pub ai: Vec<AiSlot>,
+    /// The launch's recording, if the game is recorded: its file, and how the restarts' are named.
+    pub recording: Option<(PathBuf, RecordingNames)>,
+    /// How many times the game was restarted.
+    pub restarts: u32,
+}
+
+impl Launch {
+    /// The file this start of the game records to, if it is recorded: the launch's own, or a restart's
+    /// (`RecordingNames::restart_path`).
+    fn recording_path(&self) -> Option<PathBuf> {
+        let (first, names) = self.recording.as_ref()?;
+        Some(match self.restarts {
+            0 => first.clone(),
+            restart => names.restart_path(first, restart, self.scenario.name()),
+        })
+    }
+}
+
+/// Starts the game of `launch` (module docs), ending the running one if there is one, and shows it
+/// (`AppScreen::InGame`).
+pub fn start_game(world: &mut World, launch: Launch) {
+    end_game(world);
+    let scenario = launch.scenario.clone();
+    world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
+    reset_inputs(world);
+    world.resource_mut::<LocalPlayer>().0 = launch.player;
+    let center = start_view(&scenario, launch.player, world.resource::<SimRes>().map());
+    world.insert_resource(CameraView { center });
+    world.resource_mut::<CameraZoom>().0 = 1.0;
+    world.resource_mut::<GrabPan>().grabbed = None;
+    world.insert_resource(MinimapPointer::default());
+    let players = AiPlayers::start(&launch.ai, &scenario, world.resource::<SimRes>());
+    world.insert_resource(players);
+    if let Some(path) = launch.recording_path() {
+        let recorder = Recorder::start(path, &scenario, world.resource::<SimRes>());
+        world.insert_resource(recorder);
+    }
+    world.insert_resource(LoadedScenario(scenario));
+    world.insert_resource(Modal(false));
+    world.insert_resource(launch);
+    show(world, AppScreen::InGame);
+}
+
+/// Tears the running game down and shows the main menu (module docs).
+pub fn quit_to_menu(world: &mut World) {
+    end_game(world);
+    let scenario = idle_scenario();
+    world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
+    reset_inputs(world);
+    world.insert_resource(LoadedScenario(scenario));
+    show(world, AppScreen::MainMenu);
+    info!("The game was left for the main menu");
+}
+
+/// Ends the running game's own state, if a game runs: its recording written one last time, with a checkpoint of its
+/// last tick, and stopped; its recorder, computer players and launch removed; the playtest menu closed.
+fn end_game(world: &mut World) {
+    if let Some(mut recorder) = world.remove_resource::<Recorder>() {
+        recorder.close(world.resource::<SimRes>());
+    }
+    world.remove_resource::<AiPlayers>();
+    world.remove_resource::<Launch>();
+    world.insert_resource(PlaytestMenu::Closed);
+}
+
+/// No pending or recorded inputs, and no pause.
+fn reset_inputs(world: &mut World) {
+    world.resource_mut::<PendingCommands>().0.clear();
+    world.resource_mut::<RecordedInputs>().ticks.clear();
+    let mut control = world.resource_mut::<SimControl>();
+    control.paused = false;
+    control.step_once = false;
+}
+
+/// Goes to `screen`, unless the client shows it already (a game started from the command line starts on its screen).
+fn show(world: &mut World, screen: AppScreen) {
+    if world
+        .get_resource::<State<AppScreen>>()
+        .is_some_and(|shown| *shown.get() == screen)
+    {
+        return;
+    }
+    if let Some(mut next) = world.get_resource_mut::<NextState<AppScreen>>() {
+        next.set(screen);
+    }
+}

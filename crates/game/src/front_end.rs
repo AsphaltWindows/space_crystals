@@ -7,6 +7,7 @@
 //! finds them missing: before any game they hold an empty scenario. A menu screen spawns its UI when it is entered
 //! and despawns it when it is left (`DespawnOnExit`), and holds the input ([`Modal`]) while it shows.
 
+pub mod launch;
 pub mod main_menu;
 
 use bevy::prelude::*;

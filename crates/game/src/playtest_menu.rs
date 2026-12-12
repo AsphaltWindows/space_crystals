@@ -1,6 +1,6 @@
 //! The playtest menu (`core/game_rules.md > Playtest menu (temporary)`): a simple temporary menu for playtests, in
-//! games only. The map editor, its play-tests and a replay's playback keep their own controls, and have no such menu
-//! (`crate::build_app`).
+//! games only (those of `crate::front_end::launch`). The map editor, its play-tests and a replay's playback keep their
+//! own controls, and have no such menu.
 //!
 //! - **It opens** on F10 ([`InputAction::PlaytestMenu`]) and pauses the game: the sim doesn't step
 //!   (`SimControl::paused`), the computer players don't think (`crate::ai_players`), QA's `--commands` wait for their
@@ -11,8 +11,8 @@
 //!   A click on a button chooses it.
 //! - **Restart** ([`restart`]): starts again from the game's [`Launch`], in-process: a new sim, and every piece of the
 //!   game's client state started over. The new game keeps its own replay (`crate::replay::record`).
-//! - **Quit**: closes the game, as closing the window does (`AppExit::Success`); the recording is written as on any
-//!   exit.
+//! - **Quit** (`crate::front_end::launch::quit_to_menu`): returns to the main menu (`core/game_flow.md`), the game's
+//!   recording written one last time and the game torn down.
 //! - **While it is open it holds the input** (`crate::input::Modal`): no selection, command, control group, camera key,
 //!   wheel or edge pan reaches the game; F10, the full-screen toggle (F11, Alt + Enter) and the debug keys, which only
 //!   change what the client shows (F2, F3), still work. The press that closes it does nothing else.
@@ -21,19 +21,15 @@
 mod panel;
 pub(crate) mod restart;
 
-use std::path::PathBuf;
-
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sc_sim::{PlayerId, Scenario};
 
 use crate::ClientSystems;
-use crate::ai_players::AiSlot;
 use crate::command_ui::CommandUiSystems;
-use crate::front_end::world_shown;
+use crate::front_end::launch::{Launch, quit_to_menu};
+use crate::front_end::{AppScreen, world_shown};
 use crate::input::{ActionState, InputAction, Modal, ReadActions};
 use crate::platform::SurfaceSize;
-use crate::replay::RecordingNames;
 use crate::sim_driver::{SimControl, SimRes};
 pub use panel::{MenuLayout, MenuPart, MenuRoot};
 
@@ -80,37 +76,28 @@ impl MenuButton {
     }
 }
 
-/// The game as it was launched: what Restart starts over (module docs).
-#[derive(Resource, Clone, Debug)]
-pub struct Launch {
-    /// The map and the game setup: the slots' players and factions, the seed and the game options.
-    pub scenario: Scenario,
-    /// The local player at launch (the debug player switch, F2, may have changed it since).
-    pub player: PlayerId,
-    /// The computer players, with their profiles (`--ai`).
-    pub ai: Vec<AiSlot>,
-    /// The launch's recording, if the game is recorded: its file, and how the restarts' are named.
-    pub recording: Option<(PathBuf, RecordingNames)>,
-    /// How many times the game was restarted.
-    pub restarts: u32,
-}
-
-/// The playtest menu of a game launched as `launch` says. Add it after `SimDriverPlugin` and `HudPlugin`, in games
-/// only.
-pub struct PlaytestMenuPlugin {
-    pub launch: Launch,
-}
+/// The playtest menu of the games started by `crate::front_end::launch::start_game`: it runs while a game's
+/// [`Launch`] is there, so not in the map editor, its play-tests or a replay's playback. Add it after
+/// `SimDriverPlugin` and `HudPlugin`.
+pub struct PlaytestMenuPlugin;
 
 impl Plugin for PlaytestMenuPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(self.launch.clone())
-            .init_resource::<PlaytestMenu>()
+        app.init_resource::<PlaytestMenu>()
             .configure_sets(Update, CommandUiSystems::Input.run_if(menu_closed))
             .add_systems(Startup, panel::spawn_menu)
             // Right after the frame's input is read, so that the pause holds from this frame's step on, and the frame's
             // systems already see the input the menu holds.
-            .add_systems(PreUpdate, use_menu.after(ReadActions).run_if(world_shown))
-            .add_systems(Update, panel::show_menu.in_set(ClientSystems::Present));
+            .add_systems(
+                PreUpdate,
+                use_menu
+                    .after(ReadActions)
+                    .run_if(world_shown)
+                    .run_if(resource_exists::<Launch>),
+            )
+            .add_systems(Update, panel::show_menu.in_set(ClientSystems::Present))
+            // Leaving the game hides the menu, which the world's sets no longer update.
+            .add_systems(OnExit(AppScreen::InGame), panel::show_menu);
     }
 }
 
@@ -134,7 +121,6 @@ fn use_menu(
     size: Res<SurfaceSize>,
     sim: Res<SimRes>,
     state: MenuState,
-    mut exit: MessageWriter<AppExit>,
     mut commands: Commands,
 ) {
     let MenuState {
@@ -163,8 +149,8 @@ fn use_menu(
                 commands.queue(restart::restart);
             }
             MenuButton::Quit => {
-                info!("Playtest menu: quitting");
-                exit.write(AppExit::Success);
+                info!("Playtest menu: quitting to the main menu");
+                commands.queue(quit_to_menu);
             }
         }
     }

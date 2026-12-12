@@ -80,8 +80,8 @@ removes player 2's buildings and checks that player 1 wins.
 - **F3** turns the fog of war off and on, to see everything.
 - **F10** opens the playtest menu and pauses the game: **Resume** (or F10 again) goes on, **Restart** starts the same
   game over from 0:00 (the same map, factions and computer players, the map explored or not as at launch), and
-  **Quit** closes the game. Nothing asks you to confirm. While it is open, the game takes no input; F2 and F3 still
-  work.
+  **Quit** returns to the main menu (the game's replay is saved). Nothing asks you to confirm. While it is open, the
+  game takes no input; F2 and F3 still work.
 - **Tab** cycles the types in the selection (Shift + Tab the other way).
 - **The minimap**, the HUD's bottom-left panel, shows the whole map as the side you are on knows it, with the fog as
   on the map, and the camera's view as a white outline. Left-click it, or drag on it, to move the camera there.

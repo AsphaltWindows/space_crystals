@@ -236,7 +236,19 @@ pub fn clamp_center(center: Vec2, visible: Vec2, bounds: Rect) -> Vec2 {
     )
 }
 
-fn init_camera_view(mut commands: Commands, scenario: Res<LoadedScenario>, player: Res<LocalPlayer>, sim: Res<SimRes>) {
+/// The first view, of the loaded scenario's local player, when no game's launch has set it
+/// (`crate::front_end::launch::start_game`, which a game started from the command line runs at build time): the map
+/// editor's, a replay's, the main menu's.
+fn init_camera_view(
+    mut commands: Commands,
+    view: Option<Res<CameraView>>,
+    scenario: Res<LoadedScenario>,
+    player: Res<LocalPlayer>,
+    sim: Res<SimRes>,
+) {
+    if view.is_some() {
+        return;
+    }
     commands.insert_resource(CameraView {
         center: start_view(&scenario.0, player.0, sim.map()),
     });

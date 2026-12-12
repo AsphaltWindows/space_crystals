@@ -1,10 +1,12 @@
 //! The playtest menu (`core/game_rules.md > Playtest menu (temporary)`), headless, one tick per update
 //! (`docs/architecture/client-architecture-placement-and-tests.md > Client architecture > Client tests`), its buttons
 //! clicked through the virtual mouse where the menu's layout puts them (`MenuLayout`): F10 opens it and pauses the
-//! game, F10 again or Resume continues, and Quit exits (here); Restart starts the game over as it was launched, as a
-//! fresh launch of it would, with every piece of the client's state, and the new game records to a file of its own
-//! (`restart`). The menu at the game's end is `game_end::menu`'s, and the input it holds `selection::menu`'s.
+//! game, F10 again or Resume continues; Quit returns to the main menu (`quit`); Restart starts the game over as it was
+//! launched, as a fresh launch of it would, with every piece of the client's state, and the new game records to a file
+//! of its own (`restart`). The menu at the game's end is `game_end::menu`'s, and the input it holds
+//! `selection::menu`'s.
 
+mod quit;
 mod restart;
 
 use bevy::ecs::message::Messages;
@@ -176,17 +178,6 @@ fn f10_pauses_the_game_until_f10_again_or_resume() {
     assert_eq!(menu(&app), PlaytestMenu::Closed, "Resume");
     updates(&mut app, 4);
     assert!(tick(&app) > paused_at, "play continues");
-}
-
-/// Quit: the game closes: the click sends `AppExit::Success`, as closing the window does.
-#[test]
-fn quit_closes_the_game() {
-    let mut app = headless(duel());
-    run_until(&mut app, 3);
-    f10(&mut app);
-    assert_eq!(exits(&app), []);
-    click(&mut app, MenuButton::Quit);
-    assert_eq!(exits(&app), [AppExit::Success]);
 }
 
 /// A click beside the buttons, on the panel or off it, does nothing: the menu stays open, the game paused.

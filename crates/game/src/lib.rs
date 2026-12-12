@@ -83,6 +83,7 @@ use crate::command_ui::CommandUiPlugin;
 use crate::data::DataPlugin;
 use crate::editor::{EditorConfig, EditorPlugin};
 use crate::fog::FogPlugin;
+use crate::front_end::launch::{self, Launch};
 use crate::front_end::{AppScreen, FrontEndPlugin};
 use crate::hud::HudPlugin;
 use crate::input::{ActionInputPlugin, InputContext};
@@ -92,7 +93,7 @@ use crate::patches_view::PatchesViewPlugin;
 use crate::path_overlay::PathOverlayPlugin;
 use crate::placement::PlacementPlugin;
 use crate::platform::{DisplayMode, PlatformPlugin};
-use crate::playtest_menu::{Launch, PlaytestMenuPlugin};
+use crate::playtest_menu::PlaytestMenuPlugin;
 use crate::qa::{QaConfig, QaPlugin};
 use crate::replay::{PlaybackPlugin, RecordPlugin, RecordingNames};
 use crate::selection::SelectionPlugin;
@@ -260,6 +261,7 @@ pub fn platform_plugin(config: &AppConfig) -> PlatformPlugin {
 pub fn build_app(config: AppConfig) -> App {
     let qa_run = config.qa.is_active();
     let editing = config.editor.is_some();
+    let game = config.start == AppScreen::InGame && !editing && config.playback.is_none();
     let mut app = App::new();
     app.add_plugins(platform_plugin(&config))
         .configure_sets(
@@ -279,7 +281,12 @@ pub fn build_app(config: AppConfig) -> App {
         // Mode-independent: everything a view of the map needs.
         .add_plugins((
             SimDriverPlugin {
-                scenario: config.scenario.clone(),
+                // A game's sim is its launch's, below.
+                scenario: if game {
+                    front_end::idle_scenario()
+                } else {
+                    config.scenario.clone()
+                },
                 player: config.player,
                 fast: config.fast,
                 preview: editing,
@@ -305,27 +312,11 @@ pub fn build_app(config: AppConfig) -> App {
         ))
         // The game mode; the editor hides the HUD except in its play-tests.
         .add_plugins(HudPlugin);
-    if config.playback.is_none() && !editing {
-        // Games only: the editor, its play-tests and a replay's playback keep their own controls.
-        app.add_plugins(PlaytestMenuPlugin {
-            launch: Launch {
-                scenario: config.scenario.clone(),
-                player: config.player,
-                ai: config.ai.clone(),
-                recording: config.record.clone().map(|path| (path, config.recording_names)),
-                restarts: 0,
-            },
-        });
-    }
-    if !config.ai.is_empty() && config.playback.is_none() && !editing {
-        app.add_plugins(AiPlayersPlugin { slots: config.ai });
-    }
+    // Always there: they run while a game's launch has inserted their state (`front_end::launch`).
+    app.add_plugins((PlaytestMenuPlugin, AiPlayersPlugin, RecordPlugin));
     let playback = config.playback.is_some();
     if let Some(PlaybackSource { file, replay }) = config.playback {
         app.add_plugins(PlaybackPlugin { file, replay });
-    }
-    if let Some(path) = config.record {
-        app.add_plugins(RecordPlugin { path });
     }
     if let Some(dir) = config.tuning.filter(|_| !playback && !editing) {
         app.add_plugins(DataPlugin { dir });
@@ -335,6 +326,18 @@ pub fn build_app(config: AppConfig) -> App {
             config: editor,
             scenario: config.scenario,
         });
+    } else if game {
+        // A game of the command line starts as any other.
+        launch::start_game(
+            app.world_mut(),
+            Launch {
+                scenario: config.scenario,
+                player: config.player,
+                ai: config.ai,
+                recording: config.record.map(|path| (path, config.recording_names)),
+                restarts: 0,
+            },
+        );
     }
     app
 }

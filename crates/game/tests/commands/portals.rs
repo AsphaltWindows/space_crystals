@@ -83,7 +83,7 @@ fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
             100,
             vec![
                 (slot(0, 1), c(Train(ObjectKind::SlingerMissile)), Disabled, "SLM"),
-                (slot(0, 2), c(Train(ObjectKind::Psion)), Disabled, "PS"),
+                (slot(0, 2), c(Train(ObjectKind::Psion)), Disabled, "PSI"),
             ],
         ),
     ];

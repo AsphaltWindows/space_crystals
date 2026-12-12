@@ -36,11 +36,11 @@ fn ai_game(record: Option<&Path>) -> AppConfig {
 }
 
 /// A directory of this test's own.
-fn temp_dir(name: &str) -> PathBuf {
+pub(super) fn temp_dir(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("sc_playtest_menu_{name}_{}", std::process::id()))
 }
 
-fn sim(app: &App) -> &Sim {
+pub(super) fn sim(app: &App) -> &Sim {
     app.world().resource::<SimRes>()
 }
 
@@ -99,9 +99,9 @@ fn a_restarted_game_plays_out_as_a_fresh_launch_and_keeps_its_own_replay() {
     let second = dir.join("game.restart1.json");
     f10(&mut app);
     click(&mut app, MenuButton::Quit);
-    assert_eq!(exits(&app), [AppExit::Success]);
+    assert!(exits(&app).is_empty(), "Quit returns to the main menu");
     let replay = load_replay(&second).unwrap();
-    assert_eq!(replay.end_tick(), 1200, "written at the exit");
+    assert_eq!(replay.end_tick(), 1200, "written at Quit");
     assert!(replay.run_checked().is_ok());
     assert_eq!(
         replay.run().state_hash(),
@@ -136,7 +136,7 @@ fn a_restart_keeps_the_computer_players_profiles() {
 }
 
 /// The objects of `kind` that `player` owns, in id order.
-fn own(app: &App, player: PlayerId, kind: ObjectKind) -> Vec<ObjectId> {
+pub(super) fn own(app: &App, player: PlayerId, kind: ObjectKind) -> Vec<ObjectId> {
     let objects = sim(app).objects();
     objects
         .filter(|o| o.owner == Some(player) && o.kind == kind)
@@ -152,7 +152,7 @@ fn images_data(app: &App, image: &Handle<Image>) -> Vec<u8> {
 /// What the client shows of the game, for a comparison with a fresh launch's: the sim's hash, the local player, the
 /// camera, the selections and control groups, the objects drawn, live and remembered, and the fog's and the minimap's
 /// images, drawn at once with the game held still.
-fn shown(app: &mut App) -> impl PartialEq + std::fmt::Debug {
+pub(super) fn shown(app: &mut App) -> impl PartialEq + std::fmt::Debug {
     app.world_mut().resource_mut::<SimControl>().paused = true;
     updates(app, 2);
     let world = app.world();

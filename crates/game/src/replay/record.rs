@@ -10,9 +10,10 @@
 //! A recording belongs to the sim it started with: should the sim be replaced (`SimRes::generation`), the
 //! recording is written once more and stops.
 //!
-//! **A restarted game** (the playtest menu's Restart, `crate::playtest_menu`) keeps its own replay, the
-//! Director's call: the restart writes the game's recording one last time, with a checkpoint of its
-//! last tick ([`Recorder::close`]), and records the new game from its tick 0 to a file of its own
+//! **Leaving a game** (the playtest menu's Quit, `crate::front_end::launch`) writes its recording one last time, with a
+//! checkpoint of its last tick ([`Recorder::close`]), and stops it. **A restarted game** (the playtest menu's Restart)
+//! keeps its own replay: the restart closes the game's recording so, and records the new game from its tick 0 to a
+//! file of its own
 //! ([`RecordingNames::restart_path`]): beside `--record`'s file, numbered (`game.json`,
 //! `game.restart1.json`, `game.restart2.json`, …), or by default a new `replays/<UTC time>_<map>.json`.
 //!
@@ -28,7 +29,7 @@ use bevy::window::ExitSystems;
 use sc_sim::{Replay, Scenario, Tick};
 
 use super::{recording_path, save_replay};
-use crate::sim_driver::{LoadedScenario, RecordedInputs, SimRes, StepSim};
+use crate::sim_driver::{RecordedInputs, SimRes, StepSim};
 
 /// How often the recording is written while the game runs: every this many ticks of game time (10 s). A QA setting,
 /// not a design number.
@@ -101,7 +102,7 @@ impl Recorder {
     }
 
     /// Writes the recording one last time, with a checkpoint of `sim`'s latest tick, and stops it: its game is
-    /// about to be replaced by a restart, which records the new one elsewhere (module docs).
+    /// about to be replaced, by a restart or by leaving the game (module docs).
     pub fn close(&mut self, sim: &SimRes) {
         if !self.stopped {
             self.save(sim);
@@ -145,22 +146,20 @@ impl Recorder {
     }
 }
 
-/// Records the game to `path`. Add it after `SimDriverPlugin`, whose game it records from tick 0.
-pub struct RecordPlugin {
-    pub path: PathBuf,
-}
+/// Records the games that have a [`Recorder`], which their launch inserts (`crate::front_end::launch`). Add it after
+/// `SimDriverPlugin`.
+pub struct RecordPlugin;
 
 impl Plugin for RecordPlugin {
     fn build(&self, app: &mut App) {
-        let world = app.world();
-        let (Some(sim), Some(scenario)) = (world.get_resource::<SimRes>(), world.get_resource::<LoadedScenario>())
-        else {
-            panic!("RecordPlugin records the game of SimDriverPlugin: add it after that one");
-        };
-        let recorder = Recorder::start(self.path.clone(), &scenario.0, sim);
-        app.insert_resource(recorder)
-            .add_systems(FixedUpdate, record_step.after(StepSim))
-            .add_systems(Last, save_recording.after(ExitSystems));
+        app.add_systems(
+            FixedUpdate,
+            record_step.after(StepSim).run_if(resource_exists::<Recorder>),
+        )
+        .add_systems(
+            Last,
+            save_recording.after(ExitSystems).run_if(resource_exists::<Recorder>),
+        );
     }
 }
 

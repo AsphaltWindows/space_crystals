@@ -1,7 +1,7 @@
 //! The playtest menu at the game's end (`core/game_rules.md > Playtest menu (temporary)`): under the outcome
 //! banner, Restart and Quit, and no Resume; F10 doesn't close it.
 
-use bevy::ecs::message::Messages;
+use space_crystals::front_end::AppScreen;
 use space_crystals::platform::SurfaceSize;
 use space_crystals::playtest_menu::{MenuButton, MenuLayout, MenuRoot, PlaytestMenu};
 
@@ -34,7 +34,7 @@ fn click(app: &mut App, button: MenuButton) {
 }
 
 /// Win or lose a game: the menu appears with the result, offering Restart and Quit. Player 1 wins: the banner says
-/// VICTORY, the menu shows under it, Restart and Quit; F10 leaves it open; Quit closes the game.
+/// VICTORY, the menu shows under it, Restart and Quit; F10 leaves it open; Quit returns to the main menu.
 #[test]
 fn at_the_game_end_the_menu_shows_with_the_result() {
     let mut app = game_as(AppConfig::new(duel()), P1);
@@ -59,13 +59,8 @@ fn at_the_game_end_the_menu_shows_with_the_result() {
     app.update();
     assert_eq!(menu(&app), PlaytestMenu::GameEnd, "F10 leaves it open");
     click(&mut app, MenuButton::Quit);
-    let exits: Vec<AppExit> = app
-        .world()
-        .resource::<Messages<AppExit>>()
-        .iter_current_update_messages()
-        .cloned()
-        .collect();
-    assert_eq!(exits, [AppExit::Success]);
+    let screen = *app.world().resource::<State<AppScreen>>().get();
+    assert_eq!(screen, AppScreen::MainMenu, "Quit returns to the main menu");
 }
 
 /// Defeated, player 2 sees DEFEAT with the same menu; Restart starts the game over from 0:00: the banner and the menu

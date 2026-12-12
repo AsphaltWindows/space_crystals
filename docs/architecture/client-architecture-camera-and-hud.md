@@ -165,7 +165,8 @@ the player's objects every tick, all over a 128 × 128 map, through the throttle
 apart, the ring's 2 s, Space, a restart).
 
 **Playtest menu** (`playtest_menu.rs`, `playtest_menu/`, `core/game_rules.md >
-Playtest menu (temporary)`): games only, not the editor, its play-tests or a playback (`build_app`). `PlaytestMenu` is
+Playtest menu (temporary)`): games only, not the editor, its play-tests or a playback (it runs while a game's
+`Launch` is there). `PlaytestMenu` is
 `Closed`, `Paused` (F10, `InputAction::PlaytestMenu`: Resume, Restart and Quit, under "PAUSED") or `GameEnd` (opened
 when `Sim::outcome` is set: Restart and Quit, under the outcome's banner; F10 leaves it open). `use_menu` runs in
 `PreUpdate` after `ReadActions`, so the pause (`SimControl::paused`, the designer's placeholder) holds from the frame
@@ -173,15 +174,10 @@ F10 is read, before that frame's `FixedUpdate`: nothing steps, the computer play
 input set doesn't run (`menu_closed`). While it is open the menu holds the input (`input::Modal`, *Input*). Its
 buttons are bevy_ui nodes in the HUD's colours (`playtest_menu/panel.rs`, a placeholder look); `MenuLayout` computes
 their rectangles from the surface size alone, and a click is the `Select` press under the cursor, as the HUD's
-headless-testable sections are. Quit writes `AppExit::Success`; there is no confirmation (the designer's placeholder).
-**Restart** (`playtest_menu/restart.rs`) starts the game over in-process, as a fresh launch of it would (`Launch`: the
-scenario with its setup and game options, the local player, the computer players and the recording as launched): a
-new `Sim` of the scenario, the local player, the pending and recorded inputs, the pause, the camera's start view, zoom
-and grab, the minimap's press, new computer players (`AiPlayers::start`) and a new recording (the old one written
-complete, `Recorder::close`); the rest of a game's client state starts over by the new sim's generation (selections
-and control groups, the players' cameras, the visuals and records, viewer events, combat effects, the Shroud's clouds,
-indicators, notices, the fog's and the minimap's layers, the minimap's alerts), and the outcome screens follow the
-new sim's `outcome`.
-The client's own settings stay: F3, P, G, the pace, the window, the bindings. Tests: `tests/playtest_menu/` (the
+headless-testable sections are. Quit returns to the main menu (`front_end::launch::quit_to_menu`, `front-end.md >
+Launch and teardown`); there is no confirmation (the designer's placeholder).
+**Restart** (`playtest_menu/restart.rs`) starts the game over in-process, as a fresh launch of it would: the
+running game's `Launch` started again (`front_end::launch::start_game`; what a start resets: `front-end.md > Launch
+and teardown`). Tests: `tests/playtest_menu/` (the
 pause, Quit, the restart against a fresh launch, AI against AI, and the client state), `tests/game_end/menu.rs`,
 `tests/selection/menu.rs` (the input held).
