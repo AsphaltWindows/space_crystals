@@ -2606,3 +2606,6 @@ User: the Psion gets a strong melee attack, slower than the Sabre but more damag
 
 ## 2026-12-12 — Game flow and menus (0569)
 User designed the front end: main menu (Custom Game, Map Editor, Load Replay, Exit); everything returns to the main menu. Custom Game: P1 human, P2 computer, faction dropdowns incl. Random, computer profile dropdown, maps with 2+ start positions, random start positions. Replays always saved (also on quit), named by date/time; viewer with P1/P2/full vision, ½–4× speeds, clickable progress bar, hide toggle. New core/game_flow.md; game_rules.md (Quit → main menu, menu-chosen computer players, Restart keeps rolls); map_editor.md; README. Change entry 0569.
+
+## 2026-12-12 — Replay start vision (0570)
+User: replays start in full vision; viewer hotkeys, replay management and anything other than 1v1 vs AI later. game_flow.md updated; change entry 0570.

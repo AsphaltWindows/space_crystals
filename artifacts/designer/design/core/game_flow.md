@@ -13,7 +13,7 @@ Shown when the game opens. Options (user):
 (user, 2026-12-12) Sets up a game against the computer, then starts it.
 
 ### Players
-**Two players for now** (user):
+**Two players for now** (user): **only 1v1 against the computer**; more players, human-vs-human and other setups come later (user, 2026-12-12).
 - **Player 1**: the **human** player.
 - **Player 2**: a **computer player** (core/game_rules.md > Computer players).
 
@@ -47,7 +47,7 @@ The replay list shows the saved replays, newest first (designer reading). For ea
 
 ### Replay viewer
 (user, 2026-12-12) Rewatch a saved game.
-- **Vision** (user): switch between **Player 1's view**, **Player 2's view** (exactly what that player saw, fog of war included: core/vision.md) and a **full-vision view** (the whole map, everything visible).
+- **Vision** (user): a replay **starts in full vision** (user, 2026-12-12); switch between **Player 1's view**, **Player 2's view** (exactly what that player saw, fog of war included: core/vision.md) and a **full-vision view** (the whole map, everything visible).
 - **Speed** (user): **½×, 1×, 2×, 4×**, and **pause**.
 - **Progress bar** (user): shows how far into the game the replay is. **Clicking on it jumps to that moment**, backward (rewind) or forward (fast-forward).
 - **Hide the progress bar** (user): a toggle hides and shows it, to watch without it.
@@ -55,7 +55,7 @@ The replay list shows the saved replays, newest first (designer reading). For ea
 - At the **end of the replay** it stops on the last moment with the result; the player can still jump back with the progress bar (designer reading).
 - **Leaving** the viewer returns to the main menu.
 
-Not yet designed: the starting vision mode (placeholder: full vision), hotkeys for the viewer's controls, deleting or renaming replays.
+**Later** (user, 2026-12-12): hotkeys for the viewer's controls; replay management (deleting, renaming).
 
 ## Map Editor
 Opens the map editor with everything designed so far (core/map_editor.md; core/map.md). **Leaving the editor returns to the main menu**; if the map has unsaved changes, the player is asked whether to save first (designer reading).
