@@ -2633,3 +2633,6 @@ User: units and buildings. shield_battery.md, combat.md, READMEs. Change entry 0
 
 ## 2026-12-12 — Regeneration Field off while disabled / in stasis (0578)
 User: option a. shield_battery.md; general "passive auras stop" rule in disable.md and stasis.md. Change entry 0578.
+
+## 2026-12-12 — Q0250: a leaver's buildings become neutral (0579)
+User: option a. game_rules.md > End of Game. Change entry 0579.
