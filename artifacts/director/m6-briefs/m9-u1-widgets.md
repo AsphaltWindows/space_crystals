@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Seed your build cache from M9-A2's finisher, then build, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a442fd70ba58a3e02/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aa078761067cb2a1e/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## Why
 The next screens (`core/game_flow.md`) need a few widgets the client lacks: the Custom Game screen (M9-C1) has dropdowns (each player's faction: GDO, Colonists, Syndicate, Cults or Random; the computer's profile), a list of maps to pick from (a map that can't be played is listed greyed with its reason) and buttons (Start, Back); the replay list (M9-R2) is a list of rows to pick from, newest first, possibly longer than the screen; the replay viewer (M9-R3) has a bar of buttons. Build them once, here, so those phases only lay out screens.
