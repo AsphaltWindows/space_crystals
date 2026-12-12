@@ -32,6 +32,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - Own Colonists **units and buildings** whose **centre** is within its radius regenerate Shields **+2 per second** faster (user, 2026-12-12): **4 → 6 per second** at the base rate. A **flat bonus**, added to the unit's rate: Fusion Core shield upgrades raise the base rate, not the bonus (designer reading).
 - **All units, ground and air, and buildings** (user, 2026-12-12: "all units is fine" after first considering ground units only; then "units and buildings").
 - Not a timed effect: it applies only while they are inside. Several fields **don't stack** (one +2 at most) (designer reading, kept).
+- **Off while the Battery can't act** (user, 2026-12-12): while the Battery is **disabled** (systems/mechanics/disable.md) or in **stasis** (systems/mechanics/stasis.md), the field gives **nothing**; it comes back when the Battery is released. Shut down means shut down; frozen in time means frozen.
 - Rationale (user): the Battery supports an army by being near it; the bonus is kept small (+2 rather than the old ×3) because it costs nothing and never stops.
 
 ## Stasis Shield

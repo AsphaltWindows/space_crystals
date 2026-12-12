@@ -2630,3 +2630,6 @@ User: Regeneration Field passive (always on, free), +2 shields/s (instead of ×3
 
 ## 2026-12-12 — Regeneration Field includes buildings (0577)
 User: units and buildings. shield_battery.md, combat.md, READMEs. Change entry 0577.
+
+## 2026-12-12 — Regeneration Field off while disabled / in stasis (0578)
+User: option a. shield_battery.md; general "passive auras stop" rule in disable.md and stasis.md. Change entry 0578.
