@@ -45,6 +45,7 @@ impl Ability {
             | Ability::Cover { .. }
             | Ability::Amplify
             | Ability::CastOn { .. }
+            | Ability::CastSelf { .. }
             | Ability::Field { .. } => None,
             Ability::Convert => toggle::converts_to(kind),
         }
@@ -60,7 +61,8 @@ impl Sim {
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept, and so does a Regeneration Field (`regeneration_field::switch`). A targeted unit cast is
-    /// its one caster's, within range (`Sim::cast_on`), its orders kept.
+    /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
+    /// (`Sim::cast_self`), its orders kept.
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
             if ability == Ability::Mirage {
@@ -72,12 +74,17 @@ impl Sim {
                 let _ = self.cast_on(id, spell, target);
                 continue;
             }
+            if let Ability::CastSelf { spell } = ability {
+                // The gate took it: ready, with the energy.
+                let _ = self.cast_self(id, spell);
+                continue;
+            }
             let Some(o) = self.objects.get_mut(&id) else {
                 continue;
             };
             match ability {
                 // Cast above, the unit's borrow free for the illusions it makes, and the targeted unit cast.
-                Ability::Mirage | Ability::CastOn { .. } => {}
+                Ability::Mirage | Ability::CastOn { .. } | Ability::CastSelf { .. } => {}
                 // `factions/colonists/units/drone.md > Assigned Drop-off`.
                 Ability::SetDropOff(node) => {
                     if let Some(worker) = &mut o.worker {

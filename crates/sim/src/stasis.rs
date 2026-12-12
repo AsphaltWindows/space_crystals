@@ -1,6 +1,10 @@
-//! Stasis (`factions/colonists/units/shield_battery.md > Stasis Shield`): a targeted unit cast
-//! (`defs::OnUnitEffect::Stasis`, `sim/cast_on.rs`) that holds one unit, its caster's owner's or another player's it
-//! sees (`CastTargets::Any`), still and untouchable for its duration (`OnUnitDef::time`).
+//! Stasis (`systems/mechanics/stasis.md`): one unit held still and untouchable for a duration. Its sources:
+//! - the Stasis Shield (`factions/colonists/units/shield_battery.md > Stasis Shield`), a targeted unit cast
+//!   (`defs::OnUnitEffect::Stasis`, `sim/cast_on.rs`) on a unit of its caster's owner's or another player's it sees
+//!   (`CastTargets::Any`), for its `OnUnitDef::time`;
+//! - a cast on itself (`factions/colonists/units/psion.md > Preserve`; `defs::OnSelfEffect::Stasis`,
+//!   `sim/cast_self.rs`), its caster in stasis for its `OnSelfDef::time`, by the same rules: its cooldown of that cast
+//!   pauses in it as any.
 //!
 //! - **Its targets** ([`takes`]): a unit, never a building (the gate's, `sim/cast_on.rs`); not one already in stasis
 //!   ([`holds`]), nor one in a Transport's delay (`crate::transport::in_delay`). Refused, nothing is spent.

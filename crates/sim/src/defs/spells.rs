@@ -18,6 +18,10 @@
 //! - **A drain toggle on the energy** ([`SpellDef::Field`]; `systems/mechanics/energy_and_effects.md > Drain toggle`)
 //!   is switched on and off (`Ability::Field`) and drains the energy while on: the Shield Battery's Regeneration Field
 //!   (`crate::regeneration_field`).
+//! - **A cast on itself** ([`SpellDef::OnSelf`]; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant
+//!   cast`) has no target and acts on its caster, at once in the commands phase (`Ability::CastSelf`,
+//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`). It isn't queueable: no
+//!   order carries it.
 
 use serde::{Deserialize, Serialize};
 
@@ -41,6 +45,9 @@ pub enum SpellDef {
     /// `factions/colonists/units/shield_battery.md > Regeneration Field`: a drain toggle on the caster's energy, an
     /// aura that speeds its owner's Shields' regeneration round it (`crate::regeneration_field`).
     Field(RegenFieldDef),
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`, on itself: a cast with no target,
+    /// at once, whose effect is on its caster (module docs; `sim/cast_self.rs`).
+    OnSelf(OnSelfDef),
 }
 
 impl SpellDef {
@@ -53,6 +60,7 @@ impl SpellDef {
             SpellDef::Mirage(mirage) => mirage.cost,
             SpellDef::OnUnit(on_unit) => on_unit.cost.least(),
             SpellDef::Field(field) => field.needs,
+            SpellDef::OnSelf(on_self) => on_self.cost.least(),
         }
     }
 
@@ -60,7 +68,11 @@ impl SpellDef {
     pub fn shroud(&self) -> Option<&ShroudDef> {
         match self {
             SpellDef::Shroud(shroud) => Some(shroud),
-            SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
+            SpellDef::Cast(_)
+            | SpellDef::Mirage(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_) => None,
         }
     }
 
@@ -68,7 +80,11 @@ impl SpellDef {
     pub fn cast(&self) -> Option<AreaAbility> {
         match self {
             SpellDef::Cast(ability) => Some(*ability),
-            SpellDef::Shroud(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
+            SpellDef::Shroud(_)
+            | SpellDef::Mirage(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_) => None,
         }
     }
 
@@ -80,7 +96,8 @@ impl SpellDef {
             | SpellDef::Cast(_)
             | SpellDef::Mirage(_)
             | SpellDef::OnUnit(_)
-            | SpellDef::Field(_) => None,
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_) => None,
         }
     }
 
@@ -88,6 +105,7 @@ impl SpellDef {
     pub fn key(&self) -> Option<SpellKey> {
         match self {
             SpellDef::OnUnit(on_unit) => Some(SpellKey::OnUnit(on_unit.effect)),
+            SpellDef::OnSelf(on_self) => Some(SpellKey::OnSelf(on_self.effect)),
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => None,
         }
     }
@@ -96,6 +114,7 @@ impl SpellDef {
     pub fn cooldown(&self) -> u32 {
         match self {
             SpellDef::OnUnit(on_unit) => on_unit.cooldown,
+            SpellDef::OnSelf(on_self) => on_self.cooldown,
             SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => 0,
         }
     }
@@ -103,15 +122,48 @@ impl SpellDef {
     /// Whether a unit may start it on its energy: one that costs none ([`CastCost::Free`]) always, with no energy pool
     /// too; else one with the energy it needs ([`Self::needs`], `energy::has`).
     pub fn affordable(&self, o: &crate::object::Object) -> bool {
-        let free = matches!(self, SpellDef::OnUnit(on_unit) if on_unit.cost.is_free());
-        free || crate::energy::has(o, self.needs())
+        self.is_free() || crate::energy::has(o, self.needs())
+    }
+
+    /// Whether it costs no energy ([`CastCost::Free`]): a cast on a unit or on itself may.
+    pub fn is_free(&self) -> bool {
+        match self {
+            SpellDef::OnUnit(on_unit) => on_unit.cost.is_free(),
+            SpellDef::OnSelf(on_self) => on_self.cost.is_free(),
+            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::Field(_) => false,
+        }
+    }
+
+    /// Its numbers, if it is a cast on itself whose effect is `effect`.
+    pub fn on_self(&self, effect: OnSelfEffect) -> Option<&OnSelfDef> {
+        match self {
+            SpellDef::OnSelf(on_self) if on_self.effect == effect => Some(on_self),
+            SpellDef::Shroud(_)
+            | SpellDef::Cast(_)
+            | SpellDef::Mirage(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_) => None,
+        }
+    }
+
+    /// How long it puts a unit in stasis, ticks, if it does (`crate::stasis`): a Stasis cast on a unit, or on itself.
+    pub fn stasis_time(&self) -> Option<u32> {
+        if let Some(cast) = self.on_unit(OnUnitEffect::Stasis) {
+            return Some(cast.time);
+        }
+        self.on_self(OnSelfEffect::Stasis).map(|cast| cast.time)
     }
 
     /// Its numbers, if it is a Regeneration Field.
     pub fn field(&self) -> Option<&RegenFieldDef> {
         match self {
             SpellDef::Field(field) => Some(field),
-            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::Mirage(_) | SpellDef::OnUnit(_) => None,
+            SpellDef::Shroud(_)
+            | SpellDef::Cast(_)
+            | SpellDef::Mirage(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::OnSelf(_) => None,
         }
     }
 
@@ -119,7 +171,11 @@ impl SpellDef {
     pub fn mirage(&self) -> Option<&MirageDef> {
         match self {
             SpellDef::Mirage(mirage) => Some(mirage),
-            SpellDef::Shroud(_) | SpellDef::Cast(_) | SpellDef::OnUnit(_) | SpellDef::Field(_) => None,
+            SpellDef::Shroud(_)
+            | SpellDef::Cast(_)
+            | SpellDef::OnUnit(_)
+            | SpellDef::Field(_)
+            | SpellDef::OnSelf(_) => None,
         }
     }
 }
@@ -187,6 +243,31 @@ pub struct OnUnitDef {
     /// Its Cooldown, ticks from the cast until its caster may cast it again (`crate::ability_cooldown`); 0 for a cast
     /// without one.
     pub cooldown: u32,
+}
+
+/// A cast on itself's numbers (`systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
+/// `sim/cast_self.rs`): no target and no range, cast at once. A unit's cast is named by its effect: a type has at most
+/// one cast on itself of each effect.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct OnSelfDef {
+    /// What it does to its caster, at the cast.
+    pub effect: OnSelfEffect,
+    /// The energy it costs, paid at the cast; a cost by BeaconCapacityCost is by its caster's.
+    pub cost: CastCost,
+    /// Its effect's time, ticks from the cast to the effect's end: a stasis's duration.
+    pub time: u32,
+    /// Its Cooldown, ticks from the cast until its caster may cast it again (`crate::ability_cooldown`); 0 for a cast
+    /// without one.
+    pub cooldown: u32,
+}
+
+/// What a cast on itself does to its caster ([`OnSelfDef::effect`]), which also names the cast among its type's spells
+/// (`Ability::CastSelf`). Each user's effect is its own variant.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum OnSelfEffect {
+    /// The Stasis (`crate::stasis`): its caster held still and untouchable for [`OnSelfDef::time`]
+    /// (`factions/colonists/units/psion.md > Preserve`).
+    Stasis,
 }
 
 /// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
@@ -257,6 +338,8 @@ pub enum OnUnitEffect {
 pub enum SpellKey {
     /// A targeted unit cast, by its effect: a type has at most one of each ([`OnUnitDef`]).
     OnUnit(OnUnitEffect),
+    /// A cast on itself, by its effect: a type has at most one of each ([`OnSelfDef`]).
+    OnSelf(OnSelfEffect),
 }
 
 impl crate::hash::StateHash for SpellKey {
@@ -264,6 +347,10 @@ impl crate::hash::StateHash for SpellKey {
         match self {
             SpellKey::OnUnit(effect) => {
                 h.tag(0);
+                effect.hash(h);
+            }
+            SpellKey::OnSelf(effect) => {
+                h.tag(1);
                 effect.hash(h);
             }
         }
@@ -277,6 +364,14 @@ impl crate::hash::StateHash for OnUnitEffect {
             OnUnitEffect::Transport => h.tag(1),
             OnUnitEffect::Overcharge => h.tag(2),
             OnUnitEffect::Stasis => h.tag(3),
+        }
+    }
+}
+
+impl crate::hash::StateHash for OnSelfEffect {
+    fn hash(&self, h: &mut crate::hash::StateHasher) {
+        match self {
+            OnSelfEffect::Stasis => h.tag(0),
         }
     }
 }

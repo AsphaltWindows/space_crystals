@@ -557,6 +557,37 @@ fn a_transport_s_delay_is_positive() {
     );
 }
 
+/// A stasis cast on itself (`sim/cast_self.rs`) lasts some ticks, and, free, has a positive Cooldown.
+#[test]
+fn a_self_stasis_lasts_and_free_has_a_cooldown() {
+    use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef};
+    let cast = |cost: CastCost, time: u32, cooldown: u32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
+            unit.spells = Vec::leak(vec![SpellDef::OnSelf(OnSelfDef {
+                effect: OnSelfEffect::Stasis,
+                cost,
+                time,
+                cooldown,
+            })]);
+        }
+    };
+    assert_eq!(checked(&cast(CastCost::Free, 48, 480)), None);
+    assert_eq!(
+        checked(&cast(CastCost::Free, 0, 480)),
+        Some(("Hornet", "time", "must be positive for a Stasis"))
+    );
+    assert_eq!(
+        checked(&cast(CastCost::Free, 48, 0)),
+        Some(("Hornet", "cooldown", "must be positive for a cast that costs no energy"))
+    );
+    assert_eq!(
+        checked(&cast(CastCost::Fixed(50.0), 48, 0)),
+        None,
+        "limited by its energy"
+    );
+}
+
 /// A cast that costs no energy is limited by its Cooldown (`crate::ability_cooldown`): its Cooldown is positive.
 #[test]
 fn a_free_cast_s_cooldown_is_positive() {

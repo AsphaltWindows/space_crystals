@@ -490,6 +490,7 @@ mod aircraft;
 mod builds;
 pub(crate) mod capabilities;
 pub(crate) mod cast_on;
+mod cast_self;
 mod casts;
 mod commands;
 mod construction;

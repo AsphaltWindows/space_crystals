@@ -108,6 +108,12 @@ pub fn every_command() -> Vec<Command> {
             target: ObjectId(3),
         },
     });
+    commands.push(Command::Ability {
+        units: units.clone(),
+        ability: Ability::CastSelf {
+            spell: crate::defs::OnSelfEffect::Stasis,
+        },
+    });
     // The tanks' toggles, each on and off.
     commands.extend([true, false].map(|on| Command::Ability {
         units: units.clone(),
@@ -298,6 +304,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::Mirage
                     | Ability::Amplify
                     | Ability::CastOn { .. }
+                    | Ability::CastSelf { .. }
                     | Ability::Sludge { .. }
                     | Ability::Cover { .. }
                     | Ability::Field { .. },

@@ -541,6 +541,28 @@ fn a_mirage_is_structure_and_its_numbers_live() {
     );
 }
 
+/// A cast on itself (`sim/cast_self.rs`) is structure, its effect's time and its Cooldown live numbers.
+#[test]
+fn a_cast_on_itself_is_structure_and_its_numbers_live() {
+    use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef};
+    let with = |time: u32, cooldown: u32| {
+        let mut rules = Ruleset::builtin();
+        let unit = rules.defs.get_mut(ObjectKind::SabreLegionnaire).unit.as_mut().unwrap();
+        let mut spells = unit.spells.to_vec();
+        spells.push(SpellDef::OnSelf(OnSelfDef {
+            effect: OnSelfEffect::Stasis,
+            cost: CastCost::Free,
+            time,
+            cooldown,
+        }));
+        unit.spells = Vec::leak(spells);
+        rules
+    };
+    let rules = with(48, 480);
+    assert!(Ruleset::builtin().structural_diff(&rules).is_some(), "a new cast");
+    assert_eq!(rules.structural_diff(&with(60, 320)), None, "its numbers");
+}
+
 /// A targeted unit cast's Cooldown (`crate::ability_cooldown`) applies live; whether it costs energy is structure.
 #[test]
 fn a_cast_s_cooldown_lives_and_a_free_cost_is_structure() {

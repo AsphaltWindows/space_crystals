@@ -50,7 +50,8 @@ pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
 pub use spells::{
-    CastCost, CastTargets, MirageDef, OnUnitDef, OnUnitEffect, RegenFieldDef, ShroudDef, SpellDef, SpellKey,
+    CastCost, CastTargets, MirageDef, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, RegenFieldDef, ShroudDef,
+    SpellDef, SpellKey,
 };
 pub use structures::{
     AirfieldDef, AugmentRecipe, BuilderGoes, ChamberDef, DropOff, ExitRule, ExpansionDef, HealDef, HealRate, HealWho,

@@ -2,9 +2,10 @@
 //! Shield`), and Y2, a Transport's delay (`crate::transport`; `factions/colonists/units/transporter.md > Transport`).
 //!
 //! - **X1, in the state**: only a unit is ever in stasis, never a structure; its stasis ends after the next tick and
-//!   within the longest Stasis Shield's time from now (`Sim::stasis`, released in the scan of the falls); it is in no
-//!   Transport's delay (each cast refuses the other's target); and no unit aboard a carrier or in a building is in
-//!   stasis (a carrier's Load of it is refused).
+//!   within the longest stasis of any source from now, a Stasis Shield's or a cast on itself's
+//!   (`SpellDef::stasis_time`; `Sim::stasis`, released in the scan of the falls); it is in no Transport's delay (each
+//!   cast refuses the other's target); and no unit aboard a carrier or in a building is in stasis (a carrier's Load of
+//!   it is refused).
 //! - **X1, from a tick to the next**: a unit in stasis at both checks is frozen in time: it kept its position, facing,
 //!   HP, Shields and energy exactly, and gained no buff (its buffs' ends move on with the stasis: F1 bounds them).
 //! - **Y2**: a unit in a Transport's delay arrives after this tick and within the longest Transport's delay from now
@@ -18,7 +19,7 @@ use glam::Vec2;
 
 use super::Violation;
 use crate::buffs::BuffKind;
-use crate::defs::{Category, ObjectKind, OnUnitEffect};
+use crate::defs::{Category, ObjectKind, OnUnitEffect, SpellDef};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::sim::Sim;
@@ -62,13 +63,12 @@ impl Frozen {
     }
 }
 
-/// The longest time of a targeted unit cast of `effect` of any type's, ticks (`OnUnitDef::time`).
-fn longest(effect: OnUnitEffect) -> Tick {
+/// The longest time of any type's spell's that `time` gives, ticks.
+fn longest(time: impl Fn(&SpellDef) -> Option<Tick>) -> Tick {
     (ObjectKind::ALL.iter())
         .filter_map(|kind| kind.def().unit.as_ref())
         .flat_map(|unit| unit.spells.iter())
-        .filter_map(|spell| spell.on_unit(effect))
-        .map(|cast| cast.time)
+        .filter_map(time)
         .max()
         .unwrap_or(0)
 }
@@ -76,7 +76,8 @@ fn longest(effect: OnUnitEffect) -> Tick {
 /// X1 and Y2 (module docs), against the units frozen at the check before.
 pub(super) fn frozen(sim: &Sim, before: &Frozen) -> Result<(), Violation> {
     let now = sim.tick();
-    let (stasis, delay) = (longest(OnUnitEffect::Stasis), longest(OnUnitEffect::Transport));
+    let stasis = longest(SpellDef::stasis_time);
+    let delay = longest(|spell| spell.on_unit(OnUnitEffect::Transport).map(|cast| cast.time));
     for held in sim.held() {
         let o = &held.object;
         if o.stasis.is_some() {
@@ -242,7 +243,7 @@ mod tests {
     #[test]
     fn a_stasis_or_a_delay_that_thaws_breaks_x1_or_y2() {
         assert_eq!(check(|_| {}), Ok(()), "as saved");
-        let last = longest(OnUnitEffect::Stasis);
+        let last = longest(SpellDef::stasis_time);
         assert_eq!(
             check(|json| object(json, 1)["stasis"] = json!(last)),
             Ok(()),

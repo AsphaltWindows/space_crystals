@@ -202,6 +202,12 @@ pub enum Ability {
     /// (`crate::regeneration_field`), a drain toggle on each unit's energy, by the Sludge's rule: the command says
     /// which, it keeps orders and isn't queueable. Switching on is refused for a unit below the energy it needs.
     Field { on: bool },
+    /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`, on itself: each unit casts its cast
+    /// on itself whose effect is `spell` (`defs::OnSelfDef`), at once (`sim/cast_self.rs`): a self-cast stasis
+    /// (`factions/colonists/units/psion.md > Preserve`). Not queueable: no order carries it, so a press with Shift casts
+    /// at once too, the unit's orders kept. Refused for a unit whose cooldown of it is under way and for one without
+    /// the energy it costs.
+    CastSelf { spell: crate::defs::OnSelfEffect },
 }
 
 impl Ability {
@@ -219,6 +225,7 @@ impl Ability {
             | Ability::Mirage
             | Ability::Amplify
             | Ability::CastOn { .. }
+            | Ability::CastSelf { .. }
             | Ability::Field { .. } => None,
         }
     }

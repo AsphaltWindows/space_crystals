@@ -626,7 +626,7 @@ ticks spent in it. Hashed and serialized like all state.
   highest factor, never their product. Tests: `regeneration_field/tests.rs`.
 - **The Stasis** (`crate::stasis`, whose module docs are the rules as built; `sim/stasis.rs`;
   `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
-  duration `OnUnitDef::time` (`Ruleset::check` refuses 0). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
+  duration `OnUnitDef::time` (`Ruleset::check` refuses 0); also a cast on itself (*Casts on itself*, below). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
   not a unit already in stasis (as for every targeted cast), nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
   tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and changes
   nothing else, but for a channel (a Shroud), which ends as at a cancel (`stasis::breaks_channel`: its cloud lingers,
@@ -662,6 +662,20 @@ ticks spent in it. Hashed and serialized like all state.
   the delay's end, beside itself where it is frozen (`Sim::step_transports`). The client's query: `Sim::stasis_of`.
   Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`,
   `sim/stasis/tests/untouched.rs`.
+- **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
+  `factions/colonists/units/psion.md > Preserve`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown })`**,
+  named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect
+  `Stasis`, a second source of the Stasis above. **`Ability::CastSelf { spell }`**: no target; the gate's
+  `Sim::check_ability` takes the units with the cast that can act (`Reject::InStasis` while only units in stasis would),
+  then `Sim::check_cast_self` keeps each that may now: no illusion (`Reject::IllusionsCantCast`), its cooldown ready
+  (`Reject::CoolingDown`), `stasis::takes` itself, and its energy for a cost (`CastCost::Free`: no pool needed; a
+  `PerCapacity` cost by its own BeaconCapacityCost). Each such unit casts at once in the commands phase (`Sim::use_ability`,
+  `Sim::cast_self`): it pays, starts its cooldown and is put in stasis for `OnSelfDef::time` (`Sim::stasis`; no early
+  release; its orders held, going on after). Its cooldown pauses in that stasis as in any, so it is ready again `time +
+  cooldown` after the cast. **Not queueable**: no order carries it, so a press with Shift is cast at once too, the queue
+  untouched. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
+  (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
+  stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each
