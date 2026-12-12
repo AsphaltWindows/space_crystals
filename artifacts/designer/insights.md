@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0245** (non-blocking): a vehicle's process under way (deploying, burrowing, unloading…) when Disable lands: pause / finish / cancel / refuse.
 - **Q0246** (non-blocking): can a disabled vehicle be pushed? disable.md says both "held in place" and "pushed" breaks the leash.
 - **Q0247** (non-blocking): Phase Anchor projectile when its Psion dies / is Transported; Preserve's cooldown pausing in its own stasis (33 s vs 30 s).
 - **Q0248** (non-blocking): what the Map Editor opens on from the main menu.

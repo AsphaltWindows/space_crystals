@@ -2609,3 +2609,6 @@ User designed the front end: main menu (Custom Game, Map Editor, Load Replay, Ex
 
 ## 2026-12-12 — Replay start vision (0570)
 User: replays start in full vision; viewer hotkeys, replay management and anything other than 1v1 vs AI later. game_flow.md updated; change entry 0570.
+
+## 2026-12-12 — Q0245: Disable pauses a process under way (0571)
+User: option 1. disable.md Rules updated. Change entry 0571.
