@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master (M8-4b1 merged). Seed your build cache, then build, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/SEED/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a16f8e81c6c4ada87/target target && cargo build --workspace --all-targets -q 2>&1 | tail -3`
 
 ## The design
 - `systems/mechanics/disable.md > Rules`: **Fully shut down** (it can't use abilities, deploy or transform, burrow, load or unload) and **A process under way pauses** (deploying or undeploying, transforming, a DrillUnit burrowing or surfacing, a carrier unloading: paused where it is and resumed when the Disable ends, as in stasis; the Disable isn't refused mid-process; the process neither finishes nor is cancelled).
@@ -12,7 +12,7 @@ Your worktree starts at origin/master (M8-4b1 merged). Seed your build cache, th
 
 ## As built
 - **Stasis's pause points** (`crate::stasis`' module docs: read the bullets "Its progress held", "No work by it" and "A carrier or an aircraft in stasis" only): a vehicle deploy, burrowing and surfacing included (`vehicle_deploy::step`), a transformation (`Sim::step_transforms`), a toggle on its way (`toggle::step_one`), a carrier's loads and unloads (`Sim::step_unloads`, `Sim::check_load`, `Sim::step_loads`, `Sim::step_entries`), the relay (`relay::step`).
-- **Disable (M8-4a, M8-4b1):** HANDOFF
+- **Disable (M8-4a, M8-4b1):** `crate::disable` (`Disabled { caster, until }` on `Object::disabled`; `holds`, `takes`, `end`, `past_leash`), `crate::acts::can_act` (falling, a Transport's delay, stasis, disabled: none of them) at the six "can't act" sites; `Sim::disable` (`sim/disable.rs`) stops the target dead, keeping its mover's goal and path and its orders; the ends in `Sim::step_disables` (the economy phase, after `step_transports`), `Sim::end_disable(unit, why)` (also from `Sim::stasis`) and `Sim::casters_gone` (the removal path); `SimEvent::{Disabled, DisableEnded}`. Its tests and test caster: `crates/sim/src/disable/tests.rs`.
 
 ## Goal
 1. **One predicate** for "its progress holds" (stasis or disabled; the name is yours, beside `crate::acts::can_act`), used at each stasis pause point that a ground vehicle can reach: its deploy, undeploy, burrow and surface (`vehicle_deploy::step`), a transformation, a toggle on its way if a vehicle has one, a carrier's unloading. Where stasis's skip also freezes a clock that a Disable must not freeze (a disabled unit isn't in stasis: its buffs, reloads and energy run on), keep the two apart.
