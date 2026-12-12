@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0247** (non-blocking): Phase Anchor projectile when its Psion dies / is Transported; Preserve's cooldown pausing in its own stasis (33 s vs 30 s).
 - **Q0248** (non-blocking): what the Map Editor opens on from the main menu.
 - **Q0249** (non-blocking): replay list result for a game left early; player names.
 
