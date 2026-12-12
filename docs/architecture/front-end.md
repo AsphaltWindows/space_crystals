@@ -63,6 +63,30 @@ player 2 with the dropdown's profile, no recording yet) and calls `start_game`; 
 the playtest menu's Restart plays the same game, and Quit returns to the main menu. A roll or validation that fails
 shows its text above Start. Tests: `crates/game/tests/front_end/custom_game.rs`.
 
+### Load Replay and the replay viewer
+
+`front_end/replay_list.rs`, from the main menu's Load Replay: the replay files (`*.json`) of the folder games are saved
+to (`replay_list::replays_dir`: `MenuRecordings`'s, else `replays/`; a test sets `MenuRecordings` to a temporary
+folder), scanned on entering the screen (`scan_replays`), newest first (by their date and time, else by file name, as
+text). Each is read with `replay::read_info` only, never its inputs; a row (`ReplayChoice::text`, two lines in a
+`select_list_of_rows` list) is its date and time and its map, then each player's name, faction and result (none
+before the game's end). A replay with no info shows the date and time of its file name and can be picked; a file whose
+info can't be read is greyed with the reason; an empty folder shows a line instead of the list. Picking a row loads
+the replay (`load_choice`: `load_replay` and `Scenario::validate`) and calls `start_playback`; a failure shows its
+text under the list, which stays. Back returns to the main menu. The parts carry a `ReplayListWidget` marker.
+
+`launch::start_playback(world, PlaybackSource, player)`, beside `start_game` and on any screen: it ends what ran (`end_game`),
+then sets a new `Sim` of the replay's scenario, `LoadedScenario`, `LocalPlayer` (the given player: player 1 from the list, the command line's from `--replay`), the inputs and the pause,
+the camera's start view, zoom and grab, the minimap's press, `Modal` off, the `Playback` resource (which keeps the
+client's `Pace`, for the end) after checking tick 0 against the recording, and `AppScreen::ReplayViewer`.
+`PlaybackPlugin` is always added; its systems run while a `Playback` is there. `--replay` starts through it too
+(`build_app`). The viewer's own UI is `front_end/replay_viewer.rs`, spawned on entering `ReplayViewer`: **Leave**, a
+`menu_button` in the world view's top-right corner below the top bar (`ReplayViewerButton::widget_box`, placed again
+when the surface's shape changes), above the HUD. The viewer doesn't hold the input, so a press of
+`InputAction::Select` over it is its click, and the button takes UI picking so the click doesn't reach the map.
+Leave calls `quit_to_menu`, whose `end_game` removes the `Playback` and gives the pace back: no step after it, the
+sim back to `idle_scenario()`, the main menu shown. Tests: `crates/game/tests/front_end/replay_list.rs`.
+
 ### Launch and teardown
 
 `front_end/launch.rs`; its module docs list every piece of state. A game starts with
@@ -82,8 +106,8 @@ Quit and Restart in a game that isn't over first give the local player's `Comman
 `step_sim` does (`launch::leave_game`, `sim_driver::step_now`, then the recorder's `record_step`), so the recording
 ends with the leave and the result (`core/game_rules.md > End of Game`, leaving a game is a defeat); none when the gate
 refuses it (the game over, the player defeated) or the local player sits in a computer player's seat.
-`quit_to_menu` tears the game down: the recording written one last time (`Recorder::close`) and removed, `AiPlayers`
-and `Launch` removed, the playtest menu closed, the sim back to `idle_scenario()`, and `AppScreen::MainMenu`; the
+`quit_to_menu` tears the game (or a playback) down: the recording written one last time (`Recorder::close`) and removed, `AiPlayers`
+and `Launch` removed, a `Playback` removed, the playtest menu closed, the sim back to `idle_scenario()`, and `AppScreen::MainMenu`; the
 views stay hidden until the next game rebuilds them. The playtest menu (`PlaytestMenuPlugin`), the computer players
 (`AiPlayersPlugin`) and the recorder (`RecordPlugin`) are always added: their systems run while their resource
 (`Launch`, `AiPlayers`, `Recorder`) is there, so not on a menu, in the editor or in a replay's playback. A QA run

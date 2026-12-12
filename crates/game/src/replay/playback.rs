@@ -1,9 +1,10 @@
 //! Replay playback (`--replay`, `docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): the client plays a recorded game
-//! instead of a live one. Each step applies the recording's inputs of its tick and nothing else, so the local player
+//! instead of a live one, while a [`Playback`] resource is there: `crate::front_end::launch::start_playback` inserts
+//! it, from the command line or the replay list, and the viewer's Leave removes it (`crate::front_end::replay_viewer`). Each step applies the recording's inputs of its tick and nothing else, so the local player
 //! can't give commands: the command UI's input doesn't run, and whatever else is pending is dropped. The playback
 //! pauses at the end of the recording.
 //!
-//! The game is checked against the recording's checkpoints at tick 0 and after every step (`Replay::verify`). The
+//! The game is checked against the recording's checkpoints at its start and after every step (`Replay::verify`). The
 //! first desync is logged as an error, shown in the top bar (`crate::hud`) and fails a QA run; the playback goes on.
 //!
 //! Controls ([`InputAction`], placeholder keys: the design has no replays yet): pause and resume, play one tick,
@@ -40,9 +41,24 @@ pub struct Playback {
     pub replay: Replay,
     /// The first checkpoint that the game played back didn't match.
     pub desync: Option<Desync>,
+    /// The last tick compared with the recording ([`check_checkpoint`]).
+    checked: Option<Tick>,
+    /// The client's pace before the playback, which its speed controls change: given back when it ends.
+    pub(crate) pace_before: Pace,
 }
 
 impl Playback {
+    /// The playback of `replay`, read from `file`, from its start; `pace` is the client's.
+    pub fn new(file: PathBuf, replay: Replay, pace: Pace) -> Self {
+        Self {
+            file,
+            replay,
+            desync: None,
+            checked: None,
+            pace_before: pace,
+        }
+    }
+
     /// The last tick of the recording, where the playback pauses.
     pub fn end_tick(&self) -> Tick {
         self.replay.end_tick()
@@ -70,26 +86,18 @@ impl Playback {
     }
 }
 
-/// Plays `replay`, read from `file`, back. The sim must start from the replay's scenario (`AppConfig::playback`).
-pub struct PlaybackPlugin {
-    pub file: PathBuf,
-    pub replay: Replay,
-}
+/// Plays the [`Playback`] back, while there is one.
+pub struct PlaybackPlugin;
 
 impl Plugin for PlaybackPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(Playback {
-            file: self.file.clone(),
-            replay: self.replay.clone(),
-            desync: None,
-        })
-        .configure_sets(Update, CommandUiSystems::Input.run_if(not(resource_exists::<Playback>)))
-        .add_systems(Startup, check_checkpoint)
-        .add_systems(
-            FixedUpdate,
-            (feed_recorded_inputs.before(StepSim), check_checkpoint.after(StepSim)),
-        )
-        .add_systems(Update, playback_keys.in_set(ClientSystems::Actions));
+        let playing = resource_exists::<Playback>;
+        app.configure_sets(Update, CommandUiSystems::Input.run_if(not(playing)))
+            .add_systems(
+                FixedUpdate,
+                (feed_recorded_inputs.before(StepSim), check_checkpoint.after(StepSim)).run_if(playing),
+            )
+            .add_systems(Update, playback_keys.in_set(ClientSystems::Actions).run_if(playing));
     }
 }
 
@@ -117,17 +125,12 @@ fn feed_recorded_inputs(
 
 /// Compares the game with the recording's checkpoint of its tick, if it has one, once per tick. Only the first
 /// desync is reported: after it, the game differs anyway.
-fn check_checkpoint(
-    sim: Res<SimRes>,
-    mut playback: ResMut<Playback>,
-    mut qa: ResMut<QaState>,
-    mut checked: Local<Option<Tick>>,
-) {
+pub(crate) fn check_checkpoint(sim: Res<SimRes>, mut playback: ResMut<Playback>, mut qa: ResMut<QaState>) {
     let tick = sim.tick();
-    if *checked == Some(tick) || playback.desync.is_some() {
+    if playback.checked == Some(tick) || playback.desync.is_some() {
         return;
     }
-    *checked = Some(tick);
+    playback.checked = Some(tick);
     if let Err(desync) = playback.replay.verify(&sim) {
         let message = format!("replay {}: {desync}", playback.file.display());
         error!("{message}");

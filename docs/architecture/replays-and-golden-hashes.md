@@ -38,8 +38,9 @@ unchecked.
   has no outcome), and the end tick. The recorder sets it at the launch and brings it up to date at every save.
   `replay_json` writes it first, on one line, so `replay::read_info(path)` reads it from the file's first lines
   without parsing or running the replay: the list of replays uses that.
-- **Playback** (`--replay`, `crates/game/src/replay/playback.rs`): the game starts from the replay's scenario with its
-  game options, and each step applies the recorded inputs of its tick and nothing else. The local player can't give
+- **Playback** (`--replay` or the main menu's Load Replay, `crates/game/src/replay/playback.rs`; started by
+  `front_end::launch::start_playback`, ended by the viewer's Leave: `docs/architecture/front-end.md > Load Replay and
+  the replay viewer`): the game starts from the replay's scenario with its game options, and each step applies the recorded inputs of its tick and nothing else. The local player can't give
   commands: the command UI's input set (`CommandUiSystems::Input`) doesn't run, and anything else pending is dropped.
   It pauses at the end, or where its game ended (a recording made outside the client may go on after it). The game
   is checked against the checkpoints at tick 0 and after every step; the first desync

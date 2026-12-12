@@ -1,6 +1,6 @@
 //! The main menu (`core/game_flow.md > Main Menu`): a column of buttons in a panel centred on the surface, over a
 //! background that covers it all, in the colours of the HUD's bars and sections; the button under the cursor lights
-//! up. Custom Game and Exit work; the other options show greyed, and a click on one does nothing.
+//! up. Custom Game, Load Replay and Exit work; the Map Editor shows greyed, and a click on it does nothing.
 //!
 //! The options are [`widgets`] buttons; [`MainMenuLayout`] says where they are, for the tests that click them.
 
@@ -52,7 +52,10 @@ impl MainMenuButton {
 
     /// Whether the option works yet: the others show greyed until their screens exist.
     pub fn enabled(self) -> bool {
-        matches!(self, MainMenuButton::CustomGame | MainMenuButton::Exit)
+        matches!(
+            self,
+            MainMenuButton::CustomGame | MainMenuButton::LoadReplay | MainMenuButton::Exit
+        )
     }
 }
 
@@ -167,7 +170,7 @@ fn spawn_main_menu(mut commands: Commands) {
         });
 }
 
-/// Does what a click on an option says: Custom Game opens its screen, Exit closes the game at once.
+/// Does what a click on an option says: Custom Game and Load Replay open their screens, Exit closes the game at once.
 fn use_main_menu(
     mut events: MessageReader<WidgetEvent>,
     buttons: Query<&MainMenuButton>,
@@ -178,6 +181,7 @@ fn use_main_menu(
         let WidgetEvent::Clicked(entity) = event else { continue };
         match buttons.get(*entity) {
             Ok(MainMenuButton::CustomGame) => next.set(AppScreen::CustomGame),
+            Ok(MainMenuButton::LoadReplay) => next.set(AppScreen::ReplayList),
             Ok(MainMenuButton::Exit) => {
                 info!("Main menu: exit");
                 exit.write(AppExit::Success);

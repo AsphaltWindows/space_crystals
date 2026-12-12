@@ -24,7 +24,8 @@ use crate::platform::SurfaceSize;
 
 /// Placeholder: the text of every widget, in percent of the surface height.
 const TEXT_VH: f32 = 2.8;
-/// Placeholder: a list's row height, in percent of the surface height.
+/// Placeholder: a list's row height, in percent of the surface height, unless the list says otherwise
+/// ([`select_list_of_rows`]).
 pub const ROW_HEIGHT_VH: f32 = 4.0;
 /// Placeholder: padding before a label, in percent of the surface height.
 const LABEL_PAD_VH: f32 = 1.0;
@@ -155,12 +156,14 @@ pub struct SelectList {
     pub selected: Option<usize>,
     /// The rows scrolled off the top, whole or in part.
     pub scroll: f32,
+    /// A row's height, in percent of the surface height: a row of several lines is taller.
+    pub row_vh: f32,
 }
 
 impl SelectList {
     /// The most the list scrolls in a box `box_h_vh` high.
     pub fn max_scroll(&self, box_h_vh: f32) -> f32 {
-        (self.rows.len() as f32 - box_h_vh / ROW_HEIGHT_VH).max(0.0)
+        (self.rows.len() as f32 - box_h_vh / self.row_vh).max(0.0)
     }
 
     /// The row at `at` in `bounds`, on a surface `surface_h` pixels high.
@@ -168,7 +171,7 @@ impl SelectList {
         if !bounds.contains(at) {
             return None;
         }
-        let row_h = ROW_HEIGHT_VH * surface_h / 100.0;
+        let row_h = self.row_vh * surface_h / 100.0;
         let row = ((at.y - bounds.min.y) / row_h + self.scroll) as usize;
         (row < self.rows.len()).then_some(row)
     }
@@ -221,6 +224,11 @@ pub fn dropdown(at: WidgetBox, options: Vec<String>, selected: usize) -> impl Bu
 
 /// A list at `at` of `rows`, none selected.
 pub fn select_list(at: WidgetBox, rows: Vec<ListRow>) -> impl Bundle {
+    select_list_of_rows(at, rows, ROW_HEIGHT_VH)
+}
+
+/// A list whose rows are `row_vh` high (percent of the surface height), for rows of more than one line.
+pub fn select_list_of_rows(at: WidgetBox, rows: Vec<ListRow>, row_vh: f32) -> impl Bundle {
     (
         Name::new("List"),
         at,
@@ -232,6 +240,7 @@ pub fn select_list(at: WidgetBox, rows: Vec<ListRow>) -> impl Bundle {
             rows,
             selected: None,
             scroll: 0.0,
+            row_vh,
         },
         BackgroundColor(BAR_BACKGROUND),
         BorderColor::all(SECTION_BORDER),
@@ -410,7 +419,7 @@ fn rebuild_widgets(
                 .spawn((
                     Node {
                         position_type: PositionType::Relative,
-                        top: Val::Vh(-list.scroll * ROW_HEIGHT_VH),
+                        top: Val::Vh(-list.scroll * list.row_vh),
                         width: percent(100),
                         flex_direction: FlexDirection::Column,
                         ..default()
@@ -433,7 +442,7 @@ fn rebuild_widgets(
                         };
                         let mut r = rows.spawn((
                             Node {
-                                height: Val::Vh(ROW_HEIGHT_VH),
+                                height: Val::Vh(list.row_vh),
                                 flex_shrink: 0.0,
                                 align_items: AlignItems::Center,
                                 justify_content: JustifyContent::SpaceBetween,

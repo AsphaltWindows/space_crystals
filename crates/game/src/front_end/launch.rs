@@ -4,6 +4,11 @@
 //! through [`start_game`] too (`crate::build_app`), and the playtest menu's Restart calls it with the running game's own
 //! launch (`crate::playtest_menu::restart`).
 //!
+//! **A replay** starts the same way ([`start_playback`], from the replay list or `--replay`): its scenario's new sim,
+//! the view of the player it is watched as and the [`Playback`] that feeds it the recorded inputs (`crate::replay::playback`), in place of
+//! the launch, the computer players and the recording; the pace the playback's speed controls change is given back
+//! when it ends.
+//!
 //! What a game's client state is, and how a start sets it (from every resource a game inserts):
 //! - **Here**: the sim, a new one of the launch's scenario, whose setup brings the map, the slots' players and
 //!   factions, the seed and the game options (`SimConfig::start_explored`); the scenario loaded; the local player, the
@@ -33,8 +38,8 @@
 //! game of computer players only, watched); the replay viewer and the editor's play-test have no [`Launch`], and a
 //! QA run exits without Quit.
 //!
-//! **Quit** ([`quit_to_menu`]) tears the game down: its recording written one last time and stopped, the computer
-//! players, the launch and the recorder gone, the sim back to the empty one of before any game
+//! **Quit** ([`quit_to_menu`]) tears the game down, and the replay viewer's Leave the playback: its recording written
+//! one last time and stopped, the computer players, the launch, the recorder and the playback gone, the sim back to the empty one of before any game
 //! (`super::idle_scenario`), and the main menu shown, whose screen hides the world's views until the next game.
 
 use std::path::PathBuf;
@@ -43,14 +48,18 @@ use bevy::prelude::*;
 use sc_sim::{Command, PlayerCommand, PlayerId, ReplayInfo, ReplayPlayer, Scenario, Sim};
 
 use super::{AppScreen, idle_scenario};
+use crate::PlaybackSource;
 use crate::ai_players::{AiPlayers, AiSlot};
 use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
 use crate::hud::minimap::MinimapPointer;
 use crate::input::Modal;
 use crate::playtest_menu::PlaytestMenu;
+use crate::replay::playback::check_checkpoint;
 use crate::replay::record::record_step;
-use crate::replay::{Recorder, RecordingNames, local_now, saved_path};
-use crate::sim_driver::{LoadedScenario, LocalPlayer, PendingCommands, RecordedInputs, SimControl, SimRes, step_now};
+use crate::replay::{Playback, Recorder, RecordingNames, local_now, saved_path};
+use crate::sim_driver::{
+    LoadedScenario, LocalPlayer, Pace, PendingCommands, RecordedInputs, SimControl, SimRes, step_now,
+};
 
 /// A game as it is launched: what [`start_game`] starts, and the playtest menu's Restart starts again. A resource
 /// while the game runs.
@@ -110,11 +119,7 @@ pub fn start_game(world: &mut World, launch: Launch) {
     world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
     reset_inputs(world);
     world.resource_mut::<LocalPlayer>().0 = launch.player;
-    let center = start_view(&scenario, launch.player, world.resource::<SimRes>().map());
-    world.insert_resource(CameraView { center });
-    world.resource_mut::<CameraZoom>().0 = 1.0;
-    world.resource_mut::<GrabPan>().grabbed = None;
-    world.insert_resource(MinimapPointer::default());
+    reset_camera(world, &scenario, launch.player);
     let players = AiPlayers::start(&launch.ai, &scenario, world.resource::<SimRes>());
     world.insert_resource(players);
     let started = local_now();
@@ -129,7 +134,28 @@ pub fn start_game(world: &mut World, launch: Launch) {
     show(world, AppScreen::InGame);
 }
 
-/// Tears the running game down and shows the main menu (module docs), after the local player's leave.
+/// Starts playing `source`'s replay back (module docs), ending the running game or playback if there is one, and
+/// shows it (`AppScreen::ReplayViewer`) as `player` sees it (the replay list: player 1; `--replay`: the command
+/// line's player). The replay's scenario must be valid (`Scenario::validate`).
+pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerId) {
+    end_game(world);
+    let PlaybackSource { file, replay } = source;
+    let scenario = replay.scenario.clone();
+    world.resource_mut::<SimRes>().replace(Sim::new(&scenario));
+    reset_inputs(world);
+    world.resource_mut::<LocalPlayer>().0 = player;
+    reset_camera(world, &scenario, player);
+    let pace = *world.resource::<Pace>();
+    world.insert_resource(Playback::new(file, replay, pace));
+    if let Err(error) = world.run_system_cached(check_checkpoint) {
+        error!("Starting the playback: {error}");
+    }
+    world.insert_resource(LoadedScenario(scenario));
+    world.insert_resource(Modal(false));
+    show(world, AppScreen::ReplayViewer);
+}
+
+/// Tears the running game or playback down and shows the main menu (module docs), after the local player's leave.
 pub fn quit_to_menu(world: &mut World) {
     leave_game(world);
     end_game(world);
@@ -171,14 +197,27 @@ pub(crate) fn leave_game(world: &mut World) {
 }
 
 /// Ends the running game's own state, if a game runs: its recording written one last time, with a checkpoint of its
-/// last tick, and stopped; its recorder, computer players and launch removed; the playtest menu closed.
+/// last tick, and stopped; its recorder, computer players and launch removed; the playtest menu closed. Ends a
+/// playback too: removed, the client's pace given back.
 fn end_game(world: &mut World) {
     if let Some(mut recorder) = world.remove_resource::<Recorder>() {
         recorder.close(world.resource::<SimRes>());
     }
     world.remove_resource::<AiPlayers>();
     world.remove_resource::<Launch>();
+    if let Some(playback) = world.remove_resource::<Playback>() {
+        world.insert_resource(playback.pace_before);
+    }
     world.insert_resource(PlaytestMenu::Closed);
+}
+
+/// The camera at `player`'s start view of `scenario`, at the default zoom, with no grab or minimap press under way.
+fn reset_camera(world: &mut World, scenario: &Scenario, player: PlayerId) {
+    let center = start_view(scenario, player, world.resource::<SimRes>().map());
+    world.insert_resource(CameraView { center });
+    world.resource_mut::<CameraZoom>().0 = 1.0;
+    world.resource_mut::<GrabPan>().grabbed = None;
+    world.insert_resource(MinimapPointer::default());
 }
 
 /// No pending or recorded inputs, and no pause.

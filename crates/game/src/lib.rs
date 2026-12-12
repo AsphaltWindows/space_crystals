@@ -286,8 +286,8 @@ pub fn build_app(config: AppConfig) -> App {
         // Mode-independent: everything a view of the map needs.
         .add_plugins((
             SimDriverPlugin {
-                // A game's sim is its launch's, below.
-                scenario: if game {
+                // A game's or a replay's sim is its start's, below.
+                scenario: if game || config.playback.is_some() {
                     front_end::idle_scenario()
                 } else {
                     config.scenario.clone()
@@ -317,12 +317,9 @@ pub fn build_app(config: AppConfig) -> App {
         ))
         // The game mode; the editor hides the HUD except in its play-tests.
         .add_plugins(HudPlugin);
-    // Always there: they run while a game's launch has inserted their state (`front_end::launch`).
-    app.add_plugins((PlaytestMenuPlugin, AiPlayersPlugin, RecordPlugin));
+    // Always there: they run while a game's launch or a replay's start has inserted their state (`front_end::launch`).
+    app.add_plugins((PlaytestMenuPlugin, AiPlayersPlugin, RecordPlugin, PlaybackPlugin));
     let playback = config.playback.is_some();
-    if let Some(PlaybackSource { file, replay }) = config.playback {
-        app.add_plugins(PlaybackPlugin { file, replay });
-    }
     if let Some(dir) = config.tuning.filter(|_| !playback && !editing) {
         app.add_plugins(DataPlugin { dir });
     }
@@ -331,6 +328,9 @@ pub fn build_app(config: AppConfig) -> App {
             config: editor,
             scenario: config.scenario,
         });
+    } else if let Some(source) = config.playback {
+        // A replay of the command line starts as one of the replay list.
+        launch::start_playback(app.world_mut(), source, config.player);
     } else if game {
         // A game of the command line starts as any other.
         launch::start_game(

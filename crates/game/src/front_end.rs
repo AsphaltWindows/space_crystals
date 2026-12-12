@@ -11,6 +11,8 @@ pub mod custom_game;
 pub mod gallery;
 pub mod launch;
 pub mod main_menu;
+pub mod replay_list;
+pub mod replay_viewer;
 pub mod widgets;
 
 use bevy::prelude::*;
@@ -78,6 +80,8 @@ impl Plugin for FrontEndPlugin {
                 widgets::WidgetsPlugin,
                 main_menu::MainMenuPlugin,
                 custom_game::CustomGamePlugin,
+                replay_list::ReplayListPlugin,
+                replay_viewer::ReplayViewerPlugin,
                 gallery::GalleryPlugin,
             ));
     }

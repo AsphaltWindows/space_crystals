@@ -236,9 +236,9 @@ pub fn clamp_center(center: Vec2, visible: Vec2, bounds: Rect) -> Vec2 {
     )
 }
 
-/// The first view, of the loaded scenario's local player, when no game's launch has set it
-/// (`crate::front_end::launch::start_game`, which a game started from the command line runs at build time): the map
-/// editor's, a replay's, the main menu's.
+/// The first view, of the loaded scenario's local player, when no game's launch or replay's start has set it
+/// (`crate::front_end::launch::start_game` and `start_playback`, which a game or a replay started from the command line
+/// runs at build time): the map editor's, the main menu's.
 fn init_camera_view(
     mut commands: Commands,
     view: Option<Res<CameraView>>,
