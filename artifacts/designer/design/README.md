@@ -160,7 +160,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
-| `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Regeneration Field (drain toggle), Stasis Shield (own or enemy) |
+| `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own units) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preserve self-stasis); cooldowns; strong melee |
 | `factions/colonists/units/demolisher.md` | Demolisher: Heavy Portal treaded semi-siege vehicle (Structural Analyzer): damage-ramp energy beam, outranges every static ground defense |

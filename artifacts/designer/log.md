@@ -2624,3 +2624,6 @@ User: option 1. game_flow.md > Map Editor. Change entry 0574.
 
 ## 2026-12-12 — Q0249: leaving is a defeat; player names (0575)
 User: leaving = defeat for the leaver in general; names "Player 1" / "Player 2 (computer "rush")". game_rules.md (End of Game), game_flow.md. Change entry 0575. All Director questions answered (through Q0249).
+
+## 2026-12-12 — Shield Battery passive Regeneration Field (0576)
+User: Regeneration Field passive (always on, free), +2 shields/s (instead of ×3); briefly ground units only, then "all units is fine" → own units ground and air, buildings excluded (wording; flagged). shield_battery.md, combat.md, energy_and_effects.md, stasis.md, READMEs. Change entry 0576. Recorded Q0250, Q0251.

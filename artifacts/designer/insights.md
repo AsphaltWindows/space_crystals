@@ -28,6 +28,9 @@
 
 ## Open Director Questions
 
+- **Q0250** (non-blocking): a leaver's buildings (neutral / destroyed / other); Syndicate leaver's tunnel units.
+- **Q0251** (non-blocking): can a surfacing DrillUnit be disabled (only once surfaced vs from start of surfacing).
+
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

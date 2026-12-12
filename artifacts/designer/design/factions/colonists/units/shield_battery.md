@@ -2,7 +2,7 @@
 
 (Named by the user, 2026-12-06.)
 
-(user, 2026-12-06) A Colonists **treaded support vehicle with no attack**, built around the Colonists' shields. It has **energy** and three abilities: **Overcharge** (raises one unit's shields beyond its maximum for a while), a **shield regeneration aura** (switched on, draining energy) and **Stasis Shield** (puts one unit, own or enemy, in stasis: it can't move, attack or take damage).
+(user, 2026-12-06) A Colonists **treaded support vehicle with no attack**, built around the Colonists' shields. It has **energy** and three abilities: **Overcharge** (raises one unit's shields beyond its maximum for a while), a **shield regeneration aura** (**passive** since 2026-12-12: always on, free; originally switched on, draining energy) and **Stasis Shield** (puts one unit, own or enemy, in stasis: it can't move, attack or take damage).
 
 ## Entity Type - Unit
 ## Faction - Colonists
@@ -13,7 +13,7 @@
 ## AttackAttributes - None (no attack)
 
 ## Energy
-Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Overcharge** and **Stasis Shield** are **Targeted unit casts**; the **Regeneration Field** is a **Drain toggle** on the Battery's own energy. Not Groupable (one cast spends one Battery's energy).
+Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Overcharge** and **Stasis Shield** are **Targeted unit casts**. (The **Regeneration Field** is passive and uses no energy: below.) Not Groupable (one cast spends one Battery's energy).
 - **Cast source**: CastArc **360°** (energy_and_effects.md > Cast source): it never turns to cast.
 - **Cast range** (designer reading): a targeted cast needs the target within the cast range (edge to edge, as weapon Range). **Like a turret** (user, 2026-12-07; Q0235; energy_and_effects.md > Targeted unit cast > Casting and the caster's orders): in range, the Battery casts at once and **keeps driving** on its orders; out of range, the cast is an order that **replaces** them: it drives into range, casts, then stands. A new cast on a unit in range while it is driving to cast on a far one **drops the far one**, so it stops.
 
@@ -28,10 +28,11 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - **Recast on the same unit** (designer reading, energy_and_effects.md > Timed effects: doesn't stack with itself): restarts the duration and grants +X current Shields again, up to the raised maximum.
 
 ## Regeneration Field
-(user, 2026-12-06) A **regeneration aura**, switched **on and off** by the player, **draining the Battery's energy** while on (energy_and_effects.md > Drain toggle; its pool is the Battery's energy).
-- While on, own Colonists units **and buildings** whose **centre** is within its radius **regenerate Shields faster** (designer reading: buildings included, as shield regeneration covers both; how much: placeholder below).
-- Not a timed effect: it applies only while they are inside and the field is on. Several fields **don't stack** (the fastest applies) (designer reading).
-- It switches off when energy runs out, as every drain toggle.
+(user, 2026-12-06; **made passive**, user, 2026-12-12) A **passive regeneration aura**: **always on**, with **no energy cost** and no toggle (replaces the energy-draining on/off toggle of 2026-12-06).
+- Own Colonists **units** whose **centre** is within its radius regenerate Shields **+2 per second** faster (user, 2026-12-12): **4 → 6 per second** at the base rate. A **flat bonus**, added to the unit's rate: Fusion Core shield upgrades raise the base rate, not the bonus (designer reading).
+- **All units, ground and air** (user, 2026-12-12: "all units is fine", after first considering ground units only); **not buildings** (from the user's wording; replaces the designer reading of 2026-12-06 that included buildings).
+- Not a timed effect: it applies only while they are inside. Several fields **don't stack** (one +2 at most) (designer reading, kept).
+- Rationale (user): the Battery supports an army by being near it; the bonus is kept small (+2 rather than the old ×3) because it costs nothing and never stops.
 
 ## Stasis Shield
 (user, 2026-12-06) Puts **one unit, own or enemy**, in **stasis** (systems/mechanics/stasis.md: it can't act and nothing can affect it, frozen in time, no early release; rules moved there 2026-12-11, unchanged).
@@ -44,7 +45,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - SpeedTurnRadiusMovement: MaxSpeed **4 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 36 su; ReverseMaxSpeed 2.
 - Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second**.
 - **Overcharge** (hotkey **R**): **50 energy**; cast range **6 grid units**; **+50 MaxShields and Shields** for **20 s (320 frames)**.
-- **Regeneration Field** (hotkey **D**, toggles on/off): drains **2 energy per second** while the Battery's own 0.75 per second regeneration goes on (Q0240): **net −1.25 per second**, so a full Battery (200) holds the field on for **160 s**; needs **10 energy** to switch on; radius **5 grid units** from the Battery's centre; Shields regenerate **×3** (12 per second at the base rate; a Fusion Core upgrade raises the base it multiplies).
+- **Regeneration Field** (passive; no hotkey): radius **5 grid units** from the Battery's centre; **+2 Shields per second** (user) to own units inside (ground and air).
 - **Stasis Shield** (hotkey **F**): **100 energy**; cast range **7 grid units**; **8 s (128 frames)**.
 - Cost: Heavy Portal, **150 Space Crystals, 480 frames (30 s)**; hotkey **W** (greyed until both a Fusion Core and a Structural Analyzer stand).
-- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, W Reverse, E Hold Position, S Patrol, X Stop), plus **R: Overcharge**, **D: Regeneration Field** (on/off), **F: Stasis Shield**. Right-click: as a vehicle without an attack.
+- ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, W Reverse, E Hold Position, S Patrol, X Stop), plus **R: Overcharge**, **F: Stasis Shield** (D is empty: the Regeneration Field is passive). Right-click: as a vehicle without an attack.
