@@ -2642,3 +2642,6 @@ User asked whether a surfacing DrillUnit reserves its spot (yes, already): that 
 
 ## 2026-12-12 — Psion abilities Shift-queueable (0581, Q0252 in part)
 User asked why the Psion's abilities weren't queueable: it was a designer reading (blink) and default silence (Disable, Preserve). User: all queueable; Phase Shift only once the anchor has actually launched; a queued Preserve drops orders behind it. anchored_teleport.md, disable.md, psion.md, ability_cooldowns.md, energy_and_effects.md. Change entry 0581. Q0252's general rule still open.
+
+## 2026-12-12 — Preserve always clears orders (0582)
+User: (a) immediate Preserve also clears orders. psion.md, stasis.md exception. Change entry 0582.
