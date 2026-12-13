@@ -1,4 +1,4 @@
-# Task M8-SQ1: the Psion's four casts are Shift-queueable: the sim's order steps (design change 0581)
+# Task M8-SQ1: the Psion's four casts are Shift-queueable: the sim's order steps; Preserve clears the orders (design changes 0581, 0582)
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (grep it), the plans or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time); the map below names the places. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.** If the context message comes before the tests have run, hand off with everything written and compiling.
 
@@ -11,6 +11,7 @@ FIRST_COMMAND
 - `systems/mechanics/anchored_teleport.md > Stage 2: teleport` ("Both stages are Shift-queueable"): Shift + launch + a point adds a launch step (at its turn: launched if the cooldown is ready, else dropped); **stage 2 can be pressed, with or without Shift, only while a projectile is in flight** (a merely queued launch doesn't make it available); a queued teleport step teleports at its turn if the projectile still flies, else it is dropped.
 - `systems/mechanics/disable.md > Rules` ("Shift-queueable"): Shift + Disable + a click adds a Disable step: at its turn it is cast (approaching first if out of range) if the target is still valid and the cooldown ready.
 - `factions/colonists/units/psion.md > Preserve` ("Shift-queueable"): a Preserve step used at its turn (cooldown ready, else dropped); **when a queued Preserve goes off, every order queued behind it is dropped**: the Psion is idle when its stasis ends.
+- **Design change 0582** (`factions/colonists/units/psion.md > Preserve`; `systems/mechanics/stasis.md > Rules`, Orders): **Preserve pressed without Shift also clears the Psion's orders** (its current order and queue), so Preserve always leaves it idle when its stasis ends; orders given to it during its Preserve stasis are held and carried out after, as in any stasis (a designer reading); a Stasis Shield cast on a Psion keeps the general rule (its orders resume).
 
 ## The map (as built: the four casts aren't queueable)
 - **Orders:** `crates/sim/src/orders/registry.rs` (`OrderKind`, a macro with a tag per kind: `CastOn { spell, target }` tag 51, `CastToward { ability, at }` tag 52; take the next free tags); `crates/sim/src/orders.rs` (~147-155: a targeted unit cast as a queue step); `orders/cast_on.rs` (~28-39: a Shift-queued `CastOn` of a cast that may not be queued refused, `Reject::NotQueueable`).
@@ -21,7 +22,7 @@ FIRST_COMMAND
 1. **The Disable:** `queueable: true` in the Psion's def; the existing `CastOn` step: at its turn, cast if the target is still valid and the cooldown ready (approaching first, as built); a cooldown not ready at its turn drops it with the refusal (`Reject::CoolingDown`, the usual `OrderDropped`), starting nothing.
 2. **The Phase Anchor:** a new order step carrying the point: with Shift (`Command::Order`, `queue`), appended; at its turn, launched from where the Psion stands then (the max distance measured from there, as built) if the cooldown is ready, else dropped with the refusal. Without Shift, the press stays the ability it is (at once, the orders kept).
 3. **The Phase Shift:** a new order step: accepted with Shift **only while the Psion's projectile flies** (refused otherwise, `Reject::NoAnchor`, as the press without Shift is); at its turn, the teleport if the projectile still flies, else dropped (`NoAnchor`).
-4. **Preserve:** a new order step (the self-cast's): at its turn, the stasis if the cooldown is ready (else dropped); **when it goes off, every order queued behind it is dropped** (the usual feedback for each, or one: see how the queue's clearing reports drops elsewhere and follow it); the Psion is idle when its stasis ends.
+4. **Preserve:** a new order step (the self-cast's): at its turn, the stasis if the cooldown is ready (else dropped); **when it goes off, every order queued behind it is dropped** (the usual feedback for each, or one: see how the queue's clearing reports drops elsewhere and follow it); the Psion is idle when its stasis ends. **Without Shift (0582)**, the press, still at once, also clears the Psion's current order and queue; orders given during its stasis are held and run after it (as built for any stasis); a Stasis Shield on a Psion leaves its orders to resume (the general rule, unchanged).
 5. **Plumbing:** the new kinds hashed, saved and loaded as every order is; the behaviours' and the queue's rules for a step that doesn't move (it runs where the unit stands when its turn comes; look at how `CastOn` and `VehicleDeploy` steps start); the gate's checks; `Reject::NotQueueable` kept for any other cast that isn't queueable (no unit has one now).
 6. **Docs:** the module and variant docs that say "not queueable" (`anchor.rs`, `command.rs`' `Ability` variants, `orders/cast_on.rs`), `docs/architecture` where the casts or the queue are described (grep "queueable", "Phase Anchor", "Preserve"). Cite locations only.
 
@@ -31,7 +32,7 @@ Beside the casts' own (`crates/sim/src/sim/anchor*`, `cast_self*`, `disable*` te
 - Move to a point, then a Shift-queued Phase Anchor: it launches on arrival (from there); cooling down at its turn: dropped;
 - a Shift-queued Phase Shift refused while no projectile flies (a merely queued launch included); accepted while one flies, it teleports at its turn; the projectile landed before its turn: dropped;
 - Move A, Shift Preserve, Shift Move B: at A it enters stasis, Move B is dropped, the Psion idle when the stasis ends;
-- without Shift, each press behaves as before (at once, the orders kept for the abilities; the Disable replacing the queue);
+- without Shift, each press behaves as before (at once, the orders kept for the Phase Anchor and the Phase Shift; the Disable replacing the queue); **Preserve without Shift (0582)**: a Psion walking across the map, D mid-walk: idle when its stasis ends; a Move given during the stasis carried out when it ends; a Stasis Shield on a walking Psion: it walks on afterwards;
 - save and load with each new step in a queue: the state hash unchanged.
 
 ## Checks, once each at the end
@@ -41,7 +42,7 @@ Beside the casts' own (`crates/sim/src/sim/anchor*`, `cast_self*`, `disable*` te
 - **The Shield Battery's finisher** (`crates/sim/src/regeneration_field*`, `shields.rs`, `energy.rs`, `stasis.rs`, `object.rs`, `command.rs`' `Ability::Field`, `sim/gate/orders.rs`' field checks, the client's Battery panel) and **M9-R4b** (`crates/game/src/front_end*`, `replay*`, `sim_driver.rs`). You share `command.rs`, `stasis.rs` and the gate with the Battery's: touch only the Psion's parts of them, so the two merge cleanly.
 
 ## Commit
-One commit, `M8-SQ1: the Psion's four casts are Shift-queueable: the sim's order steps (0581)`, amended as you go, its message ending with:
+One commit, `M8-SQ1: the Psion's four casts are Shift-queueable; Preserve clears the orders (0581, 0582)`, amended as you go, its message ending with:
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
 When the Director's context message comes, amend what you have, marked WIP, and report what is left.
