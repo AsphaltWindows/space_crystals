@@ -317,12 +317,15 @@ type OverlayQuery = (
     Has<LeaveOverlay>,
 );
 
+/// The three overlays only: without it, [`OverlayQuery`] matches every entity that has a `Visibility`.
+type OverlayFilter = Or<(With<HelpOverlay>, With<NewMapOverlay>, With<LeaveOverlay>)>;
+
 /// Shows the F1 help, the creation dialog and the leave dialog, in the editor only.
 pub fn show_overlays(
     mode: Res<ClientMode>,
     ui: Res<EditorUi>,
     dialog: Res<NewMapDialog>,
-    mut overlays: Query<OverlayQuery>,
+    mut overlays: Query<OverlayQuery, OverlayFilter>,
 ) {
     if !(mode.is_changed() || ui.is_changed() || dialog.is_changed()) {
         return;

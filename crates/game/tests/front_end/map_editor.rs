@@ -6,14 +6,18 @@ use std::path::PathBuf;
 
 use bevy::prelude::*;
 use sc_sim::{MapDef, Replay, Scenario, scenarios};
+use space_crystals::camera::{UiCamera, WorldCamera};
 use space_crystals::editor::actions::{EditorAction, EditorActions};
 use space_crystals::editor::doc::EditorDoc;
 use space_crystals::editor::files;
 use space_crystals::editor::state::{EditorSelection, EditorStatus};
+use space_crystals::editor::tools::Tool;
+use space_crystals::editor::ui::texts::NewMapOverlay;
 use space_crystals::editor::ui::{ShownIn, UiAction};
 use space_crystals::front_end::AppScreen;
 use space_crystals::front_end::launch::start_playback;
 use space_crystals::front_end::main_menu::{MainMenuButton, MainMenuLayout};
+use space_crystals::map_render::Terrain;
 use space_crystals::platform::{ConfirmClose, SurfaceSize};
 use space_crystals::sim_driver::{LoadedScenario, SimControl, SimRes};
 use space_crystals::{ClientMode, PlaybackSource};
@@ -291,4 +295,97 @@ fn leaving_with_save_writes_the_map_then_leaves() {
     open_editor(&mut app);
     assert_eq!(*doc(&app), files::new_map(files::NEW_MAP_NAME), "a fresh document");
     assert!(!asked(&app));
+}
+
+/// What the editor draws, by what a renderer reads: the toolbar's and the palette's buttons and their texts, the
+/// terrain, the editor's panels and the world and UI cameras. None may be hidden. `probe` stands for any entity of
+/// the world that is not the editor's (the terrain has no `Visibility` in a headless app): the editor leaves it shown.
+fn assert_drawn(app: &mut App, probe: Entity, context: &str) {
+    let world = app.world_mut();
+    let hidden = |v: Option<&Visibility>| v == Some(&Visibility::Hidden);
+    let mut buttons = world.query::<(&UiAction, Option<&Visibility>, &Children)>();
+    let buttons: Vec<_> = buttons
+        .iter(world)
+        .map(|(a, v, c)| (a.0.clone(), hidden(v), c.to_vec()))
+        .collect();
+    for tool in Tool::ALL {
+        assert!(
+            buttons.iter().any(|(a, ..)| *a == EditorAction::SetTool(tool)),
+            "{context}: the {tool:?} tool's button"
+        );
+    }
+    let mut texts = world.query::<(&Text, Option<&Visibility>)>();
+    for (action, button_hidden, children) in &buttons {
+        assert!(!button_hidden, "{context}: {action:?}'s button is hidden");
+        for child in children {
+            if let Ok((text, visibility)) = texts.get(world, *child) {
+                assert!(
+                    !hidden(visibility),
+                    "{context}: {action:?}'s text {:?} is hidden",
+                    text.0
+                );
+            }
+        }
+    }
+    let mut roots = world.query::<(&ShownIn, &Visibility)>();
+    for (shown_in, visibility) in roots.iter(world) {
+        if shown_in.0 == ClientMode::Editor {
+            assert_ne!(*visibility, Visibility::Hidden, "{context}: an editor panel is hidden");
+        }
+    }
+    let mut terrain = world.query_filtered::<(&Mesh2d, Option<&Visibility>), With<Terrain>>();
+    let (_, visibility) = terrain.single(world).expect("the terrain's mesh");
+    assert!(!hidden(visibility), "{context}: the terrain is hidden");
+    assert_eq!(
+        world.get::<Visibility>(probe),
+        Some(&Visibility::Inherited),
+        "{context}: the world's entities"
+    );
+    let mut world_camera = world.query_filtered::<&Camera, With<WorldCamera>>();
+    assert!(
+        world_camera.single(world).expect("the world camera").is_active,
+        "{context}"
+    );
+    let mut ui_camera = world.query_filtered::<&Camera, With<UiCamera>>();
+    assert!(ui_camera.single(world).expect("the UI camera").is_active, "{context}");
+}
+
+/// The new-map dialog's backdrop is shown.
+fn new_map_dialog_shown(app: &mut App) -> bool {
+    let world = app.world_mut();
+    let mut dialog = world.query_filtered::<&Visibility, With<NewMapOverlay>>();
+    *dialog.single(world).expect("the new-map dialog") != Visibility::Hidden
+}
+
+/// The editor opened from the main menu draws its toolbar, palette, panels and terrain, on the first entry and on a
+/// second; its new-map dialog opens over it and closes back to it, hiding nothing else.
+#[test]
+fn the_editor_from_the_menu_draws_its_ui_and_terrain_and_its_dialog_hides_nothing() {
+    let mut app = menu(maps_dir("editor_drawn"));
+    let probe = app.world_mut().spawn((Name::new("Probe"), Visibility::Inherited)).id();
+    for entry in ["first entry", "second entry"] {
+        open_editor(&mut app);
+        app.update();
+        assert_drawn(&mut app, probe, entry);
+
+        act(&mut app, [EditorAction::NewMap]);
+        app.update();
+        assert!(new_map_dialog_shown(&mut app), "{entry}: the dialog opens");
+        assert_eq!(screen(&app), AppScreen::Editor);
+        assert_drawn(&mut app, probe, &format!("{entry}, the dialog open"));
+
+        act(&mut app, [EditorAction::CancelNewMap]);
+        app.update();
+        assert!(!new_map_dialog_shown(&mut app), "{entry}: the dialog closes");
+        assert_eq!(screen(&app), AppScreen::Editor);
+        assert_drawn(&mut app, probe, &format!("{entry}, the dialog closed"));
+
+        leave(&mut app);
+        assert_left(&mut app);
+        assert_eq!(
+            app.world().get::<Visibility>(probe),
+            Some(&Visibility::Inherited),
+            "{entry}: after it"
+        );
+    }
 }
