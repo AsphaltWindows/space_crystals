@@ -11,7 +11,7 @@ A single shared buildable area per GDO player. Seeded by each Deployment Center'
 - `career_campus.md` — **Career Campus**: Advanced personnel; Shield Training, Mechanical Expertise, Improved Communications research
 - `factory.md` — **Factory**: Vehicle production
 - `radar_station.md` — **Radar Station**: Reconnaissance
-- `advanced_mechanics.md` — **Advanced Mechanics**: Vehicle upgrades
+- `advanced_mechanics.md` — **Advanced Mechanics**: Vehicle upgrades; Vehicle Plating, Reinforced Structures research
 - `airfield.md` — **Airfield**: Aircraft production; Aircraft Support
 - `industrial_powerplant.md` — **Industrial Powerplant**: Power generation
 - `propulsion_labs.md` — **Propulsion Labs**: Advanced aircraft

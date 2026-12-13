@@ -11,6 +11,9 @@ GDO expansion vehicle produced at the Factory once the player owns Advanced Mech
 - Can deploy on **any Buildable terrain** (not limited to the existing GDO build area). Placement follows the Worker-Built Structures rules (core/entities.md > Placement Validation > Worker-Built Structures): the order can target a location, the Prospector drives there, and placement is validated on arrival.
 - Deploying is **permanent** — an Outpost cannot pack back up into a Prospector.
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Advanced Mechanics: **Vehicle Plating** (+1 armour per level; factions/gdo/structures/advanced_mechanics.md > Research).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 64x48 space units; MaxHP 300; PointArmor 2, FullArmor 2; SightRange 6 grid units; Groupable true (a group's Deploy into Outpost follows the Drones' rule: systems/controls/selection.md > Groupable workers used up by a build; Q0215); UnitControlCost 2.
 - SpeedTurnRadiusMovement: MaxSpeed 4 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 36 su; ReverseMaxSpeed 2 (Q0153; spins about 12.7° a frame).

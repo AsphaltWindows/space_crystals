@@ -2697,3 +2697,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Improved Communications (0598)
 - User: Career Campus "Improved Communications": more sight for Raptor, Twister, drones; longer drone leash. Placeholders +2 GU. Files: career_campus.md, raptor.md, twister.md, drone_operator.md, READMEs. Change 0598.
+
+## 2026-12-13 — Advanced Mechanics armour (0599)
+- Showed the full GDO building tech tree. User: Vehicle Plating, Reinforced Structures at Advanced Mechanics; L2 Supply Tower, L3 Industrial Powerplant. Career Campus complete for now. Recorded Q0257–Q0259.
+- Files: advanced_mechanics.md, 4 vehicle docs, missile_turret.md, career_campus.md, READMEs. Change 0599.

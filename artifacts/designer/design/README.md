@@ -70,7 +70,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/gdo/structures/career_campus.md` | Advanced personnel; one-off research (Shield Training, Mechanical Expertise, Improved Communications) |
 | `factions/gdo/structures/factory.md` | Vehicle production |
 | `factions/gdo/structures/radar_station.md` | Reconnaissance |
-| `factions/gdo/structures/advanced_mechanics.md` | Vehicle upgrades |
+| `factions/gdo/structures/advanced_mechanics.md` | Vehicle upgrades; Vehicle Plating, Reinforced Structures (3 levels each) |
 | `factions/gdo/structures/airfield.md` | Aircraft production; Aircraft Support |
 | `factions/gdo/structures/industrial_powerplant.md` | Power generation |
 | `factions/gdo/structures/propulsion_labs.md` | Advanced aircraft |
