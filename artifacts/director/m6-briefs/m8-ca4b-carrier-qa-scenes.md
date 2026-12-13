@@ -31,7 +31,7 @@ Your worktree starts at origin/master (the Carrier whole, sim and client). Seed 
 `cargo test -p space_crystals --no-fail-fast` (the QA scripts' own tests, if any, among them); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`.
 
 ## Running beside you
-**M8-CA4a2** (the golden) and **M8-CA4a3** (the soak). Keep out of `crates/sim/tests/`.
+**M8-CA4a4** (the Carrier's soak arm and invariant N2), and the Director's gate on the Carrier's golden. Keep out of `crates/sim/`.
 
 ## Commit
 One commit, `M8-CA4b: the Carrier's QA scenes (qa/walkthrough/m8)`, amended as you go, its message ending with:
