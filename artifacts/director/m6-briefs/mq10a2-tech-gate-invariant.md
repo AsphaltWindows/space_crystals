@@ -6,7 +6,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a73b83e695bb251d4/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 - **The gate:** the Peacekeeper's Riot Shield needs Shield Training. `ModeToggleDef::gate` is `Some(Tech::ShieldTraining)` on `PEACEKEEPER_RIOT_SHIELD`, and the gate refuses a raise without it (`sim/gate/orders.rs`' `check_tech_gate`, `Reject::RequiresTech`).
@@ -42,7 +42,7 @@ Your worktree starts at origin/master. Seed your build cache from an idle one (b
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-**MQ10a1** (research in the soak): `crates/sim/tests/pairings/`, `crates/sim/src/testing/build_order.rs`, and `docs/architecture/sim-scenarios-and-tests-systems.md`. RUNNING_BESIDE. Keep out of their files.
+**MQ10a1** (research in the soak): `crates/sim/tests/pairings/`, `crates/sim/src/testing/build_order.rs`, and `docs/architecture/sim-scenarios-and-tests-systems.md`. **M10-Kt** (tests of Advanced Mechanics' research, `crates/sim/tests/mechanics_research/`) is being merged. Keep out of their files.
 
 ## Commit
 One commit, `MQ10a2: T2, an invariant for tech-gated forms, and its negative tests`, amended as you go. Its message ends with:
