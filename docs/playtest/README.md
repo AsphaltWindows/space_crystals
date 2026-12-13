@@ -12,9 +12,12 @@ What to try in each milestone is in its own notes:
   the Hand of Heaven, and the Prayer-mobile).
 - [M6](m6.md), the previous guide: the GDO's and the Syndicate's remaining buildings and units, and the Cults' Bastion,
   Pilgrim, Disciple spells and Inspire, with what M6 leaves out, how to get each and what to try.
-- [M7](m7.md), the current guide: the Colonists' remaining content (the tech buildings, the Heavy and Star Portals, the
+- [M7](m7.md), the previous guide: the Colonists' remaining content (the tech buildings, the Heavy and Star Portals, the
   Slinger, Lancer, Observer, Transporter, Talon, Demolisher, Warden and Shield Battery) and the Prayer-mobile's aimed
   Suppress, with what M7 leaves out, how to get each and what to try.
+- [M8](m8.md), the current guide: the Colonists' Psion (Disable, Phase Anchor, Phase Shift, Preserve), abilities queued
+  with Shift, what a stasis does to a unit's orders, and the Shield Battery's passive aura, with what M8 leaves out
+  and what to try.
 
 - [The game flow](game-flow.md): the main menu, Custom Game, every game saved as a replay, the replay list and viewer,
   and the Map Editor from the menu, with what to try on each.
