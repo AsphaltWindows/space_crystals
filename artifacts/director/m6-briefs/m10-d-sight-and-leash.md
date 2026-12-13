@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a3b121c73f9efcbfe/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 M10 builds the GDO's research (design changes 0594 to 0598). Built so far:
@@ -52,7 +52,7 @@ No tech has an effect yet, so no golden moves: `cargo test --workspace --test si
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-**M10-H1** (the Arsenal's content): `defs/research.rs` (new `Tech` variants and `ResearchLine`s: you add `Effect` variants; keep to your enum), `defs/gdo/` (techs, the Arsenal, the GDO units' weapons), `crates/game/src/command_ui/interface/` (the research panel), `crates/sim/tests/` research tests. Keep out of those: no GDO technologies or unit data.
+**M10-H1b** (finishing the Arsenal's content): `defs/research.rs` (new `Tech` variants and `ResearchLine`s: you add `Effect` variants; keep to your enum), `defs/gdo/` (techs, the Arsenal, the GDO units' weapons), `crates/game/src/command_ui/interface/` (the research panel) and `hud/info_panel/hint.rs`, `crates/sim/tests/arsenal_research/`. Keep out of those: no GDO technologies or unit data.
 
 ## Commit
 One commit, `M10-D: sight and leash: research that lets a unit see farther and a drone fly farther`, amended as you go. Its message ends with:
