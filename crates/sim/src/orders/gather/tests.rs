@@ -106,6 +106,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
             energy: None,
             mirrors: None,
             picks_own: false,
+            dropped: Vec::new(),
         };
         let (_, mut state) = job(phase);
         let flow = end(&mut state, &unit);

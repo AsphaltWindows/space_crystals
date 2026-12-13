@@ -139,12 +139,13 @@ fn from_full_a_channel_runs_dry_711_ticks_after_it_starts_and_another_needs_10_e
     );
 }
 
-/// It needs at least 10 energy to start, for an order queued behind another: the gate takes a Shift-queued Shroud
-/// behind one under way while the Disciple has its 50, and the first runs dry 177 ticks on, with 14,336 units left; the
-/// queued one starts then, below 10, and ends in the same tick (`orders/shroud.rs`): no second channel, and the
-/// Disciple idle.
+/// It needs at least 10 energy to start, judged at its turn for an order queued behind another
+/// (`systems/mechanics/energy_and_effects.md > Queueing`): the gate takes a Shift-queued Shroud behind one under way,
+/// and the first runs dry 177 ticks on, with 14,336 units left; the queued one's turn comes then, below 10, and it is
+/// dropped in that tick with its `SimEvent::OrderDropped` (`orders/shroud.rs`): no second channel, nothing paid, and
+/// the Disciple idle. Then, still below 10, the gate takes a queued Shroud and refuses one without Shift.
 #[test]
-fn a_queued_shroud_that_starts_below_10_energy_ends_at_once() {
+fn a_queued_shroud_short_of_10_energy_at_its_turn_is_dropped() {
     let mut t = flat(20, 10).spawn(DISCIPLE, Some(P1), point(300.0, 300.0)).start();
     order(&mut t, 1, P1, &[1], OrderKind::Shroud);
     t.order_at(1, P1, &[ObjectId(1)], OrderKind::Shroud, true);
@@ -173,15 +174,79 @@ fn a_queued_shroud_that_starts_below_10_energy_ends_at_once() {
         .map(|e| e.0)
         .collect();
     assert_eq!(started, [1], "the queued one never channels");
+    let dropped: Vec<Tick> = (t.events().iter())
+        .filter(|(_, e)| {
+            *e == SimEvent::OrderDropped {
+                unit: ObjectId(1),
+                order: OrderKind::Shroud,
+            }
+        })
+        .map(|e| e.0)
+        .collect();
+    assert_eq!(dropped, [178], "dropped at its turn");
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert!(orders.is_idle(), "{orders:?}");
     assert_eq!(energy(t.sim()), 14_336 + A_TICK);
+    assert_eq!(t.sim().validate(&shroud(true)), Ok(()), "queued: judged at its turn");
+    assert_eq!(t.sim().validate(&shroud(false)), Err(Reject::NotEnoughEnergy));
     // The first's cloud lingers, the queued one's none.
     let members: Vec<_> = (t.sim().clouds().list().iter())
         .flat_map(|c| c.members.clone())
         .collect();
     assert_eq!(members.len(), 1, "{members:?}");
     assert_eq!((members[0].since, members[0].until), (1, Some(178 + LINGER)));
+}
+
+/// Shift-queued behind a Move, with a Move back queued behind it: the Disciple walks to the point and starts its
+/// channel there at its turn, its energy judged then; the channel runs dry, standing, and the Move back starts in that
+/// tick. A save with the three queued loads as the same game, which goes on alike.
+#[test]
+fn a_shroud_queued_behind_a_move_starts_on_arrival_and_the_next_step_waits_for_its_end() {
+    let (from, to) = (Vec2::new(300.0, 300.0), Vec2::new(300.0, 500.0));
+    let mut t = flat(20, 10).spawn(DISCIPLE, Some(P1), point(from.x, from.y)).start();
+    order(&mut t, 1, P1, &[1], OrderKind::Move(Target::Point(to)));
+    t.order_at(2, P1, &[ObjectId(1)], OrderKind::Shroud, true);
+    t.order_at(3, P1, &[ObjectId(1)], OrderKind::Move(Target::Point(from)), true);
+    t.run_until(3);
+    let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
+    assert_eq!(orders.queue.len(), 2, "both queued: {orders:?}");
+    let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
+    assert_eq!(loaded.state_hash(), t.sim().state_hash());
+    let started = |t: &TestSim| {
+        (t.events().iter()).find_map(|(tick, e)| match *e {
+            SimEvent::ShroudStarted { at, .. } => Some((*tick, at)),
+            _ => None,
+        })
+    };
+    let ended = |t: &TestSim| {
+        (t.events().iter())
+            .find(|(_, e)| matches!(e, SimEvent::ShroudEnded { .. }))
+            .map(|e| e.0)
+    };
+    while started(&t).is_none() {
+        assert!(t.sim().tick() < 400, "it channels");
+        t.step();
+        loaded.step(t.replay().inputs.last().unwrap());
+    }
+    let (start, at) = started(&t).unwrap();
+    assert!(at.distance(to) < 8.0, "at the Move's end: {at}");
+    while ended(&t).is_none() {
+        assert!(t.sim().tick() < start + 400, "it runs dry");
+        assert!(t.pos(1).distance(to) < 8.0, "standing while it channels");
+        t.step();
+        loaded.step(t.replay().inputs.last().unwrap());
+    }
+    let end = t.sim().tick();
+    while t.pos(1).distance(from) >= 1.0 {
+        assert!(t.sim().tick() < end + 400, "then it walks back");
+        t.step();
+        loaded.step(t.replay().inputs.last().unwrap());
+    }
+    assert_eq!(
+        loaded.state_hash(),
+        t.sim().state_hash(),
+        "the loaded game went on alike"
+    );
 }
 
 /// A Disciple channelling Shroud, Shift+Move: it keeps channelling until out of energy, then moves. A plain right-click

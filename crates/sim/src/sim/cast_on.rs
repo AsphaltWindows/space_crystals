@@ -41,7 +41,9 @@ use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::ability_cooldown;
 use crate::command::Ability;
-use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnSelfEffect, OnUnitDef, OnUnitEffect, SpellDef, SpellKey};
+use crate::defs::{
+    AbilityArea, AreaAbility, CastTargets, ObjectKind, OnSelfEffect, OnUnitDef, OnUnitEffect, SpellDef, SpellKey,
+};
 use crate::energy;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
@@ -277,14 +279,19 @@ impl Sim {
         }
     }
 
-    /// `caster`'s targeted direction cast of `ability` toward `at`, at its order's turn (`orders::cast_toward`):
-    /// whether it cast it, if it may now (`Sim::can_cast`: its energy, judged now) and `at` is within its CastArc.
+    /// `caster`'s targeted direction cast of `ability` toward `at`, or its cast round it, at its order's turn
+    /// (`orders::cast_toward`): whether it cast it, if it may now (`Sim::can_cast`: its energy, judged now) and, for a
+    /// direction cast, `at` is within its CastArc.
     fn cast_toward(&mut self, caster: ObjectId, ability: AreaAbility, at: Vec2) -> bool {
         let Some(o) = self.objects.get(&caster) else {
             return false;
         };
         let may = (o.owner).is_some_and(|player| self.can_cast(player, &[caster], ability).is_ok());
-        if !may || !within_cast_arc(o.kind, o.pos, o.facing, at) {
+        let aimed = match ability.def().area {
+            AbilityArea::Toward { .. } => within_cast_arc(o.kind, o.pos, o.facing, at),
+            _ => true,
+        };
+        if !may || !aimed {
             return false;
         }
         self.cast(caster, ability, at);
@@ -298,7 +305,7 @@ enum Casting {
     Mirage,
     /// Its targeted unit cast of the spell on the target.
     On(OnUnitEffect, ObjectId),
-    /// Its targeted direction cast of the ability toward the point.
+    /// Its targeted direction cast of the ability toward the point, or its cast round it.
     Toward(AreaAbility, Vec2),
     /// Its queued cast on itself.
     OnSelf(OnSelfEffect),

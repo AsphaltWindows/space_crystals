@@ -184,8 +184,11 @@ ticks spent in it. Hashed and serialized like all state.
   an **`OrderKind::CastToward`** (`orders/cast_toward.rs`; *Targeted unit casts* below for the one rule,
   `Sim::casts_at_once`), which drives it round its turning circle until the point is within its arc, then casts it in
   the step after 5a (`Sim::step_casts`, paid then) or drops it with `SimEvent::OrderDropped`, and leaves it standing.
-  It is never queued: the gate refuses it as a `Command::Order` (`Reject::LacksAbility`). The caster isn't in its own
-  area.
+  Shift-queued (`systems/mechanics/energy_and_effects.md > Queueing`), either is a `Command::Order` of a
+  `CastToward` with `queue` (without it, `Reject::LacksAbility`), taken by one caster, the first operational one
+  (`check` in `orders/cast_toward.rs`): Suppress approaches and turns as above; Inspire, stopped, is cast round where
+  the caster stands at its turn. At its turn `Sim::cast_toward` (`sim/cast_on.rs`) judges `can_cast` (the energy then)
+  and drops a failure (`OrderDropped`, nothing paid). The caster isn't in its own area.
   `Affects::Own(kinds)` takes in its owner's units of those kinds, Inspire's the four infantry kinds;
   `Affects::EveryUnit`, Suppress's, every unit of any owner, air units too, but no structure. **Inspire**
   (`BuffEffect::Inspire`) adds 1.5 su a tick to the unit's MaxSpeed on top of its Augmentations'
@@ -199,7 +202,7 @@ ticks spent in it. Hashed and serialized like all state.
   **Placeholder (not in the design)**, an attack under way as it lands: its aim is cancelled, and a Firing, a Cooldown
   or a reload under way runs on, the Firing's hit landing (a Recruit's punch up to 7 ticks after the cast). A recast
   restarts either (one buff of an ability at most). Both are `Buff`s, hashed and saved only while set; their ends are
-  the Buffs step's. Tests: `crates/sim/tests/prayer_mobile/` (`energy.rs`, `inspire.rs`, `suppress.rs`, `production.rs`,
+  the Buffs step's. Tests: `crates/sim/tests/prayer_mobile/` (`energy.rs`, `inspire.rs`, `suppress.rs`, `queued.rs`, `production.rs`,
   `saves.rs`), `suppress.rs`'s and `buffs/tests.rs`'s unit tests, and the golden `cults_prayer_mobile` (*Replays and
   golden hashes*).
 - **Scan and cooldowns** (`cooldown.rs`; `sim/casts.rs`; `defs/gdo/structures/radar_station.rs`;
@@ -470,8 +473,9 @@ ticks spent in it. Hashed and serialized like all state.
     cycling 0.036 and 0.037 ms, the evacuation's one tick 0.134 and 0.140 ms) (load average 1.5 to 2.6).
 - **Shroud** (`shroud.rs`; `orders/shroud.rs`; `combat/damage.rs` as the design amends them;
   `factions/cults/units/disciple.md > Spells > Shroud`): the Disciple's channel is its order, **`OrderKind::Shroud`**,
-  which the units whose type casts the spell take (`UnitDef::spells`, `SpellDef::Shroud`, its `ShroudDef`: the drain, the 10 energy it needs to start, which the gate checks, and the start of a queued one again: below it the
-  order ends at once). The unit stands; each tick it pays the drain from its pool, its regeneration going on, and the
+  which the units whose type casts the spell take (`UnitDef::spells`, `SpellDef::Shroud`, its `ShroudDef`: the drain, the 10 energy it needs to start, which the gate checks without Shift; a Shift-queued one is judged at its turn:
+  below it the step is dropped in its first tick, `OrderDropped`, nothing drained, the orders behind going on; the
+  drops are `Unit::dropped`, which `orders::update` returns and `sim/phase.rs` turns into events after 5a). The unit stands; each tick it pays the drain from its pool, its regeneration going on, and the
   channel ends when the pool can't pay, at a Stop or any other order, or with the unit (`SimEvent::ShroudStarted`,
   `ShroudEnded`). **`Sim::clouds`** (`shroud::Clouds`) keeps the clouds: each a connected component of the channelling
   units' circles (touching or overlapping), with its buffer and its timer, updated at the end of 5a and again at the end

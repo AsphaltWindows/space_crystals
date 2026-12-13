@@ -10,7 +10,7 @@ use sc_sim::{OrderKind, SpawnAt, Target};
 use super::*;
 
 /// Half the vehicle's CastArc, its 90° in all.
-const HALF_ARC: f32 = std::f32::consts::FRAC_PI_4;
+pub(super) const HALF_ARC: f32 = std::f32::consts::FRAC_PI_4;
 /// North, as a facing: toward -y.
 const NORTH: f32 = -std::f32::consts::FRAC_PI_2;
 
@@ -40,7 +40,7 @@ fn off(from: Vec2, facing: f32, degrees: f32, distance: f32) -> Vec2 {
 }
 
 /// The Suppress casts so far: their ticks and the direction each arc was centred on.
-fn screeches(t: &TestSim) -> Vec<(Tick, f32)> {
+pub(super) fn screeches(t: &TestSim) -> Vec<(Tick, f32)> {
     (t.events().iter())
         .filter_map(|(tick, e)| match *e {
             SimEvent::Cast {
@@ -54,7 +54,7 @@ fn screeches(t: &TestSim) -> Vec<(Tick, f32)> {
 }
 
 /// The orders `id` has now, its current one first.
-fn orders(t: &TestSim, id: ObjectId) -> Vec<OrderKind> {
+pub(super) fn orders(t: &TestSim, id: ObjectId) -> Vec<OrderKind> {
     let Some(orders) = t.sim().object(id).and_then(|o| o.orders.as_ref()) else {
         return vec![];
     };
@@ -63,7 +63,7 @@ fn orders(t: &TestSim, id: ObjectId) -> Vec<OrderKind> {
 }
 
 /// How far the direction from `id` to `at` is off its facing, in radians.
-fn off_facing(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
+pub(super) fn off_facing(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
     let o = t.sim().object(id).expect("on the map");
     wrap_angle(vector_angle(at - o.pos) - o.facing).abs()
 }
@@ -259,24 +259,26 @@ fn the_order_is_dropped_when_its_energy_is_gone_before_its_turn() {
     assert_eq!(orders(&t, pm), [], "it stands");
 }
 
-/// The gate: a `CastToward` sent as an order is refused, queued or not (Suppress isn't Shift-queueable), and so is a
-/// Suppress at a point that isn't finite.
+/// The gate: a `CastToward` sent as an order without Shift is refused (only the cast gives it), and Shift-queued taken
+/// (`queued`); a Suppress at a point that isn't finite is refused, cast or queued.
 #[test]
 fn the_gate_refuses_the_order_sent_alone_and_a_point_not_finite() {
     let t = charged(30, 20, Vec2::new(960.0, 640.0));
     let pm = id(1);
-    for queue in [false, true] {
-        let kind = OrderKind::CastToward {
-            ability: SUPPRESS,
-            at: Vec2::new(100.0, 640.0),
-        };
-        let order = Command::Order {
-            units: vec![pm],
-            kind,
-            queue,
-        };
-        assert_eq!(validate(&t, order), Err(Reject::LacksAbility), "queue {queue}");
-    }
+    let order = |at: Vec2, queue: bool| Command::Order {
+        units: vec![pm],
+        kind: OrderKind::CastToward { ability: SUPPRESS, at },
+        queue,
+    };
+    let behind = Vec2::new(100.0, 640.0);
+    assert_eq!(validate(&t, order(behind, false)), Err(Reject::LacksAbility), "alone");
+    assert_eq!(validate(&t, order(behind, true)), Ok(()), "queued");
+    let nan = Vec2::new(f32::NAN, 640.0);
+    assert_eq!(
+        validate(&t, order(nan, true)),
+        Err(Reject::OffMap),
+        "queued, not finite"
+    );
     for at in [Vec2::new(f32::NAN, 640.0), Vec2::new(100.0, f32::INFINITY)] {
         assert_eq!(validate(&t, suppress_at(pm, at)), Err(Reject::OffMap), "{at}");
     }

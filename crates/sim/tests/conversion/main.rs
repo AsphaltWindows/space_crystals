@@ -1,7 +1,8 @@
 //! Weapon Conversion in the game (`factions/colonists/units/weapon_conversion.md`): its timing and what the unit keeps,
 //! who may convert, a mixed group, no cancel and no shelter, the orders that go on
 //! (`factions/colonists/units/weapon_conversion.md > Orders are kept`), saves and replays; `mid_attack`: a Convert
-//! pressed mid-attack, which waits for the Cooldown's end; `target`: a press flips the unit's target form, its type
+//! pressed mid-attack, which waits for the Cooldown's end; `not_queued`: Shift on it, or on a
+//! Riot Shield, used at once, the queue untouched; `target`: a press flips the unit's target form, its type
 //! switching at the press and its form, its weapon, when its conversion ends. Its pieces
 //! are `conversion`'s unit tests. `TestSim` checks the movement invariants after every tick.
 
@@ -22,6 +23,7 @@ const RIFLE: ObjectKind = ObjectKind::RifleLegionnaire;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
 mod mid_attack;
+mod not_queued;
 mod target;
 
 fn flat(w: usize, h: usize) -> String {

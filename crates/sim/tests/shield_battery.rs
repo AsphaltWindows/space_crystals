@@ -3,6 +3,10 @@
 //! Field (a passive aura) and its Stasis Shield, with the real def.
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
+//!
+//! `queued`: both casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid.
+
+mod queued;
 
 use sc_sim::defs::OnUnitEffect;
 use sc_sim::testing::{ScenarioBuilder, TestSim};

@@ -70,7 +70,9 @@ pub enum Command {
     /// command, not an order, as a structure has no order queue; `factions/cults/structures/shrine.md > Abilities`;
     /// `crate::buffs`). The first of them in id order that casts it now does (`Sim::can_cast`): each press casts from
     /// one Shrine. Ids that no longer exist and repeated ids are dropped; the command is rejected if none of
-    /// the rest can cast it, one of them belongs to someone else, or the player doesn't see `at` now.
+    /// the rest can cast it, one of them belongs to someone else, or the player doesn't see `at` now. A unit's
+    /// Shift-queued cast (the Prayer-mobile's) is the order `OrderKind::CastToward` instead (`orders::cast_toward`); a
+    /// structure has no queue.
     Cast {
         casters: Vec<ObjectId>,
         ability: AreaAbility,

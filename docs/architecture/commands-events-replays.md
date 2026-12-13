@@ -31,8 +31,8 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   `OrderKind` is `Move(Target)` (a point or an object), `Attack(id)`, `AttackMove(point)`, `Patrol(point)`, `Hold`,
   `Stop`, `AttackGround(point)` (for the units that can target the ground: `CannotTargetGround` if none can; see
   *Combat > Attack Ground*), `Shroud` (the Disciple's channel: the units whose type casts it; `LacksAbility` if none,
-  and of them those with the energy it needs to start; `NotEnoughEnergy` if none; see *Combat
-  > Shroud*), (*Production > The Airfield*) for aircraft `Rebase(airfield)` (to an Airfield of the
+  and of them those with the energy it needs to start, `NotEnoughEnergy` if none; Shift-queued, the energy is judged
+  at its turn; see *Combat > Shroud*), (*Production > The Airfield*) for aircraft `Rebase(airfield)` (to an Airfield of the
   player's own in operation, `NotAnAirfield` if not; the aircraft among the units take it, `LacksAbility` if none:
   those assigned to it, and of the others, in the command's order, as many as it has room for, `AirfieldFull` if
   none) and `ReturnToBase` (the aircraft with a base, `NoBase` if none), and for workers `Gather(patch)` and
@@ -151,7 +151,8 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   has the energy. `SimEvent::Cast` says where it went. A cast round its caster (the Prayer-mobile's Inspire, *Combat >
   Inspire and Suppress*) has no point to check: `at` names nothing (the client sends the caster's position). Suppress's
   point sets its direction only: it need only be finite (`OffMap`), and the gate makes it an `OrderKind::CastToward`
-  when it lies outside the vehicle's CastArc. The area is the caster's as the last tick left it, and `SimEvent::Cast`
+  when it lies outside the vehicle's CastArc; Shift-queued, Inspire or Suppress is a `Command::Order` of a
+  `CastToward` with `queue`, for one caster (*Combat > Inspire and Suppress*). The area is the caster's as the last tick left it, and `SimEvent::Cast`
   carries the caster's position and, for Suppress, the direction its arc is centred on (`facing`), which the client
   draws its arc along. A caster of an ability
   with a cooldown casts only once it is over: the first in id order with the energy and no cooldown casts, and

@@ -12,7 +12,9 @@
 //!   Disciple goes on channelling Shroud;
 //! - `aimed`: Suppress aimed at a point: within its 90° CastArc at once, its orders kept, the point setting the
 //!   direction only; behind it, an order that curves it round, screeches and leaves it standing, or is dropped when
-//!   its energy is gone; the gate refusing that order sent alone and a point not finite;
+//!   its energy is gone; the gate refusing that order sent alone without Shift and a point not finite;
+//! - `queued`: either Shift-queued behind a Move, cast at its turn (Suppress aimed first, Inspire round where it
+//!   stands then), or dropped with nothing paid when short of energy then; the queue through save and load;
 //! - `production`: the Chop Shop's E is refused without a Temple; with one, two Recruits come out a Prayer-mobile 400
 //!   ticks later, with its pool;
 //! - `saves`: a game with both abilities under way goes on alike after a save and in a replay, the buffs saved only
@@ -24,6 +26,7 @@ mod aimed;
 mod energy;
 mod inspire;
 mod production;
+mod queued;
 mod saves;
 mod suppress;
 

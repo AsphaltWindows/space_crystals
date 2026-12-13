@@ -11,10 +11,10 @@
 //! - **Running dry**: the order completes in the first tick whose whole drain its energy can't pay, and pays nothing
 //!   then. From full, 200 points, it pays 711 ticks, 18,432 units net each, and completes in the 712th with 2,048 units
 //!   left: 711 ticks, 44.4 s, after it started.
-//! - **The start**: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`), and one that
-//!   starts below it, queued behind another order, completes in its first tick, before any drain. Placeholder (the
-//!   design says only that it needs at least 10 energy to start): the channel's start is the order's, and the gate
-//!   judges a queued one by the energy as it is given, as an order given at once.
+//! - **The start**: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`). Shift-queued
+//!   (`systems/mechanics/energy_and_effects.md > Queueing`), it is judged at its turn instead: one that starts below it
+//!   is dropped in its first tick, before any drain, with a `SimEvent::OrderDropped`, the refusal feedback
+//!   (`Unit::dropped`), and the orders behind it go on in the same tick. The channel's start is the order's.
 //! - **A new Shroud order** while the unit channels counts as any other order to the channel under way: that one ends
 //!   and the new one starts its own, with its own start check (`crate::shroud`: a member is a channel, the unit and its
 //!   order's start).
@@ -26,7 +26,7 @@
 use super::state::Behaviour;
 use super::steps::{OrderGate, Run, Steps};
 use super::world::Unit;
-use super::{Order, kinds};
+use super::{Order, OrderKind, kinds};
 use crate::defs::SpellDef;
 use crate::defs::UnitDef;
 use crate::energy;
@@ -47,18 +47,22 @@ pub(super) fn run(unit: &mut Unit, first: bool) -> bool {
         return true;
     };
     if first && !energy::enough(*energy, shroud.needs) {
+        unit.dropped.push(OrderKind::Shroud);
         return true;
     }
     !energy::spend(energy, energy::per_tick(shroud.drain))
 }
 
-/// `factions/cults/units/disciple.md > Spells > Shroud`: the units whose type casts it, with the energy it needs to
-/// start, take it; the others ignore it. It stands, in the plain state: nothing to keep from tick to tick but the
+/// `factions/cults/units/disciple.md > Spells > Shroud`: the units whose type casts it, but illusions, take it, with
+/// the energy it needs to start unless it is queued, and then judged at its turn (module docs); the others ignore it. It stands, in the plain state: nothing to keep from tick to tick but the
 /// order's start (`ActiveOrder::since`).
 impl Steps for kinds::Shroud {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _: ()) -> Result<Vec<ObjectId>, Reject> {
-        gate.sim
-            .check_spell(units, |spell| matches!(spell, SpellDef::Shroud(_)))
+        let is_shroud = |spell: &SpellDef| matches!(spell, SpellDef::Shroud(_));
+        match gate.queue {
+            true => gate.sim.check_caster(units, is_shroud),
+            false => gate.sim.check_spell(units, is_shroud),
+        }
     }
 
     fn run(&self, _order: &mut Order, _: (), _state: &mut Behaviour, cx: &mut Run) -> bool {

@@ -21,7 +21,8 @@ use crate::{aircraft, combat, tether, toggle};
 /// `Mover::status`, which phase 5d set last tick. Everything they read of other objects comes from one snapshot,
 /// `world`, taken from `objects` just before: the positions the last tick left and the vision of its phase 5f. Returns
 /// the units that channel Shroud as the phase leaves them, in id order, for their clouds
-/// (`crate::shroud::Clouds::update`).
+/// (`crate::shroud::Clouds::update`), and the orders the phase dropped at their turn, refused then, in id order
+/// (`Unit::dropped`), for their `SimEvent::OrderDropped`.
 ///
 /// An illusion mirrors its parent's channel (`crate::mirage`): a channel that started in this phase gives the illusion
 /// a Shroud order of its own, in place of its orders, which ends when its parent channels no more (`super::shroud`),
@@ -32,9 +33,10 @@ pub(crate) fn update(
     first_new: ObjectId,
     world: &World,
     reach: &mut Reach,
-) -> Vec<Member> {
+) -> (Vec<Member>, Vec<(ObjectId, OrderKind)>) {
     reach.begin_tick();
     let mut channelling = Vec::new();
+    let mut dropped = Vec::new();
     // `factions/colonists/units/drone.md > Patch Occupancy (one Drone per patch)`: in id order within the tick.
     let mut claims = gather::Claims::default();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
@@ -104,14 +106,16 @@ pub(crate) fn update(
             energy: o.energy.as_mut(),
             mirrors: parent_channel.map(|channel| channel.is_some()),
             picks_own,
+            dropped: Vec::new(),
         };
         reach.begin_unit();
         update_unit(orders, &mut unit, world, &mut claims, reach);
         turret::run(&mut unit, world);
+        dropped.extend(unit.dropped.drain(..).map(|kind| (unit.id, kind)));
         o.landing = unit.landing;
         channelling.extend(shroud::member(o));
     }
-    channelling
+    (channelling, dropped)
 }
 
 pub(super) fn update_unit(

@@ -97,6 +97,7 @@ fn tick(orders: &mut Orders, mover: &mut Mover, attack: Option<&mut AttackState>
         energy: None,
         mirrors: None,
         picks_own: false,
+        dropped: Vec::new(),
     };
     update_unit(
         orders,
@@ -219,6 +220,7 @@ fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'
         energy: None,
         mirrors: None,
         picks_own: false,
+        dropped: Vec::new(),
     }
 }
 

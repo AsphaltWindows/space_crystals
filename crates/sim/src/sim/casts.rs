@@ -4,7 +4,9 @@
 //! The Prayer-mobile's Inspire and Suppress are casts too (`AbilityArea`): Inspire round it, which its R sends at once
 //! (instant, no target), and Suppress toward the point its F is aimed at (a targeted direction cast, `crate::suppress`):
 //! aimed within its CastArc it is cast at once, else the gate gives it as its order (`orders::cast_toward`), cast at
-//! the order's turn (`Sim::step_casts`). So is the Radar Station's Scan, free but on a
+//! the order's turn (`Sim::step_casts`). Shift-queued, either is that order, a `Command::Order` of it, cast at its turn
+//! with the energy then, else dropped (`systems/mechanics/energy_and_effects.md > Queueing`); a structure has no queue,
+//! and its casts are only this command's. So is the Radar Station's Scan, free but on a
 //! cooldown (`crate::cooldown`), cast at any point of the map, whose effect is sight (`crate::vision::scans`).
 //!
 //! The gate takes a cast when:

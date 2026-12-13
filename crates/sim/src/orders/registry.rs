@@ -450,9 +450,11 @@ order_registry! {
     CastOn { spell: OnUnitEffect, target: ObjectId } => tag 51 {},
     /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`: the unit turns until the
     /// direction to `at`, space units, is within its CastArc, then casts the area ability `ability` aimed toward it and
-    /// stands ([`cast_toward`](super::cast_toward)); dropped if it may no longer cast it then. Given only by a
-    /// `Command::Cast` aimed outside its caster's CastArc, or replacing a cast order (`Sim::casts_at_once`), never
-    /// queued: a `Command::Order` of it is refused (the gate).
+    /// stands ([`cast_toward`](super::cast_toward)); dropped if it may no longer cast it then, its energy judged then.
+    /// An ability cast round its caster (Inspire) has no turn: cast where the unit stands at its turn. Given by a
+    /// `Command::Cast` aimed outside its caster's CastArc, or replacing a cast order (`Sim::casts_at_once`), or as
+    /// the Shift-queued form of a unit's area ability (`systems/mechanics/energy_and_effects.md > Queueing`): a
+    /// `Command::Order` of it without Shift is refused (the gate).
     CastToward { ability: AreaAbility, at: Vec2 } => tag 52 { moves: true },
     /// `systems/mechanics/energy_and_effects.md > Queueing` and `systems/mechanics/ability_cooldowns.md`: the unit's
     /// cast on itself whose effect is `spell` as a step of the queue, cast where it stands when its turn comes if it may

@@ -124,6 +124,9 @@ pub(crate) struct Unit<'a> {
     /// Whether it is an armed Prism, which picks its own targets in phase 5e when idle (`crate::relay`): it has no idle
     /// behaviour.
     pub picks_own: bool,
+    /// The orders its run in this phase dropped at their turn, refused then (a queued Shroud short of the energy to
+    /// start, `super::shroud`): each gets its `SimEvent::OrderDropped`, the refusal feedback (`super::update`).
+    pub dropped: Vec<OrderKind>,
 }
 
 impl<'a> Unit<'a> {

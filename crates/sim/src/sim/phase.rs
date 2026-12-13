@@ -5,6 +5,7 @@ use super::Sim;
 use crate::augmentation::Research;
 use crate::command::TickInputs;
 use crate::economy::defeat;
+use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::regeneration_field::Fields;
 use crate::{buffs, combat, economy, energy, hp_restoration, movement, orders, patches, paths, shields};
@@ -137,8 +138,14 @@ impl Sim {
         .with_knowledge(&self.path_knowledge, self.nav_version)
         .with_research(Research::new(&self.players))
         .with_occupants(&combat::Threats::of(&self.objects, &self.held));
-        let channelling = orders::update(&mut self.objects, first_new, &world, &mut reach);
+        let (channelling, dropped) = orders::update(&mut self.objects, first_new, &world, &mut reach);
         self.nav.put_reach(reach);
+        // The orders refused at their turn in 5a (a queued Shroud short of the energy to start, `orders::shroud`).
+        (self.events).extend(
+            dropped
+                .into_iter()
+                .map(|(unit, order)| SimEvent::OrderDropped { unit, order }),
+        );
         // The workers that got to their sites in 5a deploy or start their sites, or their orders fail
         // (`sim/builds.rs`); before 5b claims the footprints.
         self.step_deployments(first_new);
