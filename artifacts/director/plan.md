@@ -4198,6 +4198,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0250 | **A leaver's buildings** (M9-R1a) | **answered by 0579**: neutral in the tick of leaving, as assumed and built (M9-R1a's `sim/abandon.rs`) |
 | Q0251 | **Disabling a surfacing DrillUnit** (M8-4b2) | **answered by 0580**, replacing the assumption: a DrillUnit counts as on the surface for visibility and targeting from the start of surfacing, the Disable included (phase M8-SU) |
 | Q0252 | **Shift on a cast that can't be queued** (M8-6a1) | **answered by 0581 and 0583**: every unit ability is Shift-queueable unless its doc says not (the Psion's: M8-SQ1; the others: M8-SQ3; the client: M8-SQ2); Shift on those that aren't (mode switches, drain toggles, Amplify) uses them at once, as assumed and built |
+| Q0253 | **Feedback for the orders a queued Preserve drops** (M8-SQ1/SQ2) | open, not blocking: assumed none (the drop is Preserve's rule, not a refusal; the press without Shift clears silently); the precedent against: the Artillery Rig's deploy drops get the usual unavailable-command feedback |
 
 ## Design change entries
 Last triaged: 0570.
