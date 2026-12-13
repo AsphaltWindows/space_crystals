@@ -344,6 +344,8 @@ kind_registry! {
     ShieldBattery => colonists::units::shield_battery::SHIELD_BATTERY,
     /// `factions/colonists/units/psion.md`
     Psion => colonists::units::psion::PSION,
+    /// `factions/colonists/units/carrier.md`
+    Carrier => colonists::units::carrier::CARRIER,
 }
 
 /// The factions' own rules, each faction's from its root module (`defs/<faction>.rs`): the ruleset's `factions`. The

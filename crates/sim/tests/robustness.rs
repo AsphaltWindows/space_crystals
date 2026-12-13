@@ -456,6 +456,7 @@ fn fuzz_run(seed: u64) -> Run {
                 | SimEvent::PhaseShifted { .. }
                 | SimEvent::Boarded { .. }
                 | SimEvent::Unloaded { .. }
+                | SimEvent::ThrownOut { .. }
                 | SimEvent::Disabled { .. }
                 | SimEvent::DisableEnded { .. }
                 | SimEvent::AnchorLaunched { .. }
@@ -737,6 +738,7 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::PlasmaTurret
                 | ObjectKind::StarPortal
                 | ObjectKind::Talon
+                | ObjectKind::Carrier
                 | ObjectKind::Demolisher
                 | ObjectKind::Warden
                 | ObjectKind::ShieldBattery

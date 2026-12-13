@@ -1095,6 +1095,17 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | F | Anchor | Phase Anchor | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
+#### Carrier (CA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
+| E | Hold | Hold Position | Shift queues |
+| S | Patrol | Patrol | click a target; Shift queues |
+| F | Unload | Unload All | Shift queues |
+| X | Stop | Stop | Shift queues |
+
 ### Buildings
 
 #### Beacon (BN)
@@ -1176,6 +1187,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | TA | Train Talon |  |
+| W | CA | Train Carrier | Requires a Navigation Spire |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |
 

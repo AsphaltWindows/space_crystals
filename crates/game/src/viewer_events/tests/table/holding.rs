@@ -56,6 +56,13 @@ pub(super) fn rows() -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
+        (
+            SimEvent::ThrownOut {
+                unit: UNIT,
+                carrier: GONE,
+            },
+            [W, W, N, W],
+        ),
         // A pool building's Release, queued and taken back: its owner's, as its production's news.
         (
             SimEvent::ReleaseQueued {

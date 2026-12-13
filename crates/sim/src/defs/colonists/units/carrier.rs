@@ -1,0 +1,138 @@
+//! The Carrier — `factions/colonists/units/carrier.md`: the Star Portal's unarmed hovering support ship for Talons
+//! ([`RECIPE`]), a Hangar carrier (`systems/mechanics/carrying.md > Hangar carrier`, `crate::carry`) that takes Talons
+//! aboard in flight and throws them out alive when it is destroyed.
+
+use crate::defs::structures::Recipe;
+use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::math::PI;
+use crate::player::Faction;
+
+/// `factions/colonists/units/carrier.md`: a HoverCraft in the air, unarmed, carrying Talons.
+pub(crate) const CARRIER: ObjectDef = ObjectDef {
+    kind: ObjectKind::Carrier,
+    name: "Carrier",
+    faction: Some(Faction::Colonists),
+    category: Category::Unit,
+    // `factions/colonists/units/carrier.md > Placeholder stats`
+    footprint: Footprint::Silhouette { w: 112.0, h: 112.0 },
+    selectable: true,
+    destructible: true,
+    groupable: true,
+    sight_range: 9.0,
+    max_hp: Some(600.0),
+    max_shields: Some(400.0),
+    armor: Armor { point: 2.0, full: 2.0 },
+    needs_flat_ground: false,
+    unit: Some(UnitDef {
+        base: UnitBase::HoverCraft,
+        // `factions/colonists/units/carrier.md > Placeholder stats`: UnitBaseAttributes[HoverCraft].
+        movement: MovementAttrs::Drag {
+            forward_acceleration: 0.3,
+            omni_directional_acceleration: 0.1,
+            drag_ratio: 0.1,
+            turn_rate: 4.0 * PI / 180.0,
+        },
+        turret: None,
+        attack: None,
+        beacon_capacity_cost: Some(6),
+        separation_radius: Some(120.0),
+        // `factions/colonists/units/carrier.md > Carrying Talons`, `factions/colonists/units/carrier.md > Destroyed`,
+        // `factions/colonists/units/carrier.md > Placeholder stats` (Launch Talons).
+        carries: Some(CarrierDef {
+            capacity: 6,
+            places: &[Places {
+                base: UnitBase::Glider,
+                places: 1,
+            }],
+            only: &[ObjectKind::Talon],
+            archetype: CarrierArchetype::Hangar {
+                launch_interval: 8,
+                passengers_survive: true,
+            },
+            paradrop: None,
+        }),
+        ..UnitDef::NONE
+    }),
+    ..ObjectDef::NONE
+};
+
+/// `factions/colonists/structures/star_portal.md > Produces` and `factions/colonists/units/carrier.md > Unit
+/// Prerequisite`: the Star Portal's W; a Navigation Spire must stand.
+pub(crate) const RECIPE: Recipe = Recipe {
+    kind: ObjectKind::Carrier,
+    cost: 400,
+    frames: 960,
+    requires: &[ObjectKind::NavigationSpire],
+    supplies: 0,
+};
+
+#[cfg(test)]
+mod tests {
+    use glam::Vec2;
+
+    use super::*;
+    use crate::defs::Domain;
+
+    /// `factions/colonists/units/carrier.md > Placeholder stats`,
+    /// `factions/colonists/units/carrier.md > Carrying Talons`,
+    /// `factions/colonists/units/carrier.md > Destroyed`.
+    #[test]
+    fn the_carrier_follows_the_design() {
+        let def = ObjectKind::Carrier.def();
+        assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(112.0, 112.0)));
+        assert_eq!(
+            (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
+            (Some(600.0), Some(400.0), Armor { point: 2.0, full: 2.0 }, 9.0, true)
+        );
+        let unit = def.unit.as_ref().unwrap();
+        assert_eq!((unit.base, unit.domain()), (UnitBase::HoverCraft, Domain::Air));
+        assert_eq!(
+            (
+                unit.attack,
+                unit.turret,
+                unit.beacon_capacity_cost,
+                unit.separation_radius
+            ),
+            (None, None, Some(6), Some(120.0))
+        );
+        let MovementAttrs::Drag {
+            forward_acceleration,
+            omni_directional_acceleration,
+            drag_ratio,
+            turn_rate,
+        } = unit.movement
+        else {
+            panic!("a HoverCraft's movement");
+        };
+        assert_eq!(
+            (forward_acceleration, omni_directional_acceleration, drag_ratio),
+            (0.3, 0.1, 0.1)
+        );
+        assert!((turn_rate.to_degrees() - 4.0).abs() < 1e-4);
+        // Top speed: its two accelerations over its DragRatio (`systems/units.md > DragMovement`).
+        assert!(
+            (unit.movement.max_speed() - 4.0).abs() < 1e-3,
+            "{}",
+            unit.movement.max_speed()
+        );
+        let hold = unit.carries.expect("a hold");
+        assert_eq!(
+            (hold.capacity, hold.places_of(UnitBase::Glider), hold.only),
+            (6, Some(1), &[ObjectKind::Talon][..])
+        );
+        assert_eq!(
+            hold.archetype,
+            CarrierArchetype::Hangar {
+                launch_interval: 8,
+                passengers_survive: true
+            }
+        );
+        assert!(def.hold.is_none(), "no Eject All: the only way out is its Launch");
+        assert_eq!(
+            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
+            (400, 960, &[ObjectKind::NavigationSpire][..])
+        );
+    }
+}

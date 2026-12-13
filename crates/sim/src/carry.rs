@@ -74,7 +74,19 @@
 //!   All is untargeted and taken only while it is docked (`Sim::check_unload`); it doesn't take it off, as any other
 //!   order does (`landing::take_off`), and everyone comes out on the nearest free spots of the rows along the
 //!   structure's side its archetype names ([`side_spots`], `DockSide`); a passenger with none stays aboard.
-//! - **Who boards** is the def's ([`CarrierDef::places`]), by base. No carrier takes a one-way unit
+//! - **Hangar** (`systems/mechanics/carrying.md > Hangar carrier`; the Colonists Carrier,
+//!   `factions/colonists/units/carrier.md > Carrying Talons`): an aircraft that loads in flight, always ([`loads`]),
+//!   with no Load input. An Enter onto it flies its units to it from any distance and on after it (`orders::enter`),
+//!   each boarding as it reaches it, in the air, by the rule of every carrier (`Sim::board`). One that can't board,
+//!   the carrier full or held (`crate::acts::held`: nothing boards a carrier in stasis), keeps its Enter and follows
+//!   it, boarding as soon as it can: the Enter ends only with the carrier, which leaves it idle (`Sim::board`; an
+//!   exception to `systems/mechanics/carrying.md > Loading`'s units that don't fit). It takes no Unload All
+//!   ([`unloads`]: the gate refuses one, `Sim::check_unload`) nor Eject All (no `ObjectDef::hold`): its Launch is the
+//!   way out. Destroyed, its passengers die with it, unless they survive ([`passengers_survive`]): then they are
+//!   thrown out alive where it was (`sim/holding/hangar.rs`, through the one way out of it, `Sim::leave_hangar`).
+//! - **Who boards** is the def's ([`CarrierDef::places`]), by base, and of those bases only the kinds it names, if it
+//!   names any ([`CarrierDef::only`]: the Carrier takes the Talon alone, whatever other Glider a debug game gives
+//!   its owner). No carrier takes a one-way unit
 //!   (`network::one_way`, the Prism, a HoverCraft), so none rides into the Tunnel Network (a test keeps it so).
 //! - **One kind of cargo** (`factions/gdo/units/supply_chopper.md > Cargo`): a carrier with
 //!   Supplies aboard takes no unit ([`admits`]).
@@ -105,7 +117,7 @@ pub fn def_of(o: &Object) -> Option<&'static CarrierDef> {
 /// Whether carrier `o` takes units in and lets them out now (module docs), by its archetype: a Ground carrier in its
 /// loading state (`combat::object_domain`: the Transport above ground, by its type's Domain, `UnitDef::domain`), a
 /// Landing carrier down on a spot (`landing::down`), a Docked carrier docked on `dock`, the structure it is
-/// landed on, if any (`landing::at`, [`docked`]). `false` for anything else.
+/// landed on, if any (`landing::at`, [`docked`]), a Hangar carrier always, in flight. `false` for anything else.
 pub fn loads(o: &Object, dock: Option<&Object>) -> bool {
     match def_of(o).map(|def| def.archetype) {
         Some(CarrierArchetype::Ground { loading_state }) => {
@@ -113,6 +125,7 @@ pub fn loads(o: &Object, dock: Option<&Object>) -> bool {
         }
         Some(CarrierArchetype::Landing { .. }) => landing::down(o),
         Some(CarrierArchetype::Docked { .. }) => docked(o, dock),
+        Some(CarrierArchetype::Hangar { .. }) => true,
         None => false,
     }
 }
@@ -140,13 +153,39 @@ pub fn docks(def: &CarrierDef) -> bool {
 
 /// Whether an Enter onto carrier `o` is good now (module docs): a Ground carrier's while it loads ([`loads`]), a
 /// Landing carrier's always, since the Enter lands it. A Docked carrier's always too: whether it is docked,
-/// which needs its structure, is the sim's to judge (`Sim::check_enter`, `Sim::board`). `false` for anything else.
+/// which needs its structure, is the sim's to judge (`Sim::check_enter`, `Sim::board`). A Hangar carrier's always.
+/// `false` for anything else.
 pub fn enterable(o: &Object) -> bool {
     match def_of(o).map(|def| def.archetype) {
         Some(CarrierArchetype::Ground { .. }) => loads(o, None),
-        Some(CarrierArchetype::Landing { .. } | CarrierArchetype::Docked { .. }) => true,
+        Some(CarrierArchetype::Landing { .. } | CarrierArchetype::Docked { .. } | CarrierArchetype::Hangar { .. }) => {
+            true
+        }
         None => false,
     }
+}
+
+/// Whether a carrier whose hold is `def` is a Hangar carrier (module docs).
+pub fn hangar(def: &CarrierDef) -> bool {
+    matches!(def.archetype, CarrierArchetype::Hangar { .. })
+}
+
+/// Whether the passengers of a carrier whose hold is `def` are thrown out alive when it is destroyed (a Hangar
+/// carrier's `passengers_survive`; `Sim::throw_out`), rather than die with it.
+pub fn passengers_survive(def: &CarrierDef) -> bool {
+    matches!(
+        def.archetype,
+        CarrierArchetype::Hangar {
+            passengers_survive: true,
+            ..
+        }
+    )
+}
+
+/// Whether a carrier whose hold is `def` takes an Unload All (`systems/mechanics/carrying.md > Unloading`): every
+/// archetype's but a Hangar carrier's, whose Launch is its only way out.
+pub fn unloads(def: &CarrierDef) -> bool {
+    !hangar(def)
 }
 
 /// Whether a carrier whose hold is `def` lands to load and to unload (a Landing carrier).
@@ -183,8 +222,12 @@ pub fn boarding(o: &Object, carrier: ObjectId) -> bool {
 }
 
 /// The places a `kind` unit takes aboard a carrier whose hold is `def` (`CarrierDef::places_of`, by the unit's base),
-/// if it boards at all: `None` for a unit of a base the hold doesn't list, and for anything but a unit.
+/// if it boards at all: `None` for a unit of a base the hold doesn't list, or of a kind it leaves out
+/// (`CarrierDef::only`), and for anything but a unit.
 pub fn places(def: &CarrierDef, kind: ObjectKind) -> Option<u32> {
+    if !def.admits_kind(kind) {
+        return None;
+    }
     def.places_of(kind.def().unit.as_ref()?.base)
 }
 

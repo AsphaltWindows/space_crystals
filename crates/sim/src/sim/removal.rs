@@ -97,6 +97,10 @@ impl Sim {
         let mut passengers = self.passengers_of(&gone);
         let evacuations = self.evacuations(&gone);
         passengers.retain(|&id| !evacuations.iter().any(|evacuation| evacuation.holds(id)));
+        // A Hangar carrier whose passengers survive throws them out where it was, once it has gone
+        // (`sim/holding/hangar.rs`). They don't die either.
+        let throw_outs = self.throw_outs(&gone);
+        passengers.retain(|&id| !throw_outs.iter().any(|throw_out| throw_out.holds(id)));
         self.passengers_die(&passengers);
         // The workers gathering at a patch that goes, while it is still there to say where it was
         // (`Sim::keep_gatherers_on_spots`), and those on their way back to a drop-off that goes
@@ -125,6 +129,8 @@ impl Sim {
         self.forget_references(&gone);
         // Everyone inside comes out alive inside the footprints, which have gone.
         self.evacuate(&evacuations);
+        // The passengers a Hangar carrier throws out (`sim/holding/hangar.rs`).
+        self.throw_out(&throw_outs);
         // What the Tunnels leave behind (`factions/syndicate/tunnels.md > Losing Tunnels`, `sim/tunnels.rs`): their
         // expansions neutral, their unfinished ones destroyed, and the network units stranded.
         self.lose_tunnels(&tunnels);

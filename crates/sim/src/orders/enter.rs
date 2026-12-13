@@ -21,6 +21,12 @@
 //! if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`).
 //! **Placeholder (not in the design: boarding within Proximity, from any side)**.
 //!
+//! **A Hangar carrier** (`carry::hangar`; `systems/mechanics/carrying.md > Hangar carrier`, the Carrier): the
+//! aircraft flies to it from any distance and on after it, its flight never over: whenever it isn't on its way
+//! (arrived, a Glider circling it), it heads for the carrier again, so that one that can't board yet (the carrier full,
+//! or held) follows it, a Glider circling it where it is as a Glider sent to a unit does (`movement::glider`), until it
+//! boards (`Sim::board`). The order ends only with the carrier.
+//!
 //! The behaviour only walks, and never completes the order itself: the step right after phase 5a does
 //! (`Sim::step_entries`), by taking the unit off the map once it has walked in, or by ending the order of a unit whose
 //! walk ended short of the path or whose target no longer suits it, with the events and the removal a behaviour may not
@@ -66,13 +72,16 @@ pub(super) fn begin(target: ObjectId, unit: &mut Unit, world: &World) -> Enter {
 /// One tick of the walk. It is over once the move ended, whatever its outcome (`MoveStatus::Arrived`, `Failed`: the
 /// normal Failure rule). An air unit's flight never is: at rest off the air entry door
 /// before its descent, it flies back (module docs). A walk to a carrier that arrived goes after it again if
-/// the carrier has moved since its path was planned (module docs). Never complete (module docs).
+/// the carrier has moved since its path was planned (module docs); a flight to a Hangar carrier never ends, and goes
+/// after it again whenever it isn't on its way (module docs). Never complete (module docs).
 pub(super) fn run(target: ObjectId, state: &mut Enter, unit: &mut Unit, world: &World) -> bool {
     if unit.mover.status == MoveStatus::Moving {
         return false;
     }
     if let Some(goal) = carrier_goal(target, world) {
+        let follows = (world.get(target)).is_some_and(|c| carry::def_of_kind(c.kind).is_some_and(carry::hangar));
         match (unit.mover.status, world.get(target)) {
+            _ if follows => unit.mover.go_to(goal, None, world.tick),
             (MoveStatus::Arrived, Some(carrier)) if carrier.pos != unit.mover.planned_target => {
                 unit.mover.go_to(goal, None, world.tick);
             }

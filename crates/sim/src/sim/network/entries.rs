@@ -326,6 +326,11 @@ impl Sim {
     ///
     /// A Docked carrier suits it only while it is docked (`carry::docked`): one that took off before the unit
     /// got to it leaves it where it is, idle (`systems/mechanics/carrying.md > Docked carrier`).
+    ///
+    /// A Hangar carrier that suits it (`carry::hangar`; `systems/mechanics/carrying.md > Hangar carrier`) never ends
+    /// the order for want of room, or by the walk's end: a unit that gets to it full, or in stasis or disabled
+    /// (`factions/colonists/units/carrier.md > In stasis`), keeps its Enter and follows it (`orders::enter`), and
+    /// boards as soon as it is near with room and the carrier takes it in.
     pub(in crate::sim) fn board(&mut self, unit: ObjectId, carrier: ObjectId, walked: bool) {
         let (Some(o), Some(c)) = (self.objects.get(&unit), self.objects.get(&carrier)) else {
             return;
@@ -340,6 +345,7 @@ impl Sim {
         let places = carry::def_of(c).and_then(|def| carry::places(def, o.kind));
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
         let room = places.is_some_and(|places| places <= self.room(carrier));
+        let follows = carry::def_of(c).is_some_and(carry::hangar);
         match (suits, near) {
             // A Landing carrier not down yet, which lands for it (`carry::enterable`), or one in stasis or disabled,
             // which takes no one in (`crate::acts::held`): it waits beside it.
@@ -349,8 +355,9 @@ impl Sim {
                     self.events.push(SimEvent::Boarded { unit, carrier });
                 }
             }
+            (true, true) if follows => {}
             (true, true) => self.end_entry(unit, carrier, true),
-            (true, false) if !walked => {}
+            (true, false) if !walked || follows => {}
             _ => self.end_entry(unit, carrier, false),
         }
     }

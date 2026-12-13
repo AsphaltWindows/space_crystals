@@ -407,7 +407,7 @@ fn the_colonists_commands() {
     );
 }
 
-/// The Star Portal's panel: Q trains the Talon, X cancels production, C sets the rally point; the Heavy Portal's V
+/// The Star Portal's panel: Q trains the Talon, W the Carrier, X cancels production, C sets the rally point; the Heavy Portal's V
 /// upgrades it.
 #[test]
 fn the_star_portal_trains_a_talon() {
@@ -420,6 +420,7 @@ fn the_star_portal_trains_a_talon() {
         shown(&panel_of),
         [
             (slot(0, 0), c(Train(ObjectKind::Talon)), ButtonLook::Common),
+            (slot(0, 1), c(Train(ObjectKind::Carrier)), ButtonLook::Common),
             (X, c(CancelProduction), ButtonLook::Common),
             (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common),
         ]

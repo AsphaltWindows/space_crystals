@@ -29,6 +29,7 @@
 mod carriers;
 pub(super) mod drops;
 mod evacuation;
+mod hangar;
 mod takeoff;
 
 use std::collections::BTreeMap;

@@ -337,6 +337,11 @@ pub struct CarrierDef {
     /// The bases whose units board it, each with the places a unit of it takes. A unit of a base not listed doesn't.
     #[serde(deserialize_with = "super::leak::slice")]
     pub places: &'static [Places],
+    /// The kinds that board it, if only some of its bases' (`systems/mechanics/carrying.md > Parameters (every
+    /// carrier)`: who can board is unit types): a unit of another kind doesn't, whatever its base. Empty: every unit of
+    /// a base it lists. Optional in files.
+    #[serde(default, deserialize_with = "super::leak::slice")]
+    pub only: &'static [ObjectKind],
     /// How it takes units in and lets them out (`systems/mechanics/carrying.md > Archetypes`, `crate::carry`).
     pub archetype: CarrierArchetype,
     /// `systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`: its Drop's numbers, if it has
@@ -367,6 +372,16 @@ pub enum CarrierArchetype {
         #[serde(deserialize_with = "super::leak::slice")]
         on: &'static [ObjectKind],
         side: DockSide,
+    },
+    /// `systems/mechanics/carrying.md > Hangar carrier`: a carrier in the air, boarded there as passengers
+    /// reach it (`carry::loads`: always), that lets them out only by its Launch, never by an Unload All
+    /// (`carry::unloads`). A unit on its way to it that finds it full, or held, follows it until it can board
+    /// (`Sim::board`). `launch_interval`: the frames between two passengers its Launch lets out. `passengers_survive`:
+    /// whether its passengers are thrown out alive when it is destroyed (`Sim::throw_out`), rather than die with it
+    /// (`systems/mechanics/carrying.md > Carrier destroyed`, the default).
+    Hangar {
+        launch_interval: u32,
+        passengers_survive: bool,
     },
 }
 
@@ -402,9 +417,15 @@ impl CarrierDef {
     pub const NONE: CarrierDef = CarrierDef {
         capacity: 0,
         places: &[],
+        only: &[],
         archetype: CarrierArchetype::Ground { loading_state: None },
         paradrop: None,
     };
+
+    /// Whether a unit of kind `kind` may board, by its kind alone ([`CarrierDef::only`]).
+    pub fn admits_kind(&self, kind: ObjectKind) -> bool {
+        self.only.is_empty() || self.only.contains(&kind)
+    }
 
     /// The places a unit of base `base` takes aboard, if it boards at all.
     pub fn places_of(&self, base: UnitBase) -> Option<u32> {

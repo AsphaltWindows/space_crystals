@@ -625,4 +625,11 @@ pub enum SimEvent {
         from: Vec2,
         to: Vec2,
     },
+    /// `unit` was thrown out of Hangar carrier `carrier` alive as the carrier was destroyed
+    /// (`factions/colonists/units/carrier.md > Destroyed`, `sim/holding/hangar.rs`): back on the map where the carrier
+    /// was, the object it was, idle. It follows the carrier's `Removed`, in the same tick.
+    ThrownOut {
+        unit: ObjectId,
+        carrier: ObjectId,
+    },
 }

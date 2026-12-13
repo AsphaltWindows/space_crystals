@@ -54,6 +54,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
                 base: UnitBase::LightInfantry,
                 places: 1,
             }],
+            only: &[],
             archetype: CarrierArchetype::Docked {
                 on: &[ObjectKind::Airstrip],
                 side: DockSide::Left,

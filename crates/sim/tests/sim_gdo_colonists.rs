@@ -4,6 +4,7 @@
 mod artillery_rig;
 #[path = "bunker/main.rs"]
 mod bunker;
+mod carrier;
 mod colonists;
 #[path = "conversion/main.rs"]
 mod conversion;

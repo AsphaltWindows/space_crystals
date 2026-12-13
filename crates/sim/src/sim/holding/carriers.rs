@@ -111,7 +111,8 @@ impl Sim {
     }
 
     /// The gate for an Unload All (`crate::carry`, `orders::unload`): the carriers among `units` take it
-    /// (`UnitDef::carries`), else [`Reject::LacksAbility`]; of them those with a passenger aboard, else
+    /// (`UnitDef::carries`) but a Hangar carrier (`carry::unloads`: its Launch is its only way out), else
+    /// [`Reject::LacksAbility`]; of them those with a passenger aboard, else
     /// [`Reject::NothingInside`], as an Eject All with no one inside
     /// (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Whether one unloads now, above ground (`carry::loads`), is its type's rule, checked last
     /// (`vehicle_deploy::can_take`). A queued Unload All is judged as it is given: one that starts with no one aboard
@@ -125,7 +126,9 @@ impl Sim {
         at: Option<Vec2>,
         queue: bool,
     ) -> Result<Vec<ObjectId>, Reject> {
-        let takes = |o: &Object| carry::def_of(o).is_some_and(|def| carry::unloads_at_a_point(def) == at.is_some());
+        let takes = |o: &Object| {
+            carry::def_of(o).is_some_and(|def| carry::unloads(def) && carry::unloads_at_a_point(def) == at.is_some())
+        };
         let carriers: Vec<ObjectId> = (units.into_iter())
             .filter(|id| self.objects.get(id).is_some_and(takes))
             .collect();
