@@ -7,6 +7,7 @@ GDO combat research structure. Researches weapon upgrades (Missile Weapons, Barr
 
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - Size 2x2; SymmetryType AAAA; MaxHP 350; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable true; Power −20; BuildRadiusExtension 2 grid units.
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +4 armour (Reinforced Structures).
 - Cost: 150 Space Crystals, 320 frames (20 seconds), at the Deployment Center.
 - Research queue **5** (designer placeholder, as the Cults research buildings).
 
@@ -27,7 +28,7 @@ Raises the Damage of every GDO **barrel** weapon (user): the **Peacekeeper**'s g
 ### Not upgraded here
 - The **Twister's mines** and the **Drone Operator's suicide drones** get **no weapon upgrades** (user, 2026-12-13): they are explosives bought into a stock, big one-shot hits with fixed damage. (Any improvement for them would be a one-off technology, not designed.)
 - The **Bunker** has no weapon of its own; its occupants fire their own weapons (factions/gdo/structures/bunker.md), so they hit with whatever their own line gives them.
-- Unarmed units (Field Engineer, Prospector, Supply Chopper) have nothing to upgrade; vehicle, aircraft and structure armour are not the Arsenal's (other research buildings; not designed yet).
+- Unarmed units (Field Engineer, Prospector, Supply Chopper) have nothing to upgrade; vehicle and structure armour are Advanced Mechanics' (factions/gdo/structures/advanced_mechanics.md > Research); aircraft armour is planned at the Propulsion Labs.
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites), plus:
@@ -53,21 +54,7 @@ Level 1 costs **Space Crystals only**; levels 2 and 3 **add Supplies** (user, 20
 
 The same for all three lines.
 
-**Per-level bonus** (designer placeholder: about 10% of the weapon's base Damage, rounded, at least +1; armour +1 per level):
-
-| Line | Weapon | Base Damage | Per level |
-|---|---|---|---|
-| Missile Weapons | Rocketman (area) | 40 | +4 |
-| | Raptor | 14 | +2 |
-| | Hornet (area) | 45 | +5 |
-| | Dragonfly | 90 | +9 |
-| | Missile Turret | 18 | +2 |
-| Barrel Weapons | Peacekeeper | 10 | +1 |
-| | Twister machine gun | 4 | +1 |
-| | Artillery Rig (area) | 300 | +30 |
-| Field Armor | every GDO infantry unit | | **+1 PointArmor, +1 FullArmor** |
-
-For area weapons the bonus raises the total Damage spread over the circle (systems/combat.md > AoEDamage).
+**Per-level bonus**: in each upgraded unit's own stats ("Upgrades per level"; core/tech_and_research.md > Upgrade stats). Designer placeholders: weapons about 10% of the weapon's base Damage, rounded, at least +1; Field Armor +1 / +1 for every infantry unit.
 
 ### Panel
 (designer reading, as factions/cults/structures/temple.md's research panel)

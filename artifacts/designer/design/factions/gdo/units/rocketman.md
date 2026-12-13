@@ -34,10 +34,11 @@ The player orders Target Lock on one enemy unit.
 **Target Lock can target structures** (user, 2026-11-26) as well as units.
 
 ## Research upgrades
-(user, 2026-12-13; values designer placeholders) Arsenal: **Missile Weapons (+4 Damage per level, normal and locked missiles alike) and Field Armor** (factions/gdo/structures/arsenal.md > Research).
+(user, 2026-12-13) Arsenal: **Missile Weapons** (normal and Target Lock missiles alike), **Field Armor**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - UnitBase LightInfantry; Silhouette 24x24 space units; MaxHP 45; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true; UnitControlCost 1.
+- **Upgrades per level** (designer placeholders, 2026-12-13): +4 Damage (Missile Weapons; normal and locked missiles); +1 / +1 armour (Field Armor).
 - Movement as the Peacekeeper, but MaxSpeed **3 space units/frame** (heavier kit).
 - Normal attack: Damage **40** total over an AoERadius of **32 su** (designer placeholder, 2026-11-26; Q0173: was 20 single-target; roughly 30 to a 64x40 vehicle hit square-on, 20 to a 40x40 Sparrow, 7 to a 24x24 infantry unit, before armor); Range **6 grid units**; MinRange **2 grid units**; ProjectileSpeed **16 su/frame**; AimDuration 6, FiringDuration 2, CooldownDuration 16, ReloadDuration 8 frames (one missile every 32 frames, 2 s: 20 total area damage per second before armor).
 - Target Lock: **LockOnDuration 48 frames (3 s)**; **LockRange 7 grid units**; locked missiles use the same Damage, radius and timings, homing; they are **area damage too** (user, 2026-11-26), bursting on the target.

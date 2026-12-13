@@ -7,6 +7,7 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 2x2; SymmetryType AAAA; MaxHP 350; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable true; Power -20; BuildRadiusExtension 2 grid units.
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +4 armour (Reinforced Structures).
 - Research queue **5** (designer placeholder, as the Arsenal).
 
 ## Research
@@ -33,8 +34,8 @@ Level 1 Space Crystals only, levels 2 and 3 add Supplies (following the GDO guid
 
 **Placeholder values** (designer, 2026-12-13, user's standing permission; tune in the numbers pass):
 - Costs and times as the Arsenal's lines: **100 SC, 60 s / 175 SC + 4 Supplies, 75 s / 250 SC + 8 Supplies, 90 s**.
-- **Vehicle Plating**: **+1 PointArmor, +1 FullArmor** per level.
-- **Reinforced Structures**: **+1 to the building's n** per level in the building armor rule (core/entities.md > Building armor rule): **+1 PointArmor and +1 FullArmor per grid square of its size** (e.g. a 2x2 Arsenal at 1 / 4 becomes 2 / 8 at level 1; an Extraction Plate 2 / 2 becomes 3 / 3), so every covered square gains the same armour against a blast.
+- **Per-level bonus**: in each upgraded object's own stats ("Upgrades per level"; core/tech_and_research.md > Upgrade stats). Vehicle Plating placeholders: Raptor +1 / +1, Twister +1 / +2, Prospector +1 / +2, Artillery Rig +2 / +2.
+- **Reinforced Structures**: each building lists its own (user, 2026-12-13); starting placeholders **+1 to the building's n** per level in the building armor rule (core/entities.md > Building armor rule): **+1 PointArmor and +1 FullArmor per grid square of its size** (e.g. a 2x2 Arsenal at 1 / 4 becomes 2 / 8 at level 1; an Extraction Plate 2 / 2 becomes 3 / 3), so every covered square gains the same armour against a blast.
 
 ### Panel
 (designer reading, as the Arsenal)

@@ -14,6 +14,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 ## MaxHP - 50
 ## PointArmor - 1
 ## FullArmor - 1
+## Upgrades per level - +1 Damage (Barrel Weapons); +1 / +1 armour (Field Armor), both forms (designer placeholders, 2026-12-13)
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true
@@ -87,4 +88,4 @@ Same principle as the Colonists' Weapon Conversion (factions/colonists/units/wea
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState
 
 ## Research upgrades
-(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (+1 Damage per level) and Field Armor (both forms)** (factions/gdo/structures/arsenal.md > Research). Career Campus: **Shield Training** enables the Riot Shield (above).
+(user, 2026-12-13) Arsenal: **Barrel Weapons**, **Field Armor** (both forms). Career Campus: **Shield Training** enables the Riot Shield (above). Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).

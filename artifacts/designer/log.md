@@ -2701,3 +2701,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-13 — Advanced Mechanics armour (0599)
 - Showed the full GDO building tech tree. User: Vehicle Plating, Reinforced Structures at Advanced Mechanics; L2 Supply Tower, L3 Industrial Powerplant. Career Campus complete for now. Recorded Q0257–Q0259.
 - Files: advanced_mechanics.md, 4 vehicle docs, missile_turret.md, career_campus.md, READMEs. Change 0599.
+
+## 2026-12-13 — Per-object upgrade stats (0600)
+- User: every unit (and GDO building) lists its own per-level upgrade bonus in its stats. Added core rule, moved values into unit/building docs; Vehicle Plating now per vehicle. Change 0600.

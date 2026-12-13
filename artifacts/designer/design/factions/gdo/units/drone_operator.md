@@ -32,10 +32,11 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 | Its **operator dies** | Yes | No |
 
 ## Research upgrades
-(user, 2026-12-13; values designer placeholders) Arsenal: **Field Armor (its drones get no weapon upgrades)** (factions/gdo/structures/arsenal.md > Research). Career Campus: **Mechanical Expertise**: **Build Drone** takes **⅔ of its time** (160 → 107 frames), same price (factions/gdo/structures/career_campus.md > Mechanical Expertise). **Improved Communications**: drone SightRange 5 → **7**, drone **leash range 8 → 10 grid units** (factions/gdo/structures/career_campus.md > Improved Communications).
+(user, 2026-12-13) Arsenal: **Field Armor** (its drones get no weapon upgrades). Career Campus: **Mechanical Expertise**: **Build Drone** takes **⅔ of its time** (160 → 107 frames), same price (factions/gdo/structures/career_campus.md > Mechanical Expertise). **Improved Communications**: drone SightRange 5 → **7**, drone **leash range 8 → 10 grid units** (factions/gdo/structures/career_campus.md > Improved Communications). Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Operator: trained at the Barracks on **R** (Q0155); LightInfantry 24x24; MaxHP 45; PointArmor 1, FullArmor 1; SightRange 6 grid units; MaxSpeed 4 su/frame; Groupable true; UnitControlCost 1. Cost: Barracks, 100 Space Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames.
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +1 armour (Field Armor; the operator only: drones get no upgrades).
 - **Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s).
 - **V: Cancel Purchase** (shown while a Build Drone is under way; full refund; designer placeholder key, as on the Twister; Q0223, systems/mechanics/spawned_objects.md > Stock and purchase).
 - **Launch Drone** (hotkey **R**).

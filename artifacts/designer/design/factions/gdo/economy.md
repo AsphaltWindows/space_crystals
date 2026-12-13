@@ -72,6 +72,7 @@ GDO power generation structure. Provides power to the GDO global power grid.
 ### MaxHP - 350
 ### PointArmor - 1
 ### FullArmor - 4
+### Upgrades per level - +1 / +4 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
 ### SightRange - 3 grid units
 ### Destructible - true
 ### Groupable - true
@@ -89,6 +90,7 @@ GDO resource extraction structure. Constructs Extraction Plates onto Space Cryst
 ### MaxHP - 500
 ### PointArmor - 1
 ### FullArmor - 9
+### Upgrades per level - +1 / +9 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
 ### SightRange - 3 grid units
 ### Destructible - true
 ### Groupable - false
@@ -135,6 +137,7 @@ GDO resource harvesting structure. Placed onto a Space Crystal Patch by an Extra
 ### MaxHP - 85
 ### PointArmor - 2
 ### FullArmor - 2
+### Upgrades per level - +1 / +1 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
 ### SightRange - 0
 ### Destructible - true
 ### Groupable - true
@@ -172,6 +175,7 @@ GDO supply collection structure. Serves as the drop-off point for supplies gathe
 ### MaxHP - 400
 ### PointArmor - 1
 ### FullArmor - 9
+### Upgrades per level - +1 / +9 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
 ### SightRange - 4 grid units
 ### Destructible - true
 ### Groupable - true
