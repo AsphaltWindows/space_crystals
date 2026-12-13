@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a4b090042b176dadd/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 - **Tech gates on mode toggles exist** (M10-F): `ModeToggleDef::gate: Option<Tech>` (`crates/sim/src/defs/units.rs`). `toggle::gate` gates only a press toward the toggle's second form (Raise). `check_tech_gate` in `sim/gate/orders.rs` refuses a press with `Reject::RequiresTech(tech)` when the presser lacks the tech. The client greys the key through its refusal probe, reading "Requires <tech>", with no client code of its own. Every def's gate is `None` today.
@@ -50,7 +50,7 @@ This phase turns the gate on: a Peacekeeper raises its Riot Shield only once its
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files.
+**M10-J1t** may start beside you (tests only: `crates/sim/tests/campus_research/` and its line in `tests/sim_gdo_colonists.rs`), and **M10-H1t** is being merged (`crates/sim/tests/arsenal_research/weapon_lines.rs`). Keep out of their files.
 
 ## Commit
 One commit, `M10-J2: Shield Training gates the Riot Shield; the research panels' X reads Cancel Upgrade`, amended as you go. Its message ends with:
