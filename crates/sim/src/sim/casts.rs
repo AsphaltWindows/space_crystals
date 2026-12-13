@@ -12,6 +12,7 @@
 //! The gate takes a cast when:
 //! - one of the casters, the player's, casts the ability (`StructureDef::abilities`; a unit's spells,
 //!   `SpellDef::Cast`), else [`Reject::LacksAbility`];
+//! - one of those is not a unit in stasis (`crate::stasis`), else [`Reject::InStasis`];
 //! - one of those is in operation (`Object::is_operational`), not a site, else [`Reject::UnderConstruction`];
 //! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's,
 //!   costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown (`Object::cooldown`), else
@@ -57,6 +58,13 @@ impl Sim {
         let Some(&first) = casters.first() else {
             return Err(Reject::LacksAbility);
         };
+        // A unit in stasis casts nothing (`crate::stasis`): left out, the cast refused if every caster is in stasis.
+        let casters: Vec<ObjectId> = (casters.into_iter())
+            .filter(|id| !crate::stasis::holds(&self.objects[id]))
+            .collect();
+        if casters.is_empty() {
+            return Err(Reject::InStasis);
+        }
         let operational: Vec<&Object> = (casters.iter())
             .map(|id| &self.objects[id])
             .filter(|o| o.is_operational())

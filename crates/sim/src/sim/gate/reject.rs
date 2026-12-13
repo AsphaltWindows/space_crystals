@@ -359,7 +359,8 @@ pub enum Reject {
     /// Cast archetypes > Targeted unit cast`): not a unit on the map, a building, another player's unit for a cast on
     /// own units only, or an enemy its caster's owner doesn't see.
     InvalidCastTarget,
-    /// The units that would take the ability are in stasis (`crate::stasis`): none acts until its stasis ends.
+    /// The units that would take the order, the ability or the cast are in stasis (`crate::stasis`): none acts until
+    /// its stasis ends.
     InStasis,
     /// The target is in stasis (`crate::stasis`), which nothing affects or moves: a targeted unit cast on it (a
     /// Stasis, a Transport, an Overcharge) or a carrier's Load of it.

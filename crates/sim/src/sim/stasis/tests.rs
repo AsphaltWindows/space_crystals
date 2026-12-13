@@ -11,7 +11,7 @@ use crate::defs::test_defs::TestDef;
 use crate::defs::{CastCost, CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, PoolDef, PoolStart, Refill, SpellDef};
 use crate::events::SimEvent;
 use crate::ids::PlayerId;
-use crate::orders::{OrderKind, Target};
+use crate::orders::{Auto, OrderKind, Target};
 use crate::player::Faction;
 use crate::scenario::SpawnAt;
 use crate::sim::Reject;
@@ -256,6 +256,54 @@ fn a_unit_in_stasis_has_no_ability() {
     assert_eq!((energy_of(&sim, CASTER), sim.stasis_of(BIKE)), (200.0, None));
     run(&mut sim, TIME - 2);
     assert_eq!(sim.validate(&cast_by(CASTER, BIKE)), Ok(()), "released");
+}
+
+/// `systems/mechanics/stasis.md > Rules`: a Stasis Shield on an enemy vehicle attack-moving drops its attack-move, with
+/// its `SimEvent::OrderDropped`: released, it has no order and stands idle, yet engages an enemy in range as an idle
+/// unit does.
+#[test]
+fn a_stasis_shield_on_an_enemy_attack_moving_leaves_it_idle_still_auto_targeting() {
+    let (_defs, mut sim) = game();
+    let away = OrderKind::AttackMove(Vec2::new(600.0, 1300.0));
+    let attack_move = PlayerCommand {
+        player: P2,
+        command: Command::Order {
+            units: vec![BIKE],
+            kind: away,
+            queue: false,
+        },
+    };
+    step(&mut sim, vec![attack_move]);
+    run(&mut sim, 2);
+    let events = step(&mut sim, vec![cast_by(CASTER, BIKE)]);
+    assert!(sim.stasis_of(BIKE).is_some(), "in stasis");
+    let dropped = |events: &[SimEvent]| {
+        (events.iter())
+            .filter(|e| matches!(e, SimEvent::OrderDropped { unit, .. } if *unit == BIKE))
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        dropped(&events),
+        vec![SimEvent::OrderDropped {
+            unit: BIKE,
+            order: away
+        }],
+        "its attack-move dropped"
+    );
+    while sim.stasis_of(BIKE).is_some() {
+        assert_eq!(dropped(&step(&mut sim, Vec::new())), Vec::new(), "dropped once");
+    }
+    let orders = sim.object(BIKE).unwrap().orders.clone().unwrap();
+    assert!(orders.current.is_none() && orders.queue.is_empty(), "no order left");
+    let mut engaged = false;
+    for _ in 0..40 {
+        step(&mut sim, Vec::new());
+        let orders = sim.object(BIKE).unwrap().orders.clone().unwrap();
+        assert!(orders.current.is_none() && orders.queue.is_empty(), "idle");
+        engaged |= matches!(orders.auto, Auto::Engaging { .. });
+    }
+    assert!(engaged, "auto-targets an enemy in range as an idle unit");
 }
 
 /// Saved and loaded mid-stasis: the same state and hash, then and at its end.

@@ -15,10 +15,10 @@
 //! (`OrderKind::CastSelf`, `orders::cast_self`), cast at its turn if the unit may then (its cooldown and its energy
 //! judged then), else dropped. A press without Shift casts at once, the unit's orders kept.
 //!
-//! **Its orders** (`factions/colonists/units/psion.md > Preserve`; `systems/mechanics/stasis.md > Rules`): a Stasis on
-//! itself leaves its caster idle when it ends ([`Sim::preserve_clears`]): pressed, it clears its current order and its
-//! queue; queued, it drops every order behind it. An order given during its stasis is held and carried out after, as
-//! in any stasis (`crate::stasis`).
+//! **Its orders** (`factions/colonists/units/psion.md > Preserve`; `systems/mechanics/stasis.md > Rules`): its stasis
+//! drops them, as any stasis does (`Sim::stasis`, `crate::stasis`), so that it is idle when it ends: pressed, its
+//! current order and its queue; queued, the orders behind it, the cast's own step having ended. An order given during
+//! its stasis is refused.
 //!
 //! The cast spends its cost, starts its cooldown (`crate::ability_cooldown::start`) and applies its effect: a Stasis
 //! puts the caster in stasis for its time, as a Stasis Shield's target (`Sim::stasis`; `crate::stasis`), with no early
@@ -26,17 +26,13 @@
 //! (`systems/mechanics/ability_cooldowns.md`), so it is ready again its time and its Cooldown after the cast.
 //! Refused, nothing is spent or started.
 
-use glam::Vec2;
-
 use super::Sim;
 use super::gate::Reject;
 use crate::ability_cooldown;
 use crate::defs::{ObjectKind, OnSelfDef, OnSelfEffect, SpellKey};
 use crate::energy;
-use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::object::Object;
-use crate::orders::OrderKind;
 
 /// The cast on itself whose effect is `spell` of type `kind`, if its type has one.
 pub(crate) fn def_of(kind: ObjectKind, spell: OnSelfEffect) -> Option<&'static OnSelfDef> {
@@ -100,38 +96,6 @@ impl Sim {
             OnSelfEffect::Stasis => self.stasis(caster, def.time),
         }
         Ok(())
-    }
-
-    /// After `caster`'s cast on itself of `spell` went off (module docs, Its orders): a Stasis leaves it idle when it
-    /// ends. Queued (`queued`, its step ended already), each order behind it is dropped, in order, with a
-    /// `SimEvent::OrderDropped`; pressed, its current order and its queue are cleared, as an order without Shift would
-    /// replace them, its move stopped and its attack disengaged. Nothing for another effect.
-    pub(super) fn preserve_clears(&mut self, caster: ObjectId, spell: OnSelfEffect, queued: bool) {
-        let clears = match spell {
-            OnSelfEffect::Stasis => true,
-        };
-        let Some(o) = self.objects.get_mut(&caster).filter(|_| clears) else {
-            return;
-        };
-        let dropped: Vec<OrderKind> = (o.orders.as_mut())
-            .map(|orders| {
-                orders.current = None;
-                orders.queue.drain(..).map(|order| order.kind).collect()
-            })
-            .unwrap_or_default();
-        if queued {
-            for order in dropped {
-                self.events.push(SimEvent::OrderDropped { unit: caster, order });
-            }
-            return;
-        }
-        if let Some(mover) = &mut o.mover {
-            mover.stop();
-            mover.momentum = Vec2::ZERO;
-        }
-        if let Some(attack) = &mut o.attack {
-            attack.engage(None);
-        }
     }
 }
 

@@ -3,6 +3,7 @@
 //! scan of the falls (`Sim::step_falls`).
 
 use super::Sim;
+use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::units::Tick;
 
@@ -12,15 +13,19 @@ impl Sim {
         self.objects.get(&target)?.stasis
     }
 
-    /// `target` is in stasis for `duration` ticks from this one (`crate::stasis`): nothing else of it changes, so that
-    /// what it was doing goes on afterwards, but for a channel, which ends ([`crate::stasis::breaks_channel`]), and a
-    /// Disable on it, which ends (`crate::disable`). A Disable it cast holds.
+    /// `target` is in stasis for `duration` ticks from this one (`crate::stasis`): its orders are dropped, each with a
+    /// `SimEvent::OrderDropped`, its move stopped and its attack disengaged ([`crate::stasis::drops_orders`]), and a
+    /// Disable on it ends (`crate::disable`). A Disable it cast holds. Nothing else of it changes: its modes, and a
+    /// process under way, which pauses and goes on afterwards.
     pub(super) fn stasis(&mut self, target: ObjectId, duration: u32) {
         let until = self.tick.saturating_add(duration);
         self.end_disable(target, crate::disable::DisableEnd::Stasis);
-        if let Some(t) = self.objects.get_mut(&target) {
-            t.stasis = Some(until);
-            crate::stasis::breaks_channel(t);
+        let Some(t) = self.objects.get_mut(&target) else {
+            return;
+        };
+        t.stasis = Some(until);
+        for order in crate::stasis::drops_orders(t) {
+            self.events.push(SimEvent::OrderDropped { unit: target, order });
         }
     }
 }

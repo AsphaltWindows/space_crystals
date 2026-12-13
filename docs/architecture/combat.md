@@ -631,9 +631,12 @@ ticks spent in it. Hashed and serialized like all state.
   `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
   duration `OnUnitDef::time` (`Ruleset::check` refuses 0); also a cast on itself (*Casts on itself*, below). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
   not a unit already in stasis (as for every targeted cast), nor one in a Transport's delay. The cast (`Sim::stasis`) sets `Object::stasis`, the
-  tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and changes
-  nothing else, but for a channel (a Shroud), which ends as at a cancel (`stasis::breaks_channel`: its cloud lingers,
-  what is queued runs after): what the unit was doing is paused, not ended. The economy phase's `Sim::step_falls` scan releases it at
+  tick it ends in (the cast's and the duration; a capability hashed under tag 43 and saved only while set), and drops
+  its orders (`stasis::drops_orders`; `systems/mechanics/stasis.md > Rules`): its current order and its queue, each with
+  a `SimEvent::OrderDropped`, its move stopped and its attack disengaged, so that it is idle at its end; a channel (a
+  Shroud) ends with its order, its cloud lingering. A vehicle deploy under way (`Orders::deploying`) is a process, kept;
+  its modes are kept too. The gate refuses an order to it (`Sim::check_order`) and an area cast by it (`Sim::can_cast`)
+  with `Reject::InStasis`, a group's units in stasis left out. The economy phase's `Sim::step_falls` scan releases it at
   the end of its last tick (`stasis::ends`): no early release. While set, `combat::damage::apply` skips every hit on it
   (single-target and area; no `SimEvent::Hit`), though it stays a target; `orders::run` runs none of its orders;
   `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
@@ -657,8 +660,7 @@ ticks spent in it. Hashed and serialized like all state.
   queued one whose target is in stasis at its turn is dropped (`Sim::step_casts`); no area buff reaches it
   (`buffs::give`); a carrier's Load of it is refused (`Sim::check_load`) or, its unit not yet sent, dropped
   (`Sim::step_loads`, `SimEvent::OrderDropped`), and it boards and enters nothing (`Sim::step_entries`); a carrier in
-  stasis loads and unloads nothing. Its orders are held (`Object::holds_orders`): one given during it is given as
-  usual (Shift appends, else replaces) and runs after. In movement it is an idle obstacle that doesn't yield and isn't
+  stasis loads and unloads nothing. In movement it is an idle obstacle that doesn't yield and isn't
   crushed (`movement-and-collision.md > Crushing`). An aircraft in stasis holds its place in the air, isn't pushed
   apart (`air::separate`), lands nowhere (`Sim::step_landings` keeps its frame) and rearms nothing (`landing::rearm`); a
   supply chopper's run waits (`supply_run::step`). A Transporter put in stasis during a delay still lands its unit at
@@ -709,13 +711,12 @@ ticks spent in it. Hashed and serialized like all state.
   (`Reject::CoolingDown`), `stasis::takes` itself, and its energy for a cost (`CastCost::Free`: no pool needed; a
   `PerCapacity` cost by its own BeaconCapacityCost). Each such unit casts at once in the commands phase (`Sim::use_ability`,
   `Sim::cast_self`): it pays, starts its cooldown and is put in stasis for `OnSelfDef::time` (`Sim::stasis`; no early
-  release). Its cooldown pauses in that stasis as in any, so it is ready again `time + cooldown` after the cast. A Stasis
-  on itself leaves its caster idle at its end (`Sim::preserve_clears`): the press clears its current order and queue
-  (its move stopped, its attack disengaged); orders given during the stasis are held and run after it. **Shift-queued**,
+  release). Its cooldown pauses in that stasis as in any, so it is ready again `time + cooldown` after the cast. Its
+  stasis drops its orders as any stasis does (`Sim::stasis`), the press's its current order and queue. **Shift-queued**,
   it is the step `OrderKind::CastSelf { spell }` (tag 53, `orders/cast_self.rs`): the gate takes the units with the
   cast, no illusion (without Shift, `check_cast_self` too); phase 5a starts it standing, and `Sim::step_casts` casts
   it, its cooldown and energy judged then, else drops it (`SimEvent::OrderDropped`); a Stasis that goes off drops
-  every order behind it, each with its `OrderDropped`. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
+  every order behind it, each with its `OrderDropped` (`Sim::stasis`). `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
 - **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its two stages, the

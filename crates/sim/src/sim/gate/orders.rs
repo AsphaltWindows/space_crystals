@@ -16,7 +16,8 @@ use crate::stock::{self, Unbuyable};
 use crate::{aircraft, combat, mirage, patches, tether, thrust, toggle, vehicle_deploy};
 
 impl Sim {
-    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped. A unit that deploys
+    /// `docs/movement.md > 3`, with the approved gate change: ids that no longer exist are dropped, and so are units in
+    /// stasis, the order refused with [`Reject::InStasis`] if they are all it has (`crate::stasis`). A unit that deploys
     /// passes the capability filters (`crate::vehicle_deploy`: an order arriving during deploying is stored, not
     /// executed or rejected), its order's target checked as any; the last filter, the vehicle deploy model's, holds the
     /// order behind its deploy, and holds every other unit to what its type can carry out ([`Sim::takers`]).
@@ -32,6 +33,12 @@ impl Sim {
         if ordered.is_empty() {
             return Err(Reject::NoUnits);
         }
+        // A unit in stasis takes no order (`crate::stasis`): left out, the order refused if every unit is in stasis.
+        let in_stasis = |id: &ObjectId| self.objects.get(id).is_some_and(crate::stasis::holds);
+        if ordered.iter().all(in_stasis) {
+            return Err(Reject::InStasis);
+        }
+        let ordered: Vec<ObjectId> = ordered.into_iter().filter(|id| !in_stasis(id)).collect();
         let kind = self.onto_map(kind)?;
         // The kind's own check, its module's (`orders::Steps::check`).
         let gate = OrderGate {

@@ -1,5 +1,5 @@
 //! Nothing affects or moves a unit in stasis (`factions/colonists/units/shield_battery.md > Stasis Shield`;
-//! `crate::stasis`): its orders held, the casts and loads on it refused, no push, no sidestep and no crush, an
+//! `crate::stasis`): its orders dropped and none taken, the casts and loads on it refused, no push, no sidestep and no crush, an
 //! aircraft held in the air, a queued Stasis dropped, a Transport ending at its frozen Transporter and no area buff
 //! reaching it, each in a game of the units a test puts down ([`game`]).
 
@@ -170,32 +170,30 @@ fn frozen_under_way(during: Vec<PlayerCommand>) -> (Vec<TestDef>, Sim) {
 const A: Vec2 = Vec2::new(500.0, 1100.0);
 const B: Vec2 = Vec2::new(900.0, 700.0);
 
-/// With no order given during it, its own orders go on after it: it gets to `A`.
+/// Whether `id` has no order, current or queued.
+fn idle(sim: &Sim, id: ObjectId) -> bool {
+    (sim.object(id).unwrap().orders.as_ref()).is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty())
+}
+
+/// With no order given during it, its own are gone: it stands idle after it, never going on to `A`.
 #[test]
-fn its_own_orders_resume_after_the_stasis() {
+fn its_own_orders_are_dropped_and_it_is_idle_after_the_stasis() {
     let (_defs, mut sim) = frozen_under_way(Vec::new());
-    until(&mut sim, 300, |sim| at(sim, NEXT, A), |_| {});
+    let still = pos(&sim, NEXT);
+    assert!(idle(&sim, NEXT), "dropped");
+    run(&mut sim, 40);
+    assert!(idle(&sim, NEXT), "idle after");
+    assert!(pos(&sim, NEXT).distance(still) < 1.0, "not towards A");
 }
 
-/// A Move given during it, without Shift, replaces its orders and is carried out after it: to `B`, never to `A`.
+/// A Move given during it, with Shift or without, is refused: it stands idle after it, going nowhere.
 #[test]
-fn an_order_given_in_stasis_replaces_its_own_and_runs_after() {
-    let (_defs, mut sim) = frozen_under_way(vec![move_to(NEXT, B, false)]);
-    let start = pos(&sim, NEXT);
-    until(
-        &mut sim,
-        300,
-        |sim| at(sim, NEXT, B),
-        |sim| assert!(pos(sim, NEXT).y <= start.y + 1.0, "not towards A"),
-    );
-}
-
-/// A Move given during it with Shift goes behind its orders: `A`, then `B`.
-#[test]
-fn a_shift_order_given_in_stasis_runs_after_its_own() {
-    let (_defs, mut sim) = frozen_under_way(vec![move_to(NEXT, B, true)]);
-    until(&mut sim, 300, |sim| at(sim, NEXT, A), |_| {});
-    until(&mut sim, 400, |sim| at(sim, NEXT, B), |_| {});
+fn an_order_given_in_stasis_is_refused() {
+    let (_defs, mut sim) = frozen_under_way(vec![move_to(NEXT, B, false), move_to(NEXT, B, true)]);
+    let still = pos(&sim, NEXT);
+    run(&mut sim, 40);
+    assert!(idle(&sim, NEXT), "nothing taken");
+    assert!(pos(&sim, NEXT).distance(still) < 1.0, "neither to A nor to B");
 }
 
 /// A Transport and an Overcharge on a unit in stasis, an own one, are refused and named so, and cost nothing.

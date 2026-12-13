@@ -7,6 +7,7 @@ use std::fmt::Debug;
 use super::*;
 use crate::economy::power::RATIO_ONE;
 use crate::orders::state::Behaviour;
+use crate::riot_shield::ShieldMode;
 
 /// Player 1's units after [`CASTER`], from the first of a test's.
 const FIRST: ObjectId = ObjectId(2);
@@ -162,6 +163,26 @@ fn a_weapon_conversion_holds_its_frame_in_stasis() {
     assert_eq!(toggle(&sim).from, ObjectKind::SabreLegionnaire, "converted");
 }
 
+/// A Peacekeeper's raised Riot Shield, a mode and no order, stays raised through its stasis and after it.
+#[test]
+fn a_raised_riot_shield_stays_raised() {
+    let (_defs, mut sim) = game(
+        Faction::Gdo,
+        &[(ObjectKind::Peacekeeper, Vec2::new(450.0, 700.0))],
+        Vec::new(),
+    );
+    step(&mut sim, vec![press(vec![FIRST], Ability::RiotShield { raise: true })]);
+    let mode = |sim: &Sim| crate::riot_shield::mode(sim.object(FIRST).unwrap());
+    ticks_until(&mut sim, 200, |sim| mode(sim) == Some(ShieldMode::Raised));
+    let raised = sim.object(FIRST).unwrap().kind;
+    assert_eq!(raised, ObjectKind::PeacekeeperShielded, "raised");
+    paused(&mut sim, FIRST, false, |sim| {
+        (sim.object(FIRST).unwrap().kind, mode(sim))
+    });
+    run(&mut sim, 20);
+    assert_eq!(mode(&sim), Some(ShieldMode::Raised), "still raised");
+}
+
 /// A Drone Operator's purchase under way holds its frame in stasis, and adds its drone after the rest of its frames.
 #[test]
 fn a_purchase_holds_its_frame_in_stasis() {
@@ -210,14 +231,21 @@ fn repair_state(sim: &Sim) -> (f32, u32, bool) {
     (hp(sim, FIRST), crystals(sim), repairs)
 }
 
-/// A repairer in stasis beside its target repairs nothing; it repairs again after.
+/// A repairer put in stasis beside its target has its Repair dropped: it repairs nothing, in its stasis or after.
 #[test]
-fn a_repairer_in_stasis_repairs_nothing() {
+fn a_repairer_in_stasis_drops_its_repair() {
     let (_defs, mut sim) = repairing();
-    paused(&mut sim, NEXT, false, repair_state);
-    let (before, ..) = repair_state(&sim);
-    step(&mut sim, Vec::new());
-    assert!(hp(&sim, FIRST) > before, "repairs again");
+    let (hp_before, bank, _) = repair_state(&sim);
+    sim.stasis(NEXT, TIME);
+    while sim.stasis_of(NEXT).is_some() {
+        step(&mut sim, Vec::new());
+    }
+    run(&mut sim, 8);
+    assert_eq!(
+        repair_state(&sim),
+        (hp_before, bank, false),
+        "nothing repaired, its Repair gone"
+    );
 }
 
 /// `systems/mechanics/hp_restoration.md > Archetype: Repair (by a repairer)`, a target in stasis (Placeholder (Q0242 point 1)): its

@@ -63,7 +63,8 @@ impl Sim {
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept. A targeted unit cast is
     /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
-    /// (`Sim::cast_self`), its orders kept, and so are an anchor's launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`).
+    /// (`Sim::cast_self`), its orders kept but by a Stasis, which drops them (`Sim::stasis`), and so are an anchor's
+    /// launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`).
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
             if ability == Ability::Mirage {
@@ -76,10 +77,8 @@ impl Sim {
                 continue;
             }
             if let Ability::CastSelf { spell } = ability {
-                // The gate took it: ready, with the energy. A Stasis on itself leaves it idle at its end.
-                if self.cast_self(id, spell).is_ok() {
-                    self.preserve_clears(id, spell, false);
-                }
+                // The gate took it: ready, with the energy. A Stasis on itself drops its orders (`Sim::stasis`).
+                let _ = self.cast_self(id, spell);
                 continue;
             }
             if let Ability::PhaseAnchor { at } = ability {

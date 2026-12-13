@@ -231,7 +231,7 @@ impl Sim {
     /// brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and casts it, if it may now
     /// (its cooldown and its energy judged here, by the cast's own check), or drops it with a `SimEvent::OrderDropped`,
     /// the refusal feedback, nothing spent or started. Its queued orders go on from the next tick, but for those behind
-    /// a Stasis on itself that went off, dropped (`Sim::preserve_clears`). One scan for them all.
+    /// a Stasis on itself that went off, which its stasis drops (`Sim::stasis`). One scan for them all.
     pub(super) fn step_casts(&mut self, first_new: ObjectId) {
         let casting: Vec<(ObjectId, Casting)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {
@@ -260,13 +260,7 @@ impl Sim {
                 Casting::Toward(ability, at) => {
                     (!self.cast_toward(id, ability, at)).then_some(OrderKind::CastToward { ability, at })
                 }
-                Casting::OnSelf(spell) => match self.cast_self(id, spell) {
-                    Ok(()) => {
-                        self.preserve_clears(id, spell, true);
-                        None
-                    }
-                    Err(_) => Some(OrderKind::CastSelf { spell }),
-                },
+                Casting::OnSelf(spell) => (self.cast_self(id, spell).is_err()).then_some(OrderKind::CastSelf { spell }),
                 Casting::Anchor(Some(at)) => {
                     (self.launch_anchor(id, at).is_err()).then_some(OrderKind::PhaseAnchor { at })
                 }
