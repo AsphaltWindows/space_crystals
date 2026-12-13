@@ -32,6 +32,18 @@ fn a_queued_inspire_has_no_mark_and_a_suppress_has_one() {
     assert_eq!(order_color(toward(Suppress)), Some(MOVE_COLOR));
 }
 
+/// A route's leg ends at the point an order aimed at the ground is aimed at, its marker's: an Attack Ground's, a queued
+/// Suppress's, an anchor's launch; a Move's goes by its unit's destination instead (`Order::destination`).
+#[test]
+fn legs_end_at_the_point_a_ground_order_is_aimed_at() {
+    use sc_sim::AreaAbility::Suppress;
+    let at = Vec2::new(10.0, 20.0);
+    assert_eq!(aimed_at(OrderKind::AttackGround(at)), Some(at));
+    assert_eq!(aimed_at(OrderKind::CastToward { ability: Suppress, at }), Some(at));
+    assert_eq!(aimed_at(OrderKind::PhaseAnchor { at }), Some(at));
+    assert_eq!(aimed_at(OrderKind::Move(Target::Point(at))), None);
+}
+
 /// Each gathering marker has a colour none of the others has, the colour language's (`systems/controls/hud.md > Color
 /// language`) included; their shapes are the drawing's own (`gathering::draw`).
 #[test]

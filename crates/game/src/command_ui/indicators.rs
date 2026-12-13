@@ -218,17 +218,28 @@ fn own_selected<'a>(
         .filter(move |o| o.owner == Some(player))
 }
 
-/// Where the leg of a route that carries out `order` ends, ground space: the target object as the player knows it
-/// ([`targets`]; a Gather's source and a Drop Off's drop-off too, which their markers surround), an Attack Ground's
-/// location, as an Attack's leg ends at its target, else the unit's own destination (its place in the group's shape,
-/// `Order::destination`); none for Hold and Stop, and for a target the player knows nothing of.
+/// Where the leg of a route that carries out `order` ends, ground space: the point an order aimed at the ground is
+/// aimed at ([`aimed_at`]), the target object as the player knows it ([`targets`]; a Gather's source and a Drop Off's
+/// drop-off too, which their markers surround), as an Attack's leg ends at its target, else the unit's own destination
+/// (its place in the group's shape, `Order::destination`); none for Hold and Stop, and for a target the player knows
+/// nothing of.
 fn waypoint(sim: &Sim, sight: &Sight, order: &Order) -> Option<Vec2> {
-    if let OrderKind::AttackGround(at) = order.kind {
+    if let Some(at) = aimed_at(order.kind) {
         return Some(at);
     }
     match order.target() {
         Some(id) => targets::shown_at(sim, sight, id),
         None => order.destination(),
+    }
+}
+
+/// The ground point an order is aimed at and carried out toward from where its unit stands, which its marker marks:
+/// an Attack Ground's location, a direction cast's point, an anchor's launch point. A cast round its caster (Inspire)
+/// carries a point too, but has no colour, so no leg ([`order_color`]).
+fn aimed_at(kind: OrderKind) -> Option<Vec2> {
+    match kind {
+        OrderKind::AttackGround(at) | OrderKind::CastToward { at, .. } | OrderKind::PhaseAnchor { at } => Some(at),
+        _ => None,
     }
 }
 
