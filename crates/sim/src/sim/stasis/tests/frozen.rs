@@ -1,4 +1,4 @@
-//! Frozen in time (`factions/colonists/units/shield_battery.md > Stasis Shield`; `crate::stasis`): what doesn't
+//! Frozen in time (`systems/mechanics/stasis.md > Rules`; `crate::stasis`): what doesn't
 //! regenerate, the drain toggles and the clocks paused, in a game without enemies ([`game`]).
 
 use std::fmt::Debug;
@@ -112,7 +112,7 @@ fn set_energy(sim: &mut Sim, id: ObjectId, points: f32) {
     sim.object_mut(id).unwrap().energy = Some(crate::energy::units(points));
 }
 
-/// `factions/colonists/units/shield_battery.md > Stasis Shield`: a damaged unit's Shields don't
+/// `systems/mechanics/stasis.md > Rules`: a damaged unit's Shields don't
 /// regenerate, though it stands in a Regeneration Field, and go on from where they stopped after it, the field's bonus
 /// included.
 #[test]

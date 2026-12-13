@@ -285,7 +285,7 @@ pub(crate) fn give(
     tick: Tick,
 ) -> usize {
     let until = tick.saturating_add(ability.duration());
-    // A unit in stasis takes no new effect (`factions/colonists/units/shield_battery.md > Stasis Shield`).
+    // A unit in stasis takes no new effect (`systems/mechanics/stasis.md > Rules`).
     let reached = (objects.values_mut()).filter(|o| {
         reaches(ability, caster, owner, o) && in_area(ability, at, facing, o.pos) && !crate::stasis::holds(o)
     });

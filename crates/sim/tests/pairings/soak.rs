@@ -190,6 +190,14 @@ struct Tally {
     shrouds: u32,
     /// Mirages cast.
     mirages: u32,
+    /// The Psions' Disables, launched anchors and Phase Shifts, from the events; their commands the gate took and
+    /// refused, and the Preserves among those taken (the sim has no event for a Preserve).
+    disables: u32,
+    anchors: u32,
+    shifts: u32,
+    psion_taken: u32,
+    psion_refused: u32,
+    preserves: u32,
     crushed: u32,
     /// Unit ticks spent holding fire, and buffs that ended as their time was up.
     suppressed: u64,
@@ -213,6 +221,12 @@ impl Tally {
         }
         self.shrouds += other.shrouds;
         self.mirages += other.mirages;
+        self.disables += other.disables;
+        self.anchors += other.anchors;
+        self.shifts += other.shifts;
+        self.psion_taken += other.psion_taken;
+        self.psion_refused += other.psion_refused;
+        self.preserves += other.preserves;
         self.crushed += other.crushed;
         self.suppressed += other.suppressed;
         self.ended += other.ended;
@@ -226,13 +240,19 @@ impl Tally {
         let [health, energy, inspire, suppress, scan] = self.casts;
         format!(
             "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Health regeneration, \
-             {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan; {} Shrouds; {} Mirages; {} buffs ended on time; \
+             {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preserve commands, {} commands taken, {} refused; {} buffs ended on time; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su",
             self.destroyed,
             self.evacuated,
             self.refunded,
             self.shrouds,
             self.mirages,
+            self.disables,
+            self.anchors,
+            self.shifts,
+            self.preserves,
+            self.psion_taken,
+            self.psion_refused,
             self.ended,
             self.suppressed,
             self.crushed,

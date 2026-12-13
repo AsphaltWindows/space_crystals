@@ -28,7 +28,7 @@
 //!   and its mover as they are (`movement::step`), so it neither moves nor turns; phase 5e skips it, its attack
 //!   sequence and turret kept as they are (`combat::step`), so it fires at nothing; the gate gives it no ability, a press on it
 //!   alone refused with [`crate::sim::Reject::InStasis`] (`Sim::check_ability`).
-//! - **Frozen in time** (`factions/colonists/units/shield_battery.md > Stasis Shield`): nothing regenerates, its Shields
+//! - **Frozen in time** (`systems/mechanics/stasis.md > Rules`): nothing regenerates, its Shields
 //!   (`shields::step`), its HP in a Healing area (`hp_restoration::healing::step`; a Health buff's is paused with the
 //!   buff) nor its energy (`energy::step`). A drain toggle on stays on, paused: a tank's toggles drain and lay nothing
 //!   (`patches::lay`). Its passive auras stop: a Shield Regeneration Aura gives nothing (`crate::regeneration_aura`). No sludge slows it (`patches::slow`), so that
@@ -56,7 +56,7 @@
 //!   No new timed effect reaches it: an area buff passes it by (`buffs::give`), and every targeted unit cast on it, a
 //!   Stasis, a Transport or an Overcharge, is refused ([`untouched`], `Sim::may_cast_on`: `Reject::TargetInStasis`); a
 //!   queued one whose target is in stasis at its turn is dropped, nothing spent (`Sim::step_casts`).
-//! - **Nothing moves it** (`factions/colonists/units/shield_battery.md > Stasis Shield`): a carrier's Load of it is
+//! - **Nothing moves it** (`systems/mechanics/stasis.md > Rules`): a carrier's Load of it is
 //!   refused ([`untouched`], `Sim::check_load`), or dropped while its unit isn't sent yet (`Sim::step_loads`); it
 //!   boards and enters nothing (`Sim::step_entries`). In movement its body is an idle vehicle's that doesn't yield
 //!   (`movement::scratch::body_of`, `movement::yielding::can_yield`): no push, no sidestep, and not crushable, so a

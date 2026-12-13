@@ -1,4 +1,4 @@
-//! Frozen in time (`factions/colonists/units/shield_battery.md > Stasis Shield`; `crate::stasis`): a unit's own
+//! Frozen in time (`systems/mechanics/stasis.md > Rules`; `crate::stasis`): a unit's own
 //! progress paused, no work done by it or on it, and a channel broken, each in a game of player 1's [`CASTER`] and
 //! the units a test puts beside it ([`game`]).
 
@@ -259,7 +259,7 @@ fn a_vehicle_in_stasis_is_not_repaired() {
     assert!(hp(&sim, FIRST) > before, "repaired again");
 }
 
-/// `factions/colonists/units/shield_battery.md > Stasis Shield`, a channel: a Disciple channelling Shroud put in
+/// `systems/mechanics/stasis.md > Rules`, a channel: a Disciple channelling Shroud put in
 /// stasis ends its channel, its cloud lingering its time and then gone, and no cloud while it lasts; after it, the
 /// Disciple is idle with its energy as at the cast, and channels again at a Shroud.
 #[test]

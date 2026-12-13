@@ -1,4 +1,4 @@
-//! Nothing affects or moves a unit in stasis (`factions/colonists/units/shield_battery.md > Stasis Shield`;
+//! Nothing affects or moves a unit in stasis (`systems/mechanics/stasis.md > Rules`;
 //! `crate::stasis`): its orders dropped and none taken, the casts and loads on it refused, no push, no sidestep and no crush, an
 //! aircraft held in the air, a queued Stasis dropped, a Transport ending at its frozen Transporter and no area buff
 //! reaching it, each in a game of the units a test puts down ([`game`]).

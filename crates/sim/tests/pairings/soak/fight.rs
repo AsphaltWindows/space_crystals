@@ -18,7 +18,8 @@
 use std::collections::BTreeMap;
 
 use sc_sim::buffs;
-use sc_sim::defs::OnUnitEffect;
+use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
+use sc_sim::hp_restoration::repair::is_vehicle;
 use sc_sim::{
     Ability, AreaAbility, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
     PlayerId, Rng, SU_PER_GU, Sim, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, Tick, TilePos, Vec2,
@@ -28,8 +29,8 @@ use super::Tally;
 
 use ObjectKind::{
     AssaultBike, Demolisher, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Lancer, Militant,
-    Observer, Peacekeeper, PrayerMobile, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, ShieldBattery,
-    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, Talon, Transporter, Warden,
+    Observer, Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker,
+    ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, Talon, Transporter, Warden,
 };
 
 /// Each faction's extras for the fight, spawned by their home: the Cults' Recruits go into their Shrine.
@@ -50,6 +51,7 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
             (Observer, 1),
             (Transporter, 1),
             (ShieldBattery, 1),
+            (Psion, 2),
         ],
     ),
     (Faction::Syndicate, &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2)]),
@@ -83,6 +85,8 @@ const SHROUD_GAP: Tick = 10 * TICKS_PER_SECOND;
 /// How often a Slinger converts and a Transporter transports.
 const CONVERT_GAP: Tick = 12 * TICKS_PER_SECOND;
 const TRANSPORT_GAP: Tick = 20 * TICKS_PER_SECOND;
+/// The length of a Psion's cycle of casts, its seconds each one's turn (`Fight::commands`).
+const PSION_CYCLE: Tick = 10 * TICKS_PER_SECOND;
 
 /// The fight (module docs): spawned in its first two ticks (the Shrines in the first, the units in the second), then
 /// played from its third.
@@ -101,6 +105,11 @@ pub(super) struct Fight {
     /// Whether a Prayer-mobile saves its energy for Suppress until it has cast one (the seed's pick), and those that
     /// have.
     suppress_first: bool,
+    /// The Psions' commands the gate took and refused, and the Preserves (self-casts of Stasis) among those taken,
+    /// since the last [`Fight::after`].
+    psion_taken: u32,
+    psion_refused: u32,
+    psion_preserves: u32,
     suppressed: Vec<ObjectId>,
     /// The ability each Shrine casts next.
     next: BTreeMap<ObjectId, AreaAbility>,
@@ -127,6 +136,9 @@ impl Fight {
             corner: None,
             corner_pick: rng.below(4),
             suppress_first: rng.below(2) == 1,
+            psion_taken: 0,
+            psion_refused: 0,
+            psion_preserves: 0,
             suppressed: Vec::new(),
             next: BTreeMap::new(),
             crossings: BTreeMap::new(),
@@ -289,6 +301,52 @@ impl Fight {
                             give(cast_on(o.id, OnUnitEffect::Stasis, enemy));
                         }
                     }
+                    Psion => {
+                        // One cast a tick, by the tick in the cycle: plain ones, then some queued behind a Move.
+                        let t = (tick - self.from) % PSION_CYCLE;
+                        let second = TICKS_PER_SECOND;
+                        let spot = o.pos + across;
+                        let vehicle = (sim.objects())
+                            .filter(|e| {
+                                enemy_unit(e, player) && is_vehicle(e.kind) && e.pos.distance(o.pos) <= LOCK_RANGE
+                            })
+                            .min_by(|a, b| a.pos.distance_squared(o.pos).total_cmp(&b.pos.distance_squared(o.pos)))
+                            .map(|e| e.id);
+                        let spell = OnSelfEffect::Stasis;
+                        let command = match t {
+                            0 => vehicle.map(|target| cast_on(o.id, OnUnitEffect::Disable, target)),
+                            x if x == second => Some(ability(o.id, Ability::PhaseAnchor { at: spot })),
+                            x if x == 2 * second => Some(ability(o.id, Ability::PhaseShift)),
+                            x if x == 4 * second => Some(ability(o.id, Ability::CastSelf { spell })),
+                            x if x == 6 * second => Some(order(o.id, OrderKind::Move(Target::Point(meet)))),
+                            x if x == 6 * second + 1 => Some(queued(o.id, OrderKind::PhaseAnchor { at: spot })),
+                            x if x == 6 * second + 2 => Some(queued(o.id, OrderKind::PhaseShift)),
+                            x if x == 6 * second + 3 => Some(queued(o.id, OrderKind::CastSelf { spell })),
+                            x if x == 6 * second + 4 => vehicle.map(|target| {
+                                let spell = OnUnitEffect::Disable;
+                                queued(o.id, OrderKind::CastOn { spell, target })
+                            }),
+                            _ => None,
+                        };
+                        if let Some(command) = command {
+                            let preserve = matches!(
+                                command,
+                                Command::Ability {
+                                    ability: Ability::CastSelf { .. },
+                                    ..
+                                } | Command::Order {
+                                    kind: OrderKind::CastSelf { .. },
+                                    ..
+                                }
+                            );
+                            if give(command) {
+                                self.psion_taken += 1;
+                                self.psion_preserves += u32::from(preserve);
+                            } else {
+                                self.psion_refused += 1;
+                            }
+                        }
+                    }
                     PrayerMobile => {
                         let ahead = (sim.objects()).any(|e| {
                             enemy_unit(e, player) && buffs::in_area(AreaAbility::Suppress, o.pos, o.facing, e.pos)
@@ -351,6 +409,9 @@ impl Fight {
         if sim.tick() < self.from {
             return;
         }
+        tally.psion_taken += std::mem::take(&mut self.psion_taken);
+        tally.psion_refused += std::mem::take(&mut self.psion_refused);
+        tally.preserves += std::mem::take(&mut self.psion_preserves);
         for e in sim.events() {
             match *e {
                 SimEvent::Spawned(id) => {
@@ -382,6 +443,9 @@ impl Fight {
                 }
                 SimEvent::ShroudStarted { .. } => tally.shrouds += 1,
                 SimEvent::Mirage { .. } => tally.mirages += 1,
+                SimEvent::Disabled { .. } => tally.disables += 1,
+                SimEvent::AnchorLaunched { .. } => tally.anchors += 1,
+                SimEvent::PhaseShifted { .. } => tally.shifts += 1,
                 SimEvent::Attacked { .. } => tally.attacks += 1,
                 SimEvent::Died { .. } | SimEvent::Crushed { .. } => tally.deaths += 1,
                 _ => {}
@@ -465,6 +529,15 @@ fn order(unit: ObjectId, kind: OrderKind) -> Command {
         units: vec![unit],
         kind,
         queue: false,
+    }
+}
+
+/// An order to one unit, queued behind its others.
+fn queued(unit: ObjectId, kind: OrderKind) -> Command {
+    Command::Order {
+        units: vec![unit],
+        kind,
+        queue: true,
     }
 }
 

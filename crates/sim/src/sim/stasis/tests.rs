@@ -145,7 +145,7 @@ fn hp(sim: &Sim, id: ObjectId) -> f32 {
     sim.object(id).unwrap().hp.unwrap()
 }
 
-/// `factions/colonists/units/shield_battery.md > Stasis Shield`'s case: an enemy vehicle under way in stasis stops
+/// `systems/mechanics/stasis.md > Rules`'s case: an enemy vehicle under way in stasis stops
 /// where it is; the units attacking it keep firing, single-target and area, and it takes nothing for its 128 frames,
 /// nor fires itself; after them it takes damage again.
 #[test]
