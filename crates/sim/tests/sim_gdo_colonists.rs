@@ -6,6 +6,8 @@ mod arsenal_research;
 mod artillery_rig;
 #[path = "bunker/main.rs"]
 mod bunker;
+#[path = "campus_research/main.rs"]
+mod campus_research;
 mod carrier;
 mod colonists;
 #[path = "conversion/main.rs"]
