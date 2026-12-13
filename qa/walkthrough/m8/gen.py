@@ -132,3 +132,89 @@ s.spawn("Peacekeeper", 3120, 2560, owner=2)
 s.spawn("Twister", 3000, 2680, owner=2)
 s.order(5, [tr], {"VehicleDeploy": {"into": "SubterraneanTransport"}})
 s.write()
+
+# The Carrier's scenes (factions/colonists/units/carrier.md). The Carrier hovers at CARRIER; its Talons start about 100 su
+# south of it and are ordered in at tick 2 (a few ticks at 11 su a tick), charging one at a time from boarding on
+# (128 frames each).
+CARRIER = (900, 500)
+RAPTOR = (1150, 500)  # an enemy Raptor 250 su east of the Carrier
+PORTAL = (736, 480)  # a Star Portal built at tile (10, 6), about its middle
+
+
+def enter(s, tick, talons, carrier):
+    s.order(tick, talons, {"Enter": carrier})
+
+
+def carrier_scene(name, talons=2, raptor=False):
+    """A Carrier with `talons` Talons ordered aboard at tick 3, the Carrier clicked at tick 2: it moves toward them (ids: the Carrier, then the Talons, then the Raptor)."""
+    s = sc(name)
+    c = s.spawn("Carrier", *CARRIER)
+    ts = [s.spawn("Talon", 860 + 80 * k, 600) for k in range(talons)]
+    r = s.spawn("Raptor", *RAPTOR, owner=2) if raptor else None
+    if ts:
+        enter(s, 3, ts, c)
+    return s, c, ts, r
+
+
+# carrier_panel: the Carrier selected with two Talons aboard: its panel (Q, E, S, X, F Launch Talons), pips and ring
+s, c, ts, r = carrier_scene("carrier_panel")
+s.click(2, *CARRIER); away(s, 4)
+s.write()
+
+PIPS_REMOVE = 280  # the tick the Dragonfly is removed and Talon 2 ordered in
+
+# carrier_pips: Talon 1 boards first and charges; Talon 2 is hurt by an enemy Missile Turret (removed after, then ordered in), so
+# that one pip shows the Charged mark and the other a part-filled health bar
+s = sc("carrier_pips")
+c = s.spawn("Carrier", *CARRIER)
+t1 = s.spawn("Talon", 860, 600)
+t2 = s.spawn("Talon", 1500, 900)
+df = s.build("MissileTurret", 23, 15, owner=2)  # both far from the Carrier: its aura would shield the Talon
+s.order(2, [t2], "Hold")  # the Talon stays where it is, not hitting back
+s.do(2, 1, {"Debug": {"SetAutoTargeting": {"on": True}}})  # the turret fires on its own (a structure takes no Attack)
+s.do(PIPS_REMOVE - 1, 1, {"Debug": {"SetAutoTargeting": {"on": False}}})
+s.do(PIPS_REMOVE, 1, {"Debug": {"Remove": {"id": df}}})
+enter(s, 3, [t1], c); enter(s, PIPS_REMOVE + 2, [t2], c)
+s.click(2, *CARRIER); away(s, 4)
+s.write()
+
+# carrier_target: F pressed with an enemy Raptor in view, the pointer over it (the Attack pointer)
+s, c, ts, r = carrier_scene("carrier_target", raptor=True)
+s.click(2, *CARRIER); s.key(32, "F"); s.move(34, *RAPTOR)
+s.write()
+
+LAUNCH_F = 60  # F pressed once both Talons are aboard
+
+# carrier_launch: F, then a click on the Raptor: a Talon leaves every 8 frames (two aboard), then they attack it
+s, c, ts, r = carrier_scene("carrier_launch", raptor=True)
+s.click(2, *CARRIER); s.key(LAUNCH_F, "F"); s.click(LAUNCH_F + 2, *RAPTOR); away(s, LAUNCH_F + 4)
+s.write()
+
+# carrier_empty: F on an empty Carrier: greyed, its refusal when pressed
+s, c, ts, r = carrier_scene("carrier_empty", talons=0, raptor=True)
+s.click(4, *CARRIER); away(s, 6); s.key(10, "F")
+s.write()
+
+# star_portal_w: a Star Portal selected with no Navigation Spire (W greyed, its reason), then with one (W ready)
+s = sc("star_portal_w")
+sp = s.build("StarPortal", 10, 6)
+s.click(4, *PORTAL); s.key(8, "W"); away(s, 10)
+s.do(14, 1, {"Debug": {"Spawn": {"kind": "NavigationSpire", "owner": 1, "at": {"Tile": [14, 6]}}}})
+s.write()
+
+# carrier_rally: a Star Portal selected with its rally on a Carrier (the marker), a Talon trained and delivered aboard
+# (400 frames, then the pips filling)
+s = sc("carrier_rally")
+sp = s.build("StarPortal", 10, 6)
+c = s.spawn("Carrier", *CARRIER)
+s.do(2, 1, {"Production": {"objects": [sp], "command": {"SetRally": {"Object": c}}}})
+s.do(3, 1, {"Production": {"objects": [sp], "command": {"Train": "Talon"}}})
+s.click(4, *PORTAL); away(s, 6)
+s.click(436, *CARRIER); away(s, 438)
+s.write()
+
+# carrier_destroyed: a Carrier with two Talons aboard removed (the debug Remove): the Talons thrown out where it was
+s, c, ts, r = carrier_scene("carrier_destroyed")
+s.click(2, *CARRIER)
+s.do(34, 1, {"Debug": {"Remove": {"id": c}}})
+s.write()

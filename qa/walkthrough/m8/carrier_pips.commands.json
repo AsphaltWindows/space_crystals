@@ -1,0 +1,177 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Carrier",
+     "owner": 1,
+     "at": {
+      "Point": [
+       900,
+       500
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Talon",
+     "owner": 1,
+     "at": {
+      "Point": [
+       860,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Talon",
+     "owner": 1,
+     "at": {
+      "Point": [
+       1500,
+       900
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "MissileTurret",
+     "owner": 2,
+     "at": {
+      "Tile": [
+       23,
+       15
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     30
+    ],
+    "kind": "Hold",
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 2,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": true
+    }
+   }
+  }
+ },
+ {
+  "tick": 279,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 280,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Remove": {
+     "id": 31
+    }
+   }
+  }
+ },
+ {
+  "tick": 3,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     29
+    ],
+    "kind": {
+     "Enter": 28
+    },
+    "queue": false
+   }
+  }
+ },
+ {
+  "tick": 282,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     30
+    ],
+    "kind": {
+     "Enter": 28
+    },
+    "queue": false
+   }
+  }
+ }
+]

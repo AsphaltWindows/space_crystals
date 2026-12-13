@@ -1,0 +1,99 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 50,
+     "alloys": 0,
+     "essence": 0,
+     "flux": 0
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Carrier",
+     "owner": 1,
+     "at": {
+      "Point": [
+       900,
+       500
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Talon",
+     "owner": 1,
+     "at": {
+      "Point": [
+       860,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Talon",
+     "owner": 1,
+     "at": {
+      "Point": [
+       940,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 3,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     29,
+     30
+    ],
+    "kind": {
+     "Enter": 28
+    },
+    "queue": false
+   }
+  }
+ }
+]
