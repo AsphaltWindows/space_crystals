@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master (M8-SB, the Shield Battery's passive field, merged: it touched `command.rs`, `stasis.rs` and the gate before you). Seed your build cache from an idle one and build, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-acb7a868aca29729a/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a8979e70ecdc3bee6/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite, never quote)
 - `systems/mechanics/energy_and_effects.md > Queueing`: a queued cast is used when its turn comes if it can be, else dropped with the refusal feedback.

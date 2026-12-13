@@ -3,8 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (grep it), the plans or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.** If the context message comes before the tests have run, hand off with everything written and compiling.
 
 ## Your first command
-Your worktree starts at origin/master. Bring in M9-E1a (one commit, `80ff6d35`, its gate pending; every check was green before its rebase), seed your build cache from its worktree, and build, in the background:
-`git cherry-pick 80ff6d35 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a5b5eb8cc2d1caafb/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+Your worktree starts at origin/master. Bring in M9-E1a (one commit, `cc71f0c6`, its gate pending; every check was green before its rebase), seed your build cache from an idle one (M8-SB's, master's code), and build, in the background:
+`git cherry-pick cc71f0c6 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a8979e70ecdc3bee6/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design
 `core/game_flow.md > Map Editor`: leaving the editor returns to the main menu; **if the map has unsaved changes, the player is asked whether to save first** (a designer reading). The choices: **Save** (then leave), **Discard** (leave without saving), **Cancel** (stay in the editor).
