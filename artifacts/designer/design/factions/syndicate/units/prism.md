@@ -22,6 +22,9 @@ It is the **only unit that can't get back into the Tunnel Network** (user, 2026-
 ## Sight
 It sees through Shadebringer smoke (Shadebringer > Cover).
 
+## Detector
+(user, 2026-12-13) The Prism is a **detector** (systems/mechanics/stealth_and_detection.md > Detection): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. Placeholder (designer): **DetectionRadius 5 grid units** (under its SightRange of 6).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 40x40 space units; **SeparationRadius 48 su** (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su); MaxHP 100; PointArmor 0, FullArmor 0; SightRange 6 grid units; TunnelSpaceCost 2.
 - Very slow drift: top speed **1 su/frame**. DragMovement (designer placeholder 2026-11-26, Q0154): ForwardAcceleration 0.05; OmniDirectionalAcceleration 0.05; DragRatio 0.1; TurnRate 4°/frame. The thrust charges below are separate bursts, not part of this.

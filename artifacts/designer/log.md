@@ -2669,3 +2669,6 @@ User: 1a, 2a. carrier.md Launch Talons. Change entry 0589.
 
 ## 2026-12-13 — Rally on enemy unit resets; lost-target launch stops (0590)
 User proposed resetting rally points on enemy units that die/leave sight; agreed with designer's suggestion to keep enemy-structure rallies and to stop the launch (rest stay aboard). interface.md rally rule rewritten; carrier.md. Change entry 0590 (revises 0589 part 2).
+
+## 2026-12-13 — New detectors (0591)
+User: GDO Missile Turret and Scan, Colonists Skysling, Syndicate Prism are detectors. Placeholders: radii 6/6/5, Scan = its circle. Docs updated. Change entry 0591. Cults: none yet; Null Chamber radius TBD.

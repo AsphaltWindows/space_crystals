@@ -30,8 +30,8 @@ Rules (designer proposal, confirmed by the user, 2026-12-03):
 - A detector's DetectionRadius is a parameter of its doc (the Observer's is slightly shorter than its sight, so whatever it reveals is also in its sight).
 
 ## Not yet designed
-- **Detectors of the other factions** (user, 2026-12-03: to be discussed later). The Syndicate Null Chamber's exit buff already lists detection (factions/syndicate/structures/null_chamber.md); its radius and duration are TBD with it.
+- **Detectors of the other factions** (user, 2026-12-03: to be discussed later). Decided so far (user, 2026-12-13): GDO **Missile Turret** and **Radar Station Scan**; Colonists **Skysling**; Syndicate **Prism** satellites. The Syndicate Null Chamber's exit buff lists detection (factions/syndicate/structures/null_chamber.md); its DetectionRadius is TBD. **Cults**: none yet.
 - **Hidden attackers**: no hidden object can attack while hidden today (a lowered Laser Turret rises first; a DrillUnit can't fire underground; the Observer is unarmed). Rule for one that could: TBD (core/vision.md > Attacks from outside vision).
 
 ## Used by (index only)
-Hidden: Colonists Observer (always); GDO Twister mines; Syndicate expansions, lowered Laser Turrets; DrillUnits underground (Syndicate Subterranean Transport). Detector: Colonists Observer; Syndicate Null Chamber exit buff (radius TBD).
+Hidden: Colonists Observer (always); GDO Twister mines; Syndicate expansions, lowered Laser Turrets; DrillUnits underground (Syndicate Subterranean Transport). Detector: Colonists Observer, Skysling; GDO Missile Turret, Radar Station Scan (the scanned area, for its duration); Syndicate Prism, Null Chamber exit buff (radius TBD).
