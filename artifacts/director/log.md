@@ -164,3 +164,4 @@
 - **MQ10e, the end pass:** the AI games are identical to M8's end; the full soak is green with research; perf is flat against M8's end. The perf reference is now `58482c39-m10end`.
 - **Closed:** M10, with 0467 and 0594 to 0598 done against their Verifications. The design-change backlog now holds only 0003 (the art pipeline) and 0540 (whose levels the design hasn't set).
 - **Slips:** the twenty-ninth bare `cd`; launch times written from memory, up to 70 minutes late, corrected from the worktrees' reflogs.
+- **Next:** the user is designing with the Designer, so the Director waits for new change entries. Asked about the map editor and the menus: both are built (the in-game menu is still the Playtest menu by design).
