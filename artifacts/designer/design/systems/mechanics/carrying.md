@@ -41,6 +41,14 @@ An aircraft that loads and unloads **only while landed on a given own structure*
 - **Landing spot**: below where it jumped; if that ground isn't walkable for it, the nearest walkable spot.
 - A Drop with no passengers just flies to the spot. Drop Shift-queues like any command.
 
+### Hangar carrier
+(user, 2026-12-12; first user: the Colonists Carrier) An **aircraft that takes aircraft aboard in flight** and **launches** them at a target.
+- **Boarding**: the passengers fly to it and board on reaching it, in the air; no landing.
+- **Full**: a unit that can't board **follows** the carrier and boards as soon as a place is free (an exception to Loading > Units that don't fit).
+- **Launch** (targeted) is the way out: all passengers come out one after another at a set interval (parameter), each with an order from the click (e.g. Attack an enemy; Attack-move to a location). No Unload All.
+- **Service aboard** (optional): the carrier may serve its passengers (e.g. repair, a buff gained on leaving), an exception to Passengers > nothing around the carrier affects them. The carrier's doc says what and how.
+- **Destroyed**: its doc says whether passengers die (the default) or are thrown out.
+
 ## Loading
 - **Enter** (systems/controls/commands.md > Enter): right-click the carrier with own eligible units selected. The units **walk to it** and each **boards instantly on reaching it** (no per-unit boarding time).
 - **Load** (only where the archetype or carrier gives it): with the carrier selected, right-click an own eligible unit.
@@ -64,4 +72,4 @@ An aircraft that loads and unloads **only while landed on a given own structure*
 **Everyone aboard dies with it** (user, 2026-11-25/26), wherever it is (landed, flying, underground). A carrier whose passengers should survive must say so as an exception.
 
 ## Used by (index only)
-Subterranean Transport (Ground carrier), Supply Chopper (Landing carrier), Pilgrim (Docked carrier + Paradrop).
+Subterranean Transport (Ground carrier), Supply Chopper (Landing carrier), Pilgrim (Docked carrier + Paradrop), Colonists Carrier (Hangar carrier: Talons; passengers survive its destruction).

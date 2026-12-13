@@ -25,7 +25,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/units.md` | Unit attributes, collision (incl. crushing), movement models, unit bases (infantry, vehicles, air), turrets |
 | `systems/combat.md` | Attack phases, targeting, attack types, damage calculation (armor, directional, AoE, minimum), shields |
 | `systems/controls/selection.md` | ControlState, selection and SelectionGroups (incl. no smart-casting), box and click selection, control groups, group cycling |
-| `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
+| `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points incl. rally into a container), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
 | `systems/controls/hud.md` | HUD bar, Minimap, SelectionPanel, pointer display types (cursor), command indicators |
 | `systems/controls/commands.md` | Unit commands (+ group destinations / magic box): Move, Attack, Attack Ground, Attack Move, Patrol, Hold, Stop, Reverse, Enter |
 | `systems/controls/behaviors.md` | Core principle (predictable, not optimal), behavior states, turret scanning, auto-targeting, path knowledge |
@@ -51,7 +51,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/multiple_weapons.md` | Multiple weapons on one unit: weapons split targets by domain, one target at a time, separate reloads |
 | `systems/mechanics/damage_ramp.md` | Damage ramp: an attack's damage grows with the time held on one target, up to a cap; resets instantly on leaving it |
 | `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
-| `systems/mechanics/carrying.md` | Carrying units: Ground, Landing and Docked carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
+| `systems/mechanics/carrying.md` | Carrying units: Ground, Landing, Docked and Hangar carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
 | `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preserve) |
 | `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
 | `systems/mechanics/disable.md` | Disable (tether): a targeted cast that fully shuts down a target for a time, broken by a leash |
@@ -163,6 +163,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own ground units and buildings) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
+| `factions/colonists/units/carrier.md` | Carrier: Star Portal large aircraft (Navigation Spire); unarmed hovering Talon support: 6 Talons aboard (Enter / portal rally into it), repair + charging (Overcharge on exit), Launch Talons, air shield aura |
 | `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preserve self-stasis); cooldowns; strong melee |
 | `factions/colonists/units/demolisher.md` | Demolisher: Heavy Portal treaded semi-siege vehicle (Structural Analyzer): damage-ramp energy beam, outranges every static ground defense |
 | `factions/colonists/units/warden.md` | Warden: Heavy Portal hover vehicle with two weapons (missile salvo vs air, AoE torpedo vs ground; Exophysics Engine) |

@@ -6,6 +6,7 @@
 - `shield_battery.md` — **Shield Battery**: Heavy Portal treaded support vehicle, no attack; energy: Overcharge, Stasis Shield; passive Regeneration Field (+2 shields/s to own ground units and buildings nearby)
 - `transporter.md` — **Transporter**: Robo Portal hover aircraft; no capacity; energy; Transport teleports one own unit to it (25 energy × Beacon Capacity)
 - `psion.md` — **Psion**: Bio Portal psionic heavy infantry (Psionic Amplifier); anti-vehicle disruptor: Disable (tether), Phase Anchor / Phase Shift (two-stage blink), Preserve (self-stasis); cooldowns, no energy; strong melee attack
+- `carrier.md` — **Carrier**: Star Portal large aircraft (Navigation Spire), unarmed hovering Talon support: holds 6 Talons (Enter, or Star Portal rally into it), repairs and charges them aboard (Overcharge on exit), Launch Talons; air shield aura
 - `demolisher.md` — **Demolisher**: Heavy Portal treaded semi-siege vehicle: ramping energy beam, range 8 (outranges every static ground defense), narrow turret
 - `warden.md` — **Warden**: Heavy Portal hover vehicle, two antimatter weapons: missile salvo vs air, AoE torpedo vs ground; slow turning, quick starts/stops
 - `talon.md` — **Talon**: Star Portal all-round glider: instant plasma bolts, air and ground, ±30° turret, wide turns, unlimited ammo

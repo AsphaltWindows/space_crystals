@@ -67,6 +67,13 @@ For all unit-producing structures, right-click from DefaultState sets the rally 
 ### What a rally point makes a new unit do
 (user, 2026-11-24) A unit that spawns with a rally point set **always** gets its **own default right-click command** resolved against the rally target (RightClickResolution, including the rule for units that can't carry out the resolved command). No per-building lists override this. Examples: a Drone rallied on a crystal patch **Gathers** it; a Drone rallied on an enemy unit **follows** it (unarmed, so it can't attack); a Peacekeeper rallied on an enemy attacks it.
 
+### Rally points on a container
+(user, 2026-12-12) A rally point on an own **container** that the new unit could enter sends the unit **straight inside it** when it is completed, **from any distance**, instead of having it come out and travel there. Users:
+- **Syndicate production expansions** rallied on a Tunnel: the unit stays in the Tunnel Network (factions/syndicate/structures/README.md > Rally Point Behavior).
+- **Colonists Star Portal** rallied on a **Carrier**: the Talon appears aboard (factions/colonists/units/carrier.md > Rally into the Carrier).
+
+If the unit can't go in (the container is full, or can't take it now), it comes out of the producer as normal and gets its default right-click command against the container (What a rally point makes a new unit do, above). A container's doc may say otherwise.
+
 ### Rally points on enemy objects
 (user, 2026-11-24) A rally point on an enemy object only follows that object **while the owner can see it**. As soon as the enemy object leaves the owner's sight, the rally point **turns into a ground rally point at its last-seen position**. So:
 - A unit produced while the enemy is visible attacks it; one produced after the enemy was lost from sight moves to the last-seen position. (This is a rally rule only: a unit already attacking a target that goes into the fog simply stops, systems/controls/command_behaviors.md > AttackingObject > Algorithm step 6.)

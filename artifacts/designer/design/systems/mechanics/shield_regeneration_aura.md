@@ -18,4 +18,4 @@ A **passive aura** around a unit that makes nearby own objects **regenerate Shie
 - Rationale (user, 2026-12-12): a support unit helps an army by being near it; the bonus is kept small because it costs nothing and never stops.
 
 ## Used by (index only)
-Colonists Shield Battery's **Regeneration Field** (own ground units and buildings, +2/s, radius 5; factions/colonists/units/shield_battery.md). Colonists carrier (own air units; in design).
+Colonists Shield Battery's **Regeneration Field** (own ground units and buildings, +2/s, radius 5; factions/colonists/units/shield_battery.md). Colonists **Carrier** (own air units, itself included, +2/s, radius 6; factions/colonists/units/carrier.md).

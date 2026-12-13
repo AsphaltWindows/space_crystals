@@ -8,9 +8,10 @@ Third stage of the portal upgrade line (see Portals). A portal able to transport
 
 ## Produces:
 - **Talon** (factions/colonists/units/talon.md): 175 Space Crystals, 400 frames (25 seconds) (placeholder). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
+- **Carrier** (factions/colonists/units/carrier.md): 400 Space Crystals, 960 frames (60 seconds) (placeholder). Unit Prerequisite: a **Navigation Spire**. Hotkey **W**.
 - Further air units: not yet designed.
 
-Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite; assumed to be produced here — to be confirmed). A psionic air unit requiring a Psionic Amplifier may also be produced here (tentative). The Observer is the one air unit not produced here: as a machine it comes from the Robo Portal.
+Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite) and are produced here (confirmed with the Carrier, 2026-12-12). A psionic air unit requiring a Psionic Amplifier may also be produced here (tentative). The Observer is the one air unit not produced here: as a machine it comes from the Robo Portal.
 
 **Placeholder stats** (designer, 2026-12-07, Q0231, user's standing permission; tune in the numbers pass):
 - Size **3x3** (the Bio Portal's footprint, kept: upgraded in place); SymmetryType **AABB**, the same open sides as the Bio Portal it was; MaxHP **450**; MaxShields **35**; PointArmor **1**, FullArmor **9** (Building armor rule); SightRange **3 grid units**; Groupable true.
@@ -21,7 +22,7 @@ Does not produce infantry or vehicles. Large flying units additionally require a
 ## ObjectInterfaceState
 Standard production panel (as the Bio Portal's):
 ```
-[Q] Talon                [W] —                   [E] —                    [R] —
+[Q] Talon                [W] Carrier                [E] —                    [R] —
 [A] —                    [S] —                   [D] —                    [F] —
 [Z] —                    [X] Cancel Production   [C] Set Rally Point   [V] —
 ```

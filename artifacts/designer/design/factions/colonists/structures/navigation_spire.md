@@ -7,7 +7,7 @@ A tall, lighthouse-like communications structure that provides navigation guidan
 ## TechPrerequisite - None (Colonists buildings have no TechPrerequisites)
 
 ## Unlocks
-- **Large flying units** (none designed yet; Unit Prerequisite). Assumed produced at the Star Portal — to be confirmed.
+- **Large flying units** (Unit Prerequisite), produced at the Star Portal: the **Carrier** (factions/colonists/units/carrier.md).
 
 ## Research
 Whether the Navigation Spire has upgrades: TBD.
