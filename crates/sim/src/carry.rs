@@ -84,6 +84,8 @@
 //!   ([`unloads`]: the gate refuses one, `Sim::check_unload`) nor Eject All (no `ObjectDef::hold`): its Launch is the
 //!   way out. Destroyed, its passengers die with it, unless they survive ([`passengers_survive`]): then they are
 //!   thrown out alive where it was (`sim/holding/hangar.rs`, through the one way out of it, `Sim::leave_hangar`).
+//!   Its type may give a service aboard (`crate::service_aboard`: repair and charging, stepped by
+//!   `Sim::step_service_aboard` after the repairs, and the Overcharge a Charged passenger gains on that way out).
 //! - **Who boards** is the def's ([`CarrierDef::places`]), by base, and of those bases only the kinds it names, if it
 //!   names any ([`CarrierDef::only`]: the Carrier takes the Talon alone, whatever other Glider a debug game gives
 //!   its owner). No carrier takes a one-way unit

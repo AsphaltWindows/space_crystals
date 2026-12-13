@@ -141,6 +141,7 @@ fn the_battery_charges_through_a_change_of_kind_and_in_the_network() {
             entered: true,
             leaving: None,
             service: Default::default(),
+            charge: Default::default(),
         },
     )]);
     energy::step(&mut BTreeMap::new(), &mut held, ObjectId(u32::MAX));

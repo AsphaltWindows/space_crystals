@@ -65,6 +65,7 @@ pub mod rng;
 pub mod ruleset;
 pub mod scenario;
 pub mod scenarios;
+pub mod service_aboard;
 pub mod shape;
 pub mod shields;
 pub mod shroud;

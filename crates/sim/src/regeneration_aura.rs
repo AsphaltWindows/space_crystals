@@ -2,7 +2,8 @@
 //! energy, no cost and no command, which speeds some of its owner's objects' Shields' regeneration round its unit
 //! (`crate::shields`). Its parameters are its source's type's (`UnitDef::regeneration_aura`, [`RegenAuraDef`]): its
 //! radius, its bonus and who it affects. Its sources: the Shield Battery's Regeneration Field
-//! (`factions/colonists/units/shield_battery.md > Regeneration Field`).
+//! (`factions/colonists/units/shield_battery.md > Regeneration Field`) and the Carrier's
+//! (`factions/colonists/units/carrier.md > Shield Regeneration Aura`).
 //!
 //! - **Who gives** ([`gives`]): every owned unit on the map whose type has an aura, but one held, in stasis or
 //!   disabled (`crate::acts::held`; `systems/mechanics/stasis.md`, `systems/mechanics/disable.md`), whose aura gives

@@ -1,10 +1,12 @@
 //! The Carrier — `factions/colonists/units/carrier.md`: the Star Portal's unarmed hovering support ship for Talons
 //! ([`RECIPE`]), a Hangar carrier (`systems/mechanics/carrying.md > Hangar carrier`, `crate::carry`) that takes Talons
-//! aboard in flight and throws them out alive when it is destroyed.
+//! aboard in flight and throws them out alive when it is destroyed, with a Shield Regeneration Aura for its owner's air
+//! units (`crate::regeneration_aura`) and a service aboard that repairs and charges its Talons
+//! (`crate::service_aboard`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, RegenAuraDef, ServiceAboardDef, TargetDomain};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -51,6 +53,20 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
                 passengers_survive: true,
             },
             paradrop: None,
+        }),
+        // `factions/colonists/units/carrier.md > Shield Regeneration Aura`, `factions/colonists/units/carrier.md >
+        // Placeholder stats` (Aura).
+        regeneration_aura: Some(RegenAuraDef {
+            radius: 6.0,
+            bonus: 2.0,
+            affects: TargetDomain::Air,
+        }),
+        // `factions/colonists/units/carrier.md > Service aboard`, `factions/colonists/units/carrier.md > Placeholder
+        // stats` (Repair, Charging).
+        service_aboard: Some(ServiceAboardDef {
+            repair_per_second: 10.0,
+            charge_frames: 128,
+            overcharge: ObjectKind::ShieldBattery,
         }),
         ..UnitDef::NONE
     }),
@@ -130,6 +146,24 @@ mod tests {
             }
         );
         assert!(def.hold.is_none(), "no Eject All: the only way out is its Launch");
+        assert_eq!(
+            unit.regeneration_aura,
+            Some(RegenAuraDef {
+                radius: 6.0,
+                bonus: 2.0,
+                affects: TargetDomain::Air
+            })
+        );
+        assert_eq!(
+            unit.service_aboard,
+            Some(ServiceAboardDef {
+                repair_per_second: 10.0,
+                charge_frames: 128,
+                overcharge: ObjectKind::ShieldBattery
+            })
+        );
+        // The type it names casts an Overcharge: the amount and time a Charged Talon gains on leaving.
+        assert!(crate::service_aboard::overcharge(unit.service_aboard.as_ref().unwrap()).is_some());
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
             (400, 960, &[ObjectKind::NavigationSpire][..])

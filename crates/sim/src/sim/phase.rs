@@ -327,6 +327,10 @@ impl Sim {
         // that the HP an object lost in the tick is what its repairers restore; a site completed in the tick has no
         // repairers yet.
         self.step_repairs();
+        // The Hangar carriers' service aboard (`sim/holding/service.rs`, `crate::service_aboard`), beside the repairs
+        // and for the same reason; before the Launch Talons streams, so that a passenger Charged in the tick leaves
+        // with its Overcharge in it.
+        self.step_service_aboard();
         // The Tunnels' upgrades (`sim/upgrades.rs`), beside the sites and for the same reason: a Tunnel
         // upgraded in the tick is at its new tier for what follows (its Tunnel Space, the network's transit).
         self.step_upgrades(first_new);

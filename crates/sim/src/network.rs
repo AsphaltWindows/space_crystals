@@ -51,6 +51,7 @@ use crate::hp_restoration::regeneration::{self, Rate};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::orders::state::{AttackOrder, Behaviour, Enter};
+use crate::service_aboard::Charge;
 use crate::tunnel;
 use crate::units::Tick;
 
@@ -112,6 +113,10 @@ pub struct Held {
     /// or done, while it is inside. Saved and hashed only while it has one.
     #[serde(default, skip_serializing_if = "Service::is_none")]
     pub service: Service,
+    /// Its charging aboard a Hangar carrier ([`Charge`], `crate::service_aboard`): under way, or Charged. Saved and
+    /// hashed only while it has one.
+    #[serde(default, skip_serializing_if = "Charge::is_none")]
+    pub charge: Charge,
 }
 
 impl Held {
@@ -292,6 +297,7 @@ impl StateHash for Held {
             entered,
             leaving,
             service,
+            charge,
         } = self;
         object.hash(h);
         place.hash(h);
@@ -306,6 +312,11 @@ impl StateHash for Held {
         if !service.is_none() {
             h.tag(2);
             service.hash(h);
+        }
+        // The same for its charging aboard.
+        if !charge.is_none() {
+            h.tag(3);
+            charge.hash(h);
         }
     }
 }
@@ -343,6 +354,7 @@ mod tests {
             entered,
             leaving: None,
             service: Service::default(),
+            charge: Default::default(),
         };
         assert!(!held(true).may_exit(10) && !held(true).may_exit(41) && held(true).may_exit(42));
         assert!(held(false).may_exit(10));
@@ -358,6 +370,7 @@ mod tests {
             entered: true,
             leaving: None,
             service: Service::default(),
+            charge: Default::default(),
         };
         held.object.hp = Some(40.0);
         for _ in 0..160 {

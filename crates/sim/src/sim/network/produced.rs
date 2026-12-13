@@ -57,6 +57,7 @@ impl Sim {
                 entered: false,
                 leaving: None,
                 service: Service::default(),
+                charge: Default::default(),
             },
         );
         self.events.push(SimEvent::UnitProduced { producer, unit: id });

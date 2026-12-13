@@ -41,6 +41,7 @@ fn a_garrison_threatens_what_its_units_inside_could_attack() {
                     entered: true,
                     leaving: None,
                     service: Default::default(),
+                    charge: Default::default(),
                 };
                 (ObjectId(id), held)
             })

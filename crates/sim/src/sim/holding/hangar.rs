@@ -10,22 +10,28 @@
 //!   do. Not all on its centre: the air layer parts units on one point along one axis only, and passengers with the
 //!   same facing and speed would then stay together in twos and threes. A carrier held off the map as it leaves the
 //!   game (`Sim::remove_held`) has nowhere to throw them, and they go with it.
-//! - **One way out** ([`Sim::leave_hangar`]): every passenger that leaves a Hangar carrier, thrown out or launched,
-//!   comes back onto the map through it.
+//! - **One way out** ([`Sim::leave`]; [`Sim::leave_hangar`] for a carrier on the map): every passenger that leaves a
+//!   Hangar carrier, thrown out or launched, comes back onto the map through it, a Charged one Overcharged
+//!   (`crate::service_aboard`).
 
 use glam::Vec2;
 
 use crate::carry;
+use crate::defs::ObjectKind;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::math;
+use crate::network::Place;
 use crate::object::Object;
+use crate::service_aboard;
 use crate::sim::Sim;
 
 /// The passengers of one Hangar carrier that is about to be destroyed ([`Sim::throw_outs`]), and where it was.
 #[derive(Clone, Debug, PartialEq)]
 pub(in crate::sim) struct ThrowOut {
     carrier: ObjectId,
+    /// Its type, which says what its passengers gain as they leave ([`Sim::leave`]).
+    kind: ObjectKind,
     facing: f32,
     /// Its passengers, longest aboard first (`Sim::passengers`), each with where it comes out ([`spots`]).
     units: Vec<(ObjectId, Vec2)>,
@@ -70,6 +76,7 @@ impl Sim {
                 let spots = spots(o, units.len());
                 ThrowOut {
                     carrier: o.id,
+                    kind: o.kind,
                     facing: o.facing,
                     units: units.into_iter().zip(spots).collect(),
                 }
@@ -83,7 +90,7 @@ impl Sim {
     pub(in crate::sim) fn throw_out(&mut self, throw_outs: &[ThrowOut]) {
         for throw_out in throw_outs {
             for &(unit, at) in &throw_out.units {
-                if self.leave_hangar(unit, at, math::facing_vector(throw_out.facing)) {
+                if self.leave(unit, throw_out.kind, at, math::facing_vector(throw_out.facing)) {
                     self.events.push(SimEvent::ThrownOut {
                         unit,
                         carrier: throw_out.carrier,
@@ -94,10 +101,32 @@ impl Sim {
     }
 
     /// Passenger `unit` leaves its Hangar carrier (module docs), back on the map at `pos`, facing along `facing`, idle
-    /// (`Sim::put_on_map`). Returns whether there was such a held unit. What a passenger gains as it leaves the
-    /// carrier belongs here, for every way out (`factions/colonists/units/carrier.md > Service aboard`: the
-    /// Overcharge of a Charged Talon, not built).
+    /// (`Sim::put_on_map`), with what it gains as it leaves ([`Sim::leave`]). Returns whether there was such a held
+    /// unit, its carrier on the map.
     pub(in crate::sim) fn leave_hangar(&mut self, unit: ObjectId, pos: Vec2, facing: Vec2) -> bool {
-        self.put_on_map(unit, pos, facing)
+        let carrier = (self.held.get(&unit)).and_then(|held| match held.place {
+            Place::Carrier(carrier) => self.objects.get(&carrier),
+            Place::Network | Place::Site(_) | Place::Building(_) => None,
+        });
+        let Some(kind) = carrier.map(|o| o.kind) else {
+            return false;
+        };
+        self.leave(unit, kind, pos, facing)
+    }
+
+    /// Passenger `unit` leaves its Hangar carrier, of type `kind`, which may have gone (module docs): back on the map
+    /// at `pos`, facing along `facing`, idle (`Sim::put_on_map`), Overcharged from this tick if it was Charged
+    /// (`crate::service_aboard`). What a passenger gains as it leaves belongs here, for every way out. Returns whether
+    /// there was such a held unit.
+    fn leave(&mut self, unit: ObjectId, kind: ObjectKind, pos: Vec2, facing: Vec2) -> bool {
+        let charged = self.held.get(&unit).is_some_and(|held| held.charge.is_charged());
+        if !self.put_on_map(unit, pos, facing) {
+            return false;
+        }
+        let overcharge = service_aboard::def_of(kind).and_then(service_aboard::overcharge);
+        if let Some((amount, time)) = overcharge.filter(|_| charged) {
+            self.overcharge(unit, amount, time);
+        }
+        true
     }
 }

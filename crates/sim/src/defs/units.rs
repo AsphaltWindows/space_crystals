@@ -263,6 +263,23 @@ pub struct UnitDef {
     /// round the unit (`crate::regeneration_aura`), such as the Shield Battery's Regeneration Field. `None` for a unit
     /// without one.
     pub regeneration_aura: Option<RegenAuraDef>,
+    /// `systems/mechanics/carrying.md > Hangar carrier`: the service a Hangar carrier gives its passengers aboard
+    /// (`crate::service_aboard`), the Carrier's repair and charging. `None` for every other type; read only on a
+    /// Hangar carrier (`carry::hangar`). Optional in files.
+    #[serde(default)]
+    pub service_aboard: Option<ServiceAboardDef>,
+}
+
+/// A Hangar carrier's service aboard (`crate::service_aboard`): its repair and its charging, both free.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ServiceAboardDef {
+    /// What the passenger it repairs regains, HP a second.
+    pub repair_per_second: f32,
+    /// How long it charges one passenger, ticks.
+    pub charge_frames: u32,
+    /// The type whose Overcharge cast (`defs::OnUnitEffect::Overcharge`) a Charged passenger gains as it leaves: that
+    /// cast's amount and time (`service_aboard::overcharge`).
+    pub overcharge: ObjectKind,
 }
 
 /// A Shield Regeneration Aura's parameters, its source's (`systems/mechanics/shield_regeneration_aura.md > Parameters

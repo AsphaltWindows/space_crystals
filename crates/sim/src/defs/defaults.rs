@@ -90,6 +90,7 @@ impl UnitDef {
         shares_builds: false,
         second_attack: None,
         regeneration_aura: None,
+        service_aboard: None,
     };
 }
 

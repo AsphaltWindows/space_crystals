@@ -25,12 +25,16 @@
 //!   doorway's rule (`core/entities.md > Structure Type > Exit Doorway`).
 //! - **Carriers** (`holding/carriers.rs`, `crate::carry`): units that hold units too, the Subterranean
 //!   Transport's passengers, with their room ([`Sim::room`]), Unload All, and their deaths with their carrier.
+//! - **Service aboard** (`holding/service.rs`, `crate::service_aboard`): a Hangar carrier's repair and charging of its
+//!   passengers, a step of the economy phase right after the repairs (`Sim::step_service_aboard`), each carrier in id
+//!   order; the Overcharge a Charged passenger gains as it leaves is the way out's (`holding/hangar.rs`).
 
 mod carriers;
 pub(super) mod drops;
 mod evacuation;
 mod hangar;
 mod launches;
+mod service;
 mod takeoff;
 
 use std::collections::BTreeMap;

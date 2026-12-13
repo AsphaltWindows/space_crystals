@@ -149,6 +149,7 @@ impl Sim {
                 entered,
                 leaving: None,
                 service: Service::default(),
+                charge: Default::default(),
             },
         );
         self.forget_references(&[id]);
