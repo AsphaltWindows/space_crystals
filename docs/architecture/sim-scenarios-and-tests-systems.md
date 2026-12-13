@@ -125,7 +125,14 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   factions, 16, on every Skirmish Default map and plays it to a win (*Adding a faction*, item 19); its ignored
   `soak_sweep` (`pairings/soak.rs`) plays each with four seeds: the openings with the Cults' Armory destroyed with
   Recruits inside (the evacuation and its refunds checked), then a fight of debug-spawned extras (the Hand of Heaven
-  crushing, a Sparrow off the map's edge, Suppress, Inspire, the Shrine's two abilities, Shroud, Target Lock), checking
+  crushing, a Sparrow off the map's edge, Suppress, Inspire, the Shrine's two abilities, Shroud, Target Lock; the GDO's
+  Arsenal, Career Campus and Advanced Mechanics queuing their technologies at random through the real commands, paid,
+  some cancelled, and its Peacekeepers pressing Raise and Lower Shield before and after Shield Training, `soak/labs.rs`:
+  `core/tech_and_research.md > Research > Shared Rules`, `core/tech_and_research.md > Tech Gates`), counting the
+  technologies completed, the hits raised by a weapon line and those on armour raised by a line, the presses a tech gate
+  refused and the Raises taken (each above 0 over the sweep when a game had a GDO side); the books
+  (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and Supplies
+  (`core/tech_and_research.md > Research > Shared Rules` 6 and 7); checking
   the design's invariants (each Cults player's usages and orphans against their units, held units only in buildings that
   exist, sites within their totals) and the addendum's and later ones (a Glider within its overshoot bound, a crushed
   unit gone with no Hit, a suppressed unit starting no attack, a buff lasting its full time) after every tick: 192 games

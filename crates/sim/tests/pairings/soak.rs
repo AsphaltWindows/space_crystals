@@ -37,6 +37,7 @@
 
 mod destruction;
 mod fight;
+mod labs;
 mod watch;
 
 use std::any::Any;
@@ -157,6 +158,20 @@ fn soak_sweep() {
         results.len(),
         failed.join("\n")
     );
+    if games
+        .iter()
+        .any(|(pairing, _)| pairing.factions.contains(&Faction::Gdo))
+    {
+        for (count, what) in [
+            (total.researched, "technologies completed"),
+            (total.weapon_line_hits, "hits raised by a weapon line"),
+            (total.armour_line_hits, "hits on armour raised by a line"),
+            (total.gated, "Riot Shield presses refused by a tech gate"),
+            (total.raises, "Raises taken"),
+        ] {
+            assert!(count > 0, "no {what} in the GDO sides' games");
+        }
+    }
 }
 
 /// A game played: its place in the sweep, its name, and what came of it or why it failed.
@@ -223,6 +238,13 @@ struct Tally {
     /// Glider ticks off the map, and the farthest off it one went, in space units.
     off_map: u64,
     farthest: f32,
+    /// The GDO sides' research (`labs`): the technologies completed; the hits raised by a weapon line, and those on
+    /// armour raised by a line; the Riot Shield presses refused by a tech gate, and the Raises the gate took.
+    researched: u32,
+    weapon_line_hits: u32,
+    armour_line_hits: u32,
+    gated: u32,
+    raises: u32,
 }
 
 impl Tally {
@@ -259,6 +281,11 @@ impl Tally {
         self.deaths += other.deaths;
         self.off_map += other.off_map;
         self.farthest = self.farthest.max(other.farthest);
+        self.researched += other.researched;
+        self.weapon_line_hits += other.weapon_line_hits;
+        self.armour_line_hits += other.armour_line_hits;
+        self.gated += other.gated;
+        self.raises += other.raises;
     }
 
     fn summary(&self) -> String {
@@ -268,7 +295,8 @@ impl Tally {
              {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preserve commands, {} commands taken, {} refused; {} buffs ended on time; \
              Carriers: {} boardings, {} delivered aboard, {} launches, {} Talons launched, {} launches stopped, {} left \
              Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
-             {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su",
+             {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \
+             weapon line, {} on armour raised by a line, {} presses refused by a tech gate, {} Raises",
             self.destroyed,
             self.evacuated,
             self.refunded,
@@ -296,7 +324,12 @@ impl Tally {
             self.attacks,
             self.deaths,
             self.off_map,
-            self.farthest
+            self.farthest,
+            self.researched,
+            self.weapon_line_hits,
+            self.armour_line_hits,
+            self.gated,
+            self.raises
         )
     }
 }
@@ -340,10 +373,18 @@ fn soak(pairing: &Pairing, seed: u64) -> (String, Tally) {
         let books: Vec<_> = (sides.iter())
             .map(|side| {
                 let (paid, supplies) = side.opening.as_ref().map_or((0, 0), |opening| opening.paid_in(tick));
-                // The fight's trainings too (`Fight::paid`).
-                let paid = (paid + fight.paid(side.player), supplies);
-                let crystals = followable(t.sim(), side.player).then(|| Books::open(t.sim(), side.player));
-                (crystals, SupplyBooks::open(t.sim(), side.player), paid)
+                // The fight's trainings and research too (`Fight::paid`).
+                let (fight_crystals, fight_supplies) = fight.paid(side.player);
+                let paid = (paid + fight_crystals, supplies + fight_supplies);
+                // A grant of the research's means (`Fight::granting`) is no book entry: that step goes unchecked.
+                let granted = fight.granting(side.player);
+                let crystals =
+                    (followable(t.sim(), side.player) && !granted).then(|| Books::open(t.sim(), side.player));
+                (
+                    crystals,
+                    (!granted).then(|| SupplyBooks::open(t.sim(), side.player)),
+                    paid,
+                )
             })
             .collect();
         for c in commands.into_iter().chain(extra) {
@@ -355,7 +396,9 @@ fn soak(pairing: &Pairing, seed: u64) -> (String, Tally) {
                 let entry = books.close(t.sim(), paid);
                 side.gathered += entry.mined + entry.delivered;
             }
-            supplies.close(t.sim(), paid_supplies);
+            if let Some(books) = supplies {
+                books.close(t.sim(), paid_supplies);
+            }
         }
         check(t.sim());
         watch.check(t.sim(), &mut tally);

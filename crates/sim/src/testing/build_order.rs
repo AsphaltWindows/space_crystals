@@ -306,9 +306,11 @@ pub(crate) fn owned(sim: &Sim, player: PlayerId) -> BTreeSet<ObjectId> {
 /// What event `e` gives back in `resource` to the player who owned `own` as the step started ([`owned`]), if it reports
 /// a refund for one of them: a construction's, a production's or a Warp In's (`economy::Refund`), and an expansion's,
 /// by its Tunnel, in Space Crystals; a Build order's that went before its site started, and a cancelled site's, in the
-/// resource of its price; an upgrade's, in Supplies.
+/// resource of its price; an upgrade's, in Supplies; a research's, its full price in both
+/// (`core/tech_and_research.md > Research > Shared Rules` 6 and 7), the event carrying only the Space Crystals.
 pub(crate) fn refund_in(e: &SimEvent, resource: Resource, own: &BTreeSet<ObjectId>) -> Option<u32> {
-    let (by, paid_in, refund) = match *e {
+    let in_one = |paid_in: Resource, refund: u32| if paid_in == resource { refund } else { 0 };
+    let (by, refund) = match *e {
         SimEvent::ConstructionCancelled {
             constructor: by,
             refund,
@@ -318,19 +320,27 @@ pub(crate) fn refund_in(e: &SimEvent, resource: Resource, own: &BTreeSet<ObjectI
             producer: by, refund, ..
         }
         | SimEvent::TransformCancelled { id: by, refund, .. }
-        | SimEvent::ExpansionCancelled { tunnel: by, refund, .. } => (by, Resource::Crystals, refund),
+        | SimEvent::ExpansionCancelled { tunnel: by, refund, .. } => (by, in_one(Resource::Crystals, refund)),
         SimEvent::BuildRefunded {
             worker: by,
             kind,
             refund,
         }
         | SimEvent::SiteCancelled { site: by, kind, refund } => {
-            (by, BuildPrice::of(site_def(kind)?.price, 0).resource, refund)
+            (by, in_one(BuildPrice::of(site_def(kind)?.price, 0).resource, refund))
         }
-        SimEvent::UpgradeCancelled { tunnel: by, refund, .. } => (by, Resource::Supplies, refund),
+        SimEvent::UpgradeCancelled { tunnel: by, refund, .. } => (by, in_one(Resource::Supplies, refund)),
+        SimEvent::ResearchCancelled {
+            producer: by,
+            tech,
+            refund,
+        } => match resource {
+            Resource::Crystals => (by, refund),
+            Resource::Supplies => (by, tech.def().supplies),
+        },
         _ => return None,
     };
-    (paid_in == resource && own.contains(&by)).then_some(refund)
+    (refund > 0 && own.contains(&by)).then_some(refund)
 }
 
 /// A player's accounts for one step (module docs): opened before it, closed after it.
@@ -439,5 +449,33 @@ impl Books {
             spent,
             refunded,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::defs::Tech;
+
+    #[test]
+    fn a_research_cancel_refunds_its_crystals_and_its_supplies() {
+        let lab = ObjectId(7);
+        let own = BTreeSet::from([lab]);
+        let tech = Tech::ALL
+            .into_iter()
+            .find(|t| t.def().supplies > 0)
+            .expect("a technology priced in Supplies");
+        let cancel = SimEvent::ResearchCancelled {
+            producer: lab,
+            tech,
+            refund: 150,
+        };
+        assert_eq!(refund_in(&cancel, Resource::Crystals, &own), Some(150));
+        assert_eq!(refund_in(&cancel, Resource::Supplies, &own), Some(tech.def().supplies));
+        assert_eq!(
+            refund_in(&cancel, Resource::Supplies, &BTreeSet::new()),
+            None,
+            "another player's lab"
+        );
     }
 }

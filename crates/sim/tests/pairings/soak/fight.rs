@@ -30,20 +30,36 @@ use sc_sim::{
 };
 
 use super::Tally;
+use super::labs::Labs;
 
 use ObjectKind::{
-    AssaultBike, Carrier, Demolisher, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Lancer,
-    Militant, NavigationSpire, Observer, Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman,
-    SabreLegionnaire, Seeker, ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal,
-    Talon, Transporter, Warden,
+    AdvancedMechanics, Arsenal, AssaultBike, CareerCampus, Carrier, Demolisher, Disciple, FieldEngineer, Generator,
+    Grenadier, Guard, Gunner, HandOfHeaven, IndustrialPowerplant, Lancer, Militant, NavigationSpire, Observer,
+    Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, ShieldBattery,
+    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon, Transporter, Warden,
 };
 
-/// Each faction's extras for the fight, spawned by their home: the Cults' Recruits go into their Shrine; the Colonists'
+/// Each faction's extras for the fight, spawned by their home: the GDO's labs research (`super::labs`), the Supply
+/// Tower, the Industrial Powerplant and the Generators giving the power they draw; the Cults' Recruits go into their
+/// Shrine; the Colonists'
 /// Carriers, Talons, Star Portal and second Shield Battery play the Carriers' arm ([`Fight::carriers`]), and their
 /// Navigation Spires, buildings that do nothing else, give the Beacon Capacity the Star Portal's Talons need to start
 /// (`factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`), past what the other extras use.
 const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
-    (Faction::Gdo, &[(Peacekeeper, 4), (Rocketman, 2), (FieldEngineer, 1)]),
+    (
+        Faction::Gdo,
+        &[
+            (Peacekeeper, 4),
+            (Rocketman, 2),
+            (FieldEngineer, 1),
+            (Arsenal, 1),
+            (CareerCampus, 1),
+            (AdvancedMechanics, 1),
+            (SupplyTower, 1),
+            (IndustrialPowerplant, 1),
+            (Generator, 2),
+        ],
+    ),
     (
         Faction::Colonists,
         &[
@@ -152,6 +168,8 @@ pub(super) struct Fight {
     launches: u32,
     refused_empty: u32,
     refused_stasis: u32,
+    /// The GDO sides' research and Riot Shield presses, on their own random numbers.
+    labs: Labs,
 }
 
 impl Fight {
@@ -186,12 +204,22 @@ impl Fight {
             launches: 0,
             refused_empty: 0,
             refused_stasis: 0,
+            // Its own numbers, drawn after the picks above: nothing draws from `rng` after this, so the games play
+            // as before.
+            labs: Labs::new(rng.next_u64()),
         }
     }
 
-    /// What `player`'s fight commands of the step being prepared pay, in Space Crystals: the Star Portal's trainings.
-    pub(super) fn paid(&self, player: PlayerId) -> u32 {
-        self.paid.get(&player).copied().unwrap_or(0)
+    /// What `player`'s fight commands of the step being prepared pay, in Space Crystals and in Supplies: the Star
+    /// Portal's trainings and the research (`super::labs`).
+    pub(super) fn paid(&self, player: PlayerId) -> (u32, u32) {
+        let (crystals, supplies) = self.labs.paid(player);
+        (self.paid.get(&player).copied().unwrap_or(0) + crystals, supplies)
+    }
+
+    /// Whether `player` is granted the research's means in the step being prepared (`labs::Labs::granting`).
+    pub(super) fn granting(&self, player: PlayerId) -> bool {
+        self.labs.granting(player)
     }
 
     /// The fight's commands for the step to the next tick, each one the gate takes now (module docs).
@@ -202,6 +230,7 @@ impl Fight {
         }
         let mut commands = Vec::new();
         self.paid.clear();
+        self.labs.clear();
         self.ordered.clear();
         let players = self.players.clone();
         for &(player, faction, enemy) in &players {
@@ -291,7 +320,16 @@ impl Fight {
                     ));
                 } else if cornered && tick < corner_ends {
                     // Circling its corner until then.
-                } else if o.kind == Skysling {
+                } else if matches!(
+                    o.kind,
+                    Skysling
+                        | Arsenal
+                        | CareerCampus
+                        | AdvancedMechanics
+                        | SupplyTower
+                        | IndustrialPowerplant
+                        | Generator
+                ) {
                     // A structure: it stands where it spawned.
                 } else if matches!(o.kind, StarPortal | Carrier | Talon) || Some(o.id) == battery {
                     // The Carriers' arm's (`Fight::carriers`).
@@ -457,6 +495,7 @@ impl Fight {
             }
             let arm = self.carriers(sim, player, tick, home, meet, across, &army);
             commands.extend(arm);
+            commands.extend(self.labs.commands(sim, player, faction, first, &army));
         }
         commands
     }
@@ -664,6 +703,7 @@ impl Fight {
         tally.launch_refused_empty += std::mem::take(&mut self.refused_empty);
         tally.launch_refused_stasis += std::mem::take(&mut self.refused_stasis);
         self.carriers_after(sim, tally);
+        self.labs.after(sim, tally);
         for e in sim.events() {
             match *e {
                 SimEvent::Spawned(id) => {
@@ -854,7 +894,18 @@ fn at(kind: ObjectKind, p: Vec2) -> SpawnAt {
 
 /// Whether `kind` is one of the extras that is a structure: it spawns on a tile, before the units.
 fn is_structure(kind: ObjectKind) -> bool {
-    matches!(kind, Skysling | StarPortal | NavigationSpire)
+    matches!(
+        kind,
+        Skysling
+            | StarPortal
+            | NavigationSpire
+            | Arsenal
+            | CareerCampus
+            | AdvancedMechanics
+            | SupplyTower
+            | IndustrialPowerplant
+            | Generator
+    )
 }
 
 /// An order to one unit, not queued.
