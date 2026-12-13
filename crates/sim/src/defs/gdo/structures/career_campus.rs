@@ -1,10 +1,12 @@
 //! The Career Campus — `factions/gdo/structures/career_campus.md`: the Field Engineer's Unit Prerequisite at the
-//! Barracks (`factions/gdo/structures/barracks.md > Produces`). It has no panel yet (its ability research is not
-//! designed).
+//! Barracks (`factions/gdo/structures/barracks.md > Produces`), and the researcher of the GDO's three one-off
+//! technologies for its personnel (`factions/gdo/structures/career_campus.md > Research`), its queue (`production`)
+//! making no unit.
 
-use crate::defs::structures::{StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ProductionDef, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::sides::SideLetter;
 
 /// `factions/gdo/structures/career_campus.md`: its placeholder stats.
 pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
@@ -27,6 +29,25 @@ pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
         // TechPrerequisite - the player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
         // Constructs`), wherever it is constructed (`crate::tech`).
         requires: &[ObjectKind::Barracks],
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes
+        // (`factions/gdo/structures/career_campus.md > Research`; its length, `factions/gdo/structures/career_campus.md >
+        // Placeholder stats`). No unit leaves it: any of its four A sides would do.
+        production: Some(ProductionDef {
+            exits: ExitRule::Sides(SideLetter::A),
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::ShieldTraining,
+                Tech::MechanicalExpertise,
+                Tech::ImprovedCommunications,
+            ],
+            queue: 5,
+        }),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -36,7 +57,8 @@ pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, and its TechPrerequisite: a Barracks.
+    /// The placeholder stat block, its TechPrerequisite (a Barracks), and its research: the three one-offs, in a
+    /// queue of 5 that makes no unit.
     #[test]
     fn the_career_campus_follows_the_design() {
         let structure = super::super::assert_stat_block(
@@ -51,6 +73,10 @@ mod tests {
             -20,
         );
         assert_eq!(structure.requires, [ObjectKind::Barracks]);
-        assert!(structure.production.is_none() && structure.constructs.is_empty());
+        assert!(structure.constructs.is_empty() && structure.attack.is_none());
+        let production = structure.production.as_ref().expect("a queue");
+        assert!(production.recipes.is_empty(), "it makes no unit");
+        let research = structure.research.expect("it researches");
+        assert_eq!((research.techs, research.queue), (&Tech::ALL[13..], 5));
     }
 }

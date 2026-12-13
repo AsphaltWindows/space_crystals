@@ -3,6 +3,7 @@
 //! the Twister's mine (`mine`, `factions/gdo/units/twister.md > Mines`). Every kind of the GDO's design is in the
 //! registry, and the entries that make the ones no player makes yet are held ([`PLANNED_RECIPES`]).
 
+pub(crate) mod campus_research;
 pub(crate) mod mine;
 pub(crate) mod research;
 pub(crate) mod structures;

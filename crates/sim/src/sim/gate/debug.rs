@@ -1,7 +1,8 @@
 //! The gate's checks of debug commands (`Command::Debug`, accepted while `SimConfig::debug` is on): a spawn's owner
 //! and placement, a teleport onto the map, a unit's box clear of blocked ground and of the units of its layer
 //! (`docs/movement.md > 3`), a tier the Tunnel's table has, augmentations for a unit, and rules
-//! of the game's structure, their numbers finite, with a generation for them (`sim/rules.rs`).
+//! of the game's structure, their numbers finite, with a generation for them (`sim/rules.rs`), and a technology its
+//! player hasn't.
 
 use glam::Vec2;
 
@@ -132,6 +133,15 @@ impl Sim {
                     return Err(Reject::RulesFull);
                 }
                 Ok(Checked::SetRules)
+            }
+            DebugCommand::CompleteResearch { player, tech } => {
+                let Some(p) = self.player(player) else {
+                    return Err(Reject::UnknownPlayer(player));
+                };
+                if p.has(tech) {
+                    return Err(Reject::Researched(tech));
+                }
+                Ok(Checked::CompleteResearch { player, tech })
             }
         }
     }

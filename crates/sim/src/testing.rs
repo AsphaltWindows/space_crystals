@@ -38,7 +38,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use crate::command::{Ability, Command, DebugCommand, PlayerCommand, TickInputs};
-use crate::defs::ObjectKind;
+use crate::defs::{ObjectKind, Tech};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::{MoveStatus, Mover};
@@ -124,6 +124,12 @@ impl TestSim {
     /// [`TestSim::at`] for a debug command from player 1.
     pub fn debug_at(&mut self, tick: Tick, command: DebugCommand) -> &mut Self {
         self.at(tick, PlayerId(1), Command::Debug(command))
+    }
+
+    /// [`TestSim::debug_at`] giving `player` `tech` at `tick` (`DebugCommand::CompleteResearch`), for a test of a
+    /// technology's effects rather than of its research.
+    pub fn grant_at(&mut self, tick: Tick, player: PlayerId, tech: Tech) -> &mut Self {
+        self.debug_at(tick, DebugCommand::CompleteResearch { player, tech })
     }
 
     /// Turns auto-targeting off from tick 1 on (`DebugCommand::SetAutoTargeting`), for a test of movement between

@@ -23,7 +23,7 @@ use super::construction::Resolved;
 use super::producers::ProductionPlan;
 use crate::augmentation::Augmentation;
 use crate::command::{Ability, Command, HoldCommand, PlayerCommand};
-use crate::defs::{AreaAbility, ObjectKind};
+use crate::defs::{AreaAbility, ObjectKind, Tech};
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::{Object, Placement};
 use crate::orders::{MAX_ORDER_UNITS, OrderKind};
@@ -58,6 +58,11 @@ pub(super) enum Checked {
     SetResources {
         player: PlayerId,
         banks: Banks,
+    },
+    /// `player`: in the game, without `tech`.
+    CompleteResearch {
+        player: PlayerId,
+        tech: Tech,
     },
     /// `id`: a Tunnel, whose table has `tier`.
     SetTier {

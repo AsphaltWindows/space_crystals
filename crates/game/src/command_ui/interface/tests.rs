@@ -4,6 +4,7 @@ mod airstrip;
 mod altar;
 mod arsenal;
 mod artillery_rig;
+mod career_campus;
 mod carrier;
 mod cathedral;
 mod chop_shop;

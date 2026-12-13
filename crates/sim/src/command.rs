@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{Augmentation, RecruitKind};
 use crate::construction::ConstructionCommand;
-use crate::defs::{AreaAbility, ObjectKind, PatchKind};
+use crate::defs::{AreaAbility, ObjectKind, PatchKind, Tech};
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::OrderKind;
 use crate::production::ProductionCommand;
@@ -322,6 +322,12 @@ pub enum DebugCommand {
     /// (`Reject::RulesFull`). For the data files' tuning, which the client reads and sends, and the tests
     /// of tuned rules.
     SetRules(Box<Ruleset>),
+    /// Give `player` `tech` at once, whoever issues it, without a queue, a price or a time: from then on it has it as
+    /// if a structure of its had completed it (`core/tech_and_research.md > Research`), its units taking the new
+    /// amounts, but no `SimEvent::ResearchCompleted` tells it (no structure completed it). For tests and QA runs of
+    /// a technology's effects. Rejected for a player not in the game, and for a technology it has
+    /// (`Reject::Researched`).
+    CompleteResearch { player: PlayerId, tech: Tech },
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

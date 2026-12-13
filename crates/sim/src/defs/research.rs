@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Augmentation;
 use crate::defs::ObjectKind;
 use crate::defs::cults::research as cults;
+use crate::defs::gdo::campus_research as campus;
 use crate::defs::gdo::research as gdo;
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
@@ -31,11 +32,14 @@ pub enum Tech {
     FieldArmorL1,
     FieldArmorL2,
     FieldArmorL3,
+    ShieldTraining,
+    MechanicalExpertise,
+    ImprovedCommunications,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 13] = [
+    pub const ALL: [Tech; 16] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -49,6 +53,9 @@ impl Tech {
         Tech::FieldArmorL1,
         Tech::FieldArmorL2,
         Tech::FieldArmorL3,
+        Tech::ShieldTraining,
+        Tech::MechanicalExpertise,
+        Tech::ImprovedCommunications,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -80,7 +87,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 13>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 16>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -97,6 +104,9 @@ pub const TECHS: Techs = Techs::from_static(&[
     gdo::FIELD_ARMOR_L1,
     gdo::FIELD_ARMOR_L2,
     gdo::FIELD_ARMOR_L3,
+    campus::SHIELD_TRAINING,
+    campus::MECHANICAL_EXPERTISE,
+    campus::IMPROVED_COMMUNICATIONS,
 ]);
 
 impl StateHash for Tech {
@@ -375,6 +385,9 @@ mod tests {
             (Tech::FieldArmorL1, 10, "\"FieldArmorL1\""),
             (Tech::FieldArmorL2, 11, "\"FieldArmorL2\""),
             (Tech::FieldArmorL3, 12, "\"FieldArmorL3\""),
+            (Tech::ShieldTraining, 13, "\"ShieldTraining\""),
+            (Tech::MechanicalExpertise, 14, "\"MechanicalExpertise\""),
+            (Tech::ImprovedCommunications, 15, "\"ImprovedCommunications\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

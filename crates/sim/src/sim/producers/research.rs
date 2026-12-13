@@ -123,16 +123,27 @@ impl Sim {
     }
 
     /// `building` completed `tech`, which has left its queue, in the producers' step (module docs): its owner has it
-    /// from now on, and each of the owner's units with the Augmentation of `tech`'s line, on the map or held, takes the
-    /// new amounts, its HP following its MaxHP ([`follow_max`]: a rise in MaxHP raises HP by the same amount; one
-    /// that goes down only caps it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. A
-    /// `SimEvent::ResearchCompleted` says so.
+    /// from now on ([`Sim::give_tech`]). A `SimEvent::ResearchCompleted` says so.
     pub(in crate::sim) fn complete_research(&mut self, building: ObjectId, tech: Tech) {
         let Some(owner) = self.objects.get(&building).and_then(|o| o.owner) else {
             return;
         };
-        let Some(p) = self.players.iter_mut().find(|p| p.id == owner) else {
+        if !self.give_tech(owner, tech) {
             return;
+        }
+        self.events.push(SimEvent::ResearchCompleted {
+            producer: building,
+            tech,
+        });
+    }
+
+    /// `owner` has `tech` from now on, by a structure's research or a debug command (`DebugCommand::CompleteResearch`),
+    /// and each of its units with the Augmentation of `tech`'s line, on the map or held, takes the new amounts, its HP
+    /// following its MaxHP ([`follow_max`]: a rise in MaxHP raises HP by the same amount; one that goes down only caps
+    /// it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. False for a player not in the game.
+    pub(in crate::sim) fn give_tech(&mut self, owner: PlayerId, tech: Tech) -> bool {
+        let Some(p) = self.players.iter_mut().find(|p| p.id == owner) else {
+            return false;
         };
         let before = Levels::of(p);
         p.techs.insert(tech);
@@ -148,9 +159,6 @@ impl Sim {
                 o.hp = Some(follow_max(hp, before, after));
             }
         }
-        self.events.push(SimEvent::ResearchCompleted {
-            producer: building,
-            tech,
-        });
+        true
     }
 }

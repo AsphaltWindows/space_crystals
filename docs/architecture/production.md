@@ -320,8 +320,13 @@ Portals > Portal Exits (energy doorway)`).
   read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
   eye and a drone in flight follow them at once
   (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
-  two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and Field Armor's levels have no effect yet. A structure type researches by
-  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer) **on its production queue**, as
+  two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and the GDO's infantry follow Field Armor through `ObjectDef::armor_upgrade` (the Peacekeeper
+  in both forms, the Rocketman, the Drone Operator and the Field Engineer; `factions/gdo/structures/arsenal.md > Research >
+  Field Armor`). A structure type researches by
+  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer;
+  the Career Campus's three one-offs, queue 5, the same way: Shield Training, with no effect yet, Mechanical Expertise's
+  `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
+  `factions/gdo/structures/career_campus.md > Research`) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
   full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
   queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and

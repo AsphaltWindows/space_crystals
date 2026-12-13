@@ -64,6 +64,9 @@ impl Sim {
             Checked::AutoTargeting(on) => self.auto_targeting = on,
             Checked::SetResources { player, banks } => self.set_resources(player, banks),
             Checked::SetTier { id, tier } => self.set_tier(id, tier),
+            Checked::CompleteResearch { player, tech } => {
+                self.give_tech(player, tech);
+            }
             Checked::Eject { tunnel, unit } => self.queue_eject(tunnel, unit, None),
             Checked::Expand {
                 tunnel,

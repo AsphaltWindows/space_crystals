@@ -5,7 +5,7 @@ use glam::Vec2;
 
 use crate::command::{Ability, Command, DebugCommand, HoldCommand, TunnelCommand, UpgradeCommand};
 use crate::construction::ConstructionCommand;
-use crate::defs::{AreaAbility, ObjectKind};
+use crate::defs::{AreaAbility, ObjectKind, Tech};
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::{OrderKind, Target};
 use crate::production::ProductionCommand;
@@ -211,6 +211,10 @@ pub fn every_command() -> Vec<Command> {
             // The built-in rules: a game on them goes on as it was, and no generation is installed, which the
             // tests that play these commands mustn't do (`crate::ruleset`: one test program installs others).
             DebugCommand::SetRules(Box::new(Ruleset::builtin())),
+            DebugCommand::CompleteResearch {
+                player: PlayerId(1),
+                tech: Tech::MechanicalExpertise,
+            },
         ]
         .map(Command::Debug),
     );
@@ -367,7 +371,8 @@ pub fn every_command() -> Vec<Command> {
                 | DebugCommand::SetResources { .. }
                 | DebugCommand::SetTier { .. }
                 | DebugCommand::SetAugmentation { .. }
-                | DebugCommand::SetRules(_),
+                | DebugCommand::SetRules(_)
+                | DebugCommand::CompleteResearch { .. },
             ) => {}
         }
     }

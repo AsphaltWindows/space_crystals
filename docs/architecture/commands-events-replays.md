@@ -200,7 +200,9 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   them; *Object model > The Cults* its HP follows its MaxHP; and `NotAugmentable` refuses Augmentations to a unit that
   can't have them; *Object model > Augmented stats*), and `SetRules(rules)` (the game's rules from the next tick on,
   *Tunables > Generations*; `RulesStructural` for rules of another structure, `RulesNotFinite` for a NaN or an infinity,
-  `RulesFull` when no generation is left), for development and QA. `Spawn` places a tile-based object in an
+  `RulesFull` when no generation is left), and `CompleteResearch { player, tech }` (a technology given at once, as a
+  completed research gives it, the player's units following, with no `SimEvent::ResearchCompleted`; `UnknownPlayer`, and
+  `Researched` for one the player has; *Production > Research*), for development and QA. `Spawn` places a tile-based object in an
   `orientation` (`BuildingOrientation`), which files may leave out: unturned is the default and isn't written, so
   replays from before it load unchanged. It bypasses costs and rules, only works while `SimConfig::debug` is on, and is
   never offered in a real match. A teleport sets `prev_pos = pos`, so nothing interpolates across the map.

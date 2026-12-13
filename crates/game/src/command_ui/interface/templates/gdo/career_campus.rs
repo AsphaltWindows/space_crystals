@@ -1,0 +1,15 @@
+//! The Career Campus's panel (`factions/gdo/structures/career_campus.md > Panel`), built as the Arsenal's
+//! (`super::arsenal`):
+//! - Q, W and E research its one-off technologies (`PanelCommand::Research`): Shield Training, Mechanical Expertise
+//!   and Improved Communications, at once, paid as it is queued, its Supplies with its Space Crystals. A key shows
+//!   `In progress` while its technology is queued or in progress at any of the player's structures
+//!   (`PanelCommand::Researching`, `super::super::super::Conditions::key`), and is empty once it is completed.
+//! - X takes the last research off the queue with its full refund (`PanelCommand::CancelProduction`;
+//!   `core/tech_and_research.md > Research > Shared Rules`).
+//!
+//! No rally point: no unit leaves it.
+
+use super::super::{InterfaceTemplate, PanelTemplate};
+
+/// The Career Campus's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`).
+pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Structure);

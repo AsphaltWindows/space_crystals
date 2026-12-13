@@ -79,6 +79,6 @@ mod tests {
         let production = structure.production.as_ref().expect("a queue");
         assert!(production.recipes.is_empty(), "it makes no unit");
         let research = structure.research.expect("it researches");
-        assert_eq!((research.techs, research.queue), (&Tech::ALL[4..], 5));
+        assert_eq!((research.techs, research.queue), (&Tech::ALL[4..13], 5));
     }
 }

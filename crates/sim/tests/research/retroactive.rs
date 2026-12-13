@@ -297,3 +297,29 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
     assert!(near(moved[0][0], 3.4) && near(moved[1][0], 2.8), "{moved:?}");
     assert!(near(moved[2][1], 5.2) && near(moved[3][1], 6.4), "{moved:?}");
 }
+
+/// The debug grant (`DebugCommand::CompleteResearch`) gives a technology as a completed research does, without a queue,
+/// a price or a time: an Enhanced Constitution Recruit at 60 MaxHP goes to 80 in the tick it applies, its HP 20 up,
+/// and the bank is untouched. No `SimEvent::ResearchCompleted` tells it (no structure completed it); a second grant is
+/// refused (`Reject::Researched`), as is one for a player not in the game.
+#[test]
+fn the_debug_grant_gives_a_technology_at_once_and_its_units_follow() {
+    let (mut t, _) = staffed(6);
+    let units = spawn_augmented(&mut t, &[(RECRUIT, RecruitKind::Constitution)]);
+    assert_eq!(hp(&t, units[0]), (60.0, 60.0));
+    let banked = bank(&t, P1);
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, EC1);
+    run_checked(&mut t, now);
+    assert_eq!(techs(&t, P1), [EC1]);
+    assert_eq!(hp(&t, units[0]), (80.0, 80.0), "at once");
+    assert_eq!(bank(&t, P1), banked, "no price");
+    assert_eq!(completed(&t), [], "no structure completed it");
+    let grant = |player, tech| Command::Debug(DebugCommand::CompleteResearch { player, tech });
+    assert_eq!(validate(&t, grant(P1, EC1)), Err(Reject::Researched(EC1)));
+    assert_eq!(
+        validate(&t, grant(PlayerId(9), EC1)),
+        Err(Reject::UnknownPlayer(PlayerId(9)))
+    );
+    assert_eq!(validate(&t, grant(P2, EC1)), Ok(()), "another player's own techs");
+}

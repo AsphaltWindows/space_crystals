@@ -364,6 +364,15 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Once the building is ready:** Q Place the building, X Cancel Ready Plate.
 
+#### Career Campus (CC)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | ST | Research Shield Training |  |
+| W | ME | Research Mechanical Expertise |  |
+| E | IC | Research Improved Communications |  |
+| X | Cancel | Cancel Production |  |
+
 #### Arsenal (AL)
 
 | Keys | Button | Command | Notes |
@@ -432,7 +441,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
+No commands: Generator (GN), Extraction Plate (EP), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
 
 ## Syndicate
 

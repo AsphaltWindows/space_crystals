@@ -604,7 +604,11 @@ DefaultState
 
 == CareerCampus
 DefaultState
-  offers []
+  Q Research(ShieldTraining) [ST] "Research Shield Training" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(MechanicalExpertise) [ME] "Research Mechanical Expertise" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E Research(ImprovedCommunications) [IC] "Research Improved Communications" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ShieldTraining), Research(MechanicalExpertise), Research(ImprovedCommunications), Researching(ShieldTraining), Researching(MechanicalExpertise), Researching(ImprovedCommunications)]
   right-click None
 
 == FieldEngineer
