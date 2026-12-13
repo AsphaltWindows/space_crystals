@@ -1,4 +1,4 @@
-//! The invariants H1, B1, A1 and T1 of `testing::invariants`: **negative tests**. Every
+//! The invariants H1, B1, A1, T1 and T2 of `testing::invariants`: **negative tests**. Every
 //! game keeps them (`TestSim` checks them after every tick, as it does the rest), so no game can show the checker
 //! failing. These tests break each one by editing a saved state, as `invariants_overlap.rs` does, and ask the checker,
 //! which last saw the state a tick before the edited one:
@@ -10,15 +10,17 @@
 //!   research kept by a unit that has an owner, or by one whose stats don't follow it (`Object::kept_research`);
 //! - T1 (`invariants/research.rs`): a technology held without its previous level, queued before it, queued once
 //!   completed, queued twice, at two structures or at one, at a structure whose type doesn't research it, or for no
-//!   player.
+//!   player;
+//! - T2 (`invariants/gates.rs`): a unit that entered the form a Tech gate guards, its owner lacking the technology,
+//!   or neutral.
 //!
 //! The check of the rules' invariants alone (`Invariants::check_rules`, which the seed sweep's games run) finds the same.
 
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Augmentation, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
-    RecruitKind, Sim, SpawnAt, TickInputs, TilePos, Vec2,
+    Ability, Augmentation, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
+    RecruitKind, Sim, SpawnAt, Tech, TickInputs, TilePos, Vec2,
 };
 use serde_json::{Value, json};
 
@@ -352,4 +354,70 @@ fn research_out_of_its_rules_breaks_t1() {
         temple["production"]["queue"] = level_1;
     });
     assert_eq!(broken_alone(&before, &neutral), Some("T1"));
+}
+
+/// A game of two GDO players on 30 × 22 open tiles, auto-targeting off: player 1's Peacekeeper (object 1), Shield
+/// Training granted in tick 1 (`DebugCommand::CompleteResearch`), raises its Riot Shield in tick 2; a Shielded
+/// Peacekeeper of player 2's, who lacks the technology, is spawned in tick 3 (`DebugCommand::Spawn`). Every tick keeps
+/// the invariants (`TestSim` checks them). Returns the game as the tick before the raise left it, and as the raise
+/// left it.
+fn gated_game() -> (Sim, Sim) {
+    let mut t: TestSim = ScenarioBuilder::new(&vec![".".repeat(30); 22].join("\n"))
+        .faction(P1, Faction::Gdo)
+        .faction(P2, Faction::Gdo)
+        .spawn(
+            ObjectKind::Peacekeeper,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(300.0, 300.0)),
+        )
+        .start();
+    t.without_auto_targeting();
+    t.grant_at(1, P1, Tech::ShieldTraining)
+        .ability_at(2, P1, &[id(1)], Ability::RiotShield { raise: true });
+    let spawn = DebugCommand::Spawn {
+        kind: ObjectKind::PeacekeeperShielded,
+        owner: Some(P2),
+        at: SpawnAt::Point(Vec2::new(900.0, 900.0)),
+        orientation: Default::default(),
+    };
+    t.debug_at(3, spawn);
+    let kind = |t: &TestSim| t.sim().object(id(1)).expect("the Peacekeeper is on the map").kind;
+    let mut before = t.sim().clone();
+    while kind(&t) == ObjectKind::Peacekeeper {
+        assert!(t.sim().tick() < 10, "the Peacekeeper hasn't raised its shield");
+        before = t.sim().clone();
+        t.step();
+    }
+    let after = t.sim().clone();
+    t.run_until(6);
+    let mut spawned = t.sim().objects().filter(|o| o.kind == ObjectKind::PeacekeeperShielded);
+    assert!(
+        spawned.any(|o| o.owner == Some(P2)),
+        "player 2's Shielded Peacekeeper is spawned"
+    );
+    assert!(!t.sim().player(P2).expect("player 2").has(Tech::ShieldTraining));
+    (before, after)
+}
+
+/// T2: a unit enters the form a Tech gate guards only for an owner with the gate's technology
+/// (`core/tech_and_research.md > Tech Gates`; `factions/gdo/units/peacekeeper.md > Riot Shield`). The raise, the
+/// technology granted, keeps it; its owner's techs emptied, or the unit made neutral, breaks it. A unit spawned in the
+/// gated form makes no change ([`gated_game`]'s spawn), nor does one absent the tick before.
+#[test]
+fn a_gated_form_entered_without_its_technology_breaks_t2() {
+    let (before, after) = gated_game();
+    assert_eq!(
+        after.object(id(1)).map(|o| o.kind),
+        Some(ObjectKind::PeacekeeperShielded)
+    );
+    assert_eq!(broken_alone(&before, &after), None, "the game itself keeps them");
+    let no_techs = edited(&after, |json| player(json, P1)["techs"] = json!([]));
+    assert_eq!(broken_alone(&before, &no_techs), Some("T2"));
+    let neutral = with(&after, 1, "owner", Value::Null);
+    assert_eq!(broken_alone(&before, &neutral), Some("T2"));
+    let absent = edited(&before, |json| {
+        let objects = json["objects"].as_array_mut().expect("the objects are a list");
+        objects.retain(|o| o["id"] != 1);
+    });
+    assert_eq!(broken_alone(&absent, &no_techs), None, "a unit new at the check");
 }

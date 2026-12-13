@@ -409,7 +409,10 @@ The design is `docs/movement.md > 6` (binding), and the code is
   (its momentum less one tick's acceleration or braking). The abilities' tick-to-tick invariants, each described in its
   module's doc with its design location: C2 (`cooldowns`), V3 (`disables`), A2 (`anchors`), X2 (`frozen`), E2
   (`energy`), O2 (`casts`) and U3 (`detection`), each with a negative test in its module, most by editing a saved
-  state (`edits`). A `TestSim` checks them after every tick and panics with a
+  state (`edits`); and the Tech gate invariant T2 (`gates`; `core/tech_and_research.md > Tech Gates`): a unit in the
+  game at two checks whose type changed into the form its toggle's gate guards belongs to a player with the gate's
+  technology, a unit new at the second check exempt, with its negative test in `tests/invariants_state.rs`, on an edited
+  saved state. A `TestSim` checks them after every tick and panics with a
   picture of the map (`TestSim::ascii`: units as letters, with a legend). The check is on by default;
   `check_invariants(false)` turns it off for timing runs. A test that steps a bare `Sim` keeps its own `Invariants` and
   calls `check` after each step, as the golden games do (`tests/golden/harness.rs`). The fuzz's games
