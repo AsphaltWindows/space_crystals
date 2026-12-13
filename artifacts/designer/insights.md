@@ -31,9 +31,12 @@
 
 
 
+- **Q0254** (non-blocking): Launch Talons — Talons boarding mid-stream; enemy target gone mid-stream.
+
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **UNIT ROSTERS COMPLETE for the time being (user, 2026-12-13; 0588).** Pinned (not designed): GDO flying caster (maybe point-defense drones); Syndicate second anti-air; Cults airship/dirigible bomber; Colonists psionic flying caster (ground AoE gap). Next per order of work: techs → detection (other factions' detectors) → numbers review; vehicle approach review.
 - **Carrier** (0586): name "Carrier" (user; roost names set aside). Many designer readings flagged in carrier.md (Talons only board; follow-when-full for every Enter; no Unload; Bio/Heavy rally = follow; stasis behaviour; Groupable true; aura includes itself; leaving-mid-charge loses progress). Possible later: whether other future air units can board; Navigation Spire research TBD.
 - **Game flow / menus** (0569, 0570, core/game_flow.md): LATER per user: replay viewer hotkeys, replay management, anything other than 1v1 vs AI. Also open: results screen contents (game_rules); a real in-game menu to replace the temporary Playtest menu.
 - **Psion** (0567; melee 0568): strong melee attack (30 per hit, 1 s; Fusion Core upgrades = designer reading); name tentative ("Psion is good maybe"). **Colonists ground AoE gap** remains (only the Warden's torpedo): candidate = tentative psionic aircraft (Star Portal, Psionic Amplifier).

@@ -16,3 +16,7 @@ Listed in panel order: this is the order used by the Tunnel's EjectMenu (faction
 - `phantom.md` — **Phantom**: Hovering laser aircraft, ground+air (Optics Lab)
 - `specter.md` — **Specter**: Single-payload glider bomber; re-arms in Tier 3 Tunnels (Vault + Chemical Plant)
 - `prism.md` — **Prism**: Satellite: laser relay, one-way launch, thrust charges (Orbital Command)
+
+## Roster status
+(user, 2026-12-13) **The roster is complete for the time being.** A possible further unit is **pinned** for later, not designed:
+- **Another anti-air unit** (user, 2026-12-13).

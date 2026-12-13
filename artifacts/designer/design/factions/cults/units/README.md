@@ -12,3 +12,7 @@
 - `bastion.md` — **Bastion**: Heavy front-line tracked vehicle, a Garrison on treads: 4 infantry fire out of it (Chop Shop, 4 Recruits, Machine Shop)
 - `sparrow.md` — **Sparrow**: Small glider, machine gun, air+ground (Airstrip)
 - `pilgrim.md` — **Pilgrim**: Paratrooper glider, carries 16 infantry, loads on an Airstrip, drops by parachute (Airstrip, 2 Recruits, Scrap Hangar)
+
+## Roster status
+(user, 2026-12-13) **The roster is complete for the time being.** A possible further unit is **pinned** for later, not designed:
+- **An airship / dirigible bomber** (user, 2026-12-13): drops bombs beneath it (the Airstrip's airship/zeppelin, needing a Scrap Hangar: factions/cults/structures/airstrip.md).

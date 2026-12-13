@@ -8,7 +8,7 @@ A facility that amplifies psionic power, allowing the Colonists' psionic units t
 
 ## Unlocks
 - **Psion** production at the Bio Portal (Unit Prerequisite; factions/colonists/units/psion.md; 2026-12-11).
-- **Psionic air unit** at the Star Portal (Unit Prerequisite) — tentative; not yet decided whether this unit exists.
+- **Psionic air unit** at the Star Portal (Unit Prerequisite) — **pinned** for later (user, 2026-12-13: rosters complete for now; factions/colonists/units/README.md > Roster status).
 
 ## Research
 Whether the Psionic Amplifier has upgrades: TBD.

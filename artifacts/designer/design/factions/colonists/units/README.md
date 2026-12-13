@@ -17,3 +17,7 @@
 - `legionnaire_sabre.md` — **Legionnaire (Sabre)**: Melee form of the Legionnaire
 - `legionnaire_rifle.md` — **Legionnaire (Rifle)**: Ranged form of the Legionnaire
 - `weapon_conversion.md` — **Weapon Conversion**: Legionnaire (Sabre ↔ Rifle) and Slinger (Missile ↔ Rifle) conversion rules
+
+## Roster status
+(user, 2026-12-13) **The roster is complete for the time being.** A possible further unit is **pinned** for later, not designed:
+- **Another caster, probably a psionic flying unit** (user, 2026-12-13; the tentative psionic air unit at the Star Portal, Psionic Amplifier). It could also fill the Colonists' thin ground area damage (the Warden's torpedo only so far).

@@ -2660,3 +2660,6 @@ User designed the Carrier: unarmed hovering Talon support from the Star Portal (
 
 ## 2026-12-12 — Carrier rally is a portal rule (0587)
 User: the container-rally generalisation was wrong; it holds for Tunnels and the Star Portal only because of how each works. Removed interface.md rule; carrier.md states the portal rationale. Change entry 0587.
+
+## 2026-12-13 — Rosters complete; four units pinned (0588)
+User: rosters complete for now; pinned GDO flying caster, Syndicate AA, Cults airship bomber, Colonists psionic flying caster. Roster status sections in all four units READMEs; Psionic Amplifier, Star Portal, Airstrip notes. Change entry 0588. Recorded Q0254.
