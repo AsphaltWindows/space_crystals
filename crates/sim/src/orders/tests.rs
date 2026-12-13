@@ -326,6 +326,7 @@ fn every_kind_starts_by_its_own_steps() {
             OrderKind::LayMine(_) => matches!(state, Behaviour::LayMine { .. }),
             OrderKind::VehicleDeployAt { .. } => matches!(state, Behaviour::Deploy(_)),
             OrderKind::CastOn { .. } => matches!(state, Behaviour::Approach(_)),
+            OrderKind::LaunchTalons(_) => matches!(state, Behaviour::LaunchTalons(_)),
             OrderKind::CastToward { .. } => matches!(state, Behaviour::Approach(_)),
             _ => matches!(state, Behaviour::Plain),
         };
@@ -407,6 +408,7 @@ fn every_kind_checks_by_its_own_steps() {
         "CastSelf Err(LacksAbility)",
         "PhaseAnchor Err(LacksAbility)",
         "PhaseShift Err(LacksAbility)",
+        "LaunchTalons Err(LacksAbility)",
     ];
     assert_eq!(answers, expected, "{answers:#?}");
 }

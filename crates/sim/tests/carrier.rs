@@ -8,10 +8,12 @@ use sc_sim::defs::OnUnitEffect;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
-    ProductionCommand, Reject, Replay, Sim, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2, carry, stasis,
+    ProductionCommand, Reject, Replay, Sim, SimEvent, SpawnAt, Target, TargetView, Tick, TilePos, Vec2, carry, stasis,
 };
 
-use ObjectKind::{Carrier, EgressNode, NavigationSpire, ShieldBattery, StarPortal, Talon};
+use ObjectKind::{
+    Carrier, EgressNode, Generator, NavigationSpire, Peacekeeper, PrayerMobile, ShieldBattery, StarPortal, Talon,
+};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -116,6 +118,90 @@ fn talons(n: u32) -> Vec<ObjectId> {
     (2..2 + n).map(id).collect()
 }
 
+/// Player 1's Carrier (1) at (1200, 640) with `n` Talons (2, 3, ...) aboard, longest aboard first, and what `extra`
+/// spawns after them (ids from 2 + `n`): auto-targeting off, run until all `n` have boarded.
+fn loaded(n: u32, extra: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
+    let mut b = field(60, 30).spawn(Carrier, Some(P1), point(1200.0, 640.0));
+    for k in 0..n {
+        b = b.spawn(Talon, Some(P1), point(1100.0 + 40.0 * k as f32, 500.0));
+    }
+    let mut t = quiet(extra(b).start());
+    t.step();
+    for (k, &talon) in talons(n).iter().enumerate() {
+        t.at(2 + 4 * k as Tick, P1, order(&[talon], OrderKind::Enter(CARRIER)));
+    }
+    step_until(&mut t, 600, "all board", |t| aboard(t).len() == n as usize);
+    assert_eq!(aboard(&t), talons(n), "longest aboard first");
+    t
+}
+
+/// [`loaded`] with player 2's Prayer Mobile at (1450, 640), which player 1 sees (one that outlasts a stream's
+/// Attacks), its id returned.
+fn facing_an_enemy(n: u32) -> (TestSim, ObjectId) {
+    let t = loaded(n, |b| b.spawn(PrayerMobile, Some(P2), point(1450.0, 640.0)));
+    let enemy = id(2 + n);
+    assert!(t.sim().is_visible(P1, t.sim().object(enemy).unwrap()));
+    (t, enemy)
+}
+
+fn launch(carriers: &[ObjectId], target: Target) -> Command {
+    order(carriers, OrderKind::LaunchTalons(target))
+}
+
+fn current(t: &TestSim, unit: ObjectId) -> Option<OrderKind> {
+    let o = t.sim().object(unit)?;
+    o.orders.as_ref()?.current.as_ref().map(|active| active.order.kind)
+}
+
+/// `unit`'s first order: its current one, else the first queued (an order given takes over in the next tick).
+fn first_order(t: &TestSim, unit: ObjectId) -> Option<OrderKind> {
+    let o = t.sim().object(unit)?;
+    current(t, unit).or_else(|| o.orders.as_ref()?.queue.front().map(|order| order.kind))
+}
+
+type Launch = (Tick, ObjectId, ObjectId, Option<OrderKind>);
+
+/// Gives `command` in the next tick, then [`step_launches`].
+fn run_launches(t: &mut TestSim, command: Command, ticks: Tick) -> Vec<Launch> {
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, command);
+    step_launches(t, ticks)
+}
+
+/// Steps `ticks` ticks: each launch then, in order (the tick whose step launched it, the Talon, its carrier, the
+/// Talon's first order at the end of that step).
+fn step_launches(t: &mut TestSim, ticks: Tick) -> Vec<Launch> {
+    let mut out = Vec::new();
+    for _ in 0..ticks {
+        let seen = t.events().len();
+        t.step();
+        let new: Vec<(Tick, ObjectId, ObjectId)> = (t.events()[seen..].iter())
+            .filter_map(|&(at, ref e)| match *e {
+                SimEvent::TalonLaunched { unit, carrier } => Some((at, unit, carrier)),
+                _ => None,
+            })
+            .collect();
+        out.extend(
+            new.into_iter()
+                .map(|(at, unit, carrier)| (at, unit, carrier, first_order(t, unit))),
+        );
+    }
+    out
+}
+
+fn ticks_of(launches: &[Launch]) -> Vec<Tick> {
+    launches.iter().map(|l| l.0).collect()
+}
+
+fn units_of(launches: &[Launch]) -> Vec<ObjectId> {
+    launches.iter().map(|l| l.1).collect()
+}
+
+/// Whether `carrier` has no current order.
+fn launch_over(t: &TestSim, carrier: ObjectId) -> bool {
+    current(t, carrier).is_none()
+}
+
 /// W at a Star Portal trains a Carrier for 400 Space Crystals in 960 frames, only while a Navigation Spire stands.
 #[test]
 fn the_star_portal_trains_a_carrier_only_with_a_navigation_spire() {
@@ -208,6 +294,9 @@ fn a_talon_at_the_full_carrier_keeps_its_enter_and_follows_it() {
     );
     assert_eq!(aboard(&t).len(), 6);
     assert!(!(t.events().iter()).any(|(_, e)| matches!(*e, SimEvent::EnterFailed { unit, .. } if unit == seventh)));
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 640.0))));
+    step_until(&mut t, 200, "it boards a freed place", |t| aboard(t) == [seventh]);
 }
 
 /// No Unload All on it: Launch is its only way out.
@@ -377,6 +466,242 @@ fn a_game_with_talons_aboard_and_one_following_goes_on_alike_after_a_save_and_in
     }
     assert!(following(&t, talons[6]), "the seventh follows");
     assert_eq!(saves.len(), stages.len(), "a save at each stage: {stages:?}");
+    let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
+    assert_eq!(replay.run().state_hash(), t.sim().state_hash());
+}
+
+/// Launch Talons on an enemy unit it sees: the six aboard leave longest aboard first, the first at once and then one
+/// every 8 frames, each at the Carrier with an Attack on it and a `TalonLaunched`; the Carrier stays put and the order
+/// ends with the last.
+#[test]
+fn launch_talons_on_an_enemy_sends_one_every_8_frames_each_with_an_attack() {
+    let (mut t, enemy) = facing_an_enemy(6);
+    let at = t.sim().tick() + 1;
+    let pos = t.sim().object(CARRIER).unwrap().pos;
+    let mut launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 1);
+    assert_eq!(units_of(&launches), [id(2)], "the first at once");
+    assert!(distance(&t, id(2), CARRIER) < 100.0, "at the Carrier");
+    launches.extend(step_launches(&mut t, 59));
+    assert_eq!(units_of(&launches), talons(6));
+    assert_eq!(ticks_of(&launches), (0..6).map(|k| at + 8 * k).collect::<Vec<_>>());
+    for &(_, unit, carrier, order) in &launches {
+        assert_eq!((carrier, order), (CARRIER, Some(OrderKind::Attack(enemy))), "{unit:?}");
+    }
+    assert!(aboard(&t).is_empty());
+    assert!(launch_over(&t, CARRIER));
+    // It stands; only the air layer's separation from the Talons leaving round it nudges it.
+    let moved = t.sim().object(CARRIER).unwrap().pos.distance(pos);
+    assert!(moved < 120.0, "it stays where it is: {moved}");
+}
+
+/// On a point: each an Attack-move to it.
+#[test]
+fn launch_talons_on_a_point_attack_moves_each_to_it() {
+    let mut t = loaded(3, |b| b);
+    let to = Vec2::new(2400.0, 900.0);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(to)), 30);
+    assert_eq!(units_of(&launches), talons(3));
+    assert!(
+        launches.iter().all(|l| l.3 == Some(OrderKind::AttackMove(to))),
+        "{launches:?}"
+    );
+}
+
+/// Empty, it is refused (the unavailable-command feedback), Shift-queued too.
+#[test]
+fn launch_talons_is_refused_on_an_empty_carrier() {
+    let t = hangar(0);
+    let to = Target::Point(Vec2::new(2400.0, 900.0));
+    assert_eq!(validate(&t, launch(&[CARRIER], to)), Err(Reject::NothingInside));
+    let queued = Command::Order {
+        units: vec![CARRIER],
+        kind: OrderKind::LaunchTalons(to),
+        queue: true,
+    };
+    assert_eq!(validate(&t, queued), Err(Reject::NothingInside));
+}
+
+/// Queued behind a Move, it launches once the Carrier has arrived.
+#[test]
+fn a_launch_queued_behind_a_move_starts_on_arrival() {
+    let mut t = loaded(2, |b| b);
+    let to = Vec2::new(1600.0, 640.0);
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, order(&[CARRIER], OrderKind::Move(Target::Point(to))));
+    let queued = Command::Order {
+        units: vec![CARRIER],
+        kind: OrderKind::LaunchTalons(Target::Point(Vec2::new(2400.0, 640.0))),
+        queue: true,
+    };
+    let launches = run_launches(&mut t, queued, 300);
+    assert_eq!(units_of(&launches), talons(2));
+    assert!(launches[0].0 > at + 10, "not before it moves: {launches:?}");
+    assert!(
+        t.sim().object(CARRIER).unwrap().pos.distance(to) < 40.0,
+        "it arrived first"
+    );
+}
+
+/// Two Carriers in one command: each launches its own.
+#[test]
+fn two_carriers_in_one_command_each_launch_their_own() {
+    let mut t = loaded(3, |b| {
+        b.spawn(Carrier, Some(P1), point(1200.0, 1200.0))
+            .spawn(Talon, Some(P1), point(1100.0, 1300.0))
+            .spawn(Talon, Some(P1), point(1150.0, 1300.0))
+    });
+    let second = id(5);
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, order(&[id(6), id(7)], OrderKind::Enter(second)));
+    step_until(&mut t, 400, "two board the second", |t| {
+        t.sim().passengers(second).len() == 2
+    });
+    let inside: Vec<ObjectId> = t.sim().passengers(second).iter().map(|held| held.object.id).collect();
+    let both = launch(&[CARRIER, second], Target::Point(Vec2::new(2400.0, 900.0)));
+    let launches = run_launches(&mut t, both, 40);
+    let from =
+        |carrier: ObjectId| -> Vec<ObjectId> { launches.iter().filter(|l| l.2 == carrier).map(|l| l.1).collect() };
+    assert_eq!(from(CARRIER), talons(3));
+    assert_eq!(from(second), inside);
+    assert!(aboard(&t).is_empty() && t.sim().passengers(second).is_empty());
+}
+
+/// A new order mid-stream ends it: the rest stay aboard.
+#[test]
+fn a_new_order_mid_stream_leaves_the_rest_aboard() {
+    let mut t = loaded(6, |b| b);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 900.0))), 10);
+    assert_eq!(launches.len(), 2);
+    let launches = run_launches(&mut t, order(&[CARRIER], OrderKind::Stop), 80);
+    assert!(launches.is_empty(), "{launches:?}");
+    assert_eq!(aboard(&t), talons(6)[2..]);
+}
+
+/// A stasis mid-stream drops the order, the rest staying aboard; in stasis it is refused.
+#[test]
+fn a_stasis_mid_stream_drops_it_and_is_refused_in_stasis() {
+    let mut t = loaded(6, |b| b.spawn(ShieldBattery, Some(P1), point(1000.0, 900.0)));
+    let battery = id(8);
+    // 100 energy, from 50 at three quarters a second.
+    t.run_until(1089);
+    let to = Target::Point(Vec2::new(2400.0, 900.0));
+    let cast = Command::Ability {
+        units: vec![battery],
+        ability: Ability::CastOn {
+            spell: OnUnitEffect::Stasis,
+            target: CARRIER,
+        },
+    };
+    t.at(1101, P1, cast);
+    let launches = run_launches(&mut t, launch(&[CARRIER], to), 40);
+    assert!(stasis::holds(t.sim().object(CARRIER).unwrap()));
+    assert_eq!(units_of(&launches), talons(2));
+    assert!(launch_over(&t, CARRIER));
+    assert_eq!(aboard(&t), talons(6)[2..]);
+    assert_eq!(validate(&t, launch(&[CARRIER], to)), Err(Reject::InStasis));
+}
+
+/// Full with two Talons following it: the six aboard at the press come out; the two board the freed places and stay
+/// aboard.
+#[test]
+fn only_the_talons_aboard_at_the_press_leave() {
+    let mut t = loaded(6, |b| {
+        b.spawn(Talon, Some(P1), point(1000.0, 400.0))
+            .spawn(Talon, Some(P1), point(1000.0, 300.0))
+    });
+    let followers = [id(8), id(9)];
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, order(&followers, OrderKind::Enter(CARRIER)));
+    t.run(120);
+    assert!(followers.iter().all(|&f| following(&t, f)));
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 900.0))), 200);
+    assert_eq!(units_of(&launches), talons(6));
+    assert!(launch_over(&t, CARRIER));
+    let mut inside = aboard(&t);
+    inside.sort();
+    assert_eq!(inside, followers);
+}
+
+/// The enemy dying after two are out stops it: four stay aboard.
+#[test]
+fn the_enemy_dying_mid_stream_stops_it() {
+    let (mut t, enemy) = facing_an_enemy(6);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 10);
+    assert_eq!(launches.len(), 2);
+    t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: enemy });
+    let launches = step_launches(&mut t, 80);
+    assert!(launches.is_empty(), "{launches:?}");
+    assert!(launch_over(&t, CARRIER));
+    assert_eq!(aboard(&t), talons(6)[2..]);
+}
+
+/// The enemy leaving its owner's sight mid-stream stops it the same way.
+#[test]
+fn the_enemy_leaving_sight_mid_stream_stops_it() {
+    let (mut t, enemy) = facing_an_enemy(6);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 10);
+    assert_eq!(launches.len(), 2);
+    let away = Vec2::new(3600.0, 1800.0);
+    t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id: enemy, pos: away });
+    let launches = step_launches(&mut t, 80);
+    assert!(launches.is_empty(), "{launches:?}");
+    assert!(launch_over(&t, CARRIER));
+    assert_eq!(aboard(&t), talons(6)[2..]);
+}
+
+/// An enemy structure it remembers in the fog: each an Attack on it, and the stream runs to the end out of sight.
+#[test]
+fn a_launch_on_a_remembered_enemy_structure_attacks_it() {
+    let mut t = loaded(3, |b| {
+        b.spawn(Generator, Some(P2), SpawnAt::Tile(TilePos::new(52, 24))).spawn(
+            Peacekeeper,
+            Some(P1),
+            point(3200.0, 1450.0),
+        )
+    });
+    let (generator, spotter) = (id(5), id(6));
+    t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: spotter });
+    step_until(&mut t, 200, "remembered", |t| {
+        matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
+    });
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 30);
+    assert_eq!(units_of(&launches), talons(3));
+    assert!(
+        launches.iter().all(|l| l.3 == Some(OrderKind::Attack(generator))),
+        "{launches:?}"
+    );
+}
+
+/// Mid-stream, the game goes on alike after a save, tick by tick (the state hash), and its replay plays back to the
+/// same state.
+#[test]
+fn a_game_mid_launch_goes_on_alike_after_a_save_and_in_a_replay() {
+    let (mut t, enemy) = facing_an_enemy(6);
+    let first = t.sim().tick() + 1;
+    t.at(first, P1, launch(&[CARRIER], Target::Object(enemy)));
+    let stages: Vec<Tick> = vec![first, first + 1, first + 12];
+    let mut saves: Vec<(Tick, Sim)> = Vec::new();
+    while t.sim().tick() < first + 60 {
+        let tick = t.sim().tick();
+        if stages.contains(&tick) {
+            let saved = serde_json::to_string(t.sim()).unwrap();
+            let loaded: Sim = serde_json::from_str(&saved).unwrap();
+            assert_eq!(&loaded, t.sim(), "tick {tick}");
+            saves.push((tick, loaded));
+        }
+        t.step();
+        for (since, loaded) in &mut saves {
+            loaded.step(t.replay().inputs.last().unwrap());
+            assert_eq!(
+                loaded.state_hash(),
+                t.sim().state_hash(),
+                "tick {}, saved in {since}",
+                t.sim().tick()
+            );
+        }
+    }
+    assert!(aboard(&t).is_empty());
+    assert_eq!(saves.len(), stages.len());
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
 }

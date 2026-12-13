@@ -632,4 +632,11 @@ pub enum SimEvent {
         unit: ObjectId,
         carrier: ObjectId,
     },
+    /// `unit` was launched out of Hangar carrier `carrier` by its Launch Talons
+    /// (`factions/colonists/units/carrier.md > Launch Talons`, `sim/holding/launches.rs`): back on the map at the
+    /// carrier, the object it was, with its Attack or Attack-move.
+    TalonLaunched {
+        unit: ObjectId,
+        carrier: ObjectId,
+    },
 }

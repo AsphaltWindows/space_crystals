@@ -482,7 +482,9 @@ impl<'a> Arrival<'a> {
             // A unit boards its carrier before whoever is shown the carrier, as it goes into a building, and
             // comes out of it onto the map, as out of one (`sc_sim::carry`).
             SimEvent::Boarded { carrier, .. } => self.object(carrier),
-            SimEvent::Unloaded { unit, .. } | SimEvent::ThrownOut { unit, .. } => self.object(unit),
+            SimEvent::Unloaded { unit, .. }
+            | SimEvent::ThrownOut { unit, .. }
+            | SimEvent::TalonLaunched { unit, .. } => self.object(unit),
         }
     }
 }

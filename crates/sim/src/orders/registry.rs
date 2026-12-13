@@ -270,7 +270,7 @@ macro_rules! order_registry {
     };
 }
 
-// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (55 is the highest
+// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (56 is the highest
 // now); a tag is never reused. A kind's name is how replays store it.
 order_registry! {
     /// `systems/controls/commands.md > Move`.
@@ -471,6 +471,11 @@ order_registry! {
     /// queue, if its anchor still flies when its turn comes, else dropped ([`anchor`](super::anchor)). Only a unit
     /// whose anchor flies at the press takes it, Shift or not (the gate).
     PhaseShift => tag 55 {},
+    /// `factions/colonists/units/carrier.md > Launch Talons`: a Hangar carrier stands and launches the passengers
+    /// aboard as it starts, one at a time, each sent to Attack the enemy `target` or Attack-move to its point (any
+    /// other object's position) ([`launch_talons`](super::launch_talons), `Sim::step_launch_talons`). Only a Hangar
+    /// carrier with a passenger aboard takes it (the gate).
+    LaunchTalons(target: Target) => tag 56 { ends_at: EndsAt::Stands },
 }
 
 #[cfg(test)]
@@ -553,6 +558,7 @@ pub(super) mod tests {
                 at: Vec2::new(13.0, 14.0),
             },
             OrderKind::PhaseShift,
+            OrderKind::LaunchTalons(Target::Object(ObjectId(17))),
         ]
     }
 
@@ -607,10 +613,11 @@ pub(super) mod tests {
             OrderKind::CastSelf { .. } => 36,
             OrderKind::PhaseAnchor { .. } => 37,
             OrderKind::PhaseShift => 38,
+            OrderKind::LaunchTalons(_) => 39,
         }
     }
 
-    const VARIANTS: usize = 39;
+    const VARIANTS: usize = 40;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {

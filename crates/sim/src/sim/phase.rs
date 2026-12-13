@@ -367,6 +367,8 @@ impl Sim {
         // in flight through its last tick's commands phase.
         self.step_anchors();
         self.step_drops(first_new);
+        // The Launch Talons streams (`sim/holding/launches.rs`), beside the Drops and for the same reasons.
+        self.step_launch_talons(first_new);
         // The defeat check ends the economy phase: after every way a
         // structure leaves the game; before 5f, so that the units a defeat makes neutral are no one's eyes in its
         // own tick.

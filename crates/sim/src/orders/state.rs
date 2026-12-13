@@ -7,6 +7,7 @@ mod hash;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
+use super::Target;
 use crate::ids::ObjectId;
 use crate::progress::Progress;
 use crate::units::Tick;
@@ -425,6 +426,21 @@ pub enum Behaviour {
     LayMine {
         until: Option<crate::units::Tick>,
     },
+    /// A Hangar carrier's Launch Talons (`super::launch_talons`, `Sim::step_launch_talons`).
+    LaunchTalons(LaunchStream),
+}
+
+/// A Launch Talons under way (`super::launch_talons`): set by the step's first look at it, in the tick it started.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LaunchStream {
+    /// The passengers aboard as it started, longest aboard first: the only ones it launches.
+    pub units: Vec<ObjectId>,
+    /// How many of them have left.
+    pub out: u32,
+    /// The tick the next one leaves at; `None` before the step's first look.
+    pub next: Option<crate::units::Tick>,
+    /// What each is sent at: an enemy to Attack, or a point to Attack-move to; `None` before the step's first look.
+    pub target: Option<Target>,
 }
 
 impl Leg {
@@ -465,7 +481,7 @@ impl Behaviour {
             Behaviour::Deploy(_) | Behaviour::Enter(_) | Behaviour::Build(_) | Behaviour::AttackGround(_) => Vec::new(),
             Behaviour::Assist(_) | Behaviour::Repair(_) | Behaviour::VehicleDeploy(_) => Vec::new(),
             Behaviour::Thrust { .. } | Behaviour::Load { .. } | Behaviour::Drop { .. } => Vec::new(),
-            Behaviour::LayMine { .. } => Vec::new(),
+            Behaviour::LayMine { .. } | Behaviour::LaunchTalons(_) => Vec::new(),
         }
     }
 
@@ -486,7 +502,8 @@ impl Behaviour {
             | Behaviour::Thrust { .. }
             | Behaviour::Load { .. }
             | Behaviour::Drop { .. }
-            | Behaviour::LayMine { .. } => {}
+            | Behaviour::LayMine { .. }
+            | Behaviour::LaunchTalons(_) => {}
             Behaviour::AttackMove(leg) => leg.forget(is_gone),
             Behaviour::Patrol(patrol) => patrol.leg.forget(is_gone),
             Behaviour::Hold { target } => {

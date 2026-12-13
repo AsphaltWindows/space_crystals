@@ -213,6 +213,13 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
+    // No row for a Hangar carrier's Launch Talons: an Attack's indicator and pointer at its target (**Placeholder (not in
+    // the design: `systems/controls/hud.md > Types` has no row for it)**).
+    Row {
+        kind: "LaunchTalons",
+        indicator: look(ATTACK_COLOR, Mark::At),
+        pointer: PointerDisplay::Attack,
+    },
     Row {
         kind: "Load",
         indicator: look(MOVE_COLOR, Mark::Around),

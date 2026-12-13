@@ -40,7 +40,7 @@ impl ThrowOut {
 
 /// Where `count` passengers thrown out of `carrier` come out (module docs): one on its centre; more evenly round a
 /// circle whose radius is a quarter of its shape's smaller extent, the first straight ahead of it.
-fn spots(carrier: &Object, count: usize) -> Vec<Vec2> {
+pub(super) fn spots(carrier: &Object, count: usize) -> Vec<Vec2> {
     if count < 2 {
         return vec![carrier.pos; count];
     }

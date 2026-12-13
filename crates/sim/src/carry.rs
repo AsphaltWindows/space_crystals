@@ -170,6 +170,15 @@ pub fn hangar(def: &CarrierDef) -> bool {
     matches!(def.archetype, CarrierArchetype::Hangar { .. })
 }
 
+/// The frames between two passengers a Hangar carrier whose hold is `def` launches (`OrderKind::LaunchTalons`;
+/// `sim/holding/launches.rs`); `None` for any other carrier.
+pub fn launch_interval(def: &CarrierDef) -> Option<u32> {
+    match def.archetype {
+        CarrierArchetype::Hangar { launch_interval, .. } => Some(launch_interval),
+        _ => None,
+    }
+}
+
 /// Whether the passengers of a carrier whose hold is `def` are thrown out alive when it is destroyed (a Hangar
 /// carrier's `passengers_survive`; `Sim::throw_out`), rather than die with it.
 pub fn passengers_survive(def: &CarrierDef) -> bool {

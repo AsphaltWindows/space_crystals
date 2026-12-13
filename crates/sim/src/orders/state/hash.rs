@@ -372,6 +372,19 @@ impl StateHash for Behaviour {
                 h.tag(33);
                 until.hash(h);
             }
+            // A new tag, 34, hashed only while a carrier is on a Launch Talons.
+            Behaviour::LaunchTalons(LaunchStream {
+                units,
+                out,
+                next,
+                target,
+            }) => {
+                h.tag(34);
+                units.hash(h);
+                out.hash(h);
+                next.hash(h);
+                target.hash(h);
+            }
         }
     }
 }

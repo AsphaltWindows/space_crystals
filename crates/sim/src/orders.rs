@@ -57,6 +57,7 @@ mod enter;
 pub(crate) mod gather;
 mod hash;
 pub(crate) mod launch;
+mod launch_talons;
 pub(crate) mod lay_mine;
 pub(crate) mod mirage;
 pub(crate) mod reach;
@@ -89,7 +90,7 @@ pub use reach::{JUDGE_PATHS_PER_TICK, MAX_REJECTED, ReachCounters};
 pub(crate) use registry::kinds;
 pub use registry::{EndsAt, OrderKind, OrderSpec, Payload};
 pub(crate) use run::update;
-pub use state::{Auto, Behaviour};
+pub use state::{Auto, Behaviour, LaunchStream};
 pub(crate) use steps::OrderGate;
 
 /// `docs/movement.md > 2`, G13: orders waiting in one unit's queue, besides the current one. A technical cap: an
@@ -148,12 +149,15 @@ impl Order {
     ///   target, a patch that ran out or one seen gone.
     /// - **A targeted unit cast** (`OrderKind::CastOn`; `systems/mechanics/energy_and_effects.md > Queueing`): its target
     ///   is judged when its turn comes, and the step is dropped then with the refusal feedback (`orders::cast_on`).
+    /// - **A Launch Talons** (`OrderKind::LaunchTalons`): its step judges its target (`orders::launch_talons`).
     pub fn outlives_target(&self, state: Option<&Behaviour>, remembered: bool) -> bool {
         let to_spot = matches!(state, Some(Behaviour::Gather(gather)) if gather.spot.is_some());
         let by_knowledge = self.kind.spec().by_knowledge && self.target().is_some();
         // A targeted unit cast is judged when its turn comes, and dropped then with its feedback (`orders::cast_on`).
         let cast = matches!(self.kind, OrderKind::CastOn { .. });
-        to_spot || cast || (remembered && by_knowledge)
+        // A Launch Talons's target is judged by its step (`orders::launch_talons`).
+        let launch = matches!(self.kind, OrderKind::LaunchTalons(_));
+        to_spot || cast || launch || (remembered && by_knowledge)
     }
 }
 
