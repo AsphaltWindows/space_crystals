@@ -2657,3 +2657,6 @@ User started the Colonists carrier (Talon support; rally-into-carrier; capacity 
 
 ## 2026-12-12 — Colonists Carrier (0586)
 User designed the Carrier: unarmed hovering Talon support from the Star Portal (Navigation Spire); 6 Talons; portal rally into it; repair and charging one at a time in parallel (priorities by entry / full HP); Overcharge appears on exit; Launch Talons (all, stream; attack/attack-move); air shield aura; Talons survive its destruction. New: carrier.md, carrying.md Hangar carrier, interface.md Rally points on a container. Star Portal, Navigation Spire, READMEs, Shield Battery Overcharge note. Change entry 0586.
+
+## 2026-12-12 — Carrier rally is a portal rule (0587)
+User: the container-rally generalisation was wrong; it holds for Tunnels and the Star Portal only because of how each works. Removed interface.md rule; carrier.md states the portal rationale. Change entry 0587.

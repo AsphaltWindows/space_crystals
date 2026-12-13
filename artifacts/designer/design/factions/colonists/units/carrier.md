@@ -24,11 +24,12 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 - Passengers keep counting against Beacon Capacity (as every carrier).
 
 ## Rally into the Carrier
-(user, 2026-12-12) A **Star Portal whose rally point is on a Carrier** sends each Talon it completes **straight inside the Carrier**, from any distance, without crossing the map (systems/controls/interface.md > Rally points on a container). The idea mirrors a Syndicate production expansion rallied to a Tunnel (factions/syndicate/structures/README.md > Rally Point Behavior).
+(user, 2026-12-12) A **Star Portal whose rally point is on a Carrier** sends each Talon it completes **straight inside the Carrier**, from any distance, without crossing the map.
+- **Why it works this way** (user, 2026-12-12): it follows from **how Colonists portals work**: a portal **transports** units rather than building them (factions/colonists/structures/README.md > Portals), so it can deliver a Talon into a Carrier as well as out of its own doorway. It is **not a general rally rule**: a rally point on any other carrier just gives the new unit its default right-click on it (e.g. Enter: it travels there and boards; systems/controls/interface.md > What a rally point makes a new unit do). The Syndicate's rally on a Tunnel looks similar but follows from how its Tunnel Network works (factions/syndicate/structures/README.md > Rally Point Behavior); the two are separate rules.
 - **Carrier full** (user, option a): the Talon comes out of the **portal** as normal and, with the Carrier as its rally target, **flies to it** and boards once there's room (Carrying Talons > Full, above).
 - **Carrier in stasis** (designer reading): nothing can board it, so the Talon comes out at the portal as if the Carrier were full.
 - A **Carrier that is destroyed** clears the rally points set on it (as any own object that no longer exists: interface.md).
-- A **Bio or Heavy Portal** rallied on a Carrier: its units can't board, so they get their usual right-click on it (follow) (designer reading).
+- A **Bio or Heavy Portal** rallied on a Carrier: its units can't board, so they get their usual right-click on it (follow) (designer reading). Only Star Portal Talons are delivered inside.
 
 ## Service aboard
 (user, 2026-12-12) Talons aboard are served **one at a time** by two independent services that **run at the same time** on different Talons (user). Both are **free**, limited only by time.

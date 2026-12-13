@@ -25,7 +25,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/units.md` | Unit attributes, collision (incl. crushing), movement models, unit bases (infantry, vehicles, air), turrets |
 | `systems/combat.md` | Attack phases, targeting, attack types, damage calculation (armor, directional, AoE, minimum), shields |
 | `systems/controls/selection.md` | ControlState, selection and SelectionGroups (incl. no smart-casting), box and click selection, control groups, group cycling |
-| `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points incl. rally into a container), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
+| `systems/controls/interface.md` | Key rebinding, interface states and transitions, command panel (grid, standard slots, rally points), DefaultState, right-click resolution, AwaitingTarget, cursor target, BasicCombatUnitInterfaceState |
 | `systems/controls/hud.md` | HUD bar, Minimap, SelectionPanel, pointer display types (cursor), command indicators |
 | `systems/controls/commands.md` | Unit commands (+ group destinations / magic box): Move, Attack, Attack Ground, Attack Move, Patrol, Hold, Stop, Reverse, Enter |
 | `systems/controls/behaviors.md` | Core principle (predictable, not optimal), behavior states, turret scanning, auto-targeting, path knowledge |
