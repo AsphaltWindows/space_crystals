@@ -2,7 +2,12 @@
   {"tick": 0, "cursor": [640, 333], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_open.png"},
   {"tick": 0, "tap": ["KeyH"]},
   {"tick": 0, "cursor": [640, 360], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_changed.png"},
-  {"tick": 0, "press": ["ControlLeft"], "tap": ["KeyN"]},
-  {"tick": 0, "tap": ["KeyN"], "screenshot": "target/qa-menus/editor_new_map_dialog.png"},
-  {"tick": 0, "release": ["ControlLeft"], "tap": ["Escape"], "screenshot": "target/qa-menus/editor_new_map_closed.png"}
+  {"tick": 0, "cursor": [1240, 18], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_leave_dialog.png"},
+  {"tick": 0, "cursor": [634, 384], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_leave_cancelled.png"},
+  {"tick": 0, "cursor": [23, 18], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [23, 18], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_new_map_dialog.png"},
+  {"tick": 0, "tap": ["Escape"]},
+  {"tick": 0, "cursor": [640, 450], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_changed_again.png"},
+  {"tick": 0, "cursor": [1240, 18], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_leave_dialog_again.png"},
+  {"tick": 0, "cursor": [571, 384], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_discarded.png"}
 ]

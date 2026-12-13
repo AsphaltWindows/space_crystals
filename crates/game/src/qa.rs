@@ -15,6 +15,9 @@ use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 
 use bevy::ecs::system::SystemParam;
+use bevy::picking::PickingSystems;
+use bevy::picking::input::PointerInputSettings;
+use bevy::picking::pointer::PointerInput;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 use bevy::window::ExitSystems;
@@ -64,6 +67,10 @@ pub struct QaConfig {
     pub no_fog: bool,
     /// `--input-script`: the virtual keyboard and mouse at given ticks.
     pub input_script: Vec<InputStep>,
+    /// The run also ends once the input script is over: its last step applied and read, every screenshot saved,
+    /// at whatever tick the app is then (a game or replay a click started counts its own ticks, the menus stay at
+    /// 0). Set without `--exit-at-tick`.
+    pub exit_after_script: bool,
 }
 
 impl QaConfig {
@@ -123,6 +130,7 @@ pub struct QaState {
     pending: VecDeque<ScreenshotRequest>,
     phase: CapturePhase,
     exit_at_tick: Option<Tick>,
+    exit_after_script: bool,
     dump_state: Option<PathBuf>,
     exit_requested: bool,
     dumped: bool,
@@ -154,6 +162,7 @@ impl QaState {
             pending: screenshots.into(),
             phase: CapturePhase::Idle,
             exit_at_tick: config.exit_at_tick,
+            exit_after_script: config.exit_after_script && !input_steps.is_empty(),
             dump_state: config.dump_state,
             exit_requested: false,
             dumped: false,
@@ -203,7 +212,12 @@ impl Plugin for QaPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(QaState::new(self.config.clone()))
             .add_systems(FixedUpdate, inject_commands.before(StepSim))
-            .add_systems(PreUpdate, input_script::apply_input_script.before(ReadActions))
+            .add_systems(
+                PreUpdate,
+                input_script::apply_input_script
+                    .before(ReadActions)
+                    .before(PickingSystems::ProcessInput),
+            )
             .add_systems(Startup, hold_at_next_stop)
             .add_systems(
                 Update,
@@ -218,6 +232,22 @@ impl Plugin for QaPlugin {
                     .in_set(ClientSystems::Qa),
             )
             .add_systems(Last, dump_state_on_exit.after(ExitSystems));
+        if !self.config.input_script.is_empty() {
+            // The script's mouse reaches Bevy's picking too, and is its only mouse: the window's own cursor and
+            // buttons no longer move picking's pointer.
+            app.insert_resource(PointerInputSettings {
+                is_mouse_enabled: false,
+                ..default()
+            })
+            .add_systems(
+                PreUpdate,
+                input_script::send_pointer_input
+                    .run_if(resource_exists::<Messages<PointerInput>>)
+                    .after(input_script::apply_input_script)
+                    .before(ReadActions)
+                    .before(PickingSystems::ProcessInput),
+            );
+        }
     }
 }
 
@@ -342,23 +372,23 @@ fn remove_stale(path: &Path) {
     }
 }
 
-/// Exits at the exit tick, once its screenshots are saved and its input read, after writing the state
-/// dump.
+/// Exits at the exit tick, or once the input script is over ([`QaConfig::exit_after_script`]), when the screenshots
+/// due are saved and the input read, after writing the state dump. A script's end needs no tick: after a game's
+/// Quit the menus are back at tick 0, short of an exit tick from the game's ticks.
 fn exit_when_done(mut qa: ResMut<QaState>, sources: DumpSources, mut exit: MessageWriter<AppExit>) {
     let tick = sources.sim.tick();
-    let Some(exit_at) = qa.exit_at_tick else {
-        return;
-    };
     let busy = qa.phase != CapturePhase::Idle
         || qa.pending.front().is_some_and(|s| s.tick <= tick)
         || qa.input_steps.front().is_some_and(|s| s.tick <= tick)
         || qa.input_tick.is_some();
-    if qa.exit_requested || tick < exit_at || busy {
+    let script_over = qa.exit_after_script && qa.input_steps.is_empty() && qa.pending.is_empty();
+    let at_exit_tick = qa.exit_at_tick.is_some_and(|exit_at| tick >= exit_at);
+    if qa.exit_requested || busy || !(at_exit_tick || script_over) {
         return;
     }
     for request in std::mem::take(&mut qa.pending) {
         qa.failures.push(format!(
-            "screenshot of tick {} not taken: the run ends at tick {exit_at}",
+            "screenshot of tick {} not taken: the run ends at tick {tick}",
             request.tick
         ));
     }

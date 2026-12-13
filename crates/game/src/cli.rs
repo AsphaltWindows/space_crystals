@@ -259,6 +259,7 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
             Some(path) => crate::qa::load_input_script(path)?,
             None => Vec::new(),
         },
+        exit_after_script: false,
     };
     let display = if options.headless {
         DisplayMode::Headless
@@ -269,8 +270,10 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
     };
     let replay_end = playback.as_ref().map(|p| p.replay.end_tick());
     if display != DisplayMode::Window && qa.exit_at_tick.is_none() {
-        // Nothing can close a run without a window: end it after its last screenshot, or where the replay ends.
+        // Nothing can close a run without a window: end it after its last screenshot, or where the replay ends;
+        // with an input script, also once the script is over, wherever the app is then (`crate::qa`).
         let script = qa.input_script.iter().map(|s| s.tick).max();
+        qa.exit_after_script = script.is_some();
         qa.exit_at_tick = qa.screenshots.iter().map(|s| s.tick).max().max(script).or(replay_end);
         if qa.exit_at_tick.is_none() {
             return Err("a run without a window needs --exit-at-tick".into());
@@ -324,7 +327,14 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
              --input-script that starts a game"
         ));
     }
-    for path in qa.screenshots.iter().map(|s| &s.path).chain(&qa.dump_state) {
+    let script_shots = qa.input_script.iter().filter_map(|s| s.screenshot.as_ref());
+    for path in qa
+        .screenshots
+        .iter()
+        .map(|s| &s.path)
+        .chain(script_shots)
+        .chain(&qa.dump_state)
+    {
         create_parent_dir(path)?;
     }
     let no_game = editor.is_some() || playback.is_some() || options.menu;

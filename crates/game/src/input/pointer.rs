@@ -135,7 +135,7 @@ impl WorldView<'_> {
     }
 }
 
-/// Whether the real mouse is over a UI node, by Bevy's UI picking.
+/// Whether picking's mouse pointer is over a UI node, by Bevy's UI picking.
 #[derive(SystemParam)]
 pub(super) struct UiHover<'w, 's> {
     hover: Option<Res<'w, HoverMap>>,
@@ -194,9 +194,10 @@ pub(super) fn track_pointer(
     if screen.is_some() {
         tracking.last_screen = screen;
     }
-    // The hover map follows the real mouse, not an injected cursor.
+    // The hover map follows the real mouse, or an input script's cursor (`crate::qa::input_script`), whose runs
+    // ignore the real mouse; tests without picking say it themselves.
     let over_node = if injected.cursor.is_some() {
-        injected.over_ui
+        injected.over_ui || hover.over_ui_node()
     } else {
         raw.enabled && hover.over_ui_node()
     };

@@ -4,6 +4,5 @@
   {"tick": 0, "cursor": [899, 640], "tap": ["MouseLeft"]},
   {"tick": 4, "tap": ["F10"], "screenshot": "target/qa-menus/quit_playtest_menu.png"},
   {"tick": 4, "cursor": [640, 353], "tap": ["MouseLeft"]},
-  {"tick": 0, "screenshot": "target/qa-menus/quit_main_menu.png"},
-  {"tick": 0, "cursor": [640, 441], "tap": ["MouseLeft"]}
+  {"tick": 0, "screenshot": "target/qa-menus/quit_main_menu.png"}
 ]

@@ -137,3 +137,53 @@ fn a_step_after_a_screenshot_step_waits_for_it() {
     assert_eq!(failures.len(), 1, "{failures:?}");
     assert!(failures[0].contains("sc_menu_script_"), "{failures:?}");
 }
+
+/// A script whose last steps come after a game's Quit ends there: back on the main menu the sim is at tick 0, short
+/// of the exit tick from the game's ticks, and the run exits once the last step has applied.
+#[test]
+fn a_script_that_ends_on_the_main_menu_after_a_quit_exits() {
+    let dir = maps_dir("menu_script_d");
+    let custom = MainMenuLayout::of(SIZE).button(MainMenuButton::CustomGame).center();
+    let quit = Vec2::new(640.0, 352.8);
+    let marker = Vec2::new(5.0, 5.0);
+    let mut menu = step(4, SIZE / 2.0);
+    menu.tap = vec![ScriptButton::Key(KeyCode::F10)];
+    let script = vec![
+        click(0, custom),
+        click(0, Vec2::new(468.0, 230.0)),
+        click(0, Vec2::new(899.0, 640.0)),
+        menu,
+        click(4, quit),
+        step(0, marker),
+    ];
+    let mut config = AppConfig::main_menu();
+    config.display = DisplayMode::Headless;
+    config.qa = QaConfig {
+        input_script: script,
+        // As the command line sets them without `--exit-at-tick`.
+        exit_at_tick: Some(4),
+        exit_after_script: true,
+        ..Default::default()
+    };
+    let mut app = build_app(config);
+    app.insert_resource(CustomGameMaps(dir.clone()));
+    app.insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
+    app.finish();
+    app.cleanup();
+    let mut played = false;
+    let mut exit = None;
+    for _ in 0..600 {
+        app.update();
+        played |= screen(&app) == AppScreen::InGame;
+        exit = app.should_exit();
+        if exit.is_some() {
+            break;
+        }
+    }
+    assert!(played, "the script started a game");
+    assert_eq!(screen(&app), AppScreen::MainMenu, "Quit went back to the main menu");
+    assert_eq!(cursor(&app), Some(marker), "the last step applied");
+    assert_eq!(app.world().resource::<SimRes>().tick(), 0);
+    assert_eq!(exit, Some(AppExit::Success), "and the run exits there");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

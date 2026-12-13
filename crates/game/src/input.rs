@@ -137,7 +137,8 @@ pub struct InjectedInput {
     pub wheel: f32,
     /// Stands in for the mouse cursor (logical pixels from the surface's top-left corner) while set.
     pub cursor: Option<Vec2>,
-    /// The injected cursor is over a UI node (headless apps have no UI picking).
+    /// The injected cursor is over a UI node, where no picking says so (headless apps have none); with an input
+    /// script, picking follows the injected cursor (`crate::qa::input_script`).
     pub over_ui: bool,
     /// Actions held regardless of the bindings, until removed.
     pub held: BTreeSet<InputAction>,

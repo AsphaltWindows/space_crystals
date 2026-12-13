@@ -20,13 +20,16 @@
 
 use std::path::{Path, PathBuf};
 
+use bevy::picking::pointer::{Location, PointerAction, PointerButton, PointerId, PointerInput};
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use sc_sim::Tick;
 use serde::Deserialize;
 
 use super::{QaState, ScreenshotRequest};
 use crate::front_end::AppScreen;
 use crate::input::InjectedInput;
+use crate::platform::RenderSurface;
 use crate::sim_driver::{SimControl, SimRes};
 
 /// Frames a step on a menu screen leaves before the next one: a click that starts a game or opens another screen
@@ -218,6 +221,62 @@ pub(super) fn apply_input_script(
     }
 }
 
+/// What Bevy's picking was last told of the script's mouse ([`send_pointer_input`]).
+#[derive(Default, Debug)]
+pub(super) struct ScriptPointer {
+    at: Option<Vec2>,
+    /// Buttons tapped in the last frame, released for picking in this one.
+    releases: Vec<PointerButton>,
+}
+
+/// Mirrors the step's mouse into Bevy's picking as [`PointerInput`]s of the mouse pointer on the frame's render
+/// target, so that a widget reacting to picking's events (a `bevy::ui_widgets::Button`'s `Activate`) takes a
+/// scripted click as a real one. Runs after [`apply_input_script`] and before picking reads its input. A tapped
+/// button is released for picking a frame later, as the input layer holds it (module docs): picking clicks what the
+/// pointer hovered in the frame before the release, so a press and release in one frame from a new position
+/// would click nothing. Only in a run with an input script, whose mouse is picking's only one
+/// ([`super::QaPlugin`]).
+pub(super) fn send_pointer_input(
+    input: Res<InjectedInput>,
+    surface: Res<RenderSurface>,
+    primary: Query<Entity, With<PrimaryWindow>>,
+    mut pointer: Local<ScriptPointer>,
+    mut out: MessageWriter<PointerInput>,
+) {
+    let Some(target) = surface.target.normalize(primary.single().ok()) else {
+        return;
+    };
+    let Some(at) = input.cursor.or(pointer.at) else {
+        return;
+    };
+    let location = Location { target, position: at };
+    let mut send = |action| out.write(PointerInput::new(PointerId::Mouse, location.clone(), action));
+    for button in std::mem::take(&mut pointer.releases) {
+        send(PointerAction::Release(button));
+    }
+    if pointer.at != Some(at) {
+        let delta = pointer.at.map_or(Vec2::ZERO, |last| at - last);
+        send(PointerAction::Move { delta });
+        pointer.at = Some(at);
+    }
+    let buttons = [
+        (MouseButton::Left, PointerButton::Primary),
+        (MouseButton::Right, PointerButton::Secondary),
+        (MouseButton::Middle, PointerButton::Middle),
+    ];
+    for (mouse, button) in buttons {
+        let tapped = input.mouse.just_pressed(mouse) && !input.mouse.pressed(mouse);
+        if input.mouse.just_pressed(mouse) {
+            send(PointerAction::Press(button));
+        }
+        if tapped {
+            pointer.releases.push(button);
+        } else if input.mouse.just_released(mouse) {
+            send(PointerAction::Release(button));
+        }
+    }
+}
+
 /// The end of a frame that applied no step: the last step's input has been read in full, a tapped
 /// click's too, and the sim may go on from its tick (module docs). Before [`super::QaState::next_stop`] is read.
 pub(super) fn input_read(mut qa: ResMut<QaState>) {
@@ -257,5 +316,53 @@ mod tests {
         assert_eq!(steps[1].tap, [ScriptButton::Key(KeyCode::Tab)]);
         let unknown = serde_json::from_str::<Vec<InputStep>>(r#"[{"tick": 1, "click": []}]"#);
         assert!(unknown.is_err());
+    }
+
+    /// The pointer actions picking gets in each of the next frames, the script's mouse set before each.
+    fn pointer_frames(steps: &[fn(&mut InjectedInput)]) -> Vec<Vec<String>> {
+        let mut app = App::new();
+        let target = bevy::camera::RenderTarget::Image(Handle::<Image>::default().into());
+        app.init_resource::<InjectedInput>()
+            .insert_resource(RenderSurface { target })
+            .add_message::<PointerInput>()
+            .add_systems(Update, send_pointer_input);
+        let mut frames = Vec::new();
+        for step in steps {
+            step(&mut app.world_mut().resource_mut::<InjectedInput>());
+            app.update();
+            let mut input = app.world_mut().resource_mut::<InjectedInput>();
+            input.mouse.clear();
+            let mut sent = app.world_mut().resource_mut::<Messages<PointerInput>>();
+            frames.push(sent.drain().map(|m| format!("{:?}", m.action)).collect());
+        }
+        frames
+    }
+
+    /// A scripted click reaches picking: the move and the press in its frame, the release in the next, as a real click
+    /// is seen over two frames; a press held across steps is released with its step.
+    #[test]
+    fn scripted_mouse_input_reaches_picking() {
+        let frames = pointer_frames(&[
+            |input| {
+                input.cursor = Some(Vec2::new(10.0, 20.0));
+                input.mouse.press(MouseButton::Left);
+                input.mouse.release(MouseButton::Left);
+            },
+            |_| {},
+            |_| {},
+            |input| input.mouse.press(MouseButton::Right),
+            |input| input.mouse.release(MouseButton::Right),
+        ]);
+        let expected: [&[&str]; 5] = [
+            &["Move { delta: Vec2(0.0, 0.0) }", "Press(Primary)"],
+            &["Release(Primary)"],
+            &[],
+            &["Press(Secondary)"],
+            &["Release(Secondary)"],
+        ];
+        assert_eq!(
+            frames,
+            expected.map(|f| f.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+        );
     }
 }

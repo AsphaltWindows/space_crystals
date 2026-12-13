@@ -530,11 +530,39 @@ fn an_input_script_drives_the_menus() {
     assert_eq!(config("--headless").map(|c| c.start), Ok(AppScreen::InGame));
     let exit = config("--menu --headless --exit-at-tick 90").map(|c| c.qa.exit_at_tick);
     assert_eq!(exit, Ok(Some(90)));
-    // Ending where the script's last step is.
-    assert_eq!(config("--menu --headless").unwrap().qa.exit_at_tick, Some(40));
+    // Ending where the script's last step is, or once the script is over (after a Quit, back at tick 0); with
+    // `--exit-at-tick`, only there.
+    let qa = config("--menu --headless").unwrap().qa;
+    assert_eq!((qa.exit_at_tick, qa.exit_after_script), (Some(40), true));
+    assert!(
+        !config("--menu --headless --exit-at-tick 90")
+            .unwrap()
+            .qa
+            .exit_after_script
+    );
     assert_eq!(config("--game --headless").map(|c| c.start), Ok(AppScreen::InGame));
     assert!(config("--menu --editor").unwrap_err().contains("--menu"));
     assert!(config("--menu --commands c.json").unwrap_err().contains("--menu"));
     assert!(config("--editor").unwrap_err().contains("--editor-script"));
     std::fs::remove_file(&path).unwrap();
+}
+
+/// A screenshot's folders are created at launch, a script step's as `--screenshot`'s.
+#[test]
+fn screenshot_folders_are_created() {
+    let dir = std::env::temp_dir().join(format!("sc_cli_shot_dirs_{}", std::process::id()));
+    let script_path = std::env::temp_dir().join(format!("sc_cli_shot_dirs_{}.json", std::process::id()));
+    let step_shot = dir.join("step/deeper/a.png");
+    let script = format!(r#"[{{"tick": 0, "screenshot": "{}"}}]"#, step_shot.display());
+    std::fs::write(&script_path, script).unwrap();
+    let flags = format!(
+        "--menu --input-script {} --screenshot 0:{}",
+        script_path.display(),
+        dir.join("flag/b.png").display()
+    );
+    into_config(parse(&args(&flags)).unwrap()).unwrap();
+    assert!(dir.join("step/deeper").is_dir(), "the step's folders");
+    assert!(dir.join("flag").is_dir(), "the flag's folder");
+    std::fs::remove_dir_all(&dir).unwrap();
+    std::fs::remove_file(&script_path).unwrap();
 }
