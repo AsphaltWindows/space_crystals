@@ -66,6 +66,68 @@ fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
     );
 }
 
+/// Whether the Guard (2)'s box overlaps the spot's at `spot`, the Transport facing east, but for the collision's
+/// contact step.
+fn overlaps(t: &TestSim, spot: Vec2) -> bool {
+    let guard = object(t, id(2)).pos;
+    (spot.x - guard.x).abs() < HALF.x + GUARD_HALF - 2.0 && (guard.y - spot.y).abs() < HALF.y + GUARD_HALF - 2.0
+}
+
+/// A Transport whose spot is reserved is an obstacle from that same tick (`underground::reserves`): a Guard of its
+/// owner's (2) is sent onto the middle of a burrowed Transport's (1) spot. Without a Surface it gets onto it; with
+/// one given as late as it still starts before the Guard would first overlap the spot, the spot is reserved by that
+/// tick, and the Guard never overlaps it from the tick it is reserved until the Transport is up.
+#[test]
+fn a_reserved_spot_is_an_obstacle_from_the_same_tick() {
+    let spot = Vec2::new(736.0, 608.0);
+    let game = || {
+        let mut t = burrowed_on(&flat(40, 24), spot.x, spot.y, |b| {
+            b.spawn(GUARD, Some(P1), point(640.0, 608.0))
+        });
+        give(&mut t, order(&[id(2)], OrderKind::Move(Target::Point(spot))));
+        t
+    };
+    let mut t = game();
+    let mut last = None;
+    while !overlaps(&t, spot) {
+        if gate(&t, P1, order(&[id(1)], surface())).is_ok() {
+            last = Some(t.sim().tick());
+        }
+        assert!(t.sim().tick() < 400, "the Guard gets onto the spot without a Surface");
+        t.step();
+    }
+    let overlapping = t.sim().tick();
+    let last = last.expect("the gate takes a Surface before the Guard gets there");
+    // The latest of those ticks whose Surface starts (one given later finds the Guard on its Silhouette as it
+    // starts): its spot reserved within a few ticks.
+    let start = game().sim().tick();
+    let surfaced = (start..=last).rev().find_map(|at| {
+        let mut t = game();
+        t.run(at - start);
+        give(&mut t, order(&[id(1)], surface()));
+        for _ in 0..5 {
+            if reserves(&t, id(1)) {
+                return Some(t);
+            }
+            t.step();
+        }
+        None
+    });
+    let mut t = surfaced.expect("a Surface given before the Guard gets there starts");
+    let reserved = t.sim().tick();
+    assert!(
+        reserved <= overlapping,
+        "reserved at tick {reserved}, the Guard over the spot at {overlapping}"
+    );
+    while object(&t, id(1)).kind == BURROWED {
+        let tick = t.sim().tick();
+        assert!(tick < reserved + FRAMES + 20, "up by tick {}", reserved + FRAMES + 20);
+        assert!(reserves(&t, id(1)), "tick {tick}: reserved");
+        assert!(!overlaps(&t, spot), "tick {tick}: the Guard over the reserved spot");
+        t.step();
+    }
+}
+
 /// A loaded burrowed Transport given an Enter onto its owner's Tier 2 Tunnel surfaces where it is, its Surface ahead
 /// of the Enter in its orders, and then drives in with its two Guards aboard.
 #[test]

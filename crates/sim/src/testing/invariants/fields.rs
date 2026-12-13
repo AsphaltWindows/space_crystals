@@ -167,4 +167,74 @@ mod tests {
         let aircraft = before.check(&sim).unwrap_err();
         assert!(aircraft.message.contains("#4"), "{aircraft:?}");
     }
+
+    /// The negative test of a held Battery: one in stasis (`systems/mechanics/stasis.md > Rules`) gives no bonus, so
+    /// its field's bonus on its Lancer breaks N2.
+    #[test]
+    fn a_battery_in_stasis_gives_no_bonus() {
+        let mut sim = game();
+        sim.stasis(ObjectId(1), 100);
+        sim.step(&TickInputs::default());
+        let before = Regenerated::of(&sim);
+        sim.step(&TickInputs::default());
+        assert_eq!(before.check(&sim), Ok(()), "the regeneration alone");
+        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() += 0.25;
+        let held = before.check(&sim).unwrap_err();
+        assert_eq!(held.invariant, "N2", "{held:?}");
+        assert!(held.message.contains("#2"), "{held:?}");
+    }
+
+    /// A Battery carried as a passenger gives no bonus: player 1's Battery (1) boards its Supply Chopper (2), which
+    /// takes a vehicle of any base (`factions/gdo/units/supply_chopper.md > Unit Transport`), and its damaged Lancer
+    /// (3) beside the Chopper then gains the regeneration alone; the field's bonus on it breaks N2.
+    #[test]
+    fn a_battery_carried_as_a_passenger_gives_no_bonus() {
+        use crate::command::{Command, PlayerCommand};
+        use crate::orders::OrderKind;
+        let (battery, chopper, lancer) = (ObjectId(1), ObjectId(2), ObjectId(3));
+        let builder = ScenarioBuilder::new(&"............\n".repeat(8))
+            .spawn(
+                ObjectKind::ShieldBattery,
+                Some(PlayerId(1)),
+                SpawnAt::Point(Vec2::new(112.0, 112.0)),
+            )
+            .spawn(
+                ObjectKind::SupplyChopper,
+                Some(PlayerId(1)),
+                SpawnAt::Point(Vec2::new(208.0, 112.0)),
+            )
+            .spawn(
+                ObjectKind::Lancer,
+                Some(PlayerId(1)),
+                SpawnAt::Point(Vec2::new(272.0, 176.0)),
+            );
+        let mut sim = Sim::new(&builder.build());
+        let enter = PlayerCommand {
+            player: PlayerId(1),
+            command: Command::Order {
+                units: vec![battery],
+                kind: OrderKind::Enter(chopper),
+                queue: false,
+            },
+        };
+        sim.step(&TickInputs { commands: vec![enter] });
+        for _ in 0..600 {
+            if !sim.passengers(chopper).is_empty() {
+                break;
+            }
+            sim.step(&TickInputs::default());
+        }
+        assert!(sim.object(battery).is_none(), "the Battery is aboard");
+        sim.object_mut(lancer).unwrap().shields = Some(0.0);
+        let before = Regenerated::of(&sim);
+        sim.step(&TickInputs::default());
+        let base = rules().tuning.shields.shield_regen_per_tick;
+        let gained = sim.object(lancer).unwrap().shields.unwrap();
+        assert!((gained - base).abs() < SLACK, "the regeneration alone: {gained}");
+        assert_eq!(before.check(&sim), Ok(()));
+        *sim.object_mut(lancer).unwrap().shields.as_mut().unwrap() += 0.25;
+        let held = before.check(&sim).unwrap_err();
+        assert_eq!(held.invariant, "N2", "{held:?}");
+        assert!(held.message.contains("#3"), "{held:?}");
+    }
 }

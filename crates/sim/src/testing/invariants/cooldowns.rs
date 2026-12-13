@@ -41,7 +41,7 @@ fn def_of(o: &Object, key: SpellKey) -> Option<&'static SpellDef> {
 }
 
 /// Whether `o` cast its spell `key` in the tick `sim` has just stepped (module docs).
-fn cast(sim: &Sim, o: &Object, key: SpellKey) -> bool {
+pub(super) fn cast(sim: &Sim, o: &Object, key: SpellKey) -> bool {
     let now = sim.tick();
     match key {
         SpellKey::OnUnit(effect) => (sim.events().iter())

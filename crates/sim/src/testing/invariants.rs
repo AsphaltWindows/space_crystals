@@ -39,7 +39,10 @@
 //! ability's timer within its Cooldown, falling a tick a tick but in stasis, started only by a cast: `cooldowns`), the
 //! Disable invariant V3 (a disabled unit of a listed base, on the surface, out of stasis and within its caster's leash,
 //! its Disable ended only for a reason: `disables`), the anchor invariant A2 (an anchor in flight within its reach and
-//! flight, launched and gone only by its events, a shift landing beside it: `anchors`), and an ASCII picture of the map with its units for
+//! flight, launched and gone only by its events, a shift landing beside it: `anchors`), the energy invariant E2 (a unit's
+//! energy falls only with a cause that tick: `energy`), the cast invariant O2 (a cast round its caster is never
+//! approached: `casts`), the underground invariant U3 (a unit below ground hidden from all but its owner, one
+//! surfacing a Ground target seen by all, a Disable pausing its surfacing: `detection`), and an ASCII picture of the map with its units for
 //! readable failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
@@ -51,6 +54,7 @@ pub(crate) mod augmentations;
 mod banks;
 pub(crate) mod buffs;
 mod carriers;
+mod casts;
 mod clouds;
 mod cooldowns;
 mod detection;
@@ -113,7 +117,7 @@ pub use picture::ascii;
 pub struct Violation {
     /// "I1" … "I7", "V1", "K1", "P1", "O1", "R1", "H1", "B1", "A1", "E1", "T1", "C1", "F1", "G1", "W1", "S1", "D1",
     /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1", "X1", "Y2", "N2", "R2", "R3", "V2", "C2",
-    /// "V3", "A2", "X2".
+    /// "V3", "A2", "X2", "E2", "O2", "U3".
     pub invariant: &'static str,
     pub message: String,
     /// Where on the map to look.
@@ -183,6 +187,10 @@ pub struct Invariants {
     disables: disables::Disables,
     /// The anchor casters' anchors and positions of the tick before, for A2.
     anchors: anchors::Anchors,
+    /// The units' energy of the tick before, for E2.
+    energies: energy::Energies,
+    /// The Disabled units surfacing with their spot reserved of the tick before, for U3.
+    surfacing: detection::Surfacing,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
@@ -241,6 +249,8 @@ impl Invariants {
             cooldowns: cooldowns::Cooldowns::of(sim),
             disables: disables::Disables::of(sim),
             anchors: anchors::Anchors::of(sim),
+            energies: energy::Energies::of(sim),
+            surfacing: detection::Surfacing::of(sim),
         }
     }
 
@@ -273,7 +283,7 @@ impl Invariants {
     }
 
     /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
-    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1, Z1, X1, Y2, N2, R2, R3, V2, C2, V3, A2 and X2, which hold whatever the input and cost
+    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1, Z1, X1, Y2, N2, R2, R3, V2, C2, V3, A2, X2, E2, O2 and U3, which hold whatever the input and cost
     /// little. Not the movement invariants, whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
     /// planning grids and make most of a check's cost. For a harness of many games of random input:
     /// `tests/robustness.rs`, whose seed sweep V1 and K1 would take from 5 s to 26 s.
@@ -301,12 +311,15 @@ impl Invariants {
             .and_then(|()| still::still(sim, &self.still, &teleported))
             .and_then(|()| frozen::frozen(sim, &self.frozen))
             .and_then(|()| frozen::orders(sim))
+            .and_then(|()| casts::casts(sim))
             .and_then(|()| self.regenerated.check(sim))
             .and_then(|()| reloads::ramps(sim, &self.clocks))
             .and_then(|()| detection::detection(sim))
             .and_then(|()| self.cooldowns.check(sim))
             .and_then(|()| self.disables.check(sim))
             .and_then(|()| self.anchors.check(sim))
+            .and_then(|()| self.energies.check(sim))
+            .and_then(|()| self.surfacing.check(sim))
             // Those of the capabilities, each with its own (`sim/capabilities.rs`).
             .and_then(|()| (CAPABILITIES.iter()).try_for_each(|capability| capability.invariant(sim, &checks)))
     }

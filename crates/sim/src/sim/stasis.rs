@@ -17,7 +17,7 @@ impl Sim {
     /// `SimEvent::OrderDropped`, its move stopped and its attack disengaged ([`crate::stasis::drops_orders`]), and a
     /// Disable on it ends (`crate::disable`). A Disable it cast holds. Nothing else of it changes: its modes, and a
     /// process under way, which pauses and goes on afterwards.
-    pub(super) fn stasis(&mut self, target: ObjectId, duration: u32) {
+    pub(crate) fn stasis(&mut self, target: ObjectId, duration: u32) {
         let until = self.tick.saturating_add(duration);
         self.end_disable(target, crate::disable::DisableEnd::Stasis);
         let Some(t) = self.objects.get_mut(&target) else {

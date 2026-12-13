@@ -406,7 +406,10 @@ The design is `docs/movement.md > 6` (binding), and the code is
   its hold takes; W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in it
   (its momentum and one tick's acceleration) over its MinimumTurnRadius, never in place; S1 (`momentum`): a
   SpeedTurnRadiusMovement unit turns in a tick by at most the tread law's rate at the slowest speed it can have in it
-  (its momentum less one tick's acceleration or braking). A `TestSim` checks them after every tick and panics with a
+  (its momentum less one tick's acceleration or braking). The abilities' tick-to-tick invariants, each described in its
+  module's doc with its design location: C2 (`cooldowns`), V3 (`disables`), A2 (`anchors`), X2 (`frozen`), E2
+  (`energy`), O2 (`casts`) and U3 (`detection`), each with a negative test in its module, most by editing a saved
+  state (`edits`). A `TestSim` checks them after every tick and panics with a
   picture of the map (`TestSim::ascii`: units as letters, with a legend). The check is on by default;
   `check_invariants(false)` turns it off for timing runs. A test that steps a bare `Sim` keeps its own `Invariants` and
   calls `check` after each step, as the golden games do (`tests/golden/harness.rs`). The fuzz's games
