@@ -13,7 +13,8 @@
 //!   1. **Its operator dies** ([`Fall::Operator`]): the drone falls, with no explosion. The removal path takes the
 //!      drone with its operator, in the same call (`Sim::remove_objects`); the step catches an operator that has left
 //!      the map some other way.
-//!   2. **The leash** ([`Fall::Leash`]): its Silhouette more than its type's leash from its operator's, edge to edge
+//!   2. **The leash** ([`Fall::Leash`]): its Silhouette more than its leash ([`leash`]: its type's, and what its
+//!      owner's research adds, read in every step so that a drone in flight follows it) from its operator's, edge to edge
 //!      like every range (`systems/combat.md > Range Measurement`), as phase 5d left them: it falls and explodes. Its
 //!      explosion, its attack's blast (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at
 //!      the leash's edge, give or take a tick's flight: on the ground units there, whoever owns them
@@ -42,6 +43,7 @@ use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::shape::Shape;
+use crate::tech_effects::TechEffects;
 use crate::units::{Tick, gu};
 
 /// A launched drone's leash (module docs).
@@ -90,8 +92,13 @@ pub fn allows(kind: OrderKind) -> bool {
 }
 
 /// The tether's step (module docs): the drones before `first_new` whose end comes in `tick`, in id order, each with its
-/// operator and why it falls, as phase 5d left them.
-pub fn ends(objects: &BTreeMap<ObjectId, Object>, first_new: ObjectId, tick: Tick) -> Vec<(ObjectId, ObjectId, Fall)> {
+/// operator and why it falls, as phase 5d left them, their leashes with the players' research (`effects`).
+pub fn ends(
+    objects: &BTreeMap<ObjectId, Object>,
+    first_new: ObjectId,
+    tick: Tick,
+    effects: &TechEffects,
+) -> Vec<(ObjectId, ObjectId, Fall)> {
     let mut ends = Vec::new();
     for (&drone, o) in objects.range(..first_new) {
         let Some(tether) = o.tether else {
@@ -100,7 +107,7 @@ pub fn ends(objects: &BTreeMap<ObjectId, Object>, first_new: ObjectId, tick: Tic
         let operator = objects.get(&tether.operator).filter(|op| op.drone == Some(drone));
         let fall = match operator {
             None => Some(Fall::Operator),
-            Some(operator) if past_leash(o, operator) => Some(Fall::Leash),
+            Some(operator) if past_leash(o, operator, effects) => Some(Fall::Leash),
             Some(_) if tick >= tether.battery_until => Some(Fall::Battery),
             Some(_) => None,
         };
@@ -109,14 +116,20 @@ pub fn ends(objects: &BTreeMap<ObjectId, Object>, first_new: ObjectId, tick: Tic
     ends
 }
 
-/// Whether drone `drone` is beyond its type's leash from `operator`, edge to edge (module docs): the gap between their
-/// shapes as they lie (`Shape::gap`) longer than the leash. A drone of a type without one (a hand-edited save's) is on
-/// no leash.
-pub fn past_leash(drone: &Object, operator: &Object) -> bool {
-    let Some(def) = def_of(drone.kind) else {
+/// `drone`'s leash, grid units (module docs): its type's (`TetherDef::leash`), and what its owner's completed research
+/// adds (`effects`, [`TechEffects::leash`]: none for a neutral drone). None for a type without one.
+pub fn leash(drone: &Object, effects: &TechEffects) -> Option<f32> {
+    Some(def_of(drone.kind)?.leash + effects.leash(drone.owner, drone.kind))
+}
+
+/// Whether drone `drone` is beyond its leash from `operator`, edge to edge (module docs): the gap between their shapes
+/// as they lie (`Shape::gap`) longer than its [`leash`] with the players' research (`effects`). A drone of a type
+/// without one (a hand-edited save's) is on no leash.
+pub fn past_leash(drone: &Object, operator: &Object, effects: &TechEffects) -> bool {
+    let Some(leash) = leash(drone, effects) else {
         return false;
     };
-    Shape::of(drone).gap(&Shape::of(operator)) > gu(def.leash)
+    Shape::of(drone).gap(&Shape::of(operator)) > gu(leash)
 }
 
 impl StateHash for Tether {

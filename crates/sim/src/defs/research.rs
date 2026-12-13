@@ -165,7 +165,7 @@ impl ResearchLine {
 }
 
 /// A technology's numbers (`core/tech_and_research.md > Research > Shared Rules` 2; a row of its faction's table).
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TechDef {
     /// Its name, as the table has it.
@@ -193,15 +193,15 @@ pub struct TechDef {
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires_structures: &'static [ObjectKind],
     /// What it changes once completed beside its line's Augmentation amounts, read where each is used
-    /// (`crate::work_speed`). Empty for none.
+    /// (`crate::tech_effects`). Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub effects: &'static [Effect],
 }
 
 /// An effect of a completed technology on its player's units (`core/tech_and_research.md > Research > Shared Rules` 1:
-/// read where the stat is used, so units already there and work under way follow it). Data only; `crate::work_speed`
+/// read where the stat is used, so units already there and work under way follow it). Data only; `crate::tech_effects`
 /// reads them.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Effect {
     /// Units of `kinds` do their `job` in its time × `time` (`factions/gdo/structures/career_campus.md > Mechanical
     /// Expertise`).
@@ -217,6 +217,21 @@ pub enum Effect {
         #[serde(deserialize_with = "crate::defs::leak::slice")]
         kinds: &'static [ObjectKind],
         price: Ratio,
+    },
+    /// Units of `kinds` see `gu` grid units farther than their type's SightRange
+    /// (`factions/gdo/structures/career_campus.md > Improved Communications`).
+    Sight {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        gu: f32,
+    },
+    /// Drones of `kinds` fly on a leash `gu` grid units longer than their type's
+    /// (`factions/gdo/structures/career_campus.md > Improved Communications`; `factions/gdo/units/drone_operator.md >
+    /// Research upgrades`).
+    Leash {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        gu: f32,
     },
 }
 
@@ -281,7 +296,7 @@ impl Ratio {
         Ratio::new(num as u32, den as u32)
     }
 
-    /// A job of `frames` frames at this ratio of its time (`crate::work_speed`): rounded to the nearest frame, a half
+    /// A job of `frames` frames at this ratio of its time (`crate::tech_effects`): rounded to the nearest frame, a half
     /// up, and at least one for a job of any frames.
     pub fn frames(self, frames: u32) -> u32 {
         if frames == 0 || self.den == 0 {
@@ -291,7 +306,7 @@ impl Ratio {
         (twice / (2 * u64::from(self.den))).clamp(1, u64::from(u32::MAX)) as u32
     }
 
-    /// The step a tick, in `RATIO_ONE`s, of a job of `frames` at this ratio of its time (`crate::work_speed`):
+    /// The step a tick, in `RATIO_ONE`s, of a job of `frames` at this ratio of its time (`crate::tech_effects`):
     /// ceil(`RATIO_ONE` × `frames` / F'), F' its [`Ratio::frames`], so that it ends in exactly F' ticks; `RATIO_ONE`
     /// at 1. Exact while `RATIO_ONE` × `frames` ≥ F' × (F' − 1): for a job made faster, any of at most 65536 frames.
     pub fn step(self, frames: u32) -> u32 {

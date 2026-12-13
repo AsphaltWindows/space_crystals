@@ -86,10 +86,10 @@ impl Sim {
     }
 
     /// The stocks' step, in the economy phase (`stock::step`): each purchase under way takes a frame, at full speed or
-    /// at its owner's research (`crate::work_speed`), and each that is done adds its item to its unit's stock, with a
+    /// at its owner's research (`crate::tech_effects`), and each that is done adds its item to its unit's stock, with a
     /// `SimEvent::StockBought`.
     pub(super) fn step_stocks(&mut self, first_new: ObjectId) {
-        let speeds = self.work_speeds();
+        let speeds = self.tech_effects();
         for unit in stock::step(&mut self.objects, first_new, &speeds) {
             self.events.push(SimEvent::StockBought { unit });
         }
@@ -176,7 +176,7 @@ impl Sim {
     /// through the removal path, which frees their operators. One past its leash drops its attack's blast where it
     /// falls (`Projectile::dropped`), which lands in this tick's phase 5e, after the drone has gone.
     pub(super) fn step_tethers(&mut self, first_new: ObjectId) {
-        let ends = tether::ends(&self.objects, first_new, self.tick);
+        let ends = tether::ends(&self.objects, first_new, self.tick, &self.tech_effects());
         if ends.is_empty() {
             return;
         }

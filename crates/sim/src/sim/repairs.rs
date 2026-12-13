@@ -9,7 +9,7 @@
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
 //!   up to the MaxHP: several repairers on one target scale linearly (`factions/cults/units/recruit.md > Repair`).
-//!   Each repairer's frames are × its owner's research (`crate::work_speed`, read each tick, so that a repair under way
+//!   Each repairer's frames are × its owner's research (`crate::tech_effects`, read each tick, so that a repair under way
 //!   follows a technology at once), and so is the price per HP of one that pays (`repair::restore`).
 //!   Those that repair it for free first, then those that pay (**Placeholder (not in the design: free and paying
 //!   repairers on one object)**, which no faction has yet: the Agent's free Tunnel is no one else's to repair).
@@ -71,7 +71,7 @@ impl Sim {
         let mut crews: BTreeMap<ObjectId, Crew> = BTreeMap::new();
         let mut over: Vec<ObjectId> = Vec::new();
         let research = Research::new(&self.players);
-        let speeds = self.work_speeds();
+        let speeds = self.tech_effects();
         for o in self.objects.values() {
             let Some(target) = repairing(o) else {
                 continue;

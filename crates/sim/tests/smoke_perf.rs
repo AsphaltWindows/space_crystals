@@ -97,7 +97,12 @@ fn perf_smoke_four_walls_and_200_sources_on_128() {
         t.step();
         let ((), took) = timed(|| {
             vision.see_smoke(t.sim().patches());
-            vision.update(t.sim().map(), t.sim().objects(), t.sim().tick());
+            vision.update(
+                t.sim().map(),
+                t.sim().objects(),
+                t.sim().tick(),
+                &t.sim().tech_effects(),
+            );
             vision.remember(t.sim().tick(), |id| t.sim().object(id));
         });
         assert!(&vision == t.sim().vision());

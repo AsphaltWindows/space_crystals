@@ -1,6 +1,7 @@
 use super::*;
 use crate::map::Map;
 const FOG_DELAY_TICKS: crate::units::Tick = crate::tuning::vision::BUILTIN.fog_delay_ticks;
+use crate::tech_effects::TechEffects;
 use crate::vision::{VisibilityState, Vision};
 
 const P1: PlayerId = PlayerId(1);
@@ -46,9 +47,11 @@ fn remaining(record: &LastKnown) -> u32 {
 
 /// The end of tick `tick` over `objects` (in id order): phase 5f, then the records; and V1.
 fn end_tick(vision: &mut Vision, map: &Map, tick: Tick, objects: &[&Object]) {
-    vision.update(map, objects.iter().copied(), tick);
+    vision.update(map, objects.iter().copied(), tick, &TechEffects::NONE);
     vision.remember(tick, |id| objects.iter().copied().find(|o| o.id == id));
-    vision.check(map, objects.iter().copied(), tick).unwrap();
+    vision
+        .check(map, objects.iter().copied(), tick, &TechEffects::NONE)
+        .unwrap();
 }
 
 fn p1(vision: &Vision) -> &PlayerVision {
@@ -260,15 +263,17 @@ fn the_check_finds_wrong_records() {
     let crystals = patch(2, 13, 10, 100);
     end_tick(&mut vision, &map, 1, &[&eye, &crystals]);
 
-    let (_, message) = vision.check(&map, [&eye], 1).unwrap_err();
+    let (_, message) = vision.check(&map, [&eye], 1, &TechEffects::NONE).unwrap_err();
     assert!(message.contains("the record of #2"), "{message}");
-    let (_, message) = vision.check(&map, [&eye, &crystals], 2).unwrap_err();
+    let (_, message) = vision
+        .check(&map, [&eye, &crystals], 2, &TechEffects::NONE)
+        .unwrap_err();
     assert!(message.contains("the record of #2"), "{message}");
     let mut own = vision.clone();
     let mut record = own.players[0].record(ObjectId(2)).unwrap().clone();
     record.owner = Some(P1);
     own.players[0].store(record);
-    let (_, message) = own.check(&map, [&eye, &crystals], 1).unwrap_err();
+    let (_, message) = own.check(&map, [&eye, &crystals], 1, &TechEffects::NONE).unwrap_err();
     assert!(message.contains("its own object"), "{message}");
 }
 

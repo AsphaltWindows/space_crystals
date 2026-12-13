@@ -98,7 +98,12 @@ impl Bench {
         self.tick += 1;
         let mut vision = Vision::new(&self.map, [P1]);
         if !std::mem::take(&mut self.blind) {
-            vision.update(&self.map, self.objects.values(), self.tick);
+            vision.update(
+                &self.map,
+                self.objects.values(),
+                self.tick,
+                &crate::tech_effects::TechEffects::NONE,
+            );
         }
         let targets = Targets::snapshot(&self.map, &self.objects, &vision, crate::augmentation::Research::NONE);
         let shooter = Shooter::new(&self.map, &self.objects[&ME], &self.attrs, vision.player(P1), 0.0);

@@ -52,7 +52,12 @@ fn tile_spans() {
 fn a_disc_of_tiles() {
     let map = Map::new(20, 20);
     let mut vision = Vision::new(&map, [P1]);
-    vision.update(&map, [&unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10))], 0);
+    vision.update(
+        &map,
+        [&unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10))],
+        0,
+        &TechEffects::NONE,
+    );
     assert_eq!(visible(&vision, P1), 81);
     let state = |x, y| vision.state(P1, TilePos::new(x, y));
     assert_eq!(state(13, 14), VisibilityState::Visible);
@@ -102,16 +107,16 @@ fn updates_change_only_what_moved() {
     let mut vision = Vision::new(&map, [P1, P2]);
     let revision = |v: &Vision, p| v.player(p).unwrap().revision();
     let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
-    vision.update(&map, [&scout], 1);
+    vision.update(&map, [&scout], 1, &TechEffects::NONE);
     assert_eq!((revision(&vision, P1), revision(&vision, P2)), (1, 0));
     // Turning changes nothing.
     scout.facing = 1.0;
-    vision.update(&map, [&scout], 2);
+    vision.update(&map, [&scout], 2, &TechEffects::NONE);
     assert_eq!(revision(&vision, P1), 1);
     // 10 su east: the 7 tiles exactly on the boundary to the north, west and south drop out of sight, and 2 to the
     // east come in. Those that dropped out stay Visible.
     scout.pos += Vec2::new(10.0, 0.0);
-    vision.update(&map, [&scout], 3);
+    vision.update(&map, [&scout], 3, &TechEffects::NONE);
     assert_eq!(
         (revision(&vision, P1), visible(&vision, P1), lingering(&vision, P1)),
         (2, 83, 7)
@@ -119,13 +124,15 @@ fn updates_change_only_what_moved() {
     assert!(vision.player(P1).unwrap().lingers(TilePos::new(5, 10)));
     // A step that sees the same tiles changes nothing.
     scout.pos += Vec2::new(1.0, 0.0);
-    vision.update(&map, [&scout], 4);
+    vision.update(&map, [&scout], 4, &TechEffects::NONE);
     assert_eq!((revision(&vision, P1), visible(&vision, P1)), (2, 83));
     // They stay Visible at the end of ticks 3 to 10, and tick 11's update turns them Explored.
-    vision.update(&map, [&scout], 2 + FOG_DELAY_TICKS);
+    vision.update(&map, [&scout], 2 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!((revision(&vision, P1), visible(&vision, P1)), (2, 83));
-    vision.check(&map, [&scout], 2 + FOG_DELAY_TICKS).unwrap();
-    vision.update(&map, [&scout], 3 + FOG_DELAY_TICKS);
+    vision
+        .check(&map, [&scout], 2 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap();
+    vision.update(&map, [&scout], 3 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(
         (revision(&vision, P1), visible(&vision, P1), lingering(&vision, P1)),
         (3, 76, 0)
@@ -133,15 +140,15 @@ fn updates_change_only_what_moved() {
     assert_eq!(vision.state(P1, TilePos::new(5, 10)), VisibilityState::Explored);
     // On the next tile's centre: the east edge Visible at once.
     scout.pos = centre(11, 10);
-    vision.update(&map, [&scout], 12);
+    vision.update(&map, [&scout], 12, &TechEffects::NONE);
     assert_eq!(revision(&vision, P1), 4);
     assert_eq!(vision.state(P1, TilePos::new(16, 10)), VisibilityState::Visible);
-    vision.check(&map, [&scout], 12).unwrap();
+    vision.check(&map, [&scout], 12, &TechEffects::NONE).unwrap();
     // Gone: everything it saw stays Visible for the delay (the 4 tiles it left in tick 12 too), and is Explored after.
-    vision.update(&map, [], 13);
+    vision.update(&map, [], 13, &TechEffects::NONE);
     assert_eq!((revision(&vision, P1), lingering(&vision, P1)), (4, 81 + 4));
-    vision.check(&map, [], 13).unwrap();
-    vision.update(&map, [], 13 + FOG_DELAY_TICKS);
+    vision.check(&map, [], 13, &TechEffects::NONE).unwrap();
+    vision.update(&map, [], 13 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(visible(&vision, P1), 0);
     assert_eq!(vision.state(P1, TilePos::new(11, 10)), VisibilityState::Explored);
     assert_eq!(revision(&vision, P1), 5);
@@ -158,24 +165,26 @@ fn a_tile_back_in_sight_stays_visible() {
     let revision = |v: &Vision| v.player(P1).unwrap().revision();
     let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
     let west = TilePos::new(5, 10);
-    vision.update(&map, [&scout], 1);
+    vision.update(&map, [&scout], 1, &TechEffects::NONE);
     scout.pos = centre(11, 10);
-    vision.update(&map, [&scout], 2);
+    vision.update(&map, [&scout], 2, &TechEffects::NONE);
     assert!(vision.player(P1).unwrap().lingers(west));
     let moved = revision(&vision);
     // Back before the delay ends: Visible all along, with no change of state.
     scout.pos = centre(10, 10);
-    vision.update(&map, [&scout], 5);
+    vision.update(&map, [&scout], 5, &TechEffects::NONE);
     assert!(!vision.player(P1).unwrap().lingers(west));
     // Away again in tick 6: its old entry (due at tick 10) is stale, and the tile turns Explored at tick 14.
     scout.pos = centre(11, 10);
-    vision.update(&map, [&scout], 6);
-    vision.update(&map, [&scout], 2 + FOG_DELAY_TICKS);
+    vision.update(&map, [&scout], 6, &TechEffects::NONE);
+    vision.update(&map, [&scout], 2 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(vision.state(P1, west), VisibilityState::Visible);
-    vision.check(&map, [&scout], 2 + FOG_DELAY_TICKS).unwrap();
-    vision.update(&map, [&scout], 5 + FOG_DELAY_TICKS);
+    vision
+        .check(&map, [&scout], 2 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap();
+    vision.update(&map, [&scout], 5 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(vision.state(P1, west), VisibilityState::Visible);
-    vision.update(&map, [&scout], 6 + FOG_DELAY_TICKS);
+    vision.update(&map, [&scout], 6 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(vision.state(P1, west), VisibilityState::Explored);
     assert_eq!(
         vision.player(P1).unwrap().linger.queued(),
@@ -183,7 +192,9 @@ fn a_tile_back_in_sight_stays_visible() {
         "the queue held nothing but the due entries"
     );
     assert!(revision(&vision) > moved);
-    vision.check(&map, [&scout], 6 + FOG_DELAY_TICKS).unwrap();
+    vision
+        .check(&map, [&scout], 6 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap();
 }
 
 /// Two sources on one tile count twice: it stays Visible while either sees it.
@@ -193,15 +204,17 @@ fn overlapping_sources_count_each() {
     let mut vision = Vision::new(&map, [P1]);
     let a = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
     let b = unit(2, ObjectKind::Guard, Some(P1), centre(14, 10));
-    vision.update(&map, [&a, &b], 1);
-    vision.update(&map, [&b], 2);
+    vision.update(&map, [&a, &b], 1, &TechEffects::NONE);
+    vision.update(&map, [&b], 2, &TechEffects::NONE);
     assert_eq!(vision.state(P1, TilePos::new(12, 10)), VisibilityState::Visible);
     assert!(vision.player(P1).unwrap().lingers(TilePos::new(8, 10)));
     assert!(!vision.player(P1).unwrap().lingers(TilePos::new(12, 10)));
-    vision.update(&map, [&b], 2 + FOG_DELAY_TICKS);
+    vision.update(&map, [&b], 2 + FOG_DELAY_TICKS, &TechEffects::NONE);
     assert_eq!(vision.state(P1, TilePos::new(12, 10)), VisibilityState::Visible);
     assert_eq!(vision.state(P1, TilePos::new(8, 10)), VisibilityState::Explored);
-    vision.check(&map, [&b], 2 + FOG_DELAY_TICKS).unwrap();
+    vision
+        .check(&map, [&b], 2 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap();
 }
 
 /// `core/entities.md > Object Type > SightRange`: vision goes to the owner. A neutral unit and a resource (sight 0)
@@ -214,16 +227,26 @@ fn only_owned_objects_with_sight_give_vision() {
     let neutral = unit(1, ObjectKind::Guard, None, centre(5, 5));
     let patch = unit(2, ObjectKind::CrystalPatch, Some(P1), centre(20, 5));
     let mut turncoat = unit(3, ObjectKind::Peacekeeper, Some(P1), centre(15, 12));
-    vision.update(&map, [&neutral, &patch, &turncoat], 1);
+    vision.update(&map, [&neutral, &patch, &turncoat], 1, &TechEffects::NONE);
     assert_eq!(visible(&vision, P1), 81);
     turncoat.owner = Some(P2);
-    vision.update(&map, [&neutral, &patch, &turncoat], 2);
+    vision.update(&map, [&neutral, &patch, &turncoat], 2, &TechEffects::NONE);
     assert_eq!((visible(&vision, P1), visible(&vision, P2)), (81, 81));
     assert_eq!(lingering(&vision, P1), 81);
-    vision.update(&map, [&neutral, &patch, &turncoat], 2 + FOG_DELAY_TICKS);
+    vision.update(
+        &map,
+        [&neutral, &patch, &turncoat],
+        2 + FOG_DELAY_TICKS,
+        &TechEffects::NONE,
+    );
     assert_eq!((visible(&vision, P1), visible(&vision, P2)), (0, 81));
     vision
-        .check(&map, [&neutral, &patch, &turncoat], 2 + FOG_DELAY_TICKS)
+        .check(
+            &map,
+            [&neutral, &patch, &turncoat],
+            2 + FOG_DELAY_TICKS,
+            &TechEffects::NONE,
+        )
         .unwrap();
 }
 
@@ -235,34 +258,42 @@ fn the_check_finds_drift() {
     let mut vision = Vision::new(&map, [P1, P2]);
     let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
     let foe = unit(2, ObjectKind::Guard, Some(P2), centre(25, 10));
-    vision.update(&map, [&scout, &foe], 1);
+    vision.update(&map, [&scout, &foe], 1, &TechEffects::NONE);
     scout.pos = centre(11, 10);
-    vision.update(&map, [&scout, &foe], 2);
+    vision.update(&map, [&scout, &foe], 2, &TechEffects::NONE);
     vision.reveal(P1, &foe, 2);
-    vision.check(&map, [&scout, &foe], 2).unwrap();
+    vision.check(&map, [&scout, &foe], 2, &TechEffects::NONE).unwrap();
     let mut drifted = vision.clone();
     drifted.players[0].seers[0] = 1;
-    let (at, message) = drifted.check(&map, [&scout, &foe], 2).unwrap_err();
+    let (at, message) = drifted.check(&map, [&scout, &foe], 2, &TechEffects::NONE).unwrap_err();
     assert_eq!(at, centre(0, 0));
     assert!(message.contains("fresh count"), "{message}");
     let mut forgotten = vision.clone();
     forgotten.players[0].explored = TileBits::new(30 * 20);
-    let (_, message) = forgotten.check(&map, [&scout, &foe], 2).unwrap_err();
+    let (_, message) = forgotten
+        .check(&map, [&scout, &foe], 2, &TechEffects::NONE)
+        .unwrap_err();
     assert!(message.contains("not Explored"), "{message}");
     let mut seen = vision.clone();
     seen.players[0].linger.start(10 * 30 + 11, 2);
-    let (at, message) = seen.check(&map, [&scout, &foe], 2).unwrap_err();
+    let (at, message) = seen.check(&map, [&scout, &foe], 2, &TechEffects::NONE).unwrap_err();
     assert_eq!(at, centre(11, 10));
     assert!(message.contains("lingers, though 1 sources see it"), "{message}");
     // The tiles the scout left in tick 2, (10, 5) first, linger until tick 10: then they are still Visible, and
     // later a reveal is still on.
-    let (at, message) = vision.check(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS).unwrap_err();
+    let (at, message) = vision
+        .check(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap_err();
     assert_eq!(at, centre(10, 5));
     assert!(message.contains("outside the delay"), "{message}");
     let mut revealed = vision.clone();
-    revealed.update(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS);
-    revealed.check(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS).unwrap();
-    let (at, message) = revealed.check(&map, [&scout, &foe], 2 + REVEAL_TICKS).unwrap_err();
+    revealed.update(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS, &TechEffects::NONE);
+    revealed
+        .check(&map, [&scout, &foe], 2 + FOG_DELAY_TICKS, &TechEffects::NONE)
+        .unwrap();
+    let (at, message) = revealed
+        .check(&map, [&scout, &foe], 2 + REVEAL_TICKS, &TechEffects::NONE)
+        .unwrap_err();
     assert_eq!(at, foe.pos);
     assert!(message.contains("#2 is revealed until tick 26"), "{message}");
 }
@@ -275,9 +306,9 @@ fn explored_rows_round_trip() {
     let mut vision = Vision::new(&map, [P1, P2]);
     let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(6, 6));
     let foe = unit(2, ObjectKind::Guard, Some(P2), centre(28, 18));
-    vision.update(&map, [&scout, &foe], 1);
+    vision.update(&map, [&scout, &foe], 1, &TechEffects::NONE);
     scout.pos = centre(20, 12);
-    vision.update(&map, [&scout, &foe], 2);
+    vision.update(&map, [&scout, &foe], 2, &TechEffects::NONE);
     vision.reveal(P1, &foe, 2);
     let saved = vision.saved();
     assert_eq!(saved[0].explored.len(), 20);
@@ -295,36 +326,81 @@ fn explored_rows_round_trip() {
             ends: 26
         }]
     );
-    let loaded = load(&map, &[P1, P2], saved.clone(), 2, [&scout, &foe], &Patches::default()).unwrap();
+    let loaded = load(
+        &map,
+        &[P1, P2],
+        saved.clone(),
+        2,
+        [&scout, &foe],
+        &Patches::default(),
+        &TechEffects::NONE,
+    )
+    .unwrap();
     assert_eq!(loaded, vision);
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Visible);
     assert!(loaded.sees(P1, &foe), "revealed");
-    loaded.check(&map, [&scout, &foe], 2).unwrap();
+    loaded.check(&map, [&scout, &foe], 2, &TechEffects::NONE).unwrap();
     // Once the delay is over, in a save of tick 10.
-    vision.update(&map, [&scout, &foe], 10);
+    vision.update(&map, [&scout, &foe], 10, &TechEffects::NONE);
     let later = vision.saved();
-    let loaded = load(&map, &[P1, P2], later.clone(), 10, [&scout, &foe], &Patches::default()).unwrap();
+    let loaded = load(
+        &map,
+        &[P1, P2],
+        later.clone(),
+        10,
+        [&scout, &foe],
+        &Patches::default(),
+        &TechEffects::NONE,
+    )
+    .unwrap();
     assert_eq!(loaded, vision);
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Explored);
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
-    loaded.check(&map, [&scout, &foe], 10).unwrap();
+    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
 
     // Tiles Visible now are Explored, even if the save forgot them.
     let mut forgetful = later.clone();
     forgetful[0].explored = vec![save::UNEXPLORED_SYMBOL.to_string().repeat(30); 20];
-    let loaded = load(&map, &[P1, P2], forgetful, 10, [&scout, &foe], &Patches::default()).unwrap();
+    let loaded = load(
+        &map,
+        &[P1, P2],
+        forgetful,
+        10,
+        [&scout, &foe],
+        &Patches::default(),
+        &TechEffects::NONE,
+    )
+    .unwrap();
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
-    loaded.check(&map, [&scout, &foe], 10).unwrap();
+    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
     // A tile a source sees no longer lingers.
     let mut seen = later.clone();
     let tile = TilePos::new(20, 12);
     seen[0].lingering = vec![save::SavedLinger { tile, ends: 12 }];
-    let loaded = load(&map, &[P1, P2], seen, 10, [&scout, &foe], &Patches::default()).unwrap();
+    let loaded = load(
+        &map,
+        &[P1, P2],
+        seen,
+        10,
+        [&scout, &foe],
+        &Patches::default(),
+        &TechEffects::NONE,
+    )
+    .unwrap();
     assert!(!loaded.player(P1).unwrap().lingers(tile));
-    loaded.check(&map, [&scout, &foe], 10).unwrap();
+    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
 
     let fails = |saved: Vec<SavedVision>, tick| {
-        load(&map, &[P1, P2], saved, tick, [&scout, &foe], &Patches::default()).unwrap_err()
+        load(
+            &map,
+            &[P1, P2],
+            saved,
+            tick,
+            [&scout, &foe],
+            &Patches::default(),
+            &TechEffects::NONE,
+        )
+        .unwrap_err()
     };
     assert!(
         fails(saved.clone(), 10).contains("lingers until tick 10"),
@@ -350,19 +426,59 @@ fn explored_rows_round_trip() {
     again[0].revealed.push(reveal);
     assert!(fails(again, 10).contains("out of order, or twice"));
     assert!(
-        load(&map, &[P2, P1], later.clone(), 10, [&scout, &foe], &Patches::default()).is_err(),
+        load(
+            &map,
+            &[P2, P1],
+            later.clone(),
+            10,
+            [&scout, &foe],
+            &Patches::default(),
+            &TechEffects::NONE
+        )
+        .is_err(),
         "players out of order"
     );
     assert!(
-        load(&map, &[P1], later.clone(), 10, [&scout, &foe], &Patches::default()).is_err(),
+        load(
+            &map,
+            &[P1],
+            later.clone(),
+            10,
+            [&scout, &foe],
+            &Patches::default(),
+            &TechEffects::NONE
+        )
+        .is_err(),
         "a player too many"
     );
     let mut short = later.clone();
     short[1].explored.pop();
-    assert!(load(&map, &[P1, P2], short, 10, [&scout, &foe], &Patches::default()).is_err());
+    assert!(
+        load(
+            &map,
+            &[P1, P2],
+            short,
+            10,
+            [&scout, &foe],
+            &Patches::default(),
+            &TechEffects::NONE
+        )
+        .is_err()
+    );
     let mut odd = later;
     odd[1].explored[0].replace_range(0..1, "?");
-    assert!(load(&map, &[P1, P2], odd, 10, [&scout, &foe], &Patches::default()).is_err());
+    assert!(
+        load(
+            &map,
+            &[P1, P2],
+            odd,
+            10,
+            [&scout, &foe],
+            &Patches::default(),
+            &TechEffects::NONE
+        )
+        .is_err()
+    );
 }
 
 /// An attacker that shoots one of the player's objects from outside its vision is revealed to the player, it alone and
@@ -380,8 +496,10 @@ fn a_shot_from_outside_vision_reveals_the_attacker() {
     let mut sniper = unit(2, ObjectKind::Guard, Some(P2), centre(20, 10));
     let friend = unit(3, ObjectKind::Guard, Some(P1), centre(30, 10));
     let end_of = |vision: &mut Vision, tick, victim: &Object, sniper: &Object| {
-        vision.update(&map, [victim, sniper, &friend], tick);
-        vision.check(&map, [victim, sniper, &friend], tick).unwrap();
+        vision.update(&map, [victim, sniper, &friend], tick, &TechEffects::NONE);
+        vision
+            .check(&map, [victim, sniper, &friend], tick, &TechEffects::NONE)
+            .unwrap();
     };
     end_of(&mut vision, 1, &victim, &sniper);
     assert!(!vision.sees(P1, &sniper));
@@ -449,10 +567,10 @@ fn the_fog_delay_and_the_reveals_are_hashed() {
     let scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(5, 5));
     let sniper = unit(2, ObjectKind::Guard, Some(P2), centre(15, 5));
     let mut stayed = Vision::new(&map, [P1, P2]);
-    stayed.update(&map, [&scout, &sniper], 1);
+    stayed.update(&map, [&scout, &sniper], 1, &TechEffects::NONE);
     let mut left = stayed.clone();
-    stayed.update(&map, [&scout, &sniper], 2);
-    left.update(&map, [&sniper], 2);
+    stayed.update(&map, [&scout, &sniper], 2, &TechEffects::NONE);
+    left.update(&map, [&sniper], 2, &TechEffects::NONE);
     // The disc's 81 tiles but one row off the map's south edge.
     assert_eq!(
         (visible(&stayed, P1), visible(&left, P1)),

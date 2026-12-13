@@ -1,5 +1,6 @@
-//! The work effects' arithmetic and lookup, with test values (`crate::work_speed`;
-//! `factions/gdo/structures/career_campus.md > Mechanical Expertise`): a time × 2/3 rounded to the nearest frame.
+//! The effects' arithmetic and lookup, with test values (`crate::tech_effects`): a work time × 2/3 rounded to the
+//! nearest frame (`factions/gdo/structures/career_campus.md > Mechanical Expertise`), and grid units added to a sight
+//! or a leash (`factions/gdo/structures/career_campus.md > Improved Communications`).
 
 use super::*;
 use crate::economy::RATIO_ONE;
@@ -49,14 +50,14 @@ fn a_purchase_ends_in_its_rounded_frames() {
 
 #[test]
 fn a_site_of_320_frames_takes_213_ticks() {
-    let speeds = WorkSpeeds::from_effects([(ME, engineer(Job::Build))]);
+    let speeds = TechEffects::from_effects([(ME, engineer(Job::Build))]);
     let step = speeds.time(Some(ME), ObjectKind::FieldEngineer, Job::Build).step(320);
     assert_eq!(ticks(320, 0, || step), 213);
 }
 
 #[test]
 fn two_workers_on_one_site_add_up() {
-    let speeds = WorkSpeeds::from_effects([(ME, engineer(Job::Build))]);
+    let speeds = TechEffects::from_effects([(ME, engineer(Job::Build))]);
     let one = speeds.time(Some(ME), ObjectKind::FieldEngineer, Job::Build).step(320);
     assert_eq!(ticks(320, 0, || 2 * one), 107, "213 / 2, rounded up");
     assert_eq!(ticks(320, 0, || 2 * RATIO_ONE), 160);
@@ -70,7 +71,7 @@ fn an_effect_mid_job_goes_on_from_the_progress_made() {
 
 #[test]
 fn an_unlisted_worker_or_work_is_unaffected() {
-    let speeds = WorkSpeeds::from_effects([(ME, engineer(Job::Build))]);
+    let speeds = TechEffects::from_effects([(ME, engineer(Job::Build))]);
     assert_eq!(speeds.time(Some(ME), ObjectKind::FieldEngineer, Job::Build), TWO_THIRDS);
     for kind in [ObjectKind::Recruit, ObjectKind::Agent] {
         assert_eq!(speeds.time(Some(ME), kind, Job::Build), Ratio::ONE, "{kind:?}");
@@ -98,7 +99,7 @@ fn effects_on_one_work_multiply() {
         kinds: &[ObjectKind::FieldEngineer],
         price: TWO_THIRDS,
     };
-    let speeds = WorkSpeeds::from_effects([(ME, price), (ME, price)]);
+    let speeds = TechEffects::from_effects([(ME, price), (ME, price)]);
     assert_eq!(
         speeds.repair_price(Some(ME), ObjectKind::FieldEngineer),
         Ratio::new(4, 9)
@@ -111,5 +112,28 @@ fn players_without_technologies_bring_no_effects() {
         Player::starting(ME, "a".into(), Faction::Gdo),
         Player::starting(PlayerId(2), "b".into(), Faction::Cults),
     ];
-    assert_eq!(WorkSpeeds::of(&players), WorkSpeeds::NONE);
+    assert_eq!(TechEffects::of(&players), TechEffects::NONE);
+}
+
+/// Grid units are added for the owner's listed kinds alone, and two effects add up; an unlisted kind, another player's
+/// unit and a neutral one gain none, and a sight effect adds nothing to a leash.
+#[test]
+fn grid_units_add_up_for_the_owner_s_listed_kinds() {
+    let sight = Effect::Sight {
+        kinds: &[ObjectKind::OperatorDrone, ObjectKind::Twister],
+        gu: 2.0,
+    };
+    let leash = Effect::Leash {
+        kinds: &[ObjectKind::OperatorDrone],
+        gu: 0.5,
+    };
+    let effects = TechEffects::from_effects([(ME, sight), (ME, leash), (ME, leash)]);
+    assert_eq!(effects.sight(Some(ME), ObjectKind::Twister), 2.0);
+    assert_eq!(effects.sight(Some(ME), ObjectKind::OperatorDrone), 2.0);
+    assert_eq!(effects.leash(Some(ME), ObjectKind::OperatorDrone), 1.0, "two add up");
+    assert_eq!(effects.leash(Some(ME), ObjectKind::Twister), 0.0);
+    assert_eq!(effects.sight(Some(ME), ObjectKind::Peacekeeper), 0.0, "unlisted");
+    assert_eq!(effects.sight(Some(PlayerId(2)), ObjectKind::Twister), 0.0, "another's");
+    assert_eq!(effects.sight(None, ObjectKind::Twister), 0.0, "neutral");
+    assert_eq!(TechEffects::NONE.leash(Some(ME), ObjectKind::OperatorDrone), 0.0);
 }

@@ -10,11 +10,12 @@ use crate::ids::ObjectId;
 use crate::map::Map;
 use crate::object::Object;
 use crate::ruleset::rules;
+use crate::tech_effects::TechEffects;
 use crate::units::{Tick, TilePos};
 
 impl Vision {
     /// Checks the incremental state against a vision built from scratch out of `objects` (all of the sim's, in id
-    /// order) at the end of `tick`, from the same history (records, tiles that linger, reveals, scans): the
+    /// order) at the end of `tick`, their sight with the players' research (`effects`), from the same history (records, tiles that linger, reveals, scans): the
     /// same sources, the
     /// same Visible tiles seen by as many of them, and the same tiles lingering until the same ticks, for every player;
     /// every Visible tile Explored; no tile lingering while a source sees it, and no delay or reveal that ends in the
@@ -28,6 +29,7 @@ impl Vision {
         map: &Map,
         objects: impl IntoIterator<Item = &'a Object>,
         tick: Tick,
+        effects: &TechEffects,
     ) -> Result<(), (Vec2, String)> {
         let tuning = &rules().tuning.vision;
         let objects: BTreeMap<ObjectId, &Object> = objects.into_iter().map(|o| (o.id, o)).collect();
@@ -39,7 +41,7 @@ impl Vision {
         }
         // The smoke as this tick's phase 5f took it, with its revisions, so that the eyes compare.
         fresh.smoke = self.smoke.clone();
-        fresh.update(map, objects.values().copied(), tick);
+        fresh.update(map, objects.values().copied(), tick, effects);
         fresh.remember(tick, |id| objects.get(&id).copied());
         for have in &self.players {
             if let Some(scan) = have.scans.unstamped().next() {

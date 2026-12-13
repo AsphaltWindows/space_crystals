@@ -84,12 +84,12 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
     assert_eq!(frames, 160);
     for frame in 1..frames {
         assert_eq!(
-            step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE),
+            step(&mut objects, ObjectId(u32::MAX), &TechEffects::NONE),
             [],
             "frame {frame}"
         );
     }
-    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE), [id]);
+    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &TechEffects::NONE), [id]);
     assert_eq!(
         objects[&id].stock,
         Some(Stock {
@@ -107,16 +107,16 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
         }),
         queued: 0,
     });
-    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE), [id]);
+    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &TechEffects::NONE), [id]);
     assert_eq!(objects[&id].stock.map(|s| s.count), Some(1), "never past the max");
     assert_eq!(
-        step(&mut objects, ObjectId(1), &WorkSpeeds::NONE),
+        step(&mut objects, ObjectId(1), &TechEffects::NONE),
         [],
         "only the units before the tick's new ones"
     );
 }
 
-/// A purchase at 2/3 of its time (`crate::work_speed`, a test effect on the Drone Operator's purchases) takes its 160
+/// A purchase at 2/3 of its time (`crate::tech_effects`, a test effect on the Drone Operator's purchases) takes its 160
 /// frames in 107 steps, and one switched to it under way goes on from the frames done; another worker kind's effect
 /// changes nothing.
 #[test]
@@ -130,9 +130,9 @@ fn a_purchase_follows_its_owners_work_speed_at_once() {
         job: Job::Purchase,
         time: Ratio::new(2, 3),
     };
-    let faster = WorkSpeeds::from_effects([(PlayerId(1), effect(ObjectKind::DroneOperator))]);
-    let others = WorkSpeeds::from_effects([(PlayerId(1), effect(ObjectKind::Twister))]);
-    let steps = |done: u32, speeds: &WorkSpeeds| {
+    let faster = TechEffects::from_effects([(PlayerId(1), effect(ObjectKind::DroneOperator))]);
+    let others = TechEffects::from_effects([(PlayerId(1), effect(ObjectKind::Twister))]);
+    let steps = |done: u32, speeds: &TechEffects| {
         let (mut operator, _) = fresh_units();
         let mut progress = Progress::new(160);
         progress.elapsed = done * RATIO_ONE;

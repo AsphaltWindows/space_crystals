@@ -1,9 +1,11 @@
 use glam::Vec2;
 
 use super::*;
+use crate::defs::Effect;
 use crate::ids::PlayerId;
 use crate::scenario::SpawnAt;
 use crate::sim::Sim;
+use crate::tech_effects::TechEffects;
 use crate::testing::ScenarioBuilder;
 use crate::units::SU_PER_GU;
 
@@ -38,39 +40,80 @@ fn pair(gap: f32) -> BTreeMap<ObjectId, Object> {
 fn the_leash_is_measured_edge_to_edge() {
     let leash = 8.0 * SU_PER_GU;
     assert_eq!(def_of(ObjectKind::OperatorDrone).map(|def| def.leash), Some(8.0));
-    assert_eq!(ends(&pair(leash), ObjectId(9), 11), []);
-    let past = ends(&pair(leash + 0.5), ObjectId(9), 11);
+    assert_eq!(ends(&pair(leash), ObjectId(9), 11, &TechEffects::NONE), []);
+    let past = ends(&pair(leash + 0.5), ObjectId(9), 11, &TechEffects::NONE);
     assert_eq!(past, [(ObjectId(2), ObjectId(1), Fall::Leash)]);
     assert!(Fall::Leash.explodes() && !Fall::Battery.explodes() && !Fall::Operator.explodes());
+}
+
+/// A test effect: player 1's Operator Drones on a leash 2 grid units longer.
+fn longer_leash() -> TechEffects {
+    let leash = Effect::Leash {
+        kinds: &[ObjectKind::OperatorDrone],
+        gu: 2.0,
+    };
+    TechEffects::from_effects([(PlayerId(1), leash)])
+}
+
+/// With the effect the leash is 8 + 2 grid units, still edge to edge: on it at 10, a little more and it falls; without
+/// it, past 8 (`the_leash_is_measured_edge_to_edge`).
+#[test]
+fn a_researched_leash_is_longer_by_its_grid_units() {
+    let leash = 10.0 * SU_PER_GU;
+    let effects = longer_leash();
+    let objects = pair(leash);
+    assert_eq!(super::leash(&objects[&ObjectId(2)], &effects), Some(10.0));
+    assert_eq!(ends(&objects, ObjectId(9), 11, &effects), []);
+    let past = ends(&pair(leash + 0.5), ObjectId(9), 11, &effects);
+    assert_eq!(past, [(ObjectId(2), ObjectId(1), Fall::Leash)]);
+    let mut neutral = pair(leash);
+    neutral.get_mut(&ObjectId(2)).unwrap().owner = None;
+    assert_eq!(
+        super::leash(&neutral[&ObjectId(2)], &effects),
+        Some(8.0),
+        "no owner, no research"
+    );
+}
+
+/// A drone in flight 9 grid units out, past its old leash of 8, keeps flying from the step the effect completes in:
+/// the step reads the leash each tick, nothing kept on the drone.
+#[test]
+fn a_drone_beyond_its_old_leash_keeps_flying_when_the_effect_completes() {
+    let objects = pair(9.0 * SU_PER_GU);
+    let fell = [(ObjectId(2), ObjectId(1), Fall::Leash)];
+    assert_eq!(ends(&objects, ObjectId(9), 11, &TechEffects::NONE), fell, "without it");
+    for tick in 11..20 {
+        assert_eq!(ends(&objects, ObjectId(9), tick, &longer_leash()), [], "tick {tick}");
+    }
 }
 
 /// The battery runs out in its tick, 320 after the launch; an operator gone (or not naming the drone) drops it first;
 /// a drone past its leash in its battery's tick explodes (the leash before the battery); the tick's new objects wait.
 #[test]
 fn a_drone_ends_with_its_battery_or_its_operator() {
-    assert_eq!(ends(&pair(10.0), ObjectId(9), 10 + 319), []);
+    assert_eq!(ends(&pair(10.0), ObjectId(9), 10 + 319, &TechEffects::NONE), []);
     assert_eq!(
-        ends(&pair(10.0), ObjectId(9), 10 + 320),
+        ends(&pair(10.0), ObjectId(9), 10 + 320, &TechEffects::NONE),
         [(ObjectId(2), ObjectId(1), Fall::Battery)]
     );
     assert_eq!(
-        ends(&pair(9.0 * SU_PER_GU), ObjectId(9), 10 + 320),
+        ends(&pair(9.0 * SU_PER_GU), ObjectId(9), 10 + 320, &TechEffects::NONE),
         [(ObjectId(2), ObjectId(1), Fall::Leash)]
     );
     let mut orphan = pair(10.0);
     orphan.remove(&ObjectId(1));
     assert_eq!(
-        ends(&orphan, ObjectId(9), 11),
+        ends(&orphan, ObjectId(9), 11, &TechEffects::NONE),
         [(ObjectId(2), ObjectId(1), Fall::Operator)]
     );
     let mut other = pair(10.0);
     other.get_mut(&ObjectId(1)).unwrap().drone = None;
     assert_eq!(
-        ends(&other, ObjectId(9), 11),
+        ends(&other, ObjectId(9), 11, &TechEffects::NONE),
         [(ObjectId(2), ObjectId(1), Fall::Operator)]
     );
     assert_eq!(
-        ends(&pair(10.0), ObjectId(2), 10 + 320),
+        ends(&pair(10.0), ObjectId(2), 10 + 320, &TechEffects::NONE),
         [],
         "a drone of the tick's new objects"
     );

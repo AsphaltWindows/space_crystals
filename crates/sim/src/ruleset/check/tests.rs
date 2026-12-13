@@ -935,7 +935,7 @@ fn a_technology_keeps_its_place_in_its_line_and_a_structure_offers_it() {
     );
 }
 
-/// The built-in rules with technology `tech`'s effects `effects` (`crate::work_speed`).
+/// The built-in rules with technology `tech`'s effects `effects` (`crate::tech_effects`).
 fn with_effects(tech: Tech, effects: Vec<Effect>) -> impl Fn(&mut Ruleset) {
     move |r: &mut Ruleset| r.techs.get_mut(tech).effects = effects.clone().leak()
 }
@@ -990,4 +990,59 @@ fn an_effect_names_kinds_that_do_its_job() {
     let engineer: &'static [ObjectKind] = &[ObjectKind::FieldEngineer];
     let all = vec![work(engineer, Job::Build), work(engineer, Job::Repair), price(engineer)];
     assert_eq!(checked(&with_effects(tech, all)), None);
+}
+
+/// An effect adding grid units adds a finite count, 0 or more (module docs): −1, NaN and infinity are each refused
+/// for a Sight effect and for a Leash one; 0 passes.
+#[test]
+fn an_effect_adds_a_finite_count_of_grid_units() {
+    let sight = |gu| Effect::Sight {
+        kinds: &[ObjectKind::Peacekeeper],
+        gu,
+    };
+    let leash = |gu| Effect::Leash {
+        kinds: &[ObjectKind::OperatorDrone],
+        gu,
+    };
+    let refused = Some((
+        "ImprovedMetabolismL1",
+        "effects",
+        "must add a finite count of grid units, 0 or more",
+    ));
+    let tech = Tech::ImprovedMetabolismL1;
+    for gu in [-1.0, f32::NAN, f32::INFINITY] {
+        assert_eq!(checked(&with_effects(tech, vec![sight(gu)])), refused);
+        assert_eq!(checked(&with_effects(tech, vec![leash(gu)])), refused);
+    }
+    assert_eq!(checked(&with_effects(tech, vec![sight(0.0), leash(0.0)])), None);
+}
+
+/// A Sight effect names kinds that see (`factions/gdo/structures/career_campus.md > Improved Communications`): a
+/// Vault, of SightRange 0, is refused; a Peacekeeper passes.
+#[test]
+fn a_sight_effect_names_kinds_that_see() {
+    let sight = |kinds| Effect::Sight { kinds, gu: 2.0 };
+    let refused = Some(("ImprovedMetabolismL1", "effects", "must name kinds that see"));
+    let tech = Tech::ImprovedMetabolismL1;
+    let vault: &'static [ObjectKind] = &[ObjectKind::Peacekeeper, ObjectKind::Vault];
+    assert_eq!(checked(&with_effects(tech, vec![sight(vault)])), refused);
+    assert_eq!(
+        checked(&with_effects(tech, vec![sight(&[ObjectKind::Peacekeeper])])),
+        None
+    );
+}
+
+/// A Leash effect names kinds on a leash (`factions/gdo/units/drone_operator.md`): a Peacekeeper, untethered, is
+/// refused; the operator's drone passes.
+#[test]
+fn a_leash_effect_names_kinds_on_a_leash() {
+    let leash = |kinds| Effect::Leash { kinds, gu: 2.0 };
+    let refused = Some(("ImprovedMetabolismL1", "effects", "must name kinds on a leash"));
+    let tech = Tech::ImprovedMetabolismL1;
+    let peacekeeper: &'static [ObjectKind] = &[ObjectKind::OperatorDrone, ObjectKind::Peacekeeper];
+    assert_eq!(checked(&with_effects(tech, vec![leash(peacekeeper)])), refused);
+    assert_eq!(
+        checked(&with_effects(tech, vec![leash(&[ObjectKind::OperatorDrone])])),
+        None
+    );
 }

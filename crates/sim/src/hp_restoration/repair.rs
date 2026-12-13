@@ -154,7 +154,7 @@ pub fn reachable(target: &Object) -> bool {
 }
 
 /// The repairers of one object at work in a tick (`Sim::step_repairs`), by how they pay: each one's speed at its
-/// owner's research added up (`Ratio::speed` of its repair time's ratio, `crate::work_speed`: 1.0 each without
+/// owner's research added up (`Ratio::speed` of its repair time's ratio, `crate::tech_effects`: 1.0 each without
 /// research, so that n of them restore n times one's HP), and the ratio of the price per HP of those that pay.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Crew {

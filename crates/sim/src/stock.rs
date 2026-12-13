@@ -6,7 +6,7 @@
 //! - **Buying** (`Ability::Buy`, the operator's F; `sim/drones.rs`): its type's price in Space Crystals is paid at the
 //!   press, through the bank's checked spend, and the purchase takes its type's frames, one in each economy phase from
 //!   that of the press on, at full speed whatever the Power: units draw none ([`step`]), its time × its owner's research
-//!   (`crate::work_speed`). Then the stock holds one more.
+//!   (`crate::tech_effects`). Then the stock holds one more.
 //!   It keeps the unit's orders, as a Riot Shield or a Convert does. When a press is refused is its type's rule
 //!   (`StockDef::purchase`, [`refusal`]), so the stock never passes its type's max:
 //!   - [`PurchaseRule::OnceEnded`]: refused while the stock is full, while a purchase runs, and while the unit's drone
@@ -33,7 +33,7 @@ use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::progress::Progress;
-use crate::work_speed::WorkSpeeds;
+use crate::tech_effects::TechEffects;
 
 /// A unit's stock (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,10 +143,10 @@ pub fn take_purchases(o: &mut Object) -> u32 {
 
 /// The stocks' step, in the economy phase: every purchase under way of the units before `first_new` takes one frame at
 /// full speed (module docs: units draw no Power), or its unit's step at its owner's research in `speeds`
-/// (`crate::work_speed`, read each tick: a purchase under way follows a technology at once), in id order, and one
+/// (`crate::tech_effects`, read each tick: a purchase under way follows a technology at once), in id order, and one
 /// whose frames are done adds its item to the stock, never past its type's max, and the next waiting starts. Returns
 /// the units whose purchase completed.
-pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, speeds: &WorkSpeeds) -> Vec<ObjectId> {
+pub fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, speeds: &TechEffects) -> Vec<ObjectId> {
     let mut bought = Vec::new();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let Some(stock) = &mut o.stock else {

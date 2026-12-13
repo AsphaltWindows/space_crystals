@@ -9,11 +9,14 @@ or `Visible` for each player, and each player remembers the structures and resou
 
 - **Sources**: every object with an owner and a SightRange above 0 (units and structures; an Extraction Plate has
   none); vision goes to its owner. Each sees a disc around its centre (a structure's: its footprint's centre): a
-  tile is seen when its centre (`TILE_SIGHT_POINT`) lies within the SightRange (its type's, and, the Null
-  Chamber exit buff's 2 GU while the unit holds it: `vision/sight.rs`'s `range`), boundary included, with the
+  tile is seen when its centre (`TILE_SIGHT_POINT`) lies within the SightRange (its type's, what its owner's research
+  adds to its kind at once, `Effect::Sight` read through `TechEffects::sight`, and the Null Chamber exit buff's 2 GU
+  while the unit holds it: `vision/sight.rs`'s `range`; a type of SightRange 0 sees nothing whatever is added;
+  `factions/gdo/structures/career_campus.md > Improved Communications`), boundary included, with the
   ElevationModifier between the object's elevation and the tile's level at its centre (`elevation::sight_range`: +1
   GU towards lower tiles, −1 towards higher, none for air). No line of sight: terrain blocks nothing. One test decides a tile (`vision/sight.rs`'s
-  `sees_tile`). The target scans measure from the same centre, unbuffed, but to the target's edge, not to a tile's
+  `sees_tile`). The target scans measure from the same centre, unbuffed and unresearched (the type's SightRange: whether
+  research reaches them is an open design question), but to the target's edge, not to a tile's
   centre (`World::in_sight_range`): a target may be in a scan's reach before the scanner's own eye sees it, or seen
   before it is in reach, by up to half a tile's diagonal.
 - **Incremental stamps**: each source keeps its `Eye` (owner, centre, SightRange, elevation) and the sorted tiles
@@ -81,7 +84,8 @@ or `Visible` for each player, and each player remembers the structures and resou
 - **State**: the Explored bits, the records, the tiles that linger with their ends and the reveals are history, so
   they are hashed and serialized (each player's rows of `#` and `.`, its `last_known` records, and its `lingering`
   and `revealed`, both `#[serde(default)]`). Eyes, stamps, counts, the footprint index, the delay's queue and the
-  objects in sight are derived: a loaded save rebuilds them from the objects (`vision::load`, which rejects a record
+  objects in sight are derived: a loaded save rebuilds them from the objects, its eyes seeing as far as the running
+  game's with the players' research (`vision::load` takes `TechEffects::of` the loaded players; it rejects a record
   twice, of an own object, off the map, or seen after the save's tick, and a delay or a reveal that ends in the past
   or beyond its length), and invariant V1 (`testing::invariants`) rebuilds them from scratch, from the same history,
   and compares.

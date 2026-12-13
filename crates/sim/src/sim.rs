@@ -221,10 +221,10 @@ impl Sim {
         Research::new(&self.players)
     }
 
-    /// The work effects of every player's completed research (`crate::work_speed`): the time of a worker's site,
+    /// The work effects of every player's completed research (`crate::tech_effects`): the time of a worker's site,
     /// repair and purchase, and its repairs' price per HP, as each step reads them in its tick.
-    pub fn work_speeds(&self) -> crate::work_speed::WorkSpeeds {
-        crate::work_speed::WorkSpeeds::of(&self.players)
+    pub fn tech_effects(&self) -> crate::tech_effects::TechEffects {
+        crate::tech_effects::TechEffects::of(&self.players)
     }
 
     pub fn player(&self, id: PlayerId) -> Option<&Player> {

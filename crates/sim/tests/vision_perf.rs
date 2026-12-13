@@ -107,7 +107,12 @@ fn perf_vision_500_units_on_256() {
 
     let (fresh, took) = timed(|| {
         let mut fresh = Vision::new(t.sim().map(), players());
-        fresh.update(t.sim().map(), t.sim().objects(), t.sim().tick());
+        fresh.update(
+            t.sim().map(),
+            t.sim().objects(),
+            t.sim().tick(),
+            &t.sim().tech_effects(),
+        );
         fresh
     });
     println!("a fresh build of 500 sources: {:.3} ms", took.as_secs_f64() * 1e3);
@@ -127,7 +132,12 @@ fn perf_vision_500_units_on_256() {
         t.step();
         let moving = t.sim().objects().filter(|o| o.pos != o.prev_pos).count();
         let ((), took) = timed(|| {
-            vision.update(t.sim().map(), t.sim().objects(), t.sim().tick());
+            vision.update(
+                t.sim().map(),
+                t.sim().objects(),
+                t.sim().tick(),
+                &t.sim().tech_effects(),
+            );
             vision.remember(t.sim().tick(), |id| t.sim().object(id));
         });
         assert!(&vision == t.sim().vision());
@@ -212,7 +222,12 @@ fn perf_vision_500_units_and_four_scans_on_256() {
         assert_eq!(scans, 4, "tick {}", t.sim().tick());
         let moving = t.sim().objects().filter(|o| o.pos != o.prev_pos).count();
         let ((), took) = timed(|| {
-            vision.update(t.sim().map(), t.sim().objects(), t.sim().tick());
+            vision.update(
+                t.sim().map(),
+                t.sim().objects(),
+                t.sim().tick(),
+                &t.sim().tech_effects(),
+            );
             vision.remember(t.sim().tick(), |id| t.sim().object(id));
         });
         assert!(&vision == t.sim().vision());

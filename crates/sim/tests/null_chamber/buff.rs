@@ -35,7 +35,7 @@ fn sees_as_far_as(t: &TestSim, id: ObjectId, radius: f32) {
     let sim = t.sim();
     let o = object(t, id);
     let mut vision = Vision::new(sim.map(), [P1]);
-    vision.update(sim.map(), [o], sim.tick());
+    vision.update(sim.map(), [o], sim.tick(), &sim.tech_effects());
     let at = o.map_pos(sim.map());
     let mut seen = 0;
     for y in 0..sim.map().height() as i32 {

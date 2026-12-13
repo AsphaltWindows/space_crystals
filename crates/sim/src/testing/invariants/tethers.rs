@@ -25,6 +25,7 @@ pub(crate) fn tethers(sim: &Sim, seen: &BTreeMap<ObjectId, Seen>, teleported: &[
     for o in sim.objects().chain(held) {
         stocked(o)?;
     }
+    let effects = sim.tech_effects();
     for o in sim.objects() {
         let fail = |message: String| {
             Err(Violation {
@@ -53,7 +54,7 @@ pub(crate) fn tethers(sim: &Sim, seen: &BTreeMap<ObjectId, Seen>, teleported: &[
         if tether::def_of(o.kind).is_none() {
             return fail("is tethered, its type on no leash".to_string());
         }
-        if tether::past_leash(o, operator) {
+        if tether::past_leash(o, operator, &effects) {
             return fail(format!("is past its leash from #{}", operator.id.0));
         }
         if sim.tick() >= leash.battery_until {

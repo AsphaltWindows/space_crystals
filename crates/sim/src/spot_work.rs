@@ -20,7 +20,7 @@
 //!   standing within `tuning::construction::Construction::build_reach_su` of its edge with their walk over. Each
 //!   building Recruit adds one frame a tick toward BaseConstructionTime. The count is derived in each tick, so that n
 //!   of them give exactly n times one's rate. A site built from outside gains a frame for each, or its step at its
-//!   owner's research (`sim/sites.rs`, `crate::work_speed`), and a repaired object its share of HP for each repairer
+//!   owner's research (`sim/sites.rs`, `crate::tech_effects`), and a repaired object its share of HP for each repairer
 //!   (`sim/repairs.rs`). The edge is a footprint's, or a unit's
 //!   Silhouette for a vehicle's repairers, which work at no spot but follow the vehicle (`orders::repair`).
 //!

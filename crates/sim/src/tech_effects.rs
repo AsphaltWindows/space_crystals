@@ -1,7 +1,7 @@
-//! Work speed and repair price from research (`factions/gdo/structures/career_campus.md > Mechanical Expertise`;
-//! `core/tech_and_research.md > Research > Shared Rules` 1): what the technologies' [`Effect`]s do to a worker's work,
-//! gathered from every player's completed technologies ([`WorkSpeeds::of`]) in each tick's steps that do work, so that
-//! work under way follows a technology from the tick it completes. Nothing is stored on the units.
+//! The one-off effects of research (`core/tech_and_research.md > Research > Shared Rules` 1): what the technologies'
+//! [`Effect`]s do to their players' units, gathered from every player's completed technologies ([`TechEffects::of`])
+//! where each stat is read, so that work under way, units already on the map and drones in flight follow a technology
+//! from the tick it completes. Nothing is stored on the units.
 //!
 //! - **Work** ([`Effect::Work`]): a worker's job of F frames takes F' = F × the effect's ratio, rounded to the nearest
 //!   frame, at least one ([`Ratio::frames`]). Its progress, in fixed point
@@ -15,8 +15,15 @@
 //!   from the HP alone (`hp_restoration::repair`), so a change mid-repair is safe. With the repair's time and its price
 //!   per HP × the same ratio, the spend per second stays as it was and a whole repair costs that ratio of its price
 //!   (`factions/gdo/structures/career_campus.md > Mechanical Expertise`).
-//! - **Whose**: the worker's owner's completed technologies. A neutral unit does no work, so its ratios are 1. Two
-//!   effects on one kind's work multiply.
+//! - **Sight** ([`Effect::Sight`]; `factions/gdo/structures/career_campus.md > Improved Communications`): a unit's
+//!   SightRange as its eye has it, longer by the effect's grid units ([`TechEffects::sight`], `vision::sight::range`),
+//!   read by every vision update and by a load's. A type without a SightRange still sees nothing. Placeholder (Q0259):
+//!   vision only; the target scans read the type's SightRange.
+//! - **Leash** ([`Effect::Leash`]; `factions/gdo/units/drone_operator.md > Research upgrades`): a drone's leash, longer
+//!   by the effect's grid units ([`TechEffects::leash`], `tether::leash`): the tether's step, its invariant and the
+//!   client's ring read it.
+//! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
+//!   grid units. Two effects on one kind's work multiply; two on its sight or its leash add up.
 //! - **Cheap**: a player without technologies brings none, and with no effect among the players' technologies a
 //!   lookup is one check.
 
@@ -27,16 +34,16 @@ use crate::defs::{Effect, Job, ObjectKind, Ratio};
 use crate::ids::PlayerId;
 use crate::player::Player;
 
-/// The work effects of the players' completed technologies (module docs), as a tick's steps read them.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct WorkSpeeds {
+/// The effects of the players' completed technologies (module docs), as a tick's steps read them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TechEffects {
     /// Each effect, beside the player whose technology it is; empty while none of the players' technologies has one.
     effects: Vec<(PlayerId, Effect)>,
 }
 
-impl WorkSpeeds {
-    /// No one's: every ratio 1. For an object outside any game.
-    pub const NONE: WorkSpeeds = WorkSpeeds { effects: Vec::new() };
+impl TechEffects {
+    /// No one's: every ratio 1, no grid units added. For an object outside any game.
+    pub const NONE: TechEffects = TechEffects { effects: Vec::new() };
 
     /// The effects of `players`' completed technologies (`Player::techs`, `TechDef::effects`).
     pub fn of(players: &[Player]) -> Self {
@@ -69,6 +76,38 @@ impl WorkSpeeds {
             Effect::RepairPrice { kinds, price } if kinds.contains(&kind) => Some(price),
             _ => None,
         })
+    }
+
+    /// The grid units research adds to the SightRange of a unit of `kind` owned by `owner` ([`Effect::Sight`]); 0 for
+    /// a neutral unit.
+    pub fn sight(&self, owner: Option<PlayerId>, kind: ObjectKind) -> f32 {
+        self.sum(owner, |effect| match *effect {
+            Effect::Sight { kinds, gu } if kinds.contains(&kind) => Some(gu),
+            _ => None,
+        })
+    }
+
+    /// The grid units research adds to the leash of a drone of `kind` owned by `owner` ([`Effect::Leash`]); 0 for a
+    /// neutral one.
+    pub fn leash(&self, owner: Option<PlayerId>, kind: ObjectKind) -> f32 {
+        self.sum(owner, |effect| match *effect {
+            Effect::Leash { kinds, gu } if kinds.contains(&kind) => Some(gu),
+            _ => None,
+        })
+    }
+
+    /// The sum of `owner`'s effects' grid units that `gu` picks: 0 for none, and for no owner.
+    fn sum(&self, owner: Option<PlayerId>, gu: impl Fn(&Effect) -> Option<f32>) -> f32 {
+        if self.effects.is_empty() {
+            return 0.0;
+        }
+        let Some(owner) = owner else {
+            return 0.0;
+        };
+        (self.effects.iter())
+            .filter(|(player, _)| *player == owner)
+            .filter_map(|(_, effect)| gu(effect))
+            .fold(0.0, |sum, gu| sum + gu)
     }
 
     /// The product of `owner`'s effects' ratios that `ratio` picks: 1 for none, and for no owner.

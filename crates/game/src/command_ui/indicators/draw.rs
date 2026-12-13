@@ -137,8 +137,9 @@ pub(super) fn draw_indicators(
         }
         // Round the operators of the selected drones and of the selected operators whose drones are out, the
         // leashes.
+        let effects = sim.tech_effects();
         for held in leash::leashes(sim, states.selection(sight.player()), sight.player()) {
-            if let Some(ring) = leash::ring(sim, held, alpha.0) {
+            if let Some(ring) = leash::ring(sim, held, alpha.0, &effects) {
                 leash::draw(&mut mesh, sim.map(), &ring, z);
             }
         }

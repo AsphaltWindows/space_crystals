@@ -10,6 +10,7 @@ use crate::field::Disc;
 use crate::network::services;
 use crate::object::Object;
 use crate::ruleset::rules;
+use crate::tech_effects::TechEffects;
 use crate::units::{SU_PER_GU, gu};
 
 /// The point of a tile that has to lie within a source's sight for the source to see the tile: its centre, as an
@@ -21,12 +22,17 @@ pub const TILE_SIGHT_POINT: Vec2 = Vec2::splat(SU_PER_GU / 2.0);
 /// centre lies exactly on the boundary; the exact test decides (space units).
 const SCAN_MARGIN: f32 = 1.0;
 
-/// `o`'s SightRange as its eye has it, grid units: its type's (`ObjectDef::sight_range`), and while it holds the Null
-/// Chamber exit buff what that adds (`factions/syndicate/structures/null_chamber.md > Placeholder stats`,
-/// `network::services::sight_bonus`). A type with none sees nothing, buffed or not.
-pub(super) fn range(o: &Object) -> f32 {
+/// `o`'s SightRange as its eye has it, grid units: its type's (`ObjectDef::sight_range`), what its owner's research
+/// adds (`effects`, [`TechEffects::sight`]: none for a neutral object), and while it holds the Null Chamber exit buff
+/// what that adds (`factions/syndicate/structures/null_chamber.md > Placeholder stats`,
+/// `network::services::sight_bonus`). A type with none sees nothing, researched or buffed or not.
+pub(super) fn range(o: &Object, effects: &TechEffects) -> f32 {
     let sight = o.def().sight_range;
-    if sight <= 0.0 || o.buffs.is_empty() {
+    if sight <= 0.0 {
+        return sight;
+    }
+    let sight = sight + effects.sight(o.owner, o.kind);
+    if o.buffs.is_empty() {
         return sight;
     }
     sight + services::sight_bonus(o)
@@ -179,28 +185,4 @@ fn scan_span(at: f32, reach: f32, offset: f32, len: u32) -> std::ops::Range<u32>
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::units::TilePos;
-
-    /// A tile whose sight point lies on the boundary is seen (`core/vision.md`): from
-    /// the centre of tile (0, 0), at 5 grid units, the tiles (5, 0) and (3, 4) are, and (5, 1) is not; 6 grid units
-    /// over lower ground from level 1, 4 up to higher, 5 for an air unit's eye over any.
-    #[test]
-    fn a_tile_on_the_boundary_is_seen() {
-        let at = TilePos::new(0, 0).center();
-        let sees = |elevation, tile, level| sees_tile(1.0, at, 5.0, elevation, tile, level);
-        let ground = Elevation::Level(1);
-        assert!(sees(ground, (5, 0), 1) && sees(ground, (3, 4), 1));
-        assert!(!sees(ground, (5, 1), 1));
-        assert!(
-            sees(ground, (6, 0), 0) && !sees(ground, (6, 1), 0),
-            "6 over lower ground"
-        );
-        assert!(
-            sees(ground, (4, 0), 2) && !sees(ground, (5, 0), 2),
-            "4 up to higher ground"
-        );
-        assert!(sees(Elevation::Exempt, (5, 0), 0) && !sees(Elevation::Exempt, (6, 0), 0));
-    }
-}
+mod tests;

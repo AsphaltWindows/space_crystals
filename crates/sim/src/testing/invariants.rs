@@ -590,7 +590,7 @@ impl Invariants {
 /// tile is Explored, and each player's records are those it should keep (`vision::memory`).
 fn vision(sim: &Sim) -> Result<(), Violation> {
     sim.vision()
-        .check(sim.map(), sim.objects(), sim.tick())
+        .check(sim.map(), sim.objects(), sim.tick(), &sim.tech_effects())
         .map_err(|(at, message)| Violation {
             invariant: "V1",
             message,

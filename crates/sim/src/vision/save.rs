@@ -12,6 +12,7 @@ use crate::map::Map;
 use crate::object::Object;
 use crate::patches::Patches;
 use crate::ruleset::rules;
+use crate::tech_effects::TechEffects;
 use crate::units::{Tick, TilePos};
 
 /// Tile symbols of the Explored rows in a save: Explored (Visible tiles are Explored too), and not.
@@ -108,7 +109,8 @@ impl Serialize for Vision {
 /// `Vision::reveal_ticks` after `tick`; and scans on the map, of a finite radius above 0, in the order they
 /// end, after `tick`. The rest is derived from `objects` (all of the sim's), as at the end of the tick: tiles Visible
 /// now count as Explored even if the save forgot them, a tile a source sees no longer lingers, and the records of the
-/// objects in sight take their current state; the smoke is `patches`' (`super::smoke`).
+/// objects in sight take their current state; the smoke is `patches`' (`super::smoke`); the eyes see as far as the
+/// running game's, with the players' research (`effects`, `crate::tech_effects`).
 pub(crate) fn load<'a>(
     map: &Map,
     players: &[PlayerId],
@@ -116,6 +118,7 @@ pub(crate) fn load<'a>(
     tick: Tick,
     objects: impl IntoIterator<Item = &'a Object>,
     patches: &Patches,
+    effects: &TechEffects,
 ) -> Result<Vision, String> {
     let saved_ids: Vec<PlayerId> = saved.iter().map(|s| s.player).collect();
     if saved_ids != players {
@@ -136,7 +139,7 @@ pub(crate) fn load<'a>(
     }
     let objects: BTreeMap<ObjectId, &Object> = objects.into_iter().map(|o| (o.id, o)).collect();
     vision.see_smoke(patches);
-    vision.update(map, objects.values().copied(), tick);
+    vision.update(map, objects.values().copied(), tick, effects);
     vision.remember(tick, |id| objects.get(&id).copied());
     Ok(vision)
 }

@@ -264,7 +264,7 @@ section of its own.
     the HP enters each step of the price (`repair::step_of`, ceil(HP × price / MaxHP), and `top_of_step`), with no state
     of its own, a bank short of one stopping the HP at the top of the last step paid. The tick's sum is pure
     (`repair::restore`, given a `repair::Crew`): each repairer adds its speed at its owner's research (1.0 without any:
-    its repair time's `Effect::Work` ratio inverted, `crate::work_speed`), and the paying ones pay the price per HP ×
+    its repair time's `Effect::Work` ratio inverted, `crate::tech_effects`), and the paying ones pay the price per HP ×
     the dearest of their `Effect::RepairPrice` ratios (placeholder), so that a repair in two thirds of the time at two
     thirds of the price per HP spends as fast as the base and costs two thirds of it
     (`factions/gdo/structures/career_campus.md > Mechanical Expertise`; `systems/mechanics/hp_restoration.md`; test

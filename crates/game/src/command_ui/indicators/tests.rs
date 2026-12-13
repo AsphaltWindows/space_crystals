@@ -2,6 +2,7 @@
 
 use super::*;
 use sc_sim::Target;
+use sc_sim::tech_effects::TechEffects;
 
 #[test]
 fn indicator_colours_follow_the_colour_language() {
@@ -56,16 +57,12 @@ fn the_gathering_markers_have_colours_of_their_own() {
     assert_eq!(distinct.len(), colors.len(), "{colors:?}");
 }
 
-/// The leash ring: a selected drone, or its selected operator, or both, show its leash once, round the operator;
-/// a Peacekeeper, or an operator whose drone is in stock, none, and another player's selection none. Every point of the
-/// ring is where the drone's Silhouette would be its leash from the operator's, 8 grid units edge to edge
-/// (`sc_sim::tether::past_leash`): just inside it the drone flies on, just outside it falls.
-#[test]
-fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
+/// Two Drone Operators of player 1 (1 at (1280, 1280), 2 at (300, 300)) and a Peacekeeper (3), operator 1's drone
+/// (4) launched in tick 2: the game at the end of that tick.
+fn launched() -> sc_sim::testing::TestSim {
     use sc_sim::testing::ScenarioBuilder;
-    use sc_sim::{Command, Faction, ObjectKind, PlayerId, SpawnAt, tether};
+    use sc_sim::{Command, Faction, ObjectKind, PlayerId, SpawnAt};
 
-    use crate::selection::Selection;
     let (p1, operator) = (PlayerId(1), ObjectKind::DroneOperator);
     let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 40].join("\n"))
         .faction(p1, Faction::Gdo)
@@ -84,6 +81,20 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
     };
     t.at(2, p1, launch);
     t.run_until(2);
+    t
+}
+
+/// The leash ring: a selected drone, or its selected operator, or both, show its leash once, round the operator;
+/// a Peacekeeper, or an operator whose drone is in stock, none, and another player's selection none. Every point of the
+/// ring is where the drone's Silhouette would be its leash from the operator's, 8 grid units edge to edge
+/// (`sc_sim::tether::past_leash`): just inside it the drone flies on, just outside it falls.
+#[test]
+fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
+    use sc_sim::{ObjectKind, PlayerId, tether};
+
+    use crate::selection::Selection;
+    let p1 = PlayerId(1);
+    let t = launched();
     let drone = ObjectId(4);
     let sim = t.sim();
     assert_eq!(sim.object(drone).map(|o| o.kind), Some(ObjectKind::OperatorDrone));
@@ -101,7 +112,7 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
     let theirs = Selection::new([(drone, ObjectKind::OperatorDrone)]);
     assert_eq!(leash::leashes(sim, &theirs, PlayerId(2)), []);
 
-    let ring = leash::ring(sim, held, 1.0).expect("a leash");
+    let ring = leash::ring(sim, held, 1.0, &TechEffects::NONE).expect("a leash");
     assert_eq!(ring.first(), ring.last(), "closed");
     let (centre, half) = (sim.object(ObjectId(1)).expect("the operator").pos, Vec2::splat(24.0));
     let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
@@ -112,7 +123,39 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
     let mut flown = sim.object(drone).expect("out").clone();
     let east = ring[0];
     flown.pos = east - Vec2::new(1.0, 0.0);
-    assert!(!tether::past_leash(&flown, operator), "inside");
+    assert!(!tether::past_leash(&flown, operator, &TechEffects::NONE), "inside");
     flown.pos = east + Vec2::new(1.0, 0.0);
-    assert!(tether::past_leash(&flown, operator), "outside");
+    assert!(tether::past_leash(&flown, operator, &TechEffects::NONE), "outside");
+}
+
+/// The ring follows its owner's research: with a test effect lengthening the Operator Drone's leash by 2 grid units,
+/// every point lies 10 grid units from the operator's Silhouette edge to edge, where the drone falls with the effect.
+#[test]
+fn the_leash_ring_follows_a_researched_leash() {
+    use sc_sim::defs::Effect;
+    use sc_sim::{ObjectKind, PlayerId, tether};
+
+    let t = launched();
+    let sim = t.sim();
+    let longer = Effect::Leash {
+        kinds: &[ObjectKind::OperatorDrone],
+        gu: 2.0,
+    };
+    let effects = TechEffects::from_effects([(PlayerId(1), longer)]);
+    let held = leash::Leash {
+        operator: ObjectId(1),
+        drone: ObjectId(4),
+    };
+    let ring = leash::ring(sim, held, 1.0, &effects).expect("a leash");
+    let (centre, half) = (sim.object(ObjectId(1)).expect("the operator").pos, Vec2::splat(24.0));
+    let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
+    for &p in &ring {
+        assert!((gap(p) - 640.0).abs() < 0.01, "{p}: {}", gap(p));
+    }
+    let operator = sim.object(ObjectId(1)).expect("the operator");
+    let mut flown = sim.object(ObjectId(4)).expect("out").clone();
+    flown.pos = ring[0] - Vec2::new(1.0, 0.0);
+    assert!(!tether::past_leash(&flown, operator, &effects), "inside");
+    flown.pos = ring[0] + Vec2::new(1.0, 0.0);
+    assert!(tether::past_leash(&flown, operator, &effects), "outside");
 }

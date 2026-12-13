@@ -14,8 +14,9 @@
 //!   (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its `level` its place
 //!   there (0 for a one-off), its `requires` the previous level, and a structure type offers it
 //!   (`StructureDef::research`), so that no level is out of reach or out of order; a technology's effects
-//!   (`crate::work_speed`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
-//!   price, a repairer); a Recruitment Area covers its building and
+//!   (`crate::tech_effects`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
+//!   price, a repairer), or add a finite count of grid units, 0 or more, to kinds that have the stat (a sight to
+//!   kinds with a SightRange above 0, a leash to kinds on one); a Recruitment Area covers its building and
 //!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
 //!   Silhouette's longer side; a default rally point lies out of its building (`ProductionDef::default_rally`, which
 //!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
@@ -149,6 +150,20 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
         let (kinds, job, ratio) = match *effect {
             Effect::Work { kinds, job, time } => (kinds, job, time),
             Effect::RepairPrice { kinds, price } => (kinds, Job::Repair, price),
+            Effect::Sight { kinds, gu } => {
+                let sees = |&kind: &ObjectKind| rules.def(kind).sight_range > 0.0;
+                if let Some(why) = grid_units(kinds, gu, sees, "must name kinds that see") {
+                    return invalid("effects", why);
+                }
+                continue;
+            }
+            Effect::Leash { kinds, gu } => {
+                let leashed = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.tether.is_some());
+                if let Some(why) = grid_units(kinds, gu, leashed, "must name kinds on a leash") {
+                    return invalid("effects", why);
+                }
+                continue;
+            }
         };
         if ratio.num == 0 || ratio.den == 0 {
             return invalid("effects", "must have ratios of nonzero terms");
@@ -164,6 +179,20 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
         return invalid("research", "must be offered by a structure type");
     }
     None
+}
+
+/// Why an effect adding `gu` grid units to a stat of `kinds` is refused, if it is (module docs): `gu` below 0, NaN or
+/// infinite, or a kind that hasn't the stat (`has`), with `lacking` as the reason.
+fn grid_units(
+    kinds: &[ObjectKind],
+    gu: f32,
+    has: impl Fn(&ObjectKind) -> bool,
+    lacking: &'static str,
+) -> Option<&'static str> {
+    if !(gu >= 0.0 && gu.is_finite()) {
+        return Some("must add a finite count of grid units, 0 or more");
+    }
+    (!kinds.iter().all(has)).then_some(lacking)
 }
 
 /// The first number of `kind`'s def beyond a bound (module docs).

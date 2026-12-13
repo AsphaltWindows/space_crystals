@@ -313,9 +313,13 @@ Portals > Portal Exits (energy doorway)`).
   Space Crystals, **Supplies** (0 for the Cults' four), frames, the previous level it `requires`, the structures it
   `requires_structures`, and its **effects** (`TechDef::effects`, none on the Cults' four): `Effect::Work` puts a
   ratio on the time of a `Job` (Build, Repair, Purchase) of the kinds it names, `Effect::RepairPrice` one on their
-  price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`; `crate::work_speed`,
-  which reads them from the players' completed technologies each tick, so that work under way follows them at once;
-  *Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
+  price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`), `Effect::Sight`
+  adds grid units to the SightRange of the kinds it names and `Effect::Leash` to their leash
+  (`factions/gdo/structures/career_campus.md > Improved Communications`; *Vision* and *Object model*; `Ruleset::check`
+  refuses a count below 0, NaN or infinite, a Sight on a kind that doesn't see and a Leash on one without a tether); all
+  read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
+  eye and a drone in flight follow them at once
+  (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
   two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and Field Armor's levels have no effect yet. A structure type researches by
   `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's

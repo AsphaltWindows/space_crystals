@@ -81,6 +81,7 @@ pub mod surge;
 pub mod symmetry;
 pub mod targets;
 pub mod tech;
+pub mod tech_effects;
 pub mod testing;
 pub mod tether;
 pub mod thrust;
@@ -93,7 +94,6 @@ pub mod underground;
 pub mod units;
 pub mod vehicle_deploy;
 pub mod vision;
-pub mod work_speed;
 
 pub use augmentation::{AugmentOrder, Augmentation, Increments, Level, Levels, LineLevels, RecruitKind, Research};
 pub use combat::{AttackPhase, AttackState};

@@ -400,7 +400,10 @@ impl Sim {
         // in this tick end (`vision::linger`, `vision::reveal`).
         observe(Phase::Vision);
         self.vision.see_smoke(&self.patches);
-        self.vision.update(&self.map, self.objects.values(), self.tick);
+        // The players' research, gathered once for every eye (`crate::tech_effects`).
+        let effects = self.tech_effects();
+        self.vision
+            .update(&self.map, self.objects.values(), self.tick, &effects);
         self.update_supply_stations(first_new);
         // Last: the records of what each player sees keep the tick's final state, the deliveries included.
         self.vision.remember(self.tick, |id| self.objects.get(&id));

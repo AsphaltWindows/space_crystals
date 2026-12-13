@@ -207,6 +207,7 @@ mod tests {
     use super::*;
     use crate::map::Map;
     use crate::object::Object;
+    use crate::tech_effects::TechEffects;
     use crate::units::TilePos;
     use crate::vision::VisibilityState;
 
@@ -236,7 +237,7 @@ mod tests {
         use VisibilityState::{Unexplored, Visible};
         let map = Map::new(30, 20);
         let mut vision = Vision::new(&map, [P1, P2]);
-        vision.update(&map, NONE, 1);
+        vision.update(&map, NONE, 1, &TechEffects::NONE);
         let mut without = vision.clone();
         let at = TilePos::new(15, 10).center();
         vision.scan(
@@ -247,14 +248,14 @@ mod tests {
                 until: 7,
             },
         );
-        let (point, message) = vision.check(&map, NONE, 1).unwrap_err();
+        let (point, message) = vision.check(&map, NONE, 1, &TechEffects::NONE).unwrap_err();
         assert_eq!(point, at);
         assert!(message.contains("unstamped"), "{message}");
         assert_eq!(seen(&vision, P1, 15, 10), (Unexplored, false));
         for tick in 2..7 {
-            vision.update(&map, NONE, tick);
-            without.update(&map, NONE, tick);
-            vision.check(&map, NONE, tick).unwrap();
+            vision.update(&map, NONE, tick, &TechEffects::NONE);
+            without.update(&map, NONE, tick, &TechEffects::NONE);
+            vision.check(&map, NONE, tick, &TechEffects::NONE).unwrap();
             for (x, y) in [(15, 10), (18, 10), (15, 7), (17, 12)] {
                 assert_eq!(seen(&vision, P1, x, y), (Visible, false), "tick {tick}: ({x}, {y})");
             }
@@ -262,15 +263,15 @@ mod tests {
             assert_eq!(seen(&vision, P2, 15, 10), (Unexplored, false), "player 1's alone");
             assert_ne!(hash(&vision), hash(&without), "tick {tick}");
         }
-        let (point, message) = vision.check(&map, NONE, 7).unwrap_err();
+        let (point, message) = vision.check(&map, NONE, 7, &TechEffects::NONE).unwrap_err();
         assert_eq!(point, at);
         assert!(message.contains("ends at tick 7"), "{message}");
-        vision.update(&map, NONE, 7);
-        vision.check(&map, NONE, 7).unwrap();
+        vision.update(&map, NONE, 7, &TechEffects::NONE);
+        vision.check(&map, NONE, 7, &TechEffects::NONE).unwrap();
         assert_eq!(vision.player(P1).unwrap().scans().count(), 0);
         assert_eq!(seen(&vision, P1, 15, 10), (Visible, true), "lingering");
         let mut never = Vision::new(&map, [P1, P2]);
-        never.update(&map, NONE, 1);
+        never.update(&map, NONE, 1, &TechEffects::NONE);
         let mut scanned = never.clone();
         scanned.scan(
             P2,
@@ -280,8 +281,8 @@ mod tests {
                 until: 1,
             },
         );
-        scanned.update(&map, NONE, 2);
-        never.update(&map, NONE, 2);
+        scanned.update(&map, NONE, 2, &TechEffects::NONE);
+        never.update(&map, NONE, 2, &TechEffects::NONE);
         assert_eq!(
             hash(&scanned),
             hash(&never),
@@ -300,7 +301,7 @@ mod tests {
         use crate::patches::{Patch, Patches};
         let map = Map::new(30, 20);
         let mut vision = Vision::new(&map, [P1, P2]);
-        vision.update(&map, NONE, 1);
+        vision.update(&map, NONE, 1, &TechEffects::NONE);
         let centre = TilePos::new(15, 10).center();
         // A wall of smoke across the scan's circle, along the column of tile x = 15, from its centre to the south.
         let smoke: Vec<Patch> = (0..8)
@@ -322,8 +323,8 @@ mod tests {
             },
         );
         vision.see_smoke(&patches);
-        vision.update(&map, NONE, 2);
-        vision.check(&map, NONE, 2).unwrap();
+        vision.update(&map, NONE, 2, &TechEffects::NONE);
+        vision.check(&map, NONE, 2, &TechEffects::NONE).unwrap();
         let state = |vision: &Vision, x, y| seen(vision, P1, x, y).0;
         for y in 10..=13 {
             assert_eq!(
@@ -336,8 +337,8 @@ mod tests {
             assert_eq!(state(&vision, x, y), VisibilityState::Visible, "out of it, ({x}, {y})");
         }
         vision.see_smoke(&Patches::default());
-        vision.update(&map, NONE, 3);
-        vision.check(&map, NONE, 3).unwrap();
+        vision.update(&map, NONE, 3, &TechEffects::NONE);
+        vision.check(&map, NONE, 3, &TechEffects::NONE).unwrap();
         assert_eq!(
             state(&vision, 15, 12),
             VisibilityState::Visible,

@@ -82,6 +82,7 @@ use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
 use crate::object::Object;
 use crate::patches::Patches;
+use crate::tech_effects::TechEffects;
 use crate::units::{Tick, TilePos};
 
 pub use hidden::{Hiding, PlayerSet, hidden_from};
@@ -238,10 +239,11 @@ impl Vision {
         self.player(player).is_some_and(|p| p.sees(object))
     }
 
-    /// The eye of `o`, if it is a sight source: owned by a player of the game, of a type with a SightRange.
-    fn eye(&self, map: &Map, o: &Object) -> Option<Eye> {
+    /// The eye of `o`, if it is a sight source: owned by a player of the game, of a type with a SightRange, which its
+    /// owner's research may lengthen (`effects`).
+    fn eye(&self, map: &Map, o: &Object, effects: &TechEffects) -> Option<Eye> {
         let owner = o.owner?;
-        let sight = sight::range(o);
+        let sight = sight::range(o, effects);
         if sight <= 0.0 {
             return None;
         }
@@ -267,7 +269,9 @@ impl Vision {
         self.smoke.catch_up(patches);
     }
 
-    /// Phase 5f of `tick`: catches up with `objects`, every object of the sim in ascending id order. New sources
+    /// Phase 5f of `tick`: catches up with `objects`, every object of the sim in ascending id order, each source's
+    /// SightRange with what its owner's completed research adds (`effects`, `Sim::tech_effects`), read in every update
+    /// so that the eyes already out follow a technology at once. New sources
     /// stamp the tiles they see, moved ones stamp again (only the tiles that differ change), and gone ones take their
     /// tiles away; tiles that become Visible become Explored too. A tile none sees any more stays Visible for the fog
     /// delay ([`linger`]); the tiles whose delay ends now turn Explored, and the reveals that end now are over
@@ -278,7 +282,7 @@ impl Vision {
     /// the records at the end of the tick. The ticks of successive updates never go down.
     ///
     /// The sim calls it on its own vision; it is public so that tests can time it and check it on a copy.
-    pub fn update<'a, I>(&mut self, map: &Map, objects: I, tick: Tick)
+    pub fn update<'a, I>(&mut self, map: &Map, objects: I, tick: Tick, effects: &TechEffects)
     where
         I: IntoIterator<Item = &'a Object>,
         I::IntoIter: Clone,
@@ -295,7 +299,7 @@ impl Vision {
                 self.retire(&gone, tick);
             }
             let previous = old.next_if(|s| s.id == o.id);
-            let eye = self.eye(map, o);
+            let eye = self.eye(map, o, effects);
             if let Some(detector) = eye.and_then(|eye| detection::Detector::of(o, eye.player, eye.at)) {
                 self.detectors.push(detector);
             }

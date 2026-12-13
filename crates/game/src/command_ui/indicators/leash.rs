@@ -9,6 +9,7 @@
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::prelude::*;
+use sc_sim::tech_effects::TechEffects;
 use sc_sim::{Map, Object, ObjectId, PlayerId, SU_PER_GU, Sim, tether};
 
 use crate::coords::{drawn_position, view_to_world};
@@ -52,12 +53,13 @@ pub fn leashes(sim: &Sim, selection: &Selection, player: PlayerId) -> Vec<Leash>
 
 /// Where `leash`'s ring runs on the ground, at the render `alpha` (module docs): the points of its four arcs, each the
 /// leash's radius round a corner of the square of the operator's and the drone's half extents, from the east round to
-/// the east again, its last point its first; the straight lines between the arcs join their ends. None if either has
-/// left the game, or the drone's type has no leash.
-pub fn ring(sim: &Sim, leash: Leash, alpha: f32) -> Option<Vec<Vec2>> {
+/// the east again, its last point its first; the straight lines between the arcs join their ends. The radius is the
+/// drone's leash with its owner's research (`effects`, `Sim::tech_effects`; `tether::leash`). None if either has left
+/// the game, or the drone's type has no leash.
+pub fn ring(sim: &Sim, leash: Leash, alpha: f32, effects: &TechEffects) -> Option<Vec<Vec2>> {
     let operator = sim.object(leash.operator)?;
     let drone = sim.object(leash.drone)?;
-    let reach = tether::def_of(drone.kind)?.leash * SU_PER_GU;
+    let reach = tether::leash(drone, effects)? * SU_PER_GU;
     let half = |o: &Object| o.kind.def().half_extents().unwrap_or(Vec2::ZERO);
     let half = half(operator) + half(drone);
     let centre = operator.prev_pos.lerp(operator.pos, alpha);

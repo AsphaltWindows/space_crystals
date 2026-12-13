@@ -38,7 +38,8 @@ impl Sim {
         self.vision
             .seed(self.objects.values().filter(|o| o.owner.is_none()), self.tick);
         self.vision.see_smoke(&self.patches);
-        self.vision.update(&self.map, self.objects.values(), self.tick);
+        self.vision
+            .update(&self.map, self.objects.values(), self.tick, &self.tech_effects());
         self.vision.remember(self.tick, |id| self.objects.get(&id));
         self.path_knowledge = PathKnowledge::start(self.players.iter().map(|p| p.id));
         let keys = walking_keys(&self.objects, &self.held);
