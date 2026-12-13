@@ -28,12 +28,10 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - **Recast on the same unit** (designer reading, energy_and_effects.md > Timed effects: doesn't stack with itself): restarts the duration and grants +X current Shields again, up to the raised maximum.
 
 ## Regeneration Field
-(user, 2026-12-06; **made passive**, user, 2026-12-12) A **passive regeneration aura**: **always on**, with **no energy cost** and no toggle (replaces the energy-draining on/off toggle of 2026-12-06).
-- Own Colonists **units and buildings** whose **centre** is within its radius regenerate Shields **+2 per second** faster (user, 2026-12-12): **4 → 6 per second** at the base rate. A **flat bonus**, added to the unit's rate: Fusion Core shield upgrades raise the base rate, not the bonus (designer reading).
-- **All units, ground and air, and buildings** (user, 2026-12-12: "all units is fine" after first considering ground units only; then "units and buildings").
-- Not a timed effect: it applies only while they are inside. Several fields **don't stack** (one +2 at most) (designer reading, kept).
-- **Off while the Battery can't act** (user, 2026-12-12): while the Battery is **disabled** (systems/mechanics/disable.md) or in **stasis** (systems/mechanics/stasis.md), the field gives **nothing**; it comes back when the Battery is released. Shut down means shut down; frozen in time means frozen.
-- Rationale (user): the Battery supports an army by being near it; the bonus is kept small (+2 rather than the old ×3) because it costs nothing and never stops.
+(user, 2026-12-06; **made passive**, user, 2026-12-12) Uses **Shield Regeneration Aura** (systems/mechanics/shield_regeneration_aura.md): always on, free, no toggle (replaces the energy-draining on/off toggle of 2026-12-06); doesn't stack with other such auras; gives nothing while the Battery is disabled or in stasis.
+- **Who it affects**: own Colonists **ground units and buildings** (user, 2026-12-12; replaces "all units, ground and air, and buildings": air units are now the Colonists carrier's aura's job).
+- **Bonus**: **+2 Shields per second** (user, 2026-12-12): **4 → 6 per second** at the base rate.
+- Radius: placeholder below.
 
 ## Stasis Shield
 (user, 2026-12-06) Puts **one unit, own or enemy**, in **stasis** (systems/mechanics/stasis.md: it can't act and nothing can affect it, frozen in time, no early release; rules moved there 2026-12-11, unchanged).
@@ -46,7 +44,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - SpeedTurnRadiusMovement: MaxSpeed **4 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 36 su; ReverseMaxSpeed 2.
 - Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second**.
 - **Overcharge** (hotkey **R**): **50 energy**; cast range **6 grid units**; **+50 MaxShields and Shields** for **20 s (320 frames)**.
-- **Regeneration Field** (passive; no hotkey): radius **5 grid units** from the Battery's centre; **+2 Shields per second** (user) to own units (ground and air) and buildings inside.
+- **Regeneration Field** (passive; no hotkey): radius **5 grid units** from the Battery's centre; **+2 Shields per second** (user) to own ground units and buildings inside.
 - **Stasis Shield** (hotkey **F**): **100 energy**; cast range **7 grid units**; **8 s (128 frames)**.
 - Cost: Heavy Portal, **150 Space Crystals, 480 frames (30 s)**; hotkey **W** (greyed until both a Fusion Core and a Structural Analyzer stand).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, W Reverse, E Hold Position, S Patrol, X Stop), plus **R: Overcharge**, **F: Stasis Shield** (D is empty: the Regeneration Field is passive). Right-click: as a vehicle without an attack.

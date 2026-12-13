@@ -55,6 +55,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preserve) |
 | `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
 | `systems/mechanics/disable.md` | Disable (tether): a targeted cast that fully shuts down a target for a time, broken by a leash |
+| `systems/mechanics/shield_regeneration_aura.md` | Shield regeneration aura: passive, free, flat shield regen bonus to nearby own objects (per-source who/bonus/radius); no stacking; off while the source is disabled or in stasis |
 | `systems/mechanics/anchored_teleport.md` | Anchored teleport: a two-stage blink (launch a projectile, teleport to it in flight) |
 
 ## factions/ — one folder per faction
@@ -160,7 +161,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
-| `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own units and buildings) |
+| `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own ground units and buildings) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preserve self-stasis); cooldowns; strong melee |
 | `factions/colonists/units/demolisher.md` | Demolisher: Heavy Portal treaded semi-siege vehicle (Structural Analyzer): damage-ramp energy beam, outranges every static ground defense |

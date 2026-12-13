@@ -3,7 +3,7 @@
 ## Files
 
 - `drone.md` — **Drone**: Worker: jobs, gathering, patch occupancy, deploying into Beacons
-- `shield_battery.md` — **Shield Battery**: Heavy Portal treaded support vehicle, no attack; energy: Overcharge, Stasis Shield; passive Regeneration Field (+2 shields/s to own units and buildings nearby)
+- `shield_battery.md` — **Shield Battery**: Heavy Portal treaded support vehicle, no attack; energy: Overcharge, Stasis Shield; passive Regeneration Field (+2 shields/s to own ground units and buildings nearby)
 - `transporter.md` — **Transporter**: Robo Portal hover aircraft; no capacity; energy; Transport teleports one own unit to it (25 energy × Beacon Capacity)
 - `psion.md` — **Psion**: Bio Portal psionic heavy infantry (Psionic Amplifier); anti-vehicle disruptor: Disable (tether), Phase Anchor / Phase Shift (two-stage blink), Preserve (self-stasis); cooldowns, no energy; strong melee attack
 - `demolisher.md` — **Demolisher**: Heavy Portal treaded semi-siege vehicle: ramping energy beam, range 8 (outranges every static ground defense), narrow turret

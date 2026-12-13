@@ -2651,3 +2651,6 @@ User: (a). energy_and_effects.md > Queueing rewritten: every unit ability queuea
 
 ## 2026-12-12 — Q0253: stasis drops orders, with feedback (0584)
 User: (b) feedback, reframed as orders dropped because the unit is in stasis; then (a) applies to every stasis. stasis.md Orders rule replaced (orders dropped with feedback once, orders during stasis refused, idle after; modes and processes kept); psion.md Preserve simplified; disable.md note. Change entry 0584.
+
+## 2026-12-12 — Shield Regeneration Aura mechanic; Battery ground-only (0585); carrier in design
+User started the Colonists carrier (Talon support; rally-into-carrier; capacity 6; repair + Overcharge inside, timer from launch; Launch Talons; air aura). Aura extracted to systems/mechanics/shield_regeneration_aura.md; no stacking; Shield Battery now own ground units and buildings only. Change entry 0585. Carrier decisions recorded in insights, not yet in docs.
