@@ -13,7 +13,7 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R RaiseShield [Raise] "Raise Shield" Common -> UseAbility(RaiseShield, RiotShield { raise: true })
+  R RaiseShield [Raise] "Raise Shield" Disabled why=Refused(RequiresTech(ShieldTraining)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
@@ -496,7 +496,7 @@ DefaultState
   S ReleaseOne(Constitution) [Const.] "Release one Constitution Recruit" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
   D ReleaseOne(Metabolism) [Metab.] "Release one Metabolism Recruit" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
   F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
-  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
   V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
   offers [CancelProduction, EjectAll, Research(EnhancedConstitutionL1), Research(EnhancedConstitutionL2), Research(ImprovedMetabolismL1), Research(ImprovedMetabolismL2), Researching(EnhancedConstitutionL1), Researching(EnhancedConstitutionL2), Researching(ImprovedMetabolismL1), Researching(ImprovedMetabolismL2), ReleaseOne(Plain), ReleaseOne(Constitution), ReleaseOne(Metabolism), ReleaseOne(Both)]
   right-click None
@@ -607,7 +607,7 @@ DefaultState
   Q Research(ShieldTraining) [ST] "Research Shield Training" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Research(MechanicalExpertise) [ME] "Research Mechanical Expertise" Disabled why=Refused(InsufficientCrystals) -> Nothing
   E Research(ImprovedCommunications) [IC] "Research Improved Communications" Disabled why=Refused(InsufficientCrystals) -> Nothing
-  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
   offers [CancelProduction, Research(ShieldTraining), Research(MechanicalExpertise), Research(ImprovedCommunications), Researching(ShieldTraining), Researching(MechanicalExpertise), Researching(ImprovedCommunications)]
   right-click None
 
@@ -629,7 +629,7 @@ DefaultState
   Q Research(MissileWeaponsL1) [MW L1] "Research Missile Weapons Level 1" Common -> Produce(Research(MissileWeaponsL1), Research(MissileWeaponsL1))
   W Research(BarrelWeaponsL1) [BW L1] "Research Barrel Weapons Level 1" Common -> Produce(Research(BarrelWeaponsL1), Research(BarrelWeaponsL1))
   E Research(FieldArmorL1) [FA L1] "Research Field Armor Level 1" Common -> Produce(Research(FieldArmorL1), Research(FieldArmorL1))
-  X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
   offers [CancelProduction, Research(MissileWeaponsL1), Research(MissileWeaponsL2), Research(MissileWeaponsL3), Research(BarrelWeaponsL1), Research(BarrelWeaponsL2), Research(BarrelWeaponsL3), Research(FieldArmorL1), Research(FieldArmorL2), Research(FieldArmorL3), Researching(MissileWeaponsL1), Researching(MissileWeaponsL2), Researching(MissileWeaponsL3), Researching(BarrelWeaponsL1), Researching(BarrelWeaponsL2), Researching(BarrelWeaponsL3), Researching(FieldArmorL1), Researching(FieldArmorL2), Researching(FieldArmorL3)]
   right-click None
 

@@ -12,7 +12,7 @@ const IC: Tech = Tech::ImprovedCommunications;
 
 /// The Career Campus's DefaultState with no research done: Q Shield Training, W Mechanical Expertise and E Improved
 /// Communications, labelled with their initials and named after the technology, each issued at once as its Research; X
-/// Cancel Production, the last research. Nothing else: no rally point. It offers its three and no other technology.
+/// Cancel Upgrade, the last research. Nothing else: no rally point. It offers its three and no other technology.
 #[test]
 fn the_career_campus_keys_research_its_three_one_offs() {
     use ButtonLook::{Common, Disabled};
@@ -42,7 +42,7 @@ fn the_career_campus_keys_research_its_three_one_offs() {
             "Research Shield Training",
             "Research Mechanical Expertise",
             "Research Improved Communications",
-            "Cancel Production",
+            "Cancel Upgrade",
         ]
     );
     assert_eq!(

@@ -215,13 +215,36 @@ fn scenario() -> Scenario {
 }
 
 /// A headless game of [`scenario`] as player 1, debug commands on, the camera at [`VIEW_CENTER`], without the fog
-/// of war and without auto-targeting.
+/// of war and without auto-targeting; both players have Shield Training ([`trained_game_of`]).
 fn game() -> App {
-    game_of(scenario())
+    trained_game_of(scenario())
 }
 
-/// A headless game of `scenario`, as [`game`] sets it up.
+/// A headless game of `scenario`, as [`game`] sets it up, but without Shield Training.
 fn game_of(scenario: Scenario) -> App {
+    game_granting(scenario, &[])
+}
+
+/// [`game_of`] with players 1 and 2 given Shield Training at the start (`DebugCommand::CompleteResearch`), for the
+/// tests that raise a Riot Shield: its Tech gate (`factions/gdo/units/peacekeeper.md > Riot Shield`).
+fn trained_game_of(scenario: Scenario) -> App {
+    game_granting(scenario, &[PlayerId(1), PlayerId(2)])
+}
+
+/// Gives `player` Shield Training (`DebugCommand::CompleteResearch`), two frames later: the Riot Shield's Tech gate
+/// (`factions/gdo/units/peacekeeper.md > Riot Shield`).
+fn grant_shield_training(app: &mut App, player: PlayerId) {
+    let tech = sc_sim::Tech::ShieldTraining;
+    submit(
+        app,
+        PlayerId(1),
+        Command::Debug(DebugCommand::CompleteResearch { player, tech }),
+    );
+    updates(app, 2);
+}
+
+/// [`game_of`], `players` given Shield Training in the same tick as auto-targeting goes off.
+fn game_granting(scenario: Scenario, players: &[PlayerId]) -> App {
     let mut config = AppConfig::new(scenario);
     config.display = DisplayMode::Headless;
     config.qa.no_fog = true;
@@ -233,6 +256,15 @@ fn game_of(scenario: Scenario) -> App {
         player: PlayerId(1),
         command: Command::Debug(DebugCommand::SetAutoTargeting { on: false }),
     });
+    for &player in players {
+        app.world_mut().resource_mut::<PendingCommands>().0.push(PlayerCommand {
+            player: PlayerId(1),
+            command: Command::Debug(DebugCommand::CompleteResearch {
+                player,
+                tech: sc_sim::Tech::ShieldTraining,
+            }),
+        });
+    }
     app.update();
     app.world_mut().resource_mut::<CameraView>().center = VIEW_CENTER;
     updates(&mut app, 2);

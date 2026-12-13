@@ -8,7 +8,7 @@ use sc_sim::defs::{Domain, TargetDomain, Transit};
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, Chopper, resolve};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Ability, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Target, TilePos, Vec2,
+    Ability, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Target, Tech, TilePos, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -67,6 +67,7 @@ fn game() -> TestSim {
         .spawn(ObjectKind::Peacekeeper, Some(P1), at(2500.0, 400.0)); // 17
     let mut t = builder.start();
     t.without_auto_targeting()
+        .grant_at(1, P1, Tech::ShieldTraining)
         .ability_at(1, P1, &[ObjectId(6)], Ability::RiotShield { raise: true })
         .debug_at(2, DebugCommand::Remove { id: ObjectId(17) })
         .run(12);

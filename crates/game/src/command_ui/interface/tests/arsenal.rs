@@ -27,7 +27,7 @@ fn key(panel: &Panel, slot: CommandSlot) -> Option<(PanelButton, ButtonLook)> {
 
 /// The Arsenal's DefaultState with no research done: Q, W and E each line's Level 1 (Missile Weapons, Barrel Weapons,
 /// Field Armor), labelled with its line's initials and its level and named after the technology, each issued at once
-/// as its Research; X Cancel Production, the last research. Nothing else: no rally point. It offers every level of its
+/// as its Research; X Cancel Upgrade, the last research. Nothing else: no rally point. It offers every level of its
 /// three lines and no other technology.
 #[test]
 fn the_arsenals_keys_research_its_three_lines() {
@@ -59,7 +59,7 @@ fn the_arsenals_keys_research_its_three_lines() {
             "Research Missile Weapons Level 1",
             "Research Barrel Weapons Level 1",
             "Research Field Armor Level 1",
-            "Cancel Production",
+            "Cancel Upgrade",
         ]
     );
     assert_eq!(

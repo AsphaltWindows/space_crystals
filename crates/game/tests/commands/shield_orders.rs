@@ -102,7 +102,7 @@ fn attack_button(app: &mut App) -> Option<ButtonLook> {
 #[test]
 fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
     let enemy = [(ObjectKind::Peacekeeper, Vec2::new(1650.0, 840.0))];
-    let mut app = game_of(field(
+    let mut app = trained_game_of(field(
         square(Vec2::new(1500.0, 820.0), 40.0),
         square(Vec2::new(760.0, 820.0), 40.0),
         &enemy,
@@ -216,7 +216,7 @@ fn lowered_shields_attack_on_a_right_click_again() {
 #[test]
 fn an_attack_sends_shielded_peacekeepers_to_the_target() {
     let enemy = [(ObjectKind::Peacekeeper, Vec2::new(1250.0, 680.0))];
-    let mut app = game_of(field(
+    let mut app = trained_game_of(field(
         square(Vec2::new(1000.0, 760.0), 50.0),
         square(Vec2::new(1000.0, 900.0), 50.0),
         &enemy,
@@ -299,7 +299,7 @@ fn an_attack_move_takes_shielded_peacekeepers_past_the_enemies() {
         (ObjectKind::Guard, Vec2::new(1450.0, 660.0)),
         (ObjectKind::Guard, Vec2::new(1510.0, 660.0)),
     ];
-    let mut app = game_of(field(
+    let mut app = trained_game_of(field(
         square(Vec2::new(1000.0, 760.0), 50.0),
         square(Vec2::new(1000.0, 900.0), 50.0),
         &enemies,

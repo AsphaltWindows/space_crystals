@@ -86,10 +86,20 @@ fn order(player: PlayerId, units: &[u32], kind: OrderKind) -> PlayerCommand {
     }
 }
 
-/// What the players do in the recorded game, by the tick they do it in.
+/// What the players do in the recorded game, by the tick they do it in. Player 1 has Shield Training from tick 5, for
+/// its Riot Shield's Tech gate (`factions/gdo/units/peacekeeper.md > Riot Shield`).
 fn script(tick: Tick) -> Vec<PlayerCommand> {
     match tick {
-        5 => vec![order(P1, &[1, 2], OrderKind::Move(Target::Point(centre(8, 5))))],
+        5 => vec![
+            PlayerCommand {
+                player: P1,
+                command: Command::Debug(DebugCommand::CompleteResearch {
+                    player: P1,
+                    tech: sc_sim::Tech::ShieldTraining,
+                }),
+            },
+            order(P1, &[1, 2], OrderKind::Move(Target::Point(centre(8, 5)))),
+        ],
         20 => vec![order(P2, &[3], OrderKind::Move(Target::Point(centre(10, 2))))],
         40 => vec![PlayerCommand {
             player: P1,

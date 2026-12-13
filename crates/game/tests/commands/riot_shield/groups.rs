@@ -43,7 +43,7 @@ fn six_shielded_of_ten_are_a_group_of_their_own_until_the_other_four_raise_their
         .extend(rows.into_iter().chain(second).map(|at| peacekeeper(1, at)));
     scenario.map.spawns.push(peacekeeper(2, Vec2::new(3600.0, 2800.0)));
     assert_eq!(scenario.validate(), vec![]);
-    let mut app = game_of(scenario);
+    let mut app = trained_game_of(scenario);
 
     select_units(&mut app, &SIX);
     tap(&mut app, &[], KeyR);
@@ -138,7 +138,7 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     scenario.map.spawns.extend(column);
     scenario.map.spawns.push(unit(SHIELDED, 2, Vec2::new(1500.0, 890.0)));
     assert_eq!(scenario.validate(), vec![]);
-    let mut app = game_of(scenario);
+    let mut app = trained_game_of(scenario);
     for n in FOUR {
         let attack = OrderKind::Attack(ObjectId(ENEMY));
         let units = vec![ObjectId(n)];

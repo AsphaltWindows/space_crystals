@@ -172,11 +172,17 @@ fn the_press_back_is_free_without_the_technology() {
     assert_eq!(kind(&t, UP), ObjectKind::Peacekeeper);
 }
 
-/// On the built-in rules the Riot Shield has no gate: a raise goes through without any technology.
+/// A toggle without a gate (the built-in rules with the Riot Shield's taken off): a raise goes through without any
+/// technology.
 #[test]
 fn an_ungated_toggle_needs_no_technology() {
     let _one = one_at_a_time();
-    let mut t = game(None);
+    let mut ungated = Ruleset::builtin();
+    for kind in [ObjectKind::Peacekeeper, ObjectKind::PeacekeeperShielded] {
+        let unit = ungated.defs.get_mut(kind).unit.as_mut().expect("a unit");
+        unit.mode_toggle.as_mut().expect("a toggle").gate = None;
+    }
+    let mut t = game(Some(&ungated));
     assert!(t.sim().player(P1).expect("in the game").techs.is_empty());
     assert_eq!(validate(&t, press(&[DOWN], RAISE)), Ok(()));
     give(&mut t, press(&[DOWN], RAISE));

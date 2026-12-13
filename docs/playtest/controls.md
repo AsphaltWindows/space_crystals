@@ -371,7 +371,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | Q | ST | Research Shield Training |  |
 | W | ME | Research Mechanical Expertise |  |
 | E | IC | Research Improved Communications |  |
-| X | Cancel | Cancel Production |  |
+| X | Cancel | Cancel Upgrade |  |
 
 #### Arsenal (AL)
 
@@ -380,7 +380,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | Q | MW L1 | Research Missile Weapons Level 1 | then Missile Weapons Level 2, Requires a Supply Tower; then Missile Weapons Level 3, Requires a Propulsion Labs |
 | W | BW L1 | Research Barrel Weapons Level 1 | then Barrel Weapons Level 2, Requires a Supply Tower; then Barrel Weapons Level 3, Requires an Advanced Mechanics |
 | E | FA L1 | Research Field Armor Level 1 | then Field Armor Level 2, Requires a Supply Tower; then Field Armor Level 3, Requires a Career Campus |
-| X | Cancel | Cancel Production |  |
+| X | Cancel | Cancel Upgrade |  |
 
 #### Factory (FY)
 
@@ -916,7 +916,7 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | S | Const. | Release one Constitution Recruit |  |
 | D | Metab. | Release one Metabolism Recruit |  |
 | F | Both | Release one Both Recruit |  |
-| X | Cancel | Cancel Production |  |
+| X | Cancel | Cancel Upgrade |  |
 | V | Eject | Eject All |  |
 
 **Before it is finished:** X Cancel Construction.

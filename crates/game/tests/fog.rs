@@ -225,6 +225,13 @@ fn a_hidden_enemys_shield_is_not_drawn() {
     app.update();
     let units = vec![ObjectId(2), ObjectId(3)];
     let ability = Ability::RiotShield { raise: true };
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    let tech = sc_sim::Tech::ShieldTraining;
+    submit(
+        &mut app,
+        P1,
+        Command::Debug(DebugCommand::CompleteResearch { player: P2, tech }),
+    );
     submit(&mut app, P2, Command::Ability { units, ability });
     let raised = tick(&app) + RIOT_SHIELD_TOGGLE_TICKS + 1;
     run_until(&mut app, raised);

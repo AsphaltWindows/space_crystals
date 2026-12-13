@@ -522,8 +522,13 @@ mod tests {
         assert_eq!(gate_of(&conversion, SabreLegionnaire, Ability::Convert), Some(tech));
         assert_eq!(gate_of(&conversion, RifleLegionnaire, Ability::Convert), None);
         assert_eq!(gate_of(&conversion, SabreLegionnaire, raise), None);
-        for kind in PEACEKEEPER.into_iter().chain(LEGIONNAIRE) {
-            assert_eq!(gate(kind, raise), None, "{kind:?}: no built-in gate");
+        // The built-in gates: the Riot Shield's raise (`factions/gdo/units/peacekeeper.md > Riot Shield`); the
+        // Legionnaires' conversion has none.
+        for kind in PEACEKEEPER {
+            assert_eq!(gate(kind, raise), Some(Tech::ShieldTraining), "{kind:?}");
+            assert_eq!(gate(kind, lower), None, "{kind:?}");
+        }
+        for kind in LEGIONNAIRE {
             assert_eq!(gate(kind, Ability::Convert), None, "{kind:?}: no built-in gate");
         }
     }

@@ -52,7 +52,9 @@ fn a_peacekeepers_shift_riot_shield_raises_at_once_and_keeps_its_queued_moves() 
     walking(&mut t, first, last);
     let orders = orders_of(&t, 1);
     let down = riot_shield::mode(object(t.sim(), 1));
-    t.ability_at(10, P1, &[id(1)], Ability::RiotShield { raise: true })
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    t.grant_at(10, P1, sc_sim::Tech::ShieldTraining)
+        .ability_at(10, P1, &[id(1)], Ability::RiotShield { raise: true })
         .run_until(10);
     assert_ne!(riot_shield::mode(object(t.sim(), 1)), down, "raising at once");
     assert_eq!(orders_of(&t, 1), orders, "the queue untouched");

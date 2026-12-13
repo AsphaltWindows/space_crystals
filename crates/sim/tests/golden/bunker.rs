@@ -30,7 +30,8 @@ fn gdo_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's Field Engineer (id 1) builds a Bunker (id 11) at [`ORIGIN`] from tick 2, inside its site, and comes out
-/// through the door. Its four Peacekeepers (ids 2–5) go in at [`ENTER`]; #2, its shield raised at tick 2, lowers it as
+/// through the door. Its four Peacekeepers (ids 2–5) go in at [`ENTER`]; #2, its shield raised at tick 2 (Shield
+/// Training given first, by a debug command: the Riot Shield's Tech gate), lowers it as
 /// it enters. At [`ATTACK`] four Agents of player 2's (ids 6–9), 12 tiles east, AttackMove onto it, and the four shoot
 /// at them from its footprint. At [`FALL`] the Bunker is removed, and the four come out alive inside its footprint.
 /// Player 1's Generator (id 10), in the south-west corner, stands all game, so that the Bunker's fall doesn't defeat it
@@ -64,6 +65,7 @@ pub(crate) fn gdo_bunker() -> Game {
         commands: vec![
             (1, bank),
             (2, order(P1, [1], build)),
+            (2, grant(P1, Tech::ShieldTraining)),
             (2, shield([2], true)),
             (ENTER, order(P1, 2..=5, OrderKind::Enter(BUNKER))),
             (ATTACK, order(P2, 6..=9, OrderKind::AttackMove(point(9, 6)))),

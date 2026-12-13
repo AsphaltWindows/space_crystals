@@ -104,8 +104,9 @@ use std::collections::BTreeMap;
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::testing::build_order::{Books, BuildOrder, Order};
 use sc_sim::{
-    Ability, Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand, SU_PER_GU,
-    Scenario, ShieldMode, Sim, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2, riot_shield, scenarios,
+    Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
+    ProductionCommand, SU_PER_GU, Scenario, ShieldMode, Sim, SimConfig, SimEvent, SpawnAt, Target, Tech, Tick, TilePos,
+    Vec2, riot_shield, scenarios,
 };
 
 use gdo::gdo_opening;
@@ -160,16 +161,25 @@ fn shield(units: impl IntoIterator<Item = u32>, raise: bool) -> PlayerCommand {
     }
 }
 
+/// Player 1 gives `player` `tech` (`DebugCommand::CompleteResearch`).
+fn grant(player: PlayerId, tech: Tech) -> PlayerCommand {
+    PlayerCommand {
+        player: P1,
+        command: Command::Debug(DebugCommand::CompleteResearch { player, tech }),
+    }
+}
+
 fn units_of(sim: &Sim, player: PlayerId) -> Vec<&sc_sim::Object> {
     sim.objects().filter(|o| o.owner == Some(player)).collect()
 }
 
-/// Player 1 raises the Riot Shields of three Peacekeepers (ids 1–3, `Command::Ability`) and walks them, at half
-/// speed, up to a Guard (player 2, id 4), which shoots at them: behind their shields they don't shoot back. On the
-/// way #3 lowers its shield and raises it again before it is down. At tick [`SHIELDS_DOWN`] all three lower their
-/// shields, and then they kill the Guard; with its laser rifle it takes #2 with it.
+/// Player 1, given Shield Training first (a debug command: the Riot Shield's Tech gate, `factions/gdo/units/
+/// peacekeeper.md > Riot Shield`), raises the Riot Shields of three Peacekeepers (ids 1–3, `Command::Ability`) and
+/// walks them, at half speed, up to a Guard (player 2, id 4), which shoots at them: behind their shields they don't
+/// shoot back. On the way #3 lowers its shield and raises it again before it is down. At tick [`SHIELDS_DOWN`] all
+/// three lower their shields, and then they kill the Guard; with its laser rifle it takes #2 with it.
 fn riot_shield() -> Game {
-    let mut builder = ScenarioBuilder::new(&open(16, 10));
+    let mut builder = ScenarioBuilder::new(&open(16, 10)).config(SimConfig::DEBUG);
     for y in [4, 5, 6] {
         builder = builder.spawn(PK, Some(P1), at(3, y));
     }
@@ -177,6 +187,7 @@ fn riot_shield() -> Game {
     Game {
         scenario: syndicate_p2(builder),
         commands: vec![
+            (1, grant(P1, Tech::ShieldTraining)),
             (1, shield(1..=3, true)),
             (1, order(P1, 1..=3, OrderKind::Move(Target::Point(point(8, 5))))),
             (30, shield([3], false)),

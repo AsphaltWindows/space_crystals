@@ -171,6 +171,8 @@ fn a_raised_riot_shield_stays_raised() {
         &[(ObjectKind::Peacekeeper, Vec2::new(450.0, 700.0))],
         Vec::new(),
     );
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    sim.give_tech(P1, crate::defs::Tech::ShieldTraining);
     step(&mut sim, vec![press(vec![FIRST], Ability::RiotShield { raise: true })]);
     let mode = |sim: &Sim| crate::riot_shield::mode(sim.object(FIRST).unwrap());
     ticks_until(&mut sim, 200, |sim| mode(sim) == Some(ShieldMode::Raised));

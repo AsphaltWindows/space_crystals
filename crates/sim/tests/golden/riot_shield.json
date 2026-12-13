@@ -130,12 +130,12 @@
       ],
       "seed": 1,
       "config": {
-        "debug": false
+        "debug": true
       }
     }
   },
   "inputs": [
-    {"commands":[{"player":1,"command":{"Ability":{"units":[1,2,3],"ability":{"RiotShield":{"raise":true}}}}},{"player":1,"command":{"Order":{"units":[1,2,3],"kind":{"Move":{"Point":[544.0,352.0]}},"queue":false}}}]},
+    {"commands":[{"player":1,"command":{"Debug":{"CompleteResearch":{"player":1,"tech":"ShieldTraining"}}}},{"player":1,"command":{"Ability":{"units":[1,2,3],"ability":{"RiotShield":{"raise":true}}}}},{"player":1,"command":{"Order":{"units":[1,2,3],"kind":{"Move":{"Point":[544.0,352.0]}},"queue":false}}}]},
     {"commands":[]},
     {"commands":[]},
     {"commands":[]},
@@ -377,14 +377,14 @@
     {"commands":[]}
   ],
   "checkpoints": [
-    {"tick":0,"hash":15266883516439686096},
-    {"tick":32,"hash":727821339868429442},
-    {"tick":64,"hash":3180049701273456252},
-    {"tick":96,"hash":2373486367232166404},
-    {"tick":128,"hash":1148785264041807801},
-    {"tick":160,"hash":5392109393622113032},
-    {"tick":192,"hash":13675011150616394594},
-    {"tick":224,"hash":6938295969793090309},
-    {"tick":240,"hash":17651358941278372917}
+    {"tick":0,"hash":13324887145318190405},
+    {"tick":32,"hash":14943623992591958242},
+    {"tick":64,"hash":11616045557935094324},
+    {"tick":96,"hash":783296995050465218},
+    {"tick":128,"hash":10448404533495809607},
+    {"tick":160,"hash":15450792291419761472},
+    {"tick":192,"hash":13632344187172024332},
+    {"tick":224,"hash":4397355724494464903},
+    {"tick":240,"hash":12236959821136103703}
   ]
 }

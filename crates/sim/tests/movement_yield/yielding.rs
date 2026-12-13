@@ -143,7 +143,13 @@ fn idle_unit_in_a_mode(mode: Mode) -> Vec<Vec2> {
     t.spawn_unit_at(1, PK, P1, v(300.0, 300.0))
         .spawn_unit_at(1, PK, P1, v(400.0, 300.0));
     if mode == Mode::Shielded {
-        t.ability_at(1, P1, &[ObjectId(2)], Ability::RiotShield { raise: true });
+        // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+        t.grant_at(1, P1, sc_sim::Tech::ShieldTraining).ability_at(
+            1,
+            P1,
+            &[ObjectId(2)],
+            Ability::RiotShield { raise: true },
+        );
     }
     t.run(1);
     let mut save = serde_json::to_value(t.sim()).unwrap();

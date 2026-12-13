@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-377 marks.
+379 marks.
 
 ## GDO (6)
 
@@ -247,10 +247,11 @@ data files). Regenerate it before a playtest:
 
 - A press that names both stations (Placeholder (not in the design: a command naming several casters), as the Shrine's): it scans from the first in id order that is ready, once. (`crates/sim/tests/radar/cooldown.rs`)
 
-### Repair (10)
+### Repair (11)
 
 - A kind with none of these has no terms, and isn't repaired. Placeholder (not in the design: a paid repair of a target bought with another resource): a repairer that pays pays in Space Crystals, so it doesn't repair a target whose price isn't in them (a Tunnel's is in Supplies, and only the Agent, which repairs it for free, repairs it). (`crates/sim/src/hp_restoration/repair.rs`)
 - The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. Placeholder (not in the design: a kind two types make at different prices): the first type's, there being none so far. (`crates/sim/src/hp_restoration/repair.rs`)
+- `price: Ratio`: The ratio of the price per HP that those that pay pay (`Effect::RepairPrice`). Placeholder (not in the design: repairers of one object at different prices per HP; no faction has two kinds that repair): the dearest of theirs. (`crates/sim/src/hp_restoration/repair.rs`)
 - At a vehicle it closes in and follows it, as a Move to a unit does (`orders::travel::approach`, Follow), so that a vehicle that drives off takes its repairers along (`RepairWork::Follow`). Placeholder (not in the design: how a repairer keeps up with a vehicle): closing in as a melee attacker does is read as the Follow's proximity (`tuning::orders::Orders::proximity_su`); a Follow whose move fails ends the order, as a Move's. (`crates/sim/src/orders/repair.rs`)
 - Those that repair it for free first, then those that pay (Placeholder (not in the design: free and paying repairers on one object), which no faction has yet: the Agent's free Tunnel is no one else's to repair). (`crates/sim/src/sim/repairs.rs`)
 - The end (`factions/cults/units/recruit.md > Repair`): at full HP, the current Repair of every unit on the object ends; when its owner's bank can't pay for the next step, that of every unit that pays for it does, those still on their way included (Placeholder (not in the design: whether the repairers on their way stop too): the order ends for all who pay). (`crates/sim/src/sim/repairs.rs`)
@@ -309,6 +310,10 @@ data files). Regenerate it before a playtest:
 - A unit already suppressed has it restarted by a recast: Placeholder (not in the design), as Inspire's recast restarts the duration. (`crates/sim/src/suppress.rs`)
 - The arc (`in_arc`): from the vehicle's centre, where the last tick left it, along the direction to the point, 45° to each side, bounds included, out to 5 grid units from its centre, the edge included: Placeholder (not in the design: the bounds), as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). (`crates/sim/src/suppress.rs`)
 - An attack under way as it is suppressed: Placeholder (not in the design: an Aiming cancelled or paused, and a Firing that has begun): an aim is cancelled, as a new command cancels one (`systems/combat.md > Aiming`), and a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. (`crates/sim/src/suppress.rs`)
+
+### Tech effects (1)
+
+- **Q0259** A type without a SightRange still sees nothing. Placeholder (Q0259): vision only; the target scans read the type's SightRange. (`crates/sim/src/tech_effects.rs`)
 
 ### Testing (1)
 

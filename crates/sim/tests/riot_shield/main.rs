@@ -11,7 +11,7 @@ use sc_sim::orders::MAX_ORDER_UNITS;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Replay, ShieldMode, Sim,
-    SimEvent, Target, Tick, TickInputs, Vec2, riot_shield,
+    SimEvent, Target, Tech, Tick, TickInputs, Vec2, riot_shield,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -26,6 +26,7 @@ const RAISE: Ability = Ability::RiotShield { raise: true };
 const LOWER: Ability = Ability::RiotShield { raise: false };
 
 mod orders_kept;
+mod shield_training;
 mod target;
 mod toggle;
 
@@ -46,9 +47,10 @@ fn ids(ids: &[u32]) -> Vec<ObjectId> {
 }
 
 /// Spawns `units` (kind, owner, position) in tick 1, as ids 1, 2, …; units fight by themselves only with
-/// `auto_targeting`.
+/// `auto_targeting`. Both players have Shield Training from tick 1 ([`granted`]).
 fn spawned(units: &[(ObjectKind, PlayerId, Vec2)], auto_targeting: bool) -> TestSim {
     let mut t = ScenarioBuilder::new(MAP).start();
+    granted(&mut t, &[P1, P2]);
     if !auto_targeting {
         t.without_auto_targeting();
     }
@@ -56,6 +58,14 @@ fn spawned(units: &[(ObjectKind, PlayerId, Vec2)], auto_targeting: bool) -> Test
         t.spawn_unit_at(1, kind, owner, pos);
     }
     t
+}
+
+/// Gives `players` Shield Training in tick 1, before any press: the Riot Shield's Tech gate
+/// (`factions/gdo/units/peacekeeper.md > Riot Shield`).
+fn granted(t: &mut TestSim, players: &[PlayerId]) {
+    for &player in players {
+        t.grant_at(1, player, Tech::ShieldTraining);
+    }
 }
 
 /// What the Riot Shield of unit `id` is doing (`riot_shield::mode`).

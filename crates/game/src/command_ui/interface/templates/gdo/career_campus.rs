@@ -9,7 +9,11 @@
 //!
 //! No rally point: no unit leaves it.
 
-use super::super::{InterfaceTemplate, PanelTemplate};
+use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 
-/// The Career Campus's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`).
-pub const TEMPLATE: PanelTemplate = PanelTemplate::of(InterfaceTemplate::Structure);
+/// The Career Campus's panel template: the Structure base, its commands its def's parts' (`super::super::PARTS`); its X is
+/// X: Cancel Upgrade, the research structures' standard slot (`core/tech_and_research.md > Research > Shared Rules` 6).
+pub const TEMPLATE: PanelTemplate = PanelTemplate {
+    names: &[(PanelCommand::CancelProduction, "Cancel Upgrade")],
+    ..PanelTemplate::of(InterfaceTemplate::Structure)
+};

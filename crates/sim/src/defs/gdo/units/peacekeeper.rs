@@ -5,7 +5,7 @@ use crate::defs::units::{
     MovementAttrs, TargetDomain, TargetType, ToggleCommand, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
-use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{ArmorUpgrade, ResearchLine, Tech, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -35,7 +35,8 @@ const PEACEKEEPER_RIOT_SHIELD: ModeToggleDef = ModeToggleDef {
         },
     ],
     keeps_reloads: false,
-    gate: None,
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    gate: Some(Tech::ShieldTraining),
 };
 
 /// `factions/gdo/units/peacekeeper.md`, shield down.
@@ -192,6 +193,9 @@ mod tests {
             (shield.forms[0], shield.forms[1]),
             (K::Peacekeeper, K::PeacekeeperShielded)
         );
+        // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate, on both types.
+        assert_eq!(shield.gate, Some(Tech::ShieldTraining));
+        assert_eq!(pk.mode_toggle.unwrap().gate, Some(Tech::ShieldTraining));
         let barracks = K::Barracks.def().structure.as_ref().unwrap().production.unwrap();
         let trained: Vec<ObjectKind> = barracks.recipes.iter().map(|recipe| recipe.kind).collect();
         assert!(trained.contains(&K::Peacekeeper) && !trained.contains(&K::PeacekeeperShielded));

@@ -244,6 +244,7 @@ fn the_barracks_trains_the_peacekeeper() {
         objects: vec![barracks],
         command: ProductionCommand::Train(kind),
     };
+    granted(&mut t, &[P1]);
     t.debug_at(
         1,
         DebugCommand::SetResources {

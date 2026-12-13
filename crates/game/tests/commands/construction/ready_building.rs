@@ -107,6 +107,7 @@ fn escape_and_back_leave_placement_for_the_build_menu_and_a_right_click_for_defa
     assert_eq!(interface(&app), InterfaceState::DefaultState);
     assert_eq!((bank(&app), constructor(&app, DC)), (900 + 75, Constructor::Idle));
 
+    grant_shield_training(&mut app, P1);
     select(&mut app, PK);
     tap(&mut app, &[], KeyR);
     assert_eq!(

@@ -126,7 +126,9 @@ fn four_peacekeepers_go_in_through_the_door_and_a_fifth_and_a_guard_are_refused(
 fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielded() {
     let mut t = bunker(true, |s| column(s, 1));
     let pk = id(4);
-    t.ability_at(2, P1, &[pk], Ability::RiotShield { raise: true });
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    t.grant_at(2, P1, sc_sim::Tech::ShieldTraining)
+        .ability_at(2, P1, &[pk], Ability::RiotShield { raise: true });
     step_until(&mut t, 60, "raised", |t| {
         t.sim().object(pk).is_some_and(|o| shield_up(o) > 0)
     });

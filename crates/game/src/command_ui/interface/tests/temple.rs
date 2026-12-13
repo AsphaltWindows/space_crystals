@@ -22,7 +22,7 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 /// The Temple's DefaultState with no research done: Q and W each line's Level 1, labelled with its line's initials and
 /// its level and named after the technology; A, S, D and F the releases of one Recruit of each kind, in the kind
 /// buttons' order, with the count of its staff of the kind, greyed where the gate refuses them for want of one
-/// (`Reject::NoRecruit`); X Cancel Production, the last research; V Eject All. Each is issued at once: Q its Research,
+/// (`Reject::NoRecruit`); X Cancel Upgrade, the last research; V Eject All. Each is issued at once: Q its Research,
 /// A its release of one Recruit, V the Eject All. No C and no Z: no rally point.
 #[test]
 fn the_temples_panel_researches_releases_and_ejects() {
@@ -66,7 +66,7 @@ fn the_temples_panel_researches_releases_and_ejects() {
             "Release one Constitution Recruit",
             "Release one Metabolism Recruit",
             "Release one Both Recruit",
-            "Cancel Production",
+            "Cancel Upgrade",
             "Eject All",
         ]
     );
