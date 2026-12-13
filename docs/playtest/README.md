@@ -16,6 +16,9 @@ What to try in each milestone is in its own notes:
   Slinger, Lancer, Observer, Transporter, Talon, Demolisher, Warden and Shield Battery) and the Prayer-mobile's aimed
   Suppress, with what M7 leaves out, how to get each and what to try.
 
+- [The game flow](game-flow.md): the main menu, Custom Game, every game saved as a replay, the replay list and viewer,
+  and the Map Editor from the menu, with what to try on each.
+
 Two lists are generated from the code: [the controls](controls.md), every key and every faction's command panels,
 which a test keeps current; and [the placeholders](placeholders.md), every number and rule the code marks as a
 placeholder, to regenerate before a playtest (each says how at its top).
@@ -24,7 +27,7 @@ placeholder, to regenerate before a playtest (each says how at its top).
 
 The first playtest is **hot-seat**: one person plays both sides, switching with F2. A computer can also play a side
 (*Playing against the computer*). A game starts from the command line, `cargo run -- --factions <a>,<b>` with `--map`
-or `--scenario`. There is no start screen.
+or `--scenario`; a launch with no flag opens the main menu instead ([the game flow](game-flow.md)).
 
 - `--factions <a>,<b>`: player 1 plays `a` in slot 1, player 2 plays `b` in slot 2. The factions are `gdo`,
   `syndicate`, `cults` and `colonists` (any case).

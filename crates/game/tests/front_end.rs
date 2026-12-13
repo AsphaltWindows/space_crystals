@@ -4,6 +4,7 @@
 
 mod custom_game;
 mod map_editor;
+mod menu_script;
 mod replay_list;
 mod replay_seek;
 mod replay_viewer;

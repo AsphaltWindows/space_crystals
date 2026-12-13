@@ -44,6 +44,9 @@ pub const CAPTURE_TIMEOUT_FRAMES: u32 = 600;
 pub struct ScreenshotRequest {
     pub tick: Tick,
     pub path: PathBuf,
+    /// Asked for by an `--input-script` step ([`InputStep::screenshot`]), at the tick it applied at: the script's
+    /// next step waits for it.
+    pub by_step: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -130,6 +133,8 @@ pub struct QaState {
     /// The tick of the input step applied in this frame or the last, while its input may still be read:
     /// the sim waits there a frame after each step ([`input_script`]).
     input_tick: Option<Tick>,
+    /// Frames the script waits on a menu screen after its last step ([`input_script`]).
+    menu_settle: u32,
     /// Whether this frame applied an input step.
     input_applied: bool,
     /// Screenshots written so far.
@@ -144,8 +149,7 @@ impl QaState {
         screenshots.sort_by_key(|s| s.tick);
         let mut commands = config.commands;
         commands.sort_by_key(|c| c.tick); // Stable: a tick's commands keep their order.
-        let mut input_steps = config.input_script;
-        input_steps.sort_by_key(|s| s.tick);
+        let input_steps = config.input_script;
         Self {
             pending: screenshots.into(),
             phase: CapturePhase::Idle,
@@ -156,6 +160,7 @@ impl QaState {
             commands: commands.into(),
             input_steps: input_steps.into(),
             input_tick: None,
+            menu_settle: 0,
             input_applied: false,
             saved: Vec::new(),
             failures: Vec::new(),
@@ -344,8 +349,10 @@ fn exit_when_done(mut qa: ResMut<QaState>, sources: DumpSources, mut exit: Messa
     let Some(exit_at) = qa.exit_at_tick else {
         return;
     };
-    let busy =
-        qa.phase != CapturePhase::Idle || qa.pending.front().is_some_and(|s| s.tick <= tick) || qa.input_tick.is_some();
+    let busy = qa.phase != CapturePhase::Idle
+        || qa.pending.front().is_some_and(|s| s.tick <= tick)
+        || qa.input_steps.front().is_some_and(|s| s.tick <= tick)
+        || qa.input_tick.is_some();
     if qa.exit_requested || tick < exit_at || busy {
         return;
     }

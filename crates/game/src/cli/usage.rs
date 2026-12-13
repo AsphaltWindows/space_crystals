@@ -17,7 +17,7 @@ Main menu:
                               a game, the editor or a replay opens it too, so this flag has nothing
                               left to do. Not with the flags that start a game, the editor or a
                               replay; a QA run's screenshots and exit are at tick 0
-                              (e.g. --screenshot 0:menu.png)
+                              (e.g. --screenshot 0:menu.png), unless an --input-script starts a game
 
 Game (each flag below, and --game, starts a game directly instead of the main menu):
   --game                      Start the default game ({DEFAULT_SCENARIO}) with no other flag
@@ -82,7 +82,11 @@ QA (any of these makes the run reproducible: keyboard and mouse are ignored, fra
   --input-script <file.json>  Drive the virtual keyboard and mouse at given ticks: a JSON list of
                               {{\"tick\": 3, \"cursor\": [640, 300], \"press\": [\"MouseLeft\"], \"tap\": [],
                               \"release\": []}} (buttons: MouseLeft, ShiftLeft, Digit1, KeyA, F2, Tab, ...),
-                              one step a frame: F10 at a tick, then a click in the menu at the same tick
+                              one step a frame: F10 at a tick, then a click in the menu at the same tick.
+                              Alone it starts a game, as --game does; with --menu it drives the menus
+                              (tick 0 steps, 3 frames apart: clicks into Custom Game, a replay, the
+                              editor), its steps' ticks counting once a game runs. A step may carry \"screenshot\": \"<path>\", taken once the step
+                              applied and the frame settled; the next step waits for it
   --show-paths                Start with the unit path overlay on (P toggles it)
   --no-fog                    Start with the fog of war off: show everything (F3 toggles it; needs debug
                               commands or a --replay, display only)

@@ -11,16 +11,27 @@
 //! the tick for the last of them, so that each step's input is read before the next one's. A step that opens the
 //! playtest menu (F10, `crate::playtest_menu`) pauses the game, and the one that clicks in the menu comes at the same
 //! tick, in a frame of its own, once the menu holds the input.
+//!
+//! On the menus (no sim runs there, tick 0) the steps are written at tick 0 and apply as anywhere, in file order,
+//! [`MENU_SETTLE_FRAMES`] apart (the first one as long after the launch) so that a click's new screen is there for the
+//! next; a game or replay a click starts has a sim of its own from tick 0, whose ticks the later steps wait for. A
+//! step's `screenshot` is taken at the sim's tick when it applied, and the next step waits for the file, as for a
+//! seek under way.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use bevy::prelude::*;
 use sc_sim::Tick;
 use serde::Deserialize;
 
-use super::QaState;
+use super::{QaState, ScreenshotRequest};
+use crate::front_end::AppScreen;
 use crate::input::InjectedInput;
-use crate::sim_driver::SimRes;
+use crate::sim_driver::{SimControl, SimRes};
+
+/// Frames a step on a menu screen leaves before the next one: a click that starts a game or opens another screen
+/// takes a frame or two to show it, and the next step's click must meet the new screen's widgets.
+const MENU_SETTLE_FRAMES: u32 = 3;
 
 /// One entry of an `--input-script` file: what the virtual keyboard and mouse do in the first frame at `tick`, in
 /// this order: the cursor moves, buttons go down, buttons are tapped (down and up before the frame), buttons go up.
@@ -40,6 +51,10 @@ pub struct InputStep {
     pub tap: Vec<ScriptButton>,
     #[serde(default)]
     pub release: Vec<ScriptButton>,
+    /// A screenshot to save once this step has applied and the frame has settled (as `--screenshot` does at a
+    /// tick). The next step waits until the file is written.
+    #[serde(default)]
+    pub screenshot: Option<PathBuf>,
 }
 
 /// A key or mouse button, by name: `MouseLeft`, `MouseRight`, `MouseMiddle`, or a key as Bevy's `KeyCode` names it,
@@ -133,20 +148,49 @@ fn key_named(name: &str) -> Option<KeyCode> {
     })
 }
 
-/// Reads an `--input-script` file: a JSON list of [`InputStep`]s, any order (the same tick keeps file order).
+/// Reads an `--input-script` file: a JSON list of [`InputStep`]s, applied in file order, each once the sim has reached
+/// its tick.
 pub fn load_input_script(path: &Path) -> Result<Vec<InputStep>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
     serde_json::from_str(&text).map_err(|e| format!("{} is not a list of input steps: {e}", path.display()))
 }
 
 /// Applies the next step of the sim's tick to the virtual keyboard and mouse, before the input layer reads them: one
-/// a frame (module docs). The sim waits at its tick through the next frame ([`input_read`]).
-pub(super) fn apply_input_script(mut qa: ResMut<QaState>, sim: Res<SimRes>, mut input: ResMut<InjectedInput>) {
+/// a frame, in file order (module docs). The sim waits at its tick through the next frame ([`input_read`]).
+pub(super) fn apply_input_script(
+    mut qa: ResMut<QaState>,
+    sim: Res<SimRes>,
+    control: Res<SimControl>,
+    screen: Option<Res<State<AppScreen>>>,
+    mut input: ResMut<InjectedInput>,
+    mut started: Local<bool>,
+) {
+    let menu = screen.as_ref().is_some_and(|screen| !screen.shows_world());
+    if !std::mem::replace(&mut *started, true) && menu {
+        // The first frame: a menu the run opens on is laid out only at its end, so its first step waits as after a
+        // step.
+        qa.menu_settle = MENU_SETTLE_FRAMES;
+    }
     let tick = sim.tick();
-    let step = qa.input_steps.pop_front_if(|s| s.tick <= tick);
+    // Waiting: a menu screen still settling after the last step, a step's screenshot not yet saved (the next
+    // step's input must not reach it), a replay's seek under way (the sim is about to be replaced).
+    let waiting = if qa.menu_settle > 0 {
+        qa.menu_settle -= 1;
+        true
+    } else {
+        control.seeking || qa.pending.iter().any(|s| s.by_step)
+    };
+    let step = if waiting {
+        None
+    } else {
+        qa.input_steps.pop_front_if(|s| s.tick <= tick)
+    };
     qa.input_applied = step.is_some();
     if let Some(step) = step {
         qa.input_tick = Some(tick);
+        if menu {
+            qa.menu_settle = MENU_SETTLE_FRAMES;
+        }
         if let Some(cursor) = step.cursor {
             input.cursor = Some(cursor);
         }
@@ -159,6 +203,17 @@ pub(super) fn apply_input_script(mut qa: ResMut<QaState>, sim: Res<SimRes>, mut 
         }
         for &button in &step.release {
             button.release(&mut input);
+        }
+        if let Some(path) = step.screenshot {
+            let at = qa.pending.partition_point(|s| s.tick <= tick);
+            qa.pending.insert(
+                at,
+                ScreenshotRequest {
+                    tick,
+                    path,
+                    by_step: true,
+                },
+            );
         }
     }
 }

@@ -238,6 +238,7 @@ fn under_fast_a_menu_key_and_the_key_and_click_after_it_act_as_in_real_time() {
             press: Vec::new(),
             tap: tap.to_vec(),
             release: Vec::new(),
+            screenshot: None,
         };
         let (left, w, a) = (
             ScriptButton::Mouse(MouseButton::Left),

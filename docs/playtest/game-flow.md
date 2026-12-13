@@ -1,0 +1,86 @@
+# Playtesting the game flow and the menus
+
+The design is `core/game_flow.md`. A launch with no flag opens the **main menu**; every screen below is reached from
+it with the mouse. This guide says what to try on each and what should happen. (`--game`, `--scenario`, `--map` and
+the other flags that start a game, `--editor` and `--replay` still skip it: [the README](README.md).)
+
+```sh
+cargo run
+```
+
+## The main menu
+
+Four buttons: **Custom Game**, **Map Editor**, **Load Replay**, **Exit**. Try:
+
+- Hover and click each; a button you click does what its name says and nothing else.
+- **Exit** closes the game at once, with no question.
+- Nothing of a game shows behind the menu (no map, no HUD), and no key does anything in a game.
+
+## Custom Game
+
+A 1v1 against the computer: Player 1 is you, Player 2 "the computer" with a profile.
+
+- **Dropdowns**: each player has a faction dropdown (GDO, Colonists, Syndicate, Cults, Random); Player 2 also a
+  profile dropdown. Open one, pick a row; a click elsewhere closes it without a change. Both names read **Player 1**
+  and **Player 2 (computer "profile")**, the profile in quotes, and follow the profile you pick.
+- **The map list** shows every map with two or more start positions. A map that can't be played is listed greyed out
+  with its reason, and a click on it picks nothing. Pick one: its name and description show at the right.
+- **Start** is greyed until a map is picked. Click it: the game starts at once on that map, you as Player 1 with the
+  faction you chose (Random picks one of the four now), the computer as Player 2. Start on a map with more than two
+  start positions a few times: the positions change from game to game.
+- **Back** returns to the main menu.
+
+In the game, **F10** opens the playtest menu: **Resume**, **Restart**, **Quit**. **Quit returns to the main menu**
+(not out of the program). Look for: no leftover of the game on the menu (selection, HUD, the playtest menu), and a
+new Custom Game starting clean.
+
+## Every game is saved as a replay
+
+A game that ends (Victory, Defeat or Draw) or is left (**Quit** or **Restart** in the playtest menu) is saved in
+`replays/`, named by its date and time. Quit on purpose with buildings standing: leaving is a **defeat**, so the
+replay's result is Defeat for you and Victory for the computer, and your buildings and units stand **neutral** in the
+replay's last moment (a Syndicate leaver's units inside the network are gone). Play two or three short games, ending
+one by winning, one by Quit and one by Restart, before the next section.
+
+## Load Replay
+
+The list shows the saved replays, newest first. Each row shows the date and time, the map, both players with their
+names and factions, and the result. Try:
+
+- A game you quit shows **Defeat** for you; the row of a game you won shows Victory.
+- With no replay saved, the list says so, and **Back** still works.
+- A file that isn't a replay, or a replay that can't be played, is not a row that crashes anything: you see the
+  reason in the line under the list.
+- Click a row: the **replay viewer** opens it. **Back** returns to the main menu.
+
+## The replay viewer
+
+A replay starts in **full vision**, playing at 1x. Try:
+
+- **Vision**: switch between **Player 1**, **Player 2** and full vision. A player's view shows exactly what that
+  player saw (fog included); the top bar says which, and says **"Fog off (F3)"** when the fog is off.
+- **Speed**: pause, 1/2x, 1x, 2x, 4x; the current one is marked. A speed button resumes a paused replay.
+- **The progress bar** (above the HUD bar) shows how far in the game the replay is, with the time. **Click it** to jump
+  forward and then back: the game's state at the new moment must be what you saw at that moment the first time (units
+  where they were, a destroyed building standing again after a jump back before its destruction).
+- **The toggle** hides and shows the progress bar.
+- The camera moves as in a game, and a unit can be selected to see its info, but **no order** does anything.
+- **At the end** the replay stops on the last moment and shows the result (the end banner); jump back with the bar
+  and watch it again.
+- **Leave** returns to the main menu. Open a second replay after it: nothing of the first (fog, selection, pace)
+  stays.
+
+## The Map Editor from the menu
+
+**Map Editor** opens the editor on a new default map, with **New** and **Open** a click away. Try:
+
+- A change to the map, then **Main Menu**: the editor asks first whether to **Save**, **Discard** or **Cancel**. Cancel
+  stays, with the change; Save saves and leaves; Discard leaves without saving.
+- With no change, **Main Menu** leaves at once.
+- **New** with unsaved changes asks first as well; the leaving dialog stays on top of the new-map dialog.
+- A map you save is in the Custom Game list on the next visit (if it has two start positions).
+
+## Reporting
+
+Say the screen, what you clicked, what you expected and what happened; for a replay, its file name from `replays/`.
+The screens' scripted pictures (what the Director looks at) are in `qa/menus/README.md`.

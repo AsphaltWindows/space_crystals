@@ -270,7 +270,8 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
     let replay_end = playback.as_ref().map(|p| p.replay.end_tick());
     if display != DisplayMode::Window && qa.exit_at_tick.is_none() {
         // Nothing can close a run without a window: end it after its last screenshot, or where the replay ends.
-        qa.exit_at_tick = qa.screenshots.iter().map(|s| s.tick).max().or(replay_end);
+        let script = qa.input_script.iter().map(|s| s.tick).max();
+        qa.exit_at_tick = qa.screenshots.iter().map(|s| s.tick).max().max(script).or(replay_end);
         if qa.exit_at_tick.is_none() {
             return Err("a run without a window needs --exit-at-tick".into());
         }
@@ -307,7 +308,10 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
             ));
         }
     }
+    // A script on the menus can start a game, whose ticks then count from 0 again: only a run without a script is
+    // sure to stay at tick 0.
     if options.menu
+        && options.input_script.is_none()
         && let Some(tick) = qa
             .screenshots
             .iter()
@@ -316,7 +320,8 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
             .find(|t| *t > 0)
     {
         return Err(format!(
-            "the main menu runs no game, so its tick stays 0 and tick {tick} never comes: use tick 0"
+            "the main menu runs no game, so its tick stays 0 and tick {tick} never comes: use tick 0, or an \
+             --input-script that starts a game"
         ));
     }
     for path in qa.screenshots.iter().map(|s| &s.path).chain(&qa.dump_state) {
@@ -395,9 +400,13 @@ impl CliOptions {
 }
 
 /// `--menu` opens the main menu, which starts no game: not with the flags that pick or set up a game, the editor
-/// or a replay.
+/// or a replay. `--input-script` alone starts a game; with `--menu` it drives the menus instead.
 fn menu_conflicts(options: &CliOptions) -> Result<(), String> {
-    match options.picks().into_iter().find(|(given, _)| *given) {
+    let conflict = options
+        .picks()
+        .into_iter()
+        .find(|(given, flag)| *given && *flag != "--input-script");
+    match conflict {
         Some((_, flag)) => Err(format!(
             "--menu opens the main menu, which starts no game: not with {flag}"
         )),

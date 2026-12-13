@@ -515,3 +515,26 @@ fn the_flags_pick_the_first_screen() {
     let error = start("--headless --exit-at-tick 5").unwrap_err();
     assert!(error.contains("tick 5 never comes"), "{error}");
 }
+
+/// `--input-script` drives the menus with `--menu`; alone it starts a game, as before. Its
+/// ticks count once a game runs, so the run may end after tick 0; the flags that start something else still refuse
+/// it or the menu.
+#[test]
+fn an_input_script_drives_the_menus() {
+    let path = std::env::temp_dir().join(format!("sc_cli_menu_script_{}.json", std::process::id()));
+    let script = r#"[{"tick": 0, "tap": ["MouseLeft"], "screenshot": "a.png"}, {"tick": 40}]"#;
+    std::fs::write(&path, script).unwrap();
+    let file = path.display();
+    let config = |a: &str| into_config(parse(&args(&format!("{a} --input-script {file}"))).unwrap());
+    assert_eq!(config("--menu --headless").map(|c| c.start), Ok(AppScreen::MainMenu));
+    assert_eq!(config("--headless").map(|c| c.start), Ok(AppScreen::InGame));
+    let exit = config("--menu --headless --exit-at-tick 90").map(|c| c.qa.exit_at_tick);
+    assert_eq!(exit, Ok(Some(90)));
+    // Ending where the script's last step is.
+    assert_eq!(config("--menu --headless").unwrap().qa.exit_at_tick, Some(40));
+    assert_eq!(config("--game --headless").map(|c| c.start), Ok(AppScreen::InGame));
+    assert!(config("--menu --editor").unwrap_err().contains("--menu"));
+    assert!(config("--menu --commands c.json").unwrap_err().contains("--menu"));
+    assert!(config("--editor").unwrap_err().contains("--editor-script"));
+    std::fs::remove_file(&path).unwrap();
+}
