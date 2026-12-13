@@ -4214,7 +4214,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0256 | **Can the Carrier repair and charge the same Talon at once?** (M8-CA2) | **open, non-blocking**: assumed independent picks (both services may take the same Talon; a lone damaged Talon is repaired and charged together) |
 
 ## Design change entries
-Last triaged: 0593.
+Last triaged: 0594.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4777,7 +4777,8 @@ Last triaged: 0593.
 | 0588 **Unit rosters complete for the time being; four possible units pinned** | **done**: nothing to build (triaged 2026-12-13); the current unit set is the roster to plan for |
 | 0589 **Launch Talons: who is launched, and an enemy target gone mid-stream** (answers Q0254) | queued: folded into **M8-CA1b**'s brief (not launched): the snapshot at the press; its part 2 replaced by 0590 |
 | 0590 **A rally on an enemy unit resets when it dies or leaves sight; a launch at a lost target stops** (answers Q0254) | queued: the rally's reset as phase **M8-RR**; the launch's stop folded into **M8-CA1b**'s brief |
-| 0591 **New detectors: GDO Missile Turret and Radar Scan, Colonists Skysling, Syndicate Prism** | queued: phase **M8-DT** |
-| 0592 **Cults detectors: Garrison and Bastion** | queued: folded into phase **M8-DT** (not launched) |
-| 0593 **Null Chamber buff detection: radius 4, for the whole buff** | queued: folded into phase **M8-DT** (not launched) |
+| 0591 **New detectors: GDO Missile Turret and Radar Scan, Colonists Skysling, Syndicate Prism** | in progress: phase **M8-DT** (WIP), finished by **M8-DT2** |
+| 0592 **Cults detectors: Garrison and Bastion** | in progress: phase **M8-DT** (WIP), finished by **M8-DT2** |
+| 0593 **Null Chamber buff detection: radius 4, for the whole buff** | in progress: phase **M8-DT** (WIP), finished by **M8-DT2** |
+| 0594 **GDO Arsenal research: Missile Weapons, Barrel Weapons, Field Armor** | queued: **not built**: research isn't in the game (as 0540); its first research design for the GDO (three lines of three levels, prerequisites, Supplies on levels 2 and 3, the Arsenal's panel). Goes in with the research system, a phase after M8 |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
