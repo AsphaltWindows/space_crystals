@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md`, the plans or other briefs. Read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. Start no timers or sleeps of your own. Amend after each step that works.
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master (the detection invariant with U3 merged). Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a25cacf799f1119c9/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 Design change 0591: `factions/gdo/structures/missile_turret.md > Detector`, `factions/gdo/structures/radar_station.md` (its Scan detects), `factions/colonists/structures/skysling.md > Detector`, `factions/syndicate/units/prism.md > Detector`, `systems/mechanics/stealth_and_detection.md > Detection` (and its Used by). Design change 0592: `factions/cults/structures/garrison.md > Detector`, `factions/cults/units/bastion.md > Detector` (detectors always, with or without occupants). Design change 0593: `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff` (and its Placeholder stats): a unit holding the buff detects within 4 GU for the whole buff (20 s; re-exiting refreshes it, as the rest of the buff). Placeholders: Missile Turret 6 GU, Skysling 6 GU, Prism 5 GU, Garrison 5 GU, Bastion 5 GU; the Scan detects in the same circle it reveals, for its duration (8 s). Like the Observer, they reveal underground objects too (mines, the Syndicate's expansions, lowered Laser Turrets, burrowed DrillUnits).
@@ -25,7 +26,7 @@ Design change 0591: `factions/gdo/structures/missile_turret.md > Detector`, `fac
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-**M8-CA1b** (the Carrier: `carry`, `sim/holding/hangar.rs`, orders, the production spawn path, `crates/sim/tests/carrier.rs`). Keep out of those.
+**The Carrier's phases** (`carry`, `sim/holding/`, orders, the production spawn path, `crates/sim/tests/carrier.rs`) and **M8-RR** (`production/rally.rs`'s `follow`). Keep out of those. `testing/invariants/detection.rs` now has U3 (`Surfacing`) beside the detection clauses: extend, don't rewrite.
 
 ## Commit
 One commit, `M8-DT: the Missile Turret, the Skysling, the Prism, the Garrison, the Bastion and the Radar Scan detect, and the Null Chamber exit buff (0591, 0592, 0593)`, amended as you go, its message ending with:
