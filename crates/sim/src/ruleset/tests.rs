@@ -1027,3 +1027,28 @@ fn a_ramp_is_structure_and_its_time_and_cap_live() {
         })
     );
 }
+
+/// Who a Shield Regeneration Aura affects (`crate::regeneration_aura`) is structure, its radius and bonus live numbers.
+#[test]
+fn who_an_aura_affects_is_structure_and_its_numbers_live() {
+    use crate::defs::TargetDomain;
+    let with = |affects: TargetDomain, radius: f32, bonus: f32| {
+        let mut rules = Ruleset::builtin();
+        let unit = rules.defs.get_mut(ObjectKind::ShieldBattery).unit.as_mut().unwrap();
+        let aura = unit.regeneration_aura.as_mut().unwrap();
+        (aura.affects, aura.radius, aura.bonus) = (affects, radius, bonus);
+        rules
+    };
+    let builtin = Ruleset::builtin();
+    assert_eq!(
+        builtin.structural_diff(&with(TargetDomain::Ground, 7.0, 3.0)),
+        None,
+        "its numbers"
+    );
+    assert!(
+        builtin
+            .structural_diff(&with(TargetDomain::Universal, 5.0, 2.0))
+            .is_some(),
+        "who it affects"
+    );
+}

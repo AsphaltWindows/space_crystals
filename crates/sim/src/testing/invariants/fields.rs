@@ -1,10 +1,10 @@
-//! The field invariant N2 (`crate::regeneration_field`; `factions/colonists/units/shield_battery.md > Regeneration
-//! Field`): from a check to the next, an object's Shields rise by at most a tick's regeneration plus one field's bonus,
-//! never two fields' (they don't stack), and by more than the regeneration alone only inside a field of its owner's
-//! that gives (none round a held unit). Checked on the objects on the map at both checks whose kind and maximum
+//! The field invariant N2 (`crate::regeneration_aura`; `systems/mechanics/shield_regeneration_aura.md`): from a check
+//! to the next, an object's Shields rise by at most a tick's regeneration plus one aura's bonus, never two auras'
+//! (they don't stack), and by more than the regeneration alone only inside an aura of its owner's that affects it
+//! and gives (none round a held unit). Checked on the objects on the map at both checks whose kind and maximum
 //! Shields stayed as they were: a change of either (a transformation, a deploy, an Overcharge, a new rule) moves the
-//! Shields by its own rule. A field is counted if it gave at either check, round where the object stood at either, so
-//! that a unit that moves or a field that starts or stops in the tick's later phases breaks nothing.
+//! Shields by its own rule. An aura is counted if it gave at either check, round where the object stood at either, so
+//! that a unit that moves or an aura that starts or stops in the tick's later phases breaks nothing.
 
 use std::collections::BTreeMap;
 
@@ -13,7 +13,7 @@ use glam::Vec2;
 use super::Violation;
 use crate::defs::ObjectKind;
 use crate::ids::{ObjectId, PlayerId};
-use crate::regeneration_field::Fields;
+use crate::regeneration_aura::Auras;
 use crate::ruleset::rules;
 use crate::sim::Sim;
 
@@ -34,7 +34,7 @@ struct Was {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Regenerated {
     objects: BTreeMap<ObjectId, Was>,
-    fields: Fields,
+    fields: Auras,
 }
 
 impl Regenerated {
@@ -54,7 +54,7 @@ impl Regenerated {
             .collect();
         Self {
             objects,
-            fields: Fields::of(sim.objects()),
+            fields: Auras::of(sim.objects()),
         }
     }
 
@@ -75,7 +75,7 @@ impl Regenerated {
             }
             let bonus = (is.owner)
                 .and_then(|owner| {
-                    let at = |fields: &Fields, pos| fields.bonus_at(owner, pos);
+                    let at = |fields: &Auras, pos| fields.bonus_at(owner, is.kind, pos);
                     [
                         at(&self.fields, was.pos),
                         at(&self.fields, is.pos),
@@ -112,8 +112,8 @@ mod tests {
     use crate::scenario::SpawnAt;
     use crate::testing::ScenarioBuilder;
 
-    /// Player 1's Shield Battery (1) and its Lancer (2) beside it, and player 2's Lancer (3) beside it, the Lancers
-    /// damaged, a tick in.
+    /// Player 1's Shield Battery (1), its Lancer (2) beside it and its Talon (4) above it, and player 2's Lancer (3)
+    /// beside it, the Lancers and the Talon damaged, a tick in.
     fn game() -> Sim {
         let builder = ScenarioBuilder::new(&"..........\n".repeat(8))
             .spawn(
@@ -130,9 +130,14 @@ mod tests {
                 ObjectKind::Lancer,
                 Some(PlayerId(2)),
                 SpawnAt::Point(Vec2::new(112.0, 176.0)),
+            )
+            .spawn(
+                ObjectKind::Talon,
+                Some(PlayerId(1)),
+                SpawnAt::Point(Vec2::new(112.0, 112.0)),
             );
         let mut sim = Sim::new(&builder.build());
-        for id in [2, 3] {
+        for id in [2, 3, 4] {
             sim.object_mut(ObjectId(id)).unwrap().shields = Some(0.0);
         }
         sim.step(&TickInputs::default());
@@ -140,7 +145,7 @@ mod tests {
     }
 
     /// The negative test: the field's bonus once keeps N2; a gain of two fields' bonus, or of one on an enemy's
-    /// unit, breaks it.
+    /// unit or on an aircraft the Battery's field doesn't affect, breaks it.
     #[test]
     fn a_gain_beyond_the_rate_and_one_field_s_bonus_breaks_n2() {
         let mut sim = game();
@@ -157,5 +162,9 @@ mod tests {
         *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() += 0.25 + 0.125;
         let enemy = before.check(&sim).unwrap_err();
         assert!(enemy.message.contains("#3"), "{enemy:?}");
+        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() -= 0.375;
+        *sim.object_mut(ObjectId(4)).unwrap().shields.as_mut().unwrap() += 0.25 + 0.125;
+        let aircraft = before.check(&sim).unwrap_err();
+        assert!(aircraft.message.contains("#4"), "{aircraft:?}");
     }
 }

@@ -615,18 +615,20 @@ ticks spent in it. Hashed and serialized like all state.
   (`factions/colonists/units/shield_battery.md > Overcharge`). At the wear-off the Shields are cut down to the maximum
   (`overcharge::cut`), those below it kept. The client marks it with a cross in the shield bar's blue
   (`combat_effects/buffs.rs`). Tests: `overcharge/tests.rs`, `sim/overcharge/tests.rs`.
-- **The Regeneration Field** (`crate::regeneration_field`, whose module docs are the rules as built;
-  `factions/colonists/units/shield_battery.md > Regeneration Field`): a passive aura, no command, no energy, no state
-  (nothing saved or hashed). `UnitDef::regeneration_field` (`RegenFieldDef`: its radius in grid units and its bonus a
-  second, in Shields' points; `Ruleset::check` refuses either not above 0). `regeneration_field::gives`: an owned unit
-  on the map of a type with the field, not held (`acts::held`; `systems/mechanics/stasis.md`,
-  `systems/mechanics/disable.md`). The phase gathers the fields that give once a tick, just before `shields::step`
-  (`regeneration_field::Fields::of`; none, the plain path): an object of the giver's owner's with Shields, its centre
-  within the radius of the giver's, edge included, regenerates at its rate plus the bonus, flat
-  (`shields::regenerate_by`), up to its maximum (an Overcharge's raised one included); under several fields by the
-  highest bonus once, never their sum. The client rings each Battery whose field gives
-  (`combat_effects/stasis_looks.rs`). Tests: `regeneration_field/tests.rs`, invariant N2
-  (`testing/invariants/fields.rs`).
+- **The Shield Regeneration Aura** (`crate::regeneration_aura`, whose module docs are the rules as built;
+  `systems/mechanics/shield_regeneration_aura.md`), the Shield Battery's Regeneration Field
+  (`factions/colonists/units/shield_battery.md > Regeneration Field`): a passive aura, no command, no energy, no state
+  (nothing saved or hashed). `UnitDef::regeneration_aura` (`RegenAuraDef`: its radius in grid units, its bonus a
+  second, in Shields' points, and who it affects, a `TargetDomain` read against the type's domain,
+  `regeneration_aura::affects`: the Battery's Ground, its owner's ground units and buildings; `Ruleset::check` refuses
+  a radius or bonus not above 0). `regeneration_aura::gives`: an owned unit on the map of a type with an aura, not held
+  (`acts::held`; `systems/mechanics/stasis.md`, `systems/mechanics/disable.md`). The phase gathers the auras that give
+  once a tick, just before `shields::step` (`regeneration_aura::Auras::of`; none, the plain path): an object of the
+  giver's owner's with Shields that the aura affects, its centre within the radius of the giver's, edge included,
+  regenerates at its rate plus the bonus, flat (`shields::regenerate_by`), up to its maximum (an Overcharge's raised
+  one included); under several auras, of one source's type or several, by the highest bonus once, never their sum.
+  The client rings each Battery whose field gives (`combat_effects/stasis_looks.rs`). Tests:
+  `regeneration_aura/tests.rs`, invariant N2 (`testing/invariants/fields.rs`).
 - **The Stasis** (`crate::stasis`, whose module docs are the rules as built; `sim/stasis.rs`;
   `factions/colonists/units/shield_battery.md > Stasis Shield`): `OnUnitEffect::Stasis`, `CastTargets::Any`, its
   duration `OnUnitDef::time` (`Ruleset::check` refuses 0); also a cast on itself (*Casts on itself*, below). Its own targets (`stasis::takes`, in `Sim::may_cast_on`):
@@ -642,7 +644,7 @@ ticks spent in it. Hashed and serialized like all state.
   `movement::step` leaves it and its mover as they are; phase 5e skips it (its attack sequence and turret kept); the
   gate gives it no ability (`Reject::InStasis` when only units in stasis would take it). Frozen in time: its Shields
   (`shields::step`), HP in a Healing area (`hp_restoration::healing::step`) and energy (`energy::step`) don't
-  regenerate; its Regeneration Field gives nothing (`regeneration_field::gives`); its drain toggles stay on but
+  regenerate; its Shield Regeneration Aura gives nothing (`regeneration_aura::gives`); its drain toggles stay on but
   paused, a tank's toggles draining and laying nothing
   (`patches::lay`), and no sludge slows it (`patches::slow`). `buffs::step` gives it `stasis::pause` in place of its
   buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a

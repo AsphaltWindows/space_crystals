@@ -433,7 +433,7 @@ fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
     );
 }
 
-/// A raised Shields rate leaves the Regeneration Field's bonus flat (`sc_sim::regeneration_field`; the Fusion Core's
+/// A raised Shields rate leaves the Regeneration Field's bonus flat (`sc_sim::regeneration_aura`; the Fusion Core's
 /// shield upgrade, not built yet, raises the rate as these rules do): with the rate at 8 a second, a Lancer within a
 /// Shield Battery's field regains 10 a second and one out of it 8. Player 2's two Peacekeepers shoot the two Lancers'
 /// Shields down and are removed; the rules change in the same tick.
@@ -463,7 +463,7 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
         t.debug_at(at, DebugCommand::Remove { id });
     }
     t.debug_at(at, set_rules(&rules)).run_until(at + 4);
-    assert!(sc_sim::regeneration_field::gives(
+    assert!(sc_sim::regeneration_aura::gives(
         t.sim().object(battery).expect("the Battery")
     ));
     let before = [shields(&t, within), shields(&t, without)];

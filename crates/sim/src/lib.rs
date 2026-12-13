@@ -57,7 +57,7 @@ pub mod popup;
 pub mod production;
 pub mod progress;
 pub mod recruitment;
-pub mod regeneration_field;
+pub mod regeneration_aura;
 pub mod relay;
 pub mod replay;
 pub mod riot_shield;

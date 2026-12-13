@@ -196,8 +196,8 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     {
         return invalid("cooldown", "must be positive for a cast that costs no energy");
     }
-    // A Regeneration Field reaches and adds something (`crate::regeneration_field`).
-    if let Some(field) = def.unit.as_ref().and_then(|unit| unit.regeneration_field) {
+    // A Regeneration Field reaches and adds something (`crate::regeneration_aura`).
+    if let Some(field) = def.unit.as_ref().and_then(|unit| unit.regeneration_aura) {
         let positive = |value: f32| value > 0.0;
         if !positive(field.radius) {
             return invalid("radius", "must be positive for a Regeneration Field");

@@ -5,7 +5,7 @@ use std::fmt::Debug;
 
 use super::*;
 use crate::combat::ramp::Ramp;
-use crate::defs::{PatchKind, RegenFieldDef};
+use crate::defs::{PatchKind, RegenAuraDef};
 use crate::kept_reloads::{KeptReload, Weapon};
 
 /// Player 1's Rifle Legionnaire a test def gives many Shields and no attack, within the field of [`CASTER`] and the
@@ -54,9 +54,10 @@ fn game() -> (Vec<TestDef>, Sim) {
             queueable: true,
         }),
     ]);
-    caster.unit.as_mut().unwrap().regeneration_field = Some(RegenFieldDef {
+    caster.unit.as_mut().unwrap().regeneration_aura = Some(RegenAuraDef {
         radius: 5.0,
         bonus: 2.0,
+        affects: crate::defs::TargetDomain::Ground,
     });
     let mut rifle = ObjectKind::RifleLegionnaire.def().clone();
     rifle.max_shields = Some(1000.0);

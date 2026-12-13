@@ -18,9 +18,9 @@
 //!   after phase 5e's dead have left the game and before the economy (`docs/architecture/tick-pipeline.md > Tick
 //!   pipeline`), so the dead never regenerate and a unit hit in a tick already regenerates in it. Whoever owns the
 //!   object: a defeated player's objects, which have become neutral (`core/game_rules.md > On Defeat`), regenerate as
-//!   well (`systems/combat.md > ShieldRegenRate`). Within a Regeneration Field of its owner's, at the rate plus the field's
-//!   bonus ([`regenerate_by`]; `crate::regeneration_field`: the fields that give are gathered once, before the objects
-//!   regenerate).
+//!   well (`systems/combat.md > ShieldRegenRate`). Within a Shield Regeneration Aura of its owner's that affects it,
+//!   at the rate plus the aura's bonus ([`regenerate_by`]; `crate::regeneration_aura`: the auras that give are
+//!   gathered once, before the objects regenerate).
 //!
 //! TODO(Fusion Core): the Fusion Core's shield upgrades raise the rate (`systems/combat.md > ShieldRegenRate`,
 //! `factions/colonists/structures/fusion_core.md > Research`; per-level values are still to be decided).
@@ -29,7 +29,7 @@ use std::collections::BTreeMap;
 
 use crate::ids::ObjectId;
 use crate::object::Object;
-use crate::regeneration_field::Fields;
+use crate::regeneration_aura::Auras;
 use crate::ruleset::rules;
 
 /// What Shields at `shields` come to after a tick's regeneration (`Shields::shield_regen_per_tick`), with a maximum of
@@ -38,15 +38,15 @@ pub fn regenerate(shields: f32, max: f32) -> f32 {
     (shields + rules().tuning.shields.shield_regen_per_tick).min(max)
 }
 
-/// [`regenerate`] at the rate plus `bonus` a tick: within a Regeneration Field (`crate::regeneration_field`).
+/// [`regenerate`] at the rate plus `bonus` a tick: within a Shield Regeneration Aura (`crate::regeneration_aura`).
 pub fn regenerate_by(shields: f32, max: f32, bonus: f32) -> f32 {
     (shields + (rules().tuning.shields.shield_regen_per_tick + bonus)).min(max)
 }
 
 /// The regeneration of a tick (module docs): every object before `first_new` with Shields, in id order (an object
 /// created this tick has full Shields, and starts in the next, `docs/architecture/tick-pipeline.md > Tick pipeline`),
-/// plus the bonus of the Regeneration Fields it is in, `fields` (`Fields::of`).
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, fields: &Fields) {
+/// plus the bonus of the Shield Regeneration Auras that affect it and take it in, `fields` (`Auras::of`).
+pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, fields: &Auras) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         if o.shields.is_none() || crate::stasis::holds(o) {
             continue;

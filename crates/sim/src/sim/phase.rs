@@ -7,7 +7,7 @@ use crate::command::TickInputs;
 use crate::economy::defeat;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
-use crate::regeneration_field::Fields;
+use crate::regeneration_aura::Auras;
 use crate::{buffs, combat, economy, energy, hp_restoration, movement, orders, patches, paths, shields};
 
 /// The parts of a tick, in the order [`Sim::step`](super::Sim::step) runs them (`docs/architecture/tick-pipeline.md > Tick pipeline`):
@@ -284,7 +284,7 @@ impl Sim {
         // The Shields regenerate: after 5e's hits and the removal of the dead, so that the dead
         // never do; before the economy, whose transformations then raise them with their maxima.
         observe(Phase::Shields);
-        let fields = Fields::of(self.objects.values());
+        let fields = Auras::of(self.objects.values());
         shields::step(&mut self.objects, first_new, &fields);
         // The energy pools regenerate, right after the Shields and for the same reasons:
         // the dead never do, and the units the economy brings into the game start at their start in their first tick

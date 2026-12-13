@@ -89,7 +89,7 @@ impl UnitDef {
         builds: &[],
         shares_builds: false,
         second_attack: None,
-        regeneration_field: None,
+        regeneration_aura: None,
     };
 }
 

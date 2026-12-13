@@ -1,13 +1,13 @@
 //! The Shield Battery — `factions/colonists/units/shield_battery.md`: the Heavy Portal's unarmed tracked support vehicle
 //! ([`RECIPE`]), whose energy feeds two targeted unit casts, Overcharge (`crate::overcharge`) and the Stasis Shield
 //! (`crate::stasis`), round which a passive aura, the Regeneration Field, speeds its owner's Shields
-//! (`crate::regeneration_field`).
+//! (`crate::regeneration_aura`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect, PoolDef,
-    PoolStart, Refill, RegenFieldDef, SpellDef,
+    PoolStart, Refill, RegenAuraDef, SpellDef, TargetDomain,
 };
 use crate::player::Faction;
 
@@ -68,9 +68,10 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
             }),
         ],
         // `> Regeneration Field`.
-        regeneration_field: Some(RegenFieldDef {
+        regeneration_aura: Some(RegenAuraDef {
             radius: 5.0,
             bonus: 2.0,
+            affects: TargetDomain::Ground,
         }),
         ..UnitDef::NONE
     }),
@@ -119,10 +120,11 @@ mod tests {
         assert_eq!(def.energy.unwrap().max, 200.0);
         assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
         assert_eq!(
-            unit.regeneration_field,
-            Some(RegenFieldDef {
+            unit.regeneration_aura,
+            Some(RegenAuraDef {
                 radius: 5.0,
-                bonus: 2.0
+                bonus: 2.0,
+                affects: TargetDomain::Ground,
             })
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();

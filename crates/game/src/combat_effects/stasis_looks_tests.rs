@@ -76,7 +76,7 @@ fn a_field_that_gives_shows_a_ring_of_its_radius() {
         let sim = t.sim();
         field_rings(sim, &Sight::new(sim, player, true), 1.0)
     };
-    let radius = sc_sim::regeneration_field::def_of(ObjectKind::ShieldBattery)
+    let radius = sc_sim::regeneration_aura::def_of(ObjectKind::ShieldBattery)
         .unwrap()
         .radius
         * SU_PER_GU;

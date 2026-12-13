@@ -12,7 +12,7 @@ use sc_sim::defs::OnUnitEffect;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerCommand, PlayerId, ProductionCommand, Reject,
-    SpawnAt, TICKS_PER_SECOND, TilePos, Vec2, energy, overcharge, regeneration_field, stasis,
+    SpawnAt, TICKS_PER_SECOND, TilePos, Vec2, energy, overcharge, regeneration_aura, stasis,
 };
 
 use ObjectKind::{
@@ -218,7 +218,7 @@ fn an_overcharge_out_of_range_drives_into_range_and_casts() {
 fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
     let mut t = game().start();
     t.step().step();
-    assert!(regeneration_field::gives(t.sim().object(BATTERY).unwrap()));
+    assert!(regeneration_aura::gives(t.sim().object(BATTERY).unwrap()));
     // Shields shot off the near Rifle by an enemy that is then removed.
     t.spawn_unit_at(
         t.sim().tick() + 1,

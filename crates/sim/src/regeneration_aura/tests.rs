@@ -1,6 +1,7 @@
-//! The Regeneration Field through the whole sim (module docs), with the real defs: a Shield Battery round Lancers, a
-//! Talon and a Beacon of its owner's and an enemy's Lancer, with no auto-targeting, so that nothing fights ([`game`]).
-//! The Shields regenerate at 4 a second (`systems/combat.md > ShieldRegenRate`), 6 within the field.
+//! The Shield Regeneration Aura through the whole sim (module docs), the Shield Battery's Regeneration Field, with the
+//! real defs: a Shield Battery round Lancers, a Talon and a Beacon of its owner's and an enemy's Lancer, with no
+//! auto-targeting, so that nothing fights ([`game`]). The Shields regenerate at 4 a second (`systems/combat.md >
+//! ShieldRegenRate`), 6 within the field for its owner's ground units and buildings.
 
 use glam::Vec2;
 
@@ -107,9 +108,10 @@ fn an_own_unit_within_regains_6_a_second_one_outside_or_an_enemy_s_4() {
     );
 }
 
-/// An own building and an own aircraft within regain 6 a second, and so does the Battery itself.
+/// An own building within regains 6 a second, and so does the Battery itself; an own aircraft within, 4, its own rate
+/// (the Battery's field affects its owner's ground units and buildings only).
 #[test]
-fn an_own_building_an_own_aircraft_and_the_battery_itself_regain_6_a_second() {
+fn an_own_building_and_the_battery_itself_regain_6_a_second_an_own_aircraft_4() {
     let mut t = game(false);
     assert!(distance(&t, BEACON) < 320.0, "{}", distance(&t, BEACON));
     let gained = gains(&mut t, &[BEACON, BATTERY], 8);
@@ -119,8 +121,19 @@ fn an_own_building_an_own_aircraft_and_the_battery_itself_regain_6_a_second() {
         let before = shields(&t, TALON);
         t.step();
         assert!(distance(&t, TALON) < 300.0, "{}", distance(&t, TALON));
-        assert_eq!(shields(&t, TALON) - before, 0.375);
+        assert_eq!(shields(&t, TALON) - before, 0.25);
     }
+}
+
+/// Who an aura affects, by its def's domain and the type's: Ground, the ground units and the buildings; Air, the
+/// aircraft; Universal, all of them.
+#[test]
+fn an_aura_affects_the_types_of_its_domain() {
+    use ObjectKind::{Beacon, Lancer, Talon};
+    let takes = |domain| [Lancer, Beacon, Talon].map(|kind| affects(domain, kind));
+    assert_eq!(takes(TargetDomain::Ground), [true, true, false]);
+    assert_eq!(takes(TargetDomain::Air), [false, false, true]);
+    assert_eq!(takes(TargetDomain::Universal), [true, true, true]);
 }
 
 /// Two Batteries' fields over one Lancer don't stack: 6 a second, not 8.
@@ -205,7 +218,7 @@ fn an_overcharged_unit_regenerates_to_its_raised_maximum() {
 fn a_loaded_game_s_fields_give() {
     let mut t = game(false);
     let json = serde_json::to_string(t.sim()).unwrap();
-    assert!(!json.contains("regeneration_field"), "no state");
+    assert!(!json.contains("regeneration_aura"), "no state");
     let mut loaded: crate::sim::Sim = serde_json::from_str(&json).unwrap();
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     let before = loaded.object(NEAR).unwrap().shields.unwrap();

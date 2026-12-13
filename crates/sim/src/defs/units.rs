@@ -259,19 +259,23 @@ pub struct UnitDef {
     /// doesn't overlap the first's (`ruleset/check.rs`); `combat::weapons` holds it as `Weapons::second`. `None` for a
     /// unit with one weapon or none.
     pub second_attack: Option<AttackAttrs>,
-    /// `factions/colonists/units/shield_battery.md > Regeneration Field`: a passive aura that speeds its owner's
-    /// Shields' regeneration round the unit (`crate::regeneration_field`). `None` for a unit without one.
-    pub regeneration_field: Option<RegenFieldDef>,
+    /// `systems/mechanics/shield_regeneration_aura.md`: a passive aura that speeds its owner's Shields' regeneration
+    /// round the unit (`crate::regeneration_aura`), such as the Shield Battery's Regeneration Field. `None` for a unit
+    /// without one.
+    pub regeneration_aura: Option<RegenAuraDef>,
 }
 
-/// A Regeneration Field's numbers (`factions/colonists/units/shield_battery.md > Placeholder stats`;
-/// `crate::regeneration_field`): a passive aura's, with no energy and no cost.
+/// A Shield Regeneration Aura's parameters, its source's (`systems/mechanics/shield_regeneration_aura.md > Parameters
+/// (per source)`; `crate::regeneration_aura`): a passive aura's, with no energy and no cost.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct RegenFieldDef {
-    /// How far from the unit's centre an object's centre may be for the field to take it in, grid units.
+pub struct RegenAuraDef {
+    /// How far from the unit's centre an object's centre may be for the aura to take it in, grid units.
     pub radius: f32,
     /// What it adds to the Shields' regeneration of an object it takes in, Shields a second.
     pub bonus: f32,
+    /// Who it affects among its owner's objects, by their type's domain (`regeneration_aura::affects`): Ground, its
+    /// owner's ground units and buildings; Air, its owner's air units; Universal, all of them.
+    pub affects: TargetDomain,
 }
 
 /// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).

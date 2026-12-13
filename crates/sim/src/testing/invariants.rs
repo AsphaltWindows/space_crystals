@@ -30,8 +30,8 @@
 //! was laid: `still`), the stasis invariant X1 (only units in stasis, within the longest Stasis Shield's time, none
 //! held nor in a Transport's delay, each frozen from a check to the next) and the delay invariant Y2 (a Transport's
 //! delay within the longest one's, the unit in it unmoved: `frozen`), the field invariant N2 (from a check to the next, Shields
-//! rise by at most a tick's regeneration plus one Regeneration Field's bonus, and by more than the regeneration only
-//! inside a field of their owner's that gives: `fields`), the reload invariant R2 (each weapon's own
+//! rise by at most a tick's regeneration plus one Shield Regeneration Aura's bonus, and by more than the regeneration only
+//! inside an aura of their owner's that affects them and gives: `fields`), the reload invariant R2 (each weapon's own
 //! clock within 0 and its Reload, held units too) and the ramp invariant R3 (a damage ramp on a weapon that has one,
 //! back at its start on a new target: `reloads`), the detection invariant V2 (an object its own rule hides from a
 //! player isn't in their sight with no detector of theirs covering it: `detection`), and an ASCII picture of the map with its units for

@@ -1122,7 +1122,7 @@ pub(crate) fn shield_battery() -> Game {
         expect: |sim| {
             let battery = sim.object(ObjectId(9)).expect("the Shield Battery stands");
             assert_eq!(battery.kind, ShieldBattery);
-            assert!(sc_sim::regeneration_field::gives(battery), "its field gives");
+            assert!(sc_sim::regeneration_aura::gives(battery), "its field gives");
             let held = sim.object(ObjectId(7)).expect("the Peacekeeper stands");
             assert!(sc_sim::stasis::holds(held), "held in stasis at the end");
         },

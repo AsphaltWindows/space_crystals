@@ -803,15 +803,19 @@ fn a_type_has_at_most_one_cast_of_each_effect() {
     );
 }
 
-/// A Regeneration Field (`crate::regeneration_field`) reaches and adds something; a field given to a type is
+/// A Regeneration Field (`crate::regeneration_aura`) reaches and adds something; a field given to a type is
 /// structure, its numbers apply live.
 #[test]
-fn a_regeneration_field_s_numbers_are_positive_and_live() {
-    use crate::defs::RegenFieldDef;
+fn a_regeneration_aura_s_numbers_are_positive_and_live() {
+    use crate::defs::RegenAuraDef;
     let field = |radius: f32, bonus: f32| {
         move |r: &mut Ruleset| {
             let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
-            unit.regeneration_field = Some(RegenFieldDef { radius, bonus });
+            unit.regeneration_aura = Some(RegenAuraDef {
+                radius,
+                bonus,
+                affects: crate::defs::TargetDomain::Ground,
+            });
         }
     };
     let refused = |name, why| Some(("Hornet", name, why));
