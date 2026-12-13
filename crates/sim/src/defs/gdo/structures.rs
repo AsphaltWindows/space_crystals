@@ -24,6 +24,22 @@ pub(crate) mod propulsion_labs;
 pub(crate) mod radar_station;
 pub(crate) mod supply_tower;
 
+use crate::defs::{Armor, ArmorUpgrade, ResearchLine};
+
+/// The armour of a GDO building of `w` × `h` grid squares follows Reinforced Structures
+/// (`factions/gdo/structures/advanced_mechanics.md > Research > Reinforced Structures`; its amount a level, `> Costs and
+/// values`): a level raises its n in `core/entities.md > Building armor rule` by 1, +1 PointArmor and +1 FullArmor per
+/// grid square.
+pub(crate) const fn reinforced(w: u32, h: u32) -> Option<ArmorUpgrade> {
+    Some(ArmorUpgrade {
+        line: ResearchLine::ReinforcedStructures,
+        per_level: Armor {
+            point: 1.0,
+            full: (w * h) as f32,
+        },
+    })
+}
+
 /// A GDO structure's stat block (`factions/gdo/structures/*.md`, `factions/gdo/economy.md`): size (w × h in the
 /// default orientation), SymmetryType, MaxHP, PointArmor and FullArmor, SightRange, Groupable, BuildRadiusExtension
 /// and Power. It is a destructible, selectable GDO building on flat ground.

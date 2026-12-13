@@ -402,8 +402,9 @@ fn kind_label(kind: RecruitKind) -> &'static str {
     }
 }
 
-/// The label of a research key (a Temple's, an Arsenal's, a Career Campus's) (`PanelCommand::Research`): a placeholder
-/// for the icon of its technology, its line's initials and its level, or a one-off's initials.
+/// The label of a research key (a Temple's, an Arsenal's, a Career Campus's, Advanced Mechanics')
+/// (`PanelCommand::Research`): a placeholder for the icon of its technology, its line's initials and its level, or a
+/// one-off's initials.
 fn tech_label(tech: Tech) -> &'static str {
     match tech {
         Tech::EnhancedConstitutionL1 => "EC L1",
@@ -422,6 +423,12 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::ShieldTraining => "ST",
         Tech::MechanicalExpertise => "ME",
         Tech::ImprovedCommunications => "IC",
+        Tech::VehiclePlatingL1 => "VP L1",
+        Tech::VehiclePlatingL2 => "VP L2",
+        Tech::VehiclePlatingL3 => "VP L3",
+        Tech::ReinforcedStructuresL1 => "RS L1",
+        Tech::ReinforcedStructuresL2 => "RS L2",
+        Tech::ReinforcedStructuresL3 => "RS L3",
     }
 }
 

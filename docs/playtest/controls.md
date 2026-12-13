@@ -406,6 +406,14 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
+#### Advanced Mechanics (AM)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | VP L1 | Research Vehicle Plating Level 1 | then Vehicle Plating Level 2, Requires a Supply Tower; then Vehicle Plating Level 3, Requires an Industrial Powerplant |
+| W | RS L1 | Research Reinforced Structures Level 1 | then Reinforced Structures Level 2, Requires a Supply Tower; then Reinforced Structures Level 3, Requires an Industrial Powerplant |
+| X | Cancel | Cancel Upgrade |  |
+
 #### Radar Station (RS)
 
 | Keys | Button | Command | Notes |
@@ -441,7 +449,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Generator (GN), Extraction Plate (EP), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
+No commands: Generator (GN), Extraction Plate (EP), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
 
 ## Syndicate
 

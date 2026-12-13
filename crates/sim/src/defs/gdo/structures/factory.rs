@@ -25,6 +25,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(500.0),
     armor: Armor { point: 1.0, full: 9.0 },
+    armor_upgrade: super::reinforced(3, 3),
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,

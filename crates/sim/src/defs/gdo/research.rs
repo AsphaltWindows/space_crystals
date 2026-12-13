@@ -1,19 +1,20 @@
 //! The GDO's research at the Arsenal (`factions/gdo/structures/arsenal.md > Research`): the numbers of its nine
 //! technologies, three levels of each of its three lines, data only, which the shared table holds (`defs/research.rs`,
 //! `Ruleset::techs`). The Arsenal offers them (`StructureDef::research`); the weapons that follow a line say so
-//! themselves (`AttackAttrs::upgrade`), and no armour follows Field Armor yet.
+//! themselves (`AttackAttrs::upgrade`), and the infantry that follow Field Armor theirs (`ObjectDef::armor_upgrade`).
+//! Advanced Mechanics' two lines are in `super::mechanics_research`.
 
 use crate::defs::{ObjectKind, ResearchLine, Tech, TechDef};
 
 /// A level's price in Space Crystals, Supplies and its time in frames: the same for the three lines
 /// (`factions/gdo/structures/arsenal.md > Research > Costs`).
-const L1: (u32, u32, u32) = (100, 0, 960);
-const L2: (u32, u32, u32) = (175, 4, 1200);
-const L3: (u32, u32, u32) = (250, 8, 1440);
+pub(super) const L1: (u32, u32, u32) = (100, 0, 960);
+pub(super) const L2: (u32, u32, u32) = (175, 4, 1200);
+pub(super) const L3: (u32, u32, u32) = (250, 8, 1440);
 
 /// A level of `line`: `price` is its row of the costs table, `requires` the previous level and `structure` the
 /// building its level needs beside the Arsenal (`> Level requirements`).
-const fn level(
+pub(super) const fn level(
     name: &'static str,
     line: ResearchLine,
     level: u8,
@@ -34,7 +35,7 @@ const fn level(
     }
 }
 
-const TOWER: &[ObjectKind] = &[ObjectKind::SupplyTower];
+pub(super) const TOWER: &[ObjectKind] = &[ObjectKind::SupplyTower];
 
 pub(crate) const MISSILE_WEAPONS_L1: TechDef = level(
     "Missile Weapons Level 1",

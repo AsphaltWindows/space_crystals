@@ -21,6 +21,7 @@ pub(crate) const CAREER_CAMPUS: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(300.0),
     armor: Armor { point: 1.0, full: 4.0 },
+    armor_upgrade: super::reinforced(2, 2),
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -77,6 +78,6 @@ mod tests {
         let production = structure.production.as_ref().expect("a queue");
         assert!(production.recipes.is_empty(), "it makes no unit");
         let research = structure.research.expect("it researches");
-        assert_eq!((research.techs, research.queue), (&Tech::ALL[13..], 5));
+        assert_eq!((research.techs, research.queue), (&Tech::ALL[13..16], 5));
     }
 }

@@ -4,6 +4,7 @@
 //! registry, and the entries that make the ones no player makes yet are held ([`PLANNED_RECIPES`]).
 
 pub(crate) mod campus_research;
+pub(crate) mod mechanics_research;
 pub(crate) mod mine;
 pub(crate) mod research;
 pub(crate) mod structures;

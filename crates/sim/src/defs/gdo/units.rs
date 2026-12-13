@@ -14,6 +14,16 @@ pub(crate) mod rocketman;
 pub(crate) mod supply_chopper;
 pub(crate) mod twister;
 
+use crate::defs::{Armor, ArmorUpgrade, ResearchLine};
+
+/// The armour of every GDO vehicle follows Vehicle Plating (`factions/gdo/structures/advanced_mechanics.md > Research >
+/// Vehicle Plating`; its amount a level, `factions/gdo/structures/advanced_mechanics.md > Research > Costs and
+/// values`). Its mines and drones follow no line.
+pub(crate) const VEHICLE_PLATING: Option<ArmorUpgrade> = Some(ArmorUpgrade {
+    line: ResearchLine::VehiclePlating,
+    per_level: Armor { point: 1.0, full: 1.0 },
+});
+
 /// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor and
 /// FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
 /// and none of the other factions' costs. Its unit attributes.

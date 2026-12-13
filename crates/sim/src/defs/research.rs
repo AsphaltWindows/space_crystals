@@ -10,6 +10,7 @@ use crate::augmentation::Augmentation;
 use crate::defs::ObjectKind;
 use crate::defs::cults::research as cults;
 use crate::defs::gdo::campus_research as campus;
+use crate::defs::gdo::mechanics_research as mechanics;
 use crate::defs::gdo::research as gdo;
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
@@ -35,11 +36,17 @@ pub enum Tech {
     ShieldTraining,
     MechanicalExpertise,
     ImprovedCommunications,
+    VehiclePlatingL1,
+    VehiclePlatingL2,
+    VehiclePlatingL3,
+    ReinforcedStructuresL1,
+    ReinforcedStructuresL2,
+    ReinforcedStructuresL3,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 16] = [
+    pub const ALL: [Tech; 22] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -56,6 +63,12 @@ impl Tech {
         Tech::ShieldTraining,
         Tech::MechanicalExpertise,
         Tech::ImprovedCommunications,
+        Tech::VehiclePlatingL1,
+        Tech::VehiclePlatingL2,
+        Tech::VehiclePlatingL3,
+        Tech::ReinforcedStructuresL1,
+        Tech::ReinforcedStructuresL2,
+        Tech::ReinforcedStructuresL3,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -87,7 +100,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 16>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 22>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -107,6 +120,12 @@ pub const TECHS: Techs = Techs::from_static(&[
     campus::SHIELD_TRAINING,
     campus::MECHANICAL_EXPERTISE,
     campus::IMPROVED_COMMUNICATIONS,
+    mechanics::VEHICLE_PLATING_L1,
+    mechanics::VEHICLE_PLATING_L2,
+    mechanics::VEHICLE_PLATING_L3,
+    mechanics::REINFORCED_STRUCTURES_L1,
+    mechanics::REINFORCED_STRUCTURES_L2,
+    mechanics::REINFORCED_STRUCTURES_L3,
 ]);
 
 impl StateHash for Tech {
@@ -119,7 +138,9 @@ impl StateHash for Tech {
 /// A research line (`core/tech_and_research.md > Research > Shared Rules` 5): a chain of technologies, each a level
 /// requiring the previous one. The Cults' two each raise an Augmentation's amounts
 /// (`factions/cults/structures/temple.md > Research (first set)`; `factions/cults/augmentation.md > Augmentation
-/// Effects`, a row of the table).
+/// Effects`, a row of the table). The GDO's raise what follows them: the Arsenal's a weapon's damage or an infantry
+/// unit's armour (`factions/gdo/structures/arsenal.md > Research`), Advanced Mechanics' a vehicle's or a building's
+/// armour (`factions/gdo/structures/advanced_mechanics.md > Research`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ResearchLine {
     EnhancedConstitution,
@@ -127,16 +148,20 @@ pub enum ResearchLine {
     MissileWeapons,
     BarrelWeapons,
     FieldArmor,
+    VehiclePlating,
+    ReinforcedStructures,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 5] = [
+    pub const ALL: [ResearchLine; 7] = [
         ResearchLine::EnhancedConstitution,
         ResearchLine::ImprovedMetabolism,
         ResearchLine::MissileWeapons,
         ResearchLine::BarrelWeapons,
         ResearchLine::FieldArmor,
+        ResearchLine::VehiclePlating,
+        ResearchLine::ReinforcedStructures,
     ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
@@ -148,6 +173,12 @@ impl ResearchLine {
             ResearchLine::MissileWeapons => &[Tech::MissileWeaponsL1, Tech::MissileWeaponsL2, Tech::MissileWeaponsL3],
             ResearchLine::BarrelWeapons => &[Tech::BarrelWeaponsL1, Tech::BarrelWeaponsL2, Tech::BarrelWeaponsL3],
             ResearchLine::FieldArmor => &[Tech::FieldArmorL1, Tech::FieldArmorL2, Tech::FieldArmorL3],
+            ResearchLine::VehiclePlating => &[Tech::VehiclePlatingL1, Tech::VehiclePlatingL2, Tech::VehiclePlatingL3],
+            ResearchLine::ReinforcedStructures => &[
+                Tech::ReinforcedStructuresL1,
+                Tech::ReinforcedStructuresL2,
+                Tech::ReinforcedStructuresL3,
+            ],
         }
     }
 
@@ -158,7 +189,11 @@ impl ResearchLine {
             ResearchLine::EnhancedConstitution => augmentation.constitution,
             ResearchLine::ImprovedMetabolism => augmentation.metabolism,
             // The GDO's lines raise weapons and armour, not an Augmentation's amounts.
-            ResearchLine::MissileWeapons | ResearchLine::BarrelWeapons | ResearchLine::FieldArmor => false,
+            ResearchLine::MissileWeapons
+            | ResearchLine::BarrelWeapons
+            | ResearchLine::FieldArmor
+            | ResearchLine::VehiclePlating
+            | ResearchLine::ReinforcedStructures => false,
         }
     }
 
@@ -170,6 +205,8 @@ impl ResearchLine {
             ResearchLine::MissileWeapons => "Missile Weapons",
             ResearchLine::BarrelWeapons => "Barrel Weapons",
             ResearchLine::FieldArmor => "Field Armor",
+            ResearchLine::VehiclePlating => "Vehicle Plating",
+            ResearchLine::ReinforcedStructures => "Reinforced Structures",
         }
     }
 }
@@ -368,7 +405,8 @@ mod tests {
     use super::*;
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
-    /// their places 0 to 3 and the Arsenal's nine theirs 4 to 12, whatever technologies come after them.
+    /// their places 0 to 3, the Arsenal's nine theirs 4 to 12, the Career Campus's three 13 to 15 and
+    /// Advanced Mechanics' six 16 to 21, whatever technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
         let cults = [
@@ -388,6 +426,12 @@ mod tests {
             (Tech::ShieldTraining, 13, "\"ShieldTraining\""),
             (Tech::MechanicalExpertise, 14, "\"MechanicalExpertise\""),
             (Tech::ImprovedCommunications, 15, "\"ImprovedCommunications\""),
+            (Tech::VehiclePlatingL1, 16, "\"VehiclePlatingL1\""),
+            (Tech::VehiclePlatingL2, 17, "\"VehiclePlatingL2\""),
+            (Tech::VehiclePlatingL3, 18, "\"VehiclePlatingL3\""),
+            (Tech::ReinforcedStructuresL1, 19, "\"ReinforcedStructuresL1\""),
+            (Tech::ReinforcedStructuresL2, 20, "\"ReinforcedStructuresL2\""),
+            (Tech::ReinforcedStructuresL3, 21, "\"ReinforcedStructuresL3\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

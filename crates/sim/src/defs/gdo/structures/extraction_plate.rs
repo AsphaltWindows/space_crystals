@@ -18,6 +18,7 @@ pub(crate) const EXTRACTION_PLATE: ObjectDef = ObjectDef {
     sight_range: 0.0,
     max_hp: Some(85.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    armor_upgrade: super::reinforced(1, 1),
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,

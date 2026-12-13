@@ -19,6 +19,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(300.0),
     armor: Armor { point: 1.0, full: 6.0 },
+    armor_upgrade: super::reinforced(3, 2),
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,

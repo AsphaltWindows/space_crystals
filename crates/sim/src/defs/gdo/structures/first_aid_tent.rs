@@ -20,6 +20,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(200.0),
     armor: Armor { point: 1.0, full: 4.0 },
+    armor_upgrade: super::reinforced(2, 2),
     // Any Buildable terrain, like the Bunker: a building's, on flat ground (`core/map.md > Elevation > Structures only
     // on flat terrain`).
     needs_flat_ground: true,

@@ -326,7 +326,12 @@ Portals > Portal Exits (energy doorway)`).
   `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer;
   the Career Campus's three one-offs, queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical Expertise's
   `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
-  `factions/gdo/structures/career_campus.md > Research`) **on its production queue**, as
+  `factions/gdo/structures/career_campus.md > Research`; Advanced Mechanics' two lines of three levels, queue 5, the
+  same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on
+  its buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md >
+  Building armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an
+  Industrial Powerplant, `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md >
+  Research`) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
   full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
   queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and

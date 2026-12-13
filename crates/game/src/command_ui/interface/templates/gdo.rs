@@ -11,6 +11,7 @@
 //! Supply Chopper in Q and its S, Schedule Deliveries ([`supply_tower`]), and the Supply Chopper's own, with its supply
 //! run ([`supply_chopper`]).
 
+pub mod advanced_mechanics;
 pub mod airfield;
 pub mod arsenal;
 pub mod artillery_rig;

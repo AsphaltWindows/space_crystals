@@ -28,6 +28,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(110.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    armor_upgrade: super::VEHICLE_PLATING,
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,

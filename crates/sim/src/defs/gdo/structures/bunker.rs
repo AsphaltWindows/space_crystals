@@ -21,6 +21,7 @@ pub(crate) const BUNKER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(500.0),
     armor: Armor { point: 2.0, full: 8.0 },
+    armor_upgrade: super::reinforced(2, 2),
     // Any Buildable terrain: a building's, on flat ground (`core/map.md > Elevation > Structures only on flat
     // terrain`).
     needs_flat_ground: true,

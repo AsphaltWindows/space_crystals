@@ -32,6 +32,7 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(180.0),
     armor: Armor { point: 3.0, full: 3.0 },
+    armor_upgrade: super::VEHICLE_PLATING,
     needs_flat_ground: false,
     unit: Some(ARTILLERY_RIG_UNIT),
     ..ObjectDef::NONE

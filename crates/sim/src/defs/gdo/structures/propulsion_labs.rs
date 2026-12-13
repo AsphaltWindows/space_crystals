@@ -20,6 +20,7 @@ pub(crate) const PROPULSION_LABS: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(350.0),
     armor: Armor { point: 1.0, full: 4.0 },
+    armor_upgrade: super::reinforced(2, 2),
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,

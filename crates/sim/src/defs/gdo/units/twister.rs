@@ -29,6 +29,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(140.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    armor_upgrade: super::VEHICLE_PLATING,
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
