@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a745a2406fe4d0883/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 M10 builds the GDO's research (design changes 0594 to 0598). Technologies are general (`crates/sim/src/defs/research.rs`: `Tech`, `TechDef`, `Player::techs`), and the Arsenal researches its lines. Change entry 0595 adds **Shield Training** at the Career Campus: until a player has it, the Peacekeeper's **Raise Shield** is greyed "Requires Shield Training" and a press does nothing but the unavailable feedback.
@@ -44,7 +44,7 @@ No def has a gate, so no golden moves: `cargo test --workspace --test sim_golden
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-**M10-D** (sight and leash): `defs/research.rs` (`Effect`), the effects lookup (renamed from `work_speed.rs` to `tech_effects.rs`) and its callers (`sim/sites.rs`, `sim/repairs.rs`, `sim/drones.rs`, `stock.rs`), `vision/`, `vision.rs`, `sim/load.rs`, `tether.rs`, `testing/invariants/tethers.rs`, the client's `command_ui/indicators/leash.rs`, `ruleset/check.rs`' `tech_bounds`. Keep out of those.
+**M10-D2** (finishing sight and leash): `defs/research.rs` (`Effect`), the effects lookup (renamed from `work_speed.rs` to `tech_effects.rs`) and its callers (`sim/sites.rs`, `sim/repairs.rs`, `sim/drones.rs`, `stock.rs`), `vision/`, `vision.rs`, `sim/load.rs`, `tether.rs`, `testing/invariants/tethers.rs`, the client's `command_ui/indicators/leash.rs`, `ruleset/check.rs`' `tech_bounds`. Keep out of those.
 
 ## Commit
 One commit, `M10-F: tech gates on abilities: a toggle that works only once its owner has a technology`, amended as you go. Its message ends with:
