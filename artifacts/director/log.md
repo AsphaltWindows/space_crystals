@@ -141,3 +141,11 @@
 - **Disk:** six superseded caches deleted (16 GB, then 2 more); the spare is M10-C's.
 - **Slips:** a bare `cd` into the design folder (the twenty-seventh), returned at once.
 - **Running at the entry's writing:** M10-D, M10-H1c.
+
+## 2026-12-13, mid-morning: M10's research content merged (the Arsenal's armour, the Career Campus, the shield's gate); 0599 queued as M10-K
+
+- **Merged, each gated green on the rebased commit:** M10-F (tech gates on toggles, finished by the Director: two doc lines, a comment conflict with M10-D, `cargo fmt`), M10-H2 (Field Armor on the GDO's infantry), M10-J1 (the Career Campus's three one-offs, `DebugCommand::CompleteResearch`, its panel), M10-H1t (the weapon lines with the real data), M10-J1t (the Campus with the real data), M10-J2 (Shield Training gates the Riot Shield, every shield test and golden granting it; Cancel Upgrade on the research panels). Gates: 4290, 4295, 4299, 4305, 4314, 4314 passed.
+- **Splits:** J1 (J1 itself and J1b out of context) and J2 (out of context) were merged at their coherent steps, with the Director writing the docs and fixing what the gate found (citations copied from the design, relative citations, stale playtest docs, client tests still naming X Cancel Production); their real-data tests became tests-only phases (J1t; J2t queued). Tests-only phases (H1t, J1t) fit in one agent's context; content phases with tests don't.
+- **Briefs:** `m6-common.md`'s "Context, not calls" now says not to explore while a build runs.
+- **Design:** 0599 (Advanced Mechanics' armour lines) triaged as M10-K: content on the existing `ArmorUpgrade`. Bare-cd slip 28 (into the design to read two files).
+- **Running at this entry:** M10-K (Advanced Mechanics' research) and MQ10b (the golden `gdo_research`). Queued: M10-J2t, MQ10a (after M10-K), MQ10c ‖ MQ10d, MQ10e.
