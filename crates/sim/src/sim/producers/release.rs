@@ -5,13 +5,15 @@
 
 use glam::Vec2;
 
+use crate::carry;
 use crate::defs::{ExitRule, ObjectKind, ProductionDef};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::math;
+use crate::network::{self, Held, Place, Service};
 use crate::object::Object;
 use crate::paths::{self, boxes_overlap};
-use crate::production::{Door, ExitDoor, QueueEntry};
+use crate::production::{Door, ExitDoor, QueueEntry, Rally};
 use crate::shape::Shape;
 use crate::sim::Sim;
 
@@ -46,6 +48,10 @@ impl Sim {
     /// Recruitment Hall's Recruit is of its lineage (`Object::lineage`: each Recruit is tracked to the Recruitment Hall
     /// that produced it, `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`).
     pub(super) fn release_unit(&mut self, producer: ObjectId) {
+        // A producer that delivers aboard, rallied on an own carrier with room, sends it straight aboard.
+        if self.release_aboard(producer) {
+            return;
+        }
         let Some(building) = self.objects.get(&producer) else {
             return;
         };
@@ -129,6 +135,66 @@ impl Sim {
                 self.park(id, &door);
             }
         }
+    }
+
+    /// `factions/colonists/units/carrier.md > Rally into the Carrier`: `producer`, whose type delivers aboard
+    /// (`ProductionDef::rally_aboard`), finished its unit with its rally point on an own Hangar carrier
+    /// (`carry::hangar`) that lets the unit in (`network::lets_in`), takes units in now (not in stasis or disabled:
+    /// `crate::acts::held`, `> In stasis`) and has room for it (`Sim::room`). The unit comes into the game held aboard
+    /// (`network::Place::Carrier`), from any distance, as if it had boarded (`SimEvent::Boarded` after
+    /// `SimEvent::UnitProduced`). Returns whether it did; if not, it comes out with the usual rally, which gives it its
+    /// default command on the carrier, an Enter that waits for room (`> Carrying Talons > Full`).
+    fn release_aboard(&mut self, producer: ObjectId) -> bool {
+        let Some(building) = self.objects.get(&producer) else {
+            return false;
+        };
+        let (Some(owner), Some(production)) = (building.owner, &building.production) else {
+            return false;
+        };
+        let Some(kind) = production.current().and_then(QueueEntry::unit) else {
+            return false;
+        };
+        let Some(Rally::Object { id: carrier, .. }) = production.rally else {
+            return false;
+        };
+        let Some(c) = self
+            .objects
+            .get(&carrier)
+            .filter(|_| producer_def(building).is_some_and(|d| d.rally_aboard))
+        else {
+            return false;
+        };
+        let suits =
+            c.owner == Some(owner) && network::lets_in(c, kind).is_ok() && self.loads_now(c) && !crate::acts::held(c);
+        let places = carry::def_of(c)
+            .filter(|def| carry::hangar(def))
+            .and_then(|def| carry::places(def, kind));
+        if !suits || places.is_none_or(|places| places > self.room(carrier)) {
+            return false;
+        }
+        if kind.def().unit.is_none() || self.next_id == u32::MAX {
+            return false;
+        }
+        let pos = c.pos;
+        if let Some(production) = self.objects.get_mut(&producer).and_then(|o| o.production.as_mut()) {
+            production.release();
+        }
+        let id = ObjectId(self.next_id);
+        self.next_id += 1;
+        let object = self.new_object(id, kind, Some(owner), pos, None, None);
+        let since = self.tick;
+        let held = Held {
+            object,
+            place: Place::Carrier(carrier),
+            since,
+            entered: false,
+            leaving: None,
+            service: Service::default(),
+        };
+        self.held.insert(id, held);
+        self.events.push(SimEvent::UnitProduced { producer, unit: id });
+        self.events.push(SimEvent::Boarded { unit: id, carrier });
+        true
     }
 
     /// Where a unit of `kind` with half extents `half` (its box as it faces out of the door: [`exit_half`]) appears in

@@ -56,6 +56,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
                 },
             ],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(ALTAR_SITE),
         requires: &[ObjectKind::Storage],

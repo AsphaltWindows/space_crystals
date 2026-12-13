@@ -8,11 +8,13 @@ use sc_sim::defs::OnUnitEffect;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
-    ProductionCommand, Reject, Replay, Sim, SimEvent, SpawnAt, Target, TargetView, Tick, TilePos, Vec2, carry, stasis,
+    ProductionCommand, Rally, Reject, Replay, Sim, SimEvent, SpawnAt, Target, TargetView, Tick, TilePos, Vec2, carry,
+    stasis,
 };
 
 use ObjectKind::{
-    Carrier, EgressNode, Generator, NavigationSpire, Peacekeeper, PrayerMobile, ShieldBattery, StarPortal, Talon,
+    Barracks, BioPortal, Carrier, EgressNode, Generator, NavigationSpire, Peacekeeper, PrayerMobile, SabreLegionnaire,
+    ShieldBattery, StarPortal, SupplyChopper, Talon,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -704,4 +706,185 @@ fn a_game_mid_launch_goes_on_alike_after_a_save_and_in_a_replay() {
     assert_eq!(saves.len(), stages.len());
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
+}
+
+/// [`loaded`] with `n` Talons aboard, then player 1's `portal` (id 2 + `n`) at tile (2, 24), across the map from the
+/// Carrier, five Egress Nodes along row 1 (Beacon Capacity for the Carrier and seven Talons) and what `extra` spawns
+/// (ids from 8 + `n`): 2000 crystals banked and the portal's rally point set on the Carrier. Returns the portal.
+fn rallied(n: u32, portal: ObjectKind, extra: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> (TestSim, ObjectId) {
+    let mut t = loaded(n, |mut b| {
+        b = b.spawn(portal, Some(P1), SpawnAt::Tile(TilePos::new(2, 24)));
+        for k in 0..5 {
+            b = b.spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1 + 4 * k, 1)));
+        }
+        extra(b)
+    });
+    let portal = id(2 + n);
+    let at = t.sim().tick() + 1;
+    t.debug_at(
+        at,
+        DebugCommand::SetResources {
+            player: P1,
+            crystals: 2000,
+            supplies: 0,
+            alloys: 0,
+            essence: 0,
+            flux: 0,
+        },
+    );
+    t.at(
+        at,
+        P1,
+        production(portal.0, ProductionCommand::SetRally(Target::Object(CARRIER))),
+    );
+    t.run_until(at + 1);
+    assert!(rally_on_carrier(&t, portal), "its rally point is on the Carrier");
+    (t, portal)
+}
+
+fn rally_on_carrier(t: &TestSim, producer: ObjectId) -> bool {
+    let rally = t.sim().object(producer).unwrap().production.as_ref().unwrap().rally;
+    matches!(rally, Some(Rally::Object { id, .. }) if id == CARRIER)
+}
+
+/// Trains a `kind` at `producer` from the next tick, steps until it is produced, at most `ticks` ticks, and returns the
+/// unit and the tick of its `UnitProduced`.
+fn train(t: &mut TestSim, producer: ObjectId, kind: ObjectKind, ticks: Tick) -> (ObjectId, Tick) {
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, production(producer.0, ProductionCommand::Train(kind)));
+    let produced = |t: &TestSim| {
+        (t.events().iter()).find_map(|(tick, e)| match *e {
+            SimEvent::UnitProduced { producer: p, unit } if p == producer && *tick >= at => Some((unit, *tick)),
+            _ => None,
+        })
+    };
+    step_until(t, ticks, "it is produced", |t| produced(t).is_some());
+    produced(t).unwrap()
+}
+
+fn boarded_at(t: &TestSim, unit: ObjectId) -> Option<Tick> {
+    (t.events().iter())
+        .find_map(|(tick, e)| matches!(*e, SimEvent::Boarded { unit: u, .. } if u == unit).then_some(*tick))
+}
+
+/// A Star Portal rallied on the Carrier across the map sends its Talon straight aboard: produced and boarded in one
+/// tick, never on the map, and counted against Beacon Capacity as one on the map is.
+#[test]
+fn a_star_portal_rallied_on_the_carrier_sends_its_talon_aboard_from_across_the_map() {
+    let (mut t, portal) = rallied(0, StarPortal, |b| b);
+    assert!(distance(&t, portal, CARRIER) > 900.0, "across the map");
+    let used = |t: &TestSim| t.sim().army_cap(P1).unwrap().used;
+    let before = used(&t);
+    let (talon, at) = train(&mut t, portal, Talon, 500);
+    assert_eq!(aboard(&t), [talon]);
+    assert!(!on_map(&t, talon));
+    assert_eq!(boarded_at(&t, talon), Some(at), "boarded as it is produced");
+    assert_eq!(used(&t), before + 3, "its Beacon Capacity");
+    assert!(rally_on_carrier(&t, portal), "the rally point stays");
+}
+
+/// The Carrier full: the Talon comes out of the portal with an Enter on it, flies to it and boards once a launch frees
+/// a place.
+#[test]
+fn a_star_portal_rallied_on_the_full_carrier_sends_its_talon_out_to_follow_it() {
+    let (mut t, portal) = rallied(6, StarPortal, |b| b);
+    let (talon, _) = train(&mut t, portal, Talon, 500);
+    assert!(on_map(&t, talon), "out at the portal");
+    assert!(distance(&t, talon, portal) < 200.0, "at the portal");
+    assert!(following(&t, talon), "its rally gives it an Enter on the Carrier");
+    step_until(&mut t, 600, "it flies to the Carrier", |t| {
+        distance(t, talon, CARRIER) < 400.0
+    });
+    t.run(100);
+    assert!(following(&t, talon), "still its Enter, circling it");
+    assert_eq!(aboard(&t).len(), 6);
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, launch(&[CARRIER], Target::Point(Vec2::new(1800.0, 640.0))));
+    step_until(&mut t, 200, "it boards a freed place", |t| aboard(t).contains(&talon));
+}
+
+/// The Carrier in stasis takes no one in: the Talon comes out at the portal as if it were full, and boards once the
+/// stasis ends.
+#[test]
+fn a_star_portal_rallied_on_the_carrier_in_stasis_sends_its_talon_out() {
+    let (mut t, portal) = rallied(0, StarPortal, |b| {
+        b.spawn(ShieldBattery, Some(P1), point(1000.0, 900.0))
+    });
+    let battery = id(8);
+    // Queued so that it is done some 60 ticks into the stasis cast at 1101 (100 energy, from 50 at three quarters a
+    // second).
+    t.run_until(760);
+    let cast = Command::Ability {
+        units: vec![battery],
+        ability: Ability::CastOn {
+            spell: OnUnitEffect::Stasis,
+            target: CARRIER,
+        },
+    };
+    t.at(1101, P1, cast);
+    let (talon, _) = train(&mut t, portal, Talon, 500);
+    assert!(
+        stasis::holds(t.sim().object(CARRIER).unwrap()),
+        "produced in the stasis"
+    );
+    assert!(aboard(&t).is_empty());
+    assert!(on_map(&t, talon), "out at the portal");
+    assert!(following(&t, talon), "its rally gives it an Enter on the Carrier");
+    step_until(&mut t, 600, "it boards after the stasis", |t| aboard(t) == [talon]);
+}
+
+/// A Bio Portal rallied on the Carrier: its unit can't board it, and gets its default right-click on it.
+#[test]
+fn a_bio_portal_rallied_on_the_carrier_gives_its_unit_its_default_right_click() {
+    let (mut t, portal) = rallied(0, BioPortal, |b| b);
+    let (unit, _) = train(&mut t, portal, SabreLegionnaire, 300);
+    assert!(on_map(&t, unit));
+    assert!(aboard(&t).is_empty());
+    let default = t.sim().default_order(unit, Target::Object(CARRIER));
+    assert_ne!(default, Some(OrderKind::Enter(CARRIER)));
+    assert_eq!(first_order(&t, unit), default);
+}
+
+/// A Barracks rallied on a Supply Chopper: its infantry gets the normal rally, an Enter, and walks to it and boards; it
+/// isn't put inside.
+#[test]
+fn a_barracks_rallied_on_a_supply_chopper_sends_its_infantry_to_walk_in() {
+    let mut t = quiet(
+        ScenarioBuilder::new(&vec![".".repeat(60); 30].join("\n"))
+            .faction(P1, Faction::Gdo)
+            .faction(P2, Faction::Cults)
+            .spawn(SupplyChopper, Some(P1), point(1200.0, 640.0))
+            .spawn(Barracks, Some(P1), SpawnAt::Tile(TilePos::new(2, 24)))
+            .spawn(Generator, Some(P1), SpawnAt::Tile(TilePos::new(10, 24)))
+            .spawn(Generator, Some(P1), SpawnAt::Tile(TilePos::new(14, 24)))
+            .start(),
+    );
+    let (chopper, barracks) = (id(1), id(2));
+    bank(&mut t, 1000);
+    t.at(
+        2,
+        P1,
+        production(barracks.0, ProductionCommand::SetRally(Target::Object(chopper))),
+    );
+    t.run_until(3);
+    let (unit, at) = train(&mut t, barracks, Peacekeeper, 300);
+    assert!(on_map(&t, unit), "out of the doorway");
+    assert_eq!(first_order(&t, unit), Some(OrderKind::Enter(chopper)));
+    let inside = |t: &TestSim| t.sim().passengers(chopper).iter().any(|held| held.object.id == unit);
+    step_until(&mut t, 1500, "it walks in", inside);
+    assert!(boarded_at(&t, unit).is_some_and(|tick| tick > at + 20), "not at once");
+}
+
+/// The Carrier gone: the rally points on it clear, as on any own object gone, and the next Talon comes out.
+#[test]
+fn the_carrier_gone_clears_the_rally_points_on_it() {
+    let (mut t, portal) = rallied(0, StarPortal, |b| b);
+    let at = t.sim().tick() + 1;
+    t.debug_at(at, DebugCommand::Remove { id: CARRIER });
+    t.run_until(at + 1);
+    let production = t.sim().object(portal).unwrap().production.as_ref().unwrap();
+    assert_eq!(production.rally, None);
+    let (talon, _) = train(&mut t, portal, Talon, 500);
+    assert!(on_map(&t, talon));
+    assert!(boarded_at(&t, talon).is_none());
 }

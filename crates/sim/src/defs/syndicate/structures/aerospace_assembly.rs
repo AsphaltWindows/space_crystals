@@ -38,6 +38,7 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         underground: true,
         expansion: Some(AEROSPACE_ASSEMBLY_EXPANSION),

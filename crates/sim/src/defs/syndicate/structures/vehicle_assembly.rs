@@ -44,6 +44,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         underground: true,
         expansion: Some(VEHICLE_ASSEMBLY_EXPANSION),
@@ -137,6 +138,7 @@ mod tests {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         };
         assert_eq!(
             structure.production,

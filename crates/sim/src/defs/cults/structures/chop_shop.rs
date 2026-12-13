@@ -78,6 +78,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7: the RallyPoint straight out from the
             // middle of the exit side keeps an idle vehicle from blocking the next one.
             default_rally: Some(3),
+            rally_aboard: false,
         }),
         site: Some(CHOP_SHOP_SITE),
         requires: &[ObjectKind::Armory],

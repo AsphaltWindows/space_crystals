@@ -43,6 +43,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],

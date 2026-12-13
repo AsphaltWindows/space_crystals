@@ -40,6 +40,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
             recruitment: Some(RecruitmentDef { area: 10, capacity: 20 }),
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(RECRUITMENT_HALL_SITE),
         requires: &[],

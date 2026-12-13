@@ -51,6 +51,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(ARMORY_SITE),
         requires: &[ObjectKind::Storage],

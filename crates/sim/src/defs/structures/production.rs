@@ -35,6 +35,12 @@ pub struct ProductionDef {
     /// (`ExitRule::Side`) has one (`defs_are_consistent`). `None` for every other producer. Optional in files.
     #[serde(default)]
     pub default_rally: Option<u32>,
+    /// Whether a rally point on an own carrier sends each unit it completes straight aboard, from any distance,
+    /// when the carrier lets it in, takes units in now and has room for it; otherwise the unit comes out with the
+    /// usual rally (`factions/colonists/units/carrier.md > Rally into the Carrier`;
+    /// `Sim::release_aboard`). Only the Star Portal's is true. Optional in files.
+    #[serde(default)]
+    pub rally_aboard: bool,
 }
 
 impl ProductionDef {

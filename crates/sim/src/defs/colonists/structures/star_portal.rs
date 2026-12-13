@@ -35,6 +35,7 @@ pub(crate) const STAR_PORTAL: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: true,
         }),
         requires: &[],
         // `> Placeholder stats`, `README.md > Portal Upgrade Line`: the last stage, no further upgrade.

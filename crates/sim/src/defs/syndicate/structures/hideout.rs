@@ -62,6 +62,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         underground: true,
         expansion: Some(HIDEOUT_EXPANSION),

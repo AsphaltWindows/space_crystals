@@ -38,6 +38,7 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(TEMPLE_SITE),
         requires: &[ObjectKind::Altar],

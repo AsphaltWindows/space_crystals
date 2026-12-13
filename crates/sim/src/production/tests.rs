@@ -21,6 +21,7 @@ const BARRACKS: ProductionDef = ProductionDef {
     recruitment: None,
     augment: &[],
     default_rally: None,
+    rally_aboard: false,
 };
 
 fn queued(n: usize) -> Production {
@@ -268,6 +269,7 @@ const ARMORY: ProductionDef = ProductionDef {
     recruitment: None,
     augment: &[],
     default_rally: None,
+    rally_aboard: false,
 };
 
 /// A pool building's entries each come with the units they reserve, which the queue hands back with the entry as it

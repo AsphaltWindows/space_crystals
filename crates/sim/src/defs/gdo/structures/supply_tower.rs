@@ -37,6 +37,7 @@ pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         // `> On Placement` and `> Landing and Attachment` (`crate::supply_run`).
         supply_tower: Some(SUPPLY_LOOP),

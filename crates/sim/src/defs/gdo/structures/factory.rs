@@ -48,6 +48,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
             augment: &[],
             // `core/entities.md > Entrance and exit > Exit Doorway` point 7.
             default_rally: Some(3),
+            rally_aboard: false,
         }),
         requires: &[ObjectKind::Barracks],
         ..StructureDef::NONE

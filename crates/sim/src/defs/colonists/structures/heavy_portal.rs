@@ -38,6 +38,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         requires: &[],
         // `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`: V upgrades it in place

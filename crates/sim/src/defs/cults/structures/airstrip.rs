@@ -64,6 +64,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(AIRSTRIP_SITE),
         requires: &[ObjectKind::ChopShop],

@@ -47,6 +47,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
             recruitment: None,
             augment: &[],
             default_rally: None,
+            rally_aboard: false,
         }),
         site: Some(CATHEDRAL_SITE),
         requires: &[ObjectKind::Temple],
