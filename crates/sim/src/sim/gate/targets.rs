@@ -165,8 +165,9 @@ impl Sim {
     /// The order unit `unit` gets as it leaves its producer, whose rally point is `rally`
     /// (`systems/controls/interface.md > What a rally point makes a new unit do`): its default order on the rally
     /// target, as the unit's owner knows the target ([`Sim::default_order`]). A rally on an object its owner knows
-    /// nothing of any more (a unit gone out of its sight since the end of the last tick, before the rally turned into a
-    /// ground rally) is one on the ground where the rally shows.
+    /// nothing of any more gives no order, as no rally point does (`systems/controls/interface.md > Rally points on
+    /// enemy objects`): an enemy unit that moved out of its sight in this tick, before `production::rally::follow`
+    /// resets the rally at the tick's end.
     pub(in crate::sim) fn rally_order(&self, unit: ObjectId, rally: Rally) -> Option<OrderKind> {
         self.rally_order_of(self.objects.get(&unit)?, rally)
     }
@@ -175,9 +176,7 @@ impl Sim {
     pub(in crate::sim) fn rally_order_of(&self, o: &Object, rally: Rally) -> Option<OrderKind> {
         match rally {
             Rally::Point(p) => self.default_order_of(o, Target::Point(p)),
-            Rally::Object { id, at } => self
-                .default_order_of(o, Target::Object(id))
-                .or_else(|| self.default_order_of(o, Target::Point(at))),
+            Rally::Object { id, .. } => self.default_order_of(o, Target::Object(id)),
         }
     }
 

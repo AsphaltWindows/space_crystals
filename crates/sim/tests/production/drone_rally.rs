@@ -1,23 +1,20 @@
 //! A rally on an enemy unit (`systems/controls/interface.md > What a rally point makes a new unit do`): a Robo Portal
-//! rallied on a visible enemy unit has new Drones follow it, and if it leaves sight, they go to its last-seen spot. A
-//! Drone following the enemy as it leaves sight stops where it is; the rally point has turned into a ground rally at
-//! the last-seen spot, and the next Drone goes there. (On a patch: `gathering/games.rs`; on an enemy structure:
+//! rallied on a visible enemy unit has new Drones follow it, and if it leaves sight, the rally point is reset. A Drone
+//! following the enemy as it leaves sight stops where it is, and the next Drone comes out with no command. (On a patch: `gathering/games.rs`; on an enemy structure:
 //! `portals.rs`.)
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
-use sc_sim::{
-    DebugCommand, Faction, MoveStatus, ObjectId, ObjectKind, OrderKind, ProductionCommand, Rally, Target, Vec2,
-};
+use sc_sim::{DebugCommand, Faction, MoveStatus, ObjectId, ObjectKind, OrderKind, ProductionCommand, Target, Vec2};
 
 use super::queue::{crystals, produced, rally_of};
 use super::{P1, P2, PK, at, flat, production, tile};
 
 /// The Drone rallied on the enemy follows it (it is unarmed: `factions/colonists/units/drone.md > Right-Click
 /// Resolution`), and waits by it, out of the portal. The enemy leaves sight at once, set far off: the Drone's Follow
-/// ends in the next tick, and it stays where it is. The rally point is a ground rally where the enemy was last seen by
-/// then, so the next Drone, trained after the enemy was lost, walks there.
+/// ends in the next tick, and it stays where it is. The rally point is reset by then, so the next Drone, trained after
+/// the enemy was lost, comes out with no command.
 #[test]
-fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_goes_where_it_was_last_seen() {
+fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_has_no_command() {
     // Player 1, Colonists: a Robo Portal (1) on tiles (12, 6) to (15, 9), an Egress Node (2); player 2's
     // Peacekeeper (3) east of the portal, in its sight (4 grid units from its centre, (896, 512)).
     let mut t = ScenarioBuilder::new(&flat(30, 20))
@@ -61,7 +58,6 @@ fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_goes_where_it_was_las
         t.step();
     }
 
-    let last_seen = t.pos(enemy.0);
     let tick = t.sim().tick() + 1;
     t.debug_at(
         tick,
@@ -71,11 +67,7 @@ fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_goes_where_it_was_las
         },
     );
     t.run(2);
-    assert_eq!(
-        rally_of(t.sim(), portal),
-        Some(Rally::Point(last_seen)),
-        "a ground rally there"
-    );
+    assert_eq!(rally_of(t.sim(), portal), None, "the rally point is reset");
     assert_eq!(current(&t, drone), None, "its Follow ended");
     let stopped = t.pos(drone.0);
     t.run(20);
@@ -84,19 +76,7 @@ fn drones_rallied_on_an_enemy_unit_follow_it_then_the_next_goes_where_it_was_las
     t.at(tick + 22, P1, to_portal(ProductionCommand::Train(ObjectKind::Drone)));
     let next = next_drone(&mut t, 1);
     t.step();
-    assert_eq!(current(&t, next), Some(OrderKind::Move(Target::Point(last_seen))));
-    for _ in 0..400 {
-        if current(&t, next).is_none() {
-            break;
-        }
-        t.step();
-    }
-    assert_eq!(current(&t, next), None, "its order ended");
-    assert!(
-        t.pos(next.0).distance(last_seen) < 40.0,
-        "at the last-seen spot: {}",
-        t.pos(next.0)
-    );
+    assert_eq!(current(&t, next), None, "it comes out with no command");
     assert_eq!(current(&t, drone), None, "the first has no order since");
     assert_eq!(dangling_references(t.sim()), []);
 }

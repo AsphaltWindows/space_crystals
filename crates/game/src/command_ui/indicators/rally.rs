@@ -2,9 +2,8 @@
 //!
 //! - A ground rally point: a green Location marker;
 //! - An own or neutral object: a green Object marker around it;
-//! - An enemy: a red Object marker around it. The sim turns it into a ground rally point at the enemy's last-seen
-//!   position as soon as an enemy unit leaves the owner's sight, so the marker turns into a green Location marker
-//!   there, and never follows an enemy the player doesn't see.
+//! - An enemy: a red Object marker around it. The sim resets the rally point as soon as an enemy unit leaves the
+//!   owner's sight, so the marker goes, and never follows an enemy the player doesn't see.
 //! - An object the player remembers out of sight (a structure or a resource): the Object marker around its record,
 //!   where the record is drawn, wherever the object really is and whether or not it still exists (`super::targets`),
 //!   red for an enemy's.

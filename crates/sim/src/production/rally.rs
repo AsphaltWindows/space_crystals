@@ -5,9 +5,9 @@
 //! - **The new unit's order**: `Sim::rally_order` gives it the unit's default order
 //!   (`orders::resolution`) on the target as its owner knows it. With no rally point the
 //!   unit spawns with no command.
-//! - **On an object** ([`follow`], at the end of each tick): an enemy unit leaving its owner's sight turns the rally
-//!   into a ground rally at its last-seen position; a structure (or a resource) stays the rally out of sight, at its
-//!   last-known position, until its owner sees its place without it.
+//! - **On an object** ([`follow`], at the end of each tick): an enemy unit leaving its owner's sight resets the rally
+//!   point (no rally point); a structure (or a resource) stays the rally out of sight, at its last-known position,
+//!   until its owner sees its place without it.
 //! - **On an unfinished building**: a producing or releasing building takes its rally point already under construction
 //!   or transformation, and keeps it.
 //! - **A vehicle building's default**: a building whose type says so (`ProductionDef::default_rally`: the Chop Shop's,
@@ -33,8 +33,8 @@ use crate::vision::Vision;
 pub enum Rally {
     /// A ground point, space units.
     Point(Vec2),
-    /// An object, and where its owner last saw it: the ground point an enemy unit's rally turns into when the unit
-    /// leaves the owner's sight, a remembered structure's last-known position.
+    /// An object, and where its owner last saw it: where the rally shows, a remembered structure's last-known
+    /// position.
     Object { id: ObjectId, at: Vec2 },
 }
 
@@ -82,17 +82,16 @@ pub fn is_enemy(player: Option<PlayerId>, target: &Object) -> bool {
 }
 
 /// `systems/controls/interface.md > Rally points on enemy objects`, at the end of each tick, on the vision the tick
-/// leaves: a rally point on an enemy object follows that object only while the owner can see it, and becomes a ground
-/// point at its last-seen position when it leaves sight. While the owner sees the object, the rally notes where it is.
+/// leaves: a rally point on an enemy unit follows that unit only while the owner can see it, and is reset (None) when
+/// it leaves sight. While the owner sees the object, the rally notes where it is.
 ///
-/// It is narrowed to enemy units: an object the owner remembers (a structure or a resource) stays the rally out of
-/// sight, at its last-known position, destroyed or not, until the owner sees its place without it
-/// (`Sim::follow_targets` resets it then, before this runs). So when an object is removed, a rally still on it is one
-/// whose owner saw it at the end of the tick before, or one on an own or neutral object: those reset to None
-/// (`Production::forget`); one on a remembered object stays; and an enemy that dies unseen leaves the rally point as it
-/// is, a ground point by then, or still on the remembered structure.
+/// An object the owner remembers (a structure or a resource) stays the rally out of sight, at its last-known position,
+/// destroyed or not, until the owner sees its place without it (`Sim::follow_targets` resets it then, before this
+/// runs). So when an object is removed, a rally still on it is one whose owner saw it at the end of the tick before, or
+/// one on an own or neutral object: those reset to None (`Production::forget`), an enemy unit dying in sight among
+/// them; one on a remembered object stays; and an enemy unit that dies unseen finds the rally point reset already.
 pub(crate) fn follow(objects: &mut BTreeMap<ObjectId, Object>, vision: &Vision) {
-    let mut changed: Vec<(ObjectId, Rally)> = Vec::new();
+    let mut changed: Vec<(ObjectId, Option<Rally>)> = Vec::new();
     for o in objects.values() {
         let Some(Rally::Object { id, at }) = o.production.as_ref().and_then(|p| p.rally) else {
             continue;
@@ -102,21 +101,21 @@ pub(crate) fn follow(objects: &mut BTreeMap<ObjectId, Object>, vision: &Vision) 
         };
         let sight = o.owner.and_then(|owner| vision.player(owner));
         let rally = if sight.is_some_and(|sight| sight.sees(target)) {
-            Rally::Object { id, at: target.pos }
+            Some(Rally::Object { id, at: target.pos })
         } else if is_enemy(o.owner, target) && sight.is_none_or(|sight| sight.remembered_record(id).is_none()) {
-            Rally::Point(at)
+            None
         } else {
             // A remembered object stays the rally out of sight, and so does an own or neutral
             // one (a remembered Supply Delivery Station).
             continue;
         };
-        if rally != (Rally::Object { id, at }) {
+        if rally != Some(Rally::Object { id, at }) {
             changed.push((o.id, rally));
         }
     }
     for (producer, rally) in changed {
         if let Some(production) = objects.get_mut(&producer).and_then(|o| o.production.as_mut()) {
-            production.rally = Some(rally);
+            production.rally = rally;
         }
     }
 }

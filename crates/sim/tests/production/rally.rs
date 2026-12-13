@@ -181,10 +181,10 @@ fn a_rally_on_the_building_itself_clears_it() {
     assert!(matches!(rally_of(two.sim(), other), Some(Rally::Object { id, .. }) if id == BARRACKS));
 }
 
-/// A rally on a visible enemy unit; the enemy walks into the fog, and the rally becomes a ground rally where it was
-/// last seen; the next unit walks there; and if the enemy unit dies in the fog, the rally marker doesn't change.
+/// A rally on a visible enemy unit; the enemy walks into the fog, and the rally point is reset; the next unit comes out
+/// with no command; and if the enemy unit dies in the fog, the rally stays reset.
 #[test]
-fn a_rally_on_an_enemy_that_leaves_sight_becomes_a_ground_rally() {
+fn a_rally_on_an_enemy_unit_that_leaves_sight_is_reset() {
     let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
     t.without_auto_targeting();
     let enemy = ObjectId(3);
@@ -212,26 +212,92 @@ fn a_rally_on_an_enemy_that_leaves_sight_becomes_a_ground_rally() {
         let seen = t.sim().is_visible(P1, t.sim().object(enemy).unwrap());
         if seen {
             last_seen = t.pos(enemy.0);
+            assert_eq!(
+                rally_of(t.sim(), BARRACKS),
+                Some(Rally::Object {
+                    id: enemy,
+                    at: last_seen
+                }),
+                "it follows the enemy in sight"
+            );
         }
         !seen
     });
-    assert!(lost.is_some());
-    assert_eq!(
-        rally_of(t.sim(), BARRACKS),
-        Some(Rally::Point(last_seen)),
-        "where it was last seen"
-    );
-    assert!(last_seen.x > 830.0 && last_seen.x < 900.0, "{last_seen}");
-    // It dies in the fog: nothing changes, so the marker gives nothing away.
+    assert!(lost.is_some(), "the enemy never left sight");
+    assert_eq!(rally_of(t.sim(), BARRACKS), None, "reset as it leaves sight");
+    // It dies in the fog: the rally stays reset.
     t.run_until(300);
     let tick = t.sim().tick();
     t.debug_at(tick + 1, DebugCommand::Remove { id: enemy });
     t.at(tick + 1, P1, train(&[BARRACKS]));
     t.run(100);
-    assert_eq!(rally_of(t.sim(), BARRACKS), Some(Rally::Point(last_seen)));
+    assert_eq!(rally_of(t.sim(), BARRACKS), None);
     let (_, unit) = first_unit(&t);
-    t.run(200);
-    assert_eq!(t.pos(unit.0), last_seen, "the next unit walks there");
+    let o = t.sim().object(unit).unwrap();
+    assert!(
+        o.orders.as_ref().unwrap().is_idle(),
+        "the next unit comes out with no command"
+    );
+}
+
+/// A rally on a visible enemy unit that dies in sight: the rally point is reset, and the next unit comes out with no
+/// command.
+#[test]
+fn a_rally_on_an_enemy_unit_that_dies_in_sight_is_reset() {
+    let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
+    t.without_auto_targeting();
+    let enemy = ObjectId(3);
+    t.debug_at(1, crystals(P1, 50));
+    t.at(2, P1, rally(&[BARRACKS], Target::Object(enemy)));
+    t.run(2);
+    assert!(matches!(rally_of(t.sim(), BARRACKS), Some(Rally::Object { id, .. }) if id == enemy));
+    assert!(t.sim().is_visible(P1, t.sim().object(enemy).unwrap()));
+    t.debug_at(3, DebugCommand::Remove { id: enemy });
+    t.at(3, P1, train(&[BARRACKS]));
+    t.run(1);
+    assert_eq!(rally_of(t.sim(), BARRACKS), None, "reset as it dies");
+    t.run(150);
+    let (_, unit) = first_unit(&t);
+    let o = t.sim().object(unit).unwrap();
+    assert!(
+        o.orders.as_ref().unwrap().is_idle(),
+        "the next unit comes out with no command"
+    );
+}
+
+/// A rally on a visible enemy unit that leaves sight in the very tick a Peacekeeper comes out, before the rally is reset
+/// at the tick's end: the Peacekeeper comes out with no command, as with no rally point, not sent to where the enemy
+/// was last seen.
+#[test]
+fn a_unit_out_in_the_tick_its_rallys_enemy_unit_leaves_sight_gets_no_command() {
+    let game = || {
+        let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
+        t.without_auto_targeting();
+        t.debug_at(1, crystals(P1, 50));
+        t.at(2, P1, rally(&[BARRACKS], Target::Object(ObjectId(3))));
+        t.at(3, P1, train(&[BARRACKS]));
+        t
+    };
+    let mut first = game();
+    first.run(150);
+    let (out, _) = first_unit(&first);
+    // The same game, the enemy set far out of sight as the tick the Peacekeeper comes out in starts.
+    let mut t = game();
+    let away = DebugCommand::SetPosition {
+        id: ObjectId(3),
+        pos: Vec2::new(1700.0, 320.0),
+    };
+    t.debug_at(out, away);
+    t.run_until(out - 1);
+    assert!(matches!(rally_of(t.sim(), BARRACKS), Some(Rally::Object { id, .. }) if id == ObjectId(3)));
+    t.step();
+    let (tick, unit) = first_unit(&t);
+    assert_eq!(tick, out, "it comes out in the same tick");
+    assert_eq!(rally_of(t.sim(), BARRACKS), None, "reset at the tick's end");
+    assert!(
+        t.sim().object(unit).unwrap().orders.as_ref().unwrap().is_idle(),
+        "no command"
+    );
 }
 
 /// Player 2's Generator (3) on tiles (24, 10) to (25, 11), its centre (1600, 704), far from the Barracks, with a scout

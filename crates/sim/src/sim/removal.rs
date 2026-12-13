@@ -167,8 +167,8 @@ impl Sim {
     ///   is, a queued one is dropped), and its rally points on it reset to None. A current Gather goes on to its spot
     ///   instead, and looks round there (Gather: the redirect rules, `orders::Order::outlives_target`). An object that
     ///   still exists elsewhere (its footprint changed) is left to the view of it (`TargetView`).
-    /// - A rally point on an enemy unit turns into a ground rally point once the unit leaves its
-    ///   owner's sight (`production::rally::follow`).
+    /// - A rally point on an enemy unit resets to None once the unit leaves its owner's sight
+    ///   (`production::rally::follow`).
     pub(super) fn follow_targets(&mut self) {
         for vision in self.vision.players() {
             let gone: Vec<ObjectId> = vision

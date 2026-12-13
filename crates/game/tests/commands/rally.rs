@@ -2,8 +2,8 @@
 //! (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`), and so does C, Set Rally
 //! Point, then a left-click (`factions/gdo/structures/barracks.md > ObjectInterfaceState[Barracks]`); on the Barracks
 //! itself either clears it. In a mixed selection each object does its own (and). While the Barracks is selected its
-//! rally point shows: a marker and a line from the building, red on an enemy until the sim turns it into a ground rally
-//! point where the enemy was last seen. Two Recruitment Halls selected together are one group, which C gives one rally
+//! rally point shows: a marker and a line from the building, red on an enemy, gone once the sim resets a rally point on
+//! an enemy unit out of sight. Two Recruitment Halls selected together are one group, which C gives one rally
 //! point: [`halls`].
 
 mod halls;
@@ -174,10 +174,10 @@ fn the_rally_point_shows_while_the_barracks_is_selected() {
     assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "cleared");
 }
 
-/// A rally point on an enemy shows red around it while player 1 sees it; once the enemy is out of sight the sim makes
-/// it a ground rally point where the enemy was last seen, and the marker turns green there.
+/// A rally point on an enemy unit shows red around it while player 1 sees it; once the enemy is out of sight the sim
+/// resets the rally point, and the marker goes.
 #[test]
-fn an_enemy_rally_point_turns_green_where_the_enemy_was_last_seen() {
+fn an_enemy_unit_rally_point_goes_when_the_enemy_leaves_sight() {
     let mut app = production_game(0, 0);
     click(&mut app, barracks_at(15), &[]);
     right_click(&mut app, at(ENEMY_PK), &[]);
@@ -192,17 +192,8 @@ fn an_enemy_rally_point_turns_green_where_the_enemy_was_last_seen() {
     };
     submit(&mut app, P1, Command::Debug(away));
     updates(&mut app, 2);
-    assert_eq!(rally(&app, 15), Some(Rally::Point(at(ENEMY_PK))));
-    assert_eq!(
-        shown(&app),
-        [RallyIndicator {
-            producer: ObjectId(15),
-            marker: Indicator::Location {
-                at: at(ENEMY_PK),
-                color: MOVE_COLOR
-            },
-        }]
-    );
+    assert_eq!(rally(&app, 15), None);
+    assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "the marker goes");
 }
 
 /// With a Barracks: Peacekeepers and a Barracks selected, a right-click on the ground moves the units and sets the
