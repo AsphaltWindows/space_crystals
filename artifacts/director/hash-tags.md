@@ -36,3 +36,4 @@ A gap is harmless: a slice that needs no new state leaves its number unused.
 - **S6b1** (`f96e38dd`): `OrderKind` 50 (`Mirage`).
 - **M5a/M7a-1** (`OrderKind` 51 `CastOn`, the Transport's and Stasis's targeted unit casts; capability tag 43, `Object::stasis`), recorded late. **M10a** (finished by M10a-2): `OrderKind` 52 (`CastToward`, a targeted direction cast turning toward its point).
 - **M8-CA1b** (finished by M8-CA1b2): `Behaviour` 34 (`LaunchTalons`, its `LaunchStream`), the order registry's tag 56 (`OrderKind::LaunchTalons`). **M8-CA1a:** none (no new state).
+- **M8-CA2** (finished by M8-CA2b, merged `abfdd249`): `Held`'s tag 3 (`Held::charge`, a passenger's charge aboard a Hangar carrier: `service_aboard::Charge`), written only while set (1 is leaving, 2 the service turns).
