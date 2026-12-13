@@ -1,0 +1,75 @@
+[
+ {
+  "tick": 2,
+  "cursor": [
+   642.9,
+   279.4
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 4,
+  "cursor": [
+   714.4,
+   365.2
+  ],
+  "tap": [
+   "MouseRight"
+  ]
+ },
+ {
+  "tick": 6,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 6,
+  "tap": [
+   "KeyF"
+  ]
+ },
+ {
+  "tick": 6,
+  "cursor": [
+   821.6,
+   222.2
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 6,
+  "release": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 10,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 10,
+  "tap": [
+   "KeyD"
+  ]
+ },
+ {
+  "tick": 10,
+  "release": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 12,
+  "cursor": [
+   300,
+   520
+  ]
+ }
+]

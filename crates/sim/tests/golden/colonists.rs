@@ -1128,3 +1128,113 @@ pub(crate) fn shield_battery() -> Game {
         },
     }
 }
+
+/// [`psion`]'s last tick, 1:30.
+const PSION_END: Tick = 5400;
+
+/// The Psion (`factions/colonists/units/psion.md`): player 1, with a Bio Portal (1), an Egress Node (2), a Psionic
+/// Amplifier (3) and 500 Space Crystals set by a debug command, trains one (7) in tick 3. Player 2's Raptor (4) and
+/// Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2 in the game. The Psion Disables
+/// the Raptor, launches a Phase Anchor and Shifts to it, then Preserves itself with a Move queued before the cast and
+/// another behind it (the stasis drops it), and fights the Peacekeeper in melee.
+pub(crate) fn psion() -> Game {
+    use ObjectKind::{EgressNode, MissileTurret, Peacekeeper, Psion, PsionicAmplifier, Raptor};
+    use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target};
+    let gdo = Some(PlayerId(2));
+    let builder = ScenarioBuilder::new(&open(40, 20))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(6, 8)))
+        .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
+        .spawn(PsionicAmplifier, Some(P1), SpawnAt::Tile(TilePos::new(12, 3)))
+        .spawn(Raptor, gdo, SpawnAt::Point(TilePos::new(14, 9).center()))
+        .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(26, 12).center()))
+        .spawn(MissileTurret, gdo, SpawnAt::Tile(TilePos::new(37, 17)));
+    let player = |command| PlayerCommand { player: P1, command };
+    let ability = |tick, ability| {
+        (
+            tick,
+            player(Command::Ability {
+                units: vec![ObjectId(7)],
+                ability,
+            }),
+        )
+    };
+    let queued = |tick, kind| {
+        (
+            tick,
+            player(Command::Order {
+                units: vec![ObjectId(7)],
+                kind,
+                queue: true,
+            }),
+        )
+    };
+    let go = |x, y| OrderKind::Move(Target::Point(TilePos::new(x, y).center()));
+    let commands = vec![
+        (
+            1,
+            player(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 500,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        (
+            3,
+            player(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(Psion),
+            }),
+        ),
+        ability(
+            440,
+            Ability::CastOn {
+                spell: OnUnitEffect::Disable,
+                target: ObjectId(4),
+            },
+        ),
+        ability(
+            700,
+            Ability::PhaseAnchor {
+                at: TilePos::new(11, 8).center(),
+            },
+        ),
+        ability(712, Ability::PhaseShift),
+        queued(1000, go(20, 12)),
+        queued(
+            1001,
+            OrderKind::CastSelf {
+                spell: OnSelfEffect::Stasis,
+            },
+        ),
+        queued(1002, go(22, 12)),
+        (
+            1500,
+            player(Command::Order {
+                units: vec![ObjectId(7)],
+                kind: OrderKind::Attack(ObjectId(5)),
+                queue: false,
+            }),
+        ),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: PSION_END,
+        during: |_, sim| {
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |sim| {
+            let psion = sim.object(ObjectId(7)).expect("the Psion stands");
+            assert_eq!(psion.kind, ObjectKind::Psion);
+            assert!(sim.object(ObjectId(5)).is_none(), "the Peacekeeper is dead");
+        },
+    }
+}

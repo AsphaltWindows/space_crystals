@@ -1,0 +1,57 @@
+[
+ {
+  "tick": 2,
+  "cursor": [
+   642.9,
+   279.4
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 4,
+  "tap": [
+   "KeyR"
+  ]
+ },
+ {
+  "tick": 6,
+  "cursor": [
+   785.9,
+   279.4
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 8,
+  "tap": [
+   "KeyF"
+  ]
+ },
+ {
+  "tick": 10,
+  "cursor": [
+   821.6,
+   222.2
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 14,
+  "tap": [
+   "KeyD"
+  ]
+ },
+ {
+  "tick": 88,
+  "cursor": [
+   300,
+   520
+  ]
+ }
+]
