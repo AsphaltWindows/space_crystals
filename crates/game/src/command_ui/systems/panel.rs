@@ -9,7 +9,8 @@ use super::OrderOutbox;
 use crate::ClientMode;
 use crate::command_ui::CommandRefused;
 use crate::command_ui::interface::{
-    Conditions, InterfaceState, PanelCommand, Placing, SlotPress, commandable, panel, press, recipients, still_valid,
+    Conditions, InterfaceState, PanelCommand, Placing, SlotPress, commandable, panel, press, press_queued, recipients,
+    still_valid,
 };
 use crate::hud::layout::CommandGrid;
 use crate::input::{ActionState, CommandSlot, InputAction};
@@ -68,7 +69,8 @@ pub(in crate::command_ui) fn cancel_on_escape(actions: Res<ActionState>, mut con
 /// whose entries augment or release at once, the menu staying open. A Prayer-mobile's R and F cast at once, from where
 /// it stands. Back (Z) returns to the previous state. While a target is awaited or a building placed the other commands
 /// are unavailable, and so is a production or construction command the gate would refuse: [`press`] finds nothing to do
-/// for them, and a greyed-out button says why it is ([`CommandRefused`]). Nothing while the selection isn't commandable
+/// for them, and a greyed-out button says why it is ([`CommandRefused`]); with Shift held, a queueable command greyed
+/// only by its cooldown or energy is queued all the same, judged at its turn ([`press_queued`]). Nothing while the selection isn't commandable
 /// (a defeated player's, or anyone's once the game is over).
 pub(in crate::command_ui) fn press_command_slots(
     actions: Res<ActionState>,
@@ -103,7 +105,12 @@ pub(in crate::command_ui) fn press_command_slots(
         }
         let conditions = Conditions::of(control.sim(), player, &state.selection);
         let shown = panel(&state.selection, state.interface, &conditions);
-        match press(&shown, slot) {
+        let pressed = if queue {
+            press_queued(&shown, slot)
+        } else {
+            press(&shown, slot)
+        };
+        match pressed {
             SlotPress::AwaitTarget(command) => {
                 control.update(|state| state.interface = InterfaceState::awaiting(command));
             }

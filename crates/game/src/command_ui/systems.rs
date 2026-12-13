@@ -140,7 +140,8 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 ///   (`super::feedback`).
 /// - **A refused click**: a click on a target the command can use that the sim refuses for a reason that is not the
 ///   target's is ignored too, and the target is still awaited; a [`CommandRefused`] message names the reason
-///   (`systems/controls/interface.md > Pressing an unavailable command`). Only a targeted unit cast's click gives one.
+///   (`systems/controls/interface.md > Pressing an unavailable command`). A targeted unit cast's click gives one, and
+///   so does an area cast's or a Phase Anchor's refused for its caster's cooldown or energy (`judged`).
 /// - **Set Rally Point** (`factions/gdo/structures/barracks.md`): the rally point goes to the command's recipients,
 ///   every selected producer of the ActiveGroup, as one `Command::Production`; a click on the producer itself clears
 ///   its rally point. A rally point isn't queued, so a Shift-click sets it and ends the targeting like a plain click
@@ -274,7 +275,7 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         }
         Some(Resolved::Ability(ability)) => match click.pending.queued_form(ability).filter(|_| click.queue) {
             Some(kind) => outbox.give(control.player(), recipients, kind, true),
-            None => outbox.use_ability(control.player(), recipients, ability),
+            None => return judged(outbox.try_use_ability(control.player(), recipients, ability)),
         },
         Some(Resolved::Cast(ability, at)) => match click.queue && click.pending.queues() {
             true => outbox.give(
@@ -283,7 +284,7 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
                 OrderKind::CastToward { ability, at },
                 true,
             ),
-            false => outbox.cast(control.player(), recipients, ability, at),
+            false => return judged(outbox.try_cast(control.player(), recipients, ability, at)),
         },
         Some(Resolved::Schedule(station)) => outbox.schedule(control.player(), recipients, station),
         Some(Resolved::CastOn(spell, on)) => {
@@ -300,6 +301,17 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         }
     };
     if given { Clicked::Given } else { Clicked::Invalid }
+}
+
+/// What became of a click the gate judged at once: refused for its caster's cooldown or energy, the refusal names it
+/// (a targeting stays while its button greys for those, `crate::command_ui::interface::still_valid`); refused for
+/// anything else, the target was invalid.
+fn judged(sent: Result<(), Reject>) -> Clicked {
+    match sent {
+        Ok(()) => Clicked::Given,
+        Err(reject) if WhyUnavailable::Refused(reject).judged_at_turn() => Clicked::Refused(reject),
+        Err(_) => Clicked::Invalid,
+    }
 }
 
 /// What became of a targeting click ([`give_targeted`]).

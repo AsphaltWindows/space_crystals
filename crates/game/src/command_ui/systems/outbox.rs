@@ -278,11 +278,25 @@ impl OrderOutbox<'_> {
     /// (`docs/architecture/commands-events-replays.md > Commands, events and replays`), or when the sim would reject it
     /// (`Sim::validate`: a point out of vision, too little energy).
     pub(super) fn cast(&mut self, player: PlayerId, casters: Vec<ObjectId>, ability: AreaAbility, at: Vec2) -> bool {
+        self.try_cast(player, casters, ability, at).is_ok()
+    }
+
+    /// As [`Self::cast`], saying why nothing went.
+    pub(super) fn try_cast(
+        &mut self,
+        player: PlayerId,
+        casters: Vec<ObjectId>,
+        ability: AreaAbility,
+        at: Vec2,
+    ) -> Result<(), Reject> {
         let casters: Vec<ObjectId> = (casters.into_iter())
             .filter(|&id| self.sim.object(id).is_some_and(|o| o.owner == Some(player)))
             .collect();
-        if casters.is_empty() || !at.is_finite() {
-            return false;
+        if casters.is_empty() {
+            return Err(Reject::NoUnits);
+        }
+        if !at.is_finite() {
+            return Err(Reject::OffMap);
         }
         let sent = PlayerCommand {
             player,
@@ -290,10 +304,10 @@ impl OrderOutbox<'_> {
         };
         if let Err(reject) = self.sim.validate(&sent) {
             debug!("cast {ability:?} not given: {reject}");
-            return false;
+            return Err(reject);
         }
         self.pending.0.push(sent);
-        true
+        Ok(())
     }
 
     /// `player`'s Supply Towers among `towers` schedule deliveries from `station` (`Command::Schedule`), at

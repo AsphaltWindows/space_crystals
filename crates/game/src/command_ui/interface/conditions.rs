@@ -133,6 +133,18 @@ pub enum WhyUnavailable {
     CoolingDown(SpellKey),
 }
 
+impl WhyUnavailable {
+    /// Whether a queued step isn't refused for it at the press but judged at its turn: its recipients' cooldown or
+    /// energy (`systems/mechanics/energy_and_effects.md > Queueing`), which Shift queues past
+    /// (`super::press_queued`).
+    pub fn judged_at_turn(self) -> bool {
+        matches!(
+            self,
+            WhyUnavailable::CoolingDown(_) | WhyUnavailable::Refused(Reject::CoolingDown | Reject::NotEnoughEnergy)
+        )
+    }
+}
+
 /// A spell's cooldown under way, which its button shows (`systems/mechanics/ability_cooldowns.md`): the ticks left
 /// (`sc_sim::ability_cooldown::left`) of the spell's Cooldown (`sc_sim::defs::SpellDef::cooldown`).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]

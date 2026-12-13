@@ -132,7 +132,8 @@ pub mod templates;
 pub use commands::PanelCommand;
 pub use conditions::{Conditions, Cooldown, Modes, WhyUnavailable};
 pub use panel::{
-    ButtonLook, Panel, PanelButton, PanelSlot, SlotPress, commandable, is_common, panel, press, recipients,
+    ButtonLook, Panel, PanelButton, PanelSlot, SlotPress, commandable, is_common, panel, press, press_queued,
+    recipients,
 };
 pub use placing::{Builder, Placing, deploy_at_recipient, deploy_recipient, deploying};
 pub use templates::{
@@ -267,7 +268,8 @@ impl InterfaceState {
 /// not):
 /// - AwaitingTarget while its ActiveGroup's DefaultState panel still has the PendingCommand, which the game still
 ///   allows (`conditions`): the selection's Attack while one of the selected units can attack, whichever group is in
-///   focus;
+///   focus; a cast whose button has greyed only for its caster's cooldown or energy, which Shift would still press
+///   ([`press_queued`]): its Shift-click queues it, a click without Shift goes to the gate, which refuses it;
 /// - A build menu while the ActiveGroup is a Deployment Center, a Beacon that isn't being deployed, or Recruits: the
 ///   menu stays open while its state changes (a construction that completes shows its building ready in the menu);
 /// - AwaitingPlacement while the ActiveGroup is the constructor, which still holds the building ready (`conditions`:
@@ -297,7 +299,8 @@ pub fn still_valid(
         InterfaceState::DefaultState => true,
         InterfaceState::AwaitingTarget { pending, .. } => {
             let default = panel(selection, InterfaceState::DefaultState, conditions);
-            commandable && (default.slots()).any(|(slot, _)| press(&default, slot) == SlotPress::AwaitTarget(pending))
+            commandable
+                && (default.slots()).any(|(slot, _)| press_queued(&default, slot) == SlotPress::AwaitTarget(pending))
         }
         InterfaceState::BuildMenu(menu) => {
             commandable

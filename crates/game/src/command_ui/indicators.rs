@@ -152,7 +152,7 @@ impl Plugin for IndicatorsPlugin {
 /// The colour of an order's indicator (`> Indicator assignments`), and of its leg of a route; none for orders without
 /// a target.
 pub fn order_color(kind: OrderKind) -> Option<Color> {
-    orders::row(kind).indicator.map(|look| look.color)
+    orders::indicator_of(kind).map(|look| look.color)
 }
 
 /// The indicator of an order (`> Indicator assignments`): a Location for Move, AttackMove, Patrol and AttackGround (a
@@ -161,7 +161,7 @@ pub fn order_color(kind: OrderKind) -> Option<Color> {
 /// Supply Chopper's Pick Up Supplies and Drop Off Supplies alike, its Attach to Tower an Object marker (placeholders:
 /// [`order_color`]); none for orders without a target, or whose target the player knows nothing of.
 pub fn indicator(sim: &Sim, sight: &Sight, kind: OrderKind) -> Option<Indicator> {
-    let Look { color, mark } = orders::row(kind).indicator?;
+    let Look { color, mark } = orders::indicator_of(kind)?;
     let known = |id| sight.target_view(sim, id).is_known();
     match mark {
         Mark::At => {

@@ -30,11 +30,11 @@ const INFANTRY: u32 = 3;
 /// Player 1's Lancer, a hover vehicle.
 const LANCER: u32 = 4;
 /// A point of the ground in the world view (`VIEW_CENTER`), with nothing on it, within the anchor's MaxDistance.
-const GROUND: Vec2 = Vec2::new(1200.0, 1200.0);
+pub(super) const GROUND: Vec2 = Vec2::new(1200.0, 1200.0);
 
 /// A game of the Colonists against the Syndicate on a flat 64 × 48 map, as [`game`] sets it up, with the Psion
 /// selected.
-fn psion_game() -> App {
+pub(super) fn psion_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Colonists)

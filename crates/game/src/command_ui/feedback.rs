@@ -41,7 +41,11 @@
 //!   Modes`): the gate's refusal of that order to the unit as it is now ([`dropped_text`]), as its greyed button says
 //!   it ([`CANNOT_MOVE_TEXT`] for a Move); an Attack an aircraft out of ammo dropped as it started, with no Tunnel to
 //!   rearm in (`factions/syndicate/units/specter.md > Attack`), [`OUT_OF_AMMO_TEXT`]; and a right-click
-//!   on the ground that moves none of the units for their types (`sc_sim::Reject::CannotMove`), the same.
+//!   on the ground that moves none of the units for their types (`sc_sim::Reject::CannotMove`), the same;
+//! - A queued cast dropped at its turn (`SimEvent::OrderDropped`; `systems/mechanics/energy_and_effects.md >
+//!   Queueing`): the refusal its press or click would get now ([`dropped_text`]: its cooldown, the energy, no anchor
+//!   in flight, its target); the orders of a unit put in stasis, dropped as it entered it, its stasis's refusal, once
+//!   (`systems/mechanics/stasis.md > Rules`).
 //!
 //! The sim's events among these come through the filter of events (`crate::viewer_events`), which gives each to the
 //! owner of its producer, constructor or unit alone.
@@ -59,8 +63,9 @@ use std::sync::{LazyLock, Mutex};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use sc_sim::{
-    ArmyResource, Command, ObjectId, ObjectKind, OrderKind, PlacementCheck, PlacementProblem, PlayerCommand, PlayerId,
-    Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem, aircraft, defs::SpellKey,
+    Ability, ArmyResource, Command, ObjectId, ObjectKind, OrderKind, PlacementCheck, PlacementProblem, PlayerCommand,
+    PlayerId, Refusal, Reject, Sim, SimEvent, Tech, Tick, TileProblem, WholeProblem, aircraft,
+    defs::{AbilityArea, SpellKey},
 };
 
 use super::{CommandRefused, DataRefused, InvalidPlacement, InvalidTarget, PanelCommand, WhyUnavailable};
@@ -537,34 +542,105 @@ pub fn requires_tech_text(tech: Tech) -> &'static str {
     TEXTS[tech as usize]
 }
 
-/// The message of an order of `unit`'s that its vehicle deploy dropped as it ended (`SimEvent::OrderDropped`): the
-/// gate's refusal of that order, unqueued, to the unit as it is now ([`reject_text`]), as the order's greyed button or
-/// a refused click says it (`factions/gdo/units/artillery_rig.md > Modes`): `Cannot move while deployed` for a Move.
-/// An Attack or an Attack Ground the unit's type can't carry out (`Reject::CannotAttack`, `Reject::CannotTargetGround`:
-/// a Rig undeployed) is [`NOT_FOR_TYPE_TEXT`], as a greyed Attack Ground says it, not a Riot Shield's
-/// [`SHIELDS_UP_TEXT`]; so is an order the gate would take now, or one of a unit that is gone. An Attack or an Attack
-/// Ground of an aircraft out of ammo, which the gate takes of one that rearms in its network but which it drops as it
-/// starts with no Tunnel to rearm in (`factions/syndicate/units/specter.md > Attack`), is
-/// [`OUT_OF_AMMO_TEXT`].
+/// The message of an order of `unit`'s dropped (`SimEvent::OrderDropped`): the gate's refusal of that order, unqueued,
+/// to the unit as it is now ([`reject_text`]), as the order's greyed button or a refused click says it.
+///
+/// - **A vehicle deploy's drops** as it ended (`factions/gdo/units/artillery_rig.md > Modes`): `Cannot move while
+///   deployed` for a Move. An Attack or an Attack Ground the unit's type can't carry out (`Reject::CannotAttack`,
+///   `Reject::CannotTargetGround`: a Rig undeployed) is [`NOT_FOR_TYPE_TEXT`], as a greyed Attack Ground says it, not
+///   a Riot Shield's [`SHIELDS_UP_TEXT`]; so is an order the gate would take now, or one of a unit that is gone. An
+///   Attack or an Attack Ground of an aircraft out of ammo, which the gate takes of one that rearms in its network but
+///   which it drops as it starts with no Tunnel to rearm in (`factions/syndicate/units/specter.md > Attack`), is
+///   [`OUT_OF_AMMO_TEXT`].
+/// - **A queued cast dropped at its turn** (`systems/mechanics/energy_and_effects.md > Queueing`: the refusal
+///   feedback): the refusal of the press or click that casts it now ([`dropped_cast`]): a cooldown as its greyed
+///   button says it ([`cooling_down_text`]), the energy, no anchor in flight, a target gone, unseen or out of reach. A
+///   cast the gate would take now failed for what it doesn't judge (a Suppress whose point its caster couldn't turn
+///   within its CastArc, `sc_sim::orders::cast_toward`): [`CANNOT_DO_TEXT`]. **Placeholder (not in the design: the
+///   message of a failure no press refuses)**.
+/// - **The orders of a unit put in stasis**, dropped as it entered it (`systems/mechanics/stasis.md > Rules`; a Psion's
+///   queued Preserve going off, `factions/colonists/units/psion.md > Preserve`), the unit in stasis now: its stasis's
+///   refusal, [`IN_STASIS_TEXT`]. They are dropped on one tick, and the frame shows one message for its tick's events
+///   (`show_feedback`), so the stasis gives it once, however many orders it dropped; a unit with none raises none.
 pub fn dropped_text(sim: &Sim, unit: ObjectId, order: OrderKind) -> &'static str {
     let Some(o) = sim.object(unit) else {
         return NOT_FOR_TYPE_TEXT;
     };
+    if sim.stasis_of(unit).is_some() {
+        return IN_STASIS_TEXT;
+    }
     if matches!(order, OrderKind::Attack(_) | OrderKind::AttackGround(_)) && !aircraft::armed(o) {
         return OUT_OF_AMMO_TEXT;
     }
     let Some(player) = o.owner else {
         return NOT_FOR_TYPE_TEXT;
     };
-    let command = Command::Order {
-        units: vec![unit],
-        kind: order,
-        queue: false,
-    };
-    match sim.validate(&PlayerCommand { player, command }) {
-        Err(Reject::CannotAttack | Reject::CannotTargetGround) | Ok(()) => NOT_FOR_TYPE_TEXT,
-        Err(reject) => reject_text(reject),
+    let (command, cast) = dropped_cast(o, order).map_or(
+        (
+            Command::Order {
+                units: vec![unit],
+                kind: order,
+                queue: false,
+            },
+            None,
+        ),
+        |(command, spell)| (command, Some(spell)),
+    );
+    match (sim.validate(&PlayerCommand { player, command }), cast) {
+        (Err(Reject::CoolingDown), Some(Some(spell))) => cooling_down_text(spell),
+        (Err(Reject::CannotAttack | Reject::CannotTargetGround), _) | (Ok(()), None) => NOT_FOR_TYPE_TEXT,
+        (Err(reject), _) => reject_text(reject),
+        (Ok(()), Some(_)) => CANNOT_DO_TEXT,
     }
+}
+
+/// The command that casts now what the queued cast `order` of `o` would have cast at its turn, as its press or click
+/// sends it unqueued (`super::interface::press`, `super::resolution`), and the spell whose cooldown it waits out, if
+/// any (`PanelCommand::spell`): a self-cast, an anchor's launch or Phase Shift, a Mirage, a targeted unit cast as
+/// `Command::Ability`; a Shroud as its unqueued order; a Prayer-mobile's cast as `Command::Cast`, one round its
+/// caster (Inspire) where it stands now. `None` for an order that isn't a cast.
+fn dropped_cast(o: &sc_sim::Object, order: OrderKind) -> Option<(Command, Option<SpellKey>)> {
+    let units = vec![o.id];
+    let ability = |ability| Command::Ability {
+        units: units.clone(),
+        ability,
+    };
+    Some(match order {
+        OrderKind::CastSelf { spell } => (
+            ability(Ability::CastSelf { spell }),
+            PanelCommand::CastSelf(spell).spell(),
+        ),
+        OrderKind::PhaseAnchor { at } => (ability(Ability::PhaseAnchor { at }), PanelCommand::PhaseAnchor.spell()),
+        OrderKind::PhaseShift => (ability(Ability::PhaseShift), None),
+        OrderKind::Mirage => (ability(Ability::Mirage), None),
+        OrderKind::CastOn { spell, target } => (
+            ability(Ability::CastOn { spell, target }),
+            PanelCommand::CastOn(spell).spell(),
+        ),
+        OrderKind::Shroud => (
+            Command::Order {
+                units: units.clone(),
+                kind: order,
+                queue: false,
+            },
+            None,
+        ),
+        OrderKind::CastToward { ability, at } => {
+            let at = match ability.def().area {
+                AbilityArea::AroundCaster => o.pos,
+                _ => at,
+            };
+            (
+                Command::Cast {
+                    casters: units.clone(),
+                    ability,
+                    at,
+                },
+                None,
+            )
+        }
+        _ => return None,
+    })
 }
 
 /// The message of a Deploy or a Build that failed on arrival (`SimEvent::DeployFailed`, `SimEvent::BuildFailed`): the

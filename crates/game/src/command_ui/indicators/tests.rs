@@ -21,6 +21,17 @@ fn indicator_colours_follow_the_colour_language() {
     assert_eq!(order_color(OrderKind::DropOff(ObjectId(3))), Some(RETURN_COLOR));
 }
 
+/// A queued Inspire, cast round its caster wherever it stands at its turn, has no mark and no leg of a route; a queued
+/// Suppress, aimed at its point, has a Move's (`super::orders::indicator_of`).
+#[test]
+fn a_queued_inspire_has_no_mark_and_a_suppress_has_one() {
+    use sc_sim::AreaAbility::{Inspire, Suppress};
+    let at = Vec2::new(10.0, 20.0);
+    let toward = |ability| OrderKind::CastToward { ability, at };
+    assert_eq!(order_color(toward(Inspire)), None);
+    assert_eq!(order_color(toward(Suppress)), Some(MOVE_COLOR));
+}
+
 /// Each gathering marker has a colour none of the others has, the colour language's (`systems/controls/hud.md > Color
 /// language`) included; their shapes are the drawing's own (`gathering::draw`).
 #[test]

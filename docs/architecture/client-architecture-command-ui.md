@@ -130,7 +130,24 @@ Drones, through one command flow.
   Anchor and Phase Shift, the Disciple's Mirage and Shroud, the Prayer-mobile's Inspire and Suppress (a cast round or
   ahead of its caster, `AbilityArea::AroundCaster`/`Toward`), the queueable unit casts. A row that doesn't queue is used
   at once, Shift or not, the queue untouched: the mode switches and drain toggles (Convert, Riot Shield, Sludge, Cover,
-  Amplify), and a structure's cast (the Shrine's, Scan: no queue). A click without Shift returns to DefaultState. A
+  Amplify), and a structure's cast (the Shrine's, Scan: no queue). **A greyed cast with Shift**: a queueable
+  command greyed only for its cooldown or its energy (`WhyUnavailable::judged_at_turn`: `CoolingDown`,
+  `Refused(Reject::CoolingDown | NotEnoughEnergy)`) is pressed as if it weren't (`interface/panel.rs::press_queued`,
+  called by `press_command_slots` while Shift is held; a targeted one awaits its target and its Shift-click queues),
+  its step judged at its turn; a target awaited stays while its button greys only for those (`interface.rs::still_valid`),
+  and a click without Shift is refused with their message (`systems.rs::judged`); without Shift, or greyed for anything else (stasis, a Disable, Phase Shift with no
+  anchor, Waiting) it is refused as before, its look unchanged. **A step dropped at its turn**
+  (`SimEvent::OrderDropped`, `feedback.rs::dropped_text`): the message of the refusal its press or click would get now,
+  the cast re-validated unqueued as that press sends it (`feedback.rs::dropped_cast`: `Command::Ability` for a
+  self-cast, a launch, Phase Shift, a Mirage or a unit cast, `Command::Cast` for a Prayer-mobile's, an Inspire at
+  where its caster stands now, the unqueued order for a Shroud): a cooldown as its greyed button says it
+  (`cooling_down_text`), the energy, no anchor, a target gone or unseen; a cast the gate would take now (a Suppress its
+  caster couldn't turn within its CastArc) `Cannot do that now` (placeholder). The orders of a unit put in stasis (a queued
+  Preserve going off), dropped as it enters it, give its stasis's refusal, `Cannot act in stasis`, once however many
+  they are (`systems/mechanics/stasis.md > Rules`): their unit is in stasis (`Sim::stasis_of`), and they drop on one
+  tick, whose events show one message. A vehicle deploy's drops as before. **An Inspire step** (a `CastToward` of a cast round its caster) has no mark
+  and no leg of a route (`orders.rs::indicator_of`, read by `indicators.rs::indicator` and `order_color`). Tests:
+  `tests/commands/queued_casts.rs`. A click without Shift returns to DefaultState. A
   Shift-click (`Queue` held as the button went down, where the click counts) queues its order, one more in each unit's
   queue, and keeps the target awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`,
   first in `Input`, after a targeting press still held has had its click), while before the first queued click it

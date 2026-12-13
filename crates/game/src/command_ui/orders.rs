@@ -6,6 +6,7 @@
 
 use bevy::prelude::*;
 use sc_sim::OrderKind;
+use sc_sim::defs::AbilityArea;
 
 use crate::command_ui::PointerDisplay;
 use crate::command_ui::indicators::{
@@ -157,7 +158,8 @@ pub const ROWS: &[Row] = &[
     },
     // A targeted direction cast turning its caster toward a point, which sets a direction only
     // (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`): no mark at the point.
-    // Its point is marked as a Move's. Placeholder (not in the design: its indicator).
+    // Its point is marked as a Move's. Placeholder (not in the design: its indicator). A cast round its caster queued
+    // as one (Inspire) has none ([`indicator_of`]).
     Row {
         kind: "CastToward",
         indicator: look(MOVE_COLOR, Mark::At),
@@ -274,6 +276,17 @@ pub const ROWS: &[Row] = &[
         pointer: PointerDisplay::Move,
     },
 ];
+
+/// The indicator of order `kind`, its row's (`Row::indicator`), but for a cast round its caster queued as a direction
+/// cast (Inspire's `OrderKind::CastToward`), cast wherever its caster stands once its step comes, not at the point it
+/// carries: no target, so no mark and no leg of a route, as an untargeted row's
+/// (`systems/mechanics/energy_and_effects.md > Queueing`).
+pub fn indicator_of(kind: OrderKind) -> Option<Look> {
+    match kind {
+        OrderKind::CastToward { ability, .. } if ability.def().area == AbilityArea::AroundCaster => None,
+        _ => row(kind).indicator,
+    }
+}
 
 /// The row of `kind`'s order kind.
 pub fn row(kind: OrderKind) -> &'static Row {

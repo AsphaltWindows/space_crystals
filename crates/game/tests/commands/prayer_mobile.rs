@@ -39,7 +39,7 @@ const OWN_AHEAD: u32 = 8;
 
 /// A game of player 1, the Cults, against player 2, the Cults, on a flat 64 × 48 map, set up as [`game`] does (no
 /// fight: auto-targeting is off), with the Prayer-mobile's energy set to `points`.
-fn prayer_mobile_game(points: u32) -> App {
+pub(super) fn prayer_mobile_game(points: u32) -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let p2 = PlayerId(2);
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))

@@ -23,7 +23,9 @@ How to read the panels:
   use. "Requires a Temple" is a prerequisite: the button is greyed, and says so, until the player owns one.
 - Each panel is that of one object of the type with everything it counts at hand (Recruits in a pool, a load,
   returning Drones). In a game a button can also be greyed for the moment: too few Space Crystals or Supplies, no
-  Recruit of that kind inside, nothing to cancel, the building still being built. Pressing it says why.
+  Recruit of that kind inside, nothing to cancel, the building still being built. Pressing it says why. A unit's
+  spell greyed only while it cools down or lacks the energy still queues with Shift: the step waits its turn, and if
+  the spell still can't go then, it is dropped with the same message.
 
 Not in the tables: the minimap, where a left-click or a drag centres the camera, a right-click is the selection's
 right-click on the ground there, and while a command waits for its target a left-click gives it that ground (see

@@ -385,62 +385,85 @@ pub fn press(panel: &Panel, slot: CommandSlot) -> SlotPress {
             button: PanelButton::Command(command),
             look: ButtonLook::Common | ButtonLook::Group,
             ..
-        }) => {
-            if command.needs_target() {
-                SlotPress::AwaitTarget(command)
-            } else if let Some(kind) = command.immediate_order() {
-                SlotPress::Issue(command, kind)
-            } else if let Some(ability) = command.ability() {
-                SlotPress::UseAbility(command, ability)
-            } else if let PanelCommand::Cast(ability) = command {
-                SlotPress::Cast(command, ability)
-            } else if let Some(production) = command.production() {
-                SlotPress::Produce(command, production)
-            } else if let Some(construction) = command.construction() {
-                SlotPress::Construct(command, construction)
-            } else if let Some(tunnel) = command.tunnel() {
-                SlotPress::Tunnel(command, tunnel)
-            } else if let Some(upgrade) = command.upgrade() {
-                SlotPress::Upgrade(command, upgrade)
-            } else if let Some(holding) = command.holding() {
-                SlotPress::Hold(command, holding)
-            } else if let PanelCommand::KindMenu(kind) = command {
-                SlotPress::OpenKindMenu(kind)
-            } else if let PanelCommand::AugmentMenu(unit) = command {
-                SlotPress::OpenAugmentMenu(unit)
-            } else if let PanelCommand::AugmentState(unit, state) = command {
-                SlotPress::OpenAugmentStateMenu(unit, state)
-            } else if command == PanelCommand::EjectMenu {
-                SlotPress::OpenEjectMenu
-            } else if command == PanelCommand::ExpandMenu {
-                SlotPress::OpenExpandMenu
-            } else if let PanelCommand::Expand(kind) = command {
-                SlotPress::AwaitExpansion(kind)
-            } else if let PanelCommand::BuildMenu(menu) = command {
-                SlotPress::OpenMenu(menu)
-            } else if let PanelCommand::PlaceReady(kind) = command {
-                SlotPress::AwaitPlacement(kind)
-            } else if let PanelCommand::Place(kind) = command {
-                SlotPress::AwaitShortcutPlacement(kind)
-            } else if let PanelCommand::WarpIn(kind) = command {
-                SlotPress::AwaitWarpIn(kind)
-            } else if command == PanelCommand::Deploy {
-                SlotPress::AwaitDeploy
-            } else if let PanelCommand::DeployAt(into) = command {
-                SlotPress::AwaitDeployAt(into)
-            } else if let PanelCommand::Build(kind) = command {
-                SlotPress::AwaitBuild(kind)
-            } else if command == PanelCommand::SelectReturningDrones {
-                SlotPress::SelectReturningDrones
-            } else {
-                SlotPress::Nothing
-            }
-        }
+        }) => command_press(command),
         Some(PanelSlot {
             button: PanelButton::Back,
             ..
         }) => SlotPress::Back,
         _ => SlotPress::Nothing,
+    }
+}
+
+/// What pressing a slot with the Queue modifier (Shift) held does: as [`press`], and a queueable command greyed only by
+/// its recipients' cooldown or energy ([`WhyUnavailable::judged_at_turn`]) is pressed as if it weren't, its step
+/// judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`). A command greyed for any other reason,
+/// or one that doesn't queue (a structure's cast), does nothing, as without Shift.
+pub fn press_queued(panel: &Panel, slot: CommandSlot) -> SlotPress {
+    match panel.get(slot) {
+        Some(PanelSlot {
+            button: PanelButton::Command(command),
+            look: ButtonLook::Disabled,
+            why: Some(why),
+            ..
+        }) if command.queues() && why.judged_at_turn() => match command_press(command) {
+            // An ability Shift uses at once, as a plain press (a mode switch), stays refused.
+            SlotPress::UseAbility(command, ability) if command.queued_form(ability).is_none() => press(panel, slot),
+            pressed => pressed,
+        },
+        _ => press(panel, slot),
+    }
+}
+
+/// What pressing an available `command`'s button does.
+fn command_press(command: PanelCommand) -> SlotPress {
+    if command.needs_target() {
+        SlotPress::AwaitTarget(command)
+    } else if let Some(kind) = command.immediate_order() {
+        SlotPress::Issue(command, kind)
+    } else if let Some(ability) = command.ability() {
+        SlotPress::UseAbility(command, ability)
+    } else if let PanelCommand::Cast(ability) = command {
+        SlotPress::Cast(command, ability)
+    } else if let Some(production) = command.production() {
+        SlotPress::Produce(command, production)
+    } else if let Some(construction) = command.construction() {
+        SlotPress::Construct(command, construction)
+    } else if let Some(tunnel) = command.tunnel() {
+        SlotPress::Tunnel(command, tunnel)
+    } else if let Some(upgrade) = command.upgrade() {
+        SlotPress::Upgrade(command, upgrade)
+    } else if let Some(holding) = command.holding() {
+        SlotPress::Hold(command, holding)
+    } else if let PanelCommand::KindMenu(kind) = command {
+        SlotPress::OpenKindMenu(kind)
+    } else if let PanelCommand::AugmentMenu(unit) = command {
+        SlotPress::OpenAugmentMenu(unit)
+    } else if let PanelCommand::AugmentState(unit, state) = command {
+        SlotPress::OpenAugmentStateMenu(unit, state)
+    } else if command == PanelCommand::EjectMenu {
+        SlotPress::OpenEjectMenu
+    } else if command == PanelCommand::ExpandMenu {
+        SlotPress::OpenExpandMenu
+    } else if let PanelCommand::Expand(kind) = command {
+        SlotPress::AwaitExpansion(kind)
+    } else if let PanelCommand::BuildMenu(menu) = command {
+        SlotPress::OpenMenu(menu)
+    } else if let PanelCommand::PlaceReady(kind) = command {
+        SlotPress::AwaitPlacement(kind)
+    } else if let PanelCommand::Place(kind) = command {
+        SlotPress::AwaitShortcutPlacement(kind)
+    } else if let PanelCommand::WarpIn(kind) = command {
+        SlotPress::AwaitWarpIn(kind)
+    } else if command == PanelCommand::Deploy {
+        SlotPress::AwaitDeploy
+    } else if let PanelCommand::DeployAt(into) = command {
+        SlotPress::AwaitDeployAt(into)
+    } else if let PanelCommand::Build(kind) = command {
+        SlotPress::AwaitBuild(kind)
+    } else if command == PanelCommand::SelectReturningDrones {
+        SlotPress::SelectReturningDrones
+    } else {
+        SlotPress::Nothing
     }
 }
 
