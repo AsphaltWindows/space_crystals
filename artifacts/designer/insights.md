@@ -28,6 +28,8 @@
 
 ## Open Director Questions
 
+- **Q0255** (non-blocking; Director assumes a): Launch Talons on an enemy structure remembered in the fog: Attack it and stop as a structure rally ends (a), Attack-move to its spot (b), or refuse (c).
+- **Q0256** (non-blocking; Director assumes a): can the Carrier repair and charge the same Talon at once: independent picks (a), never the same Talon (b), repair first (c).
 
 
 
