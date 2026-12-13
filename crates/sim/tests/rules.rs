@@ -7,7 +7,11 @@
 //! ordered to attack each other in tick 2. On the built-in rules the Guard wins, taking the Peacekeeper's 50 HP in
 //! three hits of 17, the last in tick 54, while the Peacekeeper lands three hits of 9 (its Damage 10, the Guard's
 //! Armor 1). And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there, and a
-//! technology priced in Supplies, which the built-in numbers price in Space Crystals alone.
+//! technology priced in Supplies, which the built-in numbers price in Space Crystals alone. And a mode toggle gated
+//! by a technology (`rules/tech_gate.rs`), which no built-in toggle is.
+
+#[path = "rules/tech_gate.rs"]
+mod tech_gate;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 

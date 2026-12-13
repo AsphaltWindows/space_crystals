@@ -17,6 +17,9 @@
 //!   ([`ModeToggleDef::at`]); otherwise what the def allows between forms ([`ModeToggleDef::between`]): its speed
 //!   ([`speed_factor`], [`holds_still`]), the damage it takes ([`damage_factor`]) and whether it engages
 //!   ([`allows_attack`]). Which orders it takes follows its type at once ([`takes_attack_orders`]).
+//! - **The Tech gate** (`core/tech_and_research.md > Tech Gates`; [`ModeToggleDef::gate`]): a press toward the second
+//!   form needs the gate's technology, checked at each press by the command gate ([`gate`], `Sim::check_ability`),
+//!   with no state of its own, so a technology completed later lets the next press of every unit through.
 //!
 //! What only one kind of toggle has, it has from its `MidSwitch`, as the design's parameter gives it:
 //! - a reversible switch is a point on one way between the two forms (`ModeToggle::done` from `forms[0]`), whose
@@ -33,8 +36,9 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::combat;
+use crate::command::Ability;
 use crate::conversion::Conversion;
-use crate::defs::{BetweenSpeed, MidSwitch, ModeToggleDef, ObjectKind, ToggleCommand};
+use crate::defs::{BetweenSpeed, MidSwitch, ModeToggleDef, ObjectKind, Tech, ToggleCommand};
 use crate::ids::ObjectId;
 use crate::kept_reloads::{self, Clock, Weapon};
 use crate::object::Object;
@@ -250,6 +254,24 @@ pub fn speed_factor(o: &Object) -> f32 {
 pub fn converts_to(kind: ObjectKind) -> Option<ObjectKind> {
     let def = def_of_kind(kind).filter(|def| def.command == ToggleCommand::Flip)?;
     pressed(def.forms, kind, Press::Flip)
+}
+
+/// The technology a press of `ability` by a unit of type `kind` needs (module docs): its toggle's gate, for a press
+/// toward the second form (a raise of the shield, whatever the shield is doing; a Convert from the first form).
+/// `None` for a press toward the first form, which is never gated, and for an ungated toggle or another ability.
+pub fn gate(kind: ObjectKind, ability: Ability) -> Option<Tech> {
+    gate_of(def_of_kind(kind)?, kind, ability)
+}
+
+/// [`gate`], of toggle `def` on a unit of type `kind`.
+fn gate_of(def: &ModeToggleDef, kind: ObjectKind, ability: Ability) -> Option<Tech> {
+    let tech = def.gate?;
+    let toward = match (ability, def.command) {
+        (Ability::RiotShield { raise }, ToggleCommand::PerForm) => def.forms[usize::from(raise)],
+        (Ability::Convert, ToggleCommand::Flip) => other(def.forms, kind)?,
+        _ => return None,
+    };
+    (toward == def.forms[1]).then_some(tech)
 }
 
 /// The type a unit of type `kind` becomes at a command per form (`ToggleCommand::PerForm`): the second form for a
@@ -471,6 +493,40 @@ mod tests {
 
     const LEGIONNAIRE: [ObjectKind; 2] = [SabreLegionnaire, RifleLegionnaire];
     const PEACEKEEPER: [ObjectKind; 2] = [Peacekeeper, PeacekeeperShielded];
+
+    /// A Tech gate asks for its technology at a press toward the second form only: a raise, whatever the type (on a
+    /// raised unit it changes nothing, but is the same press), and a Convert from the first form; never a lowering, a
+    /// Convert back, another toggle's command or another ability. An ungated toggle asks for none.
+    #[test]
+    fn a_gate_asks_for_its_technology_toward_the_second_form_only() {
+        let tech = Tech::MissileWeaponsL1;
+        let shield = ModeToggleDef {
+            gate: Some(tech),
+            ..*def_of_kind(Peacekeeper).expect("a toggle")
+        };
+        let conversion = ModeToggleDef {
+            gate: Some(tech),
+            ..*def_of_kind(SabreLegionnaire).expect("a toggle")
+        };
+        let (raise, lower) = (
+            Ability::RiotShield { raise: true },
+            Ability::RiotShield { raise: false },
+        );
+        for kind in PEACEKEEPER {
+            assert_eq!(gate_of(&shield, kind, raise), Some(tech), "{kind:?}");
+            assert_eq!(gate_of(&shield, kind, lower), None, "{kind:?}");
+            assert_eq!(gate_of(&shield, kind, Ability::Convert), None, "{kind:?}");
+            assert_eq!(gate_of(&shield, kind, Ability::Amplify), None, "{kind:?}");
+        }
+        assert_eq!(conversion.forms, LEGIONNAIRE);
+        assert_eq!(gate_of(&conversion, SabreLegionnaire, Ability::Convert), Some(tech));
+        assert_eq!(gate_of(&conversion, RifleLegionnaire, Ability::Convert), None);
+        assert_eq!(gate_of(&conversion, SabreLegionnaire, raise), None);
+        for kind in PEACEKEEPER.into_iter().chain(LEGIONNAIRE) {
+            assert_eq!(gate(kind, raise), None, "{kind:?}: no built-in gate");
+            assert_eq!(gate(kind, Ability::Convert), None, "{kind:?}: no built-in gate");
+        }
+    }
 
     /// A Convert flips the type to the other form; a raise or a lowering makes the type the one it asks for, and
     /// changes nothing on a unit of that type already; a type with neither form has none to switch to.

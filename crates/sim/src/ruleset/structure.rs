@@ -46,6 +46,8 @@ impl fmt::Display for RuleField {
 ///   when the work is queued or the building placed, never of what already runs;
 /// - `ProductionDef::default_rally`: whether a building has a default rally point is read once, as the building comes
 ///   into the game (`Sim::new_object`); a building keeps the rally it has;
+/// - `ModeToggleDef::gate`, a toggle's Tech gate: checked at each press, never of a switch under way or of a form
+///   held (`toggle::gate`);
 /// - `TargetType::AoE`'s `blast`, the BlastDomain: fixed as each shot is fired (`combat::area::blast_domain`), so a
 ///   change takes the shots fired after it.
 const FREE: &[(&str, &str)] = &[
@@ -53,6 +55,7 @@ const FREE: &[(&str, &str)] = &[
     ("StructureDef", "requires"),
     ("TechDef", "requires_structures"),
     ("ProductionDef", "default_rally"),
+    ("ModeToggleDef", "gate"),
     ("TargetType", "blast"),
 ];
 

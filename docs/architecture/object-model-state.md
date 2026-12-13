@@ -37,7 +37,8 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   `Object::mode_toggle` (`toggle::ModeToggle`: a switch from a form, its ticks done), and one def on both types,
   `UnitDef::mode_toggle` (`ModeToggleDef`: the two forms, the ticks a switch takes, what a press mid-switch does,
   `MidSwitch::Reverse` for the shield and `MidSwitch::FinishThenBack` for the conversion, the commands, and what the
-  unit may do between its forms and in each, `Between` and `FormAllows`). The state hash writes it where each mode's own
+  unit may do between its forms and in each, `Between` and `FormAllows`, and its Tech gate, *Production > Tech
+  gates*). The state hash writes it where each mode's own
   state was, as a Riot Shield (`Object::riot_shield`) and as a Weapon Conversion (`Object::conversion`). What the unit
   does in the world reads the form, each through one function of `toggle.rs`: `toggle::form(o)` (its weapon's form, what
   the client draws, `object_render::drawn_kind`), with `combat::weapons(o)` (its AttackAttributes: 5e, the behaviours,

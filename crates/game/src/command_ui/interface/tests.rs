@@ -261,6 +261,26 @@ fn each_peacekeeper_type_has_its_shield_command_in_slot_r() {
     }
 }
 
+/// A Tech gate's refusal (`core/tech_and_research.md > Tech Gates`; `sc_sim::Reject::RequiresTech`, which the gate
+/// gives a gated raise): R greyed, its reason naming the technology as an unmet prerequisite does, and a press doing
+/// nothing. No built-in def has a gate, so the refusal is given here as the gate's probe would find it.
+#[test]
+fn a_gated_shield_command_is_greyed_naming_its_technology() {
+    use crate::command_ui::feedback::unavailable_text;
+    let r = slot(0, 3);
+    let tech = sc_sim::Tech::MissileWeaponsL1;
+    let gated = Conditions::default().refusing(PanelCommand::RaiseShield, Reject::RequiresTech(tech));
+    let shown = panel(&Selection::new([(id(1), PK)]), InterfaceState::DefaultState, &gated);
+    let raise = shown.get(r).unwrap();
+    assert_eq!(raise.button, PanelButton::Command(PanelCommand::RaiseShield));
+    assert_eq!(raise.look, ButtonLook::Disabled);
+    assert_eq!(
+        raise.why.map(unavailable_text),
+        Some("Requires Missile Weapons Level 1")
+    );
+    assert_eq!(press(&shown, r), SlotPress::Nothing);
+}
+
 /// `factions/gdo/units/peacekeeper.md > Riot Shield > During the toggle`. Peacekeepers whose shields are on their way
 /// down take an Attack, which the sim holds until their shields are down; it awaits its target, and a pending Attack
 /// goes on. A Peacekeeper (Shielded), its shield up, on its way up or waiting for its shot to go up, takes none: its

@@ -20,6 +20,7 @@ pub(crate) const LEGIONNAIRE_CONVERSION: ModeToggleDef = ModeToggleDef {
     },
     at: [FormAllows::PLAIN; 2],
     keeps_reloads: false,
+    gate: None,
 };
 
 /// The Slinger's conversion (`factions/colonists/units/weapon_conversion.md > Slinger (Missile ↔ Rifle)`): the

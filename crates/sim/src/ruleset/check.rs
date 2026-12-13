@@ -13,7 +13,8 @@
 //!   ticks, its progress counted in fixed point (`crate::construction`); a technology keeps its place in its line
 //!   (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its `level` its place
 //!   there (0 for a one-off), its `requires` the previous level, and a structure type offers it
-//!   (`StructureDef::research`), so that no level is out of reach or out of order; a technology's effects
+//!   (`StructureDef::research`), so that no level is out of reach or out of order, and so is a toggle's Tech gate
+//!   (`ModeToggleDef::gate`), so that the gated press is in reach; a technology's effects
 //!   (`crate::tech_effects`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
 //!   price, a repairer), or add a finite count of grid units, 0 or more, to kinds that have the stat (a sight to
 //!   kinds with a SightRange above 0, a leash to kinds on one); a Recruitment Area covers its building and
@@ -113,7 +114,23 @@ fn bounds(rules: &Ruleset) -> Option<Invalid> {
         })
     };
     defs.or_else(fields)
+        .or_else(|| (rules.defs.iter()).find_map(|(kind, def)| gate_bounds(rules, kind, def)))
         .or_else(|| (rules.techs.iter()).find_map(|(tech, def)| tech_bounds(rules, tech, def)))
+}
+
+/// Whether the technology of `kind`'s Tech gate, if it has one (`ModeToggleDef::gate`), is offered by a structure
+/// type, so that the gated press is in reach (module docs).
+fn gate_bounds(rules: &Ruleset, kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
+    let tech = def.unit.as_ref()?.mode_toggle.as_ref()?.gate?;
+    let offers =
+        |def: &ObjectDef| (def.structure.as_ref()).is_some_and(|s| s.research.as_ref().is_some_and(|r| r.offers(tech)));
+    (!(rules.defs.iter()).any(|(_, def)| offers(def))).then(|| Invalid {
+        field: RuleField {
+            entry: variant_name(&kind),
+            field: "gate",
+        },
+        why: "must name a technology a structure type offers",
+    })
 }
 
 /// What of `tech`'s def `rules` has beyond a bound (module docs): its time, its place in its line, what it requires,

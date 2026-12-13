@@ -574,7 +574,8 @@ impl Sim {
     /// player's remains at all, [`Reject::LacksAbility`] if none of it has the ability. A toggle is never refused for
     /// what the unit is doing (a press flips the unit's target, `sim/modes.rs`): a Convert goes
     /// to every unit with another form (`toggle::converts_to`), a conversion waiting or under way included, and
-    /// a Riot Shield's to every unit that carries one. A tank's toggle goes to every unit with the tank
+    /// a Riot Shield's to every unit that carries one, but each to those whose owner has the technology its toggle's
+    /// Tech gate asks for the press (`toggle::gate`): [`Reject::RequiresTech`] if none has. A tank's toggle goes to every unit with the tank
     /// (`crate::patches`), but that one switched on goes to those whose tank has any charge left: [`Reject::TankEmpty`]
     /// if none has (a toggle switches on with any charge left in its tank).
     ///
@@ -663,13 +664,40 @@ impl Sim {
             Ability::PhaseShift => self.check_shift(units)?,
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
-            Ability::RiotShield { .. }
-            | Ability::SetDropOff(_)
-            | Ability::Convert
-            | Ability::Sludge { on: false }
-            | Ability::Cover { on: false } => units,
+            // Each whose owner has the technology its press needs, if it needs one (`toggle::gate`).
+            Ability::RiotShield { .. } | Ability::Convert => self.check_tech_gate(player, units, ability)?,
+            Ability::SetDropOff(_) | Ability::Sludge { on: false } | Ability::Cover { on: false } => units,
         };
         Ok(Checked::Ability { units, ability })
+    }
+
+    /// Of `units`, which have the mode toggle `ability` presses, those whose press needs no technology `player` lacks
+    /// (`core/tech_and_research.md > Tech Gates`; `toggle::gate`): [`Reject::RequiresTech`] if none is left. Read
+    /// at each press, so a technology completed later lets the next one through.
+    fn check_tech_gate(
+        &self,
+        player: PlayerId,
+        units: Vec<ObjectId>,
+        ability: Ability,
+    ) -> Result<Vec<ObjectId>, Reject> {
+        let has = |tech| self.player(player).is_some_and(|p| p.has(tech));
+        let mut lacked = None;
+        let units: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| {
+                let gate = (self.objects.get(id)).and_then(|o| toggle::gate(o.kind, ability));
+                match gate {
+                    Some(tech) if !has(tech) => {
+                        lacked.get_or_insert(tech);
+                        false
+                    }
+                    _ => true,
+                }
+            })
+            .collect();
+        match lacked.filter(|_| units.is_empty()) {
+            Some(tech) => Err(Reject::RequiresTech(tech)),
+            None => Ok(units),
+        }
     }
 
     /// Of `units`, which have the tank `ability` toggles, those whose tank has any charge left, so that a press

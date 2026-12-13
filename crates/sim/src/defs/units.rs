@@ -63,6 +63,11 @@ pub struct ModeToggleDef {
     /// (`factions/colonists/units/weapon_conversion.md > Orders are kept`). Only a switch that runs to its end
     /// changes the weapon.
     pub keeps_reloads: bool,
+    /// Its Tech gate (`core/tech_and_research.md > Tech Gates`), if it has one: the technology its owner must have
+    /// for a press toward its second form, `forms[1]` (a raise of the Riot Shield, a Convert from the first form),
+    /// checked at each press (`Sim::check_ability`). A press toward the first form is never gated, so a unit can always
+    /// leave the gated form.
+    pub gate: Option<crate::defs::Tech>,
 }
 
 /// What a press mid-switch does (`ModeToggleDef::mid_switch`).
