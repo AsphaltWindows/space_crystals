@@ -158,6 +158,7 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     );
     let hint = "Q: Research Enhanced Constitution Level 1 (100 Space Crystals)";
     assert_eq!(hint_over(&mut app, q).as_deref(), Some(hint));
+    assert_eq!(hint_over(&mut app, x).as_deref(), Some("X: Cancel Upgrade"));
     let lines = activity_lines(&mut app);
     assert!(lines.iter().any(|line| line == "Staff: 3 / 6"), "{lines:?}");
 

@@ -277,6 +277,36 @@ fn e_trains_a_field_engineer_once_a_career_campus_stands() {
     assert_eq!((queued(&app, 15), bank(&app)), (1, 925), "still queued, not refunded");
 }
 
+/// Hovering X on the research structures' panels (the Arsenal's, the Career Campus's) reads X: Cancel Upgrade
+/// (`core/tech_and_research.md > Research > Shared Rules` 6).
+#[test]
+fn x_is_named_cancel_upgrade_on_the_arsenal_and_the_career_campus() {
+    use sc_sim::Faction;
+    use sc_sim::testing::ScenarioBuilder;
+    use space_crystals::hud::info_panel::hint::CommandHint;
+    let scenario = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Gdo)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(ObjectKind::Arsenal, Some(P1), SpawnAt::Tile(TilePos::new(30, 12)))
+        .spawn(ObjectKind::CareerCampus, Some(P1), SpawnAt::Tile(TilePos::new(40, 12)))
+        .spawn(PK, Some(PlayerId(2)), SpawnAt::Point(Vec2::new(3800.0, 2900.0)));
+    let mut app = game_of(scenario.build());
+    for tile in [Vec2::new(30.0, 12.0), Vec2::new(40.0, 12.0)] {
+        click(&mut app, tile * 64.0 + Vec2::splat(40.0), &[]);
+        assert_eq!(selected(&app).len(), 1);
+        let surface = app.world().resource::<SurfaceSize>().logical();
+        input(&mut app).cursor = Some(
+            CommandGrid::on(surface)
+                .slot_rect(CommandSlot::CANCEL_PRODUCTION)
+                .center(),
+        );
+        app.update();
+        let mut query = app.world_mut().query_filtered::<&Text, With<CommandHint>>();
+        let text = query.single(app.world()).expect("one hint").0.clone();
+        assert_eq!(text, "X: Cancel Upgrade");
+    }
+}
+
 /// The feedback line belongs to the player who caused it (found by after F2 switches player, player 1's refusal message
 /// still shows to player 2). Player 1's greyed E (Requires a Career Campus, a press) and a Train that a Barracks didn't
 /// queue for want of Space Crystals (Not enough Space Crystals, the sim's `ProductionRefused`) each show to player 1,

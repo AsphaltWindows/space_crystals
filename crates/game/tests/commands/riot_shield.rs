@@ -394,3 +394,33 @@ fn the_info_panel_names_the_command_under_the_pointer() {
     app.update();
     assert_eq!(hint(&mut app), None, "over the map");
 }
+
+/// With the real data, the Riot Shield is gated by Shield Training (`factions/gdo/units/peacekeeper.md > Riot Shield`,
+/// `core/tech_and_research.md > Tech Gates`): without it R is greyed, and a tap shows the Shield Training refusal and
+/// sends no ability; once the owner has the technology, a tap of R raises the shield.
+#[test]
+fn r_is_greyed_without_shield_training_and_raises_the_shield_with_it() {
+    let mut app = game_of(scenario());
+    select_box(&mut app, &[1, 2]);
+    assert_eq!(
+        command(&mut app, r()),
+        Some((PanelCommand::RaiseShield, ButtonLook::Disabled))
+    );
+    input(&mut app).tap_key(KeyR);
+    app.update();
+    let feedback = app
+        .world()
+        .resource::<space_crystals::command_ui::feedback::TargetFeedback>();
+    assert_eq!(feedback.since.map(|_| feedback.text), Some("Requires Shield Training"));
+    assert_eq!(abilities(&app), []);
+    assert_eq!(shield(&app, 1), ShieldMode::Lowered);
+
+    grant_shield_training(&mut app, PlayerId(1));
+    assert_eq!(
+        command(&mut app, r()),
+        Some((PanelCommand::RaiseShield, ButtonLook::Common))
+    );
+    toggle_with_r(&mut app, 1);
+    assert_eq!(abilities(&app), [used(&[1, 2], RAISE)]);
+    assert_eq!(state(&app, 1), (SHIELDED, ShieldMode::Raised));
+}
