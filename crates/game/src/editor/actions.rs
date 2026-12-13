@@ -143,8 +143,14 @@ pub enum EditorAction {
     PlayTest,
     /// Closes the editor (the window's close button). With unsaved changes, it must be asked for twice.
     Quit,
-    /// Returns to the main menu (`core/game_flow.md > Map Editor`), discarding unsaved changes.
+    /// Returns to the main menu (`core/game_flow.md > Map Editor`); with unsaved changes, asks first (the leave dialog).
     Leave,
+    /// The leave dialog: saves the map, then returns to the main menu.
+    LeaveSave,
+    /// The leave dialog: returns to the main menu without saving.
+    LeaveDiscard,
+    /// The leave dialog: closes it and stays in the editor.
+    LeaveCancel,
 }
 
 impl EditorAction {
@@ -170,6 +176,19 @@ impl EditorAction {
                 | A::RefreshFiles
                 | A::Quit
                 | A::Leave
+                | A::LeaveSave
+                | A::LeaveDiscard
+                | A::LeaveCancel
+        )
+    }
+
+    /// Whether the action may apply while the leave dialog is open: its own choices (Escape is Cancel) and the
+    /// window's close, which asks twice by itself.
+    fn allowed_in_leave_dialog(&self) -> bool {
+        use EditorAction as A;
+        matches!(
+            self,
+            A::Cancel | A::Quit | A::LeaveSave | A::LeaveDiscard | A::LeaveCancel
         )
     }
 }
@@ -258,6 +277,10 @@ impl Editor<'_> {
             }
             return;
         }
+        if self.ui.leave_asked && !action.allowed_in_leave_dialog() {
+            self.status.warn("Save, discard or cancel first (Esc cancels)");
+            return;
+        }
         if self.dialog.open && !action.allowed_in_dialog() {
             self.status.warn("Create or cancel the new map first (Esc cancels)");
             return;
@@ -342,6 +365,9 @@ impl Editor<'_> {
             EditorAction::RefreshFiles => self.files.refresh(),
             EditorAction::Quit => self.quit(),
             EditorAction::Leave => self.leave(),
+            EditorAction::LeaveSave => self.leave_save(),
+            EditorAction::LeaveDiscard => self.leave_discard(),
+            EditorAction::LeaveCancel => self.ui.leave_asked = false,
             // Handled by `apply_editor_actions`.
             EditorAction::PlayTest => {}
         }

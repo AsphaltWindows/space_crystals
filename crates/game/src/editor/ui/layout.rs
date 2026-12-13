@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use bevy::ui_widgets::{ControlOrientation, ScrollArea, Scrollbar, ScrollbarThumb};
 
-use super::dialog::spawn_new_map_dialog;
+use super::dialog::{spawn_leave_dialog, spawn_new_map_dialog};
 use super::fields::{TextField, text_field};
 use super::lists::{
     FileList, OwnerList, PlayTestList, PresetEditor, PresetList, ProblemList, SlotList, SpawnFieldList, list_node,
@@ -28,6 +28,7 @@ pub fn spawn_editor_ui(mut commands: Commands) {
     spawn_status_line(&mut commands);
     spawn_overlays(&mut commands);
     spawn_new_map_dialog(&mut commands);
+    spawn_leave_dialog(&mut commands);
 }
 
 fn separator() -> impl Bundle {

@@ -140,7 +140,7 @@ The main menu's Map Editor enters `AppScreen::Editor`, and the editor opens on a
 Map Editor`); `--editor` starts on the same screen with the command line's map. The editor sets itself up on entering
 the screen and tears itself down on leaving it (*Map editor > Entering and leaving*): it sets `ClientMode::Editor`
 and back to `ClientMode::Game`, and on leaving puts the sim back to the empty one of before any game. The toolbar's
-Main Menu leaves it for the main menu, from `--editor` too. A play-test stays on the editor's screen. A game's start
+Main Menu leaves it for the main menu, from `--editor` too, asking Save, Discard or Cancel first when the map has unsaved changes. A play-test stays on the editor's screen. A game's start
 and a replay's set `ClientMode::Game` too. Tests: `crates/game/tests/front_end/map_editor.rs`.
 
 ### Launch and teardown

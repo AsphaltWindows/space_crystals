@@ -204,6 +204,8 @@ impl Editor<'_> {
         if self.gesture.0.take().is_some() {
             self.doc.cancel_edit();
             self.status.info("Cancelled");
+        } else if self.ui.leave_asked {
+            self.ui.leave_asked = false;
         } else if self.dialog.open {
             self.cancel_new_map();
         } else if self.ui.help {

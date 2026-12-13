@@ -110,4 +110,6 @@ pub struct EditorUi {
     pub help: bool,
     /// The overlay that tints flat, sloped and too steep tiles (K).
     pub slopes: bool,
+    /// The dialog that asks what to do with the unsaved changes before leaving for the main menu.
+    pub leave_asked: bool,
 }

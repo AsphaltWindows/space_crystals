@@ -24,8 +24,12 @@ and `editor/`). It edits a map
   `DespawnOnExit(AppScreen::Editor)`. A UI list spawned anew rebuilds whatever it last showed (`ui::lists::rebuild`).
   Leaving it (`editor::leave_editor`, in `OnExit`) removes those resources, `ConfirmClose` included, sets
   `ClientMode::Game` and the game's insets, and puts the sim back to the empty one of before any game
-  (`front_end::launch::idle_sim`). The toolbar's Main Menu (`EditorAction::Leave`) shows the main menu at once,
-  discarding unsaved changes.
+  (`front_end::launch::idle_sim`). The toolbar's Main Menu (`EditorAction::Leave`) shows the main menu at once when
+  the map has no unsaved changes (`EditorDoc::is_dirty`); otherwise it opens the leave dialog (`EditorUi::leave_asked`,
+  `ui/dialog.rs`' `spawn_leave_dialog`, over the creation dialog): `LeaveSave` saves as Save does (a map without a file
+  gets `files::path_for_new_map`) and leaves, or on a failed save closes the dialog to show the error; `LeaveDiscard`
+  leaves; `LeaveCancel` and Escape close it. While it is open only those, Escape and the window's close apply; no
+  button but Cancel has a key.
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and

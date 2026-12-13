@@ -122,7 +122,8 @@ fn each_entry_starts_afresh() {
     act(&mut app, [EditorAction::AddPreset]);
     assert_ne!(*doc(&app), files::new_map(files::NEW_MAP_NAME), "a preset added");
     assert!(app.world().resource::<EditorDoc>().is_dirty());
-    leave(&mut app);
+    act(&mut app, [EditorAction::Leave, EditorAction::LeaveDiscard]);
+    app.update();
     assert_left(&mut app);
 
     open_editor(&mut app);
@@ -192,4 +193,102 @@ fn a_game_and_a_replay_after_the_editor_run_as_usual() {
     app.update();
     assert_eq!(screen(&app), AppScreen::ReplayViewer);
     assert_eq!(mode(&app), ClientMode::Game);
+}
+
+/// The editor's files, pointed at a fresh temporary directory (the menu's editor uses the repository's maps).
+fn temp_files(app: &mut App, tag: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("sc_leave_{tag}_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    app.world_mut()
+        .resource_mut::<space_crystals::editor::state::EditorFiles>()
+        .dir = dir.clone();
+    dir
+}
+
+fn asked(app: &App) -> bool {
+    app.world()
+        .resource::<space_crystals::editor::state::EditorUi>()
+        .leave_asked
+}
+
+/// Leave with no unsaved changes goes to the main menu at once, with no dialog.
+#[test]
+fn leaving_without_changes_asks_nothing() {
+    let mut app = menu(maps_dir("leave_clean"));
+    open_editor(&mut app);
+    act(&mut app, [EditorAction::Leave]);
+    app.update();
+    assert_left(&mut app);
+}
+
+/// With a change, Leave asks; Cancel and Escape keep the editor and the change, a tool's shortcut does nothing
+/// meanwhile, and Discard leaves without writing anything.
+#[test]
+fn leaving_with_changes_asks_cancel_stays_and_discard_leaves() {
+    let mut app = menu(maps_dir("leave_ask"));
+    open_editor(&mut app);
+    let dir = temp_files(&mut app, "ask");
+    act(&mut app, [EditorAction::AddPreset]);
+    let edited = doc(&app).clone();
+    act(&mut app, [EditorAction::Leave]);
+    assert!(asked(&app));
+    assert_eq!(screen(&app), AppScreen::Editor);
+
+    let tool = app
+        .world()
+        .resource::<space_crystals::editor::tools::EditorTools>()
+        .tool;
+    act(
+        &mut app,
+        [EditorAction::SetTool(space_crystals::editor::tools::Tool::Elevation)],
+    );
+    act(&mut app, [EditorAction::Save]);
+    assert_eq!(
+        app.world()
+            .resource::<space_crystals::editor::tools::EditorTools>()
+            .tool,
+        tool
+    );
+    assert!(asked(&app), "still asking");
+    assert!(std::fs::read_dir(&dir).unwrap().next().is_none(), "nothing written");
+
+    act(&mut app, [EditorAction::LeaveCancel]);
+    assert!(!asked(&app));
+    assert_eq!(screen(&app), AppScreen::Editor);
+    assert_eq!(*doc(&app), edited, "the change stays");
+
+    act(&mut app, [EditorAction::Leave]);
+    assert!(asked(&app));
+    act(&mut app, [EditorAction::Cancel]);
+    assert!(!asked(&app), "Escape cancels");
+    assert_eq!(screen(&app), AppScreen::Editor);
+    assert_eq!(*doc(&app), edited);
+
+    act(&mut app, [EditorAction::Leave]);
+    act(&mut app, [EditorAction::LeaveDiscard]);
+    app.update();
+    assert_left(&mut app);
+    assert!(std::fs::read_dir(&dir).unwrap().next().is_none(), "nothing written");
+}
+
+/// Save writes the map, as Save does for a map without a file, then leaves; a second entry starts fresh.
+#[test]
+fn leaving_with_save_writes_the_map_then_leaves() {
+    let mut app = menu(maps_dir("leave_save"));
+    open_editor(&mut app);
+    let dir = temp_files(&mut app, "save");
+    act(&mut app, [EditorAction::AddPreset]);
+    let edited = doc(&app).clone();
+    act(&mut app, [EditorAction::Leave]);
+    act(&mut app, [EditorAction::LeaveSave]);
+    app.update();
+    assert_left(&mut app);
+    let written: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(written.len(), 1, "{written:?}");
+    assert_eq!(files::load(&written[0]).unwrap(), edited);
+
+    open_editor(&mut app);
+    assert_eq!(*doc(&app), files::new_map(files::NEW_MAP_NAME), "a fresh document");
+    assert!(!asked(&app));
 }

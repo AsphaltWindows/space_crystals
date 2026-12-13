@@ -270,9 +270,35 @@ impl Editor<'_> {
         }
     }
 
-    /// Shows the main menu, which tears the editor down (`super::leave_editor`).
+    /// Leaves for the main menu at once when the map has no unsaved changes, else opens the leave dialog.
     pub(super) fn leave(&mut self) {
         self.finish_gesture();
+        if self.doc.is_dirty() {
+            self.ui.leave_asked = true;
+        } else {
+            self.leave_now();
+        }
+    }
+
+    /// Shows the main menu, which tears the editor down (`super::leave_editor`).
+    fn leave_now(&mut self) {
+        self.ui.leave_asked = false;
         self.screen.set(AppScreen::MainMenu);
+    }
+
+    /// The leave dialog's Save: saves as Save does, then leaves. A failed save closes the dialog, so that its
+    /// error shows in the status line, and stays.
+    pub(super) fn leave_save(&mut self) {
+        self.save();
+        if self.doc.is_dirty() {
+            self.ui.leave_asked = false;
+        } else {
+            self.leave_now();
+        }
+    }
+
+    /// The leave dialog's Discard: leaves without saving.
+    pub(super) fn leave_discard(&mut self) {
+        self.leave_now();
     }
 }

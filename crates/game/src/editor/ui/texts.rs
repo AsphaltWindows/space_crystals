@@ -49,6 +49,10 @@ pub enum PanelText {
 #[derive(Component)]
 pub struct HelpOverlay;
 
+/// The leave dialog's backdrop.
+#[derive(Component)]
+pub struct LeaveOverlay;
+
 /// The creation dialog's backdrop.
 #[derive(Component)]
 pub struct NewMapOverlay;
@@ -305,29 +309,38 @@ pub fn update_panel_texts(
     }
 }
 
-/// Shows the F1 help and the creation dialog, in the editor only.
+/// An overlay's visibility and which of the three it is.
+type OverlayQuery = (
+    &'static mut Visibility,
+    Has<HelpOverlay>,
+    Has<NewMapOverlay>,
+    Has<LeaveOverlay>,
+);
+
+/// Shows the F1 help, the creation dialog and the leave dialog, in the editor only.
 pub fn show_overlays(
     mode: Res<ClientMode>,
     ui: Res<EditorUi>,
     dialog: Res<NewMapDialog>,
-    mut help: Query<&mut Visibility, (With<HelpOverlay>, Without<NewMapOverlay>)>,
-    mut new_map: Query<&mut Visibility, (With<NewMapOverlay>, Without<HelpOverlay>)>,
+    mut overlays: Query<OverlayQuery>,
 ) {
     if !(mode.is_changed() || ui.is_changed() || dialog.is_changed()) {
         return;
     }
     let editing = *mode == ClientMode::Editor;
-    let visibility = |shown: bool| {
-        if shown {
+    for (mut v, help, new_map, leave) in &mut overlays {
+        let shown = editing
+            && if help {
+                ui.help
+            } else if new_map {
+                dialog.open
+            } else {
+                leave && ui.leave_asked
+            };
+        v.set_if_neq(if shown {
             Visibility::Inherited
         } else {
             Visibility::Hidden
-        }
-    };
-    for mut v in &mut help {
-        v.set_if_neq(visibility(editing && ui.help));
-    }
-    for mut v in &mut new_map {
-        v.set_if_neq(visibility(editing && dialog.open));
+        });
     }
 }
