@@ -19,11 +19,12 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 - **Placeholder** (designer, 2026-12-13, user's standing permission): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance: factions/gdo/overview.md > Supplies).
 
 ### Mechanical Expertise
-(named by the user, 2026-12-13) The **Field Engineer builds and repairs faster** (factions/gdo/units/field_engineer.md).
+(named by the user, 2026-12-13) The **Field Engineer builds and repairs faster** (factions/gdo/units/field_engineer.md), and **mines and drones are built faster** (user, 2026-12-13).
 - **Building**: its Bunker and First Aid Tent sites go up faster; their price doesn't change.
 - **Repair**: it restores HP faster, but **its Space Crystals spend per second stays the same** (user, 2026-12-13, option a), so **repairs cost less in total**: the cost per HP falls by the same factor as the rate rises. An exception to the repair rate and cost (systems/mechanics/hp_restoration.md > Archetype: Repair).
-- Applies at once to sites under construction and repairs under way (designer reading; shared research rule 1).
-- **Placeholder** (designer, 2026-12-13): **+50% speed**: construction time ×⅔ (Bunker, Tent), repair rate ×1.5, so a full repair costs **⅓ of the target's price** instead of ½ (same spend per second). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
+- **Mines and drones** (user, 2026-12-13): the **Twister's Buy Mine** and the **Drone Operator's Build Drone** take less time (factions/gdo/units/twister.md > Mines; factions/gdo/units/drone_operator.md > Drone Stock). Their price doesn't change (designer reading).
+- Applies at once to sites under construction, purchases under way and repairs under way (designer reading; shared research rule 1).
+- **Placeholder** (designer, 2026-12-13): **+50% speed**: construction time ×⅔ (Bunker, Tent), Buy Mine and Build Drone time ×⅔ (mine 80 → 53 frames, drone 160 → 107 frames), repair rate ×1.5, so a full repair costs **⅓ of the target's price** instead of ½ (same spend per second). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
 
 ### Not here
 The **Rocketman** gets nothing at the Career Campus (user, 2026-12-13); it belongs to the Arsenal (its unlock).
