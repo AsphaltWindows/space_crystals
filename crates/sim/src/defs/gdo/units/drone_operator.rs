@@ -9,7 +9,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, PurchaseRule,
     StockDef, TargetDomain, TargetType, TetherDef, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -27,6 +27,10 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(45.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::FieldArmor,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,

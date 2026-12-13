@@ -8,6 +8,7 @@
 //!
 //! Every test runs under the invariants of `TestSim`; auto-targeting is off, so that only orders fight.
 
+mod armour;
 mod levels;
 mod power;
 mod weapons;
