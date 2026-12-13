@@ -17,11 +17,11 @@
 //!   target ([`CastCost`]), paid at the cast.
 //! - **A cast on itself** ([`SpellDef::OnSelf`]; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant
 //!   cast`) has no target and acts on its caster, at once in the commands phase (`Ability::CastSelf`,
-//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`). It isn't queueable: no
-//!   order carries it.
+//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`). Its Shift-queued form is
+//!   `OrderKind::CastSelf`.
 //! - **An anchor's launch** ([`SpellDef::Anchor`]; `systems/mechanics/anchored_teleport.md > Stage 1: launch`) is a
 //!   targeted point cast, at once in the commands phase (`Ability::PhaseAnchor`, `crate::anchor`): it sends an anchor
-//!   flying from its caster toward the point. It isn't queueable either.
+//!   flying from its caster toward the point. Its Shift-queued form is `OrderKind::PhaseAnchor`.
 
 use serde::{Deserialize, Serialize};
 

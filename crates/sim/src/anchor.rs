@@ -22,9 +22,10 @@
 //!   the caster fits (as a Transport's arrival, `sim/transport.rs`), keeping its orders, and the anchor is gone
 //!   (`SimEvent::PhaseShifted`; `systems/mechanics/anchored_teleport.md > Stage 2: teleport`).
 //!
-//! **Not queueable** (`systems/mechanics/anchored_teleport.md > Stage 2: teleport`, Neither stage is Shift-queueable):
-//! no order carries either, so a press with Shift launches or shifts at once too. The client's query is
-//! `Sim::anchor_of`.
+//! **Shift-queueable** (`systems/mechanics/anchored_teleport.md > Stage 2: teleport`): each stage has its step of the
+//! queue (`OrderKind::PhaseAnchor`, `OrderKind::PhaseShift`; `orders::anchor`), launched from where the unit stands at
+//! its turn if it may then, or teleporting if its anchor still flies then, else dropped; a teleport step is given only
+//! while the anchor flies. The client's query is `Sim::anchor_of`.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};

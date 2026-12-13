@@ -76,8 +76,10 @@ impl Sim {
                 continue;
             }
             if let Ability::CastSelf { spell } = ability {
-                // The gate took it: ready, with the energy.
-                let _ = self.cast_self(id, spell);
+                // The gate took it: ready, with the energy. A Stasis on itself leaves it idle at its end.
+                if self.cast_self(id, spell).is_ok() {
+                    self.preserve_clears(id, spell, false);
+                }
                 continue;
             }
             if let Ability::PhaseAnchor { at } = ability {

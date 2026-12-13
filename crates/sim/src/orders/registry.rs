@@ -15,7 +15,7 @@ use super::state::Behaviour;
 use super::steps::{Kind, OrderGate, Run, Steps};
 use super::world::{Unit, World};
 use super::{Order, Target};
-use crate::defs::{AreaAbility, ObjectKind, OnUnitEffect};
+use crate::defs::{AreaAbility, ObjectKind, OnSelfEffect, OnUnitEffect};
 use crate::ids::ObjectId;
 use crate::scenario::BuildingOrientation;
 use crate::sim::Reject;
@@ -131,6 +131,7 @@ impl Payload for Target {
 impl Payload for TilePos {}
 impl Payload for ObjectKind {}
 impl Payload for OnUnitEffect {}
+impl Payload for OnSelfEffect {}
 impl Payload for AreaAbility {}
 impl Payload for BuildingOrientation {}
 
@@ -269,7 +270,7 @@ macro_rules! order_registry {
     };
 }
 
-// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (50 is the highest
+// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (55 is the highest
 // now); a tag is never reused. A kind's name is how replays store it.
 order_registry! {
     /// `systems/controls/commands.md > Move`.
@@ -453,6 +454,21 @@ order_registry! {
     /// `Command::Cast` aimed outside its caster's CastArc, or replacing a cast order (`Sim::casts_at_once`), never
     /// queued: a `Command::Order` of it is refused (the gate).
     CastToward { ability: AreaAbility, at: Vec2 } => tag 52 { moves: true },
+    /// `systems/mechanics/energy_and_effects.md > Queueing` and `systems/mechanics/ability_cooldowns.md`: the unit's
+    /// cast on itself whose effect is `spell` as a step of the queue, cast where it stands when its turn comes if it may
+    /// then (its cooldown and its energy judged then), else dropped ([`cast_self`](super::cast_self)). A Stasis that
+    /// goes off drops the orders behind it (`factions/colonists/units/psion.md > Preserve`). Only a unit whose type has
+    /// the cast takes it, not an illusion (the gate); without Shift, only one that may cast it now.
+    CastSelf { spell: OnSelfEffect } => tag 53 { ends_at: EndsAt::Stands, tethered_ok: true },
+    /// `systems/mechanics/anchored_teleport.md > Stage 2: teleport` (both stages Shift-queueable): the unit's anchor
+    /// launch toward `at` as a step of the queue, from where it stands when its turn comes if it may launch then, else
+    /// dropped ([`anchor`](super::anchor)). Only a unit whose type launches one takes it, not an illusion (the gate);
+    /// without Shift, only one that may launch now.
+    PhaseAnchor { at: Vec2 } => tag 54 { ends_at: EndsAt::Stands, tethered_ok: true },
+    /// `systems/mechanics/anchored_teleport.md > Stage 2: teleport`: the unit's teleport to its anchor as a step of the
+    /// queue, if its anchor still flies when its turn comes, else dropped ([`anchor`](super::anchor)). Only a unit
+    /// whose anchor flies at the press takes it, Shift or not (the gate).
+    PhaseShift => tag 55 {},
 }
 
 #[cfg(test)]
@@ -528,6 +544,13 @@ pub(super) mod tests {
                 ability: AreaAbility::Suppress,
                 at: Vec2::new(11.0, 12.0),
             },
+            OrderKind::CastSelf {
+                spell: OnSelfEffect::Stasis,
+            },
+            OrderKind::PhaseAnchor {
+                at: Vec2::new(13.0, 14.0),
+            },
+            OrderKind::PhaseShift,
         ]
     }
 
@@ -579,10 +602,13 @@ pub(super) mod tests {
             OrderKind::Mirage => 33,
             OrderKind::CastOn { .. } => 34,
             OrderKind::CastToward { .. } => 35,
+            OrderKind::CastSelf { .. } => 36,
+            OrderKind::PhaseAnchor { .. } => 37,
+            OrderKind::PhaseShift => 38,
         }
     }
 
-    const VARIANTS: usize = 36;
+    const VARIANTS: usize = 39;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {
@@ -615,6 +641,7 @@ pub(super) mod tests {
             OrderKind::Shroud,
             OrderKind::Launch,
             OrderKind::Mirage,
+            OrderKind::PhaseShift,
         ] {
             let mut h = crate::hash::StateHasher::new();
             h.tag(kind.spec().tag);

@@ -77,8 +77,8 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
                     UnitBase::DrillUnit,
                 ],
                 leash: Some(8.0),
-                // `systems/mechanics/energy_and_effects.md > Queueing`.
-                queueable: false,
+                // `systems/mechanics/disable.md > Rules`.
+                queueable: true,
             }),
             SpellDef::Anchor(AnchorDef {
                 speed: 16.0,
@@ -162,7 +162,7 @@ mod tests {
             ),
             (CastCost::Free, Some(5.0), CastTargets::Enemy, 80, 320, Some(8.0))
         );
-        assert_eq!((disable.bases.len(), disable.queueable), (5, false));
+        assert_eq!((disable.bases.len(), disable.queueable), (5, true));
         assert!(!disable.bases.contains(&UnitBase::HeavyInfantry));
         let anchor = unit.spells.iter().find_map(SpellDef::anchor).unwrap();
         assert_eq!(

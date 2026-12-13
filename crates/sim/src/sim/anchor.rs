@@ -64,7 +64,7 @@ fn may_launch(o: &Object) -> Result<f32, Reject> {
 impl Sim {
     /// The gate's `Ability::PhaseAnchor` (module docs), of `units`, which have it and can act: those that may launch
     /// now, or the first refusal in id order if none may.
-    pub(super) fn check_anchor(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    pub(crate) fn check_anchor(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let mut refusal = None;
         let mut launching = Vec::new();
         for o in units.iter().filter_map(|id| self.objects.get(id)) {
@@ -107,7 +107,7 @@ impl Sim {
 
     /// The gate's `Ability::PhaseShift` (module docs), of `units`, which have it and can act: those whose anchor is in
     /// flight, else `Reject::NoAnchor`.
-    pub(super) fn check_shift(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
+    pub(crate) fn check_shift(&self, units: Vec<ObjectId>) -> Result<Vec<ObjectId>, Reject> {
         let shifting: Vec<ObjectId> = (units.into_iter())
             .filter(|id| self.objects.get(id).is_some_and(|o| o.anchor.is_some()))
             .collect();

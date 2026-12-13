@@ -118,8 +118,8 @@ Drones, through one command flow.
   picks (`systems.rs::minimap_pick`, `MapTarget::on_object`): of the player's own units whose dot the press touches
   (the dot's drawn square, `raster::dot_texels`, and `PICK_SLACK_TEXELS` round it, on both axes) and that
   `cast_on_target` takes, the nearest the pressed ground point, ties to the lower id; touching none, the ground there,
-  an invalid target. From there it is a map click. A cast the defs make unqueueable (`OnUnitDef::queueable`: the
-  Psion's Disable) isn't queued: the `CastOn` row queues only when some type's cast of that effect is queueable
+  an invalid target. From there it is a map click. A cast the defs make unqueueable (`OnUnitDef::queueable`: none
+  now) isn't queued: the `CastOn` row queues only when some type's cast of that effect is queueable
   (`table.rs::on_unit_queueable`), and a Shift-click on its target sends the `Command::Ability` at once, the queue
   untouched, as the sim does for every cast no order carries (`systems.rs`: a queued order only when Shift is held and
   the command queues; Placeholder (Q0252)). A click without Shift returns to DefaultState. A Shift-click (`Queue` held

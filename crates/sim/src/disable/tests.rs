@@ -688,3 +688,4 @@ fn the_caster_put_in_stasis_keeps_its_disable_to_its_time() {
 }
 
 mod paused;
+mod queued;

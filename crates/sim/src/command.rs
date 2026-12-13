@@ -203,20 +203,21 @@ pub enum Ability {
     },
     /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`, on itself: each unit casts its cast
     /// on itself whose effect is `spell` (`defs::OnSelfDef`), at once (`sim/cast_self.rs`): a self-cast stasis
-    /// (`factions/colonists/units/psion.md > Preserve`). Not queueable: no order carries it, so a press with Shift casts
-    /// at once too, the unit's orders kept. Refused for a unit whose cooldown of it is under way and for one without
-    /// the energy it costs.
+    /// (`factions/colonists/units/psion.md > Preserve`), its orders kept, but for a Stasis, which clears them so that
+    /// the unit is idle when it ends (`Sim::preserve_clears`). Its Shift-queued form is the order
+    /// `OrderKind::CastSelf`. Refused for a unit whose cooldown of it is under way and for one without the energy it
+    /// costs.
     CastSelf { spell: crate::defs::OnSelfEffect },
     /// `systems/mechanics/anchored_teleport.md > Stage 1: launch`: each unit launches its anchor (`defs::AnchorDef`)
     /// from where it is toward the point `at`, at once (`crate::anchor`; `sim/anchor.rs`), the gate clamping the point
-    /// onto the map. Not queueable: no order carries it, so a press with Shift launches at once too, the unit's orders
-    /// kept. Refused for a unit whose cooldown of it is under way, then for one whose anchor is still in flight, and
-    /// for one without the energy it costs.
+    /// onto the map, the unit's orders kept. Its Shift-queued form is the order `OrderKind::PhaseAnchor`. Refused for a
+    /// unit whose cooldown of it is under way, then for one whose anchor is still in flight, and for one without the
+    /// energy it costs.
     PhaseAnchor { at: Vec2 },
     /// `systems/mechanics/anchored_teleport.md > Stage 2: teleport`: each unit teleports to where its anchor is now
-    /// (`crate::anchor`; `sim/anchor.rs`), at once, its anchor gone. Not queueable: no order carries it, so a press
-    /// with Shift shifts at once too, the unit's orders kept and carried on from where it arrives. Refused for a unit
-    /// without an anchor in flight.
+    /// (`crate::anchor`; `sim/anchor.rs`), at once, its anchor gone, the unit's orders kept and carried on from where
+    /// it arrives. Its Shift-queued form is the order `OrderKind::PhaseShift`. Refused for a unit without an anchor in
+    /// flight.
     PhaseShift,
 }
 

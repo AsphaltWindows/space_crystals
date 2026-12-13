@@ -41,7 +41,7 @@ use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::ability_cooldown;
 use crate::command::Ability;
-use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnUnitDef, OnUnitEffect, SpellDef, SpellKey};
+use crate::defs::{AreaAbility, CastTargets, ObjectKind, OnSelfEffect, OnUnitDef, OnUnitEffect, SpellDef, SpellKey};
 use crate::energy;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
@@ -224,10 +224,12 @@ impl Sim {
         Ok(())
     }
 
-    /// The step right after phase 5a: each unit whose queued Mirage 5a started (`orders::mirage`), or whose targeted
-    /// unit or direction cast 5a brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and
-    /// casts it, or drops it with a `SimEvent::OrderDropped`, the refusal feedback. Its queued orders go on from the
-    /// next tick. One scan for the three.
+    /// The step right after phase 5a: each unit whose queued Mirage, cast on itself, anchor launch or teleport 5a
+    /// started (`orders::mirage`, `orders::cast_self`, `orders::anchor`), or whose targeted unit or direction cast 5a
+    /// brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and casts it, if it may now
+    /// (its cooldown and its energy judged here, by the cast's own check), or drops it with a `SimEvent::OrderDropped`,
+    /// the refusal feedback, nothing spent or started. Its queued orders go on from the next tick, but for those behind
+    /// a Stasis on itself that went off, dropped (`Sim::preserve_clears`). One scan for them all.
     pub(super) fn step_casts(&mut self, first_new: ObjectId) {
         let casting: Vec<(ObjectId, Casting)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {
@@ -236,7 +238,9 @@ impl Sim {
                 }
                 let on = orders::cast_on::casting(o).map(|(spell, target)| Casting::On(spell, target));
                 let toward = || orders::cast_toward::casting(o).map(|(ability, at)| Casting::Toward(ability, at));
-                on.or_else(toward).map(|cast| (id, cast))
+                let on_self = || orders::cast_self::casting(o).map(Casting::OnSelf);
+                let anchor = || orders::anchor::casting(o).map(Casting::Anchor);
+                (on.or_else(toward).or_else(on_self).or_else(anchor)).map(|cast| (id, cast))
             })
             .collect();
         for (id, cast) in casting {
@@ -254,6 +258,17 @@ impl Sim {
                 Casting::Toward(ability, at) => {
                     (!self.cast_toward(id, ability, at)).then_some(OrderKind::CastToward { ability, at })
                 }
+                Casting::OnSelf(spell) => match self.cast_self(id, spell) {
+                    Ok(()) => {
+                        self.preserve_clears(id, spell, true);
+                        None
+                    }
+                    Err(_) => Some(OrderKind::CastSelf { spell }),
+                },
+                Casting::Anchor(Some(at)) => {
+                    (self.launch_anchor(id, at).is_err()).then_some(OrderKind::PhaseAnchor { at })
+                }
+                Casting::Anchor(None) => (self.phase_shift(id).is_err()).then_some(OrderKind::PhaseShift),
                 Casting::Mirage => None,
             };
             if let Some(order) = dropped {
@@ -285,6 +300,10 @@ enum Casting {
     On(OnUnitEffect, ObjectId),
     /// Its targeted direction cast of the ability toward the point.
     Toward(AreaAbility, Vec2),
+    /// Its queued cast on itself.
+    OnSelf(OnSelfEffect),
+    /// Its queued anchor launch toward the point, or with none its teleport to its anchor.
+    Anchor(Option<Vec2>),
 }
 
 #[cfg(test)]

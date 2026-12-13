@@ -163,6 +163,17 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
+    // A cast on itself, cast where its caster stands once its step comes: no target.
+    untargeted("CastSelf"),
+    // An anchor's launch toward a point (`systems/mechanics/anchored_teleport.md`). Placeholder (not in the design: its
+    // indicator and pointer), a Move's at a point.
+    Row {
+        kind: "PhaseAnchor",
+        indicator: look(MOVE_COLOR, Mark::At),
+        pointer: PointerDisplay::Move,
+    },
+    // The teleport to the caster's anchor, wherever that flies once its step comes: no target.
+    untargeted("PhaseShift"),
     // `systems/controls/hud.md > Indicator assignments`; `systems/controls/hud.md`.
     Row {
         kind: "Reverse",

@@ -100,9 +100,10 @@ fn hits_on(events: &[SimEvent], id: ObjectId) -> usize {
 }
 
 /// Cast in tick `t` while it walks off and its enemy fires at it: it is in stasis from `t` for exactly its time, held
-/// where it is, every hit doing nothing; released at the end of its last tick, it walks on with the order it had.
+/// where it is, every hit doing nothing; its orders cleared at the press, it is idle when released at the end of its
+/// last tick (`factions/colonists/units/psion.md > Preserve`).
 #[test]
-fn it_is_held_for_exactly_its_time_untouched_and_walks_on_after() {
+fn it_is_held_for_exactly_its_time_untouched_and_idle_after() {
     let (_defs, mut sim) = game();
     let away = OrderKind::Move(Target::Point(Vec2::new(300.0, 1300.0)));
     step(
@@ -116,7 +117,8 @@ fn it_is_held_for_exactly_its_time_untouched_and_walks_on_after() {
     let t = sim.tick();
     assert_eq!(sim.stasis_of(CASTER), Some(t + TIME), "in stasis from the cast's tick");
     let o = sim.object(CASTER).unwrap();
-    let (pos, hp, shields, orders) = (o.pos, o.hp, o.shields, o.orders.clone());
+    let (pos, hp, shields) = (o.pos, o.hp, o.shields);
+    assert!(idle(&sim), "its orders cleared at the press");
     let mut hits = 0;
     for k in 1..TIME {
         let events = step(&mut sim, Vec::new());
@@ -127,7 +129,67 @@ fn it_is_held_for_exactly_its_time_untouched_and_walks_on_after() {
     }
     assert_eq!(hits, 0, "a hit does nothing: no Hit");
     assert_eq!(sim.stasis_of(CASTER), None, "released at the end of tick t + time - 1");
-    assert_eq!(sim.object(CASTER).unwrap().orders, orders, "its orders kept");
+    for _ in 0..4 {
+        step(&mut sim, Vec::new());
+    }
+    assert!(idle(&sim), "idle after");
+    // Its old goal lies south; idle, it may still close on the enemy Rifle Legionnaire by itself.
+    assert!(sim.object(CASTER).unwrap().pos.y <= pos.y + 1.0, "not walking on south");
+}
+
+/// Whether the caster has no order, current or queued.
+fn idle(sim: &Sim) -> bool {
+    (sim.object(CASTER).unwrap().orders.as_ref())
+        .is_some_and(|orders| orders.current.is_none() && orders.queue.is_empty())
+}
+
+/// A Move given in its stasis is held, and carried out once the stasis ends.
+#[test]
+fn a_move_given_in_its_stasis_runs_after_it() {
+    let (_defs, mut sim) = game();
+    step(
+        &mut sim,
+        vec![order(
+            P1,
+            CASTER,
+            OrderKind::Move(Target::Point(Vec2::new(300.0, 1300.0))),
+            false,
+        )],
+    );
+    step(&mut sim, vec![press(vec![CASTER])]);
+    let pos = sim.object(CASTER).unwrap().pos;
+    let back = OrderKind::Move(Target::Point(Vec2::new(300.0, 300.0)));
+    step(&mut sim, vec![order(P1, CASTER, back, false)]);
+    while sim.stasis_of(CASTER).is_some() {
+        step(&mut sim, Vec::new());
+        assert_eq!(sim.object(CASTER).unwrap().pos, pos, "held");
+    }
+    for _ in 0..4 {
+        step(&mut sim, Vec::new());
+    }
+    assert!(sim.object(CASTER).unwrap().pos.y < pos.y, "walks back after");
+}
+
+/// The general rule, unchanged: a Stasis Shield's stasis (`Sim::stasis`) on a walking unit keeps its orders, and it
+/// walks on afterwards.
+#[test]
+fn a_stasis_shield_on_it_leaves_its_orders_to_resume() {
+    let (_defs, mut sim) = game();
+    step(
+        &mut sim,
+        vec![order(
+            P1,
+            CASTER,
+            OrderKind::Move(Target::Point(Vec2::new(300.0, 1300.0))),
+            false,
+        )],
+    );
+    sim.stasis(CASTER, TIME);
+    let pos = sim.object(CASTER).unwrap().pos;
+    while sim.stasis_of(CASTER).is_some() {
+        step(&mut sim, Vec::new());
+    }
+    assert_eq!(sim.object(CASTER).unwrap().pos, pos, "held");
     for _ in 0..4 {
         step(&mut sim, Vec::new());
     }
@@ -201,10 +263,9 @@ fn a_cast_with_a_cost_spends_it() {
     assert_eq!(sim.object(CASTER).unwrap().energy, Some(crate::energy::units(10.0)));
 }
 
-/// Not queueable (`systems/mechanics/energy_and_effects.md > Queueing`): no order carries it, so a press while orders
-/// are queued with Shift is cast at once and adds nothing to them.
+/// A press without Shift while orders are queued is cast at once, and clears them all, adding nothing.
 #[test]
-fn a_press_behind_queued_orders_casts_at_once_and_queues_nothing() {
+fn a_press_behind_queued_orders_casts_at_once_and_clears_them() {
     let (_defs, mut sim) = game();
     let to = |y: f32| OrderKind::Move(Target::Point(Vec2::new(300.0, y)));
     step(
@@ -218,7 +279,108 @@ fn a_press_behind_queued_orders_casts_at_once_and_queues_nothing() {
     assert!(orders.as_ref().is_some_and(|orders| !orders.queue.is_empty()), "queued");
     step(&mut sim, vec![press(vec![CASTER])]);
     assert!(sim.stasis_of(CASTER).is_some(), "at once");
-    assert_eq!(sim.object(CASTER).unwrap().orders, orders, "nothing queued");
+    assert!(idle(&sim), "cleared, nothing queued");
+}
+
+/// Move A, Shift Preserve, Shift Move B: at A it enters stasis, and Move B is dropped (`SimEvent::OrderDropped`),
+/// so that it is idle when its stasis ends; its cooldown starts at the cast, not at the order.
+#[test]
+fn a_queued_stasis_at_its_turn_drops_the_orders_behind_it() {
+    let (_defs, mut sim) = game();
+    let a = Vec2::new(300.0, 900.0);
+    let b = OrderKind::Move(Target::Point(Vec2::new(300.0, 1300.0)));
+    let queued = OrderKind::CastSelf {
+        spell: OnSelfEffect::Stasis,
+    };
+    step(
+        &mut sim,
+        vec![
+            order(P1, CASTER, OrderKind::Move(Target::Point(a)), false),
+            order(P1, CASTER, queued, true),
+            order(P1, CASTER, b, true),
+        ],
+    );
+    assert_eq!(
+        sim.object(CASTER).unwrap().orders.as_ref().unwrap().queue.len(),
+        2,
+        "both queued"
+    );
+    assert_eq!(
+        ability_cooldown::left(sim.object(CASTER).unwrap(), KEY),
+        None,
+        "no cooldown at the order"
+    );
+    let mut dropped = Vec::new();
+    for _ in 0..200 {
+        let events = step(&mut sim, Vec::new());
+        dropped.extend(events.iter().filter_map(|e| match e {
+            SimEvent::OrderDropped { unit, order } if *unit == CASTER => Some(*order),
+            _ => None,
+        }));
+        if sim.stasis_of(CASTER).is_some() {
+            break;
+        }
+    }
+    let o = sim.object(CASTER).unwrap();
+    assert!(o.stasis.is_some(), "it entered stasis");
+    assert!(o.pos.distance(a) < 16.0, "at A: {}", o.pos);
+    assert_eq!(dropped, vec![b], "Move B dropped");
+    assert!(idle(&sim), "nothing left");
+    let pos = o.pos;
+    for _ in 0..TIME + 4 {
+        step(&mut sim, Vec::new());
+    }
+    assert_eq!(sim.stasis_of(CASTER), None);
+    assert!(idle(&sim), "idle after");
+    // Its old goal lies south; idle, it may still close on the enemy Rifle Legionnaire by itself.
+    assert!(sim.object(CASTER).unwrap().pos.y <= pos.y + 1.0, "not walking on south");
+}
+
+/// A queued stasis whose cooldown isn't ready at its turn is dropped with the refusal feedback, nothing started, and
+/// the orders behind it go on.
+#[test]
+fn a_queued_stasis_cooling_down_at_its_turn_is_dropped() {
+    let (_defs, mut sim) = game();
+    let queued = OrderKind::CastSelf {
+        spell: OnSelfEffect::Stasis,
+    };
+    step(&mut sim, vec![press(vec![CASTER])]);
+    for _ in 0..TIME {
+        step(&mut sim, Vec::new());
+    }
+    assert_eq!(sim.stasis_of(CASTER), None);
+    let left = ability_cooldown::left(sim.object(CASTER).unwrap(), KEY).unwrap();
+    let away = OrderKind::Move(Target::Point(Vec2::new(300.0, 1300.0)));
+    assert_eq!(
+        refused(&sim, &order(P1, CASTER, queued, true)),
+        None,
+        "queued while cooling down"
+    );
+    let events = step(
+        &mut sim,
+        vec![order(P1, CASTER, queued, true), order(P1, CASTER, away, true)],
+    );
+    let drop = SimEvent::OrderDropped {
+        unit: CASTER,
+        order: queued,
+    };
+    assert!(events.contains(&drop), "dropped at its turn");
+    assert_eq!(sim.stasis_of(CASTER), None, "no stasis");
+    assert_eq!(
+        ability_cooldown::left(sim.object(CASTER).unwrap(), KEY),
+        Some(left - 1),
+        "nothing started"
+    );
+    let y = sim.object(CASTER).unwrap().pos.y;
+    for _ in 0..4 {
+        step(&mut sim, Vec::new());
+    }
+    assert!(sim.object(CASTER).unwrap().pos.y > y, "the Move behind it runs");
+    assert_eq!(
+        refused(&sim, &order(P1, CASTER, queued, false)),
+        Some(Reject::CoolingDown),
+        "without Shift, judged at the press"
+    );
 }
 
 /// In stasis and cooling down, it saves and loads equal, its hash the same, and goes on alike.

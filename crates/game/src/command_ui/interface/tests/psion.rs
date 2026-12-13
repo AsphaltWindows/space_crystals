@@ -91,7 +91,8 @@ fn the_psions_panel_has_the_basic_combat_commands_and_its_three_abilities() {
         spell: OnSelfEffect::Stasis,
     };
     assert_eq!(press(&now, d), SlotPress::UseAbility(PRESERVE, preserve));
-    assert!(!DISABLE.queues() && !PhaseAnchor.queues() && !PRESERVE.queues());
+    assert!(DISABLE.queues(), "its def's");
+    assert!(!PhaseAnchor.queues() && !PRESERVE.queues());
     assert!(PanelCommand::CastOn(OnUnitEffect::Transport).queues());
 }
 

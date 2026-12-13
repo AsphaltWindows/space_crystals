@@ -666,8 +666,9 @@ ticks spent in it. Hashed and serialized like all state.
   only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's unit bases (`OnUnitDef::bases`, empty for
   any), on the surface (`underground::below_ground`: a DrillUnit surfacing included), not disabled already (`disable::takes`, in `Sim::may_cast_on`;
   `Reject::TargetDisabled`) and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash`
-  (grid units, edge to edge) and `OnUnitDef::queueable` (false: a Shift-queued `OrderKind::CastOn` of it is refused at
-  the gate, `Reject::NotQueueable`) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not
+  (grid units, edge to edge) and `OnUnitDef::queueable` (true: Shift-queued as an `OrderKind::CastOn` step, judged
+  again at its turn by `Sim::may_cast_on`, its cooldown included, and dropped with `SimEvent::OrderDropped` when
+  refused then, nothing started) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not
   longer than its range (or with no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast
   (`Sim::disable`) sets `Object::disabled` (`Disabled { caster, until }`, the cast's tick and the time; a capability
   hashed under tag 45 and saved only while set), stops the unit dead where it is (velocity, momentum and sidestep
@@ -704,9 +705,13 @@ ticks spent in it. Hashed and serialized like all state.
   (`Reject::CoolingDown`), `stasis::takes` itself, and its energy for a cost (`CastCost::Free`: no pool needed; a
   `PerCapacity` cost by its own BeaconCapacityCost). Each such unit casts at once in the commands phase (`Sim::use_ability`,
   `Sim::cast_self`): it pays, starts its cooldown and is put in stasis for `OnSelfDef::time` (`Sim::stasis`; no early
-  release; its orders held, going on after). Its cooldown pauses in that stasis as in any, so it is ready again `time +
-  cooldown` after the cast. **Not queueable**: no order carries it, so a press with Shift is cast at once too, the queue
-  untouched. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
+  release). Its cooldown pauses in that stasis as in any, so it is ready again `time + cooldown` after the cast. A Stasis
+  on itself leaves its caster idle at its end (`Sim::preserve_clears`): the press clears its current order and queue
+  (its move stopped, its attack disengaged); orders given during the stasis are held and run after it. **Shift-queued**,
+  it is the step `OrderKind::CastSelf { spell }` (tag 53, `orders/cast_self.rs`): the gate takes the units with the
+  cast, no illusion (without Shift, `check_cast_self` too); phase 5a starts it standing, and `Sim::step_casts` casts
+  it, its cooldown and energy judged then, else drops it (`SimEvent::OrderDropped`); a Stasis that goes off drops
+  every order behind it, each with its `OrderDropped`. `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
 - **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its two stages, the
@@ -716,8 +721,9 @@ ticks spent in it. Hashed and serialized like all state.
   `Sim::check_anchor` keeps each that may now: no illusion, its cooldown ready (`Reject::CoolingDown`, checked first),
   no anchor in flight (`Reject::AnchorInFlight`, only met with a Cooldown shorter than the flight), its energy for a
   cost. Each launches at once in the commands phase (`Sim::use_ability`, `Sim::launch_anchor`), its orders kept (a
-  CastArc of a full turn), its cooldown started, `SimEvent::AnchorLaunched { unit, from, to, lands_at }`. Not queueable:
-  no order carries it. The anchor is its caster's state, **`Object::anchor: Option<Anchor { from, to, launched,
+  CastArc of a full turn), its cooldown started, `SimEvent::AnchorLaunched { unit, from, to, lands_at }`. Shift-queued,
+  it is the step `OrderKind::PhaseAnchor { at }` (tag 54, `orders/anchor.rs`): launched by `Sim::step_casts` from where
+  the unit stands at its turn if `may_launch` passes then, else dropped (`SimEvent::OrderDropped`). The anchor is its caster's state, **`Object::anchor: Option<Anchor { from, to, launched,
   lands_at }>`** (capability tag 46, saved and hashed only while set): `to` is `at`, or the point at MaxDistance along
   the line; the flight is `ceil(reach / speed)` ticks, from the reach, not `to`'s distance (512 SU at 16 SU a tick: 32
   ticks). Its position is derived, `Anchor::at(tick)`, a lerp by the ticks elapsed, so a caster Transported or moved
@@ -728,8 +734,9 @@ ticks spent in it. Hashed and serialized like all state.
   MaxDistance not above 0, and a free one's Cooldown of 0. **`Ability::PhaseShift`** (no target): the gate takes the
   units with the spell that can act (else `Reject::InStasis`, `Reject::Disabled`, or `Reject::LacksAbility` in a
   Transport's delay), then `Sim::check_shift` keeps those with an anchor in flight (`Reject::NoAnchor`): so through the
-  commands phase of `lands_at`, not a tick later. Each shifts at once in the commands phase (`Sim::phase_shift`), not
-  queueable, no cost or cooldown of its own: to `Anchor::at(tick)`, else the nearest spot where it fits
+  commands phase of `lands_at`, not a tick later. Each shifts at once in the commands phase (`Sim::phase_shift`), no
+  cost or cooldown of its own (Shift-queued, the step `OrderKind::PhaseShift`, tag 55, given only while the anchor
+  flies, `check_shift`; at its turn it shifts if the anchor still flies, else is dropped): to `Anchor::at(tick)`, else the nearest spot where it fits
   (`Sim::arrival_near` in `sim/transport.rs`, the Transport's arrival's search, no vision needed); its position and
   previous position set, its momentum zeroed, its path redone toward the goal it had (`Mover::repath`), its orders
   kept; the anchor cleared, `SimEvent::PhaseShifted { unit, from, to }`. A Disable its caster cast ends in that tick's

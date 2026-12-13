@@ -38,6 +38,7 @@ const DELAY: u32 = 20;
 
 const KEY: SpellKey = SpellKey::Anchor;
 
+mod queued;
 mod shift;
 
 fn anchor(speed: f32, cooldown: u32) -> AnchorDef {

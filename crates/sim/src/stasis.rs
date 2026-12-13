@@ -51,7 +51,8 @@
 //!   Stasis, a Transport or an Overcharge, is refused ([`untouched`], `Sim::may_cast_on`: `Reject::TargetInStasis`); a
 //!   queued one whose target is in stasis at its turn is dropped, nothing spent (`Sim::step_casts`).
 //! - **Its orders held** (`Object::holds_orders`): an order given during it is given as usual, with Shift behind its
-//!   queue, else in place of it, and none runs until it ends; given none, its own go on after.
+//!   queue, else in place of it, and none runs until it ends; given none, its own go on after. A Stasis on itself
+//!   clears its own as it goes off, so that it is idle when it ends (`Sim::preserve_clears`).
 //! - **Nothing moves it** (`factions/colonists/units/shield_battery.md > Stasis Shield`): a carrier's Load of it is
 //!   refused ([`untouched`], `Sim::check_load`), or dropped while its unit isn't sent yet (`Sim::step_loads`); it
 //!   boards and enters nothing (`Sim::step_entries`). In movement its body is an idle vehicle's that doesn't yield

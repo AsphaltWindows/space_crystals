@@ -402,6 +402,9 @@ fn every_kind_checks_by_its_own_steps() {
         "Mirage Err(LacksAbility)",
         "CastOn Err(LacksAbility)",
         "CastToward Err(LacksAbility)",
+        "CastSelf Err(LacksAbility)",
+        "PhaseAnchor Err(LacksAbility)",
+        "PhaseShift Err(LacksAbility)",
     ];
     assert_eq!(answers, expected, "{answers:#?}");
 }

@@ -91,9 +91,10 @@ fn infantry_and_an_own_vehicle_are_invalid_targets() {
     assert_eq!(orders(&app), []);
 }
 
-/// The Disable can't be queued: a Shift-click casts it at once, as a plain click, and ends the targeting.
+/// The Disable is Shift-queueable (`systems/mechanics/disable.md > Rules`): a Shift-click queues it as an order step,
+/// casting nothing at once.
 #[test]
-fn a_shift_click_disables_at_once() {
+fn a_shift_click_queues_the_disable() {
     let mut app = psion_game();
     tap(&mut app, &[], KeyR);
     press_keys(&mut app, &[ShiftLeft]);
@@ -102,8 +103,12 @@ fn a_shift_click_disables_at_once() {
     bare_click(&mut app, bike_at);
     release_keys(&mut app, &[ShiftLeft]);
     app.update();
-    assert_eq!(abilities(&app), [(P1, vec![PSION], disable_on(BIKE))]);
-    assert_eq!(orders(&app), []);
+    assert_eq!(abilities(&app), []);
+    let queued = sc_sim::OrderKind::CastOn {
+        spell: OnUnitEffect::Disable,
+        target: ObjectId(BIKE),
+    };
+    assert_eq!(orders(&app), [given(&[PSION], queued, true)]);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
