@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-351 marks.
+377 marks.
 
 ## GDO (6)
 
@@ -40,7 +40,7 @@ data files). Regenerate it before a playtest:
 - `air_door_radius_su = 24.0`: The radius of an air door, space units: an aircraft is over a door while its centre is within it, and the client draws it so: a 48 su disc, for the Phantom's 44 su. Placeholder (not in the design: the doors' size). (`crates/sim/src/tuning/tunnel.rs`)
 - A Thrust at a point the Prism stands on, inside its Silhouette (40 su square), is refused, queued or not (`Reject::ThrustAtSelf`), and neither spends nor claims a charge. Placeholder (not in the design: a queued thrust at the point the unit stands on as it starts): one queued at the point where the thrust before it leaves the Prism ends at once as it starts, its charge unspent, and the Move behind it starts in that tick. (`crates/sim/tests/prism/thrust.rs`)
 
-## Cults (12)
+## Cults (13)
 
 - No rally point, so no C and no right-click (`crate::command_ui::resolution::object_right_click`): Placeholder (not in the design: the Shrine's panel has no C), as the Temple's. (`crates/game/src/command_ui/interface/templates/cults/shrine.rs`)
 - No rally point, so no C and no right-click (`crate::command_ui::resolution::object_right_click`): Placeholder (not in the design: the Temple's panel has no C). (`crates/game/src/command_ui/interface/templates/cults/temple.rs`)
@@ -48,6 +48,7 @@ data files). Regenerate it before a playtest:
 - The Temple itself resolves no right-click: it has no rally point (its panel has no C; Placeholder (not in the design)). (`crates/game/src/command_ui/resolution/tests/temple.rs`)
 - Its panel is the BasicCombatUnit template without attack commands and without Patrol, with F: Eject All (`factions/cults/units/bastion.md > Placeholder stats > Panel`). Placeholder (not in the design: its look): its Silhouette's rectangle on treads (`UnitShape::Tracked`) with its initials, "BA", as the other vehicles have. (`crates/game/src/kinds/cults/bastion.rs`)
 - Its aircraft take off along the runway toward C (`production`). Placeholder (not in the design: where its ejected and released Recruits come out): the exit doorway of side C, the end its aircraft take off toward, opposite its entrance as every pool building's exit is (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`). (`crates/sim/src/defs/cults/structures/airstrip.rs`)
+- `cast_arc: PI / 2.0`: Placeholder (`factions/cults/units/prayer_mobile.md > Placeholder stats`). (`crates/sim/src/defs/cults/units/prayer_mobile.rs`)
 - `search_radius: 6.0`: Placeholder (not in the design: the Recruit's sections name no search radius for a patch that runs out; the Drone's and the Agent's are 6 grid units, themselves placeholders). (`crates/sim/src/defs/cults/units/recruit.rs`)
 - Placeholder (not in the design: a default rally point off the map, or on ground a vehicle can't stand on): a Chop Shop one tile in from the map's west edge, its side C facing it, has its rally point at the map's edge, the point of the map nearest to 3 grid units out, which the gate would take; one with water there has it on the water, as a rally point set by hand may be. (`crates/sim/tests/chop_shop/rally.rs`)
 - A suppressed unit's attack under way: its aim is cancelled, a Firing begun lands (`sc_sim::suppress`, Placeholder (not in the design)). (`crates/sim/tests/prayer_mobile/suppress.rs`)
@@ -55,8 +56,9 @@ data files). Regenerate it before a playtest:
 - A Recruit that walks out of the circle at once heals its 30 HP all the same, and so does one that goes into the Shrine and heals there (Placeholder (not in the design): a buff works wherever its unit is). (`crates/sim/tests/shrine/health.rs`)
 - A command naming several casts from one, the first in id order with the energy (Placeholder (not in the design)): of two charged Shrines, the first pays; with the first short of it, the second. (`crates/sim/tests/shrine/refusals.rs`)
 
-## Colonists (2)
+## Colonists (3)
 
+- Its passengers show as pips over its bars, to its owner, each with its Talon's health and Charged mark (`crate::combat_effects::HpBar::aboard`). Placeholder (not in the design: the art direction). (`crates/game/src/kinds/colonists/carrier.rs`)
 - The Slinger (Missile) (`factions/colonists/units/slinger_missile.md`): the BasicCombatUnit template (its panel shows no D, since a HeadDisjointed attack can't target the ground), plus a Convert to Slinger (Rifle) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_missile.rs`)
 - The Slinger (Rifle) (`factions/colonists/units/slinger_rifle.md`): the BasicCombatUnit template, plus a Convert to Slinger (Missile) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_rifle.rs`)
 
@@ -71,7 +73,7 @@ data files). Regenerate it before a playtest:
 ### Aircraft (9)
 
 - One that hasn't flown yet starts at IdleSpeed: Placeholder (not in the design: a Glider that comes into the game in the air, as a debug spawn does, is flying at IdleSpeed). (`crates/sim/src/movement/glider.rs`)
-- Circling (`Aim::Circle`): without a goal it circles its orbit (`Mover::orbit`) at IdleSpeed, on the idle circle's radius of `Air::idle_circle_gu`, clockwise: Placeholder (not in the design: which way a Glider circles). (`crates/sim/src/movement/glider.rs`)
+- Circling (`Aim::Circle`): without a goal it circles its orbit (`Mover::orbit`) at IdleSpeed, on the idle circle (its own radius if the definition gives one, else `Air::idle_circle_gu`), clockwise: Placeholder (not in the design: which way a Glider circles). (`crates/sim/src/movement/glider.rs`)
 - A point inside its turn at the speed it has, which it would circle without ever reaching, it slows down for, to IdleSpeed, until it can turn onto it: Placeholder (not in the design: how a Glider reaches a point just beside it). (`crates/sim/src/movement/glider.rs`)
 - A goal inside its turn that it can't slow down for (a strafing run's, at MaxSpeed; a point still inside its turn at IdleSpeed) and that it outruns on the ground (a point, or an object on the ground, `combat::object_domain`, whose last move was shorter than half the Glider's speed; one in the air, or a faster one, it turns in on, as for any goal): it flies straight on, at the speed it has, until the goal lies outside the tightest circle it can turn at that speed, then turns in, and so reaches it rather than circling it for ever: Placeholder (not in the design: how a Glider lines up on a goal inside its turn, that only a goal on the ground counts, and the half of its speed below which it outruns one; predictable rather than optimal, `systems/controls/behaviors.md`). (`crates/sim/src/movement/glider.rs`)
 - An order given meanwhile waits for the runway's end: Placeholder (not in the design: a takeoff run cut short). (`crates/sim/src/mover/flight.rs`)
@@ -99,6 +101,10 @@ data files). Regenerate it before a playtest:
 ### Carry (1)
 
 - Only the owner's units board: there are no allies yet. Placeholder (not in the design: from which side a unit boards, and how near it must be): any side, within Proximity. (`crates/sim/src/carry.rs`)
+
+### Cast on (1)
+
+- A unit cast's order closes in to its range and doesn't turn: every caster of one has a full CastArc. Placeholder (not in the design: no such caster with a narrower arc). (`crates/sim/src/sim/cast_on.rs`)
 
 ### Combat (9)
 
@@ -137,6 +143,10 @@ data files). Regenerate it before a playtest:
 ### Economy (1)
 
 - Its order ends, and it lifts off: Placeholder (not in the design: whether a chopper stays down on a station after its pick-up), the station's one spot free for the next. (`crates/sim/src/economy/supply_run.rs`)
+
+### Game end (1)
+
+- **Q0250** Their units and buildings become neutral (the buildings: Placeholder (Q0250), `sim/abandon.rs`). (`crates/sim/tests/game_end/leaving.rs`)
 
 ### Landing (6)
 
@@ -194,9 +204,10 @@ data files). Regenerate it before a playtest:
 - With no room, the order ends as below, `full`, as at a full building: Placeholder (not in the design: a unit that gets to a full Transport). (`crates/sim/src/sim/network/entries.rs`)
 - A burst under way ends (`crate::thrust`): Placeholder (not in the design: a unit that goes in mid-burst). (`crates/sim/src/sim/network.rs`)
 
-### Orders (11)
+### Orders (12)
 
 - How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (the Assault Bike's 1 grid unit). Placeholder (not in the design: how a vehicle comes round onto a mark beyond its MinRange): coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark only the turn margin out it came to rest inside its MinRange, and backed off. (`crates/sim/src/orders/aim.rs`)
+- A unit with a fixed turn radius, which turns only while driving (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress), drives round on its turning circle: a leg to the point across that circle from it (`round_point`), on the side of the point, or the other side for a point inside that circle (from near its centre no point of the circle sees the point within its arc), a leg after another until the point is within its arc. Placeholder (not in the design: the circle's side). (`crates/sim/src/orders/cast_toward.rs`)
 - On an order's own target, with no spot near, it looks farther; hemmed in, with none there either, it does as before (Placeholder (not in the design: a unit with no spot it can aim from within the search)): one that aims with its hull stands and turns as far as it can, a wheeled one goes on toward the target and gives it up as near as it gets. (`crates/sim/src/orders/engage.rs`)
 - A Glider can't back off: its passes carry it through and away. Placeholder (not in the design: a Glider's target inside its MinRange; the Sparrow has none). (`crates/sim/src/orders/engage.rs`)
 - One that comes to rest off the door before its descent (pushed off by the air units' soft separation while it waits its turn, `movement::air`, or given up by the stuck rule while they keep it off) flies back to it. Placeholder (not in the design: an aircraft waiting its turn at the entry door). (`crates/sim/src/orders/enter.rs`)
@@ -236,7 +247,7 @@ data files). Regenerate it before a playtest:
 
 - A press that names both stations (Placeholder (not in the design: a command naming several casters), as the Shrine's): it scans from the first in id order that is ready, once. (`crates/sim/tests/radar/cooldown.rs`)
 
-### Repair (9)
+### Repair (10)
 
 - A kind with none of these has no terms, and isn't repaired. Placeholder (not in the design: a paid repair of a target bought with another resource): a repairer that pays pays in Space Crystals, so it doesn't repair a target whose price isn't in them (a Tunnel's is in Supplies, and only the Agent, which repairs it for free, repairs it). (`crates/sim/src/hp_restoration/repair.rs`)
 - The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. Placeholder (not in the design: a kind two types make at different prices): the first type's, there being none so far. (`crates/sim/src/hp_restoration/repair.rs`)
@@ -244,6 +255,7 @@ data files). Regenerate it before a playtest:
 - Those that repair it for free first, then those that pay (Placeholder (not in the design: free and paying repairers on one object), which no faction has yet: the Agent's free Tunnel is no one else's to repair). (`crates/sim/src/sim/repairs.rs`)
 - The end (`factions/cults/units/recruit.md > Repair`): at full HP, the current Repair of every unit on the object ends; when its owner's bank can't pay for the next step, that of every unit that pays for it does, those still on their way included (Placeholder (not in the design: whether the repairers on their way stop too): the order ends for all who pay). (`crates/sim/src/sim/repairs.rs`)
 - A Repair given while the bank is empty is taken, and ends as soon as it needs a crystal (Placeholder (not in the design: a Repair ordered with no crystals): the gate doesn't judge the bank, which may fill on the way). (`crates/sim/src/sim/repairs.rs`)
+- **Q0242** A repairer in stasis does nothing, nor does any on a target in stasis, which neither regains nor pays, the order kept for afterwards (`crate::stasis`; the target's: Placeholder (Q0242 point 1)). (`crates/sim/src/sim/repairs.rs`)
 - The ten crystals pay for 30 HP, a crystal every 3 HP; at the next crystal, which the bank can't pay, the Repairs end, the far Recruit's on its way included (Placeholder (not in the design: whether the repairers on their way stop too)), the Armory at 180 HP, the top of the last step paid, and the bank at 0. (`crates/sim/tests/repair/bank.rs`)
 - A Repair given with no crystals: the gate takes it (Placeholder (not in the design: a Repair ordered with no crystals): it doesn't judge the bank, which may fill on the way), the two Recruits walk to the Armory, and their Repairs end as soon as one of them is at work, at the first crystal: nothing restored, nothing paid. (`crates/sim/tests/repair/bank.rs`)
 - The Laser Turret is repaired, by the Agents, and regenerates nothing (Placeholder (not in the design: whether a turret, built from the ExpandMenu, regenerates as the expansions do): `factions/syndicate/units/agent.md > Repair` sets it apart from them). (`crates/sim/tests/repair/regeneration.rs`)
@@ -251,6 +263,10 @@ data files). Regenerate it before a playtest:
 ### Ruleset (1)
 
 - `WIDEST_RECRUITMENT_AREA = 255`: The widest Recruitment Area, tiles a side (`RecruitmentDef::area`; the design's is 10): a bound on the tiles a Hall's claims look over (`crate::recruitment`). Placeholder (not in the design: a technical bound, the side of the largest map). (`crates/sim/src/ruleset/check.rs`)
+
+### Service aboard (1)
+
+- **Q0256** One passenger for both: each service picks by its own rule, so both may take the same passenger, a lone damaged one repaired and charged together. Placeholder (Q0256). (`crates/sim/src/service_aboard.rs`)
 
 ### Sites (1)
 
@@ -265,14 +281,18 @@ data files). Regenerate it before a playtest:
 - `mirage_search_step_su = 8.0`: Placeholder (not in the design: how finely and how far a blocked illusion looks for its nearest free spot; `factions/cults/units/disciple.md > Spells > Mirage`): the spacing of the rings round the blocked spot that are searched, and of the points on each, space units (`Sim::cast_mirage`). (`crates/sim/src/tuning/spells.rs`)
 - `mirage_search_radius_gu = 3.0`: Placeholder (as `mirage_search_step_su`): how far from the blocked spot the search goes, grid units. (`crates/sim/src/tuning/spells.rs`)
 
-### Spells and energy (6)
+### Spells and energy (5)
 
 - The area (`in_area`, `AbilityDef::area`): the Shrine's a circle round the point it is cast at ( on its edge too: Placeholder (not in the design)); Inspire's a circle round its caster (within 4 grid units of the vehicle), on its edge too, as the Shrine's; Suppress's an arc ahead of its caster's facing (`crate::suppress::in_arc`). (`crates/sim/src/buffs.rs`)
 - Wherever the unit is: one inside a building keeps its buff, which goes on working there. Placeholder (not in the design: keeping the buff after leaving the area names no exception), as the energy's regeneration. (`crates/sim/src/buffs.rs`)
 - Wherever the unit is: a unit inside a building (a Disciple in a Garrison) regenerates too. Placeholder (not in the design: the natural regeneration names no exception). (`crates/sim/src/energy.rs`)
-- The start: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`), and one that starts below it, queued behind another order, completes in its first tick, before any drain. Placeholder (the design says only that it needs at least 10 energy to start): the channel's start is the order's, and the gate judges a queued one by the energy as it is given, as an order given at once. (`crates/sim/src/orders/shroud.rs`)
 - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's, costs none), else `Reject::NotEnoughEnergy`, and waits out no cooldown (`Object::cooldown`), else `Reject::CoolingDown`: the first such one in id order casts (each press casts from one caster: the client sends it to the one Shrine, Prayer-mobile or Radar Station of the ActiveGroup). Placeholder (not in the design: a command naming several casters) (`crates/sim/src/sim/casts.rs`)
 - Placeholder (not in the design: the Disciple's energy regenerates naturally over time and names no exception): a Disciple inside a building, a Garrison (`factions/cults/structures/garrison.md`: it takes the Cults' infantry), regenerates as on the map, and comes out with what it gained inside. (`crates/sim/tests/energy/regeneration.rs`)
+
+### Stasis (2)
+
+- **Q0242** `systems/mechanics/hp_restoration.md > Archetype: Repair (by a repairer)`, a target in stasis (Placeholder (Q0242 point 1)): its repairer's order stays on, but restores and costs nothing; it is repaired again after. (`crates/sim/src/sim/stasis/tests/paused.rs`)
+- **Q0242** No work on it: a repairer's repair of it restores and costs nothing, the repairer's order kept, so that it repairs once the stasis is over (`Sim::step_repairs`; Placeholder (Q0242 point 1)); a Healing area heals it no more (above). (`crates/sim/src/stasis.rs`)
 
 ### Supply run (7)
 
@@ -287,8 +307,12 @@ data files). Regenerate it before a playtest:
 ### Suppress (3)
 
 - A unit already suppressed has it restarted by a recast: Placeholder (not in the design), as Inspire's recast restarts the duration. (`crates/sim/src/suppress.rs`)
-- The arc (`in_arc`): from the vehicle's centre along its facing, as the last tick left them, 45° to each side, bounds included, out to 5 grid units from its centre, the edge included: Placeholder (not in the design: the bounds), as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). (`crates/sim/src/suppress.rs`)
+- The arc (`in_arc`): from the vehicle's centre, where the last tick left it, along the direction to the point, 45° to each side, bounds included, out to 5 grid units from its centre, the edge included: Placeholder (not in the design: the bounds), as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). (`crates/sim/src/suppress.rs`)
 - An attack under way as it is suppressed: Placeholder (not in the design: an Aiming cancelled or paused, and a Firing that has begun): an aim is cancelled, as a new command cancels one (`systems/combat.md > Aiming`), and a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. (`crates/sim/src/suppress.rs`)
+
+### Testing (1)
+
+- How far off its anchor a teleported unit may arrive, space units: the nearest spot where it fits, in a crowd. Placeholder (not in the design: "beside" bounds no distance). (`crates/sim/src/testing/invariants/anchors.rs`)
 
 ### Tether (1)
 
@@ -306,10 +330,12 @@ data files). Regenerate it before a playtest:
 
 - **Q0001** `SHADOW_ALPHA = 0.35`: A shadow's darkness: black at this alpha. Placeholder (Q0001). (`crates/game/src/object_render/flight.rs`)
 
-### Combat (20)
+### Combat (27)
 
+- Its look is Placeholder (not in the design: the anchor's look). (`crates/game/src/combat_effects/anchors.rs`)
 - A bomb is a projectile whose attack falls a fixed time (`sc_sim::defs::units::AttackAttrs::fall_ticks`). Placeholder (not in the design: the art pass): the look. (`crates/game/src/combat_effects/bomb_marks.rs`)
 - `srgba(0.75, 0.95, 1.0, 0.85)`: The outline's colour: Placeholder (not in the design: the art direction), a pale cyan. (`crates/game/src/combat_effects/burrowing.rs`)
+- Both are Placeholder (not in the design: the disable's look), distinct from the stasis shell's cyan and from the beams. (`crates/game/src/combat_effects/disables.rs`)
 - `srgb(0.72, 0.45, 1.0)`: An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP bar's green, yellow and red and the shield bar's blue. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.68, 0.15)`: An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart from the bars' colours; a spent round's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - `rgb(0.55, 0.50, 0.16)`: The tank bar's fill: Placeholder (not in the design: the art direction), the sludge's olive brown (`crate::patches_view`); while a toggle is on, lightened by `TANK_ON_LIGHTEN`. (`crates/game/src/combat_effects/draw.rs`)
@@ -317,20 +343,26 @@ data files). Regenerate it before a playtest:
 - `srgb(1.0, 0.55, 0.1)`: The fill of a set-off mine's fuse bar. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(0.75, 0.62, 0.40)`: The fill of a burrowing or surfacing unit's progress bar. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(0.93, 0.91, 0.80)`: A passenger pip's fill, a place taken aboard a carrier: Placeholder (not in the design: the art direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
+- `srgb(0.35, 0.95, 1.0)`: The Charged mark over a Hangar carrier's passenger pip, a bright cyan strip along its top edge, a third of its height: Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - Each lock has its own, several on one target drawn over each other. Placeholder (not in the design: who sees a lock, and its look): only the unit's owner, whose order the lock is. (`crates/game/src/combat_effects/locks.rs`)
 - `ARC = 0.25`: How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a lob, so that a grenade reads as thrown. (`crates/game/src/combat_effects/projectiles.rs`)
+- Placeholder (not in the design: the art direction): a pale cyan ring, its brightness pulsing a few times a second. (`crates/game/src/combat_effects/shimmers.rs`)
+- The shell is the design's, its colour and size Placeholder (not in the design: the shell's look); the ring's look and who sees it are Placeholder (not in the design: the field's look, who sees it). (`crates/game/src/combat_effects/stasis_looks.rs`)
+- The shell is the design's, its colour and size Placeholder (not in the design: the shell's look); the ring's look and who sees it are Placeholder (not in the design: the field's look, who sees it). (`crates/game/src/combat_effects/stasis_looks.rs`)
 - A tracer's glow and a projectile's body are in the colour of their shooter's owner, even one the viewer doesn't see (`core/vision.md > Attacks from outside vision`). Placeholder (the art): the look. (`crates/game/src/combat_effects.rs`)
 - `ammo: Option<(u32, u32)>`: An aircraft's ammo, the rounds it has left and the most it carries (`sc_sim::aircraft`): a Hornet's missiles (`factions/gdo/units/hornet.md > AttackAttributes`), shown as pips under its bars, one a round. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `tank: Option<(f32, bool)>`: Shown as a bar under the others, brighter while a toggle is on. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `supplies: Option<u32>`: The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`; `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars, one a Supply, at most `SUPPLY_PIPS`. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `passengers: Option<(u32, u32)>`: A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's passengers of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), shown to its owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
+- `aboard: Option<Aboard>`: A Hangar carrier's passengers, each shown in its pip with its health (`Aboard`), with its `passengers`, to whom those show (`factions/colonists/units/carrier.md > Charging`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `fuse_left: Option<f32>`: A set-off mine's fuse left, the share of its delay still to burn (`sc_sim::combat::mines`, `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - `burrow_done: Option<f32>`: A unit burrowing or surfacing, the share of that done (`burrowing::burrow_done`), shown as a bar under the others to whoever sees the unit (`factions/syndicate/units/subterranean_transport.md > Looks`). Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects.rs`)
 - An object with an energy pool has its energy bar with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar is, energy short of its maximum not counting as damage. (`crates/game/src/combat_effects.rs`)
 - A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)). (`crates/game/src/combat_effects.rs`)
 
-### Commands and panels (10)
+### Commands and panels (12)
 
+- Draws the wedge of a direction cast of `ability` from the caster at `from` toward the pointer at `to`, at `z`: a faint fill and its edges, in the Cast pink while a click there casts it (`valid`), else grey. Placeholder (not in the design: the look of the wedge while awaiting). (`crates/game/src/command_ui/indicators/cast.rs`)
 - The scheduled stations of the selected Supply Towers (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`): Placeholder (not in the design: `systems/controls/hud.md > CommandIndicators > Indicator assignments` has no row for a schedule), shown as a rally point is (`super::rally`): the Gather marker on the station, where the Tower's chopper picks up (`GatheringMarker::Gather`, the marker of an Agent's Gather there), with a line from the Tower's footprint to it, in the marker's colour. (`crates/game/src/command_ui/indicators/schedule.rs`)
 - Schedules (`schedule`): each selected Supply Tower's scheduled station, the Gather marker on it with a line from the Tower, as a rally point shows: Placeholder (not in the design: whether and how a schedule shows). (`crates/game/src/command_ui/indicators.rs`)
 - So is a Disciple's Shroud, an order (`sc_sim::OrderKind::Shroud`), which Shift queues behind the Disciple's others: Placeholder (not in the design: Shift's meaning for a spell), as for any unit order (`systems/controls/commands.md > Unit Command`). (`crates/game/src/command_ui/interface/commands/flow.rs`)
@@ -340,6 +372,7 @@ data files). Regenerate it before a playtest:
 - A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`), over a point the player sees now, while Q or W awaits it: Placeholder (not in the design's Types), a look of its own (`crate::command_ui::cursor`), with the ability's circle on the ground around the point (`crate::command_ui::indicators::cast`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - A Laser Battery's Relay, over a Prism it can relay to, while C awaits its target (`systems/controls/hud.md > PointerDisplayType > Types`): Placeholder (not in the design: the art pass), a look of its own (`crate::command_ui::cursor`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - An aircraft's right-click on an own Airfield, a Rebase onto another or a Return to Base onto its own (`systems/mechanics/aircraft_landing.md > Assigned base`), shows Enter: Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it; the aircraft flies there to land, as a unit goes into what it enters); and so does a Supply Chopper's Attach to Tower, the same placeholder, its Pick Up Supplies GatherResources and its Drop Off Supplies ReturnResources, an Agent's on a station and at its Tunnel (placeholders: no row names them). (`crates/game/src/command_ui/resolution/pointer.rs`)
+- A targeted unit cast shows Attack: Placeholder (not in the design: no row names it; a cast picks its unit as an Attack does). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - A click over a unit casts on the ground under it: Placeholder (not in the design: a point is read as the ground under the cursor, whatever stands there). (`crates/game/src/command_ui/resolution.rs`)
 
 ### Construction and placement (7)
@@ -352,23 +385,25 @@ data files). Regenerate it before a playtest:
 - The Halls the player of `sight` knows of, as the preview of their Hall placed counts them, in the order they claim (module docs): their own completed ones; the other players' completed ones they see or remember; then their own sites, and their pending Builds of a Hall but those the Recruits `replaced` alone hold (`Sim::pending_without`). Placeholder (not in the design: what the player knows doesn't say when another player's Hall was completed): another player's Hall ranks as completed at the start, the tie rule then splitting its tiles with an own Hall's by distance (as two starting Halls really do); which of the two has them only shows whose they are, not how many the Hall placed would get. (`crates/game/src/placement/recruitment_areas.rs`)
 - The point of the ground under the Effectiveness label of a Hall's ghost on `footprint` (space units): north of the footprint, between it and the area's edge; south of it, as far, where that point would be off the map, which the view never shows (the camera stays over the map, `crate::camera`): a Hall flush against the north edge or a tile from it, which may be placed. Placeholder (not in the design: where the Effectiveness shows), as `LABEL_NORTH_GU`. (`crates/game/src/placement/recruitment_areas.rs`)
 
-### Drawing (9)
+### Drawing (10)
 
 - a portal's energy doorway (`ExitRule::Centre`): portals don't use exit sides (`core/entities.md > Exit Doorway`), their units leaving the centre through an open side (`factions/colonists/structures/README.md > Portal Exits (energy doorway)`): out, at the middle of each open side. Placeholder (not in the design: where a portal's arrows stand, its doorway being at the centre) (`crates/game/src/door_arrows.rs`)
 - the Airstrip's runway (`ExitRule::Runway`; `factions/cults/structures/airstrip.md > Placeholder stats`): in at B, its entrance, out at C, the end its aircraft take off toward, which is also the doorway its Recruits leave by, on the ground (`exit_rule`: the holder's exit). Placeholder (not in the design: an aircraft takes off along the whole runway, not through a doorway; the arrow out at C reads its way off the runway, as the portals' arrows read their open sides) (`crates/game/src/door_arrows.rs`)
 - A square footprint's slots are the same however it is turned, so the pads need only its type. Placeholder (not in the design: the pads' look, until the art direction). (`crates/game/src/object_render/pads.rs`)
 - Placeholder (not in the design: the look of a falling passenger): a pale half-disc canopy over the unit's box with two cords down to it, a child of the visual of every light infantry unit (what a Pilgrim carries), shown only while the unit falls. (`crates/game/src/object_render/parachute.rs`)
+- Placeholder (not in the design: the art direction): a pale translucent ellipse with a fainter rim, swelling and shrinking a little, in the blending material of the underground outlines. (`crates/game/src/object_render/refraction.rs`)
 - Drawn alike at both ends, so that it needs only the footprint as placed: which end is B and which C, the door arrows show (`crate::door_arrows`). Placeholder (not in the design: the runway's look, until the art direction). (`crates/game/src/object_render/runway.rs`)
 - **Q0001** The size a body is drawn at: whole, but for a unit that unfolds after its rise out of an air exit door (`sc_sim::Mover::unfold`, `factions/syndicate/units/prism.md > Launch`: "unfolds"), which grows from `UNFOLD_FROM` of its size to all of it as the unfold is done. Placeholder (Q0001: the art direction): a scaling stands for the unfolding. (`crates/game/src/object_render/systems.rs`)
 - **Q0001** `UNFOLD_FROM = 0.5`: How much of its size an unfolding unit starts at. Placeholder (Q0001). (`crates/game/src/object_render/systems.rs`)
 - A burrowed unit's visual: the outline of its body's extents, drawn in the blending material (`structures::underground_material`). Placeholder (not in the design: the art direction) (`factions/syndicate/units/subterranean_transport.md > Looks`). (`crates/game/src/object_render/units.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
-### Feedback (11)
+### Feedback (12)
 
 - `CANNOT_MOVE_TEXT = "Cannot move while deployed"`: The message of an order that would move units of a type that can't move (`Reject::CannotMove`; `factions/gdo/units/artillery_rig.md > Modes`), and of such an order a deploy dropped (`SimEvent::OrderDropped`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `DEPLOYING_TEXT = "Still switching modes"`: The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`; `factions/gdo/units/artillery_rig.md > Modes`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `INVALID_CAST_TARGET_TEXT = "Invalid target"`: The message of a targeted unit cast on a unit it doesn't take, and of such a queued cast dropped at its turn (`Reject::InvalidCastTarget`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
+- A cast the gate would take now failed for what it doesn't judge (a Suppress whose point its caster couldn't turn within its CastArc, `sc_sim::orders::cast_toward`): `CANNOT_DO_TEXT`. Placeholder (not in the design: the message of a failure no press refuses). (`crates/game/src/command_ui/feedback.rs`)
 - `flash_ticks = 8`: How long the flash of a given order lasts, ticks (`crate::command_ui::indicators`). Placeholder (not in the design): half a second. (`crates/game/src/tuning/feedback.rs`)
 - `feedback_ticks = 32`: How long a refused command's message shows, ticks (2 s; `crate::command_ui::feedback`). Placeholder (not in the design): the design says "short". (`crates/game/src/tuning/feedback.rs`)
 - `tracer_ticks = 5`: How long a tracer shows, ticks (`crate::combat_effects`). Placeholder (not in the design) until the art direction. (`crates/game/src/tuning/feedback.rs`)
@@ -400,15 +435,23 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (3)
+### Orders (6)
 
 - A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object. (`crates/game/src/command_ui/orders.rs`)
+- Its point is marked as a Move's. Placeholder (not in the design: its indicator). (`crates/game/src/command_ui/orders.rs`)
+- An anchor's launch toward a point (`systems/mechanics/anchored_teleport.md`). Placeholder (not in the design: its indicator and pointer), a Move's at a point. (`crates/game/src/command_ui/orders.rs`)
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
+- No row for a Hangar carrier's Launch Talons: an Attack's indicator and pointer at its target (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
 
 ### Patches view (1)
 
 - The sim's rule that smoke blocks sight is the fog's, not this layer's. Placeholder (the art pass: the haze's colour and look). (`crates/game/src/patches_view.rs`)
+
+### Replay (2)
+
+- `KEEP_INTERVAL = 256`: Ticks between two kept states: a multiple of the checkpoints' interval (`sc_sim::replay::CHECKPOINT_INTERVAL`), so a kept state is a verified one. Placeholder (not in the design: a clone of a computer-against-computer game of up to about 130 objects measured at about 300 KB, so a 60-minute game's 225 states take about 70 MB, under 200 MB with room for larger games; the test build steps 10 to 25 ticks a millisecond, so a jump steps at most about 25 ms past its kept state). (`crates/game/src/replay/seek.rs`)
+- `from_millis(40)`: The longest a frame steps a seek, unless it is the frame's first step: the window keeps drawing meanwhile. Placeholder (not in the design: a frame at 20 per second). (`crates/game/src/replay/seek.rs`)
 
 ### Shroud view (1)
 
@@ -419,7 +462,7 @@ data files). Regenerate it before a playtest:
 - Every player who sees the unit sees them, as its bars: Placeholder (not in the design: who sees a buff, and its look). (`crates/game/src/combat_effects/buffs.rs`)
 - A Shrine's cast at a point shows nothing of its own, nor a Radar Station's Scan, whose circle the fog shows lifting. Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
 
-### The HUD (7)
+### The HUD (8)
 
 - The ammo of the units that carry it (`systems/controls/hud.md > Ammo display`), shown to their owner alone: the InfoPanel's ammo line (`ammo_line`) and, while several objects are selected, a row of pips under each portrait (`spawn_pips`, from `portrait_ammo`). Placeholder (not in the design: the art pass): the pips' look, which is the pips on the unit's (`crate::combat_effects`), and the payloads' names (`payload_name`). (`crates/game/src/hud/ammo.rs`)
 - What a unit of `kind` drops or fires, for its ammo line. Placeholder (not in the design: no name is given): by kind. (`crates/game/src/hud/ammo.rs`)
@@ -427,6 +470,7 @@ data files). Regenerate it before a playtest:
 - A tech building's staff (`holding::staffed`, the Temple's), those inside that aren't on their way out (`Sim::staff`), of its capacity, in place of everyone inside, and of each kind, as its A/S/D/F count them: Placeholder (not in the design: the Temple has no InstanceState). (`crates/game/src/hud/info_panel/activity.rs`)
 - An object that has Shields (the Colonists', `systems/combat.md > Shields > Display`) shows them on the line after its HP, `Shields a / b`; one that has an energy pool (a Disciple, `factions/cults/units/disciple.md > Energy`) its energy on the line after those, `Energy a / b`, rounded down, so that a spell's threshold is met when the line says it is (`Battery a / b` for a Laser Battery's charge). Placeholder (not in the design: shown as the Shields are, to every player who sees the object). (`crates/game/src/hud/info_panel.rs`)
 - What one of the local player's own units that deploys into `into` shows (`sc_sim::vehicle_deploy::under_way`; `factions/gdo/units/artillery_rig.md > Modes`): `Deploying: 50%` into a type that can't move, `Undeploying: 50%` into one that can (`sc_sim::vehicle_deploy::immobile`), its progress in whole percent rounded down, 100% only once complete. Placeholder (not in the design: what a deploying unit's panel shows), only its owner seeing it, as a worker's load. (`crates/game/src/hud/info_panel.rs`)
+- What one of the local player's own buildings under upgrade in place to `to` shows (`sc_sim::Object::stage_upgrade`; `factions/colonists/structures/README.md > Portal Upgrade Line > Upgrading a portal`): `Upgrading to Heavy Portal: 50%`, its progress in whole percent rounded down. Placeholder (not in the design: what an upgrading building's panel shows), shown as a deploy's is. (`crates/game/src/hud/info_panel.rs`)
 - What pings (`take_alerts`): a `SimEvent::Hit` of the frame on an object of the player the minimap shows, as that player perceives the frame's events (`crate::viewer_events`: the owner always perceives a hit on their own object). Placeholder (not in the design: it says taking damage alone): whoever's the attack, an ally's or the player's own included; and placeholder (likewise): a hit that only takes Shields counts too. (`crates/game/src/hud/minimap/alerts.rs`)
 
 ### The camera (5)
