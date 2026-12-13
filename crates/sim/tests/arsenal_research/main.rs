@@ -11,6 +11,7 @@
 mod armour;
 mod levels;
 mod power;
+mod weapon_lines;
 mod weapons;
 
 use sc_sim::economy::RATIO_ONE;
