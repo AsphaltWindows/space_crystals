@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md`, the plans or other briefs. A small phase: keep it small. Read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. Start no timers or sleeps of your own.
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a25cacf799f1119c9/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 `systems/controls/interface.md > Rally points on enemy objects` (rewritten by design change 0590): a rally point on an enemy **unit** is reset (no rally point) when that unit dies or leaves the owner's sight, replacing the ground rally at its last-seen position; a rally on an enemy **structure** is kept as before (on the remembered structure in the fog). The design change's Verification: rally a Barracks on a visible enemy unit, let it leave sight: the marker goes and the next unit comes out with no order; rally on an enemy building, lose sight of it: the rally stays on the remembered building.
@@ -20,7 +21,7 @@ FIRST_COMMAND
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-**M8-CA1b** (the Carrier's Launch Talons and the Star Portal's rally into a Carrier: it may touch the production spawn path and `Sim::rally_order`; it leaves `follow` to you). Touch only `follow`, the rally module's docs and their tests.
+**M8-CA1b2** (the Carrier's Launch Talons: `carry`, `sim/holding/`, orders, `crates/sim/tests/carrier.rs`), and after it M8-CA1c (the Star Portal's rally into a Carrier: `Sim::release_unit`, the production defs; it leaves `follow` to you). Touch only `follow`, the rally module's docs and their tests.
 
 ## Commit
 One commit, `M8-RR: a rally point on an enemy unit is cleared when it dies or leaves sight (0590)`, its message ending with:
