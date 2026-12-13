@@ -2663,3 +2663,6 @@ User: the container-rally generalisation was wrong; it holds for Tunnels and the
 
 ## 2026-12-13 — Rosters complete; four units pinned (0588)
 User: rosters complete for now; pinned GDO flying caster, Syndicate AA, Cults airship bomber, Colonists psionic flying caster. Roster status sections in all four units READMEs; Psionic Amplifier, Star Portal, Airstrip notes. Change entry 0588. Recorded Q0254.
+
+## 2026-12-13 — Q0254: Launch Talons mid-stream (0589)
+User: 1a, 2a. carrier.md Launch Talons. Change entry 0589.

@@ -48,6 +48,8 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 (user, 2026-12-12) A **targeted** ability (hotkey **F**, then left-click):
 - On an **enemy**: the launched Talons **Attack** it. On a **location** (or anything else): they **Attack-move** there (user).
 - **Every Talon aboard is launched** (user, option a), in a **quick stream**, one after another (placeholder interval below). Each comes out at the Carrier, already flying, with the order.
+- **Only the Talons aboard when the launch starts** (user, 2026-12-13; Q0254): a Talon that boards during the stream (a follower taking a freed place, or one the Star Portal delivers) **stays aboard** for the next launch.
+- **The enemy target gone mid-stream** (user, 2026-12-13; Q0254): if it dies or leaves the player's sight before every Talon is out, the Talons still to come out **Attack-move to where it was last seen**, as a rally point on an enemy that leaves sight becomes a ground rally there (systems/controls/interface.md > Rally points on enemy objects). Talons already out keep their Attack order and its usual rules.
 - Refused with the unavailable-command feedback when the Carrier is empty (designer reading). Shift-queueable, as every unit ability (systems/mechanics/energy_and_effects.md > Queueing).
 - Groupable true: Launch Talons goes to every selected Carrier, each launching its own Talons (systems/controls/selection.md > No smart-casting; designer reading).
 

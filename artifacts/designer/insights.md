@@ -31,7 +31,6 @@
 
 
 
-- **Q0254** (non-blocking): Launch Talons — Talons boarding mid-stream; enemy target gone mid-stream.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
