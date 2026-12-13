@@ -29,7 +29,6 @@
 ## Open Director Questions
 
 
-- **Q0252** (non-blocking; Psion part answered 0581): general rule for Shift on a cast that isn't Shift-queueable (cast at once / refused).
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 

@@ -59,7 +59,10 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - The unit's doc says what else switches them off (e.g. entering a network).
 
 ### Queueing
-An instant cast, a targeted direction cast or a targeted unit cast is **Shift-queueable** as an order step when its doc says so (e.g. Mirage, Q0188; Transport, 2026-12-03; the Psion's Disable, Phase Anchor, Phase Shift and Preserve, on cooldowns, 2026-12-12): it casts when its turn comes if there is enough energy (and, for a targeted cast, the target is still valid), paying then; else it is dropped with the refusal feedback.
+(user, 2026-12-12; Q0252; replaces "Shift-queueable when its doc says so") **Every unit ability is Shift-queueable unless its doc says otherwise**: instant casts, targeted direction, area and unit casts, and channels (examples: Mirage, Q0188; Transport, 2026-12-03; the Psion's four abilities, on cooldowns; Inspire, Suppress, Shroud, Overcharge, Stasis Shield). Shift + the ability (+ its target) adds it as an order step: it is used when its turn comes if there is enough energy or its cooldown is ready (and, for a targeted cast, the target is still valid), paying then; else it is dropped with the refusal feedback. A queued channel runs until it ends, then the next step starts.
+- **Not queueable** (stated in their docs): **mode switches and drain toggles** (systems/mechanics/modes.md > Toggle: Weapon Conversion, Riot Shield, the Shadebringer's Sludge and Cover) and the Laser Battery's **Amplify**. **Shift on an ability that isn't queueable uses it at once**, exactly as without Shift (user, 2026-12-12; Q0252; as "holding Shift changes nothing" for mode switches); the unit's queue is untouched.
+- **Buildings** have no order queue (e.g. the Shrine's casts): Shift changes nothing (designer reading).
+- An ability's doc may add rules for its queued use (e.g. the Psion's Preserve drops the orders behind it; Phase Shift needs its projectile in flight).
 
 ## Timed effects (buffs and debuffs)
 - **Applied at the moment of casting** (Shrine rule, user, 2026-11-26): units in the area when it is cast receive it for its duration and **keep it** even if they leave; units entering afterward don't get it.

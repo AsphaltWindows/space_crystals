@@ -2645,3 +2645,6 @@ User asked why the Psion's abilities weren't queueable: it was a designer readin
 
 ## 2026-12-12 — Preserve always clears orders (0582)
 User: (a) immediate Preserve also clears orders. psion.md, stasis.md exception. Change entry 0582.
+
+## 2026-12-12 — Every ability queueable by default (0583, Q0252 done)
+User: (a). energy_and_effects.md > Queueing rewritten: every unit ability queueable unless its doc says otherwise; mode switches, drain toggles and Amplify are not; Shift on those uses them at once. Change entry 0583. All Director questions answered (through Q0252).
