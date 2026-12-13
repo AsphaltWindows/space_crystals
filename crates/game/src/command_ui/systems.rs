@@ -141,7 +141,9 @@ pub(super) fn end_queued_targeting(actions: Res<ActionState>, pressed: Res<Targe
 /// - **A refused click**: a click on a target the command can use that the sim refuses for a reason that is not the
 ///   target's is ignored too, and the target is still awaited; a [`CommandRefused`] message names the reason
 ///   (`systems/controls/interface.md > Pressing an unavailable command`). A targeted unit cast's click gives one, and
-///   so does an area cast's or a Phase Anchor's refused for its caster's cooldown or energy (`judged`).
+///   so does an area cast's or a Phase Anchor's refused for its caster's cooldown or energy (`judged`), and an order's,
+///   or a queued cast's, refused for its recipients all in stasis (`systems/mechanics/stasis.md > Rules`;
+///   `in_stasis`).
 /// - **Set Rally Point** (`factions/gdo/structures/barracks.md`): the rally point goes to the command's recipients,
 ///   every selected producer of the ActiveGroup, as one `Command::Production`; a click on the producer itself clears
 ///   its rally point. A rally point isn't queued, so a Shift-click sets it and ends the targeting like a plain click
@@ -267,23 +269,23 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         Some(Resolved::Order(kind)) => {
             let modes = Modes::of(control.sim(), &state.selection);
             let units = (recipients.into_iter()).filter_map(|id| Some((id, state.selection.kind_of(id)?)));
-            target_orders(units, &modes, kind, target.domain())
-                .is_some_and(|orders| outbox.give_each(control.player(), orders, click.queue).is_ok())
+            return match target_orders(units, &modes, kind, target.domain()) {
+                Some(orders) => in_stasis(outbox.give_each(control.player(), orders, click.queue)),
+                None => Clicked::Invalid,
+            };
         }
         Some(Resolved::Rally(target)) => {
             outbox.produce(control.player(), recipients, ProductionCommand::SetRally(target))
         }
         Some(Resolved::Ability(ability)) => match click.pending.queued_form(ability).filter(|_| click.queue) {
-            Some(kind) => outbox.give(control.player(), recipients, kind, true),
+            Some(kind) => return in_stasis(outbox.try_give(control.player(), recipients, kind, true)),
             None => return judged(outbox.try_use_ability(control.player(), recipients, ability)),
         },
         Some(Resolved::Cast(ability, at)) => match click.queue && click.pending.queues() {
-            true => outbox.give(
-                control.player(),
-                recipients,
-                OrderKind::CastToward { ability, at },
-                true,
-            ),
+            true => {
+                let queued = OrderKind::CastToward { ability, at };
+                return in_stasis(outbox.try_give(control.player(), recipients, queued, true));
+            }
             false => return judged(outbox.try_cast(control.player(), recipients, ability, at)),
         },
         Some(Resolved::Schedule(station)) => outbox.schedule(control.player(), recipients, station),
@@ -301,6 +303,15 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         }
     };
     if given { Clicked::Given } else { Clicked::Invalid }
+}
+
+/// A click's order sent, else a refusal for its recipients all in stasis said, else an invalid target.
+fn in_stasis(sent: Result<(), Reject>) -> Clicked {
+    match sent {
+        Ok(()) => Clicked::Given,
+        Err(Reject::InStasis) => Clicked::Refused(Reject::InStasis),
+        Err(_) => Clicked::Invalid,
+    }
 }
 
 /// What became of a click the gate judged at once: refused for its caster's cooldown or energy, the refusal names it
@@ -350,8 +361,8 @@ enum Clicked {
 /// A right-click none of whose orders the gate takes, one of them refused for a drone out (`Reject::DroneOut`: a Drone
 /// Operator alone, its drone launched), says so ([`CommandRefused`]), as a greyed Move does. So does one that reassigns
 /// no aircraft for its Airfield's room (`Reject::AirfieldFull`). So does one that moves none of the units for their
-/// types (`Reject::CannotMove`: a deployed Rig), as a greyed Move says it. The gate's other refusals of a right-click
-/// stay unsaid.
+/// types (`Reject::CannotMove`: a deployed Rig), as a greyed Move says it. So does one to units all in stasis
+/// (`Reject::InStasis`: `systems/mechanics/stasis.md > Rules`). The gate's other refusals of a right-click stay unsaid.
 pub(super) fn right_click_orders(
     actions: Res<ActionState>,
     mut clicks: MessageReader<MapClick>,
@@ -384,7 +395,7 @@ pub(super) fn right_click_orders(
         let queue = bindings.holds(InputAction::Queue, modifiers);
         match right_click(&control, &mut outbox, &target, queue) {
             None => return,
-            Some(Err(reject @ (Reject::DroneOut | Reject::AirfieldFull | Reject::CannotMove))) => {
+            Some(Err(reject @ (Reject::DroneOut | Reject::AirfieldFull | Reject::CannotMove | Reject::InStasis))) => {
                 let why = WhyUnavailable::Refused(reject);
                 refused.write(CommandRefused {
                     why,

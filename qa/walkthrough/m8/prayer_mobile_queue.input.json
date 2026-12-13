@@ -71,5 +71,17 @@
    300,
    520
   ]
+ },
+ {
+  "tick": 12,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 16,
+  "release": [
+   "ShiftLeft"
+  ]
  }
 ]

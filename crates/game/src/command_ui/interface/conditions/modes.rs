@@ -1,13 +1,15 @@
 //! The selected units' modes ([`Modes`]): which of them take no Attack, carry a load, aren't in operation yet, or
 //! hold still for their drones, which are aircraft, with their bases, and which of those have no
 //! ammo left, which deploy, into which type, and which can't move, which are illusions, and
-//! which are Supply Choppers, with their loads and towers, and which Supply Towers have a chopper attached.
+//! which are Supply Choppers, with their loads and towers, and which Supply Towers have a chopper attached, and which
+//! are in stasis.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::orders::resolution::Chopper;
 use sc_sim::{
-    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, relay, supply_run, tether, toggle, vehicle_deploy,
+    ObjectId, ObjectKind, ShieldMode, Sim, aircraft, combat, mirage, relay, stasis, supply_run, tether, toggle,
+    vehicle_deploy,
 };
 
 use crate::selection::Selection;
@@ -33,7 +35,8 @@ use crate::selection::Selection;
 /// ObjectInterfaceState[SupplyChopper]`), and which of the selected Supply Towers have a chopper attached
 /// (`sc_sim::supply_run::attached_chopper`: `factions/gdo/economy.md > SupplyTower >
 /// ObjectInterfaceState[SupplyTower]`), the gate's own tests (`sc_sim::Reject::NothingToDeliver`,
-/// `sc_sim::Reject::NoChopperAttached`).
+/// `sc_sim::Reject::NoChopperAttached`). Which of the units are in stasis (`sc_sim::stasis::holds`), the gate refusing
+/// them every order (`systems/mechanics/stasis.md > Rules`; `sc_sim::Reject::InStasis`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Modes {
     /// The units whose type takes no Attack: a Peacekeeper (Shielded), or a unit without a weapon; and the
@@ -46,6 +49,7 @@ pub struct Modes {
     transforming: BTreeSet<ObjectId>,
     /// The Drone Operators whose drones are out.
     tethered: BTreeSet<ObjectId>,
+    in_stasis: BTreeSet<ObjectId>,
     /// The aircraft, each with the Airfield it is assigned to, if any (`sc_sim::aircraft::base_of`).
     bases: BTreeMap<ObjectId, Option<ObjectId>>,
     /// Of them, those with no ammo left that the gate refuses an Attack for it (`Sim::takes_attack_for_ammo`): not
@@ -127,6 +131,9 @@ impl Modes {
                 .collect(),
             tethered: (selection.ids())
                 .filter(|&id| sim.object(id).is_some_and(tether::holds))
+                .collect(),
+            in_stasis: (selection.ids())
+                .filter(|&id| sim.object(id).is_some_and(stasis::holds))
                 .collect(),
             bases: (selection.ids())
                 .filter_map(|id| sim.object(id).filter(|o| o.aircraft.is_some()))
@@ -219,6 +226,12 @@ impl Modes {
     /// that would move it (`sc_sim::Reject::DroneOut`).
     pub fn tethered(&self, id: ObjectId) -> bool {
         self.tethered.contains(&id)
+    }
+
+    /// Whether `id` is in stasis (`sc_sim::stasis::holds`): the gate refuses it every order
+    /// (`sc_sim::Reject::InStasis`).
+    pub fn in_stasis(&self, id: ObjectId) -> bool {
+        self.in_stasis.contains(&id)
     }
 
     /// The same, with `ids` holding still for their drones: for the unit tests.
@@ -347,6 +360,7 @@ impl FromIterator<(ObjectId, ShieldMode)> for Modes {
             loaded: BTreeSet::new(),
             transforming: BTreeSet::new(),
             tethered: BTreeSet::new(),
+            in_stasis: BTreeSet::new(),
             bases: BTreeMap::new(),
             empty: BTreeSet::new(),
             deploying: BTreeMap::new(),

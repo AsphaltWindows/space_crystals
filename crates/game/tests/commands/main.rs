@@ -123,6 +123,7 @@ mod shield_orders;
 mod shift_targeting;
 mod shrine;
 mod sludge;
+mod stasis_refusals;
 mod supplies;
 mod syndicate_panels;
 mod targeting;

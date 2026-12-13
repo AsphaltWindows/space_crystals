@@ -43,7 +43,7 @@ run psion_cooldowns --factions colonists,gdo -- 90:01-cooling
 run psion_disable --factions colonists,gdo -- 12:01-tether 40:02-later
 run psion_anchor --factions colonists,gdo -- 12:01-flight
 run psion_shift --factions colonists,gdo -- 80:01-shifted
-run psion_preserve --factions colonists,gdo -- 16:01-stasis
+run psion_preserve --factions colonists,gdo -- 16:01-stasis 24:02-stop 34:03-move
 run psion_queue --factions colonists,gdo -- 16:01-queue
 run queued_preserve_cooling --factions colonists,gdo -- 100:01-cooling 120:02-after
 run shield_battery --factions colonists,gdo -- 6:01-panel

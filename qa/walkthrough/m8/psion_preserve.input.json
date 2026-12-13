@@ -34,5 +34,27 @@
   "tap": [
    "MouseRight"
   ]
+ },
+ {
+  "tick": 22,
+  "tap": [
+   "KeyX"
+  ]
+ },
+ {
+  "tick": 30,
+  "tap": [
+   "KeyQ"
+  ]
+ },
+ {
+  "tick": 32,
+  "cursor": [
+   714.4,
+   386.7
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
  }
 ]

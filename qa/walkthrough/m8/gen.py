@@ -49,6 +49,12 @@ def shift_key(s, tick, k, at=None):
     s.inp.append({"tick": tick, "release": ["ShiftLeft"]})
 
 
+def hold_shift(s, tick, until):
+    """Shift held from `tick` to `until`, through a shot between: the queued steps' marks show only while it is."""
+    s.inp.append({"tick": tick, "press": ["ShiftLeft"]})
+    s.inp.append({"tick": until, "release": ["ShiftLeft"]})
+
+
 def psion_scene(name):
     s = sc(name)
     p = s.spawn("Psion", 900, 500)
@@ -85,15 +91,19 @@ for name in ("psion_anchor", "psion_shift"):
         s.key(14, "F"); away(s, 16)
     s.write()
 
-# psion_preserve: Preserve (D), then two Move orders given while it holds: refused with one message
+# psion_preserve: Preserve (D), then two Move orders given while it holds: refused with one message; then Stop (X),
+# and Move (Q) with a ground click, each refused for the stasis too, its button greyed
 s, p = psion_scene("psion_preserve")
 s.click(2, *PSION); s.key(4, "D")
 rclick(s, 10, 1100, 600); rclick(s, 12, 1000, 650)
+s.key(22, "X")
+s.key(30, "Q"); s.click(32, 1000, 650)
 s.write()
 
-# psion_queue: a Move, then Shift+F with a click (a queued Phase Anchor) and Shift+D: the queue's marks
+# psion_queue: a Move, then Shift+F with a click (a queued Phase Anchor) and Shift+D: the queue's marks, Shift held
 s, p = psion_scene("psion_queue")
 s.click(2, *PSION); rclick(s, 4, 1000, 620); shift_key(s, 6, "F", FLIGHT_POINT); shift_key(s, 10, "D"); away(s, 12)
+hold_shift(s, 14, 18)
 s.write()
 
 # queued_preserve_cooling: Preserve (D) used, then a Move and Shift+D while it cools down: at its turn "cooling down"
@@ -107,10 +117,12 @@ b = s.spawn("ShieldBattery", 900, 500)
 s.click(2, 900, 500); away(s, 4)
 s.write()
 
-# prayer_mobile_queue: a Move, then Shift+R (Inspire: no mark) and Shift+F with a click (Suppress: its mark)
+# prayer_mobile_queue: a Move, then Shift+R (Inspire: no mark) and Shift+F with a click (Suppress: its mark), Shift
+# held
 s = sc("prayer_mobile_queue", cy=640, first_id=30)
 pm = s.spawn("PrayerMobile", 900, 600)
 s.click(2, 900, 600); rclick(s, 4, 1100, 700); shift_key(s, 6, "R"); shift_key(s, 8, "F", (1250, 560)); away(s, 10)
+hold_shift(s, 12, 16)
 s.write()
 
 # surfacing_seen: player 2's view of player 1's burrowed Transport surfacing beside a Peacekeeper and a Twister

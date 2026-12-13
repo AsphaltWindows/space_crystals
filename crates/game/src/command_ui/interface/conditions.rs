@@ -618,8 +618,16 @@ impl Conditions {
     /// button with none of its kind, which every entry of its KindMenu would want: `Reject::NoRecruit`), an Altar's (a
     /// type or state tile with none, said as the first state's, Unaugmented, for a type tile), a Temple's key in
     /// progress (`Reject::ResearchUnderWay`, which its Research would get), a Place button's building while the
-    /// constructor doesn't hold it ready, or the gate's refusal.
+    /// constructor doesn't hold it ready, or the gate's refusal. An order, targeted or not, every one of whose
+    /// recipients is in stasis is refused for it first (`systems/mechanics/stasis.md > Rules`, the gate's
+    /// `Reject::InStasis`), as the gate judges it before the order's own checks.
     pub fn unavailable(&self, selection: &Selection, command: PanelCommand) -> Option<WhyUnavailable> {
+        if command.needs_target() || command.immediate_order().is_some() {
+            let recipients = recipients(selection, command);
+            if !recipients.is_empty() && recipients.iter().all(|&id| self.modes.in_stasis(id)) {
+                return Some(WhyUnavailable::Refused(Reject::InStasis));
+            }
+        }
         match command {
             PanelCommand::Attack => {
                 let recipients = recipients(selection, command);
