@@ -30,6 +30,8 @@
 
 
 
+- **Q0253** (non-blocking): feedback for the orders a queued Preserve drops (none / unavailable feedback / "Orders cleared").
+
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
