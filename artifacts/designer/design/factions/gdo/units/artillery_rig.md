@@ -28,7 +28,7 @@ GDO artillery vehicle produced at the Factory; requires Advanced Mechanics. Has 
 - TurnRate: placeholder below
 
 ## Research upgrades
-(user, 2026-12-13) Arsenal: **Barrel Weapons**. Advanced Mechanics: **Vehicle Plating**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
+(user, 2026-12-13) Arsenal: **Barrel Weapons**. Advanced Mechanics: **Vehicle Plating**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Advanced Mechanics one-off: **Reinforced Barrels**: Range 12 → **14** grid units (factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 64x48 space units; MaxHP 180; PointArmor 3, FullArmor 3; SightRange 6 grid units; Groupable true; UnitControlCost 3.

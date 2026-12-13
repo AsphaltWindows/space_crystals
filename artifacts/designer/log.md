@@ -2704,3 +2704,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Per-object upgrade stats (0600)
 - User: every unit (and GDO building) lists its own per-level upgrade bonus in its stats. Added core rule, moved values into unit/building docs; Vehicle Plating now per vehicle. Change 0600.
+
+## 2026-12-13 — Reinforced Barrels (0601)
+- User: one-off "Reinforced Barrels": +2 Range Artillery Rig and Twister, +1 Peacekeeper (at Advanced Mechanics: designer reading). Change 0601.

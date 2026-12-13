@@ -1,5 +1,5 @@
 # Advanced Mechanics
-GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Has upgrades for vehicles and buildings (Vehicle Plating, Reinforced Structures). Unlocks the **Prospector** (expansion vehicle) and the **Artillery Rig** at the Factory.
+GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Has upgrades for vehicles and buildings (Vehicle Plating, Reinforced Structures, Reinforced Barrels). Unlocks the **Prospector** (expansion vehicle) and the **Artillery Rig** at the Factory.
 
 ## Faction - GlobalDefenseOrganization
 ## Constructed by - DeploymentCenter
@@ -11,13 +11,22 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 - Research queue **5** (designer placeholder, as the Arsenal).
 
 ## Research
-(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is planned at the Propulsion Labs, not designed yet). One-off technologies here: not decided yet.
+(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is planned at the Propulsion Labs, not designed yet). Also one one-off technology, Reinforced Barrels (below).
 
 ### Vehicle Plating
 (named by the user, 2026-12-13) Raises PointArmor and FullArmor of every GDO **vehicle**: **Raptor, Twister, Artillery Rig, Prospector**.
 
 ### Reinforced Structures
 (named by the user, 2026-12-13) Raises the armour of every GDO **building**: the Deployment Center, Outposts, every Deployment Center building, Extraction Plates, the Missile Turret, and the Field Engineer's Bunker and First Aid Tent (sites under construction included; designer reading).
+
+### Reinforced Barrels
+(named by the user, 2026-12-13) A **one-off** technology (user, answering whether Advanced Mechanics has one-offs; designer reading that it is researched here): **longer Range** for barrel weapons:
+- **Artillery Rig**: **+2 grid units** (12 → **14**); its MinRange is unchanged (designer reading).
+- **Twister** (machine gun): **+2 grid units** (6 → **8**). Its mines are not affected.
+- **Peacekeeper**: **+1 grid unit** (4 → **5**), both forms (Peacekeeper (Shielded) can't attack, so it matters once the shield is lowered).
+- Applies at once to every unit on the map (shared research rule 1). A longer Range also widens what the unit engages by itself, since acquisition follows weapon range (systems/controls/behaviors.md).
+- **Note** (designer): a researched Twister's Range 8 is beyond its SightRange 6 unless Improved Communications is also researched (SightRange 8); it then needs someone else's vision for its longest shots. The Peacekeeper's Range 5 equals its SightRange 5.
+- **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance). Requirement: none beyond Advanced Mechanics (designer reading).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed, plus:
@@ -40,4 +49,5 @@ Level 1 Space Crystals only, levels 2 and 3 add Supplies (following the GDO guid
 ### Panel
 (designer reading, as the Arsenal)
 - **Q: Vehicle Plating**, **W: Reinforced Structures**: each shows its line's next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **E: Reinforced Barrels**: queues it; greyed while queued or in progress; gone once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.
