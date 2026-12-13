@@ -66,6 +66,17 @@ ticks spent in it. Hashed and serialized like all state.
   bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level` and an upgrade on a surge attack. A defeated
   player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps_research`).
   Tests: `combat/upgrades/tests.rs`.
+- **Armour upgrades** (`combat/upgrades.rs`; `factions/gdo/structures/arsenal.md > Research > Field Armor`,
+  `core/tech_and_research.md > Research > Shared Rules`): `ObjectDef::armor_upgrade`, an `ArmorUpgrade` of a
+  `ResearchLine` and a `per_level` `Armor`, `None` in `ObjectDef::NONE`. `Object::armor_with(research)` is what every
+  hit meets (`Targets::snapshot`, phase 5e): `Object::armor` (the type's, or a fully lowered pop-up turret's own
+  underground armour, which research doesn't raise) plus `per_level` times the level that applies to the object in
+  that line (`Research::lines_of`), on PointArmor, which single-target hits meet, and on FullArmor, which area damage
+  meets (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`). Retroactive, nothing stored.
+  **Cost:** the levels are looked up only for a type with an armour upgrade (a check on the def first).
+  `Ruleset::check` refuses a negative or NaN amount on either armour. A defeated player's unit whose armour a level
+  raises keeps its research as it turns neutral (`economy::defeat::keeps_research`). Tests:
+  `combat/upgrades/tests/armor.rs`.
 - **The weapons in hand** (`combat/weapons.rs`; `systems/mechanics/multiple_weapons.md`): `combat::weapons(o,
   research, &mut WeaponSlots)` is a `Weapons` view of the weapons `o` fights with now, its form's (`toggle::form`)
   with its Augmentations and buffs applied (a copy in the caller's `WeaponSlots` only when they change it);

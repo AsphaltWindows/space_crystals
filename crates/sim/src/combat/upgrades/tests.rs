@@ -169,3 +169,5 @@ fn a_neutral_unit_keeps_research_its_weapon_follows() {
     let _plain = armed(AttackAttrs { upgrade: None, ..GUN });
     assert!(!keeps_research(&o, at(1)));
 }
+
+mod armor;

@@ -64,13 +64,14 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
     has, never their amounts or a level. `Research<'a>` is a view of the players' research. `LineLevels::of(player)`
     is the one place a player's levels come from: each `ResearchLine`'s highest level among the technologies they have
     completed (`Player::techs`; 0 without one), small, `Copy` and stored nowhere, allocating nothing; every effect of a
-    line reads it, the Augmentations' amounts through `Levels::of` (`Levels::of_lines`) and a weapon's Damage
-    (`docs/architecture/combat.md`, weapon upgrades). `Research::lines(owner)` and `Research::lines_of(o)` give the line
+    line reads it, the Augmentations' amounts through `Levels::of` (`Levels::of_lines`), a weapon's Damage and a
+    type's armour (`docs/architecture/combat.md`, weapon and armour upgrades). `Research::lines(owner)` and `Research::lines_of(o)` give the line
     levels, `Research::levels` and `levels_of` the Cults' `Levels`; `Research::at(levels)` and `at_lines(lines)` put
     everyone at given levels, for tests. **A defeated player's units keep their research** as they turn neutral,
     frozen at the defeat (`core/game_rules.md > On Defeat`), so nothing on them
     changes: `economy::defeat` sets `Object::kept_research` to their owner on those whose stats follow it,
-    `economy::defeat::keeps_research` (an Augmentation, or a weapon in hand that a level of the owner's raises; hashed
+    `economy::defeat::keeps_research` (an Augmentation, a weapon in hand that a level of the owner's raises, or a
+    type whose armour a level of the owner's raises, so a game without research keeps none but the augmented units'; hashed
     under a tag and saved only while set), and `Research::levels_of(o)`, the accessors' one lookup, reads the levels of
     `o.owner.or(o.kept_research)`. No copy of the levels is needed: a defeated player owns no structure, so
     completes no research again. A1 checks that only a neutral unit keeps research, a defeated player's, and only one whose stats follow it.

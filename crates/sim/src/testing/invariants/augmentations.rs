@@ -5,9 +5,9 @@
 //! have them (`Sim::change_kind`, `Sim::train`, `factions/cults/augmentation.md > Persistence`), and gets them only
 //! through `augmentation::set`, which gives none to such a kind: the Altar's orders as the unit comes out
 //! (`Sim::augment`), and `DebugCommand::SetAugmentation`, which refuses such a kind (`Reject::NotAugmentable`). And
-//! only a neutral unit keeps a player's research, a defeated player's, and only one whose stats follow it
-//! (`economy::defeat::keeps_research`, at that player's frozen levels): it is set as a defeated player's units turn
-//! neutral (`economy::defeat`), never otherwise.
+//! only a neutral unit keeps a player's research, a defeated player's, and only one whose stats follow it: an
+//! Augmentation, or a weapon or armour that its levels raise (`economy::defeat::keeps_research`, at that player's
+//! frozen levels). It is set as a defeated player's units turn neutral (`economy::defeat`), never otherwise.
 
 use super::{Violation, every_object};
 use crate::augmentation;

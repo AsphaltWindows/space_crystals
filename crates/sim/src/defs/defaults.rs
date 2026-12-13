@@ -13,9 +13,9 @@ use super::units::{MovementAttrs, UnitBase};
 use super::{Armor, Category, Footprint, ObjectDef, ObjectKind, StructureDef, UnitDef};
 
 impl ObjectDef {
-    /// The struct-update default of every object type's literal (module docs): no faction, MaxHP or MaxShields, no
-    /// unit or structure attributes, no per-object settings and no energy pool; not invisible, and no detector; a
-    /// CastArc of a full turn.
+    /// The struct-update default of every object type's literal (module docs): no faction, MaxHP, MaxShields or armour
+    /// upgrade, no unit or structure attributes, no per-object settings and no energy pool; not invisible, and no
+    /// detector; a CastArc of a full turn.
     pub(crate) const NONE: ObjectDef = ObjectDef {
         kind: ObjectKind::CrystalPatch,
         name: "",
@@ -29,6 +29,7 @@ impl ObjectDef {
         max_hp: None,
         max_shields: None,
         armor: Armor::NONE,
+        armor_upgrade: None,
         needs_flat_ground: false,
         unit: None,
         structure: None,

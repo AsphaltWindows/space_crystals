@@ -65,7 +65,12 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     .into_iter()
     .map(|o| (o.id, o))
     .collect();
-    let targets = Targets::snapshot(&map, &objects, &crate::vision::Vision::new(&map, []));
+    let targets = Targets::snapshot(
+        &map,
+        &objects,
+        &crate::vision::Vision::new(&map, []),
+        crate::augmentation::Research::NONE,
+    );
     let attrs = AttackAttrs {
         attack_type: AttackType::TailDisjointed,
         ..attrs(4, 4, 6, 8)

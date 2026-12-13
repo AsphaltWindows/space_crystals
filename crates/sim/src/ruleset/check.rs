@@ -36,13 +36,14 @@
 //!   A falloff (`AttackAttrs::falloff`) is a single-target attack's delivered at once, without surges, and its
 //!   MinDamage is at most the attack's Damage. A damage ramp (`AttackAttrs::ramp`) is one too, on an attack without a
 //!   falloff, its RampTime positive and its RampCap at least 1. A research upgrade of an attack's Damage
-//!   (`AttackAttrs::upgrade`) adds no less than 0 a level, on an attack without surges.
+//!   (`AttackAttrs::upgrade`) adds no less than 0 a level, on an attack without surges, and one of a type's armour
+//!   (`ObjectDef::armor_upgrade`) no less than 0 to either armour.
 
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
 use crate::combat::{Threat, can_target_ground};
 use crate::defs::{
-    AttackAttrs, AttackType, Effect, Job, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef,
+    Armor, AttackAttrs, AttackType, Effect, Job, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef,
 };
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
@@ -320,6 +321,13 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         }
         if attack.surge.is_some() {
             return invalid("upgrade", "must not be on an attack with surges");
+        }
+    }
+    // Research raises a type's armour (`combat::upgrades`), never lowers it.
+    if let Some(upgrade) = def.armor_upgrade {
+        let Armor { point, full } = upgrade.per_level;
+        if [point, full].iter().any(|amount| amount.is_nan() || *amount < 0.0) {
+            return invalid("per_level", "must not be negative");
         }
     }
     let production = def

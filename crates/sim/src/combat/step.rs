@@ -86,7 +86,8 @@ pub(crate) fn step(
     {
         return Vec::new();
     }
-    let targets = targeting::Targets::snapshot(map, objects, vision).with_occupants(&Threats::of(objects, held));
+    let targets =
+        targeting::Targets::snapshot(map, objects, vision, research).with_occupants(&Threats::of(objects, held));
     // Where each attack leaves from, kept only while there is a cloud to absorb its hits.
     let shrouded = !clouds.list().is_empty();
     let mut volley = phases::Volley::new(tick, shrouded);

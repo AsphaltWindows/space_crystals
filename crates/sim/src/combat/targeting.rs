@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::damage::pre_armor_multiplier;
+use crate::augmentation::Research;
 use crate::defs::{AttackAttrs, AttackType, Domain, FullyConnectedSubtype, ObjectKind, TargetDomain};
 use crate::elevation::{self, Elevation};
 use crate::ids::{ObjectId, PlayerId};
@@ -195,9 +196,10 @@ pub(super) struct TargetView {
     pub elevation: Elevation,
     /// `systems/combat.md > DamageModifierOrder` 1: the product of its pre-armor multipliers where it stands.
     pub pre_armor: f32,
-    /// `systems/units.md > Unit > PointArmor`, and a structure's own PointArmor (`ObjectDef::armor`).
+    /// `systems/units.md > Unit > PointArmor`, and a structure's own PointArmor, as research raises it
+    /// (`Object::armor_with`).
     pub point_armor: f32,
-    /// Its FullArmor (`ObjectDef::armor`), which area damage meets (`systems/combat.md > AoEDamage`, `super::area`).
+    /// Its FullArmor (`Object::armor_with`), which area damage meets (`systems/combat.md > AoEDamage`, `super::area`).
     pub full_armor: f32,
     /// `systems/units.md > UnitBase > DirectionalArmor`.
     pub directional_armor: bool,
@@ -207,16 +209,25 @@ pub(super) struct TargetView {
 }
 
 /// Every destructible object, in id order: phase 5e's snapshot, taken before any unit acts, so that every attacker
-/// sees the same tick (positions after movement, HP before this tick's hits).
+/// sees the same tick (positions after movement, HP before this tick's hits), each object's armour at its owner's
+/// research.
 pub(super) struct Targets(Vec<TargetView>);
 
 impl Targets {
-    pub(super) fn snapshot(map: &Map, objects: &BTreeMap<ObjectId, Object>, vision: &Vision) -> Self {
+    pub(super) fn snapshot(
+        map: &Map,
+        objects: &BTreeMap<ObjectId, Object>,
+        vision: &Vision,
+        research: Research,
+    ) -> Self {
         let views = objects
             .values()
             .filter(|o| o.hp.is_some())
             .map(|o| {
                 let unit = o.def().unit.as_ref();
+                // Its armour now: raised by its owner's research, a lowered pop-up turret's underground one
+                // (`Object::armor_with`).
+                let armor = o.armor_with(research);
                 TargetView {
                     id: o.id,
                     owner: o.owner,
@@ -228,9 +239,8 @@ impl Targets {
                     domain: object_domain(o),
                     elevation: Elevation::of_object(map, o),
                     pre_armor: pre_armor_multiplier(map, o),
-                    // Its armour now: a lowered pop-up turret's is its underground one (`Object::armor`).
-                    point_armor: o.armor().point,
-                    full_armor: o.armor().full,
+                    point_armor: armor.point,
+                    full_armor: armor.full,
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),
                     hiding: Hiding::of(o, vision),
                 }

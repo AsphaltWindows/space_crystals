@@ -48,7 +48,12 @@ fn strike_on(objects: &BTreeMap<ObjectId, Object>, blast: &Blast) -> Vec<Hit> {
     let mut hits = Vec::new();
     strike(
         blast,
-        &Targets::snapshot(&map, objects, &crate::vision::Vision::new(&map, [])),
+        &Targets::snapshot(
+            &map,
+            objects,
+            &crate::vision::Vision::new(&map, []),
+            crate::augmentation::Research::NONE,
+        ),
         &mut hits,
     );
     hits

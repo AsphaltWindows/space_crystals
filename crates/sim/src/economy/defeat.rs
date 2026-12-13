@@ -174,7 +174,7 @@ pub(crate) fn step(
 ///   grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan for, so today this
 ///   asks for nothing; it stays for whatever may keep a transferred unit moving;
 /// - keeps its research: a unit whose stats follow its owner's research ([`keeps_research`]) keeps its owner's
-///   (`Object::kept_research`), so its MaxHP, speed and weapon stay as they were: an Enhanced Constitution Militant of
+///   (`Object::kept_research`), so its MaxHP, speed, weapon and armour stay as they were: an Enhanced Constitution Militant of
 ///   a player with Level 1 stays at 80 MaxHP.
 ///
 /// The rest follows from having no owner: from phase 5f of this tick on the units are no one's eyes, so their vision
@@ -226,11 +226,13 @@ fn game_end(players: &[Player], tick: Tick) -> Option<Outcome> {
 
 /// Whether `o`, a unit whose owner's line levels are `lines`, has stats that follow its owner's research, and so keeps
 /// it as it turns neutral (`core/game_rules.md > On Defeat`; [`to_neutral`]): an Augmentation, whose amounts follow
-/// their lines at every level, or a weapon in hand that a level of its owner's raises (`combat::upgrades`). Not a
-/// unit whose owner has no level in its weapon's line, so a game without research keeps none but the augmented
-/// units'.
+/// their lines at every level, a weapon in hand that a level of its owner's raises, or a type whose armour a level of
+/// its owner's raises (`combat::upgrades`). Not a unit whose owner has no level in its weapon's or its armour's line,
+/// so a game without research keeps none but the augmented units'.
 pub(crate) fn keeps_research(o: &Object, lines: LineLevels) -> bool {
-    !o.augmentation.is_none() || (!lines.is_none() && upgrades::raises(combat::weapons_in_hand(o), lines))
+    !o.augmentation.is_none()
+        || (!lines.is_none()
+            && (upgrades::raises(combat::weapons_in_hand(o), lines) || upgrades::raises_armor(o.def(), lines)))
 }
 
 #[cfg(test)]

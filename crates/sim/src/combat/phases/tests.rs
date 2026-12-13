@@ -48,7 +48,7 @@ fn world(bearing: f32) -> (Map, Targets, Vision) {
     }
     let mut vision = Vision::new(&map, [MINE]);
     vision.update(&map, objects.values(), 0);
-    let targets = Targets::snapshot(&map, &objects, &vision);
+    let targets = Targets::snapshot(&map, &objects, &vision, crate::augmentation::Research::NONE);
     (map, targets, vision)
 }
 

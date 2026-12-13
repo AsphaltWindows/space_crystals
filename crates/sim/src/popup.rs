@@ -34,6 +34,8 @@
 use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};
 
+use crate::augmentation::Research;
+use crate::combat::upgrades;
 use crate::defs::{Armor, ObjectKind, PopUpDef};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
@@ -138,14 +140,32 @@ pub(crate) fn active_in(o: &Object, areas: &[(PlayerId, TileRect)]) -> bool {
 }
 
 impl Object {
-    /// Its armour now: its type's (`ObjectDef::armor`), or its pop-up form's underground armour while it is fully
-    /// lowered (`PopUpDef::lowered_armor`; `factions/syndicate/structures/laser_turret.md`). What every hit meets
-    /// (`combat::targeting`).
+    /// Its armour before research: its type's (`ObjectDef::armor`), or its pop-up form's underground armour while it
+    /// is fully lowered (`PopUpDef::lowered_armor`; `factions/syndicate/structures/laser_turret.md`).
     pub fn armor(&self) -> Armor {
-        match def_of(self.kind) {
-            Some(def) if is_lowered(self) => def.lowered_armor,
-            _ => self.def().armor,
+        match self.lowered_armor() {
+            Some(lowered) => lowered,
+            None => self.def().armor,
         }
+    }
+
+    /// Its armour now, what every hit meets (`combat::targeting`): [`Object::armor`], raised by the levels that apply to
+    /// it in the line its type's armour follows (`ObjectDef::armor_upgrade`, `combat::upgrades`). A fully lowered
+    /// pop-up turret keeps its underground armour. The levels are looked up only for a type that follows a line.
+    pub fn armor_with(&self, research: Research) -> Armor {
+        let def = self.def();
+        match self.lowered_armor() {
+            Some(lowered) => lowered,
+            None if def.armor_upgrade.is_none() => def.armor,
+            None => upgrades::raised_armor(def.armor, def, research.lines_of(self)),
+        }
+    }
+
+    /// Its pop-up form's underground armour while it is fully lowered.
+    fn lowered_armor(&self) -> Option<Armor> {
+        def_of(self.kind)
+            .filter(|_| is_lowered(self))
+            .map(|def| def.lowered_armor)
     }
 }
 

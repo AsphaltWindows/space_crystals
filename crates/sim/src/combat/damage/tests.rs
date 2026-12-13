@@ -178,7 +178,7 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
     let sim = Sim::new(&builder.build());
     let mut objects: BTreeMap<ObjectId, Object> = sim.objects().map(|o| (o.id, o.clone())).collect();
     let hangar = objects[&ObjectId(1)].pos;
-    let targets = Targets::snapshot(sim.map(), &objects, sim.vision());
+    let targets = Targets::snapshot(sim.map(), &objects, sim.vision(), crate::augmentation::Research::NONE);
     let (mut clouds, mut events) = (Clouds::default(), Vec::new());
     let member = Member {
         id: ObjectId(9),

@@ -100,7 +100,7 @@ impl Bench {
         if !std::mem::take(&mut self.blind) {
             vision.update(&self.map, self.objects.values(), self.tick);
         }
-        let targets = Targets::snapshot(&self.map, &self.objects, &vision);
+        let targets = Targets::snapshot(&self.map, &self.objects, &vision, crate::augmentation::Research::NONE);
         let shooter = Shooter::new(&self.map, &self.objects[&ME], &self.attrs, vision.player(P1), 0.0);
         let mut volley = Volley::new(self.tick, false);
         let (state, facing) = (&mut self.state, &mut self.facing);

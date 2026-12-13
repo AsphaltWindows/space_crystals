@@ -504,6 +504,26 @@ fn an_upgrade_adds_no_less_than_nothing_to_an_attack_without_surges() {
     );
 }
 
+/// A research upgrade of a type's armour (`ObjectDef::armor_upgrade`): +1 and +0 a level pass; a negative or NaN
+/// amount on either armour is refused, named where it is.
+#[test]
+fn an_armor_upgrade_adds_no_less_than_nothing() {
+    use crate::defs::{Armor, ArmorUpgrade, ResearchLine};
+    let upgrade = |point: f32, full: f32| {
+        move |r: &mut Ruleset| {
+            let line = ResearchLine::EnhancedConstitution;
+            let per_level = Armor { point, full };
+            r.defs.get_mut(ObjectKind::Peacekeeper).armor_upgrade = Some(ArmorUpgrade { line, per_level });
+        }
+    };
+    assert_eq!(checked(&upgrade(1.0, 1.0)), None);
+    assert_eq!(checked(&upgrade(0.0, 0.0)), None);
+    let refused = Some(("Peacekeeper", "per_level", "must not be negative"));
+    assert_eq!(checked(&upgrade(-1.0, 1.0)), refused);
+    assert_eq!(checked(&upgrade(1.0, -1.0)), refused);
+    assert_eq!(checked(&upgrade(f32::NAN, 1.0)), refused);
+}
+
 /// A second weapon (`UnitDef::second_attack`) is refused without a first, beside one whose TargetDomain overlaps it
 /// (Universal overlaps any), when both can target the ground, with a damage ramp, and on a structure; a Ground one
 /// beside an Air one passes.

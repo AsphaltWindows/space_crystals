@@ -418,6 +418,11 @@ pub struct ObjectDef {
     pub max_shields: Option<f32>,
     /// PointArmor and FullArmor, which units and structures have alike; none for map resources.
     pub armor: Armor,
+    /// The research line whose levels raise its armour (`core/tech_and_research.md > Research > Shared Rules`;
+    /// `factions/gdo/structures/arsenal.md > Research > Field Armor`), applied where a hit meets it
+    /// (`Object::armor_with`). `None` for a type that follows no line. Optional in files.
+    #[serde(default)]
+    pub armor_upgrade: Option<ArmorUpgrade>,
     /// Every footprint tile must be flat (`core/map.md > Elevation > Structures only on flat terrain`, `core/map.md >
     /// Map resources only on flat terrain`).
     pub needs_flat_ground: bool,
@@ -499,6 +504,15 @@ pub struct Armor {
 impl Armor {
     /// No armour: map resources, which are indestructible anyway.
     pub const NONE: Armor = Armor { point: 0.0, full: 0.0 };
+}
+
+/// The research line an object type's armour follows ([`ObjectDef::armor_upgrade`]): each completed level of `line`
+/// adds `per_level` to its PointArmor and FullArmor (`factions/gdo/structures/arsenal.md > Research > Costs`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ArmorUpgrade {
+    pub line: ResearchLine,
+    /// PointArmor and FullArmor per completed level; neither negative (`Ruleset::check`).
+    pub per_level: Armor,
 }
 
 /// A pool, in points, as the design gives them (`systems/mechanics/energy_and_effects.md > Energy pools`,

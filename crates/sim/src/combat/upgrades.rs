@@ -12,10 +12,16 @@
 //! - a damage ramp multiplies the raised Damage (`super::ramp`); a surge's hit deals its charge's damage, not its
 //!   Damage, and `Ruleset::check` refuses an upgrade on it;
 //! - a projectile keeps the damage it was launched with (`super::Projectile::damage`).
+//!
+//! An object type's armour follows a line the same way (`ObjectDef::armor_upgrade`;
+//! `factions/gdo/structures/arsenal.md > Research > Field Armor`): each completed level adds its `per_level` to the
+//! PointArmor that single-target hits meet and to the FullArmor that area damage meets (`systems/combat.md >
+//! SingleTargetDamage`, `systems/combat.md > AoEDamage`), read where a hit meets the armour (`Object::armor_with`, from
+//! `super::targeting::Targets::snapshot`).
 
 use super::Weapons;
 use crate::augmentation::LineLevels;
-use crate::defs::AttackAttrs;
+use crate::defs::{Armor, AttackAttrs, ObjectDef};
 
 /// Whether one of `held` follows a line: where [`super::weapons`] looks up its unit's line levels at all.
 #[inline]
@@ -47,6 +53,33 @@ pub(crate) fn raised(mut attrs: AttackAttrs, lines: LineLevels) -> AttackAttrs {
         }
     }
     attrs
+}
+
+/// The armour `def`'s type gains at `lines` (module docs): its line's level times its `per_level`, on PointArmor and
+/// FullArmor alike; none for a type whose armour follows no line.
+#[inline]
+pub(crate) fn armor_bonus(def: &ObjectDef, lines: LineLevels) -> Armor {
+    def.armor_upgrade.map_or(Armor::NONE, |upgrade| {
+        let level = f32::from(lines.level(upgrade.line));
+        Armor {
+            point: upgrade.per_level.point * level,
+            full: upgrade.per_level.full * level,
+        }
+    })
+}
+
+/// Whether `def`'s armour is more at `lines` than as its def has it.
+pub(crate) fn raises_armor(def: &ObjectDef, lines: LineLevels) -> bool {
+    armor_bonus(def, lines) != Armor::NONE
+}
+
+/// `armor`, the armour of an object of `def`'s type, raised by its [`armor_bonus`] at `lines`.
+pub(crate) fn raised_armor(armor: Armor, def: &ObjectDef, lines: LineLevels) -> Armor {
+    let bonus = armor_bonus(def, lines);
+    Armor {
+        point: armor.point + bonus.point,
+        full: armor.full + bonus.full,
+    }
 }
 
 #[cfg(test)]
