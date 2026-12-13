@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a15d5263f68375477/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 M10-J2 turned on the Riot Shield's tech gate:
@@ -31,7 +31,7 @@ Commit after the first test passes, then amend.
 `cargo test --workspace --test game commands::`; `cargo test --workspace --no-fail-fast` to the end; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files.
+**M10-K** (Advanced Mechanics' research): `defs/research.rs`, `defs/gdo/`, the client's panel templates and a new client test of the Advanced Mechanics panel, the panel snapshot, `docs/playtest/`, `crates/sim/tests/mechanics_research/`. Keep out of their files.
 
 ## Commit
 One commit, `M10-J2t: the shield's gate and Cancel Upgrade in the client, with the real data`, amended as you go. Its message ends with:
