@@ -2,6 +2,7 @@
 //! pressed by hotkey or by a click on their button.
 
 use bevy::prelude::*;
+use sc_sim::OrderKind;
 use sc_sim::construction::site::shares_builds;
 
 use super::OrderOutbox;
@@ -112,7 +113,7 @@ pub(in crate::command_ui) fn press_command_slots(
             }
             SlotPress::UseAbility(command, ability) => {
                 let units = recipients(&state.selection, command);
-                if let Some(kind) = command.queued_order().filter(|_| queue) {
+                if let Some(kind) = command.queued_form(ability).filter(|_| queue) {
                     outbox.give(player, units, kind, true);
                 } else if outbox.use_ability(player, units.clone(), ability) {
                     control.update(|state| state.toggle(&units, ability));
@@ -123,8 +124,16 @@ pub(in crate::command_ui) fn press_command_slots(
                 // area from it, the point names nothing (`sc_sim::Sim::check_cast`).
                 let casters = recipients(&state.selection, command);
                 let at = casters.first().and_then(|&id| control.sim().object(id)).map(|o| o.pos);
-                if let Some(at) = at {
-                    outbox.cast(player, casters, ability, at);
+                // Shift queues it as a step, cast where the Prayer-mobile stands at its turn
+                // (`systems/mechanics/energy_and_effects.md > Queueing`).
+                match at {
+                    Some(at) if queue && command.queues() => {
+                        outbox.give(player, casters, OrderKind::CastToward { ability, at }, true);
+                    }
+                    Some(at) => {
+                        outbox.cast(player, casters, ability, at);
+                    }
+                    None => {}
                 }
             }
             SlotPress::Produce(command, production) => {

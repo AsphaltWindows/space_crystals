@@ -108,37 +108,49 @@ Drones, through one command flow.
   `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`) resolves a click on any object to
   `Resolved::CastOn(effect, object)` (`target_resolution`) and leaves the target to the gate (`Sim::validate`): a click
   sends one `Command::Ability` (`Ability::CastOn`, from the one caster the gate picks), a Shift-click queues one
-  `Command::Order` (`OrderKind::CastOn`, its energy judged at its turn:
-  `systems/mechanics/energy_and_effects.md > Queueing`). The ground, and an object the gate
-  refuses with `Reject::InvalidCastTarget` (the caster itself, an enemy, a unit in a delay or that the effect doesn't
-  take), are invalid targets; any other refusal (too little energy for that target) is a refused click: a
-  `CommandRefused` naming the reason, the target still awaited (`give_targeted`'s `Clicked`). Its pointer is Attack over
-  an object the gate would take as a queued cast (`resolution::cast_on_target`, without the energy), else Inactive. On
-  the minimap (`systems/controls/hud.md > Minimap > Using it`), its press is on the unit `hud::minimap::pick_unit`
-  picks (`systems.rs::minimap_pick`, `MapTarget::on_object`): of the player's own units whose dot the press touches
-  (the dot's drawn square, `raster::dot_texels`, and `PICK_SLACK_TEXELS` round it, on both axes) and that
-  `cast_on_target` takes, the nearest the pressed ground point, ties to the lower id; touching none, the ground there,
-  an invalid target. From there it is a map click. A cast the defs make unqueueable (`OnUnitDef::queueable`: none
-  now) isn't queued: the `CastOn` row queues only when some type's cast of that effect is queueable
-  (`table.rs::on_unit_queueable`), and a Shift-click on its target sends the `Command::Ability` at once, the queue
-  untouched, as the sim does for every cast no order carries (`systems.rs`: a queued order only when Shift is held and
-  the command queues; Placeholder (Q0252)). A click without Shift returns to DefaultState. A Shift-click (`Queue` held
-  as the button went down, where the click counts) queues its order, one more in each unit's queue, and keeps the target
-  awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`, first in `Input`, after a
-  targeting press still held has had its click), while before the first queued click it changes nothing (TBD, its
-  proposed default). Esc, a right-click and Back cancel, Shift held or not. The player's changes of the selection or the
-  ActiveGroup cancel targeting (`LocalControl::update`), and so does every control group recall, of the same selection
-  too; removals by the game (deaths) don't, unless the whole ActiveGroup is gone (`ControlState::retain`).
+  `Command::Order` (`OrderKind::CastOn`, its energy judged at its turn: `systems/mechanics/energy_and_effects.md >
+  Queueing`). The ground, and an object the gate refuses with `Reject::InvalidCastTarget` (the caster itself, an enemy,
+  a unit in a delay or that the effect doesn't take), are invalid targets; any other refusal (too little energy for that
+  target) is a refused click: a `CommandRefused` naming the reason, the target still awaited (`give_targeted`'s
+  `Clicked`). Its pointer is Attack over an object the gate would take as a queued cast (`resolution::cast_on_target`,
+  without the energy), else Inactive. On the minimap (`systems/controls/hud.md > Minimap > Using it`), its press is on
+  the unit `hud::minimap::pick_unit` picks (`systems.rs::minimap_pick`, `MapTarget::on_object`): of the player's own
+  units whose dot the press touches (the dot's drawn square, `raster::dot_texels`, and `PICK_SLACK_TEXELS` round it, on
+  both axes) and that `cast_on_target` takes, the nearest the pressed ground point, ties to the lower id; touching none,
+  the ground there, an invalid target. From there it is a map click. A cast the defs make unqueueable
+  (`OnUnitDef::queueable`: none now) isn't queued: the `CastOn` row queues only when some type's cast of that effect is
+  queueable (`table.rs::on_unit_queueable`), and a Shift-click on its target sends the `Command::Ability` at once, the
+  queue untouched (`systems.rs::give_targeted`: a queued order only when Shift is held and the command queues). **Shift
+  on a cast** (`systems/mechanics/energy_and_effects.md > Queueing`): a row that `.queues()` (`table.rs`) has Shift send
+  its queued form, a `Command::Order { queue: true }` to the press's one caster (`recipients`, an instance command:
+  `systems/mechanics/energy_and_effects.md > Energy pools`), at the press (`systems/panel.rs::press_command_slots`:
+  `SlotPress::UseAbility` through
+  `PanelCommand::queued_form`, `SlotPress::Cast` as `OrderKind::CastToward` at the caster's position) or at the
+  Shift-click (`give_targeted`: `Resolved::Ability`, `Resolved::Cast`, `Resolved::CastOn`): the Psion's Preserve, Phase
+  Anchor and Phase Shift, the Disciple's Mirage and Shroud, the Prayer-mobile's Inspire and Suppress (a cast round or
+  ahead of its caster, `AbilityArea::AroundCaster`/`Toward`), the queueable unit casts. A row that doesn't queue is used
+  at once, Shift or not, the queue untouched: the mode switches and drain toggles (Convert, Riot Shield, Sludge, Cover,
+  Amplify), and a structure's cast (the Shrine's, Scan: no queue). A click without Shift returns to DefaultState. A
+  Shift-click (`Queue` held as the button went down, where the click counts) queues its order, one more in each unit's
+  queue, and keeps the target awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`,
+  first in `Input`, after a targeting press still held has had its click), while before the first queued click it
+  changes nothing (TBD, its proposed default). Esc, a right-click and Back cancel, Shift held or not. The player's
+  changes of the selection or the ActiveGroup cancel targeting (`LocalControl::update`), and so does every control group
+  recall, of the same selection too; removals by the game (deaths) don't, unless the whole ActiveGroup is gone
+  (`ControlState::retain`).
 - **The Psion's abilities** (`factions/colonists/units/psion.md > Abilities`; ungroupable, so one caster): **R**, the
   Disable, is the targeted unit cast above (`templates/parts.rs::casts_on`). **F**, the Phase Anchor
   (`PanelCommand::PhaseAnchor`, `parts.rs::anchor`), awaits a point: a click anywhere on the map, seen or not, gives
   `Ability::PhaseAnchor { at }` (`target_resolution`), off it an invalid target. While the anchor of F's recipient flies
   (`Conditions::anchor_flies`, from `Sim::anchor_of`), F is **Phase Shift** (`PanelCommand::PhaseShift`, swapped in by
-  `Conditions::key` as a Field's key is), giving `Ability::PhaseShift` at once; once the anchor lands, F is the Phase
-  Anchor again (`templates/offers.rs` offers both). **D**, Preserve (`PanelCommand::CastSelf(OnSelfEffect::Stasis)`,
-  `parts.rs::casts_self`), gives `Ability::CastSelf` at once. None queues. Each is greyed while no recipient can act
-  (`Reject::InStasis`, `Reject::Disabled`: `sc_sim::acts::can_act`), then while it cools down (`Reject::CoolingDown`;
-  `probes.rs`, `cast_on_refusal` for R). Tests: `interface/tests/psion.rs`, `tests/commands/psion_ui.rs`.
+  `Conditions::key` as a Field's key is), giving `Ability::PhaseShift` at once (only while the anchor flies, so a queued
+  launch that hasn't gone yet leaves F the Phase Anchor); once the anchor lands, F is the Phase Anchor again
+  (`templates/offers.rs` offers both). **D**, Preserve (`PanelCommand::CastSelf(OnSelfEffect::Stasis)`,
+  `parts.rs::casts_self`), gives `Ability::CastSelf` at once. With Shift each is queued instead
+  (`OrderKind::PhaseAnchor`, `PhaseShift`, `CastSelf`; **Shift on a cast** above). Each is greyed while no recipient can
+  act (`Reject::InStasis`, `Reject::Disabled`: `sc_sim::acts::can_act`), then while it cools down
+  (`Reject::CoolingDown`; `probes.rs`, `cast_on_refusal` for R). Tests: `interface/tests/psion.rs`,
+  `tests/commands/psion_ui.rs`.
 - **Construction** (`factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`; `factions/gdo/economy.md > ExtractionFacility >
   ObjectInterfaceState[ExtractionFacility]`): the constructors' commands are `PanelCommand`s too: `BuildMenu(menu)` (the
@@ -428,12 +440,12 @@ Drones, through one command flow.
   the Seeker's, and its spells' casts in R and F (`templates::grid`, `cast_slot`), labelled `"Insp." and "Suppr."`. A
   cast round its caster or ahead of it needs no target (`PanelCommand::needs_target` is the ability's
   `AbilityArea::AtPoint` alone): its press is `SlotPress::Cast`, sent at once as one `Command::Cast` from the one
-  Prayer-mobile Tabbed to (Ungroupable, an instance command), its point the vehicle's position; greyed by
-  `Sim::can_cast` (`Not enough energy`). The Chop Shop's KindMenus put its training in E (`PanelTemplate::trains`, which
-  `cults::armory::kind_menu` honours as `production_grid` does), greyed `Requires a Temple`; a pool building's training
-  names its recipe's price in its hint (`Conditions::price`, `E: Build Prayer-mobile (125 Space Crystals)`). Its look is
-  `UnitShape::Megaphone` (`object_render/units.rs`: the turned Silhouette on four wheels, a megaphone over its front; a
-  placeholder).
+  Prayer-mobile Tabbed to (Ungroupable, an instance command), its point the vehicle's position (with Shift,
+  `OrderKind::CastToward` queued: **Shift on a cast**); greyed by `Sim::can_cast` (`Not enough energy`). The Chop Shop's
+  KindMenus put its training in E (`PanelTemplate::trains`, which `cults::armory::kind_menu` honours as
+  `production_grid` does), greyed `Requires a Temple`; a pool building's training names its recipe's price in its hint
+  (`Conditions::price`, `E: Build Prayer-mobile (125 Space Crystals)`). Its look is `UnitShape::Megaphone`
+  (`object_render/units.rs`: the turned Silhouette on four wheels, a megaphone over its front; a placeholder).
 - **The Recruit's panel** (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`):
   `templates/cults/recruit.rs` (`InterfaceTemplate::Recruit`) is Q Move, W and E `PanelCommand::BuildMenu` (named
   `"Basic Construct" and "Advanced Construct"`, `PanelTemplate::names`), A Attack, S `PanelCommand::Assist`, D

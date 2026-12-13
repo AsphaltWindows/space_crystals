@@ -92,7 +92,7 @@ fn the_psions_panel_has_the_basic_combat_commands_and_its_three_abilities() {
     };
     assert_eq!(press(&now, d), SlotPress::UseAbility(PRESERVE, preserve));
     assert!(DISABLE.queues(), "its def's");
-    assert!(!PhaseAnchor.queues() && !PRESERVE.queues());
+    assert!(PhaseAnchor.queues() && PRESERVE.queues() && PanelCommand::PhaseShift.queues());
     assert!(PanelCommand::CastOn(OnUnitEffect::Transport).queues());
 }
 

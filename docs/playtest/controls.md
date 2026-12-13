@@ -753,9 +753,9 @@ No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT)
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
-| R | Insp. | Inspire |  |
+| R | Insp. | Inspire | Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| F | Suppr. | Suppress | click a target |
+| F | Suppr. | Suppress | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
 #### Pilgrim (PG)
@@ -1089,8 +1089,8 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | R | Disab. | Disable | click a target; Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | Pres. | Preserve |  |
-| F | Anchor | Phase Anchor | click a target |
+| D | Pres. | Preserve | Shift queues |
+| F | Anchor | Phase Anchor | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
 ### Buildings

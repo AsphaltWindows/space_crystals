@@ -89,7 +89,7 @@ fn its_panel_has_no_attack_commands_and_casts_inspire_with_r_and_suppress_with_f
 fn a_cast_is_issued_at_once_from_the_one_prayer_mobile_tabbed_to() {
     for cast in [INSPIRE, SUPPRESS] {
         assert!(
-            cast.needs_target() == (cast == SUPPRESS) && cast.instance_only() && !cast.queues(),
+            cast.needs_target() == (cast == SUPPRESS) && cast.instance_only() && cast.queues(),
             "{cast:?}"
         );
         assert!(cast.has_sim_command());

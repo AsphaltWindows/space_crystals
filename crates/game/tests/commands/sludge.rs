@@ -133,3 +133,22 @@ fn a_unit_the_sludge_slows_shows_its_mark() {
     let beside = mark.center - o.pos;
     assert!(beside.x > 0.0 && beside.y < 0.0 && beside.length() < 64.0, "{beside}");
 }
+
+/// The sludge is a drain toggle (`systems/mechanics/energy_and_effects.md > Queueing`): Shift with R switches it at
+/// once, as R does, giving no order and keeping the tank's Move.
+#[test]
+fn shift_r_switches_the_sludge_at_once() {
+    let mut app = sludge_game();
+    select_units(&mut app, &[SHADEBRINGER]);
+    right_click(&mut app, VIEW_CENTER + Vec2::new(300.0, 0.0), &[]);
+    let given_before = orders(&app).len();
+    updates(&mut app, 2);
+    let moving = current(&app).map(|(order, _)| order);
+    tap(&mut app, &[KeyCode::ShiftLeft], KeyCode::KeyR);
+    let on = Ability::Sludge { on: true };
+    assert_eq!(abilities(&app).last(), Some(&(P1, vec![SHADEBRINGER], on)));
+    assert_eq!(orders(&app).len(), given_before, "no order");
+    updates(&mut app, 2);
+    assert!(tanks(&app).sludge.on, "on at once");
+    assert_eq!(current(&app).map(|(order, _)| order), moving, "its Move kept");
+}

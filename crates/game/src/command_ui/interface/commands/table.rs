@@ -236,8 +236,15 @@ impl PanelCommand {
                 .instance()
                 .queues()
                 .gives(Order(OrderKind::Shroud)),
+            // A unit's cast (an area round or ahead of its caster: the Prayer-mobile's) queues; a structure's (at a
+            // point: the Shrine's, the Radar Station's) has no queue (`systems/mechanics/energy_and_effects.md >
+            // Queueing`).
             C::Cast(ability) => {
                 let row = Row::new(cast_label(ability), ability.def().name).instance();
+                let row = match ability.def().area {
+                    AbilityArea::AroundCaster | AbilityArea::Toward { .. } => row.queues(),
+                    AbilityArea::AtPoint | AbilityArea::AnyPoint => row,
+                };
                 match ability.def().area {
                     AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Toward { .. } => row.target(),
                     _ => row,
@@ -247,12 +254,14 @@ impl PanelCommand {
                 let row = Row::new(on_unit_label(effect), on_unit_name(effect)).target();
                 if on_unit_queueable(effect) { row.queues() } else { row }
             }
-            C::PhaseAnchor => Row::new("Anchor", "Phase Anchor").target().instance(),
+            C::PhaseAnchor => Row::new("Anchor", "Phase Anchor").target().instance().queues(),
             C::PhaseShift => Row::new("Shift", "Phase Shift")
                 .instance()
+                .queues()
                 .gives(Gives::Ability(Ability::PhaseShift)),
             C::CastSelf(effect) => Row::new(on_self_label(effect), on_self_name(effect))
                 .instance()
+                .queues()
                 .gives(Gives::Ability(Ability::CastSelf { spell: effect })),
             C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
             C::Launch => Row::new("Launch", "Launch Drone")

@@ -1,5 +1,6 @@
 //! The Shield Battery's panel as plain data (`factions/colonists/units/shield_battery.md > Placeholder stats`): the
-//! movement commands, R and F awaiting a unit target, and D empty (its Regeneration Field is passive).
+//! movement commands, R and F awaiting a unit target, which Shift queues, and D empty (its Regeneration Field is
+//! passive).
 
 use sc_sim::defs::OnUnitEffect;
 
@@ -40,6 +41,8 @@ fn the_shield_batterys_panel_has_movement_and_two_unit_casts() {
     assert!(shown_panel.get(slot(1, 2)).is_none(), "D is empty");
     assert_eq!(press(&shown_panel, r), SlotPress::AwaitTarget(R));
     assert_eq!(press(&shown_panel, f), SlotPress::AwaitTarget(F));
+    // A Shift-click queues them (`systems/mechanics/energy_and_effects.md > Queueing`).
+    assert!(R.queues() && F.queues());
 }
 
 /// A Stasis Shield refused for its target says so: the unit is in stasis, or is being transported.

@@ -1,8 +1,8 @@
 //! The Psion's R, F and D in the client (`factions/colonists/units/psion.md > Placeholder stats`): R awaits an enemy
-//! ground vehicle, a click on one disabling it at once and a Shift-click too, the Disable not being queueable
-//! (`systems/mechanics/energy_and_effects.md > Queueing`), while infantry and an own vehicle are invalid targets; F
-//! awaits a point, where a click launches the anchor, and while it flies F is Phase Shift; D casts Preserve. The panel
-//! as plain data is `command_ui::interface::tests::psion`'s, the casts the sim's.
+//! ground vehicle, a click on one disabling it at once, while infantry and an own vehicle are invalid targets; F
+//! awaits a point, where a click launches the anchor, and while it flies F is Phase Shift; D casts Preserve. With
+//! Shift, each is queued as a step instead (`systems/mechanics/energy_and_effects.md > Queueing`). The panel as plain
+//! data is `command_ui::interface::tests::psion`'s, the casts the sim's.
 
 use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
 use sc_sim::testing::ScenarioBuilder;
@@ -212,4 +212,97 @@ fn r_draws_the_disables_cooldown_and_says_why_it_is_greyed() {
         updates(&mut app, 16);
     }
     assert_eq!(drawn_cooldown(&mut app, r), None);
+}
+
+/// Unit `id`'s orders in the sim: its current one, then those queued behind it.
+pub(super) fn steps(app: &App, id: u32) -> Vec<sc_sim::OrderKind> {
+    let sim = app.world().resource::<SimRes>();
+    let Some(orders) = sim.object(ObjectId(id)).and_then(|o| o.orders.as_ref()) else {
+        return Vec::new();
+    };
+    let current = orders.current.iter().map(|active| active.order.kind);
+    current.chain(orders.queue.iter().map(|order| order.kind)).collect()
+}
+
+/// Shift with F and a click, then with D, after a Move (`systems/mechanics/anchored_teleport.md > Stage 2: teleport`,
+/// `factions/colonists/units/psion.md > Preserve`): the launch and Preserve go to the Psion as queued steps behind its
+/// Move, nothing cast at once. A launch merely queued flies nothing, so F is still the Phase Anchor.
+#[test]
+fn shift_queues_the_launch_and_preserve_behind_a_move() {
+    use sc_sim::OrderKind;
+    let mut app = psion_game();
+    right_click(&mut app, Vec2::new(900.0, 1000.0), &[]);
+    tap(&mut app, &[ShiftLeft], KeyF);
+    assert_eq!(interface(&app), InterfaceState::awaiting(PanelCommand::PhaseAnchor));
+    press_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    bare_click(&mut app, GROUND);
+    let queued = InterfaceState::AwaitingTarget {
+        pending: PanelCommand::PhaseAnchor,
+        queued: true,
+    };
+    assert_eq!(interface(&app), queued, "kept awaited while Shift is held");
+    release_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    assert_eq!(interface(&app), InterfaceState::DefaultState);
+    tap(&mut app, &[ShiftLeft], KeyD);
+    assert_eq!(abilities(&app), [], "nothing at once");
+    let given = orders(&app);
+    let preserve = OrderKind::CastSelf {
+        spell: OnSelfEffect::Stasis,
+    };
+    assert!(
+        matches!(&given[..], [moved, launch, last]
+            if matches!(moved.kind, OrderKind::Move(_)) && !moved.queue
+            && launch.units == [PSION] && launch.queue
+            && matches!(launch.kind, OrderKind::PhaseAnchor { at } if near(at, GROUND))
+            && *last == super::given(&[PSION], preserve, true)),
+        "{given:?}"
+    );
+    updates(&mut app, 1);
+    let queue = steps(&app, PSION);
+    assert!(
+        matches!(
+            queue[..],
+            [
+                OrderKind::Move(_),
+                OrderKind::PhaseAnchor { .. },
+                OrderKind::CastSelf { .. }
+            ]
+        ),
+        "{queue:?}"
+    );
+    let flying = app.world().resource::<SimRes>().anchor_of(ObjectId(PSION)).is_some();
+    assert!(!flying, "not launched yet");
+    tap(&mut app, &[], KeyF);
+    assert_eq!(
+        interface(&app),
+        InterfaceState::awaiting(PanelCommand::PhaseAnchor),
+        "F is not Phase Shift"
+    );
+}
+
+/// While the anchor flies, Shift with F queues the Phase Shift behind the Psion's Move, nothing at once; without Shift
+/// it shifts at once (`r_f_f_and_d_disable_launch_shift_and_preserve`).
+#[test]
+fn while_the_anchor_flies_shift_f_queues_the_phase_shift() {
+    use sc_sim::OrderKind;
+    let mut app = psion_game();
+    right_click(&mut app, Vec2::new(900.0, 1000.0), &[]);
+    tap(&mut app, &[], KeyF);
+    click(&mut app, GROUND, &[]);
+    let flying = app.world().resource::<SimRes>().anchor_of(ObjectId(PSION)).is_some();
+    assert!(flying, "flying");
+    tap(&mut app, &[ShiftLeft], KeyF);
+    assert_eq!(abilities(&app).len(), 1, "the launch alone: nothing at once");
+    assert_eq!(
+        orders(&app).last(),
+        Some(&super::given(&[PSION], OrderKind::PhaseShift, true))
+    );
+    updates(&mut app, 1);
+    let queue = steps(&app, PSION);
+    assert!(
+        matches!(queue[..], [OrderKind::Move(_), OrderKind::PhaseShift]),
+        "{queue:?}"
+    );
 }

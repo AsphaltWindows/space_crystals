@@ -272,8 +272,19 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         Some(Resolved::Rally(target)) => {
             outbox.produce(control.player(), recipients, ProductionCommand::SetRally(target))
         }
-        Some(Resolved::Ability(ability)) => outbox.use_ability(control.player(), recipients, ability),
-        Some(Resolved::Cast(ability, at)) => outbox.cast(control.player(), recipients, ability, at),
+        Some(Resolved::Ability(ability)) => match click.pending.queued_form(ability).filter(|_| click.queue) {
+            Some(kind) => outbox.give(control.player(), recipients, kind, true),
+            None => outbox.use_ability(control.player(), recipients, ability),
+        },
+        Some(Resolved::Cast(ability, at)) => match click.queue && click.pending.queues() {
+            true => outbox.give(
+                control.player(),
+                recipients,
+                OrderKind::CastToward { ability, at },
+                true,
+            ),
+            false => outbox.cast(control.player(), recipients, ability, at),
+        },
         Some(Resolved::Schedule(station)) => outbox.schedule(control.player(), recipients, station),
         Some(Resolved::CastOn(spell, on)) => {
             let player = control.player();

@@ -142,7 +142,7 @@ fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
     );
     assert!(Shroud.queues() && Shroud.instance_only() && !Shroud.needs_target());
     assert!(Mirage.queues() && Mirage.instance_only() && !Mirage.needs_target());
-    assert_eq!(Mirage.queued_order(), Some(OrderKind::Mirage));
+    assert_eq!(Mirage.queued_form(Ability::Mirage), Some(OrderKind::Mirage));
     let two = Selection::new([(id(1), DISCIPLE), (id(2), DISCIPLE)]);
     assert_eq!(two.groups().len(), 2, "Ungroupable");
     assert!(is_common(&two, Move));

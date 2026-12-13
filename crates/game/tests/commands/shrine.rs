@@ -274,3 +274,25 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     let lines = super::temple::lines_of(&mut app, InfoText::Activity);
     assert!(lines.iter().any(|line| line == "Participants: 0 / 8"), "{lines:?}");
 }
+
+/// A structure has no queue (`systems/mechanics/energy_and_effects.md > Queueing`): Q and a Shift-click cast the heal
+/// at once, as a click does, and end the targeting; no order is given.
+#[test]
+fn a_shift_click_casts_the_shrines_heal_at_once() {
+    let mut app = shrine_game(150, 20.0);
+    click(&mut app, SHRINE_AT, &[]);
+    let given_before = orders(&app).len();
+    tap(&mut app, &[], KeyQ);
+    press_keys(&mut app, &[KeyCode::ShiftLeft]);
+    app.update();
+    super::shift_targeting::bare_click(&mut app, MILITANT_AT);
+    let sent = casts(&app);
+    assert!(
+        matches!(&sent[..], [(P1, casters, HealthRegeneration, at)] if casters == &[SHRINE] && near(*at, MILITANT_AT)),
+        "{sent:?}"
+    );
+    assert_eq!(interface(&app), InterfaceState::DefaultState, "not kept awaited");
+    release_keys(&mut app, &[KeyCode::ShiftLeft]);
+    app.update();
+    assert_eq!(orders(&app).len(), given_before, "no order");
+}

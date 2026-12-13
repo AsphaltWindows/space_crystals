@@ -18,7 +18,7 @@ use super::shrine::{ONE, buffs, casts, energy, marks, set_energy};
 use super::temple::said;
 use super::*;
 use AreaAbility::{Inspire, Suppress};
-use KeyCode::{Escape, KeyF, KeyR};
+use KeyCode::{Escape, KeyF, KeyR, ShiftLeft};
 
 const P1: PlayerId = PlayerId(1);
 
@@ -187,4 +187,55 @@ fn right_click_and_escape_cancel_the_suppress_targeting() {
     tap(&mut app, &[], Escape);
     assert_eq!(interface(&app), InterfaceState::DefaultState, "Escape cancels");
     assert_eq!(casts(&app), [], "nothing sent");
+}
+
+/// Shift with R, and with F and a click, queue the casts as steps behind the Prayer-mobile's Move
+/// (`systems/mechanics/energy_and_effects.md > Queueing`): Inspire where it stands at the press (it has set off), Suppress toward
+/// the click, to the one Prayer-mobile, nothing cast at once.
+#[test]
+fn shift_queues_inspire_and_suppress_behind_a_move() {
+    use sc_sim::OrderKind;
+    let mut app = prayer_mobile_game(200);
+    click(&mut app, PRAYER_MOBILE_AT, &[]);
+    right_click(&mut app, PRAYER_MOBILE_AT - Vec2::new(300.0, 0.0), &[]);
+    tap(&mut app, &[ShiftLeft], KeyR);
+    tap(&mut app, &[ShiftLeft], KeyF);
+    press_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    let aim = PRAYER_MOBILE_AT + Vec2::new(600.0, 0.0);
+    super::shift_targeting::bare_click(&mut app, aim);
+    let queued = InterfaceState::AwaitingTarget {
+        pending: PanelCommand::Cast(Suppress),
+        queued: true,
+    };
+    assert_eq!(interface(&app), queued, "kept awaited while Shift is held");
+    release_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    assert_eq!(interface(&app), InterfaceState::DefaultState);
+    assert_eq!(casts(&app), [], "nothing at once");
+    let given = orders(&app);
+    let toward = |order: &Given, cast, to| {
+        order.units == [PRAYER_MOBILE]
+            && order.queue
+            && matches!(order.kind, OrderKind::CastToward { ability, at } if ability == cast && at.distance(to) < 100.0)
+    };
+    assert!(
+        matches!(&given[..], [moved, inspire, suppress]
+            if matches!(moved.kind, OrderKind::Move(_)) && !moved.queue
+            && toward(inspire, Inspire, PRAYER_MOBILE_AT) && toward(suppress, Suppress, aim)),
+        "{given:?}"
+    );
+    updates(&mut app, 1);
+    let queue = super::psion_ui::steps(&app, PRAYER_MOBILE);
+    assert!(
+        matches!(
+            queue[..],
+            [
+                OrderKind::Move(_),
+                OrderKind::CastToward { .. },
+                OrderKind::CastToward { .. }
+            ]
+        ),
+        "{queue:?}"
+    );
 }

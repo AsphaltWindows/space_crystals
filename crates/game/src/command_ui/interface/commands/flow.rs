@@ -74,7 +74,7 @@ impl PanelCommand {
     /// So is a vehicle's Deploy and Undeploy (`sc_sim::OrderKind::VehicleDeploy`;
     /// `factions/gdo/units/artillery_rig.md > Modes`). A Disciple's Mirage is an ability (`sc_sim::Ability::Mirage`),
     /// cast at once, and Shift queues it as an order instead (`sc_sim::OrderKind::Mirage`,
-    /// [`PanelCommand::queued_order`]; `factions/cults/units/disciple.md > Spells > Mirage`).
+    /// [`PanelCommand::queued_form`]; `factions/cults/units/disciple.md > Spells > Mirage`).
     ///
     /// A tank's toggle is an ability (`sc_sim::Ability::Sludge`; `factions/syndicate/units/shadebringer.md >
     /// Placeholder stats`). A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies`
@@ -83,9 +83,14 @@ impl PanelCommand {
     /// a Shift-click sets it and ends the targeting like a plain click, as a rally point's (**Placeholder (not in the
     /// design: Shift's meaning for a schedule)**). A carrier's Unload All is an order (`sc_sim::OrderKind::UnloadAll`,
     /// untargeted and queueable, as the Launch): Shift-F after a Move unloads where the move ends. A targeted unit cast
-    /// is queued if its def lets it be (`sc_sim::defs::OnUnitDef::queueable`): a Psion's Disable is not, so a Shift-click
-    /// casts it like a plain click and ends the targeting. A Psion's Phase Anchor, Phase Shift and Preserve are
-    /// abilities, cast at once, which Shift doesn't queue (`sc_sim::Ability::PhaseAnchor`).
+    /// is queued if its def lets it be (`sc_sim::defs::OnUnitDef::queueable`), as a Psion's Disable is
+    /// (`systems/mechanics/disable.md > Rules`); one whose def doesn't is cast by a Shift-click like a plain click,
+    /// which ends the targeting. A Psion's Phase Anchor, Phase Shift and Preserve are
+    /// abilities, cast at once, which Shift queues as orders instead (`sc_sim::OrderKind::PhaseAnchor` and the next
+    /// two, [`PanelCommand::queued_form`]; `systems/mechanics/anchored_teleport.md > Stage 2: teleport`). A
+    /// Prayer-mobile's Inspire and Suppress are casts (`sc_sim::Command::Cast`), which Shift queues as
+    /// `sc_sim::OrderKind::CastToward`; a Shrine's and a Radar Station's cast are a structure's, which has no queue: Shift changes nothing
+    /// (`systems/mechanics/energy_and_effects.md > Queueing`).
     pub fn queues(self) -> bool {
         self.row().queues
     }
