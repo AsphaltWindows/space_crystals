@@ -8,7 +8,7 @@
 //! Both players' books balance every step, the Drones' deliveries included (`sc_sim::testing::build_order::Books`),
 //! and every command the scripts give is one the gate takes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::testing::build_order::Books;
 use sc_sim::testing::colonists::skirmish::{self, COLONISTS, GDO, SITES, Skirmish};
@@ -1235,6 +1235,268 @@ pub(crate) fn psion() -> Game {
             let psion = sim.object(ObjectId(7)).expect("the Psion stands");
             assert_eq!(psion.kind, ObjectKind::Psion);
             assert!(sim.object(ObjectId(5)).is_none(), "the Peacekeeper is dead");
+        },
+    }
+}
+
+/// [`carrier`]'s last tick.
+const CARRIER_END: Tick = 3600;
+
+/// What [`carrier`]'s `during` saw, for its `expect`.
+#[derive(Debug, Default)]
+struct CarrierLog {
+    /// Each Talon `Boarded`, with its tick.
+    boarded: Vec<(Tick, u32)>,
+    /// Each Talon `TalonLaunched`, with its tick and whether it left overcharged.
+    launched: Vec<(Tick, u32, bool)>,
+    /// Each Talon `ThrownOut`, likewise.
+    thrown: Vec<(Tick, u32, bool)>,
+    /// Each unit produced, with its tick.
+    produced: Vec<(Tick, u32)>,
+    /// Each object that died, with its tick.
+    died: Vec<(Tick, u32)>,
+    /// Each tick a Talon aboard the Carrier turned Charged.
+    charged: Vec<(Tick, u32)>,
+    /// The Talons Charged aboard in the last tick.
+    charged_now: BTreeSet<u32>,
+    /// Whether Talon 16 has been hurt yet.
+    hurt: bool,
+    /// The first tick after that it is aboard at its MaxHP.
+    repaired: Option<Tick>,
+    /// Each Talon's Shields in the last tick.
+    shields: BTreeMap<u32, f32>,
+    /// Talon-ticks gaining the aura's 0.375 Shields inside it.
+    inside: u32,
+    /// Talon-ticks gaining the natural 0.25 outside it.
+    outside: u32,
+    /// Any other gain under 1 by a Talon clear of the aura's edge: its tick, the Talon, the gain, the distance.
+    /// None.
+    odd: Vec<(Tick, u32, f32, f32)>,
+    /// The passengers at [`CARRIER_STOPPED`], and whether the Peacekeeper is alive and visible to P1.
+    stopped: Option<(Vec<u32>, bool, bool)>,
+}
+
+thread_local! {
+    static CARRIER_LOG: std::cell::RefCell<CarrierLog> = std::cell::RefCell::new(CarrierLog::default());
+}
+
+/// The tick [`carrier`] checks its stopped launch.
+const CARRIER_STOPPED: Tick = 2560;
+
+/// The Carrier (`factions/colonists/units/carrier.md`): two Talons delivered aboard by the rally and two that Enter
+/// it, charged and repaired aboard; Launch Talons on a Raptor, the re-entry, and a launch on a Peacekeeper that stops
+/// as it leaves P1's sight; the aura's Shield gain; the Carrier destroyed over Rocketmen, throwing out its Talons.
+pub(crate) fn carrier() -> Game {
+    use ObjectKind::{
+        Carrier, Dragonfly, EgressNode, NavigationSpire, Peacekeeper, Raptor, Rocketman, StarPortal, Talon,
+    };
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target};
+    let gdo = Some(PlayerId(2));
+    let tile = |x, y| SpawnAt::Tile(TilePos::new(x, y));
+    let at = |x, y| SpawnAt::Point(TilePos::new(x, y).center());
+    let builder = ScenarioBuilder::new(&open(48, 28))
+        .faction(P1, Faction::Colonists)
+        .faction(PlayerId(2), Faction::Gdo)
+        .spawn(StarPortal, Some(P1), tile(5, 8))
+        .spawn(NavigationSpire, Some(P1), tile(2, 15))
+        .spawn(EgressNode, Some(P1), tile(1, 1))
+        .spawn(EgressNode, Some(P1), tile(1, 4))
+        .spawn(EgressNode, Some(P1), tile(36, 3))
+        .spawn(Talon, Some(P1), at(12, 15))
+        .spawn(Talon, Some(P1), at(12, 17))
+        .spawn(Dragonfly, gdo, at(12, 10))
+        .spawn(Raptor, gdo, at(28, 10))
+        .spawn(Peacekeeper, gdo, at(37, 14))
+        .spawn(Rocketman, gdo, at(14, 24))
+        .spawn(Rocketman, gdo, at(16, 24))
+        .spawn(Rocketman, gdo, at(15, 26));
+    let p1 = |command| PlayerCommand { player: P1, command };
+    let p2 = |command| PlayerCommand {
+        player: PlayerId(2),
+        command,
+    };
+    let train = |tick, kind| {
+        (
+            tick,
+            p1(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::Train(kind),
+            }),
+        )
+    };
+    let to = |x, y| Target::Point(TilePos::new(x, y).center());
+    let commands = vec![
+        (
+            1,
+            p1(Command::Debug(DebugCommand::SetResources {
+                player: P1,
+                crystals: 1000,
+                supplies: 0,
+                alloys: 0,
+                essence: 0,
+                flux: 0,
+            })),
+        ),
+        train(3, Carrier),
+        train(4, Talon),
+        train(5, Talon),
+        (5, order(PlayerId(2), [8], OrderKind::Attack(ObjectId(6)))),
+        (5, order(P1, [6, 7], OrderKind::Attack(ObjectId(8)))),
+        (200, order(P1, [6], OrderKind::Move(to(5, 11)))),
+        (200, order(P1, [7], OrderKind::Move(to(7, 12)))),
+        (
+            1000,
+            p1(Command::Production {
+                objects: vec![ObjectId(1)],
+                command: ProductionCommand::SetRally(Target::Object(ObjectId(14))),
+            }),
+        ),
+        (1420, order(P1, [6], OrderKind::Enter(ObjectId(14)))),
+        (1430, order(P1, [7], OrderKind::Enter(ObjectId(14)))),
+        (1550, order(P1, [14], OrderKind::Move(to(22, 8)))),
+        (
+            1850,
+            order(P1, [14], OrderKind::LaunchTalons(Target::Object(ObjectId(9)))),
+        ),
+        (1880, order(P1, [14], OrderKind::Move(to(20, 8)))),
+        (2150, order(P1, [6, 7, 15, 16], OrderKind::Move(to(20, 9)))),
+        (2250, order(P1, [6, 7, 15, 16], OrderKind::Enter(ObjectId(14)))),
+        (2400, order(PlayerId(2), [10], OrderKind::Move(to(37, 6)))),
+        (
+            2401,
+            p2(Command::Order {
+                units: vec![ObjectId(10)],
+                kind: OrderKind::Move(to(37, 16)),
+                queue: true,
+            }),
+        ),
+        (
+            2522,
+            order(P1, [14], OrderKind::LaunchTalons(Target::Object(ObjectId(10)))),
+        ),
+        (2600, order(P1, [14], OrderKind::Move(to(15, 20)))),
+    ];
+    Game {
+        scenario: builder.config(SimConfig::DEBUG).build(),
+        commands,
+        script: None,
+        end: CARRIER_END,
+        during: |tick, sim| {
+            if tick == 1 {
+                CARRIER_LOG.set(CarrierLog::default());
+            }
+            CARRIER_LOG.with_borrow_mut(|log| {
+                let over = |id: ObjectId| sim.object(id).is_some_and(|o| sc_sim::overcharge::raise(o) > 0.0);
+                for e in sim.events() {
+                    match *e {
+                        SimEvent::Boarded { unit, .. } => log.boarded.push((tick, unit.0)),
+                        SimEvent::TalonLaunched { unit, .. } => log.launched.push((tick, unit.0, over(unit))),
+                        SimEvent::ThrownOut { unit, .. } => log.thrown.push((tick, unit.0, over(unit))),
+                        SimEvent::UnitProduced { unit, .. } => log.produced.push((tick, unit.0)),
+                        SimEvent::Died { id, .. } => log.died.push((tick, id.0)),
+                        _ => {}
+                    }
+                }
+                let aboard = sim.passengers(ObjectId(14));
+                let charged: BTreeSet<u32> = aboard
+                    .iter()
+                    .filter(|h| h.charge.is_charged())
+                    .map(|h| h.object.id.0)
+                    .collect();
+                log.charged
+                    .extend(charged.difference(&log.charged_now).map(|&n| (tick, n)));
+                log.charged_now = charged;
+                log.hurt |= sim.object(ObjectId(16)).is_some_and(|o| o.hp < o.max_hp());
+                if log.hurt
+                    && log.repaired.is_none()
+                    && aboard
+                        .iter()
+                        .any(|h| h.object.id == ObjectId(16) && h.object.hp == h.object.max_hp())
+                {
+                    log.repaired = Some(tick);
+                }
+                if tick == CARRIER_STOPPED {
+                    let mut ids: Vec<u32> = aboard.iter().map(|h| h.object.id.0).collect();
+                    ids.sort_unstable();
+                    let pk = sim.object(ObjectId(10));
+                    log.stopped = Some((ids, pk.is_some(), pk.is_some_and(|o| sim.is_visible(P1, o))));
+                }
+                // The aura (`factions/colonists/units/carrier.md`), read with a margin either side of its edge.
+                let Some(c) = sim.object(ObjectId(14)) else { return };
+                for o in sim
+                    .objects()
+                    .filter(|o| o.owner == Some(P1) && o.kind == ObjectKind::Talon)
+                {
+                    let now = o.shields.unwrap_or(0.0);
+                    let Some(before) = log.shields.insert(o.id.0, now) else {
+                        continue;
+                    };
+                    let gain = now - before;
+                    let d = o.pos.distance(c.pos) / 64.0;
+                    if gain <= 0.0 || gain >= 1.0 || (5.5..=6.5).contains(&d) {
+                        continue;
+                    }
+                    match d < 5.5 {
+                        true if (gain - 0.375).abs() < 1e-4 => log.inside += 1,
+                        false if (gain - 0.25).abs() < 1e-4 => log.outside += 1,
+                        _ => log.odd.push((tick, o.id.0, gain, d)),
+                    }
+                }
+            });
+            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+        },
+        expect: |_| {
+            CARRIER_LOG.with_borrow(|log| {
+                // Delivered aboard: the two Talons trained with the rally on the Carrier board it in the tick they are
+                // produced (`factions/colonists/units/carrier.md > Rally into the Carrier`).
+                for delivered in [(1362, 15), (1762, 16)] {
+                    assert!(
+                        log.produced.contains(&delivered),
+                        "{delivered:?} produced: {:?}",
+                        log.produced
+                    );
+                }
+                // Boarding: Talons A and B Enter it; the re-entry: all four board again after the fight.
+                let boarded = [
+                    (1362, 15),
+                    (1446, 6),
+                    (1454, 7),
+                    (1762, 16),
+                    (2370, 16),
+                    (2375, 7),
+                    (2380, 6),
+                    (2393, 15),
+                ];
+                assert_eq!(log.boarded, boarded);
+                // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
+                // the re-entry 16, and 6 and 15 once 16 and 7 are launched.
+                let charged = [(1490, 15), (1618, 6), (1746, 7), (2497, 16), (2658, 6), (2786, 15)];
+                assert_eq!(log.charged, charged);
+                // Repair aboard: 16, hit by the Dragonfly, is back at its MaxHP.
+                assert_eq!(log.repaired, Some(2416));
+                // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 16 (Charged) and 7, and the stream stops
+                // as the Peacekeeper leaves P1's sight.
+                let launched = [
+                    (1850, 15, true),
+                    (1858, 6, true),
+                    (1866, 7, true),
+                    (1874, 16, false),
+                    (2522, 16, true),
+                    (2530, 7, false),
+                ];
+                assert_eq!(log.launched, launched);
+                // The stopped launch: 6 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
+                assert_eq!(log.stopped, Some((vec![6, 15], true, false)));
+                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 6 and 15,
+                // both Charged by then, so overcharged (`... > Destroyed`).
+                assert!(log.died.contains(&(2044, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(3121, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(3121, 6, true), (3121, 15, true)]);
+                // The aura (`... > Shield Regeneration Aura`): 0.375 a tick inside it, the natural 0.25 outside.
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (41, 223, &[][..]));
+            });
         },
     }
 }
