@@ -8,7 +8,7 @@ A single shared buildable area per GDO player. Seeded by each Deployment Center'
 - `barracks.md` — **Barracks**: Infantry production
 - `deployment_center.md` — **DeploymentCenter**: Primary construction structure; build queue, cancellation
 - `arsenal.md` — **Arsenal**: Combat research (Missile Weapons, Barrel Weapons, Field Armor)
-- `career_campus.md` — **Career Campus**: Advanced personnel
+- `career_campus.md` — **Career Campus**: Advanced personnel; Shield Training research
 - `factory.md` — **Factory**: Vehicle production
 - `radar_station.md` — **Radar Station**: Reconnaissance
 - `advanced_mechanics.md` — **Advanced Mechanics**: Vehicle upgrades

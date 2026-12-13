@@ -44,6 +44,8 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 ## Riot Shield (toggled ability)
 The Peacekeeper carries a riot shield that can be raised or lowered (toggle).
 
+**Tech gate: Shield Training** (user, 2026-12-13; core/tech_and_research.md > Tech Gates): the Riot Shield can only be used once the player has researched **Shield Training** at the **Career Campus** (factions/gdo/structures/career_campus.md > Research). Until then **Raise Shield** is shown **greyed**, "Requires Shield Training", and Peacekeepers fight without it. Once researched it works for every Peacekeeper, existing and new (shared research rule 1); being permanent, it is never lost (designer reading: the gate is checked at each press). A possible later alternative, depending on balance (user): Shield Training could become a damage-reduction buff instead.
+
 **Two unit types** (user, 2026-11-24): shield down and shield up are **two unit types**, **Peacekeeper** and **Peacekeeper (Shielded)**, like the Legionnaire (Sabre) and Legionnaire (Rifle) (factions/colonists/units/weapon_conversion.md). They share everything except what the shield changes (below). Raising or lowering the shield switches the unit's type.
 - In a selection, the two types form **separate SelectionGroups**; the shield command goes to the ActiveGroup. Example: 6 shielded + 4 unshielded selected → two groups; Tab to the 4, raise → all 10 are one type and form one group.
 - The Peacekeeper's panel shows **Raise Shield**; Peacekeeper (Shielded)'s shows **Lower Shield** and no Attack.
@@ -85,4 +87,4 @@ Same principle as the Colonists' Weapon Conversion (factions/colonists/units/wea
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState
 
 ## Research upgrades
-(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (+1 Damage per level) and Field Armor (both forms)** (factions/gdo/structures/arsenal.md > Research).
+(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (+1 Damage per level) and Field Armor (both forms)** (factions/gdo/structures/arsenal.md > Research). Career Campus: **Shield Training** enables the Riot Shield (above).

@@ -2683,3 +2683,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - User: weapon upgrades by weapon type (Missile Weapons, Barrel Weapons), Field Armor for infantry; mines/drones not upgraded; level 2 needs a Supply Tower, level 3 needs Propulsion Labs / Advanced Mechanics / Career Campus. GDO research Supplies guidance, not a rule (L1 SC only; L2–3 and one-offs add Supplies).
 - Designer placeholders: costs, times, per-level bonuses, panel.
 - Files: gdo/structures/arsenal.md, gdo/overview.md, 10 GDO unit/structure docs (pointers), READMEs. Change 0594. Recorded Q0255, Q0256 as open.
+
+## 2026-12-13 — Shield Training (0595)
+- User: Career Campus one-off "Shield Training" enables the Peacekeeper's Riot Shield (tech gate); may later become a damage-reduction buff. Supplies rule reworded as guidance. Armour lines approved in principle, names pending.
+- Files: gdo/structures/career_campus.md, gdo/units/peacekeeper.md, READMEs. Change 0595.
