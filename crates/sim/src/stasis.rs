@@ -70,6 +70,7 @@
 
 use glam::Vec2;
 
+use crate::combat::AttackPhase;
 use crate::object::Object;
 use crate::orders::{Auto, OrderKind};
 use crate::sim::Reject;
@@ -130,6 +131,23 @@ pub(crate) fn pause(o: &mut Object) {
 /// (`crate::shroud`). A vehicle deploy under way (`Orders::deploying`) is a process, not an order to drop: it is kept,
 /// and goes on after the stasis.
 pub(crate) fn drops_orders(o: &mut Object) -> Vec<OrderKind> {
+    if let Some(attack) = &mut o.attack {
+        attack.engage(None);
+        // The sequence under way is abandoned too (`systems/mechanics/stasis.md > Rules`, Frozen in time), with or
+        // without orders: Firing, which no order interrupts, and a turret's Aiming, which `engage` keeps.
+        let under_way = matches!(
+            attack.phase,
+            Some(
+                AttackPhase::Aiming { .. }
+                    | AttackPhase::AimingAt { .. }
+                    | AttackPhase::Firing { .. }
+                    | AttackPhase::FiringAt { .. }
+            )
+        );
+        if under_way {
+            attack.cancel();
+        }
+    }
     let Some(orders) = o.orders.as_mut() else {
         return Vec::new();
     };
@@ -143,9 +161,6 @@ pub(crate) fn drops_orders(o: &mut Object) -> Vec<OrderKind> {
     }
     dropped.extend(orders.queue.drain(..).map(|order| order.kind));
     orders.auto = Auto::default();
-    if let Some(attack) = &mut o.attack {
-        attack.engage(None);
-    }
     dropped
 }
 
