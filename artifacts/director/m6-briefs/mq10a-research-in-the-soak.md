@@ -4,27 +4,29 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aeb73ceefc6e9bdd4/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 M10 built the GDO's research:
 - the **Arsenal**: three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor), in `crates/sim/src/defs/gdo/research.rs`;
 - the **Career Campus**: three one-offs (Shield Training, Mechanical Expertise, Improved Communications), in `defs/gdo/campus_research.rs`;
+- **Advanced Mechanics**: two armour lines of three levels (Vehicle Plating on vehicles, Reinforced Structures on buildings), in `defs/gdo/mechanics_research.rs`;
 - a **tech gate**: the Peacekeeper's Riot Shield needs Shield Training (`ModeToggleDef::gate`, checked in `sim/gate/orders.rs`'s `check_tech_gate`, refused with `Reject::RequiresTech`).
 
 The soak (`crates/sim/tests/pairings/soak/`: `fight.rs` issues each side's random commands, `watch.rs` and the `Tally` count what happened) plays every faction pair. Its GDO side doesn't research yet. `TestSim` checks the invariants (`crates/sim/src/testing/invariants/`) after every tick in every test.
 
 ## The design (cite locations, never quote)
-`core/tech_and_research.md` (Research > Shared Rules; Tech Gates); `factions/gdo/structures/arsenal.md > Research`; `factions/gdo/structures/career_campus.md > Research`; `factions/gdo/units/peacekeeper.md > Riot Shield`.
+`core/tech_and_research.md` (Research > Shared Rules; Tech Gates); `factions/gdo/structures/arsenal.md > Research`; `factions/gdo/structures/career_campus.md > Research`; `factions/gdo/structures/advanced_mechanics.md > Research`; `factions/gdo/units/peacekeeper.md > Riot Shield`.
 
 ## Goal, in this order (amend after each)
 1. **The soak's GDO side researches.**
-   - Give it an Arsenal and a Career Campus, powered, the way `fight.rs` gives it its other structures.
+   - Give it an Arsenal, a Career Campus and an Advanced Mechanics, powered, the way `fight.rs` gives it its other structures (a Supply Tower and an Industrial Powerplant too, for the higher levels).
    - Queue their technologies at random through the real commands (paid, Supplies included), and cancel some.
    - Its Peacekeepers press Raise and Lower at random, before and after Shield Training.
 2. **Counters**, in the `Tally` as the others are:
    - technologies completed;
    - hits raised by a weapon line: a hit whose attacker's weapon follows a line its owner has a level in (`combat/upgrades.rs`);
+   - hits on armour raised by a line (Field Armor, Vehicle Plating, Reinforced Structures);
    - presses refused by a tech gate (`Reject::RequiresTech`);
    - Raises accepted.
 
@@ -41,7 +43,7 @@ The soak (`crates/sim/tests/pairings/soak/`: `fight.rs` issues each side's rando
 The soak's own test by name; `cargo test --workspace --no-fail-fast` to the end (the seed sweep, `robustness::seed_sweep`, is in it); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files.
+**M10-Kt** (tests only: `crates/sim/tests/mechanics_research/` and its lines in `tests/sim_gdo_colonists.rs`); **M10-J2t** (client tests) is being merged. Keep out of their files.
 
 ## Commit
 One commit, `MQ10a: research in the soak: the GDO side researches, its counters, and a tech-gate invariant`, amended as you go. Its message ends with:
