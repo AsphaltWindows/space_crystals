@@ -61,15 +61,19 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   unarmed).
   - **The amounts follow the owner's current levels**, read whenever a stat is (research is
     retroactive: every Cults stat upgrade applies to the units that exist). A unit stores which Augmentations it
-    has, never their amounts or a level. `Research<'a>` is a view of the players' research: `Levels::of(player)` is the
-    one place a player's levels come from: each line's highest level among the technologies they have completed
-    (`Player::techs`; "No research" without one), in O(1) and allocating nothing; `Research::at(levels)`
-    puts everyone at given levels, for tests. **A defeated player's units keep their research** as they turn neutral,
+    has, never their amounts or a level. `Research<'a>` is a view of the players' research. `LineLevels::of(player)`
+    is the one place a player's levels come from: each `ResearchLine`'s highest level among the technologies they have
+    completed (`Player::techs`; 0 without one), small, `Copy` and stored nowhere, allocating nothing; every effect of a
+    line reads it, the Augmentations' amounts through `Levels::of` (`Levels::of_lines`) and a weapon's Damage
+    (`docs/architecture/combat.md`, weapon upgrades). `Research::lines(owner)` and `Research::lines_of(o)` give the line
+    levels, `Research::levels` and `levels_of` the Cults' `Levels`; `Research::at(levels)` and `at_lines(lines)` put
+    everyone at given levels, for tests. **A defeated player's units keep their research** as they turn neutral,
     frozen at the defeat (`core/game_rules.md > On Defeat`), so nothing on them
-    changes: `economy::defeat` sets `Object::kept_research` to their owner on those with an Augmentation (hashed under
-    a tag and saved only while set), and `Research::levels_of(o)`, the accessors' one lookup, reads the levels of
+    changes: `economy::defeat` sets `Object::kept_research` to their owner on those whose stats follow it,
+    `economy::defeat::keeps_research` (an Augmentation, or a weapon in hand that a level of the owner's raises; hashed
+    under a tag and saved only while set), and `Research::levels_of(o)`, the accessors' one lookup, reads the levels of
     `o.owner.or(o.kept_research)`. No copy of the levels is needed: a defeated player owns no structure, so
-    completes no research again. A1 checks that only a neutral unit keeps research, a defeated player's.
+    completes no research again. A1 checks that only a neutral unit keeps research, a defeated player's, and only one whose stats follow it.
   - **Why this shape.** The systems that hold the objects mutably (phases 5a, 5d and 5e, the network's regeneration)
     take a `Research` beside them, a borrow of the players alone, which a `Sim` method couldn't be; code that has the
     `Sim` asks `Sim::research()`. Stats stored on the object would go stale when a level completes or a def changes

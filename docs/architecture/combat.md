@@ -39,8 +39,8 @@ ticks spent in it. Hashed and serialized like all state.
   multi-hit attack its own. `damage::falloff_damage` falls linearly from MaxDamage at 0 to MinDamage at the def's
   Range (no ElevationModifier), rounded down with a slack of 0.001 so that a whole number a gap in `f32` misses by a
   hair counts (6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum damage as
-  any other; an attack upgrade's bonus, once research exists, goes after the falloff and before armour, in
-  `Shooter::damage`. An attack without a falloff computes no gap. `Ruleset::check` refuses a falloff on a projectile,
+  any other; a research bonus (**Weapon upgrades**, below) goes after the falloff and before armour, in the weapon's
+  copy that `combat::weapons` makes (`combat/upgrades.rs`). An attack without a falloff computes no gap. `Ruleset::check` refuses a falloff on a projectile,
   area or surge attack, and a MinDamage above the Damage. Tests: `combat/phases/tests/damage_by_distance.rs`.
 
   **Damage ramp** (`systems/mechanics/damage_ramp.md`; `AttackAttrs::ramp`, a `RampDef` of RampTime in ticks and
@@ -55,6 +55,17 @@ ticks spent in it. Hashed and serialized like all state.
   a carrier, which resets the whole attack. An attack with no ramp under way pays one test of the `Option` per tick.
   `Ruleset::check` refuses a ramp on a projectile, area or surge attack, beside a falloff, a RampTime of 0 and a
   RampCap below 1. Tests: `combat/ramp/tests.rs`.
+- **Weapon upgrades** (`combat/upgrades.rs`; `factions/gdo/structures/arsenal.md > Research`, `core/tech_and_research.md >
+  Research > Shared Rules`): `AttackAttrs::upgrade`, a `WeaponUpgrade` of a `ResearchLine` and a `per_level` Damage,
+  `None` in `AttackAttrs::BASE`. `combat::weapons` adds `per_level` times the owner's level in that line
+  (`Research::lines_of`) to the weapon's copy, on its Damage and on a falloff's MinDamage, so the bonus lands after the
+  falloff and before armour (`systems/mechanics/damage_by_distance.md`); an area weapon's Damage is its total, so the
+  bonus raises the total (`systems/combat.md > AoEDamage`); a ramp multiplies the raised Damage; a projectile keeps the
+  damage it was launched with. Research is retroactive and nothing is stored on the unit. **Cost:** the line levels are
+  looked up only for a unit whose weapons follow a line (`upgrades::follows_a_line`), and no copy is made when the
+  bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level` and an upgrade on a surge attack. A defeated
+  player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps_research`).
+  Tests: `combat/upgrades/tests.rs`.
 - **The weapons in hand** (`combat/weapons.rs`; `systems/mechanics/multiple_weapons.md`): `combat::weapons(o,
   research, &mut WeaponSlots)` is a `Weapons` view of the weapons `o` fights with now, its form's (`toggle::form`)
   with its Augmentations and buffs applied (a copy in the caller's `WeaponSlots` only when they change it);

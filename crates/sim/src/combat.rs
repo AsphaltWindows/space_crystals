@@ -100,6 +100,7 @@ mod targeting;
 #[cfg(test)]
 pub(crate) mod testing;
 pub(crate) mod turret;
+pub(crate) mod upgrades;
 mod weapons;
 
 use crate::sim::capabilities as cap;
@@ -183,23 +184,33 @@ pub fn mid_attack(o: &Object) -> bool {
 /// (`toggle::form`), which is its type's but while a Legionnaire's change of form is pending (its type is the
 /// form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object
 /// model > Type and form`), with its Augmentations' effects at its owner's levels in `research`
-/// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed). The one
+/// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed), and the
+/// Damage of a weapon that follows a research line at its owner's level there (`upgrades`). The one
 /// source of a unit's attack attributes for what it does in the world: phase 5e and the behaviours
 /// (`orders::world::Unit::weapons`), which ask its accessors by what they need. Each weapon is by reference: its
-/// def's without an Augmentation (nor a buff), else a copy made in `slots`, so nothing is copied for a unit without
+/// def's without an Augmentation, a buff or a research bonus, else a copy made in `slots`, so nothing is copied for a unit without
 /// one (inlined into the loops over every unit, as the other accessors are: `augmentation/stats.rs`). An Inspire's
 /// faster attack comes after the Augmentations' effects (`buffs::attack_speed`), and both make one factor for the
 /// frames (`attack_speed::frames`, `systems/combat.md > AttackSpeed`). Empty for an object without an attack.
 #[inline]
 pub fn weapons<'a>(o: &Object, research: Research, slots: &'a mut WeaponSlots) -> Weapons<'a> {
     let held = weapons_in_hand(o);
-    if !held.armed() || (o.augmentation.is_none() && o.buffs.is_empty()) {
+    if !held.armed() {
+        return held;
+    }
+    // Research on Damage (`upgrades`): the owner's line levels, looked up only for a weapon that follows a line.
+    let lines = (upgrades::follows_a_line(held))
+        .then(|| research.lines_of(o))
+        .filter(|&lines| upgrades::raises(held, lines));
+    if lines.is_none() && o.augmentation.is_none() && o.buffs.is_empty() {
         return held;
     }
     // Each weapon takes the effects on its own, from its own attributes.
     let apply = |attrs: &AttackAttrs| {
         let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
-        attack_speed::frames(&augmentation::augmented(o, attrs, research), factor)
+        let augmented = augmentation::augmented(o, attrs, research);
+        let raised = lines.map_or(augmented, |lines| upgrades::raised(augmented, lines));
+        attack_speed::frames(&raised, factor)
     };
     let (first, second) = slots.both();
     let first = held.slot(0).map(|attrs| &*first.insert(apply(attrs)));

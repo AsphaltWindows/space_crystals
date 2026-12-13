@@ -69,7 +69,7 @@ pub use units::{
     ParadropDef, PatchKind, Places, PurchaseRule, RampDef, Rearm, RegenAuraDef, RelayDef, RelayingDef, RepairDef,
     RepairPayment, RepairTargets, Resource, ReverseSpeed, ServiceAboardDef, SlowDef, StockDef, SurgeDef, TankDef,
     TargetDomain, TargetLockDef, TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef, TurretAttrs, UnitBase,
-    UnitBaseDef, UnitDef, VehicleDeploy, WorkerDef,
+    UnitBaseDef, UnitDef, VehicleDeploy, WeaponUpgrade, WorkerDef,
 };
 
 /// The kind registry's macro: from the list of kinds below, each with its def, it makes [`ObjectKind`],

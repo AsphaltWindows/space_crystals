@@ -94,7 +94,7 @@ pub mod units;
 pub mod vehicle_deploy;
 pub mod vision;
 
-pub use augmentation::{AugmentOrder, Augmentation, Increments, Level, Levels, RecruitKind, Research};
+pub use augmentation::{AugmentOrder, Augmentation, Increments, Level, Levels, LineLevels, RecruitKind, Research};
 pub use combat::{AttackPhase, AttackState};
 pub use command::{
     Ability, Command, DebugCommand, HoldCommand, PlayerCommand, TickInputs, TunnelCommand, UpgradeCommand,

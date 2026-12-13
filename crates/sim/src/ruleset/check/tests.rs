@@ -480,6 +480,30 @@ fn a_ramp_is_an_instant_single_target_attack_s_without_a_falloff() {
     );
 }
 
+/// A research upgrade of an attack's Damage (`AttackAttrs::upgrade`): +2 and +0 a level pass; a negative amount, and
+/// one on an attack with surges (the Laser Battery's), are refused, each named where it is.
+#[test]
+fn an_upgrade_adds_no_less_than_nothing_to_an_attack_without_surges() {
+    use crate::defs::{ResearchLine, WeaponUpgrade};
+    let upgrade = |kind: ObjectKind, per_level: f32| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(kind).unit.as_mut().expect("a unit");
+            let line = ResearchLine::ImprovedMetabolism;
+            unit.attack.as_mut().expect("an attack").upgrade = Some(WeaponUpgrade { line, per_level });
+        }
+    };
+    assert_eq!(checked(&upgrade(ObjectKind::Peacekeeper, 2.0)), None);
+    assert_eq!(checked(&upgrade(ObjectKind::Peacekeeper, 0.0)), None);
+    assert_eq!(
+        checked(&upgrade(ObjectKind::Peacekeeper, -1.0)),
+        Some(("Peacekeeper", "per_level", "must not be negative"))
+    );
+    assert_eq!(
+        checked(&upgrade(ObjectKind::LaserBattery, 2.0)),
+        Some(("LaserBattery", "upgrade", "must not be on an attack with surges"))
+    );
+}
+
 /// A second weapon (`UnitDef::second_attack`) is refused without a first, beside one whose TargetDomain overlaps it
 /// (Universal overlaps any), when both can target the ground, with a damage ramp, and on a structure; a Ground one
 /// beside an Air one passes.

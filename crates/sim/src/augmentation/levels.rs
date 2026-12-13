@@ -51,23 +51,19 @@ impl Levels {
         metabolism: Level::NoResearch,
     };
 
-    /// `player`'s current levels: each line's highest level among the technologies the player has completed
-    /// (`Player::techs`), "No research" for a line without one; a technology of no line counts for none. Here, and only here, so that every accessor follows
-    /// (module docs). It allocates nothing, and a player has at most the four technologies; one without any is the
-    /// common case, and costs a branch.
+    /// `player`'s current levels, from their line levels ([`LineLevels::of`]): here, and only here, so that every
+    /// accessor follows (module docs).
     pub fn of(player: &Player) -> Levels {
-        if player.techs.is_empty() {
-            return Levels::NONE;
+        Levels::of_lines(LineLevels::of(player))
+    }
+
+    /// The levels of the two lines among `lines`: each a column of the table, its last beyond it
+    /// ([`Level::of_number`]).
+    pub fn of_lines(lines: LineLevels) -> Levels {
+        Levels {
+            constitution: Level::of_number(lines.level(ResearchLine::EnhancedConstitution)),
+            metabolism: Level::of_number(lines.level(ResearchLine::ImprovedMetabolism)),
         }
-        let mut levels = Levels::NONE;
-        for tech in &player.techs {
-            let def = tech.def();
-            if let Some(line) = def.line {
-                let level = levels.line_mut(line);
-                *level = (*level).max(Level::of_number(def.level));
-            }
-        }
-        levels
     }
 
     /// The current level of `line`.
@@ -77,12 +73,49 @@ impl Levels {
             ResearchLine::ImprovedMetabolism => self.metabolism,
         }
     }
+}
 
-    fn line_mut(&mut self, line: ResearchLine) -> &mut Level {
-        match line {
-            ResearchLine::EnhancedConstitution => &mut self.constitution,
-            ResearchLine::ImprovedMetabolism => &mut self.metabolism,
+/// A player's completed level in every research line (`core/tech_and_research.md > Research > Shared Rules` 5), from
+/// 0 for none: what every effect of a line reads, the Augmentations' amounts ([`Levels`]) and a weapon's Damage
+/// (`AttackAttrs::upgrade`). Small and `Copy`, computed when read ([`LineLevels::of`]) and stored nowhere.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct LineLevels([u8; ResearchLine::ALL.len()]);
+
+impl LineLevels {
+    /// No line researched.
+    pub const NONE: LineLevels = LineLevels([0; ResearchLine::ALL.len()]);
+
+    /// `player`'s levels: each line's highest level among the technologies the player has completed
+    /// (`Player::techs`), 0 for a line without one; a technology of no line counts for none. It allocates nothing; a
+    /// player without any technology is the common case, and costs a branch.
+    pub fn of(player: &Player) -> LineLevels {
+        let mut lines = LineLevels::NONE;
+        for tech in &player.techs {
+            let def = tech.def();
+            if let Some(line) = def.line {
+                let level = &mut lines.0[line as usize];
+                *level = (*level).max(def.level);
+            }
         }
+        lines
+    }
+
+    /// The completed level of `line`, 0 for none.
+    #[inline]
+    pub fn level(self, line: ResearchLine) -> u8 {
+        self.0[line as usize]
+    }
+
+    /// These, with `line` at `level`: for tests, and for [`Research::at`].
+    pub const fn with(mut self, line: ResearchLine, level: u8) -> LineLevels {
+        self.0[line as usize] = level;
+        self
+    }
+
+    /// Whether no line has a level.
+    #[inline]
+    pub fn is_none(self) -> bool {
+        self == LineLevels::NONE
     }
 }
 
@@ -100,7 +133,7 @@ enum Source<'a> {
     /// The game's players, each at their own levels ([`Levels::of`]).
     Players(&'a [Player]),
     /// Everyone at these.
-    Everyone(Levels),
+    Everyone(LineLevels),
 }
 
 impl Research<'static> {
@@ -110,8 +143,16 @@ impl Research<'static> {
     /// Everyone at `levels`, whatever their research: for tests, and for the units of one player whose levels change
     /// (`Sim::complete_research`).
     pub const fn at(levels: Levels) -> Self {
+        let lines = LineLevels::NONE
+            .with(ResearchLine::EnhancedConstitution, levels.constitution as u8)
+            .with(ResearchLine::ImprovedMetabolism, levels.metabolism as u8);
+        Research::at_lines(lines)
+    }
+
+    /// Everyone at the line levels `lines`, whatever their research: for tests.
+    pub const fn at_lines(lines: LineLevels) -> Self {
         Research {
-            source: Source::Everyone(levels),
+            source: Source::Everyone(lines),
         }
     }
 }
@@ -127,18 +168,29 @@ impl<'a> Research<'a> {
     /// The levels that apply to `o` (module docs): its owner's, or, once it is neutral, those of the defeated player
     /// whose research it keeps, frozen at their defeat; none for an object that has neither.
     pub fn levels_of(self, o: &Object) -> Levels {
-        self.levels(o.owner.or(o.kept_research))
+        Levels::of_lines(self.lines_of(o))
     }
 
     /// The current levels of `owner`'s research ([`Levels::of`]); none for an object without an owner, or one whose
     /// player isn't in the game.
     pub fn levels(self, owner: Option<PlayerId>) -> Levels {
+        Levels::of_lines(self.lines(owner))
+    }
+
+    /// The line levels that apply to `o`, as [`Research::levels_of`] picks whose.
+    pub fn lines_of(self, o: &Object) -> LineLevels {
+        self.lines(o.owner.or(o.kept_research))
+    }
+
+    /// The current line levels of `owner`'s research ([`LineLevels::of`]); none for an object without an owner, or one
+    /// whose player isn't in the game.
+    pub fn lines(self, owner: Option<PlayerId>) -> LineLevels {
         match self.source {
             Source::Players(players) => {
                 let player = owner.and_then(|id| players.iter().find(|player| player.id == id));
-                player.map_or(Levels::NONE, Levels::of)
+                player.map_or(LineLevels::NONE, LineLevels::of)
             }
-            Source::Everyone(levels) => levels,
+            Source::Everyone(lines) => lines,
         }
     }
 }

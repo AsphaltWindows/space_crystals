@@ -24,6 +24,8 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::augmentation::{LineLevels, Research};
+use crate::combat::{self, upgrades};
 use crate::defs::Category;
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
@@ -149,7 +151,7 @@ pub(crate) fn step(
         }
         events.push(SimEvent::PlayerDefeated { player });
     }
-    to_neutral(objects, &defeated, tick);
+    to_neutral(objects, &defeated, Research::new(players), tick);
     if let Some(end) = game_end(players, tick) {
         events.push(SimEvent::GameOver {
             winners: end.winners.clone(),
@@ -171,19 +173,19 @@ pub(crate) fn step(
 /// - plans its path again (`Mover::repath`): what it had was planned on its old owner's knowledge
 ///   grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan for, so today this
 ///   asks for nothing; it stays for whatever may keep a transferred unit moving;
-/// - keeps its research: a unit whose stats follow research, one with an Augmentation, keeps its owner's
+/// - keeps its research: a unit whose stats follow its owner's research ([`keeps_research`]) keeps its owner's
 ///   (`Object::kept_research`), so its MaxHP, speed and weapon stay as they were: an Enhanced Constitution Militant of
 ///   a player with Level 1 stays at 80 MaxHP.
 ///
 /// The rest follows from having no owner: from phase 5f of this tick on the units are no one's eyes, so their vision
 /// counts for no one; they are never auto-targeted and never acquire a target themselves (`systems/combat.md >
 /// ValidTarget`).
-fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], tick: Tick) {
+fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], research: Research, tick: Tick) {
     for o in objects.values_mut() {
         if !o.owner.is_some_and(|owner| defeated.contains(&owner)) || o.def().category == Category::Structure {
             continue;
         }
-        if !o.augmentation.is_none() {
+        if keeps_research(o, research.lines(o.owner)) {
             o.kept_research = o.owner;
         }
         o.owner = None;
@@ -220,6 +222,15 @@ fn game_end(players: &[Player], tick: Tick) -> Option<Outcome> {
         .collect();
     winners.sort_unstable();
     Some(Outcome { tick, winners })
+}
+
+/// Whether `o`, a unit whose owner's line levels are `lines`, has stats that follow its owner's research, and so keeps
+/// it as it turns neutral (`core/game_rules.md > On Defeat`; [`to_neutral`]): an Augmentation, whose amounts follow
+/// their lines at every level, or a weapon in hand that a level of its owner's raises (`combat::upgrades`). Not a
+/// unit whose owner has no level in its weapon's line, so a game without research keeps none but the augmented
+/// units'.
+pub(crate) fn keeps_research(o: &Object, lines: LineLevels) -> bool {
+    !o.augmentation.is_none() || (!lines.is_none() && upgrades::raises(combat::weapons_in_hand(o), lines))
 }
 
 #[cfg(test)]

@@ -146,8 +146,8 @@ pub struct Object {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<u32>,
     /// The defeated player whose research a neutral unit keeps (`core/game_rules.md > On Defeat`): its owner, set as
-    /// it turns neutral (`economy::defeat`) if its stats follow research, as a
-    /// unit with an Augmentation's do (the only research so far). Their research is frozen with no copy of it: a
+    /// it turns neutral (`economy::defeat`) if its stats follow research (`economy::defeat::keeps_research`: an
+    /// Augmentation, or a weapon raised by a level of its owner's). Their research is frozen with no copy of it: a
     /// defeated player owns no structure, so completes no research again
     /// (`Sim::complete_research`). Only research reads it (`augmentation::Research::levels_of`): for everything else
     /// the unit is no one's. `None` for every other object. Optional in files and left out of them while `None`, and

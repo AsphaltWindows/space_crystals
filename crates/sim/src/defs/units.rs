@@ -17,7 +17,7 @@ mod worker;
 
 pub use attack::{
     AttackAttrs, AttackType, BlastDomain, Falloff, FullyConnectedSubtype, MELEE_CONTACT_GU, RampDef, SurgeDef,
-    TargetDomain, TargetLockDef, TargetType,
+    TargetDomain, TargetLockDef, TargetType, WeaponUpgrade,
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};
 pub use movement_attrs::{MovementAttrs, ReverseSpeed};

@@ -74,7 +74,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::hash::{StateHash, StateHasher};
 
-pub use levels::{Level, Levels, Research};
+pub use levels::{Level, Levels, LineLevels, Research};
 pub use orders::AugmentOrder;
 pub use stats::{Increments, follow_max, is_augmentable};
 pub(crate) use stats::{attack_speed, augmented, max_hp_of, set};

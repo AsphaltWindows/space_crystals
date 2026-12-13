@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::defs::ResearchLine;
 use crate::units::SU_PER_GU;
 
 /// `systems/combat.md > AttackType`.
@@ -108,6 +109,10 @@ pub struct AttackAttrs {
     /// target, up to the ramp's cap (`crate::combat`'s `ramp`). For a single-target hit delivered at once, as a
     /// falloff, which `Ruleset::check` asks for. `None` for every other attack.
     pub ramp: Option<RampDef>,
+    /// The research line whose levels raise its Damage (`core/tech_and_research.md > Research > Shared Rules`;
+    /// `factions/gdo/structures/arsenal.md > Research`), applied where its weapons are read (`crate::combat::weapons`).
+    /// `None` for an attack that follows no line.
+    pub upgrade: Option<WeaponUpgrade>,
 }
 
 impl AttackAttrs {
@@ -134,6 +139,7 @@ impl AttackAttrs {
         hit_interval: 0,
         falloff: None,
         ramp: None,
+        upgrade: None,
     };
 }
 
@@ -142,6 +148,16 @@ impl AttackAttrs {
 pub struct Falloff {
     /// MinDamage: a hit's damage at a gap of the attack's base Range, and beyond it.
     pub min_damage: f32,
+}
+
+/// The research line an attack follows ([`AttackAttrs::upgrade`]): each completed level of `line` adds `per_level` to
+/// its Damage (`factions/gdo/structures/arsenal.md > Research`), its MinDamage too for damage by distance, and its total
+/// over the circle for an area attack (`systems/combat.md > AoEDamage`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WeaponUpgrade {
+    pub line: ResearchLine,
+    /// Damage per completed level; never negative (`Ruleset::check`).
+    pub per_level: f32,
 }
 
 /// An attack's damage ramp ([`AttackAttrs::ramp`], `systems/mechanics/damage_ramp.md > Rules`).

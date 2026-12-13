@@ -7,7 +7,7 @@
 //! - B1 (`invariants/banks.rs`): a bank that wrapped below 0 or past its top, unless a `DebugCommand::SetResources` of
 //!   the tick set the player's banks;
 //! - A1 (`invariants/augmentations.rs`): an Augmentation on a kind that can't have it, on the map or held;
-//!   research kept by a unit that has an owner (`Object::kept_research`);
+//!   research kept by a unit that has an owner, or by one whose stats don't follow it (`Object::kept_research`);
 //! - T1 (`invariants/research.rs`): a technology held without its previous level, queued before it, queued once
 //!   completed, queued twice, at two structures or at one, at a structure whose type doesn't research it, or for no
 //!   player.
@@ -253,6 +253,32 @@ fn research_kept_by_a_unit_with_an_owner_breaks_a1() {
     assert_eq!(broken_alone(&before, &kept), Some("A1"));
     let held = edited(&after, |json| object(json, HELD)["kept_research"] = json!(P1.0));
     assert_eq!(broken_alone(&before, &held), Some("A1"));
+}
+
+/// A1: a neutral unit keeps a defeated player's research only if its stats follow it
+/// (`economy::defeat::keeps_research`): not player 2's Peacekeeper, whose gun follows no line, once player 2 is
+/// defeated and its units neutral.
+#[test]
+fn research_kept_by_a_unit_whose_stats_don_t_follow_it_breaks_a1() {
+    let defeated = |sim: &Sim, kept: bool| {
+        edited(sim, |json| {
+            player(json, P2)["defeated_at"] = json!(1);
+            for unit in [PEACEKEEPER, DRONE] {
+                object(json, unit)["owner"] = Value::Null;
+            }
+            if kept {
+                object(json, PEACEKEEPER)["kept_research"] = json!(P2.0);
+            }
+        })
+    };
+    let (before, after) = game();
+    let before = defeated(&before, false);
+    assert_eq!(
+        broken_alone(&before, &defeated(&after, false)),
+        None,
+        "neutral, keeping nothing"
+    );
+    assert_eq!(broken_alone(&before, &defeated(&after, true)), Some("A1"));
 }
 
 /// T1: a player's technologies come only from completed research, each level after the one before it, and each
