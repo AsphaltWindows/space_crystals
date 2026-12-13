@@ -4214,7 +4214,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0256 | **Can the Carrier repair and charge the same Talon at once?** (M8-CA2) | **open, non-blocking**: assumed independent picks (both services may take the same Talon; a lone damaged Talon is repaired and charged together) |
 
 ## Design change entries
-Last triaged: 0594.
+Last triaged: 0595.
 
 | Entry | Status | Notes |
 |---|---|---|
@@ -4781,4 +4781,5 @@ Last triaged: 0594.
 | 0592 **Cults detectors: Garrison and Bastion** | in progress: phase **M8-DT** (WIP), finished by **M8-DT2** |
 | 0593 **Null Chamber buff detection: radius 4, for the whole buff** | in progress: phase **M8-DT** (WIP), finished by **M8-DT2** |
 | 0594 **GDO Arsenal research: Missile Weapons, Barrel Weapons, Field Armor** | queued: **not built**: research isn't in the game (as 0540); its first research design for the GDO (three lines of three levels, prerequisites, Supplies on levels 2 and 3, the Arsenal's panel). Goes in with the research system, a phase after M8 |
+| 0595 **Career Campus: Shield Training gates the Peacekeeper's Riot Shield** | queued: **not built**: research isn't in the game (as 0540, 0594). Gating the Riot Shield before research exists would leave it unusable for good, so **until the research system lands the Riot Shield stays ungated** (a known divergence from the design). Goes in with the research system: the gate (`core/tech_and_research.md > Tech Gates`, checked at each press), the Career Campus's panel |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
