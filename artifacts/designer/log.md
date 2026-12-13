@@ -2675,3 +2675,6 @@ User: GDO Missile Turret and Scan, Colonists Skysling, Syndicate Prism are detec
 
 ## 2026-12-13 — Cults detectors (0592)
 User: Garrison and Bastion are detectors, always (a). Placeholder radius 5. Change entry 0592.
+
+## 2026-12-13 — Null Chamber detection (0593); detection pass done
+User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, stealth_and_detection.md. Change entry 0593.
