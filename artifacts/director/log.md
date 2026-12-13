@@ -149,3 +149,18 @@
 - **Briefs:** `m6-common.md`'s "Context, not calls" now says not to explore while a build runs.
 - **Design:** 0599 (Advanced Mechanics' armour lines) triaged as M10-K: content on the existing `ArmorUpgrade`. Bare-cd slip 28 (into the design to read two files).
 - **Running at this entry:** M10-K (Advanced Mechanics' research) and MQ10b (the golden `gdo_research`). Queued: M10-J2t, MQ10a (after M10-K), MQ10c ‖ MQ10d, MQ10e.
+
+## 2026-12-13, late morning: M10 done
+
+- **Merged** (each gated green, or checked when it touched no code):
+  - M10-K (Advanced Mechanics' research, `a5365ec4`, 4321): split by the Director after it ran out of context, its tests taken out for M10-Kt;
+  - M10-J2t (the shield's gate and Cancel Upgrade in the client, `b88a748c`, 4324);
+  - M10-Kt (Advanced Mechanics with the real data, `249254fa`, 4329; 0599 done). The Director checked a test's changed expectation against `systems/combat.md > DirectionalArmor` and cited it;
+  - MQ10a1 (research in the soak, and research cancels in the test books, `4346de23`, 4330);
+  - MQ10c (QA scenes of the research panels and the gated shield, `ef2f67b4`; the Director looked at two shots);
+  - MQ10d (the M10 playtest guide, `0ff98fb7`; the Director fixed its aircraft line);
+  - MQ10a2 (T2, the tech-gate invariant, `58482c39`, 4331).
+- **MQ10a** ran out of context reading the soak without editing anything. Its stop report, a map of files, functions and lines, became MQ10a1's and MQ10a2's briefs.
+- **MQ10e, the end pass:** the AI games are identical to M8's end; the full soak is green with research; perf is flat against M8's end. The perf reference is now `58482c39-m10end`.
+- **Closed:** M10, with 0467 and 0594 to 0598 done against their Verifications. The design-change backlog now holds only 0003 (the art pipeline) and 0540 (whose levels the design hasn't set).
+- **Slips:** the twenty-ninth bare `cd`; launch times written from memory, up to 70 minutes late, corrected from the worktrees' reflogs.
