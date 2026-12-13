@@ -2666,3 +2666,6 @@ User: rosters complete for now; pinned GDO flying caster, Syndicate AA, Cults ai
 
 ## 2026-12-13 — Q0254: Launch Talons mid-stream (0589)
 User: 1a, 2a. carrier.md Launch Talons. Change entry 0589.
+
+## 2026-12-13 — Rally on enemy unit resets; lost-target launch stops (0590)
+User proposed resetting rally points on enemy units that die/leave sight; agreed with designer's suggestion to keep enemy-structure rallies and to stop the launch (rest stay aboard). interface.md rally rule rewritten; carrier.md. Change entry 0590 (revises 0589 part 2).
