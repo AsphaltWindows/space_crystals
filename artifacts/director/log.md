@@ -132,3 +132,12 @@
 - **M8-GL**: a Talon's attack run straight at the map's edge went 622 su out on an order (fixed: 351 at worst now); a Talon on Attack-move never fires on a target first met abeam (the 6 GU leash cuts its loop). Filed **Q0257** (does the Attack-move leash cut a Glider's loop?) and **Q0258** (the most a Glider may go past the edge), both non-blocking.
 - **Slips**: a bare `cd` into a QA worktree (the twenty-fifth); a brief that asked an agent to "revert the fix locally" (a "Git Destructive" flag followed; nothing lost: it had edited with `sed`); three agents at once for a short while.
 - **Running at the entry's writing**: M8's end pass (`scratchpad/mq8b_end.sh`: `ai_games`, the full soak, `target/perf/4514ebcd-m8end` and its A/B against `f87a4715-m7end`).
+
+## 2026-12-13, morning: M10's mechanics merged (weapon lines, work speed, armour); the Arsenal's content twice out of context
+
+- **Merged:** M10-B (weapon-line damage; finished by M10-B2: docs only, no fix), M10-E (work speed and repair price; finished by M10-E2: two effect checks, the repair test at the Armory's terms), M10-C (armour by line; an import conflict with M10-E in `ruleset/check.rs` resolved by the Director at the rebase). Each gate green (4246, 4258, 4265 passed), no golden moved.
+- **M10-H1** (Sonnet, the Arsenal's content) reached 140k after 58 calls with nothing compiled; **M10-H1b** (Opus finisher) compiled it, checked every number against the design, and stopped at 146k. Two goldens moved: the Director traced both to the Arsenal's new research queue in its state (`gdo_anti_air` places its Arsenal at tick 321, between its recorded hashes at 320 and 352). **M10-H1c** finishes it.
+- **Briefs written:** M10-D (sight and leash; E's lookup renamed `TechEffects`; scans unchanged per Q0259's option a), M10-F (tech gates on toggles), M10-H1c. M10-H1t (the rest of the Arsenal's real-data tests) and M10-H2 (Field Armor's data) to be briefed as one Sonnet phase after H1.
+- **Disk:** six superseded caches deleted (16 GB, then 2 more); the spare is M10-C's.
+- **Slips:** a bare `cd` into the design folder (the twenty-seventh), returned at once.
+- **Running at the entry's writing:** M10-D, M10-H1c.
