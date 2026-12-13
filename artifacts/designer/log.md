@@ -2694,3 +2694,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Mechanical Expertise: mines and drones (0597)
 - User: Mechanical Expertise also speeds up Twister Buy Mine and Drone Operator Build Drone. Files: career_campus.md, twister.md, drone_operator.md. Change 0597.
+
+## 2026-12-13 — Improved Communications (0598)
+- User: Career Campus "Improved Communications": more sight for Raptor, Twister, drones; longer drone leash. Placeholders +2 GU. Files: career_campus.md, raptor.md, twister.md, drone_operator.md, READMEs. Change 0598.

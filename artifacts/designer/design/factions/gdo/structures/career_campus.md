@@ -1,5 +1,5 @@
 # Career Campus
-GDO advanced personnel structure. Allows the use of more advanced personnel — unlocks new units and ability research (Shield Training, Mechanical Expertise). Unlocks the **Drone Operator** and **Field Engineer** at the Barracks.
+GDO advanced personnel structure. Allows the use of more advanced personnel — unlocks new units and ability research (Shield Training, Mechanical Expertise, Improved Communications). Unlocks the **Drone Operator** and **Field Engineer** at the Barracks.
 
 ## Faction - GlobalDefenseOrganization
 ## Constructed by - DeploymentCenter
@@ -26,11 +26,16 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 - Applies at once to sites under construction, purchases under way and repairs under way (designer reading; shared research rule 1).
 - **Placeholder** (designer, 2026-12-13): **+50% speed**: construction time ×⅔ (Bunker, Tent), Buy Mine and Build Drone time ×⅔ (mine 80 → 53 frames, drone 160 → 107 frames), repair rate ×1.5, so a full repair costs **⅓ of the target's price** instead of ½ (same spend per second). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
 
+### Improved Communications
+(named by the user, 2026-12-13) **Longer sight** for the **Raptor**, the **Twister** and the **Drone Operator's drones**, and a **longer leash range** (the drone's operational radius) for the drones (user).
+- Applies at once to units on the map, drones in flight included (designer reading; shared research rule 1). The Drone Operator itself keeps its sight (user's list).
+- **Placeholder** (designer, 2026-12-13): **+2 grid units** of SightRange each: Raptor 7 → **9**, Twister 6 → **8**, drone 5 → **7**; drone leash range 8 → **10 grid units**. Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
+
 ### Not here
 The **Rocketman** gets nothing at the Career Campus (user, 2026-12-13); it belongs to the Arsenal (its unlock).
 
 ### Panel
 (designer reading, as the Arsenal)
 - **Q: Shield Training**: queues it; gone once researched; greyed while queued or in progress.
-- **W: Mechanical Expertise**: same behaviour.
+- **W: Mechanical Expertise**, **E: Improved Communications**: same behaviour.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

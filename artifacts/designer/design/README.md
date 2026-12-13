@@ -67,7 +67,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/gdo/structures/deployment_center.md` | Primary construction structure; build queue, cancellation |
 | `factions/gdo/structures/barracks.md` | Infantry production |
 | `factions/gdo/structures/arsenal.md` | Combat research: Missile Weapons, Barrel Weapons, Field Armor (3 levels each) |
-| `factions/gdo/structures/career_campus.md` | Advanced personnel; one-off research (Shield Training, Mechanical Expertise) |
+| `factions/gdo/structures/career_campus.md` | Advanced personnel; one-off research (Shield Training, Mechanical Expertise, Improved Communications) |
 | `factions/gdo/structures/factory.md` | Vehicle production |
 | `factions/gdo/structures/radar_station.md` | Reconnaissance |
 | `factions/gdo/structures/advanced_mechanics.md` | Vehicle upgrades |

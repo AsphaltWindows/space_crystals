@@ -34,7 +34,7 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 - **Destroyable:** enemies can attack and kill mines (once they can see them, i.e. once detected: systems/mechanics/stealth_and_detection.md).
 
 ## Research upgrades
-(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (machine gun, +1 Damage per level; its mines are not upgraded)** (factions/gdo/structures/arsenal.md > Research). Career Campus: **Mechanical Expertise**: **Buy Mine** takes **⅔ of its time** (80 → 53 frames), same price (factions/gdo/structures/career_campus.md > Mechanical Expertise).
+(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (machine gun, +1 Damage per level; its mines are not upgraded)** (factions/gdo/structures/arsenal.md > Research). Career Campus: **Mechanical Expertise**: **Buy Mine** takes **⅔ of its time** (80 → 53 frames), same price (factions/gdo/structures/career_campus.md > Mechanical Expertise). Career Campus: **Improved Communications**: SightRange 6 → **8** grid units (factions/gdo/structures/career_campus.md > Improved Communications).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 52x36 space units; MaxHP 140; PointArmor 2, FullArmor 2; SightRange 6 grid units; Groupable true; UnitControlCost 2.
