@@ -3,14 +3,17 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (grep it), the plans or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time). **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.** If the context message comes before the tests have run, hand off with everything written and compiling.
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master. Bring in M9-E1a (one commit, `80ff6d35`, its gate pending; every check was green before its rebase), seed your build cache from its worktree, and build, in the background:
+`git cherry-pick 80ff6d35 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a5b5eb8cc2d1caafb/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design
 `core/game_flow.md > Map Editor`: leaving the editor returns to the main menu; **if the map has unsaved changes, the player is asked whether to save first** (a designer reading). The choices: **Save** (then leave), **Discard** (leave without saving), **Cancel** (stay in the editor).
 
 ## As built (M9-E1a)
 - **Leaving:** `EditorAction::Leave` (the toolbar's "Main Menu" button; allowed while the new-map dialog is open) runs `Editor::leave` in `crates/game/src/editor/document.rs`, which sets `NextState(AppScreen::MainMenu)` at once; the teardown is `editor::leave_editor` on `OnExit(Editor)`, so any way to the main menu tears the editor down.
-- **Unsaved:** `EditorDoc::is_dirty()`. `Editor::confirmed(action)` (document.rs) is today's ask-twice status warning for Open, NewMap and Quit; `apply` clears `PendingConfirmation` for every other action.
+- **Unsaved:** `EditorDoc::is_dirty()`. `PendingConfirmation(Option<EditorAction>)` (`editor/actions.rs`) holds a destructive action waiting to be asked a second time: `Editor::confirmed(action)` (document.rs) is today's ask-twice status warning for Open, NewMap and Quit; `apply` clears `PendingConfirmation` for every other action.
+- **A click's frame:** a widget ignores a click in the frame it appears (`front_end/widgets.rs`' `use_widgets`, M9-E1a's fix), so the dialog's buttons can't take the Leave click that opens it: check your dialog's buttons go the same way.
+- **The editor's tests** are modules of `--test game` (`cargo test -p space_crystals --test game editor::`, `front_end::map_editor`); there is no `--test editor`.
 - **The dialog to reuse:** `crates/game/src/editor/ui/dialog.rs` (the new-map dialog, `NewMapDialog`; actions allowed while it is open: `allowed_in_dialog`). The editor's Save (grep `EditorAction::Save` and `files.rs`): how a map with no file yet is saved (a name asked, or the default name in the maps directory) is the editor's own: reuse it.
 - **The window's close** goes through `ConfirmClose` and `editor/input.rs`' `close_requests` while the editor shows (its own ask-twice); leave it as it is.
 

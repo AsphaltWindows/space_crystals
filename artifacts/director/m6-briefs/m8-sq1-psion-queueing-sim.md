@@ -3,7 +3,8 @@
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`: the sections "How you work" and "M6 in the ruleset's form (T101): your checklist". Their rules on reading, tests, comments, context and handoff apply. Don't read `ARCHITECTURE.md` whole (grep it), the plans or other briefs. Keep tool output short; read functions, not files (`grep -n`, then `sed -n 'A,Bp'`, 40 lines at most at a time); the map below names the places. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`). Start no timers or sleeps of your own. **Compile after each step; amend your commit after each step that compiles.** If the context message comes before the tests have run, hand off with everything written and compiling.
 
 ## Your first command
-FIRST_COMMAND
+Your worktree starts at origin/master (M8-SB, the Shield Battery's passive field, merged: it touched `command.rs`, `stasis.rs` and the gate before you). Seed your build cache from an idle one and build, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-acb7a868aca29729a/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite, never quote)
 - `systems/mechanics/energy_and_effects.md > Queueing`: a queued cast is used when its turn comes if it can be, else dropped with the refusal feedback.
@@ -39,7 +40,10 @@ Beside the casts' own (`crates/sim/src/sim/anchor*`, `cast_self*`, `disable*` te
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden` (none may move: no golden queues a Psion cast); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`; `cargo test -p space_crystals data::`. The client must still build and its tests pass (it sends none of the new orders yet: M8-SQ2 will).
 
 ## Running beside you
-- **The Shield Battery's finisher** (`crates/sim/src/regeneration_field*`, `shields.rs`, `energy.rs`, `stasis.rs`, `object.rs`, `command.rs`' `Ability::Field`, `sim/gate/orders.rs`' field checks, the client's Battery panel) and **M9-R4b** (`crates/game/src/front_end*`, `replay*`, `sim_driver.rs`). You share `command.rs`, `stasis.rs` and the gate with the Battery's: touch only the Psion's parts of them, so the two merge cleanly.
+- **The Map Editor's leaving dialog** (M9-E1b: the client's `crates/game/src/front_end*`, `editor*`, `lib.rs`). Keep out of those.
+
+## After you
+- **M8-SQ3** (design change 0583: every unit ability is queueable unless its doc says not) will make the other units' casts queueable (the Prayer-mobile's Inspire and Suppress, the Disciple's Shroud, the Battery's Overcharge and Stasis Shield), and **M8-SQ2** the client. Build the new steps so they can take another unit's cast later (one self-cast step for any `CastSelf`-like press, not a Preserve-only one; the turn's check of the cooldown or the energy in one place), but implement and test only the Psion's.
 
 ## Commit
 One commit, `M8-SQ1: the Psion's four casts are Shift-queueable; Preserve clears the orders (0581, 0582)`, amended as you go, its message ending with:
