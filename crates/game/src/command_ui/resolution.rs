@@ -408,7 +408,8 @@ pub fn group_orders(orders: impl IntoIterator<Item = (ObjectId, OrderKind)>) -> 
 /// ([`MapTarget::visible`]): **reading**, a lock needs the target to stay in range and visible throughout, and one on a
 /// structure the player only remembers would break at once (`sc_sim::combat::target_lock`), so the click on it is an
 /// invalid target. A Supply Chopper's Pick Up Supplies takes a Supply Delivery Station ([`station_target`]), its Drop
-/// Off Supplies and Attach to Tower an own Supply Tower ([`tower_target`]).
+/// Off Supplies and Attach to Tower an own Supply Tower ([`tower_target`]). A Hangar carrier's Launch Talons takes any
+/// object or the ground, the sim judging which it attacks (`factions/colonists/units/carrier.md > Launch Talons`).
 pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKind> {
     use CursorTarget::{EnemyObject, FriendlyObject, Ground, NeutralObject};
     match (pending, target.target) {
@@ -435,6 +436,10 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::DropOffSupplies, _) => tower_target(target).map(OrderKind::DropOffSupplies),
         (PanelCommand::AttachToTower, _) => tower_target(target).map(OrderKind::AttachToTower),
         (PanelCommand::UnloadAllAt, Ground(point)) => Some(OrderKind::UnloadAllAt(point)),
+        (PanelCommand::LaunchTalons, Ground(point)) => Some(OrderKind::LaunchTalons(Target::Point(point))),
+        (PanelCommand::LaunchTalons, EnemyObject(id) | FriendlyObject(id) | NeutralObject(id)) => {
+            Some(OrderKind::LaunchTalons(Target::Object(id)))
+        }
         (PanelCommand::LayMine, Ground(point)) => Some(OrderKind::LayMine(point)),
         (PanelCommand::Drop, Ground(point)) => Some(OrderKind::Drop(point)),
         _ => None,

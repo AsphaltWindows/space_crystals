@@ -311,16 +311,18 @@ fn relaying(kind: ObjectKind, grid: &mut Grid) {
 
 /// A carrier's hold (`sc_sim::defs::UnitDef::carries`): Unload All in F (`factions/cults/units/pilgrim.md >
 /// Carrying`), at a point for a Supply Chopper's (`factions/gdo/units/supply_chopper.md >
-/// ObjectInterfaceState[SupplyChopper]`); and a glider's Hold Position in E, which a unit that never stops needs
-/// (`sc_sim::defs::UnitDef::glides`).
+/// ObjectInterfaceState[SupplyChopper]`), Launch Talons in its place for a Hangar carrier's, the hold's only way out
+/// (`factions/colonists/units/carrier.md > Placeholder stats`; `sc_sim::carry::hangar`); and a glider's Hold Position
+/// in E, which a unit that never stops needs (`sc_sim::defs::UnitDef::glides`).
 fn hold(kind: ObjectKind, grid: &mut Grid) {
     let Some(unit) = unit(kind) else { return };
-    if unit.carries.is_some() {
+    if let Some(carries) = &unit.carries {
         grid[F] = Some(
             match (
                 unit.supply_chopper.is_some(),
                 kind.def().hold.is_some_and(|hold| hold.fire.is_some()),
             ) {
+                _ if sc_sim::carry::hangar(carries) => PanelCommand::LaunchTalons,
                 (true, _) => PanelCommand::UnloadAllAt,
                 // A vehicle that holds its passengers (`sc_sim::defs::HoldDef`), the Bastion: Eject All, as the Garrison's
                 // (`factions/cults/units/bastion.md > Garrisoning > Leaving`).

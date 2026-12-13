@@ -214,6 +214,10 @@ pub struct HpBar {
     /// owner as pips over its bars, one a place (`systems/mechanics/carrying.md > Passengers`). Placeholder (not in the
     /// design: the art direction).
     pub passengers: Option<(u32, u32)>,
+    /// A Hangar carrier's passengers, each shown in its pip with its health ([`Aboard`]), with its `passengers`, to
+    /// whom those show (`factions/colonists/units/carrier.md > Charging`). Placeholder (not in the design: the art
+    /// direction).
+    pub aboard: Option<Aboard>,
     /// A set-off mine's fuse left, the share of its delay still to burn (`sc_sim::combat::mines`,
     /// `factions/gdo/units/twister.md > Mines`), shown to the mine's owner alone as a bar under it. Placeholder (not
     /// in the design: the art direction).
@@ -307,6 +311,7 @@ pub fn hp_bars(
                 .filter(|&n| n > 0);
             let fuse = fuse_left(sim, sight, o);
             let burrow_done = burrowing::burrow_done(o);
+            let passengers = passenger_pips(sim, sight, o);
             let shown = damaged || selected(o.id) || fuse.is_some() || burrow_done.is_some();
             (shown || ammo.is_some()).then(|| HpBar {
                 fuse_left: fuse,
@@ -315,7 +320,8 @@ pub fn hp_bars(
                 ammo,
                 tank: tank_bar(o),
                 supplies,
-                passengers: passenger_pips(sim, sight, o),
+                passengers,
+                aboard: passengers.and_then(|_| aboard(sim, o)),
                 ..hp_bar(sim.map(), o, alpha, bars, &tuning.look)
             })
         })
@@ -408,6 +414,7 @@ fn hp_bar(map: &Map, o: &Object, alpha: f32, bars: (f32, (Option<f32>, Option<f3
         tank: None,
         supplies: None,
         passengers: None,
+        aboard: None,
         fuse_left: None,
         burrow_done: None,
         pips_only: false,
@@ -436,6 +443,50 @@ fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
         o.owner == Some(sight.player()),
     );
     shown.then(|| (def.capacity.saturating_sub(sim.room(o.id)), def.capacity))
+}
+
+/// The most passengers a Hangar carrier's pips show the health of ([`Aboard`]): more than any hold's capacity.
+pub const ABOARD_PIPS: usize = 8;
+
+/// A Hangar carrier's passengers as its pips show them (`factions/colonists/units/carrier.md > Charging`): passengers
+/// can't be selected, so each pip shows its Talon's health and whether it is Charged (`sc_sim::service_aboard::Charge`),
+/// longest aboard first (`Sim::passengers`).
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct Aboard {
+    /// How many of `health` are passengers'.
+    pub count: usize,
+    /// Each passenger's share of its MaxHP left, in its pip's order.
+    pub health: [f32; ABOARD_PIPS],
+    /// Whether each passenger is Charged, in its pip's order.
+    pub charged: [bool; ABOARD_PIPS],
+}
+
+impl Aboard {
+    /// Each passenger's share of its MaxHP left, longest aboard first.
+    pub fn health(&self) -> &[f32] {
+        &self.health[..self.count]
+    }
+
+    /// Whether each passenger is Charged, longest aboard first.
+    pub fn charged(&self) -> &[bool] {
+        &self.charged[..self.count]
+    }
+}
+
+/// The passengers of `o` as its pips show them ([`HpBar::aboard`]): a Hangar carrier's, whoever sees them; none for any
+/// other object.
+fn aboard(sim: &Sim, o: &Object) -> Option<Aboard> {
+    sc_sim::carry::def_of(o).filter(|def| sc_sim::carry::hangar(def))?;
+    let research = sim.research();
+    let mut shown = Aboard::default();
+    for held in sim.passengers(o.id).into_iter().take(ABOARD_PIPS) {
+        let unit = &held.object;
+        let max = unit.max_hp_with(research).filter(|&max| max > 0.0);
+        shown.health[shown.count] = unit.hp.zip(max).map_or(1.0, |(hp, max)| (hp / max).clamp(0.0, 1.0));
+        shown.charged[shown.count] = held.charge.is_charged();
+        shown.count += 1;
+    }
+    Some(shown)
 }
 
 /// Whether a carrier's passenger pips show: never while it carries Supplies, else to its owner, or to anyone while the

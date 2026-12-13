@@ -5,7 +5,7 @@
 use sc_sim::defs::{OnUnitEffect, SpellKey};
 use sc_sim::{
     Ability, BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand,
-    PlayerId, Reject, Sim, TilePos, Vec2,
+    PlayerId, Reject, Sim, Target, TilePos, Vec2,
 };
 use sc_sim::{ability_cooldown, acts, disable, stasis};
 
@@ -98,6 +98,13 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
         Command::Order {
             units: objects,
             kind: OrderKind::LayMine(Vec2::ZERO),
+            queue: false,
+        }
+    } else if command == PanelCommand::LaunchTalons {
+        // The gate's checks of the carriers don't read a point (`sc_sim::Sim::check_launch_talons`).
+        Command::Order {
+            units: objects,
+            kind: OrderKind::LaunchTalons(Target::Point(Vec2::ZERO)),
             queue: false,
         }
     } else if command == PanelCommand::UnloadAllAt {

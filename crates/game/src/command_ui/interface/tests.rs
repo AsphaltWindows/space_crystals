@@ -3,6 +3,7 @@ mod airfield;
 mod airstrip;
 mod altar;
 mod artillery_rig;
+mod carrier;
 mod cathedral;
 mod chop_shop;
 mod colonists;

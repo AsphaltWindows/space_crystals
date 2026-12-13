@@ -1103,7 +1103,7 @@ No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| F | Unload | Unload All | Shift queues |
+| F | Launch | Launch Talons | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
 ### Buildings

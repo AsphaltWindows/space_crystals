@@ -89,6 +89,7 @@ mod airstrip;
 mod altar;
 mod armory;
 mod artillery_rig_ui;
+mod carrier_ui;
 mod cathedral;
 mod chop_shop;
 mod click_allowance;

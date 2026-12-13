@@ -19,8 +19,8 @@ use super::projectiles::{homing_missiles, missile_shape, projectile_shape};
 use super::shimmers::{shimmer_shape, shimmers};
 use super::stasis_looks::{field_ring_shape, field_rings, shell_shape, stasis_shells};
 use super::{
-    CombatEffects, CombatEffectsMesh, DeathMarker, HpBar, ShotStyle, Tracer, age, hp_bars, shot_spans, shows_blast,
-    shows_cast, shows_death, shows_flight,
+    Aboard, CombatEffects, CombatEffectsMesh, DeathMarker, HpBar, ShotStyle, Tracer, age, hp_bars, shot_spans,
+    shows_blast, shows_cast, shows_death, shows_flight,
 };
 use crate::coords::{DrawLayer, drawn_at_height, view_to_world};
 use crate::fog::LocalSight;
@@ -56,6 +56,9 @@ const BURROW_FILL: Color = Color::srgb(0.75, 0.62, 0.40);
 /// direction), a pale ivory, apart from the bars' colours and the ammo's amber; a free place's pip is its
 /// dark frame alone.
 const PASSENGER_FILL: Color = Color::srgb(0.93, 0.91, 0.80);
+/// The Charged mark over a Hangar carrier's passenger pip, a bright cyan strip along its top edge, a third of its
+/// height: Placeholder (not in the design: the art direction).
+const CHARGED_FILL: Color = Color::srgb(0.35, 0.95, 1.0);
 /// Above the path overlay, in the overlays layer.
 const EFFECTS_Z: f32 = 1.0;
 
@@ -301,7 +304,8 @@ fn death_marker(mesh: &mut ColorMesh, map: &Map, death: &DeathMarker, fade: f32,
 /// a unit's tank bar under those, in [`TANK_FILL`], lighter while a toggle is on;
 /// a Supply Chopper's Supplies under those, one pip a Supply up to `SUPPLY_PIPS`, filled in [`SUPPLY_FILL`];
 /// a carrier's passenger pips over them all, one square a place, as the ammo pips are, those of the places
-/// taken filled in [`PASSENGER_FILL`] from the left.
+/// taken filled in [`PASSENGER_FILL`] from the left; a Hangar carrier's, each passenger's filled to its health
+/// and marked in [`CHARGED_FILL`] while it is Charged ([`health_pips_shape`]).
 fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
     let center = view_to_world(bar.center);
     if bar.pips_only {
@@ -310,13 +314,8 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
         }
         return;
     }
-    let fill = match bar.fraction {
-        f if f > 0.6 => Color::srgb(0.30, 0.85, 0.30),
-        f if f > 0.3 => Color::srgb(0.95, 0.80, 0.20),
-        _ => Color::srgb(0.95, 0.25, 0.20),
-    };
     let size = Vec2::new(bar.width, height);
-    bar_shape(mesh, center, size, bar.fraction, fill, z);
+    bar_shape(mesh, center, size, bar.fraction, hp_fill(bar.fraction), z);
     let mut above = center;
     if let Some(shields) = bar.shields {
         above += Vec2::new(0.0, height + 1.0);
@@ -324,7 +323,10 @@ fn hp_bar_shape(mesh: &mut ColorMesh, bar: HpBar, height: f32, z: f32) {
     }
     if let Some((taken, capacity)) = bar.passengers {
         above += Vec2::new(0.0, height + 3.0);
-        pips_shape(mesh, above, (taken, capacity), height, PASSENGER_FILL, z);
+        match bar.aboard {
+            Some(aboard) => health_pips_shape(mesh, above, aboard, capacity, height, z),
+            None => pips_shape(mesh, above, (taken, capacity), height, PASSENGER_FILL, z),
+        }
     }
     let mut under = center;
     if let Some(energy) = bar.energy {
@@ -373,6 +375,34 @@ fn pips_shape(mesh: &mut ColorMesh, center: Vec2, of: (u32, u32), height: f32, f
         let at = Vec2::new(first + step * pip as f32, center.y);
         let full = if pip < filled { 1.0 } else { 0.0 };
         bar_shape(mesh, at, Vec2::splat(height), full, fill, z);
+    }
+}
+
+/// The HP bar's fill at `fraction` of MaxHP: green, then yellow, then red.
+fn hp_fill(fraction: f32) -> Color {
+    match fraction {
+        f if f > 0.6 => Color::srgb(0.30, 0.85, 0.30),
+        f if f > 0.3 => Color::srgb(0.95, 0.80, 0.20),
+        _ => Color::srgb(0.95, 0.25, 0.20),
+    }
+}
+
+/// A Hangar carrier's `capacity` passenger pips centred on `center`, as [`pips_shape`] lays them out: the first ones
+/// its passengers' (`aboard`), each filled from the left to its health, coloured as the HP bar at it ([`hp_fill`]), with
+/// a Charged passenger's mark along its top ([`CHARGED_FILL`]).
+fn health_pips_shape(mesh: &mut ColorMesh, center: Vec2, aboard: Aboard, capacity: u32, height: f32, z: f32) {
+    let step = height + 3.0;
+    let first = center.x - step * (capacity as f32 - 1.0) / 2.0;
+    for pip in 0..capacity {
+        let at = Vec2::new(first + step * pip as f32, center.y);
+        let health = aboard.health().get(pip as usize).copied();
+        let fill = health.map_or(PASSENGER_FILL, hp_fill);
+        bar_shape(mesh, at, Vec2::splat(height), health.unwrap_or(0.0), fill, z);
+        if aboard.charged().get(pip as usize).copied().unwrap_or(false) {
+            let strip = Vec2::new(height, height / 3.0);
+            let corner = at + Vec2::new(-height / 2.0, height / 2.0 - strip.y);
+            mesh.rect(corner, corner + strip, z, CHARGED_FILL);
+        }
     }
 }
 

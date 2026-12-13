@@ -322,6 +322,12 @@ pub enum PanelCommand {
     /// (`sc_sim::OrderKind::UnloadAllAt`): it flies there, lands and lets everyone out round it. Shift queues it.
     /// Greyed while none carries a unit (`sc_sim::Reject::NothingInside`).
     UnloadAllAt,
+    /// A Hangar carrier's F (`factions/colonists/units/carrier.md > Launch Talons`; `sc_sim::carry::hangar`): awaits a
+    /// target, where a left-click gives every carrier of the ActiveGroup a Launch Talons at it
+    /// (`sc_sim::OrderKind::LaunchTalons`: an enemy's object, Attack; the ground or any other object, Attack-move),
+    /// each launching its own passengers. Shift queues it. Greyed while none carries a unit
+    /// (`sc_sim::Reject::NothingInside`), which pressing it says.
+    LaunchTalons,
     /// The Pilgrim's R (`factions/cults/units/pilgrim.md > Carrying`; `sc_sim::paradrop`): awaits a point, where a
     /// left-click gives every carrier of the ActiveGroup a Drop there (`sc_sim::OrderKind::Drop`). Shift queues it.
     /// Greyed only for a unit with no Paradrop (`sc_sim::Reject::LacksAbility`): an empty Pilgrim may Drop.

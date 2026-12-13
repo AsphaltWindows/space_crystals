@@ -313,6 +313,7 @@ impl PanelCommand {
                 .queues()
                 .gives(Order(OrderKind::UnloadAll)),
             C::UnloadAllAt => Row::new("Unload", "Unload All").target().queues(),
+            C::LaunchTalons => Row::new("Launch", "Launch Talons").target().queues(),
             C::LayMine => Row::new("Lay", "Lay Mine").target().queues(),
             C::Drop => Row::new("Drop", "Paradrop").target().queues(),
             C::PickUpSupplies => Row::new("PickUp", "Pick Up Supplies").target().queues(),
