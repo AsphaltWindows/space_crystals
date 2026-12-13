@@ -7,8 +7,10 @@
 //!   each only while the player has one, so that the games without a scan hash and save as they did.
 //! - **Sight**: a scan sees as a sight source does (`super::sight`, the same disc of tiles, each counted in the
 //!   player's per-tile counts), its radius the ability's, with no ElevationModifier, as for air units
-//!   (`core/vision.md > Air exempt`). **Placeholder**. It is sight, not detection: an object hidden from the player
-//!   (`super::hidden`, an enemy's underground expansion) stays hidden inside its circle, as inside any source's sight.
+//!   (`core/vision.md > Air exempt`). **Placeholder**.
+//! - **Detection**: a scan is a detector of its player's too (`super::detection`), at its point with its radius, for as
+//!   long as its tiles are stamped (`factions/gdo/structures/radar_station.md`): an object hidden from the player
+//!   (`super::hidden`, an enemy's mine or underground expansion) is revealed inside its circle.
 //! - **Ticks**: a scan cast in tick `t` (the commands phase) is stamped in phase 5f of `t`, so its tiles are Visible at
 //!   the end of ticks `t` to `t + duration − 1`, the 128 ticks of "8 seconds". Phase 5f of `t + duration` takes it
 //!   away, and its tiles that no other source sees linger for the fog delay (`super::linger`), then turn Explored.
@@ -24,6 +26,7 @@ use std::collections::VecDeque;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
+use super::detection::Detector;
 use super::sight::{reach, sight_point};
 use super::smoke::Smoke;
 use super::{Eye, Vision, stamp};
@@ -157,6 +160,18 @@ impl Vision {
                 active.insert(at, (scan, tiles, revision));
             }
             player.scans.active = active;
+        }
+    }
+}
+
+impl Vision {
+    /// Phase 5f, after [`Vision::step_scans`]: each player's scans under way join the detectors (module docs). Nothing
+    /// for a player without one.
+    pub(super) fn scan_detectors(&mut self) {
+        for (index, player) in self.players.iter().enumerate() {
+            for (scan, _, _) in &player.scans.active {
+                self.detectors.push(Detector::scan(index, scan));
+            }
         }
     }
 }

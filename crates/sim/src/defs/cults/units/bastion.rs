@@ -62,6 +62,7 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
         // `> Garrisoning > Destroyed`.
         on_destroyed: OnDestroyed::EvacuateWhereStood,
     }),
+    detection_radius: 5.0,
     ..ObjectDef::NONE
 };
 
@@ -72,6 +73,7 @@ mod tests {
 
     #[test]
     fn the_bastion_follows_the_design() {
+        assert_eq!(ObjectKind::Bastion.def().detection_radius, 5.0);
         let def = ObjectKind::Bastion.def();
         assert_eq!(
             (def.name, def.faction, def.category),

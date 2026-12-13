@@ -1,6 +1,5 @@
 //! What a Scan shows (`factions/gdo/structures/radar_station.md > Placeholder stats`; `sc_sim::vision::scans`), where
-//! it can be cast, and what it doesn't show: what is hidden, as a Scan shows hidden objects no more than other sight
-//! does.
+//! it can be cast, and the hidden objects it reveals for its duration (`factions/gdo/structures/radar_station.md`).
 
 use sc_sim::OrderKind;
 
@@ -91,13 +90,13 @@ fn a_scan_is_cast_anywhere_on_the_map_and_nowhere_off_it() {
     assert_eq!(casts(&t), [(2, S1, corner)]);
 }
 
-/// A Scan shows hidden objects no more than other sight does (`core/vision.md`; `crate::vision::hidden`,
-/// `factions/syndicate/structures/README.md > Tunnel Expansions`): player 2, the Syndicate, has a Tunnel, a Hideout in
-/// its area and an Agent, all in the circle of a Scan at the far point. Before it player 1 sees none of them; under it
-/// player 1 sees the Tunnel and the Agent, and the Hideout's tiles but not the Hideout, which it doesn't remember after
-/// either, and can't order an attack on. After the scan player 1 remembers the Tunnel.
+/// A Scan detects (`factions/gdo/structures/radar_station.md`; `sc_sim::vision::scans`, `sc_sim::vision::detection`):
+/// player 2, the Syndicate, has a Tunnel, a Hideout in its area (underground, hidden) and an Agent, all in the circle
+/// of a Scan at the far point. Before it player 1 sees none of them; under it, from the tick it is cast to its last,
+/// player 1 sees all three, the Hideout revealed, remembered and open to an attack order. Once the scan is over the
+/// Hideout is hidden again at once and its record goes, while player 1 remembers the Tunnel.
 #[test]
-fn in_the_circle_the_enemy_is_seen_and_an_underground_expansion_stays_hidden() {
+fn in_the_circle_the_enemy_is_seen_and_an_underground_expansion_revealed() {
     let scenario = base()
         .faction(P2, Faction::Syndicate)
         .spawn(ObjectKind::Tunnel, Some(P2), tile(34, 16)) // 5: (34, 16) to (37, 19), its area (32, 14) to (39, 21)
@@ -118,36 +117,71 @@ fn in_the_circle_the_enemy_is_seen_and_an_underground_expansion_stays_hidden() {
     for n in [tunnel, hideout, agent] {
         assert!(!t.sim().is_visible(P1, &object(&t, n)), "{n:?} unseen at first");
     }
+    let attack = Command::Order {
+        units: vec![id(8)],
+        kind: OrderKind::Attack(hideout),
+        queue: false,
+    };
     let cast = next(&mut t, scan(&[S1], FAR));
     for tick in [cast, cast + 60, cast + SCAN_TICKS - 1] {
         t.run_until(tick);
         let vision = t.sim().vision().player(P1).unwrap();
-        assert!(t.sim().is_visible(P1, &object(&t, tunnel)), "tick {tick}");
-        assert!(t.sim().is_visible(P1, &object(&t, agent)), "tick {tick}");
-        let hidden = object(&t, hideout);
-        let footprint = [TilePos::new(38, 20), TilePos::new(39, 21)];
-        assert!(
-            footprint
-                .iter()
-                .all(|&tile| vision.state(tile) == VisibilityState::Visible)
-        );
-        assert!(
-            t.sim().hidden_from(&hidden, P1) && !t.sim().is_visible(P1, &hidden),
-            "tick {tick}"
-        );
-        assert!(vision.record(hideout).is_none(), "tick {tick}: unremembered");
-        let attack = Command::Order {
-            units: vec![id(8)],
-            kind: OrderKind::Attack(hideout),
-            queue: false,
-        };
-        assert_eq!(gate(&t, P1, attack), Err(Reject::NotVisible(hideout)));
+        for n in [tunnel, agent, hideout] {
+            assert!(t.sim().is_visible(P1, &object(&t, n)), "tick {tick}: {n:?}");
+        }
+        assert!(!t.sim().hidden_from(&object(&t, hideout), P1), "tick {tick}: revealed");
+        assert!(vision.record(hideout).is_some(), "tick {tick}: remembered");
+        assert_eq!(gate(&t, P1, attack.clone()), Ok(()), "tick {tick}");
     }
+    t.run_until(cast + SCAN_TICKS);
+    let hidden = object(&t, hideout);
+    assert!(
+        t.sim().hidden_from(&hidden, P1) && !t.sim().is_visible(P1, &hidden),
+        "hidden again"
+    );
+    assert_eq!(gate(&t, P1, attack), Err(Reject::NotVisible(hideout)));
     t.run_until(cast + SCAN_TICKS + FOG_DELAY_TICKS);
     let vision = t.sim().vision().player(P1).unwrap();
     assert!(!t.sim().is_visible(P1, &object(&t, tunnel)));
     assert!(vision.record(tunnel).is_some(), "the Tunnel remembered");
-    assert!(vision.record(hideout).is_none(), "never the Hideout");
+    assert!(vision.record(hideout).is_none(), "not the Hideout");
+}
+
+/// A Scan over player 2's mines (`factions/gdo/structures/radar_station.md`): two 2 grid units from its point (5 and
+/// 6) and one 7 away (7, beyond its 6), and player 1's Peacekeeper (8). The near two are revealed for the scan's 128
+/// ticks, the Peacekeeper may attack them meanwhile, and they are hidden again in the tick it ends; the far one never
+/// is.
+#[test]
+fn a_scan_reveals_mines_for_its_duration() {
+    let scenario = base()
+        .spawn(ObjectKind::Mine, Some(P2), SpawnAt::Point(FAR + Vec2::new(128.0, 0.0))) // 5
+        .spawn(ObjectKind::Mine, Some(P2), SpawnAt::Point(FAR - Vec2::new(0.0, 128.0))) // 6
+        .spawn(ObjectKind::Mine, Some(P2), SpawnAt::Point(FAR + Vec2::new(0.0, 448.0))) // 7
+        .spawn(
+            ObjectKind::Peacekeeper,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(600.0, 900.0)),
+        ); // 8
+    let mut t = started(scenario);
+    let revealed = |t: &TestSim, n: u32| !t.sim().hidden_from(t.sim().object(id(n)).unwrap(), P1);
+    let attack = |n: u32| Command::Order {
+        units: vec![id(8)],
+        kind: OrderKind::Attack(id(n)),
+        queue: false,
+    };
+    assert!(!revealed(&t, 5) && !revealed(&t, 6));
+    let cast = next(&mut t, scan(&[S1], FAR));
+    while t.sim().tick() < cast + SCAN_TICKS {
+        let tick = t.sim().tick();
+        assert!(revealed(&t, 5) && revealed(&t, 6), "tick {tick}");
+        assert!(!revealed(&t, 7), "tick {tick}: beyond the circle");
+        assert_eq!(gate(&t, P1, attack(5)), Ok(()), "tick {tick}");
+        t.step();
+    }
+    for n in [5, 6, 7] {
+        assert!(!revealed(&t, n), "{n}: hidden again");
+    }
+    assert_eq!(gate(&t, P1, attack(5)), Err(Reject::NotVisible(id(5))));
 }
 
 /// Two scans whose discs overlap, cast 50 ticks apart by the two stations, each show their own disc for their own 128

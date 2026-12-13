@@ -61,6 +61,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
         }),
         on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
+    detection_radius: 5.0,
     ..ObjectDef::NONE
 };
 
@@ -85,6 +86,7 @@ mod tests {
 
     #[test]
     fn the_garrison_follows_the_design() {
+        assert_eq!(ObjectKind::Garrison.def().detection_radius, 5.0);
         let structure = assert_structure(
             ObjectKind::Garrison,
             (2, 2),

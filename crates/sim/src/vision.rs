@@ -168,7 +168,8 @@ pub struct Vision {
     footprints: Footprints,
     /// The fields that block sight ([`smoke`]), as phase 5f last took them. Derived from the patches.
     smoke: Smoke,
-    /// The detectors in the world, as phase 5f last found them ([`detection`]). Derived from the objects.
+    /// The detectors in the world, as phase 5f last found them ([`detection`]): the objects', then the scans'. Derived
+    /// from the objects and the scans.
     detectors: Vec<detection::Detector>,
 }
 
@@ -270,8 +271,8 @@ impl Vision {
     /// stamp the tiles they see, moved ones stamp again (only the tiles that differ change), and gone ones take their
     /// tiles away; tiles that become Visible become Explored too. A tile none sees any more stays Visible for the fog
     /// delay ([`linger`]); the tiles whose delay ends now turn Explored, and the reveals that end now are over
-    /// ([`reveal`]). Then each player's revealed objects ([`detection`]), from the detectors among `objects`. Each
-    /// player whose tiles changed state gets a new [`PlayerVision::revision`]. The memory follows
+    /// ([`reveal`]). Then each player's revealed objects ([`detection`]), from the detectors among `objects` and the
+    /// scans. Each player whose tiles changed state gets a new [`PlayerVision::revision`]. The memory follows
     /// ([`memory`]): which structures and resources each player sees now, from the tiles that changed state and the
     /// footprints that came or went, and the records of those seen gone are dropped. [`Vision::remember`] refreshes
     /// the records at the end of the tick. The ticks of successive updates never go down.
@@ -324,6 +325,7 @@ impl Vision {
         self.gather_haze();
         // The scans that end now, then those cast in the tick (`scans`).
         self.step_scans(tick);
+        self.scan_detectors();
         self.detect(map, all);
         let changes = self.footprints.finish(footprints);
         for player in &mut self.players {

@@ -6,8 +6,8 @@
 //!   by, a unit trained into the network from its production, two chambers' 8, and a turn done buffing its unit with no
 //!   chamber left;
 //! - `buff`: what a unit whose turn is done leaves with, by Side A or by the air exit door: its sight (its eye's alone,
-//!   its AttackMove engaging where an unbuffed one's does) and its hits, its end 20 s on, its restart, and none without
-//!   a chamber;
+//!   its AttackMove engaging where an unbuffed one's does), its hits and its detection, its end 20 s on, its restart,
+//!   and none without a chamber;
 //! - `saves`: a game with units waiting, taking their turns, done and buffed goes on alike after a save and in a
 //!   replay, and a held unit's turn is in the hash and the save only while it has one.
 //!

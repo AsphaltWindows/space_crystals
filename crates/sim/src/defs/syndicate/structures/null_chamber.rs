@@ -48,12 +48,13 @@ pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
 };
 
 /// The Null Chamber's service of the network (`StructureDef::chamber`, `network::services`): `> Placeholder stats`, the
-/// exit buff and the throughput. The buff's Detection isn't built (`network::services`).
+/// exit buff and the throughput.
 const NULL_CHAMBER_SERVICE: ChamberDef = ChamberDef {
     slots: 4,
     turn: 2.0,
     duration: 20.0,
     sight: 2.0,
+    detection: 4.0,
     reduction: 0.2,
 };
 
@@ -64,7 +65,7 @@ mod tests {
 
     /// The stat block: an underground structure, 2×2, MaxHP 400, the expansions' 6 / 24, behind a Hideout, with no
     /// commands; a Tier 2 Tunnel's for 200 Space Crystals in 480 frames, and its exit buff's placeholders: 4 units at a
-    /// time, 2 s each, for 20 s of +2 grid units of SightRange and 20% less damage.
+    /// time, 2 s each, for 20 s of +2 grid units of SightRange, a DetectionRadius of 4 grid units and 20% less damage.
     #[test]
     fn the_null_chamber_follows_the_design() {
         let expansion = ExpansionDef {
@@ -91,6 +92,7 @@ mod tests {
             turn: 2.0,
             duration: 20.0,
             sight: 2.0,
+            detection: 4.0,
             reduction: 0.2,
         };
         assert_eq!(structure.chamber, Some(service));

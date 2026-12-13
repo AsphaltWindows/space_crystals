@@ -38,8 +38,10 @@
 //!   ([`sight_bonus`], `vision/sight.rs`), from the tick it comes out, and a 20% damage-taken reduction applied before
 //!   armor (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`], in `combat::pre_armor_multiplier`).
 //!   The other readers of a type's SightRange, the auto-targeting scan (`orders::world`) and the AttackMove reach
-//!   (`orders::reach`), keep the type's: the buff is vision only. **Detection**, the design's first effect, isn't
-//!   built: detection comes after the factions' rosters.
+//!   (`orders::reach`), keep the type's: the buff is vision only. **Detection**: the unit is a detector
+//!   ([`detection_radius`], `vision::detection`) for the whole buff, of the larger of the buff's DetectionRadius
+//!   ([`ChamberDef::detection`]) and its type's, as `factions/syndicate/structures/null_chamber.md > Placeholder
+//!   stats` says.
 
 use std::collections::BTreeMap;
 
@@ -333,6 +335,12 @@ pub fn buffed(o: &Object) -> bool {
 /// holds one, else 0.
 pub fn sight_bonus(o: &Object) -> f32 {
     if buffed(o) { chamber().sight } else { 0.0 }
+}
+
+/// The DetectionRadius `o`'s Null Chamber exit buff gives it, grid units (module docs; [`ChamberDef::detection`])
+/// while it holds one, else 0.
+pub fn detection_radius(o: &Object) -> f32 {
+    if buffed(o) { chamber().detection } else { 0.0 }
 }
 
 /// The pre-armor multiplier `o`'s Null Chamber exit buff gives the hits against it (module docs), 0.8 while it holds

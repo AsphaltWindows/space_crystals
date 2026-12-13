@@ -33,6 +33,7 @@ pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
         attack: Some(MISSILE_TURRET_ATTACK),
         ..StructureDef::NONE
     }),
+    detection_radius: 6.0,
     ..ObjectDef::NONE
 };
 
@@ -69,6 +70,7 @@ mod tests {
     /// pop-up; its Defense System entry, 100 Space Crystals and 240 frames, is live.
     #[test]
     fn the_missile_turret_follows_the_design() {
+        assert_eq!(ObjectKind::MissileTurret.def().detection_radius, 6.0);
         let structure = super::super::assert_stat_block(
             ObjectKind::MissileTurret,
             (1, 1),

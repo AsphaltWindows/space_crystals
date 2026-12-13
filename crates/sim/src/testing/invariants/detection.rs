@@ -1,9 +1,10 @@
 //! The detection invariant V2 (`crate::vision::hidden`, `crate::vision::detection`;
 //! `systems/mechanics/stealth_and_detection.md`): an object its own rule hides from a player (`Hiding::own`) that no
 //! complete detector of that player's in the world covers (its DetectionRadius from the detector's centre reaching
-//! the object's edge) is not in that player's sight (`Vision::sees`). Phase 5f, which works out the reveals, is the
-//! tick's last, so the positions the check reads are those it read. V1 checks that the vision is a fresh build's; V2
-//! checks the rule itself, from the objects alone.
+//! the object's edge; a type's, or a Null Chamber exit buff's: `crate::network::services`), nor a scan of theirs under
+//! way (its radius from its point: `crate::vision::scans`), is not in that player's sight (`Vision::sees`). Phase 5f,
+//! which works out the reveals, is the tick's last, so the positions the check reads are those it read. V1 checks that
+//! the vision is a fresh build's; V2 checks the rule itself, from the objects and the scans alone.
 //!
 //! The underground invariant U3 (`crate::underground`; `systems/mechanics/stealth_and_detection.md > Hidden`,
 //! `systems/units.md > UnitCollision > Underground Collision`), the hiding of a DrillUnit and its surfacing:
@@ -19,10 +20,13 @@
 
 use std::collections::BTreeSet;
 
+use glam::Vec2;
+
 use super::Violation;
 use crate::combat::object_domain;
 use crate::defs::Domain;
 use crate::ids::{ObjectId, PlayerId};
+use crate::network::services;
 use crate::object::Object;
 use crate::shape::Shape;
 use crate::sim::Sim;
@@ -33,17 +37,22 @@ use crate::vision::Hiding;
 /// V2 (module docs).
 pub(super) fn detection(sim: &Sim) -> Result<(), Violation> {
     let map = sim.map();
-    let detectors: Vec<&Object> = (sim.objects())
-        .filter(|o| o.owner.is_some() && o.def().detection_radius > 0.0 && o.construction.is_none())
+    let radius = |o: &Object| o.def().detection_radius.max(services::detection_radius(o));
+    let mut detectors: Vec<(PlayerId, Vec2, f32)> = (sim.objects())
+        .filter(|o| o.construction.is_none() && radius(o) > 0.0)
+        .filter_map(|o| Some((o.owner?, o.map_pos(map), gu(radius(o)))))
         .collect();
+    for player in sim.players().iter().map(|p| p.id) {
+        let scans = sim.vision().player(player).into_iter().flat_map(|v| v.scans());
+        detectors.extend(scans.map(|scan| (player, scan.at, gu(scan.radius))));
+    }
     for o in sim.objects() {
         let Some(owner) = Hiding::own(o).hidden_by() else {
             continue;
         };
         let shape = Shape::on_map(o, map);
         let covered = |player: PlayerId| {
-            (detectors.iter())
-                .any(|d| d.owner == Some(player) && shape.distance_to(d.map_pos(map)) <= gu(d.def().detection_radius))
+            (detectors.iter()).any(|&(owner, at, radius)| owner == player && shape.distance_to(at) <= radius)
         };
         for player in sim.players().iter().map(|p| p.id) {
             if player != owner && !covered(player) && sim.vision().sees(player, o) {

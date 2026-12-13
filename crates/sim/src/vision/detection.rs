@@ -6,8 +6,10 @@
 //!   (`PlayerVision::detects`), which every reader of the rule asks through [`super::Hiding::of`] until the next
 //!   phase 5f. An object that leaves every radius is hidden again from that step on, with no fog delay (the design's
 //!   "at once"): a unit attacking it loses it as a target lost from vision.
-//! - **Which detectors**: those in the world, as sight sources are (the held aren't among the sim's objects), and
-//!   complete: not one under construction.
+//! - **Which detectors**: the objects in the world, as sight sources are (the held aren't among the sim's objects),
+//!   and complete: not one under construction; each of a type with a DetectionRadius, or holding the Null Chamber exit
+//!   buff ([`radius`], `crate::network::services`). And each player's scans under way (`super::scans`), from the phase
+//!   5f that stamps one to the one that takes it away (`factions/gdo/structures/radar_station.md`).
 //! - **The records**: a player keeps no record of an object hidden from it (`super::memory`). A revealed structure the
 //!   player sees is recorded as any; as it hides again its record goes, so that nothing shows it in the fog.
 //! - **Derived**: neither hashed nor saved; a load and the vision's invariant build it again from the objects. With no
@@ -19,8 +21,10 @@ use glam::Vec2;
 
 use super::Vision;
 use super::hidden::{Hiding, PlayerSet};
+use super::scans::Scan;
 use crate::ids::ObjectId;
 use crate::map::Map;
+use crate::network::services;
 use crate::object::Object;
 use crate::shape::Shape;
 use crate::units::gu;
@@ -37,16 +41,31 @@ pub(super) struct Detector {
 }
 
 impl Detector {
-    /// `o`'s detector, if it is one in the world: a complete object of a type with a DetectionRadius, whose owner is
+    /// `o`'s detector, if it is one in the world: a complete object with a DetectionRadius ([`radius`]), whose owner is
     /// player `player` of the vision and whose centre is `at` (its eye's).
     pub(super) fn of(o: &Object, player: usize, at: Vec2) -> Option<Self> {
-        let radius = o.def().detection_radius;
+        let radius = radius(o);
         (radius > 0.0 && o.construction.is_none()).then(|| Self {
             player,
             at,
             radius: gu(radius),
         })
     }
+
+    /// Player `player`'s `scan`, a detector at its point of its radius (`super::scans`).
+    pub(super) fn scan(player: usize, scan: &Scan) -> Self {
+        Self {
+            player,
+            at: scan.at,
+            radius: gu(scan.radius),
+        }
+    }
+}
+
+/// `o`'s DetectionRadius, grid units, 0 if it detects nothing: its type's, or its Null Chamber exit buff's while it
+/// holds one and that is larger (`crate::network::services`). Complete or not.
+pub(crate) fn radius(o: &Object) -> f32 {
+    o.def().detection_radius.max(services::detection_radius(o))
 }
 
 impl Vision {

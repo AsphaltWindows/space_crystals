@@ -19,6 +19,7 @@ mod combat_phases;
 mod combat_range;
 mod command_gate;
 mod default_order;
+mod detectors;
 mod fog_delay;
 mod known_from_the_start;
 #[path = "radar/main.rs"]

@@ -184,6 +184,9 @@ pub struct ChamberDef {
     pub duration: f32,
     /// What the buff adds to the unit's SightRange, grid units.
     pub sight: f32,
+    /// The DetectionRadius the buff gives the unit, grid units: it detects with the larger of it and its type's
+    /// (`crate::vision::detection`).
+    pub detection: f32,
     /// The share of the damage the buff takes off the hits on the unit before armour: damage taken = Attack Damage × (1
     /// − reduction) − armor.
     pub reduction: f32,

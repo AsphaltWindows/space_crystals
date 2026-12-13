@@ -2,7 +2,8 @@
 //! Buff`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`; `network::services`): +2 grid units
 //! SightRange in its eye and a 20% damage-taken reduction before armour while the buff lasts, its abrupt end 20 s after
 //! the unit came out, its restart, by Side A or a Tier 3 Tunnel's air exit door, and none without a chamber of its
-//! owner's; its eye's alone, its scans keeping the type's SightRange.
+//! owner's; its eye's alone, its scans keeping the type's SightRange; and the DetectionRadius of 4 grid units it
+//! gives for the whole buff.
 
 use sc_sim::combat::pre_armor_multiplier;
 use sc_sim::orders::Behaviour;
@@ -332,4 +333,35 @@ fn a_phantom_out_of_the_air_exit_door_leaves_buffed() {
     assert_eq!(buff_until(&t, phantom), Some(out + DURATION));
     assert_eq!(o.def().sight_range, PHANTOM_SIGHT);
     sees_as_far_as(&t, phantom, PHANTOM_SIGHT + BONUS);
+}
+
+/// Detection (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`, `> Placeholder stats`): the
+/// buffed Guard detects within 4 grid units for the whole buff. Player 2's mines, spawned the tick after it comes out
+/// 2.5 grid units north of it and 6 north (inside its buffed sight, beyond the DetectionRadius): the near one is
+/// revealed to player 1 in each tick the Guard holds the buff and hidden again in the tick the buff ends; the far one
+/// never is.
+#[test]
+fn a_buffed_guard_reveals_mines_within_4_gu_for_the_whole_buff() {
+    let (mut t, guard, out) = buffed_guard();
+    let at = object(&t, guard).pos;
+    let (near, far) = (id(next_id(&t)), id(next_id(&t) + 1));
+    let mine = |back: f32| {
+        spawn(
+            ObjectKind::Mine,
+            P2,
+            SpawnAt::Point(at - Vec2::new(0.0, back * SU_PER_GU)),
+        )
+    };
+    t.debug_at(out + 1, mine(2.5));
+    t.debug_at(out + 1, mine(6.0));
+    run_checked(&mut t, out + 1);
+    let revealed = |t: &TestSim, mine: ObjectId| !t.sim().hidden_from(object(t, mine), P1);
+    while t.sim().tick() < out + DURATION + 10 {
+        let tick = t.sim().tick();
+        let holds = buff_until(&t, guard).is_some();
+        assert_eq!(holds, tick < out + DURATION - 1, "tick {tick}: the buff");
+        assert_eq!(revealed(&t, near), holds, "tick {tick}: the near mine");
+        assert!(!revealed(&t, far), "tick {tick}: the far mine");
+        step_checked(&mut t);
+    }
 }

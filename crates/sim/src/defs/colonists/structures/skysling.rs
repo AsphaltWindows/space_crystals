@@ -33,6 +33,7 @@ pub(crate) const SKYSLING: ObjectDef = ObjectDef {
         attack: Some(SKYSLING_ATTACK),
         ..StructureDef::NONE
     }),
+    detection_radius: 6.0,
     ..ObjectDef::NONE
 };
 
@@ -70,6 +71,7 @@ mod tests {
     /// `factions/colonists/structures/skysling.md > Placeholder stats`.
     #[test]
     fn the_skysling_follows_the_design() {
+        assert_eq!(ObjectKind::Skysling.def().detection_radius, 6.0);
         let structure = crate::defs::colonists::tests::assert_structure(
             ObjectKind::Skysling,
             (2, 2),

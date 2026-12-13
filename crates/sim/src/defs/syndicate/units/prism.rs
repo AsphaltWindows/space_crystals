@@ -55,6 +55,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         relay: Some(PRISM_RELAY),
         ..UnitDef::NONE
     }),
+    detection_radius: 5.0,
     ..ObjectDef::NONE
 };
 
@@ -102,6 +103,7 @@ mod tests {
     /// grid units over 16 frames each.
     #[test]
     fn the_prism_follows_the_design() {
+        assert_eq!(ObjectKind::Prism.def().detection_radius, 5.0);
         let def = ObjectKind::Prism.def();
         assert_eq!(
             (def.name, def.category, def.faction),

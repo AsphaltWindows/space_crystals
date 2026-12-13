@@ -444,8 +444,8 @@ fn a_supply_loop_is_structure_and_its_numbers_live() {
 }
 
 /// The Null Chamber's service (`StructureDef::chamber`, `network::services`): its numbers apply live (the
-/// slots, the turn, and the buff's duration, sight and reduction); having one is structure, the Null Chamber's as
-/// another type's.
+/// slots, the turn, and the buff's duration, sight, detection and reduction); having one is structure, the Null
+/// Chamber's as another type's.
 #[test]
 fn a_chamber_is_structure_and_its_numbers_live() {
     use crate::defs::{ChamberDef, StructureDef};
@@ -464,6 +464,7 @@ fn a_chamber_is_structure_and_its_numbers_live() {
         turn: 3.0,
         duration: 10.0,
         sight: 1.0,
+        detection: 2.0,
         reduction: 0.5,
     };
     assert_eq!(
