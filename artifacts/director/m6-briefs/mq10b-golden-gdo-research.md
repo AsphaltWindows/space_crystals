@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a15d5263f68375477/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 A golden plays a scripted game and pins its state hash at checkpoints, with asserts of its own (`crates/sim/tests/golden/`; `docs/architecture/replays-and-golden-hashes.md` lists them). M10 built the GDO's research, and no golden researches through it yet. Models:
@@ -27,7 +27,7 @@ Assert each point in the test, then bless (`SC_BLESS=1 cargo test --workspace --
 `cargo test --workspace --test sim_golden`; `cargo test --workspace --no-fail-fast` to the end; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files.
+**M10-K** (Advanced Mechanics' research): `defs/research.rs`, `defs/gdo/` (its structures' and units' defs), the client's panels and their snapshot, `docs/playtest/`, `crates/sim/tests/mechanics_research/` and its line in `tests/sim_gdo_colonists.rs`, `docs/architecture/production.md`; it may re-bless a golden that has an Advanced Mechanics. Keep out of their files.
 
 ## Commit
 One commit, `MQ10b: the golden gdo_research: the Arsenal's and the Career Campus's research, a Raptor's raised hit, a gated shield`, amended as you go. Its message ends with:

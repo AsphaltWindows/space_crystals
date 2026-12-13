@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a15d5263f68375477/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 Design change 0599: Advanced Mechanics researches two armour lines of three levels. Every mechanism exists; this phase is **content**:
@@ -55,7 +55,7 @@ Design change 0599: Advanced Mechanics researches two armour lines of three leve
 `cargo test --workspace --no-fail-fast` to the end; `cargo test --workspace --test sim_golden`; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files.
+**MQ10b** (the golden `gdo_research`): one test in `tests/golden/main.rs`, a new `tests/golden/research.rs` and `golden/gdo_research.json`, and the goldens' list in `docs/architecture/replays-and-golden-hashes.md`. Keep out of their files.
 
 ## Commit
 One commit, `M10-K: Advanced Mechanics' research: Vehicle Plating and Reinforced Structures`, amended as you go. Its message ends with:
