@@ -346,8 +346,8 @@ fn notes(kind: ObjectKind, command: PanelCommand, shown: &PanelSlot) -> Vec<Stri
         notes.push(format!("needs a Tier {} Tunnel", def.tier));
     }
     if let PanelCommand::Research(tech) = command {
-        let line = tech.def().line.techs();
-        for later in line.into_iter().skip_while(|&t| t != tech).skip(1) {
+        let line = tech.line_techs();
+        for &later in line.iter().skip_while(|&&t| t != tech).skip(1) {
             let mut then = format!("then {}", later.def().name);
             for &required in later.def().requires_structures {
                 then.push_str(&format!(", {}", requires_text(required)));

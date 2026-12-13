@@ -73,11 +73,12 @@ impl QueueEntry {
     }
 
     /// Its Supplies cost at a `def` producer, paid with its Space Crystals when it is queued and refunded with them: a
-    /// unit's recipe's. Nothing else costs any.
+    /// unit's recipe's or its technology's. Nothing else costs any.
     pub fn supplies(self, def: &ProductionDef) -> u32 {
         match self {
             QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.supplies),
-            QueueEntry::Release | QueueEntry::Augment { .. } | QueueEntry::Research { .. } => 0,
+            QueueEntry::Research { tech } => tech.def().supplies,
+            QueueEntry::Release | QueueEntry::Augment { .. } => 0,
         }
     }
 

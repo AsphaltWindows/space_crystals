@@ -6,7 +6,8 @@
 //! One duel throughout, `combat_duel.rs`'s: a Peacekeeper (id 1, player 1) and a Guard (id 2, player 2), 160 su apart,
 //! ordered to attack each other in tick 2. On the built-in rules the Guard wins, taking the Peacekeeper's 50 HP in
 //! three hits of 17, the last in tick 54, while the Peacekeeper lands three hits of 9 (its Damage 10, the Guard's
-//! Armor 1). And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there.
+//! Armor 1). And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there, and a
+//! technology priced in Supplies, which the built-in numbers price in Space Crystals alone.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
@@ -15,8 +16,8 @@ use sc_sim::ruleset::RuleField;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, Footprint, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
-    Reject, Replay, Ruleset, SU_PER_GU, Sim, SimConfig, SimEvent, SpawnAt, Tick, TickInputs, TilePos, TunnelCommand,
-    Vec2, energy, network,
+    ProductionCommand, Reject, Replay, Ruleset, SU_PER_GU, Sim, SimConfig, SimEvent, SpawnAt, Tech, Tick, TickInputs,
+    TilePos, TunnelCommand, Vec2, energy, network,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -471,4 +472,92 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
     t.run(8);
     let gained = [shields(&t, within) - before[0], shields(&t, without) - before[1]];
     assert_eq!(gained, [5.0, 4.0], "half a second: 10 and 8 a second");
+}
+
+/// Enhanced Constitution Level 1's Supplies price in [`priced_research`]'s games (the built-in rules price none).
+const RESEARCH_SUPPLIES: u32 = 30;
+/// Player 1's Temple in [`priced_research`]'s games.
+const TEMPLE: ObjectId = ObjectId(1);
+/// Player 1's Space Crystals in [`priced_research`]'s games.
+const BANK: u32 = 1000;
+
+/// Player 1's Cults Temple (1) and Storage (2), on rules that give Enhanced Constitution Level 1 a price of
+/// [`RESEARCH_SUPPLIES`] Supplies, with [`BANK`] Space Crystals and `supplies` Supplies, all set in tick 1; run to
+/// tick 3, the rules in force. No staff: a research is queued and refunded without one.
+fn priced_research(supplies: u32) -> TestSim {
+    let mut rules = Ruleset::builtin();
+    rules.techs.get_mut(Tech::EnhancedConstitutionL1).supplies = RESEARCH_SUPPLIES;
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(20); 12].join("\n"))
+        .faction(P1, Faction::Cults)
+        .faction(P2, Faction::Cults)
+        .spawn(ObjectKind::Temple, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
+        .spawn(ObjectKind::Storage, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
+        .start();
+    t.debug_at(1, set_rules(&rules)).debug_at(1, resources(supplies));
+    t.run_until(3);
+    assert!(!on_builtin(t.sim()), "the rules in force");
+    t
+}
+
+fn resources(supplies: u32) -> DebugCommand {
+    DebugCommand::SetResources {
+        player: P1,
+        crystals: BANK,
+        supplies,
+        alloys: 0,
+        essence: 0,
+        flux: 0,
+    }
+}
+
+fn temple(command: ProductionCommand) -> Command {
+    Command::Production {
+        objects: vec![TEMPLE],
+        command,
+    }
+}
+
+/// Player 1's Space Crystals and Supplies.
+fn bank(t: &TestSim) -> (u32, u32) {
+    let player = t.sim().player(P1).expect("in the game");
+    (player.crystals, player.supplies)
+}
+
+/// A technology's Supplies (`core/tech_and_research.md > Research`, Shared Rules 2 and 6): refused while short of them
+/// (`Reject::InsufficientSupplies`), taken with its Space Crystals when it is queued, and given back in full with them
+/// by X (Cancel Upgrade).
+#[test]
+fn a_technology_s_supplies_are_paid_at_queue_and_refunded_by_x() {
+    let _one = one_at_a_time();
+    let research = temple(ProductionCommand::Research(Tech::EnhancedConstitutionL1));
+    let validate = |t: &TestSim, command: &Command| {
+        t.sim().validate(&PlayerCommand {
+            player: P1,
+            command: command.clone(),
+        })
+    };
+    let mut t = priced_research(RESEARCH_SUPPLIES - 1);
+    assert_eq!(validate(&t, &research), Err(Reject::InsufficientSupplies));
+    let price = Tech::EnhancedConstitutionL1.def().cost;
+    t.debug_at(4, resources(RESEARCH_SUPPLIES)).at(5, P1, research.clone());
+    t.run_until(5);
+    assert_eq!(bank(&t), (BANK - price, 0), "both paid at queue");
+    t.at(6, P1, temple(ProductionCommand::CancelProduction));
+    t.run_until(6);
+    assert_eq!(bank(&t), (BANK, RESEARCH_SUPPLIES), "both back in full");
+}
+
+/// Shared Rules 7: the Temple destroyed with the technology queued gives its Supplies back in full, with its Space
+/// Crystals.
+#[test]
+fn a_technology_s_supplies_are_refunded_when_its_structure_is_destroyed() {
+    let _one = one_at_a_time();
+    let mut t = priced_research(RESEARCH_SUPPLIES);
+    t.at(4, P1, temple(ProductionCommand::Research(Tech::EnhancedConstitutionL1)));
+    t.run_until(4);
+    assert_eq!(bank(&t).1, 0, "paid at queue");
+    t.debug_at(5, DebugCommand::Remove { id: TEMPLE });
+    t.run_until(5);
+    assert!(t.sim().object(TEMPLE).is_none(), "destroyed");
+    assert_eq!(bank(&t), (BANK, RESEARCH_SUPPLIES), "both back in full");
 }

@@ -47,7 +47,7 @@ fn numbers_keep_their_signs() {
         Some(("Inspire", "cost", "must be positive"))
     );
     assert_eq!(
-        checked(&|r| r.factions.cults.techs.get_mut(Tech::ImprovedMetabolismL2).frames = 0),
+        checked(&|r| r.techs.get_mut(Tech::ImprovedMetabolismL2).frames = 0),
         Some(("ImprovedMetabolismL2", "frames", "must be positive"))
     );
     assert_eq!(
@@ -81,7 +81,7 @@ fn numbers_stay_within_the_defs_bounds() {
         Some(("Barracks", "frames", "must be at most 65535 ticks"))
     );
     assert_eq!(
-        checked(&|r| r.factions.cults.techs.get_mut(Tech::ImprovedMetabolismL2).frames = LONGEST_RECIPE + 1),
+        checked(&|r| r.techs.get_mut(Tech::ImprovedMetabolismL2).frames = LONGEST_RECIPE + 1),
         Some(("ImprovedMetabolismL2", "frames", "must be at most 65535 ticks"))
     );
     let area = |side| {
@@ -836,4 +836,57 @@ fn a_regeneration_aura_s_numbers_are_positive_and_live() {
     let on = with(5.0, 2.0);
     assert!(Ruleset::builtin().structural_diff(&on).is_some(), "a new field");
     assert_eq!(on.structural_diff(&with(6.0, 3.0)), None, "its numbers");
+}
+
+/// A technology's place (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its
+/// `level` its place there, its `requires` the previous level, and a structure type that offers it. Each refused.
+#[test]
+fn a_technology_keeps_its_place_in_its_line_and_a_structure_offers_it() {
+    use crate::defs::ResearchLine;
+    assert_eq!(
+        checked(&|r| r.techs.get_mut(Tech::EnhancedConstitutionL1).line = Some(ResearchLine::ImprovedMetabolism)),
+        Some(("EnhancedConstitutionL1", "line", "must be the line that lists it"))
+    );
+    assert_eq!(
+        checked(&|r| r.techs.get_mut(Tech::EnhancedConstitutionL2).level = 1),
+        Some((
+            "EnhancedConstitutionL2",
+            "level",
+            "must be its place in its line, 0 for a one-off"
+        ))
+    );
+    assert_eq!(
+        checked(&|r| r.techs.get_mut(Tech::ImprovedMetabolismL2).requires = Some(Tech::EnhancedConstitutionL1)),
+        Some((
+            "ImprovedMetabolismL2",
+            "requires",
+            "must be the previous level of its line"
+        ))
+    );
+    assert_eq!(
+        checked(&|r| r.techs.get_mut(Tech::ImprovedMetabolismL2).requires = None),
+        Some((
+            "ImprovedMetabolismL2",
+            "requires",
+            "must be the previous level of its line"
+        ))
+    );
+    let unoffered = |r: &mut Ruleset| {
+        let temple = r
+            .defs
+            .get_mut(ObjectKind::Temple)
+            .structure
+            .as_mut()
+            .expect("a structure");
+        let research = temple.research.as_mut().expect("research");
+        research.techs = research.techs[..3].to_vec().leak();
+    };
+    assert_eq!(
+        checked(&unoffered),
+        Some((
+            "ImprovedMetabolismL2",
+            "research",
+            "must be offered by a structure type"
+        ))
+    );
 }

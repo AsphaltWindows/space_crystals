@@ -11,7 +11,9 @@
 //!   turns into, which have a file of their own beside the module they share
 //!   (`peacekeeper_shielded.json`);
 //! - `defs/<faction>.json`: a faction's own rules (`Ruleset::factions`: the Cults' with their
-//!   technologies and abilities);
+//!   abilities);
+//! - `defs/techs/<tech>.json`: a technology of any faction's (`Ruleset::techs`), its Space Crystals, `supplies` and
+//!   frames among its numbers;
 //! - `defs/bases/<base>.json`: a unit base (`Ruleset::bases`);
 //! - `defs/fields/<kind>.json`: a kind of ground field (`Ruleset::fields`);
 //! - `tuning/<system>.json`: a system's tunables (`Ruleset::tuning`, `sc_sim::tuning`);
@@ -24,8 +26,8 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-/// Where a file's part lies: the rules' part (`defs`, `bases`, `fields`, `factions` or `tuning`) and its key there, or the
-/// client's tuning's module.
+/// Where a file's part lies: the rules' part (`defs`, `bases`, `techs`, `fields`, `factions` or `tuning`) and its key
+/// there, or the client's tuning's module.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Part {
     Rules(&'static str, String),
@@ -63,6 +65,12 @@ impl Layout {
             layout.add(
                 format!("defs/bases/{}.json", snake_case(base)),
                 Part::Rules("bases", base.clone()),
+            );
+        }
+        for (tech, _) in members(rules, "techs") {
+            layout.add(
+                format!("defs/techs/{}.json", snake_case(tech)),
+                Part::Rules("techs", tech.clone()),
             );
         }
         for (kind, _) in members(rules, "fields") {

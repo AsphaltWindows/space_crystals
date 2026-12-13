@@ -554,7 +554,7 @@ impl Conditions {
             return Some(command);
         };
         let research = PanelCommand::Research;
-        let next = (tech.def().line.techs().into_iter())
+        let next = (tech.line_techs().iter().copied())
             .find(|&tech| self.refusal(research(tech)) != Some(Reject::Researched(tech)))?;
         Some(match self.refusal(research(next)) {
             Some(Reject::ResearchUnderWay(_)) => PanelCommand::Researching(next),

@@ -9,7 +9,7 @@
 //! `defs/structures.rs`.
 //!
 //! The statics are the built-in rules (`crate::ruleset::Ruleset::builtin`); the sim reads the current rules,
-//! which a game may tune (`DebugCommand::SetRules`): [`ObjectKind::def`], `UnitBase::def`, `Tech::def` and
+//! which a game may tune (`DebugCommand::SetRules`): [`ObjectKind::def`], `UnitBase::def`, `Tech::def` (`defs/research.rs`) and
 //! `AreaAbility::def` hand out their entries, and the factions' own numbers are their rules structs
 //! ([`FactionRules`]), read as `rules().factions.<faction>.<field>`.
 
@@ -20,6 +20,7 @@ mod gdo;
 mod hold;
 mod leak;
 mod map;
+mod research;
 mod spells;
 mod structures;
 mod supply_run;
@@ -41,7 +42,6 @@ pub use cults::abilities::{Abilities, AbilityArea, AbilityDef, Affects, AreaAbil
 #[cfg(test)]
 pub(crate) use cults::augmentation::AUGMENTATION;
 pub use cults::augmentation::{AugmentationTable, IncrementEffects};
-pub use cults::research::{ResearchLine, Tech, TechDef, Techs};
 pub use cults::{CONSTRUCT_MENU, ConstructEntry, ConstructMenu, ConstructSlot, CultsRules};
 pub use gdo::GdoRules;
 pub use gdo::PLANNED_RECIPES;
@@ -49,6 +49,7 @@ pub use gdo::units::peacekeeper::RIOT_SHIELD_TOGGLE_TICKS;
 pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
+pub use research::{ResearchLine, TECHS, Tech, TechDef, Techs};
 pub use spells::{
     AnchorDef, CastCost, CastTargets, MirageDef, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, ShroudDef, SpellDef,
     SpellKey,

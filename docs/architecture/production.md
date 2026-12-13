@@ -306,20 +306,26 @@ Portals > Portal Exits (energy doorway)`).
   checks the spots (*Movement and collision > Invariants*). Tests: `crates/sim/tests/supply_tower/` (below) and the
   golden `gdo_supplies`.
 - **Research** (amend them; `core/tech_and_research.md > Research`; `factions/cults/structures/temple.md`;
-  `defs/cults/research.rs`; `defs/structures/research.rs`; `sim/producers/research.rs`): the technologies are data
-  (`Tech`, its `TechDef`: name, line, level, Space Crystals, frames, the previous level it `requires`, the structures it
-  `requires_structures`; the `ResearchLine`s, each an Augmentation's two levels). A structure type researches by
+  `defs/research.rs`; `defs/cults/research.rs`; `defs/structures/research.rs`; `sim/producers/research.rs`): the
+  technologies are data, **one list for every faction** (`Tech`, append-only, hashed by its place) and one table
+  (`Ruleset::techs`, each faction's numbers in its own module): a `TechDef` holds its name, its line (`None` for a
+  one-off technology, which changes no Augmentation's amounts), its level (its place in its line, 0 for a one-off),
+  Space Crystals, **Supplies** (0 for the Cults' four), frames, the previous level it `requires`, the structures it
+  `requires_structures`; the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
+  two. A structure type researches by
   `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
   full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
-  queue engine's. **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and
+  queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and
   not on its way out; the progress grows with the staff, stops when it is empty and does not decay), exact in integers:
   Level 1's 960 frames take 320 with three Recruits; a type that holds no one would research at one a frame. **The
   gate** (`Sim::plan_research`), in the design's order: `CannotResearch` where none of the producers offers it,
   `Researched`, `ResearchUnderWay` (queued or in progress at any of the player's structures, `Sim::research_site`),
   `RequiresTech(previous)` until the previous level has **completed**, `Requires(Cathedral)` for Level 2, checked as it
   is queued and never again, then the Temple with room in its queue and the least work (order, ties by id), `QueueFull`,
-  `InsufficientCrystals`. A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
+  `InsufficientCrystals`, `InsufficientSupplies`. **The checks** of a tuned table (`Ruleset::check`, `tech_bounds`;
+  `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line that lists it, its `level` its
+  place there, its `requires` the previous level, and a structure type offers it; its frames at most `LONGEST_RECIPE`. A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
   Temple alone), and its staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step
   (`Sim::complete_research`): the technology joins `Player::techs` (a `BTreeSet<Tech>`, hashed under a tag and saved
   only while non-empty), and every unit of the owner's with the line's Augmentation, on the map or held anywhere,
@@ -333,7 +339,8 @@ Portals > Portal Exits (energy doorway)`).
   a Cathedral, one Temple of a group; `retroactive.rs`: the design's Verification, held units, units augmented later,
   the same tick as an Altar's order, walking units; `doors.rs`: in at B, out of C one at a time, A/S/D/F; `saves.rs`;
   `neutral.rs`: the design's Verification), each tick under the invariants, whose negative tests are in
-  `tests/invariants_state.rs`.
+  `tests/invariants_state.rs`; a tech's Supplies on tuned rules in `tests/rules.rs` (the refusal, the charge, X's and a
+  destroyed Temple's refund), the checks in `ruleset/check/tests.rs`.
 - **Upgrades in place** (`stage_upgrade.rs`, `sim/stage_upgrades.rs`; `factions/colonists/structures/README.md > Portal
   Upgrade Line > Upgrading a portal`): a structure type with `StructureDef::upgrade` (a `Recipe`: the kind it becomes,
   its Space Crystals and Supplies, its frames and its required types; the Bio Portal's, to the Heavy Portal, is the first) takes

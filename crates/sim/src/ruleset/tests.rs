@@ -11,7 +11,7 @@ fn barracks(rules: &mut Ruleset) -> &mut ProductionDef {
 }
 
 fn tech(rules: &mut Ruleset) -> &mut TechDef {
-    rules.factions.cults.techs.get_mut(Tech::ImprovedMetabolismL2)
+    rules.techs.get_mut(Tech::ImprovedMetabolismL2)
 }
 
 /// The built-in rules are the def modules' statics and the tuning modules' `BUILTIN`s, and the sim reads them.
@@ -42,10 +42,7 @@ fn a_ruleset_reads_back_as_it_was_written() {
     assert_eq!(json["defs"]["Peacekeeper"]["max_hp"], 50.0);
     assert_eq!(json["bases"]["Glider"]["base"], "Glider");
     assert_eq!(json["factions"]["gdo"]["unit_control_cap"], 200);
-    assert_eq!(
-        json["factions"]["cults"]["techs"]["EnhancedConstitutionL1"]["cost"],
-        100
-    );
+    assert_eq!(json["techs"]["EnhancedConstitutionL1"]["cost"], 100);
     assert_eq!(json["tuning"]["movement"]["stuck_ticks"], 24);
     let back: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(back, builtin);
@@ -88,7 +85,7 @@ fn only_numbers_change_without_a_new_game() {
     assert_eq!(changed(&|r| r.tuning.movement.stuck_ticks = 2), None);
     assert_eq!(changed(&|r| r.factions.gdo.unit_control_cap = 20), None);
     assert_eq!(
-        changed(&|r| r.factions.cults.techs.get_mut(Tech::ImprovedMetabolismL1).frames = 1),
+        changed(&|r| r.techs.get_mut(Tech::ImprovedMetabolismL1).frames = 1),
         None
     );
     // What only starts read: a TechPrerequisite, a default rally point, a blast's domain.

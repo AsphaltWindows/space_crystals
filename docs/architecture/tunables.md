@@ -9,8 +9,9 @@ one struct that a data file loads (the data files come at playtest). A number th
 belongs to one object goes in its def instead (*Adding a unit or structure*).
 
 - **The ruleset** (`crates/sim/src/ruleset.rs`): every number the sim reads, in one value, `Ruleset { defs, bases,
-  factions, tuning, fields }`: the object types' defs by kind, the unit bases' by base, the factions' own rules
-  (`defs::FactionRules`: the caps, the Cults' augmentation table, techs and abilities) and the systems' tunables
+  techs, factions, tuning, fields }`: the object types' defs by kind, the unit bases' by base, every faction's
+  technologies by `Tech` (`defs/research.rs`, one table for all), the factions' own rules (`defs::FactionRules`: the
+  caps, the Cults' augmentation table and abilities) and the systems' tunables
   (`tuning::Tuning`), and the ground fields' defs by kind (`PatchKind::def`). The design's numbers are the built-in
   ruleset (`Ruleset::BUILTIN`), made of the def modules' defs and the tuning modules' `BUILTIN`s. The sim reads it
   through `rules()`: `kind.def()`, `base.def()`, `tech.def()` and `ability.def()` do, and a tunable reads

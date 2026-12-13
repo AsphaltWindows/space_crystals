@@ -36,7 +36,7 @@ pub use check::Invalid;
 pub use structure::RuleField;
 pub use table::{Key, Table};
 
-use crate::defs::{FactionRules, FieldDef, FieldKind, ObjectDef, ObjectKind, UnitBase, UnitBaseDef};
+use crate::defs::{FactionRules, FieldDef, FieldKind, ObjectDef, ObjectKind, Techs, UnitBase, UnitBaseDef};
 use crate::tuning::{self, Tuning};
 
 /// Every object type's def, by kind.
@@ -48,8 +48,8 @@ pub type Bases = Table<UnitBase, UnitBaseDef, { UnitBase::COUNT }>;
 /// Every kind of ground field's def, by kind (`systems/mechanics/energy_and_effects.md > Ground fields`).
 pub type Fields = Table<FieldKind, FieldDef, { FieldKind::COUNT }>;
 
-/// Every number the sim reads (module docs). In files: `defs`, `bases` and `fields` are maps by kind, by base and by
-/// field kind, the rest structs by field name, each serialized as its Rust type is.
+/// Every number the sim reads (module docs). In files: `defs`, `bases`, `techs` and `fields` are maps by kind, by base,
+/// by technology and by field kind, the rest structs by field name, each serialized as its Rust type is.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Ruleset {
@@ -57,7 +57,9 @@ pub struct Ruleset {
     pub defs: Defs,
     /// The unit bases' defs (`systems/units.md > UnitBase`).
     pub bases: Bases,
-    /// The factions' own rules: the caps, the Cults' augmentation table, techs and abilities.
+    /// Every faction's technologies' numbers, by technology (`defs/research.rs`).
+    pub techs: Techs,
+    /// The factions' own rules: the caps, the Cults' augmentation table and abilities.
     pub factions: FactionRules,
     /// The systems' tunables (`crate::tuning`).
     pub tuning: Tuning,
@@ -71,6 +73,7 @@ impl Ruleset {
     pub const BUILTIN: Ruleset = Ruleset {
         defs: Table::from_static(&ObjectKind::BUILTIN_DEFS),
         bases: Table::from_static(&UnitBase::BUILTIN_DEFS),
+        techs: crate::defs::TECHS,
         factions: FactionRules::BUILTIN,
         tuning: tuning::BUILTIN,
         fields: Table::from_static(&FieldKind::BUILTIN_DEFS),

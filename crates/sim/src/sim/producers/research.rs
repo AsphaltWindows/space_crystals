@@ -1,18 +1,22 @@
-//! Research in a game (`core/tech_and_research.md > Research`): a Temple researches
-//! the Cults' technologies (`defs/cults/research.rs`) on its production queue (`QueueEntry::Research`), staffed by the
-//! Recruits inside it (`factions/cults/structures/temple.md > Recruit Staffing`).
+//! Research in a game (`core/tech_and_research.md > Research`): a structure whose type offers technologies
+//! (`StructureDef::research`; `defs/research.rs`) researches them on its production queue (`QueueEntry::Research`): a
+//! Temple staffed by the Recruits inside it (`factions/cults/structures/temple.md > Recruit Staffing`).
 //!
 //! - **Queuing** ([`Sim::plan_research`], the gate of `ProductionCommand::Research`), checked in this order: no
 //!   duplicate (`core/tech_and_research.md > Research > Shared Rules` 4; [`Reject::Researched`],
 //!   [`Reject::ResearchUnderWay`]); the previous level completed (`core/tech_and_research.md > Tech Prerequisites >
 //!   Research Prerequisites`; [`Reject::RequiresTech`]); the structures it requires, at queue only (**checked only when
-//!   it is queued**; [`Reject::Requires`], `crate::tech`); then room in a queue and the cost, deducted when the
-//!   technology is queued (Shared Rules 2). One structure takes it: of several, the one with the least work queued,
-//!   ties by id (the order, `Sim::serve`'s).
+//!   it is queued**; [`Reject::Requires`], `crate::tech`); then room in a queue and the cost, its Space Crystals and
+//!   then its Supplies, deducted when the technology is queued (Shared Rules 2), as a unit's are. One structure takes
+//!   it: of several, the one with the least work queued, ties by id (the order, `Sim::serve`'s).
 //! - **Progress** (`Sim::step_production`): a staffed building's research gains one `RATIO_ONE` a frame for each unit
 //!   staffing it ([`Sim::staff`]), none without one (`core/tech_and_research.md > Research > Faction Exceptions > Cults
 //!   — research is staffed by Recruits`); an unstaffed building pauses. Exact in integers: Enhanced Constitution Level
-//!   1's 960 frames take 320 with three Recruits.
+//!   1's 960 frames take 320 with three Recruits. A research structure that holds no units researches as fast as its
+//!   owner's power lets it, the speed ratio for a type of negative Power (`factions/gdo/overview.md > Power`;
+//!   `PowerSummary::speed`), as any producer does.
+//! - **One-off technologies** (`TechDef::line` `None`) queue and complete as a line's level does, and change no
+//!   Augmentation's amounts.
 //! - **Completion** ([`Sim::complete_research`]): the technology joins its owner's (`Player::techs`) as it leaves the
 //!   queue, the next one starting in the next tick (Shared Rules 3: processed in queue order), and every unit of
 //!   the owner's with the line's Augmentation, on the map or held, takes the new amounts at once
@@ -20,8 +24,8 @@
 //!   read through the accessors (`augmentation::Research`); its HP follows its MaxHP (`augmentation::follow_max`). In
 //!   the producers' step, so before an Altar's unit that comes out in the same tick is augmented (`Sim::step_holding`,
 //!   `Sim::augment`): the research level at that moment counts, including research finishing that frame.
-//! - **X and destruction** are every entry's (`Sim::apply_production`, `Sim::refund_production`): the full cost back
-//!   (Shared Rules 6 and 7), the staff evacuated as from any building that holds units (`sim/holding/evacuation.rs`).
+//! - **X and destruction** are every entry's (`Sim::apply_production`, `Sim::refund_production`): the full cost back,
+//!   Supplies included (Shared Rules 6 and 7), the staff evacuated as from any building that holds units (`sim/holding/evacuation.rs`).
 //!   Losing the Temple or the Cathedral later revokes nothing (Shared Rules 8, and `core/tech_and_research.md > Tech
 //!   Prerequisites > Research Prerequisites`).
 
@@ -65,14 +69,14 @@ impl Sim {
     /// level, W the next Improved Metabolism level). `None` once both are completed, or for no player of the game.
     pub fn next_tech(&self, player: PlayerId, line: ResearchLine) -> Option<Tech> {
         let p = self.player(player)?;
-        line.techs().into_iter().find(|&tech| !p.has(tech))
+        line.techs().iter().copied().find(|&tech| !p.has(tech))
     }
 
     /// The gate's rule for a `ProductionCommand::Research` of `tech` from `player` to `producers`, theirs (module
     /// docs): [`Reject::CannotResearch`] if none of them offers it, then its checks, each refusing the whole command,
     /// then the structure that takes it, the one with room in its queue (`ResearchDef::queue`, else
     /// [`Reject::QueueFull`]) and the least work queued, if the bank covers the cost
-    /// ([`Reject::InsufficientCrystals`]).
+    /// ([`Reject::InsufficientCrystals`], then [`Reject::InsufficientSupplies`]).
     pub(super) fn plan_research(
         &self,
         player: PlayerId,
@@ -108,6 +112,9 @@ impl Sim {
         if p.crystals < def.cost {
             return Err(Reject::InsufficientCrystals);
         }
+        if p.supplies < def.supplies {
+            return Err(Reject::InsufficientSupplies);
+        }
         Ok(ProductionPlan::Train {
             entry: QueueEntry::Research { tech },
             accepted: vec![(id, Vec::new())],
@@ -133,7 +140,7 @@ impl Sim {
         let line = tech.def().line;
         let held = self.held.values_mut().map(|held| &mut held.object);
         for o in self.objects.values_mut().chain(held) {
-            if o.owner != Some(owner) || !line.improves(o.augmentation) {
+            if o.owner != Some(owner) || !line.is_some_and(|line| line.improves(o.augmentation)) {
                 continue;
             }
             let max = |levels| o.max_hp_with(Research::at(levels));

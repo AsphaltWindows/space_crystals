@@ -23,7 +23,8 @@ the Rust struct's order, so it reads like its module.
 | `defs/<faction>/structures/<building>.json` | a building's def | `crates/sim/src/defs/<faction>/structures/<building>.rs` |
 | `defs/<faction>/<object>.json` | a def that is neither a unit nor a building: the GDO's Mine | `crates/sim/src/defs/<faction>/<object>.rs` |
 | `defs/map/<object>.json` | a def of no faction: the Crystal Patch, the Supply Delivery Station | `crates/sim/src/defs/map/<object>.rs` |
-| `defs/<faction>.json` | a faction's own rules: the caps; the Cults' augmentations, techs and abilities | `crates/sim/src/defs/<faction>.rs` |
+| `defs/<faction>.json` | a faction's own rules: the caps; the Cults' augmentations and abilities | `crates/sim/src/defs/<faction>.rs` |
+| `defs/techs/<tech>.json` | a technology of any faction's: its Space Crystals, `supplies`, frames,... (`enhanced_constitution_l1`) | `crates/sim/src/defs/<faction>/research.rs` (the list: `crates/sim/src/defs/research.rs`) |
 | `defs/bases/<base>.json` | a unit base: `light_infantry`, `mech`, `glider`,... | `crates/sim/src/defs/units/bases.rs` |
 | `defs/fields/<kind>.json` | a kind of ground field: `sludge`, `smoke` | `crates/sim/src/defs/units/tanks.rs` (the rows: `defs/syndicate/units/shadebringer.rs`) |
 | `tuning/<system>.json` | a system's tunables: `combat`, `movement`, `production`,... | `crates/sim/src/tuning/<system>.rs` |

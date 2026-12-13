@@ -121,7 +121,7 @@ fn the_files_mirror_the_def_modules_and_cover_every_part() {
     let files = layout.files().count();
     assert_eq!(
         files,
-        ObjectKind::COUNT + count("bases") + count("fields") + count("factions") + count("tuning") + 4,
+        ObjectKind::COUNT + count("bases") + count("techs") + count("fields") + count("factions") + count("tuning") + 4,
         "a file for every part"
     );
     assert_eq!(count("tuning"), 15, "every tuning module of `sc_sim::tuning`");

@@ -10,7 +10,10 @@
 //!   `defs/tests.rs` asserts of the built-in defs ("max speed", the recipes' frames, the projectiles' speed, the areas'
 //!   radii), and so is a negative cost.
 //! - **The bounds `defs/tests.rs` asserts** beyond the sign: a recipe or a technology takes at most [`LONGEST_RECIPE`]
-//!   ticks, its progress counted in fixed point (`crate::construction`); a Recruitment Area covers its building and
+//!   ticks, its progress counted in fixed point (`crate::construction`); a technology keeps its place in its line
+//!   (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its `level` its place
+//!   there (0 for a one-off), its `requires` the previous level, and a structure type offers it
+//!   (`StructureDef::research`), so that no level is out of reach or out of order; a Recruitment Area covers its building and
 //!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
 //!   Silhouette's longer side; a default rally point lies out of its building (`ProductionDef::default_rally`, which
 //!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
@@ -35,7 +38,7 @@
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
 use crate::combat::{Threat, can_target_ground};
-use crate::defs::{AttackAttrs, AttackType, ObjectDef, ObjectKind, Refill, TargetType};
+use crate::defs::{AttackAttrs, AttackType, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
@@ -102,18 +105,46 @@ fn bounds(rules: &Ruleset) -> Option<Invalid> {
             })
         })
     };
-    defs.or_else(fields).or_else(|| {
-        let mut techs = rules.factions.cults.techs.iter();
-        techs.find_map(|(tech, def)| {
-            (def.frames > LONGEST_RECIPE).then(|| Invalid {
-                field: RuleField {
-                    entry: variant_name(&tech),
-                    field: "frames",
-                },
-                why: "must be at most 65535 ticks",
-            })
+    defs.or_else(fields)
+        .or_else(|| (rules.techs.iter()).find_map(|(tech, def)| tech_bounds(rules, tech, def)))
+}
+
+/// What of `tech`'s def `rules` has beyond a bound (module docs): its time, its place in its line, what it requires,
+/// and whether a structure type offers it.
+fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
+    let invalid = |field, why| {
+        Some(Invalid {
+            field: RuleField {
+                entry: variant_name(&tech),
+                field,
+            },
+            why,
         })
-    })
+    };
+    if def.frames > LONGEST_RECIPE {
+        return invalid("frames", "must be at most 65535 ticks");
+    }
+    let listing = ResearchLine::ALL.into_iter().find(|line| line.techs().contains(&tech));
+    if def.line != listing {
+        return invalid("line", "must be the line that lists it");
+    }
+    let place = listing.and_then(|line| Some((line, line.techs().iter().position(|&t| t == tech)?)));
+    let (level, previous) = match place {
+        Some((line, i)) => (i + 1, i.checked_sub(1).map(|before| line.techs()[before])),
+        None => (0, None),
+    };
+    if usize::from(def.level) != level {
+        return invalid("level", "must be its place in its line, 0 for a one-off");
+    }
+    if def.requires != previous {
+        return invalid("requires", "must be the previous level of its line");
+    }
+    let offers =
+        |def: &ObjectDef| (def.structure.as_ref()).is_some_and(|s| s.research.as_ref().is_some_and(|r| r.offers(tech)));
+    if !(rules.defs.iter()).any(|(_, def)| offers(def)) {
+        return invalid("research", "must be offered by a structure type");
+    }
+    None
 }
 
 /// The first number of `kind`'s def beyond a bound (module docs).

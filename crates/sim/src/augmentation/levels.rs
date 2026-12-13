@@ -1,7 +1,7 @@
 //! Where a unit's amounts come from. A unit holds no level of its own, only which Augmentations it has
 //! (`super::Augmentation`): its amounts are read from its owner's current research levels ([`Levels`]) whenever its
 //! stats are, through [`Research`], so nothing on the unit goes stale when a level completes. The levels come from the
-//! technologies its owner completed at a Temple ([`Levels::of`]); a completed level takes the HP of every unit it
+//! technologies of the Augmentations' lines its owner completed ([`Levels::of`]); a completed level takes the HP of every unit it
 //! changes along with its MaxHP (`Sim::complete_research`). A defeated player's units keep their research as they turn
 //! neutral, frozen at the defeat, so nothing on them changes ([`Research::levels_of`]).
 
@@ -29,6 +29,11 @@ impl Level {
     pub fn index(self) -> usize {
         self as usize
     }
+
+    /// The level of a line's technology (`TechDef::level`): "No research" for 0, the table's last column beyond it.
+    pub fn of_number(level: u8) -> Level {
+        Level::ALL.get(usize::from(level)).copied().unwrap_or(Level::L2)
+    }
 }
 
 /// A player's current levels of the two lines (`factions/cults/structures/temple.md > Research (first set)`): Enhanced
@@ -46,8 +51,8 @@ impl Levels {
         metabolism: Level::NoResearch,
     };
 
-    /// `player`'s current levels: each line's highest level among the technologies the player has completed at a Temple
-    /// (`Player::techs`), "No research" for a line without one. Here, and only here, so that every accessor follows
+    /// `player`'s current levels: each line's highest level among the technologies the player has completed
+    /// (`Player::techs`), "No research" for a line without one; a technology of no line counts for none. Here, and only here, so that every accessor follows
     /// (module docs). It allocates nothing, and a player has at most the four technologies; one without any is the
     /// common case, and costs a branch.
     pub fn of(player: &Player) -> Levels {
@@ -57,8 +62,10 @@ impl Levels {
         let mut levels = Levels::NONE;
         for tech in &player.techs {
             let def = tech.def();
-            let level = levels.line_mut(def.line);
-            *level = (*level).max(def.level);
+            if let Some(line) = def.line {
+                let level = levels.line_mut(line);
+                *level = (*level).max(Level::of_number(def.level));
+            }
         }
         levels
     }

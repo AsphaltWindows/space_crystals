@@ -92,7 +92,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   (`NoRecruit`, `NoHolders` for none that holds units), free, and `ReleaseOf { kind, from }` alike, of a unit of the
   type; `Augment { kind, from, order }` at an Altar (`AlreadyAugmented`, `CannotAugment`, then as a
   `TrainFrom`, *Production > The Altar*); `Research(tech)` at a research structure (`CannotResearch`, `Researched`,
-  `ResearchUnderWay`, `RequiresTech`, `Requires`, `QueueFull`, `InsufficientCrystals`: *Production > Research*);
+  `ResearchUnderWay`, `RequiresTech`, `Requires`, `QueueFull`, `InsufficientCrystals`, `InsufficientSupplies`: *Production > Research*);
   `CancelProduction` when a producer other than a
   Recruitment Hall has something queued, else `NothingQueued`; `SetRally` with a point on the
   map (`OffMap`) or an object the
