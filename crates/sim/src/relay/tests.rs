@@ -104,6 +104,7 @@ mod breaks {
     fn field(batteries: &[Vec2], prisms: &[Vec2]) -> (TestDef, TestSim) {
         let mut pk = ObjectKind::Peacekeeper.def().clone();
         pk.max_hp = Some(5000.0);
+        pk.unit.as_mut().unwrap().spells = crate::disable::any_disable(40);
         let pk = TestDef::set(pk);
         let flat = vec![".".repeat(60); 30].join("\n");
         let mut b = ScenarioBuilder::new(&flat)

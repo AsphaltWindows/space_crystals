@@ -16,7 +16,7 @@ use crate::scenario::SpawnAt;
 use crate::sim::{Sim, SimConfig};
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
-use crate::units::TilePos;
+use crate::units::{TilePos, gu};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -405,15 +405,16 @@ fn a_disabled_unit_has_no_ability() {
 }
 
 /// `systems/mechanics/disable.md > Rules`, Fully shut down: a disabled vehicle in a friend's way
-/// stays, and the friend goes round it.
+/// stays, and the friend goes round it: starting a little off the bike's line, near enough to pass it within the
+/// spell's Disable (head-on, it stops at the bike for a while before it turns).
 #[test]
 fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
     let (_defs, mut sim) = game(&[
         (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
-        (ObjectKind::AssaultBike, P2, at(300.0, 700.0)),
+        (ObjectKind::AssaultBike, P2, at(450.0, 715.0)),
     ]);
     let (first, friend) = (ObjectId(1), ObjectId(2));
-    let until_tick = sim.tick() + 1 + 300;
+    let until_tick = sim.tick() + 1 + TIME;
     sim.object_mut(first).unwrap().disabled = Some(Disabled {
         caster: friend,
         until: until_tick,
@@ -424,10 +425,14 @@ fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
     until(
         &mut sim,
         280,
-        |sim| near(sim, friend, B),
+        |sim| pos(sim, friend).x > pos(sim, first).x + gu(2.0),
         |sim| assert_eq!(pos(sim, first), still, "tick {}", sim.tick()),
     );
-    assert!(sim.disabled_of(first).is_some(), "still disabled");
+    assert!(
+        sim.disabled_of(first).is_some(),
+        "still disabled at tick {} (until {until_tick})",
+        sim.tick()
+    );
 }
 
 /// Saved and loaded mid-Disable: the same state and hash, then and after its end.

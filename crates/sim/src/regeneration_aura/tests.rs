@@ -158,6 +158,9 @@ fn a_held_battery_gives_nothing_until_it_is_released() {
     assert_eq!(gain_in_a_second(&mut t, NEAR), 6.0, "after the stasis");
     t.sim_mut().object_mut(NEAR).unwrap().shields = Some(0.0);
     let tick = t.sim().tick();
+    let mut lancer = ObjectKind::Lancer.def().clone();
+    lancer.unit.as_mut().unwrap().spells = crate::disable::any_disable(32);
+    let _lancer = crate::defs::test_defs::TestDef::set(lancer);
     t.sim_mut().object_mut(BATTERY).unwrap().disabled = Some(Disabled {
         caster: ENEMY,
         until: tick + 32,

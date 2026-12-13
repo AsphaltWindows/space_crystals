@@ -147,3 +147,22 @@ impl cap::Capability for DisabledCapability {
 
 #[cfg(test)]
 mod tests;
+
+/// For a test that sets a Disable on a unit by hand: a Disable of `time` ticks, of any base and with no leash, to
+/// give its caster's type (`crate::defs::test_defs::TestDef`), so that the Disable keeps V3 (`crate::testing::invariants`).
+#[cfg(test)]
+pub(crate) fn any_disable(time: Tick) -> &'static [crate::defs::SpellDef] {
+    use crate::defs::{CastCost, CastTargets, SpellDef};
+    Vec::leak(vec![SpellDef::OnUnit(OnUnitDef {
+        effect: OnUnitEffect::Disable,
+        cost: CastCost::Free,
+        range: Some(7.0),
+        targets: CastTargets::Enemy,
+        time,
+        amount: 0.0,
+        cooldown: time,
+        bases: &[],
+        leash: None,
+        queueable: false,
+    })])
+}

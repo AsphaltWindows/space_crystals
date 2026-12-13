@@ -110,9 +110,10 @@ fn move_to(unit: ObjectId, to: Vec2, queue: bool) -> PlayerCommand {
     order_of(vec![unit], OrderKind::Move(Target::Point(to)), queue)
 }
 
-/// `id` is put in stasis in the next tick for `ticks`, as a cast would put it (`Sim::stasis`).
+/// `id` is put in stasis in the next tick for `ticks` by the cast's own entry (`Sim::stasis`), which drops its orders
+/// and what it engages.
 fn freeze(sim: &mut Sim, id: ObjectId, ticks: u32) {
-    sim.object_mut(id).unwrap().stasis = Some(sim.tick + 1 + ticks);
+    sim.stasis(id, 1 + ticks);
     step(sim, Vec::new());
 }
 

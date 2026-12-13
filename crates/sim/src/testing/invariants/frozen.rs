@@ -12,6 +12,9 @@
 //!   (`Sim::transport`, `Sim::step_transports`); in the delay at both checks, it kept its position and facing exactly.
 //!   Its arrival is the tick's `SimEvent::Transported`, which ends the delay: such a unit is in none at the second
 //!   check.
+//! - **X2** (`systems/mechanics/stasis.md > Rules`, Orders are dropped, Frozen in time; `crate::stasis::drops_orders`):
+//!   a unit in stasis has no order, current or queued, but a deploy under way (a process, which pauses), engages no
+//!   object or location, and has no attack sequence under way (Aiming or Firing).
 
 use std::collections::BTreeMap;
 
@@ -19,6 +22,7 @@ use glam::Vec2;
 
 use super::Violation;
 use crate::buffs::BuffKind;
+use crate::combat::AttackPhase;
 use crate::defs::{Category, ObjectKind, OnUnitEffect, SpellDef};
 use crate::ids::ObjectId;
 use crate::object::Object;
@@ -155,6 +159,53 @@ fn thawed(b: &Frame, o: &Object) -> Option<String> {
     }
     let gained = o.buffs.iter().find(|buff| !b.buffs.contains(&buff.ability))?;
     Some(format!("gained {:?}", gained.ability))
+}
+
+/// X2 (module docs): no unit in stasis has an order, but a deploy under way, nor an attack target or sequence.
+pub(super) fn orders(sim: &Sim) -> Result<(), Violation> {
+    for o in (sim.objects()).filter(|o| o.stasis.is_some()) {
+        if let Some(orders) = &o.orders {
+            if !orders.queue.is_empty() {
+                return Err(fail(
+                    o,
+                    "X2",
+                    format!("is in stasis with {} orders queued", orders.queue.len()),
+                ));
+            }
+            if let Some(active) = orders.current.as_ref().filter(|_| !orders.deploying()) {
+                return Err(fail(
+                    o,
+                    "X2",
+                    format!("is in stasis carrying out {:?}", active.order.kind),
+                ));
+            }
+        }
+        let Some(attack) = &o.attack else {
+            continue;
+        };
+        if attack.target.is_some() || attack.location.is_some() {
+            let message = format!("is in stasis engaging {:?} or {:?}", attack.target, attack.location);
+            return Err(fail(o, "X2", message));
+        }
+        let phase = attack.phase;
+        let under_way = matches!(
+            phase,
+            Some(
+                AttackPhase::Aiming { .. }
+                    | AttackPhase::AimingAt { .. }
+                    | AttackPhase::Firing { .. }
+                    | AttackPhase::FiringAt { .. }
+            )
+        );
+        if under_way {
+            return Err(fail(
+                o,
+                "X2",
+                format!("is in stasis with its attack {phase:?} under way"),
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn fail(o: &Object, invariant: &'static str, problem: String) -> Violation {
@@ -294,5 +345,53 @@ mod tests {
             "not after tick 0",
         );
         broken(|json| moved(json, 2), "Y2", "moved");
+    }
+
+    /// The negative test: a unit in stasis with an order queued or under way, but a deploy, an attack target or
+    /// location, or an attack Aiming or Firing breaks X2. One in its attack's Cooldown or Reloading keeps it.
+    #[test]
+    fn a_unit_in_stasis_with_an_order_or_an_attack_under_way_breaks_x2() {
+        use crate::combat::{AttackPhase, AttackState};
+        use crate::orders::{ActiveOrder, Behaviour, Order, OrderGroup, OrderKind, Target};
+        let edited = |edit: &dyn Fn(&mut Object)| {
+            let mut sim = load(saved());
+            edit(sim.object_mut(ObjectId(1)).expect("in the state"));
+            Invariants::new(&load(saved())).check_rules(&sim, &TickInputs::default())
+        };
+        let broken = |edit: &dyn Fn(&mut Object), problem: &str| {
+            let violation = edited(edit).unwrap_err();
+            assert_eq!(violation.invariant, "X2", "{violation:?}");
+            assert!(violation.message.contains(problem), "{problem}: {violation:?}");
+        };
+        let order = Order {
+            kind: OrderKind::Move(Target::Point(Vec2::ONE)),
+            group: OrderGroup(0),
+            slot: None,
+        };
+        let attack = |phase, target| {
+            move |o: &mut Object| {
+                o.attack = Some(AttackState {
+                    target,
+                    phase: Some(phase),
+                    ..Default::default()
+                })
+            }
+        };
+        for phase in [AttackPhase::Cooldown, AttackPhase::Reloading] {
+            assert_eq!(edited(&attack(phase, None)), Ok(()), "{phase:?}");
+        }
+        let queued = |o: &mut Object| o.orders.as_mut().expect("orders").queue.push_back(order.clone());
+        broken(&queued, "1 orders queued");
+        let current = |o: &mut Object| {
+            o.orders.as_mut().expect("orders").current = Some(ActiveOrder {
+                order: order.clone(),
+                since: 0,
+                state: Behaviour::default(),
+            })
+        };
+        broken(&current, "carrying out Move");
+        broken(&attack(AttackPhase::Reloading, Some(ObjectId(3))), "engaging");
+        broken(&attack(AttackPhase::Firing { target: None }, None), "Firing");
+        broken(&attack(AttackPhase::Aiming { target: ObjectId(3) }, None), "Aiming");
     }
 }

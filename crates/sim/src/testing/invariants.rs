@@ -28,25 +28,35 @@
 //! thrust invariant Q1 (no unit has spent more thrust charges than its type's, held units too: `thrusts`), the
 //! standing invariants Y1 (a unit that deploys or is deployed doesn't move, but to brake) and Z1 (a mine stays where it
 //! was laid: `still`), the stasis invariant X1 (only units in stasis, within the longest Stasis Shield's time, none
-//! held nor in a Transport's delay, each frozen from a check to the next) and the delay invariant Y2 (a Transport's
+//! held nor in a Transport's delay, each frozen from a check to the next), the stasis orders invariant X2 (a unit in
+//! stasis has no order but a deploy under way, no attack target nor sequence under way) and the delay invariant Y2 (a Transport's
 //! delay within the longest one's, the unit in it unmoved: `frozen`), the field invariant N2 (from a check to the next, Shields
 //! rise by at most a tick's regeneration plus one Shield Regeneration Aura's bonus, and by more than the regeneration only
 //! inside an aura of their owner's that affects them and gives: `fields`), the reload invariant R2 (each weapon's own
 //! clock within 0 and its Reload, held units too) and the ramp invariant R3 (a damage ramp on a weapon that has one,
 //! back at its start on a new target: `reloads`), the detection invariant V2 (an object its own rule hides from a
-//! player isn't in their sight with no detector of theirs covering it: `detection`), and an ASCII picture of the map with its units for
+//! player isn't in their sight with no detector of theirs covering it: `detection`), the cooldown invariant C2 (each
+//! ability's timer within its Cooldown, falling a tick a tick but in stasis, started only by a cast: `cooldowns`), the
+//! Disable invariant V3 (a disabled unit of a listed base, on the surface, out of stasis and within its caster's leash,
+//! its Disable ended only for a reason: `disables`), the anchor invariant A2 (an anchor in flight within its reach and
+//! flight, launched and gone only by its events, a shift landing beside it: `anchors`), and an ASCII picture of the map with its units for
 //! readable failures.
 //!
 //! [`super::TestSim`] checks them after every tick (on by default). A test that steps a bare [`Sim`] keeps its own
 //! [`Invariants`] and calls [`Invariants::check`] after each step, as the golden games do; the fuzz's
 //! games call [`Invariants::check_rules`], the invariants of the game's rules alone.
 
+mod anchors;
 pub(crate) mod augmentations;
 mod banks;
 pub(crate) mod buffs;
 mod carriers;
 mod clouds;
+mod cooldowns;
 mod detection;
+mod disables;
+#[cfg(test)]
+mod edits;
 pub(crate) mod energy;
 pub(crate) mod fields;
 mod frozen;
@@ -102,7 +112,8 @@ pub use picture::ascii;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Violation {
     /// "I1" … "I7", "V1", "K1", "P1", "O1", "R1", "H1", "B1", "A1", "E1", "T1", "C1", "F1", "G1", "W1", "S1", "D1",
-    /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1", "X1", "Y2", "N2", "R2", "R3", "V2".
+    /// "M1", "L1", "N1", "U1", "U2", "J1", "Q1", "Y1", "Z1", "X1", "Y2", "N2", "R2", "R3", "V2", "C2",
+    /// "V3", "A2", "X2".
     pub invariant: &'static str,
     pub message: String,
     /// Where on the map to look.
@@ -166,6 +177,12 @@ pub struct Invariants {
     clocks: reloads::Clocks,
     /// The Shields and the Regeneration Fields of the tick before, for N2.
     regenerated: fields::Regenerated,
+    /// The units' cooldown timers of the tick before, for C2.
+    cooldowns: cooldowns::Cooldowns,
+    /// The Disables of the tick before, for V3.
+    disables: disables::Disables,
+    /// The anchor casters' anchors and positions of the tick before, for A2.
+    anchors: anchors::Anchors,
 }
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
@@ -221,6 +238,9 @@ impl Invariants {
             frozen: frozen::Frozen::of(sim),
             clocks: reloads::Clocks::of(sim),
             regenerated: fields::Regenerated::of(sim),
+            cooldowns: cooldowns::Cooldowns::of(sim),
+            disables: disables::Disables::of(sim),
+            anchors: anchors::Anchors::of(sim),
         }
     }
 
@@ -253,7 +273,7 @@ impl Invariants {
     }
 
     /// Of [`Invariants::check`]'s invariants, those of the game's rules alone: P1, O1, R1, H1, B1, A1, E1, T1, C1, F1,
-    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1, Z1, X1, Y2, N2, R2, R3 and V2, which hold whatever the input and cost
+    /// G1, D1, M1, L1, N1, U1, U2, J1, Q1, Y1, Z1, X1, Y2, N2, R2, R3, V2, C2, V3, A2 and X2, which hold whatever the input and cost
     /// little. Not the movement invariants, whose I6 bounds how far a scenario may fall behind, nor V1 and K1, which rebuild every player's vision and
     /// planning grids and make most of a check's cost. For a harness of many games of random input:
     /// `tests/robustness.rs`, whose seed sweep V1 and K1 would take from 5 s to 26 s.
@@ -280,9 +300,13 @@ impl Invariants {
             .and_then(|()| carriers::carriers(sim))
             .and_then(|()| still::still(sim, &self.still, &teleported))
             .and_then(|()| frozen::frozen(sim, &self.frozen))
+            .and_then(|()| frozen::orders(sim))
             .and_then(|()| self.regenerated.check(sim))
             .and_then(|()| reloads::ramps(sim, &self.clocks))
             .and_then(|()| detection::detection(sim))
+            .and_then(|()| self.cooldowns.check(sim))
+            .and_then(|()| self.disables.check(sim))
+            .and_then(|()| self.anchors.check(sim))
             // Those of the capabilities, each with its own (`sim/capabilities.rs`).
             .and_then(|()| (CAPABILITIES.iter()).try_for_each(|capability| capability.invariant(sim, &checks)))
     }

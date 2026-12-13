@@ -482,7 +482,7 @@ impl Sim {
 mod abandon;
 mod ability_cooldown;
 mod aircraft;
-mod anchor;
+pub(crate) mod anchor;
 mod builds;
 pub(crate) mod capabilities;
 pub(crate) mod cast_on;
