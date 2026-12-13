@@ -30,6 +30,8 @@ mod field_engineer;
 mod gdo_kinds;
 mod heavy_portal;
 mod lancer;
+#[path = "mechanics_research/main.rs"]
+mod mechanics_research;
 #[path = "mines/main.rs"]
 mod mines;
 mod observer;
