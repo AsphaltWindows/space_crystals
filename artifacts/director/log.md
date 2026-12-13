@@ -122,3 +122,13 @@
 - The disk reached 99% (15 GB free): with the user's go, every agent worktree's `target/` deleted but the newest; 643 GB free.
 - M7 done. Q0244 (the Demolisher firing uphill) still open with the Designer.
 
+
+## 2026-12-13, night (after the context compaction): M8's Carrier finished; two Glider questions; M8's end pass
+
+- **Merged** (each gated green): M8-CA3 (the Carrier's client, `4488c52f`, 4225 passed), M8-CA4a (the golden `colonists_carrier`, `46303b34`, 4226), M8-CA4b (the QA scenes, `f4544771`, 4226), M8-CA4a3 (the soak's Carrier arm, `ac57a7a1`, 4228), M8-GL (Gliders end a run's straight course at the map's edge, `4514ebcd`, 4233, 71 ignored), the placeholders doc (`538774b1`, 377 marks).
+- **Design change 0586 (the Carrier) done.** Its phases took eleven agents in all, most stopping at 140k context as WIP and finished by a fresh agent with a precise map; the golden and the soak each took three.
+- **The soak found two false alarms in the test harness, not the sim**: invariant N2 took the aura's bonus by the owner at the tick's end (a defeat after the Shields phase leaves the objects neutral), and the pairings' held-reference check ignored `Order::outlives_target` (`testing::binding_references` split out). The delivery aboard was blocked by the soak's Beacon Capacity, not timing.
+- **The Director's QA review** of the Carrier's 13 shots: nine right first time; four scenes fixed (a Talon not hurt, a launch pressed before both Talons boarded, W's reason not shown, the delivery shot without the Carrier selected); all 13 right after.
+- **M8-GL**: a Talon's attack run straight at the map's edge went 622 su out on an order (fixed: 351 at worst now); a Talon on Attack-move never fires on a target first met abeam (the 6 GU leash cuts its loop). Filed **Q0257** (does the Attack-move leash cut a Glider's loop?) and **Q0258** (the most a Glider may go past the edge), both non-blocking.
+- **Slips**: a bare `cd` into a QA worktree (the twenty-fifth); a brief that asked an agent to "revert the fix locally" (a "Git Destructive" flag followed; nothing lost: it had edited with `sed`); three agents at once for a short while.
+- **Running at the entry's writing**: M8's end pass (`scratchpad/mq8b_end.sh`: `ai_games`, the full soak, `target/perf/4514ebcd-m8end` and its A/B against `f87a4715-m7end`).
