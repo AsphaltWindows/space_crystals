@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always CACHE target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aa2fdf578fb9bf483/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Career Campus researches three one-offs (M10-J1): `Tech::ShieldTraining` (no effect yet), `Tech::MechanicalExpertise` and `Tech::ImprovedCommunications`. Their defs and effects are in `crates/sim/src/defs/gdo/campus_research.rs`, and the effects are read through `crate::tech_effects::TechEffects`. Unit tests cover the mechanisms with test values. This phase tests the real data end to end, as tests only: **no code changes**. If a test shows the code wrong, stop and report it.
@@ -41,7 +41,7 @@ Commit after the first test passes, then amend after each.
 `cargo test --workspace --test sim_gdo_colonists -- campus_research::`; `cargo test --workspace --no-fail-fast` to the end; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING_BESIDE. Keep out of their files. Yours are `crates/sim/tests/campus_research/` and one line of `tests/sim_gdo_colonists.rs`.
+**M10-J2** (Shield Training gates the Riot Shield): `defs/gdo/units/peacekeeper.rs`, the tests that raise a shield across `crates/sim/tests/` and `crates/game/`, the goldens `riot_shield` and the Bunker's, `crates/sim/tests/riot_shield/`, the client's research panels and their snapshot, `docs/`. Keep out of their files. Yours are `crates/sim/tests/campus_research/` and one line of `tests/sim_gdo_colonists.rs`.
 
 ## Commit
 One commit, `M10-J1t: the Career Campus's research with the real data: Shield Training's price, Mechanical Expertise's work, Improved Communications' sight and leash`, amended as you go. Its message ends with:
