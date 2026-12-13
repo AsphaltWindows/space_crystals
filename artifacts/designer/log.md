@@ -2648,3 +2648,6 @@ User: (a) immediate Preserve also clears orders. psion.md, stasis.md exception. 
 
 ## 2026-12-12 — Every ability queueable by default (0583, Q0252 done)
 User: (a). energy_and_effects.md > Queueing rewritten: every unit ability queueable unless its doc says otherwise; mode switches, drain toggles and Amplify are not; Shift on those uses them at once. Change entry 0583. All Director questions answered (through Q0252).
+
+## 2026-12-12 — Q0253: stasis drops orders, with feedback (0584)
+User: (b) feedback, reframed as orders dropped because the unit is in stasis; then (a) applies to every stasis. stasis.md Orders rule replaced (orders dropped with feedback once, orders during stasis refused, idle after; modes and processes kept); psion.md Preserve simplified; disable.md note. Change entry 0584.
