@@ -180,8 +180,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      from the next tick's commands. It changes no footprint: a Warp In and a cancel change theirs in the commands
      phase, before 5b.
    - Sites, `Sim::step_sites` (`sim/sites.rs`): part of the economy phase, right after the
-     transformations and for the same reason. Each site from before the tick does a frame, its HP following its
-     maximum, and a complete one works from the next tick's commands, its worker in the network for the network's
+     transformations and for the same reason. Each site from before the tick does a frame, or its worker's step at
+     its owner's research (`crate::work_speed`, read each tick; a Recruits site the sum of its builders' steps, a
+     Tunnel's expansion a frame), its HP following its maximum, and a complete one works from the next tick's commands, its worker in the network for the network's
      step. A site is a new object, so by the spawn-tick rule one started in tick `t` does its first frame in `t + 1`
      and completes at the end of `t + frames`. A Tunnel that completes reclaims the neutral expansions it covers
      (`Sim::reclaim`). (Laser Turret's Agent, which came out beside the turret it
@@ -210,7 +211,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      deaths of 5e do theirs. After 5d, so a released unit never moves in its own tick; before 5f, so it is seen in
      it.
    - Stocks, `Sim::step_stocks` (`stock.rs`): part of the economy phase, right after the producers. Each
-     unit's purchase under way advances a frame, whatever its owner's Power, and one whose frames are done adds its
+     unit's purchase under way advances a frame, or its step at its owner's research (`crate::work_speed`, read each
+     tick), whatever its owner's Power, and one whose frames are done adds its
      item to the stock (`SimEvent::StockBought`).
    - The Tunnel Network, `Sim::step_network` (`sim/network.rs`): part of the economy phase, right after
      the producers. Every held unit regenerates; the units with a tank that isn't full take a tick of

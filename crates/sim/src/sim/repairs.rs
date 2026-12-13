@@ -9,6 +9,8 @@
 //!   the removal path (`Sim::forget_references`).
 //! - **The HP**: `n` repairers at work restore `n` × MaxHP / the repair's frames (`repair::Terms::frames`) in the tick,
 //!   up to the MaxHP: several repairers on one target scale linearly (`factions/cults/units/recruit.md > Repair`).
+//!   Each repairer's frames are × its owner's research (`crate::work_speed`, read each tick, so that a repair under way
+//!   follows a technology at once), and so is the price per HP of one that pays (`repair::restore`).
 //!   Those that repair it for free first, then those that pay (**Placeholder (not in the design: free and paying
 //!   repairers on one object)**, which no faction has yet: the Agent's free Tunnel is no one else's to repair).
 //! - **The price** (`repair::step_of`): the HP the paying repairers restore costs the crystals of the steps of the
@@ -27,7 +29,8 @@ use std::collections::BTreeMap;
 use super::Sim;
 use crate::augmentation::Research;
 use crate::defs::RepairPayment;
-use crate::hp_restoration::repair::{self, step_of, top_of_step};
+use crate::defs::{Job, Ratio};
+use crate::hp_restoration::repair;
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::spot_work;
@@ -35,9 +38,11 @@ use crate::spot_work;
 /// The repairers of one object in a tick ([`Sim::step_repairs`]).
 #[derive(Default)]
 struct Crew {
-    /// Those at work that repair it for free, and those that pay.
-    free: u32,
-    paid: u32,
+    /// The speeds of those at work that repair it for free, and of those that pay, added up (`repair::Crew`).
+    free: f32,
+    paid: f32,
+    /// The dearest ratio of the price per HP of those at work that pay (`repair::Crew::price`); `None` for none.
+    price: Option<Ratio>,
     /// Every unit whose current order repairs it, at work or not, and how it pays.
     units: Vec<(ObjectId, RepairPayment)>,
 }
@@ -66,6 +71,7 @@ impl Sim {
         let mut crews: BTreeMap<ObjectId, Crew> = BTreeMap::new();
         let mut over: Vec<ObjectId> = Vec::new();
         let research = Research::new(&self.players);
+        let speeds = self.work_speeds();
         for o in self.objects.values() {
             let Some(target) = repairing(o) else {
                 continue;
@@ -89,17 +95,27 @@ impl Sim {
             let crew = crews.entry(target).or_default();
             crew.units.push((o.id, payment));
             if spot_work::at_work(o, &self.objects, research, spot_work::repaired).is_some() {
+                let speed = speeds.time(o.owner, o.kind, Job::Repair).speed();
                 match payment {
-                    RepairPayment::Free => crew.free += 1,
-                    RepairPayment::Paid => crew.paid += 1,
+                    RepairPayment::Free => crew.free += speed,
+                    RepairPayment::Paid => {
+                        crew.paid += speed;
+                        let price = speeds.repair_price(o.owner, o.kind);
+                        crew.price = Some(crew.price.map_or(price, |dearest| dearest.max(price)));
+                    }
                 }
             }
         }
         for (target, crew) in crews {
-            if crew.free + crew.paid == 0 {
+            if crew.free + crew.paid == 0.0 {
                 continue;
             }
-            let Some((full, broke)) = self.repair(target, crew.free, crew.paid) else {
+            let at_work = repair::Crew {
+                free: crew.free,
+                paid: crew.paid,
+                price: crew.price.unwrap_or(Ratio::ONE),
+            };
+            let Some((full, broke)) = self.repair(target, at_work) else {
                 continue;
             };
             let ends = |payment: RepairPayment| full || (broke && payment == RepairPayment::Paid);
@@ -114,35 +130,24 @@ impl Sim {
         }
     }
 
-    /// Object `target` regains the HP of `free` repairers at work that repair it for free and `paid` that pay, its
-    /// owner paying for the latter (module docs). Returns whether it is at full HP now, and whether the bank ran short
-    /// of a crystal it owed; `None` if it isn't damaged or has no terms.
-    fn repair(&mut self, target: ObjectId, free: u32, paid: u32) -> Option<(bool, bool)> {
+    /// Object `target` regains the HP of `crew`, its owner paying for those that pay (module docs, `repair::restore`).
+    /// Returns whether it is at full HP now, and whether the bank ran short of a crystal it owed; `None` if it isn't
+    /// damaged or has no terms.
+    fn repair(&mut self, target: ObjectId, crew: repair::Crew) -> Option<(bool, bool)> {
         let t = self.objects.get(&target)?;
         let research = Research::new(&self.players);
         let ((hp, max), terms, owner) = (repair::damage(t, research)?, repair::terms(t.kind)?, t.owner);
-        let rate = max / terms.frames;
-        let mut restored = (hp + rate * free as f32).min(max);
-        let mut broke = false;
-        if paid > 0
-            && let Some(price) = terms.price
-        {
-            let wanted = (restored + rate * paid as f32).min(max);
-            let from = step_of(restored, max, price);
-            let owed = step_of(wanted, max, price).saturating_sub(from);
-            let bank = (self.players.iter_mut()).find(|p| Some(p.id) == owner);
-            let crystals = bank.as_ref().map_or(0, |bank| bank.crystals);
-            let pays = owed.min(u64::from(crystals));
-            restored = match pays == owed {
-                true => wanted,
-                false => top_of_step(from + pays, max, price, wanted).max(restored),
-            };
-            broke = pays < owed;
-            if let Some(bank) = bank {
-                // `pays` is at most the bank's crystals, a u32.
-                let spent = bank.spend_crystals(pays as u32);
-                debug_assert!(spent, "a repair pays what the bank holds at most");
-            }
+        let bank = (self.players.iter_mut()).find(|p| Some(p.id) == owner);
+        let crystals = bank.as_ref().map_or(0, |bank| bank.crystals);
+        let repair::Restored {
+            hp: restored,
+            pays,
+            broke,
+        } = repair::restore(hp, max, terms, crew, crystals);
+        if let Some(bank) = bank.filter(|_| pays > 0) {
+            // `pays` is at most the bank's crystals, a u32.
+            let spent = bank.spend_crystals(pays as u32);
+            debug_assert!(spent, "a repair pays what the bank holds at most");
         }
         let o = self.objects.get_mut(&target)?;
         o.hp = Some(restored);

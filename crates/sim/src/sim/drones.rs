@@ -85,10 +85,12 @@ impl Sim {
         }
     }
 
-    /// The stocks' step, in the economy phase (`stock::step`): each purchase under way takes a frame, at full speed,
-    /// and each that is done adds its item to its unit's stock, with a `SimEvent::StockBought`.
+    /// The stocks' step, in the economy phase (`stock::step`): each purchase under way takes a frame, at full speed or
+    /// at its owner's research (`crate::work_speed`), and each that is done adds its item to its unit's stock, with a
+    /// `SimEvent::StockBought`.
     pub(super) fn step_stocks(&mut self, first_new: ObjectId) {
-        for unit in stock::step(&mut self.objects, first_new) {
+        let speeds = self.work_speeds();
+        for unit in stock::step(&mut self.objects, first_new, &speeds) {
             self.events.push(SimEvent::StockBought { unit });
         }
     }

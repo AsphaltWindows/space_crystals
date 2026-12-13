@@ -262,7 +262,13 @@ section of its own.
     within reach of its edge with its walk over (`spot_work::at_work`: a footprint, or a vehicle's Silhouette), restores
     its share, so that n repairers give n times the rate; the free ones first, then those that pay, in whole crystals as
     the HP enters each step of the price (`repair::step_of`, ceil(HP × price / MaxHP), and `top_of_step`), with no state
-    of its own, a bank short of one stopping the HP at the top of the last step paid. The Repairs end (`Sim::end_work`,
+    of its own, a bank short of one stopping the HP at the top of the last step paid. The tick's sum is pure
+    (`repair::restore`, given a `repair::Crew`): each repairer adds its speed at its owner's research (1.0 without any:
+    its repair time's `Effect::Work` ratio inverted, `crate::work_speed`), and the paying ones pay the price per HP ×
+    the dearest of their `Effect::RepairPrice` ratios (placeholder), so that a repair in two thirds of the time at two
+    thirds of the price per HP spends as fast as the base and costs two thirds of it
+    (`factions/gdo/structures/career_campus.md > Mechanical Expertise`; `systems/mechanics/hp_restoration.md`; test
+    `a_faster_cheaper_repair_spends_as_fast_as_the_base`). The Repairs end (`Sim::end_work`,
     the queued orders going on): all of a target's at full HP, all its paid ones when the bank runs out (those on their
     way too, placeholder), any whose target no longer suits it (not its owner's: a neutral turret; at full HP; no longer
     complete), and on the removal path any whose target left the game.

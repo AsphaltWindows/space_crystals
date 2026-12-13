@@ -16,11 +16,12 @@
 //!   walks round the footprint to its spot, never over it. Every `tuning::construction::Construction::respot_ticks`, a
 //!   unit whose walk is over within reach takes the place where it stands as its spot, and one whose walk is over out
 //!   of reach looks again along the builders' wall and walks to the free spot it finds.
-//! - **The count of those at work** ([`counts`], [`at_work`]): the units whose current order works at a target,
+//! - **The count of those at work** ([`sums`], [`at_work`]): the units whose current order works at a target,
 //!   standing within `tuning::construction::Construction::build_reach_su` of its edge with their walk over. Each
 //!   building Recruit adds one frame a tick toward BaseConstructionTime. The count is derived in each tick, so that n
-//!   of them give exactly n times one's rate. A site built from outside gains a frame for each (`sim/sites.rs`), and a
-//!   repaired object its share of HP for each repairer (`sim/repairs.rs`). The edge is a footprint's, or a unit's
+//!   of them give exactly n times one's rate. A site built from outside gains a frame for each, or its step at its
+//!   owner's research (`sim/sites.rs`, `crate::work_speed`), and a repaired object its share of HP for each repairer
+//!   (`sim/repairs.rs`). The edge is a footprint's, or a unit's
 //!   Silhouette for a vehicle's repairers, which work at no spot but follow the vehicle (`orders::repair`).
 //!
 //! Where a unit works ([`WorkAt`]) is a footprint: a group's Build's, before its site starts (its ticket's,
@@ -160,23 +161,29 @@ pub fn at_work(
     (!walking && Shape::of(o).gap(&Shape::of(t)) <= rules().tuning.construction.build_reach_su).then_some(target)
 }
 
-/// The count of those at work (module docs): for each target, the units of `objects` at work on it by `target_of`
-/// ([`at_work`]). Builders of a site built from outside by `target_of` = an Assist's site ([`assisted`]).
-pub fn counts(
+/// The work of those at work (module docs): for each target, the `weight` of each unit of `objects` at work on it by
+/// `target_of` ([`at_work`]), given the unit and the target, added up (saturating); with a weight of one, their count.
+/// Builders of a site built from outside by `target_of` = an Assist's site ([`assisted`]).
+pub fn sums(
     objects: &BTreeMap<ObjectId, Object>,
     research: Research,
     target_of: impl Fn(OrderKind) -> Option<ObjectId>,
+    weight: impl Fn(&Object, &Object) -> u32,
 ) -> BTreeMap<ObjectId, u32> {
-    let mut counts = BTreeMap::new();
+    let mut sums = BTreeMap::new();
     for o in objects.values() {
-        if let Some(target) = at_work(o, objects, research, &target_of) {
-            *counts.entry(target).or_insert(0) += 1;
+        let Some(target) = at_work(o, objects, research, &target_of) else {
+            continue;
+        };
+        if let Some(t) = objects.get(&target) {
+            let sum = sums.entry(target).or_insert(0u32);
+            *sum = sum.saturating_add(weight(o, t));
         }
     }
-    counts
+    sums
 }
 
-/// The site an order assists, if it is an Assist: the target of the count of a site's builders ([`counts`]).
+/// The site an order assists, if it is an Assist: the target of a site's builders' work ([`sums`]).
 pub fn assisted(order: OrderKind) -> Option<ObjectId> {
     match order {
         OrderKind::Assist(site) => Some(site),

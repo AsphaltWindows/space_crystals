@@ -37,7 +37,7 @@
 pub(crate) mod tests;
 
 use crate::augmentation::Research;
-use crate::defs::{Category, MovementModel, ObjectKind, Recipe, RepairPayment, RepairTargets, SitePrice};
+use crate::defs::{Category, MovementModel, ObjectKind, Ratio, Recipe, RepairPayment, RepairTargets, SitePrice};
 use crate::object::Object;
 use crate::ruleset::rules;
 
@@ -151,6 +151,63 @@ pub fn can_repair(unit: &Object, target: &Object, research: Research) -> bool {
 /// on one, anything else always (`factions/cults/units/pilgrim.md > Landed`).
 pub fn reachable(target: &Object) -> bool {
     !crate::landing::lands_on_runways(target.kind) || crate::landing::down(target)
+}
+
+/// The repairers of one object at work in a tick (`Sim::step_repairs`), by how they pay: each one's speed at its
+/// owner's research added up (`Ratio::speed` of its repair time's ratio, `crate::work_speed`: 1.0 each without
+/// research, so that n of them restore n times one's HP), and the ratio of the price per HP of those that pay.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Crew {
+    /// The speeds of those that repair it for free, added up.
+    pub free: f32,
+    /// The speeds of those that pay, added up.
+    pub paid: f32,
+    /// The ratio of the price per HP that those that pay pay (`Effect::RepairPrice`). **Placeholder (not in the
+    /// design: repairers of one object at different prices per HP; no faction has two kinds that repair)**: the dearest
+    /// of theirs.
+    pub price: Ratio,
+}
+
+/// What a tick of repair does ([`restore`]).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Restored {
+    /// The object's HP now.
+    pub hp: f32,
+    /// The Space Crystals its owner pays.
+    pub pays: u64,
+    /// Whether the bank was short of a crystal it owed.
+    pub broke: bool,
+}
+
+/// A tick of `crew`'s repair of an object of HP `hp` out of `max` on `terms`, its owner holding `crystals` (module
+/// docs): one repairer restores `max` / `terms.frames` HP a tick at a speed of 1.0, up to `max`, those that repair for
+/// free first, then those that pay, at the price × `crew.price`, in whole crystals as the HP enters each step of it
+/// ([`step_of`]), stopping at the top of the last step the bank pays for ([`top_of_step`]). With a repair time and a
+/// price per HP × the same ratio, the spend per second is unchanged (`factions/gdo/structures/career_campus.md >
+/// Mechanical Expertise`).
+pub fn restore(hp: f32, max: f32, terms: Terms, crew: Crew, crystals: u32) -> Restored {
+    let rate = max / terms.frames;
+    let mut restored = (hp + rate * crew.free).min(max);
+    let (mut pays, mut broke) = (0, false);
+    if crew.paid > 0.0
+        && let Some(price) = terms.price
+    {
+        let price = crew.price.of(price);
+        let wanted = (restored + rate * crew.paid).min(max);
+        let from = step_of(restored, max, price);
+        let owed = step_of(wanted, max, price).saturating_sub(from);
+        pays = owed.min(u64::from(crystals));
+        restored = match pays == owed {
+            true => wanted,
+            false => top_of_step(from + pays, max, price, wanted).max(restored),
+        };
+        broke = pays < owed;
+    }
+    Restored {
+        hp: restored,
+        pays,
+        broke,
+    }
 }
 
 /// The step of a repair's price that HP `hp` out of `max` is in (module docs): the crystals of `price` that the HP from

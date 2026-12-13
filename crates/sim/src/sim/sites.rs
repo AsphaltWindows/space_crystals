@@ -11,7 +11,7 @@
 //!   arrival's tick and the whole after the site's frames.
 //! - **The frames** ([`Sim::step_sites`], in the economy phase beside the transformations): one a tick (the Agent must
 //!   be present for the whole construction, `factions/syndicate/tunnels.md > Construction Time`: one Agent builds at
-//!   one speed), the HP following the maximum: the ConstructionHP formula gives it, and damage taken stays
+//!   one speed), or the worker's step at its owner's research (`crate::work_speed`), the HP following the maximum: the ConstructionHP formula gives it, and damage taken stays
 //!   (`transform::follow_max`).
 //! - **Completion**: where its worker goes is its def's (`SiteDef::builder_goes`). The Tunnel is operational and the
 //!   Agent in the network; a Field Engineer comes back out, through the Bunker's door or at the First Aid Tent's edge
@@ -37,7 +37,7 @@ use glam::Vec2;
 
 use super::Sim;
 use crate::construction::site::{Builder, Construction, site_def};
-use crate::defs::{BuilderGoes, ObjectKind};
+use crate::defs::{BuilderGoes, Job, ObjectKind};
 use crate::economy::RATIO_ONE;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
@@ -79,13 +79,21 @@ impl Sim {
     /// tick (`first_new`), in id order, does a frame, its HP following its maximum up; a site whose frames are done is
     /// complete ([`Sim::complete_site`]).
     ///
-    /// A site built from outside (`Builder::Recruits`) does a frame for each of its builders within reach of its
-    /// footprint in the tick (`spot_work::counts`: the units on an Assist of it there), so that n of them build n times
-    /// as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`), and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
+    /// A worker's site goes at its worker's step at its owner's research (`crate::work_speed`: a frame a tick without
+    /// any, read each tick, so that a site under construction follows a technology at once; a Tunnel building an
+    /// expansion, no worker, a frame a tick). A site built from outside (`Builder::Recruits`) does a step
+    /// for each of its builders within reach of its footprint in the tick (`spot_work::sums`: the units on an Assist
+    /// of it there), so that n of them build n times as fast (`factions/cults/economy.md > BaseConstructionTime Scaling`), and none with none: progress stalls at its current value when all Recruits are pulled off, with no decay
     /// (`factions/cults/economy.md > Cults Building Mechanics`), its HP as it was.
     pub(super) fn step_sites(&mut self, first_new: ObjectId) {
+        let speeds = self.work_speeds();
+        // A builder's step at its owner's research, for its site's frames (`crate::work_speed`).
+        let step = |worker: &Object, site: &Object| {
+            let frames = site.construction.map_or(0, |c| c.progress.total);
+            speeds.time(worker.owner, worker.kind, Job::Build).step(frames)
+        };
         let builders = match self.objects.values().any(Object::is_built_from_outside) {
-            true => spot_work::counts(&self.objects, self.research(), spot_work::assisted),
+            true => spot_work::sums(&self.objects, self.research(), spot_work::assisted, step),
             false => BTreeMap::new(),
         };
         let mut completed = Vec::new();
@@ -94,8 +102,15 @@ impl Sim {
                 continue;
             };
             let speed = match site.builder {
-                Builder::Recruits => RATIO_ONE.saturating_mul(builders.get(&o.id).copied().unwrap_or(0)),
-                Builder::Held(_) | Builder::Tunnel(_) => RATIO_ONE,
+                Builder::Recruits => builders.get(&o.id).copied().unwrap_or(0),
+                Builder::Held(worker) => match self.held.get(&worker) {
+                    Some(held) => {
+                        let time = speeds.time(held.object.owner, held.object.kind, Job::Build);
+                        time.step(site.progress.total)
+                    }
+                    None => RATIO_ONE,
+                },
+                Builder::Tunnel(_) => RATIO_ONE,
             };
             if speed == 0 {
                 continue;

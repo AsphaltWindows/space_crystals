@@ -2,6 +2,7 @@ use glam::Vec2;
 
 use super::*;
 use crate::defs::test_defs::TestDef;
+use crate::economy::RATIO_ONE;
 use crate::ids::PlayerId;
 use crate::scenario::SpawnAt;
 use crate::sim::Sim;
@@ -82,9 +83,13 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
     let frames = def_of(ObjectKind::DroneOperator).expect("a stock").frames;
     assert_eq!(frames, 160);
     for frame in 1..frames {
-        assert_eq!(step(&mut objects, ObjectId(u32::MAX)), [], "frame {frame}");
+        assert_eq!(
+            step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE),
+            [],
+            "frame {frame}"
+        );
     }
-    assert_eq!(step(&mut objects, ObjectId(u32::MAX)), [id]);
+    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE), [id]);
     assert_eq!(
         objects[&id].stock,
         Some(Stock {
@@ -102,13 +107,49 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
         }),
         queued: 0,
     });
-    assert_eq!(step(&mut objects, ObjectId(u32::MAX)), [id]);
+    assert_eq!(step(&mut objects, ObjectId(u32::MAX), &WorkSpeeds::NONE), [id]);
     assert_eq!(objects[&id].stock.map(|s| s.count), Some(1), "never past the max");
     assert_eq!(
-        step(&mut objects, ObjectId(1)),
+        step(&mut objects, ObjectId(1), &WorkSpeeds::NONE),
         [],
         "only the units before the tick's new ones"
     );
+}
+
+/// A purchase at 2/3 of its time (`crate::work_speed`, a test effect on the Drone Operator's purchases) takes its 160
+/// frames in 107 steps, and one switched to it under way goes on from the frames done; another worker kind's effect
+/// changes nothing.
+#[test]
+fn a_purchase_follows_its_owners_work_speed_at_once() {
+    use crate::defs::{Effect, Job, Ratio};
+    let effect = |kind| Effect::Work {
+        kinds: match kind {
+            ObjectKind::DroneOperator => &[ObjectKind::DroneOperator],
+            _ => &[ObjectKind::Twister],
+        },
+        job: Job::Purchase,
+        time: Ratio::new(2, 3),
+    };
+    let faster = WorkSpeeds::from_effects([(PlayerId(1), effect(ObjectKind::DroneOperator))]);
+    let others = WorkSpeeds::from_effects([(PlayerId(1), effect(ObjectKind::Twister))]);
+    let steps = |done: u32, speeds: &WorkSpeeds| {
+        let (mut operator, _) = fresh_units();
+        let mut progress = Progress::new(160);
+        progress.elapsed = done * RATIO_ONE;
+        operator.stock = Some(Stock {
+            count: 0,
+            buying: Some(progress),
+            queued: 0,
+        });
+        let id = operator.id;
+        let mut objects = BTreeMap::from([(id, operator)]);
+        (1..=160)
+            .find(|_| !step(&mut objects, ObjectId(u32::MAX), speeds).is_empty())
+            .expect("the purchase completes within 160 steps")
+    };
+    assert_eq!(steps(0, &faster), 107);
+    assert_eq!(steps(80, &faster), 54, "the 80 frames left at 2/3");
+    assert_eq!(steps(0, &others), 160);
 }
 
 /// The frames of the queuing test stock ([`queuing`]).

@@ -1,5 +1,5 @@
 use super::*;
-use crate::defs::{AreaAbility, MovementAttrs, ObjectKind, ProductionDef, StockDef, Tech};
+use crate::defs::{AreaAbility, Effect, Job, MovementAttrs, ObjectKind, ProductionDef, Ratio, StockDef, Tech};
 
 /// The built-in rules with `change` made: what [`Ruleset::check`] says of them, by entry, field and why.
 fn checked(change: &dyn Fn(&mut Ruleset)) -> Option<(&'static str, &'static str, &'static str)> {
@@ -913,4 +913,61 @@ fn a_technology_keeps_its_place_in_its_line_and_a_structure_offers_it() {
             "must be offered by a structure type"
         ))
     );
+}
+
+/// The built-in rules with technology `tech`'s effects `effects` (`crate::work_speed`).
+fn with_effects(tech: Tech, effects: Vec<Effect>) -> impl Fn(&mut Ruleset) {
+    move |r: &mut Ruleset| r.techs.get_mut(tech).effects = effects.clone().leak()
+}
+
+/// A technology's effect has a ratio of nonzero terms (`factions/gdo/structures/career_campus.md > Mechanical
+/// Expertise`): a work time of 0/1 and a repair price of 2/0 are each refused; 2/3 of each passes.
+#[test]
+fn an_effects_ratio_has_nonzero_terms() {
+    let work = |time| Effect::Work {
+        kinds: &[ObjectKind::FieldEngineer],
+        job: Job::Repair,
+        time,
+    };
+    let price = |price| Effect::RepairPrice {
+        kinds: &[ObjectKind::FieldEngineer],
+        price,
+    };
+    let refused = Some(("ImprovedMetabolismL1", "effects", "must have ratios of nonzero terms"));
+    let tech = Tech::ImprovedMetabolismL1;
+    assert_eq!(checked(&with_effects(tech, vec![work(Ratio::new(0, 1))])), refused);
+    assert_eq!(checked(&with_effects(tech, vec![price(Ratio::new(2, 0))])), refused);
+    let both = vec![work(Ratio::new(2, 3)), price(Ratio::new(2, 3))];
+    assert_eq!(checked(&with_effects(tech, both)), None);
+}
+
+/// A technology's effect names kinds that do its job (`Job::done_by`; `core/tech_and_research.md > Research > Shared
+/// Rules`): a Peacekeeper's building and a Recruit's purchases are refused, and so is a Peacekeeper's repair price, a
+/// job it doesn't do; a Field Engineer's building, repair and repair price pass.
+#[test]
+fn an_effect_names_kinds_that_do_its_job() {
+    let work = |kinds, job| Effect::Work {
+        kinds,
+        job,
+        time: Ratio::new(2, 3),
+    };
+    let price = |kinds| Effect::RepairPrice {
+        kinds,
+        price: Ratio::new(2, 3),
+    };
+    let refused = Some(("ImprovedMetabolismL1", "effects", "must name kinds that do their job"));
+    let tech = Tech::ImprovedMetabolismL1;
+    let peacekeeper: &'static [ObjectKind] = &[ObjectKind::FieldEngineer, ObjectKind::Peacekeeper];
+    assert_eq!(
+        checked(&with_effects(tech, vec![work(peacekeeper, Job::Build)])),
+        refused
+    );
+    assert_eq!(
+        checked(&with_effects(tech, vec![work(&[ObjectKind::Recruit], Job::Purchase)])),
+        refused
+    );
+    assert_eq!(checked(&with_effects(tech, vec![price(peacekeeper)])), refused);
+    let engineer: &'static [ObjectKind] = &[ObjectKind::FieldEngineer];
+    let all = vec![work(engineer, Job::Build), work(engineer, Job::Repair), price(engineer)];
+    assert_eq!(checked(&with_effects(tech, all)), None);
 }

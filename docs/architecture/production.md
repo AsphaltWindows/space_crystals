@@ -311,7 +311,11 @@ Portals > Portal Exits (energy doorway)`).
   (`Ruleset::techs`, each faction's numbers in its own module): a `TechDef` holds its name, its line (`None` for a
   one-off technology, which changes no Augmentation's amounts), its level (its place in its line, 0 for a one-off),
   Space Crystals, **Supplies** (0 for the Cults' four), frames, the previous level it `requires`, the structures it
-  `requires_structures`; the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
+  `requires_structures`, and its **effects** (`TechDef::effects`, none on the Cults' four): `Effect::Work` puts a
+  ratio on the time of a `Job` (Build, Repair, Purchase) of the kinds it names, `Effect::RepairPrice` one on their
+  price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`; `crate::work_speed`,
+  which reads them from the players' completed technologies each tick, so that work under way follows them at once;
+  *Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
   two. A structure type researches by
   `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
@@ -325,7 +329,8 @@ Portals > Portal Exits (energy doorway)`).
   is queued and never again, then the Temple with room in its queue and the least work (order, ties by id), `QueueFull`,
   `InsufficientCrystals`, `InsufficientSupplies`. **The checks** of a tuned table (`Ruleset::check`, `tech_bounds`;
   `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line that lists it, its `level` its
-  place there, its `requires` the previous level, and a structure type offers it; its frames at most `LONGEST_RECIPE`. A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
+  place there, its `requires` the previous level, and a structure type offers it; its frames at most `LONGEST_RECIPE`; an effect's `Ratio` has nonzero terms and its
+  kinds do its job (`Job::done_by`: a repair price, a repairer). A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
   Temple alone), and its staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step
   (`Sim::complete_research`): the technology joins `Player::techs` (a `BTreeSet<Tech>`, hashed under a tag and saved
   only while non-empty), and every unit of the owner's with the line's Augmentation, on the map or held anywhere,

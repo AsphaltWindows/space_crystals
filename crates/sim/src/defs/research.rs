@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Augmentation;
 use crate::defs::ObjectKind;
 use crate::defs::cults::research as cults;
+use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 
 /// A technology (`core/tech_and_research.md > Research`). Its numbers are its [`TechDef`] ([`Tech::def`]). In files by
@@ -146,6 +147,150 @@ pub struct TechDef {
     /// Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires_structures: &'static [ObjectKind],
+    /// What it changes once completed beside its line's Augmentation amounts, read where each is used
+    /// (`crate::work_speed`). Empty for none.
+    #[serde(deserialize_with = "crate::defs::leak::slice")]
+    pub effects: &'static [Effect],
+}
+
+/// An effect of a completed technology on its player's units (`core/tech_and_research.md > Research > Shared Rules` 1:
+/// read where the stat is used, so units already there and work under way follow it). Data only; `crate::work_speed`
+/// reads them.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Effect {
+    /// Units of `kinds` do their `job` in its time × `time` (`factions/gdo/structures/career_campus.md > Mechanical
+    /// Expertise`).
+    Work {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        job: Job,
+        time: Ratio,
+    },
+    /// Units of `kinds` pay the price per HP of their repairs × `price` (`systems/mechanics/hp_restoration.md >
+    /// Archetype: Repair`; `factions/gdo/structures/career_campus.md > Mechanical Expertise`).
+    RepairPrice {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        price: Ratio,
+    },
+}
+
+/// A worker's work that research can speed up ([`Effect::Work`]).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Job {
+    /// Building a site (`crate::construction::site`).
+    Build,
+    /// Repairing (`crate::hp_restoration::repair`).
+    Repair,
+    /// A stock's purchase (`crate::stock`).
+    Purchase,
+}
+
+impl Job {
+    /// Whether units of a type with unit def `unit` do this work: build sites (`UnitDef::builds`), repair
+    /// (`UnitDef::repairs`), or buy for a stock (`UnitDef::stock`).
+    pub fn done_by(self, unit: &crate::defs::UnitDef) -> bool {
+        match self {
+            Job::Build => !unit.builds.is_empty(),
+            Job::Repair => unit.repairs.is_some(),
+            Job::Purchase => unit.stock.is_some(),
+        }
+    }
+}
+
+/// An exact fraction, `num / den`, both positive in a valid ruleset (`Ruleset::check`): research's ratios are
+/// integers, so that the sim stays deterministic.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ratio {
+    pub num: u32,
+    pub den: u32,
+}
+
+impl Ratio {
+    /// 1, which changes nothing.
+    pub const ONE: Ratio = Ratio::new(1, 1);
+
+    pub const fn new(num: u32, den: u32) -> Self {
+        Self { num, den }
+    }
+
+    /// Whether it is 1.
+    pub fn is_one(self) -> bool {
+        self.num == self.den
+    }
+
+    /// It and `other` one after the other: their product, reduced (and halved until it fits, for a ruleset's extreme
+    /// numbers).
+    pub fn then(self, other: Ratio) -> Ratio {
+        let (mut num, mut den) = (
+            u64::from(self.num) * u64::from(other.num),
+            u64::from(self.den) * u64::from(other.den),
+        );
+        let gcd = gcd(num, den).max(1);
+        (num, den) = (num / gcd, den / gcd);
+        while num > u64::from(u32::MAX) || den > u64::from(u32::MAX) {
+            (num, den) = ((num >> 1).max(1), (den >> 1).max(1));
+        }
+        // Both fit a u32 now.
+        Ratio::new(num as u32, den as u32)
+    }
+
+    /// A job of `frames` frames at this ratio of its time (`crate::work_speed`): rounded to the nearest frame, a half
+    /// up, and at least one for a job of any frames.
+    pub fn frames(self, frames: u32) -> u32 {
+        if frames == 0 || self.den == 0 {
+            return frames;
+        }
+        let twice = 2 * u64::from(frames) * u64::from(self.num) + u64::from(self.den);
+        (twice / (2 * u64::from(self.den))).clamp(1, u64::from(u32::MAX)) as u32
+    }
+
+    /// The step a tick, in `RATIO_ONE`s, of a job of `frames` at this ratio of its time (`crate::work_speed`):
+    /// ceil(`RATIO_ONE` × `frames` / F'), F' its [`Ratio::frames`], so that it ends in exactly F' ticks; `RATIO_ONE`
+    /// at 1. Exact while `RATIO_ONE` × `frames` ≥ F' × (F' − 1): for a job made faster, any of at most 65536 frames.
+    pub fn step(self, frames: u32) -> u32 {
+        let at = self.frames(frames);
+        if self.is_one() || at == 0 {
+            return RATIO_ONE;
+        }
+        let work = u64::from(RATIO_ONE) * u64::from(frames);
+        work.div_ceil(u64::from(at)).min(u64::from(u32::MAX)) as u32
+    }
+
+    /// The speed at this ratio of a job's time, its inverse `den / num`, as a repair's rate takes it
+    /// (`Sim::step_repairs`): 1.0 at 1.
+    pub fn speed(self) -> f32 {
+        match self.is_one() {
+            true => 1.0,
+            false => self.den as f32 / self.num as f32,
+        }
+    }
+
+    /// `x` × this ratio, as a repair's price takes it (`Sim::step_repairs`): `x` itself at 1.
+    pub fn of(self, x: f32) -> f32 {
+        match self.is_one() {
+            true => x,
+            false => x * self.num as f32 / self.den as f32,
+        }
+    }
+
+    /// The greater of it and `other`.
+    pub fn max(self, other: Ratio) -> Ratio {
+        let (mine, theirs) = (
+            u64::from(self.num) * u64::from(other.den),
+            u64::from(other.num) * u64::from(self.den),
+        );
+        if theirs > mine { other } else { self }
+    }
+}
+
+/// The greatest common divisor of `a` and `b`; `b` for an `a` of 0.
+fn gcd(mut a: u64, mut b: u64) -> u64 {
+    while a != 0 {
+        (a, b) = (b % a, a);
+    }
+    b
 }
 
 #[cfg(test)]

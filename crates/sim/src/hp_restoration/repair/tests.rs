@@ -119,3 +119,55 @@ fn a_price_is_paid_in_steps_of_whole_crystals() {
     assert_eq!(top_of_step(0, max, 0.0, 77.0), 77.0);
     assert_eq!(step_of(10.0, 0.0, price), 0);
 }
+
+/// A full repair by `crew` on `terms` of an object of MaxHP `max` from 0 HP, the bank never short ([`restore`]): its
+/// ticks and what it paid, and checks each tick that the spend so far is within a crystal of `base_spend` a tick.
+fn full_repair(terms: Terms, max: f32, crew: Crew, base_spend: f64) -> (u32, u64) {
+    let (mut hp, mut paid) = (0.0, 0);
+    for tick in 1..=1000 {
+        let r = restore(hp, max, terms, crew, 1_000_000);
+        assert!(!r.broke, "tick {tick}: a full bank");
+        (hp, paid) = (r.hp, paid + r.pays);
+        let base = f64::from(tick) * base_spend;
+        assert!(
+            (paid as f64 - base).abs() <= 1.0,
+            "tick {tick}: {paid} paid, the base {base}"
+        );
+        if hp >= max {
+            return (tick, paid);
+        }
+    }
+    panic!("no full repair in 1000 ticks: {hp} HP");
+}
+
+/// A repair at speed 1.5 and a price per HP × 2/3 (`factions/gdo/structures/career_campus.md > Mechanical Expertise`;
+/// `systems/mechanics/hp_restoration.md`), on the Armory's terms (240 ticks, 100 crystals, MaxHP 300): a full repair
+/// takes 160 ticks and pays ceil(200 / 3) = 67, spending as the base does a tick (100 over 240) within a crystal; two
+/// such repairers take 80 ticks for the same price.
+#[test]
+fn a_faster_cheaper_repair_spends_as_fast_as_the_base() {
+    let terms = Terms {
+        frames: 240.0,
+        price: Some(100.0),
+    };
+    let ratio = Ratio::new(2, 3);
+    let one = Crew {
+        free: 0.0,
+        paid: ratio.speed(),
+        price: ratio,
+    };
+    assert_eq!(one.paid, 1.5);
+    let base_spend = 100.0 / 240.0;
+    assert_eq!(full_repair(terms, 300.0, one, base_spend), (160, 67));
+    let two = Crew {
+        paid: 2.0 * one.paid,
+        ..one
+    };
+    assert_eq!(full_repair(terms, 300.0, two, 2.0 * base_spend), (80, 67));
+    let base = Crew {
+        free: 0.0,
+        paid: 1.0,
+        price: Ratio::ONE,
+    };
+    assert_eq!(full_repair(terms, 300.0, base, base_spend), (240, 100), "the base");
+}

@@ -13,7 +13,9 @@
 //!   ticks, its progress counted in fixed point (`crate::construction`); a technology keeps its place in its line
 //!   (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its `level` its place
 //!   there (0 for a one-off), its `requires` the previous level, and a structure type offers it
-//!   (`StructureDef::research`), so that no level is out of reach or out of order; a Recruitment Area covers its building and
+//!   (`StructureDef::research`), so that no level is out of reach or out of order; a technology's effects
+//!   (`crate::work_speed`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
+//!   price, a repairer); a Recruitment Area covers its building and
 //!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
 //!   Silhouette's longer side; a default rally point lies out of its building (`ProductionDef::default_rally`, which
 //!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
@@ -39,7 +41,9 @@
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
 use crate::combat::{Threat, can_target_ground};
-use crate::defs::{AttackAttrs, AttackType, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef};
+use crate::defs::{
+    AttackAttrs, AttackType, Effect, Job, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef,
+};
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
 use crate::units::{SU_PER_GU, seconds};
@@ -139,6 +143,19 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
     }
     if def.requires != previous {
         return invalid("requires", "must be the previous level of its line");
+    }
+    for effect in def.effects {
+        let (kinds, job, ratio) = match *effect {
+            Effect::Work { kinds, job, time } => (kinds, job, time),
+            Effect::RepairPrice { kinds, price } => (kinds, Job::Repair, price),
+        };
+        if ratio.num == 0 || ratio.den == 0 {
+            return invalid("effects", "must have ratios of nonzero terms");
+        }
+        let does = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|unit| job.done_by(unit));
+        if !kinds.iter().all(does) {
+            return invalid("effects", "must name kinds that do their job");
+        }
     }
     let offers =
         |def: &ObjectDef| (def.structure.as_ref()).is_some_and(|s| s.research.as_ref().is_some_and(|r| r.offers(tech)));
