@@ -1,0 +1,8 @@
+[
+  {"tick": 0, "cursor": [640, 279], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [705, 104], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/custom_game_dropdown.png"},
+  {"tick": 0, "cursor": [300, 650], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/custom_game_closed.png"},
+  {"tick": 0, "cursor": [468, 230], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/custom_game_map_picked.png"},
+  {"tick": 0, "cursor": [899, 640], "tap": ["MouseLeft"]},
+  {"tick": 8, "screenshot": "target/qa-menus/custom_game_started.png"}
+]

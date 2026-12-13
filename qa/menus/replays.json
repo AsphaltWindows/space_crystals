@@ -1,0 +1,12 @@
+[
+  {"tick": 0, "cursor": [640, 387], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [640, 106], "screenshot": "target/qa-menus/replays_list.png"},
+  {"tick": 0, "tap": ["MouseLeft"]},
+  {"tick": 2, "screenshot": "target/qa-menus/replays_viewer_first.png"},
+  {"tick": 2, "cursor": [748, 525], "tap": ["MouseLeft"]},
+  {"tick": 300, "screenshot": "target/qa-menus/replays_seek_far.png"},
+  {"tick": 300, "cursor": [280, 525], "tap": ["MouseLeft"]},
+  {"tick": 40, "screenshot": "target/qa-menus/replays_seek_back.png"},
+  {"tick": 40, "cursor": [926, 525], "tap": ["MouseLeft"]},
+  {"tick": 400, "screenshot": "target/qa-menus/replays_end.png"}
+]
