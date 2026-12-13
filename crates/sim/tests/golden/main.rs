@@ -81,6 +81,7 @@ mod mines;
 mod mirage;
 mod outpost;
 mod prayer_mobile;
+mod research;
 mod shrine;
 mod shroud;
 mod supplies;
@@ -472,6 +473,11 @@ fn golden_gdo_bunker() {
 #[test]
 fn golden_gdo_supplies() {
     golden("gdo_supplies", supplies::gdo_supplies);
+}
+
+#[test]
+fn golden_gdo_research() {
+    golden("gdo_research", research::gdo_research);
 }
 
 #[test]
