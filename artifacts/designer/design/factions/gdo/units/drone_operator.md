@@ -31,6 +31,9 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 | Runs out of **battery** (time limit) | Yes | No |
 | Its **operator dies** | Yes | No |
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Field Armor (its drones get no weapon upgrades)** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Operator: trained at the Barracks on **R** (Q0155); LightInfantry 24x24; MaxHP 45; PointArmor 1, FullArmor 1; SightRange 6 grid units; MaxSpeed 4 su/frame; Groupable true; UnitControlCost 1. Cost: Barracks, 100 Space Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames.
 - **Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s).

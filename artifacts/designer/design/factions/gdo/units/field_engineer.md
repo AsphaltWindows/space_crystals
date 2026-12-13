@@ -22,6 +22,9 @@ GDO specialist infantry, trained at the Barracks once the player owns a Career C
 
 The Field Engineer carries **no weapon**.
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Field Armor** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - UnitBase LightInfantry; Silhouette 24x24 space units; MaxHP 50; PointArmor 0, FullArmor 0; SightRange 5 grid units; **Groupable false** (user, 2026-11-26; Q0163: only one Engineer can build a site, so, as the Agent, it is Ungroupable: Construct with one, Tab to the next); UnitControlCost 1.
 - Movement as the Peacekeeper (MaxSpeed 4 space units/frame).

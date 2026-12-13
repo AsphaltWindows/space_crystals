@@ -33,6 +33,9 @@ The player orders Target Lock on one enemy unit.
 
 **Target Lock can target structures** (user, 2026-11-26) as well as units.
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Missile Weapons (+4 Damage per level, normal and locked missiles alike) and Field Armor** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - UnitBase LightInfantry; Silhouette 24x24 space units; MaxHP 45; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true; UnitControlCost 1.
 - Movement as the Peacekeeper, but MaxSpeed **3 space units/frame** (heavier kit).

@@ -15,6 +15,9 @@ GDO air-to-ground attack aircraft produced at the Airfield. A HoverCraft (a chop
 - **TargetType: AoE** (user, 2026-11-27; Q0182, as the Rocketman's: factions/gdo/units/rocketman.md): the missile **bursts at the spot** it flies to (systems/combat.md > AoEDamage; friendly fire applies), hitting **ground (and underground) objects only**, as an air-to-ground weapon. If nothing is in the circle, it bursts harmlessly.
 - AttackType, Damage, Range, timings: placeholders below
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Missile Weapons (+5 total area Damage per level)** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 48x48 space units; **SeparationRadius 56 su** (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 7 grid units; Groupable true; UnitControlCost 2.
 - HoverCraft movement (DragMovement, as the HoverCraft base; designer placeholder 2026-11-26, Q0154: high drag and high thrust, like the Supply Chopper): ForwardAcceleration 0.8; OmniDirectionalAcceleration 0.1; DragRatio 0.1 (top speed 9 su/frame); TurnRate 8°/frame. No turret (fires forward; it turns in place to aim).

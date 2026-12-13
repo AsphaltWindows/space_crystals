@@ -14,6 +14,9 @@ GDO air-to-air fighter produced at the Airfield once the player owns Propulsion 
 - RearmTimePerAmmo: placeholder below
 - AttackType, Damage, Range, timings: placeholders below
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Missile Weapons (+9 Damage per level)** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 40x40 space units; MaxHP 100; PointArmor 1, FullArmor 1; SightRange 8 grid units; Groupable true; UnitControlCost 2.
 - GliderMovement: IdleSpeed 6, MaxSpeed **14 su/frame**, Acceleration 0.6, Deceleration 0.6, MaxCentripetalAcceleration 0.6 (about 330 su turn radius at full speed); idle circle radius 1 grid unit; SeparationRadius **48** su (raised from 32, Q0148; must exceed the 40 su Silhouette). No turret (fires forward).

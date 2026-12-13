@@ -37,6 +37,8 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+
+- **GDO research in progress** (2026-12-13): Arsenal done (0594). Next: vehicle/structure armour (Advanced Mechanics?) and aircraft armour (Propulsion Labs?) lines and names; Career Campus one-off abilities; possible Advanced Mechanics / Propulsion Labs one-offs. Then Syndicate, Cults, Colonists research.
 - **Detection pass (2026-12-13, 0591)**: detectors now Colonists Observer + Skysling; GDO Missile Turret + Radar Scan; Syndicate Prism + Null Chamber buff (radius TBD); Cults Garrison + Bastion (0592). Null Chamber: radius 4, whole buff (0593). Detection pass DONE.
 - **UNIT ROSTERS COMPLETE for the time being (user, 2026-12-13; 0588).** Pinned (not designed): GDO flying caster (maybe point-defense drones); Syndicate second anti-air; Cults airship/dirigible bomber; Colonists psionic flying caster (ground AoE gap). Next per order of work: techs → detection (other factions' detectors) → numbers review; vehicle approach review.
 - **Carrier** (0586): name "Carrier" (user; roost names set aside). Many designer readings flagged in carrier.md (Talons only board; follow-when-full for every Enter; no Unload; Bio/Heavy rally = follow; stasis behaviour; Groupable true; aura includes itself; leaving-mid-charge loses progress). Possible later: whether other future air units can board; Navigation Spire research TBD.

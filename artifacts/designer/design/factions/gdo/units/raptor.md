@@ -19,6 +19,9 @@ GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehi
 
 Role vs Rocketman: both fire missiles at ground and air; the main difference is mobility — the Rocketman is slow infantry, the Raptor is **very fast**.
 
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Missile Weapons (+2 Damage per level)** (factions/gdo/structures/arsenal.md > Research).
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 48x32 space units; MaxHP 110; PointArmor 1, FullArmor 1; SightRange 7 grid units; Groupable true; UnitControlCost 2.
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **10 su/frame** (very fast); ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.

@@ -83,3 +83,6 @@ Same principle as the Colonists' Weapon Conversion (factions/colonists/units/wea
 **Hotkey: R** (Raise Shield on Peacekeeper, Lower Shield on Peacekeeper (Shielded)), placeholder (user, 2026-11-24).
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState
+
+## Research upgrades
+(user, 2026-12-13; values designer placeholders) Arsenal: **Barrel Weapons (+1 Damage per level) and Field Armor (both forms)** (factions/gdo/structures/arsenal.md > Research).
