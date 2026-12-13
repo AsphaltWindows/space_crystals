@@ -1,5 +1,5 @@
 # Career Campus
-GDO advanced personnel structure. Allows the use of more advanced personnel — unlocks new units and ability research (Shield Training). Unlocks the **Drone Operator** and **Field Engineer** at the Barracks.
+GDO advanced personnel structure. Allows the use of more advanced personnel — unlocks new units and ability research (Shield Training, Mechanical Expertise). Unlocks the **Drone Operator** and **Field Engineer** at the Barracks.
 
 ## Faction - GlobalDefenseOrganization
 ## Constructed by - DeploymentCenter
@@ -18,7 +18,18 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 - **Possible alternative later** (user, 2026-12-13): depending on where its balance lands, Shield Training may instead become a **damage-reduction buff** for Peacekeepers. For now it is the unlock.
 - **Placeholder** (designer, 2026-12-13, user's standing permission): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance: factions/gdo/overview.md > Supplies).
 
+### Mechanical Expertise
+(named by the user, 2026-12-13) The **Field Engineer builds and repairs faster** (factions/gdo/units/field_engineer.md).
+- **Building**: its Bunker and First Aid Tent sites go up faster; their price doesn't change.
+- **Repair**: it restores HP faster, but **its Space Crystals spend per second stays the same** (user, 2026-12-13, option a), so **repairs cost less in total**: the cost per HP falls by the same factor as the rate rises. An exception to the repair rate and cost (systems/mechanics/hp_restoration.md > Archetype: Repair).
+- Applies at once to sites under construction and repairs under way (designer reading; shared research rule 1).
+- **Placeholder** (designer, 2026-12-13): **+50% speed**: construction time ×⅔ (Bunker, Tent), repair rate ×1.5, so a full repair costs **⅓ of the target's price** instead of ½ (same spend per second). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
+
+### Not here
+The **Rocketman** gets nothing at the Career Campus (user, 2026-12-13); it belongs to the Arsenal (its unlock).
+
 ### Panel
 (designer reading, as the Arsenal)
 - **Q: Shield Training**: queues it; gone once researched; greyed while queued or in progress.
+- **W: Mechanical Expertise**: same behaviour.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

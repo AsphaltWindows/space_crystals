@@ -2687,3 +2687,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-13 — Shield Training (0595)
 - User: Career Campus one-off "Shield Training" enables the Peacekeeper's Riot Shield (tech gate); may later become a damage-reduction buff. Supplies rule reworded as guidance. Armour lines approved in principle, names pending.
 - Files: gdo/structures/career_campus.md, gdo/units/peacekeeper.md, READMEs. Change 0595.
+
+## 2026-12-13 — Mechanical Expertise (0596)
+- User: Career Campus "Mechanical Expertise": Field Engineer builds and repairs faster; repair spend per second unchanged (so cheaper per HP; option a). Rocketman gets nothing at the Career Campus.
+- Files: gdo/structures/career_campus.md, gdo/units/field_engineer.md, systems/mechanics/hp_restoration.md, READMEs. Change 0596.
