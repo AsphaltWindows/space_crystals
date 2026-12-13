@@ -12,7 +12,7 @@ use sc_sim::{
     PlayerCommand, PlayerId, ProductionCommand, Reject, SimEvent, SpawnAt, Target, Tick, TilePos, UpgradeCommand, Vec2,
 };
 
-use ObjectKind::{Beacon, EgressNode, HeavyPortal, Lancer, Recruit, Sparrow, StarPortal, Talon};
+use ObjectKind::{Beacon, EgressNode, HeavyPortal, Lancer, Recruit, Rocketman, Sparrow, StarPortal, Talon};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -324,4 +324,142 @@ fn idle_it_circles_at_96_su_from_its_orbit() {
             assert!((off - radius).abs() < 4.0, "#{n}: {off} su from its orbit");
         }
     }
+}
+
+/// A 60 x 28 tile field (3840 x 1792 su) of player 1 (the Colonists) against player 2 (GDO), auto-targeting on.
+fn against_gdo() -> ScenarioBuilder {
+    ScenarioBuilder::new(&vec![".".repeat(60); 28].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .faction(P2, Faction::Gdo)
+}
+
+/// The point among [`among_rocketmen`]'s Rocketmen.
+const AMONG: Vec2 = Vec2::new(992.0, 1600.0);
+
+/// A Talon (1) facing east 300 su north of [`AMONG`], between three Rocketmen of player 2 (2 to 4), all in its sight,
+/// given `order` at tick 1.
+fn among_rocketmen(order: OrderKind) -> TestSim {
+    let mut t = against_gdo()
+        .spawn(Talon, Some(P1), SpawnAt::Point(AMONG - Vec2::new(0.0, 300.0)))
+        .spawn(Rocketman, Some(P2), point(928.0, 1568.0))
+        .spawn(Rocketman, Some(P2), point(1056.0, 1568.0))
+        .spawn(Rocketman, Some(P2), point(992.0, 1696.0))
+        .start();
+    t.order_at(1, P1, &[id(1)], order, false);
+    t
+}
+
+/// The Talon's hits in [`among_rocketmen`]'s first 400 ticks.
+fn hits_among_rocketmen(order: OrderKind) -> usize {
+    let mut t = among_rocketmen(order);
+    t.run(400);
+    hits(&t).iter().filter(|&&(_, attacker, _, _)| attacker == 1).count()
+}
+
+/// Its Attack on a Rocketman it flies past abeam loops round for passes (`systems/controls/command_behaviors.md >
+/// AttackingObject`, GliderMovement exception) and hits it.
+#[test]
+fn its_attack_on_a_rocketman_abeam_loops_round_and_hits() {
+    assert!(hits_among_rocketmen(OrderKind::Attack(id(3))) >= 3);
+}
+
+/// On an Attack-move onto a point among Rocketmen it sees, it makes strafing runs on them as an Attack would
+/// (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception).
+#[test]
+#[ignore = "a sim gap left to the design: the Attack-move's leash drops the target while the strafing run loops \
+            out past the target, out of weapon range and beyond AttackMoveLeashDistance of the PathReference \
+            (orders::travel::pursue); off the leash it takes only targets within weapon range again, which it then \
+            flies past abeam, out of its turret's arc, as before: 0 hits in 400 ticks"]
+fn on_attack_move_it_makes_strafing_runs_on_the_rocketmen_it_sees() {
+    assert!(hits_among_rocketmen(OrderKind::AttackMove(AMONG)) >= 3);
+}
+
+/// A GDO Dragonfly (1) on an Attack-move onto a point among three Sparrows of player 2 fires its missile at them and
+/// hits (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception).
+#[test]
+fn a_dragonfly_on_attack_move_among_sparrows_fires_and_hits() {
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(60); 28].join("\n"))
+        .faction(P1, Faction::Gdo)
+        .faction(P2, Faction::Cults)
+        .spawn(
+            ObjectKind::Dragonfly,
+            Some(P1),
+            SpawnAt::Point(AMONG - Vec2::new(0.0, 300.0)),
+        )
+        .spawn(Sparrow, Some(P2), point(928.0, 1568.0))
+        .spawn(Sparrow, Some(P2), point(1056.0, 1568.0))
+        .spawn(Sparrow, Some(P2), point(992.0, 1696.0))
+        .start();
+    t.order_at(1, P1, &[id(1)], OrderKind::AttackMove(AMONG), false);
+    t.run(400);
+    assert!(hits(&t).iter().any(|&(_, attacker, _, _)| attacker == 1));
+}
+
+/// The map's south edge on [`against_gdo`]'s field.
+const SOUTH_EDGE: f32 = 1792.0;
+
+/// The deepest the Talon (1) flies past the map's south edge over `ticks`.
+fn deepest(t: &mut TestSim, ticks: Tick) -> f32 {
+    let mut deepest = f32::MIN;
+    for _ in 0..ticks {
+        t.step();
+        deepest = deepest.max(t.pos(1).y - SOUTH_EDGE);
+    }
+    deepest
+}
+
+/// Its attack run flown south at full speed on a Rocketman one tile inside the south edge turns back once past the
+/// edge, going out about its turning radius (`systems/units.md > Air Collision`, Map edge).
+#[test]
+fn its_attack_run_at_full_speed_on_the_map_edge_turns_back_at_once_past_it() {
+    let x = 1500.0;
+    let mut t = quiet(
+        against_gdo()
+            .spawn(Talon, Some(P1), point(x, 200.0))
+            .spawn(Rocketman, Some(P2), point(x, SOUTH_EDGE - 64.0))
+            .start(),
+    );
+    t.order_at(
+        1,
+        P1,
+        &[id(1)],
+        OrderKind::Move(Target::Point(Vec2::new(x, 1700.0))),
+        false,
+    );
+    t.run(105);
+    let tick = t.sim().tick() + 1;
+    t.order_at(tick, P1, &[id(1)], OrderKind::Attack(id(2)), false);
+    // Its full speed turning radius (`its_full_speed_turn_has_a_radius_of_about_300_su`), plus a tile for the tick's
+    // flight on which it crosses the edge and its heading a little off square to it: one U-turn out, no straight course.
+    let deepest = deepest(&mut t, 720);
+    assert!(deepest <= 302.0 + 64.0, "{deepest}");
+}
+
+/// Idle, circling its orbit one tile inside the south edge, it goes out only a little (`systems/units.md > Air
+/// Collision`, Map edge).
+#[test]
+fn idle_circling_one_tile_inside_the_map_edge_it_goes_out_only_a_little() {
+    let x = 1500.0;
+    let mut t = quiet(against_gdo().spawn(Talon, Some(P1), point(x, 1000.0)).start());
+    let orbit = Vec2::new(x, SOUTH_EDGE - 64.0);
+    t.order_at(1, P1, &[id(1)], OrderKind::Move(Target::Point(orbit)), false);
+    let deepest = deepest(&mut t, 900);
+    assert!(deepest <= 40.0, "{deepest}");
+}
+
+/// Moved to a point on the south edge, it arrives and circles there, going out no farther than its 96 su circle
+/// (`systems/units.md > Air Collision`, Map edge).
+#[test]
+fn moved_to_a_point_on_the_map_edge_it_goes_out_no_farther_than_its_circle() {
+    let x = 1500.0;
+    let mut t = quiet(against_gdo().spawn(Talon, Some(P1), point(x, 600.0)).start());
+    t.order_at(
+        1,
+        P1,
+        &[id(1)],
+        OrderKind::Move(Target::Point(Vec2::new(x, SOUTH_EDGE))),
+        false,
+    );
+    let deepest = deepest(&mut t, 900);
+    assert!(deepest <= 104.0, "{deepest}");
 }

@@ -43,7 +43,9 @@
 //!   farther than the run's range from its Silhouette's edge; then it turns back toward the goal at MaxSpeed, its
 //!   tightest turn at that speed, and the next pass begins once the goal is ahead of it again. Only this check
 //!   measures to the centre: its fire, and every other range check, measure edge to edge
-//!   (`systems/combat.md > Range Measurement`). A run begins as a turn toward the goal, wherever the goal is.
+//!   (`systems/combat.md > Range Measurement`). Its centre past the map's edge, it turns back at once, however near
+//!   the goal: it holds no course off the map (`systems/units.md > Air Collision`, Map edge). A run begins as a turn
+//!   toward the goal, wherever the goal is.
 //! - **A takeoff run** (`Mover::takeoff`): out of a runway, it flies straight on at MaxSpeed, speeding up from
 //!   IdleSpeed, until its centre is past the runway's end, whatever its goal; then its goal, or its orbit past the
 //!   runway's end, takes it on (`production::Runway`).
@@ -233,7 +235,8 @@ impl Glider {
         strafe.pass = match strafe.pass {
             Pass::Toward if ahead => Pass::Run,
             Pass::Run if !ahead => Pass::On,
-            Pass::On if out_of_range => Pass::Toward,
+            // No straight course off the map: past its edge it turns back at once (module docs).
+            Pass::On if out_of_range || !map.contains_point(pos) => Pass::Toward,
             pass => pass,
         };
         match strafe.pass {
