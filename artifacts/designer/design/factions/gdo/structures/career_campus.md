@@ -11,7 +11,7 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 - Research queue **5** (designer placeholder, as the Arsenal).
 
 ## Research
-(user, 2026-12-13) The Career Campus researches **one-off technologies** for GDO personnel (no level lines). In progress: more technologies may follow.
+(user, 2026-12-13) The Career Campus researches **one-off technologies** for GDO personnel (no level lines). **Complete for now** (user, 2026-12-13): Shield Training, Mechanical Expertise, Improved Communications.
 
 ### Shield Training
 (named by the user, 2026-12-13) **Enables the Peacekeeper's Riot Shield** (factions/gdo/units/peacekeeper.md > Riot Shield: Tech gate: Shield Training). Without it, Peacekeepers can't raise their shields.
