@@ -41,7 +41,7 @@ Raises the Damage of every GDO **barrel** weapon (user): the **Peacekeeper**'s g
 A required building counts once it is placed (core/tech_and_research.md > Counting Rule) and is checked only when the level is queued; losing it later cancels nothing (Research Prerequisites).
 
 ### Costs
-Level 1 costs **Space Crystals only**; levels 2 and 3 **add Supplies** (user, 2026-12-13: the GDO research Supplies rule, factions/gdo/overview.md > Supplies).
+Level 1 costs **Space Crystals only**; levels 2 and 3 **add Supplies** (user, 2026-12-13; follows the GDO research Supplies guidance, factions/gdo/overview.md > Supplies).
 
 **Placeholder values** (designer, 2026-12-13, user's standing permission; tune in the numbers pass):
 

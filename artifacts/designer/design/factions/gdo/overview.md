@@ -35,7 +35,7 @@ Tactical and tech resource. Gathered from Supply Delivery Stations via Supply To
 
 Paid with the Space Crystals at the moment of queueing (the order needs enough of both), and refunded with them on cancel. No GDO building costs Supplies yet.
 
-**Research and Supplies** (user, 2026-12-13): by default, **level 1** of a research line costs **Space Crystals only**; **levels 2 and 3** and **one-off technologies** cost Space Crystals **plus Supplies**. Individual technologies may be exceptions, stated in their own doc. First user: the Arsenal (factions/gdo/structures/arsenal.md > Research).
+**Research and Supplies: guidance, not a rule** (user, 2026-12-13): as a guide when pricing GDO research, **level 1** of a research line tends to cost **Space Crystals only**, while **levels 2 and 3** and **one-off technologies** tend to add **Supplies**. Each technology's own doc gives its actual cost. First user: the Arsenal (factions/gdo/structures/arsenal.md > Research).
 
 ### Power
 Flat capacity system. Each GDO building has a static Power value — positive for generators, negative for consumers. The player's total Power is the sum across all owned buildings. If total Power is negative, all power-consuming buildings and Extraction Plates operate slower in proportion to total available power versus total required power (affecting construction speed, unit production speed, and mining rate).

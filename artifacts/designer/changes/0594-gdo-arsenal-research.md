@@ -2,7 +2,7 @@
 
 - **Date**: 2026-12-13T12:00:00Z
 - **Answers**: —
-- **Docs**: `factions/gdo/structures/arsenal.md > Research` (new, with Level requirements, Costs, Panel); `factions/gdo/overview.md > Supplies` (research Supplies rule); `## Research upgrades` pointers added to `factions/gdo/units/{rocketman,raptor,hornet,dragonfly,peacekeeper,twister,artillery_rig,drone_operator,field_engineer}.md` and `factions/gdo/structures/missile_turret.md`; `factions/gdo/structures/README.md`, `README.md` (index lines)
+- **Docs**: `factions/gdo/structures/arsenal.md > Research` (new, with Level requirements, Costs, Panel); `factions/gdo/overview.md > Supplies` (research Supplies guidance); `## Research upgrades` pointers added to `factions/gdo/units/{rocketman,raptor,hornet,dragonfly,peacekeeper,twister,artillery_rig,drone_operator,field_engineer}.md` and `factions/gdo/structures/missile_turret.md`; `factions/gdo/structures/README.md`, `README.md` (index lines)
 
 ## What changed and why
 First research design for the GDO (user). The Arsenal researches three level lines of 3 levels each, following the shared research rules (core/tech_and_research.md > Research):
@@ -13,7 +13,7 @@ Weapons are split by weapon type, not by unit type (user). Twister mines and Dro
 
 Level requirements (user): level 2 of every line needs a **Supply Tower**; level 3 needs **Propulsion Labs** (Missile Weapons), **Advanced Mechanics** (Barrel Weapons), **Career Campus** (Field Armor). Usual research prerequisite rules (checked on queueing; losing it cancels nothing).
 
-GDO research Supplies rule (user): level 1 = Space Crystals only; levels 2–3 and one-off technologies add Supplies; individual exceptions allowed.
+GDO research Supplies **guidance** (user: "hardly a rule, just a guidance"): level 1 tends to cost Space Crystals only; levels 2–3 and one-off technologies tend to add Supplies. Not a rule to enforce: each technology's doc gives its actual cost.
 
 ## Implementation impact
 - New: the Arsenal's research panel (Q/W/E next level of each line, greyed with reason; X Cancel Upgrade), queue 5.

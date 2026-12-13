@@ -2680,6 +2680,6 @@ User: Garrison and Bastion are detectors, always (a). Placeholder radius 5. Chan
 User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, stealth_and_detection.md. Change entry 0593.
 
 ## 2026-12-13 — GDO Arsenal research (0594)
-- User: weapon upgrades by weapon type (Missile Weapons, Barrel Weapons), Field Armor for infantry; mines/drones not upgraded; level 2 needs a Supply Tower, level 3 needs Propulsion Labs / Advanced Mechanics / Career Campus. GDO research Supplies rule (L1 SC only; L2–3 and one-offs add Supplies).
+- User: weapon upgrades by weapon type (Missile Weapons, Barrel Weapons), Field Armor for infantry; mines/drones not upgraded; level 2 needs a Supply Tower, level 3 needs Propulsion Labs / Advanced Mechanics / Career Campus. GDO research Supplies guidance, not a rule (L1 SC only; L2–3 and one-offs add Supplies).
 - Designer placeholders: costs, times, per-level bonuses, panel.
 - Files: gdo/structures/arsenal.md, gdo/overview.md, 10 GDO unit/structure docs (pointers), READMEs. Change 0594. Recorded Q0255, Q0256 as open.
