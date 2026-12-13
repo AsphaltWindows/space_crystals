@@ -53,7 +53,7 @@ pub use builder::ScenarioBuilder;
 pub use commands::every_command;
 use invariants::Invariants;
 pub use reach::{acquisition_reach, acquisition_reach_on, at_reach};
-pub use references::{dangling_references, referenced_ids};
+pub use references::{binding_references, dangling_references, referenced_ids};
 
 /// A sim driven by a schedule of commands. It records a [`Replay`] of everything it runs
 /// and keeps every event, since [`Sim::events`] holds only the latest step's. Debug commands

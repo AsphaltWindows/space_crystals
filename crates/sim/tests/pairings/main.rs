@@ -303,8 +303,9 @@ fn followable(sim: &Sim, player: PlayerId) -> bool {
 }
 
 /// The pairings' own checks after every tick, beside `TestSim`'s invariants: no object names a removed one
-/// (`testing::dangling_references`); and the Tunnel Networks' held store (`sc_sim::network`) holds no unit that is on
-/// the map too, or named by an object there, or with orders, and each site's builder is held at its site.
+/// (`testing::dangling_references`); and the held store (`sc_sim::network`: the Tunnel Networks, the buildings and the
+/// Carriers) holds no unit that is on the map too, or bound to an object there (`testing::binding_references`), or
+/// with orders, and each site's builder is held at its site.
 fn check(sim: &Sim) {
     let tick = sim.tick();
     assert_eq!(
@@ -320,7 +321,11 @@ fn check(sim: &Sim) {
         );
         let idle = held.object.orders.as_ref().is_none_or(|orders| orders.is_idle());
         assert!(idle, "tick {tick}: held unit {unit:?} has orders");
-        let named = sim.objects().find(|o| testing::referenced_ids(o).contains(&unit));
+        // As for a removed one: an order that outlives its target may name it (a Launch Talons queued on a Talon that
+        // went aboard its own Carrier).
+        let named = sim
+            .objects()
+            .find(|o| testing::binding_references(sim, o).contains(&unit));
         assert!(
             named.is_none(),
             "tick {tick}: {:?} names held unit {unit:?}",

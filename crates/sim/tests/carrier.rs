@@ -5,7 +5,7 @@
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly, with auto-targeting off.
 
 use sc_sim::defs::OnUnitEffect;
-use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::testing::{ScenarioBuilder, TestSim, binding_references, dangling_references, referenced_ids};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
     ProductionCommand, Rally, Reject, Replay, Sim, SimEvent, SpawnAt, Target, TargetView, Tick, TilePos, Vec2, carry,
@@ -649,6 +649,49 @@ fn the_enemy_leaving_sight_mid_stream_stops_it() {
     assert!(launches.is_empty(), "{launches:?}");
     assert!(launch_over(&t, CARRIER));
     assert_eq!(aboard(&t), talons(6)[2..]);
+}
+
+/// A launch queued behind a move on an enemy Talon that then boards its own Carrier: the launch keeps naming it held off
+/// the map, a reference that need not end with it (`testing::binding_references`), and is dropped when its turn comes.
+#[test]
+fn a_launch_queued_on_an_enemy_talon_that_boards_its_own_carrier_is_dropped_at_its_turn() {
+    let mut t = loaded(2, |b| {
+        b.spawn(Carrier, Some(P2), point(1700.0, 900.0))
+            .spawn(Talon, Some(P2), point(1450.0, 640.0))
+    });
+    let (theirs, enemy) = (id(4), id(5));
+    let to = Vec2::new(3000.0, 640.0);
+    let at = t.sim().tick() + 1;
+    t.at(at, P1, order(&[CARRIER], OrderKind::Move(Target::Point(to))));
+    let queued = Command::Order {
+        units: vec![CARRIER],
+        kind: OrderKind::LaunchTalons(Target::Object(enemy)),
+        queue: true,
+    };
+    t.at(at + 1, P1, queued);
+    t.at(at + 1, P2, order(&[enemy], OrderKind::Enter(theirs)));
+    step_until(&mut t, 600, "the enemy Talon boards its Carrier", |t| {
+        t.sim().passengers(theirs).iter().any(|held| held.object.id == enemy)
+    });
+    assert!(!on_map(&t, enemy));
+    let carrier = t.sim().object(CARRIER).unwrap();
+    assert_eq!(current(&t, CARRIER), Some(OrderKind::Move(Target::Point(to))));
+    let queue = &carrier.orders.as_ref().unwrap().queue;
+    assert_eq!(
+        queue.front().map(|o| o.kind),
+        Some(OrderKind::LaunchTalons(Target::Object(enemy)))
+    );
+    assert!(referenced_ids(carrier).contains(&enemy));
+    assert!(!binding_references(t.sim(), carrier).contains(&enemy));
+    assert_eq!(dangling_references(t.sim()), []);
+    step_until(&mut t, 1200, "its orders end", |t| launch_over(t, CARRIER));
+    let launched = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::TalonLaunched { .. }));
+    assert!(!launched, "nothing launched");
+    assert!(
+        t.sim().object(CARRIER).unwrap().pos.distance(to) < 40.0,
+        "it arrived first"
+    );
+    assert_eq!(aboard(&t), talons(2));
 }
 
 /// An enemy structure it remembers in the fog: each an Attack on it, and the stream runs to the end out of sight.

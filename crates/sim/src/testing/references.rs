@@ -65,43 +65,48 @@ pub fn referenced_ids(o: &Object) -> Vec<ObjectId> {
     ids
 }
 
-/// Every reference to an object that no longer exists, as `(holder, missing)` pairs ([`referenced_ids`]). The removal
-/// path (`Sim::remove_objects`) leaves none behind, but for the orders that outlive their targets and a rally point on
-/// an object the holder's owner still has a record of: they go on until the owner sees its place.
+/// Every reference to an object that no longer exists, as `(holder, missing)` pairs ([`binding_references`]). The
+/// removal path (`Sim::remove_objects`) leaves none behind.
 pub fn dangling_references(sim: &Sim) -> Vec<(ObjectId, ObjectId)> {
     sim.objects()
-        .flat_map(|o| {
-            let mut ids = referenced_ids(o);
-            let remembered = |id| {
-                o.owner
-                    .and_then(|p| sim.vision().player(p))
-                    .is_some_and(|v| v.record(id).is_some())
-            };
-            let mut outliving = Vec::new();
-            if let Some(orders) = &o.orders {
-                let current = (orders.current.iter()).map(|active| (&active.order, Some(&active.state)));
-                let queued = orders.queue.iter().map(|order| (order, None));
-                for (order, state) in current.chain(queued) {
-                    outliving.extend(
-                        order
-                            .target()
-                            .filter(|&id| order.outlives_target(state, remembered(id))),
-                    );
-                }
-            }
-            if let Some(Rally::Object { id, .. }) = o.production.as_ref().and_then(|p| p.rally)
-                && remembered(id)
-            {
-                outliving.push(id);
-            }
-            // One reference each, so that a move or an attack still naming the object is caught.
-            for id in outliving {
-                if let Some(i) = ids.iter().position(|&r| r == id) {
-                    ids.swap_remove(i);
-                }
-            }
-            ids.into_iter().map(move |id| (o.id, id))
-        })
+        .flat_map(|o| binding_references(sim, o).into_iter().map(move |id| (o.id, id)))
         .filter(|&(_, id)| sim.object(id).is_none())
         .collect()
+}
+
+/// The references of `o` ([`referenced_ids`]) that must end with the object they name once it leaves the map (removed,
+/// or held off it: `Sim::take_off_map`): all but those of the orders that outlive their targets
+/// (`orders::Order::outlives_target`) and of a rally point on an object the holder's owner still has a record of,
+/// which go on until the owner sees its place.
+pub fn binding_references(sim: &Sim, o: &Object) -> Vec<ObjectId> {
+    let mut ids = referenced_ids(o);
+    let remembered = |id| {
+        o.owner
+            .and_then(|p| sim.vision().player(p))
+            .is_some_and(|v| v.record(id).is_some())
+    };
+    let mut outliving = Vec::new();
+    if let Some(orders) = &o.orders {
+        let current = (orders.current.iter()).map(|active| (&active.order, Some(&active.state)));
+        let queued = orders.queue.iter().map(|order| (order, None));
+        for (order, state) in current.chain(queued) {
+            outliving.extend(
+                order
+                    .target()
+                    .filter(|&id| order.outlives_target(state, remembered(id))),
+            );
+        }
+    }
+    if let Some(Rally::Object { id, .. }) = o.production.as_ref().and_then(|p| p.rally)
+        && remembered(id)
+    {
+        outliving.push(id);
+    }
+    // One reference each, so that a move or an attack still naming the object is caught.
+    for id in outliving {
+        if let Some(i) = ids.iter().position(|&r| r == id) {
+            ids.swap_remove(i);
+        }
+    }
+    ids
 }

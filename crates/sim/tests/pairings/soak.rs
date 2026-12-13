@@ -199,6 +199,21 @@ struct Tally {
     psion_refused: u32,
     preserves: u32,
     crushed: u32,
+    /// The Carriers' arm (`fight`, `Fight::carriers`): boardings of a Carrier, and of them the units delivered aboard
+    /// by the Star Portal's rally; the Launch Talons the gate took, and the Talons launched; the launches whose enemy
+    /// was lost with Talons still aboard; the Talons that left a Carrier (launched or thrown out) Charged, and
+    /// overcharged as they came out; the Talons thrown out; the Launch Talons refused with nothing aboard, and in
+    /// stasis.
+    boardings: u32,
+    delivered: u32,
+    launches: u32,
+    launched: u32,
+    launches_stopped: u32,
+    left_charged: u32,
+    left_overcharged: u32,
+    thrown_out: u32,
+    launch_refused_empty: u32,
+    launch_refused_stasis: u32,
     /// Unit ticks spent holding fire, and buffs that ended as their time was up.
     suppressed: u64,
     ended: u32,
@@ -228,6 +243,16 @@ impl Tally {
         self.psion_refused += other.psion_refused;
         self.preserves += other.preserves;
         self.crushed += other.crushed;
+        self.boardings += other.boardings;
+        self.delivered += other.delivered;
+        self.launches += other.launches;
+        self.launched += other.launched;
+        self.launches_stopped += other.launches_stopped;
+        self.left_charged += other.left_charged;
+        self.left_overcharged += other.left_overcharged;
+        self.thrown_out += other.thrown_out;
+        self.launch_refused_empty += other.launch_refused_empty;
+        self.launch_refused_stasis += other.launch_refused_stasis;
         self.suppressed += other.suppressed;
         self.ended += other.ended;
         self.attacks += other.attacks;
@@ -241,6 +266,8 @@ impl Tally {
         format!(
             "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Health regeneration, \
              {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preserve commands, {} commands taken, {} refused; {} buffs ended on time; \
+             Carriers: {} boardings, {} delivered aboard, {} launches, {} Talons launched, {} launches stopped, {} left \
+             Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su",
             self.destroyed,
             self.evacuated,
@@ -254,6 +281,16 @@ impl Tally {
             self.psion_taken,
             self.psion_refused,
             self.ended,
+            self.boardings,
+            self.delivered,
+            self.launches,
+            self.launched,
+            self.launches_stopped,
+            self.left_charged,
+            self.left_overcharged,
+            self.thrown_out,
+            self.launch_refused_empty,
+            self.launch_refused_stasis,
             self.suppressed,
             self.crushed,
             self.attacks,
@@ -302,7 +339,9 @@ fn soak(pairing: &Pairing, seed: u64) -> (String, Tally) {
         gate_takes(t.sim(), &extra);
         let books: Vec<_> = (sides.iter())
             .map(|side| {
-                let paid = side.opening.as_ref().map_or((0, 0), |opening| opening.paid_in(tick));
+                let (paid, supplies) = side.opening.as_ref().map_or((0, 0), |opening| opening.paid_in(tick));
+                // The fight's trainings too (`Fight::paid`).
+                let paid = (paid + fight.paid(side.player), supplies);
                 let crystals = followable(t.sim(), side.player).then(|| Books::open(t.sim(), side.player));
                 (crystals, SupplyBooks::open(t.sim(), side.player), paid)
             })

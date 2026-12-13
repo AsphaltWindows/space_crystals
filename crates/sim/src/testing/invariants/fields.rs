@@ -4,7 +4,8 @@
 //! and gives (none round a held unit). Checked on the objects on the map at both checks whose kind and maximum
 //! Shields stayed as they were: a change of either (a transformation, a deploy, an Overcharge, a new rule) moves the
 //! Shields by its own rule. An aura is counted if it gave at either check, round where the object stood at either, so
-//! that a unit that moves or an aura that starts or stops in the tick's later phases breaks nothing.
+//! that a unit that moves or an aura that starts or stops in the tick's later phases breaks nothing; and by the
+//! owner at either check, so that a defeat in the tick (which leaves the object and its auras neutral) breaks nothing.
 
 use std::collections::BTreeMap;
 
@@ -73,8 +74,10 @@ impl Regenerated {
             if gain <= base + SLACK {
                 continue;
             }
-            let bonus = (is.owner)
-                .and_then(|owner| {
+            // The owner at either check too: a defeat after the Shields' phase leaves the object and its
+            // owner's auras neutral at the second (`core/game_rules.md > On Defeat`).
+            let bonus = ([was.owner, is.owner].into_iter().flatten())
+                .flat_map(|owner| {
                     let at = |fields: &Auras, pos| fields.bonus_at(owner, is.kind, pos);
                     [
                         at(&self.fields, was.pos),
@@ -82,10 +85,9 @@ impl Regenerated {
                         at(&now.fields, was.pos),
                         at(&now.fields, is.pos),
                     ]
-                    .into_iter()
-                    .flatten()
-                    .reduce(f32::max)
                 })
+                .flatten()
+                .reduce(f32::max)
                 .unwrap_or(0.0);
             if gain > base + bonus + SLACK {
                 return Err(Violation {
@@ -182,6 +184,26 @@ mod tests {
         let held = before.check(&sim).unwrap_err();
         assert_eq!(held.invariant, "N2", "{held:?}");
         assert!(held.message.contains("#2"), "{held:?}");
+    }
+
+    /// A defeat in the tick keeps N2: player 1 leaves, so its Lancer (2), which player 2's Lancer held in stasis can't
+    /// hit, regenerates with its Battery's bonus at the Shields' phase, then it and the Battery become neutral
+    /// (`core/game_rules.md > On Defeat`) before the check.
+    #[test]
+    fn a_defeat_after_the_shields_phase_keeps_n2() {
+        use crate::command::{Command, PlayerCommand};
+        let mut sim = game();
+        sim.stasis(ObjectId(3), 100);
+        let (before, was) = (Regenerated::of(&sim), sim.object(ObjectId(2)).unwrap().shields.unwrap());
+        let leave = PlayerCommand {
+            player: PlayerId(1),
+            command: Command::Leave,
+        };
+        sim.step(&TickInputs { commands: vec![leave] });
+        let lancer = sim.object(ObjectId(2)).unwrap();
+        assert_eq!(lancer.owner, None, "neutral by the check");
+        assert_eq!(lancer.shields, Some(was + 0.25 + 0.125), "the field's bonus");
+        assert_eq!(before.check(&sim), Ok(()));
     }
 
     /// A Battery carried as a passenger gives no bonus: player 1's Battery (1) boards its Supply Chopper (2), which

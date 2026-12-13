@@ -11,29 +11,37 @@
 //! - their **Shrine**, spawned with the Recruits that charge it (`Refill::PerUnitInside`), casts Health
 //!   regeneration on their army and Energy regeneration on their casters, in turn;
 //! - their **Disciples** channel Shroud with enemies near, the first of each player's casting Mirage once
-//!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on.
+//!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on;
+//! - the Colonists' **Carriers** take their Talons aboard, launch them, are put in stasis and one is removed loaded,
+//!   and their Star Portal trains Talons into them by its rally (`Fight::carriers`).
 //!
 //! Each command is one the gate takes as the game stands before its step, a caster's one a tick.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::buffs;
 use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
 use sc_sim::hp_restoration::repair::is_vehicle;
+use sc_sim::overcharge;
 use sc_sim::{
     Ability, AreaAbility, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
-    PlayerId, Rng, SU_PER_GU, Sim, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, Tick, TilePos, Vec2,
+    PlayerId, ProductionCommand, Reject, Rng, SU_PER_GU, Sim, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, Tick,
+    TilePos, Vec2,
 };
 
 use super::Tally;
 
 use ObjectKind::{
-    AssaultBike, Demolisher, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Lancer, Militant,
-    Observer, Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker,
-    ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, Talon, Transporter, Warden,
+    AssaultBike, Carrier, Demolisher, Disciple, FieldEngineer, Grenadier, Guard, Gunner, HandOfHeaven, Lancer,
+    Militant, NavigationSpire, Observer, Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman,
+    SabreLegionnaire, Seeker, ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal,
+    Talon, Transporter, Warden,
 };
 
-/// Each faction's extras for the fight, spawned by their home: the Cults' Recruits go into their Shrine.
+/// Each faction's extras for the fight, spawned by their home: the Cults' Recruits go into their Shrine; the Colonists'
+/// Carriers, Talons, Star Portal and second Shield Battery play the Carriers' arm ([`Fight::carriers`]), and their
+/// Navigation Spires, buildings that do nothing else, give the Beacon Capacity the Star Portal's Talons need to start
+/// (`factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`), past what the other extras use.
 const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
     (Faction::Gdo, &[(Peacekeeper, 4), (Rocketman, 2), (FieldEngineer, 1)]),
     (
@@ -47,11 +55,14 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
             (Lancer, 1),
             (Warden, 1),
             (Demolisher, 1),
-            (Talon, 1),
+            (Talon, 8),
             (Observer, 1),
             (Transporter, 1),
-            (ShieldBattery, 1),
+            (ShieldBattery, 2),
             (Psion, 2),
+            (Carrier, 2),
+            (StarPortal, 1),
+            (NavigationSpire, 16),
         ],
     ),
     (Faction::Syndicate, &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2)]),
@@ -87,6 +98,13 @@ const CONVERT_GAP: Tick = 12 * TICKS_PER_SECOND;
 const TRANSPORT_GAP: Tick = 20 * TICKS_PER_SECOND;
 /// The length of a Psion's cycle of casts, its seconds each one's turn (`Fight::commands`).
 const PSION_CYCLE: Tick = 10 * TICKS_PER_SECOND;
+/// The length of the Carriers' cycle ([`Fight::carriers`]), and the cycle in which a loaded Carrier is removed.
+const CARRIER_CYCLE: Tick = 40 * TICKS_PER_SECOND;
+const REMOVAL_CYCLE: Tick = 2;
+/// How far from a Carrier the enemy it launches at may be, and what its owner keeps in the bank beside a Talon's
+/// price before the Star Portal trains one (so that the opening's commands of the same step are paid first).
+const LAUNCH_RANGE: f32 = 20.0 * SU_PER_GU;
+const RESERVE: u32 = 500;
 
 /// The fight (module docs): spawned in its first two ticks (the Shrines in the first, the units in the second), then
 /// played from its third.
@@ -119,6 +137,21 @@ pub(super) struct Fight {
     mirrored: Vec<ObjectId>,
     /// The tick each Disciple last channelled Shroud from.
     channelled: BTreeMap<ObjectId, Tick>,
+    /// The Carriers' arm ([`Fight::carriers`]): each player's Shield Battery that casts Stasis on their Carrier; what
+    /// each player's commands of the step paid (the Star Portal's trainings, for the books); the Carriers given an
+    /// order without Shift in the step; the Carriers in stasis that were given a Launch Talons in it; the Carriers
+    /// launching at an enemy as the last step left them, and the enemy; the passengers Charged aboard then.
+    batteries: BTreeMap<PlayerId, ObjectId>,
+    paid: BTreeMap<PlayerId, u32>,
+    ordered: BTreeSet<ObjectId>,
+    tried_in_stasis: BTreeSet<ObjectId>,
+    launching: BTreeMap<ObjectId, ObjectId>,
+    charged: BTreeSet<ObjectId>,
+    /// The Launch Talons the gate took, and those it refused because nothing was aboard or the Carrier was in stasis,
+    /// since the last [`Fight::after`].
+    launches: u32,
+    refused_empty: u32,
+    refused_stasis: u32,
 }
 
 impl Fight {
@@ -144,7 +177,21 @@ impl Fight {
             crossings: BTreeMap::new(),
             mirrored: Vec::new(),
             channelled: BTreeMap::new(),
+            batteries: BTreeMap::new(),
+            paid: BTreeMap::new(),
+            ordered: BTreeSet::new(),
+            tried_in_stasis: BTreeSet::new(),
+            launching: BTreeMap::new(),
+            charged: BTreeSet::new(),
+            launches: 0,
+            refused_empty: 0,
+            refused_stasis: 0,
         }
+    }
+
+    /// What `player`'s fight commands of the step being prepared pay, in Space Crystals: the Star Portal's trainings.
+    pub(super) fn paid(&self, player: PlayerId) -> u32 {
+        self.paid.get(&player).copied().unwrap_or(0)
     }
 
     /// The fight's commands for the step to the next tick, each one the gate takes now (module docs).
@@ -154,6 +201,8 @@ impl Fight {
             return Vec::new();
         }
         let mut commands = Vec::new();
+        self.paid.clear();
+        self.ordered.clear();
         let players = self.players.clone();
         for &(player, faction, enemy) in &players {
             let (Some(home), Some(theirs)) = (home(sim, player), home(sim, enemy)) else {
@@ -198,6 +247,10 @@ impl Fight {
                 .filter_map(|&id| sim.object(id))
                 .collect();
             let first = tick == self.from + 2;
+            if first && let Some(battery) = army.iter().rev().find(|o| o.kind == ShieldBattery) {
+                self.batteries.insert(player, battery.id);
+            }
+            let battery = self.batteries.get(&player).copied();
             let shrine = self.shrines.get(&player).copied();
             let mut attackers = Vec::new();
             let mut charging = Vec::new();
@@ -240,6 +293,8 @@ impl Fight {
                     // Circling its corner until then.
                 } else if o.kind == Skysling {
                     // A structure: it stands where it spawned.
+                } else if matches!(o.kind, StarPortal | Carrier | Talon) || Some(o.id) == battery {
+                    // The Carriers' arm's (`Fight::carriers`).
                 } else if (cornered && tick == corner_ends) || first || reorder {
                     attackers.push(o.id);
                 }
@@ -293,7 +348,7 @@ impl Fight {
                             }
                         }
                     }
-                    ShieldBattery => {
+                    ShieldBattery if Some(o.id) != battery => {
                         if let Some(hurt) = (army.iter()).find(|u| u.hp.zip(u.max_hp()).is_some_and(|(h, m)| h < m)) {
                             give(cast_on(o.id, OnUnitEffect::Overcharge, hurt.id));
                         }
@@ -400,6 +455,199 @@ impl Fight {
                     self.next.insert(shrine, other);
                 }
             }
+            let arm = self.carriers(sim, player, tick, home, meet, across, &army);
+            commands.extend(arm);
+        }
+        commands
+    }
+
+    /// The Carriers' arm (`factions/colonists/units/carrier.md`), `player`'s commands for the step to `tick`, on a
+    /// cycle of [`CARRIER_CYCLE`] from the fight's first played tick, each a command a player gives. Their first
+    /// Carrier on the map is the one the Talons board, the second the empty one:
+    /// - at its start the Carriers move out past halfway to the meeting point, the Shield Battery following the first,
+    ///   and every Talon on the map Enters the first (more than it holds, so that some follow it full:
+    ///   `factions/colonists/units/carrier.md > Carrying Talons`), as again at 20 s and 28 s;
+    /// - at 1 s the Star Portal rallies on the first and trains a Talon, if the bank holds its price and [`RESERVE`]
+    ///   (`factions/colonists/units/carrier.md > Rally into the Carrier`);
+    /// - in odd cycles, from 4 s to 6 s, the Shield Battery casts Stasis on the first, loaded; any Carrier in stasis is
+    ///   given a Launch Talons once in it (`factions/colonists/units/carrier.md > In stasis`);
+    /// - at 16 s both launch at the weakest enemy unit the player sees in [`LAUNCH_RANGE`], the empty one refused
+    ///   (`factions/colonists/units/carrier.md > Launch Talons`); at 26 s at a point beyond the meeting point; at 34 s
+    ///   the first moves to the meeting point, a launch at the nearest enemy unit it sees queued behind (Shift);
+    /// - in the cycle [`REMOVAL_CYCLE`], from 10 s to 16 s, the first, loaded, is removed: the path a destruction takes
+    ///   (`Sim::remove_objects`; `factions/colonists/units/carrier.md > Destroyed`).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the player's places, as `Fight::commands` worked them out"
+    )]
+    fn carriers(
+        &mut self,
+        sim: &Sim,
+        player: PlayerId,
+        tick: Tick,
+        home: Vec2,
+        meet: Vec2,
+        across: Vec2,
+        army: &[&Object],
+    ) -> Vec<PlayerCommand> {
+        let mut commands = Vec::new();
+        let carriers: Vec<&Object> = army.iter().copied().filter(|o| o.kind == Carrier).collect();
+        let Some(&first) = carriers.first() else {
+            return commands;
+        };
+        let since = tick - (self.from + 2);
+        let (cycle, t) = (since / CARRIER_CYCLE, since % CARRIER_CYCLE);
+        let second = TICKS_PER_SECOND;
+        let loaded = !sim.passengers(first.id).is_empty();
+        let talons: Vec<ObjectId> = (army.iter()).filter(|o| o.kind == Talon).map(|o| o.id).collect();
+        let battery = (self.batteries.get(&player)).and_then(|&id| sim.object(id));
+        let portal = army.iter().find(|o| o.kind == StarPortal);
+        let sees = |e: &&Object| enemy_unit(e, player) && sim.vision().sees(player, e);
+        let enemies = |at: Vec2| {
+            (sim.objects())
+                .filter(sees)
+                .filter(move |e| e.pos.distance(at) <= LAUNCH_RANGE)
+        };
+        let weakest = (enemies(first.pos))
+            .min_by(|a, b| {
+                let hp = |o: &Object| o.hp.unwrap_or(0.0);
+                hp(a).total_cmp(&hp(b)).then(
+                    a.pos
+                        .distance_squared(first.pos)
+                        .total_cmp(&b.pos.distance_squared(first.pos)),
+                )
+            })
+            .map(|e| e.id);
+        let nearest = (enemies(first.pos))
+            .min_by(|a, b| {
+                a.pos
+                    .distance_squared(first.pos)
+                    .total_cmp(&b.pos.distance_squared(first.pos))
+            })
+            .map(|e| e.id);
+        let launch = |carrier: ObjectId, target: Target, queue: bool| Command::Order {
+            units: vec![carrier],
+            kind: OrderKind::LaunchTalons(target),
+            queue,
+        };
+        let mut give = |fight: &mut Self, command: Command| {
+            let is_launch = matches!(
+                command,
+                Command::Order {
+                    kind: OrderKind::LaunchTalons(_),
+                    ..
+                }
+            );
+            let unqueued = match &command {
+                Command::Order {
+                    units, queue: false, ..
+                } => units.clone(),
+                _ => Vec::new(),
+            };
+            let c = PlayerCommand { player, command };
+            match sim.validate(&c) {
+                Ok(_) => {
+                    commands.push(c);
+                    fight.launches += u32::from(is_launch);
+                    fight
+                        .ordered
+                        .extend(unqueued.into_iter().filter(|id| carriers.iter().any(|o| o.id == *id)));
+                    true
+                }
+                Err(Reject::NothingInside) if is_launch => {
+                    fight.refused_empty += 1;
+                    false
+                }
+                Err(Reject::InStasis) if is_launch => {
+                    fight.refused_stasis += 1;
+                    false
+                }
+                Err(_) => false,
+            }
+        };
+        // Any Carrier in stasis: a Launch Talons, once in it.
+        for o in &carriers {
+            if o.stasis.is_none() {
+                self.tried_in_stasis.remove(&o.id);
+            } else if self.tried_in_stasis.insert(o.id) {
+                give(self, launch(o.id, Target::Point(meet), false));
+            }
+        }
+        if cycle == REMOVAL_CYCLE && (10 * second..16 * second).contains(&t) && loaded {
+            give(self, Command::Debug(DebugCommand::Remove { id: first.id }));
+            return commands;
+        }
+        let board = |talons: Vec<ObjectId>| Command::Order {
+            units: talons,
+            kind: OrderKind::Enter(first.id),
+            queue: false,
+        };
+        match t {
+            0 => {
+                let post = home + (meet - home) * 0.6;
+                for (i, o) in carriers.iter().enumerate() {
+                    give(
+                        self,
+                        order(o.id, OrderKind::Move(Target::Point(post + across * i as f32))),
+                    );
+                }
+                if let Some(battery) = battery {
+                    give(self, order(battery.id, OrderKind::Move(Target::Object(first.id))));
+                }
+            }
+            x if x == second => {
+                if let Some(portal) = portal {
+                    let rally = Command::Production {
+                        objects: vec![portal.id],
+                        command: ProductionCommand::SetRally(Target::Object(first.id)),
+                    };
+                    give(self, rally);
+                    let price = (portal.def().structure.as_ref())
+                        .and_then(|s| s.production.as_ref())
+                        .and_then(|p| p.recipes.iter().find(|r| r.kind == Talon))
+                        .map(|r| r.cost);
+                    let bank = sim.player(player).map_or(0, |p| p.crystals);
+                    if let Some(price) = price
+                        && bank >= price + RESERVE
+                    {
+                        let train = Command::Production {
+                            objects: vec![portal.id],
+                            command: ProductionCommand::Train(Talon),
+                        };
+                        if give(self, train) {
+                            *self.paid.entry(player).or_default() += price;
+                        }
+                    }
+                }
+            }
+            x if cycle % 2 == 1 && (4 * second..6 * second).contains(&x) && loaded && first.stasis.is_none() => {
+                if let Some(battery) = battery {
+                    give(self, cast_on(battery.id, OnUnitEffect::Stasis, first.id));
+                }
+            }
+            x if x == 16 * second => {
+                if let Some(enemy) = weakest {
+                    for o in &carriers {
+                        give(self, launch(o.id, Target::Object(enemy), false));
+                    }
+                }
+            }
+            x if x == 26 * second => {
+                for o in &carriers {
+                    give(self, launch(o.id, Target::Point(meet + across), false));
+                }
+            }
+            x if x == 34 * second => {
+                give(self, order(first.id, OrderKind::Move(Target::Point(meet))));
+            }
+            x if x == 34 * second + 1 => {
+                let target = nearest.map_or(Target::Point(meet - across), Target::Object);
+                give(self, launch(first.id, target, true));
+            }
+            _ => {}
+        }
+        if [0, 20 * second, 28 * second].contains(&t) && !talons.is_empty() {
+            give(self, board(talons));
         }
         commands
     }
@@ -412,6 +660,10 @@ impl Fight {
         tally.psion_taken += std::mem::take(&mut self.psion_taken);
         tally.psion_refused += std::mem::take(&mut self.psion_refused);
         tally.preserves += std::mem::take(&mut self.psion_preserves);
+        tally.launches += std::mem::take(&mut self.launches);
+        tally.launch_refused_empty += std::mem::take(&mut self.refused_empty);
+        tally.launch_refused_stasis += std::mem::take(&mut self.refused_stasis);
+        self.carriers_after(sim, tally);
         for e in sim.events() {
             match *e {
                 SimEvent::Spawned(id) => {
@@ -420,7 +672,7 @@ impl Fight {
                     let found = (self.pending.iter()).position(|&(player, kind, pos)| {
                         player == owner
                             && kind == o.kind
-                            && (matches!(kind, Shrine | Skysling) || o.pos.distance(pos) < SU_PER_GU)
+                            && (kind == Shrine || is_structure(kind) || o.pos.distance(pos) < SU_PER_GU)
                     });
                     if let Some(i) = found {
                         self.pending.swap_remove(i);
@@ -465,6 +717,88 @@ impl Fight {
                 }
             }
         }
+    }
+}
+
+impl Fight {
+    /// After the step to `sim.tick()`, the Carriers' arm's part ([`Fight::carriers`]), for every Carrier in the game:
+    /// the units the extras' Star Portals produced and their Carriers took aboard join the army; the boardings, those
+    /// of units produced in the step (delivered aboard by the rally); the Talons launched and thrown out, of them
+    /// those Charged as the last step left them, and those overcharged now; and the launches at an enemy that ended,
+    /// with passengers still aboard, as the enemy was lost (dead or out of its owner's sight), the Carrier given no
+    /// order without Shift in the step and not in stasis.
+    fn carriers_after(&mut self, sim: &Sim, tally: &mut Tally) {
+        let produced: BTreeSet<ObjectId> = (sim.events().iter())
+            .filter_map(|e| match *e {
+                SimEvent::UnitProduced { unit, .. } => Some(unit),
+                _ => None,
+            })
+            .collect();
+        let leaving = |unit: ObjectId, tally: &mut Tally| {
+            tally.left_charged += u32::from(self.charged.contains(&unit));
+            let overcharged = sim.object(unit).is_some_and(|o| overcharge::raise(o) > 0.0);
+            tally.left_overcharged += u32::from(overcharged);
+        };
+        for e in sim.events() {
+            match *e {
+                SimEvent::UnitProduced { producer, unit }
+                | SimEvent::Boarded {
+                    unit,
+                    carrier: producer,
+                } => {
+                    if let SimEvent::Boarded { .. } = e
+                        && sim.object(producer).is_some_and(|o| o.kind == Carrier)
+                    {
+                        tally.boardings += 1;
+                        tally.delivered += u32::from(produced.contains(&unit));
+                    }
+                    let army = (self.army.values_mut()).find(|army| army.contains(&producer));
+                    if let Some(army) = army
+                        && !army.contains(&unit)
+                    {
+                        army.push(unit);
+                    }
+                }
+                SimEvent::TalonLaunched { unit, .. } => {
+                    tally.launched += 1;
+                    leaving(unit, tally);
+                }
+                SimEvent::ThrownOut { unit, .. } => {
+                    tally.thrown_out += 1;
+                    leaving(unit, tally);
+                }
+                _ => {}
+            }
+        }
+        for (carrier, enemy) in std::mem::take(&mut self.launching) {
+            let Some(c) = sim.object(carrier) else { continue };
+            let current = (c.orders.as_ref())
+                .and_then(|orders| orders.current.as_ref())
+                .map(|a| a.order.kind);
+            if current == Some(OrderKind::LaunchTalons(Target::Object(enemy)))
+                || self.ordered.contains(&carrier)
+                || c.stasis.is_some()
+                || sim.passengers(carrier).is_empty()
+            {
+                continue;
+            }
+            let seen = |e: &Object| c.owner.is_some_and(|owner| sim.vision().sees(owner, e));
+            tally.launches_stopped += u32::from(!sim.object(enemy).is_some_and(seen));
+        }
+        let carriers: Vec<&Object> = sim.objects().filter(|o| o.kind == Carrier).collect();
+        for c in &carriers {
+            let current = (c.orders.as_ref())
+                .and_then(|orders| orders.current.as_ref())
+                .map(|a| a.order.kind);
+            if let Some(OrderKind::LaunchTalons(Target::Object(enemy))) = current {
+                self.launching.insert(c.id, enemy);
+            }
+        }
+        self.charged = (carriers.iter())
+            .flat_map(|c| sim.passengers(c.id))
+            .filter(|held| held.charge.is_charged())
+            .map(|held| held.object.id)
+            .collect();
     }
 }
 
@@ -520,7 +854,7 @@ fn at(kind: ObjectKind, p: Vec2) -> SpawnAt {
 
 /// Whether `kind` is one of the extras that is a structure: it spawns on a tile, before the units.
 fn is_structure(kind: ObjectKind) -> bool {
-    kind == Skysling
+    matches!(kind, Skysling | StarPortal | NavigationSpire)
 }
 
 /// An order to one unit, not queued.
@@ -600,7 +934,8 @@ fn shrine_site(sim: &Sim, player: PlayerId, home: Vec2) -> Option<TilePos> {
 
 /// The spots `player`'s extras spawn at (their faction's [`EXTRAS`], in order): points of a lattice of [`STEP`]
 /// round their `home`, at least [`CLEAR`] from it, nearest `toward` first, each the first the gate takes for its kind,
-/// and none within a step of another.
+/// and none within a step of another (structures, two). One that finds no spot there takes one further out, as far
+/// again on their side of `toward`, nearest `home` first (the Navigation Spires, round a home with little flat ground).
 fn spots(
     sim: &Sim,
     player: PlayerId,
@@ -616,11 +951,20 @@ fn spots(
         .filter(|&&(f, _)| f == faction)
         .flat_map(|&(_, extras)| extras.iter().flat_map(|&(kind, n)| std::iter::repeat_n(kind, n)))
         .filter(|&kind| is_structure(kind) == structures);
-    let mut lattice: Vec<Vec2> = ((-REACH..=REACH).flat_map(|j| (-REACH..=REACH).map(move |i| (i, j))))
-        .map(|(i, j)| home + Vec2::new(i as f32, j as f32) * STEP)
-        .filter(|p| p.distance(home) >= CLEAR && sim.map().contains_point(*p))
-        .collect();
+    let ring = |reach: i32, within: i32| -> Vec<Vec2> {
+        ((-reach..=reach).flat_map(|j| (-reach..=reach).map(move |i| (i, j))))
+            .filter(|&(i, j)| i.abs().max(j.abs()) > within)
+            .map(|(i, j)| home + Vec2::new(i as f32, j as f32) * STEP)
+            .filter(|p| p.distance(home) >= CLEAR && sim.map().contains_point(*p))
+            .collect()
+    };
+    let mut lattice = ring(REACH, -1);
     lattice.sort_by(|a, b| (a.distance_squared(toward)).total_cmp(&b.distance_squared(toward)));
+    // Further out, only on their own side of the meeting point, clear of where the enemy's extras spawn in the same tick.
+    let theirs = 2.0 * toward - home;
+    let mut outer = ring(2 * REACH, REACH);
+    outer.retain(|p| p.distance(home) + 2.0 * STEP < p.distance(theirs));
+    outer.sort_by(|a, b| (a.distance_squared(home)).total_cmp(&b.distance_squared(home)));
     let mut taken: Vec<(ObjectKind, Vec2)> = Vec::new();
     for kind in kinds {
         // A structure's footprint is a tile or more across: it keeps a further step from the others, which spawn in
@@ -633,11 +977,14 @@ fn spots(
             };
             sim.validate(&c).is_ok()
         };
-        let free = (lattice.iter().copied()).find(|&p| {
-            taken.iter().all(|&(_, q)| q.distance(p) >= gap)
-                && avoid.is_none_or(|a| a.distance(p) >= 3.0 * STEP)
-                && fits(p)
-        });
+        let free = |points: &[Vec2]| {
+            (points.iter().copied()).find(|&p| {
+                taken.iter().all(|&(_, q)| q.distance(p) >= gap)
+                    && avoid.is_none_or(|a| a.distance(p) >= 3.0 * STEP)
+                    && fits(p)
+            })
+        };
+        let free = free(&lattice).or_else(|| free(&outer));
         if let Some(p) = free {
             taken.push((kind, p));
         }
