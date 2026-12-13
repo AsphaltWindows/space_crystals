@@ -17,6 +17,9 @@ Uses **Garrisoning, Garrison structure** (systems/mechanics/garrisoning.md), wit
 
 Size, armor and other stats: see Placeholder stats below. Space Crystals cost and construction time are listed under the Recruit's Constructs list (see Recruit > Building).
 
+## Detector
+(user, 2026-12-13) The Garrison is a **detector** (systems/mechanics/stealth_and_detection.md > Detection), **always**, whether or not anyone is inside (user, option a): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. Placeholder (designer): **DetectionRadius 5 grid units** (under its SightRange of 6).
+
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 - Size 2x2; SymmetryType AAAB, **the door on side B** (one door, entrance and exit; user, 2026-11-26; Q0116; side placeholder); MaxHP 400; PointArmor 2, FullArmor 8 (building armor rule, n = 2: sturdier as a defense); SightRange 6 grid units; Groupable true.
 - Cost and time: Recruit > Constructs (150 SC, 400 frames).
