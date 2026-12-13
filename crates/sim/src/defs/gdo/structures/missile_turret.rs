@@ -7,6 +7,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 
 /// `factions/gdo/structures/missile_turret.md`: its placeholder stats.
@@ -59,6 +60,11 @@ pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     firing_ticks: 2,
     cooldown_ticks: 4,
     reload_ticks: 14,
+    // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::MissileWeapons,
+        per_level: 2e+00,
+    }),
     ..AttackAttrs::BASE
 };
 

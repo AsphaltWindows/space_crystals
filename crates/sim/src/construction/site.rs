@@ -39,6 +39,11 @@ use crate::progress::Progress;
 pub struct BuildPrice {
     pub resource: Resource,
     pub amount: u32,
+    /// Supplies a research adds beside its Space Crystals (`TechDef::supplies`), for a panel to show; 0 for every
+    /// build, whose price is the one resource. The research gate takes them, not [`pay`].
+    ///
+    /// [`pay`]: BuildPrice::pay
+    pub plus_supplies: u32,
 }
 
 impl BuildPrice {
@@ -47,6 +52,7 @@ impl BuildPrice {
         Self {
             resource: Resource::Supplies,
             amount,
+            plus_supplies: 0,
         }
     }
 
@@ -55,6 +61,16 @@ impl BuildPrice {
         Self {
             resource: Resource::Crystals,
             amount,
+            plus_supplies: 0,
+        }
+    }
+
+    /// `amount` Space Crystals and `supplies` Supplies: a technology's price.
+    pub const fn crystals_and_supplies(amount: u32, supplies: u32) -> Self {
+        Self {
+            resource: Resource::Crystals,
+            amount,
+            plus_supplies: supplies,
         }
     }
 

@@ -3,14 +3,15 @@
 //! ([`first_aid_tent`]); the Drone Operator's, with its R and F
 //! ([`drone_operator`]), and its drone's ([`operator_drone`]); the Radar Station's, which scans, and the
 //! Defense System's, which builds Missile Turrets as the Extraction Facility its plate; the Airfield's, which
-//! trains the Hornet ([`airfield`]); the Artillery Rig's two, with their R, Deploy and Undeploy
-//! ([`artillery_rig`]). The Peacekeeper's is the BasicCombatUnit template, and the Barracks' the Production template
-//! (`super`), its Field Engineer in E and its Drone Operator in R ([`barracks`]); the Factory's too, its
-//! Prospector in E and its Artillery Rig in R ([`factory`]); the Supply Tower's too, its
+//! trains the Hornet ([`airfield`]); the Arsenal's, which researches ([`arsenal`]); the Artillery Rig's two, with
+//! their R, Deploy and Undeploy ([`artillery_rig`]). The Peacekeeper's is the BasicCombatUnit template, and the
+//! Barracks' the Production template (`super`), its Field Engineer in E and its Drone Operator in R ([`barracks`]);
+//! the Factory's too, its Prospector in E and its Artillery Rig in R ([`factory`]); the Supply Tower's too, its
 //! Supply Chopper in Q and its S, Schedule Deliveries ([`supply_tower`]), and the Supply Chopper's own, with its supply
 //! run ([`supply_chopper`]).
 
 pub mod airfield;
+pub mod arsenal;
 pub mod artillery_rig;
 pub mod barracks;
 pub mod bunker;

@@ -9,6 +9,7 @@ use crate::defs::units::{
     AmmoDef, AttackAttrs, AttackType, MovementAttrs, Rearm, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 
 /// `factions/gdo/units/dragonfly.md`: its placeholder stats.
@@ -50,6 +51,11 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 0,
+            // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::MissileWeapons,
+                per_level: 9e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),

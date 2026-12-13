@@ -44,7 +44,12 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         requires: &[ObjectKind::Altar],
         // `> Research (first set)`, the four of its table in its order.
         research: Some(ResearchDef {
-            techs: &Tech::ALL,
+            techs: &[
+                Tech::EnhancedConstitutionL1,
+                Tech::EnhancedConstitutionL2,
+                Tech::ImprovedMetabolismL1,
+                Tech::ImprovedMetabolismL2,
+            ],
             queue: 5,
         }),
         ..StructureDef::NONE
@@ -110,7 +115,7 @@ mod tests {
             )
         );
         let research = structure.research.expect("it researches");
-        assert_eq!((research.techs, research.queue), (&Tech::ALL[..], 5));
+        assert_eq!((research.techs, research.queue), (&Tech::ALL[..4], 5));
         let production = structure.production.expect("on its queue");
         assert!(production.recipes.is_empty() && production.augment.is_empty() && production.recruitment.is_none());
         assert_eq!(production.exits, ExitRule::Side(SideLetter::C));

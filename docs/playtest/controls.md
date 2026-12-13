@@ -364,6 +364,15 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Once the building is ready:** Q Place the building, X Cancel Ready Plate.
 
+#### Arsenal (AL)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | MW L1 | Research Missile Weapons Level 1 | then Missile Weapons Level 2, Requires a Supply Tower; then Missile Weapons Level 3, Requires a Propulsion Labs |
+| W | BW L1 | Research Barrel Weapons Level 1 | then Barrel Weapons Level 2, Requires a Supply Tower; then Barrel Weapons Level 3, Requires an Advanced Mechanics |
+| E | FA L1 | Research Field Armor Level 1 | then Field Armor Level 2, Requires a Supply Tower; then Field Armor Level 3, Requires a Career Campus |
+| X | Cancel | Cancel Production |  |
+
 #### Factory (FY)
 
 | Keys | Button | Command | Notes |
@@ -423,7 +432,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Arsenal (AL), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
+No commands: Generator (GN), Extraction Plate (EP), Career Campus (CC), Advanced Mechanics (AM), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
 
 ## Syndicate
 

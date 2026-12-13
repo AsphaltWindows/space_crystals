@@ -8,6 +8,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -55,6 +56,11 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 22,
+            // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::MissileWeapons,
+                per_level: 2e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),

@@ -2,6 +2,7 @@ mod agent;
 mod airfield;
 mod airstrip;
 mod altar;
+mod arsenal;
 mod artillery_rig;
 mod carrier;
 mod cathedral;
@@ -414,7 +415,7 @@ fn a_barracks_trains_in_q_cancels_in_x_and_rallies_in_c() {
 /// Every type that produces units has the Production template, its grid built from its `ProductionDef`: its units in Q,
 /// W and on, X Cancel Production and C Set Rally Point; but a pool building, which trains the units it holds, has the
 /// PoolProducer template, one that augments them, the Altar, the Altar template, and one whose queue researches, the
-/// Temple, the Temple template. The Barracks' is the grid of `factions/gdo/structures/barracks.md >
+/// Temple or the Arsenal (a queue with no recipes), the Structure template with its research keys. The Barracks' is the grid of `factions/gdo/structures/barracks.md >
 /// ObjectInterfaceState[Barracks]`, the Rocketman in W and the Field Engineer in E, the slots the design gives them;
 /// the Robo Portal trains the Drone in Q, the Bio Portal the Sabre Legionnaire, and their units not in the game yet
 /// hold their slots; the Aerospace Assembly trains the Phantom in Q, the Specter and the Prism holding W and E

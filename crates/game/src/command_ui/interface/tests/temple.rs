@@ -142,7 +142,8 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
         .refusing(Research(IM1), Reject::Researched(IM1))
         .refusing(Research(IM2), Reject::ResearchUnderWay(IM2));
     assert_eq!(keys(&done), [None, Some((command(Researching(IM2)), Disabled))]);
-    for tech in Tech::ALL {
+    let research = TEMPLE.def().structure.as_ref().and_then(|s| s.research.as_ref());
+    for &tech in research.expect("the Temple researches").techs {
         assert!(
             offers(TEMPLE, Research(tech)) && offers(TEMPLE, Researching(tech)),
             "{tech:?}"

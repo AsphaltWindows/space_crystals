@@ -7,6 +7,7 @@ use crate::defs::units::{
     AmmoDef, AttackAttrs, AttackType, BlastDomain, MovementAttrs, Rearm, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -54,6 +55,11 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 22,
+            // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::MissileWeapons,
+                per_level: 5e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),

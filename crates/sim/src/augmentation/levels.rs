@@ -71,6 +71,8 @@ impl Levels {
         match line {
             ResearchLine::EnhancedConstitution => self.constitution,
             ResearchLine::ImprovedMetabolism => self.metabolism,
+            // No Augmentation follows the GDO's lines.
+            ResearchLine::MissileWeapons | ResearchLine::BarrelWeapons | ResearchLine::FieldArmor => Level::NoResearch,
         }
     }
 }

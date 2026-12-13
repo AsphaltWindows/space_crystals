@@ -103,7 +103,7 @@ mod tests {
                 ),
             ]
         );
-        for line in ResearchLine::ALL {
+        for line in [ResearchLine::EnhancedConstitution, ResearchLine::ImprovedMetabolism] {
             let &[l1, l2] = line.techs() else {
                 panic!("{line:?}: two levels");
             };
@@ -123,7 +123,7 @@ mod tests {
         let both = Augmentation::of(crate::augmentation::RecruitKind::Both);
         assert!(ResearchLine::EnhancedConstitution.improves(constitution));
         assert!(!ResearchLine::ImprovedMetabolism.improves(constitution));
-        assert!(ResearchLine::ALL.iter().all(|line| line.improves(both)));
+        assert!(ResearchLine::ALL[..2].iter().all(|line| line.improves(both)));
         assert!(!ResearchLine::ALL.iter().any(|line| line.improves(Augmentation::NONE)));
     }
 }

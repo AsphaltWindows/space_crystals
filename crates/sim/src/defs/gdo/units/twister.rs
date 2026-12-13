@@ -9,6 +9,7 @@ use crate::defs::units::{
     TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -56,6 +57,11 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
+            // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::BarrelWeapons,
+                per_level: 1e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(2),

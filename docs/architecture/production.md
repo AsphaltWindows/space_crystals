@@ -305,8 +305,8 @@ Portals > Portal Exits (energy doorway)`).
   (`PowerSummary::speed`: a reading). It is an air target but down (`landing::of`). The GDO starts with 1 Supply. L1
   checks the spots (*Movement and collision > Invariants*). Tests: `crates/sim/tests/supply_tower/` (below) and the
   golden `gdo_supplies`.
-- **Research** (amend them; `core/tech_and_research.md > Research`; `factions/cults/structures/temple.md`;
-  `defs/research.rs`; `defs/cults/research.rs`; `defs/structures/research.rs`; `sim/producers/research.rs`): the
+- **Research** (amend them; `core/tech_and_research.md > Research`; `factions/cults/structures/temple.md`; `factions/gdo/structures/arsenal.md > Research`;
+  `defs/research.rs`; `defs/cults/research.rs`; `defs/gdo/research.rs`; `defs/structures/research.rs`; `sim/producers/research.rs`): the
   technologies are data, **one list for every faction** (`Tech`, append-only, hashed by its place) and one table
   (`Ruleset::techs`, each faction's numbers in its own module): a `TechDef` holds its name, its line (`None` for a
   one-off technology, which changes no Augmentation's amounts), its level (its place in its line, 0 for a one-off),
@@ -316,8 +316,8 @@ Portals > Portal Exits (energy doorway)`).
   price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`; `crate::work_speed`,
   which reads them from the players' completed technologies each tick, so that work under way follows them at once;
   *Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
-  two. A structure type researches by
-  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5) **on its production queue**, as
+  two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and Field Armor's levels have no effect yet. A structure type researches by
+  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
   full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
   queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and

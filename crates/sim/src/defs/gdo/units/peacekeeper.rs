@@ -5,6 +5,7 @@ use crate::defs::units::{
     MovementAttrs, TargetDomain, TargetType, ToggleCommand, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -101,6 +102,11 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
         firing_ticks: 1,
         cooldown_ticks: 2,
         reload_ticks: 12,
+        // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
+        upgrade: Some(WeaponUpgrade {
+            line: ResearchLine::BarrelWeapons,
+            per_level: 1e+00,
+        }),
         ..AttackAttrs::BASE
     }),
     unit_control_cost: Some(1),

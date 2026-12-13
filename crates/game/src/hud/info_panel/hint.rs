@@ -55,10 +55,15 @@ pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<Stri
 
 /// A price in its resource, as the design counts them: Supplies, Space Crystals.
 fn price_text(price: BuildPrice) -> String {
-    match (price.resource, price.amount) {
+    let main = match (price.resource, price.amount) {
         (Resource::Supplies, 1) => "1 Supply".into(),
         (Resource::Supplies, amount) => format!("{amount} Supplies"),
         (Resource::Crystals, amount) => format!("{amount} Space Crystals"),
+    };
+    match price.plus_supplies {
+        0 => main,
+        1 => format!("{main} + 1 Supply"),
+        supplies => format!("{main} + {supplies} Supplies"),
     }
 }
 
@@ -117,16 +122,14 @@ mod tests {
             ];
             conditions.extend(states.map(|state| base.clone().with_constructor(state)));
         }
-        // A Temple's keys at each level of their lines, and in progress (`Conditions::key`).
+        // A Temple's or an Arsenal's keys at each level of their lines, every earlier level researched, and in
+        // progress (`Conditions::key`).
         let research = ty.kind.def().structure.as_ref().and_then(|s| s.research.as_ref());
         for &tech in research.map_or(&[][..], |research| research.techs) {
-            let researched = |previous| sc_sim::Reject::Researched(previous);
-            let reached = match tech.def().requires {
-                Some(previous) => base
-                    .clone()
-                    .refusing(PanelCommand::Research(previous), researched(previous)),
-                None => base.clone(),
-            };
+            let earlier = tech.line_techs().iter().take_while(|&&earlier| earlier != tech);
+            let reached = earlier.fold(base.clone(), |reached, &previous| {
+                reached.refusing(PanelCommand::Research(previous), sc_sim::Reject::Researched(previous))
+            });
             let under_way = sc_sim::Reject::ResearchUnderWay(tech);
             conditions.push(reached.clone().refusing(PanelCommand::Research(tech), under_way));
             conditions.push(reached);

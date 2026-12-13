@@ -11,6 +11,7 @@ use crate::defs::units::{
     VehicleDeploy,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -96,6 +97,11 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             firing_ticks: 16,
             cooldown_ticks: 8,
             reload_ticks: 64,
+            // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::BarrelWeapons,
+                per_level: 3e+01,
+            }),
             ..AttackAttrs::BASE
         }),
         // `> Modes`, `> Placeholder stats`: undeploying likewise always completes, and Deploy is available again only

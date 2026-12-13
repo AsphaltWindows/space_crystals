@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Augmentation;
 use crate::defs::ObjectKind;
 use crate::defs::cults::research as cults;
+use crate::defs::gdo::research as gdo;
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 
@@ -21,15 +22,33 @@ pub enum Tech {
     EnhancedConstitutionL2,
     ImprovedMetabolismL1,
     ImprovedMetabolismL2,
+    MissileWeaponsL1,
+    MissileWeaponsL2,
+    MissileWeaponsL3,
+    BarrelWeaponsL1,
+    BarrelWeaponsL2,
+    BarrelWeaponsL3,
+    FieldArmorL1,
+    FieldArmorL2,
+    FieldArmorL3,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 4] = [
+    pub const ALL: [Tech; 13] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
         Tech::ImprovedMetabolismL2,
+        Tech::MissileWeaponsL1,
+        Tech::MissileWeaponsL2,
+        Tech::MissileWeaponsL3,
+        Tech::BarrelWeaponsL1,
+        Tech::BarrelWeaponsL2,
+        Tech::BarrelWeaponsL3,
+        Tech::FieldArmorL1,
+        Tech::FieldArmorL2,
+        Tech::FieldArmorL3,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -61,7 +80,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 4>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 13>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -69,6 +88,15 @@ pub const TECHS: Techs = Techs::from_static(&[
     cults::ENHANCED_CONSTITUTION_L2,
     cults::IMPROVED_METABOLISM_L1,
     cults::IMPROVED_METABOLISM_L2,
+    gdo::MISSILE_WEAPONS_L1,
+    gdo::MISSILE_WEAPONS_L2,
+    gdo::MISSILE_WEAPONS_L3,
+    gdo::BARREL_WEAPONS_L1,
+    gdo::BARREL_WEAPONS_L2,
+    gdo::BARREL_WEAPONS_L3,
+    gdo::FIELD_ARMOR_L1,
+    gdo::FIELD_ARMOR_L2,
+    gdo::FIELD_ARMOR_L3,
 ]);
 
 impl StateHash for Tech {
@@ -86,11 +114,20 @@ impl StateHash for Tech {
 pub enum ResearchLine {
     EnhancedConstitution,
     ImprovedMetabolism,
+    MissileWeapons,
+    BarrelWeapons,
+    FieldArmor,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 2] = [ResearchLine::EnhancedConstitution, ResearchLine::ImprovedMetabolism];
+    pub const ALL: [ResearchLine; 5] = [
+        ResearchLine::EnhancedConstitution,
+        ResearchLine::ImprovedMetabolism,
+        ResearchLine::MissileWeapons,
+        ResearchLine::BarrelWeapons,
+        ResearchLine::FieldArmor,
+    ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
     /// `Ruleset::check` holds to this).
@@ -98,6 +135,9 @@ impl ResearchLine {
         match self {
             ResearchLine::EnhancedConstitution => &[Tech::EnhancedConstitutionL1, Tech::EnhancedConstitutionL2],
             ResearchLine::ImprovedMetabolism => &[Tech::ImprovedMetabolismL1, Tech::ImprovedMetabolismL2],
+            ResearchLine::MissileWeapons => &[Tech::MissileWeaponsL1, Tech::MissileWeaponsL2, Tech::MissileWeaponsL3],
+            ResearchLine::BarrelWeapons => &[Tech::BarrelWeaponsL1, Tech::BarrelWeaponsL2, Tech::BarrelWeaponsL3],
+            ResearchLine::FieldArmor => &[Tech::FieldArmorL1, Tech::FieldArmorL2, Tech::FieldArmorL3],
         }
     }
 
@@ -107,6 +147,8 @@ impl ResearchLine {
         match self {
             ResearchLine::EnhancedConstitution => augmentation.constitution,
             ResearchLine::ImprovedMetabolism => augmentation.metabolism,
+            // The GDO's lines raise weapons and armour, not an Augmentation's amounts.
+            ResearchLine::MissileWeapons | ResearchLine::BarrelWeapons | ResearchLine::FieldArmor => false,
         }
     }
 
@@ -115,6 +157,9 @@ impl ResearchLine {
         match self {
             ResearchLine::EnhancedConstitution => "Enhanced Constitution",
             ResearchLine::ImprovedMetabolism => "Improved Metabolism",
+            ResearchLine::MissileWeapons => "Missile Weapons",
+            ResearchLine::BarrelWeapons => "Barrel Weapons",
+            ResearchLine::FieldArmor => "Field Armor",
         }
     }
 }
@@ -298,7 +343,7 @@ mod tests {
     use super::*;
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
-    /// their places 0 to 3, whatever technologies come after them.
+    /// their places 0 to 3 and the Arsenal's nine theirs 4 to 12, whatever technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
         let cults = [
@@ -306,6 +351,15 @@ mod tests {
             (Tech::EnhancedConstitutionL2, 1, "\"EnhancedConstitutionL2\""),
             (Tech::ImprovedMetabolismL1, 2, "\"ImprovedMetabolismL1\""),
             (Tech::ImprovedMetabolismL2, 3, "\"ImprovedMetabolismL2\""),
+            (Tech::MissileWeaponsL1, 4, "\"MissileWeaponsL1\""),
+            (Tech::MissileWeaponsL2, 5, "\"MissileWeaponsL2\""),
+            (Tech::MissileWeaponsL3, 6, "\"MissileWeaponsL3\""),
+            (Tech::BarrelWeaponsL1, 7, "\"BarrelWeaponsL1\""),
+            (Tech::BarrelWeaponsL2, 8, "\"BarrelWeaponsL2\""),
+            (Tech::BarrelWeaponsL3, 9, "\"BarrelWeaponsL3\""),
+            (Tech::FieldArmorL1, 10, "\"FieldArmorL1\""),
+            (Tech::FieldArmorL2, 11, "\"FieldArmorL2\""),
+            (Tech::FieldArmorL3, 12, "\"FieldArmorL3\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

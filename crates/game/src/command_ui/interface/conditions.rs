@@ -300,7 +300,10 @@ impl Conditions {
         let prices = (commands.iter())
             .filter_map(|&command| match command {
                 PanelCommand::Build(kind) => Some((command, sim.build_price(player, kind)?)),
-                PanelCommand::Research(tech) => Some((command, BuildPrice::crystals(tech.def().cost))),
+                PanelCommand::Research(tech) => Some((
+                    command,
+                    BuildPrice::crystals_and_supplies(tech.def().cost, tech.def().supplies),
+                )),
                 PanelCommand::TrainFrom(kind, _) => {
                     let building = sim.object(*recipients(selection, command).first()?)?;
                     let production = building.kind.def().structure.as_ref()?.production.as_ref()?;
