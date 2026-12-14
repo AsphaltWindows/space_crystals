@@ -22,7 +22,14 @@ Size, armor and other stats: see Placeholder stats below. Space Crystals cost an
 Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
 ### Level requirements
-Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (to decide with the user).
+(user, 2026-12-14) Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites), plus:
+
+| Line | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Welded Armor | the Grease Pit | nothing more | nothing more |
+| Aircraft Plating | the Grease Pit | a **Scrap Hangar** | a **Scrap Hangar** |
+
+A required building counts once Recruits have finished it; checked only when the level is queued.
 
 ### Costs
 **Placeholder values** (designer, 2026-12-14, as Gun Tuning; Space Crystals only; times are BaseResearchTimes, with 1 Recruit): level 1 **100 SC**, 960 frames; level 2 **175 SC**, 1200 frames; level 3 **250 SC**, 1440 frames. The same for both lines.

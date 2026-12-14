@@ -2831,3 +2831,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Grease Pit armour (0642)
 - User: Grease Pit vehicle armour line Welded Armor and aircraft armour line Aircraft Plating (user asked for a more generic aircraft name). Grease Pit enterable. Placeholders by designer.
+
+## 2026-12-14 — Grease Pit armour requirements (0643)
+- User: Welded Armor no requirements; Aircraft Plating L2 and L3 need a Scrap Hangar.
