@@ -38,7 +38,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
-- **Syndicate abilities pass** (2026-12-13, user, before Syndicate research): Grenadier Sonic Grenade done (0610; Tech gate: possible, tech TBD; friendly fire on all infantry is a designer reading to confirm). Next: Guard, then (likely) Assault Bike, Phantom. Then Syndicate research (shape proposed: weapon lines by type at Optics Lab/Chemical Plant, armour at Forge, one-offs elsewhere; not confirmed; Agent pistol undecided).
+- **Syndicate abilities pass** (2026-12-13, user, before Syndicate research): Grenadier Sonic Grenade (0610), Guard EMP Grenade (0613; Disabled state split out 0612); both Tech gate: possible, friendly fire confirmed. Next: (likely) Assault Bike, Phantom. Then Syndicate research (shape proposed: weapon lines by type at Optics Lab/Chemical Plant, armour at Forge, one-offs elsewhere; not confirmed; Agent pistol undecided).
 - GDO research complete for now (user moved on, 2026-12-13).
 
 - **Idle gliders and IdleLeashDistance** (2026-12-13): Q0257 fixed the Attack-move/Patrol leash for gliders (measured on the target); the idle leash may have the same loop-vs-leash problem. Not raised yet.

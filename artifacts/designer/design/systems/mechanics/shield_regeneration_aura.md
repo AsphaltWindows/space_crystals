@@ -14,7 +14,7 @@ A **passive aura** around a unit that makes nearby own objects **regenerate Shie
 - **Inside**: an affected object whose **centre** is within the radius. It applies only while the object is inside; not a timed effect.
 - **A flat bonus** added to the object's regeneration rate (designer reading, 2026-12-12): Fusion Core shield upgrades raise the base rate, not the bonus.
 - **Auras don't stack** (user, 2026-12-12): an object inside several Shield Regeneration Auras, from the same or different sources, gets **one bonus** (the largest).
-- **Off while the source can't act** (user, 2026-12-12): while the source is **disabled** (systems/mechanics/disable.md) or in **stasis** (systems/mechanics/stasis.md), the aura gives **nothing**; it comes back when the source is released.
+- **Off while the source can't act** (user, 2026-12-12): while the source is **disabled** (systems/mechanics/disabled.md) or in **stasis** (systems/mechanics/stasis.md), the aura gives **nothing**; it comes back when the source is released.
 - Rationale (user, 2026-12-12): a support unit helps an army by being near it; the bonus is kept small because it costs nothing and never stops.
 
 ## Used by (index only)

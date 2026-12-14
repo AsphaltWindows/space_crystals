@@ -39,4 +39,14 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 
 One shot every 24 frames (1.5 s) ≈ 12 damage per second, the same output as the earlier rapid-fire version (6 damage every 0.5 s); fewer, bigger hits make armor matter less against it.
 
-## ObjectInterfaceState: BasicCombatUnitInterfaceState
+## EMP Grenade (ability)
+(user, 2026-12-14) A **targeted ability**: the Guard throws an **EMP grenade** at a spot; its burst **disables every ground vehicle** in its area for a time (systems/mechanics/disabled.md: fully shut down, held, can't be pushed, processes pause, auras stop, orders held).
+- **Delivered like the Grenadier's Sonic Grenade** (user, 2026-12-14; factions/syndicate/units/grenadier.md > Sonic Grenade): the Guard **carries one**, starts with it, and **rearms it at a Vault** (network-wide, taking one Vault place, free); thrown at a spot **within its Range (3 GU)** (it walks into range first; Shift-queueable); the same slow grenade projectile, bursting where it was aimed. Greyed "No EMP grenade" when empty.
+- **Tech gate: possible** (designer reading, as the Sonic Grenade; core/tech_and_research.md > Tech Gates): build it ungated, as a switchable gate; any tech is for the Syndicate research pass.
+- **Who it affects**: every vehicle that can be disabled (disabled.md > Who can be disabled: ground vehicles, a surfaced DrillUnit) in the circle at the burst, **whoever owns it** (user, 2026-12-14: friendly fire, as the Sonic Grenade); hidden vehicles too (as area damage). Not infantry, aircraft or buildings. **No tether, no leash** (user): a fixed duration from the burst. **No damage** (designer reading).
+- A vehicle already disabled stays disabled until the later end (disabled.md > Duration and overlap).
+- Groupable Guards: EMP Grenade goes to every selected Guard that has one (systems/controls/selection.md > No smart-casting).
+
+**EMP Grenade placeholders** (designer, 2026-12-14, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)**; disabled **4 s (64 frames)**; projectile 8 su/frame; Vault rearm **80 frames (5 s)**; hotkey **R**.
+
+## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: EMP Grenade** (then left-click a spot; right-click or Escape cancels the targeting)

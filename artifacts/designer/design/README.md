@@ -54,7 +54,8 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing, Docked and Hangar carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
 | `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preserve) |
 | `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
-| `systems/mechanics/disable.md` | Disable (tether): a targeted cast that fully shuts down a target for a time, broken by a leash |
+| `systems/mechanics/disabled.md` | Disabled (vehicle state): a ground vehicle fully shut down for a time (held, can't be pushed, processes pause, auras stop, orders held); any source |
+| `systems/mechanics/disable.md` | Disable (tether): a targeted cast that disables one vehicle for a time, broken by a leash |
 | `systems/mechanics/shield_regeneration_aura.md` | Shield regeneration aura: passive, free, flat shield regen bonus to nearby own objects (per-source who/bonus/radius); no stacking; off while the source is disabled or in stasis |
 | `systems/mechanics/anchored_teleport.md` | Anchored teleport: a two-stage blink (launch a projectile, teleport to it in flight) |
 
@@ -108,7 +109,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/structures/laser_turret.md` | Pop-up defensive turret, built by Tunnels; goes neutral with its Tunnel |
 | `factions/syndicate/units/README.md` | Shared rules (red lasers); index of Syndicate units |
 | `factions/syndicate/units/agent.md` | Worker: pistol, crystal/Supplies gathering, building (Tunnel Construction Flow) |
-| `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab) |
+| `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab); EMP Grenade (disables vehicles, Vault rearm) |
 | `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant); Sonic Grenade (infantry slow, Vault rearm) |
 | `factions/syndicate/units/assault_bike.md` | Fastest wheeled vehicle, mortar turret |
 | `factions/syndicate/units/shadebringer.md` | Support vehicle: Sludge and Cover (smoke) toggles (Vault) |

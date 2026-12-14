@@ -2738,3 +2738,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0261 (0611)
 - Answered from the docs (0608 rationale): glider overshoot figure is an estimate; up to ~2 turning radii. Recorded Q0260 as open.
+
+## 2026-12-14 — Disabled state, EMP Grenade (0612, 0613)
+- User: disabled is its own vehicle-state mechanic (systems/mechanics/disabled.md); Guard EMP Grenade disables vehicles in an area, delivered like the Sonic Grenade; both grenades friendly-fire.
