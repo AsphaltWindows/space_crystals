@@ -4247,6 +4247,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0257 | **Does the Attack-move leash cut a Glider's strafing loop?** (M8-GL) | **answered by 0607** (option b, not as assumed: the leash is measured on the target; M11-G changes the sim) |
 | Q0258 | **How far past the map's edge may a Glider go?** (M8-GL) | **answered by 0608** (option a, as assumed: no cap; M11-Q checks the tests) |
 | Q0259 | **Does Improved Communications widen a unit's target scans, or only its vision?** (M10-P) | **answered by 0609** (option a, as assumed: vision only; M11-Q tests the reach) |
+| Q0260 | **Which command indicator does the Sonic Grenade's throw show?** (M11-S1c) | **open, non-blocking**: assumed a green Location marker at the spot (the client's placeholder), a one-line change if the answer differs |
 
 ## Design change entries
 Last triaged: 0610.
