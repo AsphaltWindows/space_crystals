@@ -1,6 +1,6 @@
 # Mechanic: Refract (temporary invisibility)
 
-(Mechanics doc, 2026-12-14; user. First users: the Syndicate **Assault Bike** and **Shadebringer**.)
+(Mechanics doc, 2026-12-14; user. Users: the Syndicate **Assault Bike**, **Shadebringer**, **Phantom** and **Specter**.)
 
 An **instant, self-cast ability on a cooldown** (systems/mechanics/ability_cooldowns.md: no energy) that makes the unit **invisible for a short time**.
 
@@ -23,4 +23,4 @@ An **instant, self-cast ability on a cooldown** (systems/mechanics/ability_coold
 This is the first hidden unit with a weapon (stealth_and_detection.md > Not yet designed > Hidden attackers). For Refract the answer is the rule above: **the unit can fire, but firing ends Refract**, so the shot itself comes from a visible unit.
 
 ## Used by (index only)
-Syndicate Assault Bike, Shadebringer (factions/syndicate/units/assault_bike.md, shadebringer.md).
+Syndicate Assault Bike, Shadebringer, Phantom, Specter (factions/syndicate/units/assault_bike.md, shadebringer.md, phantom.md, specter.md; the aircraft added by the user, 2026-12-14).

@@ -13,4 +13,4 @@ An ability that **costs no energy** and is limited only by a **cooldown**: after
 - **No smart-casting** applies as for any command (systems/controls/selection.md > No smart-casting); a unit whose abilities are used one unit at a time is **not Groupable** (the caster rule).
 
 ## Used by (index only)
-Colonists Psion (Disable, Phase Anchor, Preserve); Syndicate Assault Bike and Shadebringer (Refract).
+Colonists Psion (Disable, Phase Anchor, Preserve); Syndicate Assault Bike, Shadebringer, Phantom and Specter (Refract).

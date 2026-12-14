@@ -13,8 +13,8 @@ Listed in panel order: this is the order used by the Tunnel's EjectMenu (faction
 - `shadebringer.md` — **Shadebringer**: Support vehicle: Sludge and Cover (smoke) toggles (Vault); Refract (Optics Lab research)
 - `laser_battery.md` — **Laser Battery**: Battery-powered laser tank; Amplify, Deploy (AA), Relay through Prisms
 - `subterranean_transport.md` — **Subterranean Transport**: Infantry transport that burrows (DrillUnit, Forge)
-- `phantom.md` — **Phantom**: Hovering laser aircraft, ground+air (Optics Lab)
-- `specter.md` — **Specter**: Single-payload glider bomber; re-arms in Tier 3 Tunnels (Vault + Chemical Plant)
+- `phantom.md` — **Phantom**: Hovering laser aircraft, ground+air (Optics Lab); Refract (Optics Lab research)
+- `specter.md` — **Specter**: Single-payload glider bomber; re-arms in Tier 3 Tunnels (Vault + Chemical Plant); Refract (Optics Lab research)
 - `prism.md` — **Prism**: Satellite: laser relay, one-way launch, thrust charges (Orbital Command)
 
 ## Roster status

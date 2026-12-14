@@ -2810,3 +2810,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Wide-Field Optics (0635)
 - User: Orbital Command one-off raising Prism sight + detection (instead of gating detection); name Wide-Field Optics (designer's favourite, accepted).
+
+## 2026-12-14 — Syndicate research complete; Refract for aircraft (0636)
+- User: Syndicate research complete. Phantom and Specter get Refract (not the Prism), same research.

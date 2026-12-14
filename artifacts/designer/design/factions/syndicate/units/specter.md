@@ -33,7 +33,10 @@
 - Turret: **none** (Q0192; was TurnAngle 20°). Bomb: Damage **400** total over the circle; AoERadius 80 su; Range 1 grid unit; a fixed **24-frame fall** (the dodge window); **Aim 2** (was 4; short so a run lines up smoothly, designer placeholder), Firing 2, Cooldown 4.
 - **Re-arming**: 160 frames inside the network with a Vault (Vault > Throughput).
 - Cost: Aerospace Assembly, 200 Space Crystals, 400 frames.
-- Panel: BasicCombatUnitInterfaceState plus **F: Return to Base** (user, 2026-11-30): flies to the **nearest own Tier 3 Tunnel** (not one mid-upgrade) and lands in through its air door, where it is re-armed if the network has a Vault (systems/mechanics/aircraft_landing.md > Network base). It has **no assigned base**: Return to Base never depends on one. With no Tier 3 Tunnel it is refused.
+- Panel: BasicCombatUnitInterfaceState plus **D: Refract** (instant; 2026-12-14) and **F: Return to Base** (user, 2026-11-30): flies to the **nearest own Tier 3 Tunnel** (not one mid-upgrade) and lands in through its air door, where it is re-armed if the network has a Vault (systems/mechanics/aircraft_landing.md > Network base). It has **no assigned base**: Return to Base never depends on one. With no Tier 3 Tunnel it is refused.
+
+## Refract (ability)
+(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Specter **invisible** for a short time; **dropping its bomb or using another ability ends it** (the drop is its Firing phase; designer reading): it can fly in unseen, but the bomb falls from a visible Specter. **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Not castable while inside the network or landing/lifting off at the air doors (it isn't flying then; designer reading). Placeholders: as the Assault Bike's, duration **5 s (80 frames)**, cooldown **30 s (480 frames)**, hotkey **D** (instant; added to its panel).
 
 ## Looks
 (user, 2026-11-29; Q0220; placeholders until the art pass)

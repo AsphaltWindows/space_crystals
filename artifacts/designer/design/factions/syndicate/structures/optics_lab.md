@@ -24,7 +24,7 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 - Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
 ### Refract
-(user, 2026-12-14) A one-off technology that **unlocks Refract** (needs a **Vehicle Assembly**: the building that produces the Assault Bike and Shadebringer; user) for the **Assault Bike** and the **Shadebringer** (systems/mechanics/refract.md; core/tech_and_research.md > Tech Gates). Until it is researched, their Refract button is greyed ("Requires Refract").
+(user, 2026-12-14) A one-off technology that **unlocks Refract** (needs a **Vehicle Assembly**: the building that produces the Assault Bike and Shadebringer; user) for the **Assault Bike**, the **Shadebringer**, the **Phantom** and the **Specter** (aircraft added by the user, 2026-12-14) (systems/mechanics/refract.md; core/tech_and_research.md > Tech Gates). Until it is researched, their Refract button is greyed ("Requires Refract").
 
 ### High-Density Batteries
 (named by the user, 2026-12-14) A one-off for the **Laser Battery**: its battery **capacity +20** (user; 100 → **120**). Needs **what the Laser Battery needs to be produced** (user, 2026-12-14): a **Vehicle Assembly** (its producer) and an **Optics Lab** (its prerequisite: this building). (Replaces "a Tier 2+ Tunnel"; the Vehicle Assembly is a Tier 2 expansion.)

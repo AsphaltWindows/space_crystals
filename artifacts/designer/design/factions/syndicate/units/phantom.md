@@ -13,6 +13,9 @@
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget (confirmed, Q0071)
 
+## Refract (ability)
+(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Phantom **invisible** for a short time; **firing its laser or using another ability ends it**. **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Placeholders below.
+
 ## Role
 (user, 2026-11-25) **Comparable to the Guard** (a laser all-rounder against air and ground), but **somewhat squishier for its cost**, and **faster**, and of course it **flies** (over cliffs, buildings and ground units like any air unit): the airborne, mobile counterpart of the Guard.
 
@@ -27,4 +30,5 @@
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Laser Weapons; factions/syndicate/structures/optics_lab.md > Research); +1 / +1 armour (Hardened Fuselages) (factions/syndicate/structures/forge.md > Research).
 - Laser: Damage 12; Range 5 grid units; Aim 2, Firing 1, Cooldown 3, Reload 10 frames (12 damage per second before armor).
 - Cost: Aerospace Assembly, 175 Space Crystals, 320 frames.
-- ObjectInterfaceState: BasicCombatUnitInterfaceState.
+- **Refract** (designer, 2026-12-14, as the Assault Bike's): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D**.
+- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **D: Refract** (instant).
