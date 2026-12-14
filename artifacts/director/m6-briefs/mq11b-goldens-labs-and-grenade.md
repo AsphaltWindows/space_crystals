@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build the tests, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/SEED/target target && cargo build -p sc_sim --tests -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7cf9e47b437030ed/target target && cargo build -p sc_sim --tests -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 A golden plays a scripted game and pins its state hash at checkpoints, with asserts of its own (`crates/sim/tests/golden/`; `docs/architecture/replays-and-golden-hashes.md` lists them). M11 built the Propulsion Labs' research and the Grenadier's Sonic Grenade, and no golden plays either. Models:
@@ -30,7 +30,9 @@ A golden plays a scripted game and pins its state hash at checkpoints, with asse
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING. Keep out of their files.
+- **MQ11a** (the soak): `crates/sim/tests/pairings/`, `docs/architecture/sim-scenarios-and-tests-systems.md`.
+- Being merged: **M11-C** (the client, `crates/game/src/`) and **M11-Q** (tests in `crates/sim/tests/carrier.rs`, `talon.rs`, `campus_research/`, `crates/sim/src/sim/holding/service/tests.rs`).
+Keep out of their files.
 
 ## Commit
 One commit, `MQ11b: goldens gdo_labs and syndicate_grenade`, amended as you go. Its message ends with:
