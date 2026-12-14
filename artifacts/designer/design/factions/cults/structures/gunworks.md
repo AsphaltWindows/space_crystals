@@ -20,6 +20,12 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 - **Not upgraded** (user, 2026-12-14): the **Hand of Heaven**. The Recruit's own melee attack is not a gun (Constitution augments it: factions/cults/augmentation.md).
 - Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
+### Long Barrels
+(user, 2026-12-14; name from the designer's suggestions, picked by the user) A **one-off**: **Gunner Range +1** (placeholder: **5 → 6** grid units; 7 inside a Garrison or Bastion, which add +1).
+- The Gunner's SightRange is 5, so its longest shots need other vision (designer note, as the GDO Twister's Reinforced Barrels).
+- **Requires**: nothing beyond the Gunworks (designer reading, as the GDO one-offs; to confirm).
+- **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+
 ### Level requirements
 (user, 2026-12-14) Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites), plus:
 
@@ -37,10 +43,12 @@ A required building counts once Recruits have finished it (core/tech_and_researc
 | Gun Tuning 1 | 100 Space Crystals | 960 frames (60 s) |
 | Gun Tuning 2 | 175 Space Crystals | 1200 frames (75 s) |
 | Gun Tuning 3 | 250 Space Crystals | 1440 frames (90 s) |
+| Long Barrels | 150 Space Crystals | 960 frames (60 s) |
 
 ### Panel
 (designer reading, as factions/cults/structures/temple.md)
 - **Q: Gun Tuning**: shows the next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **W: Long Barrels**: queues it; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All** (README > Choosing Recruits, Release and Eject All); **X: Cancel Upgrade**.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):

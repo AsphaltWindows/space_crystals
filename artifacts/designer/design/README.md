@@ -125,7 +125,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/structures/recruitment_hall.md` | Starting structure: Recruit production, Recruitment Area and tile claiming, Unit Control |
 | `factions/cults/structures/storage.md` | Space Crystals drop-off |
 | `factions/cults/structures/armory.md` | Trains Recruits into combat units |
-| `factions/cults/structures/gunworks.md` | Tech/Weaponry T2 support; researches Gun Tuning (3-level weapon line) |
+| `factions/cults/structures/gunworks.md` | Tech/Weaponry T2 support; researches Gun Tuning (3-level weapon line), Long Barrels |
 | `factions/cults/structures/garrison.md` | Defensive structure |
 | `factions/cults/structures/junkyard.md` | Tech/Weaponry T2 vehicle production |
 | `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support |

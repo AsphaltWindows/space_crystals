@@ -2825,3 +2825,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Gun Tuning requirements (0640)
 - User: L2 Junkyard, L3 Grease Pit.
+
+## 2026-12-14 — Long Barrels (0641)
+- User: Gunworks one-off, Gunner range upgrade, named Long Barrels. Placeholder +1 (5 → 6); requirement none (designer reading).

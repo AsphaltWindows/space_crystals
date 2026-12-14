@@ -30,7 +30,7 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 16
-- Range: 5 grid units
+- Range: 5 grid units (**6** with Long Barrels, Gunworks one-off, user 2026-12-14: factions/cults/structures/gunworks.md > Research)
 - MinRange: 2
 - AimDuration: 4 frames
 - FiringDuration: 4 frames (user, 2026-11-26; Q0126: was 2, too short for anything to leave the spot; at 4 a walking infantry unit can step off it)
