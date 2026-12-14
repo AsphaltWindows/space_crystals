@@ -6,7 +6,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a0bcc364adf697c36/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The GDO's research so far: the Arsenal's three lines, the Career Campus's three one-offs, and Advanced Mechanics' two lines and two one-offs. The Propulsion Labs now researches too:
@@ -44,7 +44,9 @@ Tests go in a new `crates/sim/tests/labs_research/` module of the `sim_gdo_colon
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING. Keep out of their files.
+**M11-S1** (the Grenadier's Sonic Grenade), finishing its tests: `crates/sim/src/buffs.rs`, `defs/cults/abilities.rs`, `defs/syndicate/`, `orders/throw_grenade.rs`, `orders/registry.rs`, `sim/gate/`, `sim/casts.rs`, `sim/throws.rs`, `combat/projectiles.rs`, `combat/step.rs`, a field in `object.rs`, `crates/sim/tests/sonic_grenade/`, and `docs/architecture/combat.md`'s buffs section. Keep out of their files.
+
+The earlier phase (Advanced Mechanics' one-offs, merged) gave the client's panels their one-off keys automatically (the next free key) and regenerated `crates/game/src/command_ui/interface/tests/panels.snapshot.txt` and `docs/playtest/controls.md`: if your new techs change them, regenerate both as their tests say (`UPDATE_DOCS=1 cargo test -p space_crystals --test game playtest_docs` for the docs).
 
 ## Commit
 One commit, `M11-P1: the Propulsion Labs' research: Reinforced Airframes, Automated Rearming, Expanded Cargo Bay`, amended as you go. Its message ends with:
@@ -53,7 +55,7 @@ Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
 When the Director's context message comes, amend what you have, marked WIP, and report what is left, as a map for the next agent.
 
 ## Don't
-- **The client** (a later phase), unless a client test fails for want of a key: then report it.
+- **The client** beyond the generated files above: its Propulsion Labs panel and the chopper's pips are a later phase.
 - **The design.** A gap goes in your report.
 - **Goldens:** none may move (the computer players don't research). One that moves means a change reached unresearched units: find why.
 - **Paths:** don't write into the main checkout or any other worktree, or edit anything under `artifacts/`.
