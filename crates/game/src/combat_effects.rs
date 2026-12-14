@@ -432,17 +432,19 @@ fn fuse_left(sim: &Sim, sight: &Sight, o: &Object) -> Option<f32> {
 }
 
 /// The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
-/// capacity, to its owner, or to anyone while the fog doesn't apply; none for an object that carries no one, or that
-/// carries Supplies.
+/// capacity with its owner's research's extra places (`sc_sim::carry::capacity`; a Supply Chopper's after Expanded
+/// Cargo Bay, `factions/gdo/units/supply_chopper.md > Cargo`), to its owner, or to anyone while the fog doesn't apply;
+/// none for an object that carries no one, or that carries Supplies.
 fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
     let def = sc_sim::carry::def_of(o)?;
+    let capacity = sc_sim::carry::capacity(def, sim.extra_places(o));
     // A chopper with Supplies aboard carries no unit: its Supplies pips show instead.
     let shown = pips_shown(
         sc_sim::supply_run::carried(o),
         sight.is_fogged(),
         o.owner == Some(sight.player()),
     );
-    shown.then(|| (def.capacity.saturating_sub(sim.room(o.id)), def.capacity))
+    shown.then(|| (capacity.saturating_sub(sim.room(o.id)), capacity))
 }
 
 /// The most passengers a Hangar carrier's pips show the health of ([`Aboard`]): more than any hold's capacity.
@@ -708,6 +710,80 @@ mod pips_tests {
         assert!(pips_shown(0, true, true), "owner, empty, fogged");
         assert!(pips_shown(0, false, false), "anyone, empty, unfogged");
         assert!(!pips_shown(0, true, false), "a foe's, fogged");
+    }
+}
+
+#[cfg(test)]
+mod chopper_pips_tests {
+    use bevy::prelude::Vec2;
+    use sc_sim::testing::{ScenarioBuilder, TestSim};
+    use sc_sim::{Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Tech};
+
+    use super::hp_bars;
+    use crate::fog::Sight;
+    use crate::tuning::ClientTuning;
+
+    const P1: PlayerId = PlayerId(1);
+    const CHOPPER: ObjectId = ObjectId(1);
+
+    /// Player 1's Supply Chopper (1) hovering and six Peacekeepers (2 to 7) west of it, Expanded Cargo Bay granted if
+    /// `researched`; tick 2 run.
+    fn chopper(researched: bool) -> TestSim {
+        let mut scenario = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
+            .faction(P1, Faction::Gdo)
+            .faction(PlayerId(2), Faction::Gdo)
+            .spawn(
+                ObjectKind::SupplyChopper,
+                Some(P1),
+                SpawnAt::Point(Vec2::new(600.0, 600.0)),
+            );
+        for k in 0..6 {
+            let at = Vec2::new(400.0, 520.0 + 60.0 * k as f32);
+            scenario = scenario.spawn(ObjectKind::Peacekeeper, Some(P1), SpawnAt::Point(at));
+        }
+        let mut t = scenario.start();
+        t.without_auto_targeting();
+        if researched {
+            t.grant_at(1, P1, Tech::ExpandedCargoBay);
+        }
+        t.run_until(2);
+        t
+    }
+
+    /// The passenger pips player 1 sees on its selected chopper: places taken and the capacity.
+    fn pips(t: &TestSim) -> Option<(u32, u32)> {
+        let sim = t.sim();
+        let selected = |id| id == CHOPPER;
+        let bars = hp_bars(sim, &Sight::new(sim, P1, false), 1.0, &ClientTuning::BUILTIN, selected);
+        bars.iter().find_map(|bar| bar.passengers)
+    }
+
+    /// The Supply Chopper's pips (`factions/gdo/units/supply_chopper.md > Cargo`, `systems/controls/hud.md`): 0 of 4
+    /// without Expanded Cargo Bay; with it, 0 of 8, and 6 of 8 with six Peacekeepers aboard.
+    #[test]
+    fn expanded_cargo_bay_gives_the_chopper_eight_pips() {
+        assert_eq!(pips(&chopper(false)), Some((0, 4)));
+        let mut t = chopper(true);
+        assert_eq!(pips(&t), Some((0, 8)));
+        let units: Vec<ObjectId> = (2..8).map(ObjectId).collect();
+        let enter = Command::Order {
+            units: units.clone(),
+            kind: OrderKind::Enter(CHOPPER),
+            queue: false,
+        };
+        t.at(3, P1, enter);
+        for _ in 0..800 {
+            if t.sim().passengers(CHOPPER).len() == units.len() {
+                break;
+            }
+            t.step();
+        }
+        assert_eq!(
+            t.sim().passengers(CHOPPER).len(),
+            units.len(),
+            "six aboard by 800 ticks"
+        );
+        assert_eq!(pips(&t), Some((6, 8)));
     }
 }
 

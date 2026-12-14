@@ -495,6 +495,63 @@ fn the_grenadier_gets_the_combat_grid_and_attack_ground() {
     assert_eq!(recipients(&with_guard, AttackGround), [id(1)]);
 }
 
+/// A Grenadier's R, read from a game (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): once it has
+/// thrown its grenade, greyed `No sonic grenade` alone, pressing nothing; beside a Grenadier that still carries one,
+/// live and awaiting its spot (every selected Grenadier with a grenade throws).
+#[test]
+fn r_is_greyed_while_no_selected_grenadier_carries_its_grenade() {
+    use bevy::math::Vec2;
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Command, Faction, PlayerId, SpawnAt};
+
+    use crate::command_ui::feedback::NO_SONIC_GRENADE_TEXT;
+    const SONIC: PanelCommand = PanelCommand::Cast(sc_sim::defs::AreaAbility::SonicGrenade);
+    let (p1, r) = (PlayerId(1), slot(0, 3));
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
+        .faction(p1, Faction::Syndicate)
+        .spawn(GRENADIER, Some(p1), SpawnAt::Point(Vec2::new(500.0, 300.0)))
+        .spawn(GRENADIER, Some(p1), SpawnAt::Point(Vec2::new(500.0, 400.0)))
+        .start();
+    t.without_auto_targeting();
+    let throw = Command::Cast {
+        casters: vec![id(1)],
+        ability: sc_sim::defs::AreaAbility::SonicGrenade,
+        at: Vec2::new(650.0, 300.0),
+    };
+    t.at(2, p1, throw);
+    for _ in 0..200 {
+        if t.sim().object(id(1)).is_some_and(|o| o.grenade_thrown) {
+            break;
+        }
+        t.step();
+    }
+    assert!(
+        t.sim().object(id(1)).is_some_and(|o| o.grenade_thrown),
+        "thrown by 200 ticks"
+    );
+    let panel_of = |selection: &Selection| {
+        panel(
+            selection,
+            InterfaceState::DefaultState,
+            &Conditions::of(t.sim(), p1, selection),
+        )
+    };
+    let thrown = panel_of(&Selection::new([(id(1), GRENADIER)]));
+    assert_eq!(
+        thrown.get(r).map(|s| (s.button, s.look)),
+        Some((PanelButton::Command(SONIC), ButtonLook::Disabled))
+    );
+    assert_eq!(why_text(&thrown, r), Some(NO_SONIC_GRENADE_TEXT));
+    assert_eq!(NO_SONIC_GRENADE_TEXT, "No sonic grenade");
+    assert_eq!(press(&thrown, r), SlotPress::Nothing, "greyed");
+    let both = panel_of(&Selection::new([(id(1), GRENADIER), (id(2), GRENADIER)]));
+    assert_eq!(
+        both.get(r).map(|s| (s.button, s.look)),
+        Some((PanelButton::Command(SONIC), ButtonLook::Common))
+    );
+    assert_eq!(press(&both, r), SlotPress::AwaitTarget(SONIC));
+}
+
 /// The Specter's F, Return to Base (`factions/syndicate/units/specter.md > Placeholder stats`), read from a game:
 /// greyed, `No Tier 3 Tunnel`, while its owner's one Tunnel is at Tier 1, and pressed it gives nothing; available
 /// once the Tunnel is at Tier 3, an Enter on it then.

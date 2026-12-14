@@ -222,3 +222,71 @@ fn a_queued_suppress_short_of_energy_says_so() {
     assert_eq!(said_within(&mut app, 60), Some(NOT_ENOUGH_ENERGY_TEXT));
     assert_eq!(steps(&app, PRAYER_MOBILE), []);
 }
+
+const SONIC: PanelCommand = PanelCommand::Cast(AreaAbility::SonicGrenade);
+
+/// Player 1's Grenadier (1) at the view point (1400, 900), player 2's far off.
+fn grenadier_game() -> App {
+    use sc_sim::Faction;
+    use sc_sim::testing::ScenarioBuilder;
+    let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(PlayerId(1), Faction::Syndicate)
+        .faction(PlayerId(2), Faction::Syndicate)
+        .spawn(ObjectKind::Grenadier, Some(PlayerId(1)), point(1400.0, 900.0))
+        .spawn(ObjectKind::Grenadier, Some(PlayerId(2)), point(3800.0, 2900.0));
+    game_of(builder.build())
+}
+
+/// The Grenadier of [`grenadier_game`] selected and sent on a long Move, then R pressed: the Sonic Grenade awaits
+/// its spot.
+fn moving_grenadier_awaiting_its_spot() -> App {
+    let mut app = grenadier_game();
+    click(&mut app, Vec2::new(1400.0, 900.0), &[]);
+    assert_eq!(selected(&app), [1]);
+    right_click(&mut app, Vec2::new(2000.0, 900.0), &[]);
+    let moved = orders(&app).last().map(|given| given.kind);
+    assert!(matches!(moved, Some(OrderKind::Move { .. })), "{moved:?}");
+    tap(&mut app, &[], KeyR);
+    assert_eq!(interface(&app), InterfaceState::awaiting(SONIC));
+    app
+}
+
+/// R, then a Shift+left-click on a spot (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): the
+/// throw (`OrderKind::ThrowGrenade`) is queued behind the Grenadier's Move.
+#[test]
+fn a_shift_click_queues_the_sonic_grenade_throw_behind_a_move() {
+    let mut app = moving_grenadier_awaiting_its_spot();
+    press_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    super::shift_targeting::bare_click(&mut app, Vec2::new(2050.0, 1000.0));
+    release_keys(&mut app, &[ShiftLeft]);
+    app.update();
+    let last = orders(&app).last().cloned().expect("queued");
+    assert!(
+        matches!(last.kind, OrderKind::ThrowGrenade { .. }) && last.queue && last.units == [1],
+        "{last:?}"
+    );
+    updates(&mut app, 4);
+    let steps = steps(&app, 1);
+    assert!(
+        matches!(steps[..], [OrderKind::Move { .. }, OrderKind::ThrowGrenade { .. }]),
+        "{steps:?}"
+    );
+}
+
+/// R, then a plain left-click in range: no order queued; the Grenadier throws at once, its Move dropped.
+#[test]
+fn a_plain_click_throws_the_sonic_grenade_at_once() {
+    let mut app = moving_grenadier_awaiting_its_spot();
+    let given = orders(&app).len();
+    click(&mut app, Vec2::new(1500.0, 1000.0), &[]);
+    updates(&mut app, 8);
+    assert_eq!(orders(&app).len(), given, "a cast, not a queued order");
+    let thrown = |app: &App| {
+        let sim = app.world().resource::<SimRes>();
+        sim.object(ObjectId(1)).is_some_and(|o| o.grenade_thrown)
+    };
+    assert!(thrown(&app), "thrown");
+    assert_eq!(steps(&app, 1), [], "the Move dropped");
+}

@@ -249,6 +249,9 @@ pub const TANK_EMPTY_TEXT: &str = "Tank empty";
 /// The message of a Thrust pressed with every charge spent (`Reject::NoCharges`;
 /// `factions/syndicate/units/prism.md > Thrust`). Placeholder wording.
 pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
+/// The reason a Grenadier's Sonic Grenade is greyed while no selected Grenadier carries its grenade
+/// (`Reject::NoSonicGrenade`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+pub const NO_SONIC_GRENADE_TEXT: &str = "No sonic grenade";
 /// The message of a Thrust pressed with a Thrust given or queued for every charge left (`Reject::ChargesClaimed`;
 /// `factions/syndicate/units/prism.md > Placeholder stats`). Placeholder wording.
 pub const CHARGES_CLAIMED_TEXT: &str = "A thrust is queued for every charge left";
@@ -442,7 +445,7 @@ pub fn cooling_down_text(spell: SpellKey) -> &'static str {
 /// Drone Operator's (its drone out, its stock full, empty or being filled; Supplies short for the Barracks' R), a
 /// Scan's (its station cooling down), an Airfield's and its aircraft's (the Airfield full, no base, out of ammo, not an
 /// Airfield), a vehicle's (it can't move, it deploys already), an illusion's spells' ([`ILLUSIONS_CANT_CAST_TEXT`]), a
-/// tank's toggle's ([`TANK_EMPTY_TEXT`]), the supply run's (no chopper attached, a Tower taken, not a station, not a
+/// tank's toggle's ([`TANK_EMPTY_TEXT`]), a Sonic Grenade's ([`NO_SONIC_GRENADE_TEXT`]), the supply run's (no chopper attached, a Tower taken, not a station, not a
 /// Tower), and placeholders for the others.
 pub fn reject_text(reject: Reject) -> &'static str {
     match reject {
@@ -498,6 +501,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::NoCharges => NO_CHARGES_TEXT,
         Reject::ChargesClaimed => CHARGES_CLAIMED_TEXT,
         Reject::ThrustAtSelf => THRUST_AT_SELF_TEXT,
+        Reject::NoSonicGrenade => NO_SONIC_GRENADE_TEXT,
         Reject::NoChopperAttached => NO_CHOPPER_TEXT,
         Reject::CarriesUnits => CARRIES_UNITS_TEXT,
         Reject::CarriesSupplies => CARRIES_SUPPLIES_TEXT,

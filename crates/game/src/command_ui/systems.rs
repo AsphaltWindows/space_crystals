@@ -27,6 +27,7 @@ mod panel;
 mod placing;
 
 use bevy::prelude::*;
+use sc_sim::defs::AbilityArea;
 use sc_sim::{Ability, ObjectId, OrderKind, ProductionCommand, Reject, Target};
 
 use super::interface::{InterfaceState, Modes, PanelCommand, WhyUnavailable, commandable, recipients};
@@ -283,7 +284,12 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         },
         Some(Resolved::Cast(ability, at)) => match click.queue && click.pending.queues() {
             true => {
-                let queued = OrderKind::CastToward { ability, at };
+                // A thrown ability's queued form is the throw the gate makes of its cast (`OrderKind::ThrowGrenade`;
+                // `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+                let queued = match ability.def().area {
+                    AbilityArea::Thrown => OrderKind::ThrowGrenade { at },
+                    _ => OrderKind::CastToward { ability, at },
+                };
                 return in_stasis(outbox.try_give(control.player(), recipients, queued, true));
             }
             false => return judged(outbox.try_cast(control.player(), recipients, ability, at)),

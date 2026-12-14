@@ -20,6 +20,7 @@ mod pilgrim;
 mod place_buttons;
 mod prayer_mobile;
 mod prism;
+mod propulsion_labs;
 mod psion;
 mod recruit;
 mod relay;
