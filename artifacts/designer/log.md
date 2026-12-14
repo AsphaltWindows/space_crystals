@@ -2858,3 +2858,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Augmentation Level 3 (0651)
 - User: Constitution HP is the infantry armour substitute; add Level 3 to both augmentation lines (requires a Shrine); raise all 4 Cults infantry to 45 HP.
+
+## 2026-12-14 — Cults producers have no research (0652)
+- User: Cults production buildings shouldn't research (confusing menus).

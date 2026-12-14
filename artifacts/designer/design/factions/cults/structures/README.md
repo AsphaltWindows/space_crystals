@@ -27,6 +27,9 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Cathedral | Mystical/Human Enhancement | 3 | Temple | Trains Recruits into Disciples (spell caster); enables Level 2 of the Augmentation improvement lines (the Shrine enables Level 3) |
 | Shrine | Mystical/Human Enhancement | 3 | Temple | Ritual building powered by Recruits inside; casts area abilities, Perseverance (infantry health regeneration) and Empowerment (boosts Disciple and Prayer-mobile energy regeneration; unlocked by Temple research) |
 
+### Research buildings
+(user, 2026-12-14) **Cults buildings that produce units have no research**: mixing production and research in one panel makes the menus confusing. Cults research is done at the **Temple**, **Gunworks** and **Grease Pit** (staffed by Recruits: core/tech_and_research.md > Faction Exceptions > Cults).
+
 ### Cults Infantry
 
 The Cults have four infantry unit types: Recruit, Militant, Gunner, and Disciple (spell caster, trained at the Cathedral). All four can receive Augmentations at the Altar.
