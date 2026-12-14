@@ -32,7 +32,8 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 - A **Bio or Heavy Portal** rallied on a Carrier: its units can't board, so they get their usual right-click on it (follow) (designer reading). Only Star Portal Talons are delivered inside.
 
 ## Service aboard
-(user, 2026-12-12) Talons aboard are served **one at a time** by two independent services that **run at the same time** on different Talons (user). Both are **free**, limited only by time.
+(user, 2026-12-12) Talons aboard are served **one at a time** by two independent services that **run at the same time** (user). Both are **free**, limited only by time.
+- **Independent picks** (user, 2026-12-13; Q0256, option a): each service picks its Talon by its own rule (below), and **both may serve the same Talon** at once: e.g. a lone damaged Talon aboard is repaired and charged together. Usually they serve different Talons, since charging prefers Talons already at full HP.
 
 ### Repair
 - One Talon at a time is repaired (HP), **the damaged Talon that entered first** (user), until it is at full HP; then the next damaged one in entry order.

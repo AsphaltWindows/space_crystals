@@ -2719,3 +2719,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Q0255 (0605)
 - User: Launch Talons on a remembered enemy structure: Attack it, stop when destroyed or seen gone (a). Change 0605.
+
+## 2026-12-13 — Q0256 (0606)
+- User: Carrier repair and charging pick independently; may serve the same Talon (a). Change 0606.
