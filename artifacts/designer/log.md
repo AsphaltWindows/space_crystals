@@ -2741,3 +2741,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Disabled state, EMP Grenade (0612, 0613)
 - User: disabled is its own vehicle-state mechanic (systems/mechanics/disabled.md); Guard EMP Grenade disables vehicles in an area, delivered like the Sonic Grenade; both grenades friendly-fire.
+
+## 2026-12-14 — Q0260 (0614)
+- User: grenade throws show a red Location indicator (a).

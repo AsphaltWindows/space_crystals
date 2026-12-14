@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0260** (non-blocking; assumes b): Sonic Grenade throw indicator: Location red as AttackGround (a), Location green as Lay Mine (b), none (c).
 
 
 
