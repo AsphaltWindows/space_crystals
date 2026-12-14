@@ -26,6 +26,11 @@ Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and
 - **Requires**: nothing beyond the Grease Pit (designer reading).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
+### Last Resort
+(user, 2026-12-14; named by the user) A **one-off** that unlocks **Last Resort** for the **Seeker** and the **Sparrow**: a targeted suicide charge that explodes on contact (systems/mechanics/suicide_charge.md; factions/cults/units/seeker.md, sparrow.md > Last Resort).
+- **Requires**: nothing beyond the Grease Pit (designer reading).
+- **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+
 ### Level requirements
 (user, 2026-12-14) Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites), plus:
 
@@ -42,7 +47,7 @@ A required building counts once Recruits have finished it; checked only when the
 ### Panel
 (designer reading, as the Gunworks)
 - **Q: Welded Armor**, **W: Aircraft Plating**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
-- **E: Blight Payload**: queues it; gone while queued and once researched.
+- **E: Blight Payload**, **R: Last Resort**: each queues its one-off; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All**; **X: Cancel Upgrade**.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):

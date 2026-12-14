@@ -19,6 +19,12 @@
 - Rapid fire, low damage per shot
 - **Unlimited ammo** (user, 2026-11-26): unlike GDO aircraft it never returns to re-arm.
 
+## Last Resort (ability)
+(user, 2026-12-14; name by the user, shared with the Seeker's and the research) Uses **Suicide Charge** (systems/mechanics/suicide_charge.md): **left-click an air unit**; the Sparrow **rams** it: it flies at it and, on reaching it, **explodes**: area damage centred on the point of contact, an **Air** area hit (air units only); the Sparrow is destroyed. Friendly fire, as every blast. **Tech gate: Last Resort**, researched at the Grease Pit (user, 2026-12-14; factions/cults/structures/grease_pit.md > Research > Last Resort): greyed "Requires Last Resort" until then.
+- **Always connects once it reaches the target** (designer reading, as the Seeker): it chases at full speed within its gliding limits; a target that outruns or outturns it is simply not reached until it is.
+- Groupable: every selected Sparrow rams.
+- Placeholders below.
+
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 - Silhouette 40x40 space units; MaxHP 50; PointArmor 0, FullArmor 0; SightRange **8 grid units** (user, 2026-11-27; Q0148: was 6; its full-speed loop carries it up to ~500 su from its target, so 8 GU = 512 su keeps the target in sight through every pass and a lone Sparrow keeps strafing on an Attack. Its speed may also be tuned in the numbers pass. **Attack Move is unchanged** (user, 2026-11-27): its 6 GU leash may still drop a looping Sparrow's target; use a direct Attack for repeated passes. With several Sparrows, their shared vision covers the loop anyway. What Attack Move should mean for units that can't stop is an open question); Groupable true.
 - GliderMovement: IdleSpeed 4 su/frame; MaxSpeed 10 su/frame; Acceleration 0.5 su/frame²; Deceleration 0.5 su/frame²; MaxCentripetalAcceleration **0.5 su/frame²** (was 1, "too much grip", user 2026-11-26; tightest turn radius = speed² / 0.5: **200 su (about 3 GU) at full speed**, a full loop in about 8 s; 32 su at IdleSpeed).
@@ -34,4 +40,5 @@
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research); +1 / +1 armour (Aircraft Plating) (factions/cults/structures/grease_pit.md > Research).
 - Attack: Damage 3; Range 3 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (12 damage per second before armor).
 - Cost: Airstrip, 1 Recruit, 75 Space Crystals, 320 frames.
-- ObjectInterfaceState: BasicCombatUnitInterfaceState.
+- **Last Resort** (designer, 2026-12-14): blast Damage **300** total over an AoERadius of **48 su**; hotkey **F** (then left-click an air unit; right-click or Escape cancels the targeting).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **F: Last Resort**.

@@ -18,6 +18,12 @@
 - TargetType: SingleTarget
 - Low damage, high rate of fire
 
+## Last Resort (ability)
+(user, 2026-12-14; name by the user, shared with the Sparrow's and the research) Uses **Suicide Charge** (systems/mechanics/suicide_charge.md): **left-click an enemy ground unit or building** (not a location); the Seeker drives to it and, on reaching it, **explodes**: area damage centred on the point of the target it touched; the Seeker is destroyed. Friendly fire, as every blast. **Tech gate: Last Resort**, researched at the Grease Pit (user, 2026-12-14; factions/cults/structures/grease_pit.md > Research > Last Resort): greyed "Requires Last Resort" until then.
+- **Targets**: ground objects (designer reading: a ground vehicle can't reach aircraft). The blast is a **Ground** area hit (ground and underground objects).
+- Seekers stay **groupable** (user): every selected Seeker charges.
+- Placeholders below.
+
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 - Silhouette 56x40 space units (length x width); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true.
 - FixedTurnRadiusMovement: MinimumTurnRadius 64 su (1 grid unit); ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1 su/frame²; ReverseMaxSpeed 3 su/frame; ReverseAcceleration 0.5 su/frame²; Deceleration 1 su/frame².
@@ -25,4 +31,5 @@
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research); +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Attack: Damage 3; Range 4 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (one shot every 4 frames: 12 damage per second before armor).
 - Cost: Junkyard, 2 Recruits, 75 Space Crystals, 320 frames.
-- ObjectInterfaceState: BasicCombatUnitInterfaceState.
+- **Last Resort** (designer, 2026-12-14): blast Damage **300** total over an AoERadius of **64 su (1 GU)**; hotkey **F** (then left-click a target; right-click or Escape cancels the targeting).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **F: Last Resort**.
