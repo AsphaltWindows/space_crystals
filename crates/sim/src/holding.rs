@@ -1,6 +1,6 @@
 //! Buildings that hold units: one capability for every Cults building units go into,
 //! the Armory first (`factions/cults/structures/armory.md`), later the Altar, the Temple, the Cathedral, the Shrine,
-//! the Garrison, the Chop Shop and the Airstrip (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
+//! the Garrison, the Junkyard and the Airstrip (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on
 //! Destruction`), and the GDO's Bunker. A type has it by its def (`StructureDef::holds`,
 //! [`HoldsDef`]): an entrance side, an exit, a capacity and the kinds it takes.
 //!
@@ -42,7 +42,7 @@ pub fn holds(o: &Object) -> Option<&'static HoldsDef> {
 }
 
 /// Whether objects of `kind` train the units they hold (`sim/producers/pool.rs`): the type holds units
-/// and produces, the Armory first (the Cathedral, the Chop Shop and the Airstrip as data).
+/// and produces, the Armory first (the Cathedral, the Junkyard and the Airstrip as data).
 /// They are the pool buildings (`factions/cults/structures/README.md > Choosing Recruits, Release
 /// and Eject All`). Not a type that researches on its queue, the Temple, whose units staff it ([`staffed`]).
 pub fn trains(kind: ObjectKind) -> bool {
@@ -52,7 +52,7 @@ pub fn trains(kind: ObjectKind) -> bool {
 
 /// Whether objects of `kind` are staffed by the units inside them: tech buildings
 /// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: Temple,
-/// Gunworks, Machine Shop, Shrine), the types that hold units and research (`StructureDef::research`) or cast
+/// Gunworks, Grease Pit, Shrine), the types that hold units and research (`StructureDef::research`) or cast
 /// (`StructureDef::abilities`). The Temple and the Shrine so far; the other two hold no one yet. A research building
 /// researches only while Recruits are inside, as fast as their number (`core/tech_and_research.md > Research >
 /// Faction Exceptions > Cults — research is staffed by Recruits`; `Sim::staff`), the Shrine's energy regenerates by

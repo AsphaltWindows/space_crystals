@@ -212,7 +212,7 @@ pub struct AirfieldDef {
 
 /// A structure type that holds units inside (`HoldDef::doors`; `crate::holding`): one capability for every such
 /// building. The Armory's (`factions/cults/structures/armory.md`); later the Altar, the Temple, the Cathedral, the
-/// Shrine, the Garrison, the Chop Shop and the Airstrip (`factions/cults/economy.md > Cults Building Mechanics >
+/// Shrine, the Garrison, the Junkyard and the Airstrip (`factions/cults/economy.md > Cults Building Mechanics >
 /// Evacuation on Destruction`), and the GDO's Bunker.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HoldsDef {

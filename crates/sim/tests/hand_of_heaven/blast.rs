@@ -10,9 +10,9 @@ use super::*;
 /// The circle's area, π × 96² su².
 const CIRCLE: f32 = PI * RADIUS * RADIUS;
 
-/// The Chop Shop's FullArmor (`factions/cults/structures/chop_shop.md > Placeholder stats`: PointArmor 1, FullArmor 9),
+/// The Junkyard's FullArmor (`factions/cults/structures/junkyard.md > Placeholder stats`: PointArmor 1, FullArmor 9),
 /// and the share of its 192 × 192 su footprint the circle of 96 su covers, a quarter of π.
-const CHOP_SHOP_FULL_ARMOR: f32 = 9.0;
+const JUNKYARD_FULL_ARMOR: f32 = 9.0;
 const BUILDING_SHARE: f32 = CIRCLE / (192.0 * 192.0);
 
 /// A lone infantry's share of the blast: its 24 × 24 su Silhouette wholly inside the circle.
@@ -26,7 +26,7 @@ fn a_3x3_building_takes_all_600_less_its_armour() {
     let [(_, _, taken)] = hits_on(&t, 2)[..] else {
         panic!("one hit: {:?}", hits_on(&t, 2));
     };
-    let expected = DAMAGE - CHOP_SHOP_FULL_ARMOR * BUILDING_SHARE;
+    let expected = DAMAGE - JUNKYARD_FULL_ARMOR * BUILDING_SHARE;
     assert!((taken - expected).abs() < 1e-2, "{taken} for {expected}");
     assert!((expected - 592.93).abs() < 1e-2);
     assert!(t.sim().object(id(2)).is_none(), "450 HP: it fell");

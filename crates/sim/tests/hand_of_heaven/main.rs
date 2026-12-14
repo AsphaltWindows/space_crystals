@@ -1,5 +1,5 @@
 //! The Hand of Heaven (`factions/cults/units/hand_of_heaven.md`): the
-//! Cults' tracked missile platform, built at the Chop Shop of three Recruits (`factions/cults/structures/chop_shop.md >
+//! Cults' tracked missile platform, built at the Junkyard of three Recruits (`factions/cults/structures/junkyard.md >
 //! Production`), which aims by turning its hull, its launcher
 //! barely turning (20° in all), and fires a slow DoublyDisjointed area missile out to 14 grid units. One test binary:
 //! - `verification`: fired at a building 12 tiles away, it aims for 3 s (48 ticks),
@@ -12,7 +12,7 @@
 //!   missile's flight dodges it;
 //! - `reveal`: fired from beyond the target's owner's sight, with a spotter, it is revealed to that owner when the
 //!   missile lands, not at the launch;
-//! - `production`: W at the Chop Shop takes three free Recruits of the kind and 150 Space Crystals, and 480 ticks later
+//! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 480 ticks later
 //!   one comes out a Hand of Heaven at full HP, the other two gone into it; with two inside W is refused; X refunds.
 //!
 //! Every `TestSim` game runs under the invariants, the tracked invariant S1 among them. Units are spawned directly,

@@ -81,7 +81,6 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::CareerCampus,
         ObjectKind::Cathedral,
         ObjectKind::ChemicalPlant,
-        ObjectKind::ChopShop,
         ObjectKind::DefenseSystem,
         ObjectKind::DeploymentCenter,
         ObjectKind::EgressNode,
@@ -94,12 +93,13 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::FusionCore,
         ObjectKind::Garrison,
         ObjectKind::Generator,
+        ObjectKind::GreasePit,
         ObjectKind::Gunworks,
         ObjectKind::HeavyPortal,
         ObjectKind::Hideout,
         ObjectKind::IndustrialPowerplant,
+        ObjectKind::Junkyard,
         ObjectKind::LaserTurret,
-        ObjectKind::MachineShop,
         ObjectKind::MissileTurret,
         ObjectKind::NavigationSpire,
         ObjectKind::NullChamber,
@@ -175,7 +175,7 @@ fn the_gdo_buildings_follow_the_rule() {
 /// Every Cults building follows the rule (n = 2 for the Garrison), with no exception left. Each of the faction's
 /// thirteen at its design file's PointArmor and FullArmor: the Recruitment Hall 1/16 on its
 /// 4x4, the Storage 1/6 on its 3x2, the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8 (n = 2, sturdier as a
-/// defense, `factions/cults/structures/garrison.md`), the Chop Shop 1/9, the Machine Shop 1/4, the
+/// defense, `factions/cults/structures/garrison.md`), the Junkyard 1/9, the Grease Pit 1/4, the
 /// Airstrip 1/8 on its runway's 2x4 and the Scrap Hangar 1/9; the Altar 1/6 (`factions/cults/augmentation.md > Altar`),
 /// the Temple 1/9, the Cathedral 1/6 and the Shrine 1/4.
 #[test]
@@ -186,8 +186,8 @@ fn the_cults_buildings_follow_the_rule() {
         (ObjectKind::Armory, 1.0, 6.0),
         (ObjectKind::Gunworks, 1.0, 4.0),
         (ObjectKind::Garrison, 2.0, 8.0),
-        (ObjectKind::ChopShop, 1.0, 9.0),
-        (ObjectKind::MachineShop, 1.0, 4.0),
+        (ObjectKind::Junkyard, 1.0, 9.0),
+        (ObjectKind::GreasePit, 1.0, 4.0),
         (ObjectKind::Airstrip, 1.0, 8.0),
         (ObjectKind::ScrapHangar, 1.0, 9.0),
         (ObjectKind::Altar, 1.0, 6.0),

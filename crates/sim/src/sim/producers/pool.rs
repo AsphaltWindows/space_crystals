@@ -1,7 +1,7 @@
 //! Pool producers in a game (`crate::production`'s module docs): a producer
 //! that also holds units (`StructureDef::holds`), the Armory first, makes its units of the units inside
 //! (`factions/cults/structures/armory.md > Training`). One path for every such type, its numbers its def's, so that
-//! the Cathedral, the Chop Shop and the Airstrip reuse it as data.
+//! the Cathedral, the Junkyard and the Airstrip reuse it as data.
 //!
 //! - **The units an order uses** ([`Sim::free_units`]): those of its kind (`crate::augmentation`: Plain, Constitution,
 //!   Metabolism or Both) in the pool, neither reserved nor on their way out (`Sim::pool`), those that entered first

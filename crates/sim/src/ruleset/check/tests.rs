@@ -108,8 +108,8 @@ fn numbers_stay_within_the_defs_bounds() {
         Some(("Sparrow", "separation_radius", "must be longer than the Silhouette"))
     );
     assert_eq!(
-        checked(&|r| production(r, ObjectKind::ChopShop).default_rally = Some(0)),
-        Some(("ChopShop", "default_rally", "must be positive"))
+        checked(&|r| production(r, ObjectKind::Junkyard).default_rally = Some(0)),
+        Some(("Junkyard", "default_rally", "must be positive"))
     );
     // The Drone Operator's stock: a purchase as long as a recipe at most, and no more drones at the start
     // than it holds; as many is its own.

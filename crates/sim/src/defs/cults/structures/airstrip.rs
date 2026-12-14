@@ -67,7 +67,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
             rally_aboard: false,
         }),
         site: Some(AIRSTRIP_SITE),
-        requires: &[ObjectKind::ChopShop],
+        requires: &[ObjectKind::Junkyard],
         ..StructureDef::NONE
     }),
     hold: Some(HoldDef {
@@ -108,7 +108,7 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2 tall and 4 wide (a runway), ABAC, MaxHP 400, PointArmor 1, FullArmor 8 (the building armour rule's n = 1),
-    /// SightRange 4, not Groupable, behind a Chop Shop. Its pool: Recruits walk in at side B, 10
+    /// SightRange 4, not Groupable, behind a Junkyard. Its pool: Recruits walk in at side B, 10
     /// of
     /// them, reserved ones counted, and come out of side C (placeholder). It trains the Sparrow of one Recruit for 75
     /// Space Crystals in 320 frames, which takes off along its runway from B toward C. Recruits build it from outside
@@ -127,8 +127,8 @@ mod tests {
         assert_eq!(ObjectKind::Airstrip.def().name, "Airstrip");
         assert_eq!(
             structure.requires,
-            [ObjectKind::ChopShop],
-            "TechPrerequisite: a Chop Shop"
+            [ObjectKind::Junkyard],
+            "TechPrerequisite: a Junkyard"
         );
         assert_eq!(structure.drop_off, None);
         let production = structure.production.expect("it trains aircraft");

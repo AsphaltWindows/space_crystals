@@ -29,7 +29,7 @@ fn hurt(t: &mut TestSim, tick: Tick, unit: ObjectId, attacker: ObjectId) {
     run_checked(t, removed);
 }
 
-/// `factions/cults/structures/chop_shop.md`; `factions/cults/augmentation.md > Persistence`
+/// `factions/cults/structures/junkyard.md`; `factions/cults/augmentation.md > Persistence`
 #[test]
 fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation() {
     let mut t = base().start();
@@ -78,12 +78,12 @@ fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation(
     assert!(t.sim().object(other).is_none() && t.sim().held_unit(other).is_none());
 }
 
-/// Player 1's two Recruitment Halls ([`H1`] and [`H2`]), the Chop Shop between them and a Storage, which keeps player 1
-/// in the game, with [`BANK`] Space Crystals: each Hall's first Recruit is ordered into the Chop Shop as it comes out.
+/// Player 1's two Recruitment Halls ([`H1`] and [`H2`]), the Junkyard between them and a Storage, which keeps player 1
+/// in the game, with [`BANK`] Space Crystals: each Hall's first Recruit is ordered into the Junkyard as it comes out.
 /// Returns the two once inside.
 fn two_halls() -> (TestSim, [ObjectId; 2]) {
     let mut t = cults(&flat(30, 22))
-        .spawn(CHOP_SHOP, Some(P1), tile(12, 10))
+        .spawn(JUNKYARD, Some(P1), tile(12, 10))
         .spawn(ObjectKind::RecruitmentHall, Some(P1), tile(20, 2))
         .spawn(ObjectKind::RecruitmentHall, Some(P1), tile(20, 16))
         .spawn(ObjectKind::Storage, Some(P1), tile(2, 2))

@@ -1,5 +1,5 @@
-//! The Bastion's golden game (`factions/cults/units/bastion.md`): a Chop Shop makes it of four Recruits, behind a
-//! Machine Shop; it drives empty over enemy infantry and crushes one; two Militants, a Gunner and a Recruit board it; it
+//! The Bastion's golden game (`factions/cults/units/bastion.md`): a Junkyard makes it of four Recruits, behind a
+//! Grease Pit; it drives empty over enemy infantry and crushes one; two Militants, a Gunner and a Recruit board it; it
 //! drives at more enemy infantry, its occupants firing as it goes; six Hands of Heaven bring it down, and the four come
 //! out alive where it stood.
 
@@ -10,8 +10,8 @@ use sc_sim::{DebugCommand, RecruitKind, SimConfig};
 
 use super::*;
 
-const CHOP_SHOP: ObjectId = ObjectId(1);
-/// The four Recruits that go into the Chop Shop (ids 4 to 7).
+const JUNKYARD: ObjectId = ObjectId(1);
+/// The four Recruits that go into the Junkyard (ids 4 to 7).
 const RECRUITS: [u32; 4] = [4, 5, 6, 7];
 /// Player 1's two Militants, a Gunner and a Recruit (ids 8 to 11), which board the Bastion.
 const RIDERS: [u32; 4] = [8, 9, 10, 11];
@@ -48,17 +48,17 @@ fn auto_targeting(on: bool) -> PlayerCommand {
 }
 
 /// Player 1 plays the Cults, player 2 the Cults too (debug commands on: a debug command gives player 1 the Bastion's
-/// 250 Space Crystals, and auto-targeting is off but while the Bastion drives at [`DRIVE`]). The Chop Shop (1) on
-/// tiles (14, 6) to (16, 8) behind an Armory (2), with a Machine Shop (3); four Recruits go in at tick 1 and the
+/// 250 Space Crystals, and auto-targeting is off but while the Bastion drives at [`DRIVE`]). The Junkyard (1) on
+/// tiles (14, 6) to (16, 8) behind an Armory (2), with a Grease Pit (3); four Recruits go in at tick 1 and the
 /// Bastion is queued at [`TRAIN`], coming out of the west side. At [`CRUSH`] it drives west over player 2's Recruits
 /// on tiles (9, 6) to (9, 8); at [`BOARD`] the riders walk aboard; at [`DRIVE`] it drives west at player 2's Recruits
 /// on tiles (1, 5) to (1, 9), which its riders shoot on the way; at [`BRING_DOWN`] player 2's Hands of Heaven, in the
 /// south, attack it.
 pub(crate) fn cults_bastion() -> Game {
     let mut builder = ScenarioBuilder::new(&open(44, 18))
-        .spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(14, 6)))
+        .spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(14, 6)))
         .spawn(ObjectKind::Armory, Some(P1), SpawnAt::Tile(TilePos::new(14, 1)))
-        .spawn(ObjectKind::MachineShop, Some(P1), SpawnAt::Tile(TilePos::new(14, 12)));
+        .spawn(ObjectKind::GreasePit, Some(P1), SpawnAt::Tile(TilePos::new(14, 12)));
     for (x, y) in [(18, 6), (18, 7), (19, 6), (19, 7)] {
         builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(x, y));
     }
@@ -96,7 +96,7 @@ pub(crate) fn cults_bastion() -> Game {
     let train = PlayerCommand {
         player: P1,
         command: Command::Production {
-            objects: vec![CHOP_SHOP],
+            objects: vec![JUNKYARD],
             command: ProductionCommand::TrainFrom {
                 kind: ObjectKind::Bastion,
                 from: RecruitKind::Plain,
@@ -106,7 +106,7 @@ pub(crate) fn cults_bastion() -> Game {
     let commands = vec![
         (1, bank),
         (1, auto_targeting(false)),
-        (1, order(P1, RECRUITS, OrderKind::Enter(CHOP_SHOP))),
+        (1, order(P1, RECRUITS, OrderKind::Enter(JUNKYARD))),
         (1, order(P2, ENEMIES, OrderKind::Hold)),
         (TRAIN, train),
         (

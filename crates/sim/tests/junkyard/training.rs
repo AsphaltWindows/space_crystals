@@ -1,4 +1,4 @@
-//! Training a Seeker (`factions/cults/structures/chop_shop.md > Production`): paid and reserved when queued, the two
+//! Training a Seeker (`factions/cults/structures/junkyard.md > Production`): paid and reserved when queued, the two
 //! Recruits that entered first first, out of side C as a Seeker once trained, toward the rally point; the queue
 //! its capacity bounds; X; a Release; and the right-click that sends Recruits in.
 
@@ -119,7 +119,7 @@ fn q_pays_75_and_two_recruits_come_out_a_seeker_320_ticks_later_toward_the_rally
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`
+/// `factions/cults/structures/junkyard.md > Placeholder stats`
 #[test]
 fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
     let (mut t, order) = filled(10);
@@ -228,7 +228,7 @@ fn a_release_and_eject_all_let_recruits_out_of_side_c_unchanged() {
 }
 
 /// `factions/cults/units/recruit.md > Right-Click Resolution` (`systems/controls/commands.md > Enter`): a right-click
-/// on the Chop Shop is a Recruit's Enter, and the Seeker's is a Move there: the Chop Shop takes Recruits only
+/// on the Junkyard is a Recruit's Enter, and the Seeker's is a Move there: the Junkyard takes Recruits only
 /// (`HoldsDef::accepts`), and refuses a Seeker's Enter.
 #[test]
 fn a_right_click_on_it_is_a_recruit_s_enter_and_a_seeker_s_move() {
@@ -240,8 +240,8 @@ fn a_right_click_on_it_is_a_recruit_s_enter_and_a_seeker_s_move() {
     t.at(start, P1, train(&[CS], RecruitKind::Plain));
     let (_, seeker) = until_produced(&mut t, CS, FRAMES + 2);
     assert_eq!(seeker, order[0]);
-    let on_chop_shop = |t: &TestSim, unit| t.sim().default_order(unit, Target::Object(CS));
-    assert_eq!(on_chop_shop(&t, recruit), Some(OrderKind::Enter(CS)));
-    assert_eq!(on_chop_shop(&t, seeker), Some(OrderKind::Move(Target::Object(CS))));
+    let on_junkyard = |t: &TestSim, unit| t.sim().default_order(unit, Target::Object(CS));
+    assert_eq!(on_junkyard(&t, recruit), Some(OrderKind::Enter(CS)));
+    assert_eq!(on_junkyard(&t, seeker), Some(OrderKind::Move(Target::Object(CS))));
     assert!(validate(&t, enter(&[seeker], CS)).is_err());
 }

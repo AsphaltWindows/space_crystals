@@ -199,8 +199,8 @@ fn the_cults_kinds_are_every_designed_one() {
             (ObjectKind::Armory, "Armory"),
             (ObjectKind::Gunworks, "Gunworks"),
             (ObjectKind::Garrison, "Garrison"),
-            (ObjectKind::ChopShop, "Chop Shop"),
-            (ObjectKind::MachineShop, "Machine Shop"),
+            (ObjectKind::Junkyard, "Junkyard"),
+            (ObjectKind::GreasePit, "Grease Pit"),
             (ObjectKind::Airstrip, "Airstrip"),
             (ObjectKind::ScrapHangar, "Scrap Hangar"),
             (ObjectKind::Altar, "Altar"),
@@ -374,7 +374,7 @@ fn the_construct_menus_list_every_recruit_build_once() {
     assert_eq!(planned, [], "the buildings whose slices come later: none");
     let live = [
         ObjectKind::Gunworks,
-        ObjectKind::MachineShop,
+        ObjectKind::GreasePit,
         ObjectKind::ScrapHangar,
         ObjectKind::Garrison,
         ObjectKind::Altar,
@@ -382,7 +382,7 @@ fn the_construct_menus_list_every_recruit_build_once() {
         ObjectKind::Cathedral,
         ObjectKind::Shrine,
         ObjectKind::Airstrip,
-        ObjectKind::ChopShop,
+        ObjectKind::Junkyard,
     ];
     assert!(
         live.iter().all(|kind| builds.contains(kind)),

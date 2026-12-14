@@ -1,5 +1,5 @@
 //! The Hand of Heaven's golden game (`factions/cults/units/hand_of_heaven.md`,
-//! `factions/cults/structures/chop_shop.md`): a Chop Shop builds one of three Recruits, which shells an enemy building
+//! `factions/cults/structures/junkyard.md`): a Junkyard builds one of three Recruits, which shells an enemy building
 //! from beyond its own sight, a Recruit spotting for it, and drives off as its last missile flies.
 
 use std::cell::RefCell;
@@ -8,10 +8,10 @@ use sc_sim::{DebugCommand, RecruitKind, SimConfig, math};
 
 use super::*;
 
-/// Player 1's Chop Shop (id 1), on tiles (30, 8) to (32, 10), unturned: its exit, side C, to the west, the middle of
+/// Player 1's Junkyard (id 1), on tiles (30, 8) to (32, 10), unturned: its exit, side C, to the west, the middle of
 /// which is [`EXIT`].
-const CHOP_SHOP: ObjectId = ObjectId(1);
-/// Player 1's three Recruits, east of the Chop Shop, which go into it in tick 1; the first in, the southern one,
+const JUNKYARD: ObjectId = ObjectId(1);
+/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the southern one,
 /// comes out the Hand of Heaven ([`HAND`]), the other two gone into it.
 const RECRUITS: [u32; 3] = [2, 3, 4];
 const HAND: ObjectId = ObjectId(4);
@@ -23,7 +23,7 @@ const TARGET: ObjectId = ObjectId(6);
 const GENERATOR: ObjectId = ObjectId(7);
 /// The middle of side C, where the Hand of Heaven appears, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
-/// The Chop Shop's default rally point, 3 grid units out of side C, where the Hand of Heaven
+/// The Junkyard's default rally point, 3 grid units out of side C, where the Hand of Heaven
 /// drives on its way out, and back to at [`SCOOT`].
 const RALLY: Vec2 = Vec2::new(1728.0, 608.0);
 /// The Hand of Heaven is queued in this tick, the three Recruits inside.
@@ -45,7 +45,7 @@ const BLAST_ON_IT: f32 = 600.0 - 16.0 * std::f32::consts::PI * 96.0 * 96.0 / (25
 const END: Tick = 1100;
 
 thread_local! {
-    /// The Recruits inside the Chop Shop as the Hand of Heaven is queued, longest inside first.
+    /// The Recruits inside the Junkyard as the Hand of Heaven is queued, longest inside first.
     static INSIDE: RefCell<Vec<ObjectId>> = const { RefCell::new(Vec::new()) };
     /// The ticks of the game's launches and blasts so far.
     static FIRED: RefCell<(Vec<Tick>, Vec<Tick>)> = const { RefCell::new((Vec::new(), Vec::new())) };
@@ -64,10 +64,10 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
     sc_sim::shape::Shape::of(hand).gap(&sc_sim::shape::Shape::of(target))
 }
 
-/// Player 1's three Recruits (ids 2–4) go into its Chop Shop (id 1) in tick 1, and its Recruit by player 2's base
-/// (id 5) holds there; at [`TRAIN`] the Chop Shop queues a Hand of Heaven (W: Build Hand of Heaven; 3 Recruits,
+/// Player 1's three Recruits (ids 2–4) go into its Junkyard (id 1) in tick 1, and its Recruit by player 2's base
+/// (id 5) holds there; at [`TRAIN`] the Junkyard queues a Hand of Heaven (W: Build Hand of Heaven; 3 Recruits,
 /// 150 Space Crystals, 480 frames), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
-/// HP, the Recruit inside the longest, the other two gone, and drives to the Chop Shop's default rally point. At
+/// HP, the Recruit inside the longest, the other two gone, and drives to the Junkyard's default rally point. At
 /// [`ATTACK`] it is ordered to attack player 2's Deployment Center (id 6), 20 grid units west: it drives into range,
 /// 14 grid units, and stands there, well beyond its own sight of 7 and the Deployment Center's of 6, where only the
 /// spotter sees the target, and shells it: two missiles 150 ticks apart, each of [`BLAST_ON_IT`]. Player 2 sees
@@ -76,7 +76,7 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
 /// brings the Deployment Center down. Every hit of the game is the Hand of Heaven's on it.
 pub(crate) fn hand_of_heaven() -> Game {
     let mut builder =
-        ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));
+        ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));
     for y in [7, 8, 9] {
         builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(35, y));
     }
@@ -102,7 +102,7 @@ pub(crate) fn hand_of_heaven() -> Game {
     let train = PlayerCommand {
         player: P1,
         command: Command::Production {
-            objects: vec![CHOP_SHOP],
+            objects: vec![JUNKYARD],
             command: ProductionCommand::TrainFrom {
                 kind: ObjectKind::HandOfHeaven,
                 from: RecruitKind::Plain,
@@ -111,7 +111,7 @@ pub(crate) fn hand_of_heaven() -> Game {
     };
     let commands = vec![
         (1, bank),
-        (1, order(P1, RECRUITS, OrderKind::Enter(CHOP_SHOP))),
+        (1, order(P1, RECRUITS, OrderKind::Enter(JUNKYARD))),
         (1, order(P1, [SPOTTER.0], OrderKind::Hold)),
         (TRAIN, train),
         (ATTACK, order(P1, [HAND.0], OrderKind::Attack(TARGET))),
@@ -127,7 +127,7 @@ pub(crate) fn hand_of_heaven() -> Game {
                 FIRED.set((Vec::new(), Vec::new()));
             }
             if tick == TRAIN {
-                let inside: Vec<ObjectId> = sim.held_in(CHOP_SHOP).iter().map(|held| held.object.id).collect();
+                let inside: Vec<ObjectId> = sim.held_in(JUNKYARD).iter().map(|held| held.object.id).collect();
                 assert_eq!(inside.len(), RECRUITS.len(), "all went in");
                 assert_eq!(inside[0], HAND, "the Recruit inside the longest");
                 assert_eq!(sim.player(P1).map(|p| p.crystals), Some(0), "paid");
@@ -135,7 +135,7 @@ pub(crate) fn hand_of_heaven() -> Game {
             }
             let produced: Vec<ObjectId> = (sim.events().iter())
                 .filter_map(|e| match *e {
-                    SimEvent::UnitProduced { producer, unit } if producer == CHOP_SHOP => Some(unit),
+                    SimEvent::UnitProduced { producer, unit } if producer == JUNKYARD => Some(unit),
                     _ => None,
                 })
                 .collect();

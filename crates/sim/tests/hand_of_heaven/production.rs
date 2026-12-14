@@ -1,31 +1,31 @@
-//! Production at the Chop Shop (`factions/cults/structures/chop_shop.md > Production`): W: Build Hand of Heaven
+//! Production at the Junkyard (`factions/cults/structures/junkyard.md > Production`): W: Build Hand of Heaven
 //! (`factions/cults/units/hand_of_heaven.md > Placeholder stats`), by the pool path the
-//! Seeker's tests cover in full (`tests/chop_shop/`): the same path, three Recruits instead of two.
+//! Seeker's tests cover in full (`tests/junkyard/`): the same path, three Recruits instead of two.
 
 use sc_sim::mover::MoveStatus;
 use sc_sim::{Command, DebugCommand, PlayerCommand, ProductionCommand, RecruitKind, Reject, math};
 
 use super::*;
 
-const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
-/// The Chop Shop of [`workshop`].
+const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
+/// The Junkyard of [`workshop`].
 const CS: ObjectId = ObjectId(1);
 const PRICE: u32 = 150;
 const FRAMES: Tick = 480;
 /// The Hand of Heaven's MaxHP (`factions/cults/units/hand_of_heaven.md > Placeholder stats`: "MaxHP 200").
 const MAX_HP: f32 = 200.0;
-/// The middle of [`workshop`]'s Chop Shop's exit side, C, facing west.
+/// The middle of [`workshop`]'s Junkyard's exit side, C, facing west.
 const EXIT: Vec2 = Vec2::new(768.0, 736.0);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 1000;
 
-/// Player 1's Chop Shop (1), unturned, on tiles (12, 10) to (14, 12) of a flat 30 × 22 map (its entrance, B, faces
+/// Player 1's Junkyard (1), unturned, on tiles (12, 10) to (14, 12) of a flat 30 × 22 map (its entrance, B, faces
 /// east, its exit, C, west, [`EXIT`]), their Armory (2), its TechPrerequisite, and `count` of their Recruits, which
 /// are given [`BANK`] Space Crystals in tick 1 and ordered in in tick 2; returned once all are inside, longest inside
-/// first, the Chop Shop's default rally point 3 grid units out of side C.
+/// first, the Junkyard's default rally point 3 grid units out of side C.
 fn workshop(count: u32) -> (TestSim, Vec<ObjectId>) {
     let mut t = cults(30, 22)
-        .spawn(CHOP_SHOP, Some(P1), tile(12, 10))
+        .spawn(JUNKYARD, Some(P1), tile(12, 10))
         .spawn(ObjectKind::Armory, Some(P1), tile(2, 2))
         .start();
     t.without_auto_targeting();
@@ -74,14 +74,14 @@ fn build(from: RecruitKind) -> Command {
     production(ProductionCommand::TrainFrom { kind: HAND, from })
 }
 
-/// The units inside the Chop Shop, longest inside first.
+/// The units inside the Junkyard, longest inside first.
 fn inside(t: &TestSim) -> Vec<ObjectId> {
     t.sim().held_in(CS).iter().map(|held| held.object.id).collect()
 }
 
 /// The units its queue's entries reserve, entry by entry.
 fn reserved(t: &TestSim) -> Vec<Vec<ObjectId>> {
-    let o = t.sim().object(CS).expect("the Chop Shop");
+    let o = t.sim().object(CS).expect("the Junkyard");
     o.production.as_ref().expect("a producer").reserved.clone()
 }
 
@@ -93,7 +93,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
     t.sim().validate(&PlayerCommand { player: P1, command })
 }
 
-/// The units the Chop Shop finished so far, with their ticks.
+/// The units the Junkyard finished so far, with their ticks.
 fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
     (t.events().iter())
         .filter_map(|(tick, e)| match *e {
@@ -171,7 +171,7 @@ fn with_two_recruits_inside_w_is_refused() {
     );
 }
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`
+/// `factions/cults/structures/junkyard.md > Placeholder stats`
 #[test]
 fn x_refunds_the_150_and_returns_the_three_recruits() {
     let (mut t, order) = workshop(3);

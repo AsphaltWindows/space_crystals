@@ -1,18 +1,18 @@
 //! Its production (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> TechPrerequisite - player owns at
-//! least one **Temple**`): the Chop Shop trains it from 2 Recruits, for 125 Space Crystals and 400 frames (25 s), and
-//! the button is greyed until a Temple stands. It goes down the Chop Shop's pool path as the Seeker's
-//! (`tests/chop_shop/training.rs`).
+//! least one **Temple**`): the Junkyard trains it from 2 Recruits, for 125 Space Crystals and 400 frames (25 s), and
+//! the button is greyed until a Temple stands. It goes down the Junkyard's pool path as the Seeker's
+//! (`tests/junkyard/training.rs`).
 
 use sc_sim::{BuildingOrientation, DebugCommand, OrderKind, ProductionCommand, RecruitKind, SpawnAt, TilePos};
 
 use super::*;
 
-/// The Chop Shop (1), player 1's, on tiles (12, 10) to (14, 12): its entrance, B, faces east; its exit, C, west.
+/// The Junkyard (1), player 1's, on tiles (12, 10) to (14, 12): its entrance, B, faces east; its exit, C, west.
 const CS: ObjectId = ObjectId(1);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 1000;
 
-/// The Chop Shop's E in KindMenu\[Plain\] (`ProductionCommand::TrainFrom`).
+/// The Junkyard's E in KindMenu\[Plain\] (`ProductionCommand::TrainFrom`).
 fn train() -> Command {
     Command::Production {
         objects: vec![CS],
@@ -33,8 +33,8 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// Refused without a Temple; with one, 2 Recruits become a Prayer-mobile after 400 ticks. Player 1's Chop Shop (1) and
-/// Armory (2), its TechPrerequisite, and two of their Recruits inside the Chop Shop: E is refused for want of a Temple
+/// Refused without a Temple; with one, 2 Recruits become a Prayer-mobile after 400 ticks. Player 1's Junkyard (1) and
+/// Armory (2), its TechPrerequisite, and two of their Recruits inside the Junkyard: E is refused for want of a Temple
 /// (`Reject::Requires`), the Space Crystals and the Recruits there. A Temple of theirs is spawned, and E is taken: it
 /// pays 125 and reserves the two. 400 ticks of training, the command's tick counting, and the one that went in first
 /// comes out a Prayer-mobile, the other gone into it: at its full 150 HP, with its pool's 50 energy, no augmentation
@@ -42,7 +42,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 #[test]
 fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mobile_400_ticks_later() {
     let mut t = versus(Faction::Cults, 30, 22)
-        .spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
+        .spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
         .spawn(ObjectKind::Armory, Some(P1), SpawnAt::Tile(TilePos::new(2, 2)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1150.0, 704.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1150.0, 768.0)))

@@ -10,14 +10,14 @@ mod augmentation;
 mod bastion;
 #[path = "cathedral/main.rs"]
 mod cathedral;
-#[path = "chop_shop/main.rs"]
-mod chop_shop;
 mod cults_combat;
 #[path = "energy/main.rs"]
 mod energy;
 mod gunner;
 #[path = "hand_of_heaven/main.rs"]
 mod hand_of_heaven;
+#[path = "junkyard/main.rs"]
+mod junkyard;
 #[path = "mirage/main.rs"]
 mod mirage;
 #[path = "prayer_mobile/main.rs"]

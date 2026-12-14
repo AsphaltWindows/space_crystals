@@ -1,6 +1,6 @@
-//! The Chop Shop's panel as plain data: the pool buildings', as the Airstrip's is
-//! (`factions/cults/structures/chop_shop.md > Placeholder stats`): Q, the Seeker's; W, the Hand of Heaven's; E, the
-//! Prayer-mobile's, greyed until a Temple stands). In a game: `crates/game/tests/commands/chop_shop.rs`.
+//! The Junkyard's panel as plain data: the pool buildings', as the Airstrip's is
+//! (`factions/cults/structures/junkyard.md > Placeholder stats`): Q, the Seeker's; W, the Hand of Heaven's; E, the
+//! Prayer-mobile's, greyed until a Temple stands). In a game: `crates/game/tests/commands/junkyard.rs`.
 
 use sc_sim::RecruitKind;
 
@@ -8,24 +8,24 @@ use super::cults::counted;
 use super::*;
 use crate::command_ui::feedback::unavailable_text;
 
-const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
+const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 const PRAYER_MOBILE: ObjectKind = ObjectKind::PrayerMobile;
 
-/// The Chop Shop's DefaultState is a pool building's: the four kinds with their counts of free Recruits inside, A Eject
+/// The Junkyard's DefaultState is a pool building's: the four kinds with their counts of free Recruits inside, A Eject
 /// All, X Cancel Production and C Set Rally Point. KindMenu\[kind\] holds its recipes' trainings in their order, so
 /// named on its panel (`PanelCommand::name_on`, Trains elsewhere) and labelled with the units' `SKR`, `HOH` and `PM`,
-/// each issued at once; Z goes back. Ungroupable, a command goes to the one Chop Shop Tabbed to. The Seeker's panel is
+/// each issued at once; Z goes back. Ungroupable, a command goes to the one Junkyard Tabbed to. The Seeker's panel is
 /// the BasicCombatUnit's, its W Reverse available, as the Guard's isn't.
 #[test]
-fn the_chop_shop_builds_seekers_from_its_kind_menus() {
+fn the_junkyard_builds_seekers_from_its_kind_menus() {
     use ButtonLook::{Back, Common, Disabled};
     use PanelCommand::{CancelProduction, EjectAll, KindMenu, Release, SetRallyPoint, TrainFrom};
     use RecruitKind::{Both, Constitution, Metabolism, Plain};
-    let chop_shop = Selection::new([(id(1), CHOP_SHOP)]);
+    let junkyard = Selection::new([(id(1), JUNKYARD)]);
     let conditions = Conditions::default().with_pool([2, 0, 3, 0]);
-    let default = panel(&chop_shop, InterfaceState::DefaultState, &conditions);
+    let default = panel(&junkyard, InterfaceState::DefaultState, &conditions);
     let command = PanelButton::Command;
     let (x, c) = (CommandSlot::CANCEL_PRODUCTION, CommandSlot::RALLY_POINT);
     assert_eq!(
@@ -40,10 +40,10 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
             (c, command(SetRallyPoint), Common, None),
         ]
     );
-    assert_eq!(InterfaceTemplate::of(CHOP_SHOP), Some(InterfaceTemplate::PoolProducer));
+    assert_eq!(InterfaceTemplate::of(JUNKYARD), Some(InterfaceTemplate::PoolProducer));
     assert_eq!(press(&default, c), SlotPress::AwaitTarget(SetRallyPoint));
     for from in RecruitKind::ALL {
-        let menu = panel(&chop_shop, InterfaceState::KindMenu(from), &conditions);
+        let menu = panel(&junkyard, InterfaceState::KindMenu(from), &conditions);
         assert_eq!(menu.name(slot(0, 0)).as_deref(), Some("Build Seeker"), "{from:?}");
         assert_eq!(
             menu.name(slot(0, 1)).as_deref(),
@@ -52,7 +52,7 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
         );
     }
     assert_eq!(press(&default, slot(0, 2)), SlotPress::OpenKindMenu(Metabolism));
-    let shown_menu = panel(&chop_shop, InterfaceState::KindMenu(Metabolism), &conditions);
+    let shown_menu = panel(&junkyard, InterfaceState::KindMenu(Metabolism), &conditions);
     assert_eq!(
         shown(&shown_menu),
         [
@@ -78,7 +78,7 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
     assert_eq!(press(&shown_menu, CommandSlot::BACK), SlotPress::Back);
     assert_eq!(TrainFrom(SEEKER, Plain).name(), "Train Seeker");
     assert_eq!(TrainFrom(HAND, Plain).name(), "Train Hand of Heaven");
-    let two = Selection::new([(id(1), CHOP_SHOP), (id(2), CHOP_SHOP)]);
+    let two = Selection::new([(id(1), JUNKYARD), (id(2), JUNKYARD)]);
     assert_eq!(two.groups().len(), 2, "Ungroupable");
     assert_eq!(recipients(&two, TrainFrom(SEEKER, Plain)), [id(1)]);
     assert!(!is_common(&two, CancelProduction));
@@ -95,7 +95,7 @@ fn the_chop_shop_builds_seekers_from_its_kind_menus() {
     );
 }
 
-/// The Prayer-mobile's gate (`factions/cults/structures/chop_shop.md > Production`): with three Plain Recruits free
+/// The Prayer-mobile's gate (`factions/cults/structures/junkyard.md > Production`): with three Plain Recruits free
 /// inside and no Temple, KindMenu\[kind\]'s Q is the Seeker's training and W the Hand of Heaven's, both lit, and E the
 /// Prayer-mobile's, named `Build Prayer-mobile` in every kind's menu and labelled with its `PM`, greyed as the gate
 /// refuses it (`Reject::Requires`), saying `Requires a Temple` and pressing nothing; Q builds a Seeker meanwhile. Once
@@ -105,13 +105,13 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
     use ButtonLook::{Common, Disabled};
     use PanelCommand::TrainFrom;
     use RecruitKind::Plain;
-    let chop_shop = Selection::new([(id(1), CHOP_SHOP)]);
+    let junkyard = Selection::new([(id(1), JUNKYARD)]);
     let e = slot(0, 2);
     let pool = Conditions::default().with_pool([3, 0, 0, 0]);
     let no_temple = pool
         .clone()
         .refusing(TrainFrom(PRAYER_MOBILE, Plain), Reject::Requires(ObjectKind::Temple));
-    let menu = panel(&chop_shop, InterfaceState::KindMenu(Plain), &no_temple);
+    let menu = panel(&junkyard, InterfaceState::KindMenu(Plain), &no_temple);
     let command = PanelButton::Command;
     let look = |panel: &Panel, at| panel.get(at).map(|shown| (shown.button, shown.look));
     assert_eq!(
@@ -129,7 +129,7 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
     );
     assert_eq!(menu.get(e).unwrap().label(), "PM");
     for from in RecruitKind::ALL {
-        let menu = panel(&chop_shop, InterfaceState::KindMenu(from), &pool);
+        let menu = panel(&junkyard, InterfaceState::KindMenu(from), &pool);
         assert_eq!(menu.name(e).as_deref(), Some("Build Prayer-mobile"), "{from:?}");
     }
     let why = menu.get(e).and_then(|shown| shown.why);
@@ -138,7 +138,7 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
     assert_eq!(press(&menu, e), SlotPress::Nothing);
     assert!(matches!(press(&menu, slot(0, 0)), SlotPress::Produce(..)));
 
-    let with_temple = panel(&chop_shop, InterfaceState::KindMenu(Plain), &pool);
+    let with_temple = panel(&junkyard, InterfaceState::KindMenu(Plain), &pool);
     assert_eq!(
         look(&with_temple, e),
         Some((command(TrainFrom(PRAYER_MOBILE, Plain)), Common))
@@ -153,7 +153,7 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
             }
         )
     );
-    assert!(offers(CHOP_SHOP, TrainFrom(PRAYER_MOBILE, Plain)));
+    assert!(offers(JUNKYARD, TrainFrom(PRAYER_MOBILE, Plain)));
     assert_eq!(TrainFrom(PRAYER_MOBILE, Plain).name(), "Train Prayer-mobile");
 }
 
@@ -186,21 +186,21 @@ fn the_hand_of_heaven_has_attack_ground_and_reverse() {
     assert_eq!(press(&shown_hand, slot(0, 1)), SlotPress::AwaitTarget(Reverse));
 }
 
-/// `factions/cults/units/bastion.md > Placeholder stats`: the Chop Shop's R builds a Bastion, named `Build Bastion`,
-/// greyed as the gate refuses it (`Reject::Requires`), saying `Requires a Machine Shop`, until its owner has one.
+/// `factions/cults/units/bastion.md > Placeholder stats`: the Junkyard's R builds a Bastion, named `Build Bastion`,
+/// greyed as the gate refuses it (`Reject::Requires`), saying `Requires a Grease Pit`, until its owner has one.
 #[test]
-fn r_builds_a_bastion_once_a_machine_shop_stands() {
+fn r_builds_a_bastion_once_a_grease_pit_stands() {
     use ButtonLook::{Common, Disabled};
     use PanelCommand::TrainFrom;
     use RecruitKind::Plain;
     const BASTION: ObjectKind = ObjectKind::Bastion;
-    let chop_shop = Selection::new([(id(1), CHOP_SHOP)]);
+    let junkyard = Selection::new([(id(1), JUNKYARD)]);
     let r = slot(0, 3);
     let pool = Conditions::default().with_pool([4, 0, 0, 0]);
     let without = pool
         .clone()
-        .refusing(TrainFrom(BASTION, Plain), Reject::Requires(ObjectKind::MachineShop));
-    let menu = panel(&chop_shop, InterfaceState::KindMenu(Plain), &without);
+        .refusing(TrainFrom(BASTION, Plain), Reject::Requires(ObjectKind::GreasePit));
+    let menu = panel(&junkyard, InterfaceState::KindMenu(Plain), &without);
     let look = |panel: &Panel, at| panel.get(at).map(|shown| (shown.button, shown.look));
     assert_eq!(
         look(&menu, r),
@@ -208,9 +208,9 @@ fn r_builds_a_bastion_once_a_machine_shop_stands() {
     );
     assert_eq!(menu.name(r).as_deref(), Some("Build Bastion"));
     let why = menu.get(r).and_then(|shown| shown.why);
-    assert_eq!(why.map(unavailable_text), Some("Requires a Machine Shop"));
+    assert_eq!(why.map(unavailable_text), Some("Requires a Grease Pit"));
     assert_eq!(press(&menu, r), SlotPress::Nothing);
-    let with = panel(&chop_shop, InterfaceState::KindMenu(Plain), &pool);
+    let with = panel(&junkyard, InterfaceState::KindMenu(Plain), &pool);
     assert_eq!(
         look(&with, r),
         Some((PanelButton::Command(TrainFrom(BASTION, Plain)), Common))

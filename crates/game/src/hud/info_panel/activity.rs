@@ -161,7 +161,7 @@ pub fn holding(sim: &Sim, structure: &Object) -> Vec<String> {
 /// `Recruiting`, and the Hall shows no queue: it makes one Recruit at a time, by itself. A pool building's
 /// TrainingQueue (`factions/cults/structures/armory.md > ArmoryInstanceState`) shows its entries by name, a Release as
 /// `Release`, and the units they reserve of its capacity, which bounds them (the capacity counts the reserved units, so
-/// the Chop Shop's two Seekers are `4 / 10`); a Release under way is `Releasing` its unit.
+/// the Junkyard's two Seekers are `4 / 10`); a Release under way is `Releasing` its unit.
 /// An Altar's AugmentationQueue (`factions/cults/augmentation.md > Altar > AltarInstanceState`) shows its
 /// orders by name, `Enhanced Constitution`, `Improved Metabolism` and `Both`, and the one under way is `Augmenting` its
 /// unit, with the order: `Augmenting Militant (Enhanced Constitution): 45%` (placeholder wording). A

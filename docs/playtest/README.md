@@ -8,7 +8,7 @@ What to try in each milestone is in its own notes:
 - [M4](m4.md): the Syndicate from the UI.
 - [M5](m5.md): the Cults, with how to start a playtest of all four factions, what M5 leaves out, and what to try
   with each slice's work (so far the Airstrip and the Sparrow, the Minimap and its alerts, full screen, the playtest
-  menu and the map explored from the start, the Arsenal and the Rocketman, the Chop Shop and the Seeker, crushing,
+  menu and the map explored from the start, the Arsenal and the Rocketman, the Junkyard and the Seeker, crushing,
   the Hand of Heaven, and the Prayer-mobile).
 - [M6](m6.md), the previous guide: the GDO's and the Syndicate's remaining buildings and units, and the Cults' Bastion,
   Pilgrim, Disciple spells and Inspire, with what M6 leaves out, how to get each and what to try.

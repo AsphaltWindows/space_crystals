@@ -22,8 +22,8 @@
 //! - **a Tunnel's Side A** (`factions/syndicate/tunnels.md`): in at the entry path, out at the exit path, where the sim
 //!   takes units in and lets them out (`sc_sim::network::Paths`);
 //! - none for a building whose units stay in the Tunnel Network (`ExitRule::Network`, the Hideout's;
-//!   `core/entities.md > Exit Doorway`), nor for a type whose defs give it no doorway (the Gunworks and the Machine
-//!   Shop, whose entrance and exit the design gives, take no units in yet: `factions/cults/structures/gunworks.md`).
+//!   `core/entities.md > Exit Doorway`), nor for a type whose defs give it no doorway (the Gunworks and the Grease
+//!   Pit, whose entrance and exit the design gives, take no units in yet: `factions/cults/structures/gunworks.md`).
 //!
 //! The look, a placeholder until the art: a flat arrow on the ground just outside the side, along the way units go: its
 //! head at the wall for an entrance, away from it for an exit, at both ends for a two-way door; blue in, amber out,

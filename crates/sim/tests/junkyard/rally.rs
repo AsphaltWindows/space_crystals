@@ -1,4 +1,4 @@
-//! The Chop Shop's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7): 3 grid units
+//! The Junkyard's default rally point (`core/entities.md > Entrance and exit > Exit Doorway` point 7): 3 grid units
 //! out from its exit side's middle (a placeholder distance), set when the building is placed. A second
 //! Seeker stalling behind the first once the rally point is cleared is `exit.rs`'s.
 
@@ -9,7 +9,7 @@ use super::*;
 
 /// 3 grid units (a placeholder distance), space units.
 const OUT: f32 = 3.0 * 64.0;
-/// [`base`]'s Chop Shop's default rally point: 3 grid units west of [`EXIT`], out of side C.
+/// [`base`]'s Junkyard's default rally point: 3 grid units west of [`EXIT`], out of side C.
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - OUT, EXIT.y);
 
 /// The rally point of `building`, if it has one.
@@ -32,20 +32,20 @@ fn orientations() -> Vec<BuildingOrientation> {
     all
 }
 
-/// A placed Chop Shop, selected, shows a rally point 3 GU out of side C (the sim's half; the client shows it,
-/// `crates/game/tests/commands/chop_shop.rs`). [`base`]'s, unturned, has it 3 grid units west of the middle of side C,
-/// as it comes into the game; and in every orientation, turned or flipped, a Chop Shop has it on the outward normal of
+/// A placed Junkyard, selected, shows a rally point 3 GU out of side C (the sim's half; the client shows it,
+/// `crates/game/tests/commands/junkyard.rs`). [`base`]'s, unturned, has it 3 grid units west of the middle of side C,
+/// as it comes into the game; and in every orientation, turned or flipped, a Junkyard has it on the outward normal of
 /// the middle of side C, wherever that side faces then (`sc_sim::production::Doorway`, which `exit.rs` turns every
 /// way): 3 grid units beyond the footprint's edge there, the footprint 3 × 3 tiles. The gate would take it.
 #[test]
-fn a_chop_shop_starts_with_a_rally_point_three_grid_units_out_of_side_c() {
+fn a_junkyard_starts_with_a_rally_point_three_grid_units_out_of_side_c() {
     let t = base().start();
     assert_eq!(rally_of(t.sim(), CS), Some(Rally::Point(DEFAULT)));
     for orientation in orientations() {
         let mut scenario = base().build();
         scenario.map.spawns[0].orientation = orientation;
         let t = TestSim::new(scenario);
-        let cs = t.sim().object(CS).expect("the Chop Shop");
+        let cs = t.sim().object(CS).expect("the Junkyard");
         let door = Doorway::of(cs).expect("an exit side").doors().next().unwrap();
         let centre = cs.placement.as_ref().unwrap().center();
         let expected = centre + door.outward() * (96.0 + OUT);
@@ -72,7 +72,7 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
         flip_v: false,
     };
     let build = OrderKind::Build {
-        kind: CHOP_SHOP,
+        kind: JUNKYARD,
         origin: TilePos::new(12, 10),
         orientation,
     };
@@ -80,7 +80,7 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
     let site = loop {
         assert!(t.sim().tick() < 300, "no site\n{}", t.ascii(None));
         step_checked(&mut t);
-        let site = t.sim().objects().find(|o| o.kind == CHOP_SHOP);
+        let site = t.sim().objects().find(|o| o.kind == JUNKYARD);
         if let Some(site) = site {
             assert!(site.is_site());
             break site.id;
@@ -171,8 +171,8 @@ fn a_moved_rally_point_takes_the_new_vehicles_there() {
     );
 }
 
-/// Placeholder (not in the design: a default rally point off the map, or on ground a vehicle can't stand on): a Chop
-/// Shop one tile in from the map's west edge, its side C facing it, has its rally point at the map's edge, the point
+/// Placeholder (not in the design: a default rally point off the map, or on ground a vehicle can't stand on): a Junkyard
+/// one tile in from the map's west edge, its side C facing it, has its rally point at the map's edge, the point
 /// of the map nearest to 3 grid units out, which the gate would take; one with water there has it on the water, as a
 /// rally point set by hand may be.
 #[test]
@@ -197,11 +197,11 @@ fn a_rally_point_off_the_map_is_drawn_in_and_one_on_water_stays() {
 }
 
 /// Saves and the hash: the rally point is ordinary state. A building saved with no rally point
-/// loads as it was, with none. A Chop Shop with its rally point cleared
+/// loads as it was, with none. A Junkyard with its rally point cleared
 /// is saved and loaded: still none, the same game, whose first Seeker parks just clear of side C
 /// (`exit.rs`).
 #[test]
-fn a_saved_chop_shop_with_no_rally_point_loads_with_none() {
+fn a_saved_junkyard_with_no_rally_point_loads_with_none() {
     let (mut t, _) = filled(2);
     let start = t.sim().tick() + 1;
     t.at(start, P1, clear_rally(CS));

@@ -22,7 +22,7 @@ fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
     assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
     // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.
     assert_eq!(of(ObjectKind::LaserTurret), Some((160.0, Some(50.0))));
-    // A vehicle by its recipe: the Seeker by the Chop Shop's.
+    // A vehicle by its recipe: the Seeker by the Junkyard's.
     assert_eq!(of(ObjectKind::Seeker), Some((160.0, Some(37.5))));
 }
 
@@ -37,7 +37,7 @@ fn each_repairer_repairs_what_its_def_says() {
         ObjectKind::Armory,
         ObjectKind::RecruitmentHall,
         ObjectKind::Gunworks,
-        ObjectKind::ChopShop,
+        ObjectKind::Junkyard,
     ] {
         assert_eq!(payment(recruit, building), Some(RepairPayment::Paid), "{building:?}");
         assert_eq!(payment(agent, building), None, "{building:?}");

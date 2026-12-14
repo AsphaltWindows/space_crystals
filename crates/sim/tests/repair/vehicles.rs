@@ -1,4 +1,4 @@
-//! A vehicle's repair by its real recipe (the Chop Shop's Seeker; `factions/cults/units/recruit.md > Repair`): from 0
+//! A vehicle's repair by its real recipe (the Junkyard's Seeker; `factions/cults/units/recruit.md > Repair`): from 0
 //! to full in half its 320 frames with one Recruit, for half its 75 Space Crystals, so a Recruit restores 120 / 160 =
 //! 0.75 HP a tick and a crystal buys 120 / 37.5 = 3.2 HP.
 
@@ -36,7 +36,7 @@ fn steps(hp: f32) -> u32 {
 }
 
 /// One Recruit repairs a Seeker from 60 to 120 HP in 80 frames, and two in 40. Either way it costs 19 SC, one per 3.2
-/// HP (half its 75 SC over its 120 HP, in whole crystals). The repair's terms are the Chop Shop's recipe's
+/// HP (half its 75 SC over its 120 HP, in whole crystals). The repair's terms are the Junkyard's recipe's
 /// (`sc_sim::hp_restoration::repair::terms`: 160 frames and 37.5 Space Crystals from 0 to full), with no test recipe; from 60 HP with
 /// its repairers at work, `n` Recruits restore `n` × 0.75 HP a tick, so the 60 HP take 80 / `n` ticks, and the bank
 /// pays a crystal each time the HP enters the next 3.2 HP: 38 by full HP from 0, 19 by 60, so 19 whoever repairs. At
@@ -47,7 +47,7 @@ fn one_recruit_repairs_a_seeker_from_60_to_120_hp_in_80_frames_and_two_in_40_for
     assert_eq!(
         terms,
         Some((160.0, Some(37.5))),
-        "half the Chop Shop's 320 frames and 75 Space Crystals"
+        "half the Junkyard's 320 frames and 75 Space Crystals"
     );
     assert_eq!((steps(60.0), steps(120.0)), (19, 38));
     for n in 1..=2 {

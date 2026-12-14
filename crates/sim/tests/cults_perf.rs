@@ -9,7 +9,7 @@
 //! rows), three Recruitment Halls whose areas are all on the map and apart, two Armories, and 80 Recruits, ordered in
 //! tick 1:
 //! - 40 gather, dealt to the patches from blocks north and south of the field;
-//! - 20 build four sites in groups of five (a Recruitment Hall, a Chop Shop, an Altar and a Garrison), each group from
+//! - 20 build four sites in groups of five (a Recruitment Hall, a Junkyard, an Altar and a Garrison), each group from
 //!   a row north of its site (`factions/cults/economy.md > Cults Building Mechanics`: the group's Build);
 //! - 20 enter the two Armories, ten each, from blocks east of their entrances, and each Armory trains Militants from
 //!   them once all ten are in: the first ten, the second five;
@@ -69,7 +69,7 @@ const DESTROYED: Tick = MORE + IN_TRAINING;
 /// The four sites, by their north-west tiles, each built by [`BUILDERS`] Recruits from the row 3 tiles north of it.
 const SITES: [(ObjectKind, i32, i32); 4] = [
     (ObjectKind::RecruitmentHall, 6, 38),
-    (ObjectKind::ChopShop, 16, 38),
+    (ObjectKind::Junkyard, 16, 38),
     (ObjectKind::Altar, 24, 38),
     (ObjectKind::Garrison, 32, 38),
 ];

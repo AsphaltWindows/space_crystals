@@ -755,9 +755,9 @@ No commands: Laser Turret (LT), Vault (VT).
 | W → D | GA | Build Garrison | place it; Shift queues; Requires an Armory |
 | W → X | AR | Build Altar | place it; Shift queues; Requires a Storage |
 | E | Adv. | Advanced Construct | opens a menu |
-| E → A | CS | Build Chop Shop | place it; Shift queues; Requires an Armory |
-| E → S | MS | Build Machine Shop | place it; Shift queues; Requires a Chop Shop |
-| E → D | AP | Build Airstrip | place it; Shift queues; Requires a Chop Shop |
+| E → A | CS | Build Junkyard | place it; Shift queues; Requires an Armory |
+| E → S | MS | Build Grease Pit | place it; Shift queues; Requires a Junkyard |
+| E → D | AP | Build Airstrip | place it; Shift queues; Requires a Junkyard |
 | E → F | SH | Build Scrap Hangar | place it; Shift queues; Requires an Airstrip |
 | E → X | TE | Build Temple | place it; Shift queues; Requires an Altar |
 | E → C | CL | Build Cathedral | place it; Shift queues; Requires a Temple |
@@ -911,7 +911,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-#### Chop Shop (CS)
+#### Junkyard (CS)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
@@ -919,7 +919,7 @@ No commands: Laser Turret (LT), Vault (VT).
 | Q → Q | SKR | Build Seeker |  |
 | Q → W | HOH | Build Hand of Heaven |  |
 | Q → E | PM | Build Prayer-mobile | Requires a Temple |
-| Q → R | BA | Build Bastion | Requires a Machine Shop |
+| Q → R | BA | Build Bastion | Requires a Grease Pit |
 | Q → A | Rel. | Release |  |
 | W | Const. | Constitution Recruits | opens a menu, the same as Q's |
 | E | Metab. | Metabolism Recruits | opens a menu, the same as Q's |
@@ -1027,7 +1027,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-No commands: Storage (SE), Gunworks (GS), Machine Shop (MS), Scrap Hangar (SH).
+No commands: Storage (SE), Gunworks (GS), Grease Pit (MS), Scrap Hangar (SH).
 
 ## Colonists
 

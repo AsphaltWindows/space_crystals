@@ -22,8 +22,8 @@
 //! Disciples' clouds over Militants under fire, joining and splitting), `shrine.rs` (a manned Shrine's heal over
 //! Militants mid-fight and its boost of a Disciple's energy), `air.rs` (an Airstrip's three Sparrows taking off and
 //! strafing a Militant and a Guard), `anti_air.rs` (an Arsenal placed, three Rocketmen trained and two circling
-//! Sparrows shot down by Target Locks), `vehicles.rs` (a Chop Shop's two Seekers driving out and fighting two Militants
-//! and two Guards), `hand_of_heaven.rs` (a Chop Shop's Hand of Heaven shelling a Deployment Center from beyond its own
+//! Sparrows shot down by Target Locks), `vehicles.rs` (a Junkyard's two Seekers driving out and fighting two Militants
+//! and two Guards), `hand_of_heaven.rs` (a Junkyard's Hand of Heaven shelling a Deployment Center from beyond its own
 //! sight, a Recruit spotting, and driving off as its last missile flies), `prayer_mobile.rs` (a Prayer-mobile's
 //! Inspire on a group of Recruits, and another's Suppress over a fight), `syndicate_vehicles.rs` (a Vehicle Assembly's
 //! three Assault Bikes out of the Tunnel Network, shelling a group of Guards), `drones.rs` (a Drone Operator trained

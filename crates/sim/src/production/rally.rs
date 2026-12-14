@@ -10,7 +10,7 @@
 //!   until its owner sees its place without it.
 //! - **On an unfinished building**: a producing or releasing building takes its rally point already under construction
 //!   or transformation, and keeps it.
-//! - **A vehicle building's default**: a building whose type says so (`ProductionDef::default_rally`: the Chop Shop's,
+//! - **A vehicle building's default**: a building whose type says so (`ProductionDef::default_rally`: the Junkyard's,
 //!   the Factory's) starts with a rally point straight out of its exit side, its site from its placement on; an
 //!   ordinary rally point, which the rally commands move or clear.
 

@@ -1,4 +1,4 @@
-//! The Prayer-mobile (`factions/cults/units/prayer_mobile.md`): the Cults' caster vehicle, trained at the Chop Shop,
+//! The Prayer-mobile (`factions/cults/units/prayer_mobile.md`): the Cults' caster vehicle, trained at the Junkyard,
 //! whose energy pays for two abilities, Inspire round it and Suppress toward a point (`Command::Cast`,
 //! `sc_sim::buffs`, `sc_sim::suppress`), played through the gate, one test binary:
 //! - `energy`: it starts at 50 of its 200 and regenerates 0.5 a second: neither ability at first, Inspire's 75 after
@@ -15,7 +15,7 @@
 //!   its energy is gone; the gate refusing that order sent alone without Shift and a point not finite;
 //! - `queued`: either Shift-queued behind a Move, cast at its turn (Suppress aimed first, Inspire round where it
 //!   stands then), or dropped with nothing paid when short of energy then; the queue through save and load;
-//! - `production`: the Chop Shop's E is refused without a Temple; with one, two Recruits come out a Prayer-mobile 400
+//! - `production`: the Junkyard's E is refused without a Temple; with one, two Recruits come out a Prayer-mobile 400
 //!   ticks later, with its pool;
 //! - `saves`: a game with both abilities under way goes on alike after a save and in a replay, the buffs saved only
 //!   while a unit has one.

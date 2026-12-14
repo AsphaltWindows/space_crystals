@@ -33,10 +33,10 @@
 #   about 5 s in, which the game's poll of the directory, every 0.5 s of real time, finds between the two
 #   screenshots only in real time): 16a-before (HP 40 / 40), 16b-after (HP 100 / 100, "Tuned: 1 file" in the top bar)
 # b_tech (--fast; 5000 crystals and six debug-spawned Recruits, so Unit Control shows above 20: orphans count in the
-#   display only, design change Q0101): both branches by Build orders, Armory, Chop Shop, Airstrip; Altar, Temple,
+#   display only, design change Q0101): both branches by Build orders, Armory, Junkyard, Airstrip; Altar, Temple,
 #   Shrine, Cathedral
 #   b1-base            every building of both branches; a Seeker, a Sparrow in the air
-#   b2-seeker-sparrow  the Seeker out of the Chop Shop, the Sparrow on the runway's B end
+#   b2-seeker-sparrow  the Seeker out of the Junkyard, the Sparrow on the runway's B end
 #   b7a-damaged, b7b-repair, b7c-repair   six GDO Peacekeepers damage the Storage; a Recruit repairs it
 #   b4-shroud          a Disciple from the Cathedral channelling Shroud
 #   b5-energy-regen    the Shrine (Recruits inside) casting Energy regeneration on the Disciple: 6 / 200 left

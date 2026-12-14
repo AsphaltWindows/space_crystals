@@ -19,13 +19,13 @@ use super::*;
 const SPIN: f32 = 1.0 / 3.0;
 const HALF_ARC: f32 = 10.0 * PI / 180.0;
 
-/// Player 1's Hand of Heaven (1) at the centre of tile (10, 4), facing east, and player 2's Chop Shop (2) on tiles (9,
-/// 15) to (11, 17), its centre 12 tiles due south; player 1's Recruit (3) beside the Chop Shop, its spotter, and player
+/// Player 1's Hand of Heaven (1) at the centre of tile (10, 4), facing east, and player 2's Junkyard (2) on tiles (9,
+/// 15) to (11, 17), its centre 12 tiles due south; player 1's Recruit (3) beside the Junkyard, its spotter, and player
 /// 2's Storage (4), which keeps it in the game.
 fn south() -> TestSim {
     let mut t = cults(24, 24)
         .spawn(HAND, Some(P1), point(centre(10, 4)))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(9, 15))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 15))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(14, 16)))
         .spawn(ObjectKind::Storage, Some(P2), tile(20, 1))
         .start();
@@ -40,9 +40,9 @@ fn off_heading(t: &TestSim, at: Vec2) -> f32 {
 }
 
 /// A stopped Hand of Heaven facing 90° away from a building in range turns its hull, then
-/// aims, then fires. Ordered to attack the Chop Shop due south, a quarter turn off its heading, in range, the Hand of
+/// aims, then fires. Ordered to attack the Junkyard due south, a quarter turn off its heading, in range, the Hand of
 /// Heaven stands, and phase 5d spins its hull at its SpinRate (`movement::turn_in_place`), four full
-/// ticks and the rest of the quarter in a fifth, not a space unit moved; in that fifth tick, the Chop Shop within its
+/// ticks and the rest of the quarter in a fifth, not a space unit moved; in that fifth tick, the Junkyard within its
 /// launcher's ±10°, it starts aiming, for 48 ticks, and fires: the missile leaves from where it stood at the order.
 #[test]
 fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
@@ -119,10 +119,10 @@ fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_dri
 }
 
 /// Player 1's Hand of Heaven (1) centred on tile (6, 4), facing east, its side 12 su from a row of mountains on row 3,
-/// and player 2's Chop Shop (2) on tiles (5, 11) to (7, 13), its centre 8 tiles due south: a quarter turn, of which
+/// and player 2's Junkyard (2) on tiles (5, 11) to (7, 13), its centre 8 tiles due south: a quarter turn, of which
 /// the wall allows the Hand of Heaven only 26° where it stands (its corners 37.7 su from its centre, 32 from the
-/// wall's face). Player 1's Recruit (3) beside the Chop Shop spots it, and player 2's Storage (4) keeps player 2 in the
-/// game. The Hand of Heaven is ordered to attack the Chop Shop in tick 1.
+/// wall's face). Player 1's Recruit (3) beside the Junkyard spots it, and player 2's Storage (4) keeps player 2 in the
+/// game. The Hand of Heaven is ordered to attack the Junkyard in tick 1.
 fn beside_a_wall() -> TestSim {
     let mut rows = vec![".".repeat(20); 16];
     rows[3] = "M".repeat(20);
@@ -130,7 +130,7 @@ fn beside_a_wall() -> TestSim {
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
         .spawn(HAND, Some(P1), point(centre(6, 4)))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(5, 11))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(5, 11))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(9, 10)))
         .spawn(ObjectKind::Storage, Some(P2), tile(15, 6))
         .start();
@@ -210,13 +210,13 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
 
 /// A map 30 × 20 whose rows 7 and 8 are cliff from side to side, and whose row 10 too is cliff west of column
 /// `open_from` (30: none), so that row 9 is a corridor a tile wide that far: player 1's Hand of Heaven (1) at the
-/// centre of tile (10, 9), facing east along the cliff, its side 12 su from the cliff's face, and player 2's Chop Shop
+/// centre of tile (10, 9), facing east along the cliff, its side 12 su from the cliff's face, and player 2's Junkyard
 /// (2) across the cliff on tiles (9, 1) to (11, 3), its centre due north, a quarter turn off its heading, in its range
 /// and sight (5.2 grid units off, edge to edge, beyond its MinRange of 4), with player 2's Storage (3) in the far
 /// corner, which keeps player 2 in the game; with a `spotter`, player 1's Recruit (4) north of the cliff beside the
-/// Chop Shop, which sees it wherever the Hand of Heaven goes. Its spin toward the Chop Shop is cut where a corner meets
-/// the cliff, some 26° round, and its creep toward the Chop Shop takes it into the cliff: it can't turn its hull to the
-/// Chop Shop where it stands (`systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it
+/// Junkyard, which sees it wherever the Hand of Heaven goes. Its spin toward the Junkyard is cut where a corner meets
+/// the cliff, some 26° round, and its creep toward the Junkyard takes it into the cliff: it can't turn its hull to the
+/// Junkyard where it stands (`systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it
 /// stands`).
 fn along_a_cliff(open_from: usize, spotter: bool) -> TestSim {
     let mut rows = vec![".".repeat(30); 20];
@@ -227,7 +227,7 @@ fn along_a_cliff(open_from: usize, spotter: bool) -> TestSim {
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
         .spawn(HAND, Some(P1), point(centre(10, 9)))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(9, 1))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 1))
         .spawn(ObjectKind::Storage, Some(P2), tile(26, 14));
     match spotter {
         true => game.spawn(ObjectKind::Recruit, Some(P1), point(centre(14, 2))),
@@ -283,10 +283,10 @@ fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and
 
 /// The same with an idle Hand of Heaven auto-acquiring the target: it repositions
 /// within its 4 GU leash, or disengages if the only spot is farther away. Idle along the cliff ([`along_a_cliff`]),
-/// its auto-targeting acquires the Chop Shop, and it moves the same 16 su clear, within its IdleLeashDistance of where
+/// its auto-targeting acquires the Junkyard, and it moves the same 16 su clear, within its IdleLeashDistance of where
 /// it acquired it, turns and fires. In the corridor a tile wide whose end is 7 grid units east (`along_a_cliff(18,
 /// false)`), it has no room to turn within its leash: it disengages (`systems/controls/behaviors.md >
-/// BaseAutoTargeting`), stands where it is and never fires, its auto-targeting taking the Chop Shop again every 32
+/// BaseAutoTargeting`), stands where it is and never fires, its auto-targeting taking the Junkyard again every 32
 /// ticks (`Orders::give_up_retry_ticks`) and disengaging again.
 #[test]
 fn idle_along_a_cliff_it_repositions_within_its_leash_or_disengages() {
@@ -326,7 +326,7 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
         .spawn(HAND, Some(P1), point(centre(6, 4)))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(5, 11))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(5, 11))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(9, 10)))
         .spawn(ObjectKind::Storage, Some(P2), tile(15, 6))
         .spawn(ObjectKind::Storage, Some(P1), tile(15, 12))
@@ -357,12 +357,12 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
 }
 
 /// [`south`]'s game with `player`'s unit of `kind` (5) as well, idle against the front half of the Hand of Heaven's
-/// south side, 1 su off it: in the way of its corner as it turns toward the Chop Shop.
+/// south side, 1 su off it: in the way of its corner as it turns toward the Junkyard.
 fn beside(kind: ObjectKind, player: PlayerId) -> TestSim {
     let at = centre(10, 4);
     let mut t = cults(24, 24)
         .spawn(HAND, Some(P1), point(at))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(9, 15))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 15))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(14, 16)))
         .spawn(ObjectKind::Storage, Some(P2), tile(20, 1))
         .spawn(kind, Some(player), point(at + Vec2::new(20.0, 33.0)))
@@ -384,7 +384,7 @@ fn crushes(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 
 /// Its hull's spin crushes (`systems/units.md > UnitCollision > Crushing`: Silhouette overlap while Moving, Reversing
 /// or Stationary + Turning): the turn that aims it is a turn in place. Player 2's Militant (5), idle against its south
-/// side, dies in its first tick of turning toward the Chop Shop and doesn't stop it: it aims from tick 5, as in the
+/// side, dies in its first tick of turning toward the Junkyard and doesn't stop it: it aims from tick 5, as in the
 /// open.
 #[test]
 fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into() {

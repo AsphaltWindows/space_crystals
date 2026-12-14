@@ -282,7 +282,7 @@ DefaultState
   S Assist [Assist] "Assist Construction" Common -> AwaitTarget(Assist)
   D Repair [Repair] "Repair" Common -> AwaitTarget(Repair)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Attack, Stop, BuildMenu(Basic), BuildMenu(Advanced), Build(RecruitmentHall), Build(Storage), Build(Armory), Build(Gunworks), Build(Garrison), Build(ChopShop), Build(MachineShop), Build(Airstrip), Build(ScrapHangar), Build(Altar), Build(Temple), Build(Cathedral), Build(Shrine), Assist, Repair]
+  offers [Move, Attack, Stop, BuildMenu(Basic), BuildMenu(Advanced), Build(RecruitmentHall), Build(Storage), Build(Armory), Build(Gunworks), Build(Garrison), Build(Junkyard), Build(GreasePit), Build(Airstrip), Build(ScrapHangar), Build(Altar), Build(Temple), Build(Cathedral), Build(Shrine), Assist, Repair]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 BuildMenu(Basic)
   Q Build(RecruitmentHall) [RH] "Build Recruitment Hall" Disabled why=Refused(InsufficientCrystals) -> Nothing
@@ -293,9 +293,9 @@ BuildMenu(Basic)
   Z Back [Back] "Back" Back -> Back
   X Build(Altar) [AR] "Build Altar" Disabled why=Refused(Requires(Storage)) -> Nothing
 BuildMenu(Advanced)
-  A Build(ChopShop) [CS] "Build Chop Shop" Disabled why=Refused(Requires(Armory)) -> Nothing
-  S Build(MachineShop) [MS] "Build Machine Shop" Disabled why=Refused(Requires(ChopShop)) -> Nothing
-  D Build(Airstrip) [AP] "Build Airstrip" Disabled why=Refused(Requires(ChopShop)) -> Nothing
+  A Build(Junkyard) [CS] "Build Junkyard" Disabled why=Refused(Requires(Armory)) -> Nothing
+  S Build(GreasePit) [MS] "Build Grease Pit" Disabled why=Refused(Requires(Junkyard)) -> Nothing
+  D Build(Airstrip) [AP] "Build Airstrip" Disabled why=Refused(Requires(Junkyard)) -> Nothing
   F Build(ScrapHangar) [SH] "Build Scrap Hangar" Disabled why=Refused(Requires(Airstrip)) -> Nothing
   Z Back [Back] "Back" Back -> Back
   X Build(Temple) [TE] "Build Temple" Disabled why=Refused(Requires(Altar)) -> Nothing
@@ -380,7 +380,7 @@ DefaultState
   offers [EjectAll]
   right-click None
 
-== ChopShop
+== Junkyard
 DefaultState
   Q KindMenu(Plain) [Plain] "Plain Recruits" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
   W KindMenu(Constitution) [Const.] "Constitution Recruits" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
@@ -395,32 +395,32 @@ KindMenu(Plain)
   Q TrainFrom(Seeker, Plain) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   W TrainFrom(HandOfHeaven, Plain) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   E TrainFrom(PrayerMobile, Plain) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
-  R TrainFrom(Bastion, Plain) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
+  R TrainFrom(Bastion, Plain) [BA] "Build Bastion" Disabled why=Refused(Requires(GreasePit)) -> Nothing
   A Release(Plain) [Rel.] "Release" Disabled why=Refused(NoRecruit(Plain)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Constitution)
   Q TrainFrom(Seeker, Constitution) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   W TrainFrom(HandOfHeaven, Constitution) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   E TrainFrom(PrayerMobile, Constitution) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
-  R TrainFrom(Bastion, Constitution) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
+  R TrainFrom(Bastion, Constitution) [BA] "Build Bastion" Disabled why=Refused(Requires(GreasePit)) -> Nothing
   A Release(Constitution) [Rel.] "Release" Disabled why=Refused(NoRecruit(Constitution)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Metabolism)
   Q TrainFrom(Seeker, Metabolism) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   W TrainFrom(HandOfHeaven, Metabolism) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   E TrainFrom(PrayerMobile, Metabolism) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
-  R TrainFrom(Bastion, Metabolism) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
+  R TrainFrom(Bastion, Metabolism) [BA] "Build Bastion" Disabled why=Refused(Requires(GreasePit)) -> Nothing
   A Release(Metabolism) [Rel.] "Release" Disabled why=Refused(NoRecruit(Metabolism)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 KindMenu(Both)
   Q TrainFrom(Seeker, Both) [SKR] "Build Seeker" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   W TrainFrom(HandOfHeaven, Both) [HOH] "Build Hand of Heaven" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   E TrainFrom(PrayerMobile, Both) [PM] "Build Prayer-mobile" Disabled why=Refused(Requires(Temple)) -> Nothing
-  R TrainFrom(Bastion, Both) [BA] "Build Bastion" Disabled why=Refused(Requires(MachineShop)) -> Nothing
+  R TrainFrom(Bastion, Both) [BA] "Build Bastion" Disabled why=Refused(Requires(GreasePit)) -> Nothing
   A Release(Both) [Rel.] "Release" Disabled why=Refused(NoRecruit(Both)) -> Nothing
   Z Back [Back] "Back" Back -> Back
 
-== MachineShop
+== GreasePit
 DefaultState
   offers []
   right-click None

@@ -1,4 +1,4 @@
-//! Parking at the Chop Shop (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
+//! Parking at the Junkyard (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
 //! five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each time clustering round
 //! the point and leaving the doorway clear. With the point cleared, the stall stays the
 //! player's: that is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first`; the
@@ -11,10 +11,10 @@ use super::*;
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 /// The parking radius (`Production::parking_radius_gu`, 3 grid units), space units.
 const RADIUS: f32 = 3.0 * 64.0;
-/// [`base`]'s Chop Shop's default rally point: 3 grid units west of [`EXIT`], out of side C.
+/// [`base`]'s Junkyard's default rally point: 3 grid units west of [`EXIT`], out of side C.
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - RADIUS, EXIT.y);
 
-/// Runs `t` until the Chop Shop has released `count` vehicles, at most `limit` ticks, checking every tick that it never
+/// Runs `t` until the Junkyard has released `count` vehicles, at most `limit` ticks, checking every tick that it never
 /// waits for its doorway (`ProductionStatus::waiting`) and calling `each` after every tick; then 200 ticks more for the
 /// last to park. Returns the vehicles, in the order they came out.
 fn release_all(t: &mut TestSim, count: usize, limit: Tick, mut each: impl FnMut(&mut TestSim)) -> Vec<ObjectId> {
@@ -36,7 +36,7 @@ fn release_all(t: &mut TestSim, count: usize, limit: Tick, mut each: impl FnMut(
 /// cluster rather than a line toward the door: some of them stand off the line from the door through the point, on
 /// each side of it.
 fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
-    let door = Doorway::of(t.sim().object(CS).expect("the Chop Shop"))
+    let door = Doorway::of(t.sim().object(CS).expect("the Junkyard"))
         .unwrap()
         .doors()
         .next()
@@ -72,7 +72,7 @@ fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
     );
 }
 
-/// A Chop Shop keeps its default rally point, with five Seekers queued. They cluster around the
+/// A Junkyard keeps its default rally point, with five Seekers queued. They cluster around the
 /// point, and all five leave without the door stalling. Ten Recruits inside queue five Seekers at once: each comes out
 /// 320 frames after the one before, the doorway never holding one back, and they park round the point.
 #[test]
@@ -90,7 +90,7 @@ fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorwa
 }
 
 /// The same with Hands of Heaven (tracked, three Recruits each, 480 frames;
-/// `factions/cults/units/hand_of_heaven.md`). The Chop Shop holds ten Recruits, so the player keeps it going: ten
+/// `factions/cults/units/hand_of_heaven.md`). The Junkyard holds ten Recruits, so the player keeps it going: ten
 /// inside queue three Hands at once, and as each comes out, three more of player 1's Recruits, waiting outside, go in,
 /// and a fourth and a fifth are queued as soon as they can be. All five park round the default rally point, the
 /// doorway never stalling.

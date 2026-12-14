@@ -16,8 +16,8 @@ const STORAGE: ObjectKind = ObjectKind::Storage;
 const ARMORY: ObjectKind = ObjectKind::Armory;
 const GUNWORKS: ObjectKind = ObjectKind::Gunworks;
 const GARRISON: ObjectKind = ObjectKind::Garrison;
-const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
-const MACHINE_SHOP: ObjectKind = ObjectKind::MachineShop;
+const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
+const GREASE_PIT: ObjectKind = ObjectKind::GreasePit;
 const SCRAP_HANGAR: ObjectKind = ObjectKind::ScrapHangar;
 const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 const ALTAR: ObjectKind = ObjectKind::Altar;
@@ -203,7 +203,7 @@ fn the_basic_menu_keeps_its_slots_greying_what_cant_be_built() {
 
 /// `factions/cults/units/recruit.md > Recruit ObjectInterfaceState > DefaultState commands`, BuildMenu[Advanced]: every
 /// label its own. Each is greyed by the gate while its TechPrerequisite isn't met (`factions/cults/units/recruit.md >
-/// Constructs`). Read from a game with 1000 Space Crystals; once an Armory, a Chop Shop, an Airstrip, an Altar and a
+/// Constructs`). Read from a game with 1000 Space Crystals; once an Armory, a Junkyard, an Airstrip, an Altar and a
 /// Temple stand (spawned), A, S, D, F, X, C and V enter their buildings' placements.
 #[test]
 fn the_advanced_menu_greys_what_cant_be_built() {
@@ -225,8 +225,8 @@ fn the_advanced_menu_greys_what_cant_be_built() {
     let selection = Selection::new([(id(1), RECRUIT)]);
     let menu = panel(&selection, ADVANCED, &Conditions::of(t.sim(), P1, &selection));
     let entries = [
-        (slot(1, 0), Build(CHOP_SHOP), Disabled, "CS", "Build Chop Shop"),
-        (slot(1, 1), Build(MACHINE_SHOP), Disabled, "MS", "Build Machine Shop"),
+        (slot(1, 0), Build(JUNKYARD), Disabled, "CS", "Build Junkyard"),
+        (slot(1, 1), Build(GREASE_PIT), Disabled, "MS", "Build Grease Pit"),
         (slot(1, 2), Build(AIRSTRIP), Disabled, "AP", "Build Airstrip"),
         (slot(1, 3), Build(SCRAP_HANGAR), Disabled, "SH", "Build Scrap Hangar"),
         (slot(2, 1), Build(TEMPLE), Disabled, "TE", "Build Temple"),
@@ -254,8 +254,8 @@ fn the_advanced_menu_greys_what_cant_be_built() {
         slot(2, 3),
     );
     assert_eq!(why_text(&menu, a), Some("Requires an Armory"));
-    assert_eq!(why_text(&menu, s), Some("Requires a Chop Shop"));
-    assert_eq!(why_text(&menu, d), Some("Requires a Chop Shop"));
+    assert_eq!(why_text(&menu, s), Some("Requires a Junkyard"));
+    assert_eq!(why_text(&menu, d), Some("Requires a Junkyard"));
     assert_eq!(why_text(&menu, f), Some("Requires an Airstrip"));
     assert_eq!(why_text(&menu, x), Some("Requires an Altar"));
     assert_eq!(why_text(&menu, c), Some("Requires a Temple"));
@@ -273,7 +273,7 @@ fn the_advanced_menu_greys_what_cant_be_built() {
     assert_eq!(ADVANCED.back(&selection), InterfaceState::DefaultState);
 
     for (kind, x) in [
-        (CHOP_SHOP, 2),
+        (JUNKYARD, 2),
         (AIRSTRIP, 8),
         (ObjectKind::Temple, 14),
         (ALTAR, 20),
@@ -290,8 +290,8 @@ fn the_advanced_menu_greys_what_cant_be_built() {
     t.run(1);
     let menu = panel(&selection, ADVANCED, &Conditions::of(t.sim(), P1, &selection));
     for (at, building) in [
-        (a, CHOP_SHOP),
-        (s, MACHINE_SHOP),
+        (a, JUNKYARD),
+        (s, GREASE_PIT),
         (d, AIRSTRIP),
         (f, SCRAP_HANGAR),
         (x, TEMPLE),
@@ -356,7 +356,7 @@ fn a_construct_entry_places_its_building_for_the_whole_group() {
 
 /// The Builds a Recruit offers are its Construct menus' buildings, and no other (the Agent's Tunnel and Laser Turret
 /// are not), each in one menu: the Recruitment Hall, the Storage, the Armory, the Gunworks, the Garrison and the Altar
-/// in the Basic one, the Chop Shop, the Machine Shop and the Scrap Hangar, the Temple, the Cathedral, the Shrine and
+/// in the Basic one, the Junkyard, the Grease Pit and the Scrap Hangar, the Temple, the Cathedral, the Shrine and
 /// the Airstrip in the Advanced one; the panel's other commands are those of its grid.
 #[test]
 fn a_recruit_builds_what_its_menus_hold() {
@@ -368,15 +368,7 @@ fn a_recruit_builds_what_its_menus_hold() {
         .collect();
     builds.sort_unstable();
     let basic = [HALL, STORAGE, ARMORY, GUNWORKS, GARRISON, ALTAR];
-    let advanced = [
-        CHOP_SHOP,
-        MACHINE_SHOP,
-        AIRSTRIP,
-        SCRAP_HANGAR,
-        TEMPLE,
-        CATHEDRAL,
-        SHRINE,
-    ];
+    let advanced = [JUNKYARD, GREASE_PIT, AIRSTRIP, SCRAP_HANGAR, TEMPLE, CATHEDRAL, SHRINE];
     let mut expected = [&basic[..], &advanced[..]].concat();
     expected.sort_unstable();
     assert_eq!(builds, expected);

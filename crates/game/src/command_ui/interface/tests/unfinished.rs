@@ -9,7 +9,7 @@ const C: CommandSlot = CommandSlot::RALLY_POINT;
 
 /// An Armory's site, which its Recruits build, shows X Cancel Construction and C, which awaits its target as on the
 /// finished Armory; so do the sites of the other buildings that will produce or release units, a Recruitment Hall's, an
-/// Altar's, a Cathedral's, an Airstrip's, a Chop Shop's and a Hideout's (an expansion). A site of one that produces
+/// Altar's, a Cathedral's, an Airstrip's, a Junkyard's and a Hideout's (an expansion). A site of one that produces
 /// nothing shows X alone: a Storage's, a Garrison's (it has no rally point, `factions/cults/structures/garrison.md >
 /// Placeholder stats > Panel`) and a Temple's, which researches.
 #[test]
@@ -28,7 +28,7 @@ fn an_unfinished_producer_shows_its_rally_point_next_to_cancel() {
         ObjectKind::Altar,
         ObjectKind::Cathedral,
         ObjectKind::Airstrip,
-        ObjectKind::ChopShop,
+        ObjectKind::Junkyard,
         ObjectKind::Hideout,
     ] {
         let shown_panel = site_panel(kind);

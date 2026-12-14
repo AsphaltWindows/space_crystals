@@ -61,10 +61,10 @@ fn the_recruits_panel_shows_every_letter() {
 /// BuildMenu[Advanced]; Z returns to DefaultState). With 250 Space Crystals: W opens the Basic menu, Q Recruitment Hall
 /// greyed for the bank, W Storage, A Armory (a Storage stands), S Gunworks (an Armory stands), D Garrison (an Armory
 /// stands) and X Altar (a Storage stands), whose placement X enters and Z leaves for the menu; each Build's hint names
-/// its price. Z goes back; E opens the Advanced menu: A Chop Shop, which an Armory allows and whose placement A enters
-/// (W then A places a Chop Shop (greyed without an Armory), E then A since) and Z leaves for the menu; S Machine Shop
+/// its price. Z goes back; E opens the Advanced menu: A Junkyard, which an Armory allows and whose placement A enters
+/// (W then A places a Junkyard (greyed without an Armory), E then A since) and Z leaves for the menu; S Grease Pit
 /// and F Scrap Hangar, D Airstrip, X Temple, C Cathedral and V Shrine greyed by the gate for their TechPrerequisites, a
-/// Chop Shop, an Airstrip, an Altar and a Temple, which they name when pressed.
+/// Junkyard, an Airstrip, an Altar and a Temple, which they name when pressed.
 #[test]
 fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     use ButtonLook::{Back, Common, Disabled};
@@ -108,8 +108,8 @@ fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     tap(&mut app, &[], KeyE);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     let entries = [
-        (a(), cmd(Build(ObjectKind::ChopShop)), Common, "CS"),
-        (s(), cmd(Build(ObjectKind::MachineShop)), Disabled, "MS"),
+        (a(), cmd(Build(ObjectKind::Junkyard)), Common, "CS"),
+        (s(), cmd(Build(ObjectKind::GreasePit)), Disabled, "MS"),
         (d(), cmd(Build(ObjectKind::Airstrip)), Disabled, "AP"),
         (f(), cmd(Build(ObjectKind::ScrapHangar)), Disabled, "SH"),
         (x(), cmd(Build(ObjectKind::Temple)), Disabled, "TE"),
@@ -120,8 +120,8 @@ fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     expected.insert(4, (z(), PanelButton::Back, Back, "Back"));
     assert_eq!(buttons(&mut app), expected);
     let hints = [
-        (a(), "A: Build Chop Shop (200 Space Crystals)"),
-        (s(), "S: Build Machine Shop (150 Space Crystals)"),
+        (a(), "A: Build Junkyard (200 Space Crystals)"),
+        (s(), "S: Build Grease Pit (150 Space Crystals)"),
         (d(), "D: Build Airstrip (250 Space Crystals)"),
         (f(), "F: Build Scrap Hangar (200 Space Crystals)"),
         (x(), "X: Build Temple (200 Space Crystals)"),
@@ -133,13 +133,13 @@ fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     }
     tap(&mut app, &[], KeyA);
     let placing = interface(&app).placing().map(|placing| placing.kind);
-    assert_eq!(placing, Some(ObjectKind::ChopShop));
+    assert_eq!(placing, Some(ObjectKind::Junkyard));
     tap(&mut app, &[], KeyZ);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     tap(&mut app, &[], KeyS);
-    assert_eq!(said(&app), Some("Requires a Chop Shop"));
+    assert_eq!(said(&app), Some("Requires a Junkyard"));
     tap(&mut app, &[], KeyD);
-    assert_eq!(said(&app), Some("Requires a Chop Shop"));
+    assert_eq!(said(&app), Some("Requires a Junkyard"));
     tap(&mut app, &[], KeyF);
     assert_eq!(said(&app), Some("Requires an Airstrip"));
     tap(&mut app, &[], KeyX);

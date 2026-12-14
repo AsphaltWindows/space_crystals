@@ -116,7 +116,7 @@ fn every_exit_side_has_an_arrow_out_and_every_entrance_one_in() {
         ObjectKind::Altar,
         ObjectKind::Temple,
         ObjectKind::Shrine,
-        ObjectKind::ChopShop,
+        ObjectKind::Junkyard,
         ObjectKind::Airstrip,
     ] {
         let mut found = ways(kind);

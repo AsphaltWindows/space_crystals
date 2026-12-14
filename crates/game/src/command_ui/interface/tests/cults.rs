@@ -1,5 +1,5 @@
 //! The Cults' panels as plain data: the Recruitment Hall's, read from a game, which has no X; the Armory's: a kind of
-//! Recruit first, then its KindMenu, each command to the one Armory Tabbed to; the Gunworks', the Machine Shop's and
+//! Recruit first, then its KindMenu, each command to the one Armory Tabbed to; the Gunworks', the Grease Pit's and
 //! the Scrap Hangar's, empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and its
 //! presses, is `crates/game/tests/commands/armory.rs`'s.
 
@@ -227,14 +227,14 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// The Gunworks and the Machine Shop have no panel commands (`factions/cults/structures/gunworks.md`,
-/// `factions/cults/structures/machine_shop.md`), nor does the Scrap Hangar
+/// The Gunworks and the Grease Pit have no panel commands (`factions/cults/structures/gunworks.md`,
+/// `factions/cults/structures/grease_pit.md`), nor does the Scrap Hangar
 /// (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected, shows an empty panel, alone or
 /// together.
 #[test]
 fn the_tech_buildings_have_no_commands() {
     let player = PlayerId(1);
-    let kinds = [ObjectKind::Gunworks, ObjectKind::MachineShop, ObjectKind::ScrapHangar];
+    let kinds = [ObjectKind::Gunworks, ObjectKind::GreasePit, ObjectKind::ScrapHangar];
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 24].join("\n")).faction(player, Faction::Cults);
     for (x, kind) in [2, 7, 12].into_iter().zip(kinds) {
         builder = builder.spawn(kind, Some(player), SpawnAt::Tile(TilePos::new(x, 4)));

@@ -9,7 +9,7 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// `factions/cults/units/seeker.md`: its Silhouette turns with its facing, it drives by its FixedTurnRadiusMovement and
-/// backs up on a Reverse (`movement::wheeled`), and it fires from its turret. It leaves the Chop Shop at full HP, the
+/// backs up on a Reverse (`movement::wheeled`), and it fires from its turret. It leaves the Junkyard at full HP, the
 /// Recruits' augmentations lost (`factions/cults/augmentation.md > Persistence`).
 pub(crate) const SEEKER: ObjectDef = ObjectDef {
     kind: ObjectKind::Seeker,
@@ -54,7 +54,7 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             reload_ticks: 1,
             ..AttackAttrs::BASE
         }),
-        // `> Produced at - Chop Shop`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
+        // `> Produced at - Junkyard`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
         // Control cost is the Recruits it consumes.
         unit_control_cost: Some(2),
         ..UnitDef::NONE

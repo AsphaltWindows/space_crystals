@@ -403,8 +403,8 @@ mod tests {
     }
 
     /// The Agent builds the Tunnel, alone; the Recruit the Recruitment Hall, the Storage and the Armory, the Gunworks,
-    /// the Machine Shop and the Scrap Hangar, the Garrison, the Altar, the Temple, the Cathedral, the Shrine, the
-    /// Airstrip and the Chop Shop, every Cults building, a group sharing the build, and assists them; nothing else
+    /// the Grease Pit and the Scrap Hangar, the Garrison, the Altar, the Temple, the Cathedral, the Shrine, the
+    /// Airstrip and the Junkyard, every Cults building, a group sharing the build, and assists them; nothing else
     /// builds anything (the Drone deploys).
     #[test]
     fn the_agent_and_the_recruit_build_their_own() {
@@ -418,10 +418,10 @@ mod tests {
             ObjectKind::Shrine,
             ObjectKind::Garrison,
             ObjectKind::Gunworks,
-            ObjectKind::MachineShop,
+            ObjectKind::GreasePit,
             ObjectKind::ScrapHangar,
             ObjectKind::Airstrip,
-            ObjectKind::ChopShop,
+            ObjectKind::Junkyard,
         ];
         for &builder in ObjectKind::ALL {
             for &kind in ObjectKind::ALL {

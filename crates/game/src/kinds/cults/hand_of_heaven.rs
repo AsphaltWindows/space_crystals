@@ -11,7 +11,7 @@
 //! is the ring of every blast, of its AoERadius, 96 su, in its shooter's colour (`crate::combat_effects::blasts`). Its
 //! panel is the
 //! BasicCombatUnit template plus CanTargetGround (its Attack Ground), with W: Reverse, its
-//! CanReverse. The Chop Shop builds it of three Recruits.
+//! CanReverse. The Junkyard builds it of three Recruits.
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

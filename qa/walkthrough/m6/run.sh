@@ -107,8 +107,8 @@ run s8_relay --factions syndicate,gdo -- 30:01-locked 330:02-fire 346:03-pointer
 run s9_specter --factions syndicate,gdo -- 10:01-panel 54:02-run 60:02b-marker 66:03-blast 200:04-after 216:05-noammo 300:06-circling
 
 # ---- MQb2: the Cults (player 1 Cults against GDO) ----
-# c1_bastion_req:   01-greyed the Chop Shop's Plain menu, R Build Bastion greyed "Requires a Machine Shop"
-# c1b_bastion_built: 01-menu R enabled beside a Machine Shop; 02-queued the Bastion queued
+# c1_bastion_req:   01-greyed the Junkyard's Plain menu, R Build Bastion greyed "Requires a Grease Pit"
+# c1b_bastion_built: 01-menu R enabled beside a Grease Pit; 02-queued the Bastion queued
 # c2_bastion_ride:  01-selected the Bastion with its riders; 02-fire the riders firing while it moves; 03-eject F Eject All, the riders out
 # c2b_bastion_dies: 01-attack the Rocketmen on it; 02-out its riders alive where it stood
 # c3_pilgrim:       01-panel the Airstrip's Plain menu with W Build Pilgrim; 02-pilgrim the Pilgrim queued; 03-loaded; 04-drop the paradrop

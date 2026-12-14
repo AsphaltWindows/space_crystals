@@ -190,10 +190,12 @@ kind_registry! {
     Gunworks => cults::structures::gunworks::GUNWORKS,
     /// `factions/cults/structures/garrison.md`
     Garrison => cults::structures::garrison::GARRISON,
-    /// `factions/cults/structures/chop_shop.md`
-    ChopShop => cults::structures::chop_shop::CHOP_SHOP,
-    /// `factions/cults/structures/machine_shop.md`
-    MachineShop => cults::structures::machine_shop::MACHINE_SHOP,
+    /// `factions/cults/structures/junkyard.md`
+    #[serde(alias = "ChopShop")]
+    Junkyard => cults::structures::junkyard::JUNKYARD,
+    /// `factions/cults/structures/grease_pit.md`
+    #[serde(alias = "MachineShop")]
+    GreasePit => cults::structures::grease_pit::GREASE_PIT,
     /// `factions/cults/structures/airstrip.md`
     Airstrip => cults::structures::airstrip::AIRSTRIP,
     /// `factions/cults/structures/scrap_hangar.md`

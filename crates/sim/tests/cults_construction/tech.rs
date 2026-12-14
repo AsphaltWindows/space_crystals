@@ -1,5 +1,5 @@
-//! The three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Machine Shop
-//! (`factions/cults/structures/machine_shop.md`) and the Scrap Hangar (`factions/cults/structures/scrap_hangar.md`),
+//! The three buildings that only unlock, the Gunworks (`factions/cults/structures/gunworks.md`), the Grease Pit
+//! (`factions/cults/structures/grease_pit.md`) and the Scrap Hangar (`factions/cults/structures/scrap_hangar.md`),
 //! built by Recruits as every Cults building is (`factions/cults/units/recruit.md > Constructs`): each at its price and
 //! in its time, behind its TechPrerequisite (`Reject::Requires`), and a right-click on one with Recruits a Move
 //! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: they are not enterable
@@ -9,9 +9,9 @@ use super::*;
 use sc_sim::{ProductionCommand, RecruitKind, Target};
 
 const GUNWORKS: ObjectKind = ObjectKind::Gunworks;
-const MACHINE_SHOP: ObjectKind = ObjectKind::MachineShop;
+const GREASE_PIT: ObjectKind = ObjectKind::GreasePit;
 const SCRAP_HANGAR: ObjectKind = ObjectKind::ScrapHangar;
-const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
+const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 const GUNNER: ObjectKind = ObjectKind::Gunner;
 
@@ -20,7 +20,7 @@ const GUNNER: ObjectKind = ObjectKind::Gunner;
 /// stats: MaxHP 300, 300 and 450, Size 2x2, 2x2 and 3x3).
 const TECH: [(ObjectKind, ObjectKind, u32, u32, f32, i32); 3] = [
     (GUNWORKS, ARMORY, 150, 480, 300.0, 2),
-    (MACHINE_SHOP, CHOP_SHOP, 150, 480, 300.0, 2),
+    (GREASE_PIT, JUNKYARD, 150, 480, 300.0, 2),
     (SCRAP_HANGAR, AIRSTRIP, 200, 640, 450.0, 3),
 ];
 
@@ -40,7 +40,7 @@ fn four_round(prerequisite: ObjectKind, side: i32) -> TestSim {
 }
 
 /// A complete `kind` of `owner`'s, spawned at `origin` in `tick` (a debug spawn, quicker than a build: the Recruits
-/// build the Chop Shop and the Airstrip in `tests/chop_shop/normal_game.rs`).
+/// build the Junkyard and the Airstrip in `tests/junkyard/normal_game.rs`).
 fn spawn(t: &mut TestSim, tick: Tick, kind: ObjectKind, owner: PlayerId, origin: TilePos) {
     let spawn = DebugCommand::Spawn {
         kind,
@@ -90,8 +90,8 @@ fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
     }
 }
 
-/// The Machine Shop is refused without a complete Chop Shop, and the Scrap Hangar
-/// without an Airstrip. The test spawns a complete Chop Shop and Airstrip: their kinds exist. The gate refuses each of
+/// The Grease Pit is refused without a complete Junkyard, and the Scrap Hangar
+/// without an Airstrip. The test spawns a complete Junkyard and Airstrip: their kinds exist. The gate refuses each of
 /// the three (`Reject::Requires`, `core/tech_and_research.md > Tech Prerequisites`) while player 1 owns none of the
 /// building it requires, another player's not counting, and takes it once theirs stands; the Recruits then build it.
 #[test]
@@ -115,9 +115,9 @@ fn each_is_refused_until_its_prerequisite_stands() {
             "player 2's"
         );
     }
-    // Player 1's Chop Shop and Airstrip, complete, the Machine Shop's and the Scrap Hangar's; the Gunworks still waits
+    // Player 1's Junkyard and Airstrip, complete, the Grease Pit's and the Scrap Hangar's; the Gunworks still waits
     // for an Armory.
-    spawn(&mut t, 3, CHOP_SHOP, P1, TilePos::new(4, 24));
+    spawn(&mut t, 3, JUNKYARD, P1, TilePos::new(4, 24));
     spawn(&mut t, 3, AIRSTRIP, P1, TilePos::new(10, 24));
     run(&mut t, 1);
     assert_eq!(gate(&t, P1, orders[0].0.clone()), Err(Reject::Requires(ARMORY)));
@@ -128,8 +128,8 @@ fn each_is_refused_until_its_prerequisite_stands() {
     assert_eq!(gate(&t, P1, orders[0].0.clone()), Ok(()));
     let now = t.sim().tick() + 1;
     t.at(now, P1, orders[1].0.clone());
-    run_to(&mut t, 1000, "the Machine Shop is complete", |t| !built(t).is_empty());
-    assert_eq!(object(&t, built(&t)[0].1).kind, MACHINE_SHOP);
+    run_to(&mut t, 1000, "the Grease Pit is complete", |t| !built(t).is_empty());
+    assert_eq!(object(&t, built(&t)[0].1).kind, GREASE_PIT);
     assert_eq!(crystals(&t), BANK - 150);
 }
 

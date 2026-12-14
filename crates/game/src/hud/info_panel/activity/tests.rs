@@ -1,6 +1,6 @@
 mod armory;
-mod chop_shop;
 mod garrison;
+mod junkyard;
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{

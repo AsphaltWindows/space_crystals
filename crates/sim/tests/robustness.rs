@@ -674,8 +674,8 @@ fn any_spawn_settings_are_handled() {
                 | ObjectKind::Armory
                 | ObjectKind::Gunworks
                 | ObjectKind::Garrison
-                | ObjectKind::ChopShop
-                | ObjectKind::MachineShop
+                | ObjectKind::Junkyard
+                | ObjectKind::GreasePit
                 | ObjectKind::Airstrip
                 | ObjectKind::ScrapHangar
                 | ObjectKind::Altar

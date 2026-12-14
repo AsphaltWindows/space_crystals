@@ -4,17 +4,17 @@
 //! order ([`altar`]); the Disciple's, the BasicCombatUnit's with its spell in R ([`disciple`], the spell's); the
 //! Temple's, its research keys, its releases of one Recruit and its Eject All ([`temple`]); the Shrine's, its two
 //! casts, its releases of one Recruit and its Eject All ([`shrine`]); the Airstrip's, the pool buildings' with its
-//! Sparrow's Q named `Build Sparrow` ([`airstrip`]); the Chop Shop's, the pool buildings' with its Seeker's Q named
-//! `Build Seeker` ([`chop_shop`]). The Pilgrim's, a glider's with Drop and Unload All ([`pilgrim`]). The Recruitment
+//! Sparrow's Q named `Build Sparrow` ([`airstrip`]); the Junkyard's, the pool buildings' with its Seeker's Q named
+//! `Build Seeker` ([`junkyard`]). The Pilgrim's, a glider's with Drop and Unload All ([`pilgrim`]). The Recruitment
 //! Hall's is the Production template.
 
 pub mod airstrip;
 pub mod altar;
 pub mod armory;
-pub mod chop_shop;
 pub mod construct_menu;
 pub mod disciple;
 pub mod garrison;
+pub mod junkyard;
 pub mod recruit;
 pub mod shrine;
 pub mod temple;

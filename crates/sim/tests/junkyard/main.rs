@@ -1,4 +1,4 @@
-//! The Chop Shop and the Seeker (`factions/cults/structures/chop_shop.md`, `factions/cults/units/seeker.md`): the
+//! The Junkyard and the Seeker (`factions/cults/structures/junkyard.md`, `factions/cults/units/seeker.md`): the
 //! Armory's pool path as data, whose trained vehicle is two
 //! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement, one test binary:
 //! - `training`: Q needs two free Recruits of its kind, pays 75 Space Crystals and
@@ -8,7 +8,7 @@
 //! - `exit`: the Seeker appears half inside the middle of side C, facing out, its box turned with it whichever way the
 //!   building is turned, moved in from a unit in front of the doorway, and drives straight out with its rally point
 //!   cleared, a second one then stalling in the doorway behind the first;
-//! - `rally`: a Chop Shop starts with a rally point 3 grid units out of
+//! - `rally`: a Junkyard starts with a rally point 3 grid units out of
 //!   side C, however it is turned, its site from its placement on; three Seekers drive to it, the doorway never
 //!   stalling; a moved rally point takes the next ones there; one off the map is drawn in to its edge; a save with
 //!   none loads with none;
@@ -19,10 +19,10 @@
 //! - `combat`: it kills a Militant while driving past, its turret firing on a Move; rear hits do more than frontal ones
 //!   (DirectionalArmor); it drives round Rugged ground, never onto it; the Sparrow's case is
 //!   `tests/airstrip/combat.rs`;
-//! - `destruction`: a destroyed Chop Shop evacuates its Recruits, refunded, and a Seeker finished and waiting for the
+//! - `destruction`: a destroyed Junkyard evacuates its Recruits, refunded, and a Seeker finished and waiting for the
 //!   doorway comes out a Seeker inside the footprint;
-//! - `normal_game`: from the Cults' start, Recruits build an Armory and then a Chop Shop, which trains a Seeker, and
-//!   the Airstrip and the Machine Shop are no longer behind a missing Chop Shop;
+//! - `normal_game`: from the Cults' start, Recruits build an Armory and then a Junkyard, which trains a Seeker, and
+//!   the Airstrip and the Grease Pit are no longer behind a missing Junkyard;
 //! - `saves`: a game with Seekers training and driving out goes on alike after a save and in a replay.
 //!
 //! Every test runs under the invariants of `TestSim`, the wheeled invariant W1 and the reservation invariant R1 among
@@ -49,9 +49,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
-const CHOP_SHOP: ObjectKind = ObjectKind::ChopShop;
+const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`: the Seeker's price.
+/// `factions/cults/structures/junkyard.md > Placeholder stats`: the Seeker's price.
 const PRICE: u32 = 75;
 const FRAMES: Tick = 320;
 
@@ -59,12 +59,12 @@ const FRAMES: Tick = 320;
 const SEEKER_HP: f32 = 120.0;
 const TOP: f32 = 8.0;
 
-/// The Chop Shop of [`base`].
+/// The Junkyard of [`base`].
 const CS: ObjectId = ObjectId(1);
-/// The middle of [`base`]'s Chop Shop's exit side, C, facing west. (B, its entrance, faces east, its middle at
+/// The middle of [`base`]'s Junkyard's exit side, C, facing west. (B, its entrance, faces east, its middle at
 /// (960, 736).)
 const EXIT: Vec2 = Vec2::new(768.0, 736.0);
-/// A rally point west of [`base`]'s Chop Shop, beyond its exit side.
+/// A rally point west of [`base`]'s Junkyard, beyond its exit side.
 const RALLY: Vec2 = Vec2::new(400.0, 736.0);
 /// The Space Crystals player 1 has from tick 1 of [`filled`]'s games.
 const BANK: u32 = 1000;
@@ -88,13 +88,13 @@ fn cults(map: &str) -> ScenarioBuilder {
         .faction(P2, Faction::Cults)
 }
 
-/// Player 1's Chop Shop (1) on `map`, unturned, and their Armory (2) in the north-west corner: the Chop Shop's
-/// TechPrerequisite (`factions/cults/structures/chop_shop.md > TechPrerequisite - player owns at least one Armory`),
-/// which keeps player 1 in the game should the Chop Shop go. The Chop Shop covers tiles (12, 10) to (14, 12), x
+/// Player 1's Junkyard (1) on `map`, unturned, and their Armory (2) in the north-west corner: the Junkyard's
+/// TechPrerequisite (`factions/cults/structures/junkyard.md > TechPrerequisite - player owns at least one Armory`),
+/// which keeps player 1 in the game should the Junkyard go. The Junkyard covers tiles (12, 10) to (14, 12), x
 /// 768..960 and y 640..832: its entrance, B, faces east (x = 960); its exit, C, faces west (x = 768, [`EXIT`]).
 fn on(map: &str) -> ScenarioBuilder {
     cults(map)
-        .spawn(CHOP_SHOP, Some(P1), tile(12, 10))
+        .spawn(JUNKYARD, Some(P1), tile(12, 10))
         .spawn(ObjectKind::Armory, Some(P1), tile(2, 2))
 }
 
@@ -104,7 +104,7 @@ fn base() -> ScenarioBuilder {
 }
 
 /// `scenario` with [`BANK`] Space Crystals for player 1, set in tick 1, and `count` of their Recruits ordered into the
-/// Chop Shop in tick 2, returned once they are all inside, in the order they went in; auto-targeting off.
+/// Junkyard in tick 2, returned once they are all inside, in the order they went in; auto-targeting off.
 fn filled_on(scenario: ScenarioBuilder, count: u32) -> (TestSim, Vec<ObjectId>) {
     let mut t = scenario.start();
     t.without_auto_targeting();

@@ -44,7 +44,7 @@ const RELEASE_SLOT: usize = 4;
 
 /// The KindMenu\[`from`\] of a `kind` pool building, slot by slot (`CommandSlot::all` order): a training of each unit
 /// of its `ProductionDef`, of Recruits of kind `from`, in the design's order from Q on, but for a unit the design puts
-/// in a slot of its own, which takes that slot first ([`PanelTemplate::trains`]: the Chop Shop's Prayer-mobile in E,
+/// in a slot of its own, which takes that slot first ([`PanelTemplate::trains`]: the Junkyard's Prayer-mobile in E,
 /// its W the Hand of Heaven's); its units not in the game yet in their slots ([`PanelTemplate::planned`]); A: Release.
 /// Z is Back (`super::super::super::panel`), to DefaultState.
 pub fn kind_menu(kind: ObjectKind, from: RecruitKind) -> [Option<PanelCommand>; 12] {

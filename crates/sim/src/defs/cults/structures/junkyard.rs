@@ -1,4 +1,4 @@
-//! The Chop Shop — `factions/cults/structures/chop_shop.md`.
+//! The Junkyard — `factions/cults/structures/junkyard.md`.
 
 use crate::defs::structures::{
     BuilderGoes, ExitRule, HoldsDef, ProductionDef, Recipe, SiteDef, SitePrice, StructureDef, SymmetryType,
@@ -7,13 +7,13 @@ use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, On
 use crate::player::Faction;
 use crate::sides::SideLetter;
 
-/// `factions/cults/structures/chop_shop.md`: trains Recruits into the Seeker, the Hand of Heaven and the Prayer-mobile,
+/// `factions/cults/structures/junkyard.md`: trains Recruits into the Seeker, the Hand of Heaven and the Prayer-mobile,
 /// in the panel's order, the Prayer-mobile once its player owns a Temple. Recruits build it
 /// (`factions/cults/units/recruit.md > Constructs`) once their player owns an Armory. One pool path serves every such
 /// building (`sim/producers/pool.rs`).
-pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
-    kind: ObjectKind::ChopShop,
-    name: "Chop Shop",
+pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
+    kind: ObjectKind::Junkyard,
+    name: "Junkyard",
     faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 3, h: 3 },
@@ -63,13 +63,13 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
                     supplies: 0,
                 },
                 // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its 4 Recruits are its Unit
-                // Control cost, its TechPrerequisite a Machine Shop (`core/tech_and_research.md > Unit
+                // Control cost, its TechPrerequisite a Grease Pit (`core/tech_and_research.md > Unit
                 // Prerequisites`).
                 Recipe {
                     kind: ObjectKind::Bastion,
                     cost: 250,
                     frames: 480,
-                    requires: &[ObjectKind::MachineShop],
+                    requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                 },
             ],
@@ -80,7 +80,7 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
             default_rally: Some(3),
             rally_aboard: false,
         }),
-        site: Some(CHOP_SHOP_SITE),
+        site: Some(JUNKYARD_SITE),
         requires: &[ObjectKind::Armory],
         ..StructureDef::NONE
     }),
@@ -99,8 +99,8 @@ pub(crate) const CHOP_SHOP: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Chop Shop's construction by Recruits (`StructureDef::site`).
-pub(crate) const CHOP_SHOP_SITE: SiteDef = SiteDef {
+/// The Junkyard's construction by Recruits (`StructureDef::site`).
+pub(crate) const JUNKYARD_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(200),
@@ -121,12 +121,12 @@ mod tests {
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
     /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
     /// Hand of Heaven of three for 150 in 480 and the Prayer-mobile of two for 125 in 400 once a Temple
-    /// stands, and the Bastion of four for 250 in 480 once a Machine Shop stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
+    /// stands, and the Bastion of four for 250 in 480 once a Grease Pit stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
     /// one of them, from 10% HP.
     #[test]
-    fn the_chop_shop_follows_the_design() {
+    fn the_junkyard_follows_the_design() {
         let structure = assert_structure(
-            ObjectKind::ChopShop,
+            ObjectKind::Junkyard,
             (3, 3),
             SymmetryType::ABAC,
             450.0,
@@ -134,7 +134,7 @@ mod tests {
             4.0,
             false,
         );
-        assert_eq!(ObjectKind::ChopShop.def().name, "Chop Shop");
+        assert_eq!(ObjectKind::Junkyard.def().name, "Junkyard");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
         assert_eq!(structure.drop_off, None);
         let production = structure.production.expect("it trains vehicles");
@@ -167,7 +167,7 @@ mod tests {
                     kind: ObjectKind::Bastion,
                     cost: 250,
                     frames: 480,
-                    requires: &[ObjectKind::MachineShop],
+                    requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                 }
             ]
@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(recruits(ObjectKind::HandOfHeaven), Some(3), "3 Recruits");
         assert_eq!(recruits(ObjectKind::PrayerMobile), Some(2), "2 Recruits");
         assert_eq!(recruits(ObjectKind::Bastion), Some(4), "4 Recruits");
-        let holds = CHOP_SHOP.doors().expect("its pool");
+        let holds = JUNKYARD.doors().expect("its pool");
         assert_eq!(
             (holds.entrance, holds.exit),
             (SideLetter::B, ExitRule::Side(SideLetter::C))

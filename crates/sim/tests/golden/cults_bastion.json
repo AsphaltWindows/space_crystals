@@ -86,7 +86,7 @@
       ],
       "spawns": [
         {
-          "kind": "ChopShop",
+          "kind": "Junkyard",
           "owner": 1,
           "at": {
             "Tile": {
@@ -108,7 +108,7 @@
           "settings": null
         },
         {
-          "kind": "MachineShop",
+          "kind": "GreasePit",
           "owner": 1,
           "at": {
             "Tile": {

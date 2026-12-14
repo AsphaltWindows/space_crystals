@@ -60,13 +60,13 @@ fn the_controls_doc_is_current() {
     keep_current(DOC, PART, &render(&game_panel), REGENERATE);
 }
 
-/// A changed template changes the doc, and the doc's test then fails, naming [`REGENERATE`]: here the Chop Shop's
+/// A changed template changes the doc, and the doc's test then fails, naming [`REGENERATE`]: here the Junkyard's
 /// kind menus become the Armory's, as if its template trained what the Armory does.
 #[test]
 fn a_changed_template_makes_the_doc_stale() {
     let changed = |ty: GroupType, state: InterfaceState, conditions: &Conditions| {
         let kind = match (ty.kind, state) {
-            (ObjectKind::ChopShop, InterfaceState::KindMenu(_)) => ObjectKind::Armory,
+            (ObjectKind::Junkyard, InterfaceState::KindMenu(_)) => ObjectKind::Armory,
             (kind, _) => kind,
         };
         game_panel(GroupType { kind, ..ty }, state, conditions)
@@ -91,9 +91,9 @@ fn every_panel_is_in_the_doc() {
             "{kind:?}"
         );
     }
-    let chop_shop = section(&doc, "Chop Shop (CS)");
-    assert!(chop_shop.contains("| Q → Q | SKR | Build Seeker |"), "{chop_shop}");
-    assert!(chop_shop.contains("| W | Const. |"), "{chop_shop}");
+    let junkyard = section(&doc, "Junkyard (CS)");
+    assert!(junkyard.contains("| Q → Q | SKR | Build Seeker |"), "{junkyard}");
+    assert!(junkyard.contains("| W | Const. |"), "{junkyard}");
     let barracks = section(&doc, "Barracks (BR)");
     assert!(
         barracks.contains("| W | RN | Train Rocketman | Requires an Arsenal |"),
@@ -137,7 +137,7 @@ fn faction_name(faction: Faction) -> &'static str {
     }
 }
 
-/// A type's name and its label, as its heading says them: Chop Shop (CS).
+/// A type's name and its label, as its heading says them: Junkyard (CS).
 fn titled(kind: ObjectKind) -> String {
     format!("{} ({})", kind.def().name, kinds::short_label(kind))
 }

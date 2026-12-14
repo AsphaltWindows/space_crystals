@@ -1,7 +1,7 @@
-//! The Seeker's way out (`factions/cults/structures/chop_shop.md`; `core/entities.md > Structure Type > Exit
+//! The Seeker's way out (`factions/cults/structures/junkyard.md`; `core/entities.md > Structure Type > Exit
 //! Doorway`): through the doorway by its FixedTurnRadiusMovement (`movement::doorway`), or to the rally point. Its
 //! 56 × 40 Silhouette turns with its facing, so out of a side that faces north or south it is 56 su deep and 40 su
-//! across. A Chop Shop starts with a rally point (`rally.rs`): the tests of a Seeker with none clear it
+//! across. A Junkyard starts with a rally point (`rally.rs`): the tests of a Seeker with none clear it
 //! first, as the player does by rallying on the building itself.
 
 use sc_sim::production::Doorway;
@@ -9,7 +9,7 @@ use sc_sim::{BuildingOrientation, Rotation, math};
 
 use super::*;
 
-/// [`filled_on`] with player 1's Chop Shop turned by `rotation`.
+/// [`filled_on`] with player 1's Junkyard turned by `rotation`.
 fn turned(rotation: Rotation, count: u32) -> (TestSim, Vec<ObjectId>) {
     let mut scenario = base().build();
     scenario.map.spawns[0].orientation = BuildingOrientation {
@@ -33,15 +33,15 @@ fn rally_of(t: &TestSim, building: ObjectId) -> Option<sc_sim::production::Rally
     t.sim().object(building)?.production.as_ref()?.rally
 }
 
-/// The exit side's middle and the way out of it, as the Chop Shop of `t` is placed.
+/// The exit side's middle and the way out of it, as the Junkyard of `t` is placed.
 fn door(t: &TestSim) -> (Vec2, Vec2) {
-    let doorway = Doorway::of(t.sim().object(CS).expect("the Chop Shop")).expect("its exit doorway");
+    let doorway = Doorway::of(t.sim().object(CS).expect("the Junkyard")).expect("its exit doorway");
     let door = doorway.doors().next().expect("one door");
     (door.middle(), door.outward())
 }
 
 /// The doorway's rule with something in its way (`core/entities.md > Structure Type > Exit Doorway`;
-/// `Sim::doorway_spot`), in the four rotations of the Chop Shop, whose exit side, C, faces west, north, east and
+/// `Sim::doorway_spot`), in the four rotations of the Junkyard, whose exit side, C, faces west, north, east and
 /// south in turn: an idle Recruit of player 1's stands right in front of the middle of side C, 36 su out, its box 24 su
 /// from the side. The Seeker comes out facing out of C, moved in from half inside (its centre on the side) as far as
 /// its 28 su half length and a sixty-fourth of a su take it to stand clear of the Recruit, 4 su in: the same in every
@@ -49,7 +49,7 @@ fn door(t: &TestSim) -> (Vec2, Vec2) {
 /// overlapping it. It then drives out, the Recruit stepping aside for it (`systems/units.md`: own
 /// idle infantry make way for a vehicle).
 #[test]
-fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_chop_shop_faces() {
+fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_junkyard_faces() {
     let mut ways = Vec::new();
     for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {
         let (mut t, order) = turned(rotation, 2);
@@ -134,7 +134,7 @@ fn with_no_rally_point_it_drives_straight_out_and_stops_just_clear() {
 fn a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first() {
     let (mut t, _) = filled(6);
     let start = t.sim().tick() + 1;
-    assert!(rally_of(&t, CS).is_some(), "a new Chop Shop's default rally point");
+    assert!(rally_of(&t, CS).is_some(), "a new Junkyard's default rally point");
     t.at(start, P1, clear_rally(CS));
     run_checked(&mut t, start);
     assert_eq!(rally_of(&t, CS), None, "cleared");

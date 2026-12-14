@@ -1,7 +1,7 @@
 //! Training of the units inside, where a test needs the sim's inside: a hurt Recruit's damage carried into the unit it
 //! becomes (the Verification; no command hurts a unit at will, so the test sets its HP), a vehicle's
-//! full HP and lost augmentations, and a unit made of two Recruits (a Seeker's two, before the Chop
-//! Shop exists), all of an Armory whose Militant a test def changes.
+//! full HP and lost augmentations, and a unit made of two Recruits (a Seeker's two, before the Junkyard
+//! exists), all of an Armory whose Militant a test def changes.
 
 use glam::Vec2;
 

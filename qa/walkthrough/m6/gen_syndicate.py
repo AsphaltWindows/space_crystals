@@ -164,18 +164,18 @@ s.key(210, "A"); s.click(212, 1060, 520); away(s, 214)
 s.write()
 
 # ---- the Cults (player 1 Cults, player 2 GDO) ----
-# c1: the Chop Shop's R greyed without a Machine Shop; c1b: the Bastion built beside one
+# c1: the Junkyard's R greyed without a Grease Pit; c1b: the Bastion built beside one
 s = sc("c1_bastion_req")
-# Recruits go in by the entrance, side B, the east side unturned (crates/sim/src/defs/cults/structures/chop_shop.rs)
-cs = s.build("ChopShop", 4, 3)
+# Recruits go in by the entrance, side B, the east side unturned (crates/sim/src/defs/cults/structures/junkyard.rs)
+cs = s.build("Junkyard", 4, 3)
 s.order(2, [s.spawn("Recruit", 1260, 240 + 60 * i) for i in range(2)], {"Enter": cs})
 s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q")
 s.write()
 s = sc("c1b_bastion_built")
 ids = {}
-for k, x, y in [("Armory", 1, 3), ("ChopShop", 4, 3), ("MachineShop", 8, 7), ("Temple", 12, 3)]:
+for k, x, y in [("Armory", 1, 3), ("Junkyard", 4, 3), ("GreasePit", 8, 7), ("Temple", 12, 3)]:
     ids[k] = s.build(k, x, y)
-s.order(2, [s.spawn("Recruit", 1260, 220 + 50 * i) for i in range(4)], {"Enter": ids["ChopShop"]})
+s.order(2, [s.spawn("Recruit", 1260, 220 + 50 * i) for i in range(4)], {"Enter": ids["Junkyard"]})
 s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q"); s.key(124, "R")
 s.write()
 
@@ -209,7 +209,7 @@ PILGRIM_DOCKED = (1232, 256)
 # c3: the Pilgrim and the Airstrip: the Airstrip trains a Pilgrim (Q, W); a Pilgrim carries units and drops them
 s = sc("c3_pilgrim")
 ids = {}
-for k, x, y in [("Armory", 1, 3), ("ChopShop", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 7)]:
+for k, x, y in [("Armory", 1, 3), ("Junkyard", 1, 7), ("Airstrip", 4, 3), ("ScrapHangar", 8, 7)]:
     ids[k] = s.build(k, x, y)
 s.order(2, [s.spawn("Recruit", 1310, 220 + 60 * i) for i in range(2)], {"Enter": ids["Airstrip"]})
 s.click(100, *cen(4, 3, 3, 3)); away(s, 102); s.key(120, "Q"); s.key(124, "W")

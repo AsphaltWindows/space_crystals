@@ -6,15 +6,15 @@ use sc_sim::gu;
 
 use super::*;
 
-/// Player 1's Hand of Heaven (1) at the centre of tile (6, 12), facing east, and player 2's Chop Shop (2) on tiles
+/// Player 1's Hand of Heaven (1) at the centre of tile (6, 12), facing east, and player 2's Junkyard (2) on tiles
 /// (17, 11) to (19, 13), whose centre is 12 tiles due east of the Hand of Heaven's: the gap between them, edge to edge,
-/// is 768 − 96 − 32 = 640 su, 10 grid units, within its Range of 14. Player 1's Recruit (3) north of the Chop Shop is
+/// is 768 − 96 − 32 = 640 su, 10 grid units, within its Range of 14. Player 1's Recruit (3) north of the Junkyard is
 /// its spotter, as the Hand of Heaven sees only 7 grid units; player 2's Storage
 /// (4) in the far corner keeps it in the game.
 pub(super) fn shooting_range() -> TestSim {
     let mut t = cults(40, 24)
         .spawn(HAND, Some(P1), point(centre(6, 12)))
-        .spawn(ObjectKind::ChopShop, Some(P2), tile(17, 11))
+        .spawn(ObjectKind::Junkyard, Some(P2), tile(17, 11))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(18, 8)))
         .spawn(ObjectKind::Storage, Some(P2), tile(36, 1))
         .start();
@@ -23,9 +23,9 @@ pub(super) fn shooting_range() -> TestSim {
 }
 
 /// Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once. The missile lands about 6 s
-/// later. Facing it, the Hand of Heaven aims at the Chop Shop from the order's tick for its AimDuration, 48 ticks (3
+/// later. Facing it, the Hand of Heaven aims at the Junkyard from the order's tick for its AimDuration, 48 ticks (3
 /// s), and fires for its FiringDuration, 2: the missile leaves at the end of tick 1 + 48 + 2 − 1, from its centre to
-/// the Chop Shop's, where it lands 768 / 8 = 96 ticks (6 s) later. A Move given in the next tick turns it at once, its
+/// the Junkyard's, where it lands 768 / 8 = 96 ticks (6 s) later. A Move given in the next tick turns it at once, its
 /// attack's Cooldown of 4 and Reload of 96 running on to their ends; it is driving well before the Reload is over,
 /// and then aims at nothing.
 #[test]

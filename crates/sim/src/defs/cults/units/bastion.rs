@@ -36,7 +36,7 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: None,
         turret: None,
         attack: None,
-        // `> Produced at - Chop Shop`: one per Recruit it consumes.
+        // `> Produced at - Junkyard`: one per Recruit it consumes.
         unit_control_cost: Some(4),
         // `> Garrisoning > Entering`: any own light infantry, which of the Cults' are the Garrison's four kinds.
         carries: Some(CarrierDef {

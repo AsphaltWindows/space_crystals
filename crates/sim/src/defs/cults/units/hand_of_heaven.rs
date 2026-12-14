@@ -8,7 +8,7 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
-/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::chop_shop`). It
+/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It
 /// aims by its hull (`crate::combat::turret::aims_by_hull`): a target outside the launcher's arc stops it, and phase 5d
 /// spins its hull toward the target until it is inside the arc (`crate::orders::engage`, `crate::movement`). Its base
 /// is free all through its attack sequence, as every turret unit's is (`crate::combat::base_is_free`). Its missile is
@@ -65,7 +65,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             reload_ticks: 96,
             ..AttackAttrs::BASE
         }),
-        // `> Produced at - Chop Shop`: its 3 Recruits are its Unit Control cost.
+        // `> Produced at - Junkyard`: its 3 Recruits are its Unit Control cost.
         unit_control_cost: Some(3),
         deploy: None,
         ..UnitDef::NONE

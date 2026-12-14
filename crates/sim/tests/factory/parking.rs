@@ -1,6 +1,6 @@
 //! Parking at the Factory (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
 //! five Raptors and five Twisters at the Factory with the default point; and with the point cleared, the
-//! stall stays the player's. The Chop Shop's cases are `tests/chop_shop/parking.rs`'.
+//! stall stays the player's. The Junkyard's cases are `tests/junkyard/parking.rs`'.
 
 use super::*;
 

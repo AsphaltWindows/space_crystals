@@ -1,4 +1,4 @@
-//! The Machine Shop (`factions/cults/structures/machine_shop.md`): a structure, labelled with its
+//! The Grease Pit (`factions/cults/structures/grease_pit.md`): a structure, labelled with its
 //! initials, "MS". Its research is not designed: no panel, and Recruits can't enter it.
 
 use crate::command_ui::interface::templates::PanelTemplate;

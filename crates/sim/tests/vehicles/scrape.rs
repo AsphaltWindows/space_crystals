@@ -205,7 +205,7 @@ fn ground_vehicles_scrape_free_of_walls_and_corners_at_every_angle() {
 /// 70° from its normal, their lowest point 0.5 su above it and 6 su to either side of the corner, so that the nose rests
 /// on the top or the side lies over the corner; each sent round the corner to a point behind the obstacle, it frees
 /// itself and arrives within 40 s. The corner is a cliff's end where a ramp's opening begins (the cliff west of it), or
-/// with `structure` a Machine Shop's (2 × 2 tiles, east of it).
+/// with `structure` a Grease Pit's (2 × 2 tiles, east of it).
 fn outside_corners(structure: bool) {
     // The corner's tip at (960, 576) su: a cliff along row 9 west of column 15, or a structure on tiles (15, 9) to
     // (16, 10).
@@ -224,7 +224,7 @@ fn outside_corners(structure: bool) {
                     let mut builder =
                         ScenarioBuilder::new(&m).spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(700.0, 200.0)));
                     if structure {
-                        builder = builder.spawn(ObjectKind::MachineShop, Some(P1), SpawnAt::Tile(TilePos::new(15, 9)));
+                        builder = builder.spawn(ObjectKind::GreasePit, Some(P1), SpawnAt::Tile(TilePos::new(15, 9)));
                     }
                     let mut t = builder.start();
                     let a = face(&mut t, 1, (90.0 - side * from_normal).to_radians());
@@ -248,7 +248,7 @@ fn ground_vehicles_scrape_round_a_cliffs_outside_corner_at_a_ramps_edge() {
     outside_corners(false);
 }
 
-/// The Seeker's first run creeps along the Machine Shop's top towards a waypoint round its corner more slowly than half
+/// The Seeker's first run creeps along the Grease Pit's top towards a waypoint round its corner more slowly than half
 /// a step in the stuck rule's time: any approach while it scrapes is progress, so it gets round
 /// (`systems/controls/command_behaviors.md > MovingToLocation`).
 #[test]

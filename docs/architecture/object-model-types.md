@@ -163,16 +163,16 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   cost less the entries), so a unit without an entry is orphaned whole (a Recruit no Hall produced is an orphan from the
   start, as in custom maps and debug games); `testing::references` doesn't check an entry as a reference for that
   reason. **Every other Cults kind** (the last kinds added to the Cults) follows, in the tech tree's order, then the
-  design's two vehicles: the Gunworks, the Garrison, the Chop Shop, the Machine Shop, the Airstrip, the Scrap Hangar,
+  design's two vehicles: the Gunworks, the Garrison, the Junkyard, the Grease Pit, the Airstrip, the Scrap Hangar,
   the Altar (`factions/cults/augmentation.md > Altar`), the Temple, the Cathedral and the Shrine; the Disciple, the
   Seeker (once the Jackal), the Sparrow, the Hand of Heaven and the Prayer-mobile; one def module each, with its design
   file's "Placeholder stats", its `site` and its `requires`. `defs/cults/tests.rs` lists them and checks the list
   against the design folder (every structure of `factions/cults/structures/README.md > Tech Tree Overview`, every file
-  of `factions/cults/units/`). Each of the others' slices adds its behaviour: the Chop Shop, the Airstrip and the
+  of `factions/cults/units/`). Each of the others' slices adds its behaviour: the Junkyard, the Airstrip and the
   Cathedral held 10 Recruits (`HoldsDef`: an editor-placed one could be entered, with no panel yet), and the Recruits
   built none of the six left until their slices (the Construct menus held their slots, *Client architecture
   > The Recruit's panel*); the Garrison is live (*Object model > Buildings that hold units > The
-  Garrison*), and so is the Chop Shop, the last (*Production > The Chop Shop*). The units' `MovementAttrs` (the Seeker's
+  Garrison*), and so is the Junkyard, the last (*Production > The Junkyard*). The units' `MovementAttrs` (the Seeker's
   and the Prayer-mobile's `FixedTurnRadius`, the Hand of Heaven's `SpeedTurnRadius`, the Sparrow's `Glider`) are their
   models' (the Glider, the FixedTurnRadius and the SpeedTurnRadius: *Movement and collision > Movement models*), and
   nothing produces those units before their buildings' slices. Their `TurretAttrs` are their turrets' (*Combat > Units'

@@ -7,7 +7,7 @@
 //! Supplies)` (`crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a Recruit's does in its
 //! resource, `W: Build Storage (100 Space Crystals)`, and so does a Tunnel's Upgrade, `Q: Upgrade Tunnel (2 Supplies)`,
 //! and a pool building's training, `W: Build Hand of Heaven (150 Space Crystals)` or `E: Build Prayer-mobile (125
-//! Space Crystals)` on the Chop Shop's.
+//! Space Crystals)` on the Junkyard's.
 
 use bevy::prelude::*;
 use sc_sim::construction::site::BuildPrice;

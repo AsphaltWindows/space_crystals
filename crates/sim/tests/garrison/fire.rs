@@ -80,8 +80,8 @@ fn died(t: &TestSim, id: ObjectId) -> bool {
 }
 
 /// A Garrison with 4 Militants fires at range 5. The Militant's Range of 4 grid
-/// units with the Garrison's bonus of 1 (`factions/cults/structures/garrison.md > Garrisoning > Range bonus`: Militants
-/// and Gunners inside get +1 grid unit of Range, measured from the Garrison's edge, its footprint): a target
+/// units with the Garrison's bonus of 1 (`factions/cults/structures/garrison.md > Garrisoning > Range bonus`: the Militants
+/// and Gunners inside reach 1 grid unit further, measured from the Garrison's edge, its footprint): a target
 /// 4.9 grid units off it is hit, by the four, until it dies; one 5.1 grid units off it, which player 1 sees, never.
 /// Every shot leaves from the footprint's edge nearest its target, the east edge level with the
 /// first.

@@ -1,4 +1,4 @@
-//! The repairs of vehicles in a game: the Seeker by the Chop Shop's recipe, and the Sparrow, a glider, by
+//! The repairs of vehicles in a game: the Seeker by the Junkyard's recipe, and the Sparrow, a glider, by
 //! the Airstrip's, with a test def (`defs::test_defs`) for what the design's types can't show: a Seeker
 //! that glides. Two Recruits repair a Seeker and follow it as it drives off (`orders::repair`: a vehicle is followed,
 //! its repairers parking within reach of it); the gate refuses a glider, by its movement.
@@ -164,7 +164,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
 
 /// Gliders can't be repaired, as they can't stop: told by the movement (`repair::is_vehicle`),
 /// not by the name nor by what builds it. A damaged Sparrow, a glider, with its recipe (the Airstrip's: 75 Space
-/// Crystals and 320 frames, as the Seeker's at the Chop Shop) is refused by the gate; so is the Seeker once it glides
+/// Crystals and 320 frames, as the Seeker's at the Junkyard) is refused by the gate; so is the Seeker once it glides
 /// (a test def with the Sparrow's movement), and a driving Seeker is taken.
 #[test]
 fn the_gate_refuses_a_glider_by_its_movement() {

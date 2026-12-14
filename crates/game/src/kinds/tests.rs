@@ -66,8 +66,8 @@ fn every_label_is_its_own() {
     let buildings = [
         ObjectKind::Gunworks,
         ObjectKind::Garrison,
-        ObjectKind::ChopShop,
-        ObjectKind::MachineShop,
+        ObjectKind::Junkyard,
+        ObjectKind::GreasePit,
         ObjectKind::Airstrip,
         ObjectKind::ScrapHangar,
         ObjectKind::Altar,

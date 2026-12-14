@@ -7,7 +7,7 @@
  {"tick": 1, "player": 1, "command": {"Debug": {"Spawn": {"kind": "Recruit", "owner": 1, "at": {"Point": [1020, 830]}}}}},
  {"tick": 2, "player": 1, "command": {"Order": {"units": [20, 21, 22, 30, 31, 32], "kind": {"Build": {"kind": "Armory", "origin": {"x": 13, "y": 5}}}, "queue": false}}},
  {"tick": 2, "player": 1, "command": {"Order": {"units": [23, 24, 25, 33, 34, 35], "kind": {"Build": {"kind": "Altar", "origin": {"x": 13, "y": 12}}}, "queue": false}}},
- {"tick": 145, "player": 1, "command": {"Order": {"units": [20, 21, 22, 30, 31, 32], "kind": {"Build": {"kind": "ChopShop", "origin": {"x": 17, "y": 5}}}, "queue": false}}},
+ {"tick": 145, "player": 1, "command": {"Order": {"units": [20, 21, 22, 30, 31, 32], "kind": {"Build": {"kind": "Junkyard", "origin": {"x": 17, "y": 5}}}, "queue": false}}},
  {"tick": 180, "player": 1, "command": {"Order": {"units": [23, 24, 25, 33, 34, 35], "kind": {"Build": {"kind": "Temple", "origin": {"x": 17, "y": 12}}}, "queue": false}}},
  {"tick": 315, "player": 1, "command": {"Order": {"units": [20, 21, 22, 30, 31, 32], "kind": {"Build": {"kind": "Airstrip", "origin": {"x": 16, "y": 9}}}, "queue": false}}},
  {"tick": 350, "player": 1, "command": {"Order": {"units": [23, 24, 25], "kind": {"Build": {"kind": "Shrine", "origin": {"x": 13, "y": 9}}}, "queue": false}}},

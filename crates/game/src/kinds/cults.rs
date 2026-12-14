@@ -1,5 +1,5 @@
 //! The Cults' kinds (`factions/cults/`): the Recruit, the Militant and the Gunner, the Recruitment Hall, the Storage
-//! and the Armory, and every other kind of the design: the Gunworks, the Garrison, the Chop Shop, the Machine Shop,
+//! and the Armory, and every other kind of the design: the Gunworks, the Garrison, the Junkyard, the Grease Pit,
 //! the Airstrip, the Scrap Hangar, the Altar, the Temple, the Cathedral and the Shrine; the Disciple, the Seeker, the
 //! Sparrow, the Hand of Heaven and the Prayer-mobile. Their labels follow [`Planned::label`]'s rules (a one-word name's
 //! first and last letters, a name of more words its initials), but where those are another's: the Gunner's "GU" ("GR"
@@ -14,13 +14,13 @@ pub mod altar;
 pub mod armory;
 pub mod bastion;
 pub mod cathedral;
-pub mod chop_shop;
 pub mod disciple;
 pub mod garrison;
+pub mod grease_pit;
 pub mod gunner;
 pub mod gunworks;
 pub mod hand_of_heaven;
-pub mod machine_shop;
+pub mod junkyard;
 pub mod militant;
 pub mod pilgrim;
 pub mod prayer_mobile;

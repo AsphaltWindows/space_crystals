@@ -198,7 +198,7 @@ pub struct Conditions {
     /// it now (`Sim::build_price`): a Tunnel's in Supplies, a Cults building's in Space Crystals; of a Tunnel's
     /// Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`); and of a pool building's training
     /// (`PanelCommand::TrainFrom`), its recipe's Space Crystals, which queuing an order deducts
-    /// (`factions/cults/structures/chop_shop.md > Production`).
+    /// (`factions/cults/structures/junkyard.md > Production`).
     prices: BTreeMap<PanelCommand, BuildPrice>,
     /// Whether the ActiveGroup is a site under construction (`sc_sim::Object::is_site`), whose panel is its X Cancel
     /// Construction, whatever its type (`super::templates::SITE_GRID`), and its C if it will produce or release units.
@@ -518,7 +518,7 @@ impl Conditions {
 
     /// What a Build or a Tunnel's Upgrade costs now, in its resource (`Sim::build_price`, `Sim::upgrade_price`), a
     /// Temple's Research, its technology's Space Crystals, and a pool building's training, its recipe's Space Crystals
-    /// (the Chop Shop's, 150): `None` for another command, and for the Upgrade of a Tunnel at its top tier.
+    /// (the Junkyard's, 150): `None` for another command, and for the Upgrade of a Tunnel at its top tier.
     pub fn price(&self, command: PanelCommand) -> Option<BuildPrice> {
         self.prices.get(&command).copied()
     }

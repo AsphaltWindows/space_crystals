@@ -45,9 +45,9 @@
 //! and W greyed below their costs, the cast's point in vision under the Cast pointer, an invalid target out of vision,
 //! the buffs and their marks, A's release of one participant and Eject All): `shrine`, on another. The Airstrip
 //! (Recruits right-clicked in, its door arrows along the runway, its KindMenu's Build Sparrow, and the Sparrow taking
-//! off): `airstrip`, on another. The Chop Shop (Recruits right-clicked in, its door arrows, its KindMenu's Build
+//! off): `airstrip`, on another. The Junkyard (Recruits right-clicked in, its door arrows, its KindMenu's Build
 //! Seeker, greyed with one Recruit free, the Seeker driving out of side C, and its W, Reverse; its E, Build
-//! Prayer-mobile, greyed until a Temple stands): `chop_shop`, on another. The Prayer-mobile (R's Inspire and F's
+//! Prayer-mobile, greyed until a Temple stands): `junkyard`, on another. The Prayer-mobile (R's Inspire and F's
 //! Suppress cast at once, the buffs' marks, the cast's ring and wedge, and the keys greyed without the energy):
 //! `prayer_mobile`, on another. The Disciple's Mirage (F casting it, the illusions as their owner sees them, washed out
 //! and named `Disciple (illusion)`, with their parent's energy and their spells greyed, and as the other player sees
@@ -91,7 +91,6 @@ mod armory;
 mod artillery_rig_ui;
 mod carrier_ui;
 mod cathedral;
-mod chop_shop;
 mod click_allowance;
 mod colonists;
 mod computer;
@@ -103,6 +102,7 @@ mod expansions;
 mod factory;
 mod field_engineer_ui;
 mod indicators;
+mod junkyard;
 mod minimap;
 mod mirage;
 mod panel;

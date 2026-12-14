@@ -1,10 +1,10 @@
-//! The Chop Shop in the client (`factions/cults/structures/chop_shop.md > Placeholder stats`): Recruits right-clicked
-//! into it, the selected Chop Shop's door arrows, in at B and out at C, a kind of Recruit first, then KindMenu\[kind\],
+//! The Junkyard in the client (`factions/cults/structures/junkyard.md > Placeholder stats`): Recruits right-clicked
+//! into it, the selected Junkyard's door arrows, in at B and out at C, a kind of Recruit first, then KindMenu\[kind\],
 //! whose Q builds a Seeker of two Recruits and is greyed while fewer are free; the Seeker driving out of side C, its
 //! panel the BasicCombatUnit's, whose W awaits a Reverse's ground point. Its W builds a Hand of Heaven of three
 //! Recruits, priced in its hint and greyed while the bank can't pay or fewer are free; the Hand of Heaven's D awaits an
 //! Attack Ground's point. Its E is greyed until a Temple stands, then builds a Prayer-mobile. The panel as plain data
-//! is the unit tests' (`command_ui/interface/tests/chop_shop.rs`), the training and the exit the sim's (`chop_shop`,
+//! is the unit tests' (`command_ui/interface/tests/junkyard.rs`), the training and the exit the sim's (`junkyard`,
 //! `hand_of_heaven`, `crates/sim/tests/prayer_mobile/production.rs`).
 
 use bevy::prelude::*;
@@ -28,40 +28,40 @@ use KeyCode::{KeyD, KeyE, KeyQ, KeyR, KeyW};
 use RecruitKind::{Both, Constitution, Metabolism, Plain};
 
 const P1: PlayerId = PlayerId(1);
-const CHOP_SHOP_KIND: ObjectKind = ObjectKind::ChopShop;
+const JUNKYARD_KIND: ObjectKind = ObjectKind::Junkyard;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 const PRAYER_MOBILE: ObjectKind = ObjectKind::PrayerMobile;
 
-/// The objects of [`chop_shop_game`], by id, and where they are drawn (the map is flat). The Chop Shop, unturned
+/// The objects of [`junkyard_game`], by id, and where they are drawn (the map is flat). The Junkyard, unturned
 /// (3 × 3), has its entrance, side B, to the east and its exit, side C, to the west.
-const CHOP_SHOP: u32 = 1;
-const CHOP_SHOP_AT: Vec2 = Vec2::new(1120.0, 864.0); // tiles (16, 12) to (18, 14): x 1024 to 1216, y 768 to 960
+const JUNKYARD: u32 = 1;
+const JUNKYARD_AT: Vec2 = Vec2::new(1120.0, 864.0); // tiles (16, 12) to (18, 14): x 1024 to 1216, y 768 to 960
 const RECRUITS: [u32; 3] = [2, 3, 4];
 /// The middle of side C, where a Seeker comes out, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1024.0, 864.0);
 
-/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: a Chop Shop
-/// and three Recruits, which a box selects and a right-click on the Chop Shop sends in (the Enter pointer over it;
+/// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does, with 1000 Space Crystals: a Junkyard
+/// and three Recruits, which a box selects and a right-click on the Junkyard sends in (the Enter pointer over it;
 /// `factions/cults/units/recruit.md > Right-Click Resolution`); returned once they are all inside.
-fn chop_shop_game() -> App {
+fn junkyard_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Cults)
         .faction(PlayerId(2), Faction::Cults)
-        .spawn(CHOP_SHOP_KIND, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
+        .spawn(JUNKYARD_KIND, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
         .spawn(RECRUIT, Some(P1), point(1400.0, 800.0))
         .spawn(RECRUIT, Some(P1), point(1400.0, 864.0))
         .spawn(RECRUIT, Some(P1), point(1400.0, 928.0));
     let mut app = game_of(builder.build());
     set_crystals(&mut app, 1000);
     select_units(&mut app, &RECRUITS);
-    assert_eq!(pointer_over(&mut app, CHOP_SHOP_AT), Some(PointerDisplay::Enter));
-    right_click(&mut app, CHOP_SHOP_AT, &[]);
-    let enter = OrderKind::Enter(ObjectId(CHOP_SHOP));
+    assert_eq!(pointer_over(&mut app, JUNKYARD_AT), Some(PointerDisplay::Enter));
+    right_click(&mut app, JUNKYARD_AT, &[]);
+    let enter = OrderKind::Enter(ObjectId(JUNKYARD));
     assert_eq!(orders(&app).last(), Some(&given(&RECRUITS, enter, false)));
-    until(&mut app, 300, |app| inside(app, CHOP_SHOP).len() == RECRUITS.len());
+    until(&mut app, 300, |app| inside(app, JUNKYARD).len() == RECRUITS.len());
     app
 }
 
@@ -80,7 +80,7 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
     app.world().resource::<SimRes>().object(ObjectId(id)).cloned()
 }
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`. Selected, the Chop Shop shows its door arrows, in at
+/// `factions/cults/structures/junkyard.md > Placeholder stats`. Selected, the Junkyard shows its door arrows, in at
 /// the middle of B and out at the middle of C, and the pool buildings' DefaultState: each kind with its count of free
 /// Recruits inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q
 /// Build Seeker, whose hint names it and its price, W the Hand of Heaven, E the Prayer-mobile, greyed without a
@@ -94,10 +94,10 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     use ButtonLook::{Back, Common, Disabled};
     use PanelCommand::{CancelProduction, EjectAll, KindMenu, Release, SetRallyPoint, TrainFrom};
-    let mut app = chop_shop_game();
-    let order_in = inside(&app, CHOP_SHOP);
-    click(&mut app, CHOP_SHOP_AT, &[]);
-    assert_eq!(selected(&app), [CHOP_SHOP]);
+    let mut app = junkyard_game();
+    let order_in = inside(&app, JUNKYARD);
+    click(&mut app, JUNKYARD_AT, &[]);
+    assert_eq!(selected(&app), [JUNKYARD]);
     let doors = app.world().resource::<SelectedDoors>();
     let mut arrows: Vec<(Way, Vec2)> = (doors.shown.iter())
         .flat_map(|(kind, placement)| door_arrows(*kind, placement))
@@ -142,7 +142,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
         kind: SEEKER,
         from: Plain,
     };
-    assert_eq!(productions(&app).last(), Some(&(P1, vec![CHOP_SHOP], train)));
+    assert_eq!(productions(&app).last(), Some(&(P1, vec![JUNKYARD], train)));
     assert_eq!(bank(&app), 1000 - 75);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
     updates(&mut app, 2);
@@ -169,10 +169,10 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     let facing = sc_sim::math::facing_vector(out.facing);
     assert!(facing.x < -0.999, "facing out: {facing}");
     assert!(
-        !on_map(&app, second) && !inside(&app, CHOP_SHOP).contains(&second),
+        !on_map(&app, second) && !inside(&app, JUNKYARD).contains(&second),
         "gone into it"
     );
-    assert_eq!(inside(&app, CHOP_SHOP), [order_in[2]], "the third Recruit stays");
+    assert_eq!(inside(&app, JUNKYARD), [order_in[2]], "the third Recruit stays");
     until(&mut app, 120, |app| {
         let o = object(app, first).expect("out");
         o.mover.as_ref().is_some_and(|mover| mover.exit.is_none()) && o.pos.x <= EXIT.x - 28.0
@@ -219,10 +219,10 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
 fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
     use ButtonLook::{Back, Common, Disabled};
     use PanelCommand::{AttackGround, Release, Reverse, TrainFrom};
-    let mut app = chop_shop_game();
-    let order_in = inside(&app, CHOP_SHOP);
-    click(&mut app, CHOP_SHOP_AT, &[]);
-    assert_eq!(selected(&app), [CHOP_SHOP]);
+    let mut app = junkyard_game();
+    let order_in = inside(&app, JUNKYARD);
+    click(&mut app, JUNKYARD_AT, &[]);
+    assert_eq!(selected(&app), [JUNKYARD]);
     tap(&mut app, &[], KeyQ);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain));
     let c = PanelButton::Command;
@@ -256,7 +256,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
         kind: HAND,
         from: Plain,
     };
-    assert_eq!(productions(&app), [(P1, vec![CHOP_SHOP], train)]);
+    assert_eq!(productions(&app), [(P1, vec![JUNKYARD], train)]);
     assert_eq!(bank(&app), 1000 - 150);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
     updates(&mut app, 2);
@@ -278,7 +278,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
     assert!(facing.x < -0.999, "facing out: {facing}");
     for gone in &order_in[1..] {
         assert!(
-            !on_map(&app, *gone) && !inside(&app, CHOP_SHOP).contains(gone),
+            !on_map(&app, *gone) && !inside(&app, JUNKYARD).contains(gone),
             "{gone} gone into it"
         );
     }
@@ -312,7 +312,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
     );
 }
 
-/// The Chop Shop's kind menu with 3 or more Recruits inside: Q Seeker, W Hand of Heaven, E Prayer-mobile greyed until a
+/// The Junkyard's kind menu with 3 or more Recruits inside: Q Seeker, W Hand of Heaven, E Prayer-mobile greyed until a
 /// Temple exists. With three Plain Recruits inside and no Temple, KindMenu\[Plain\] shows Q Build Seeker and W Build
 /// Hand of Heaven lit and E Build Prayer-mobile greyed, its hint naming it and its 125 Space Crystals
 /// (`factions/cults/units/prayer_mobile.md > Placeholder stats`); E says `Requires a Temple` and sends nothing. Once a
@@ -323,9 +323,9 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
 fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
     use ButtonLook::{Back, Common, Disabled};
     use PanelCommand::{Release, TrainFrom};
-    let mut app = chop_shop_game();
-    let first = inside(&app, CHOP_SHOP)[0];
-    click(&mut app, CHOP_SHOP_AT, &[]);
+    let mut app = junkyard_game();
+    let first = inside(&app, JUNKYARD)[0];
+    click(&mut app, JUNKYARD_AT, &[]);
     tap(&mut app, &[], KeyQ);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain));
     let c = PanelButton::Command;
@@ -360,7 +360,7 @@ fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
         kind: PRAYER_MOBILE,
         from: Plain,
     };
-    assert_eq!(productions(&app), [(P1, vec![CHOP_SHOP], train)]);
+    assert_eq!(productions(&app), [(P1, vec![JUNKYARD], train)]);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
     updates(&mut app, 2);
     assert_eq!(bank(&app), 1000 - 125);
@@ -400,39 +400,39 @@ fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
     assert_eq!(feedback(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
 }
 
-/// A new Chop Shop, selected, shows a rally point 3 GU out of side C, and a right-click on it makes the default rally
-/// point disappear. The new Chop Shop starts with a rally point (`core/entities.md > Entrance and exit > Exit Doorway`
+/// A new Junkyard, selected, shows a rally point 3 GU out of side C, and a right-click on it makes the default rally
+/// point disappear. The new Junkyard starts with a rally point (`core/entities.md > Entrance and exit > Exit Doorway`
 /// point 7), which shows as any does while it is selected: a green marker on the ground 3 grid units west of the middle
-/// of side C, with its line from the building. A right-click on the Chop Shop itself clears it
+/// of side C, with its line from the building. A right-click on the Junkyard itself clears it
 /// (`systems/controls/interface.md > CommandPanel > Production Building Default Right-Click`), and nothing shows. One
 /// turned a quarter shows it 3 grid units out of side C where that side faces then (north).
 #[test]
-fn a_new_chop_shop_shows_its_rally_point_out_of_side_c_and_a_right_click_on_it_clears_it() {
+fn a_new_junkyard_shows_its_rally_point_out_of_side_c_and_a_right_click_on_it_clears_it() {
     let marker_at = |app: &App| match shown(app)[..] {
         [
             RallyIndicator {
                 producer,
                 marker: Indicator::Location { at, color },
             },
-        ] if producer == ObjectId(CHOP_SHOP) && color == MOVE_COLOR => Some(at),
+        ] if producer == ObjectId(JUNKYARD) && color == MOVE_COLOR => Some(at),
         _ => None,
     };
-    let mut app = chop_shop_game();
-    click(&mut app, CHOP_SHOP_AT, &[]);
-    assert_eq!(selected(&app), [CHOP_SHOP]);
+    let mut app = junkyard_game();
+    click(&mut app, JUNKYARD_AT, &[]);
+    assert_eq!(selected(&app), [JUNKYARD]);
     assert_eq!(marker_at(&app), Some(EXIT - Vec2::new(192.0, 0.0)), "{:?}", shown(&app));
     assert!(drawn_vertices(&mut app) > 0);
-    assert_eq!(pointer_over(&mut app, CHOP_SHOP_AT), Some(PointerDisplay::Move));
-    right_click(&mut app, CHOP_SHOP_AT, &[]);
-    let clear = ProductionCommand::SetRally(Target::Object(ObjectId(CHOP_SHOP)));
-    assert_eq!(productions(&app).last(), Some(&(P1, vec![CHOP_SHOP], clear)));
-    assert_eq!(production_of(&app, CHOP_SHOP).rally, None, "cleared");
+    assert_eq!(pointer_over(&mut app, JUNKYARD_AT), Some(PointerDisplay::Move));
+    right_click(&mut app, JUNKYARD_AT, &[]);
+    let clear = ProductionCommand::SetRally(Target::Object(ObjectId(JUNKYARD)));
+    assert_eq!(productions(&app).last(), Some(&(P1, vec![JUNKYARD], clear)));
+    assert_eq!(production_of(&app, JUNKYARD).rally, None, "cleared");
     assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "nothing shows");
 
     let mut scenario = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(P1, Faction::Cults)
         .faction(PlayerId(2), Faction::Cults)
-        .spawn(CHOP_SHOP_KIND, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
+        .spawn(JUNKYARD_KIND, Some(P1), SpawnAt::Tile(TilePos::new(16, 12)))
         .build();
     scenario.map.spawns[0].orientation = BuildingOrientation {
         rotation: Rotation::R90,
@@ -440,8 +440,8 @@ fn a_new_chop_shop_shows_its_rally_point_out_of_side_c_and_a_right_click_on_it_c
         flip_v: false,
     };
     let mut app = game_of(scenario);
-    click(&mut app, CHOP_SHOP_AT, &[]);
-    assert_eq!(selected(&app), [CHOP_SHOP]);
-    let north = Vec2::new(CHOP_SHOP_AT.x, 768.0 - 192.0);
+    click(&mut app, JUNKYARD_AT, &[]);
+    assert_eq!(selected(&app), [JUNKYARD]);
+    let north = Vec2::new(JUNKYARD_AT.x, 768.0 - 192.0);
     assert_eq!(marker_at(&app), Some(north), "{:?}", shown(&app));
 }

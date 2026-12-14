@@ -37,7 +37,7 @@
   "command": {
    "Debug": {
     "Spawn": {
-     "kind": "ChopShop",
+     "kind": "Junkyard",
      "owner": 1,
      "at": {
       "Tile": [

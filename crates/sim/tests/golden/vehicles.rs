@@ -1,4 +1,4 @@
-//! The Seekers' golden game (`factions/cults/structures/chop_shop.md`, `factions/cults/units/seeker.md`): a Chop Shop
+//! The Seekers' golden game (`factions/cults/structures/junkyard.md`, `factions/cults/units/seeker.md`): a Junkyard
 //! trains two Seekers of four Recruits, which drive out of its doorway on side C to their rally point and then fight
 //! two Militants and two Guards, their turrets firing on the move.
 
@@ -8,10 +8,10 @@ use sc_sim::{DebugCommand, RecruitKind, SimConfig};
 
 use super::*;
 
-/// The Chop Shop (id 1), player 1's, on tiles (30, 8) to (32, 10), unturned: its entrance, side B, to the east (x
+/// The Junkyard (id 1), player 1's, on tiles (30, 8) to (32, 10), unturned: its entrance, side B, to the east (x
 /// 2112), its exit, side C, to the west (x 1920), the middle of which is [`EXIT`].
-const CHOP_SHOP: ObjectId = ObjectId(1);
-/// Player 1's four Recruits, east of the Chop Shop, which go into it in tick 1 and come out as the two Seekers.
+const JUNKYARD: ObjectId = ObjectId(1);
+/// Player 1's four Recruits, east of the Junkyard, which go into it in tick 1 and come out as the two Seekers.
 const RECRUITS: [u32; 4] = [2, 3, 4, 5];
 /// Player 2's two Militants, in the west, and its two Guards, behind them.
 const MILITANTS: [ObjectId; 2] = [ObjectId(6), ObjectId(7)];
@@ -23,7 +23,7 @@ const TRAIN: Tick = 64;
 /// The tick each Seeker comes out in: the first 320 frames after the queue (the queue's tick the first), the other
 /// 320 after it.
 const OUT: [Tick; 2] = [TRAIN + 319, TRAIN + 639];
-/// The Seekers' rally point, on the ground west of the Chop Shop, where they see nothing of player 2's.
+/// The Seekers' rally point, on the ground west of the Junkyard, where they see nothing of player 2's.
 const RALLY: (i32, i32) = (24, 9);
 /// The two Seekers AttackMove onto player 2's infantry from this tick on.
 const ATTACK: Tick = 760;
@@ -45,7 +45,7 @@ struct Hits {
 }
 
 thread_local! {
-    /// The Recruits inside the Chop Shop as the Seekers are queued, longest inside first.
+    /// The Recruits inside the Junkyard as the Seekers are queued, longest inside first.
     static INSIDE: RefCell<Vec<ObjectId>> = const { RefCell::new(Vec::new()) };
     static HITS: RefCell<Hits> = RefCell::new(Hits::default());
 }
@@ -60,19 +60,19 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
     scenario
 }
 
-/// Player 1's four Recruits (ids 2–5) go into its Chop Shop (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
-/// of it and queues two Seekers (`factions/cults/structures/chop_shop.md > Placeholder stats`: 2 Recruits, 75 Space
+/// Player 1's four Recruits (ids 2–5) go into its Junkyard (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
+/// of it and queues two Seekers (`factions/cults/structures/junkyard.md > Placeholder stats`: 2 Recruits, 75 Space
 /// Crystals, 320 frames each), all its 150 Space Crystals, each of the two Recruits inside the longest of those left.
 /// Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and facing
 /// out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6, 7) and
 /// the Guards (ids 8, 9) behind them: they kill the two Militants, a Guard kills one of them, and the other kills both
-/// Guards. Until [`TRAIN`] the Chop Shop has the rally point it starts with, 3 grid units out of side C, which the
+/// Guards. Until [`TRAIN`] the Junkyard has the rally point it starts with, 3 grid units out of side C, which the
 /// game's own replaces. The second Seeker, the rally point taken by the first, parks at the free spot nearest it rather
 /// than stopping behind it (`sim/producers/park.rs`); the game is the same with the parking switched off
 /// (`Production::parking_radius_gu` 0).
 pub(crate) fn cults_vehicles() -> Game {
     let mut builder =
-        ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));
+        ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));
     for y in [7, 8, 9, 10] {
         builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(35, y));
     }
@@ -84,7 +84,7 @@ pub(crate) fn cults_vehicles() -> Game {
     let production = |command| PlayerCommand {
         player: P1,
         command: Command::Production {
-            objects: vec![CHOP_SHOP],
+            objects: vec![JUNKYARD],
             command,
         },
     };
@@ -106,7 +106,7 @@ pub(crate) fn cults_vehicles() -> Game {
     let rally = ProductionCommand::SetRally(Target::Point(point(RALLY.0, RALLY.1)));
     let commands = vec![
         (1, bank),
-        (1, order(P1, RECRUITS, OrderKind::Enter(CHOP_SHOP))),
+        (1, order(P1, RECRUITS, OrderKind::Enter(JUNKYARD))),
         (TRAIN, production(rally)),
         (TRAIN, production(train)),
         (TRAIN, production(train)),
@@ -123,14 +123,14 @@ pub(crate) fn cults_vehicles() -> Game {
                 HITS.set(Hits::default());
             }
             if tick == TRAIN {
-                let inside: Vec<ObjectId> = sim.held_in(CHOP_SHOP).iter().map(|held| held.object.id).collect();
+                let inside: Vec<ObjectId> = sim.held_in(JUNKYARD).iter().map(|held| held.object.id).collect();
                 assert_eq!(inside.len(), RECRUITS.len(), "all went in");
                 assert_eq!(sim.player(P1).map(|p| p.crystals), Some(0), "paid");
                 INSIDE.set(inside);
             }
             let produced: Vec<ObjectId> = (sim.events().iter())
                 .filter_map(|e| match *e {
-                    SimEvent::UnitProduced { producer, unit } if producer == CHOP_SHOP => Some(unit),
+                    SimEvent::UnitProduced { producer, unit } if producer == JUNKYARD => Some(unit),
                     _ => None,
                 })
                 .collect();
@@ -186,7 +186,7 @@ pub(crate) fn cults_vehicles() -> Game {
             let p1: Vec<ObjectKind> = units_of(sim, P1).iter().map(|o| o.kind).collect();
             assert_eq!(
                 p1,
-                [ObjectKind::ChopShop, ObjectKind::Seeker],
+                [ObjectKind::Junkyard, ObjectKind::Seeker],
                 "a Guard took one Seeker with it"
             );
             HITS.with_borrow(|hits| {

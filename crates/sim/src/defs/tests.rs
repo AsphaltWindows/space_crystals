@@ -69,8 +69,8 @@ fn every_kind_keeps_its_place_and_name() {
         "Armory",
         "Gunworks",
         "Garrison",
-        "ChopShop",
-        "MachineShop",
+        "Junkyard",
+        "GreasePit",
         "Airstrip",
         "ScrapHangar",
         "Altar",
@@ -681,4 +681,14 @@ fn air_units_keep_apart_by_a_circle_round_their_silhouette() {
             None => assert!(!air, "{kind:?}: an air unit without a SeparationRadius"),
         }
     }
+}
+
+/// A recording written before the Cults' two buildings were renamed names them `ChopShop` and `MachineShop`: those
+/// names still load as the renamed kinds, and the kinds write their new names.
+#[test]
+fn the_old_names_of_the_renamed_cults_buildings_still_load() {
+    let old: Vec<ObjectKind> = ::serde_json::from_str(r#"["ChopShop", "MachineShop"]"#).expect("old names load");
+    assert_eq!(old, [ObjectKind::Junkyard, ObjectKind::GreasePit]);
+    let new = ::serde_json::to_string(&old).expect("kinds serialize");
+    assert_eq!(new, r#"["Junkyard","GreasePit"]"#);
 }

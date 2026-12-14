@@ -1,21 +1,21 @@
-//! The Chop Shop's activity lines (placeholder wording): its queue counts the Recruits its entries reserve.
+//! The Junkyard's activity lines (placeholder wording): its queue counts the Recruits its entries reserve.
 
 use sc_sim::{OrderKind, RecruitKind};
 
 use super::*;
 
-const CHOP_SHOP: ObjectId = ObjectId(1);
+const JUNKYARD: ObjectId = ObjectId(1);
 
-/// `factions/cults/structures/chop_shop.md > Placeholder stats`. Player 1's Chop Shop with four Recruits
+/// `factions/cults/structures/junkyard.md > Placeholder stats`. Player 1's Junkyard with four Recruits
 /// inside queues two Seekers, each reserving two of them: its queue shows the two entries by name and the
 /// four Recruits they reserve of its 10, as the capacity counts them, and no Recruit free. Its rally
 /// point shows too: the one on the ground it starts with, out of side C (`core/entities.md > Entrance and
 /// exit > Exit Doorway` point 7).
 #[test]
-fn a_chop_shop_s_queue_counts_the_recruits_its_seekers_reserve() {
+fn a_junkyard_s_queue_counts_the_recruits_its_seekers_reserve() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(24); 16].join("\n"))
         .faction(P1, Faction::Cults)
-        .spawn(ObjectKind::ChopShop, Some(P1), tile(6, 4))
+        .spawn(ObjectKind::Junkyard, Some(P1), tile(6, 4))
         .start();
     t.without_auto_targeting();
     t.debug_at(
@@ -37,18 +37,18 @@ fn a_chop_shop_s_queue_counts_the_recruits_its_seekers_reserve() {
         .collect();
     let enter = Command::Order {
         units: recruits,
-        kind: OrderKind::Enter(CHOP_SHOP),
+        kind: OrderKind::Enter(JUNKYARD),
         queue: false,
     };
     t.at(2, P1, enter);
     t.run_until(2);
-    while t.sim().held_in(CHOP_SHOP).len() < 4 {
+    while t.sim().held_in(JUNKYARD).len() < 4 {
         assert!(t.sim().tick() < 300, "the Recruits went in");
         t.step();
     }
     let start = t.sim().tick() + 1;
     let train = Command::Production {
-        objects: vec![CHOP_SHOP],
+        objects: vec![JUNKYARD],
         command: ProductionCommand::TrainFrom {
             kind: ObjectKind::Seeker,
             from: RecruitKind::Plain,
@@ -58,7 +58,7 @@ fn a_chop_shop_s_queue_counts_the_recruits_its_seekers_reserve() {
     t.at(start, P1, train);
     t.run_until(start + 32);
     assert_eq!(
-        lines_of(t.sim(), CHOP_SHOP),
+        lines_of(t.sim(), JUNKYARD),
         [
             "Inside: 4 / 10",
             "Free: Plain 0, Constitution 0, Metabolism 0, Both 0",

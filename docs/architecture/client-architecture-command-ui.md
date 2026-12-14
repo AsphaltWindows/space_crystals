@@ -458,7 +458,7 @@ Drones, through one command flow.
   cast round its caster or ahead of it needs no target (`PanelCommand::needs_target` is the ability's
   `AbilityArea::AtPoint` alone): its press is `SlotPress::Cast`, sent at once as one `Command::Cast` from the one
   Prayer-mobile Tabbed to (Ungroupable, an instance command), its point the vehicle's position (with Shift,
-  `OrderKind::CastToward` queued: **Shift on a cast**); greyed by `Sim::can_cast` (`Not enough energy`). The Chop Shop's
+  `OrderKind::CastToward` queued: **Shift on a cast**); greyed by `Sim::can_cast` (`Not enough energy`). The Junkyard's
   KindMenus put its training in E (`PanelTemplate::trains`, which `cults::armory::kind_menu` honours as
   `production_grid` does), greyed `Requires a Temple`; a pool building's training names its recipe's price in its hint
   (`Conditions::price`, `E: Build Prayer-mobile (125 Space Crystals)`). Its look is `UnitShape::Megaphone`
@@ -470,10 +470,9 @@ Drones, through one command flow.
   ActiveGroup (Tab stops on them once). **The Construct menus** (`templates/cults/construct_menu.rs`) are the sim's
   `defs::CONSTRUCT_MENU`, the one table of their fixed slots: a type in the game is its `PanelCommand::Build(kind)`,
   greyed by the gate (its TechPrerequisite, the bank); one not yet built by the Recruits (`ConstructEntry::Planned`)
-  held its slot as a `Planned` entry, found by name, until the last of them, the Chop Shop, went live (greyed `Requires
+  held its slot as a `Planned` entry, found by name, until the last of them, the Junkyard, went live (greyed `Requires
   an Armory`), and the client has no placeholder for one now (`construct_menu::command`: `None`, the sim's tests ruling
-  one out) (the Gunworks, the Machine Shop and the Scrap Hangar `Build`s, greyed `Requires an Armory`, `Requires a Chop
-  Shop` and `Requires an Airstrip` until those stand, and the Garrison's D, greyed `Requires an Armory`); Z is Back. A
+  one out) (the Gunworks, the Grease Pit and the Scrap Hangar `Build`s, greyed `Requires an Armory`, `Requires a Junkyard` and `Requires an Airstrip` until those stand, and the Garrison's D, greyed `Requires an Armory`); Z is Back. A
   Build enters `AwaitingPlacement` with **`Builder::Recruits { queued }`** (`Placing::recruits`): one ghost for the
   group, judged by `ghost::recruits_check` (`Sim::group_build_check`, the gate's own check as far as the player knows,
   the group left out of the occupants, a Recruit of the order on the footprint makes the site wait, so no warning). A

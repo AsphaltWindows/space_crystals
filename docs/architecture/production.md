@@ -92,7 +92,7 @@ Portals > Portal Exits (energy doorway)`).
 - **Pool buildings** (`sim/producers/pool.rs`; `production/queue.rs`; `factions/cults/structures/armory.md > Training`;
   `factions/cults/structures/README.md > Choosing Recruits; Release and Eject All`): a producer that also holds units
   (`holding::trains`: a `StructureDef` with both `holds` and `production`), the Armory first, makes its units of the
-  units inside, one path for every such type, so that the Cathedral, the Chop Shop and the Airstrip are data. **An
+  units inside, one path for every such type, so that the Cathedral, the Junkyard and the Airstrip are data. **An
   entry**, `QueueEntry::Unit` or `QueueEntry::Release` (`frames`: a recipe's, a Release's `Production::release_frames`,
   4, a placeholder; `cost`: a recipe's Space Crystals, a Release none), **reserves its units when it is queued**,
   `Production::reserved` beside the queue, entry by entry (`QueueEntry::units_reserved`: the unit's Unit Control cost,
@@ -145,8 +145,8 @@ Portals > Portal Exits (energy doorway)`).
   damage and Augmentations, no weapon, an Attack refused beside a Militant's; `temple.rs`; `saves.rs`) and
   `crates/sim/tests/energy/` (the regeneration exact to the tick, held units', the hash and the saves), each tick under
   the invariants.
-- **The Chop Shop** (`factions/cults/structures/chop_shop.md`; `factions/cults/units/seeker.md`): the pool path as data
-  (`defs/cults/structures/chop_shop.rs`: Recruits in at B, 10 of them counting the reserved, out of side C,
+- **The Junkyard** (`factions/cults/structures/junkyard.md`; `factions/cults/units/seeker.md`): the pool path as data
+  (`defs/cults/structures/junkyard.rs`: Recruits in at B, 10 of them counting the reserved, out of side C,
   `ExitRule::Side(C)`; its one recipe, the Seeker, 75 Space Crystals and 320 frames). An entry reserves the Seeker's
   Unit Control cost, 2 Recruits of the kind (`QueueEntry::units_reserved`), so 10 Recruits allow 5 entries and one free
   Recruit is `NoRecruit`. **Out**, the first is the Seeker (`Sim::train`), at full HP with no Augmentation, and the
@@ -162,7 +162,7 @@ Portals > Portal Exits (energy doorway)`).
   between the point and the door (the first on it, the others 62 and 126 su behind), and a fourth stopped in the doorway
   behind them, until the design: the vehicles it trains park round the point (*Production > Parking round a taken rally
   point*), and five leave without the doorway stalling. Recruits build it while their player owns an Armory, and it is
-  the Machine Shop's and the Airstrip's TechPrerequisite. Tests: `crates/sim/tests/chop_shop/` (`training.rs`: the
+  the Grease Pit's and the Airstrip's TechPrerequisite. Tests: `crates/sim/tests/junkyard/` (`training.rs`: the
   design's NoRecruit, the price, the frames and the rally point, the queue of 5, X, Release and Eject All, the
   right-click; `exit.rs`: the four orientations, no rally point (cleared first: the design's Verification), the doorway
   behind a stopped Seeker; `rally.rs`: the default rally point in the 16 orientations, a site's from its placement
@@ -170,7 +170,7 @@ Portals > Portal Exits (energy doorway)`).
   save with none; `parking.rs`: the design's Verification, five Seekers, five Hands of Heaven and five Seekers rallied
   farther away, each time clustered round the point; `seeker.rs`: full HP and no Augmentation, the Unit Control;
   `combat.rs`: a Militant killed on the move, the DirectionalArmor's three sides, Rugged terrain; `destruction.rs`;
-  `normal_game.rs`: an Armory, a Chop Shop and a Seeker from the Cults' start, the Machine Shop and the Airstrip no
+  `normal_game.rs`: an Armory, a Junkyard and a Seeker from the Cults' start, the Grease Pit and the Airstrip no
   longer greyed; `saves.rs`) and `tests/repair/vehicles.rs` (the Seeker repaired by the real recipe), each tick under
   the invariants. **Its second recipe**, the Prayer-mobile (125 Space Crystals, 400 frames, `requires: &[Temple]`),
   trains the same way, 2 Recruits of the kind, refused `Reject::Requires(Temple)` without a Temple; it comes out with
@@ -509,7 +509,7 @@ Portals > Portal Exits (energy doorway)`).
 - **On an unfinished building** (the rally point can be set on a building under construction or transformation, for
   every faction): a type takes one if it has one finished (`production::takes_rally`: a `ProductionDef` and no
   `ResearchDef`, so the Barracks, the portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral,
-  the Airstrip and the Chop Shop; not the Temple, the Garrison, whose panel has none, nor the Shrine), a site, an
+  the Airstrip and the Junkyard; not the Temple, the Garrison, whose panel has none, nor the Shrine), a site, an
   expansion's included, or under Warp In. Its functions held back (`Object::production` is `None`), it holds a
   `Production` with the rally alone while one is set, and `None` again once it is cleared, so a game that sets none
   keeps its hashes (the goldens'), but for a vehicle building's site, which holds its default one from its placement
@@ -523,23 +523,23 @@ Portals > Portal Exits (energy doorway)`).
   wheeled and tracked vehicles stand their ground, so a building that releases them through an exit side starts with a
   rally point straight out from the middle of that side, at a placeholder distance of 3 grid units. A def field,
   `ProductionDef::default_rally` (grid units, `None` for every other producer; `defs_are_consistent`: only with
-  `ExitRule::Side`, for a type that makes a wheeled or tracked vehicle), which the Chop Shop sets to 3, so that M6's
+  `ExitRule::Side`, for a type that makes a wheeled or tracked vehicle), which the Junkyard sets to 3, so that M6's
   Factory only sets it too. `production::default_rally` places it (`Door::spot` of the type's one exit side, as the
   placement turns and flips it), and `Sim::new_object` sets it as the building's object comes into the game, whichever
   way (a scenario's spawn, a site, a GDO placement), so a site has it from its placement: `transform::hold_back` keeps a
   rally the object has, in a `Production` that holds it alone, and `Sim::start_functions` keeps it at completion. It is
-  an ordinary rally point, hashed and saved as any (a Chop Shop's game moves from its first tick: `cults_vehicles`
+  an ordinary rally point, hashed and saved as any (a Junkyard's game moves from its first tick: `cults_vehicles`
   re-blessed), which the rally commands move or clear (on the building itself). **Placeholder (not in the design: a spot
   off the map, or on ground a vehicle can't stand on)**: the point of the map nearest to it (`Map::clamp_point`), one
   the gate would take, and kept on any ground, as one set by hand may be. A saved game's building placed before it
-  existed has none, and loads with none: loading builds no object anew. Tests: `tests/chop_shop/rally.rs` and `exit.rs`;
-  in the client, `crates/game/tests/commands/chop_shop.rs` (and the design's Verifications: the marker 3 grid units out
-  of side C, a right-click on the Chop Shop clearing it, one turned a quarter) and `crates/game/tests/commands/
+  existed has none, and loads with none: loading builds no object anew. Tests: `tests/junkyard/rally.rs` and `exit.rs`;
+  in the client, `crates/game/tests/commands/junkyard.rs` (and the design's Verifications: the marker 3 grid units out
+  of side C, a right-click on the Junkyard clearing it, one turned a quarter) and `crates/game/tests/commands/
   factory.rs` (the Factory's, 3 grid units out of side B).
 - **Parking round a taken rally point** (`sim/producers/park.rs`; `core/entities.md > Entrance and exit
   > Exit Doorway` point 7): a vehicle released to a rally point where vehicles are already parked takes the nearest free spot round it. It is the end of one move
   only: the rally Move to a point of a wheeled or tracked vehicle just made and let out of an exit side's doorway, the
-  Factory's (`Sim::release_unit`) and the Chop Shop's trained ones (`Sim::let_out`, `Sim::park_out_of`); not
+  Factory's (`Sim::release_unit`) and the Junkyard's trained ones (`Sim::let_out`, `Sim::park_out_of`); not
   infantry, an ejected or released unit, a portal's, a Tunnel Network's or an aircraft. `Sim::park` gives that Move
   the spot as the unit's own destination (`orders::Order::slot`, the magic box's field), so it travels and arrives as
   any Move, and a player's Move keeps its own arrival. **Taken**: within the vehicle's reach of the point (the half
@@ -554,7 +554,7 @@ Portals > Portal Exits (energy doorway)`).
   straight beyond the point round both ways, the first free point the spot; none, and it drives to the point as
   before (**placeholder**). Nothing new is stored: the slot is the order's, hashed and saved with it. Tests:
   `tests/factory/parking.rs` (five Raptors and five Twisters round the Factory's default point; with it cleared; the
-  stall stays the player's), `tests/chop_shop/parking.rs` (Verification 1 to 3) and the goldens
+  stall stays the player's), `tests/junkyard/parking.rs` (Verification 1 to 3) and the goldens
   `gdo_vehicles` and `cults_vehicles` (re-blessed: its second Seeker parks at the free spot nearest the first).
 - **Tests**: `src/production.rs` and `production/exit/tests.rs` (the queue, the Barracks' door in all 8 orientations and
   its rule, the room before a door, the Hall's four doors and their order), `recruitment/tests.rs` (the area, the exact

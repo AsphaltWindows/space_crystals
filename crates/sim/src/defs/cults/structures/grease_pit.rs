@@ -1,15 +1,15 @@
-//! The Machine Shop — `factions/cults/structures/machine_shop.md`.
+//! The Grease Pit — `factions/cults/structures/grease_pit.md`.
 
 use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 
-/// `factions/cults/structures/machine_shop.md`: Recruits build it from outside ([`MACHINE_SHOP_SITE`]), once their
-/// player owns a Chop Shop. Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click
+/// `factions/cults/structures/grease_pit.md`: Recruits build it from outside ([`GREASE_PIT_SITE`]), once their
+/// player owns a Junkyard. Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click
 /// on it is a Move (`Sim::aimed`), and its panel is none.
-pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
-    kind: ObjectKind::MachineShop,
-    name: "Machine Shop",
+pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
+    kind: ObjectKind::GreasePit,
+    name: "Grease Pit",
     faction: Some(Faction::Cults),
     category: Category::Structure,
     footprint: Footprint::Tiles { w: 2, h: 2 },
@@ -27,8 +27,8 @@ pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
-        site: Some(MACHINE_SHOP_SITE),
-        requires: &[ObjectKind::ChopShop],
+        site: Some(GREASE_PIT_SITE),
+        requires: &[ObjectKind::Junkyard],
         ..StructureDef::NONE
     }),
     // Recruit staffing comes once it is enterable: none can enter it yet.
@@ -36,8 +36,8 @@ pub(crate) const MACHINE_SHOP: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Machine Shop's construction by Recruits (`StructureDef::site`).
-pub(crate) const MACHINE_SHOP_SITE: SiteDef = SiteDef {
+/// The Grease Pit's construction by Recruits (`StructureDef::site`).
+pub(crate) const GREASE_PIT_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(150),
@@ -55,12 +55,12 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, Groupable,
-    /// behind a Chop Shop; it holds no one, trains nothing and drops nothing off. Recruits build it from outside for 150
+    /// behind a Junkyard; it holds no one, trains nothing and drops nothing off. Recruits build it from outside for 150
     /// Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
-    fn the_machine_shop_follows_the_design() {
+    fn the_grease_pit_follows_the_design() {
         let structure = assert_structure(
-            ObjectKind::MachineShop,
+            ObjectKind::GreasePit,
             (2, 2),
             SymmetryType::ABAC,
             300.0,
@@ -68,14 +68,14 @@ mod tests {
             4.0,
             true,
         );
-        assert_eq!(ObjectKind::MachineShop.def().name, "Machine Shop");
+        assert_eq!(ObjectKind::GreasePit.def().name, "Grease Pit");
         assert_eq!(
             structure.requires,
-            [ObjectKind::ChopShop],
-            "TechPrerequisite: a Chop Shop"
+            [ObjectKind::Junkyard],
+            "TechPrerequisite: a Junkyard"
         );
         assert_eq!(
-            (structure.production, structure.drop_off, MACHINE_SHOP.doors()),
+            (structure.production, structure.drop_off, GREASE_PIT.doors()),
             (None, None, None),
             "Recruits can't enter it"
         );

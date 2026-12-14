@@ -133,11 +133,11 @@ Read this when you work on units off the map (the held store), sites, buildings 
   - **The pool** (`Sim::pool`, the Armory's StoredRecruits) is the units inside that no entry of the building's queue
     reserves and that aren't on their way out; `Sim::held_in` is everyone inside. The client's Enter
     pointer is the client's (*Client architecture*, *The Recruit's panel*). The design's other holders fit
-    the def as it is: the Chop Shop, the Cathedral and the Airstrip have their `HoldsDef` (in at B,
+    the def as it is: the Junkyard, the Cathedral and the Airstrip have their `HoldsDef` (in at B,
     out at C, 10 Recruits), the Altar, the Temple (in at B, out at C, 6 Recruits, its
     staff, *Production > Research*) and the Shrine (in at B, out at C one at a time, 8 Recruits, its
     participants, staffed as the Temple's are, `holding::staffed`; they charge its energy, *Combat > Energy*) have
-    theirs, and the Gunworks and the Machine Shop (ABAC, as the Shrine) hold no one until their research is designed,
+    theirs, and the Gunworks and the Grease Pit (ABAC, as the Shrine) hold no one until their research is designed,
     so a right-click on one with Recruits is a Move.
   - **The Garrison** (amended it; `factions/cults/structures/garrison.md`): `HoldsDef { entrance: B, exit:
     ExitRule::AtOnce(B), capacity: 4, accepts: Recruit, Militant, Gunner, Disciple }`, SymmetryType AAAB, entered at its

@@ -149,15 +149,15 @@ unchecked.
   the three lock onto one Sparrow and, Shift-queued, onto the other, and each falls to three locked missiles, each a
   whole burst of 19.9 on its centre; every missile of the game is a Rocketman's at a Sparrow, normal before the locks
   and locked after, and no burst, all in the air, hits the Rocketmen under them. In `cults_vehicles` (to 1:15, on a test
-  map, debug commands on for the two Seekers' 150 Space Crystals) four Recruits go into a Chop Shop, which queues two
+  map, debug commands on for the two Seekers' 150 Space Crystals) four Recruits go into a Junkyard, which queues two
   Seekers, each of the two Recruits inside the longest of those left: each comes out in its tick half inside the middle
   of side C, facing west, the first of its Recruits, the second gone (`during`), and drives to the rally point
-  (re-blessed: the Chop Shop starts with its default rally point, 3 grid units out of side C, until the game sets its
+  (re-blessed: the Junkyard starts with its default rally point, 3 grid units out of side C, until the game sets its
   own in tick 64, so the checkpoints of ticks 0 and 32 alone moved); at tick 760 the two attack-move onto two Militants
   and two Guards behind them (player 2's, the Syndicate), firing their turrets on the move: they kill the Militants, a
   Guard kills one Seeker, and the other kills both Guards; every hit of the game is a Seeker's on them or theirs on a
   Seeker. In `hand_of_heaven` (to 1:08.75, on a test map, debug commands on for its 150 Space Crystals) three Recruits
-  go into a Chop Shop, which queues a Hand of Heaven (W) once they are in: it comes out in its tick, the Recruit inside
+  go into a Junkyard, which queues a Hand of Heaven (W) once they are in: it comes out in its tick, the Recruit inside
   the longest, the other two gone (`during`), and drives to the default rally point; at tick 620 it is ordered to attack
   player 2's Deployment Center 20 grid units west, drives into range and shells it from 13.8 grid units off, beyond its
   own sight and the Deployment Center's, which only a Recruit on Hold beside it sees: two missiles 150 ticks apart, each

@@ -1,5 +1,5 @@
-//! `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: the Chop Shop makes it of 4 Recruits for
-//! 250 Space Crystals in 480 frames, once its player owns a Machine Shop.
+//! `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: the Junkyard makes it of 4 Recruits for
+//! 250 Space Crystals in 480 frames, once its player owns a Grease Pit.
 
 use sc_sim::{BuildingOrientation, DebugCommand, ProductionCommand, RecruitKind, TilePos};
 
@@ -17,10 +17,10 @@ fn train() -> Command {
     }
 }
 
-/// Player 1's Chop Shop (1) and Armory (2), with `recruits` Recruits inside the Chop Shop and 1000 Space Crystals.
+/// Player 1's Junkyard (1) and Armory (2), with `recruits` Recruits inside the Junkyard and 1000 Space Crystals.
 fn scene(recruits: u32) -> TestSim {
     let mut b = cults(40, 22)
-        .spawn(ObjectKind::ChopShop, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
+        .spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
         .spawn(ObjectKind::Armory, Some(P1), SpawnAt::Tile(TilePos::new(2, 2)));
     for i in 0..recruits {
         b = b.spawn(
@@ -50,21 +50,21 @@ fn scene(recruits: u32) -> TestSim {
     t
 }
 
-/// A Machine Shop of player 1's, spawned next tick; its id.
-fn machine_shop(t: &mut TestSim) -> ObjectId {
+/// A Grease Pit of player 1's, spawned next tick; its id.
+fn grease_pit(t: &mut TestSim) -> ObjectId {
     let shop = id(next_id(t));
     let tick = t.sim().tick() + 1;
     t.debug_at(
         tick,
         DebugCommand::Spawn {
-            kind: ObjectKind::MachineShop,
+            kind: ObjectKind::GreasePit,
             owner: Some(P1),
             at: SpawnAt::Tile(TilePos::new(2, 12)),
             orientation: BuildingOrientation::default(),
         },
     );
     t.run_until(tick);
-    assert_eq!(t.sim().object(shop).map(|o| o.kind), Some(ObjectKind::MachineShop));
+    assert_eq!(t.sim().object(shop).map(|o| o.kind), Some(ObjectKind::GreasePit));
     shop
 }
 
@@ -77,15 +77,12 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// R is refused without a Machine Shop, and with one the 4 Recruits become a Bastion 480 ticks later.
+/// R is refused without a Grease Pit, and with one the 4 Recruits become a Bastion 480 ticks later.
 #[test]
-fn r_needs_a_machine_shop_and_four_recruits_become_a_bastion_480_ticks_later() {
+fn r_needs_a_grease_pit_and_four_recruits_become_a_bastion_480_ticks_later() {
     let mut t = scene(4);
-    assert_eq!(
-        validate(&t, P1, train()),
-        Err(Reject::Requires(ObjectKind::MachineShop))
-    );
-    machine_shop(&mut t);
+    assert_eq!(validate(&t, P1, train()), Err(Reject::Requires(ObjectKind::GreasePit)));
+    grease_pit(&mut t);
     assert_eq!(validate(&t, P1, train()), Ok(()));
     let start = t.sim().tick() + 1;
     t.at(start, P1, train());
@@ -103,19 +100,19 @@ fn r_needs_a_machine_shop_and_four_recruits_become_a_bastion_480_ticks_later() {
     assert_eq!(t.sim().held_in(CS).len(), 0, "all four Recruits went into it");
 }
 
-/// With 3 Recruits it can't start, Machine Shop or no.
+/// With 3 Recruits it can't start, Grease Pit or no.
 #[test]
 fn three_recruits_cant_start_one() {
     let mut t = scene(3);
-    machine_shop(&mut t);
+    grease_pit(&mut t);
     assert_eq!(validate(&t, P1, train()), Err(Reject::NoRecruit(RecruitKind::Plain)));
 }
 
-/// Units already queued finish if the Machine Shop is lost (`core/tech_and_research.md > Unit Prerequisites`).
+/// Units already queued finish if the Grease Pit is lost (`core/tech_and_research.md > Unit Prerequisites`).
 #[test]
-fn a_queued_bastion_finishes_without_the_machine_shop() {
+fn a_queued_bastion_finishes_without_the_grease_pit() {
     let mut t = scene(4);
-    let shop = machine_shop(&mut t);
+    let shop = grease_pit(&mut t);
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, train());
     t.debug_at(tick + 1, DebugCommand::Remove { id: shop });

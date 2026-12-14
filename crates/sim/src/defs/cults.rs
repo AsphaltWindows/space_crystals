@@ -109,8 +109,8 @@ pub const CONSTRUCT_MENU: &[ConstructSlot] = {
         slot(Basic, 1, 1, Kind(ObjectKind::Gunworks)),        // S
         slot(Basic, 1, 2, Kind(ObjectKind::Garrison)),        // D
         slot(Basic, 2, 1, Kind(ObjectKind::Altar)),           // X
-        slot(Advanced, 1, 0, Kind(ObjectKind::ChopShop)),     // A
-        slot(Advanced, 1, 1, Kind(ObjectKind::MachineShop)),  // S
+        slot(Advanced, 1, 0, Kind(ObjectKind::Junkyard)),     // A
+        slot(Advanced, 1, 1, Kind(ObjectKind::GreasePit)),    // S
         slot(Advanced, 1, 2, Kind(ObjectKind::Airstrip)),     // D
         slot(Advanced, 1, 3, Kind(ObjectKind::ScrapHangar)),  // F
         slot(Advanced, 2, 1, Kind(ObjectKind::Temple)),       // X

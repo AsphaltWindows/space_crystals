@@ -1,4 +1,4 @@
-//! A destroyed Chop Shop (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
+//! A destroyed Junkyard (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`):
 //! everyone inside is evacuated alive, orders are refunded, and a unit held at the doorway comes out trained,
 //! unrefunded.
 
@@ -6,7 +6,7 @@ use super::*;
 
 /// `core/entities.md > Structure Type > Exit Doorway`
 #[test]
-fn a_destroyed_chop_shop_evacuates_its_recruits_and_a_finished_seeker_as_a_seeker() {
+fn a_destroyed_junkyard_evacuates_its_recruits_and_a_finished_seeker_as_a_seeker() {
     let map: Vec<String> = (0..22)
         .map(|y| {
             (0..30)

@@ -7,7 +7,7 @@
 //!   32`; a tunable's, a field of a `tunables!` struct, `lane_look = 4.0`) and the questions it names (`Q0147`). A
 //!   relative citation (`> Types`) is given its module's file.
 //! - **Grouped** by faction where the path names one (a `cults/` folder, or a folder or file named after a type of
-//!   the faction, `chop_shop/`), and the rest by crate and system ([`System`]).
+//!   the faction, `junkyard/`), and the rest by crate and system ([`System`]).
 //! - **Not kept current**: the list is rewritten only by `UPDATE_DOCS=1` ([`super::rewrite_if_updating`]); its test
 //!   checks that the scan finds the marks.
 
@@ -495,7 +495,7 @@ fn faction_name(faction: Faction) -> &'static str {
 }
 
 /// The faction a path names: a folder named after it (`defs/cults/`), or a folder or file named after one of its types
-/// (`tests/chop_shop/`, `tests/shrine.rs`).
+/// (`tests/junkyard/`, `tests/shrine.rs`).
 fn faction_of(file: &str) -> Option<Faction> {
     let parts: Vec<&str> = file.trim_end_matches(".rs").split('/').collect();
     let named = |part: &str| {
@@ -508,7 +508,7 @@ fn faction_of(file: &str) -> Option<Faction> {
     parts.iter().skip(2).find_map(|part| named(part))
 }
 
-/// A type's name as a module's: "Chop Shop" as `chop_shop`.
+/// A type's name as a module's: "Junkyard" as `junkyard`.
 fn snake(name: &str) -> String {
     let words: Vec<String> = (name.split(|c: char| !c.is_ascii_alphanumeric()))
         .filter(|word| !word.is_empty())

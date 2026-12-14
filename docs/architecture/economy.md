@@ -203,7 +203,7 @@ section of its own.
   checked for its TechPrerequisite at the order (*Object model > Tech prerequisites*).
 - **Cults construction** (`sim/builds/shared.rs`; `crate::spot_work`; `sim/spot_work.rs`; `orders/assist.rs`;
   `sim/sites.rs`; `placement/wall.rs`; `factions/cults/economy.md > Cults Building Mechanics`): Recruits build together,
-  from outside. The Recruit's `UnitDef::builds` (Hall, Storage, Armory, and the Gunworks, the Machine Shop and the
+  from outside. The Recruit's `UnitDef::builds` (Hall, Storage, Armory, and the Gunworks, the Grease Pit and the
   Scrap Hangar, `tests/cults_construction/tech.rs`) and each structure's `SiteDef` (price, frames,
   `BuilderGoes::Outside`) are data, so a further Cults building is a def alone: every Cults structure has its site, and
   its slice adds it to `builds`; `UnitDef::shares_builds` is what makes a worker's Builds shared.

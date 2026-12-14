@@ -87,10 +87,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             ObjectKind::Shrine,
             ObjectKind::Garrison,
             ObjectKind::Gunworks,
-            ObjectKind::MachineShop,
+            ObjectKind::GreasePit,
             ObjectKind::ScrapHangar,
             ObjectKind::Airstrip,
-            ObjectKind::ChopShop,
+            ObjectKind::Junkyard,
         ],
         shares_builds: true,
         ..UnitDef::NONE
@@ -155,10 +155,10 @@ mod tests {
                 ObjectKind::Shrine,
                 ObjectKind::Garrison,
                 ObjectKind::Gunworks,
-                ObjectKind::MachineShop,
+                ObjectKind::GreasePit,
                 ObjectKind::ScrapHangar,
                 ObjectKind::Airstrip,
-                ObjectKind::ChopShop
+                ObjectKind::Junkyard
             ]
         );
         assert!(

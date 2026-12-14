@@ -15,7 +15,7 @@
 //! - `regeneration`: a damaged Hideout back to full at 1% of its MaxHP a second, under fire too, and not once its
 //!   Tunnel is gone; the Laser Turret, which is repaired, regenerates nothing;
 //! - `vehicles`: one Recruit repairs a Seeker from 60 to 120 HP in 80 frames and two in 40, 19 Space
-//!   Crystals either way, by the Chop Shop's recipe.
+//!   Crystals either way, by the Junkyard's recipe.
 //!
 //! The repairers following a vehicle as it drives off, and a glider's refusal by its movement, are the crate's own
 //! tests (`sim/repairs/tests.rs`).

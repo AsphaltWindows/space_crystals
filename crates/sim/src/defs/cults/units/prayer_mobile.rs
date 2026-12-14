@@ -12,7 +12,7 @@ use crate::player::Faction;
 
 /// `factions/cults/units/prayer_mobile.md`: a pure caster. Its energy (`> Energy`, `crate::energy`) feeds its two
 /// abilities (`> Abilities`, each cast by a `Command::Cast`, `crate::buffs`); its TechPrerequisite is its
-/// recipe's at the Chop Shop (`> TechPrerequisite`, `Recipe::requires`).
+/// recipe's at the Junkyard (`> TechPrerequisite`, `Recipe::requires`).
 pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     kind: ObjectKind::PrayerMobile,
     name: "Prayer-mobile",
@@ -44,7 +44,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: None,
         turret: None,
         attack: None,
-        // `> Produced at - Chop Shop`: its 2 Recruits are its Unit Control cost.
+        // `> Produced at - Junkyard`: its 2 Recruits are its Unit Control cost.
         unit_control_cost: Some(2),
         // `> Placeholder stats`: Inspire, cast round the vehicle, and Suppress, aimed at a point (`Command::Cast`).
         spells: &[

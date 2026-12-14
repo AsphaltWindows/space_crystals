@@ -1,4 +1,4 @@
-//! The Chop Shop's panel: the pool buildings' ([`super::armory`]), as the Airstrip's is ([`super::airstrip`]), its
+//! The Junkyard's panel: the pool buildings' ([`super::armory`]), as the Airstrip's is ([`super::airstrip`]), its
 //! KindMenus its recipes' in their order, Q the Seeker's, W the Hand of Heaven's and E the Prayer-mobile's (placed
 //! there by [`PanelTemplate::trains`]), each training named `Build Seeker`, `Build Hand of Heaven` and `Build
 //! Prayer-mobile` (`PanelCommand::name_on`), its hint with its price (`Conditions::price`). A kind's training is greyed
@@ -11,7 +11,7 @@ use sc_sim::RecruitKind::{self, Both, Constitution, Metabolism, Plain};
 
 use super::super::{InterfaceTemplate, PanelCommand, PanelTemplate};
 
-/// The Chop Shop's panel template: the pool buildings', with `Build Seeker` for its KindMenus' Q, `Build Hand of
+/// The Junkyard's panel template: the pool buildings', with `Build Seeker` for its KindMenus' Q, `Build Hand of
 /// Heaven` for their W and `Build Prayer-mobile` for their E, of every kind.
 pub const TEMPLATE: PanelTemplate = PanelTemplate {
     trains: &[(2, PrayerMobile), (3, Bastion)],
@@ -36,7 +36,7 @@ pub const TEMPLATE: PanelTemplate = PanelTemplate {
     ..PanelTemplate::of(InterfaceTemplate::PoolProducer)
 };
 
-/// The three Chop Shop builds, Seeker, Hand of Heaven and Prayer-mobile, in KindMenu\[`from`\].
+/// The three Junkyard builds, Seeker, Hand of Heaven and Prayer-mobile, in KindMenu\[`from`\].
 const fn build(kind: ObjectKind, from: RecruitKind) -> (PanelCommand, &'static str) {
     let name = match kind {
         HandOfHeaven => "Build Hand of Heaven",
