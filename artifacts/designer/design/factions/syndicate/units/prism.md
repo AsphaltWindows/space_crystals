@@ -6,7 +6,7 @@
 ## UnitBase - HoverCraft (Air domain; factions/syndicate/structures/aerospace_assembly.md)
 ## Produced at - Aerospace Assembly
 ## TechPrerequisite - player owns at least one **Orbital Command** (user, 2026-11-25)
-## Manned - no (no Null Chamber buff)
+## Manned - no (no Null Chamber buff, Insight)
 
 ## Launch
 It leaves the network through a Tier 3 Tunnel's **air exit**, **launched like a rocket straight up**, and **transforms in the air into its orbital form** (user, 2026-11-25). It **can be shot down while launching and unfolding** (user, 2026-11-25).

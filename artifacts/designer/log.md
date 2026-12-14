@@ -2792,3 +2792,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Agent pistol (0629)
 - User: no Agent pistol upgrades.
+
+## 2026-12-14 — Insight and Premonition (0630)
+- User: Null Chamber buff named Insight; Premonition research unlocks its damage reduction. Placeholders/panel/requirement by designer.

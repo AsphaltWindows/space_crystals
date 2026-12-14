@@ -168,7 +168,7 @@ All damage against HP is resolved in this order (shared by single-target and AoE
 
 1. **Pre-armor percentage reductions** — each is a multiplier on the incoming damage (or AoE damage share). Multiple reductions **multiply** together (e.g. 50% and 20% → × 0.5 × 0.8 = 40% of the damage remains). Current sources:
    - RuggedTerrainDefenseBonus (Light Infantry on Rugged tiles, systems/units.md)
-   - Null Chamber exit buff damage reduction (factions/syndicate/structures/null_chamber.md)
+   - Null Chamber **Insight** buff damage reduction, with Premonition (factions/syndicate/structures/null_chamber.md)
    - Peacekeeper Riot Shield, 50% while raised (factions/gdo/units/peacekeeper.md > Riot Shield)
 2. **Armor** — subtract PointArmor (single-target) or effective FullArmor (AoE).
 3. **Post-armor multipliers** — DirectionalArmor (front × 0.75 / sides × 1.0 / rear × 1.25).

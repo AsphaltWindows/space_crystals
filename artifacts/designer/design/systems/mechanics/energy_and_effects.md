@@ -72,7 +72,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees it**, enemies included.
 - **Copies** (Q0188): a copy of a unit (e.g. a Disciple's illusion) gets the original's timed effects for the time each has left.
 - **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** or use **abilities that use a weapon** for its duration; other abilities unaffected).
-- **Services** that apply an effect on leaving (e.g. the Syndicate Null Chamber's exit buff) give it at the moment the unit leaves, with the full duration; leaving again refreshes it.
+- **Services** that apply an effect on leaving (e.g. the Syndicate Null Chamber's exit buff, Insight) give it at the moment the unit leaves, with the full duration; leaving again refreshes it.
 
 ## Ground fields
 Effects laid **on the ground** for a time: a channelled cloud (Shroud), a trail (sludge, smoke).
