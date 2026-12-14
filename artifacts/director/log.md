@@ -165,3 +165,12 @@
 - **Closed:** M10, with 0467 and 0594 to 0598 done against their Verifications. The design-change backlog now holds only 0003 (the art pipeline) and 0540 (whose levels the design hasn't set).
 - **Slips:** the twenty-ninth bare `cd`; launch times written from memory, up to 70 minutes late, corrected from the worktrees' reflogs.
 - **Next:** the user is designing with the Designer, so the Director waits for new change entries. Asked about the map editor and the menus: both are built (the in-game menu is still the Playtest menu by design).
+
+## 2026-12-14, night: M11 done
+- **Triaged:** design change entries 0600 to 0610, from the user's design session, made M11: Advanced Mechanics' one-offs, the Propulsion Labs' research, per-object armour, the glider leash and the Grenadier's Sonic Grenade. Four entries confirmed the Director's assumptions; M11-Q proved them with tests.
+- **Built and merged:** M11-V, M11-G, M11-M1 and M1b, M11-S1, S1b, S1c and S2, M11-P1 and P1b, M11-Q, M11-C and M11-C2 (the code); MQ11a (the soak), MQ11b (goldens `gdo_labs` and `syndicate_grenade`), MQ11c (QA scenes `qa/walkthrough/m11/`) and MQ11d (`docs/playtest/m11.md`). The last gate passed 4390 tests.
+- **Found:** MQ11c's shots showed the grenade's burst and slow had no look, so M11-C2 added both (placeholders). M11-Q had fit its map-edge test to dodge a 520 su overshoot; a diagnostic showed an outward-curving turn, so the bound became two turning radii, and Q0261 was filed.
+- **MQ11e, the end pass:** the AI games are identical to M10's end; the release soak is green with the Labs and the grenades; perf is +0.41% under LTO (at most +1.5%; the default build's +1.16% was layout). The perf references are now `254d8bde-m11end` and `254d8bde-m11end-lto`.
+- **Open:** Q0260 (the throw's command indicator) and Q0261 (whether the glider's overshoot figure is a bound); 0608 waits on Q0261.
+- **Slips:** a merge check that counted master's intervening merges (MQ11a's 17 files were MQ11c's scripts; the patch-ids matched); a soak subset run without `--ignored`, which ran nothing.
+- **Next:** the user is designing with the Designer, so the Director waits for new change entries and the answers to Q0260 and Q0261.
