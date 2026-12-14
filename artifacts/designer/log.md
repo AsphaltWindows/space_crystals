@@ -2846,3 +2846,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Shrine energy ability affects Prayer-mobiles (0647)
 - User: energy regeneration ability affects Disciples and Prayer-mobile, not other Shrines. Naming of both Shrine abilities in progress; the unlocking research shares the ability's name.
+
+## 2026-12-14 — Perseverance and Empowerment (0648)
+- User: Shrine abilities named Perseverance (health) and Empowerment (energy; first "Empower", then "Empowerment"); Temple research Empowerment unlocks it.

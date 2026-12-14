@@ -133,7 +133,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support; researches Welded Armor and Aircraft Plating (armour lines), Blight Payload, Last Resort |
 | `factions/cults/structures/airstrip.md` | Tech/Weaponry T3 aircraft production |
 | `factions/cults/structures/scrap_hangar.md` | Tech/Weaponry T3 support |
-| `factions/cults/structures/temple.md` | Mystical T2; research (augmentation lines, Fervor), Recruit staffing |
+| `factions/cults/structures/temple.md` | Mystical T2; research (augmentation lines, Fervor, Empowerment), Recruit staffing |
 | `factions/cults/structures/cathedral.md` | Mystical T3; trains Disciples |
 | `factions/cults/structures/shrine.md` | Mystical T3; rituals, energy, abilities |
 | `factions/cults/augmentation.md` | Augmentation system, Altar |

@@ -25,9 +25,9 @@ A structure (or other source) that **heals eligible units near it**, continuousl
 ## Archetype: Regeneration
 An object **regenerates a percentage of its MaxHP per second** (or a flat amount), by itself, while a condition holds.
 - **Parameters**: rate; the condition (e.g. inside the Syndicate Tunnel Network; a completed expansion while its Tunnel is alive; for the duration of a buff); whether it runs during combat (yes unless stated).
-- As a **timed buff** (e.g. the Cults Shrine's health regeneration), it follows the buff rules of the source.
+- As a **timed buff** (e.g. the Cults Shrine's Perseverance), it follows the buff rules of the source.
 
 ## Used by (index only)
-Repair: Cults Recruits (own buildings and vehicles, a landed Pilgrim), GDO Field Engineers (buildings and vehicles), Syndicate Agents (Tunnels, free; Laser Turrets). Healing area: GDO First Aid Tent; docked: Supply Chopper on its Supply Tower. Regeneration: units inside the Syndicate Tunnel Network (1%/s), Syndicate expansions (1%/s), the Cults Shrine's health regeneration (+2 HP/s buff).
+Repair: Cults Recruits (own buildings and vehicles, a landed Pilgrim), GDO Field Engineers (buildings and vehicles), Syndicate Agents (Tunnels, free; Laser Turrets). Healing area: GDO First Aid Tent; docked: Supply Chopper on its Supply Tower. Regeneration: units inside the Syndicate Tunnel Network (1%/s), Syndicate expansions (1%/s), the Cults Shrine's Perseverance (+2 HP/s buff).
 
 **Units in stasis** (user, 2026-12-07; Q0242): no archetype restores HP or Shields to a unit in stasis (systems/mechanics/stasis.md: nothing can affect it). A healing area skips it; a repairer's work lands and does nothing, costs nothing, and the repair order stays on.

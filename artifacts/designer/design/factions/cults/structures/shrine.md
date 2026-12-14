@@ -22,10 +22,12 @@ The effect is a **buff applied to units at the moment of casting**: qualifying u
 
 | Ability | Affects | Effect | Energy cost | Area | Duration |
 |---|---|---|---|---|---|
-| Health regeneration (name TBD) | Own Cults infantry | Grants health regeneration (+2 HP/s, placeholder) for the duration — Cults infantry have no natural regeneration | 75 | radius 4 grid units | 15 s |
-| Energy regeneration (name TBD) | Own **Disciples and Prayer-mobiles** (user, 2026-12-14; not Shrines) | Increases their energy regeneration (+1/s, placeholder) for the duration | 50 | radius 4 grid units | 20 s |
+| **Perseverance** (health regeneration; named by the user, 2026-12-14) | Own Cults infantry | Grants health regeneration (+2 HP/s, placeholder) for the duration — Cults infantry have no natural regeneration | 75 | radius 4 grid units | 15 s |
+| **Empowerment** (energy regeneration; named by the user, 2026-12-14; **Tech gate: Empowerment**, researched at the Temple) | Own **Disciples and Prayer-mobiles** (user, 2026-12-14; not Shrines) | Increases their energy regeneration (+1/s, placeholder) for the duration | 50 | radius 4 grid units | 20 s |
 
 **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees the unit**, enemies included, like the HP, Shield and energy bars.
+
+**Empowerment must be researched** (user, 2026-12-14): **Tech gate: Empowerment** (core/tech_and_research.md > Tech Gates), researched at the Temple (factions/cults/structures/temple.md > Empowerment). Perseverance needs no research.
 
 Cooldowns: none. Energy costs, areas, durations and rates: see Placeholder stats below.
 
@@ -37,7 +39,7 @@ Cooldowns: none. Energy costs, areas, durations and rates: see Placeholder stats
 - Size 2x2; SymmetryType ABAC, **EntranceSide B, ExitSide C** (user, 2026-11-26: like the production and research buildings; participants leave one at a time); MaxHP 300; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable **false** (user, 2026-11-26; Q0118: each press casts from one Shrine).
 - Cost and time: Recruit > Constructs (200 SC, 480 frames).
 - Recruit capacity 8. MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 0; regeneration **0.25 energy per second per Recruit inside** (2 per second when full).
-- **Health regeneration** (hotkey Q): 75 energy; circle of radius 4 grid units; **+2 HP per second for 15 seconds**.
-- **Energy regeneration** (hotkey W): 50 energy; circle of radius 4 grid units; affected Disciples' and Prayer-mobiles' energy regeneration is **+1 per second for 20 seconds**.
+- **Perseverance** (health regeneration; hotkey Q): 75 energy; circle of radius 4 grid units; **+2 HP per second for 15 seconds**.
+- **Empowerment** (energy regeneration; hotkey W; greyed "Requires Empowerment" until the Temple's Empowerment research completes: factions/cults/structures/temple.md > Empowerment): 50 energy; circle of radius 4 grid units; affected Disciples' and Prayer-mobiles' energy regeneration is **+1 per second for 20 seconds**.
 - **In the circle** (user, 2026-11-26; Q0118): a unit is affected when its **centre** is inside. **Recasting** on units that already have the effect **restarts its duration**; effects of the same ability **don't stack**.
 - No cooldowns. Targeting: AwaitingTarget, left-click a point in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All** (participants leave; README > Choosing Recruits, Release and Eject All).
