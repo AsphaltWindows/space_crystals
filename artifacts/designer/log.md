@@ -2765,3 +2765,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Relay ranges (0620)
 - User: Precision Collimators raises Prism-to-Prism only; Battery-to-Prism = the deployed (anti-air) weapon's Range (measured edge to edge: designer reading).
+
+## 2026-12-14 — Optics Lab one-off requirements (0621)
+- User: Refract needs the Vehicle Assembly; High-Density Batteries what the Laser Battery needs (Vehicle Assembly + Optics Lab); Precision Collimators what the Prism needs (Aerospace Assembly + Orbital Command). Replaces the Tunnel tiers for the one-offs.
