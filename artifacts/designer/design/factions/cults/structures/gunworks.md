@@ -21,7 +21,13 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 - Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
 ### Level requirements
-Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (to decide with the user).
+(user, 2026-12-14) Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites), plus:
+
+| Line | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Gun Tuning | the Gunworks | a **Junkyard** | a **Grease Pit** |
+
+A required building counts once Recruits have finished it (core/tech_and_research.md > Counting Rule); checked only when the level is queued; losing it later cancels nothing.
 
 ### Costs
 **Placeholder values** (designer, 2026-12-14; Space Crystals only, the Cults' only resource; numbers later with unit stats, user). Times are **BaseResearchTimes** (with 1 Recruit inside; more Recruits divide it: core/tech_and_research.md > Faction Exceptions > Cults — research is staffed by Recruits):
