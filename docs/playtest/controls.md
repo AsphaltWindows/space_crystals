@@ -653,6 +653,29 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
 
+#### Optics Lab (OL)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | LW L1 | Research Laser Weapons Level 1 | then Laser Weapons Level 2; then Laser Weapons Level 3 |
+| W | Ref | Research Refract | Requires a Vehicle Assembly |
+| E | HDB | Research High-Density Batteries | Requires a Vehicle Assembly |
+| R | PC | Research Precision Collimators | Requires an Aerospace Assembly; Requires an Orbital Command |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Construction.
+
+#### Chemical Plant (CP)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | EW L1 | Research Explosive Weapons Level 1 | then Explosive Weapons Level 2; then Explosive Weapons Level 3 |
+| W | PT | Research Pressurized Tanks | Requires a Vehicle Assembly; Requires a Vault |
+| E | CC | Research Concussive Charges | Requires a Vault |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Construction.
+
 #### Vehicle Assembly (VA)
 
 | Keys | Button | Command | Notes |
@@ -668,6 +691,27 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
 
+#### Forge (FE)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | CS L1 | Research Combat Suits Level 1 | then Combat Suits Level 2; then Combat Suits Level 3 |
+| W | AC L1 | Research Armored Chassis Level 1 | then Armored Chassis Level 2; then Armored Chassis Level 3 |
+| E | HF L1 | Research Hardened Fuselages Level 1 | then Hardened Fuselages Level 2; then Hardened Fuselages Level 3 |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Construction.
+
+#### Null Chamber (NC)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | Pre | Research Premonition |  |
+| W | Urg | Research Urgency |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Construction.
+
 #### Aerospace Assembly (AA)
 
 | Keys | Button | Command | Notes |
@@ -682,7 +726,17 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
 
-No commands: Optics Lab (OL), Chemical Plant (CP), Laser Turret (LT), Vault (VT), Forge (FE), Null Chamber (NC), Orbital Command (OC).
+#### Orbital Command (OC)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | RBo | Research Reserve Boosters |  |
+| W | WFO | Research Wide-Field Optics |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Construction.
+
+No commands: Laser Turret (LT), Vault (VT).
 
 ## Cults
 

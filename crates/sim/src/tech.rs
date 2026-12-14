@@ -64,6 +64,16 @@ impl Sim {
         requires.into_iter().find(|&kind| !self.requirement_met(player, kind))
     }
 
+    /// Whether `player` owns a Tunnel of tier `tier` or higher that counts ([`counts`]): the tier it has finished
+    /// (`TunnelState::tier`), an upgrade under way counting at the tier it upgrades from
+    /// (`factions/syndicate/overview.md > Research`). Always for tier 0.
+    pub fn owns_tunnel_tier(&self, player: PlayerId, tier: u8) -> bool {
+        tier == 0
+            || self
+                .objects()
+                .any(|o| counts(o, player) && o.tunnel.as_ref().is_some_and(|tunnel| tunnel.tier >= tier))
+    }
+
     /// The command gate's check of `requires` for `player` (module docs): [`Reject::Requires`] the first type it
     /// doesn't meet.
     pub(crate) fn check_requires(

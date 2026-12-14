@@ -1,8 +1,10 @@
 //! The Null Chamber — `factions/syndicate/structures/null_chamber.md`: a Tier 2 Tunnel builds it, and it buffs the
 //! units leaving the network.
 
-use crate::defs::structures::{ChamberDef, ExpansionDef, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{
+    ChamberDef, ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType,
+};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 
 /// `factions/syndicate/structures/null_chamber.md`: a Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its
@@ -29,6 +31,21 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes, in its panel's
+        // key order (`factions/syndicate/structures/null_chamber.md > Research > Panel`; the queue's length, its `> Costs` or
+        // placeholder). No unit leaves it.
+        production: Some(ProductionDef {
+            exits: ExitRule::Network,
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[Tech::Premonition, Tech::Urgency],
+            queue: 5,
+        }),
         underground: true,
         expansion: Some(NULL_CHAMBER_EXPANSION),
         requires: &[ObjectKind::Hideout],
@@ -83,9 +100,16 @@ mod tests {
         );
         assert_eq!(NULL_CHAMBER_EXPANSION, expansion);
         let structure = ObjectKind::NullChamber.def().structure.as_ref().unwrap();
+        assert_eq!(structure.expansion, Some(expansion));
+        // `> Research`: its technologies, in its panel's key order, a queue of 5, and no unit to produce.
+        let research = structure.research.as_ref().unwrap();
         assert_eq!(
-            (structure.expansion, structure.production.as_ref()),
-            (Some(expansion), None)
+            (
+                research.techs,
+                research.queue,
+                structure.production.as_ref().unwrap().recipes
+            ),
+            (&[Tech::Premonition, Tech::Urgency,][..], 5, &[][..])
         );
         let service = ChamberDef {
             slots: 4,

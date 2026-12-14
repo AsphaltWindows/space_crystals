@@ -101,8 +101,11 @@ fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_480_frame
     run_checked(&mut t, 2);
     let forge = builds(&mut t, FORGE_KIND, 2, (200, 480, 400.0));
     assert_eq!(object(&t, forge).placement.map(|p| p.origin), Some(FORGE_FREE));
-    assert!(object(&t, forge).production.is_none(), "a prerequisite only");
-    assert_eq!(gate(&t, P1, train(forge, PHANTOM)), Err(Reject::NoProducers));
+    assert!(
+        object(&t, forge).production.is_some(),
+        "a research building (M12-R1), still no units"
+    );
+    assert_eq!(gate(&t, P1, train(forge, PHANTOM)), Err(Reject::CannotProduce(PHANTOM)));
 }
 
 /// The Aerospace Assembly: a Tier 2 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 3), a Tier 3 one

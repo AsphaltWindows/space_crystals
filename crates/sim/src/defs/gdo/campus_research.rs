@@ -21,6 +21,7 @@ const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
         frames: PRICE.2,
         requires: None,
         requires_structures: &[],
+        requires_tunnel_tier: 0,
         effects,
     }
 }

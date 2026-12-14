@@ -6,7 +6,8 @@
 //!   duplicate (`core/tech_and_research.md > Research > Shared Rules` 4; [`Reject::Researched`],
 //!   [`Reject::ResearchUnderWay`]); the previous level completed (`core/tech_and_research.md > Tech Prerequisites >
 //!   Research Prerequisites`; [`Reject::RequiresTech`]); the structures it requires, at queue only (**checked only when
-//!   it is queued**; [`Reject::Requires`], `crate::tech`); then room in a queue and the cost, its Space Crystals and
+//!   it is queued**; [`Reject::Requires`], `crate::tech`); the Syndicate's Tunnel tier, at queue only
+//!   (`factions/syndicate/overview.md > Research`; [`Reject::RequiresTunnelTier`], `Sim::owns_tunnel_tier`); then room in a queue and the cost, its Space Crystals and
 //!   then its Supplies, deducted when the technology is queued (Shared Rules 2), as a unit's are. One structure takes
 //!   it: of several, the one with the least work queued, ties by id (the order, `Sim::serve`'s).
 //! - **Progress** (`Sim::step_production`): a staffed building's research gains one `RATIO_ONE` a frame for each unit
@@ -102,6 +103,9 @@ impl Sim {
             return Err(Reject::RequiresTech(previous));
         }
         self.check_requires(player, def.requires_structures.iter().copied())?;
+        if !self.owns_tunnel_tier(player, def.requires_tunnel_tier) {
+            return Err(Reject::RequiresTunnelTier(def.requires_tunnel_tier));
+        }
         let with_room = (offering.into_iter()).filter_map(|o| {
             let ((production, production_def), research) = (producer(o)?, research_of(o)?);
             (production.queue.len() < research.queue).then(|| (production.remaining_work(production_def), o.id))

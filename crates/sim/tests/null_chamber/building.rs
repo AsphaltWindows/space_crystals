@@ -29,8 +29,8 @@ fn building(t: &TestSim, tunnel: ObjectId) -> ObjectId {
 
 /// A Tier 1 Tunnel is refused the Null Chamber for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one without a
 /// Hideout for the Hideout ([`Reject::Requires`]); with one, a Tier 2 Tunnel builds it in its Tier 2 area for 200 Space
-/// Crystals, paid at the click, in 480 frames, from 40 of its 400 HP, and it takes no command (it has no production: a
-/// Train there finds no producer). A Guard inside all the while takes no turn while it is a site (the buff needs a Null
+/// Crystals, paid at the click, in 480 frames, from 40 of its 400 HP, and it takes no command while a site (as a research building it has a queue: a
+/// Train there finds no recipe). A Guard inside all the while takes no turn while it is a site (the buff needs a Null
 /// Chamber in operation, `Object::is_operational`), and takes its first tick in the tick the chamber is finished.
 #[test]
 fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames() {
@@ -70,6 +70,6 @@ fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames(
     assert!(t.events().iter().any(|(_, e)| *e == completed));
     assert_eq!(t.sim().parent_tunnel(site), Some(T1));
     assert_eq!(turn(&t, guard), Some(1), "from the tick it is finished");
-    assert!(object(&t, site).production.is_none(), "no commands");
-    assert_eq!(gate(&t, P1, train(site, GUARD)), Err(Reject::NoProducers));
+    assert!(object(&t, site).production.is_some(), "research only (M12-R1)");
+    assert_eq!(gate(&t, P1, train(site, GUARD)), Err(Reject::CannotProduce(GUARD)));
 }

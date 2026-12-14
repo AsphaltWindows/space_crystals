@@ -1,10 +1,10 @@
 //! The Forge — `factions/syndicate/structures/forge.md`: a Tier 2 Tunnel builds it.
 
-use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/forge.md`: a prerequisite only, of the Subterranean Transport and the Aerospace
+/// `factions/syndicate/structures/forge.md`: it researches (`> Research`) and is a prerequisite, of the Subterranean Transport and the Aerospace
 /// Assembly. A Tier 2 Tunnel builds it ([`FORGE_EXPANSION`], its ExpandMenu entry its kind).
 pub(crate) const FORGE: ObjectDef = ObjectDef {
     kind: ObjectKind::Forge,
@@ -27,7 +27,31 @@ pub(crate) const FORGE: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        production: None,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes, in its panel's
+        // key order (`factions/syndicate/structures/forge.md > Research > Panel`; the queue's length, its `> Costs` or
+        // placeholder). No unit leaves it.
+        production: Some(ProductionDef {
+            exits: ExitRule::Network,
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::CombatSuitsL1,
+                Tech::CombatSuitsL2,
+                Tech::CombatSuitsL3,
+                Tech::ArmoredChassisL1,
+                Tech::ArmoredChassisL2,
+                Tech::ArmoredChassisL3,
+                Tech::HardenedFuselagesL1,
+                Tech::HardenedFuselagesL2,
+                Tech::HardenedFuselagesL3,
+            ],
+            queue: 5,
+        }),
         underground: true,
         expansion: Some(FORGE_EXPANSION),
         requires: &[ObjectKind::VehicleAssembly],
@@ -63,9 +87,30 @@ mod tests {
         assert_expansion(ObjectKind::Forge, "Forge", 2, 400.0, &[ObjectKind::VehicleAssembly]);
         assert_eq!(FORGE_EXPANSION, expansion);
         let structure = ObjectKind::Forge.def().structure.as_ref().unwrap();
+        assert_eq!(structure.expansion, Some(expansion));
+        // `> Research`: its technologies, in its panel's key order, a queue of 5, and no unit to produce.
+        let research = structure.research.as_ref().unwrap();
         assert_eq!(
-            (structure.expansion, structure.production.as_ref()),
-            (Some(expansion), None)
+            (
+                research.techs,
+                research.queue,
+                structure.production.as_ref().unwrap().recipes
+            ),
+            (
+                &[
+                    Tech::CombatSuitsL1,
+                    Tech::CombatSuitsL2,
+                    Tech::CombatSuitsL3,
+                    Tech::ArmoredChassisL1,
+                    Tech::ArmoredChassisL2,
+                    Tech::ArmoredChassisL3,
+                    Tech::HardenedFuselagesL1,
+                    Tech::HardenedFuselagesL2,
+                    Tech::HardenedFuselagesL3,
+                ][..],
+                5,
+                &[][..]
+            )
         );
     }
 }

@@ -24,6 +24,8 @@ mod sonic_grenade;
 mod syndicate;
 mod syndicate_kinds;
 mod syndicate_line;
+#[path = "syndicate_research/main.rs"]
+mod syndicate_research;
 #[path = "tunnel_network/main.rs"]
 mod tunnel_network;
 #[path = "upgrades/main.rs"]

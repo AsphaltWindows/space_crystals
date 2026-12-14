@@ -16,6 +16,7 @@ pub(crate) const ENHANCED_CONSTITUTION_L1: TechDef = TechDef {
     frames: 960,
     requires: None,
     requires_structures: &[],
+    requires_tunnel_tier: 0,
     effects: &[],
 };
 
@@ -30,6 +31,7 @@ pub(crate) const ENHANCED_CONSTITUTION_L2: TechDef = TechDef {
     frames: 1440,
     requires: Some(Tech::EnhancedConstitutionL1),
     requires_structures: &[ObjectKind::Cathedral],
+    requires_tunnel_tier: 0,
     effects: &[],
 };
 
@@ -44,6 +46,7 @@ pub(crate) const IMPROVED_METABOLISM_L1: TechDef = TechDef {
     frames: 960,
     requires: None,
     requires_structures: &[],
+    requires_tunnel_tier: 0,
     effects: &[],
 };
 
@@ -58,6 +61,7 @@ pub(crate) const IMPROVED_METABOLISM_L2: TechDef = TechDef {
     frames: 1440,
     requires: Some(Tech::ImprovedMetabolismL1),
     requires_structures: &[ObjectKind::Cathedral],
+    requires_tunnel_tier: 0,
     effects: &[],
 };
 

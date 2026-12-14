@@ -1,10 +1,10 @@
 //! The Orbital Command — `factions/syndicate/structures/orbital_command.md`.
 
-use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/orbital_command.md`: a prerequisite only, the Prism's. A Tier 3 Tunnel builds it
+/// `factions/syndicate/structures/orbital_command.md`: it researches (`> Research`) and is the Prism's prerequisite. A Tier 3 Tunnel builds it
 /// ([`ORBITAL_COMMAND_EXPANSION`]).
 pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     kind: ObjectKind::OrbitalCommand,
@@ -27,7 +27,21 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        production: None,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes, in its panel's
+        // key order (`factions/syndicate/structures/orbital_command.md > Research > Panel`; the queue's length, its `> Costs` or
+        // placeholder). No unit leaves it.
+        production: Some(ProductionDef {
+            exits: ExitRule::Network,
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[Tech::ReserveBoosters, Tech::WideFieldOptics],
+            queue: 5,
+        }),
         underground: true,
         expansion: Some(ORBITAL_COMMAND_EXPANSION),
         requires: &[ObjectKind::AerospaceAssembly],
@@ -64,9 +78,16 @@ mod tests {
         assert_expansion(ObjectKind::OrbitalCommand, "Orbital Command", 2, 400.0, &requires);
         assert_eq!(ORBITAL_COMMAND_EXPANSION, expansion);
         let structure = ObjectKind::OrbitalCommand.def().structure.as_ref().unwrap();
+        assert_eq!(structure.expansion, Some(expansion));
+        // `> Research`: its technologies, in its panel's key order, a queue of 5, and no unit to produce.
+        let research = structure.research.as_ref().unwrap();
         assert_eq!(
-            (structure.expansion, structure.production.as_ref()),
-            (Some(expansion), None)
+            (
+                research.techs,
+                research.queue,
+                structure.production.as_ref().unwrap().recipes
+            ),
+            (&[Tech::ReserveBoosters, Tech::WideFieldOptics,][..], 5, &[][..])
         );
     }
 }

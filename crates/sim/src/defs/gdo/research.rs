@@ -31,6 +31,7 @@ pub(super) const fn level(
         frames: price.2,
         requires,
         requires_structures: structure,
+        requires_tunnel_tier: 0,
         effects: &[],
     }
 }

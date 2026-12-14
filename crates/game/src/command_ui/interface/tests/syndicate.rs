@@ -445,10 +445,72 @@ fn the_aerospace_assembly_has_q_w_e_x_and_c() {
         InterfaceTemplate::of(AEROSPACE_ASSEMBLY),
         Some(InterfaceTemplate::Production)
     );
-    let forge = Selection::new([(id(2), ObjectKind::Forge)]);
-    let none = panel(&forge, InterfaceState::DefaultState, &Conditions::default());
-    assert_eq!(shown(&none), []);
-    assert_eq!(InterfaceTemplate::of(ObjectKind::Forge), None);
+}
+
+/// Each research expansion's DefaultState with no research done (`factions/syndicate/structures/*.md > Research >
+/// Panel`): its lines' first levels and its one-offs from Q in its research's order, each issued at once as its
+/// Research, and X Cancel Upgrade; nothing else. A level refused for want of a Tunnel tier is greyed with
+/// `Requires a Tier 2 Tunnel` (`sc_sim::Reject::RequiresTunnelTier`).
+#[test]
+fn each_research_expansion_keys_its_research_in_its_panels_order() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::{CancelProduction, Research};
+    use sc_sim::Tech::{self, *};
+    let labs: [(ObjectKind, &[Tech], &[&str]); 5] = [
+        (
+            ObjectKind::OpticsLab,
+            &[LaserWeaponsL1, Refract, HighDensityBatteries, PrecisionCollimators],
+            &["LW L1", "Ref", "HDB", "PC"],
+        ),
+        (
+            ObjectKind::ChemicalPlant,
+            &[ExplosiveWeaponsL1, PressurizedTanks, ConcussiveCharges],
+            &["EW L1", "PT", "CC"],
+        ),
+        (
+            ObjectKind::Forge,
+            &[CombatSuitsL1, ArmoredChassisL1, HardenedFuselagesL1],
+            &["CS L1", "AC L1", "HF L1"],
+        ),
+        (ObjectKind::NullChamber, &[Premonition, Urgency], &["Pre", "Urg"]),
+        (
+            ObjectKind::OrbitalCommand,
+            &[ReserveBoosters, WideFieldOptics],
+            &["RBo", "WFO"],
+        ),
+    ];
+    let conditions = Conditions::default().refusing(CancelProduction, Reject::NothingQueued);
+    for (kind, techs, labels) in labs {
+        let lab = Selection::new([(id(1), kind)]);
+        let shown = panel(&lab, InterfaceState::DefaultState, &conditions);
+        assert_eq!(
+            InterfaceTemplate::of(kind),
+            Some(InterfaceTemplate::Structure),
+            "{kind:?}"
+        );
+        let mut expected: Vec<_> = (techs.iter().enumerate())
+            .map(|(i, &tech)| (slot(0, i as u8), PanelButton::Command(Research(tech)), Common))
+            .collect();
+        expected.push((
+            CommandSlot::CANCEL_PRODUCTION,
+            PanelButton::Command(CancelProduction),
+            Disabled,
+        ));
+        let keys: Vec<_> = (CommandSlot::all())
+            .filter_map(|at| shown.get(at).map(|s| (at, s.button, s.look)))
+            .collect();
+        assert_eq!(keys, expected, "{kind:?}");
+        let shown_labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
+        assert_eq!(shown_labels[..labels.len()], *labels, "{kind:?}");
+        assert_eq!(
+            shown.name(CommandSlot::CANCEL_PRODUCTION).as_deref(),
+            Some("Cancel Upgrade")
+        );
+    }
+    let lab = Selection::new([(id(1), ObjectKind::OpticsLab)]);
+    let tier = Conditions::default().refusing(Research(LaserWeaponsL1), Reject::RequiresTunnelTier(2));
+    let greyed = panel(&lab, InterfaceState::DefaultState, &tier);
+    assert_eq!(why_text(&greyed, slot(0, 0)), Some("Requires a Tier 2 Tunnel"));
 }
 
 /// `factions/syndicate/units/grenadier.md > ObjectInterfaceState: BasicCombatUnitInterfaceState`: the Grenadier's panel

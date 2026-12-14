@@ -71,13 +71,18 @@ impl Levels {
         match line {
             ResearchLine::EnhancedConstitution => self.constitution,
             ResearchLine::ImprovedMetabolism => self.metabolism,
-            // No Augmentation follows the GDO's lines.
+            // No Augmentation follows the GDO's lines, nor the Syndicate's.
             ResearchLine::MissileWeapons
             | ResearchLine::BarrelWeapons
             | ResearchLine::FieldArmor
             | ResearchLine::VehiclePlating
             | ResearchLine::ReinforcedStructures
-            | ResearchLine::ReinforcedAirframes => Level::NoResearch,
+            | ResearchLine::ReinforcedAirframes
+            | ResearchLine::LaserWeapons
+            | ResearchLine::ExplosiveWeapons
+            | ResearchLine::CombatSuits
+            | ResearchLine::ArmoredChassis
+            | ResearchLine::HardenedFuselages => Level::NoResearch,
         }
     }
 }

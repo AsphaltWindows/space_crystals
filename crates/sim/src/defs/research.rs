@@ -12,6 +12,7 @@ use crate::defs::gdo::campus_research as campus;
 use crate::defs::gdo::labs_research as labs;
 use crate::defs::gdo::mechanics_research as mechanics;
 use crate::defs::gdo::research as gdo;
+use crate::defs::syndicate::research as syndicate;
 use crate::defs::{Armor, ObjectKind};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
@@ -50,11 +51,35 @@ pub enum Tech {
     ReinforcedAirframesL3,
     AutomatedRearming,
     ExpandedCargoBay,
+    LaserWeaponsL1,
+    LaserWeaponsL2,
+    LaserWeaponsL3,
+    Refract,
+    HighDensityBatteries,
+    PrecisionCollimators,
+    ExplosiveWeaponsL1,
+    ExplosiveWeaponsL2,
+    ExplosiveWeaponsL3,
+    PressurizedTanks,
+    ConcussiveCharges,
+    CombatSuitsL1,
+    CombatSuitsL2,
+    CombatSuitsL3,
+    ArmoredChassisL1,
+    ArmoredChassisL2,
+    ArmoredChassisL3,
+    HardenedFuselagesL1,
+    HardenedFuselagesL2,
+    HardenedFuselagesL3,
+    Premonition,
+    Urgency,
+    ReserveBoosters,
+    WideFieldOptics,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 29] = [
+    pub const ALL: [Tech; 53] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -84,6 +109,30 @@ impl Tech {
         Tech::ReinforcedAirframesL3,
         Tech::AutomatedRearming,
         Tech::ExpandedCargoBay,
+        Tech::LaserWeaponsL1,
+        Tech::LaserWeaponsL2,
+        Tech::LaserWeaponsL3,
+        Tech::Refract,
+        Tech::HighDensityBatteries,
+        Tech::PrecisionCollimators,
+        Tech::ExplosiveWeaponsL1,
+        Tech::ExplosiveWeaponsL2,
+        Tech::ExplosiveWeaponsL3,
+        Tech::PressurizedTanks,
+        Tech::ConcussiveCharges,
+        Tech::CombatSuitsL1,
+        Tech::CombatSuitsL2,
+        Tech::CombatSuitsL3,
+        Tech::ArmoredChassisL1,
+        Tech::ArmoredChassisL2,
+        Tech::ArmoredChassisL3,
+        Tech::HardenedFuselagesL1,
+        Tech::HardenedFuselagesL2,
+        Tech::HardenedFuselagesL3,
+        Tech::Premonition,
+        Tech::Urgency,
+        Tech::ReserveBoosters,
+        Tech::WideFieldOptics,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -115,7 +164,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 29>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 53>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -148,6 +197,30 @@ pub const TECHS: Techs = Techs::from_static(&[
     labs::REINFORCED_AIRFRAMES_L3,
     labs::AUTOMATED_REARMING,
     labs::EXPANDED_CARGO_BAY,
+    syndicate::LASER_WEAPONS_L1,
+    syndicate::LASER_WEAPONS_L2,
+    syndicate::LASER_WEAPONS_L3,
+    syndicate::REFRACT,
+    syndicate::HIGH_DENSITY_BATTERIES,
+    syndicate::PRECISION_COLLIMATORS,
+    syndicate::EXPLOSIVE_WEAPONS_L1,
+    syndicate::EXPLOSIVE_WEAPONS_L2,
+    syndicate::EXPLOSIVE_WEAPONS_L3,
+    syndicate::PRESSURIZED_TANKS,
+    syndicate::CONCUSSIVE_CHARGES,
+    syndicate::COMBAT_SUITS_L1,
+    syndicate::COMBAT_SUITS_L2,
+    syndicate::COMBAT_SUITS_L3,
+    syndicate::ARMORED_CHASSIS_L1,
+    syndicate::ARMORED_CHASSIS_L2,
+    syndicate::ARMORED_CHASSIS_L3,
+    syndicate::HARDENED_FUSELAGES_L1,
+    syndicate::HARDENED_FUSELAGES_L2,
+    syndicate::HARDENED_FUSELAGES_L3,
+    syndicate::PREMONITION,
+    syndicate::URGENCY,
+    syndicate::RESERVE_BOOSTERS,
+    syndicate::WIDE_FIELD_OPTICS,
 ]);
 
 impl StateHash for Tech {
@@ -174,11 +247,16 @@ pub enum ResearchLine {
     VehiclePlating,
     ReinforcedStructures,
     ReinforcedAirframes,
+    LaserWeapons,
+    ExplosiveWeapons,
+    CombatSuits,
+    ArmoredChassis,
+    HardenedFuselages,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 8] = [
+    pub const ALL: [ResearchLine; 13] = [
         ResearchLine::EnhancedConstitution,
         ResearchLine::ImprovedMetabolism,
         ResearchLine::MissileWeapons,
@@ -187,6 +265,11 @@ impl ResearchLine {
         ResearchLine::VehiclePlating,
         ResearchLine::ReinforcedStructures,
         ResearchLine::ReinforcedAirframes,
+        ResearchLine::LaserWeapons,
+        ResearchLine::ExplosiveWeapons,
+        ResearchLine::CombatSuits,
+        ResearchLine::ArmoredChassis,
+        ResearchLine::HardenedFuselages,
     ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
@@ -209,6 +292,19 @@ impl ResearchLine {
                 Tech::ReinforcedAirframesL2,
                 Tech::ReinforcedAirframesL3,
             ],
+            ResearchLine::LaserWeapons => &[Tech::LaserWeaponsL1, Tech::LaserWeaponsL2, Tech::LaserWeaponsL3],
+            ResearchLine::ExplosiveWeapons => &[
+                Tech::ExplosiveWeaponsL1,
+                Tech::ExplosiveWeaponsL2,
+                Tech::ExplosiveWeaponsL3,
+            ],
+            ResearchLine::CombatSuits => &[Tech::CombatSuitsL1, Tech::CombatSuitsL2, Tech::CombatSuitsL3],
+            ResearchLine::ArmoredChassis => &[Tech::ArmoredChassisL1, Tech::ArmoredChassisL2, Tech::ArmoredChassisL3],
+            ResearchLine::HardenedFuselages => &[
+                Tech::HardenedFuselagesL1,
+                Tech::HardenedFuselagesL2,
+                Tech::HardenedFuselagesL3,
+            ],
         }
     }
 
@@ -225,6 +321,12 @@ impl ResearchLine {
             | ResearchLine::VehiclePlating
             | ResearchLine::ReinforcedStructures
             | ResearchLine::ReinforcedAirframes => false,
+            // Nor do the Syndicate's.
+            ResearchLine::LaserWeapons
+            | ResearchLine::ExplosiveWeapons
+            | ResearchLine::CombatSuits
+            | ResearchLine::ArmoredChassis
+            | ResearchLine::HardenedFuselages => false,
         }
     }
 
@@ -239,6 +341,11 @@ impl ResearchLine {
             ResearchLine::VehiclePlating => "Vehicle Plating",
             ResearchLine::ReinforcedStructures => "Reinforced Structures",
             ResearchLine::ReinforcedAirframes => "Reinforced Airframes",
+            ResearchLine::LaserWeapons => "Laser Weapons",
+            ResearchLine::ExplosiveWeapons => "Explosive Weapons",
+            ResearchLine::CombatSuits => "Combat Suits",
+            ResearchLine::ArmoredChassis => "Armored Chassis",
+            ResearchLine::HardenedFuselages => "Hardened Fuselages",
         }
     }
 }
@@ -271,6 +378,11 @@ pub struct TechDef {
     /// Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub requires_structures: &'static [ObjectKind],
+    /// The Tunnel tier its player must own when it is queued, at least one Tunnel of the player's at that tier or
+    /// higher (`factions/syndicate/overview.md > Research`; `Sim::owns_tunnel_tier`): the tier the Tunnel has finished,
+    /// not one an upgrade under way reserves. 0 for none, every faction's but the Syndicate's levels.
+    #[serde(default)]
+    pub requires_tunnel_tier: u8,
     /// What it changes once completed beside its line's Augmentation amounts, read where each is used
     /// (`crate::tech_effects`). Empty for none.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
@@ -468,7 +580,7 @@ mod tests {
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
     /// their places 0 to 3, the Arsenal's nine theirs 4 to 12, the Career Campus's three 13 to 15 and
-    /// Advanced Mechanics' six 16 to 21, whatever technologies come after them.
+    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs' and the Syndicate's after them, whatever technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
         let cults = [
@@ -501,6 +613,30 @@ mod tests {
             (Tech::ReinforcedAirframesL3, 26, "\"ReinforcedAirframesL3\""),
             (Tech::AutomatedRearming, 27, "\"AutomatedRearming\""),
             (Tech::ExpandedCargoBay, 28, "\"ExpandedCargoBay\""),
+            (Tech::LaserWeaponsL1, 29, "\"LaserWeaponsL1\""),
+            (Tech::LaserWeaponsL2, 30, "\"LaserWeaponsL2\""),
+            (Tech::LaserWeaponsL3, 31, "\"LaserWeaponsL3\""),
+            (Tech::Refract, 32, "\"Refract\""),
+            (Tech::HighDensityBatteries, 33, "\"HighDensityBatteries\""),
+            (Tech::PrecisionCollimators, 34, "\"PrecisionCollimators\""),
+            (Tech::ExplosiveWeaponsL1, 35, "\"ExplosiveWeaponsL1\""),
+            (Tech::ExplosiveWeaponsL2, 36, "\"ExplosiveWeaponsL2\""),
+            (Tech::ExplosiveWeaponsL3, 37, "\"ExplosiveWeaponsL3\""),
+            (Tech::PressurizedTanks, 38, "\"PressurizedTanks\""),
+            (Tech::ConcussiveCharges, 39, "\"ConcussiveCharges\""),
+            (Tech::CombatSuitsL1, 40, "\"CombatSuitsL1\""),
+            (Tech::CombatSuitsL2, 41, "\"CombatSuitsL2\""),
+            (Tech::CombatSuitsL3, 42, "\"CombatSuitsL3\""),
+            (Tech::ArmoredChassisL1, 43, "\"ArmoredChassisL1\""),
+            (Tech::ArmoredChassisL2, 44, "\"ArmoredChassisL2\""),
+            (Tech::ArmoredChassisL3, 45, "\"ArmoredChassisL3\""),
+            (Tech::HardenedFuselagesL1, 46, "\"HardenedFuselagesL1\""),
+            (Tech::HardenedFuselagesL2, 47, "\"HardenedFuselagesL2\""),
+            (Tech::HardenedFuselagesL3, 48, "\"HardenedFuselagesL3\""),
+            (Tech::Premonition, 49, "\"Premonition\""),
+            (Tech::Urgency, 50, "\"Urgency\""),
+            (Tech::ReserveBoosters, 51, "\"ReserveBoosters\""),
+            (Tech::WideFieldOptics, 52, "\"WideFieldOptics\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

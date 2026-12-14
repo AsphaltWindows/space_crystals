@@ -2,6 +2,7 @@
 //! `factions/syndicate/units/*.md`) and per structure (`structures/`: the Tunnel, `factions/syndicate/tunnels.md >
 //! Tunnel`, and the expansions, `factions/syndicate/structures/*.md`).
 
+pub(crate) mod research;
 pub(crate) mod structures;
 pub(crate) mod units;
 

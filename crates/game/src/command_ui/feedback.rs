@@ -475,6 +475,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::ResearchUnderWay(_) => IN_PROGRESS_TEXT,
         Reject::Researched(_) => RESEARCHED_TEXT,
         Reject::RequiresTech(tech) => requires_tech_text(tech),
+        Reject::RequiresTunnelTier(tier) => requires_tunnel_tier_text(tier),
         Reject::NotEnoughEnergy => NOT_ENOUGH_ENERGY_TEXT,
         Reject::TargetInStasis => TARGET_IN_STASIS_TEXT,
         Reject::TargetBeingTransported => TARGET_BEING_TRANSPORTED_TEXT,
@@ -544,6 +545,16 @@ pub fn requires_tech_text(tech: Tech) -> &'static str {
             .collect()
     });
     TEXTS[tech as usize]
+}
+
+/// The message of a technology whose Tunnel tier the player doesn't own (`Reject::RequiresTunnelTier`;
+/// `factions/syndicate/overview.md > Research`): `Requires a Tier 2 Tunnel`.
+pub fn requires_tunnel_tier_text(tier: u8) -> &'static str {
+    match tier {
+        2 => "Requires a Tier 2 Tunnel",
+        3 => "Requires a Tier 3 Tunnel",
+        _ => "Requires a higher-tier Tunnel",
+    }
 }
 
 /// The message of an order of `unit`'s dropped (`SimEvent::OrderDropped`): the gate's refusal of that order, unqueued,

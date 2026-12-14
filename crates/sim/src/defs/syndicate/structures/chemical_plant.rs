@@ -1,10 +1,10 @@
 //! The Chemical Plant — `factions/syndicate/structures/chemical_plant.md`.
 
-use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/chemical_plant.md`: only a prerequisite, of the Grenadier and the Vehicle Assembly,
+/// `factions/syndicate/structures/chemical_plant.md`: it researches (`> Research`) and is a prerequisite, of the Grenadier and the Vehicle Assembly,
 /// each naming it in its `requires`. A Tunnel builds it in its Tunnel Area ([`CHEMICAL_PLANT_EXPANSION`]); it counts as
 /// a prerequisite once complete (`crate::tech`).
 pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
@@ -30,7 +30,27 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        production: None,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes, in its panel's
+        // key order (`factions/syndicate/structures/chemical_plant.md > Research > Panel`; the queue's length, its `> Costs` or
+        // placeholder). No unit leaves it.
+        production: Some(ProductionDef {
+            exits: ExitRule::Network,
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::ExplosiveWeaponsL1,
+                Tech::ExplosiveWeaponsL2,
+                Tech::ExplosiveWeaponsL3,
+                Tech::PressurizedTanks,
+                Tech::ConcussiveCharges,
+            ],
+            queue: 5,
+        }),
         underground: true,
         expansion: Some(CHEMICAL_PLANT_EXPANSION),
         requires: &[],
@@ -78,9 +98,26 @@ mod tests {
             (def.selectable, def.destructible, def.groupable, def.needs_flat_ground),
             (true, true, true, false)
         );
+        assert_eq!((structure.underground, structure.requires), (true, &[][..]));
+        // `> Research`: its technologies, in its panel's key order, a queue of 5, and no unit to produce.
+        let research = structure.research.as_ref().unwrap();
         assert_eq!(
-            (structure.underground, structure.production, structure.requires),
-            (true, None, &[][..])
+            (
+                research.techs,
+                research.queue,
+                structure.production.as_ref().unwrap().recipes
+            ),
+            (
+                &[
+                    Tech::ExplosiveWeaponsL1,
+                    Tech::ExplosiveWeaponsL2,
+                    Tech::ExplosiveWeaponsL3,
+                    Tech::PressurizedTanks,
+                    Tech::ConcussiveCharges,
+                ][..],
+                5,
+                &[][..]
+            )
         );
         let expected = ExpansionDef {
             tier: 1,

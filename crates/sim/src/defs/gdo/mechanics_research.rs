@@ -72,6 +72,7 @@ const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
         frames: 960,
         requires: None,
         requires_structures: &[],
+        requires_tunnel_tier: 0,
         effects,
     }
 }

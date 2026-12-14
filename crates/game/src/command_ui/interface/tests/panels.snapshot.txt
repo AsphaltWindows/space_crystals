@@ -238,12 +238,21 @@ DefaultState
 
 == OpticsLab
 DefaultState
-  offers []
+  Q Research(LaserWeaponsL1) [LW L1] "Research Laser Weapons Level 1" Common -> Produce(Research(LaserWeaponsL1), Research(LaserWeaponsL1))
+  W Research(Refract) [Ref] "Research Refract" Disabled why=Refused(Requires(VehicleAssembly)) -> Nothing
+  E Research(HighDensityBatteries) [HDB] "Research High-Density Batteries" Disabled why=Refused(Requires(VehicleAssembly)) -> Nothing
+  R Research(PrecisionCollimators) [PC] "Research Precision Collimators" Disabled why=Refused(Requires(AerospaceAssembly)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(LaserWeaponsL1), Research(LaserWeaponsL2), Research(LaserWeaponsL3), Research(Refract), Research(HighDensityBatteries), Research(PrecisionCollimators), Researching(LaserWeaponsL1), Researching(LaserWeaponsL2), Researching(LaserWeaponsL3), Researching(Refract), Researching(HighDensityBatteries), Researching(PrecisionCollimators)]
   right-click None
 
 == ChemicalPlant
 DefaultState
-  offers []
+  Q Research(ExplosiveWeaponsL1) [EW L1] "Research Explosive Weapons Level 1" Common -> Produce(Research(ExplosiveWeaponsL1), Research(ExplosiveWeaponsL1))
+  W Research(PressurizedTanks) [PT] "Research Pressurized Tanks" Disabled why=Refused(Requires(VehicleAssembly)) -> Nothing
+  E Research(ConcussiveCharges) [CC] "Research Concussive Charges" Disabled why=Refused(Requires(Vault)) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ExplosiveWeaponsL1), Research(ExplosiveWeaponsL2), Research(ExplosiveWeaponsL3), Research(PressurizedTanks), Research(ConcussiveCharges), Researching(ExplosiveWeaponsL1), Researching(ExplosiveWeaponsL2), Researching(ExplosiveWeaponsL3), Researching(PressurizedTanks), Researching(ConcussiveCharges)]
   right-click None
 
 == Grenadier
@@ -875,12 +884,19 @@ DefaultState
 
 == Forge
 DefaultState
-  offers []
+  Q Research(CombatSuitsL1) [CS L1] "Research Combat Suits Level 1" Common -> Produce(Research(CombatSuitsL1), Research(CombatSuitsL1))
+  W Research(ArmoredChassisL1) [AC L1] "Research Armored Chassis Level 1" Common -> Produce(Research(ArmoredChassisL1), Research(ArmoredChassisL1))
+  E Research(HardenedFuselagesL1) [HF L1] "Research Hardened Fuselages Level 1" Common -> Produce(Research(HardenedFuselagesL1), Research(HardenedFuselagesL1))
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(CombatSuitsL1), Research(CombatSuitsL2), Research(CombatSuitsL3), Research(ArmoredChassisL1), Research(ArmoredChassisL2), Research(ArmoredChassisL3), Research(HardenedFuselagesL1), Research(HardenedFuselagesL2), Research(HardenedFuselagesL3), Researching(CombatSuitsL1), Researching(CombatSuitsL2), Researching(CombatSuitsL3), Researching(ArmoredChassisL1), Researching(ArmoredChassisL2), Researching(ArmoredChassisL3), Researching(HardenedFuselagesL1), Researching(HardenedFuselagesL2), Researching(HardenedFuselagesL3)]
   right-click None
 
 == NullChamber
 DefaultState
-  offers []
+  Q Research(Premonition) [Pre] "Research Premonition" Disabled why=Refused(RequiresTunnelTier(3)) -> Nothing
+  W Research(Urgency) [Urg] "Research Urgency" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(Premonition), Research(Urgency), Researching(Premonition), Researching(Urgency)]
   right-click None
 
 == AerospaceAssembly
@@ -895,7 +911,10 @@ DefaultState
 
 == OrbitalCommand
 DefaultState
-  offers []
+  Q Research(ReserveBoosters) [RBo] "Research Reserve Boosters" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(WideFieldOptics) [WFO] "Research Wide-Field Optics" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ReserveBoosters), Research(WideFieldOptics), Researching(ReserveBoosters), Researching(WideFieldOptics)]
   right-click None
 
 == AssaultBike

@@ -1,10 +1,10 @@
 //! The Optics Lab — `factions/syndicate/structures/optics_lab.md` (placeholders).
 
-use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 
-/// `factions/syndicate/structures/optics_lab.md`: only a prerequisite so far: the Hideout's Guard's
+/// `factions/syndicate/structures/optics_lab.md`: it researches (`> Research`) and is a prerequisite: the Hideout's Guard's
 /// (`Recipe::requires`) and the Laser Turret's (`StructureDef::requires`). A Tunnel builds it in its Tunnel Area
 /// ([`OPTICS_LAB_EXPANSION`]); it counts as a prerequisite once complete (`crate::tech`).
 pub(crate) const OPTICS_LAB: ObjectDef = ObjectDef {
@@ -30,7 +30,28 @@ pub(crate) const OPTICS_LAB: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        production: None,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes, in its panel's
+        // key order (`factions/syndicate/structures/optics_lab.md > Research > Panel`; the queue's length, its `> Costs` or
+        // placeholder). No unit leaves it.
+        production: Some(ProductionDef {
+            exits: ExitRule::Network,
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::LaserWeaponsL1,
+                Tech::LaserWeaponsL2,
+                Tech::LaserWeaponsL3,
+                Tech::Refract,
+                Tech::HighDensityBatteries,
+                Tech::PrecisionCollimators,
+            ],
+            queue: 5,
+        }),
         underground: true,
         expansion: Some(OPTICS_LAB_EXPANSION),
         requires: &[],
@@ -78,9 +99,27 @@ mod tests {
             (def.selectable, def.destructible, def.groupable, def.needs_flat_ground),
             (true, true, true, false)
         );
+        assert_eq!((structure.underground, structure.requires), (true, &[][..]));
+        // `> Research`: its technologies, in its panel's key order, a queue of 5, and no unit to produce.
+        let research = structure.research.as_ref().unwrap();
         assert_eq!(
-            (structure.underground, structure.production, structure.requires),
-            (true, None, &[][..])
+            (
+                research.techs,
+                research.queue,
+                structure.production.as_ref().unwrap().recipes
+            ),
+            (
+                &[
+                    Tech::LaserWeaponsL1,
+                    Tech::LaserWeaponsL2,
+                    Tech::LaserWeaponsL3,
+                    Tech::Refract,
+                    Tech::HighDensityBatteries,
+                    Tech::PrecisionCollimators,
+                ][..],
+                5,
+                &[][..]
+            )
         );
         let expected = ExpansionDef {
             tier: 1,
