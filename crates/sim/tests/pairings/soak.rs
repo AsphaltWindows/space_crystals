@@ -37,6 +37,7 @@
 
 mod destruction;
 mod fight;
+mod grenades;
 mod labs;
 mod watch;
 
@@ -172,6 +173,18 @@ fn soak_sweep() {
             assert!(count > 0, "no {what} in the GDO sides' games");
         }
     }
+    if games
+        .iter()
+        .any(|(pairing, _)| pairing.factions.contains(&Faction::Syndicate))
+    {
+        for (count, what) in [
+            (total.grenades_thrown, "Sonic Grenades thrown"),
+            (total.slowed, "infantry units slowed by a burst"),
+            (total.grenades_rearmed, "grenades rearmed at a Vault"),
+        ] {
+            assert!(count > 0, "no {what} in the Syndicate sides' games");
+        }
+    }
 }
 
 /// A game played: its place in the sweep, its name, and what came of it or why it failed.
@@ -200,7 +213,7 @@ struct Tally {
     destroyed: u32,
     evacuated: u32,
     refunded: u32,
-    /// Casts, by ability: Health regeneration, Energy regeneration, Inspire, Suppress, Scan.
+    /// Casts, by ability: Health regeneration, Energy regeneration, Inspire, Suppress, Scan, Sonic Grenade (bursts).
     casts: [u32; 6],
     shrouds: u32,
     /// Mirages cast.
@@ -245,6 +258,12 @@ struct Tally {
     armour_line_hits: u32,
     gated: u32,
     raises: u32,
+    /// The Syndicate sides' Sonic Grenades (`grenades`): thrown; the throws the gate refused; the infantry units a
+    /// burst slowed, each unit each burst; the grenades rearmed at a Vault.
+    grenades_thrown: u32,
+    grenades_refused: u32,
+    slowed: u32,
+    grenades_rearmed: u32,
 }
 
 impl Tally {
@@ -286,6 +305,10 @@ impl Tally {
         self.armour_line_hits += other.armour_line_hits;
         self.gated += other.gated;
         self.raises += other.raises;
+        self.grenades_thrown += other.grenades_thrown;
+        self.grenades_refused += other.grenades_refused;
+        self.slowed += other.slowed;
+        self.grenades_rearmed += other.grenades_rearmed;
     }
 
     fn summary(&self) -> String {
@@ -296,7 +319,8 @@ impl Tally {
              Carriers: {} boardings, {} delivered aboard, {} launches, {} Talons launched, {} launches stopped, {} left \
              Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \
-             weapon line, {} on armour raised by a line, {} presses refused by a tech gate, {} Raises",
+             weapon line, {} on armour raised by a line, {} presses refused by a tech gate, {} Raises; Sonic Grenades: {} thrown, {} throws \
+             refused, {} infantry slowed, {} rearmed at a Vault",
             self.destroyed,
             self.evacuated,
             self.refunded,
@@ -329,7 +353,11 @@ impl Tally {
             self.weapon_line_hits,
             self.armour_line_hits,
             self.gated,
-            self.raises
+            self.raises,
+            self.grenades_thrown,
+            self.grenades_refused,
+            self.slowed,
+            self.grenades_rearmed
         )
     }
 }

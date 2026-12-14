@@ -14,6 +14,8 @@
 //!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on;
 //! - the Colonists' **Carriers** take their Talons aboard, launch them, are put in stasis and one is removed loaded,
 //!   and their Star Portal trains Talons into them by its rally (`Fight::carriers`).
+//! - the GDO's labs research at random (`super::labs`), and the Syndicate's **Grenadiers** throw their Sonic Grenade
+//!   and are rearmed beside their Vault (`super::grenades`).
 //!
 //! Each command is one the gate takes as the game stands before its step, a caster's one a tick.
 
@@ -30,13 +32,15 @@ use sc_sim::{
 };
 
 use super::Tally;
+use super::grenades::Grenades;
 use super::labs::Labs;
 
 use ObjectKind::{
     AdvancedMechanics, Arsenal, AssaultBike, CareerCampus, Carrier, Demolisher, Disciple, FieldEngineer, Generator,
     Grenadier, Guard, Gunner, HandOfHeaven, IndustrialPowerplant, Lancer, Militant, NavigationSpire, Observer,
-    Peacekeeper, PrayerMobile, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, ShieldBattery,
-    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon, Transporter, Warden,
+    Peacekeeper, PrayerMobile, PropulsionLabs, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker,
+    ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon,
+    Transporter, Vault, Warden,
 };
 
 /// Each faction's extras for the fight, spawned by their home: the GDO's labs research (`super::labs`), the Supply
@@ -55,9 +59,10 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
             (Arsenal, 1),
             (CareerCampus, 1),
             (AdvancedMechanics, 1),
+            (PropulsionLabs, 1),
             (SupplyTower, 1),
             (IndustrialPowerplant, 1),
-            (Generator, 2),
+            (Generator, 3),
         ],
     ),
     (
@@ -81,7 +86,10 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
             (NavigationSpire, 16),
         ],
     ),
-    (Faction::Syndicate, &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2)]),
+    (
+        Faction::Syndicate,
+        &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2), (Vault, 1)],
+    ),
     (
         Faction::Cults,
         &[
@@ -168,8 +176,10 @@ pub(super) struct Fight {
     launches: u32,
     refused_empty: u32,
     refused_stasis: u32,
-    /// The GDO sides' research and Riot Shield presses, on their own random numbers.
+    /// The GDO sides' research and Riot Shield presses, and the Syndicate sides' Sonic Grenades, each on their own
+    /// random numbers.
     labs: Labs,
+    grenades: Grenades,
 }
 
 impl Fight {
@@ -204,9 +214,10 @@ impl Fight {
             launches: 0,
             refused_empty: 0,
             refused_stasis: 0,
-            // Its own numbers, drawn after the picks above: nothing draws from `rng` after this, so the games play
+            // Their own numbers, drawn after the picks above: nothing draws from `rng` after these, so the games play
             // as before.
             labs: Labs::new(rng.next_u64()),
+            grenades: Grenades::new(rng.next_u64()),
         }
     }
 
@@ -326,6 +337,8 @@ impl Fight {
                         | Arsenal
                         | CareerCampus
                         | AdvancedMechanics
+                        | PropulsionLabs
+                        | Vault
                         | SupplyTower
                         | IndustrialPowerplant
                         | Generator
@@ -496,6 +509,7 @@ impl Fight {
             let arm = self.carriers(sim, player, tick, home, meet, across, &army);
             commands.extend(arm);
             commands.extend(self.labs.commands(sim, player, faction, first, &army));
+            commands.extend(self.grenades.commands(sim, player, faction, tick, &army));
         }
         commands
     }
@@ -704,6 +718,7 @@ impl Fight {
         tally.launch_refused_stasis += std::mem::take(&mut self.refused_stasis);
         self.carriers_after(sim, tally);
         self.labs.after(sim, tally);
+        self.grenades.after(sim, tally);
         for e in sim.events() {
             match *e {
                 SimEvent::Spawned(id) => {
@@ -903,6 +918,8 @@ fn is_structure(kind: ObjectKind) -> bool {
             | Arsenal
             | CareerCampus
             | AdvancedMechanics
+            | PropulsionLabs
+            | Vault
             | SupplyTower
             | IndustrialPowerplant
             | Generator

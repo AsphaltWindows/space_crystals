@@ -1,7 +1,8 @@
-//! The GDO side's research in the soak's fight (`super::fight`, [`Labs`]): its Arsenal, Career Campus and Advanced
-//! Mechanics, among its extras, queue their technologies at random through the real commands, paid, and some are
-//! cancelled (`core/tech_and_research.md > Research > Shared Rules`); its Peacekeepers press Raise and Lower Shield at
-//! random, before and after Shield Training (`factions/gdo/units/peacekeeper.md > Riot Shield`;
+//! The GDO side's research in the soak's fight (`super::fight`, [`Labs`]): its Arsenal, Career Campus, Advanced
+//! Mechanics and Propulsion Labs (`factions/gdo/structures/propulsion_labs.md > Research`), among its extras, queue
+//! their technologies at random through the real commands, paid, and some are cancelled
+//! (`core/tech_and_research.md > Research > Shared Rules`); its Peacekeepers press Raise and Lower Shield at random,
+//! before and after Shield Training (`factions/gdo/units/peacekeeper.md > Riot Shield`;
 //! `core/tech_and_research.md > Tech Gates`), a press the gate refuses for want of it counted, not issued.
 
 use std::collections::{BTreeMap, BTreeSet};

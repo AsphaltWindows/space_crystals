@@ -126,11 +126,18 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   `soak_sweep` (`pairings/soak.rs`) plays each with four seeds: the openings with the Cults' Armory destroyed with
   Recruits inside (the evacuation and its refunds checked), then a fight of debug-spawned extras (the Hand of Heaven
   crushing, a Sparrow off the map's edge, Suppress, Inspire, the Shrine's two abilities, Shroud, Target Lock; the GDO's
-  Arsenal, Career Campus and Advanced Mechanics queuing their technologies at random through the real commands, paid,
-  some cancelled, and its Peacekeepers pressing Raise and Lower Shield before and after Shield Training, `soak/labs.rs`:
-  `core/tech_and_research.md > Research > Shared Rules`, `core/tech_and_research.md > Tech Gates`), counting the
-  technologies completed, the hits raised by a weapon line and those on armour raised by a line, the presses a tech gate
-  refused and the Raises taken (each above 0 over the sweep when a game had a GDO side); the books
+  Arsenal, Career Campus, Advanced Mechanics and Propulsion Labs (`factions/gdo/structures/propulsion_labs.md >
+  Research`) queuing their technologies at random through the real commands, paid, some cancelled, and its Peacekeepers
+  pressing Raise and Lower Shield before and after Shield Training, `soak/labs.rs`:
+  `core/tech_and_research.md > Research > Shared Rules`, `core/tech_and_research.md > Tech Gates`; the Syndicate's
+  Grenadiers throwing their Sonic Grenade at enemy infantry near them through `Command::Cast`, now and then
+  Shift-queued behind a Move, a throw the gate refuses counted, not issued, and an arm sending one that has thrown into
+  its Tunnel, beside their Vault, and ejecting it at random, some before its rearm time is up, `soak/grenades.rs`:
+  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/structures/vault.md`),
+  counting the technologies completed, the hits raised by a weapon line and those on armour raised by a line, the
+  presses a tech gate refused and the Raises taken (each above 0 over the sweep when a game had a GDO side), and the
+  Sonic Grenades thrown, the infantry units a burst slowed (each unit each burst) and the grenades rearmed at a Vault
+  (each above 0 when a game had a Syndicate side); the books
   (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and Supplies
   (`core/tech_and_research.md > Research > Shared Rules` 6 and 7); checking
   the design's invariants (each Cults player's usages and orphans against their units, held units only in buildings that
