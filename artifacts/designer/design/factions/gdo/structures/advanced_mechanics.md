@@ -26,13 +26,13 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 - **Peacekeeper**: **+1 grid unit** (4 → **5**), both forms (Peacekeeper (Shielded) can't attack, so it matters once the shield is lowered).
 - Applies at once to every unit on the map (shared research rule 1). A longer Range also widens what the unit engages by itself, since acquisition follows weapon range (systems/controls/behaviors.md).
 - **Note** (designer): a researched Twister's Range 8 is beyond its SightRange 6 unless Improved Communications is also researched (SightRange 8); it then needs someone else's vision for its longest shots. The Peacekeeper's Range 5 equals its SightRange 5.
-- **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance). Requirement: none beyond Advanced Mechanics (designer reading).
+- **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance). Requirement: none beyond Advanced Mechanics (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Advanced Minelaying
 (named by the user, 2026-12-13) A **one-off** technology for the **Twister's mines** (user):
 - **Tougher mines**: the mines get **more armour**, including mines **already laid** (shared research rule 1).
 - **Faster laying**: the Twister's stop to **lay a mine** is shorter (factions/gdo/units/twister.md > Mines).
-- **Placeholder** (designer, 2026-12-13): mine armour **+4 / +4** (PointArmor 12 → **16**, FullArmor 12 → **16**); laying **16 → 8 frames** (1 s → 0.5 s). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**. Requirement: none beyond Advanced Mechanics (designer reading).
+- **Placeholder** (designer, 2026-12-13): mine armour **+4 / +4** (PointArmor 12 → **16**, FullArmor 12 → **16**); laying **16 → 8 frames** (1 s → 0.5 s). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**. Requirement: none beyond Advanced Mechanics (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed, plus:

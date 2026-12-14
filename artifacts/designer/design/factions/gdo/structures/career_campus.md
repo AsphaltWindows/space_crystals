@@ -36,6 +36,9 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 ### Not here
 The **Rocketman** gets nothing at the Career Campus (user, 2026-12-13); it belongs to the Arsenal (its unlock).
 
+### Requirements
+(user, 2026-12-14) **None beyond the Career Campus**: GDO one-offs need no further requirements (each GDO research building already requires its units' producer).
+
 ### Panel
 (designer reading, as the Arsenal)
 - **Q: Shield Training**: queues it; gone once researched; greyed while queued or in progress.

@@ -18,12 +18,12 @@ GDO advanced aircraft structure. Allows the building of more advanced aircraft a
 
 ### Automated Rearming
 (named by the user, 2026-12-13) A **one-off** technology (user): GDO aircraft **rearm faster** at their Airfield (factions/gdo/structures/airfield.md > Aircraft Support): the **Hornet** and the **Dragonfly**, the GDO aircraft with limited ammo.
-- **Placeholder** (designer, 2026-12-13): **RearmTimePerAmmo halved**: Hornet 32 → **16 frames** per missile (5 missiles in 5 s), Dragonfly 64 → **32 frames**. Applies at once, to rearming under way too (designer reading). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (designer reading).
+- **Placeholder** (designer, 2026-12-13): **RearmTimePerAmmo halved**: Hornet 32 → **16 frames** per missile (5 missiles in 5 s), Dragonfly 64 → **32 frames**. Applies at once, to rearming under way too (designer reading). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Expanded Cargo Bay
 (named by the user, 2026-12-13) A **one-off** technology (user): the **Supply Chopper carries 8 infantry instead of 4** (factions/gdo/units/supply_chopper.md > Cargo). A vehicle still fills the whole chopper; Supplies are unchanged (no cap).
 - Applies at once to every Supply Chopper, including loaded ones (shared research rule 1). One pip per passenger (8 at most).
-- **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (designer reading).
+- **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous one completed, plus: level 1 the Propulsion Labs; level 2 a **Supply Tower**; level 3 an **Industrial Powerplant** (as Advanced Mechanics' lines). Counted and checked as for the Arsenal (factions/gdo/structures/arsenal.md > Level requirements).

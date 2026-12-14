@@ -2768,3 +2768,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Optics Lab one-off requirements (0621)
 - User: Refract needs the Vehicle Assembly; High-Density Batteries what the Laser Battery needs (Vehicle Assembly + Optics Lab); Precision Collimators what the Prism needs (Aerospace Assembly + Orbital Command). Replaces the Tunnel tiers for the one-offs.
+
+## 2026-12-14 — Optics Lab done; GDO one-off requirements (0622)
+- User: Optics Lab complete. GDO one-offs need no further requirements (confirmed after reviewing Improved Communications). Next: Chemical Plant.
