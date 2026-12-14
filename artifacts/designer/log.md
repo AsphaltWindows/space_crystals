@@ -2728,3 +2728,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Q0258 (0608)
 - User: glider map-edge overshoot: no cap, no special edge behaviour (a). Change 0608.
+
+## 2026-12-13 — Q0259 (0609)
+- User: Improved Communications is vision only (a). Change 0609. All Director questions through Q0259 answered.

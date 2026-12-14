@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0259** (non-blocking; assumes a): does Improved Communications widen acquisition reach (b) or only vision (a).
 
 
 

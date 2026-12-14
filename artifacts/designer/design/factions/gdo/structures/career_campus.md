@@ -30,6 +30,7 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 ### Improved Communications
 (named by the user, 2026-12-13) **Longer sight** for the **Raptor**, the **Twister** and the **Drone Operator's drones**, and a **longer leash range** (the drone's operational radius) for the drones (user).
 - Applies at once to units on the map, drones in flight included (designer reading; shared research rule 1). The Drone Operator itself keeps its sight (user's list).
+- **Vision only** (user, 2026-12-13; Q0259, option a): the unit and its owner **see** farther; the unit **engages as before**. Its acquisition reach keeps using its unresearched SightRange (systems/controls/behaviors.md > Acquisition reach), as with a sight buff (e.g. the Null Chamber's). Rationale: Improved Communications is scouting and information, not more aggressive auto-engagement. (Range research, e.g. Reinforced Barrels, does widen the reach, through the weapon part.)
 - **Placeholder** (designer, 2026-12-13): **+2 grid units** of SightRange each: Raptor 7 → **9**, Twister 6 → **8**, drone 5 → **7**; drone leash range 8 → **10 grid units**. Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**.
 
 ### Not here
