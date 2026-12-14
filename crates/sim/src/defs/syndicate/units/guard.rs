@@ -7,6 +7,7 @@ use crate::defs::{
     AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, Footprint, ObjectDef, ObjectKind,
     SpellDef,
 };
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -25,6 +26,11 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     sight_range: 5.0,
     max_hp: Some(80.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::CombatSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
@@ -50,6 +56,11 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
             firing_ticks: 1,
             cooldown_ticks: 3,
             reload_ticks: 16,
+            // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::LaserWeapons,
+                per_level: 2.0,
+            }),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),

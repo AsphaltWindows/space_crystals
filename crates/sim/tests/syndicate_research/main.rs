@@ -4,11 +4,13 @@
 //! - `tiers`: a line's level 2 wants a finished Tier 2 Tunnel and its level 3 a finished Tier 3 one, a Tunnel still
 //!   upgrading counting at the tier it has, a weapon line's and an armour line's alike; Premonition wants a Tier 3
 //!   Tunnel; losing the Tunnel after the level is queued cancels nothing;
+//! - `amounts`: each unit's and the Laser Turret's own amounts on the five lines, as defs and as a shot or an armour read;
 //! - `one_offs`: each one-off is refused without each building it needs and queueable with them, and Urgency, Reserve
 //!   Boosters and Wide-Field Optics need nothing beyond their building.
 //!
-//! What each technology changes is not in the game yet. Every test runs under the invariants of `TestSim`.
+//! What each technology changes is in the game only for the units' own amounts (`amounts`). Every test runs under the invariants of `TestSim`.
 
+mod amounts;
 mod one_offs;
 mod queue;
 mod tiers;

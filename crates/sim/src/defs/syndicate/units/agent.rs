@@ -5,6 +5,7 @@ use crate::defs::units::{
     RepairPayment, RepairTargets, TargetDomain, TargetType, UnitBase, UnitDef, WorkerDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -23,6 +24,11 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
     sight_range: 5.0,
     max_hp: Some(75.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::CombatSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,

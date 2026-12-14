@@ -6,6 +6,7 @@ use crate::defs::units::{
     UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -28,6 +29,11 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(100.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::HardenedFuselages,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         // UnitBase - HoverCraft (Air domain; `factions/syndicate/structures/aerospace_assembly.md`)

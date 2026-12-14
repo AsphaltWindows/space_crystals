@@ -4,6 +4,7 @@ use crate::defs::units::{
     AmmoDef, AttackAttrs, AttackType, BlastDomain, MovementAttrs, Rearm, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
@@ -28,6 +29,11 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(140.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::HardenedFuselages,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
@@ -58,6 +64,11 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             // Its one bomb comes back by rearming (`UnitDef::ammo`), not by a reload.
             reload_ticks: 0,
             fall_ticks: Some(24),
+            // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::ExplosiveWeapons,
+                per_level: 40.0,
+            }),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(3),

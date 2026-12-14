@@ -4,6 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -25,6 +26,11 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(100.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::ArmoredChassis,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
@@ -59,6 +65,11 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 34,
+            // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::ExplosiveWeapons,
+                per_level: 12.0,
+            }),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(2),

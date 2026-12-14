@@ -6,6 +6,7 @@ use crate::defs::units::{
     UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -25,6 +26,11 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
     sight_range: 8.0,
     max_hp: Some(70.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::HardenedFuselages,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,
@@ -51,6 +57,11 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             firing_ticks: 1,
             cooldown_ticks: 3,
             reload_ticks: 10,
+            // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::LaserWeapons,
+                per_level: 1.0,
+            }),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(2),

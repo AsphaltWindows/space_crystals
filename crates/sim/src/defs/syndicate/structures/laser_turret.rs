@@ -5,6 +5,7 @@
 use crate::defs::structures::{ExpansionDef, PopUpDef, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 
 /// `factions/syndicate/structures/laser_turret.md`: a pop-up (`> Pop-up turret`, `> Pop-up rules`). It has no commands:
@@ -63,6 +64,11 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     firing_ticks: 1,
     cooldown_ticks: 3,
     reload_ticks: 16,
+    // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::LaserWeapons,
+        per_level: 2.0,
+    }),
     ..AttackAttrs::BASE
 };
 

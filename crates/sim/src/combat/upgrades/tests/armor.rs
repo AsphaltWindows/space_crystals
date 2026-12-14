@@ -106,6 +106,11 @@ fn an_area_hit_meets_the_raised_full_armor() {
 /// A type whose armour follows no line keeps its def's, whatever the levels.
 #[test]
 fn a_type_without_an_upgrade_is_unchanged() {
+    // The Guard follows Combat Suits as the design has it: the test's copy of it follows none.
+    let _def = TestDef::set(ObjectDef {
+        armor_upgrade: None,
+        ..KIND.builtin_def().clone()
+    });
     let o = unit(Some(PlayerId(1)));
     assert_eq!(o.def().armor_upgrade, None);
     assert_eq!(o.armor_with(Research::at_lines(at(3))), PLAIN);

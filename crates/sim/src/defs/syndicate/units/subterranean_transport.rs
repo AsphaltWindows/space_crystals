@@ -8,6 +8,7 @@ use crate::defs::units::{
     CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
@@ -64,6 +65,11 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     sight_range: 5.0,
     max_hp: Some(300.0),
     armor: Armor { point: 3.0, full: 3.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::ArmoredChassis,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(SUBTERRANEAN_TRANSPORT_UNIT),
     // Its passengers die with it (`systems/mechanics/carrying.md`).

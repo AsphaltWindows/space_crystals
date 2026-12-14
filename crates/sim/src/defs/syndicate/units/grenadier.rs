@@ -8,6 +8,7 @@ use crate::defs::{
     AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, Footprint, ObjectDef, ObjectKind,
     SpellDef,
 };
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -30,6 +31,11 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     sight_range: 5.0,
     max_hp: Some(70.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::CombatSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
@@ -57,6 +63,11 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 4,
             reload_ticks: 28,
+            // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::ExplosiveWeapons,
+                per_level: 10.0,
+            }),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),

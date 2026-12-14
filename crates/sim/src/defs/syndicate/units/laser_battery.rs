@@ -7,6 +7,7 @@ use crate::defs::units::{
     TurretAttrs, UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -106,6 +107,11 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(220.0),
     armor: Armor { point: 3.0, full: 3.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::ArmoredChassis,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     energy: Some(BATTERY),
     unit: Some(LASER_BATTERY_UNIT),

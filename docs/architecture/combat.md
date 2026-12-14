@@ -65,6 +65,12 @@ ticks spent in it. Hashed and serialized like all state.
   looked up only for a unit whose weapons follow a line (`upgrades::follows_a_line`), and no copy is made when the
   bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level` and an upgrade on a surge attack. A defeated
   player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps`).
+  **The Syndicate's lines** (`factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`,
+  `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`, `factions/syndicate/structures/forge.md
+  > Research`): each unit's and the Laser Turret's own `per_level` is in its def (the Upgrades per level line of its design
+  file); the Agent's pistol, the Laser Battery's laser (a later phase) and the Prism follow no weapon line, and the Sonic
+  and EMP Grenades do no damage. The armour lines are `ObjectDef::armor_upgrade`, a unit with two forms (the Laser
+  Battery) having it once, on the def both share. Tests: `crates/sim/tests/syndicate_research/amounts.rs`.
   **Range** (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`): `combat::weapons` then adds
   `tech_effects::range`, the grid units of the `Effect::Range`s among the owner's completed technologies that name the
   unit's form (`toggle::form`), to every weapon's Range, so firing, the acquisition reach and approach

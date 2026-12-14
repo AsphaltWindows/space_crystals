@@ -2,6 +2,7 @@
 
 use crate::defs::units::{FieldDef, MovementAttrs, PatchKind, SlowDef, TankDef, ToggleDef, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
@@ -24,6 +25,11 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(160.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    // `factions/syndicate/structures/forge.md > Research`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::ArmoredChassis,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
