@@ -33,8 +33,8 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 
 ### Precision Collimators
 (named by the user, 2026-12-14) A one-off that increases the **Relay** range **by 1 grid unit** (user). Needs a **Tier 3 Tunnel** (user: "a T3 upgrade").
-- **Which ranges** (designer reading of "Relay radius"): the **link ranges**: **Battery to Prism** and **Prism to Prism** (8 → **9**), so relay chains reach further. The armed Prism's own attack range (6) is unchanged.
-- Applies to the player's existing and future Batteries and Prisms (Shared Rules 1).
+- **Which range** (user, 2026-12-14): **Prism to Prism** only (8 → **9**), so relay chains reach further. Battery to Prism is the deployed Battery's anti-air weapon Range (factions/syndicate/units/laser_battery.md > Relay), and the armed Prism's own attack range (6), are unchanged.
+- Applies to the player's existing and future Prisms (Shared Rules 1).
 
 ### Level requirements
 (user, 2026-12-14) Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites), plus the **Tunnel tier** of the Syndicate weapon lines (factions/syndicate/overview.md > Research):
