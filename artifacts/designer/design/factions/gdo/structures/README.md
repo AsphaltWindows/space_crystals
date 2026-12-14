@@ -14,7 +14,7 @@ A single shared buildable area per GDO player. Seeded by each Deployment Center'
 - `advanced_mechanics.md` — **Advanced Mechanics**: Vehicle upgrades; Vehicle Plating, Reinforced Structures, Reinforced Barrels, Advanced Minelaying research
 - `airfield.md` — **Airfield**: Aircraft production; Aircraft Support
 - `industrial_powerplant.md` — **Industrial Powerplant**: Power generation
-- `propulsion_labs.md` — **Propulsion Labs**: Advanced aircraft; Reinforced Airframes research
+- `propulsion_labs.md` — **Propulsion Labs**: Advanced aircraft; Reinforced Airframes, Automated Rearming, Expanded Cargo Bay research
 - `defense_system.md` — **Defense System**: Constructs defenses
 - `missile_turret.md` — **Missile Turret**: Defensive turret
 - `bunker.md` — **Bunker**: Field Engineer-built garrison

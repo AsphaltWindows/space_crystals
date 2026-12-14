@@ -16,7 +16,7 @@ GDO air-to-ground attack aircraft produced at the Airfield. A HoverCraft (a chop
 - AttackType, Damage, Range, timings: placeholders below
 
 ## Research upgrades
-(user, 2026-12-13) Arsenal: **Missile Weapons**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Propulsion Labs: **Reinforced Airframes** (factions/gdo/structures/propulsion_labs.md > Research).
+(user, 2026-12-13) Arsenal: **Missile Weapons**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Propulsion Labs: **Reinforced Airframes** (factions/gdo/structures/propulsion_labs.md > Research). One-off **Automated Rearming**: RearmTimePerAmmo 32 → **16** frames (factions/gdo/structures/propulsion_labs.md > Automated Rearming).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 48x48 space units; **SeparationRadius 56 su** (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 7 grid units; Groupable true; UnitControlCost 2.

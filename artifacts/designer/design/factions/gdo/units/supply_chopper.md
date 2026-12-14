@@ -3,16 +3,16 @@ GDO supply transport air unit. An unarmed hovercraft that collects supplies from
 
 ## Cargo
 A Supply Chopper carries one of the following at a time:
-- Up to 4 infantry units
+- Up to 4 infantry units (**8** with **Expanded Cargo Bay**, user, 2026-12-13: factions/gdo/structures/propulsion_labs.md)
 - A single vehicle
 - Supplies
 
-**Capacity** (user, 2026-11-26): each infantry unit (Light or Heavy) takes one of the 4 places; any one vehicle fits. One kind at a time: it can't load units while carrying Supplies, nor pick up Supplies while carrying units.
+**Capacity** (user, 2026-11-26): each infantry unit (Light or Heavy) takes one of the 4 places (8 with Expanded Cargo Bay); any one vehicle fits. One kind at a time: it can't load units while carrying Supplies, nor pick up Supplies while carrying units.
 
 ## Unit Transport
 (user, 2026-11-26: "it lands to load and unload and loads and unloads instantly like the Subterranean Transport")
 Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field landing** (systems/mechanics/aircraft_landing.md), with:
-- **Capacity**: as above (4 infantry, or any one vehicle; not while carrying Supplies).
+- **Capacity**: as above (4 infantry, 8 with Expanded Cargo Bay, or any one vehicle; not while carrying Supplies).
 - **Inputs**: **Enter** (right-click the Chopper with own infantry or a vehicle selected) and **Load** (with the Chopper selected, right-click an own infantry unit or vehicle).
 - **F: Unload All**, targeted.
 - **Landing and taking off: 16 frames (1 s) each** (as at the Airfield).
@@ -30,7 +30,7 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 ## Groupable - true
 ## UnitBase - HoverCraft
 ## Research upgrades
-(user, 2026-12-13) Propulsion Labs: **Reinforced Airframes**. Lines: factions/gdo/structures/propulsion_labs.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
+(user, 2026-12-13) Propulsion Labs: **Reinforced Airframes**; one-off **Expanded Cargo Bay** (4 → 8 infantry). Lines: factions/gdo/structures/propulsion_labs.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 ## AttackAttributes - None
 ## TurretAttributes - None

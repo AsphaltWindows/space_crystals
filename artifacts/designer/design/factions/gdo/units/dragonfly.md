@@ -15,7 +15,7 @@ GDO air-to-air fighter produced at the Airfield once the player owns Propulsion 
 - AttackType, Damage, Range, timings: placeholders below
 
 ## Research upgrades
-(user, 2026-12-13) Arsenal: **Missile Weapons**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Propulsion Labs: **Reinforced Airframes** (factions/gdo/structures/propulsion_labs.md > Research).
+(user, 2026-12-13) Arsenal: **Missile Weapons**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Propulsion Labs: **Reinforced Airframes** (factions/gdo/structures/propulsion_labs.md > Research). One-off **Automated Rearming**: RearmTimePerAmmo 64 → **32** frames (factions/gdo/structures/propulsion_labs.md > Automated Rearming).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 40x40 space units; MaxHP 100; PointArmor 1, FullArmor 1; SightRange 8 grid units; Groupable true; UnitControlCost 2.

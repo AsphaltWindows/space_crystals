@@ -2713,3 +2713,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Reinforced Airframes (0603)
 - User: Propulsion Labs line "Reinforced Airframes"; L2 Supply Tower, L3 Industrial Powerplant. Change 0603.
+
+## 2026-12-13 — Automated Rearming, Expanded Cargo Bay (0604)
+- User: Propulsion Labs one-offs "Automated Rearming" (faster rearm) and "Expanded Cargo Bay" (Supply Chopper 4 → 8 infantry). Change 0604.
