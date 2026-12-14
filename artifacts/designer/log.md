@@ -2716,3 +2716,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Automated Rearming, Expanded Cargo Bay (0604)
 - User: Propulsion Labs one-offs "Automated Rearming" (faster rearm) and "Expanded Cargo Bay" (Supply Chopper 4 → 8 infantry). Change 0604.
+
+## 2026-12-13 — Q0255 (0605)
+- User: Launch Talons on a remembered enemy structure: Attack it, stop when destroyed or seen gone (a). Change 0605.

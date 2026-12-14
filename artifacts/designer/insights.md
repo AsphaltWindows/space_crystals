@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0255** (non-blocking; Director assumes a): Launch Talons on an enemy structure remembered in the fog: Attack it and stop as a structure rally ends (a), Attack-move to its spot (b), or refuse (c).
 - **Q0256** (non-blocking; Director assumes a): can the Carrier repair and charge the same Talon at once: independent picks (a), never the same Talon (b), repair first (c).
 - **Q0257** (non-blocking; assumes a): does the Attack-move leash cut a Glider's strafing loop: as now (a), loop exempt (b), wider leash (c), leash from loop centre (d).
 - **Q0258** (non-blocking; assumes a): how far past the map edge a Glider may go: as now ~1 turning radius (a), turn before the edge (b), fixed cap (c).
