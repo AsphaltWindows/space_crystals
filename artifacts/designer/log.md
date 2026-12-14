@@ -2756,3 +2756,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Laser Battery base damage (0617)
 - User: Laser Weapons raises the Laser Battery's base damage (normal surge with sufficient power); numbers and costs later with unit stats; all placeholders accepted. +2 base damage per level (placeholder); other surges by the ^(2/3) rule from base (designer reading).
+
+## 2026-12-14 — Syndicate weapon lines need Tunnel tiers (0618)
+- User: weapon upgrades require appropriate Tunnel tiers → L2 Tier 2+ Tunnel, L3 Tier 3 Tunnel (designer reading of the mapping; upgrading Tunnels don't count). New factions/syndicate/overview.md > Research; Optics Lab Level requirements.

@@ -27,7 +27,13 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 (user, 2026-12-14) A one-off technology that **unlocks Refract** for the **Assault Bike** and the **Shadebringer** (systems/mechanics/refract.md; core/tech_and_research.md > Tech Gates). Until it is researched, their Refract button is greyed ("Requires Refract").
 
 ### Level requirements
-Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (to decide with the user).
+(user, 2026-12-14) Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites), plus the **Tunnel tier** of the Syndicate weapon lines (factions/syndicate/overview.md > Research):
+
+| Line | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Laser Weapons | the Optics Lab | a **Tier 2+ Tunnel** | a **Tier 3 Tunnel** |
+
+Checked only when the level is queued; losing the Tunnel (or its tier) later cancels nothing. Refract needs only the Optics Lab.
 
 ### Costs
 **Placeholder values** (designer, 2026-12-14, user's standing permission; tune in the numbers pass; the GDO's times, with Supplies in the Syndicate's smaller amounts, as Tunnel costs):
