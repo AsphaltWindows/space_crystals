@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a5e533dfde74d53c6/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Syndicate now researches Laser Weapons at the Optics Lab, three levels (`ResearchLine::LaserWeapons`; its techs in `crates/sim/src/defs/syndicate/research.rs`); the other laser weapons already carry their amounts. The Laser Battery's is different: the line raises its **base damage**, the damage of a normal surge (one with enough power), by 2 a level (18.6 to 20.6, 22.6, 24.6), and every other surge (an empty battery's, an Amplify's) is worked out from the base damage by the ^(2/3) rule, so it rises in proportion. A Prism armed by a relay deals the sum of the relaying Batteries' surges, so it carries their upgrades.
@@ -16,6 +16,7 @@ The Syndicate now researches Laser Weapons at the Optics Lab, three levels (`Res
 - **The surge:** `crates/sim/src/surge.rs`: module docs (line 1-20), `damage(def, used)` (line 48: `constant × used^(2/3)` through `math::cbrt`), the surge a unit fires now (line 55 on). `SurgeDef { draw, constant }` in `crates/sim/src/defs/units/attack.rs` line 175. The Battery's: `crates/sim/src/defs/syndicate/units/laser_battery.rs` line 89 (`surge: Some(SURGE)`), both modes.
 - **A weapon's upgrade:** `WeaponUpgrade { line, per_level }` (`AttackAttrs::upgrade`), read through `combat::weapons` with the owner's research levels: find how the other weapons get their amount, and give the surge the same, as its base damage.
 - **The relay:** `crates/sim/src/relay.rs` (the armed Prism's damage: the relaying Batteries' surges summed).
+- **The previous phase's notes** (M12-R2, which put every other unit's amounts on the lines): the Battery's weapon is the shared `LASER` const in `defs/syndicate/units/laser_battery.rs`, both forms; the places to look are the armed Prism's relay attack and the surge-attack check in `Ruleset::check`; `crates/sim/tests/syndicate_research/amounts.rs` asserts that the Battery's weapon has no line: update that assertion, and put your tests beside it.
 
 ## Goal, in this order (commit after the first passing step, amend after each)
 1. **The base damage:** the Battery's surge stated by its base damage (a normal surge's), its upgrade on the Laser Weapons line at +2 a level, and every surge's damage `base × (used ÷ draw)^(2/3)` with the owner's level in it. **An un-researched Battery deals bit-for-bit the damage it deals today** (scale today's result by the upgrade's ratio only when the line has a level, or an equivalent that keeps the bits): no golden may move.
@@ -30,7 +31,8 @@ The Syndicate now researches Laser Weapons at the Optics Lab, three levels (`Res
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-F1b** (Refract for the Assault Bike and the Shadebringer): `crates/sim/src/{refract.rs,defs/spells.rs,combat/phases.rs,combat/step.rs,vision/hidden.rs,sim/modes.rs,sim/cast_self.rs,ability_cooldown.rs}`, the network's entry, the two units' defs, the client's `commands/table.rs`.
+- **M13-G**, being merged by the Director (the Cults' Gunworks research): `Tech`'s new variants at the end of `crates/sim/src/defs/research.rs`, `defs/cults/`, `combat/occupants.rs`, the client's snapshot and `docs/playtest/controls.md`.
 
 ## Commit
 One commit, `M12-R3: Laser Weapons raises the Laser Battery's base damage, every surge in proportion`, amended as you go. Its message ends with:
