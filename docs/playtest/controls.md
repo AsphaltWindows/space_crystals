@@ -487,6 +487,7 @@ No commands: Generator (GN), Extraction Plate (EP), Propulsion Labs (PL), Indust
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
+| R | Sonic | Sonic Grenade | click a target; Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues |

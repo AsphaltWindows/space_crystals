@@ -282,6 +282,13 @@ pub const ROWS: &[Row] = &[
         indicator: None,
         pointer: PointerDisplay::Move,
     },
+    // A Grenadier's Sonic Grenade throw (`sc_sim::orders::throw_grenade`): its point marked as a point cast's.
+    // Placeholder (not in the design: its indicator, `systems/controls/hud.md > Indicator assignments`).
+    Row {
+        kind: "ThrowGrenade",
+        indicator: look(MOVE_COLOR, Mark::At),
+        pointer: PointerDisplay::Move,
+    },
 ];
 
 /// The indicator of order `kind`, its row's (`Row::indicator`), but for a cast round its caster queued as a direction

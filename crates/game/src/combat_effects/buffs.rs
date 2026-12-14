@@ -103,6 +103,7 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
         AreaAbility::HealthRegeneration => cross(mesh, center, HEALTH_COLOR, z),
         AreaAbility::EnergyRegeneration => cross(mesh, center, ENERGY_COLOR, z),
         AreaAbility::Inspire => chevron(mesh, center, 1.0, INSPIRE_COLOR, z),
+        AreaAbility::SonicGrenade => {}
         AreaAbility::Suppress => {
             let corners = [
                 Vec2::new(-ARM, -ARM),

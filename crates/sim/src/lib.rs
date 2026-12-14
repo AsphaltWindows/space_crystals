@@ -71,6 +71,7 @@ pub mod shields;
 pub mod shroud;
 pub mod sides;
 pub mod sim;
+pub mod sonic_grenade;
 pub mod spot_work;
 pub mod stage_upgrade;
 pub mod stasis;

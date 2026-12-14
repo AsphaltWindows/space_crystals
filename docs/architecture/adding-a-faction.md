@@ -89,7 +89,9 @@ The faction's own mechanics come next, each only if it has them (M3's and M4's i
     its gate (`sim/casts.rs`), `Object::buffs` in `Phase::Buffs` (`buffs.rs`), and F1 bounds them; the client's
     `PanelCommand::Cast` in the caster's template, the cast's circle (`indicators/cast.rs`) and the buffs' marks
     (`combat_effects/buffs.rs`). A unit casts one as a spell, `SpellDef::Cast` in its `UnitDef::spells`,
-    with the area its `AbilityDef::area` says (round it or ahead of it); its effect, a `BuffEffect`, is read where it
+    with the area its `AbilityDef::area` says (round it, ahead of it, or thrown at a point: `AbilityArea::Thrown`,
+    an order and a projectile whose burst gives the buff, `sim/throws.rs`, `Projectile::burst`), and its tech gate,
+    if any (`AbilityDef::gate`); its effect, a `BuffEffect`, is read where it
     counts (`buffs::max_speed_bonus`, `buffs::inspired`, `suppress::holds_fire`); the client's `templates::cast_slot`
     puts its key, and `combat_effects/casts.rs` draws the cast. A buff no cast gives is a `BuffKind` variant
     of its own, with its duration and the kinds it affects (`BuffKind::duration`, `affects`), given by

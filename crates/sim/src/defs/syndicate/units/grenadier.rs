@@ -1,9 +1,13 @@
-//! The Grenadier — `factions/syndicate/units/grenadier.md`.
+//! The Grenadier — `factions/syndicate/units/grenadier.md`, and its Sonic Grenade ([`SONIC_GRENADE`],
+//! `crate::sonic_grenade`).
 
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{
+    AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, Footprint, ObjectDef, ObjectKind,
+    SpellDef,
+};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -11,7 +15,8 @@ use crate::units::SU_PER_GU;
 /// `factions/syndicate/units/grenadier.md`: produced at the Hideout behind a Chemical Plant (its recipe there,
 /// `defs::syndicate::structures::hideout`, with its TechPrerequisite). Its grenade is a DoublyDisjointed area attack
 /// (`crate::combat::projectiles`, `crate::combat::area`) and it can Attack Ground
-/// (`systems/combat.md > AttackType`).
+/// (`systems/combat.md > AttackType`). Its Sonic Grenade is a cast among its spells, one it carries
+/// (`crate::sonic_grenade`).
 pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     kind: ObjectKind::Grenadier,
     name: "Grenadier",
@@ -55,9 +60,29 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
+        spells: &[SpellDef::Cast(AreaAbility::SonicGrenade)],
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
+};
+
+/// `> Sonic Grenade (ability)`: its numbers, the burst's circle round the point it is thrown at; its Range is the
+/// grenade's (`crate::sonic_grenade`). All placeholders (`> Sonic Grenade placeholders`, under the unit's cost).
+pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
+    name: "Sonic Grenade",
+    // It carries one instead (`crate::sonic_grenade`).
+    cost: 0.0,
+    area: AbilityArea::Thrown,
+    radius: 1.0,
+    affects: Affects::Infantry,
+    effect: BuffEffect::Slow {
+        movement_percent: -40,
+        attack_cycle_percent: 150,
+    },
+    duration: 5.0,
+    cooldown: 0.0,
+    // `core/tech_and_research.md > Tech Gates`: none yet (`> Sonic Grenade (ability)`).
+    gate: None,
 };
 
 #[cfg(test)]
@@ -133,5 +158,42 @@ mod tests {
         assert!(domain_allows(domain, Domain::Ground) && !domain_allows(domain, Domain::Air));
         let blast = [Domain::Ground, Domain::Underground, Domain::Air].map(|target| hits_domain(domain, target));
         assert_eq!(blast, [true, true, false]);
+    }
+
+    /// `> Sonic Grenade (ability)` and `> Sonic Grenade placeholders`: a cast among its spells, thrown at a point
+    /// within its grenade's Range; a burst of 1 grid unit (64 su) that slows every infantry unit, whoever's, for 5 s
+    /// (80 frames): movement ×0.6, attack cycle ×1.5; free, with no cooldown and no tech gate yet.
+    #[test]
+    fn the_sonic_grenade_follows_the_design() {
+        let unit = ObjectKind::Grenadier.def().unit.as_ref().unwrap();
+        assert_eq!(unit.spells, &[SpellDef::Cast(AreaAbility::SonicGrenade)][..]);
+        let grenade = AreaAbility::SonicGrenade;
+        let def = grenade.def();
+        assert_eq!(
+            (def.name, def.area, def.radius * SU_PER_GU),
+            ("Sonic Grenade", AbilityArea::Thrown, 64.0)
+        );
+        assert_eq!(
+            def.effect,
+            BuffEffect::Slow {
+                movement_percent: -40,
+                attack_cycle_percent: 150
+            }
+        );
+        assert_eq!(
+            (grenade.duration(), grenade.cooldown(), def.cost, def.gate),
+            (80, 0, 0.0, None)
+        );
+        for (kind, slowed) in [
+            (ObjectKind::Grenadier, true),
+            (ObjectKind::Guard, true),
+            (ObjectKind::Recruit, true),
+            (ObjectKind::AssaultBike, false),
+            (ObjectKind::Specter, false),
+            (ObjectKind::Tunnel, false),
+        ] {
+            assert_eq!(grenade.affects(kind), slowed, "{kind:?}");
+        }
+        assert!(!def.affects.own_only(), "every owner's");
     }
 }

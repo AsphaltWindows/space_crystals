@@ -54,6 +54,10 @@ impl Sim {
     /// Prayer-mobile's R and F and the Radar Station's Q, and why it would refuse: [`Reject::CoolingDown`] if
     /// one has the energy but waits, else [`Reject::NotEnoughEnergy`].
     pub fn can_cast(&self, player: PlayerId, casters: &[ObjectId], ability: AreaAbility) -> Result<ObjectId, Reject> {
+        // A thrown one is the throw's to judge (`sim/throws.rs`): no energy or cooldown, a grenade carried.
+        if let AbilityArea::Thrown = ability.def().area {
+            return self.can_throw(player, casters).map(|units| units[0]);
+        }
         let casters = self.own_units(player, casters, |o| buffs::casts(o, ability))?;
         let Some(&first) = casters.first() else {
             return Err(Reject::LacksAbility);
@@ -93,6 +97,15 @@ impl Sim {
         ability: AreaAbility,
         at: Vec2,
     ) -> Result<Checked, Reject> {
+        // A thrown one is an order to every caster that may throw it, each walking into range first
+        // (`sim/throws.rs`, `orders::throw_grenade`).
+        if let AbilityArea::Thrown = ability.def().area {
+            return Ok(Checked::Order {
+                units: self.check_throw(player, casters, at)?,
+                kind: crate::orders::OrderKind::ThrowGrenade { at },
+                queue: false,
+            });
+        }
         let caster = self.can_cast(player, casters, ability)?;
         if !at.is_finite() {
             return Err(Reject::OffMap);
@@ -112,7 +125,7 @@ impl Sim {
                     return Err(Reject::OffMap);
                 }
             }
-            AbilityArea::AroundCaster => {}
+            AbilityArea::AroundCaster | AbilityArea::Thrown => {}
             // Aimed at the point, which sets the direction only: at once within its CastArc, else its order
             // (`Sim::casts_at_once`, `orders::cast_toward`).
             AbilityArea::Toward { .. } => {
@@ -167,7 +180,7 @@ impl Sim {
             _ => facing,
         };
         let at = match def.area {
-            AbilityArea::AtPoint | AbilityArea::AnyPoint => at,
+            AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Thrown => at,
             AbilityArea::AroundCaster | AbilityArea::Toward { .. } => pos,
         };
         match def.effect {
@@ -182,7 +195,8 @@ impl Sim {
             BuffEffect::Health { .. }
             | BuffEffect::Energy { .. }
             | BuffEffect::Inspire { .. }
-            | BuffEffect::HoldFire => {
+            | BuffEffect::HoldFire
+            | BuffEffect::Slow { .. } => {
                 buffs::give(&mut self.objects, caster, owner, ability, (at, facing), self.tick);
             }
         }

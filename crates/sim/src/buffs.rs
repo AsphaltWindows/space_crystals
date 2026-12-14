@@ -261,16 +261,21 @@ pub fn in_circle(ability: AreaAbility, at: Vec2, pos: Vec2) -> bool {
 pub fn in_area(ability: AreaAbility, at: Vec2, facing: f32, pos: Vec2) -> bool {
     let def = ability.def();
     match def.area {
-        AbilityArea::AtPoint | AbilityArea::AroundCaster | AbilityArea::AnyPoint => in_circle(ability, at, pos),
+        AbilityArea::AtPoint | AbilityArea::AroundCaster | AbilityArea::AnyPoint | AbilityArea::Thrown => {
+            in_circle(ability, at, pos)
+        }
         AbilityArea::Toward { arc } => suppress::in_arc(at, facing, arc, gu(def.radius), pos),
     }
 }
 
 /// Whether `ability`, cast by `caster` of `owner`'s, takes in `o` (module docs): another unit than the caster, of a type
-/// it affects, and its owner's if it affects only its own (`Affects::own_only`).
+/// it affects, and its owner's if it affects only its own (`Affects::own_only`). A thrown grenade's burst
+/// (`AbilityArea::Thrown`) takes in its thrower too, as an area attack's blast would (`systems/combat.md > AoEDamage`).
 fn reaches(ability: AreaAbility, caster: ObjectId, owner: PlayerId, o: &Object) -> bool {
-    let affects = ability.def().affects;
-    o.id != caster && affects.kinds(o.kind) && (!affects.own_only() || o.owner == Some(owner))
+    let def = ability.def();
+    let affects = def.affects;
+    let thrown = matches!(def.area, AbilityArea::Thrown);
+    (o.id != caster || thrown) && affects.kinds(o.kind) && (!affects.own_only() || o.owner == Some(owner))
 }
 
 /// `owner`'s `caster` casts `ability` from `at`, facing `facing`, in tick `tick` (module docs): its buff, until `tick`
@@ -303,25 +308,33 @@ pub(crate) fn energy_bonus(o: &Object) -> u32 {
     (o.buffs.iter())
         .map(|buff| match buff.ability.effect() {
             Some(&BuffEffect::Energy { per_second }) => energy::per_tick(per_second),
-            Some(BuffEffect::Health { .. } | BuffEffect::Inspire { .. } | BuffEffect::HoldFire | BuffEffect::Sight)
+            Some(
+                BuffEffect::Health { .. }
+                | BuffEffect::Inspire { .. }
+                | BuffEffect::HoldFire
+                | BuffEffect::Sight
+                | BuffEffect::Slow { .. },
+            )
             | None => 0,
         })
         .fold(0, u32::saturating_add)
 }
 
-/// `o`'s buffs' movement-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, which multiplies after its
-/// Augmentations' (`Object::movement`). 1 for a unit without one.
+/// `o`'s buffs' movement-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's and a Sonic Grenade's slow, each
+/// multiplying after its Augmentations' (`Object::movement`). 1 for a unit without one.
 pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
     (o.buffs.iter())
         .filter_map(|buff| match buff.ability.effect() {
             Some(&BuffEffect::Inspire { speed_percent, .. }) => Some(SpeedFactor::percent(speed_percent.into())),
+            Some(&BuffEffect::Slow { movement_percent, .. }) => Some(SpeedFactor::percent(movement_percent.into())),
             Some(BuffEffect::Health { .. } | BuffEffect::Energy { .. } | BuffEffect::HoldFire | BuffEffect::Sight)
             | None => None,
         })
         .fold(SpeedFactor::ONE, SpeedFactor::times)
 }
 
-/// `o`'s buffs' attack-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, for an infantry unit (its
+/// `o`'s buffs' attack-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's and a Sonic Grenade's slow
+/// (`BuffEffect::Slow`), multiplied, for an infantry unit (its
 /// type's unit base, `UnitBase::is_infantry`; `factions/cults/units/prayer_mobile.md > Placeholder stats`), on
 /// whatever attack it fires: its own, after its Augmentations' (`combat::weapons`), and one borrowed inside a
 /// building, which no Augmentation changes (`combat::occupants`). 1 for every other unit.
@@ -332,6 +345,9 @@ pub(crate) fn attack_speed(o: &Object) -> SpeedFactor {
     (o.buffs.iter())
         .filter_map(|buff| match buff.ability.effect() {
             Some(&BuffEffect::Inspire { speed_percent }) => Some(SpeedFactor::percent(speed_percent.into())),
+            Some(&BuffEffect::Slow {
+                attack_cycle_percent, ..
+            }) => Some(SpeedFactor::cycle_percent(attack_cycle_percent.into())),
             _ => None,
         })
         .fold(SpeedFactor::ONE, SpeedFactor::times)

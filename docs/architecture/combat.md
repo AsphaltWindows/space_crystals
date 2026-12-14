@@ -252,6 +252,26 @@ ticks spent in it. Hashed and serialized like all state.
   a fixed tick, which the ratio couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own:
   Ungroupable, each press goes to one. Tests: `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`,
   `power.rs`, `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
+- **Sonic Grenade** (`sonic_grenade.rs`; `sim/throws.rs`; `orders/throw_grenade.rs`;
+  `defs/syndicate/units/grenadier.rs`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): the
+  Grenadier's area ability (`AreaAbility::SonicGrenade`, its numbers `SyndicateRules::sonic_grenade`) is thrown, not
+  cast where it stands: `AbilityArea::Thrown`. `sim/casts.rs` routes its `Command::Cast` to `Sim::check_throw`, which
+  gives each selected Grenadier that carries one an `OrderKind::ThrowGrenade` (registry tag 57; also a Shift-queued
+  `Command::Order`), and refuses one whose units have all thrown theirs (`Reject::NoSonicGrenade`). The order walks the
+  unit into its ground weapon's Range of the point, measured from its edge (*Range Measurement*); `Sim::step_throws`,
+  right after `step_casts`, then launches the grenade as that weapon's projectile (`Projectile::thrown`, at its
+  ProjectileSpeed, its arrival fixed then) and spends the charge (`Object::grenade_thrown`). On arrival, in phase 5e
+  ahead of `projectiles::land`, `Projectile::burst` makes no blast and no damage: `sonic_grenade::burst` gives every
+  unit `Affects::Infantry` takes (light and heavy infantry, whoever owns it, the thrower too) whose centre is in the
+  circle, and not in stasis, the buff `BuffEffect::Slow` (`systems/mechanics/energy_and_effects.md > Timed effects
+  (buffs and debuffs)`), restarted, never deepened, by another burst; units off the map (in a building, a carrier or the
+  Tunnel Network) aren't in it. The slow is a movement percent and an attack-cycle percent (`buffs::movement_speed`,
+  `buffs::attack_speed`, `SpeedFactor::cycle_percent`), terms of the same factor as Inspire's (`systems/combat.md >
+  AttackSpeed`); its frames count from the burst's tick as Inspire's from its cast. The spent charge is hashed as
+  `GrenadeCapability` (tag 47) only while `grenade_thrown` is set. `AbilityDef::gate` names a technology the owner
+  needs before the ability is allowed (`core/tech_and_research.md > Tech Gates`): none for it yet, a ruleset field
+  (`FREE`). Tests: `crates/sim/tests/sonic_grenade/` (`main.rs`, `refusals.rs`, `spared.rs`), `tests/rules/sonic_grenade.rs`
+  and `grenadier.rs`'s unit tests.
 - **Powered weapons** (`combat/power.rs`): a structure that consumes Power and
   attacks, the Missile Turret, runs its whole attack cycle (Aim, Firing, Cooldown, Reload) at its owner's Power ratio.
   Each tick it banks the ratio (`AttackState::power_carry`, in `RATIO_ONE`s), and its phases take a tick only once a

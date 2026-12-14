@@ -80,6 +80,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     effect: BuffEffect::Inspire { speed_percent: 25 },
     duration: 10.0,
     cooldown: 0.0,
+    gate: None,
 };
 
 /// `> Placeholder stats` and `> Abilities`: Suppress (`crate::suppress`).
@@ -93,6 +94,7 @@ pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     duration: 4.0,
     // None, as Inspire.
     cooldown: 0.0,
+    gate: None,
 };
 
 #[cfg(test)]

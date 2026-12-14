@@ -19,6 +19,8 @@ mod relay;
 mod sludge;
 #[path = "smoke/main.rs"]
 mod smoke;
+#[path = "sonic_grenade/main.rs"]
+mod sonic_grenade;
 mod syndicate;
 mod syndicate_kinds;
 mod syndicate_line;

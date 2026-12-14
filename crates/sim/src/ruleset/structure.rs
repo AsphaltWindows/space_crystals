@@ -48,6 +48,7 @@ impl fmt::Display for RuleField {
 ///   into the game (`Sim::new_object`); a building keeps the rally it has;
 /// - `ModeToggleDef::gate`, a toggle's Tech gate: checked at each press, never of a switch under way or of a form
 ///   held (`toggle::gate`);
+/// - `AbilityDef::gate`, an area ability's Tech gate: checked at each command (`Sim::can_throw`);
 /// - `TargetType::AoE`'s `blast`, the BlastDomain: fixed as each shot is fired (`combat::area::blast_domain`), so a
 ///   change takes the shots fired after it.
 const FREE: &[(&str, &str)] = &[
@@ -56,6 +57,7 @@ const FREE: &[(&str, &str)] = &[
     ("TechDef", "requires_structures"),
     ("ProductionDef", "default_rally"),
     ("ModeToggleDef", "gate"),
+    ("AbilityDef", "gate"),
     ("TargetType", "blast"),
 ];
 

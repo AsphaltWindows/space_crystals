@@ -455,11 +455,13 @@ fn the_aerospace_assembly_has_q_w_e_x_and_c() {
 /// is the generic combat grid, whose D, Attack Ground, it can take, as every attack that can miss (`systems/combat.md >
 /// AttackType > CanTargetGround`: true for a DoublyDisjointed one), where the Guard's laser can't. Common to
 /// Grenadiers, D awaits its target and goes to them all; beside a Guard, it is their group's command, which goes to the
-/// Grenadiers alone while they are the ActiveGroup. Like every infantry, it can't reverse.
+/// Grenadiers alone while they are the ActiveGroup. Like every infantry, it can't reverse. R, its Sonic Grenade,
+/// awaits the spot it is thrown at.
 #[test]
 fn the_grenadier_gets_the_combat_grid_and_attack_ground() {
     use ButtonLook::{Common, Unavailable};
     use PanelCommand::{Attack, AttackGround, HoldPosition, Move, Patrol, Reverse, Stop};
+    const SONIC: PanelCommand = PanelCommand::Cast(sc_sim::defs::AreaAbility::SonicGrenade);
     let grenadiers = Selection::new([(id(1), GRENADIER), (id(2), GRENADIER)]);
     let shown_panel = panel(&grenadiers, InterfaceState::DefaultState, &Conditions::default());
     let c = PanelButton::Command;
@@ -469,12 +471,14 @@ fn the_grenadier_gets_the_combat_grid_and_attack_ground() {
             (slot(0, 0), c(Move), Common),
             (slot(0, 1), c(Reverse), Unavailable),
             (slot(0, 2), c(HoldPosition), Common),
+            (slot(0, 3), c(SONIC), Common),
             (slot(1, 0), c(Attack), Common),
             (slot(1, 1), c(Patrol), Common),
             (slot(1, 2), c(AttackGround), Common),
             (slot(2, 1), c(Stop), Common),
         ]
     );
+    assert_eq!(press(&shown_panel, slot(0, 3)), SlotPress::AwaitTarget(SONIC));
     assert_eq!(press(&shown_panel, slot(1, 2)), SlotPress::AwaitTarget(AttackGround));
     assert_eq!(recipients(&grenadiers, AttackGround), [id(1), id(2)]);
     assert_eq!(

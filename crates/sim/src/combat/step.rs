@@ -225,6 +225,7 @@ pub(crate) fn step(
     // The blasts first: due projectiles land before this tick's new hits are applied.
     let mut hits = Vec::new();
     let mut origins = damage::Origins::new(shrouded);
+    crate::sonic_grenade::burst(projectiles, tick, objects, events);
     projectiles::land(projectiles, tick, &targets, &mut hits, &mut origins, events);
     origins.append(std::mem::take(&mut volley.origins), hits.len());
     hits.append(&mut volley.hits);

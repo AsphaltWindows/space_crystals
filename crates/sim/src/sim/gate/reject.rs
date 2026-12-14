@@ -377,6 +377,8 @@ pub enum Reject {
     AnchorInFlight,
     /// The caster has no anchor in flight to teleport to (`crate::anchor`).
     NoAnchor,
+    /// The units that would throw a Sonic Grenade have thrown theirs (`crate::sonic_grenade`).
+    NoSonicGrenade,
 }
 
 impl fmt::Display for Reject {
@@ -507,6 +509,7 @@ impl fmt::Display for Reject {
             Reject::NotQueueable => write!(f, "the cast can't be queued"),
             Reject::AnchorInFlight => write!(f, "the anchor is still in flight"),
             Reject::NoAnchor => write!(f, "no anchor is in flight"),
+            Reject::NoSonicGrenade => write!(f, "no sonic grenade"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

@@ -333,6 +333,7 @@ fn a_projectile_forgets_its_target_and_flies_on() {
         radius: 40.0,
         domain: TargetDomain::Ground,
         homing: None,
+        burst: None,
     }];
     forget(&mut store, &[ObjectId(3), ObjectId(9)]);
     assert_eq!(store[0].target, Some(ObjectId(7)));

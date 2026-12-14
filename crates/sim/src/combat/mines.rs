@@ -124,6 +124,7 @@ pub(crate) fn blast(o: &Object, def: &MineDef, tick: Tick) -> Projectile {
         radius: def.radius,
         domain: TargetDomain::Ground,
         homing: None,
+        burst: None,
     }
 }
 

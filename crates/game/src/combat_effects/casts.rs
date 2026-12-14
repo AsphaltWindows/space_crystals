@@ -86,7 +86,7 @@ pub(super) fn cast_shape(mesh: &mut ColorMesh, map: &Map, cast: &CastFlash, t: f
                 mesh.segment(point(angle(i), radius), point(angle(i + 1), radius), EDGE, z, edge);
             }
         }
-        AbilityArea::AroundCaster | AbilityArea::AtPoint | AbilityArea::AnyPoint => {
+        AbilityArea::AroundCaster | AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Thrown => {
             let angle = |i: usize| i as f32 * std::f32::consts::TAU / SEGMENTS as f32;
             let disc: Vec<Vec2> = (0..SEGMENTS).map(|i| point(angle(i), radius)).collect();
             mesh.polygon(&disc, z, INSPIRE.with_alpha(0.16 * (1.0 - t)).into());

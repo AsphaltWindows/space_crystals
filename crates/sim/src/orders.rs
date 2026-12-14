@@ -71,6 +71,7 @@ pub mod state;
 mod steps;
 mod supply_run;
 mod target_lock;
+pub(crate) mod throw_grenade;
 mod thrust;
 mod travel;
 mod turret;

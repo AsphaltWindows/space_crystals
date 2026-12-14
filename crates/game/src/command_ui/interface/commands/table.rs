@@ -242,11 +242,13 @@ impl PanelCommand {
             C::Cast(ability) => {
                 let row = Row::new(cast_label(ability), ability.def().name).instance();
                 let row = match ability.def().area {
-                    AbilityArea::AroundCaster | AbilityArea::Toward { .. } => row.queues(),
+                    AbilityArea::AroundCaster | AbilityArea::Toward { .. } | AbilityArea::Thrown => row.queues(),
                     AbilityArea::AtPoint | AbilityArea::AnyPoint => row,
                 };
                 match ability.def().area {
-                    AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Toward { .. } => row.target(),
+                    AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Toward { .. } | AbilityArea::Thrown => {
+                        row.target()
+                    }
                     _ => row,
                 }
             }
@@ -332,6 +334,7 @@ fn cast_label(ability: AreaAbility) -> &'static str {
         AreaAbility::Inspire => "Insp.",
         AreaAbility::Suppress => "Suppr.",
         AreaAbility::Scan => "Scan",
+        AreaAbility::SonicGrenade => "Sonic",
     }
 }
 

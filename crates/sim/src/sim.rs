@@ -527,6 +527,7 @@ mod stasis;
 mod supply_run;
 #[cfg(test)]
 mod tests;
+mod throws;
 mod too_close;
 mod transform;
 mod transport;

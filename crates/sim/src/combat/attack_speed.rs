@@ -36,6 +36,12 @@ impl SpeedFactor {
         Self::reduced((100 + percent).max(1) as u64, 100)
     }
 
+    /// An attack cycle `percent` percent of its own: 150 is 100/150, two thirds as fast. **Placeholder (not in the
+    /// design: a cycle of 0 or less)**: never below 1%.
+    pub fn cycle_percent(percent: i64) -> Self {
+        Self::reduced(100, percent.max(1) as u64)
+    }
+
     /// Both factors at once, multiplied (`systems/combat.md > AttackSpeed`).
     pub fn times(self, other: SpeedFactor) -> Self {
         Self::reduced(self.num * other.num, self.den * other.den)

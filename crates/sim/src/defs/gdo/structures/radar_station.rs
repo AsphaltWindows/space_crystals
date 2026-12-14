@@ -56,6 +56,7 @@ pub(crate) const SCAN: AbilityDef = AbilityDef {
     effect: BuffEffect::Sight,
     duration: 8.0,
     cooldown: 60.0,
+    gate: None,
 };
 
 #[cfg(test)]

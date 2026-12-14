@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use super::area::{self, Blast};
 use super::damage::{Hit, Origins, directional_multiplier};
 use super::targeting::{TargetView, Targets, domain_allows};
-use crate::defs::{AttackAttrs, AttackType, TargetDomain, TargetType};
+use crate::defs::{AreaAbility, AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -68,6 +68,11 @@ pub struct Projectile {
     /// to `to`. Left out of files, and of the hash, while unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub homing: Option<Homing>,
+    /// For a thrown grenade, the ability its burst casts where it lands, in place of a blast
+    /// (`crate::sonic_grenade::burst`); none for every attack's projectile. Left out of files, and of the hash, while
+    /// unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub burst: Option<AreaAbility>,
 }
 
 /// `systems/combat.md > DoublyDisjointed`: the ticks a projectile flies from `from` to `to` at `speed` space units per
@@ -120,6 +125,28 @@ impl Projectile {
             domain: area::blast_domain(attrs, target.map(|t| t.domain)),
             homing: matches!(attrs.attack_type, AttackType::HeadDisjointed)
                 .then(|| Homing::leaving(from, attrs.projectile_speed)),
+            burst: None,
+        }
+    }
+
+    /// The grenade `ability` that `shooter` throws with its attack `attrs` from `from` to `to` in tick `tick`: it
+    /// flies as that attack's projectile does, deals no damage, and bursts where it lands
+    /// (`crate::sonic_grenade::burst`).
+    pub(crate) fn thrown(
+        shooter: ObjectId,
+        owner: Option<PlayerId>,
+        attrs: &AttackAttrs,
+        from: Vec2,
+        to: Vec2,
+        ability: AreaAbility,
+        tick: Tick,
+    ) -> Self {
+        Self {
+            damage: 0.0,
+            radius: gu(ability.def().radius),
+            homing: None,
+            burst: Some(ability),
+            ..Self::launch(shooter, owner, attrs, from, to, None, tick)
         }
     }
 
@@ -142,7 +169,7 @@ impl Projectile {
     }
 
     /// The event of its launch.
-    pub(super) fn launched(&self) -> SimEvent {
+    pub(crate) fn launched(&self) -> SimEvent {
         SimEvent::ProjectileLaunched {
             shooter: self.shooter,
             target: self.target,
@@ -249,6 +276,7 @@ impl StateHash for Projectile {
             radius,
             domain,
             homing,
+            burst,
         } = self;
         shooter.hash(h);
         owner.hash(h);
@@ -263,6 +291,11 @@ impl StateHash for Projectile {
         if let Some(homing) = homing {
             h.tag(1);
             homing.hash(h);
+        }
+        // Only while set, as for `homing`.
+        if let Some(burst) = burst {
+            h.tag(2);
+            burst.hash(h);
         }
     }
 }

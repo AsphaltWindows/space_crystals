@@ -476,6 +476,12 @@ order_registry! {
     /// other object's position) ([`launch_talons`](super::launch_talons), `Sim::step_launch_talons`). Only a Hangar
     /// carrier with a passenger aboard takes it (the gate).
     LaunchTalons(target: Target) => tag 56 { ends_at: EndsAt::Stands },
+    /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: the unit walks into its weapon's Range of
+    /// `at`, space units, if it is out of it, then throws its Sonic Grenade there
+    /// ([`throw_grenade`](super::throw_grenade), `crate::sonic_grenade`); dropped if it no longer carries one then.
+    /// Every unit that carries one takes it, Shift or not (the gate), from a `Command::Cast` of the ability or a
+    /// `Command::Order` of it.
+    ThrowGrenade { at: Vec2 } => tag 57 { moves: true },
 }
 
 #[cfg(test)]
@@ -559,6 +565,9 @@ pub(super) mod tests {
             },
             OrderKind::PhaseShift,
             OrderKind::LaunchTalons(Target::Object(ObjectId(17))),
+            OrderKind::ThrowGrenade {
+                at: Vec2::new(15.0, 16.0),
+            },
         ]
     }
 
@@ -614,10 +623,11 @@ pub(super) mod tests {
             OrderKind::PhaseAnchor { .. } => 37,
             OrderKind::PhaseShift => 38,
             OrderKind::LaunchTalons(_) => 39,
+            OrderKind::ThrowGrenade { .. } => 40,
         }
     }
 
-    const VARIANTS: usize = 40;
+    const VARIANTS: usize = 41;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {

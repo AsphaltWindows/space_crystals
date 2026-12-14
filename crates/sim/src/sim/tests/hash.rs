@@ -509,6 +509,7 @@ fn projectile() -> Projectile {
         radius: 40.0,
         domain: crate::defs::TargetDomain::Ground,
         homing: None,
+        burst: None,
     }
 }
 
@@ -549,6 +550,9 @@ fn state_hash_covers_every_projectile_field() {
         }),
         ("homing speed", |s| {
             s.projectiles[1].homing.as_mut().unwrap().speed += 1.0
+        }),
+        ("burst", |s| {
+            s.projectiles[0].burst = Some(crate::defs::AreaAbility::SonicGrenade)
         }),
         ("order", |s| s.projectiles.swap(0, 1)),
         ("one fewer", |s| s.projectiles.truncate(1)),

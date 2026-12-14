@@ -179,6 +179,8 @@ impl Sim {
         // The queued Mirages 5a started and the targeted unit casts it brought to their cast cast, or are dropped
         // (`sim/cast_on.rs`, `orders::mirage`, `orders::cast_on`): as the launches, before 5b.
         self.step_casts(first_new);
+        // The throws 5a brought to their throw throw, or are dropped (`sim/throws.rs`, `orders::throw_grenade`).
+        self.step_throws(first_new);
         // The clouds follow the channels as 5a leaves them (`crate::shroud`): a channel that
         // started in it protects in this tick's 5e; one that ended lingers, and a circle whose linger is over
         // vanishes, its cloud's buffer released there.

@@ -18,6 +18,10 @@ crate::tuning::tunables! {
     /// `factions/syndicate/tunnel_area_and_space.md > Tunnel Space`: the unused tunnel-region cells that make one
     /// Tunnel Space, rounded down to a whole number (`economy::army`).
     cells_per_tunnel_space: u32 = 4,
+
+    /// The Grenadier's Sonic Grenade's numbers (`defs/syndicate/units/grenadier.rs`), which `AreaAbility::def` reads:
+    /// an area ability's, as the GDO's Scan is its (`GdoRules::scan`).
+    sonic_grenade: crate::defs::AbilityDef = units::grenadier::SONIC_GRENADE,
 }
 
 /// The EjectMenu's unit types, in the order they take the grid's slots (`factions/syndicate/tunnel_menus.md > Tunnel

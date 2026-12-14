@@ -35,16 +35,21 @@ pub enum AreaAbility {
     /// `factions/gdo/structures/radar_station.md > Placeholder stats`: a targeted ability that reveals a circle of the
     /// map for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
     Scan,
+    /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: a grenade thrown at a point within its
+    /// thrower's Range, whose burst slows the infantry round it (`crate::sonic_grenade`). Its numbers are the
+    /// Syndicate's rules' (`SyndicateRules::sonic_grenade`).
+    SonicGrenade,
 }
 
 impl AreaAbility {
-    /// Every one: the Cults' four ([`AreaAbility::CULTS`]), then the GDO's Scan.
-    pub const ALL: [AreaAbility; 5] = [
+    /// Every one: the Cults' four ([`AreaAbility::CULTS`]), then the GDO's Scan and the Syndicate's Sonic Grenade.
+    pub const ALL: [AreaAbility; 6] = [
         AreaAbility::HealthRegeneration,
         AreaAbility::EnergyRegeneration,
         AreaAbility::Inspire,
         AreaAbility::Suppress,
         AreaAbility::Scan,
+        AreaAbility::SonicGrenade,
     ];
 
     /// The Cults' four, the keys of their table ([`Abilities`]): the Shrine's in the order of its keys, then the
@@ -63,6 +68,7 @@ impl AreaAbility {
         let rules = crate::ruleset::rules();
         match self {
             AreaAbility::Scan => &rules.factions.gdo.scan,
+            AreaAbility::SonicGrenade => &rules.factions.syndicate.sonic_grenade,
             AreaAbility::HealthRegeneration
             | AreaAbility::EnergyRegeneration
             | AreaAbility::Inspire
@@ -128,6 +134,13 @@ pub enum BuffEffect {
     /// Scan's: no buff, its [`AbilityDef::affects`] taking in no one; its circle is Visible to its caster's
     /// owner for its duration (`crate::vision::scans`).
     Sight,
+    /// The Sonic Grenade's slow, a timed debuff: the unit's movement `movement_percent` faster (slower for a negative
+    /// one) and its attack cycle `attack_cycle_percent` percent of its own, each multiplying the other speed effects
+    /// (`systems/combat.md > AttackSpeed`; `crate::buffs::movement_speed`, `crate::buffs::attack_speed`).
+    Slow {
+        movement_percent: i32,
+        attack_cycle_percent: i32,
+    },
 }
 
 /// Where an ability's area lies as it is cast, its radius its [`AbilityDef::radius`].
@@ -144,6 +157,10 @@ pub enum AbilityArea {
     Toward { arc: f32 },
     /// A circle round any point of the map the player casts it at, seen or not: Scan's.
     AnyPoint,
+    /// A circle round the point a grenade thrown by its caster bursts at, the point within the caster's weapon Range,
+    /// which a caster out of range walks into first (`systems/mechanics/energy_and_effects.md > Cast archetypes >
+    /// Targeted area cast`): the Sonic Grenade's (`crate::sonic_grenade`). Its caster may be in it.
+    Thrown,
 }
 
 /// Whose objects an ability's buff goes to (the table's "Affects").
@@ -155,6 +172,9 @@ pub enum Affects {
     /// Every unit, whoever owns it, in the air too, and no building: Suppress's
     /// (`factions/cults/units/prayer_mobile.md > Abilities`).
     EveryUnit,
+    /// Every infantry unit (its type's unit base, `UnitBase::is_infantry`), whoever owns it: the Sonic Grenade's
+    /// (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+    Infantry,
 }
 
 impl Affects {
@@ -163,6 +183,7 @@ impl Affects {
         match self {
             Affects::Own(kinds) => kinds.contains(&kind),
             Affects::EveryUnit => kind.def().unit.is_some(),
+            Affects::Infantry => (kind.def().unit.as_ref()).is_some_and(|unit| unit.base.is_infantry()),
         }
     }
 
@@ -195,6 +216,10 @@ pub struct AbilityDef {
     /// How long its caster waits after a cast before it casts again, seconds (`Object::cooldown`), its owner's Power
     /// slowing the wait; 0 for none: the Cults' four.
     pub cooldown: f32,
+    /// The technology its owner needs to cast it (`core/tech_and_research.md > Tech Gates`), else the gate refuses it
+    /// (`Reject::RequiresTech`); none for an ungated one. Optional in files.
+    #[serde(default)]
+    pub gate: Option<crate::defs::Tech>,
 }
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Health regeneration (hotkey Q), a
@@ -215,6 +240,7 @@ const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     duration: 15.0,
     // "Cooldowns: none."
     cooldown: 0.0,
+    gate: None,
 };
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Energy regeneration (hotkey W), a
@@ -230,6 +256,7 @@ const ENERGY_REGENERATION: AbilityDef = AbilityDef {
     duration: 20.0,
     // "Cooldowns: none."
     cooldown: 0.0,
+    gate: None,
 };
 
 #[cfg(test)]
