@@ -103,7 +103,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/structures/chemical_plant.md` | Explosives/propulsion tech building; researches Explosive Weapons (3 levels), Pressurized Tanks, Concussive Charges |
 | `factions/syndicate/structures/vault.md` | Re-arming/recharging, network-wide |
 | `factions/syndicate/structures/vehicle_assembly.md` | Ground vehicle production (Tier 2) |
-| `factions/syndicate/structures/forge.md` | Advanced materials (Tier 2) |
+| `factions/syndicate/structures/forge.md` | Advanced materials (Tier 2); researches the armour lines Combat Suits, Armored Chassis, Hardened Fuselages |
 | `factions/syndicate/structures/null_chamber.md` | Exit buff for manned units |
 | `factions/syndicate/structures/aerospace_assembly.md` | Aircraft and satellite production (Tier 3) |
 | `factions/syndicate/structures/orbital_command.md` | Orbital coordination; Prism prerequisite (Tier 3) |

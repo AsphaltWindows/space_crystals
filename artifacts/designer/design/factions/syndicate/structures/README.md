@@ -12,7 +12,7 @@ Complete list of Syndicate structures. "Tier" is the Tier Requirement checked ag
 | Chemical Plant | Expansion | Tunnel | 1 | — | Explosives and propulsion tech; researches Explosive Weapons, Pressurized Tanks, Concussive Charges |
 | Vault | Expansion | Tunnel | 1 | Hideout | Equipment storage for re-arming forces |
 | Vehicle Assembly | Expansion | Tunnel | 2 | Chemical Plant | Ground vehicle production |
-| Forge | Expansion | Tunnel | 2 | Vehicle Assembly | Advanced alloys and materials |
+| Forge | Expansion | Tunnel | 2 | Vehicle Assembly | Advanced alloys and materials; researches Combat Suits, Armored Chassis, Hardened Fuselages (armour) |
 | Null Chamber | Expansion | Tunnel | 2 | Hideout | Shielded crystal consumption; manned units exiting the Tunnel Network get a temporary buff (detection, sight, damage reduction) |
 | Aerospace Assembly | Expansion | Tunnel | 3 | Forge | Aviation and orbital (satellite) production |
 | Orbital Command | Expansion | Tunnel | 3 | Aerospace Assembly | Control/coordination of orbital forces |
@@ -63,7 +63,7 @@ Each production expansion can have a rally point set. This determines what happe
 - `chemical_plant.md` — **Chemical Plant**: Explosives/propulsion tech building; Explosive Weapons research, Pressurized Tanks, Concussive Charges
 - `vault.md` — **Vault**: Re-arming/recharging, network-wide
 - `vehicle_assembly.md` — **Vehicle Assembly**: Ground vehicle production (Tier 2)
-- `forge.md` — **Forge**: Advanced materials (Tier 2)
+- `forge.md` — **Forge**: Advanced materials (Tier 2); armour research
 - `null_chamber.md` — **Null Chamber**: Exit buff for manned units
 - `aerospace_assembly.md` — **Aerospace Assembly**: Aircraft and satellite production (Tier 3)
 - `orbital_command.md` — **Orbital Command**: Orbital coordination; Prism prerequisite (Tier 3)

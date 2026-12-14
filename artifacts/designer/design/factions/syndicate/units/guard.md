@@ -16,7 +16,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## SightRange - 5
 ## TunnelSpaceCost - 1
 ## Groupable - true
-## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; armour lines TBD)
+## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: 5 space units/frame
