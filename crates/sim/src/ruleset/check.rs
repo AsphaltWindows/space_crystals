@@ -17,9 +17,10 @@
 //!   (`ModeToggleDef::gate`), so that the gated press is in reach; a technology's effects
 //!   (`crate::tech_effects`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
 //!   price, a repairer), or add a finite count of grid units, 0 or more, to kinds that have the stat (a sight to
-//!   kinds with a SightRange above 0, a leash to kinds on one); a Recruitment Area covers its building and
-//!   stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air unit's SeparationRadius is longer than its
-//!   Silhouette's longer side; a default rally point lies out of its building (`ProductionDef::default_rally`, which
+//!   kinds with a SightRange above 0, a leash to kinds on one, a Range to armed kinds, an armour to destructible
+//!   ones); a Recruitment Area covers its building and stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air
+//!   unit's SeparationRadius is longer than its Silhouette's longer side; a default rally point lies out of its building
+//!   (`ProductionDef::default_rally`, which
 //!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
 //!   recipe, and a unit starts with at most its stock's max (`UnitDef::stock`); so does an aircraft's rise and descent
 //!   at an air door (`UnitDef::air_door_ticks`), counted in fixed point as well (`Mover::rise`,
@@ -177,6 +178,26 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
             Effect::Leash { kinds, gu } => {
                 let leashed = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.tether.is_some());
                 if let Some(why) = grid_units(kinds, gu, leashed, "must name kinds on a leash") {
+                    return invalid("effects", why);
+                }
+                continue;
+            }
+            Effect::Range { kinds, gu } => {
+                let armed = |&kind: &ObjectKind| {
+                    let def = rules.def(kind);
+                    (def.unit.as_ref()).is_some_and(|u| u.attack.is_some())
+                        || (def.structure.as_ref()).is_some_and(|s| s.attack.is_some())
+                };
+                if let Some(why) = grid_units(kinds, gu, armed, "must name armed kinds") {
+                    return invalid("effects", why);
+                }
+                continue;
+            }
+            Effect::Armor { kinds, armor } => {
+                let destructible = |&kind: &ObjectKind| rules.def(kind).max_hp.is_some();
+                let why = grid_units(kinds, armor.point, destructible, "must name destructible kinds")
+                    .or_else(|| grid_units(kinds, armor.full, destructible, "must name destructible kinds"));
+                if let Some(why) = why {
                     return invalid("effects", why);
                 }
                 continue;

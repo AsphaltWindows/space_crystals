@@ -185,7 +185,8 @@ pub fn mid_attack(o: &Object) -> bool {
 /// form it works toward, its form the one whose weapon it has; `docs/architecture/object-model-state.md > Object
 /// model > Type and form`), with its Augmentations' effects at its owner's levels in `research`
 /// (`augmentation::augmented`: an unarmed unit's Damage; `augmentation::attack_speed`: its attack speed), and the
-/// Damage of a weapon that follows a research line at its owner's level there (`upgrades`). The one
+/// Damage of a weapon that follows a research line at its owner's level there (`upgrades`), and the Range its owner's
+/// one-off technologies add (`crate::tech_effects::range`; MinRange as it was). The one
 /// source of a unit's attack attributes for what it does in the world: phase 5e and the behaviours
 /// (`orders::world::Unit::weapons`), which ask its accessors by what they need. Each weapon is by reference: its
 /// def's without an Augmentation, a buff or a research bonus, else a copy made in `slots`, so nothing is copied for a unit without
@@ -202,14 +203,17 @@ pub fn weapons<'a>(o: &Object, research: Research, slots: &'a mut WeaponSlots) -
     let lines = (upgrades::follows_a_line(held))
         .then(|| research.lines_of(o))
         .filter(|&lines| upgrades::raises(held, lines));
-    if lines.is_none() && o.augmentation.is_none() && o.buffs.is_empty() {
+    // Research on Range (`crate::tech_effects::range`): the owner's one-off technologies'.
+    let farther = crate::tech_effects::range(o, research);
+    if lines.is_none() && farther == 0.0 && o.augmentation.is_none() && o.buffs.is_empty() {
         return held;
     }
     // Each weapon takes the effects on its own, from its own attributes.
     let apply = |attrs: &AttackAttrs| {
         let factor = augmentation::attack_speed(o, attrs, research).times(buffs::attack_speed(o));
         let augmented = augmentation::augmented(o, attrs, research);
-        let raised = lines.map_or(augmented, |lines| upgrades::raised(augmented, lines));
+        let mut raised = lines.map_or(augmented, |lines| upgrades::raised(augmented, lines));
+        raised.range += farther;
         attack_speed::frames(&raised, factor)
     };
     let (first, second) = slots.both();

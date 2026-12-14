@@ -5,7 +5,7 @@
 //! changes along with its MaxHP (`Sim::complete_research`). A defeated player's units keep their research as they turn
 //! neutral, frozen at the defeat, so nothing on them changes ([`Research::levels_of`]).
 
-use crate::defs::ResearchLine;
+use crate::defs::{Effect, ResearchLine};
 use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::player::Player;
@@ -186,6 +186,18 @@ impl<'a> Research<'a> {
     /// The line levels that apply to `o`, as [`Research::levels_of`] picks whose.
     pub fn lines_of(self, o: &Object) -> LineLevels {
         self.lines(o.owner.or(o.kept_research))
+    }
+
+    /// The effects of `owner`'s completed technologies (`TechDef::effects`, as `crate::tech_effects` reads them); none
+    /// for no owner, one whose player isn't in the game, or everyone at test levels.
+    pub fn effects(self, owner: Option<PlayerId>) -> impl Iterator<Item = &'static Effect> + 'a {
+        let player = match self.source {
+            Source::Players(players) => owner.and_then(|id| players.iter().find(|player| player.id == id)),
+            Source::Everyone(_) => None,
+        };
+        (player.into_iter())
+            .flat_map(|player| player.techs.iter())
+            .flat_map(|tech| tech.def().effects.iter())
     }
 
     /// The current line levels of `owner`'s research ([`LineLevels::of`]); none for an object without an owner, or one

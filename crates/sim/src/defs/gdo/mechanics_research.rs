@@ -1,10 +1,11 @@
 //! The GDO's research at Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md > Research`): the numbers
-//! of its six technologies, three levels of each of its two armour lines, data only, which the shared table holds
-//! (`defs/research.rs`, `Ruleset::techs`). Advanced Mechanics offers them (`StructureDef::research`); the vehicles and
-//! buildings whose armour follows a line say so themselves (`ObjectDef::armor_upgrade`).
+//! of its eight technologies, three levels of each of its two armour lines and two one-offs, data only, which the
+//! shared table holds (`defs/research.rs`, `Ruleset::techs`). Advanced Mechanics offers them (`StructureDef::research`);
+//! the vehicles and buildings whose armour follows a line say so themselves (`ObjectDef::armor_upgrade`), and the
+//! one-offs' effects are read through `crate::tech_effects`.
 
 use super::research::{L1, L2, L3, TOWER, level};
-use crate::defs::{ObjectKind, ResearchLine, Tech, TechDef};
+use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio, ResearchLine, Tech, TechDef};
 
 /// Level 3's building beside Advanced Mechanics (`> Level requirements`); level 2's is the Arsenal's ([`TOWER`]).
 const POWERPLANT: &[ObjectKind] = &[ObjectKind::IndustrialPowerplant];
@@ -59,9 +60,102 @@ pub(crate) const REINFORCED_STRUCTURES_L3: TechDef = level(
     POWERPLANT,
 );
 
+/// A one-off technology with `effects`, at its price, behind no other technology or structure
+/// (`> Reinforced Barrels`, `> Advanced Minelaying`: their placeholders).
+const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
+    TechDef {
+        name,
+        line: None,
+        level: 0,
+        cost: 150,
+        supplies: 4,
+        frames: 960,
+        requires: None,
+        requires_structures: &[],
+        effects,
+    }
+}
+
+/// `> Reinforced Barrels`: the Peacekeeper's Shielded form has no weapon, so its other form carries the effect for both.
+pub(crate) const REINFORCED_BARRELS: TechDef = one_off(
+    "Reinforced Barrels",
+    &[
+        Effect::Range {
+            kinds: &[ObjectKind::ArtilleryRigDeployed, ObjectKind::Twister],
+            gu: 2.0,
+        },
+        Effect::Range {
+            kinds: &[ObjectKind::Peacekeeper],
+            gu: 1.0,
+        },
+    ],
+);
+
+/// `> Advanced Minelaying`'s placeholders (also `factions/gdo/units/twister.md > Research upgrades`).
+pub(crate) const ADVANCED_MINELAYING: TechDef = one_off(
+    "Advanced Minelaying",
+    &[
+        Effect::Armor {
+            kinds: &[ObjectKind::Mine],
+            armor: Armor { point: 4.0, full: 4.0 },
+        },
+        Effect::Work {
+            kinds: &[ObjectKind::Twister],
+            job: Job::LayMine,
+            time: Ratio::new(1, 2),
+        },
+    ],
+);
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `> Reinforced Barrels` and `> Advanced Minelaying`: two one-offs at 150 Space Crystals, 4 Supplies and 960
+    /// frames, behind nothing but Advanced Mechanics, which offers them; the Ranges they add, and the mine's armour and
+    /// laying stop.
+    #[test]
+    fn the_one_offs_follow_the_design() {
+        let offered = ObjectKind::AdvancedMechanics
+            .def()
+            .structure
+            .as_ref()
+            .unwrap()
+            .research
+            .as_ref()
+            .unwrap();
+        for tech in [Tech::ReinforcedBarrels, Tech::AdvancedMinelaying] {
+            let def = tech.def();
+            assert_eq!((def.line, def.level, def.requires), (None, 0, None), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 960), "{tech:?}");
+            assert!(def.requires_structures.is_empty(), "{tech:?}");
+            assert!(offered.offers(tech), "{tech:?}");
+        }
+        let range = |kind| {
+            (Tech::ReinforcedBarrels.def().effects.iter())
+                .filter_map(|effect| match *effect {
+                    Effect::Range { kinds, gu } if kinds.contains(&kind) => Some(gu),
+                    _ => None,
+                })
+                .sum::<f32>()
+        };
+        let base = |kind: ObjectKind| kind.def().unit.as_ref().unwrap().attack.unwrap().range;
+        assert_eq!(
+            base(ObjectKind::ArtilleryRigDeployed) + range(ObjectKind::ArtilleryRigDeployed),
+            14.0
+        );
+        assert_eq!(base(ObjectKind::Twister) + range(ObjectKind::Twister), 8.0);
+        assert_eq!(base(ObjectKind::Peacekeeper) + range(ObjectKind::Peacekeeper), 5.0);
+        let mine = ObjectKind::Mine.def();
+        let &[Effect::Armor { armor, .. }, Effect::Work { time, .. }] = Tech::AdvancedMinelaying.def().effects else {
+            panic!("an armour and a laying time");
+        };
+        assert_eq!(
+            (mine.armor.point + armor.point, mine.armor.full + armor.full),
+            (16.0, 16.0)
+        );
+        assert_eq!(time.frames(mine.mine.unwrap().lay_frames), 8);
+    }
 
     /// `factions/gdo/structures/advanced_mechanics.md > Research > Costs and values` and `> Level requirements`: the
     /// six technologies at the Arsenal's prices and times, each level behind the previous one, level 2 behind a Supply

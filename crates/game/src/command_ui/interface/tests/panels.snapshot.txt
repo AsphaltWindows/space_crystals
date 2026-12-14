@@ -670,8 +670,10 @@ DefaultState
 DefaultState
   Q Research(VehiclePlatingL1) [VP L1] "Research Vehicle Plating Level 1" Common -> Produce(Research(VehiclePlatingL1), Research(VehiclePlatingL1))
   W Research(ReinforcedStructuresL1) [RS L1] "Research Reinforced Structures Level 1" Common -> Produce(Research(ReinforcedStructuresL1), Research(ReinforcedStructuresL1))
+  E Research(ReinforcedBarrels) [RB] "Research Reinforced Barrels" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  R Research(AdvancedMinelaying) [AM] "Research Advanced Minelaying" Disabled why=Refused(InsufficientCrystals) -> Nothing
   X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
-  offers [CancelProduction, Research(VehiclePlatingL1), Research(VehiclePlatingL2), Research(VehiclePlatingL3), Research(ReinforcedStructuresL1), Research(ReinforcedStructuresL2), Research(ReinforcedStructuresL3), Researching(VehiclePlatingL1), Researching(VehiclePlatingL2), Researching(VehiclePlatingL3), Researching(ReinforcedStructuresL1), Researching(ReinforcedStructuresL2), Researching(ReinforcedStructuresL3)]
+  offers [CancelProduction, Research(VehiclePlatingL1), Research(VehiclePlatingL2), Research(VehiclePlatingL3), Research(ReinforcedStructuresL1), Research(ReinforcedStructuresL2), Research(ReinforcedStructuresL3), Research(ReinforcedBarrels), Research(AdvancedMinelaying), Researching(VehiclePlatingL1), Researching(VehiclePlatingL2), Researching(VehiclePlatingL3), Researching(ReinforcedStructuresL1), Researching(ReinforcedStructuresL2), Researching(ReinforcedStructuresL3), Researching(ReinforcedBarrels), Researching(AdvancedMinelaying)]
   right-click None
 
 == PropulsionLabs

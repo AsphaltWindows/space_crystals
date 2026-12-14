@@ -429,6 +429,8 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::ReinforcedStructuresL1 => "RS L1",
         Tech::ReinforcedStructuresL2 => "RS L2",
         Tech::ReinforcedStructuresL3 => "RS L3",
+        Tech::ReinforcedBarrels => "RB",
+        Tech::AdvancedMinelaying => "AM",
     }
 }
 

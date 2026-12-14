@@ -150,14 +150,20 @@ impl Object {
     }
 
     /// Its armour now, what every hit meets (`combat::targeting`): [`Object::armor`], raised by the levels that apply to
-    /// it in the line its type's armour follows (`ObjectDef::armor_upgrade`, `combat::upgrades`). A fully lowered
-    /// pop-up turret keeps its underground armour. The levels are looked up only for a type that follows a line.
+    /// it in the line its type's armour follows (`ObjectDef::armor_upgrade`, `combat::upgrades`) and by its owner's
+    /// one-off technologies (`crate::tech_effects::armor`). A fully lowered pop-up turret keeps its underground armour.
+    /// The levels are looked up only for a type that follows a line.
     pub fn armor_with(&self, research: Research) -> Armor {
         let def = self.def();
-        match self.lowered_armor() {
-            Some(lowered) => lowered,
+        let armor = match self.lowered_armor() {
+            Some(lowered) => return lowered,
             None if def.armor_upgrade.is_none() => def.armor,
             None => upgrades::raised_armor(def.armor, def, research.lines_of(self)),
+        };
+        let more = crate::tech_effects::armor(self, research);
+        Armor {
+            point: armor.point + more.point,
+            full: armor.full + more.full,
         }
     }
 

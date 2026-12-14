@@ -64,8 +64,14 @@ ticks spent in it. Hashed and serialized like all state.
   damage it was launched with. Research is retroactive and nothing is stored on the unit. **Cost:** the line levels are
   looked up only for a unit whose weapons follow a line (`upgrades::follows_a_line`), and no copy is made when the
   bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level` and an upgrade on a surge attack. A defeated
-  player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps_research`).
-  Tests: `combat/upgrades/tests.rs`.
+  player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps`).
+  **Range** (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`): `combat::weapons` then adds
+  `tech_effects::range`, the grid units of the `Effect::Range`s among the owner's completed technologies that name the
+  unit's form (`toggle::form`), to every weapon's Range, so firing, the acquisition reach and approach
+  (`systems/controls/behaviors.md > Acquisition reach`), attack-ground and an occupant's fire all read the longer
+  Range; MinRange stays. A player without technologies adds nothing (one check). `Ruleset::check` refuses a Range on
+  an unarmed kind and a negative or non-finite count. Tests: `combat/upgrades/tests.rs` (the line levels),
+  `crates/sim/tests/mechanics_research/barrels.rs` (Range).
 - **Armour upgrades** (`combat/upgrades.rs`; `factions/gdo/structures/arsenal.md > Research > Field Armor`,
   `core/tech_and_research.md > Research > Shared Rules`): `ObjectDef::armor_upgrade`, an `ArmorUpgrade` of a
   `ResearchLine` and a `per_level` `Armor`, `None` in `ObjectDef::NONE`. `Object::armor_with(research)` is what every
@@ -77,9 +83,13 @@ ticks spent in it. Hashed and serialized like all state.
   each GDO vehicle its own Vehicle Plating amount (`defs/gdo/units.rs`' `plating`), each GDO building its Reinforced
   Structures amount (`defs/gdo/structures.rs`' `reinforced`).
   **Cost:** the levels are looked up only for a type with an armour upgrade (a check on the def first).
-  `Ruleset::check` refuses a negative or NaN amount on either armour. A defeated player's unit whose armour a level
-  raises keeps its research as it turns neutral (`economy::defeat::keeps_research`). Tests:
-  `combat/upgrades/tests/armor.rs`.
+  `Ruleset::check` refuses a negative or NaN amount on either armour. `Object::armor_with` also adds
+  `tech_effects::armor`: the `Effect::Armor`s naming its type among the completed technologies of the player whose
+  research applies to it (`factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`: the Twister's mines, laid ones
+  included), not to a fully lowered pop-up's underground armour; `Ruleset::check` refuses it on an indestructible
+  kind. A defeated player's unit whose armour a level or a technology raises keeps its research as it turns neutral
+  (`economy::defeat::keeps`; `core/game_rules.md > On Defeat`). Tests: `combat/upgrades/tests/armor.rs`,
+  `crates/sim/tests/mechanics_research/minelaying.rs`.
 - **The weapons in hand** (`combat/weapons.rs`; `systems/mechanics/multiple_weapons.md`): `combat::weapons(o,
   research, &mut WeaponSlots)` is a `Weapons` view of the weapons `o` fights with now, its form's (`toggle::form`)
   with its Augmentations and buffs applied (a copy in the caller's `WeaponSlots` only when they change it);

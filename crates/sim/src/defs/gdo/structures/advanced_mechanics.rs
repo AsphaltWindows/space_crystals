@@ -46,6 +46,8 @@ pub(crate) const ADVANCED_MECHANICS: ObjectDef = ObjectDef {
                 Tech::ReinforcedStructuresL1,
                 Tech::ReinforcedStructuresL2,
                 Tech::ReinforcedStructuresL3,
+                Tech::ReinforcedBarrels,
+                Tech::AdvancedMinelaying,
             ],
             queue: 5,
         }),
@@ -69,7 +71,7 @@ mod tests {
     use super::*;
 
     /// The placeholder stat block, and its TechPrerequisite: a Factory. It researches the six technologies of its two
-    /// lines in a queue of 5, and produces and constructs nothing; its Deployment Center entry, 200 Space Crystals and
+    /// lines and its two one-offs in a queue of 5, and produces and constructs nothing; its Deployment Center entry, 200 Space Crystals and
     /// 400 frames, is live.
     #[test]
     fn advanced_mechanics_follows_the_design() {
@@ -89,7 +91,7 @@ mod tests {
         let production = structure.production.as_ref().expect("a queue");
         assert!(production.recipes.is_empty(), "it makes no unit");
         let research = structure.research.expect("it researches");
-        assert_eq!((research.techs, research.queue), (&Tech::ALL[16..22], 5));
+        assert_eq!((research.techs, research.queue), (&Tech::ALL[16..24], 5));
         let recipe = Recipe {
             kind: ObjectKind::AdvancedMechanics,
             cost: 200,

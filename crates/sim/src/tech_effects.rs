@@ -22,16 +22,29 @@
 //! - **Leash** ([`Effect::Leash`]; `factions/gdo/units/drone_operator.md > Research upgrades`): a drone's leash, longer
 //!   by the effect's grid units ([`TechEffects::leash`], `tether::leash`): the tether's step, its invariant and the
 //!   client's ring read it.
+//! - **Range** ([`Effect::Range`]; `factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`): the Range of
+//!   the weapons a unit holds, longer by the effect's grid units for its form (`toggle::form`; [`range`]), applied by
+//!   `combat::weapons`, the one source of a unit's attack attributes: firing, the behaviours' acquisition reach and
+//!   approach, and an occupant's fire all read it. MinRange stays as it was. The others' threat scans read the type's
+//!   weapons (`combat::weapons_in_hand`), for their domains only.
+//! - **Armour** ([`Effect::Armor`]; `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`): an
+//!   object's PointArmor and FullArmor, raised by the effect's ([`armor`], `Object::armor_with`), so a mine laid before
+//!   the research meets the next hit with it.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
-//!   grid units. Two effects on one kind's work multiply; two on its sight or its leash add up.
+//!   grid units. Range and armour, read through `Research` beside the line levels, follow
+//!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
+//!   turns neutral ([`changes`], `economy::defeat`). Two effects
+//!   on one kind's work multiply; two on its sight, its leash, its Range or its armour add up.
 //! - **Cheap**: a player without technologies brings none, and with no effect among the players' technologies a
 //!   lookup is one check.
 
 #[cfg(test)]
 mod tests;
 
-use crate::defs::{Effect, Job, ObjectKind, Ratio};
+use crate::augmentation::Research;
+use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio};
 use crate::ids::PlayerId;
+use crate::object::Object;
 use crate::player::Player;
 
 /// The effects of the players' completed technologies (module docs), as a tick's steps read them.
@@ -123,4 +136,66 @@ impl TechEffects {
             .filter_map(|(_, effect)| ratio(effect))
             .fold(Ratio::ONE, Ratio::then)
     }
+}
+
+/// The grid units research adds to the Range of the weapons `o` holds ([`Effect::Range`], by its form,
+/// `toggle::form`), at the research that applies to it (`Research::lines_of`'s whose): 0 for none.
+#[inline]
+pub fn range(o: &Object, research: Research) -> f32 {
+    let mut effects = research.effects(o.owner.or(o.kept_research)).peekable();
+    if effects.peek().is_none() {
+        return 0.0;
+    }
+    let form = crate::toggle::form(o);
+    (effects.filter_map(|effect| match *effect {
+        Effect::Range { kinds, gu } if kinds.contains(&form) => Some(gu),
+        _ => None,
+    }))
+    .fold(0.0, |sum, gu| sum + gu)
+}
+
+/// The armour research adds to `o`'s type's ([`Effect::Armor`]), at the research that applies to it
+/// (`Research::lines_of`'s whose): none for none.
+#[inline]
+pub fn armor(o: &Object, research: Research) -> Armor {
+    (research.effects(o.owner.or(o.kept_research)))
+        .filter_map(|effect| match *effect {
+            Effect::Armor { kinds, armor } if kinds.contains(&o.kind) => Some(armor),
+            _ => None,
+        })
+        .fold(Armor::NONE, |sum, armor| Armor {
+            point: sum.point + armor.point,
+            full: sum.full + armor.full,
+        })
+}
+
+/// Whether `player`'s completed technologies change `o`'s stats as [`range`] and [`armor`] read them: its weapons' Range
+/// for its form, or its type's armour. A unit they change keeps them as it turns neutral (`economy::defeat::keeps`;
+/// `core/game_rules.md > On Defeat`). Work doesn't count: a neutral unit does none.
+pub fn changes(o: &Object, research: Research, player: Option<PlayerId>) -> bool {
+    let mut effects = research.effects(player).peekable();
+    if effects.peek().is_none() {
+        return false;
+    }
+    let form = crate::toggle::form(o);
+    effects.any(|effect| match *effect {
+        Effect::Range { kinds, gu } => gu != 0.0 && kinds.contains(&form),
+        Effect::Armor { kinds, armor } => armor != Armor::NONE && kinds.contains(&o.kind),
+        _ => false,
+    })
+}
+
+/// The ratio of the time a unit of `kind` owned by `owner` takes for its `job` ([`Effect::Work`]), as
+/// [`TechEffects::time`] has it, for a reader that holds the players' research: the Lay Mine order's stop
+/// (`orders::lay_mine`). 1 for a neutral unit.
+pub fn time(research: Research, owner: Option<PlayerId>, kind: ObjectKind, job: Job) -> Ratio {
+    let Some(owner) = owner else {
+        return Ratio::ONE;
+    };
+    (research.effects(Some(owner)))
+        .filter_map(|effect| match *effect {
+            Effect::Work { kinds, job: of, time } if of == job && kinds.contains(&kind) => Some(time),
+            _ => None,
+        })
+        .fold(Ratio::ONE, Ratio::then)
 }

@@ -6,8 +6,8 @@
 //! through `augmentation::set`, which gives none to such a kind: the Altar's orders as the unit comes out
 //! (`Sim::augment`), and `DebugCommand::SetAugmentation`, which refuses such a kind (`Reject::NotAugmentable`). And
 //! only a neutral unit keeps a player's research, a defeated player's, and only one whose stats follow it: an
-//! Augmentation, or a weapon or armour that its levels raise (`economy::defeat::keeps_research`, at that player's
-//! frozen levels). It is set as a defeated player's units turn neutral (`economy::defeat`), never otherwise.
+//! Augmentation, a weapon or armour that its levels raise, or a Range or armour that its technologies change
+//! (`economy::defeat::keeps`, at that player's frozen research). It is set as a defeated player's units turn neutral (`economy::defeat`), never otherwise.
 
 use super::{Violation, every_object};
 use crate::augmentation;
@@ -20,7 +20,7 @@ pub(crate) fn augmentations(sim: &Sim) -> Result<(), Violation> {
     for (o, held) in every_object(sim) {
         if let Some(player) = o.kept_research {
             let defeated = sim.player(player).is_some_and(|p| p.is_defeated());
-            let follows = defeat::keeps_research(o, sim.research().lines(Some(player)));
+            let follows = defeat::keeps(o, sim.research(), Some(player));
             if o.owner.is_some() || !defeated || !follows {
                 return Err(Violation {
                     invariant: "A1",

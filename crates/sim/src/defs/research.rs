@@ -7,11 +7,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Augmentation;
-use crate::defs::ObjectKind;
 use crate::defs::cults::research as cults;
 use crate::defs::gdo::campus_research as campus;
 use crate::defs::gdo::mechanics_research as mechanics;
 use crate::defs::gdo::research as gdo;
+use crate::defs::{Armor, ObjectKind};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 
@@ -42,11 +42,13 @@ pub enum Tech {
     ReinforcedStructuresL1,
     ReinforcedStructuresL2,
     ReinforcedStructuresL3,
+    ReinforcedBarrels,
+    AdvancedMinelaying,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 22] = [
+    pub const ALL: [Tech; 24] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -69,6 +71,8 @@ impl Tech {
         Tech::ReinforcedStructuresL1,
         Tech::ReinforcedStructuresL2,
         Tech::ReinforcedStructuresL3,
+        Tech::ReinforcedBarrels,
+        Tech::AdvancedMinelaying,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -100,7 +104,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 22>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 24>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -126,6 +130,8 @@ pub const TECHS: Techs = Techs::from_static(&[
     mechanics::REINFORCED_STRUCTURES_L1,
     mechanics::REINFORCED_STRUCTURES_L2,
     mechanics::REINFORCED_STRUCTURES_L3,
+    mechanics::REINFORCED_BARRELS,
+    mechanics::ADVANCED_MINELAYING,
 ]);
 
 impl StateHash for Tech {
@@ -280,6 +286,21 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         gu: f32,
     },
+    /// The weapons of units whose form is one of `kinds` (`toggle::form`) reach `gu` grid units farther than their
+    /// type's Range; their MinRange is as it was (`factions/gdo/structures/advanced_mechanics.md > Reinforced
+    /// Barrels`).
+    Range {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        gu: f32,
+    },
+    /// Objects of `kinds` have `armor` more than their type's PointArmor and FullArmor
+    /// (`factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`).
+    Armor {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        armor: Armor,
+    },
 }
 
 /// A worker's work that research can speed up ([`Effect::Work`]).
@@ -291,16 +312,19 @@ pub enum Job {
     Repair,
     /// A stock's purchase (`crate::stock`).
     Purchase,
+    /// The stop to lay a mine (`MineDef::lay_frames`, `orders::lay_mine`).
+    LayMine,
 }
 
 impl Job {
     /// Whether units of a type with unit def `unit` do this work: build sites (`UnitDef::builds`), repair
-    /// (`UnitDef::repairs`), or buy for a stock (`UnitDef::stock`).
+    /// (`UnitDef::repairs`), buy for a stock (`UnitDef::stock`), or lay the mines their stock holds.
     pub fn done_by(self, unit: &crate::defs::UnitDef) -> bool {
         match self {
             Job::Build => !unit.builds.is_empty(),
             Job::Repair => unit.repairs.is_some(),
             Job::Purchase => unit.stock.is_some(),
+            Job::LayMine => (unit.stock.as_ref()).is_some_and(|stock| stock.item.def().mine.is_some()),
         }
     }
 }
@@ -432,6 +456,8 @@ mod tests {
             (Tech::ReinforcedStructuresL1, 19, "\"ReinforcedStructuresL1\""),
             (Tech::ReinforcedStructuresL2, 20, "\"ReinforcedStructuresL2\""),
             (Tech::ReinforcedStructuresL3, 21, "\"ReinforcedStructuresL3\""),
+            (Tech::ReinforcedBarrels, 22, "\"ReinforcedBarrels\""),
+            (Tech::AdvancedMinelaying, 23, "\"AdvancedMinelaying\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

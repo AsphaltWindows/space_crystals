@@ -6,6 +6,9 @@
 //!   the player's structures. A line with its Level 3 completed leaves its key empty. A level is greyed by the gate
 //!   while its player owns no structure it requires (`sc_sim::Reject::Requires`;
 //!   `factions/gdo/structures/advanced_mechanics.md > Level requirements`) or can't pay.
+//! - E and R research its one-off technologies, Reinforced Barrels and Advanced Minelaying, as the Career Campus's
+//!   (`super::career_campus`): each shows `In progress` while it is queued or in progress at any of the player's
+//!   structures, and its key is empty once it is completed.
 //! - X takes the last research off the queue with its full refund (`PanelCommand::CancelProduction`).
 //!
 //! No rally point: no unit leaves it.

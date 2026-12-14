@@ -4,11 +4,17 @@
 //!   square, a site's too;
 //! - `plating`: Vehicle Plating Level 1 raises a vehicle's armour by 1 / 1, an infantry unit's not at all, and a
 //!   defeated player's neutral vehicle keeps it;
-//! - `levels`: Level 2 is refused without a Supply Tower and Level 3 without an Industrial Powerplant.
+//! - `levels`: Level 2 is refused without a Supply Tower and Level 3 without an Industrial Powerplant;
+//! - `barrels`: Reinforced Barrels lengthens the Peacekeeper's, the Twister's machine gun's and the deployed Artillery
+//!   Rig's Range for units already on the map, and the acquisition reach with it, and leaves the Rig's MinRange;
+//! - `minelaying`: Advanced Minelaying raises a laid mine's armour to 16 / 16, which a defeated player's neutral mine
+//!   keeps, and shortens the Twister's stop to lay by 8 ticks.
 //!
 //! Every test runs under the invariants of `TestSim`; auto-targeting is off, so that only orders fight.
 
+mod barrels;
 mod levels;
+mod minelaying;
 mod plating;
 mod reinforced;
 

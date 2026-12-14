@@ -316,7 +316,13 @@ Portals > Portal Exits (energy doorway)`).
   price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`), `Effect::Sight`
   adds grid units to the SightRange of the kinds it names and `Effect::Leash` to their leash
   (`factions/gdo/structures/career_campus.md > Improved Communications`; *Vision* and *Object model*; `Ruleset::check`
-  refuses a count below 0, NaN or infinite, a Sight on a kind that doesn't see and a Leash on one without a tether); all
+  refuses a count below 0, NaN or infinite, a Sight on a kind that doesn't see and a Leash on one without a tether),
+  `Effect::Range` adds grid units to the Range of the weapons of the forms it names and `Effect::Armor` armour to the
+  types it names (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`,
+  `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`;
+  *Combat*'s weapon and armour upgrades; `Ruleset::check` refuses a Range on an unarmed kind and an Armor on an
+  indestructible one), and a `Work` on `Job::LayMine` shortens the Lay Mine order's stop (`orders::lay_mine`,
+  `factions/gdo/units/twister.md > Mines`); all
   read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
   eye and a drone in flight follow them at once
   (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
@@ -330,8 +336,11 @@ Portals > Portal Exits (energy doorway)`).
   same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on
   its buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md >
   Building armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an
-  Industrial Powerplant, `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md >
-  Research`) **on its production queue**, as
+  Industrial Powerplant, and its two one-offs, Reinforced Barrels (`Range`) and Advanced Minelaying (`Armor` on the
+  mine, `Work` on the Twister's laying), `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md >
+  Research`; a defeated player's unit that its owner's levels or technologies change keeps that research, frozen at
+  the defeat, as it turns neutral: `economy::defeat::keeps`, stored as `Object::kept_research`, whose research it is,
+  hashed only while set; `core/game_rules.md > On Defeat`) **on its production queue**, as
   the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
   full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
   queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and

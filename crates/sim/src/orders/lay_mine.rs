@@ -6,7 +6,7 @@
 //!   outside the box lays its mines in its own shape, and one converging lays them where the crowd stops each unit
 //!   ([`run`]).
 //! - **The stop**: once its move has ended, arrived or not, it stands for its mine's laying frames
-//!   (`MineDef::lay_frames`, `Behaviour::LayMine`).
+//!   (`MineDef::lay_frames`, `Behaviour::LayMine`), × its owner's research (`Job::LayMine`, `crate::tech_effects`).
 //! - **The lay** is the step right after phase 5a (`Sim::step_lays`, `crate::combat::mines`), since behaviours bring
 //!   no object into the game: the mine comes into the game where the unit stands then, its stock holds one less, and the
 //!   order ends; its queued orders go on from the next tick. A Lay Mine that starts with an empty stock (a queued one,
@@ -18,7 +18,9 @@ use super::state::Behaviour;
 use super::steps::{OrderGate, Run, Steps, path_group};
 use super::world::{Unit, World};
 use super::{Order, OrderKind, kinds};
+use crate::augmentation::Research;
 use crate::combat::mines;
+use crate::defs::Job;
 use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus};
 use crate::object::Object;
@@ -26,11 +28,13 @@ use crate::sim::Reject;
 use crate::units::Tick;
 
 /// One tick of a Lay Mine (module docs): once the unit's move has ended, it stops, and its laying runs until
-/// `tick` plus its mine's laying frames. Never complete: the step after the phase ends it.
-pub(super) fn run(until: &mut Option<Tick>, unit: &mut Unit, tick: Tick) -> bool {
+/// `tick` plus its mine's laying frames at its owner's research (`research`, `crate::tech_effects::time`). Never
+/// complete: the step after the phase ends it.
+pub(super) fn run(until: &mut Option<Tick>, unit: &mut Unit, tick: Tick, research: Research) -> bool {
     if until.is_none() && unit.mover.status != MoveStatus::Moving {
         unit.mover.stop();
-        let frames = mines::carried(unit.kind).map_or(0, |def| def.lay_frames);
+        let ratio = crate::tech_effects::time(research, unit.owner, unit.kind, Job::LayMine);
+        let frames = mines::carried(unit.kind).map_or(0, |def| ratio.frames(def.lay_frames));
         *until = Some(tick.saturating_add(frames));
     }
     false
@@ -65,6 +69,6 @@ impl Steps for kinds::LayMine {
         let Behaviour::LayMine { until } = state else {
             return true;
         };
-        run(until, cx.unit, cx.world.tick)
+        run(until, cx.unit, cx.world.tick, cx.world.research)
     }
 }

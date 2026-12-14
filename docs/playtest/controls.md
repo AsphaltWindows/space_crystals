@@ -412,6 +412,8 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 |---|---|---|---|
 | Q | VP L1 | Research Vehicle Plating Level 1 | then Vehicle Plating Level 2, Requires a Supply Tower; then Vehicle Plating Level 3, Requires an Industrial Powerplant |
 | W | RS L1 | Research Reinforced Structures Level 1 | then Reinforced Structures Level 2, Requires a Supply Tower; then Reinforced Structures Level 3, Requires an Industrial Powerplant |
+| E | RB | Research Reinforced Barrels |  |
+| R | AM | Research Advanced Minelaying |  |
 | X | Cancel | Cancel Upgrade |  |
 
 #### Radar Station (RS)

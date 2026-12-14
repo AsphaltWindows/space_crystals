@@ -173,9 +173,12 @@ pub(crate) fn step(
 /// - plans its path again (`Mover::repath`): what it had was planned on its old owner's knowledge
 ///   grids, and a neutral unit plans on the true grids. A unit standing still has no goal to plan for, so today this
 ///   asks for nothing; it stays for whatever may keep a transferred unit moving;
-/// - keeps its research: a unit whose stats follow its owner's research ([`keeps_research`]) keeps its owner's
-///   (`Object::kept_research`), so its MaxHP, speed, weapon and armour stay as they were: an Enhanced Constitution Militant of
-///   a player with Level 1 stays at 80 MaxHP.
+/// - keeps its research: a unit whose stats follow its owner's research ([`keeps`]) keeps its owner's
+///   (`Object::kept_research`), so its MaxHP, speed, weapon, Range and armour stay as they were: an Enhanced
+///   Constitution Militant of a player with Level 1 stays at 80 MaxHP, a mine of a player with Advanced Minelaying keeps
+///   its raised armour. The defeated player's levels and technologies are frozen at the defeat, and the unit stores only
+///   whose they are, hashed while it has one (`augmentation::KeptResearchCapability`), so a game without research hashes
+///   nothing new.
 ///
 /// The rest follows from having no owner: from phase 5f of this tick on the units are no one's eyes, so their vision
 /// counts for no one; they are never auto-targeted and never acquire a target themselves (`systems/combat.md >
@@ -185,7 +188,7 @@ fn to_neutral(objects: &mut BTreeMap<ObjectId, Object>, defeated: &[PlayerId], r
         if !o.owner.is_some_and(|owner| defeated.contains(&owner)) || o.def().category == Category::Structure {
             continue;
         }
-        if keeps_research(o, research.lines(o.owner)) {
+        if keeps(o, research, o.owner) {
             o.kept_research = o.owner;
         }
         o.owner = None;
@@ -222,6 +225,13 @@ fn game_end(players: &[Player], tick: Tick) -> Option<Outcome> {
         .collect();
     winners.sort_unstable();
     Some(Outcome { tick, winners })
+}
+
+/// Whether `o` keeps `player`'s research as it turns neutral ([`to_neutral`]; `core/game_rules.md > On Defeat`): its
+/// stats follow `player`'s line levels ([`keeps_research`]) or `player`'s completed technologies change them
+/// (`tech_effects::changes`: a Range or an armour).
+pub(crate) fn keeps(o: &Object, research: Research, player: Option<PlayerId>) -> bool {
+    keeps_research(o, research.lines(player)) || crate::tech_effects::changes(o, research, player)
 }
 
 /// Whether `o`, a unit whose owner's line levels are `lines`, has stats that follow its owner's research, and so keeps

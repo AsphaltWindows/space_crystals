@@ -1,5 +1,5 @@
-//! Advanced Mechanics' panel (`factions/gdo/structures/advanced_mechanics.md > Panel`): its two research keys as plain
-//! data, each gone after its line's Level 3, and read from a game, Level 3 greyed for want of an Industrial Powerplant.
+//! Advanced Mechanics' panel (`factions/gdo/structures/advanced_mechanics.md > Panel`): its two lines' research keys
+//! and its two one-offs' as plain data, each line's gone after its Level 3, and read from a game, Level 3 greyed for want of an Industrial Powerplant.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Faction, PlayerId, SpawnAt, Tech, TilePos};
@@ -13,6 +13,8 @@ const VP1: Tech = Tech::VehiclePlatingL1;
 const VP2: Tech = Tech::VehiclePlatingL2;
 const VP3: Tech = Tech::VehiclePlatingL3;
 const RS1: Tech = Tech::ReinforcedStructuresL1;
+const RB: Tech = Tech::ReinforcedBarrels;
+const AML: Tech = Tech::AdvancedMinelaying;
 
 /// What the button in `slot` shows: its command and its look.
 fn key(panel: &Panel, slot: CommandSlot) -> Option<(PanelButton, ButtonLook)> {
@@ -21,9 +23,10 @@ fn key(panel: &Panel, slot: CommandSlot) -> Option<(PanelButton, ButtonLook)> {
 
 /// Advanced Mechanics' DefaultState with no research done: Q Vehicle Plating and W Reinforced Structures, each its
 /// Level 1, labelled with its line's initials and its level and named after the technology, issued at once as its
-/// Research; X Cancel Upgrade. Nothing else. It offers every level of its two lines and no other technology.
+/// Research; E Reinforced Barrels and R Advanced Minelaying, its one-offs; X Cancel Upgrade. Nothing else. It offers
+/// every level of its two lines, its two one-offs and no other technology.
 #[test]
-fn advanced_mechanics_keys_research_its_two_lines() {
+fn advanced_mechanics_keys_research_its_two_lines_and_its_one_offs() {
     use ButtonLook::{Common, Disabled};
     use PanelCommand::{CancelProduction, Research};
     let mechanics = Selection::new([(id(1), MECHANICS)]);
@@ -38,17 +41,21 @@ fn advanced_mechanics_keys_research_its_two_lines() {
         [
             (slot(0, 0), (command(Research(VP1)), Common)),
             (slot(0, 1), (command(Research(RS1)), Common)),
+            (slot(0, 2), (command(Research(RB)), Common)),
+            (slot(0, 3), (command(Research(AML)), Common)),
             (CommandSlot::CANCEL_PRODUCTION, (command(CancelProduction), Disabled)),
         ]
     );
     let labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
-    assert_eq!(labels, ["VP L1", "RS L1", "Cancel"]);
+    assert_eq!(labels, ["VP L1", "RS L1", "RB", "AM", "Cancel"]);
     let names: Vec<String> = shown.slots().filter_map(|(slot, _)| shown.name(slot)).collect();
     assert_eq!(
         names,
         [
             "Research Vehicle Plating Level 1",
             "Research Reinforced Structures Level 1",
+            "Research Reinforced Barrels",
+            "Research Advanced Minelaying",
             "Cancel Upgrade",
         ]
     );
