@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0257** (non-blocking; assumes a): does the Attack-move leash cut a Glider's strafing loop: as now (a), loop exempt (b), wider leash (c), leash from loop centre (d).
 - **Q0258** (non-blocking; assumes a): how far past the map edge a Glider may go: as now ~1 turning radius (a), turn before the edge (b), fixed cap (c).
 - **Q0259** (non-blocking; assumes a): does Improved Communications widen acquisition reach (b) or only vision (a).
 
@@ -38,6 +37,8 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+
+- **Idle gliders and IdleLeashDistance** (2026-12-13): Q0257 fixed the Attack-move/Patrol leash for gliders (measured on the target); the idle leash may have the same loop-vs-leash problem. Not raised yet.
 
 - **GDO research in progress** (2026-12-13): Arsenal done (0594); Career Campus: Shield Training (0595; may later become a damage-reduction buff, user), Mechanical Expertise (0596, + mines/drones 0597), Improved Communications (0598); Career Campus complete; Rocketman gets nothing there. Advanced Mechanics: Vehicle Plating, Reinforced Structures (0599), per-object bonuses (0600), Reinforced Barrels (0601), Advanced Minelaying (0602) one-offs; ask if done. Propulsion Labs: Reinforced Airframes (0603), Automated Rearming + Expanded Cargo Bay (0604). Next: confirm GDO research complete; then Syndicate research. Career Campus one-off abilities; possible Advanced Mechanics / Propulsion Labs one-offs. Then Syndicate, Cults, Colonists research.
 - **Detection pass (2026-12-13, 0591)**: detectors now Colonists Observer + Skysling; GDO Missile Turret + Radar Scan; Syndicate Prism + Null Chamber buff (radius TBD); Cults Garrison + Bastion (0592). Null Chamber: radius 4, whole buff (0593). Detection pass DONE.

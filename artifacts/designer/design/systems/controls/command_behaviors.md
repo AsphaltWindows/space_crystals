@@ -187,7 +187,10 @@ Base behavior for moving to a target location while engaging enemies encountered
 4. When unit arrives at TargetLocation: behavior complete
 
 ### GliderMovement exception:
-Glider follows its path, performing strafing runs on enemies within SightRange. Leash is measured the same way. On arrival at TargetLocation, transitions to idle circling.
+Glider follows its path, performing strafing runs on enemies within SightRange. On arrival at TargetLocation, transitions to idle circling.
+- **For a glider the leash is measured on the target, not the glider** (user, 2026-12-13; Q0257, option b; replaces "Leash is measured the same way"): an enemy is taken, and kept, while **the target** is within **AttackMoveLeashDistance** of PathReference (and seen). The glider makes **repeated strafing runs** on it, **however far its loops swing** off the path, until it is destroyed, leaves vision, or **moves beyond the leash**: then the glider disengages and resumes its path. Its own distance from the path never ends the fight.
+- **Why** (user, 2026-12-13): a glider can't stop, and its loop (which begins only once it has flown past the target: AttackingObject > GliderMovement exception) is about as wide as the 6 GU leash (a Talon's turning radius is about 4.7 GU), so measuring the glider cut almost every second pass and left targets met side-on unattacked. Measured on the target, the rule means the same as for every unit, *fight what is near your route, don't chase far off it*, and the glider's drift stays bounded by the target's position plus one loop.
+- Applies to **Patrol** too (built on this behavior).
 
 ### Failure:
 Same as MovingToLocation.
