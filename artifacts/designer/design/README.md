@@ -127,7 +127,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/structures/armory.md` | Trains Recruits into combat units |
 | `factions/cults/structures/gunworks.md` | Tech/Weaponry T2 support; researches Gun Tuning (3-level weapon line) |
 | `factions/cults/structures/garrison.md` | Defensive structure |
-| `factions/cults/structures/chop_shop.md` | Tech/Weaponry T2 vehicle production |
+| `factions/cults/structures/junkyard.md` | Tech/Weaponry T2 vehicle production |
 | `factions/cults/structures/machine_shop.md` | Tech/Weaponry T2 support |
 | `factions/cults/structures/airstrip.md` | Tech/Weaponry T3 aircraft production |
 | `factions/cults/structures/scrap_hangar.md` | Tech/Weaponry T3 support |
@@ -140,10 +140,10 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/units/militant.md` | Basic combat infantry |
 | `factions/cults/units/gunner.md` | Heavier-hitting infantry |
 | `factions/cults/units/disciple.md` | Spell caster: Shroud, Mirage (Cathedral) |
-| `factions/cults/units/seeker.md` | Light wheeled vehicle, 360° machine-gun turret, ground+air (Chop Shop, 2 Recruits) |
-| `factions/cults/units/hand_of_heaven.md` | Long-range shoot-and-scoot missile vehicle, tracked, area damage (Chop Shop, 3 Recruits) |
-| `factions/cults/units/prayer_mobile.md` | Wheeled caster vehicle with a megaphone, Inspire and Suppress (Chop Shop, 2 Recruits, Temple) |
-| `factions/cults/units/bastion.md` | Heavy front-line tracked vehicle, Garrison on treads: 4 infantry fire out, even on the move (Chop Shop, 4 Recruits, Machine Shop) |
+| `factions/cults/units/seeker.md` | Light wheeled vehicle, 360° machine-gun turret, ground+air (Junkyard, 2 Recruits) |
+| `factions/cults/units/hand_of_heaven.md` | Long-range shoot-and-scoot missile vehicle, tracked, area damage (Junkyard, 3 Recruits) |
+| `factions/cults/units/prayer_mobile.md` | Wheeled caster vehicle with a megaphone, Inspire and Suppress (Junkyard, 2 Recruits, Temple) |
+| `factions/cults/units/bastion.md` | Heavy front-line tracked vehicle, Garrison on treads: 4 infantry fire out, even on the move (Junkyard, 4 Recruits, Machine Shop) |
 | `factions/cults/units/sparrow.md` | Small glider, 45° MG turret, air+ground, never lands (Airstrip, 1 Recruit) |
 | `factions/cults/units/pilgrim.md` | Paratrooper glider: loads 16 infantry landed on an Airstrip, parachute drop (Airstrip, 2 Recruits, Scrap Hangar) |
 | `factions/colonists/overview.md` | Colonists identity and resources (Space Crystals, Alloys, Essence, Flux, Beacon Capacity) |

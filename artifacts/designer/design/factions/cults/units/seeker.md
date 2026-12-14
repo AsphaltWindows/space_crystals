@@ -2,12 +2,12 @@
 
 (Renamed from Jackal: user, 2026-11-27, a name in the same religious vein as the Prayer-mobile: a seeker wandering the desert for religious reasons.)
 
-(user, 2026-11-26; named by the user) The Cults' **light vehicle**: a wheeled ATV/buggy built at the Chop Shop, with a **machine-gun turret** that fires **low damage at a high rate**, **cannot miss**, and **rotates 360°**.
+(user, 2026-11-26; named by the user) The Cults' **light vehicle**: a wheeled ATV/buggy built at the Junkyard, with a **machine-gun turret** that fires **low damage at a high rate**, **cannot miss**, and **rotates 360°**.
 
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - WheeledVehicle
-## Produced at - Chop Shop (consumes **2 Recruits**; Unit Control cost **2**; factions/cults/structures/README.md > Cults Vehicles)
+## Produced at - Junkyard (consumes **2 Recruits**; Unit Control cost **2**; factions/cults/structures/README.md > Cults Vehicles)
 
 ## TurretAttributes:
 - TurnAngle: **360°** (full rotation)
@@ -24,5 +24,5 @@
 - Turret: TurnAngle 360°, TurnRate 12°/frame.
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research).
 - Attack: Damage 3; Range 4 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (one shot every 4 frames: 12 damage per second before armor).
-- Cost: Chop Shop, 2 Recruits, 75 Space Crystals, 320 frames.
+- Cost: Junkyard, 2 Recruits, 75 Space Crystals, 320 frames.
 - ObjectInterfaceState: BasicCombatUnitInterfaceState.

@@ -1,10 +1,10 @@
 # Machine Shop
 
-Tier 2 support building of the Tech/Weaponry branch (sits beside the Chop Shop). Researches upgrades for vehicles and aircraft. **Unlocks the Bastion** at the Chop Shop (user, 2026-11-28; factions/cults/units/bastion.md).
+Tier 2 support building of the Tech/Weaponry branch (sits beside the Junkyard). Researches upgrades for vehicles and aircraft. **Unlocks the Bastion** at the Junkyard (user, 2026-11-28; factions/cults/units/bastion.md).
 
 ## Faction - TheCults
 ## Constructed by - Recruit
-## TechPrerequisite - player owns at least one Chop Shop
+## TechPrerequisite - player owns at least one Junkyard
 
 Size, armor and other stats: see Placeholder stats below. Space Crystals cost and construction time are listed under the Recruit's Constructs list (see Recruit > Building).
 

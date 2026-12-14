@@ -7,7 +7,7 @@
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - WheeledVehicle
-## Produced at - Chop Shop (consumes **2 Recruits**; Unit Control cost **2**)
+## Produced at - Junkyard (consumes **2 Recruits**; Unit Control cost **2**)
 ## TechPrerequisite - player owns at least one **Temple** (core/tech_and_research.md > Unit Prerequisites)
 ## AttackAttributes - None (pure caster)
 ## Energy - has an energy pool for its abilities (values below). Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): **Inspire** is an **Instant cast** (around it) and **Suppress** a **Targeted direction cast** (user, 2026-12-07; was an instant cast aimed by the vehicle's facing), both applying **timed effects**. **Cast source**: CastArc **90° total** (±45° from the vehicle's facing; placeholder; energy_and_effects.md > Cast source).
@@ -26,5 +26,5 @@
 - Energy: MaxEnergy 200; starts at 50; regenerates 0.5 per second.
 - **Inspire** (hotkey **R**, instant, no target): 75 energy; every own infantry unit within **4 grid units** of the vehicle gets **×1.25 movement speed** (MaxSpeed) for **10 s**; they also get **×1.25 attack speed** for the same time (**every infantry unit**, user, 2026-11-29; Q0221; was Recruits only), applying to **whatever attack it fires**, including the Militant's attack a Recruit borrows inside a Garrison or Bastion (user, 2026-11-27; Q0180; replaces +1.5 su/frame and the cycle × 0.75). Both multiply after augmentations; frames: systems/combat.md > AttackSpeed.
 - **Suppress** (hotkey **F**, then left-click a point; right-click or Escape cancels the targeting): 100 energy; an arc of **90° total** centred on the direction of the clicked point, **5 grid units** long; units whose centre is inside can't attack for **4 s**. CastArc **90° total** (placeholder). (Replaces, user 2026-12-07: aimed by pointing the vehicle, "for now" on 2026-11-27.)
-- Cost: Chop Shop, 2 Recruits, **125 Space Crystals, 400 frames (25 s)**; requires a Temple.
+- Cost: Junkyard, 2 Recruits, **125 Space Crystals, 400 frames (25 s)**; requires a Temple.
 - ObjectInterfaceState: BasicCombatUnitInterfaceState without attack commands, plus **R: Inspire** and **F: Suppress**.

@@ -4,7 +4,7 @@ Tier 3 major building of the Tech/Weaponry branch. A makeshift runway where Recr
 
 ## Faction - TheCults
 ## Constructed by - Recruit
-## TechPrerequisite - player owns at least one Chop Shop
+## TechPrerequisite - player owns at least one Junkyard
 
 Size, armor and other stats: see Placeholder stats below. Space Crystals cost and construction time are listed under the Recruit's Constructs list (see Recruit > Building).
 

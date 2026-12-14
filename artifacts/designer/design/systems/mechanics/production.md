@@ -34,4 +34,4 @@ Makes units from nothing but their cost (e.g. GDO Barracks, Factory, Airfield). 
 - **Destroyed**: everyone inside comes out alive (factions/cults/economy.md > Evacuation on Destruction), and orders are refunded.
 
 ## Used by (index only)
-Queue producer: GDO Barracks, Factory, Airfield; Syndicate production expansions (output into the Tunnel Network or ejected, factions/syndicate/structures/README.md > Rally Point Behavior); Colonists producers (see their docs). Pool producer: Cults Armory, Chop Shop, Airstrip, Cathedral.
+Queue producer: GDO Barracks, Factory, Airfield; Syndicate production expansions (output into the Tunnel Network or ejected, factions/syndicate/structures/README.md > Rally Point Behavior); Colonists producers (see their docs). Pool producer: Cults Armory, Junkyard, Airstrip, Cathedral.

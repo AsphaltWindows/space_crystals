@@ -2816,3 +2816,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Cults: Gun Tuning (0637)
 - Explained augmentations to the user (Constitution/Metabolism). User: Gunworks weapons upgrade for Militant, Gunner, Garrison, Bastion, Sparrow, Seeker; exclude Hand of Heaven; 3 levels; name Gun Tuning. Gunworks enterable now.
+
+## 2026-12-14 — Chop Shop → Junkyard (0638)
+- User: rename Chop Shop to Junkyard (confusable with Machine Shop). File renamed, all references updated.

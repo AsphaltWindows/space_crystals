@@ -1,4 +1,6 @@
-# Chop Shop
+# Junkyard
+
+(Renamed by the user, 2026-12-14: **Junkyard**, formerly the **Chop Shop**, too easily confused with the Machine Shop.)
 
 Tier 2 major building of the Tech/Weaponry branch. A scavenger's garage where Recruits are turned into vehicles.
 

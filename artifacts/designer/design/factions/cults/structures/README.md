@@ -18,9 +18,9 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Armory | Tech/Weaponry | 1 | Storage | Trains Recruits into Militants, and Gunners (Gunner requires a Gunworks) |
 | Gunworks | Tech/Weaponry | 2 | Armory | Unlocks Gunner training at the Armory; researches Gun Tuning, the weapon upgrades (staffed by Recruits) |
 | Garrison | Tech/Weaponry (defense) | 2 | Armory | Defensive structure; up to 4 Recruits/Militants/Gunners/Disciples garrison inside; Recruits fire as Militants; Disciples (and illusions) sheltered, no fire; Militants and Gunners get +1 range |
-| Chop Shop | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
-| Machine Shop | Tech/Weaponry | 2 | Chop Shop | Researches vehicle and air upgrades (staffed by Recruits); unlocks the Bastion at the Chop Shop |
-| Airstrip | Tech/Weaponry | 3 | Chop Shop | Aircraft production (from Recruits) |
+| Junkyard | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
+| Machine Shop | Tech/Weaponry | 2 | Junkyard | Researches vehicle and air upgrades (staffed by Recruits); unlocks the Bastion at the Junkyard |
+| Airstrip | Tech/Weaponry | 3 | Junkyard | Aircraft production (from Recruits) |
 | Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin) |
 | Altar | Mystical/Human Enhancement | 1 | Storage | Applies Augmentations (Enhanced Constitution, Improved Metabolism) to individual infantry |
 | Temple | Mystical/Human Enhancement | 2 | Altar | Researches technologies (staffed by Recruits), including the Augmentation improvement lines |
@@ -38,7 +38,7 @@ The Mystical/Human Enhancement branch forks after the Temple: the Cathedral and 
 ```
 Storage → Armory ─┬→ Gunworks
                   ├→ Garrison
-                  └→ Chop Shop ─┬→ Machine Shop
+                  └→ Junkyard ─┬→ Machine Shop
                                 └→ Airstrip → Scrap Hangar
 
 Storage → Altar → Temple ─┬→ Cathedral
@@ -47,14 +47,14 @@ Storage → Altar → Temple ─┬→ Cathedral
 
 ### Cults Vehicles
 
-Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicles (the Seeker so far) are produced at the Chop Shop and consume multiple Recruits each. Aircraft (the Sparrow so far) are produced at the Airstrip; the number of Recruits per aircraft is TBD per aircraft type. Because a trained unit's Unit Control cost equals the number of Recruits consumed (see factions/cults/structures/recruitment_hall.md > Unit Control Tracking), vehicles cost one Unit Control per Recruit consumed. The exact number of Recruits per vehicle is set per vehicle type.
+Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicles (the Seeker so far) are produced at the Junkyard and consume multiple Recruits each. Aircraft (the Sparrow so far) are produced at the Airstrip; the number of Recruits per aircraft is TBD per aircraft type. Because a trained unit's Unit Control cost equals the number of Recruits consumed (see factions/cults/structures/recruitment_hall.md > Unit Control Tracking), vehicles cost one Unit Control per Recruit consumed. The exact number of Recruits per vehicle is set per vehicle type.
 
 ## Choosing Recruits, Release and Eject All
 (user, 2026-11-26) Buildings that hold Cults units let the player choose **which kind** of unit to use, by its augmentation. The four **kinds** are: **Plain** (unaugmented), **Constitution** (Enhanced Constitution only), **Metabolism** (Improved Metabolism only) and **Both**. Each kind's button shows the unit with an **icon for its augments** and the count inside (unreserved); it is greyed if there are none.
 
-**Pool buildings** (Armory, Cathedral, Chop Shop, Airstrip; the Altar does the same through its own menus, factions/cults/augmentation.md):
+**Pool buildings** (Armory, Cathedral, Junkyard, Airstrip; the Altar does the same through its own menus, factions/cults/augmentation.md):
 - DefaultState: **Q** Plain, **W** Constitution, **E** Metabolism, **R** Both (each enters KindMenu[kind]); **A** Eject All; **C** Set Rally Point; **X** Cancel Production.
-- **KindMenu[kind]**: the building's production options, using Recruits of that kind (e.g. Armory: **Q** Train Militant, **W** Train Gunner; a Seeker reserves 2 Recruits of the kind), plus **A: Release**; **Z** back. Clicks stay in the menu so they can be repeated. **You pick a kind at the Chop Shop and Airstrip too**, even though vehicles lose augments, since you may want to release your augmented Recruits ("maybe they're just hiding out").
+- **KindMenu[kind]**: the building's production options, using Recruits of that kind (e.g. Armory: **Q** Train Militant, **W** Train Gunner; a Seeker reserves 2 Recruits of the kind), plus **A: Release**; **Z** back. Clicks stay in the menu so they can be repeated. **You pick a kind at the Junkyard and Airstrip too**, even though vehicles lose augments, since you may want to release your augmented Recruits ("maybe they're just hiding out").
 - **Release** (user, 2026-11-26): a **no-op order**: **free**, very fast (**4 frames**, placeholder), queued like any order; when it completes the reserved unit walks out of the exit **unchanged** and goes to the RallyPoint. Press it n times to get n units of that kind out. Within a kind, the unit that entered first is used first (0332).
 
 **Tech buildings** (Temple, Gunworks, Machine Shop, Shrine): DefaultState has **one button per kind**, **A** Plain, **S** Constitution, **D** Metabolism, **F** Both: pressing one sends **one** Recruit of that kind out of the exit at once (no queue). Research and abilities keep the top row; **V** Eject All; **X** Cancel (letters: designer placeholder).
@@ -69,7 +69,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 
 **Leaving** (user, 2026-11-26; Q0105): ejected and released units walk **to the RallyPoint**, like trained units; units sharing the exit doorway come out **in the order they are ready**.
 
-**Not groupable** (user, 2026-11-26; Q0105): Cults production buildings (Armory, Altar, Cathedral, Chop Shop, Airstrip) are Ungroupable: a command goes to one building.
+**Not groupable** (user, 2026-11-26; Q0105): Cults production buildings (Armory, Altar, Cathedral, Junkyard, Airstrip) are Ungroupable: a command goes to one building.
 
 **Eject All still exists** everywhere (user, 2026-11-26): every unreserved unit leaves, one at a time through the exit (the Garrison: all at once through its door).
 
@@ -80,7 +80,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - `armory.md` — **Armory**: Trains Recruits into combat units
 - `gunworks.md` — **Gunworks**: Tech/Weaponry T2 support; Gun Tuning research
 - `garrison.md` — **Garrison**: Defensive structure
-- `chop_shop.md` — **Chop Shop**: Tech/Weaponry T2 vehicle production
+- `junkyard.md` — **Junkyard**: Tech/Weaponry T2 vehicle production
 - `machine_shop.md` — **Machine Shop**: Tech/Weaponry T2 support
 - `airstrip.md` — **Airstrip**: Tech/Weaponry T3 aircraft production
 - `scrap_hangar.md` — **Scrap Hangar**: Tech/Weaponry T3 support
