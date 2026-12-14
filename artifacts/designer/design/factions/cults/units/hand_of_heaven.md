@@ -22,6 +22,15 @@
 
 Reveal: the shared rule applies (core/vision.md > Attacks from outside vision): it is revealed to those it damages when the missile lands.
 
+## Payloads: Smite and Blight
+(user, 2026-12-14; names by the user) The Hand of Heaven **toggles** between two missile payloads:
+- **Smite Payload**: the normal missile (AttackAttributes above). Every Hand of Heaven starts with it.
+- **Blight Payload**: a missile that does **no blast damage** (user); where it lands it leaves a **blight patch** (toxin) on the floor over its circle (**Blight**, the toxin, named by the user: systems/mechanics/blight.md): everything inside at landing picks up the toxin under it at once, and units that move over the rest pick it up as they go; carried Blight does damage over time, **straight to HP**: it ignores armour and **bypasses Colonists Shields** (user, 2026-12-14). **Who** (user): **everyone** on the ground, own units included, **and buildings**; **not aircraft**. Underground objects (Syndicate expansions, a lowered Laser Turret, burrowed DrillUnits) are under the floor and pick nothing up (designer reading).
+- **Unlocked by a Grease Pit one-off** (user, 2026-12-14): **Blight Payload** (factions/cults/structures/grease_pit.md > Research; designer reading: the research has the payload's name). **Tech gate: Blight Payload**: the toggle is greyed ("Requires Blight Payload") until then.
+- **The toggle** (designer reading): instant, no switch time, **not an order** (orders are kept; not queueable), as every mode switch. It sets the payload of the **next missile launched**: a missile is loaded at launch (its Firing phase), so one already in flight keeps its payload, and a press during Aiming changes the missile about to go. Not a change of unit type (both payloads are the same Hand of Heaven). Groupable: it goes to every selected Hand of Heaven, each switching to the other payload (designer reading; as the Peacekeeper's Riot Shield, a press flips them all to the same payload: the one the ActiveGroup's first unit wasn't using).
+- **Reveal** (designer reading): a Blight missile reveals the Hand of Heaven to the players whose objects **pick up toxin at its landing**, as a damaging hit would.
+- Attack Ground, targeting and the rest of the attack are unchanged.
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette 64x40 space units (length x width); MaxHP 200; PointArmor 2, FullArmor 2; SightRange 7 grid units (it needs spotters for its full range); Groupable true.
@@ -29,4 +38,5 @@ Reveal: the shared rule applies (core/vision.md > Attacks from outside vision): 
 - Turret: TurnAngle **20°** total; TurnRate 4°/frame.
 - Attack: Damage **600** total over the circle (AoEDamage; a 3x3 building wholly inside takes it all, a lone 24x24 infantry about 12, so it is a siege weapon, poor against spread or moving units); AoERadius **96 su (1.5 GU)**; Range **14 grid units**; MinRange **4 grid units**; ProjectileSpeed **8 su/frame** (a full-range shot flies about 7 s); AimDuration **48** frames (3 s); FiringDuration 2; CooldownDuration **4**; ReloadDuration **96** (6 s): one missile per 150 frames, about 9.4 s.
 - Cost: Junkyard, 3 Recruits, **150 Space Crystals, 480 frames (30 s)**.
-- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **CanTargetGround** (Attack Ground), as every attack that can miss.
+- **Blight Payload** (designer, 2026-12-14): blight patch over the missile's circle (AoERadius **96 su**, about 7 tiles' worth of area); lifetime **X = 12 s (192 frames)**; poisoned objects take **3 HP per second** (e.g. a 24x24 infantry hit squarely at landing carries about 1.7 s of Blight, 5 HP; one that walks 3 GU through a fresh patch picks up about 1.1 tiles' worth, some 13 s, 40 HP; a 3x3 building wholly inside gets all ~85 s at landing).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **CanTargetGround** (Attack Ground), as every attack that can miss, plus **R: Payload** toggle (Smite ↔ Blight; the button shows the current payload; greyed "Requires Blight Payload" until researched).

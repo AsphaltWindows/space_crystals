@@ -58,6 +58,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/disable.md` | Disable (tether): a targeted cast that disables one vehicle for a time, broken by a leash |
 | `systems/mechanics/refract.md` | Refract: instant self-cast on a cooldown, invisible for a short time; firing or using another ability ends it |
 | `systems/mechanics/shield_regeneration_aura.md` | Shield regeneration aura: passive, free, flat shield regen bonus to nearby own objects (per-source who/bonus/radius); no stacking; off while the source is disabled or in stasis |
+| `systems/mechanics/blight.md` | Blight: toxin left on the ground in patches, picked up by objects' whole shape (ground cleaned), adding to one blight timer; constant damage over time to HP, ignoring armour and Shields |
 | `systems/mechanics/anchored_teleport.md` | Anchored teleport: a two-stage blink (launch a projectile, teleport to it in flight) |
 
 ## factions/ — one folder per faction
@@ -128,7 +129,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/structures/gunworks.md` | Tech/Weaponry T2 support; researches Gun Tuning (3-level weapon line), Long Barrels |
 | `factions/cults/structures/garrison.md` | Defensive structure |
 | `factions/cults/structures/junkyard.md` | Tech/Weaponry T2 vehicle production |
-| `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support; researches Welded Armor and Aircraft Plating (armour lines) |
+| `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support; researches Welded Armor and Aircraft Plating (armour lines), Blight Payload |
 | `factions/cults/structures/airstrip.md` | Tech/Weaponry T3 aircraft production |
 | `factions/cults/structures/scrap_hangar.md` | Tech/Weaponry T3 support |
 | `factions/cults/structures/temple.md` | Mystical T2; research, Recruit staffing |
@@ -141,7 +142,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/units/gunner.md` | Heavier-hitting infantry |
 | `factions/cults/units/disciple.md` | Spell caster: Shroud, Mirage (Cathedral) |
 | `factions/cults/units/seeker.md` | Light wheeled vehicle, 360° machine-gun turret, ground+air (Junkyard, 2 Recruits) |
-| `factions/cults/units/hand_of_heaven.md` | Long-range shoot-and-scoot missile vehicle, tracked, area damage (Junkyard, 3 Recruits) |
+| `factions/cults/units/hand_of_heaven.md` | Long-range shoot-and-scoot missile vehicle, tracked, area damage (Junkyard, 3 Recruits); Smite / Blight Payload toggle |
 | `factions/cults/units/prayer_mobile.md` | Wheeled caster vehicle with a megaphone, Inspire and Suppress (Junkyard, 2 Recruits, Temple) |
 | `factions/cults/units/bastion.md` | Heavy front-line tracked vehicle, Garrison on treads: 4 infantry fire out, even on the move (Junkyard, 4 Recruits, Grease Pit) |
 | `factions/cults/units/sparrow.md` | Small glider, 45° MG turret, air+ground, never lands (Airstrip, 1 Recruit) |

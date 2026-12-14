@@ -19,7 +19,7 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Gunworks | Tech/Weaponry | 2 | Armory | Unlocks Gunner training at the Armory; researches Gun Tuning (weapon upgrades) and Long Barrels (staffed by Recruits) |
 | Garrison | Tech/Weaponry (defense) | 2 | Armory | Defensive structure; up to 4 Recruits/Militants/Gunners/Disciples garrison inside; Recruits fire as Militants; Disciples (and illusions) sheltered, no fire; Militants and Gunners get +1 range |
 | Junkyard | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
-| Grease Pit | Tech/Weaponry | 2 | Junkyard | Researches Welded Armor (vehicles) and Aircraft Plating (aircraft) (staffed by Recruits); unlocks the Bastion at the Junkyard |
+| Grease Pit | Tech/Weaponry | 2 | Junkyard | Researches Welded Armor (vehicles) and Aircraft Plating (aircraft) ; Blight Payload (staffed by Recruits); unlocks the Bastion at the Junkyard |
 | Airstrip | Tech/Weaponry | 3 | Junkyard | Aircraft production (from Recruits) |
 | Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin) |
 | Altar | Mystical/Human Enhancement | 1 | Storage | Applies Augmentations (Enhanced Constitution, Improved Metabolism) to individual infantry |
@@ -81,7 +81,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - `gunworks.md` — **Gunworks**: Tech/Weaponry T2 support; Gun Tuning, Long Barrels research
 - `garrison.md` — **Garrison**: Defensive structure
 - `junkyard.md` — **Junkyard**: Tech/Weaponry T2 vehicle production
-- `grease_pit.md` — **Grease Pit**: Tech/Weaponry T2 support; Welded Armor, Aircraft Plating research
+- `grease_pit.md` — **Grease Pit**: Tech/Weaponry T2 support; Welded Armor, Aircraft Plating, Blight Payload research
 - `airstrip.md` — **Airstrip**: Tech/Weaponry T3 aircraft production
 - `scrap_hangar.md` — **Scrap Hangar**: Tech/Weaponry T3 support
 - `temple.md` — **Temple**: Mystical T2; research, Recruit staffing

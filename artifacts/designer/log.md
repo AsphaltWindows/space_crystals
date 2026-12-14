@@ -2834,3 +2834,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Grease Pit armour requirements (0643)
 - User: Welded Armor no requirements; Aircraft Plating L2 and L3 need a Scrap Hangar.
+
+## 2026-12-14 — Blight Payload (0644)
+- User: HoH toggle to a toxin payload (no blast), toxin on the floor picked up by units/buildings (not aircraft, everyone), durations add, constant DoT; pickup by whole shape normalised to tile area, partial cleaning; payload names Smite / Blight (after several naming rounds); toxin named Blight; bypasses Colonist shields. New mechanic systems/mechanics/blight.md.

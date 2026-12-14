@@ -197,6 +197,9 @@ A Colonists-only stat. Every Colonists unit and building has a MaxShields value 
 ### Shield Damage Resolution
 Incoming damage is applied to Shields first, at full value — PointArmor and FullArmor do NOT reduce damage against Shields. If damage exceeds current Shields, Shields drop to 0 and the remaining (overflow) damage is applied to HP using the normal SingleTargetDamage / AoEDamage armor calculations above (PointArmor for single-target, FullArmor for AoE), with the MinimumDamage capped at the overflow amount (see MinimumDamage > Shield overflow). If a unit's current Shields fully absorb the incoming damage, no HP is lost and armor is never consulted.
 
+
+**Exception: Blight** (user, 2026-12-14): the Cults' Blight toxin **bypasses Shields** and damages HP directly, ignoring armour too (systems/mechanics/blight.md > Poisoned).
+
 ## LocomotionOrientationConstraints[MovementModel]
 Defines the valid combinations of Locomotion and Orientation channel states for each movement model, and the constraints on turn rate for each combination. MaxTurnRate is the ceiling on how fast the unit can turn in a given combination — the engine applies up to this rate each tick.
 

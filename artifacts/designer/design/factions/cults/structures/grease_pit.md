@@ -11,7 +11,7 @@ Tier 2 support building of the Tech/Weaponry branch (sits beside the Junkyard). 
 Size, armor and other stats: see Placeholder stats below. Space Crystals cost and construction time are listed under the Recruit's Constructs list (see Recruit > Building).
 
 ## Research
-(user, 2026-12-14) Two **armour level lines of 3 levels** and one-offs (TBD, to discuss with the user). Research follows core/tech_and_research.md > Research, including the Cults exception: staffed by Recruits (right-click own Grease Pit with Recruits selected → Enter Grease Pit). Upgrades apply to existing units too.
+(user, 2026-12-14) Two **armour level lines of 3 levels** and one-offs (below). Research follows core/tech_and_research.md > Research, including the Cults exception: staffed by Recruits (right-click own Grease Pit with Recruits selected → Enter Grease Pit). Upgrades apply to existing units too.
 
 ### Welded Armor
 (named by the user, 2026-12-14) **Vehicle armour**: raises PointArmor and FullArmor of every Cults **vehicle**: **Seeker**, **Hand of Heaven**, **Bastion**, **Prayer-mobile**.
@@ -20,6 +20,11 @@ Size, armor and other stats: see Placeholder stats below. Space Crystals cost an
 (named by the user, 2026-12-14) **Aircraft armour**: raises PointArmor and FullArmor of every Cults **aircraft**: **Sparrow**, **Pilgrim**.
 
 Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
+
+### Blight Payload
+(user, 2026-12-14) A **one-off** that **unlocks the Hand of Heaven's Blight Payload**, a toxin missile it can toggle to (factions/cults/units/hand_of_heaven.md > Payloads; systems/mechanics/blight.md). (The research carries the payload's name: designer reading.)
+- **Requires**: nothing beyond the Grease Pit (designer reading).
+- **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
 ### Level requirements
 (user, 2026-12-14) Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites), plus:
@@ -37,6 +42,7 @@ A required building counts once Recruits have finished it; checked only when the
 ### Panel
 (designer reading, as the Gunworks)
 - **Q: Welded Armor**, **W: Aircraft Plating**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **E: Blight Payload**: queues it; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All**; **X: Cancel Upgrade**.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
