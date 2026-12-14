@@ -99,9 +99,10 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - **Enter Altar** — right-click own Altar
 - **Enter Cathedral** — right-click own Cathedral
 - **Enter Temple** (staff research) — right-click own Temple
+- **Enter Gunworks** (staff research; 2026-12-14) — right-click own Gunworks
 - **Enter Shrine** (join the ritual) — right-click own Shrine
 - **Enter Garrison** — right-click own Garrison
-- Gunworks / Machine Shop: **not enterable until their research is designed** (0319); a right-click on them is a Move
+- Machine Shop: **not enterable until its research is designed** (0319); a right-click on it is a Move
 - **Gather** — right-click Space Crystal patch
 - **Drop Off Resources** — right-click own Storage (when carrying Space Crystals)
 - **Construct** — via panel buttons A (Basic) and W (Advanced)
@@ -115,9 +116,10 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - Own Altar → Enter Altar
 - Own Cathedral → Enter Cathedral
 - Own Temple → Enter Temple (staff research)
+- Own Gunworks → Enter Gunworks (staff research; 2026-12-14)
 - Own Shrine → Enter Shrine (join the ritual)
 - Own Garrison → Enter Garrison
-- Own Gunworks / Machine Shop → Move (not enterable until their research is designed, 0319)
+- Own Machine Shop → Move (not enterable until its research is designed, 0319)
 - In-progress own building → Assist Construction
 - Damaged own building or vehicle (completed) → Repair, **unless the building can be entered** by the selection: then **Enter** wins (user, 2026-11-26). Repair those with **D: Repair**. **Except when it is full** (user, 2026-11-27; Q0140): a damaged enterable building that is **full at the moment of the click** resolves to **Repair** (the pointer shows Repair). This applies to every building that holds units.
 - Enemy unit/building → Attack (melee)

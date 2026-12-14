@@ -13,6 +13,7 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true
+## Upgrades per level - +2 Damage (Gun Tuning) (designer placeholders, 2026-12-14; factions/cults/structures/gunworks.md > Research)
 
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 180 degrees/frame

@@ -16,7 +16,7 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | RecruitmentHall | Shared base | — | — | Starting structure; produces Recruits from Recruitable terrain; provides Unit Control |
 | Storage | Shared base | — | — | Space Crystals drop-off |
 | Armory | Tech/Weaponry | 1 | Storage | Trains Recruits into Militants, and Gunners (Gunner requires a Gunworks) |
-| Gunworks | Tech/Weaponry | 2 | Armory | Unlocks Gunner training at the Armory; researches weapon upgrades (staffed by Recruits) |
+| Gunworks | Tech/Weaponry | 2 | Armory | Unlocks Gunner training at the Armory; researches Gun Tuning, the weapon upgrades (staffed by Recruits) |
 | Garrison | Tech/Weaponry (defense) | 2 | Armory | Defensive structure; up to 4 Recruits/Militants/Gunners/Disciples garrison inside; Recruits fire as Militants; Disciples (and illusions) sheltered, no fire; Militants and Gunners get +1 range |
 | Chop Shop | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
 | Machine Shop | Tech/Weaponry | 2 | Chop Shop | Researches vehicle and air upgrades (staffed by Recruits); unlocks the Bastion at the Chop Shop |
@@ -78,7 +78,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - `recruitment_hall.md` — **RecruitmentHall**: Starting structure; Recruits, Recruitment Area, Unit Control
 - `storage.md` — **Storage**: Space Crystals drop-off
 - `armory.md` — **Armory**: Trains Recruits into combat units
-- `gunworks.md` — **Gunworks**: Tech/Weaponry T2 support
+- `gunworks.md` — **Gunworks**: Tech/Weaponry T2 support; Gun Tuning research
 - `garrison.md` — **Garrison**: Defensive structure
 - `chop_shop.md` — **Chop Shop**: Tech/Weaponry T2 vehicle production
 - `machine_shop.md` — **Machine Shop**: Tech/Weaponry T2 support

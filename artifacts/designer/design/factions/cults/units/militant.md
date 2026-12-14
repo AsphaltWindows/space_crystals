@@ -15,6 +15,7 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true
+## Upgrades per level - +1 Damage (Gun Tuning; also when a Recruit fires the Militant's attack from a Garrison or Bastion) (designer placeholders, 2026-12-14; factions/cults/structures/gunworks.md > Research)
 
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 180 degrees/frame

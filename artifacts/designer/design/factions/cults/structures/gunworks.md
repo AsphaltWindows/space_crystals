@@ -12,10 +12,32 @@ Size, armor and other stats: see Placeholder stats below. Space Crystals cost an
 - **Gunner** training at the Armory (Gunner's TechPrerequisite).
 
 ## Research
-Weapon upgrades (list, costs, BaseResearchTimes TBD). Research follows core/tech_and_research.md > Research, including the Cults exception: staffed by Recruits (right-click own Gunworks with Recruits selected → Enter Gunworks). Upgrades apply to existing units too.
+Research follows core/tech_and_research.md > Research, including the Cults exception: staffed by Recruits (right-click own Gunworks with Recruits selected → Enter Gunworks). Upgrades apply to existing units too.
+
+### Gun Tuning
+(user, 2026-12-14; named by the user) A **weapon level line of 3 levels**: raises the Damage of the Cults' guns: the **Militant**, **Gunner**, **Seeker** and **Sparrow**.
+- **Garrison and Bastion** (user: "garrison, bastion"): they have no weapon of their own; their occupants fire. Militants and Gunners inside fire their own upgraded weapons, and **Recruits inside fire the Militant's attack, upgraded** (designer reading: the borrowed attack is the Militant's, upgrades included; factions/cults/structures/garrison.md, factions/cults/units/bastion.md).
+- **Not upgraded** (user, 2026-12-14): the **Hand of Heaven**. The Recruit's own melee attack is not a gun (Constitution augments it: factions/cults/augmentation.md).
+- Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
+
+### Level requirements
+Each level needs the previous one completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (to decide with the user).
+
+### Costs
+**Placeholder values** (designer, 2026-12-14; Space Crystals only, the Cults' only resource; numbers later with unit stats, user). Times are **BaseResearchTimes** (with 1 Recruit inside; more Recruits divide it: core/tech_and_research.md > Faction Exceptions > Cults — research is staffed by Recruits):
+
+| Level | Cost | BaseResearchTime |
+|---|---|---|
+| Gun Tuning 1 | 100 Space Crystals | 960 frames (60 s) |
+| Gun Tuning 2 | 175 Space Crystals | 1200 frames (75 s) |
+| Gun Tuning 3 | 250 Space Crystals | 1440 frames (90 s) |
+
+### Panel
+(designer reading, as factions/cults/structures/temple.md)
+- **Q: Gun Tuning**: shows the next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **A/S/D/F** release one Recruit of a kind, **V: Eject All** (README > Choosing Recruits, Release and Eject All); **X: Cancel Upgrade**.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 - Size 2x2; SymmetryType ABAC, **EntranceSide B, ExitSide C** (like the Armory; user rule 2026-11-26, Q0116: research buildings have an entrance and an exit, and staff leave one at a time); MaxHP 300; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable true.
 - Cost and time: Recruit > Constructs (150 SC, 480 frames).
-- Recruit staffing capacity 4; research queue 5. **Until its research is designed it has no panel commands and Recruits can't enter it** (a right-click on it with Recruits is a Move; Q0093).
-- Once enterable: **A/S/D/F** release one Recruit of a kind, **V: Eject All** (README > Choosing Recruits, Release and Eject All).
+- Recruit staffing capacity 4; research queue 5. **Recruits can enter it** now that its research is designed (2026-12-14; was not enterable, Q0093): panel under Research > Panel.
