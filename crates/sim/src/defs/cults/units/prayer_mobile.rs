@@ -82,6 +82,8 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
     cooldown: 0.0,
     gate: None,
     rearm: 0.0,
+    requires: None,
+    projectile_speed: 0.0,
 };
 
 /// `> Placeholder stats` and `> Abilities`: Suppress (`crate::suppress`).
@@ -97,6 +99,8 @@ pub(crate) const SUPPRESS: AbilityDef = AbilityDef {
     cooldown: 0.0,
     gate: None,
     rearm: 0.0,
+    requires: None,
+    projectile_speed: 0.0,
 };
 
 #[cfg(test)]

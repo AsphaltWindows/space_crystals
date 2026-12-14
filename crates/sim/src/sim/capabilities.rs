@@ -120,7 +120,7 @@ pub(crate) static CAPABILITIES: &[&dyn Capability] = &[
     &crate::ability_cooldown::AbilityCooldownsCapability,
     &crate::disable::TetherCapability,
     &crate::anchor::AnchorCapability,
-    &crate::sonic_grenade::GrenadeCapability,
+    &crate::grenades::GrenadeCapability,
     &crate::disabled::TimedDisabledCapability,
 ];
 

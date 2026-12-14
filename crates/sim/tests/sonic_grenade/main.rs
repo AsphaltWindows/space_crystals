@@ -16,7 +16,9 @@ use sc_sim::buffs::BuffKind;
 use sc_sim::defs::{AreaAbility, AttackAttrs};
 use sc_sim::shape::Shape;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Command, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Tick, Vec2};
+use sc_sim::{
+    Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
+};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -34,16 +36,28 @@ const FROM: Vec2 = Vec2::new(200.0, 320.0);
 /// The point aimed at: 240 su east of [`FROM`], inside the grenade's Range of 4 grid units.
 const AT: Vec2 = Vec2::new(440.0, 320.0);
 
-/// The game: player 1's Grenadier at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, spawned in
-/// tick 1; run to tick 1.
+/// The game: player 1's Grenadier at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, then player
+/// 1's Vault, finished, on tiles (0, 0) to (1, 1), which the grenade needs (`factions/syndicate/units/grenadier.md >
+/// Sonic Grenade (ability)`), spawned in tick 1; run to tick 1.
 fn game(units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
     let mut t = ScenarioBuilder::new(&"........................\n".repeat(12)).start();
     t.without_auto_targeting().spawn_unit_at(1, GRENADIER, P1, FROM);
     for &(kind, owner, at) in units {
         t.spawn_unit_at(1, kind, owner, at);
     }
+    t.debug_at(1, vault(TilePos::new(0, 0)));
     t.run_until(1);
     t
+}
+
+/// Spawns player 1's Vault, finished, its top-left tile at `at`.
+fn vault(at: TilePos) -> DebugCommand {
+    DebugCommand::Spawn {
+        kind: ObjectKind::Vault,
+        owner: Some(P1),
+        at: SpawnAt::Tile(at),
+        orientation: Default::default(),
+    }
 }
 
 fn throw(casters: &[ObjectId], at: Vec2) -> Command {

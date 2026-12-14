@@ -14,8 +14,8 @@
 use std::collections::BTreeMap;
 
 use sc_sim::buffs::{self, BuffKind};
+use sc_sim::grenades::throws;
 use sc_sim::network::Place;
-use sc_sim::sonic_grenade::throws;
 use sc_sim::{
     AreaAbility, Command, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Rng, SU_PER_GU,
     Sim, SimEvent, TICKS_PER_SECOND, Target, Tick, TunnelCommand, Vec2,

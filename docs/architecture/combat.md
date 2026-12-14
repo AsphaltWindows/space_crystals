@@ -254,32 +254,43 @@ ticks spent in it. Hashed and serialized like all state.
   a fixed tick, which the ratio couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own:
   Ungroupable, each press goes to one. Tests: `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`,
   `power.rs`, `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
-- **Sonic Grenade** (`sonic_grenade.rs`; `sim/throws.rs`; `orders/throw_grenade.rs`;
-  `defs/syndicate/units/grenadier.rs`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): the
-  Grenadier's area ability (`AreaAbility::SonicGrenade`, its numbers `SyndicateRules::sonic_grenade`) is thrown, not
-  cast where it stands: `AbilityArea::Thrown`. `sim/casts.rs` routes its `Command::Cast` to `Sim::check_throw`, which
-  gives each selected Grenadier that carries one an `OrderKind::ThrowGrenade` (registry tag 57; also a Shift-queued
-  `Command::Order`), and refuses one whose units have all thrown theirs (`Reject::NoSonicGrenade`). The order walks the
-  unit into its ground weapon's Range of the point, measured from its edge (*Range Measurement*); `Sim::step_throws`,
-  right after `step_casts`, then launches the grenade as that weapon's projectile (`Projectile::thrown`, at its
-  ProjectileSpeed, its arrival fixed then) and spends the charge (`Object::grenade_thrown`). On arrival, in phase 5e
-  ahead of `projectiles::land`, `Projectile::burst` makes no blast and no damage: `sonic_grenade::burst` gives every
-  unit `Affects::Infantry` takes (light and heavy infantry, whoever owns it, the thrower too) whose centre is in the
-  circle, and not in stasis, the buff `BuffEffect::Slow` (`systems/mechanics/energy_and_effects.md > Timed effects
-  (buffs and debuffs)`), restarted, never deepened, by another burst; units off the map (in a building, a carrier or the
-  Tunnel Network) aren't in it. The slow is a movement percent and an attack-cycle percent (`buffs::movement_speed`,
+- **Thrown grenades** (`grenades.rs`, whose module docs are the rules as built; `sim/throws.rs`;
+  `orders/throw_grenade.rs`; `defs/syndicate/units/grenadier.rs`, `defs/syndicate/units/guard.rs`;
+  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/units/guard.md > EMP Grenade
+  (ability)`): one mechanic for the Grenadier's Sonic Grenade and the Guard's EMP Grenade
+  (`AreaAbility::SonicGrenade`, `AreaAbility::EmpGrenade`, their numbers `SyndicateRules::sonic_grenade` and
+  `SyndicateRules::emp_grenade`, each an `AbilityDef` whose effect is a `BuffEffect`: `Slow` for the one, `Disable` for
+  the other). A unit's type throws one at most (`grenades::thrown`). Each is thrown, not cast where it stands:
+  `AbilityArea::Thrown`. `sim/casts.rs` routes a `Command::Cast` of one to `Sim::check_throw`, which gives each
+  selected unit that throws that grenade and carries it an `OrderKind::ThrowGrenade` (registry tag 57); a Shift-queued
+  `Command::Order` of it goes to every unit that carries any, each its own. **The Vault gate**
+  (`AbilityDef::requires`; `factions/syndicate/structures/vault.md`): the gate refuses either grenade while its owner
+  has no Vault in operation (`Reject::Requires`, via `Sim::check_requires`), judged at each command and again at the
+  throw; then its technology gate if set (`Reject::RequiresTech`), stasis (`Reject::InStasis`) and the spent charge,
+  each grenade its own reject (`grenades::spent`: `Reject::NoSonicGrenade`, `Reject::NoEmpGrenade`). A grenade in
+  flight bursts whatever became of the Vault. The order walks the unit into its ground weapon's Range of the point,
+  measured from its edge (*Range Measurement*); `Sim::step_throws`, right after `step_casts`, then launches the
+  grenade at its def's speed (`Projectile::thrown`, its arrival fixed then) and spends the charge
+  (`Object::grenade_thrown`). **The burst**: on arrival, in phase 5e ahead of `projectiles::land`,
+  `Projectile::burst` makes no blast and no damage; `grenades::burst` reads the grenade's effect. A slow gives every
+  unit `Affects::Infantry` takes (whoever owns it, the thrower too) whose centre is in the circle, and not in stasis,
+  the buff `BuffEffect::Slow` (`systems/mechanics/energy_and_effects.md > Timed effects (buffs and debuffs)`),
+  restarted, never deepened, by another burst: a movement percent and an attack-cycle percent (`buffs::movement_speed`,
   `buffs::attack_speed`, `SpeedFactor::cycle_percent`), terms of the same factor as Inspire's (`systems/combat.md >
-  AttackSpeed`); its frames count from the burst's tick as Inspire's from its cast. The spent charge is hashed as
-  `GrenadeCapability` (tag 47) only while `grenade_thrown` is set. `AbilityDef::gate` names a technology the owner
-  needs before the ability is allowed (`core/tech_and_research.md > Tech Gates`): none for it yet, a ruleset field
-  (`FREE`). **The rearm** (`sonic_grenade::rearm`, in `network::services::vaults`): a Grenadier that has thrown it,
-  held in its owner's Tunnel Network while they own a Vault in operation, waits in the Vault's queue and takes one of
-  its places as any re-arming does (`factions/syndicate/structures/vault.md > Throughput`); free, after the grenade's
-  `AbilityDef::rearm` (`factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`) it carries it again
-  (`grenade_thrown` cleared). Its progress is `Service::grenade`, hashed (sub-tag 2) and saved only while under way,
-  and lost when the unit leaves the network: in again, the turn starts over (*Object model > Holding > The Vault and the Sludge*). Tests:
-  `crates/sim/tests/sonic_grenade/` (`main.rs`, `refusals.rs`, `spared.rs`, `vault.rs`), `tests/rules/sonic_grenade.rs`
-  and `grenadier.rs`'s unit tests.
+  AttackSpeed`). A disable is collected in 5e and applied once 5e's dead are removed (`Sim::disable_round`, from
+  `sim/phase.rs`): every unit `disabled::can_be` takes (a ground vehicle on the surface, not in stasis) whose centre is
+  in the circle, whoever owns it, seen or not, gets a timed source of the grenade's duration (`Sim::disable_for`;
+  *Disabled, the state*), one already disabled keeping the later end (`systems/mechanics/disabled.md > Duration and
+  overlap`). Units off the map (in a building, a carrier or the Tunnel Network) aren't in a circle. The spent charge
+  is hashed as `GrenadeCapability` (tag 47) only while `grenade_thrown` is set. **The rearm** (`grenades::rearm`, in
+  `network::services::vaults`): a unit that has thrown its grenade, held in its owner's Tunnel Network while they own
+  a Vault in operation, waits in the Vault's queue and takes one of its places as any re-arming does
+  (`factions/syndicate/structures/vault.md > Throughput`); free, after its grenade's `AbilityDef::rearm` it carries it
+  again (`grenade_thrown` cleared). Its progress is `Service::grenade`, hashed (sub-tag 2) and saved only while under
+  way, and lost when the unit leaves the network: in again, the turn starts over (*Object model > Holding > The Vault
+  and the Sludge*). Tests: `crates/sim/tests/sonic_grenade/` (`main.rs`, `refusals.rs`, `spared.rs`, `vault.rs`),
+  `crates/sim/tests/emp_grenade/main.rs`, `tests/rules/sonic_grenade.rs`, and `grenadier.rs`'s and `guard.rs`'s unit
+  tests.
 - **Powered weapons** (`combat/power.rs`): a structure that consumes Power and
   attacks, the Missile Turret, runs its whole attack cycle (Aim, Firing, Cooldown, Reload) at its owner's Power ratio.
   Each tick it banks the ratio (`AttackState::power_carry`, in `RATIO_ONE`s), and its phases take a tick only once a
@@ -742,7 +753,8 @@ ticks spent in it. Hashed and serialized like all state.
   `timed`. `disabled::holds` is the one query of the state for its readers. A source on a vehicle not disabled yet
   shuts it down (`Sim::shut_down`): it stops dead where it is (velocity, momentum and sidestep gone, its mover's goal
   and path kept) and abandons its attack sequence as `Sim::freeze` does (a cooldown or a reload runs on); its orders
-  are kept. **Can't act** (`crate::acts::can_act`, the one test of falling, a Transport's delay, stasis and being
+  are kept, a current Attack marked (`AttackOrder::shut_down`, hashed under tag 7 only while set) to engage its target
+  again as it next runs, once released. **Can't act** (`crate::acts::can_act`, the one test of falling, a Transport's delay, stasis and being
   disabled): `orders::run` runs none of its orders, `Object::holds_orders` holds those given meanwhile,
   `movement::step` holds it where it stands (its goal, path and stuck clock kept), phase 5e drops what its attack
   engages and locks so that it fires at nothing and its turret holds its facing, and the gate gives it no ability

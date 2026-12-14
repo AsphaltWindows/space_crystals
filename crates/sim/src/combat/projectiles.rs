@@ -69,7 +69,7 @@ pub struct Projectile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub homing: Option<Homing>,
     /// For a thrown grenade, the ability its burst casts where it lands, in place of a blast
-    /// (`crate::sonic_grenade::burst`); none for every attack's projectile. Left out of files, and of the hash, while
+    /// (`crate::grenades::burst`); none for every attack's projectile. Left out of files, and of the hash, while
     /// unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub burst: Option<AreaAbility>,
@@ -130,8 +130,9 @@ impl Projectile {
     }
 
     /// The grenade `ability` that `shooter` throws with its attack `attrs` from `from` to `to` in tick `tick`: it
-    /// flies as that attack's projectile does, deals no damage, and bursts where it lands
-    /// (`crate::sonic_grenade::burst`).
+    /// flies as that attack's projectile does but at its ability's speed (`AbilityDef::projectile_speed`), deals no
+    /// damage, and bursts where it lands
+    /// (`crate::grenades::burst`).
     pub(crate) fn thrown(
         shooter: ObjectId,
         owner: Option<PlayerId>,
@@ -141,12 +142,17 @@ impl Projectile {
         ability: AreaAbility,
         tick: Tick,
     ) -> Self {
+        let attrs = AttackAttrs {
+            projectile_speed: Some(ability.def().projectile_speed),
+            fall_ticks: None,
+            ..*attrs
+        };
         Self {
             damage: 0.0,
             radius: gu(ability.def().radius),
             homing: None,
             burst: Some(ability),
-            ..Self::launch(shooter, owner, attrs, from, to, None, tick)
+            ..Self::launch(shooter, owner, &attrs, from, to, None, tick)
         }
     }
 

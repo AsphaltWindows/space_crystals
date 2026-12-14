@@ -251,6 +251,7 @@ impl Sim {
         let relayed = crate::relay::step(&mut self.objects, first_new);
         let turns = self.nav.turns();
         let mut emptied = Vec::new();
+        let mut disabling = Vec::new();
         let dead = combat::step(
             &mut self.objects,
             &mut self.held,
@@ -265,12 +266,18 @@ impl Sim {
             &mut self.clouds,
             &mut emptied,
             &relayed,
+            &mut disabling,
             &mut self.events,
         );
         observe(Phase::Deaths);
         if !dead.is_empty() {
             self.remove_objects(&dead);
             paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
+        }
+        // The disabling grenades that burst in 5e disable the vehicles round them, the dead gone
+        // (`crate::grenades`).
+        for (ability, at) in disabling {
+            self.disable_round(ability, at);
         }
         // The aircraft whose last round went in 5e fly home by themselves (`sim/aircraft.rs`): after the
         // removal of the dead, which unassigns an Airfield's aircraft as it falls.

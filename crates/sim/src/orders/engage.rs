@@ -325,9 +325,9 @@ pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, aut
         approach(unit, id, follow, world);
         return false;
     }
-    // Back from the walk to a remembered target, or from behind the shield: the unit engages its target again (the
-    // move it was on isn't the approach of `close_in`).
-    if std::mem::take(&mut state.remembered) | state.on_hold.take().is_some() {
+    // Back from the walk to a remembered target, from behind the shield, or released from a disable: the unit engages
+    // its target again (the move it was on isn't the approach of `close_in`).
+    if std::mem::take(&mut state.remembered) | state.on_hold.take().is_some() | std::mem::take(&mut state.shut_down) {
         unit.engage(Some(id));
     }
     // A unit backing off engages nothing (`too_close`).

@@ -45,7 +45,7 @@ fn a_unit_in_stasis_is_spared() {
 /// On 30 × 22 open tiles, player 1's Tier 1 Tunnel (1) on tiles (12, 10) to (15, 13), its entry path's spot at (866,
 /// 640) (as in `tests/grenadier.rs`). Player 1's Grenadier (2) throws at (866, 600), 240 su south of it, once its
 /// other Grenadier (3) has walked in, held in the Tunnel Network; its third (4), 40 su from the point, is slowed, the
-/// one held isn't.
+/// one held isn't. Player 1's Vault (5) stands on tiles (0, 0) to (1, 1).
 #[test]
 fn a_unit_inside_the_tunnel_network_is_spared() {
     let spot = Vec2::new(866.0, 600.0);
@@ -59,6 +59,7 @@ fn a_unit_inside_the_tunnel_network_is_spared() {
         .spawn_unit_at(1, GRENADIER, P1, spot - Vec2::new(0.0, 240.0))
         .spawn_unit_at(1, GRENADIER, P1, Vec2::new(866.0, 580.0))
         .spawn_unit_at(1, GRENADIER, P1, spot + Vec2::new(-40.0, 0.0))
+        .debug_at(1, vault(TilePos::new(0, 0)))
         .order_at(2, P1, &[inside], OrderKind::Enter(tunnel), false);
     t.run_until(2);
     for _ in 0..100 {

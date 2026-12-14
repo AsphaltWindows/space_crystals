@@ -56,7 +56,7 @@ impl Sim {
     pub fn can_cast(&self, player: PlayerId, casters: &[ObjectId], ability: AreaAbility) -> Result<ObjectId, Reject> {
         // A thrown one is the throw's to judge (`sim/throws.rs`): no energy or cooldown, a grenade carried.
         if let AbilityArea::Thrown = ability.def().area {
-            return self.can_throw(player, casters).map(|units| units[0]);
+            return self.can_throw(player, casters, Some(ability)).map(|units| units[0]);
         }
         let casters = self.own_units(player, casters, |o| buffs::casts(o, ability))?;
         let Some(&first) = casters.first() else {
@@ -101,7 +101,7 @@ impl Sim {
         // (`sim/throws.rs`, `orders::throw_grenade`).
         if let AbilityArea::Thrown = ability.def().area {
             return Ok(Checked::Order {
-                units: self.check_throw(player, casters, at)?,
+                units: self.check_throw(player, casters, Some(ability), at)?,
                 kind: crate::orders::OrderKind::ThrowGrenade { at },
                 queue: false,
             });
@@ -192,6 +192,8 @@ impl Sim {
                 };
                 self.vision.scan(owner, scan);
             }
+            // No buff: the units in its circle are disabled (`crate::grenades`).
+            BuffEffect::Disable => self.disable_round(ability, at),
             BuffEffect::Health { .. }
             | BuffEffect::Energy { .. }
             | BuffEffect::Inspire { .. }

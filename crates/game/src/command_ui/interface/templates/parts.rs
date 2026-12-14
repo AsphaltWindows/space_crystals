@@ -126,7 +126,7 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
             AreaAbility::Suppress => F,
             AreaAbility::Scan | AreaAbility::HealthRegeneration => Q,
             AreaAbility::EnergyRegeneration => W,
-            AreaAbility::SonicGrenade => R,
+            AreaAbility::SonicGrenade | AreaAbility::EmpGrenade => R,
         };
         grid[slot] = Some(PanelCommand::Cast(ability));
     }

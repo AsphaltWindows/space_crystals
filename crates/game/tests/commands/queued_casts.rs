@@ -225,16 +225,18 @@ fn a_queued_suppress_short_of_energy_says_so() {
 
 const SONIC: PanelCommand = PanelCommand::Cast(AreaAbility::SonicGrenade);
 
-/// Player 1's Grenadier (1) at the view point (1400, 900), player 2's far off.
+/// Player 1's Grenadier (1) at the view point (1400, 900), player 2's far off, and player 1's Vault on tiles (0, 0) to
+/// (1, 1), which the grenade needs (`factions/syndicate/structures/vault.md`).
 fn grenadier_game() -> App {
-    use sc_sim::Faction;
     use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Faction, TilePos};
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
         .faction(PlayerId(1), Faction::Syndicate)
         .faction(PlayerId(2), Faction::Syndicate)
         .spawn(ObjectKind::Grenadier, Some(PlayerId(1)), point(1400.0, 900.0))
-        .spawn(ObjectKind::Grenadier, Some(PlayerId(2)), point(3800.0, 2900.0));
+        .spawn(ObjectKind::Grenadier, Some(PlayerId(2)), point(3800.0, 2900.0))
+        .spawn(ObjectKind::Vault, Some(PlayerId(1)), SpawnAt::Tile(TilePos::new(0, 0)));
     game_of(builder.build())
 }
 

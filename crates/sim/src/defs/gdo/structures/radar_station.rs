@@ -58,6 +58,8 @@ pub(crate) const SCAN: AbilityDef = AbilityDef {
     cooldown: 60.0,
     gate: None,
     rearm: 0.0,
+    requires: None,
+    projectile_speed: 0.0,
 };
 
 #[cfg(test)]

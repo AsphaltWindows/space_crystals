@@ -23,6 +23,10 @@ crate::tuning::tunables! {
     /// The Grenadier's Sonic Grenade's numbers (`defs/syndicate/units/grenadier.rs`), which `AreaAbility::def` reads:
     /// an area ability's, as the GDO's Scan is its (`GdoRules::scan`).
     sonic_grenade: crate::defs::AbilityDef = units::grenadier::SONIC_GRENADE,
+
+    /// The Guard's EMP Grenade's numbers (`defs/syndicate/units/guard.rs`), which `AreaAbility::def` reads, as the
+    /// Sonic Grenade's.
+    emp_grenade: crate::defs::AbilityDef = units::guard::EMP_GRENADE,
 }
 
 /// The EjectMenu's unit types, in the order they take the grid's slots (`factions/syndicate/tunnel_menus.md > Tunnel

@@ -68,8 +68,8 @@ impl Default for Auto {
 
 /// `> AttackingObject`: the state of an Attack order.
 ///
-/// The fields later added (`remembered`, `on_hold`, `backing_off`, `too_close`, `repositioning`) are
-/// left out of files while they are unset, and out of the hash ([`hash`]), so that states saved before they existed
+/// The fields later added (`remembered`, `on_hold`, `backing_off`, `too_close`, `repositioning`, `shut_down`)
+/// are left out of files while they are unset, and out of the hash ([`hash`]), so that states saved before they existed
 /// still load.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AttackOrder {
@@ -113,6 +113,11 @@ pub struct AttackOrder {
     /// hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub home: Option<Home>,
+    /// The unit was disabled while the order ran (`Sim::shut_down`), which dropped what it engaged: the order engages
+    /// its target again as it next runs, once the unit is released (`crate::disabled`). Left out of files and of the
+    /// hash while unset.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub shut_down: bool,
 }
 
 /// [`AttackOrder::home`]: the Tunnel an unarmed unit flies home to with its Attack standing, whether its flight

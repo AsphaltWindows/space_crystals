@@ -28,7 +28,7 @@
 //!   ammo waits in the same queue, by the same order, and takes a slot as a tank does; one with both needs takes one
 //!   slot for both. Its turn's round under way is [`Service::rearm`] (`systems/mechanics/aircraft_landing.md > Network
 //!   base`, `factions/syndicate/structures/vault.md > Placeholder stats`).
-//! - **Rearming the Sonic Grenade** (`crate::sonic_grenade::rearm`): a unit that has thrown its grenade waits in the
+//! - **Rearming the Sonic Grenade** (`crate::grenades::rearm`): a unit that has thrown its grenade waits in the
 //!   same queue, by the same order, and takes a slot as a tank does, one slot for all its needs; its turn under way is
 //!   [`Service::grenade`] (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
 //! - **The buff** ([`leaves_buffed`], [`buff`]): a unit whose turn is done, out of Side A's exit path or a Tier 3
@@ -55,13 +55,13 @@ use crate::aircraft;
 use crate::buffs::{self, BuffKind};
 use crate::defs::{AmmoDef, ChamberDef, ObjectKind, Rearm, VaultDef};
 use crate::economy::RATIO_ONE;
+use crate::grenades;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 use crate::patches;
 use crate::player::Faction;
 use crate::progress::Progress;
-use crate::sonic_grenade;
 use crate::units::{Tick, seconds};
 
 /// A held unit's turns at its network's services (`Held::service`, module docs): one for each service, each in a
@@ -78,7 +78,7 @@ pub struct Service {
     /// rearming a round. Optional in files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rearm: Option<Progress>,
-    /// Its Vault turn at rearming its Sonic Grenade, for a unit that has thrown it (`crate::sonic_grenade::rearms`):
+    /// Its Vault turn at rearming its Sonic Grenade, for a unit that has thrown it (`crate::grenades::rearms`):
     /// the ticks done of the grenade's rearm time (`AbilityDef::rearm`). `None` while it isn't rearming. Optional in
     /// files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -264,7 +264,7 @@ fn waits_for_vault(held: &Held) -> bool {
     inside
         && (held.object.tanks.is_some_and(|tanks| tanks.any_used())
             || rearms(&held.object).is_some()
-            || sonic_grenade::rearms(&held.object))
+            || grenades::rearms(&held.object))
 }
 
 /// The ammo of `o`'s type, if `o` is an aircraft that rearms in the network at the Vault's queue (`Rearm::Network`,
@@ -304,7 +304,7 @@ fn rearm(held: &mut Held) {
 /// The Vaults' tick (module docs): of each player's units in their network that wait for their Vault turn, the
 /// first come, as many as the slots of the player's Vaults in operation among `objects`, have their tanks refilled a
 /// tick's worth (`patches::refill_tanks`), their ammo rearmed a tick's worth ([`rearm`]) and their Sonic Grenade
-/// (`sonic_grenade::rearm`).
+/// (`grenades::rearm`).
 fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>) {
     // The cheap checks first, as the chambers': a unit waiting, then a Vault.
     if !held.values().any(waits_for_vault) {
@@ -335,7 +335,7 @@ fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, He
         if let Some(held) = held.get_mut(&id) {
             patches::refill_tanks(&mut held.object);
             rearm(held);
-            sonic_grenade::rearm(held);
+            grenades::rearm(held);
         }
     }
 }

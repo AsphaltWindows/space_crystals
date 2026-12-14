@@ -353,7 +353,8 @@ pub fn every_command() -> Vec<Command> {
                     | AreaAbility::Inspire
                     | AreaAbility::Suppress
                     | AreaAbility::Scan
-                    | AreaAbility::SonicGrenade,
+                    | AreaAbility::SonicGrenade
+                    | AreaAbility::EmpGrenade,
                 ..
             } => {}
             Command::Schedule { .. } | Command::Leave => {}

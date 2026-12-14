@@ -746,6 +746,7 @@ impl Fight {
                         AreaAbility::Suppress => 3,
                         AreaAbility::Scan => 4,
                         AreaAbility::SonicGrenade => 5,
+                        AreaAbility::EmpGrenade => 6,
                     };
                     tally.casts[i] += 1;
                 }

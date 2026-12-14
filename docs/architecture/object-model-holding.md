@@ -320,7 +320,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   with what of theirs is done. So a unit in, or finished, in tick E takes ticks E to E+31 and may leave buffed at E+32,
   as the transit delay lets it; a chamber finished in tick C serves in C. A turn done is kept while the unit stays
   inside, with no chamber left too. **Side by side**: each service has a queue of its own, and a field of its own in
-  `Service` hashed under a tag of its own (the chamber's 0, an aircraft's rearm round 1, the Sonic Grenade's rearm 2; the
+  `Service` hashed under a tag of its own (the chamber's 0, an aircraft's rearm round 1, a thrown grenade's rearm 2; the
   Vault's tank turn is the unit's tanks); the EjectMenu takes
   the unit inside longest, done or not. **The buff** (`Sim::leave_network`, both lanes: Side A's exit path and the air
   exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile (`"**A finished turn
@@ -362,10 +362,11 @@ Read this when you work on units off the map (the held store), sites, buildings 
   however full (half filled if ejected early); nothing drains a held unit's tanks; one slot fills both (Placeholder).
   It runs beside the Null Chamber's queue: a unit is served by both at once. **Rearming** in the same queue, one slot
   for all a unit's needs: an aircraft that rearms in the network (`services::rearms`, `Service::rearm`), and a
-  Grenadier that has thrown its Sonic Grenade (`sonic_grenade::rearms`/`rearm`, `Service::grenade`: the ticks of the
-  grenade's `AbilityDef::rearm`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`), which carries it
-  again in its 80th tick in the slot, E to E+79 for one in in tick E with a place free; a turn under way is lost when
-  the unit leaves, so in again it starts over (*Combat > Sonic Grenade*).
+  Grenadier or a Guard that has thrown its grenade (`grenades::rearms`/`rearm`, `Service::grenade`: the ticks of the
+  grenade's `AbilityDef::rearm`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
+  `factions/syndicate/units/guard.md > EMP Grenade (ability)`), which carries it again in the last tick of its rearm
+  time in the slot (the Sonic Grenade's 80th, E to E+79 for one in in tick E with a place free); a turn under way is
+  lost when the unit leaves, so in again it starts over (*Combat > Thrown grenades*).
   **Hashed** only while there is something: `Sim::patches` under tag 4 of `Sim::state_hash`, `Object::tanks` under tag
   24, each tank under a sub-tag only while it isn't full and off, `BuffKind::Sludge` as the number past the Null
   Chamber's; saved the same way, so no state from before moved. Invariant N1 (*Movement and collision > Invariants*).

@@ -103,6 +103,8 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
     match ability {
         // Scan gives no buff, so no mark: its sight is its owner's (`sc_sim::vision::scans`).
         AreaAbility::Scan => {}
+        // The EMP Grenade gives no buff either: its burst disables (`sc_sim::grenades`).
+        AreaAbility::EmpGrenade => {}
         AreaAbility::HealthRegeneration => cross(mesh, center, HEALTH_COLOR, z),
         AreaAbility::EnergyRegeneration => cross(mesh, center, ENERGY_COLOR, z),
         AreaAbility::Inspire => chevron(mesh, center, 1.0, INSPIRE_COLOR, z),

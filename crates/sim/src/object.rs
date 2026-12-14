@@ -286,7 +286,7 @@ pub struct Object {
     /// in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchor: Option<crate::anchor::Anchor>,
-    /// Whether it has thrown the Sonic Grenade it carries (`crate::sonic_grenade`). False for every other object.
+    /// Whether it has thrown the grenade it carries (`crate::grenades`). False for every other object.
     /// Optional in files and left out of them while false, and hashed only while true, under a tag of its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub grenade_thrown: bool,

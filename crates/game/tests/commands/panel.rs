@@ -189,7 +189,8 @@ fn bare_ground(app: &App) -> Vec2 {
 /// command the whole ActiveGroup. For each ActiveGroup of a selection of three Peacekeepers and two Guards (Tab), each
 /// command shown is used: an immediate one is issued, one that awaits a target gets a click on the ground. The orders
 /// and abilities given must go to exactly those units, all at once. A shown command this does not know how to give, or
-/// that gives nothing, fails it. (The unavailable Reverse and AttackGround go to nobody: no M1 unit has them.) Raise
+/// that gives nothing, fails it. (The unavailable Reverse and AttackGround go to nobody: no M1 unit has them; nor does
+/// the Guards' EMP Grenade, greyed without a Vault.) Raise
 /// Shield's hotkey turns the three Peacekeepers into Peacekeepers (Shielded), whose group becomes the ActiveGroup,
 /// so its button, in R, is then Lower Shield, which goes to the same three and turns them back.
 #[test]
@@ -211,7 +212,8 @@ fn every_panel_command_reaches_all_its_recipients() {
             let expected = match look {
                 ButtonLook::Common => all.to_vec(),
                 ButtonLook::Group => active.clone(),
-                ButtonLook::Unavailable => continue,
+                // Greyed, refused: the Guards' EMP Grenade, no Vault in the scenario.
+                ButtonLook::Unavailable | ButtonLook::Disabled => continue,
                 other => panic!("{command:?} looks {other:?}"),
             };
             for by_button in [false, true] {

@@ -214,7 +214,7 @@ struct Tally {
     evacuated: u32,
     refunded: u32,
     /// Casts, by ability: Health regeneration, Energy regeneration, Inspire, Suppress, Scan, Sonic Grenade (bursts).
-    casts: [u32; 6],
+    casts: [u32; 7],
     shrouds: u32,
     /// Mirages cast.
     mirages: u32,
@@ -312,7 +312,7 @@ impl Tally {
     }
 
     fn summary(&self) -> String {
-        let [health, energy, inspire, suppress, scan, sonic] = self.casts;
+        let [health, energy, inspire, suppress, scan, sonic, _emp] = self.casts;
         format!(
             "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Health regeneration, \
              {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan, {sonic} Sonic Grenade; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preserve commands, {} commands taken, {} refused; {} buffs ended on time; \

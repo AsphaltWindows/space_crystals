@@ -70,6 +70,7 @@ impl StateHash for AttackOrder {
             too_close,
             repositioning,
             home,
+            shut_down,
         } = self;
         chasing.hash(h);
         // In the place of the last-seen position and the walk there, which are gone.
@@ -111,6 +112,10 @@ impl StateHash for AttackOrder {
                 h.tag(1);
                 descent.hash(h);
             }
+        }
+        // The same way.
+        if *shut_down {
+            h.tag(7);
         }
     }
 }

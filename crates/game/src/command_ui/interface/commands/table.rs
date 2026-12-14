@@ -335,6 +335,7 @@ fn cast_label(ability: AreaAbility) -> &'static str {
         AreaAbility::Suppress => "Suppr.",
         AreaAbility::Scan => "Scan",
         AreaAbility::SonicGrenade => "Sonic",
+        AreaAbility::EmpGrenade => "EMP",
     }
 }
 

@@ -60,6 +60,7 @@ pub(crate) fn step(
     clouds: &mut Clouds,
     emptied: &mut Vec<ObjectId>,
     relayed: &[crate::relay::Feed],
+    disabling: &mut Vec<(crate::defs::AreaAbility, glam::Vec2)>,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
     // A structure that attacks is always busy: it looks for its targets in this phase. So is a turret with a target
@@ -225,7 +226,7 @@ pub(crate) fn step(
     // The blasts first: due projectiles land before this tick's new hits are applied.
     let mut hits = Vec::new();
     let mut origins = damage::Origins::new(shrouded);
-    crate::sonic_grenade::burst(projectiles, tick, objects, events);
+    crate::grenades::burst(projectiles, tick, objects, disabling, events);
     projectiles::land(projectiles, tick, &targets, &mut hits, &mut origins, events);
     origins.append(std::mem::take(&mut volley.origins), hits.len());
     hits.append(&mut volley.hits);

@@ -252,6 +252,9 @@ pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
 /// The reason a Grenadier's Sonic Grenade is greyed while no selected Grenadier carries its grenade
 /// (`Reject::NoSonicGrenade`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
 pub const NO_SONIC_GRENADE_TEXT: &str = "No sonic grenade";
+/// The reason a Guard's EMP Grenade is greyed while no selected Guard carries its grenade (`Reject::NoEmpGrenade`;
+/// `factions/syndicate/units/guard.md > EMP Grenade (ability)`).
+pub const NO_EMP_GRENADE_TEXT: &str = "No EMP grenade";
 /// The message of a Thrust pressed with a Thrust given or queued for every charge left (`Reject::ChargesClaimed`;
 /// `factions/syndicate/units/prism.md > Placeholder stats`). Placeholder wording.
 pub const CHARGES_CLAIMED_TEXT: &str = "A thrust is queued for every charge left";
@@ -503,6 +506,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::ChargesClaimed => CHARGES_CLAIMED_TEXT,
         Reject::ThrustAtSelf => THRUST_AT_SELF_TEXT,
         Reject::NoSonicGrenade => NO_SONIC_GRENADE_TEXT,
+        Reject::NoEmpGrenade => NO_EMP_GRENADE_TEXT,
         Reject::NoChopperAttached => NO_CHOPPER_TEXT,
         Reject::CarriesUnits => CARRIES_UNITS_TEXT,
         Reject::CarriesSupplies => CARRIES_SUPPLIES_TEXT,

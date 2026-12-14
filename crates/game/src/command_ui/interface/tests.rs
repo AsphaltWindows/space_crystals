@@ -244,7 +244,9 @@ fn each_peacekeeper_type_has_its_shield_command_in_slot_r() {
     assert_eq!(press(&default(&tabbed), r), ability(PanelCommand::LowerShield, false));
 
     let guards = Selection::new([(id(4), GUARD)]);
-    assert_eq!(default(&guards).get(r), None);
+    // The Guard's R is its EMP Grenade (`factions/syndicate/units/guard.md > ObjectInterfaceState`).
+    let emp = PanelButton::Command(PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade));
+    assert_eq!(default(&guards).get(r).map(|s| s.button), Some(emp));
     // The Peacekeeper (Shielded) offers an Attack its panel alone doesn't show (`attack_slot`: no selected unit can
     // attack).
     for (ty, raise, lower, attack) in [

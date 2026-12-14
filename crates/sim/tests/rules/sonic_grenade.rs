@@ -3,11 +3,14 @@
 //! Weapons Level 1, which player 1 lacks. A gate is free to change (`ruleset::structure`'s `FREE`): it is read at each
 //! throw.
 //!
-//! On a flat 16 × 10 map, player 1's Grenadier (1) and player 2's (2), 400 su apart.
+//! On a flat 16 × 10 map, player 1's Grenadier (1) and player 2's (2), 400 su apart, and player 1's Vault (3), finished,
+//! on tiles (0, 0) to (1, 1), which the grenade needs (`factions/syndicate/structures/vault.md`).
 
 use sc_sim::defs::AreaAbility;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Command, DebugCommand, ObjectId, ObjectKind, PlayerCommand, Reject, Ruleset, Tech, Vec2};
+use sc_sim::{
+    Command, DebugCommand, ObjectId, ObjectKind, PlayerCommand, Reject, Ruleset, SpawnAt, Tech, TilePos, Vec2,
+};
 
 use super::{P1, P2, one_at_a_time, set_rules};
 
@@ -19,7 +22,16 @@ fn game(rules: Option<&Ruleset>) -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(16); 10].join("\n")).start();
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Grenadier, P1, Vec2::new(200.0, 320.0))
-        .spawn_unit_at(1, ObjectKind::Grenadier, P2, Vec2::new(600.0, 320.0));
+        .spawn_unit_at(1, ObjectKind::Grenadier, P2, Vec2::new(600.0, 320.0))
+        .debug_at(
+            1,
+            DebugCommand::Spawn {
+                kind: ObjectKind::Vault,
+                owner: Some(P1),
+                at: SpawnAt::Tile(TilePos::new(0, 0)),
+                orientation: Default::default(),
+            },
+        );
     if let Some(rules) = rules {
         t.debug_at(1, set_rules(rules));
     }

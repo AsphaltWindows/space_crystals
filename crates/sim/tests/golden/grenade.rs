@@ -9,7 +9,7 @@ use std::cell::RefCell;
 
 use sc_sim::buffs::BuffKind;
 use sc_sim::defs::AreaAbility;
-use sc_sim::sonic_grenade::carries;
+use sc_sim::grenades::carries;
 use sc_sim::{Reject, TunnelCommand};
 
 use super::*;

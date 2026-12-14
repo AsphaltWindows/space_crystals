@@ -2,6 +2,8 @@
 
 #[path = "builds/main.rs"]
 mod builds;
+#[path = "emp_grenade/main.rs"]
+mod emp_grenade;
 #[path = "expansions/main.rs"]
 mod expansions;
 mod grenadier;

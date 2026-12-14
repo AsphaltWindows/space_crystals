@@ -36,20 +36,25 @@ pub enum AreaAbility {
     /// map for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
     Scan,
     /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: a grenade thrown at a point within its
-    /// thrower's Range, whose burst slows the infantry round it (`crate::sonic_grenade`). Its numbers are the
+    /// thrower's Range, whose burst slows the infantry round it (`crate::grenades`). Its numbers are the
     /// Syndicate's rules' (`SyndicateRules::sonic_grenade`).
     SonicGrenade,
+    /// `factions/syndicate/units/guard.md > EMP Grenade (ability)`: a grenade thrown at a point within its thrower's
+    /// Range, whose burst disables the ground vehicles round it (`crate::grenades`). Its numbers are the Syndicate's
+    /// rules' (`SyndicateRules::emp_grenade`).
+    EmpGrenade,
 }
 
 impl AreaAbility {
-    /// Every one: the Cults' four ([`AreaAbility::CULTS`]), then the GDO's Scan and the Syndicate's Sonic Grenade.
-    pub const ALL: [AreaAbility; 6] = [
+    /// Every one: the Cults' four ([`AreaAbility::CULTS`]), then the GDO's Scan and the Syndicate's two grenades.
+    pub const ALL: [AreaAbility; 7] = [
         AreaAbility::HealthRegeneration,
         AreaAbility::EnergyRegeneration,
         AreaAbility::Inspire,
         AreaAbility::Suppress,
         AreaAbility::Scan,
         AreaAbility::SonicGrenade,
+        AreaAbility::EmpGrenade,
     ];
 
     /// The Cults' four, the keys of their table ([`Abilities`]): the Shrine's in the order of its keys, then the
@@ -69,6 +74,7 @@ impl AreaAbility {
         match self {
             AreaAbility::Scan => &rules.factions.gdo.scan,
             AreaAbility::SonicGrenade => &rules.factions.syndicate.sonic_grenade,
+            AreaAbility::EmpGrenade => &rules.factions.syndicate.emp_grenade,
             AreaAbility::HealthRegeneration
             | AreaAbility::EnergyRegeneration
             | AreaAbility::Inspire
@@ -141,6 +147,9 @@ pub enum BuffEffect {
         movement_percent: i32,
         attack_cycle_percent: i32,
     },
+    /// The EMP Grenade's: no buff; each unit it reaches is disabled for its duration, a timed source with no caster
+    /// (`crate::disabled`, `Sim::disable_for`).
+    Disable,
 }
 
 /// Where an ability's area lies as it is cast, its radius its [`AbilityDef::radius`].
@@ -159,7 +168,7 @@ pub enum AbilityArea {
     AnyPoint,
     /// A circle round the point a grenade thrown by its caster bursts at, the point within the caster's weapon Range,
     /// which a caster out of range walks into first (`systems/mechanics/energy_and_effects.md > Cast archetypes >
-    /// Targeted area cast`): the Sonic Grenade's (`crate::sonic_grenade`). Its caster may be in it.
+    /// Targeted area cast`): the two grenades' (`crate::grenades`). Its caster may be in it.
     Thrown,
 }
 
@@ -175,6 +184,9 @@ pub enum Affects {
     /// Every infantry unit (its type's unit base, `UnitBase::is_infantry`), whoever owns it: the Sonic Grenade's
     /// (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
     Infantry,
+    /// Every unit of a type that can be disabled (`crate::disabled::VEHICLES`), whoever owns it: the EMP Grenade's
+    /// (`systems/mechanics/disabled.md > Who can be disabled`); `crate::disabled::can_be` judges each one at the burst.
+    Vehicles,
 }
 
 impl Affects {
@@ -184,6 +196,9 @@ impl Affects {
             Affects::Own(kinds) => kinds.contains(&kind),
             Affects::EveryUnit => kind.def().unit.is_some(),
             Affects::Infantry => (kind.def().unit.as_ref()).is_some_and(|unit| unit.base.is_infantry()),
+            Affects::Vehicles => {
+                (kind.def().unit.as_ref()).is_some_and(|unit| crate::disabled::VEHICLES.contains(&unit.base))
+            }
         }
     }
 
@@ -221,9 +236,18 @@ pub struct AbilityDef {
     #[serde(default)]
     pub gate: Option<crate::defs::Tech>,
     /// How long its caster's one charge, once spent, takes to be rearmed at a Vault, seconds: a unit that carries
-    /// one, held in its owner's Tunnel Network, in one of the Vault's places (`crate::sonic_grenade`,
+    /// one, held in its owner's Tunnel Network, in one of the Vault's places (`crate::grenades`,
     /// `network::services`); 0 for one that carries none.
     pub rearm: f32,
+    /// The structure type its owner must have in operation to use it (`crate::tech::counts`), checked at each command
+    /// and at the throw, else refused (`Reject::Requires`): a grenade's Vault (`crate::grenades`); none for the others.
+    /// Optional in files.
+    #[serde(default)]
+    pub requires: Option<ObjectKind>,
+    /// A thrown one's grenade's speed, space units a tick (`combat::Projectile::thrown`); 0 for the others. Optional
+    /// in files.
+    #[serde(default)]
+    pub projectile_speed: f32,
 }
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Health regeneration (hotkey Q), a
@@ -246,6 +270,8 @@ const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     cooldown: 0.0,
     gate: None,
     rearm: 0.0,
+    requires: None,
+    projectile_speed: 0.0,
 };
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Energy regeneration (hotkey W), a
@@ -263,6 +289,8 @@ const ENERGY_REGENERATION: AbilityDef = AbilityDef {
     cooldown: 0.0,
     gate: None,
     rearm: 0.0,
+    requires: None,
+    projectile_speed: 0.0,
 };
 
 #[cfg(test)]

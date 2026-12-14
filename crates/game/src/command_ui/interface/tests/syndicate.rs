@@ -559,7 +559,8 @@ fn the_grenadier_gets_the_combat_grid_and_attack_ground() {
 
 /// A Grenadier's R, read from a game (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): once it has
 /// thrown its grenade, greyed `No sonic grenade` alone, pressing nothing; beside a Grenadier that still carries one,
-/// live and awaiting its spot (every selected Grenadier with a grenade throws).
+/// live and awaiting its spot (every selected Grenadier with a grenade throws). Its owner has a Vault, which the
+/// grenade needs (`factions/syndicate/structures/vault.md`).
 #[test]
 fn r_is_greyed_while_no_selected_grenadier_carries_its_grenade() {
     use bevy::math::Vec2;
@@ -573,6 +574,11 @@ fn r_is_greyed_while_no_selected_grenadier_carries_its_grenade() {
         .faction(p1, Faction::Syndicate)
         .spawn(GRENADIER, Some(p1), SpawnAt::Point(Vec2::new(500.0, 300.0)))
         .spawn(GRENADIER, Some(p1), SpawnAt::Point(Vec2::new(500.0, 400.0)))
+        .spawn(
+            sc_sim::ObjectKind::Vault,
+            Some(p1),
+            SpawnAt::Tile(sc_sim::TilePos::new(0, 0)),
+        )
         .start();
     t.without_auto_targeting();
     let throw = Command::Cast {

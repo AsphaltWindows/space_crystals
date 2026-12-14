@@ -157,6 +157,7 @@ mod tests {
         assert_eq!(
             casters.collect::<Vec<_>>(),
             [
+                &ObjectKind::Guard,
                 &ObjectKind::Grenadier,
                 &ObjectKind::Disciple,
                 &ObjectKind::PrayerMobile,

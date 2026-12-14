@@ -478,7 +478,7 @@ order_registry! {
     LaunchTalons(target: Target) => tag 56 { ends_at: EndsAt::Stands },
     /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: the unit walks into its weapon's Range of
     /// `at`, space units, if it is out of it, then throws its Sonic Grenade there
-    /// ([`throw_grenade`](super::throw_grenade), `crate::sonic_grenade`); dropped if it no longer carries one then.
+    /// ([`throw_grenade`](super::throw_grenade), `crate::grenades`); dropped if it no longer carries one then.
     /// Every unit that carries one takes it, Shift or not (the gate), from a `Command::Cast` of the ability or a
     /// `Command::Order` of it.
     ThrowGrenade { at: Vec2 } => tag 57 { moves: true },

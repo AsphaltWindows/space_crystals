@@ -313,7 +313,8 @@ pub(crate) fn energy_bonus(o: &Object) -> u32 {
                 | BuffEffect::Inspire { .. }
                 | BuffEffect::HoldFire
                 | BuffEffect::Sight
-                | BuffEffect::Slow { .. },
+                | BuffEffect::Slow { .. }
+                | BuffEffect::Disable,
             )
             | None => 0,
         })
@@ -327,7 +328,13 @@ pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
         .filter_map(|buff| match buff.ability.effect() {
             Some(&BuffEffect::Inspire { speed_percent, .. }) => Some(SpeedFactor::percent(speed_percent.into())),
             Some(&BuffEffect::Slow { movement_percent, .. }) => Some(SpeedFactor::percent(movement_percent.into())),
-            Some(BuffEffect::Health { .. } | BuffEffect::Energy { .. } | BuffEffect::HoldFire | BuffEffect::Sight)
+            Some(
+                BuffEffect::Health { .. }
+                | BuffEffect::Energy { .. }
+                | BuffEffect::HoldFire
+                | BuffEffect::Sight
+                | BuffEffect::Disable,
+            )
             | None => None,
         })
         .fold(SpeedFactor::ONE, SpeedFactor::times)

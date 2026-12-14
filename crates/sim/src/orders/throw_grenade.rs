@@ -1,7 +1,7 @@
 //! The Sonic Grenade's throw as an order (`OrderKind::ThrowGrenade`; `factions/syndicate/units/grenadier.md > Sonic
 //! Grenade (ability)`, `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted area cast`), given to
 //! every caster with a grenade by a `Command::Cast` of it, or Shift-queued (`systems/mechanics/energy_and_effects.md >
-//! Queueing`): `crate::sonic_grenade`.
+//! Queueing`): `crate::grenades`.
 //!
 //! - **The approach** ([`Behaviour::Approach`]): a thrower out of range walks toward the point until it is within its
 //!   ground weapon's Range, measured from its edge with the ElevationModifier, as Attack Ground's
@@ -27,7 +27,7 @@ use crate::sim::Reject;
 /// The gate: every unit that may throw one now takes it (`Sim::check_throw`), Shift or not.
 impl Steps for kinds::ThrowGrenade {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, at: Vec2) -> Result<Vec<ObjectId>, Reject> {
-        gate.sim.check_throw(gate.player, &units, at)
+        gate.sim.check_throw(gate.player, &units, None, at)
     }
 
     fn start(&self, _order: &Order, _: Vec2, unit: &mut Unit, _world: &World) -> Behaviour {

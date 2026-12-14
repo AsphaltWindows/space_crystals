@@ -95,8 +95,10 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     assert_eq!(two.groups().len(), 1, "Groupable");
     assert_eq!(recipients(&two, ON), [id(1), id(2)]);
     let mut mixed = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER), (id(3), GUARD)]);
+    let emp = PanelButton::Command(PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade));
     if mixed.active().is_some_and(|active| active.kind == GUARD) {
-        assert_eq!(panel_of(&t, &mixed).get(r), None, "the Guard's panel");
+        let guards = panel_of(&t, &mixed).get(r).map(|s| s.button);
+        assert_eq!(guards, Some(emp), "the Guard's panel: its EMP Grenade");
         mixed.cycle(true);
     }
     assert_eq!(mixed.active().map(|active| active.kind), Some(SHADEBRINGER));
@@ -110,7 +112,11 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     assert_eq!(recipients(&mixed, ON), [id(1), id(2)]);
     mixed.cycle(true);
     assert_eq!(mixed.active().map(|active| active.kind), Some(GUARD));
-    assert_eq!(panel_of(&t, &mixed).get(r), None, "the Guard's panel");
+    assert_eq!(
+        panel_of(&t, &mixed).get(r).map(|s| s.button),
+        Some(emp),
+        "the Guard's panel: its EMP Grenade"
+    );
     assert_eq!(
         InterfaceTemplate::of(SHADEBRINGER),
         Some(InterfaceTemplate::BasicCombatUnit)

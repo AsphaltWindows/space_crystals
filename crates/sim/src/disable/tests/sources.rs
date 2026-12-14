@@ -155,3 +155,54 @@ fn the_state_in_files() {
     assert_eq!(loaded.disabled_of(BIKE), sim.disabled_of(BIKE));
     assert_eq!(loaded.state_hash(), sim.state_hash());
 }
+
+/// `systems/mechanics/disabled.md > What it does`: player 2's Bike on an Attack, disabled by either source, keeps its
+/// order, and engages its target again as it is released (both shut it down alike, `Sim::shut_down`).
+#[test]
+fn an_attack_resumes_after_either_source() {
+    const RIFLE: ObjectId = ObjectId(4);
+    for timed in [true, false] {
+        let (_defs, mut sim) = bike_game();
+        let attack = PlayerCommand {
+            player: P2,
+            command: Command::Order {
+                units: vec![BIKE],
+                kind: OrderKind::Attack(RIFLE),
+                queue: false,
+            },
+        };
+        step(&mut sim, vec![attack]);
+        run(&mut sim, 5);
+        let on_it = |sim: &Sim| {
+            let o = sim.object(BIKE).unwrap();
+            let order = o
+                .orders
+                .as_ref()
+                .and_then(|orders| orders.current.as_ref())
+                .map(|c| c.order.kind);
+            (order, o.attack.as_ref().and_then(|attack| attack.target))
+        };
+        assert_eq!(
+            on_it(&sim),
+            (Some(OrderKind::Attack(RIFLE)), Some(RIFLE)),
+            "on its target"
+        );
+        if timed {
+            disable_for(&mut sim, BIKE, TIME);
+        } else {
+            cast_now(&mut sim, CASTER, BIKE);
+        }
+        until(&mut sim, TIME + 1, |sim| sim.disabled_of(BIKE).is_none(), |_| {});
+        assert_eq!(
+            on_it(&sim).0,
+            Some(OrderKind::Attack(RIFLE)),
+            "timed {timed}: its order kept"
+        );
+        step(&mut sim, Vec::new());
+        assert_eq!(
+            on_it(&sim),
+            (Some(OrderKind::Attack(RIFLE)), Some(RIFLE)),
+            "timed {timed}: on it again"
+        );
+    }
+}

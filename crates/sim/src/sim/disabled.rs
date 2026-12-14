@@ -10,6 +10,7 @@ use crate::disable::DisableEnd;
 use crate::disabled::{self, Disabled};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
+use crate::orders::Behaviour;
 
 impl Sim {
     /// `unit`'s state, if it is disabled (`crate::disabled`): its sources and their ends.
@@ -25,7 +26,8 @@ impl Sim {
 
     /// `target`, just disabled, stops dead where it is and its attack sequence is abandoned, but for a cooldown or a
     /// reload, which run on, as a Transport's freeze does (`Sim::freeze`); its orders, and its mover's goal and path,
-    /// are kept for afterwards (`crate::disabled`).
+    /// are kept for afterwards (`crate::disabled`), an Attack marked to engage its target again
+    /// (`AttackOrder::shut_down`).
     pub(super) fn shut_down(&mut self, target: ObjectId) {
         let Some(o) = self.objects.get_mut(&target) else {
             return;
@@ -45,15 +47,15 @@ impl Sim {
                 attack.cancel();
             }
         }
+        let current = o.orders.as_mut().and_then(|orders| orders.current.as_mut());
+        if let Some(Behaviour::Attack(state)) = current.map(|c| &mut c.state) {
+            state.shut_down = true;
+        }
     }
 
     /// A timed source with no caster disables `target` for `duration` ticks from this one (`crate::disabled`), with a
     /// `SimEvent::TimedDisable`, if it can be disabled (`crate::disabled::can_be`); whether it did. On a vehicle already
     /// disabled it adds its time, the timed sources' end the latest of theirs; a vehicle not disabled yet is shut down.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "no source in the game applies it yet but the tests")
-    )]
     pub(crate) fn disable_for(&mut self, target: ObjectId, duration: u32) -> bool {
         let end = self.tick.saturating_add(duration);
         let Some(o) = self.objects.get_mut(&target).filter(|o| disabled::can_be(o)) else {
