@@ -4249,6 +4249,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0258 | **How far past the map's edge may a Glider go?** (M8-GL) | **answered by 0608** (option a, as assumed: no cap; M11-Q checks the tests) |
 | Q0259 | **Does Improved Communications widen a unit's target scans, or only its vision?** (M10-P) | **answered by 0609** (option a, as assumed: vision only; M11-Q tests the reach) |
 | Q0260 | **Which command indicator does the Sonic Grenade's throw show?** (M11-S1c) | **open, non-blocking**: assumed a green Location marker at the spot (the client's placeholder), a one-line change if the answer differs |
+| Q0261 | **A glider's turn past the map edge can curve outward: is "about 350 su at worst" a bound or an estimate?** (M11-Q, 0608's Verification: a Talon went out 521 su on a diagonal crossing, its turning circle's centre 219 su beyond the edge) | **open, non-blocking**: assumed the rule governs and the figure is an estimate; the test bounds the depth at two turning radii plus a tile |
 
 ## Design change entries
 Last triaged: 0610.
@@ -4831,7 +4832,7 @@ Last triaged: 0610.
 | 0605 **Launch Talons on a remembered enemy structure** (answers Q0255) | in progress (M11-Q: tests for its Verification) | |
 | 0606 **Carrier: repair and charging may serve the same Talon** (answers Q0256) | in progress (M11-Q: tests for its Verification; the Q0256 note) | |
 | 0607 **Glider Attack-move leash measured on the target** (answers Q0257) | **done**: M11-G, merged `d4f71aee` (its Verification: `talon::on_attack_move_it_makes_strafing_runs_on_the_rocketmen_it_sees`, un-ignored, hitting until the Talon or the Rocketmen die; `talon_leash::it_lets_go_of_a_target_that_moves_beyond_the_leash_and_resumes_its_route`; also `it_keeps_its_target_within_the_leash_while_its_loops_take_it_beyond_the_leash`, `a_patrolling_talon_strafes_an_enemy_near_its_route_more_than_once`) | |
-| 0608 **Glider map-edge overshoot: no cap** (answers Q0258) | in progress (M11-Q: tests for its Verification) | |
+| 0608 **Glider map-edge overshoot: no cap** (answers Q0258) | in progress (M11-Q: `talon::its_attack_run_past_the_map_edge_comes_in_again`, bounded at two turning radii plus a tile, measured 521 su; `air::edge::past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile`; Q0261 open on the figure "about 350 su at worst") | |
 | 0609 **Improved Communications is vision only** (answers Q0259) | in progress (M11-Q: tests for its Verification; the Q0259 note) | |
 | 0610 **Grenadier: Sonic Grenade** | in progress: the sim done, M11-S1 (`66f94cb4`) and M11-S2 (`5d80619d`) (its Verification: `sonic_grenade::a_burst_slows_a_clump_of_enemy_infantry_for_80_frames`, `vehicles_are_spared_own_infantry_slowed_and_a_walker_out_escapes`, `vault::a_grenadier_inside_with_a_vault_is_rearmed_in_80_frames_and_throws_again`, `with_both_places_taken_the_third_waits_its_turn`, `without_a_vault_it_stays_empty`); left: the client (M11-C: R greyed after the throw, the Shift-queued throw); Q0260 open on the throw's indicator | |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
