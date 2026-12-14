@@ -2,13 +2,15 @@
 //! own numbers, through the gate: thrown at a point within its grenade's Range, walking into range first, it flies as
 //! the Grenadier's grenade does and bursts where aimed, slowing every infantry unit round that point, whoever owns it
 //! (`systems/mechanics/energy_and_effects.md > Timed effects (buffs and debuffs)`, `systems/combat.md >
-//! AttackSpeed`); its one charge (`refusals.rs`). Its Tech gate, which only a test ruleset switches on, is in
-//! `tests/rules/sonic_grenade.rs`.
+//! AttackSpeed`); its one charge (`refusals.rs`), rearmed at a Vault (`vault.rs`). Its Tech gate, which only a test
+//! ruleset switches on, is in `tests/rules/sonic_grenade.rs`.
 //!
-//! Every test runs under the invariants of `TestSim`, on 24 × 12 open tiles, auto-targeting off.
+//! Every test runs under the invariants of `TestSim`, on 24 × 12 open tiles (`vault.rs`'s on 64 × 24, with a
+//! Tunnel), auto-targeting off.
 
 mod refusals;
 mod spared;
+mod vault;
 
 use sc_sim::buffs::BuffKind;
 use sc_sim::defs::{AreaAbility, AttackAttrs};

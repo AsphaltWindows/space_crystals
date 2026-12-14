@@ -5,6 +5,12 @@
 //! - **The charge**: a unit whose type casts it carries one from its creation; the throw spends it
 //!   (`Object::grenade_thrown`), and without it the gate refuses the ability, [`Reject::NoSonicGrenade`]
 //!   (`Sim::check_throw`, `sim/throws.rs`).
+//! - **The rearm** ([`rearms`], [`rearm`]): one that has thrown it, held in its owner's Tunnel Network while they own
+//!   a Vault in operation, waits in the Vault's queue and takes one of its places as any re-arming does
+//!   (`network::services`, `factions/syndicate/structures/vault.md > Throughput`); free, it carries its grenade
+//!   again once its turn has run the grenade's rearm time (`AbilityDef::rearm`;
+//!   `factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`). Its turn's progress is
+//!   `Service::grenade`, which a unit leaving the network loses: in again, it starts over.
 //! - **The throw**: a `Command::Cast` of it, or a `Command::Order` of `OrderKind::ThrowGrenade` (Shift-queued), gives
 //!   that order to every caster that carries one (`systems/controls/selection.md > No smart-casting`), each walking
 //!   into its weapon's Range of the point first (`orders::throw_grenade`). At the throw (`Sim::step_throws`), its
@@ -21,11 +27,15 @@ use std::collections::BTreeMap;
 
 use crate::buffs;
 use crate::combat::Projectile;
+use crate::defs::AreaAbility;
+use crate::economy::RATIO_ONE;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
+use crate::network::Held;
 use crate::object::Object;
+use crate::progress::Progress;
 use crate::sim::capabilities as cap;
-use crate::units::Tick;
+use crate::units::{Tick, seconds};
 
 /// Whether `o` carries a grenade it may throw: its type casts a thrown ability (`AbilityArea::Thrown`) and it hasn't
 /// thrown it (module docs).
@@ -36,6 +46,26 @@ pub fn carries(o: &Object) -> bool {
 /// Whether `o`'s type casts the Sonic Grenade.
 pub fn throws(o: &Object) -> bool {
     buffs::casts(o, crate::defs::AreaAbility::SonicGrenade)
+}
+
+/// Whether `o` has thrown its grenade and so waits for its rearm at a Vault (module docs).
+pub(crate) fn rearms(o: &Object) -> bool {
+    o.grenade_thrown && throws(o)
+}
+
+/// One tick of `held`'s Vault turn at rearming its grenade, if it rearms ([`rearms`]): a tick of the grenade's rearm
+/// time (`AbilityDef::rearm`), after which it carries its grenade again; a time of none, at once.
+pub(crate) fn rearm(held: &mut Held) {
+    if !rearms(&held.object) {
+        held.service.grenade = None;
+        return;
+    }
+    let ticks = seconds(AreaAbility::SonicGrenade.def().rearm);
+    let turn = (held.service.grenade).get_or_insert(Progress::new(ticks));
+    if ticks == 0 || turn.step(RATIO_ONE) {
+        held.object.grenade_thrown = false;
+        held.service.grenade = None;
+    }
 }
 
 /// Phase 5e of `tick`: every burst projectile of `store` due by then bursts, in launch order, and leaves the store: its

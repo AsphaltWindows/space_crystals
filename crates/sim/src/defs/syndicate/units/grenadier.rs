@@ -83,6 +83,8 @@ pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
     cooldown: 0.0,
     // `core/tech_and_research.md > Tech Gates`: none yet (`> Sonic Grenade (ability)`).
     gate: None,
+    // `> Sonic Grenade placeholders`: its Vault rearm.
+    rearm: 5.0,
 };
 
 #[cfg(test)]
@@ -184,6 +186,8 @@ mod tests {
             (grenade.duration(), grenade.cooldown(), def.cost, def.gate),
             (80, 0, 0.0, None)
         );
+        // Its Vault rearm, frames.
+        assert_eq!(crate::units::seconds(def.rearm), 80);
         for (kind, slowed) in [
             (ObjectKind::Grenadier, true),
             (ObjectKind::Guard, true),

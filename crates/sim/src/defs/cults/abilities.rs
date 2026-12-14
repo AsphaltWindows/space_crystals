@@ -220,6 +220,10 @@ pub struct AbilityDef {
     /// (`Reject::RequiresTech`); none for an ungated one. Optional in files.
     #[serde(default)]
     pub gate: Option<crate::defs::Tech>,
+    /// How long its caster's one charge, once spent, takes to be rearmed at a Vault, seconds: a unit that carries
+    /// one, held in its owner's Tunnel Network, in one of the Vault's places (`crate::sonic_grenade`,
+    /// `network::services`); 0 for one that carries none.
+    pub rearm: f32,
 }
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Health regeneration (hotkey Q), a
@@ -241,6 +245,7 @@ const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     // "Cooldowns: none."
     cooldown: 0.0,
     gate: None,
+    rearm: 0.0,
 };
 
 /// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Energy regeneration (hotkey W), a
@@ -257,6 +262,7 @@ const ENERGY_REGENERATION: AbilityDef = AbilityDef {
     // "Cooldowns: none."
     cooldown: 0.0,
     gate: None,
+    rearm: 0.0,
 };
 
 #[cfg(test)]

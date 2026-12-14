@@ -57,6 +57,7 @@ pub(crate) const SCAN: AbilityDef = AbilityDef {
     duration: 8.0,
     cooldown: 60.0,
     gate: None,
+    rearm: 0.0,
 };
 
 #[cfg(test)]

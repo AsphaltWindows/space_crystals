@@ -272,7 +272,13 @@ ticks spent in it. Hashed and serialized like all state.
   AttackSpeed`); its frames count from the burst's tick as Inspire's from its cast. The spent charge is hashed as
   `GrenadeCapability` (tag 47) only while `grenade_thrown` is set. `AbilityDef::gate` names a technology the owner
   needs before the ability is allowed (`core/tech_and_research.md > Tech Gates`): none for it yet, a ruleset field
-  (`FREE`). Tests: `crates/sim/tests/sonic_grenade/` (`main.rs`, `refusals.rs`, `spared.rs`), `tests/rules/sonic_grenade.rs`
+  (`FREE`). **The rearm** (`sonic_grenade::rearm`, in `network::services::vaults`): a Grenadier that has thrown it,
+  held in its owner's Tunnel Network while they own a Vault in operation, waits in the Vault's queue and takes one of
+  its places as any re-arming does (`factions/syndicate/structures/vault.md > Throughput`); free, after the grenade's
+  `AbilityDef::rearm` (`factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`) it carries it again
+  (`grenade_thrown` cleared). Its progress is `Service::grenade`, hashed (sub-tag 2) and saved only while under way,
+  and lost when the unit leaves the network: in again, the turn starts over (*Object model > Holding > The Vault and the Sludge*). Tests:
+  `crates/sim/tests/sonic_grenade/` (`main.rs`, `refusals.rs`, `spared.rs`, `vault.rs`), `tests/rules/sonic_grenade.rs`
   and `grenadier.rs`'s unit tests.
 - **Powered weapons** (`combat/power.rs`): a structure that consumes Power and
   attacks, the Missile Turret, runs its whole attack cycle (Aim, Firing, Cooldown, Reload) at its owner's Power ratio.

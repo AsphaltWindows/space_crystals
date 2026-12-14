@@ -28,6 +28,9 @@
 //!   ammo waits in the same queue, by the same order, and takes a slot as a tank does; one with both needs takes one
 //!   slot for both. Its turn's round under way is [`Service::rearm`] (`systems/mechanics/aircraft_landing.md > Network
 //!   base`, `factions/syndicate/structures/vault.md > Placeholder stats`).
+//! - **Rearming the Sonic Grenade** (`crate::sonic_grenade::rearm`): a unit that has thrown its grenade waits in the
+//!   same queue, by the same order, and takes a slot as a tank does, one slot for all its needs; its turn under way is
+//!   [`Service::grenade`] (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
 //! - **The buff** ([`leaves_buffed`], [`buff`]): a unit whose turn is done, out of Side A's exit path or a Tier 3
 //!   Tunnel's air exit door (`Sim::leave_network`), holds `BuffKind::NullChamber` for its duration from the tick it
 //!   comes out, whatever became of its owner's chambers since its turn was done, one it held already restarted. One out
@@ -58,6 +61,7 @@ use crate::object::Object;
 use crate::patches;
 use crate::player::Faction;
 use crate::progress::Progress;
+use crate::sonic_grenade;
 use crate::units::{Tick, seconds};
 
 /// A held unit's turns at its network's services (`Held::service`, module docs): one for each service, each in a
@@ -74,13 +78,22 @@ pub struct Service {
     /// rearming a round. Optional in files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub rearm: Option<Progress>,
+    /// Its Vault turn at rearming its Sonic Grenade, for a unit that has thrown it (`crate::sonic_grenade::rearms`):
+    /// the ticks done of the grenade's rearm time (`AbilityDef::rearm`). `None` while it isn't rearming. Optional in
+    /// files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub grenade: Option<Progress>,
 }
 
 impl Service {
     /// Whether it has no turn, under way or done: no service has taken the unit in yet.
     pub fn is_none(&self) -> bool {
-        let Service { chamber, rearm } = self;
-        chamber.is_none() && rearm.is_none()
+        let Service {
+            chamber,
+            rearm,
+            grenade,
+        } = self;
+        chamber.is_none() && rearm.is_none() && grenade.is_none()
     }
 
     /// Whether its Null Chamber turn is done: the unit leaves the network buffed while its owner owns a chamber.
@@ -91,7 +104,11 @@ impl Service {
 
 impl StateHash for Service {
     fn hash(&self, h: &mut StateHasher) {
-        let Service { chamber, rearm } = self;
+        let Service {
+            chamber,
+            rearm,
+            grenade,
+        } = self;
         // Each turn only while there is one, under a tag of its own: a service added beside it leaves these bytes be.
         if let Some(turn) = chamber {
             h.tag(0);
@@ -100,6 +117,10 @@ impl StateHash for Service {
         if let Some(round) = rearm {
             h.tag(1);
             round.hash(h);
+        }
+        if let Some(turn) = grenade {
+            h.tag(2);
+            turn.hash(h);
         }
     }
 }
@@ -234,13 +255,16 @@ fn vault_slots<'a>(objects: impl IntoIterator<Item = &'a Object>) -> Vec<(Player
 }
 
 /// Whether `held` waits for its Vault turn, or takes it (module docs): a unit in its owner's network with a
-/// tank that isn't full; not one aboard a carrier, which is in no network (`crate::carry`).
+/// tank that isn't full, ammo to rearm or a Sonic Grenade thrown; not one aboard a carrier, which is in no network (`crate::carry`).
 fn waits_for_vault(held: &Held) -> bool {
     let inside = match held.place {
         Place::Network => true,
         Place::Site(_) | Place::Building(_) | Place::Carrier(_) => false,
     };
-    inside && (held.object.tanks.is_some_and(|tanks| tanks.any_used()) || rearms(&held.object).is_some())
+    inside
+        && (held.object.tanks.is_some_and(|tanks| tanks.any_used())
+            || rearms(&held.object).is_some()
+            || sonic_grenade::rearms(&held.object))
 }
 
 /// The ammo of `o`'s type, if `o` is an aircraft that rearms in the network at the Vault's queue (`Rearm::Network`,
@@ -279,7 +303,8 @@ fn rearm(held: &mut Held) {
 
 /// The Vaults' tick (module docs): of each player's units in their network that wait for their Vault turn, the
 /// first come, as many as the slots of the player's Vaults in operation among `objects`, have their tanks refilled a
-/// tick's worth (`patches::refill_tanks`) and their ammo rearmed a tick's worth ([`rearm`]).
+/// tick's worth (`patches::refill_tanks`), their ammo rearmed a tick's worth ([`rearm`]) and their Sonic Grenade
+/// (`sonic_grenade::rearm`).
 fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, Held>) {
     // The cheap checks first, as the chambers': a unit waiting, then a Vault.
     if !held.values().any(waits_for_vault) {
@@ -306,10 +331,11 @@ fn vaults(objects: &BTreeMap<ObjectId, Object>, held: &mut BTreeMap<ObjectId, He
             continue;
         }
         left -= 1;
-        // A unit with both needs takes one slot for both.
+        // A unit with several needs takes one slot for all.
         if let Some(held) = held.get_mut(&id) {
             patches::refill_tanks(&mut held.object);
             rearm(held);
+            sonic_grenade::rearm(held);
         }
     }
 }
