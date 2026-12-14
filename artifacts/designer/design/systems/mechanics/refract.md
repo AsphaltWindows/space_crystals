@@ -11,6 +11,7 @@ An **instant, self-cast ability on a cooldown** (systems/mechanics/ability_coold
 - **A toggle already on** (designer reading, 2026-12-14): an ability that is **in use** counts as using it, so casting Refract **switches off** the unit's active toggles (e.g. the Shadebringer's Sludge and Cover); switching one on again ends Refract.
 - **Orders** (designer reading): an instant self-cast, not an order: the unit **keeps its orders** and carries on (energy_and_effects.md > Instant cast). An attack order carries on too, and its first shot ends Refract. Shift-queueable as every unit ability (energy_and_effects.md > Queueing).
 - **Not a timed effect that stacks**: casting again needs the cooldown; nothing else refreshes it.
+- **Entering the Tunnel Network ends it** (user, 2026-12-14; Q0262): a unit comes out of the network visible; invisibility is never carried through it (as the Shadebringer's toggles switch off on entering: factions/syndicate/units/shadebringer.md > Trail rules). Its **cooldown keeps running** inside (systems/mechanics/ability_cooldowns.md).
 - **Stasis** (systems/mechanics/stasis.md: frozen in time): the duration and the cooldown pause.
 - **Disabled** (systems/mechanics/disabled.md): a disabled vehicle can't use abilities, so it can't cast Refract; a Refract already running **keeps running** (being disabled isn't firing or using an ability; designer reading).
 - **Groupable** units: Refract goes to every selected unit of the group (systems/controls/selection.md > No smart-casting), each refracting itself.

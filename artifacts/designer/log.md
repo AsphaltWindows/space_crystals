@@ -2852,3 +2852,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Empowerment requires a Shrine (0649)
 - User: Empowerment research requires a Shrine.
+
+## 2026-12-14 — Q0262 (0650)
+- User: option 3, entering the Tunnel Network ends Refract; cooldowns run inside.

@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0262** (non-blocking): Refract and ability cooldowns inside the Tunnel Network (pause / run / Refract ends on entering). Presenting to user.
 
 
 
