@@ -66,3 +66,18 @@ fn a_defeated_players_neutral_vehicle_keeps_its_plating() {
         "1 off the shot before the Raptor's directional multiplier of 1.25"
     );
 }
+
+/// Vehicle Plating 1, granted, raises each vehicle by its own amount (`factions/gdo/units/*.md > Upgrades per
+/// level`): a Twister reads 3 / 4 (2 / 2 base), a Raptor 2 / 2.
+#[test]
+fn vehicle_plating_1_raises_a_twister_to_3_and_4_and_a_raptor_to_2_and_2() {
+    let mut t = started(gdo());
+    let twister = spawn(&mut t, ObjectKind::Twister, P1, SpawnAt::Point(PEACEKEEPER_AT));
+    let raptor = spawn(&mut t, ObjectKind::Raptor, P1, SpawnAt::Point(RAPTOR_AT));
+    assert_eq!(armor(&t, twister), Armor { point: 2.0, full: 2.0 });
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, VP1);
+    run_checked(&mut t, now);
+    assert_eq!(armor(&t, twister), Armor { point: 3.0, full: 4.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 2.0, full: 2.0 });
+}

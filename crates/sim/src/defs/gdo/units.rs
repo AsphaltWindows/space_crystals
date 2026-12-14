@@ -16,13 +16,15 @@ pub(crate) mod twister;
 
 use crate::defs::{Armor, ArmorUpgrade, ResearchLine};
 
-/// The armour of every GDO vehicle follows Vehicle Plating (`factions/gdo/structures/advanced_mechanics.md > Research >
-/// Vehicle Plating`; its amount a level, `factions/gdo/structures/advanced_mechanics.md > Research > Costs and
-/// values`). Its mines and drones follow no line.
-pub(crate) const VEHICLE_PLATING: Option<ArmorUpgrade> = Some(ArmorUpgrade {
-    line: ResearchLine::VehiclePlating,
-    per_level: Armor { point: 1.0, full: 1.0 },
-});
+/// The armour of a GDO vehicle follows Vehicle Plating (`factions/gdo/structures/advanced_mechanics.md > Research >
+/// Vehicle Plating`), each vehicle's own amount a level: its PointArmor and FullArmor per level, in the Upgrades per
+/// level line of its file in `factions/gdo/units/`. Its mines and drones follow no line.
+pub(crate) const fn plating(point: f32, full: f32) -> Option<ArmorUpgrade> {
+    Some(ArmorUpgrade {
+        line: ResearchLine::VehiclePlating,
+        per_level: Armor { point, full },
+    })
+}
 
 /// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor and
 /// FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
@@ -85,4 +87,22 @@ fn cycle(attack: &crate::defs::AttackAttrs) -> ((u32, u32, u32, u32), u32) {
         attack.reload_ticks,
     );
     (t, t.0 + t.1 + t.2 + t.3)
+}
+
+/// Each vehicle's own Vehicle Plating amount a level, from the Upgrades per level line of its file in
+/// `factions/gdo/units/`; the line is Vehicle Plating for all four.
+#[cfg(test)]
+#[test]
+fn each_vehicle_has_its_own_plating_per_level() {
+    use crate::defs::ObjectKind::{ArtilleryRig, Prospector, Raptor, Twister};
+    for (kind, point, full) in [
+        (Raptor, 1.0, 1.0),
+        (Twister, 1.0, 2.0),
+        (Prospector, 1.0, 2.0),
+        (ArtilleryRig, 2.0, 2.0),
+    ] {
+        let up = kind.def().armor_upgrade.expect("follows a line");
+        assert_eq!(up.line, ResearchLine::VehiclePlating, "{kind:?}");
+        assert_eq!(up.per_level, Armor { point, full }, "{kind:?}");
+    }
 }

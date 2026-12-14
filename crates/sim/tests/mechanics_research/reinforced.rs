@@ -53,3 +53,16 @@ fn an_extraction_plate_and_a_site_have_the_bonus() {
     assert_eq!(t.sim().object(site).expect("the site").kind, ObjectKind::Bunker);
     assert_eq!(armor(&t, site), Armor { point: 3.0, full: 12.0 });
 }
+
+/// Reinforced Structures 2 (levels 1 and 2 granted) raises the 4x4 Deployment Center from 1 / 16 to 3 / 48
+/// (`factions/gdo/structures/deployment_center.md > Upgrades per level`).
+#[test]
+fn reinforced_structures_2_raises_the_deployment_center_to_3_and_48() {
+    let mut t = started(gdo());
+    let center = ObjectId(1);
+    assert_eq!(armor(&t, center), Armor { point: 1.0, full: 16.0 });
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, RS1).grant_at(now, P1, Tech::ReinforcedStructuresL2);
+    run_checked(&mut t, now);
+    assert_eq!(armor(&t, center), Armor { point: 3.0, full: 48.0 });
+}

@@ -73,6 +73,9 @@ ticks spent in it. Hashed and serialized like all state.
   underground armour, which research doesn't raise) plus `per_level` times the level that applies to the object in
   that line (`Research::lines_of`), on PointArmor, which single-target hits meet, and on FullArmor, which area damage
   meets (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`). Retroactive, nothing stored.
+  Each object type states its own `per_level` (`core/tech_and_research.md > Research > Upgrade stats (every unit)`):
+  each GDO vehicle its own Vehicle Plating amount (`defs/gdo/units.rs`' `plating`), each GDO building its Reinforced
+  Structures amount (`defs/gdo/structures.rs`' `reinforced`).
   **Cost:** the levels are looked up only for a type with an armour upgrade (a check on the def first).
   `Ruleset::check` refuses a negative or NaN amount on either armour. A defeated player's unit whose armour a level
   raises keeps its research as it turns neutral (`economy::defeat::keeps_research`). Tests:
