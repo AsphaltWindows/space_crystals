@@ -12,4 +12,4 @@
 - Panel R; 150 SC + 4 Supplies, 960 frames; no extra requirement (designer reading).
 
 ## Verification
-- After research, an existing mine takes 4 less damage from a single-target hit (e.g. the Twister's own 4-damage gun now does the minimum 0.5); a Twister laying a mine stops for 0.5 s instead of 1 s.
+- After research, an existing mine takes 4 less damage from a single-target hit (e.g. a 20-damage hit does 4 instead of 8); a Twister laying a mine stops for 0.5 s instead of 1 s.
