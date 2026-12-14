@@ -18,6 +18,7 @@ It is the **only unit that can't get back into the Tunnel Network** (user, 2026-
 - **Very slow** by default.
 - **Directional thrust**: a few **charges**, each giving a quick burst of displacement in a chosen direction (user, 2026-11-25).
 - **Charges never come back** (user, 2026-11-25): once they are spent it only drifts slowly.
+- **Reserve Boosters** (Orbital Command one-off; user, 2026-12-14; factions/syndicate/structures/orbital_command.md > Research): **more charges**, for Prisms **created after** it is researched only.
 
 ## Sight
 It sees through Shadebringer smoke (Shadebringer > Cover).
@@ -30,7 +31,7 @@ It sees through Shadebringer smoke (Shadebringer > Cover).
 - Silhouette 40x40 space units; **SeparationRadius 48 su** (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su); MaxHP 100; PointArmor 0, FullArmor 0; SightRange 6 grid units; TunnelSpaceCost 2.
 - Very slow drift: top speed **1 su/frame**. DragMovement (designer placeholder 2026-11-26, Q0154): ForwardAcceleration 0.05; OmniDirectionalAcceleration 0.05; DragRatio 0.1; TurnRate 4°/frame. The thrust charges below are separate bursts, not part of this.
 - **Launch** 32 frames (straight up) and **transform** 32 frames (vulnerable during both).
-- **Thrust charges: 3**; each moves it **3 grid units** over 1 s in a chosen direction.
+- **Thrust charges: 3** (**5** with Reserve Boosters, for Prisms made after it); each moves it **3 grid units** over 1 s in a chosen direction.
 - Relay ranges: Laser Battery > Placeholder stats (Prism to Prism +1 with the Optics Lab's Precision Collimators).
 - Cost: Aerospace Assembly, 250 Space Crystals, 480 frames.
 - **Panel** (designer placeholder, 2026-11-26; Q0168): **Q** Move, **R** Thrust, **X** Stop; while **armed** (a relay target, Laser Battery > Relay) also **A** Attack (A is Attack on every unit that can attack).

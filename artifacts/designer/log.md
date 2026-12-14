@@ -2801,3 +2801,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Premonition requires T3 (0632)
 - User: Premonition requires a Tier 3 Tunnel; Urgency nothing more.
+
+## 2026-12-14 — Reserve Boosters (0633)
+- User: Orbital Command one-off Reserve Boosters increases Prism thrust charges (numbers later); only Prisms created after it is researched. Recorded as a Syndicate research exception.

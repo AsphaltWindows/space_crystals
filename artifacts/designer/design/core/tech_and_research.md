@@ -64,6 +64,9 @@ A structure type may offer **Research**: technologies that a player pays for onc
 
 The Colonists have no exceptions: they follow the shared rules exactly.
 
+#### Syndicate — Reserve Boosters is for new Prisms only
+(user, 2026-12-14) The Orbital Command's **Reserve Boosters** (more thrust charges) applies only to Prisms **whose production completes after it is researched**, not to existing ones (factions/syndicate/structures/orbital_command.md > Research). Every other Syndicate technology follows shared rule 1.
+
 #### Cults — no exception for retroactivity
 (user, 2026-11-26; replaces "Cults stat upgrades are not retroactive") **All Cults stat upgrades apply to existing units**, as for every faction (shared rule 1), including augmentation improvements (factions/cults/augmentation.md > Research applies to everyone).
 
