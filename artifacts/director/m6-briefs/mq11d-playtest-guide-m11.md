@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code), in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-af7596ad2c0b5cad2/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 M11 built:
@@ -35,7 +35,7 @@ A playtester needs a page that says what to try.
 `cargo test -p space_crystals --test game playtest_docs`; `cargo test --workspace --test sim_game design_citations`; `git status` shows only `docs/playtest/`.
 
 ## Running beside you
-RUNNING. Yours is `docs/playtest/` only. Keep out of their files.
+**MQ11c** (QA scenes: `qa/walkthrough/m11/`); being merged: **MQ11a** (the soak) and **MQ11b** (goldens). Yours is `docs/playtest/` only. Keep out of their files.
 
 ## Commit
 One commit, `MQ11d: the playtest guide for M11`, amended as you go. Its message ends with:
