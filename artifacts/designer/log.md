@@ -2786,3 +2786,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Forge armour lines (0627)
 - User: Forge has all 3 armour upgrades; names Combat Suits, Armored Chassis, Hardened Fuselages (user asked why "alloy" kept appearing: from the Forge's doc description). Placeholders by designer; Prism in aircraft line (designer reading). Requirements TBD.
+
+## 2026-12-14 — Armour lines need Tunnel tiers (0628)
+- User: option a, armour lines use the same T2/T3 Tunnel rule as weapon lines.

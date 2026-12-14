@@ -26,7 +26,13 @@ Syndicate facility for developing advanced alloys and materials. Prerequisite fo
 Structures (the Tunnel, expansions, the Laser Turret) get no armour line (none designed).
 
 ### Level requirements
-Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (asked: the weapon lines' Tunnel tiers, or something else).
+(user, 2026-12-14) As the weapon lines (factions/syndicate/overview.md > Research): each level needs the previous one completed, plus:
+
+| Line | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Combat Suits, Armored Chassis, Hardened Fuselages | the Forge | a **Tier 2+ Tunnel** | a **Tier 3 Tunnel** |
+
+(The Forge itself stands in a Tier 2+ Tunnel, so in practice level 2 is available at once.)
 
 ### Costs
 **Placeholder values** (designer, 2026-12-14, as the weapon lines; numbers and costs later with unit stats, user): level 1 **100 Space Crystals**, 960 frames (60 s); level 2 **175 Space Crystals + 2 Supplies**, 1200 frames (75 s); level 3 **250 Space Crystals + 4 Supplies**, 1440 frames (90 s). The same for all three lines. Research queue **5**.
