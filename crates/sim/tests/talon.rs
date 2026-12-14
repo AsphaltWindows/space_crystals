@@ -364,18 +364,24 @@ fn its_attack_on_a_rocketman_abeam_loops_round_and_hits() {
 }
 
 /// On an Attack-move onto a point among Rocketmen it sees, it makes strafing runs on them as an Attack would
-/// (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception).
+/// (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception: the leash is measured
+/// on the target), and keeps on until they are destroyed or it is.
 #[test]
-#[ignore = "a sim gap left to the design: the Attack-move's leash drops the target while the strafing run loops \
-            out past the target, out of weapon range and beyond AttackMoveLeashDistance of the PathReference \
-            (orders::travel::pursue); off the leash it takes only targets within weapon range again, which it then \
-            flies past abeam, out of its turret's arc, as before: 0 hits in 400 ticks"]
 fn on_attack_move_it_makes_strafing_runs_on_the_rocketmen_it_sees() {
     assert!(hits_among_rocketmen(OrderKind::AttackMove(AMONG)) >= 3);
+    let mut t = among_rocketmen(OrderKind::AttackMove(AMONG));
+    let alive = |t: &TestSim, n: u32| t.sim().object(id(n)).is_some();
+    let over = (0..3000).find(|_| {
+        t.step();
+        !alive(&t, 1) || (2..=4).all(|n| !alive(&t, n))
+    });
+    assert!(over.is_some(), "the fight never ended");
 }
 
 /// A GDO Dragonfly (1) on an Attack-move onto a point among three Sparrows of player 2 fires its missile at them and
-/// hits (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception).
+/// hits (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception). The Sparrows
+/// take it on and swing wide of it, and it keeps its target while that stays within the leash, so its one missile
+/// leaves only once a strafing run lines it up, some 600 ticks in.
 #[test]
 fn a_dragonfly_on_attack_move_among_sparrows_fires_and_hits() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(60); 28].join("\n"))
@@ -391,7 +397,7 @@ fn a_dragonfly_on_attack_move_among_sparrows_fires_and_hits() {
         .spawn(Sparrow, Some(P2), point(992.0, 1696.0))
         .start();
     t.order_at(1, P1, &[id(1)], OrderKind::AttackMove(AMONG), false);
-    t.run(400);
+    t.run(800);
     assert!(hits(&t).iter().any(|&(_, attacker, _, _)| attacker == 1));
 }
 

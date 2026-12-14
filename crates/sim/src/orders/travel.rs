@@ -201,6 +201,7 @@ impl Leg {
 ///    [`Leg::follow_path`]). Let go, destroyed or no longer a ValidTarget (out of sight: its AttackingObject
 ///    completes): the unit disengages and resumes MovingToLocation from where it is, with a new walking path; the
 ///    PathReference stays. Each target let go is judged anew by the reach rule in step 2.
+///    A Glider's leash is measured on its target instead, in steps 2 and 3 ([`acquire`], [`pursue`]).
 /// 4. Arrived: the leg is over. `> Failure`: as MovingToLocation.
 ///
 /// Further:
@@ -266,6 +267,8 @@ pub(super) fn march(
 ///   rejection its own movement re-checks too, from where it stands ([`Judged::by_reach`]).
 /// - Once the unit's paths for the tick are spent ([`Verdict::Later`]), the candidates not yet judged wait for the next
 ///   tick, and the best within weapon range is taken now.
+/// - A Glider (`> AttackMovingToLocation`, GliderMovement exception) takes any enemy it sees whose own position lies
+///   within the leash, wherever the glider is, and judges no path: it flies.
 fn acquire<'w>(
     unit: &Unit,
     weapons: Weapons,
@@ -275,8 +278,12 @@ fn acquire<'w>(
 ) -> Option<(&'w View, Option<Judged>)> {
     let version = world.knowledge_version(unit.owner);
     let on_leash = reach::within_leash(unit.pos, &leg.reference);
+    let glides = unit.glides();
     loop {
         let admit = |c: &Candidate| {
+            if glides {
+                return weapons.for_target(c.view.domain).is_some() && reach::within_leash(c.view.pos, &leg.reference);
+            }
             c.in_range
                 || (on_leash
                     && !leg.rejects(c.view, version, unit.pos)
@@ -285,7 +292,7 @@ fn acquire<'w>(
         };
         let view = world.get(world.pick(unit, Scan::Sight, false, admit)?)?;
         let attrs = weapons.for_target(view.domain)?;
-        if in_range(unit, attrs, view, world) {
+        if glides || in_range(unit, attrs, view, world) {
             return Some((view, None));
         }
         match reach::judge(unit, attrs, &leg.reference, view, world, reach) {
@@ -330,6 +337,9 @@ fn reject(unit: &Unit, weapons: Weapons, leg: &mut Leg, judged: Judged, world: &
 ///   path (the judgement measures sight as the scan does, edge to edge, which is a little farther than the unit's eyes
 ///   see tiles): the judgement becomes a rejection, where the target stood when it was judged (never where it is now,
 ///   out of sight), on the design's triggers alone. Seen again, it is judged like any other enemy once it has moved.
+/// - A Glider (`> AttackMovingToLocation`, GliderMovement exception) keeps a target it sees while the target stands
+///   within the leash, however far its strafing run's loops take it from the PathReference, and lets it go once the
+///   target is beyond it; it resumes its route as its movement turns it (`movement::glider`).
 fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, reach: &mut Reach) -> bool {
     let id = pursuit.target;
     // Its Riot Shield is up (it can't attack now), or the target is destroyed.
@@ -346,6 +356,15 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
     let gap = unit.shape().gap(&target.shape);
     if inside_min_range(attrs, gap) {
         return false;
+    }
+    if unit.glides() {
+        // Kept while the target stays within the leash, wherever the strafing run's loops take the glider (its run
+        // never gives up).
+        return reach::within_leash(target.pos, &leg.reference)
+            && !matches!(
+                close_in(unit, pursuit.closer(), target, Leash::Route(&leg.reference), world),
+                Closing::GaveUp
+            );
     }
     let version = world.knowledge_version(unit.owner);
     if !within_range(attrs, gap, world.elevation(unit), target.elevation) {

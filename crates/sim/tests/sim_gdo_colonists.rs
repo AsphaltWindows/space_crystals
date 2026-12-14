@@ -47,6 +47,7 @@ mod shield_battery;
 mod skysling;
 mod slinger;
 mod talon;
+mod talon_leash;
 mod tech_buildings;
 mod transporter;
 #[path = "vehicle_deploy/main.rs"]

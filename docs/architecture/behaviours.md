@@ -117,6 +117,12 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   replaced by a new path the unit gets while it walks its leg: a re-route round a blockage. The unit lets go, and
   resumes the move with a new walking path, when the target is destroyed, rejected or no longer valid (out of sight: its
   attack completes).
+  - **A Glider's leash is measured on its target** (`systems/controls/command_behaviors.md > AttackMovingToLocation`,
+    GliderMovement exception; Patrol too, built on it). It takes any enemy it sees whose own position lies within the
+    leash of the PathReference, with no judgement path (it flies; `travel::acquire`), and keeps it, strafing it however
+    far its loops swing off the route, until the target is destroyed, out of sight or beyond the leash
+    (`travel::pursue`); it then resumes its route as its movement turns it. It records no rejections. An idle Glider's
+    IdleLeashDistance is the idle unit's rule above.
   - **No memory of targets let go**. A rejection (`Leg::rejected`, `state::Judged`) only saves judging an enemy again,
     and stands only while nothing the judgement depends on has changed: the enemy within `Orders::rejudge_move_su` (1
     GU, a placeholder) of where it was judged, the owner's `PlayerKnowledge::version` the same, the PathReference the
