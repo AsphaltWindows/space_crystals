@@ -26,6 +26,16 @@ pub(crate) const fn plating(point: f32, full: f32) -> Option<ArmorUpgrade> {
     })
 }
 
+/// The armour of a GDO aircraft follows Reinforced Airframes (`factions/gdo/structures/propulsion_labs.md > Reinforced
+/// Airframes`), each aircraft's own amount a level, in the Upgrades per level line of its file in
+/// `factions/gdo/units/`. The drones follow no line.
+pub(crate) const fn airframes(point: f32, full: f32) -> Option<ArmorUpgrade> {
+    Some(ArmorUpgrade {
+        line: ResearchLine::ReinforcedAirframes,
+        per_level: Armor { point, full },
+    })
+}
+
 /// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor and
 /// FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
 /// and none of the other factions' costs. Its unit attributes.

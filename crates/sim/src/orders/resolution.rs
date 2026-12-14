@@ -109,6 +109,9 @@ pub struct Chopper {
     /// The places free aboard for units (`Sim::room`), as the gate counts them; [`Abilities::of`] has no sim to ask
     /// and gives the whole hold, which `Sim::default_order_of` and the client replace.
     pub room: u32,
+    /// The places its owner's research adds to its hold (`Sim::extra_places`), by which a unit that fills the hold
+    /// takes more (`carry::places_in`); 0 from [`Abilities::of`], as `room`.
+    pub extra: u32,
 }
 
 impl Abilities {
@@ -136,6 +139,7 @@ impl Abilities {
                 carrying: state.supplies() > 0,
                 attached: state.attached,
                 room: carry::def_of(o).map_or(0, |def| def.capacity),
+                extra: 0,
             }),
         })
     }
@@ -325,7 +329,7 @@ impl Rule {
             Rule::Load => {
                 let chopper = unit.chopper?;
                 let def = carry::def_of_kind(unit.kind).filter(|def| carry::loads_by_order(def))?;
-                let places = carry::places(def, target.unit?)?;
+                let places = carry::places_in(def, target.unit?, chopper.extra)?;
                 (!chopper.carrying && places <= chopper.room).then_some(OrderKind::Load(id))
             }
             Rule::Attack => {

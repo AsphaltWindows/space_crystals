@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-379 marks.
+381 marks.
 
 ## GDO (6)
 
@@ -106,10 +106,11 @@ data files). Regenerate it before a playtest:
 
 - A unit cast's order closes in to its range and doesn't turn: every caster of one has a full CastArc. Placeholder (not in the design: no such caster with a narrower arc). (`crates/sim/src/sim/cast_on.rs`)
 
-### Combat (9)
+### Combat (10)
 
 - Placeholder (not in the design: what a missile fired at an object that left the game while it was being fired, in its Firing, keeps): it is launched at the spot alone (`AttackPhase::FiringAt`'s target is cleared then), as at the ground, a Ground blast. (`crates/sim/src/combat/area.rs`)
 - `percent` faster (slower for a negative one): +15 is 115/100. Placeholder (not in the design: a factor of 0 or less): never below 1/100. (`crates/sim/src/combat/attack_speed.rs`)
+- An attack cycle `percent` percent of its own: 150 is 100/150, two thirds as fast. Placeholder (not in the design: a cycle of 0 or less): never below 1%. (`crates/sim/src/combat/attack_speed.rs`)
 - A phase that `attrs` doesn't have (0 frames) stays without one: Placeholder (not in the design: no weapon that takes the factor has one). (`crates/sim/src/combat/attack_speed.rs`)
 - A unit that holds its fire, suppressed, starts no sequence, and an aim under way is cancelled; a shot, a cooldown or a reload under way runs on to its end (`crate::suppress`: Placeholder (not in the design)). (`crates/sim/src/combat/phases.rs`)
 - A whole cycle: the share banked carries from phase to phase of a sequence, and is dropped when the sequence ends or is cancelled, so a sequence starts with none: the Missile Turret's 24 ticks of Aim, Firing, Cooldown and Reload take `⌈24 × 65536 / speed⌉` ticks, 41 at about 59% Power (30 generated, 51 consumed: 38551). Placeholder (not in the design: how a share of a tick rounds): production's rule, a tick's progress at the ratio (`crate::progress`). (`crates/sim/src/combat/power.rs`)
@@ -440,7 +441,7 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (6)
+### Orders (7)
 
 - A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object. (`crates/game/src/command_ui/orders.rs`)
 - Its point is marked as a Move's. Placeholder (not in the design: its indicator). (`crates/game/src/command_ui/orders.rs`)
@@ -448,6 +449,7 @@ data files). Regenerate it before a playtest:
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
 - No row for a Hangar carrier's Launch Talons: an Attack's indicator and pointer at its target (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
+- A Grenadier's Sonic Grenade throw (`sc_sim::orders::throw_grenade`): its point marked as a point cast's. Placeholder (not in the design: its indicator, `systems/controls/hud.md > Indicator assignments`). (`crates/game/src/command_ui/orders.rs`)
 
 ### Patches view (1)
 

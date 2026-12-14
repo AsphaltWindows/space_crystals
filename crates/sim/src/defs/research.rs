@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Augmentation;
 use crate::defs::cults::research as cults;
 use crate::defs::gdo::campus_research as campus;
+use crate::defs::gdo::labs_research as labs;
 use crate::defs::gdo::mechanics_research as mechanics;
 use crate::defs::gdo::research as gdo;
 use crate::defs::{Armor, ObjectKind};
@@ -44,11 +45,16 @@ pub enum Tech {
     ReinforcedStructuresL3,
     ReinforcedBarrels,
     AdvancedMinelaying,
+    ReinforcedAirframesL1,
+    ReinforcedAirframesL2,
+    ReinforcedAirframesL3,
+    AutomatedRearming,
+    ExpandedCargoBay,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 24] = [
+    pub const ALL: [Tech; 29] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -73,6 +79,11 @@ impl Tech {
         Tech::ReinforcedStructuresL3,
         Tech::ReinforcedBarrels,
         Tech::AdvancedMinelaying,
+        Tech::ReinforcedAirframesL1,
+        Tech::ReinforcedAirframesL2,
+        Tech::ReinforcedAirframesL3,
+        Tech::AutomatedRearming,
+        Tech::ExpandedCargoBay,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -104,7 +115,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 24>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 29>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -132,6 +143,11 @@ pub const TECHS: Techs = Techs::from_static(&[
     mechanics::REINFORCED_STRUCTURES_L3,
     mechanics::REINFORCED_BARRELS,
     mechanics::ADVANCED_MINELAYING,
+    labs::REINFORCED_AIRFRAMES_L1,
+    labs::REINFORCED_AIRFRAMES_L2,
+    labs::REINFORCED_AIRFRAMES_L3,
+    labs::AUTOMATED_REARMING,
+    labs::EXPANDED_CARGO_BAY,
 ]);
 
 impl StateHash for Tech {
@@ -146,7 +162,8 @@ impl StateHash for Tech {
 /// (`factions/cults/structures/temple.md > Research (first set)`; `factions/cults/augmentation.md > Augmentation
 /// Effects`, a row of the table). The GDO's raise what follows them: the Arsenal's a weapon's damage or an infantry
 /// unit's armour (`factions/gdo/structures/arsenal.md > Research`), Advanced Mechanics' a vehicle's or a building's
-/// armour (`factions/gdo/structures/advanced_mechanics.md > Research`).
+/// armour (`factions/gdo/structures/advanced_mechanics.md > Research`), the Propulsion Labs' an aircraft's armour
+/// (`factions/gdo/structures/propulsion_labs.md > Reinforced Airframes`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ResearchLine {
     EnhancedConstitution,
@@ -156,11 +173,12 @@ pub enum ResearchLine {
     FieldArmor,
     VehiclePlating,
     ReinforcedStructures,
+    ReinforcedAirframes,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 7] = [
+    pub const ALL: [ResearchLine; 8] = [
         ResearchLine::EnhancedConstitution,
         ResearchLine::ImprovedMetabolism,
         ResearchLine::MissileWeapons,
@@ -168,6 +186,7 @@ impl ResearchLine {
         ResearchLine::FieldArmor,
         ResearchLine::VehiclePlating,
         ResearchLine::ReinforcedStructures,
+        ResearchLine::ReinforcedAirframes,
     ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
@@ -185,6 +204,11 @@ impl ResearchLine {
                 Tech::ReinforcedStructuresL2,
                 Tech::ReinforcedStructuresL3,
             ],
+            ResearchLine::ReinforcedAirframes => &[
+                Tech::ReinforcedAirframesL1,
+                Tech::ReinforcedAirframesL2,
+                Tech::ReinforcedAirframesL3,
+            ],
         }
     }
 
@@ -199,7 +223,8 @@ impl ResearchLine {
             | ResearchLine::BarrelWeapons
             | ResearchLine::FieldArmor
             | ResearchLine::VehiclePlating
-            | ResearchLine::ReinforcedStructures => false,
+            | ResearchLine::ReinforcedStructures
+            | ResearchLine::ReinforcedAirframes => false,
         }
     }
 
@@ -213,6 +238,7 @@ impl ResearchLine {
             ResearchLine::FieldArmor => "Field Armor",
             ResearchLine::VehiclePlating => "Vehicle Plating",
             ResearchLine::ReinforcedStructures => "Reinforced Structures",
+            ResearchLine::ReinforcedAirframes => "Reinforced Airframes",
         }
     }
 }
@@ -301,6 +327,14 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         armor: Armor,
     },
+    /// Carriers of `kinds` have `places` more places than their hold's capacity; a unit that takes every place of the
+    /// type's hold takes every place of the larger one, so that a vehicle still fills a Supply Chopper alone
+    /// (`factions/gdo/structures/propulsion_labs.md > Expanded Cargo Bay`; `carry::capacity`, `carry::places_in`).
+    Places {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        places: u32,
+    },
 }
 
 /// A worker's work that research can speed up ([`Effect::Work`]).
@@ -314,17 +348,21 @@ pub enum Job {
     Purchase,
     /// The stop to lay a mine (`MineDef::lay_frames`, `orders::lay_mine`).
     LayMine,
+    /// An aircraft's round of ammo at its Airfield (`AmmoDef::rearm_ticks_per_ammo`, `landing::rearm`).
+    Rearm,
 }
 
 impl Job {
     /// Whether units of a type with unit def `unit` do this work: build sites (`UnitDef::builds`), repair
-    /// (`UnitDef::repairs`), buy for a stock (`UnitDef::stock`), or lay the mines their stock holds.
+    /// (`UnitDef::repairs`), buy for a stock (`UnitDef::stock`), lay the mines their stock holds, or rearm
+    /// (`UnitDef::ammo`).
     pub fn done_by(self, unit: &crate::defs::UnitDef) -> bool {
         match self {
             Job::Build => !unit.builds.is_empty(),
             Job::Repair => unit.repairs.is_some(),
             Job::Purchase => unit.stock.is_some(),
             Job::LayMine => (unit.stock.as_ref()).is_some_and(|stock| stock.item.def().mine.is_some()),
+            Job::Rearm => unit.ammo.is_some(),
         }
     }
 }
@@ -458,6 +496,11 @@ mod tests {
             (Tech::ReinforcedStructuresL3, 21, "\"ReinforcedStructuresL3\""),
             (Tech::ReinforcedBarrels, 22, "\"ReinforcedBarrels\""),
             (Tech::AdvancedMinelaying, 23, "\"AdvancedMinelaying\""),
+            (Tech::ReinforcedAirframesL1, 24, "\"ReinforcedAirframesL1\""),
+            (Tech::ReinforcedAirframesL2, 25, "\"ReinforcedAirframesL2\""),
+            (Tech::ReinforcedAirframesL3, 26, "\"ReinforcedAirframesL3\""),
+            (Tech::AutomatedRearming, 27, "\"AutomatedRearming\""),
+            (Tech::ExpandedCargoBay, 28, "\"ExpandedCargoBay\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

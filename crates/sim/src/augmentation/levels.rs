@@ -76,7 +76,8 @@ impl Levels {
             | ResearchLine::BarrelWeapons
             | ResearchLine::FieldArmor
             | ResearchLine::VehiclePlating
-            | ResearchLine::ReinforcedStructures => Level::NoResearch,
+            | ResearchLine::ReinforcedStructures
+            | ResearchLine::ReinforcedAirframes => Level::NoResearch,
         }
     }
 }

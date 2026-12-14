@@ -202,6 +202,13 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 }
                 continue;
             }
+            Effect::Places { kinds, .. } => {
+                let carries = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.carries.is_some());
+                if !kinds.iter().all(carries) {
+                    return invalid("effects", "must name carriers");
+                }
+                continue;
+            }
         };
         if ratio.num == 0 || ratio.den == 0 {
             return invalid("effects", "must have ratios of nonzero terms");

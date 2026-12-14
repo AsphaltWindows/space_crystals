@@ -120,6 +120,7 @@ impl Modes {
                             carrying,
                             attached,
                             room: sim.room(o.id),
+                            extra: sim.extra_places(o),
                         },
                     )
                 })
@@ -274,6 +275,7 @@ impl Modes {
                     carrying,
                     attached,
                     room: 4,
+                    extra: 0,
                 },
             );
         }

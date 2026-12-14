@@ -164,7 +164,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      (`construction::step`; when a recipe's frames count: *Economy > Recipe timing*), the casters' cooldowns
      (`cooldown::step`: each by its owner's `PowerSummary::speed`, the cast's tick the first, dropped once done;
      *Combat > Scan and cooldowns*), the aircraft down on an Airfield's slot, which rearm a round every RearmTimePerAmmo
-     by its owner's `PowerSummary::speed` (`landing::rearm`; the touchdown's tick the first), the plates' mining, the
+     by its owner's `PowerSummary::speed` and research (`landing::rearm`; the touchdown's tick the first), the plates' mining, the
      workers' timed work (`gathering::step`: mining takes its load from the patch, a drop-off pays the bank), the Supply
      Choppers down on a spot (`economy/supply_run.rs`: a pick-up takes all the station holds that no pick-up has
      claimed, a drop-off pays it in, and a chopper down on its own Tower is repaired free by its owner's

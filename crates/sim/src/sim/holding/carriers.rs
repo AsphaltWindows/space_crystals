@@ -35,12 +35,22 @@ impl Sim {
         aboard
     }
 
-    /// The places `carrier`'s passengers take aboard its hold `def` (`carry::places`): one for a passenger of a base
-    /// the hold doesn't list (a ruleset that changed the hold under it).
-    pub(in crate::sim) fn places_taken(&self, carrier: ObjectId, def: &CarrierDef) -> u32 {
+    /// The places carrier `c`'s owner's research adds to its hold (`TechEffects::places`, `carry::capacity`): 0 without
+    /// any.
+    pub fn extra_places(&self, c: &Object) -> u32 {
+        match self.players.iter().any(|p| !p.techs.is_empty()) {
+            true => self.tech_effects().places(c.owner, c.kind),
+            false => 0,
+        }
+    }
+
+    /// The places `carrier`'s passengers take aboard its hold `def` with `extra` places from research
+    /// (`carry::places_in`): one for a passenger of a base the hold doesn't list (a ruleset that changed the hold under
+    /// it).
+    pub(in crate::sim) fn places_taken(&self, carrier: ObjectId, def: &CarrierDef, extra: u32) -> u32 {
         (self.held.values())
             .filter(|held| held.place == Place::Carrier(carrier))
-            .map(|held| carry::places(def, held.object.kind).unwrap_or(1))
+            .map(|held| carry::places_in(def, held.object.kind, extra).unwrap_or(1))
             .fold(0, u32::saturating_add)
     }
 

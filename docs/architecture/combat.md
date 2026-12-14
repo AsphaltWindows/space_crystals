@@ -81,7 +81,9 @@ ticks spent in it. Hashed and serialized like all state.
   meets (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`). Retroactive, nothing stored.
   Each object type states its own `per_level` (`core/tech_and_research.md > Research > Upgrade stats (every unit)`):
   each GDO vehicle its own Vehicle Plating amount (`defs/gdo/units.rs`' `plating`), each GDO building its Reinforced
-  Structures amount (`defs/gdo/structures.rs`' `reinforced`).
+  Structures amount (`defs/gdo/structures.rs`' `reinforced`), and the Hornet, the Dragonfly and the Supply Chopper
+  their own Reinforced Airframes amounts (`airframes`; `factions/gdo/structures/propulsion_labs.md > Research >
+  Reinforced Airframes`).
   **Cost:** the levels are looked up only for a type with an armour upgrade (a check on the def first).
   `Ruleset::check` refuses a negative or NaN amount on either armour. `Object::armor_with` also adds
   `tech_effects::armor`: the `Effect::Armor`s naming its type among the completed technologies of the player whose
@@ -89,7 +91,7 @@ ticks spent in it. Hashed and serialized like all state.
   included), not to a fully lowered pop-up's underground armour; `Ruleset::check` refuses it on an indestructible
   kind. A defeated player's unit whose armour a level or a technology raises keeps its research as it turns neutral
   (`economy::defeat::keeps`; `core/game_rules.md > On Defeat`). Tests: `combat/upgrades/tests/armor.rs`,
-  `crates/sim/tests/mechanics_research/minelaying.rs`.
+  `crates/sim/tests/mechanics_research/minelaying.rs`, `crates/sim/tests/labs_research/armour.rs`.
 - **The weapons in hand** (`combat/weapons.rs`; `systems/mechanics/multiple_weapons.md`): `combat::weapons(o,
   research, &mut WeaponSlots)` is a `Weapons` view of the weapons `o` fights with now, its form's (`toggle::form`)
   with its Augmentations and buffs applied (a copy in the caller's `WeaponSlots` only when they change it);

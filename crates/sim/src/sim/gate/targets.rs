@@ -158,6 +158,7 @@ impl Sim {
         let mut abilities = Abilities::of(o)?;
         if let Some(chopper) = &mut abilities.chopper {
             chopper.room = self.room(o.id);
+            chopper.extra = self.extra_places(o);
         }
         Some(resolve(abilities, aim))
     }

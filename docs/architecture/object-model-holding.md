@@ -388,7 +388,11 @@ Read this when you work on units off the map (the held store), sites, buildings 
   `factions/syndicate/units/subterranean_transport.md`; the design's placeholders): **one capability, data on the def**,
   `UnitDef::carries: Option<CarrierDef { capacity, places }>`, its places and the bases it takes with the places a unit
   of each takes (`Places`); the Subterranean Transport's two types share one, 4 places, an infantry unit 1. Supply
-  Chopper (4 places, a vehicle 4, one kind at a time) and Pilgrim (16 places, loading only while landed) reuse it: a
+  Chopper (4 places, a vehicle 4, one kind at a time) and Pilgrim (16 places, loading only while landed) reuse it.
+  Research adds places to a carrier's hold (`Effect::Places`, `Sim::extra_places`: `carry::capacity(def, extra)`,
+  read wherever the hold is, the gate's, the resolution's `Chopper::extra`, the boarding and the releases), and a unit
+  that fills the base hold fills the larger one (`carry::places_in`: the vehicle still alone in the Chopper;
+  `factions/gdo/structures/propulsion_labs.md > Research > Expanded Cargo Bay`). A
   carrier loads while it is a ground object (`carry::loads`, through `combat::object_domain`, whose landed arm makes a
   landed aircraft one). **The surfaced kind's Domain**: `UnitDef::domain: Option<Domain>` overrides its base's, as do
   `crushes` and `yields`; every reader asks the accessors (`UnitDef::domain()`, `crushes()`, `yields()`, `nav_class()`:

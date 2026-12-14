@@ -29,6 +29,8 @@ mod factory;
 mod field_engineer;
 mod gdo_kinds;
 mod heavy_portal;
+#[path = "labs_research/main.rs"]
+mod labs_research;
 mod lancer;
 #[path = "mechanics_research/main.rs"]
 mod mechanics_research;

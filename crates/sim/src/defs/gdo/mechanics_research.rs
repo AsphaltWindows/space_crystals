@@ -8,7 +8,7 @@ use super::research::{L1, L2, L3, TOWER, level};
 use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio, ResearchLine, Tech, TechDef};
 
 /// Level 3's building beside Advanced Mechanics (`> Level requirements`); level 2's is the Arsenal's ([`TOWER`]).
-const POWERPLANT: &[ObjectKind] = &[ObjectKind::IndustrialPowerplant];
+pub(super) const POWERPLANT: &[ObjectKind] = &[ObjectKind::IndustrialPowerplant];
 
 // The prices and times are the Arsenal's lines' (`> Costs and values`).
 pub(crate) const VEHICLE_PLATING_L1: TechDef = level(

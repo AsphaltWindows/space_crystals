@@ -30,11 +30,18 @@
 //! - **Armour** ([`Effect::Armor`]; `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`): an
 //!   object's PointArmor and FullArmor, raised by the effect's ([`armor`], `Object::armor_with`), so a mine laid before
 //!   the research meets the next hit with it.
+//! - **Rearming** ([`Effect::Work`] with `Job::Rearm`; `factions/gdo/structures/propulsion_labs.md > Automated
+//!   Rearming`): an aircraft's round of ammo at its Airfield is a job as above (`landing::rearm`), at its Airfield's
+//!   Power speed besides, so that a round under way goes on at the new step.
+//! - **Places** ([`Effect::Places`]; `factions/gdo/structures/propulsion_labs.md > Expanded Cargo Bay`): a carrier's
+//!   hold, larger by the effect's places ([`TechEffects::places`], `carry::capacity`); a unit that took the whole hold
+//!   takes the whole larger one (`carry::places_in`). Read by the room left (`Sim::room`) and by each check of a unit's
+//!   places against it, so a loaded carrier takes more at once.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
 //!   turns neutral ([`changes`], `economy::defeat`). Two effects
-//!   on one kind's work multiply; two on its sight, its leash, its Range or its armour add up.
+//!   on one kind's work multiply; two on its sight, its leash, its Range, its armour or its places add up.
 //! - **Cheap**: a player without technologies brings none, and with no effect among the players' technologies a
 //!   lookup is one check.
 
@@ -107,6 +114,21 @@ impl TechEffects {
             Effect::Leash { kinds, gu } if kinds.contains(&kind) => Some(gu),
             _ => None,
         })
+    }
+
+    /// The places research adds to the hold of a carrier of `kind` owned by `owner` ([`Effect::Places`]); 0 for a
+    /// neutral one.
+    pub fn places(&self, owner: Option<PlayerId>, kind: ObjectKind) -> u32 {
+        if self.effects.is_empty() {
+            return 0;
+        }
+        (self.effects.iter())
+            .filter(|(player, _)| owner == Some(*player))
+            .filter_map(|(_, effect)| match *effect {
+                Effect::Places { kinds, places } if kinds.contains(&kind) => Some(places),
+                _ => None,
+            })
+            .fold(0, u32::saturating_add)
     }
 
     /// The sum of `owner`'s effects' grid units that `gu` picks: 0 for none, and for no owner.

@@ -1,11 +1,13 @@
 //! Propulsion Labs — `factions/gdo/structures/propulsion_labs.md`: the GDO's advanced aircraft structure, which
-//! unlocks the Dragonfly at the Airfield. Its numbers are the design's "Placeholder stats"; it has no panel. The
-//! Deployment Center constructs it ([`RECIPE`]), behind an Airfield, and it is the Dragonfly's Unit Prerequisite at the
-//! Airfield (`super::super::units::dragonfly::RECIPE`).
+//! unlocks the Dragonfly at the Airfield. Its numbers are the design's "Placeholder stats". The Deployment Center
+//! constructs it ([`RECIPE`]), behind an Airfield; it is the Dragonfly's Unit Prerequisite at the Airfield
+//! (`super::super::units::dragonfly::RECIPE`), and the researcher of the GDO's aircraft technologies (`> Research`), its
+//! queue (`production`) making no unit.
 
-use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{ExitRule, ProductionDef, Recipe, ResearchDef, StructureDef, SymmetryType};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::sides::SideLetter;
 
 /// `factions/gdo/structures/propulsion_labs.md`: its placeholder stats.
 pub(crate) const PROPULSION_LABS: ObjectDef = ObjectDef {
@@ -27,6 +29,26 @@ pub(crate) const PROPULSION_LABS: ObjectDef = ObjectDef {
         build_radius_extension: 2,
         power: -20,
         requires: &[ObjectKind::Airfield],
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes
+        // (`> Research`; its length, `> Placeholder stats`). No unit leaves it: any of its four A sides would do.
+        production: Some(ProductionDef {
+            exits: ExitRule::Sides(SideLetter::A),
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::ReinforcedAirframesL1,
+                Tech::ReinforcedAirframesL2,
+                Tech::ReinforcedAirframesL3,
+                Tech::AutomatedRearming,
+                Tech::ExpandedCargoBay,
+            ],
+            queue: 5,
+        }),
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -46,7 +68,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block, and its TechPrerequisite: an Airfield. It produces and constructs nothing; its
+    /// The placeholder stat block, and its TechPrerequisite: an Airfield. It trains no unit and constructs nothing; its
     /// Deployment Center entry costs 200 Space Crystals and takes 400 frames, with no Requires or Supplies of its own.
     #[test]
     fn propulsion_labs_follows_the_design() {
@@ -62,7 +84,11 @@ mod tests {
             -20,
         );
         assert_eq!(structure.requires, [ObjectKind::Airfield]);
-        assert!(structure.production.is_none() && structure.constructs.is_empty());
+        assert!(structure.constructs.is_empty());
+        assert!(
+            structure.production.as_ref().expect("a queue").recipes.is_empty(),
+            "it makes no unit"
+        );
         assert_eq!(RECIPE, super::super::held(ObjectKind::PropulsionLabs, 200, 400));
     }
 }

@@ -168,7 +168,7 @@ impl Sim {
             c.owner == Some(owner) && network::lets_in(c, kind).is_ok() && self.loads_now(c) && !crate::acts::held(c);
         let places = carry::def_of(c)
             .filter(|def| carry::hangar(def))
-            .and_then(|def| carry::places(def, kind));
+            .and_then(|def| carry::places_in(def, kind, self.extra_places(c)));
         if !suits || places.is_none_or(|places| places > self.room(carrier)) {
             return false;
         }

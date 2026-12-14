@@ -142,7 +142,8 @@ impl Sim {
             let Some(def) = carry::def_of(c).filter(|def| carry::lands(def)) else {
                 continue;
             };
-            let fits = carry::places(def, o.kind).is_some_and(|places| places <= self.room(carrier));
+            let places = carry::places_in(def, o.kind, self.extra_places(c));
+            let fits = places.is_some_and(|places| places <= self.room(carrier));
             if fits && o.owner == c.owner && carry::boarding(o, carrier) {
                 wanted.push(carrier);
             }
@@ -342,7 +343,7 @@ impl Sim {
             && c.owner == o.owner
             && network::lets_in(c, o.kind).is_ok()
             && mirage::admitted(c, o);
-        let places = carry::def_of(c).and_then(|def| carry::places(def, o.kind));
+        let places = carry::def_of(c).and_then(|def| carry::places_in(def, o.kind, self.extra_places(c)));
         let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
         let room = places.is_some_and(|places| places <= self.room(carrier));
         let follows = carry::def_of(c).is_some_and(carry::hangar);

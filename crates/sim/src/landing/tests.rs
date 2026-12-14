@@ -279,7 +279,7 @@ fn a_round_every_rearm_time_at_its_airfields_speed() {
     let until_full = |objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<PlayerId, PowerSummary>| {
         let mut frames = 0;
         while state(objects, 2).ammo < 5 {
-            rearm(objects, power);
+            rearm(objects, power, &TechEffects::NONE);
             frames += 1;
             assert!(frames <= 400, "rearmed");
             let landing = landing_of(objects, 2).expect("landed");
@@ -302,7 +302,7 @@ fn a_round_every_rearm_time_at_its_airfields_speed() {
         descent: Progress::new(16),
         rearm: None,
     });
-    rearm(&mut objects, &full);
+    rearm(&mut objects, &full, &TechEffects::NONE);
     assert_eq!(
         landing_of(&mut objects, 2).and_then(|landing| landing.rearm),
         None,
@@ -310,9 +310,80 @@ fn a_round_every_rearm_time_at_its_airfields_speed() {
     );
     *landing_of(&mut objects, 2) = Some(down_on(AIRFIELD, 16));
     assert_eq!(until_full(&mut objects, &full), 96, "3 missing, 96 frames");
-    rearm(&mut objects, &full);
+    rearm(&mut objects, &full, &TechEffects::NONE);
     assert_eq!(state(&mut objects, 2).ammo, 5, "full, it stays so");
 
     state(&mut objects, 2).ammo = 0;
     assert_eq!(until_full(&mut objects, &low), 272, "about 17 s at 59%");
+}
+
+/// `player`'s Automated Rearming (`factions/gdo/structures/propulsion_labs.md > Research > Automated Rearming`).
+fn automated_rearming(player: PlayerId) -> TechEffects {
+    let effects = crate::defs::Tech::AutomatedRearming.def().effects;
+    TechEffects::from_effects(effects.iter().map(move |&e| (player, e)))
+}
+
+/// Full Power for player 1.
+fn full_power() -> BTreeMap<PlayerId, PowerSummary> {
+    BTreeMap::from([(
+        PlayerId(1),
+        PowerSummary {
+            generated: 60,
+            consumed: 30,
+        },
+    )])
+}
+
+/// #2, made a `kind`, down on the Airfield with `ammo` and no round begun, rearms at full Power under `research` until
+/// full, within 1000 frames: the frames it took.
+fn frames_to_full(kind: ObjectKind, ammo: u32, research: &TechEffects) -> u32 {
+    let mut objects = objects();
+    objects.get_mut(&ObjectId(2)).expect("#2").kind = kind;
+    state(&mut objects, 2).ammo = ammo;
+    *landing_of(&mut objects, 2) = Some(down_on(AIRFIELD, 16));
+    let max = aircraft::def_of(kind).expect("ammo").max;
+    let mut frames = 0;
+    while state(&mut objects, 2).ammo < max {
+        rearm(&mut objects, &full_power(), research);
+        frames += 1;
+        assert!(frames <= 1000, "{kind:?} not rearmed in 1000 frames");
+    }
+    frames
+}
+
+/// Automated Rearming halves the Hornet's and the Dragonfly's time per round (`factions/gdo/structures/
+/// propulsion_labs.md > Research > Automated Rearming`): an emptied Hornet is full in 80 frames, not 160, a Dragonfly in
+/// half its time; another player's research changes nothing.
+#[test]
+fn automated_rearming_halves_each_round() {
+    let research = automated_rearming(PlayerId(1));
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &TechEffects::NONE), 160);
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &research), 80);
+    let dragonfly = aircraft::def_of(ObjectKind::Dragonfly).expect("ammo");
+    let before = frames_to_full(ObjectKind::Dragonfly, 0, &TechEffects::NONE);
+    assert_eq!(before, dragonfly.max * dragonfly.rearm_ticks_per_ammo);
+    assert_eq!(frames_to_full(ObjectKind::Dragonfly, 0, &research), before / 2);
+    let theirs = automated_rearming(PlayerId(2));
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &theirs), 160, "another player's");
+}
+
+/// A round under way when the research completes goes on at the new step (`factions/gdo/structures/propulsion_labs.md >
+/// Research > Automated Rearming`): a Hornet's last round, half done in 16 frames, takes 8 more, not 16.
+#[test]
+fn a_round_under_way_speeds_up_at_once() {
+    let mut objects = objects();
+    state(&mut objects, 2).ammo = 4;
+    *landing_of(&mut objects, 2) = Some(down_on(AIRFIELD, 16));
+    for _ in 0..16 {
+        rearm(&mut objects, &full_power(), &TechEffects::NONE);
+    }
+    assert_eq!(state(&mut objects, 2).ammo, 4, "half a round");
+    let research = automated_rearming(PlayerId(1));
+    let mut frames = 0;
+    while state(&mut objects, 2).ammo < 5 {
+        rearm(&mut objects, &full_power(), &research);
+        frames += 1;
+        assert!(frames <= 100, "rearmed");
+    }
+    assert_eq!(frames, 8);
 }

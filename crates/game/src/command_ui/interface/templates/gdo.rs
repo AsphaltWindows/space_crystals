@@ -25,5 +25,6 @@ pub mod extraction_facility;
 pub mod factory;
 pub mod field_engineer;
 pub mod first_aid_tent;
+pub mod propulsion_labs;
 pub mod radar_station;
 pub mod supply_tower;

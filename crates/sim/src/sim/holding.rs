@@ -81,11 +81,13 @@ impl Sim {
     /// How many more units `building` takes in now: its capacity (`HoldsDef::capacity`; the Armory's is 10,
     /// `factions/cults/structures/armory.md > InternalRecruitCapacity - 10`) less every unit inside, those its orders
     /// reserved and the one in training included (the queue can never exceed the capacity). For a carrier on the map,
-    /// its places free (`crate::carry`; `holding/carriers.rs`): its capacity less the places its passengers take. 0 for
-    /// anything else.
+    /// its places free (`crate::carry`; `holding/carriers.rs`): its capacity, its owner's research's places included
+    /// ([`Sim::extra_places`]), less the places its passengers take. 0 for anything else.
     pub fn room(&self, building: ObjectId) -> u32 {
-        if let Some(def) = self.objects.get(&building).and_then(carry::def_of) {
-            return def.capacity.saturating_sub(self.places_taken(building, def));
+        let carrier = self.objects.get(&building);
+        if let Some((c, def)) = carrier.and_then(|c| Some((c, carry::def_of(c)?))) {
+            let extra = self.extra_places(c);
+            return carry::capacity(def, extra).saturating_sub(self.places_taken(building, def, extra));
         }
         let Some(holds) = self.objects.get(&building).and_then(holding::holds) else {
             return 0;

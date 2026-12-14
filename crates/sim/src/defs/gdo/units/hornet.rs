@@ -26,6 +26,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(120.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    armor_upgrade: super::airframes(1.0, 2.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,

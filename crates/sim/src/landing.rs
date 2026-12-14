@@ -65,7 +65,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::aircraft::{self, AircraftState};
-use crate::defs::{AirfieldDef, LandingDef, ObjectKind};
+use crate::defs::{AirfieldDef, Job, LandingDef, ObjectKind};
 use crate::economy::{PowerSummary, RATIO_ONE};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -74,6 +74,7 @@ use crate::orders::OrderKind;
 use crate::progress::Progress;
 use crate::shape::Shape;
 use crate::supply_run;
+use crate::tech_effects::TechEffects;
 
 /// The slots of the placeholder layout (module docs): an Airfield has as many as its capacity, at most these
 /// (`Ruleset::check`).
@@ -449,8 +450,14 @@ pub(crate) fn claim(pads: &Pads, users: &[User], only: Option<ObjectId>) -> [Opt
 /// that leaves it down, rearms one frame on, at the speed its Airfield's owner's Power in `power` gives the Airfield
 /// (`economy::power::summaries`, `PowerSummary::speed`), its first round begun in the frame it comes down; a round
 /// whose frames are done is in its ammo, what the frame had left over going on to the next round, until it is full. A
-/// full one rearms nothing, nor does one in stasis, its round holding its frame (`crate::stasis`).
-pub(crate) fn rearm(objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<PlayerId, PowerSummary>) {
+/// full one rearms nothing, nor does one in stasis, its round holding its frame (`crate::stasis`). Its owner's research
+/// in `research` shortens each round (`Job::Rearm`, `crate::tech_effects`), read each frame, so that a round under way
+/// goes on at the new step.
+pub(crate) fn rearm(
+    objects: &mut BTreeMap<ObjectId, Object>,
+    power: &BTreeMap<PlayerId, PowerSummary>,
+    research: &TechEffects,
+) {
     let speed = |airfield: &Object| {
         airfield.owner.map_or(RATIO_ONE, |owner| {
             power.get(&owner).copied().unwrap_or_default().speed(airfield.kind)
@@ -475,6 +482,8 @@ pub(crate) fn rearm(objects: &mut BTreeMap<ObjectId, Object>, power: &BTreeMap<P
             continue;
         }
         let round = (landing.rearm).get_or_insert_with(|| Progress::new(def.rearm_ticks_per_ammo));
+        let step = research.time(o.owner, o.kind, Job::Rearm).step(round.total);
+        let speed = (u64::from(speed) * u64::from(step) / u64::from(RATIO_ONE)).min(u64::from(u32::MAX)) as u32;
         if !round.step(speed) {
             continue;
         }

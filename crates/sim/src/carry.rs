@@ -242,6 +242,21 @@ pub fn places(def: &CarrierDef, kind: ObjectKind) -> Option<u32> {
     def.places_of(kind.def().unit.as_ref()?.base)
 }
 
+/// The places of a hold `def` with `extra` more from its owner's research (`TechEffects::places`).
+pub fn capacity(def: &CarrierDef, extra: u32) -> u32 {
+    def.capacity.saturating_add(extra)
+}
+
+/// The places a `kind` unit takes aboard a hold `def` with `extra` more ([`places`], [`capacity`]): a unit that takes
+/// every place of the hold as its type has it takes every place of the larger one (`TechEffects::places`).
+pub fn places_in(def: &CarrierDef, kind: ObjectKind, extra: u32) -> Option<u32> {
+    let places = places(def, kind)?;
+    Some(match places >= def.capacity {
+        true => places.saturating_add(extra),
+        false => places,
+    })
+}
+
 /// Whether a hold `def` takes a `kind` unit at all: of a base it lists, with no more places than it has ([`places`]).
 pub fn takes(def: &CarrierDef, kind: ObjectKind) -> bool {
     places(def, kind).is_some_and(|places| places <= def.capacity)

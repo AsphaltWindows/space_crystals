@@ -130,6 +130,29 @@ fn five_missiles_then_it_flies_home_lands_and_rearms() {
     assert!(aircraft(t.sim(), 8).landing.is_some());
 }
 
+/// Automated Rearming halves the Hornet's time per round (`factions/gdo/structures/propulsion_labs.md > Research >
+/// Automated Rearming`): [`emptied`]'s Hornet, home and down, is full again in 160 frames without it and in 80 with it,
+/// granted while it flies home.
+#[test]
+fn automated_rearming_halves_the_rearm_on_the_airfield() {
+    // The frames it rearms, from the tick its first round begins to the tick it is full, both counted.
+    let rearm = |grant: bool| {
+        let mut t = emptied();
+        if grant {
+            let now = t.sim().tick() + 1;
+            t.grant_at(now, P1, sc_sim::Tech::AutomatedRearming);
+        }
+        step_until(&mut t, 600, "a round begun", |sim| {
+            aircraft(sim, 8).landing.is_some_and(|landing| landing.rearm.is_some())
+        });
+        let begun = t.sim().tick();
+        step_until(&mut t, 200, "rearmed", |sim| aircraft(sim, 8).ammo == AMMO);
+        t.sim().tick() - begun + 1
+    };
+    assert_eq!(rearm(false), 160);
+    assert_eq!(rearm(true), 80);
+}
+
 /// The automatic return can be interrupted by giving the aircraft any other order: a Move takes it elsewhere,
 /// where it stays, with no ammo and its base; F (Return to Base) then flies it home, where it lands on its
 /// slot and rearms.

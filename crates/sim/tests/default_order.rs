@@ -503,6 +503,7 @@ fn the_rule_on_abilities_and_targets() {
             carrying,
             attached,
             room: 4,
+            extra: 0,
         }),
         ..drone(false)
     };
@@ -525,6 +526,7 @@ fn the_rule_on_abilities_and_targets() {
                 carrying,
                 attached: Some(ObjectId(5)),
                 room: 4,
+                extra: 0,
             }),
             ..chopper(carrying, None)
         };

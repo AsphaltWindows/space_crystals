@@ -263,7 +263,9 @@ Portals > Portal Exits (energy doorway)`).
   take-off. Its **domain** is Ground only while it is down (`combat::object_domain`, every reader of a domain asking
   it: the scans, ValidTarget, the blasts, the gate's `CannotHit`, the right-click, the client's too); landing and
   taking off, Air. Down, it **rearms** in the economy phase, a round every RearmTimePerAmmo at its owner's Power's
-  speed (`landing::rearm`), whatever its order: its flight home ends once it is down (`orders::air_base::run`), so
+  speed (`landing::rearm`), each round shortened by its owner's research (`Job::Rearm`, read each frame, a round under
+  way speeding up at once; `factions/gdo/structures/propulsion_labs.md > Research > Automated Rearming`), whatever its
+  order: its flight home ends once it is down (`orders::air_base::run`), so
   that an order Shift-queued behind it starts then and lifts it off with the ammo rearmed so far; with none it **stays
   landed**, idle, and rearms. **Any other order lifts it off** as it starts (`landing::take_off`, every aircraft's one take-off, from
   `orders::world::Unit::take_off`): its landing ends, with the ammo rearmed so far (the round under way lost), and it
@@ -321,8 +323,11 @@ Portals > Portal Exits (energy doorway)`).
   types it names (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`,
   `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`;
   *Combat*'s weapon and armour upgrades; `Ruleset::check` refuses a Range on an unarmed kind and an Armor on an
-  indestructible one), and a `Work` on `Job::LayMine` shortens the Lay Mine order's stop (`orders::lay_mine`,
-  `factions/gdo/units/twister.md > Mines`); all
+  indestructible one), a `Work` on `Job::LayMine` shortens the Lay Mine order's stop (`orders::lay_mine`,
+  `factions/gdo/units/twister.md > Mines`) and one on `Job::Rearm` an aircraft's rounds on its Airfield
+  (`landing::rearm`, read each frame, so that a round under way goes on at the new step), and `Effect::Places` adds
+  places to the hold of the carriers it names (`TechEffects::places`, `Sim::extra_places`, *Object model*'s carrying;
+  `Ruleset::check` refuses it on a kind that carries nothing); all
   read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
   eye and a drone in flight follow them at once
   (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
@@ -338,6 +343,10 @@ Portals > Portal Exits (energy doorway)`).
   Building armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an
   Industrial Powerplant, and its two one-offs, Reinforced Barrels (`Range`) and Advanced Minelaying (`Armor` on the
   mine, `Work` on the Twister's laying), `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md >
+  Research`; the Propulsion Labs' line and two one-offs, queue 5, the same way: Reinforced Airframes on the Hornet,
+  the Dragonfly and the Supply Chopper (`airframes(point, full)`, each type its own amounts a level, the drones left
+  out), levels 2 and 3 behind the same two buildings, Automated Rearming (`Work` on `Job::Rearm`) and Expanded Cargo
+  Bay (`Places` on the Supply Chopper), `defs/gdo/labs_research.rs`; `factions/gdo/structures/propulsion_labs.md >
   Research`; a defeated player's unit that its owner's levels or technologies change keeps that research, frozen at
   the defeat, as it turns neutral: `economy::defeat::keeps`, stored as `Object::kept_research`, whose research it is,
   hashed only while set; `core/game_rules.md > On Defeat`) **on its production queue**, as

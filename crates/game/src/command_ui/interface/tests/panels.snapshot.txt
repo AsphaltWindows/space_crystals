@@ -679,7 +679,11 @@ DefaultState
 
 == PropulsionLabs
 DefaultState
-  offers []
+  Q Research(ReinforcedAirframesL1) [RA L1] "Research Reinforced Airframes Level 1" Common -> Produce(Research(ReinforcedAirframesL1), Research(ReinforcedAirframesL1))
+  W Research(AutomatedRearming) [AR] "Research Automated Rearming" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  E Research(ExpandedCargoBay) [ECB] "Research Expanded Cargo Bay" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ReinforcedAirframesL1), Research(ReinforcedAirframesL2), Research(ReinforcedAirframesL3), Research(AutomatedRearming), Research(ExpandedCargoBay), Researching(ReinforcedAirframesL1), Researching(ReinforcedAirframesL2), Researching(ReinforcedAirframesL3), Researching(AutomatedRearming), Researching(ExpandedCargoBay)]
   right-click None
 
 == IndustrialPowerplant

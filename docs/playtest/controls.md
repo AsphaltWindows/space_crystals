@@ -416,6 +416,15 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | R | AM | Research Advanced Minelaying |  |
 | X | Cancel | Cancel Upgrade |  |
 
+#### Propulsion Labs (PL)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | RA L1 | Research Reinforced Airframes Level 1 | then Reinforced Airframes Level 2, Requires a Supply Tower; then Reinforced Airframes Level 3, Requires an Industrial Powerplant |
+| W | AR | Research Automated Rearming |  |
+| E | ECB | Research Expanded Cargo Bay |  |
+| X | Cancel | Cancel Upgrade |  |
+
 #### Radar Station (RS)
 
 | Keys | Button | Command | Notes |
@@ -451,7 +460,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Generator (GN), Extraction Plate (EP), Propulsion Labs (PL), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
+No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), Missile Turret (MTT), Outpost (OT), First Aid Tent (FAT), Mine (ME).
 
 ## Syndicate
 
