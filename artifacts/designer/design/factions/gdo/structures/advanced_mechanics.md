@@ -1,5 +1,5 @@
 # Advanced Mechanics
-GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Has upgrades for vehicles and buildings (Vehicle Plating, Reinforced Structures, Reinforced Barrels). Unlocks the **Prospector** (expansion vehicle) and the **Artillery Rig** at the Factory.
+GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Has upgrades for vehicles and buildings (Vehicle Plating, Reinforced Structures, Reinforced Barrels, Advanced Minelaying). Unlocks the **Prospector** (expansion vehicle) and the **Artillery Rig** at the Factory.
 
 ## Faction - GlobalDefenseOrganization
 ## Constructed by - DeploymentCenter
@@ -11,7 +11,7 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 - Research queue **5** (designer placeholder, as the Arsenal).
 
 ## Research
-(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is planned at the Propulsion Labs, not designed yet). Also one one-off technology, Reinforced Barrels (below).
+(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is planned at the Propulsion Labs, not designed yet). Also two one-off technologies, Reinforced Barrels and Advanced Minelaying (below).
 
 ### Vehicle Plating
 (named by the user, 2026-12-13) Raises PointArmor and FullArmor of every GDO **vehicle**: **Raptor, Twister, Artillery Rig, Prospector**.
@@ -27,6 +27,12 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 - Applies at once to every unit on the map (shared research rule 1). A longer Range also widens what the unit engages by itself, since acquisition follows weapon range (systems/controls/behaviors.md).
 - **Note** (designer): a researched Twister's Range 8 is beyond its SightRange 6 unless Improved Communications is also researched (SightRange 8); it then needs someone else's vision for its longest shots. The Peacekeeper's Range 5 equals its SightRange 5.
 - **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance). Requirement: none beyond Advanced Mechanics (designer reading).
+
+### Advanced Minelaying
+(named by the user, 2026-12-13) A **one-off** technology for the **Twister's mines** (user):
+- **Tougher mines**: the mines get **more armour**, including mines **already laid** (shared research rule 1).
+- **Faster laying**: the Twister's stop to **lay a mine** is shorter (factions/gdo/units/twister.md > Mines).
+- **Placeholder** (designer, 2026-12-13): mine armour **+4 / +4** (PointArmor 12 → **16**, FullArmor 12 → **16**); laying **16 → 8 frames** (1 s → 0.5 s). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**. Requirement: none beyond Advanced Mechanics (designer reading).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed, plus:
@@ -49,5 +55,5 @@ Level 1 Space Crystals only, levels 2 and 3 add Supplies (following the GDO guid
 ### Panel
 (designer reading, as the Arsenal)
 - **Q: Vehicle Plating**, **W: Reinforced Structures**: each shows its line's next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone after level 3.
-- **E: Reinforced Barrels**: queues it; greyed while queued or in progress; gone once researched.
+- **E: Reinforced Barrels**, **R: Advanced Minelaying**: each queues it; greyed while queued or in progress; gone once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

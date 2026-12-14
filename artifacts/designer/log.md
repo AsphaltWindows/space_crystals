@@ -2707,3 +2707,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Reinforced Barrels (0601)
 - User: one-off "Reinforced Barrels": +2 Range Artillery Rig and Twister, +1 Peacekeeper (at Advanced Mechanics: designer reading). Change 0601.
+
+## 2026-12-13 — Advanced Minelaying (0602)
+- User: one-off "Advanced Minelaying" at Advanced Mechanics: tougher mines, faster laying. Change 0602.
