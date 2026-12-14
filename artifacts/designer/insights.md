@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0258** (non-blocking; assumes a): how far past the map edge a Glider may go: as now ~1 turning radius (a), turn before the edge (b), fixed cap (c).
 - **Q0259** (non-blocking; assumes a): does Improved Communications widen acquisition reach (b) or only vision (a).
 
 

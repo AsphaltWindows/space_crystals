@@ -2725,3 +2725,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Q0257 (0607)
 - User: glider Attack-move/Patrol leash measured on the target (b). Change 0607.
+
+## 2026-12-13 — Q0258 (0608)
+- User: glider map-edge overshoot: no cap, no special edge behaviour (a). Change 0608.
