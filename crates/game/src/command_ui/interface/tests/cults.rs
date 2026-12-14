@@ -1,6 +1,6 @@
 //! The Cults' panels as plain data: the Recruitment Hall's, read from a game, which has no X; the Armory's: a kind of
-//! Recruit first, then its KindMenu, each command to the one Armory Tabbed to; the Gunworks', the Grease Pit's and
-//! the Scrap Hangar's, empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and its
+//! Recruit first, then its KindMenu, each command to the one Armory Tabbed to; the Gunworks', the Temple's keys over
+//! its own research; the Grease Pit's and the Scrap Hangar's, empty; and the Garrison's, its Eject All. The Armory's panel in a game, its counts and its
 //! presses, is `crates/game/tests/commands/armory.rs`'s.
 
 use sc_sim::testing::ScenarioBuilder;
@@ -227,16 +227,15 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// The Gunworks and the Grease Pit have no panel commands (`factions/cults/structures/gunworks.md`,
-/// `factions/cults/structures/grease_pit.md`), nor does the Scrap Hangar
+/// The Grease Pit has no panel commands (`factions/cults/structures/grease_pit.md`), nor does the Scrap Hangar
 /// (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected, shows an empty panel, alone or
 /// together.
 #[test]
 fn the_tech_buildings_have_no_commands() {
     let player = PlayerId(1);
-    let kinds = [ObjectKind::Gunworks, ObjectKind::GreasePit, ObjectKind::ScrapHangar];
+    let kinds = [ObjectKind::GreasePit, ObjectKind::ScrapHangar];
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 24].join("\n")).faction(player, Faction::Cults);
-    for (x, kind) in [2, 7, 12].into_iter().zip(kinds) {
+    for (x, kind) in [2, 7].into_iter().zip(kinds) {
         builder = builder.spawn(kind, Some(player), SpawnAt::Tile(TilePos::new(x, 4)));
     }
     let t = builder.start();
@@ -251,13 +250,65 @@ fn the_tech_buildings_have_no_commands() {
         assert!(shown.is_empty(), "{kind:?}: {:?}", self::shown(&shown));
         assert_eq!(InterfaceTemplate::of(kind), None, "{kind:?}");
     }
-    let all = Selection::new([(id(1), kinds[0]), (id(2), kinds[1]), (id(3), kinds[2])]);
+    let all = Selection::new([(id(1), kinds[0]), (id(2), kinds[1])]);
     let shown = panel(
         &all,
         InterfaceState::DefaultState,
         &Conditions::of(t.sim(), player, &all),
     );
     assert!(shown.is_empty());
+}
+
+/// `factions/cults/structures/gunworks.md > Research`: the Gunworks' panel is the Temple's over its own research. Q is
+/// Gun Tuning's next level and W Long Barrels, A/S/D/F each let one Recruit of a kind out, V Eject All and X Cancel
+/// Upgrade; with Level 1 done and no Junkyard, Q is Level 2, greyed `Requires a Junkyard`, and pressing it does
+/// nothing. The Gunworks is not the Temple's keys: Q is not a Temple's Enhanced Constitution.
+#[test]
+fn the_gunworks_researches_gun_tuning_and_long_barrels() {
+    use ButtonLook::Disabled;
+    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};
+    use RecruitKind::{Both, Constitution, Metabolism, Plain};
+    use sc_sim::Tech;
+    let gunworks = Selection::new([(id(1), ObjectKind::Gunworks)]);
+    let (gt1, gt2, lb) = (Tech::GunTuningL1, Tech::GunTuningL2, Tech::LongBarrels);
+    let conditions = Conditions::default().with_pool([1, 0, 0, 0]);
+    let shown = panel(&gunworks, InterfaceState::DefaultState, &conditions);
+    let command = PanelButton::Command;
+    let (x, v) = (CommandSlot::CANCEL_PRODUCTION, slot(2, 3));
+    assert_eq!(
+        counted(&shown).iter().map(|&(s, b, _, _)| (s, b)).collect::<Vec<_>>(),
+        [
+            (slot(0, 0), command(Research(gt1))),
+            (slot(0, 1), command(Research(lb))),
+            (slot(1, 0), command(ReleaseOne(Plain))),
+            (slot(1, 1), command(ReleaseOne(Constitution))),
+            (slot(1, 2), command(ReleaseOne(Metabolism))),
+            (slot(1, 3), command(ReleaseOne(Both))),
+            (x, command(CancelProduction)),
+            (v, command(EjectAll)),
+        ]
+    );
+    assert_eq!(shown.get(slot(0, 0)).map(|s| s.label()), Some("GT L1"));
+    assert_eq!(shown.get(slot(0, 1)).map(|s| s.label()), Some("LB"));
+    assert_eq!(shown.name(x).as_deref(), Some("Cancel Upgrade"));
+    assert_eq!(
+        press(&shown, slot(0, 1)),
+        SlotPress::Produce(Research(lb), ProductionCommand::Research(lb))
+    );
+    let level_2 = Conditions::default()
+        .refusing(Research(gt1), Reject::Researched(gt1))
+        .refusing(Research(gt2), Reject::Requires(ObjectKind::Junkyard));
+    let shown = panel(&gunworks, InterfaceState::DefaultState, &level_2);
+    let q = shown.get(slot(0, 0)).expect("Q");
+    assert_eq!(
+        (q.button, q.look, q.label()),
+        (command(Research(gt2)), Disabled, "GT L2")
+    );
+    assert_eq!(
+        shown.get(slot(0, 0)).and_then(|s| s.why).map(unavailable_text),
+        Some("Requires a Junkyard")
+    );
+    assert_eq!(press(&shown, slot(0, 0)), SlotPress::Nothing);
 }
 
 /// `factions/cults/structures/garrison.md > Placeholder stats > Panel`. A Garrison shows A alone, which lets everyone

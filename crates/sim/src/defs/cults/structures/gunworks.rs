@@ -1,13 +1,17 @@
 //! The Gunworks — `factions/cults/structures/gunworks.md`.
 
-use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{
+    BuilderGoes, ExitRule, HoldsDef, ProductionDef, ResearchDef, SiteDef, SitePrice, StructureDef, SymmetryType,
+};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, Tech};
 use crate::player::Faction;
+use crate::sides::SideLetter;
 
 /// `factions/cults/structures/gunworks.md`: the Armory's Gunner recipe requires one
 /// (`defs::cults::structures::armory`), as `crate::tech` counts it. Recruits build it from outside ([`GUNWORKS_SITE`]).
-/// Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click on it is a Move
-/// (`Sim::aimed`), and its panel is none.
+/// It researches as the Temple does (`defs::cults::structures::temple`): its research (`> Research`,
+/// `StructureDef::research`) runs on its queue (`production`), staffed by the Recruits it holds (`holds`;
+/// `sim/producers/research.rs`).
 pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     kind: ObjectKind::Gunworks,
     name: "Gunworks",
@@ -23,17 +27,45 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     armor: Armor { point: 1.0, full: 4.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        // Its sides, for the staffing that comes with its research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes. Its staff come
+        // out of the exit side as the units of a building that holds units do (`holds`).
+        production: Some(ProductionDef {
+            exits: ExitRule::Side(SideLetter::C),
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
         site: Some(GUNWORKS_SITE),
         requires: &[ObjectKind::Armory],
+        // `> Research`: Gun Tuning's levels, then Long Barrels, as its panel has them (`> Panel`).
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::GunTuningL1,
+                Tech::GunTuningL2,
+                Tech::GunTuningL3,
+                Tech::LongBarrels,
+            ],
+            queue: 5,
+        }),
         ..StructureDef::NONE
     }),
-    // Recruit staffing comes once it is enterable: none can enter it yet.
-    hold: None,
+    hold: Some(HoldDef {
+        // `> Placeholder stats`: Recruit staffing.
+        doors: Some(HoldsDef {
+            entrance: SideLetter::B,
+            exit: ExitRule::Side(SideLetter::C),
+            capacity: 4,
+            accepts: &[ObjectKind::Recruit],
+        }),
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
+    }),
     ..ObjectDef::NONE
 };
 
@@ -56,8 +88,9 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, Groupable,
-    /// behind an Armory; it holds no one, trains nothing and drops nothing off. Recruits build it from outside for 150
-    /// Space Crystals in 480 frames with one of them, from 10% HP.
+    /// behind an Armory. Four Recruits staff it, walking in at B and out of C; it researches Gun Tuning's three levels
+    /// and Long Barrels, five of them queued at most, trains no unit and drops nothing off. Recruits build it from
+    /// outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_gunworks_follows_the_design() {
         let structure = assert_structure(
@@ -71,11 +104,37 @@ mod tests {
         );
         assert_eq!(ObjectKind::Gunworks.def().name, "Gunworks");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
+        assert_eq!(structure.drop_off, None);
+        let holds = GUNWORKS.doors().expect("Recruits staff it");
         assert_eq!(
-            (structure.production, structure.drop_off, GUNWORKS.doors()),
-            (None, None, None),
-            "Recruits can't enter it"
+            (holds.entrance, holds.exit, holds.capacity, holds.accepts),
+            (
+                SideLetter::B,
+                ExitRule::Side(SideLetter::C),
+                4,
+                &[ObjectKind::Recruit][..]
+            )
         );
+        assert_eq!(
+            GUNWORKS.hold.map(|hold| hold.on_destroyed),
+            Some(OnDestroyed::EvacuateFootprint)
+        );
+        let research = structure.research.expect("it researches");
+        assert_eq!(
+            (research.techs, research.queue),
+            (
+                &[
+                    Tech::GunTuningL1,
+                    Tech::GunTuningL2,
+                    Tech::GunTuningL3,
+                    Tech::LongBarrels
+                ][..],
+                5
+            )
+        );
+        let production = structure.production.expect("on its queue");
+        assert!(production.recipes.is_empty() && production.augment.is_empty() && production.recruitment.is_none());
+        assert_eq!(production.exits, ExitRule::Side(SideLetter::C));
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),

@@ -22,7 +22,8 @@
 //!   corner at the Effectiveness the edge leaves it; gatherers taken off to build and sent back
 //!   keep gathering; a game saved and replayed;
 //! - `tech`: the Gunworks, the Grease Pit and the Scrap Hangar, each at its price and in its time,
-//!   behind its TechPrerequisite; the Gunworks unlocking the Gunner once complete; a right-click on one a Move;
+//!   behind its TechPrerequisite; the Gunworks unlocking the Gunner once complete; a right-click on the Gunworks an
+//!   Enter, on the other two a Move;
 //! - `rally`: an Armory's site takes a rally point and keeps it, and its Militants
 //!   go there; a site of a building that produces nothing takes none.
 //!

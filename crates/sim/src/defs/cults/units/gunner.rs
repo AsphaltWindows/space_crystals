@@ -1,9 +1,9 @@
 //! The Gunner — `factions/cults/units/gunner.md`.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, Augmentable, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
+    AttackAttrs, AttackType, Augmentable, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -50,6 +50,11 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             firing_ticks: 4,
             cooldown_ticks: 6,
             reload_ticks: 8,
+            // `factions/cults/structures/gunworks.md > Gun Tuning`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::GunTuning,
+                per_level: 2e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the

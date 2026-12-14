@@ -2,9 +2,9 @@
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
-    UnitDef,
+    UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -52,6 +52,11 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             firing_ticks: 1,
             cooldown_ticks: 1,
             reload_ticks: 1,
+            // `factions/cults/structures/gunworks.md > Gun Tuning`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::GunTuning,
+                per_level: 1e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         // `> Produced at - Junkyard`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit

@@ -2,9 +2,9 @@
 
 use crate::defs::units::{
     AttackAttrs, AttackType, Augmentable, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase,
-    UnitDef,
+    UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -45,6 +45,11 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             firing_ticks: 2,
             cooldown_ticks: 1,
             reload_ticks: 3,
+            // `factions/cults/structures/gunworks.md > Gun Tuning`.
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::GunTuning,
+                per_level: 1e+00,
+            }),
             ..AttackAttrs::BASE
         }),
         // `factions/cults/structures/recruitment_hall.md > Unit Control Tracking`: its Unit Control cost is the

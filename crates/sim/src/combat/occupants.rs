@@ -18,8 +18,8 @@
 //!   and in range, else the threatening first, then the closest, then the lowest id. Sight is its owner's vision, which
 //!   the building's SightRange is part of, and to which the units inside add nothing, being off the map.
 //! - **Weapons** ([`weapon`]): a stand-in's attack for the kinds that fire another kind's, as the stand-in type's def
-//!   has it, else the unit's own weapon (`super::weapon`, with its Augmentations', which leave an armed unit's as it
-//!   is), with the Range bonus of its kind. No spells are used from inside: an attack is all they use. A Disciple or
+//!   has it with its owner's research on its Damage (`super::upgrades`), else the unit's own weapon (`super::weapon`,
+//!   with its Augmentations', which leave an armed unit's as it is), with the Range bonus of its kind. No spells are used from inside: an attack is all they use. A Disciple or
 //!   illusion inside doesn't attack: with no stand-in and no weapon of its own, it has none to fire, so it fires
 //!   nothing and threatens nothing ([`Threats`]): a Garrison holding only Disciples and illusions is no threat.
 //! - **Revealed** (`core/vision.md > Attacks from outside vision`): a unit inside that hits an object of a player who
@@ -75,7 +75,9 @@ pub(super) fn firing(
 
 /// The attack unit `o` fires from a building whose occupants fire by `fire` (module docs): the stand-in type's, as its
 /// def has it, for a kind that fires another kind's ([`OccupantFire::weapon_kind`]), which no Augmentation changes,
-/// at its buffs' attack speed (`crate::buffs::attack_speed`), else its own weapon (`super::cycling_weapon`, the form's, with
+/// its Damage raised by its owner's levels of the line it follows as the stand-in type's own units' is
+/// (`super::upgrades`; `factions/cults/structures/gunworks.md > Gun Tuning`), at its buffs' attack speed
+/// (`crate::buffs::attack_speed`), else its own weapon (`super::cycling_weapon`, the form's, with
 /// its Augmentations' at its owner's levels in `research`), its Range raised by its kind's bonus
 /// ([`OccupantFire::range_bonus`]). `None` for a unit without one.
 pub(crate) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Option<AttackAttrs> {
@@ -83,7 +85,8 @@ pub(crate) fn weapon(fire: &OccupantFire, o: &Object, research: Research) -> Opt
         super::cycling_weapon(o, research)?
     } else {
         let borrowed = super::weapon_of(fire.weapon_kind(o.kind))?;
-        super::attack_speed::frames(borrowed, crate::buffs::attack_speed(o))
+        let raised = super::upgrades::raised(*borrowed, research.lines_of(o));
+        super::attack_speed::frames(&raised, crate::buffs::attack_speed(o))
     };
     attrs.range += fire.range_bonus(o.kind);
     Some(attrs)

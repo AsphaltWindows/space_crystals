@@ -71,7 +71,7 @@ impl Levels {
         match line {
             ResearchLine::EnhancedConstitution => self.constitution,
             ResearchLine::ImprovedMetabolism => self.metabolism,
-            // No Augmentation follows the GDO's lines, nor the Syndicate's.
+            // No Augmentation follows the GDO's lines, nor the Syndicate's, nor the Cults' weapon line.
             ResearchLine::MissileWeapons
             | ResearchLine::BarrelWeapons
             | ResearchLine::FieldArmor
@@ -82,7 +82,8 @@ impl Levels {
             | ResearchLine::ExplosiveWeapons
             | ResearchLine::CombatSuits
             | ResearchLine::ArmoredChassis
-            | ResearchLine::HardenedFuselages => Level::NoResearch,
+            | ResearchLine::HardenedFuselages
+            | ResearchLine::GunTuning => Level::NoResearch,
         }
     }
 }

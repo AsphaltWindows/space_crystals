@@ -904,6 +904,21 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
 
+#### Gunworks (GS)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | GT L1 | Research Gun Tuning Level 1 | then Gun Tuning Level 2, Requires a Junkyard; then Gun Tuning Level 3, Requires a Grease Pit |
+| W | LB | Research Long Barrels |  |
+| A | Plain | Release one Plain Recruit |  |
+| S | Const. | Release one Constitution Recruit |  |
+| D | Metab. | Release one Metabolism Recruit |  |
+| F | Both | Release one Both Recruit |  |
+| X | Cancel | Cancel Upgrade |  |
+| V | Eject | Eject All |  |
+
+**Before it is finished:** X Cancel Construction.
+
 #### Garrison (GA)
 
 | Keys | Button | Command | Notes |
@@ -1028,7 +1043,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-No commands: Storage (SE), Gunworks (GS), Grease Pit (MS), Scrap Hangar (SH).
+No commands: Storage (SE), Grease Pit (MS), Scrap Hangar (SH).
 
 ## Colonists
 

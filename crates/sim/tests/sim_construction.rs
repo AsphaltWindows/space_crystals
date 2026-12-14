@@ -4,6 +4,8 @@
 mod construction;
 #[path = "cults_construction/main.rs"]
 mod cults_construction;
+#[path = "cults_research/main.rs"]
+mod cults_research;
 mod placement;
 #[path = "prerequisites/main.rs"]
 mod prerequisites;
