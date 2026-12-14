@@ -21,7 +21,15 @@ Each Augmentation has its own two-level improvement line. Each level raises the 
 
 Level 2 of both lines is researched at the Temple, but also requires the player to own a Cathedral (counting rule as in core/tech_and_research.md > Tech Prerequisites).
 
-Further Temple research sets: TBD.
+## Research (one-offs)
+
+### Fervor
+(user, 2026-12-14; named by the user) A **one-off** that raises the **maximum energy** of the Cults' energy users: the **Disciple**, the **Prayer-mobile** and the **Shrine** (systems/mechanics/energy_and_effects.md > Energy pools).
+- Existing ones get the larger maximum when it completes; the extra **starts empty** and fills at each one's normal regeneration (designer reading; for the Shrine, through the Recruits inside it).
+- **Requires**: nothing beyond the Temple (designer reading).
+- **Placeholder** (designer, 2026-12-14): MaxEnergy **200 → 250** for all three; **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+
+Further Temple research: TBD.
 
 ## Recruit Staffing
 Recruits enter the Temple to staff its research (right-click own Temple with Recruits selected → Enter Temple). Only Recruits can staff research. See core/tech_and_research.md > Research > Faction Exceptions > Cults for the staffing rules (not consumed, linear speed scaling, pauses when empty).
@@ -32,4 +40,4 @@ Recruits enter the Temple to staff its research (right-click own Temple with Rec
 - Recruit staffing capacity 6; research queue 5.
 - **Levels** (user, 2026-11-26; Q0117): a Level 2 can't be queued until its Level 1 has **completed** (its key shows "In progress" meanwhile). Level 2's Cathedral prerequisite is checked only when it is queued; losing the Cathedral later doesn't cancel it.
 - Research (BaseResearchTime = with 1 Recruit): Enhanced Constitution L1 and Improved Metabolism L1: **100 SC, 960 frames (60 s)** each; L2 of each: **150 SC, 1440 frames (90 s)**.
-- Panel: **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last research). Recruits enter by right-click.
+- Panel: **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **E** Fervor (one-off; gone once researched), **A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last research). Recruits enter by right-click.

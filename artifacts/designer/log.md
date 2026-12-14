@@ -2840,3 +2840,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Last Resort (0645)
 - User: Seeker and Sparrow self-destruct; Seeker first EMP then damage; targeted (not location) to avoid accidental mass suicide; AoE around the contact point; Seekers remain groupable; Sparrow rams air units; one research "Last Resort". New mechanic systems/mechanics/suicide_charge.md.
+
+## 2026-12-14 — Fervor (0646)
+- User: Grease Pit done. Temple research raising max energy for Disciples, Prayer-mobile and Shrine; name Fervor.
