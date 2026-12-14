@@ -2795,3 +2795,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Insight and Premonition (0630)
 - User: Null Chamber buff named Insight; Premonition research unlocks its damage reduction. Placeholders/panel/requirement by designer.
+
+## 2026-12-14 — Urgency (0631)
+- User: Null Chamber one-off Urgency, Insight also gives infantry a movement speed buff. Placeholder ×1.2.

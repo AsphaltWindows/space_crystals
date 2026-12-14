@@ -104,7 +104,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/structures/vault.md` | Re-arming/recharging, network-wide |
 | `factions/syndicate/structures/vehicle_assembly.md` | Ground vehicle production (Tier 2) |
 | `factions/syndicate/structures/forge.md` | Advanced materials (Tier 2); researches the armour lines Combat Suits, Armored Chassis, Hardened Fuselages |
-| `factions/syndicate/structures/null_chamber.md` | Insight, the exit buff for manned units; researches Premonition (unlocks its damage reduction) |
+| `factions/syndicate/structures/null_chamber.md` | Insight, the exit buff for manned units; researches Premonition (damage reduction) and Urgency (infantry speed) |
 | `factions/syndicate/structures/aerospace_assembly.md` | Aircraft and satellite production (Tier 3) |
 | `factions/syndicate/structures/orbital_command.md` | Orbital coordination; Prism prerequisite (Tier 3) |
 | `factions/syndicate/structures/laser_turret.md` | Pop-up defensive turret, built by Tunnels; goes neutral with its Tunnel |

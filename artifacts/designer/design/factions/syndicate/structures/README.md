@@ -13,7 +13,7 @@ Complete list of Syndicate structures. "Tier" is the Tier Requirement checked ag
 | Vault | Expansion | Tunnel | 1 | Hideout | Equipment storage for re-arming forces |
 | Vehicle Assembly | Expansion | Tunnel | 2 | Chemical Plant | Ground vehicle production |
 | Forge | Expansion | Tunnel | 2 | Vehicle Assembly | Advanced alloys and materials; researches Combat Suits, Armored Chassis, Hardened Fuselages (armour) |
-| Null Chamber | Expansion | Tunnel | 2 | Hideout | Shielded crystal consumption; manned units exiting the Tunnel Network get a temporary buff, **Insight** (detection, sight; damage reduction with Premonition research) |
+| Null Chamber | Expansion | Tunnel | 2 | Hideout | Shielded crystal consumption; manned units exiting the Tunnel Network get a temporary buff, **Insight** (detection, sight; damage reduction with Premonition, infantry speed with Urgency) |
 | Aerospace Assembly | Expansion | Tunnel | 3 | Forge | Aviation and orbital (satellite) production |
 | Orbital Command | Expansion | Tunnel | 3 | Aerospace Assembly | Control/coordination of orbital forces |
 | Laser Turret | Pop-up (neutral with its Tunnel, like expansions) | Tunnel | — | Optics Lab | Defensive structure, attacks ground and air; inside a Tunnel Area it is a hidden pop-up turret |
@@ -64,7 +64,7 @@ Each production expansion can have a rally point set. This determines what happe
 - `vault.md` — **Vault**: Re-arming/recharging, network-wide
 - `vehicle_assembly.md` — **Vehicle Assembly**: Ground vehicle production (Tier 2)
 - `forge.md` — **Forge**: Advanced materials (Tier 2); armour research
-- `null_chamber.md` — **Null Chamber**: Insight, the exit buff for manned units; Premonition research
+- `null_chamber.md` — **Null Chamber**: Insight, the exit buff for manned units; Premonition and Urgency research
 - `aerospace_assembly.md` — **Aerospace Assembly**: Aircraft and satellite production (Tier 3)
 - `orbital_command.md` — **Orbital Command**: Orbital coordination; Prism prerequisite (Tier 3)
 - `laser_turret.md` — **Laser Turret**: Pop-up defensive turret, built by Tunnels
