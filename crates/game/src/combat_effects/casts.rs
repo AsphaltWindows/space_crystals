@@ -3,7 +3,9 @@
 //! `FeedbackTuning::cast_ticks`: Inspire's circle of 4 grid units round the vehicle as a gold ring that settles to its
 //! radius and fades, over a faint disc; Suppress's arc as a red wedge that fades, its edges brighter. The units the
 //! cast took in carry its buff's mark meanwhile (`super::buffs`). A Shrine's cast at a point shows nothing of its own,
-//! nor a Radar Station's Scan, whose circle the fog shows lifting. **Placeholder (not in the design: the casts'
+//! nor a Radar Station's Scan, whose circle the fog shows lifting. The Sonic Grenade's burst (`AbilityArea::Thrown`,
+//! cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's
+//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`). **Placeholder (not in the design: the casts'
 //! look)**.
 //!
 //! The fog: a cast shows only while the tile under the point it was cast from is Visible to the player
@@ -22,6 +24,8 @@ use crate::viewer_events::{Perception, Sighting};
 /// (placeholders).
 const INSPIRE: Srgba = Srgba::rgb(1.0, 0.80, 0.25);
 const SUPPRESS: Srgba = Srgba::rgb(1.0, 0.28, 0.22);
+/// The Sonic Grenade's burst's pink, its slow mark's (`super::buffs`; a placeholder).
+const SONIC: Srgba = Srgba::rgb(1.0, 0.35, 0.75);
 const EDGE: f32 = 4.0;
 /// The segments of a full circle.
 const SEGMENTS: usize = 48;
@@ -39,11 +43,11 @@ pub struct CastFlash {
 }
 
 impl CastFlash {
-    /// Whether a cast of `ability` shows (module docs): one round its caster or ahead of it.
+    /// Whether a cast of `ability` shows (module docs): one round its caster or ahead of it, or a thrown one's burst.
     pub fn shown_for(ability: AreaAbility) -> bool {
         matches!(
             ability.def().area,
-            AbilityArea::AroundCaster | AbilityArea::Toward { .. }
+            AbilityArea::AroundCaster | AbilityArea::Toward { .. } | AbilityArea::Thrown
         )
     }
 }
@@ -87,11 +91,16 @@ pub(super) fn cast_shape(mesh: &mut ColorMesh, map: &Map, cast: &CastFlash, t: f
             }
         }
         AbilityArea::AroundCaster | AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Thrown => {
+            let tint = if matches!(def.area, AbilityArea::Thrown) {
+                SONIC
+            } else {
+                INSPIRE
+            };
             let angle = |i: usize| i as f32 * std::f32::consts::TAU / SEGMENTS as f32;
             let disc: Vec<Vec2> = (0..SEGMENTS).map(|i| point(angle(i), radius)).collect();
-            mesh.polygon(&disc, z, INSPIRE.with_alpha(0.16 * (1.0 - t)).into());
+            mesh.polygon(&disc, z, tint.with_alpha(0.16 * (1.0 - t)).into());
             let ring = radius * (0.85 + 0.15 * t);
-            let color = INSPIRE.with_alpha(0.9 * (1.0 - t)).into();
+            let color = tint.with_alpha(0.9 * (1.0 - t)).into();
             for i in 0..SEGMENTS {
                 let (a, b) = (angle(i), angle(i + 1));
                 let (inner, outer) = (ring - EDGE / 2.0, ring + EDGE / 2.0);

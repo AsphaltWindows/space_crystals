@@ -56,6 +56,8 @@ mod burrowing_tests;
 pub mod casts;
 pub mod disables;
 mod draw;
+#[cfg(test)]
+mod grenade_looks_tests;
 pub mod locks;
 pub mod projectiles;
 #[cfg(test)]

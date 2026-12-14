@@ -459,7 +459,7 @@ data files). Regenerate it before a playtest:
 ### Spells and energy (2)
 
 - Every player who sees the unit sees them, as its bars: Placeholder (not in the design: who sees a buff, and its look). (`crates/game/src/combat_effects/buffs.rs`)
-- A Shrine's cast at a point shows nothing of its own, nor a Radar Station's Scan, whose circle the fog shows lifting. Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
+- The Sonic Grenade's burst (`AbilityArea::Thrown`, cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`). Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
 
 ### The HUD (8)
 

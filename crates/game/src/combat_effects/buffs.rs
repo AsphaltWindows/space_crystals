@@ -2,7 +2,8 @@
 //! bar, right of it, a mark for each buff a unit has (`sc_sim::Object::buffs`), in its abilities' order, whether its
 //! bars show or not. Health regeneration's is a green cross, Energy regeneration's a violet one, the energy bar's
 //! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up, its Suppress's a red X, on every unit
-//! Suppress took in, of any player; the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
+//! Suppress took in, of any player; the Sonic Grenade's slow two pink upright bars, a pause
+//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`); the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
 //! range bonus (`sc_sim::network::services`); the sludge's slow a murky green chevron pointing down, Inspire's turned
 //! over (`sc_sim::patches`), on every unit the sludge holds back, of any player; an Overcharge's a cross in the shield
 //! bar's blue (`sc_sim::overcharge`). Every player who sees the unit sees them, as its bars: **Placeholder (not in the
@@ -35,6 +36,8 @@ const SUPPRESS_COLOR: Color = Color::srgb(1.0, 0.28, 0.22);
 const NULL_CHAMBER_COLOR: Color = Color::srgb(0.45, 0.85, 1.0);
 /// The sludge's slow's murky green, the trail's (a placeholder).
 const SLUDGE_COLOR: Color = Color::srgb(0.55, 0.70, 0.22);
+/// The Sonic Grenade's slow's pink, the burst's (`super::casts`; a placeholder).
+const SONIC_COLOR: Color = Color::srgb(1.0, 0.35, 0.75);
 const RIM_COLOR: Color = Color::srgb(0.05, 0.05, 0.05);
 
 /// A buff's mark: centred on `center` (view space), of the buff `ability` (`sc_sim::buffs::Buff::ability`): an
@@ -103,7 +106,11 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
         AreaAbility::HealthRegeneration => cross(mesh, center, HEALTH_COLOR, z),
         AreaAbility::EnergyRegeneration => cross(mesh, center, ENERGY_COLOR, z),
         AreaAbility::Inspire => chevron(mesh, center, 1.0, INSPIRE_COLOR, z),
-        AreaAbility::SonicGrenade => {}
+        // Two upright bars, a pause: the slow.
+        AreaAbility::SonicGrenade => {
+            let bar = |x: f32| (center + Vec2::new(x, -ARM), center + Vec2::new(x, ARM));
+            strokes(mesh, [bar(-ARM * 0.5), bar(ARM * 0.5)], SONIC_COLOR, z);
+        }
         AreaAbility::Suppress => {
             let corners = [
                 Vec2::new(-ARM, -ARM),
