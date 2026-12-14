@@ -13,7 +13,7 @@ Index of the design docs. Paths are relative to this folder.
 | `core/art_direction.md` | 2.5D pixel art: square grid + 3/4 view, sprites pre-rendered from 3D models, 32 px per tile, building orientations, unit facings (16/32), elevation display |
 | `core/game_flow.md` | Game flow and menus: main menu (Custom Game, Map Editor, Load Replay, Exit), Custom Game setup (2 players, factions incl. Random, computer profile, map list, random start positions), replays (always saved, viewer: vision modes, speeds, progress bar); everything returns to the main menu |
 | `core/game_rules.md` | Defeat Condition (shared across factions); computer players (playtest tool) |
-| `core/entities.md` | Entity hierarchy: Faction, Player, Object Type, Structure Type, Placement Validation (incl. Worker-Built Structures), instances |
+| `core/entities.md` | Entity hierarchy: Faction, Player, Object Type, Structure Type, Placement Validation (incl. Worker-Built Structures), instances; UpgradesPerLevel stat |
 | `core/map.md` | Tiles, tile presets (Buildable/Traversible/Rugged/Drillable/Recruitable), Elevation (corner heights, slopes, flat-only building), Space Crystals patches, Supply Delivery Stations |
 | `core/map_editor.md` | Map editor: map creation settings, map types (Skirmish Default / Custom), per-object resource values, per-faction Starting Layouts (overlay, Skirmish Default restriction, outdated flags), Symmetry (chosen at creation, generated), custom tile presets |
 | `core/vision.md` | Vision, visibility states, elevation |
@@ -99,7 +99,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/tunnel_area_and_space.md` | Tunnel Area (display, non-overlap rule), Tunnel Space (incl. production) |
 | `factions/syndicate/structures/README.md` | Tech tree overview, Tunnel Expansion rules (requirements, rally points), Surface Defensive Structures; index |
 | `factions/syndicate/structures/hideout.md` | Infantry production expansion |
-| `factions/syndicate/structures/optics_lab.md` | Laser tech building |
+| `factions/syndicate/structures/optics_lab.md` | Laser tech building; researches Laser Weapons (3 levels) and Refract |
 | `factions/syndicate/structures/chemical_plant.md` | Explosives/propulsion tech building |
 | `factions/syndicate/structures/vault.md` | Re-arming/recharging, network-wide |
 | `factions/syndicate/structures/vehicle_assembly.md` | Ground vehicle production (Tier 2) |

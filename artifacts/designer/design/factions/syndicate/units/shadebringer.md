@@ -44,7 +44,7 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **An empty tank switches its toggles off** (as in Charges and recharging): neither stays "on" with nothing left.
 
 ## Refract (ability)
-(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Shadebringer **invisible** for a short time; **using another ability ends it** (user): switching on Sludge or Cover ends Refract, and casting Refract switches off any toggle that is on (designer reading: refract.md > A toggle already on). It costs nothing from the tank. Placeholders below.
+(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Shadebringer **invisible** for a short time; **using another ability ends it** (user): switching on Sludge or Cover ends Refract, and casting Refract switches off any toggle that is on (designer reading: refract.md > A toggle already on). It costs nothing from the tank. **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Placeholders below.
 
 ## Charges and recharging
 (user, 2026-11-28; Q0190; replaces "each has its own, separate charge", 2026-11-25) Sludge and Cover draw from **one shared tank**: sludge and smoke are related, and sharing makes the player choose between them. The tank is **recharged only inside the Tunnel Network**, and only while the player owns a **Vault** (this is the Vault's "re-arming" role). Away from the tunnels, a Shadebringer that has emptied its tank can't use either ability until it goes back underground.

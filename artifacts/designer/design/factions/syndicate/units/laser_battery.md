@@ -93,6 +93,7 @@ Ranges (placeholders below):
 - SpeedTurnRadiusMovement: MaxSpeed 4.5 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 33 su; ReverseMaxSpeed 2.25 (Q0153; spins about 15.6° a frame).
 - Turret: mobile TurnAngle **30°** total; deployed 360°; TurnRate 6°/frame.
 - **Battery**: capacity **100**; charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
+- **Upgrades per level** (designer placeholders, 2026-12-14): **+0.4 to the surge constant** (Laser Weapons; a normal surge 18.6 → 20.5 at level 1, 24.2 at level 3; factions/syndicate/structures/optics_lab.md > Research); armour lines TBD.
 - **Damage per surge = 4 × charge^(2/3)**: a normal surge deals about 18.6; an empty-battery surge (5) about 11.7; Amplify from full (100) about 86.
 - Range **8 grid units**; **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
 - **Deploy and undeploy: 48 frames** each.

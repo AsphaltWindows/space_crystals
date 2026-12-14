@@ -47,6 +47,8 @@ Selectable visible entity, instances of which exist in the game at some coordina
 - **Another player's structure**: name, owner and HP only (no production or queue information).
 ### Destructible - boolean
 ### SightRange - number (vision is provided to the owning player when the instance has an Owner)
+### UpgradesPerLevel - list of (research line, bonus per level) | None
+(user, 2026-12-14) Every unit's and building's stats list **what each research level line it is upgraded by gives it per level** (core/tech_and_research.md > Upgrade stats): **+x Damage for each of its weapons** the line applies to (a unit with more than one weapon gives a value per weapon), and **+y PointArmor / +z FullArmor** per level of an armour line. None for an object no line upgrades.
 ### Groupable - boolean (if false, each instance is always in its own SelectionGroup even when selected with other instances of the same type). Caster-type units and workers that are used up by a build or build alone (Agent, Drone, Field Engineer: Q0163) are Ungroupable; Recruits, which share a build, are Groupable; see systems/controls/selection.md > SelectionGroup > No smart-casting
 
 ## Structure Type

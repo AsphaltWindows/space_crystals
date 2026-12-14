@@ -16,6 +16,9 @@ An **instant, self-cast ability on a cooldown** (systems/mechanics/ability_coold
 - **Groupable** units: Refract goes to every selected unit of the group (systems/controls/selection.md > No smart-casting), each refracting itself.
 - **Shown** (designer reading): a short shimmer at the cast, seen by everyone who sees the unit, then the refraction.
 
+## Tech gate
+(user, 2026-12-14) The Syndicate's Refract is unlocked by the **Refract** technology at the Optics Lab (factions/syndicate/structures/optics_lab.md > Research > Refract); until then the button is greyed.
+
 ## Hidden attackers
 This is the first hidden unit with a weapon (stealth_and_detection.md > Not yet designed > Hidden attackers). For Refract the answer is the rule above: **the unit can fire, but firing ends Refract**, so the shot itself comes from a visible unit.
 

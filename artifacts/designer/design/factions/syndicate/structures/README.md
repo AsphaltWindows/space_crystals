@@ -8,7 +8,7 @@ Complete list of Syndicate structures. "Tier" is the Tier Requirement checked ag
 |---|---|---|---|---|---|
 | Tunnel | Surface | Agent | — (upgradeable T1 → T2 → T3 with Supplies) | — | Network entry/exit, hosts expansions, Tunnel Space |
 | Hideout | Expansion | Tunnel | 1 | — | Primary infantry accommodations; produces Agents, Guards |
-| Optics Lab | Expansion | Tunnel | 1 | — | Laser weaponry tech |
+| Optics Lab | Expansion | Tunnel | 1 | — | Laser weaponry tech; researches Laser Weapons and Refract |
 | Chemical Plant | Expansion | Tunnel | 1 | — | Explosives and propulsion tech |
 | Vault | Expansion | Tunnel | 1 | Hideout | Equipment storage for re-arming forces |
 | Vehicle Assembly | Expansion | Tunnel | 2 | Chemical Plant | Ground vehicle production |
@@ -59,7 +59,7 @@ Each production expansion can have a rally point set. This determines what happe
 ## Files
 
 - `hideout.md` — **Hideout**: Infantry production expansion
-- `optics_lab.md` — **Optics Lab**: Laser tech building
+- `optics_lab.md` — **Optics Lab**: Laser tech building; Laser Weapons research, Refract
 - `chemical_plant.md` — **Chemical Plant**: Explosives/propulsion tech building
 - `vault.md` — **Vault**: Re-arming/recharging, network-wide
 - `vehicle_assembly.md` — **Vehicle Assembly**: Ground vehicle production (Tier 2)

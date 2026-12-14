@@ -33,6 +33,7 @@ Syndicate defensive structure capable of attacking both ground and air units. **
 - Cost: 100 Space Crystals (no Supplies). Build time: 320 frames (20 s).
 - HP: 300. SightRange: 6 grid units.
 - Armor (building armor rule, 1x1): raised PointArmor 1, FullArmor 1; underground (pop-up) PointArmor 6, FullArmor 6.
+- **Upgrades per level** (designer placeholders, 2026-12-14): +2 Damage (Laser Weapons; factions/syndicate/structures/optics_lab.md > Research); armour lines TBD.
 - AttackAttributes: FullyConnected red laser (instant, cannot miss); TargetDomain Universal; SingleTarget; Damage 24; Range 5 grid units; MinRange 0; Aim 4, Firing 1, Cooldown 3, Reload 16 frames (one shot per 24 frames, 16 damage per second).
 - Pop-up: rises in 8 frames (already facing its target); retracts after 32 frames with no target, taking 8 frames; **a new target during retracting doesn't interrupt it**: it finishes retracting, then rises (user, 2026-11-26; Q0091). It can't fire while rising or retracting.
 - Hotkey: in the Tunnel's ExpandMenu it takes the next slot after the expansions.

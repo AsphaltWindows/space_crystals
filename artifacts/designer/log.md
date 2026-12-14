@@ -2747,3 +2747,9 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Refract (0615)
 - User: Refract (cooldown, short invisibility) for Assault Bike and Shadebringer; firing or using other abilities ends it. New mechanic systems/mechanics/refract.md.
+
+## 2026-12-14 — Shadebringer tank check; Optics Lab research (0616)
+- User confirmed the Shadebringer keeps one shared tank (no change).
+- User: UpgradesPerLevel goes in every unit's stats/stat templates (+Damage per weapon, +armour per armour line) → field added to core/entities.md > Object Type and systems/units.md.
+- User: Optics Lab researches Laser Weapons (name chosen over "Laser Attack") 3 levels, and Refract (one-off that gates the Refract ability). Designer placeholders: bonuses, costs, queue 5, panel. Laser Battery: line raises the surge constant (designer reading). L2/L3 requirements TBD.
+- Files: core/entities.md, systems/units.md, core/tech_and_research.md, optics_lab.md, assault_bike.md, shadebringer.md, refract.md, guard.md, phantom.md, laser_battery.md, laser_turret.md, READMEs. Change entry 0616.

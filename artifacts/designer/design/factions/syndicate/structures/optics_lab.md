@@ -1,6 +1,6 @@
 # Optics Lab
 
-Syndicate tech building enabling the Syndicate's laser weaponry. It is the prerequisite for the **Guard** (laser rifle), the **Laser Turret** (2026-11-24), the **Laser Battery** and the **Phantom** (2026-11-25). Whether it also hosts laser research is TBD.
+Syndicate tech building enabling the Syndicate's laser weaponry. It is the prerequisite for the **Guard** (laser rifle), the **Laser Turret** (2026-11-24), the **Laser Battery** and the **Phantom** (2026-11-25), and it **researches** the laser upgrades and **Refract** (user, 2026-12-14; Research, below).
 
 ## Entity Type - Structure Type (Underground)
 ## Tier Requirement - 1
@@ -13,4 +13,36 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 ## PointArmor - 6 (underground expansion, n = 6; README > Tunnel Expansions > High armor underground)
 ## FullArmor - 24
 ## Groupable - true
-## Commands - none for now: it is only a prerequisite (laser research TBD)
+## Commands - research (Research > Panel, below)
+
+## Research
+(user, 2026-12-14) One **level line of 3 levels** and one **one-off** technology (core/tech_and_research.md > Research: shared rules, levels as a chain of technologies).
+
+### Laser Weapons
+(named by the user, 2026-12-14: "laser weapon upgrades", as the GDO's Missile Weapons and Barrel Weapons) Raises the Damage of every Syndicate **laser** weapon: the **Guard**'s laser rifle, the **Laser Battery**'s surges, the **Phantom**'s laser and the **Laser Turret**.
+- **Laser Battery** (designer reading): its surge damage comes from a formula (4 × charge^(2/3)), so the line raises the **constant 4**: every surge gains in proportion, normal, empty-battery and Amplify alike. A Prism armed by a relay deals the sum of the relaying Batteries' surges, so it carries their upgrades (factions/syndicate/units/laser_battery.md > Relay).
+- Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
+
+### Refract
+(user, 2026-12-14) A one-off technology that **unlocks Refract** for the **Assault Bike** and the **Shadebringer** (systems/mechanics/refract.md; core/tech_and_research.md > Tech Gates). Until it is researched, their Refract button is greyed ("Requires Refract").
+
+### Level requirements
+Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites). What levels 2 and 3 also require: **TBD** (to decide with the user).
+
+### Costs
+**Placeholder values** (designer, 2026-12-14, user's standing permission; tune in the numbers pass; the GDO's times, with Supplies in the Syndicate's smaller amounts, as Tunnel costs):
+
+| Technology | Cost | Time |
+|---|---|---|
+| Laser Weapons 1 | 100 Space Crystals | 960 frames (60 s) |
+| Laser Weapons 2 | 175 Space Crystals + 2 Supplies | 1200 frames (75 s) |
+| Laser Weapons 3 | 250 Space Crystals + 4 Supplies | 1440 frames (90 s) |
+| Refract | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
+
+Research queue **5** (designer reading, as the GDO research buildings).
+
+### Panel
+(designer reading, as factions/gdo/structures/arsenal.md > Research > Panel)
+- **Q: Laser Weapons**: shows the line's **next level** (e.g. "Laser Weapons 2") and queues it; greyed with the reason while a requirement is missing or the previous level is still queued or in progress; gone once level 3 is done.
+- **W: Refract**: queues it; gone once researched (or while it is queued).
+- **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund (core/tech_and_research.md > Shared Rules 6).

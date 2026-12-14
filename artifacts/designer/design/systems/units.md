@@ -12,6 +12,7 @@ A mobile Object Type, instances of which can exist on the ground, in the air, or
 ### UnitBaseAttributes[UnitBase] - struct
 ### TurretAttributes[UnitBase] - struct | None
 ### AttackAttributes - struct | None
+### UpgradesPerLevel - per research line: +Damage for each weapon it upgrades, +PointArmor / +FullArmor for an armour line (Object Type field: core/entities.md > Object Type; core/tech_and_research.md > Upgrade stats)
 
 ## Unit Instance
 An Object Instance of a Unit.

@@ -37,7 +37,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
-- **Syndicate abilities pass** (2026-12-13, user, before Syndicate research): Grenadier Sonic Grenade (0610), Guard EMP Grenade (0613; Disabled state split out 0612); both Tech gate: possible, friendly fire confirmed. Refract for Assault Bike + Shadebringer (0615). Phantom and Specter: no ability (user). Abilities pass done; now Syndicate research: (likely) Assault Bike, Phantom. Then Syndicate research (shape proposed: weapon lines by type at Optics Lab/Chemical Plant, armour at Forge, one-offs elsewhere; not confirmed; Agent pistol undecided).
+- **Syndicate research IN PROGRESS** (2026-12-14): abilities pass done (0610, 0612, 0613, 0615). Optics Lab: Laser Weapons (3 levels: Guard, Laser Battery via surge constant, Phantom, Laser Turret) + Refract one-off gating Refract for Assault Bike/Shadebringer (0616). UpgradesPerLevel is now an Object Type field (0616). Open: Laser Weapons L2/L3 requirements; Chemical Plant (explosives line + propulsion?), Forge (armour), one-offs elsewhere incl. Sonic/EMP grenade techs (both Tech gate: possible); Agent pistol upgrade?; Syndicate Supplies amounts in research costs (placeholder 2/4).
 - GDO research complete for now (user moved on, 2026-12-13).
 
 - **Idle gliders and IdleLeashDistance** (2026-12-13): Q0257 fixed the Attack-move/Patrol leash for gliders (measured on the target); the idle leash may have the same loop-vs-leash problem. Not raised yet.
