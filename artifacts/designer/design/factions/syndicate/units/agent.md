@@ -13,7 +13,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 ## SightRange - 5
 ## TunnelSpaceCost - 1
 ## Groupable - false
-## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; factions/syndicate/structures/forge.md > Research; its pistol: weapon upgrade undecided)
+## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: 6 space units/frame
