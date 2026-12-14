@@ -2771,3 +2771,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Optics Lab done; GDO one-off requirements (0622)
 - User: Optics Lab complete. GDO one-offs need no further requirements (confirmed after reviewing Improved Communications). Next: Chemical Plant.
+
+## 2026-12-14 — Explosive Weapons (0623)
+- User: Chemical Plant gets Explosive Weapons mirroring Laser Weapons (Grenadier, Assault Bike mortar, Specter bomb; T2/T3 Tunnel). Placeholders by designer.
