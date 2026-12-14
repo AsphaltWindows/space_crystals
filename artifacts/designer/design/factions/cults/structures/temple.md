@@ -31,7 +31,7 @@ Level 2 of both lines is researched at the Temple, but also requires the player 
 
 ### Empowerment
 (user, 2026-12-14; the research has the ability's name, user) A **one-off** that **unlocks the Shrine's Empowerment** ability (energy regeneration for own Disciples and Prayer-mobiles: factions/cults/structures/shrine.md > Abilities).
-- **Requires**: nothing beyond the Temple (designer reading; the Shrine itself needs a Temple).
+- **Requires** (user, 2026-12-14): a **Shrine** (finished; checked when queued).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
 Further Temple research: TBD.
@@ -45,4 +45,4 @@ Recruits enter the Temple to staff its research (right-click own Temple with Rec
 - Recruit staffing capacity 6; research queue 5.
 - **Levels** (user, 2026-11-26; Q0117): a Level 2 can't be queued until its Level 1 has **completed** (its key shows "In progress" meanwhile). Level 2's Cathedral prerequisite is checked only when it is queued; losing the Cathedral later doesn't cancel it.
 - Research (BaseResearchTime = with 1 Recruit): Enhanced Constitution L1 and Improved Metabolism L1: **100 SC, 960 frames (60 s)** each; L2 of each: **150 SC, 1440 frames (90 s)**.
-- Panel: **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **E** Fervor, **R** Empowerment (one-offs; gone once researched), **A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last research). Recruits enter by right-click.
+- Panel: **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **E** Fervor, **R** Empowerment (one-offs; gone once researched; Empowerment greyed "Requires a Shrine" until one is finished), **A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last research). Recruits enter by right-click.
