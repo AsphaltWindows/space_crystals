@@ -18,7 +18,10 @@ What to try in each milestone is in its own notes:
 - [M8](m8.md), the previous guide: the Colonists' Psion (Disable, Phase Anchor, Phase Shift, Preserve), abilities queued
   with Shift, what a stasis does to a unit's orders, and the Shield Battery's passive aura, with what M8 leaves out
   and what to try.
-- [M10](m10.md), the current guide: the GDO's research (the Arsenal's three lines, the Career Campus's Shield
+- [M11](m11.md), the current guide: Advanced Mechanics' Reinforced Barrels and Advanced Minelaying, the Propulsion
+  Labs' Reinforced Airframes, Automated Rearming and Expanded Cargo Bay, each GDO object's own armour, the glider leash
+  and the Grenadier's Sonic Grenade, with what M11 leaves out and what to try.
+- [M10](m10.md), the previous guide: the GDO's research (the Arsenal's three lines, the Career Campus's Shield
   Training, Mechanical Expertise and Improved Communications, Advanced Mechanics' Vehicle Plating and Reinforced
   Structures, and the Riot Shield behind Shield Training), with what M10 leaves out and what to try.
 
