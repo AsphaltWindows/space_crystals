@@ -44,6 +44,9 @@ Converts the **entire remaining battery** into the **next surge**. A single big 
 - **Two unit types**: **Laser Battery** and **Laser Battery (Deployed)**, with separate SelectionGroups.
 - Deploy/undeploy time: placeholder below.
 
+## Research upgrades
+(user, 2026-12-14) Optics Lab (factions/syndicate/structures/optics_lab.md > Research): **Laser Weapons** raises its base damage (Upgrades per level, in the stats); **High-Density Batteries**: battery capacity +20 (100 → 120); **Precision Collimators**: relay link ranges +1 grid unit (8 → 9).
+
 ## Relay (ability, deployed only)
 (user, 2026-11-25) Only a **deployed** Laser Battery can relay; no other laser uses Prisms.
 
@@ -93,12 +96,12 @@ Ranges (placeholders below):
 - Silhouette 64x44 space units; MaxHP 220; PointArmor 3, FullArmor 3; SightRange 7 grid units; TunnelSpaceCost 3.
 - SpeedTurnRadiusMovement: MaxSpeed 4.5 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 33 su; ReverseMaxSpeed 2.25 (Q0153; spins about 15.6° a frame).
 - Turret: mobile TurnAngle **30°** total; deployed 360°; TurnRate 6°/frame.
-- **Battery**: capacity **100**; charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
+- **Battery**: capacity **100** (**120** with High-Density Batteries, user 2026-12-14); charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
 - **Base damage 18.6** (a normal surge; = 4 × 10^(2/3), the earlier constant 4): an empty-battery surge (5) about 11.7; Amplify from full (100) about 86.
 - **Upgrades per level** (designer placeholders, 2026-12-14): **+2 base damage** (Laser Weapons; a normal surge 18.6 → 20.6 / 22.6 / 24.6; factions/syndicate/structures/optics_lab.md > Research); armour lines TBD.
 - Range **8 grid units**; **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
 - **Deploy and undeploy: 48 frames** each.
-- **Relay**: Battery-to-Prism range 8 grid units; Prism-to-Prism link range 8 grid units; an armed Prism's attack Range 6 grid units.
+- **Relay**: Battery-to-Prism range 8 grid units; Prism-to-Prism link range 8 grid units (both **9** with Precision Collimators, user 2026-12-14); an armed Prism's attack Range 6 grid units.
 - **Keys** (user, 2026-11-29; Q0209): **C: Relay** and **V: Stop Relaying** (label "Cancel"), on the deployed Battery's panel beside **F: Amplify**.
 - **Amplify** (hotkey **F**): pressing it **marks the next attack**: the next surge uses the entire battery (user, 2026-11-27). Usable mobile and deployed; not queueable.
 - Cost: Vehicle Assembly, 200 Space Crystals, 400 frames.

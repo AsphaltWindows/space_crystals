@@ -1,6 +1,6 @@
 # Optics Lab
 
-Syndicate tech building enabling the Syndicate's laser weaponry. It is the prerequisite for the **Guard** (laser rifle), the **Laser Turret** (2026-11-24), the **Laser Battery** and the **Phantom** (2026-11-25), and it **researches** the laser upgrades and **Refract** (user, 2026-12-14; Research, below).
+Syndicate tech building enabling the Syndicate's laser weaponry. It is the prerequisite for the **Guard** (laser rifle), the **Laser Turret** (2026-11-24), the **Laser Battery** and the **Phantom** (2026-11-25), and it **researches** the laser upgrades, **Refract**, **High-Density Batteries** and **Precision Collimators** (user, 2026-12-14; Research, below).
 
 ## Entity Type - Structure Type (Underground)
 ## Tier Requirement - 1
@@ -16,7 +16,7 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 ## Commands - research (Research > Panel, below)
 
 ## Research
-(user, 2026-12-14) One **level line of 3 levels** and one **one-off** technology (core/tech_and_research.md > Research: shared rules, levels as a chain of technologies).
+(user, 2026-12-14) One **level line of 3 levels** and three **one-off** technologies (core/tech_and_research.md > Research: shared rules, levels as a chain of technologies).
 
 ### Laser Weapons
 (named by the user, 2026-12-14: "laser weapon upgrades", as the GDO's Missile Weapons and Barrel Weapons) Raises the Damage of every Syndicate **laser** weapon: the **Guard**'s laser rifle, the **Laser Battery**'s surges, the **Phantom**'s laser and the **Laser Turret**.
@@ -26,6 +26,16 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 ### Refract
 (user, 2026-12-14) A one-off technology that **unlocks Refract** for the **Assault Bike** and the **Shadebringer** (systems/mechanics/refract.md; core/tech_and_research.md > Tech Gates). Until it is researched, their Refract button is greyed ("Requires Refract").
 
+### High-Density Batteries
+(named by the user, 2026-12-14) A one-off for the **Laser Battery**: its battery **capacity +20** (user; 100 → **120**). Needs a **Tier 2+ Tunnel** (user: "a T2 upgrade").
+- **Batteries already on the field** (designer reading; core/tech_and_research.md > Shared Rules 1): they get the larger capacity when the research completes; the extra 20 **starts empty** and charges at the normal rate. New Batteries start full (120).
+- So it fires more normal surges before running low, and **Amplify from full** spends 120 instead of 100.
+
+### Precision Collimators
+(named by the user, 2026-12-14) A one-off that increases the **Relay** range **by 1 grid unit** (user). Needs a **Tier 3 Tunnel** (user: "a T3 upgrade").
+- **Which ranges** (designer reading of "Relay radius"): the **link ranges**: **Battery to Prism** and **Prism to Prism** (8 → **9**), so relay chains reach further. The armed Prism's own attack range (6) is unchanged.
+- Applies to the player's existing and future Batteries and Prisms (Shared Rules 1).
+
 ### Level requirements
 (user, 2026-12-14) Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites), plus the **Tunnel tier** of the Syndicate weapon lines (factions/syndicate/overview.md > Research):
 
@@ -33,7 +43,9 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 |---|---|---|---|
 | Laser Weapons | the Optics Lab | a **Tier 2+ Tunnel** | a **Tier 3 Tunnel** |
 
-Checked only when the level is queued; losing the Tunnel (or its tier) later cancels nothing. Refract needs only the Optics Lab.
+One-offs (user, 2026-12-14): **Refract** needs only the Optics Lab; **High-Density Batteries** a **Tier 2+ Tunnel**; **Precision Collimators** a **Tier 3 Tunnel**.
+
+Checked only when queued; losing the Tunnel (or its tier) later cancels nothing.
 
 ### Costs
 **Placeholder values** (designer, 2026-12-14, user's standing permission; tune in the numbers pass; the GDO's times, with Supplies in the Syndicate's smaller amounts, as Tunnel costs):
@@ -44,11 +56,13 @@ Checked only when the level is queued; losing the Tunnel (or its tier) later can
 | Laser Weapons 2 | 175 Space Crystals + 2 Supplies | 1200 frames (75 s) |
 | Laser Weapons 3 | 250 Space Crystals + 4 Supplies | 1440 frames (90 s) |
 | Refract | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
+| High-Density Batteries | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
+| Precision Collimators | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
 
 Research queue **5** (designer reading, as the GDO research buildings).
 
 ### Panel
 (designer reading, as factions/gdo/structures/arsenal.md > Research > Panel)
 - **Q: Laser Weapons**: shows the line's **next level** (e.g. "Laser Weapons 2") and queues it; greyed with the reason while a requirement is missing or the previous level is still queued or in progress; gone once level 3 is done.
-- **W: Refract**: queues it; gone once researched (or while it is queued).
+- **W: Refract**, **E: High-Density Batteries**, **R: Precision Collimators**: each queues its one-off; greyed with the reason while its Tunnel tier is missing; gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund (core/tech_and_research.md > Shared Rules 6).

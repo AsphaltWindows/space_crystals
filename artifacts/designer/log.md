@@ -2759,3 +2759,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Syndicate weapon lines need Tunnel tiers (0618)
 - User: weapon upgrades require appropriate Tunnel tiers → L2 Tier 2+ Tunnel, L3 Tier 3 Tunnel (designer reading of the mapping; upgrading Tunnels don't count). New factions/syndicate/overview.md > Research; Optics Lab Level requirements.
+
+## 2026-12-14 — High-Density Batteries, Precision Collimators (0619)
+- User: no Guard range upgrade (Guard range to be revisited). T2 one-off High-Density Batteries (LB capacity +20); T3 one-off Precision Collimators (Relay +1; designer reading: both link ranges). Names by the user.

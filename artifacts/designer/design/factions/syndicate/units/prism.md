@@ -30,7 +30,7 @@ It sees through Shadebringer smoke (Shadebringer > Cover).
 - Very slow drift: top speed **1 su/frame**. DragMovement (designer placeholder 2026-11-26, Q0154): ForwardAcceleration 0.05; OmniDirectionalAcceleration 0.05; DragRatio 0.1; TurnRate 4°/frame. The thrust charges below are separate bursts, not part of this.
 - **Launch** 32 frames (straight up) and **transform** 32 frames (vulnerable during both).
 - **Thrust charges: 3**; each moves it **3 grid units** over 1 s in a chosen direction.
-- Relay ranges: Laser Battery > Placeholder stats.
+- Relay ranges: Laser Battery > Placeholder stats (+1 with the Optics Lab's Precision Collimators).
 - Cost: Aerospace Assembly, 250 Space Crystals, 480 frames.
 - **Panel** (designer placeholder, 2026-11-26; Q0168): **Q** Move, **R** Thrust, **X** Stop; while **armed** (a relay target, Laser Battery > Relay) also **A** Attack (A is Attack on every unit that can attack).
 - **Thrust** (R, targeted; Q0168): left-click a point; the Prism thrusts **toward it**, always the full 3 grid units whatever the distance. Like any command it **queues with Shift** (systems/controls/commands.md), so thrusts can be chained along a path; each uses a charge when it starts. Greyed with no charges left.
