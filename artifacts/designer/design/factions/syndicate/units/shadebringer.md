@@ -43,6 +43,9 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **Entering the Tunnel Network switches both toggles off**: it comes out with both off; the player switches them on again.
 - **An empty tank switches its toggles off** (as in Charges and recharging): neither stays "on" with nothing left.
 
+## Refract (ability)
+(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Shadebringer **invisible** for a short time; **using another ability ends it** (user): switching on Sludge or Cover ends Refract, and casting Refract switches off any toggle that is on (designer reading: refract.md > A toggle already on). It costs nothing from the tank. Placeholders below.
+
 ## Charges and recharging
 (user, 2026-11-28; Q0190; replaces "each has its own, separate charge", 2026-11-25) Sludge and Cover draw from **one shared tank**: sludge and smoke are related, and sharing makes the player choose between them. The tank is **recharged only inside the Tunnel Network**, and only while the player owns a **Vault** (this is the Vault's "re-arming" role). Away from the tunnels, a Shadebringer that has emptied its tank can't use either ability until it goes back underground.
 - **The tank drains while a toggle is on** (user, 2026-11-25), once per toggle that is on. Using an ability for a short while costs only a little. When the tank runs **empty**, both abilities switch off and can't be switched back on until it has some charge again.
@@ -58,6 +61,7 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **Tank** (one, shared; designer placeholder 2026-11-28, keeping the old total): **200**; drains **10 per second per toggle on** (20 s of one ability from full, 10 s of both); refills **10 per second** inside the network with a Vault (20 s from empty, as before); a toggle can be switched on with **any charge** left (user, 2026-11-27).
 - Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **R** Sludge, **F** Cover.
 - Cost: Vehicle Assembly, 150 Space Crystals, 320 frames.
+- **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D** (instant).
 
 ## ObjectInterfaceState
-Move-type commands like a combat unit without an attack, plus the two toggles (hotkeys and toggle rule: placeholders below; the Riot Shield/Convert rule, mode switches keep orders and are not queueable, is the likely model).
+Move-type commands like a combat unit without an attack, plus the two toggles and **D: Refract** (instant; 2026-12-14) (hotkeys and toggle rule: placeholders below; the Riot Shield/Convert rule, mode switches keep orders and are not queueable, is the likely model).

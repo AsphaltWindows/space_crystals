@@ -2744,3 +2744,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0260 (0614)
 - User: grenade throws show a red Location indicator (a).
+
+## 2026-12-14 — Refract (0615)
+- User: Refract (cooldown, short invisibility) for Assault Bike and Shadebringer; firing or using other abilities ends it. New mechanic systems/mechanics/refract.md.

@@ -56,6 +56,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
 | `systems/mechanics/disabled.md` | Disabled (vehicle state): a ground vehicle fully shut down for a time (held, can't be pushed, processes pause, auras stop, orders held); any source |
 | `systems/mechanics/disable.md` | Disable (tether): a targeted cast that disables one vehicle for a time, broken by a leash |
+| `systems/mechanics/refract.md` | Refract: instant self-cast on a cooldown, invisible for a short time; firing or using another ability ends it |
 | `systems/mechanics/shield_regeneration_aura.md` | Shield regeneration aura: passive, free, flat shield regen bonus to nearby own objects (per-source who/bonus/radius); no stacking; off while the source is disabled or in stasis |
 | `systems/mechanics/anchored_teleport.md` | Anchored teleport: a two-stage blink (launch a projectile, teleport to it in flight) |
 
@@ -111,8 +112,8 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/units/agent.md` | Worker: pistol, crystal/Supplies gathering, building (Tunnel Construction Flow) |
 | `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab); EMP Grenade (disables vehicles, Vault rearm) |
 | `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant); Sonic Grenade (infantry slow, Vault rearm) |
-| `factions/syndicate/units/assault_bike.md` | Fastest wheeled vehicle, mortar turret |
-| `factions/syndicate/units/shadebringer.md` | Support vehicle: Sludge and Cover (smoke) toggles (Vault) |
+| `factions/syndicate/units/assault_bike.md` | Fastest wheeled vehicle, mortar turret; Refract |
+| `factions/syndicate/units/shadebringer.md` | Support vehicle: Sludge and Cover (smoke) toggles (Vault); Refract |
 | `factions/syndicate/units/laser_battery.md` | Battery-powered laser tank; Amplify, Deploy (AA), Relay through Prisms |
 | `factions/syndicate/units/subterranean_transport.md` | Infantry transport that burrows (DrillUnit, Forge) |
 | `factions/syndicate/units/phantom.md` | Hovering laser aircraft, ground+air (Optics Lab) |
