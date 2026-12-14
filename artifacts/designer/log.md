@@ -2735,3 +2735,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-13 — Q0255–Q0259 answered; Syndicate abilities: Sonic Grenade (0605–0610)
 - Director questions answered with the user: Q0255 a, Q0256 a, Q0257 b (leash on the target), Q0258 a, Q0259 a.
 - User wants abilities for the Syndicate before its research. Grenadier: Sonic Grenade (carries one, Vault rearm, may be tech-unlocked). Change 0610.
+
+## 2026-12-14 — Q0261 (0611)
+- Answered from the docs (0608 rationale): glider overshoot figure is an estimate; up to ~2 turning radii. Recorded Q0260 as open.
