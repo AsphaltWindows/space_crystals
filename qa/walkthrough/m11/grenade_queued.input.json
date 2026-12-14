@@ -1,0 +1,86 @@
+[
+ {
+  "tick": 2,
+  "cursor": [
+   585.7,
+   265.1
+  ],
+  "press": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 2,
+  "cursor": [
+   642.9,
+   365.2
+  ]
+ },
+ {
+  "tick": 2,
+  "cursor": [
+   642.9,
+   365.2
+  ],
+  "release": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 4,
+  "cursor": [
+   585.7,
+   436.7
+  ],
+  "tap": [
+   "MouseRight"
+  ]
+ },
+ {
+  "tick": 6,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 6,
+  "tap": [
+   "KeyR"
+  ]
+ },
+ {
+  "tick": 6,
+  "cursor": [
+   757.3,
+   315.2
+  ],
+  "tap": [
+   "MouseLeft"
+  ]
+ },
+ {
+  "tick": 6,
+  "release": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 8,
+  "cursor": [
+   300,
+   520
+  ]
+ },
+ {
+  "tick": 10,
+  "press": [
+   "ShiftLeft"
+  ]
+ },
+ {
+  "tick": 16,
+  "release": [
+   "ShiftLeft"
+  ]
+ }
+]
