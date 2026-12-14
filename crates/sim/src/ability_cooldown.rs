@@ -12,17 +12,17 @@
 //!   caster casts it again from tick `t + n`, as the Radar Station's Scan (`crate::cooldown`).
 //! - **Paused in stasis** (`systems/mechanics/stasis.md`): a caster in stasis in a tick's economy phase
 //!   (`crate::stasis::holds`) keeps its timers as they are, so a stasis of `s` ticks puts readiness off by `s`.
+//! - **Off the map too** (`systems/mechanics/ability_cooldowns.md`): a unit held off the map (`Sim::held`: inside the
+//!   Tunnel Network, among others) waits as one on it, the same phase stepping its timers (`Sim::step`, after
+//!   `economy::step`). Stasis is the only pause.
 //!
 //! Unlike the Radar Station's cooldown, no Power slows these. The client's query is `Sim::ability_cooldown`
 //! (`sim/ability_cooldown.rs`).
-
-use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
 use crate::defs::SpellKey;
 use crate::hash::{StateHash, StateHasher};
-use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::sim::Reject;
 use crate::sim::capabilities as cap;
@@ -70,9 +70,9 @@ pub(crate) fn ready(o: &Object, spell: SpellKey) -> Result<(), Reject> {
     }
 }
 
-/// The economy phase (module docs): each timer under way one tick on, but a caster's in stasis.
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>) {
-    for o in objects.values_mut() {
+/// The economy phase (module docs): each timer under way of `objects` one tick on, but a caster's in stasis.
+pub(crate) fn step<'a>(objects: impl IntoIterator<Item = &'a mut Object>) {
+    for o in objects {
         if o.ability_cooldowns.is_empty() || crate::stasis::holds(o) {
             continue;
         }

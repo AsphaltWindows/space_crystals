@@ -479,6 +479,8 @@ impl<'a> Arrival<'a> {
             // A timed source disables its unit and ends on it, whoever is shown it.
             SimEvent::TimedDisable { unit, .. } => self.object(unit),
             SimEvent::TimedDisableEnded { unit, .. } => self.object(unit),
+            // A Refract starts and ends on its unit, whoever is shown it: as it starts, its owner alone.
+            SimEvent::Refracted { unit } | SimEvent::RefractEnded { unit, .. } => self.object(unit),
             // An anchor's launch happens to its caster, whoever is shown it; its fizzle where it ends, as a blast.
             SimEvent::AnchorLaunched { unit, .. } => self.object(unit),
             SimEvent::AnchorFizzled { at, .. } => Audience::Seen(Sighting::at(at)),

@@ -652,4 +652,13 @@ pub enum SimEvent {
         unit: ObjectId,
         carrier: ObjectId,
     },
+    /// `unit` cast Refract and is hidden from the other players (`crate::refract`), with its cast's toggles off.
+    Refracted {
+        unit: ObjectId,
+    },
+    /// `unit`'s Refract ended for `why` (`crate::refract`): it is seen again, unless something else hides it.
+    RefractEnded {
+        unit: ObjectId,
+        why: crate::refract::RefractEnd,
+    },
 }

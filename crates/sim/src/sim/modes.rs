@@ -22,10 +22,11 @@
 use super::Sim;
 use crate::augmentation::Research;
 use crate::command::Ability;
-use crate::defs::ObjectKind;
+use crate::defs::{ObjectKind, OnSelfEffect};
 use crate::ids::ObjectId;
 use crate::kept_reloads::Clock;
 use crate::network::Place;
+use crate::refract::{self, RefractEnd};
 use crate::{patches, surge, toggle};
 
 impl Ability {
@@ -51,6 +52,18 @@ impl Ability {
             Ability::Convert => toggle::converts_to(kind),
         }
     }
+
+    /// Whether using it ends its unit's Refract (`crate::refract`; `systems/mechanics/refract.md > Rules`): every
+    /// ability but Refract itself and a toggle switched off.
+    fn ends_refract(self) -> bool {
+        !matches!(
+            self,
+            Ability::CastSelf {
+                spell: OnSelfEffect::Refract
+            } | Ability::Sludge { on: false }
+                | Ability::Cover { on: false }
+        )
+    }
 }
 
 impl Sim {
@@ -64,9 +77,15 @@ impl Sim {
     /// unit's orders kept. A targeted unit cast is
     /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
     /// (`Sim::cast_self`), its orders kept but by a Stasis, which drops them (`Sim::stasis`), and so are an anchor's
-    /// launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`).
+    /// launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`). Any but Refract and a toggle switched
+    /// off ends the unit's Refract first (`crate::refract`).
     pub(super) fn use_ability(&mut self, units: &[ObjectId], ability: Ability) {
         for &id in units {
+            if ability.ends_refract()
+                && let Some(o) = self.objects.get_mut(&id)
+            {
+                refract::end(o, RefractEnd::Ability, &mut self.events);
+            }
             if ability == Ability::Mirage {
                 self.cast_mirage(id);
                 continue;

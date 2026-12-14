@@ -106,7 +106,8 @@ impl Sim {
     /// orders, attacks and follows on it end, and rallies on it reset; no `Died`, no `Removed`, no refund). Its own
     /// orders, queued ones included, its move and its attack are cleared (it is idle
     /// inside); what it carries stays (an Agent keeps its load), and so do its HP and its modes, but its
-    /// tanks' toggles, which go off (`crate::patches`). `entered` says whether it walked in, for the transit delay
+    /// tanks' toggles, which go off (`crate::patches`), and its Refract, which ends (`crate::refract`,
+    /// `RefractEnd::Entered`). `entered` says whether it walked in, for the transit delay
     /// (`Held::entered`). Returns whether there was such an object.
     ///
     /// Call it before 5b (a step right after 5a), as a change of kind: the grids hold no unit, but the movement,
@@ -133,6 +134,7 @@ impl Sim {
         if let Some(tanks) = &mut object.tanks {
             tanks.switch_off();
         }
+        crate::refract::end(&mut object, crate::refract::RefractEnd::Entered, &mut self.events);
         // A burst under way ends (`crate::thrust`): **Placeholder (not in the design: a unit that goes in mid-burst)**.
         if let Some(thrust) = &mut object.thrust {
             thrust.burst = None;

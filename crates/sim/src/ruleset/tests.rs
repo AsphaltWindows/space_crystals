@@ -549,6 +549,7 @@ fn a_cast_on_itself_is_structure_and_its_numbers_live() {
         let mut spells = unit.spells.to_vec();
         spells.push(SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Stasis,
+            gate: None,
             cost: CastCost::Free,
             time,
             cooldown,

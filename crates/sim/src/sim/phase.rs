@@ -316,6 +316,8 @@ impl Sim {
         // it; before 5f, so that what it brings into the game is seen in its own tick.
         observe(Phase::Economy);
         let depleted = economy::step(&mut self.objects, &mut self.players, first_new, &mut self.events);
+        // The held units' ability cooldowns run on off the map (`crate::ability_cooldown`, Off the map too).
+        crate::ability_cooldown::step(self.held.values_mut().map(|held| &mut held.object));
         // `core/map.md > SpaceCrystalsPatch`: the patches the workers emptied disappear, and their tiles open,
         // so the grids follow as after 5e's deaths.
         if !depleted.is_empty() {

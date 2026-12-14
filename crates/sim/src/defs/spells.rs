@@ -17,15 +17,15 @@
 //!   target ([`CastCost`]), paid at the cast.
 //! - **A cast on itself** ([`SpellDef::OnSelf`]; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant
 //!   cast`) has no target and acts on its caster, at once in the commands phase (`Ability::CastSelf`,
-//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`). Its Shift-queued form is
-//!   `OrderKind::CastSelf`.
+//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`), and Refract
+//!   (`crate::refract`). Its Shift-queued form is `OrderKind::CastSelf`.
 //! - **An anchor's launch** ([`SpellDef::Anchor`]; `systems/mechanics/anchored_teleport.md > Stage 1: launch`) is a
 //!   targeted point cast, at once in the commands phase (`Ability::PhaseAnchor`, `crate::anchor`): it sends an anchor
 //!   flying from its caster toward the point. Its Shift-queued form is `OrderKind::PhaseAnchor`.
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::{AreaAbility, UnitBase};
+use crate::defs::{AreaAbility, Tech, UnitBase};
 
 /// A spell of a unit's type, with its numbers (module docs).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -253,11 +253,15 @@ pub struct OnSelfDef {
     pub effect: OnSelfEffect,
     /// The energy it costs, paid at the cast; a cost by BeaconCapacityCost is by its caster's.
     pub cost: CastCost,
-    /// Its effect's time, ticks from the cast to the effect's end: a stasis's duration.
+    /// Its effect's time, ticks from the cast to the effect's end: a stasis's duration, a Refract's.
     pub time: u32,
     /// Its Cooldown, ticks from the cast until its caster may cast it again (`crate::ability_cooldown`); 0 for a cast
     /// without one.
     pub cooldown: u32,
+    /// The technology its owner needs to cast it (`core/tech_and_research.md > Tech Gates`; `Reject::RequiresTech`);
+    /// none for an ungated one. Optional in files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gate: Option<Tech>,
 }
 
 /// An anchor's launch's numbers (`systems/mechanics/anchored_teleport.md > Stage 1: launch`; `crate::anchor`): cast at
@@ -282,6 +286,9 @@ pub enum OnSelfEffect {
     /// The Stasis (`crate::stasis`): its caster held still and untouchable for [`OnSelfDef::time`]
     /// (`factions/colonists/units/psion.md > Preserve`).
     Stasis,
+    /// Refract (`crate::refract`): its caster hidden from the other players for [`OnSelfDef::time`]
+    /// (`systems/mechanics/refract.md`).
+    Refract,
 }
 
 /// What a targeted unit cast costs ([`OnUnitDef::cost`]), energy points.
@@ -395,6 +402,7 @@ impl crate::hash::StateHash for OnSelfEffect {
     fn hash(&self, h: &mut crate::hash::StateHasher) {
         match self {
             OnSelfEffect::Stasis => h.tag(0),
+            OnSelfEffect::Refract => h.tag(1),
         }
     }
 }

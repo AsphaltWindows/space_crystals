@@ -231,6 +231,15 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             [W, W, N, W],
         ),
         // A timed source's disable and its end happen to the vehicle, as the tether's.
+        // A Refract starts and ends on its unit, as any object's event (`viewer_events`: whoever is shown it then).
+        (SimEvent::Refracted { unit: UNIT }, [W, W, N, W]),
+        (
+            SimEvent::RefractEnded {
+                unit: UNIT,
+                why: sc_sim::refract::RefractEnd::Time,
+            },
+            [W, W, N, W],
+        ),
         (SimEvent::TimedDisable { unit: UNIT, until: 80 }, [W, W, N, W]),
         (
             SimEvent::TimedDisableEnded {

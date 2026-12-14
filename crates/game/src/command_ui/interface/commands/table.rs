@@ -375,14 +375,17 @@ fn on_unit_name(effect: OnUnitEffect) -> &'static str {
 fn on_self_label(effect: OnSelfEffect) -> &'static str {
     match effect {
         OnSelfEffect::Stasis => "Pres.",
+        OnSelfEffect::Refract => "Refr.",
     }
 }
 
 /// The full name of a unit's cast on itself: the Psion's stasis is its Preserve
-/// (`factions/colonists/units/psion.md > Preserve`).
+/// (`factions/colonists/units/psion.md > Preserve`); the Assault Bike's and the Shadebringer's Refract
+/// (`systems/mechanics/refract.md`).
 fn on_self_name(effect: OnSelfEffect) -> &'static str {
     match effect {
         OnSelfEffect::Stasis => "Preserve",
+        OnSelfEffect::Refract => "Refract",
     }
 }
 

@@ -610,6 +610,7 @@ fn a_self_stasis_lasts_and_free_has_a_cooldown() {
             let unit = r.defs.get_mut(ObjectKind::Hornet).unit.as_mut().expect("a unit");
             unit.spells = Vec::leak(vec![SpellDef::OnSelf(OnSelfDef {
                 effect: OnSelfEffect::Stasis,
+                gate: None,
                 cost,
                 time,
                 cooldown,
@@ -819,6 +820,7 @@ fn a_type_has_at_most_one_cast_of_each_effect() {
     let on_self = || {
         SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Stasis,
+            gate: None,
             cost: CastCost::Fixed(50.0),
             time: 80,
             cooldown: 0,

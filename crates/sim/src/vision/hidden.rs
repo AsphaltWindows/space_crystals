@@ -14,6 +14,8 @@
 //! - **A lowered pop-up turret**: hidden the same way while it is fully lowered, and seen like any structure while it
 //!   rises, stands raised or retracts; a neutral one, always lowered, is hidden from nobody, as a neutral expansion.
 //!   [`Hiding::own`] reads its state; [`Hiding::of_kind`], which has only a kind, never hides a turret.
+//! - **A refracted unit** (`crate::refract`; `systems/mechanics/refract.md > Rules`): hidden the same way while its
+//!   Refract lasts. [`Hiding::own`] reads its state; [`Hiding::of_kind`] never hides it.
 //! - **Detection** (`super::detection`): an object its own rule hides from a player isn't hidden from them while one
 //!   of their detectors reveals it, which phase 5f works out into each player's revealed objects
 //!   (`PlayerVision::detects`). [`Hiding::of`] is the whole answer, its own rule and the players it is revealed to; it
@@ -99,6 +101,13 @@ impl Hiding {
     pub fn own(object: &Object) -> Self {
         // A pop-up turret while it is fully lowered, as an expansion: by its state, which its kind doesn't tell.
         if popup::is_lowered(object) {
+            return Self {
+                owner: object.owner,
+                revealed: PlayerSet::EMPTY,
+            };
+        }
+        // A refracted unit, by its state as a lowered turret.
+        if crate::refract::holds(object) {
             return Self {
                 owner: object.owner,
                 revealed: PlayerSet::EMPTY,

@@ -662,7 +662,9 @@ ticks spent in it. Hashed and serialized like all state.
   in `UnitDef::spells`, so they stay right across `SetRules`). Each spell its own timer; `Sim::may_cast_on` refuses one
   under way (`Reject::CoolingDown`). The economy phase (`ability_cooldown::step`, beside the Radar Station's
   `cooldown::step`, at no Power's speed) takes a tick off each and drops it at 0, skipping a caster in stasis: cast in
-  tick `t` with a cooldown of `n`, cast again from `t + n`, and `t + n + s` across a stasis of `s` ticks. The client's
+  tick `t` with a cooldown of `n`, cast again from `t + n`, and `t + n + s` across a stasis of `s` ticks. The units
+  held off the map (`Sim::held`: the Tunnel Network among others) wait too: `Sim::step` steps their timers right after
+  `economy::step` (`systems/mechanics/ability_cooldowns.md`); stasis is the only pause. The client's
   query: `Sim::ability_cooldown(unit, spell) -> Option<(left, total)>`. Tests: `sim/ability_cooldown/tests.rs`.
   **At once or an order** (`Sim::casts_at_once`, `systems/mechanics/energy_and_effects.md > Cast source (like a
   turret)`): the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the
@@ -821,6 +823,21 @@ ticks spent in it. Hashed and serialized like all state.
   every order behind it, each with its `OrderDropped` (`Sim::stasis`). `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
+- **Refract** (`refract.rs`; `systems/mechanics/refract.md`; the Assault Bike's and the Shadebringer's): a cast on
+  itself, `OnSelfEffect::Refract` (hash sub-tag 1 of `OnSelfEffect`), free, on its cooldown, gated by a technology
+  (`OnSelfDef::gate: Option<Tech>`, `Sim::has_gate`; `Sim::check_cast_self_gate` for a queued cast:
+  `Reject::RequiresTech`). **The state**: `Object::refract: Option<Tick>`, the ticks left (`RefractCapability`, tag
+  49); `refract::start` sets it to `OnSelfDef::time` and switches the unit's toggles off (`SimEvent::Refracted`), its
+  orders kept. **Hidden** by `Hiding::own` while it holds (the vision doc's Hidden objects): untargetable, passed by
+  auto-targeting, revealed by detectors, still hit by area damage. **Its time**: `refract::step` in the economy phase,
+  beside the cooldowns, the cast's tick included, so a cast in tick `t` of time `n` ends in tick `t + n - 1`
+  (`RefractEnd::Time`); paused in stasis, running on while disabled. **Ended early** (`refract::end`, each with
+  `SimEvent::RefractEnded { why }`): its attack stepping from Aiming to Firing (`Volley::fired`, `combat::phases`;
+  `combat::step` ends it before the hits land: `RefractEnd::Fired`); another ability (`Ability::ends_refract`:
+  any press but Refract itself or a toggle switched off, `Sim::use_ability`; a queued cast, `Sim::step_casts`:
+  `RefractEnd::Ability`); going off the map (`Sim::take_off_map`: into the Tunnel Network among others,
+  `RefractEnd::Entered`), so it comes out visible. `Ruleset::check` refuses a Refract of time 0. Tests:
+  `refract/tests.rs`, and `tests/refract/` (in `sim_syndicate`).
 - **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its two stages, the
   launch and the teleport. **`SpellDef::Anchor(AnchorDef { speed, max_distance, cost, cooldown })`** (speed SU a tick, MaxDistance grid
   units; one a type, `SpellKey::Anchor`, hash sub-tag 2). **`Ability::PhaseAnchor { at }`**: the gate clamps `at` onto

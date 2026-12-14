@@ -87,6 +87,9 @@ pub(super) struct Volley {
     /// The surges fired ([`Shooter::surge`]), each with the charge it used, once per attack cycle, in the order they
     /// fired: `super::step` spends them from their pools (`crate::surge::spend`).
     pub surges: Vec<(ObjectId, u32)>,
+    /// The units whose attack went from Aiming to Firing, in the order they did: `super::step` ends their Refract
+    /// (`crate::refract`).
+    pub fired: Vec<ObjectId>,
 }
 
 impl Volley {
@@ -100,6 +103,7 @@ impl Volley {
             spent: Vec::new(),
             rounds: Vec::new(),
             surges: Vec::new(),
+            fired: Vec::new(),
         }
     }
 }
@@ -541,6 +545,9 @@ pub(super) fn run(
             };
             state.phase = end(phase, aimed_at, shooter, targets, &mut holding, volley, events);
             state.elapsed = 0;
+            if aimed_at.is_some() {
+                volley.fired.push(shooter.id);
+            }
             continue;
         }
         // At low Power, only once the shares banked make a tick (`super::power`).

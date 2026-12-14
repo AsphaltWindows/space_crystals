@@ -15,6 +15,8 @@ mod null_chamber;
 mod popup;
 #[path = "prism/main.rs"]
 mod prism;
+#[path = "refract/main.rs"]
+mod refract;
 #[path = "relay/main.rs"]
 mod relay;
 #[path = "sludge/main.rs"]

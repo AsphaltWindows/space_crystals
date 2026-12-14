@@ -15,13 +15,14 @@ use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::sim::Reject;
 
-/// The gate: the units whose type has the cast take it, but not illusions; queued, each is judged when its turn comes,
-/// else only those that may cast it now (`Sim::check_cast_self`) take it.
+/// The gate: the units whose type has the cast take it, but not illusions; queued, those whose owner has its technology
+/// (`Sim::check_cast_self_gate`), each judged when its turn comes, else only those that may cast it now
+/// (`Sim::check_cast_self`) take it.
 impl Steps for kinds::CastSelf {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, spell: OnSelfEffect) -> Result<Vec<ObjectId>, Reject> {
         let casters = gate.sim.check_caster(units, |s| s.on_self(spell).is_some())?;
         match gate.queue {
-            true => Ok(casters),
+            true => gate.sim.check_cast_self_gate(casters, spell),
             false => gate.sim.check_cast_self(casters, spell),
         }
     }

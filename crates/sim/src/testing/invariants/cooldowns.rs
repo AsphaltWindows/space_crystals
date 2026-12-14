@@ -1,5 +1,5 @@
 //! The cooldown invariant C2 (`crate::ability_cooldown`; `systems/mechanics/ability_cooldowns.md`), on the units on the
-//! map at both checks (a held unit's timers stand still, `ability_cooldown::step` stepping the map's alone):
+//! map at both checks (a held unit's timers run on too, `Sim::step` stepping them, but C2 judges the map's alone):
 //!
 //! - **The wait**: a timer under way at both checks went down by exactly one tick, or stayed where the unit was held
 //!   in stasis in the tick's economy phase (`systems/mechanics/stasis.md > Rules`, Frozen in time): in stasis at the
@@ -48,6 +48,9 @@ pub(super) fn cast(sim: &Sim, o: &Object, key: SpellKey) -> bool {
             .any(|e| matches!(*e, SimEvent::CastOn { caster, spell, .. } if caster == o.id && spell == effect)),
         SpellKey::Anchor => {
             (sim.events().iter()).any(|e| matches!(*e, SimEvent::AnchorLaunched { unit, .. } if unit == o.id))
+        }
+        SpellKey::OnSelf(OnSelfEffect::Refract) => {
+            (sim.events().iter()).any(|e| matches!(*e, SimEvent::Refracted { unit } if unit == o.id))
         }
         SpellKey::OnSelf(OnSelfEffect::Stasis) => {
             let time = def_of(o, key).and_then(SpellDef::stasis_time);

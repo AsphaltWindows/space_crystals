@@ -231,7 +231,8 @@ impl Sim {
     /// brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and casts it, if it may now
     /// (its cooldown and its energy judged here, by the cast's own check), or drops it with a `SimEvent::OrderDropped`,
     /// the refusal feedback, nothing spent or started. Its queued orders go on from the next tick, but for those behind
-    /// a Stasis on itself that went off, which its stasis drops (`Sim::stasis`). One scan for them all.
+    /// a Stasis on itself that went off, which its stasis drops (`Sim::stasis`). A cast but Refract ends the unit's
+    /// Refract (`crate::refract`). One scan for them all.
     pub(super) fn step_casts(&mut self, first_new: ObjectId) {
         let casting: Vec<(ObjectId, Casting)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {
@@ -253,6 +254,7 @@ impl Sim {
             if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
                 orders.current = None;
             }
+            let refracts = matches!(cast, Casting::OnSelf(OnSelfEffect::Refract));
             let dropped = match cast {
                 Casting::On(spell, target) => {
                     (self.cast_on(id, spell, target).is_err()).then_some(OrderKind::CastOn { spell, target })
@@ -267,8 +269,15 @@ impl Sim {
                 Casting::Anchor(None) => (self.phase_shift(id).is_err()).then_some(OrderKind::PhaseShift),
                 Casting::Mirage => None,
             };
-            if let Some(order) = dropped {
-                self.events.push(SimEvent::OrderDropped { unit: id, order });
+            match dropped {
+                Some(order) => self.events.push(SimEvent::OrderDropped { unit: id, order }),
+                // Another ability used ends a Refract (`crate::refract`).
+                None if !refracts => {
+                    if let Some(o) = self.objects.get_mut(&id) {
+                        crate::refract::end(o, crate::refract::RefractEnd::Ability, &mut self.events);
+                    }
+                }
+                None => {}
             }
         }
     }

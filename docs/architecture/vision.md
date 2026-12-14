@@ -103,7 +103,8 @@ or `Visible` for each player, and each player remembers the structures and resou
   `StructureDef::underground`), a mine, a unit whose Domain is Underground until it starts surfacing (`underground::reserves`: from then on on the
   surface, `systems/mechanics/stealth_and_detection.md > Hidden`), an always invisible type
   (`ObjectDef::always_invisible`), or a fully lowered pop-up turret (`popup::is_lowered`, by its state, which its kind
-  doesn't tell: seen and remembered like any structure while it rises, stands or retracts). A neutral one is hidden from
+  doesn't tell: seen and remembered like any structure while it rises, stands or retracts), or a refracted unit
+  (`refract::holds`, by its state: `crate::refract`; the combat doc's Refract). A neutral one is hidden from
   nobody (`factions/syndicate/tunnels.md > Losing Tunnels`; a neutral turret is lowered for good). **Detection**
   (`vision/detection.rs`) gives it back: in 5f, after the sight, each detector in the world (`ObjectDef::
   detection_radius` above 0, complete, a sight source) reveals to its owner the objects hidden from them whose edge

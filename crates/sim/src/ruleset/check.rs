@@ -303,6 +303,14 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if spells.iter().filter_map(on_self).any(|cast| cast.time == 0) {
         return invalid("time", "must be positive for a Stasis");
     }
+    // A Refract hides its caster for some ticks (`crate::refract`).
+    if (spells.iter()).any(|spell| {
+        spell
+            .on_self(crate::defs::OnSelfEffect::Refract)
+            .is_some_and(|cast| cast.time == 0)
+    }) {
+        return invalid("time", "must be positive for a Refract");
+    }
     // An anchor flies at some speed, some way (`crate::anchor`): its flight's ticks are its reach over its speed.
     for anchor in spells.iter().filter_map(|spell| spell.anchor()) {
         if anchor.speed.is_nan() || anchor.speed <= 0.0 {

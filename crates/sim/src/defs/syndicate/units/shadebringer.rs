@@ -3,6 +3,7 @@
 use crate::defs::units::{FieldDef, MovementAttrs, PatchKind, SlowDef, TankDef, ToggleDef, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::defs::{ArmorUpgrade, ResearchLine};
+use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::player::Faction;
 
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
@@ -44,6 +45,15 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: None,
         turret: None,
         attack: None,
+        // Refract (`factions/syndicate/units/shadebringer.md > Refract (ability)`; `crate::refract`), its numbers
+        // placeholders (`factions/syndicate/units/shadebringer.md > Placeholder stats`).
+        spells: &[SpellDef::OnSelf(OnSelfDef {
+            effect: OnSelfEffect::Refract,
+            cost: CastCost::Free,
+            time: 80,
+            cooldown: 480,
+            gate: Some(Tech::Refract),
+        })],
         tunnel_space_cost: Some(2),
         tank: Some(TANK),
         ..UnitDef::NONE
