@@ -2843,3 +2843,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Fervor (0646)
 - User: Grease Pit done. Temple research raising max energy for Disciples, Prayer-mobile and Shrine; name Fervor.
+
+## 2026-12-14 — Shrine energy ability affects Prayer-mobiles (0647)
+- User: energy regeneration ability affects Disciples and Prayer-mobile, not other Shrines. Naming of both Shrine abilities in progress; the unlocking research shares the ability's name.

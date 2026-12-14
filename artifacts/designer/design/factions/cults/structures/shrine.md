@@ -1,6 +1,6 @@
 # Shrine
 
-Tier 3 of the Mystical/Human Enhancement branch (sibling of the Cathedral). Recruits gather inside the Shrine and take part in a ritual that charges it with energy. The Shrine spends that energy on area abilities that support Cults infantry.
+Tier 3 of the Mystical/Human Enhancement branch (sibling of the Cathedral). Recruits gather inside the Shrine and take part in a ritual that charges it with energy. The Shrine spends that energy on area abilities that support Cults infantry (the energy one also the Prayer-mobile).
 
 ## Faction - TheCults
 ## Constructed by - Recruit
@@ -23,7 +23,7 @@ The effect is a **buff applied to units at the moment of casting**: qualifying u
 | Ability | Affects | Effect | Energy cost | Area | Duration |
 |---|---|---|---|---|---|
 | Health regeneration (name TBD) | Own Cults infantry | Grants health regeneration (+2 HP/s, placeholder) for the duration — Cults infantry have no natural regeneration | 75 | radius 4 grid units | 15 s |
-| Energy regeneration (name TBD) | Own Disciples | Increases Disciple energy regeneration (+1/s, placeholder) for the duration | 50 | radius 4 grid units | 20 s |
+| Energy regeneration (name TBD) | Own **Disciples and Prayer-mobiles** (user, 2026-12-14; not Shrines) | Increases their energy regeneration (+1/s, placeholder) for the duration | 50 | radius 4 grid units | 20 s |
 
 **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees the unit**, enemies included, like the HP, Shield and energy bars.
 
@@ -38,6 +38,6 @@ Cooldowns: none. Energy costs, areas, durations and rates: see Placeholder stats
 - Cost and time: Recruit > Constructs (200 SC, 480 frames).
 - Recruit capacity 8. MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 0; regeneration **0.25 energy per second per Recruit inside** (2 per second when full).
 - **Health regeneration** (hotkey Q): 75 energy; circle of radius 4 grid units; **+2 HP per second for 15 seconds**.
-- **Energy regeneration** (hotkey W): 50 energy; circle of radius 4 grid units; affected Disciples' energy regeneration is **+1 per second for 20 seconds**.
+- **Energy regeneration** (hotkey W): 50 energy; circle of radius 4 grid units; affected Disciples' and Prayer-mobiles' energy regeneration is **+1 per second for 20 seconds**.
 - **In the circle** (user, 2026-11-26; Q0118): a unit is affected when its **centre** is inside. **Recasting** on units that already have the effect **restarts its duration**; effects of the same ability **don't stack**.
 - No cooldowns. Targeting: AwaitingTarget, left-click a point in vision. **A/S/D/F** release one Recruit of a kind, **V: Eject All** (participants leave; README > Choosing Recruits, Release and Eject All).
