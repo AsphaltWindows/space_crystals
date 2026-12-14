@@ -20,7 +20,7 @@ Syndicate tech building enabling the Syndicate's laser weaponry. It is the prere
 
 ### Laser Weapons
 (named by the user, 2026-12-14: "laser weapon upgrades", as the GDO's Missile Weapons and Barrel Weapons) Raises the Damage of every Syndicate **laser** weapon: the **Guard**'s laser rifle, the **Laser Battery**'s surges, the **Phantom**'s laser and the **Laser Turret**.
-- **Laser Battery** (designer reading): its surge damage comes from a formula (4 × charge^(2/3)), so the line raises the **constant 4**: every surge gains in proportion, normal, empty-battery and Amplify alike. A Prism armed by a relay deals the sum of the relaying Batteries' surges, so it carries their upgrades (factions/syndicate/units/laser_battery.md > Relay).
+- **Laser Battery** (user, 2026-12-14): the line raises its **base damage**, the damage of a normal surge with sufficient power. Empty-battery and Amplify surges are worked out from the base damage by the ^(2/3) rule, so they rise in proportion (designer reading; factions/syndicate/units/laser_battery.md > Attack). A Prism armed by a relay deals the sum of the relaying Batteries' surges, so it carries their upgrades (factions/syndicate/units/laser_battery.md > Relay).
 - Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
 ### Refract

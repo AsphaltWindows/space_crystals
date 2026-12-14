@@ -2753,3 +2753,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - User: UpgradesPerLevel goes in every unit's stats/stat templates (+Damage per weapon, +armour per armour line) → field added to core/entities.md > Object Type and systems/units.md.
 - User: Optics Lab researches Laser Weapons (name chosen over "Laser Attack") 3 levels, and Refract (one-off that gates the Refract ability). Designer placeholders: bonuses, costs, queue 5, panel. Laser Battery: line raises the surge constant (designer reading). L2/L3 requirements TBD.
 - Files: core/entities.md, systems/units.md, core/tech_and_research.md, optics_lab.md, assault_bike.md, shadebringer.md, refract.md, guard.md, phantom.md, laser_battery.md, laser_turret.md, READMEs. Change entry 0616.
+
+## 2026-12-14 — Laser Battery base damage (0617)
+- User: Laser Weapons raises the Laser Battery's base damage (normal surge with sufficient power); numbers and costs later with unit stats; all placeholders accepted. +2 base damage per level (placeholder); other surges by the ^(2/3) rule from base (designer reading).

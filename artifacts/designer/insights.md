@@ -37,7 +37,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
-- **Syndicate research IN PROGRESS** (2026-12-14): abilities pass done (0610, 0612, 0613, 0615). Optics Lab: Laser Weapons (3 levels: Guard, Laser Battery via surge constant, Phantom, Laser Turret) + Refract one-off gating Refract for Assault Bike/Shadebringer (0616). UpgradesPerLevel is now an Object Type field (0616). Open: Laser Weapons L2/L3 requirements; Chemical Plant (explosives line + propulsion?), Forge (armour), one-offs elsewhere incl. Sonic/EMP grenade techs (both Tech gate: possible); Agent pistol upgrade?; Syndicate Supplies amounts in research costs (placeholder 2/4).
+- **Syndicate research IN PROGRESS** (2026-12-14): abilities pass done (0610, 0612, 0613, 0615). Optics Lab: Laser Weapons (3 levels: Guard, Laser Battery base damage = normal surge (0617), Phantom, Laser Turret) + Refract one-off gating Refract for Assault Bike/Shadebringer (0616). UpgradesPerLevel is now an Object Type field (0616). Open: Laser Weapons L2/L3 requirements; Chemical Plant (explosives line + propulsion?), Forge (armour), one-offs elsewhere incl. Sonic/EMP grenade techs (both Tech gate: possible); Agent pistol upgrade?; user: numbers/costs later with unit stats, all placeholders accepted for now. User wants one more Optics Lab upgrade (asking).
 - GDO research complete for now (user moved on, 2026-12-13).
 
 - **Idle gliders and IdleLeashDistance** (2026-12-13): Q0257 fixed the Attack-move/Patrol leash for gliders (measured on the target); the idle leash may have the same loop-vs-leash problem. Not raised yet.
