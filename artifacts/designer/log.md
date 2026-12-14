@@ -2807,3 +2807,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Prism detection = sight (0634)
 - User: Prism sight range and detection range are the same (detection 5 → 6, tied to sight). Prism vision research: name pending.
+
+## 2026-12-14 — Wide-Field Optics (0635)
+- User: Orbital Command one-off raising Prism sight + detection (instead of gating detection); name Wide-Field Optics (designer's favourite, accepted).

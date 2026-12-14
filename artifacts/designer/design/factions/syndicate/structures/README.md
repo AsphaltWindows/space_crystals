@@ -15,7 +15,7 @@ Complete list of Syndicate structures. "Tier" is the Tier Requirement checked ag
 | Forge | Expansion | Tunnel | 2 | Vehicle Assembly | Advanced alloys and materials; researches Combat Suits, Armored Chassis, Hardened Fuselages (armour) |
 | Null Chamber | Expansion | Tunnel | 2 | Hideout | Shielded crystal consumption; manned units exiting the Tunnel Network get a temporary buff, **Insight** (detection, sight; damage reduction with Premonition, infantry speed with Urgency) |
 | Aerospace Assembly | Expansion | Tunnel | 3 | Forge | Aviation and orbital (satellite) production |
-| Orbital Command | Expansion | Tunnel | 3 | Aerospace Assembly | Control/coordination of orbital forces; researches Prism upgrades (Reserve Boosters) |
+| Orbital Command | Expansion | Tunnel | 3 | Aerospace Assembly | Control/coordination of orbital forces; researches Prism upgrades (Reserve Boosters, Wide-Field Optics) |
 | Laser Turret | Pop-up (neutral with its Tunnel, like expansions) | Tunnel | — | Optics Lab | Defensive structure, attacks ground and air; inside a Tunnel Area it is a hidden pop-up turret |
 
 ## Tunnel Expansions

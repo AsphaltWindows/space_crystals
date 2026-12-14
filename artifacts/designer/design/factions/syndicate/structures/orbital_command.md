@@ -21,7 +21,14 @@ Prerequisite for **Prisms** (satellites) (user, 2026-11-25). It **researches Pri
 - **Requires**: nothing beyond the Orbital Command (designer reading).
 - **Placeholder** (designer, 2026-12-14): **+2 thrust charges** (3 → 5); **150 Space Crystals + 2 Supplies**, **960 frames (60 s)**; research queue 5.
 
+### Wide-Field Optics
+(user, 2026-12-14; name from the designer's suggestions, picked by the user) **Increases the Prism's SightRange, and with it its DetectionRadius** (the two are the same: factions/syndicate/units/prism.md > Detector).
+- **Every Prism** (designer reading: core/tech_and_research.md > Shared Rules 1; unlike Reserve Boosters, which the user limited to new Prisms): Prisms already in orbit gain it when the research completes.
+- **Vision only**, as every sight research (systems/controls/behaviors.md; Q0259): it doesn't change how far a unit picks targets by itself. (An armed Prism fires at anything the player sees within its attack Range anyway: factions/syndicate/units/laser_battery.md > Relay.)
+- **Requires**: nothing beyond the Orbital Command (designer reading).
+- **Placeholder** (designer, 2026-12-14): SightRange and DetectionRadius **6 → 8 grid units**; **150 Space Crystals + 2 Supplies**, **960 frames (60 s)**.
+
 ### Panel
 (designer reading, as the Optics Lab)
-- **Q: Reserve Boosters**: queues it; gone while queued and once researched.
+- **Q: Reserve Boosters**, **W: Wide-Field Optics**: each queues its one-off; gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.
