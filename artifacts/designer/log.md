@@ -2798,3 +2798,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Urgency (0631)
 - User: Null Chamber one-off Urgency, Insight also gives infantry a movement speed buff. Placeholder ×1.2.
+
+## 2026-12-14 — Premonition requires T3 (0632)
+- User: Premonition requires a Tier 3 Tunnel; Urgency nothing more.

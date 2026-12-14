@@ -26,17 +26,17 @@ Placeholders below for: duration; SightRange bonus; damage-reduction percentage;
 
 ### Premonition
 (named by the user, 2026-12-14) **Unlocks Insight's damage-taken reduction** (above). Detection and the sight bonus need no research.
-- **Requires**: nothing beyond the Null Chamber (designer reading; to confirm).
+- **Requires** (user, 2026-12-14): a **Tier 3 Tunnel** (finished, anywhere in the network; as the level lines' tiers: factions/syndicate/overview.md > Research).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals + 2 Supplies**, **960 frames (60 s)**; research queue 5.
 
 ### Urgency
 (named by the user, 2026-12-14) **Insight also gives infantry a movement speed buff** (above).
-- **Requires**: nothing beyond the Null Chamber (designer reading, as Premonition; to confirm).
+- **Requires**: nothing beyond the Null Chamber (user, 2026-12-14: only Premonition was given an extra requirement).
 - **Placeholder** (designer, 2026-12-14): **×1.2 movement speed** (MaxSpeed) for buffed infantry, for Insight's duration; **150 Space Crystals + 2 Supplies**, **960 frames (60 s)**.
 
 ### Panel
 (designer reading, as the Optics Lab)
-- **Q: Premonition**, **W: Urgency**: each queues its one-off; gone while queued and once researched.
+- **Q: Premonition** (greyed "Requires a Tier 3 Tunnel" until one is finished), **W: Urgency**: each queues its one-off; gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.
 
 ## Entity Type - Structure Type (Underground)
