@@ -732,41 +732,59 @@ ticks spent in it. Hashed and serialized like all state.
   the delay's end, beside itself where it is frozen (`Sim::step_transports`). The client's query: `Sim::stasis_of`.
   Tests: `stasis/tests.rs`, `sim/stasis/tests.rs`, `sim/stasis/tests/frozen.rs`, `sim/stasis/tests/paused.rs`,
   `sim/stasis/tests/untouched.rs`.
+- **Disabled, the state** (`crate::disabled`, whose module docs are the rules as built; `sim/disabled.rs`;
+  `systems/mechanics/disabled.md`): a ground vehicle (`disabled::VEHICLES`, on the surface, not in stasis:
+  `disabled::can_be`) shut down by one source or more. `Object::disabled` (`Disabled { tether, timed }`, at least one
+  set) holds its sources, each with the tick it ends in: the tether (`disable::Tether`, below) and the timed sources'
+  latest end (`Disabled::timed`, sources with no caster that nothing but stasis ends early). Each source is a
+  capability hashed only while set: the tether under tag 45 (as the whole state was before it had other sources), the
+  timed sources under tag 48; in files a tether alone is written as `{ caster, until }` and a timed source adds
+  `timed`. `disabled::holds` is the one query of the state for its readers. A source on a vehicle not disabled yet
+  shuts it down (`Sim::shut_down`): it stops dead where it is (velocity, momentum and sidestep gone, its mover's goal
+  and path kept) and abandons its attack sequence as `Sim::freeze` does (a cooldown or a reload runs on); its orders
+  are kept. **Can't act** (`crate::acts::can_act`, the one test of falling, a Transport's delay, stasis and being
+  disabled): `orders::run` runs none of its orders, `Object::holds_orders` holds those given meanwhile,
+  `movement::step` holds it where it stands (its goal, path and stuck clock kept), phase 5e drops what its attack
+  engages and locks so that it fires at nothing and its turret holds its facing, and the gate gives it no ability
+  (`Reject::Disabled` when only disabled units, none in stasis, would take it). Unlike a unit in stasis it is not
+  untouched: it takes damage, is cast on and buffed, and its clocks run (Shields, cooldowns, reloads). **Held**: in
+  movement an idle obstacle that doesn't yield, isn't pushed and isn't crushed (`movement::scratch::body_of`,
+  `movement::yielding::can_yield`), the others pathing round it. **Its process under way paused**
+  (`crate::acts::held`, stasis or disabled; `systems/mechanics/disabled.md > What it does`): a vehicle deploy,
+  undeploy, burrow or surface (`vehicle_deploy::step`) and a transformation (`Sim::step_transforms`) hold their frames;
+  as a carrier it takes no one in (`Sim::board`: the unit waits beside it), sends for no one (`Sim::step_loads`) and
+  lets no one out (`Sim::step_unloads`), its passengers staying aboard; as a Laser Battery it relays nothing
+  (`relay::step`: its lock dropped, its Relay kept), and a disabled unit on an Enter goes in nowhere
+  (`Sim::step_entries`); a Load waits to send for a disabled unit. Each goes on from where it was once released; no
+  source is refused for a process under way. **Two sources** (`systems/mechanics/disabled.md > Duration and
+  overlap`): each ends on its own and the vehicle is released only when the last has ended; a timed source on a
+  vehicle already disabled adds its time (`Sim::disable_for`, `pub(crate)`: a timed source with no caster, refused
+  but for a unit `disabled::can_be` takes; `SimEvent::TimedDisable { unit, until }`). The economy phase's
+  `Sim::step_disables` ends a timed source at the end of its last tick (`SimEvent::TimedDisableEnded { unit, why }`,
+  via `Sim::end_timed_disable`); stasis ends every source at once (`Sim::stasis` calls `Sim::end_disabled`), each
+  with its event. A removed unit takes its state with it. The client's queries: `Sim::disabled_of` (the state, for
+  the disabled look) and `Sim::disabled_left` (the ticks to its release, for the owner's timer). Tests:
+  `disable/tests.rs`, `disable/tests/paused.rs`, and both sources at once in `disable/tests/sources.rs`.
 - **The Disable** (`crate::disable`, whose module docs are the rules as built; `sim/disable.rs`;
-  `systems/mechanics/disable.md > Rules`): `OnUnitEffect::Disable` (hash sub-tag 4), cast on another player's unit
-  only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's unit bases (`OnUnitDef::bases`, empty for
-  any), on the surface (`underground::below_ground`: a DrillUnit surfacing included), not disabled already (`disable::takes`, in `Sim::may_cast_on`;
-  `Reject::TargetDisabled`) and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash`
-  (grid units, edge to edge) and `OnUnitDef::queueable` (true: Shift-queued as an `OrderKind::CastOn` step, judged
-  again at its turn by `Sim::may_cast_on`, its cooldown included, and dropped with `SimEvent::OrderDropped` when
-  refused then, nothing started) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not
-  longer than its range (or with no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast
-  (`Sim::disable`) sets `Object::disabled` (`Disabled { caster, until }`, the cast's tick and the time; a capability
-  hashed under tag 45 and saved only while set), stops the unit dead where it is (velocity, momentum and sidestep
-  gone, its mover's goal and path kept) and abandons its attack sequence as `Sim::freeze` does (a cooldown or a
-  reload runs on), pushes `SimEvent::Disabled`, and starts the caster's cooldown; its orders are kept. **Can't act**
-  (`crate::acts::can_act`, the one test of falling, a Transport's delay, stasis and a Disable): `orders::run` runs none
-  of its orders, `Object::holds_orders` holds those given meanwhile, `movement::step` holds it where it stands (its
-  goal, path and stuck clock kept), phase 5e drops what its attack engages and locks so that it fires at nothing and
-  its turret holds its facing, and the gate gives it no ability (`Reject::Disabled` when only disabled units, none in
-  stasis, would take it). Unlike a unit in stasis it is not untouched: it takes damage, is cast on and buffed, and its
-  clocks run (Shields, cooldowns, reloads). **Held**: in movement an idle obstacle that doesn't yield, isn't pushed and
-  isn't crushed (`movement::scratch::body_of`, `movement::yielding::can_yield`), the others pathing round it. **Its
-  process under way paused** (`crate::acts::held`, stasis or a Disable; `systems/mechanics/disable.md > Rules`, A
-  process under way pauses): a vehicle deploy, undeploy, burrow or surface (`vehicle_deploy::step`) and a
-  transformation (`Sim::step_transforms`) hold their frames; as a carrier it takes no one in (`Sim::board`: the unit
-  waits beside it), sends for no one (`Sim::step_loads`) and lets no one out (`Sim::step_unloads`), its passengers
-  staying aboard; as a Laser Battery it relays nothing (`relay::step`: its lock dropped, its Relay kept), and a
-  disabled unit on an Enter goes in nowhere (`Sim::step_entries`); a Load waits to send for a disabled unit. Each goes
-  on from where it was once released; the Disable is never refused for a process under way. The
-  economy phase's `Sim::step_disables`, right after `Sim::step_transports` (so after 5d's moves and the Transports'
-  arrivals), ends it at the end of its last tick, or once its caster is farther from it than its caster's Disable's
-  leash, edge to edge on the map (`disable::end`, `disable::past_leash`; the caster walking away, the target Transported
-  away). It also ends when its caster leaves the map (`Sim::forget_references` sends the event, `DisabledCapability`'s
-  `forget` clears it) and when the target is put in stasis (`Sim::stasis`); the caster's stasis changes nothing. A
-  removed target takes its state with it. Each end pushes `SimEvent::DisableEnded { unit, why }` once
-  (`DisableEnd::{Time, Leash, CasterGone, Stasis}`, via `Sim::end_disable` but at a removal); its orders resume from
-  the next tick. The client's query: `Sim::disabled_of`. Tests: `disable/tests.rs`, `disable/tests/paused.rs`.
+  `systems/mechanics/disable.md > Rules`): a tether, one source of the state above. `OnUnitEffect::Disable` (hash
+  sub-tag 4), cast on another player's unit only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's
+  unit bases (`OnUnitDef::bases`, empty for any), on the surface (`underground::below_ground`: a DrillUnit surfacing
+  included), not disabled already by any source (`disable::takes`, in `Sim::may_cast_on`; `Reject::TargetDisabled`)
+  and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash` (grid units, edge to
+  edge) and `OnUnitDef::queueable` (true: Shift-queued as an `OrderKind::CastOn` step, judged again at its turn by
+  `Sim::may_cast_on`, its cooldown included, and dropped with `SimEvent::OrderDropped` when refused then, nothing
+  started) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not longer than its range (or
+  with no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast (`Sim::disable`) sets the
+  state's tether (`Tether { caster, until }`, the cast's tick and the time), shuts the vehicle down
+  (`Sim::shut_down`), pushes `SimEvent::Disabled`, and starts the caster's cooldown. The economy phase's
+  `Sim::step_disables`, right after `Sim::step_transports` (so after 5d's moves and the Transports' arrivals), ends
+  the tether at the end of its last tick, or once its caster is farther from it than its caster's Disable's leash,
+  edge to edge on the map (`disable::end`, `disable::past_leash`; the caster walking away, the target Transported
+  away). It also ends when its caster leaves the map (`Sim::forget_references` sends the event,
+  `TetherCapability`'s `forget` clears it) and when the target is put in stasis (`Sim::stasis`); the caster's stasis
+  changes nothing. Each end pushes `SimEvent::DisableEnded { unit, why }` once (`DisableEnd::{Time, Leash,
+  CasterGone, Stasis}`, via `Sim::end_disable` but at a removal) and ends the tether only: a timed source still
+  running holds the vehicle on. The client's query: `Sim::tether_of` (the tether's line).
 - **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
   `factions/colonists/units/psion.md > Preserve`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown })`**,
   named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect

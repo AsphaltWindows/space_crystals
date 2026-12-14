@@ -476,6 +476,9 @@ impl<'a> Arrival<'a> {
             SimEvent::Disabled { unit, .. } => self.object(unit),
             // A Disable ends on its target, whoever is shown it.
             SimEvent::DisableEnded { unit, .. } => self.object(unit),
+            // A timed source disables its unit and ends on it, whoever is shown it.
+            SimEvent::TimedDisable { unit, .. } => self.object(unit),
+            SimEvent::TimedDisableEnded { unit, .. } => self.object(unit),
             // An anchor's launch happens to its caster, whoever is shown it; its fizzle where it ends, as a blast.
             SimEvent::AnchorLaunched { unit, .. } => self.object(unit),
             SimEvent::AnchorFizzled { at, .. } => Audience::Seen(Sighting::at(at)),

@@ -13,7 +13,7 @@ pub fn can_act(o: &Object) -> bool {
     !crate::paradrop::falling(o)
         && !crate::transport::in_delay(o)
         && !crate::stasis::holds(o)
-        && !crate::disable::holds(o)
+        && !crate::disabled::holds(o)
 }
 
 /// Whether `o`'s process under way holds where it is: it is in stasis (`crate::stasis`) or disabled (`crate::disable`;
@@ -24,5 +24,5 @@ pub fn can_act(o: &Object) -> bool {
 /// (`crate::stasis`): a disabled unit's buffs, cooldowns, reloads and energy run on.
 #[inline]
 pub fn held(o: &Object) -> bool {
-    crate::stasis::holds(o) || crate::disable::holds(o)
+    crate::stasis::holds(o) || crate::disabled::holds(o)
 }

@@ -141,7 +141,7 @@ fn run(sim: &mut Sim, ticks: u32) {
 fn cast_now(sim: &mut Sim, caster: ObjectId, target: ObjectId) {
     let events = step(sim, vec![cast(P1, caster, target, false)]);
     let until = sim.tick() + TIME;
-    assert_eq!(sim.disabled_of(target), Some(Disabled { caster, until }));
+    assert_eq!(sim.tether_of(target), Some(Tether { caster, until }));
     assert!(events.contains(&SimEvent::Disabled {
         unit: target,
         caster,
@@ -297,7 +297,7 @@ fn a_disable_takes_only_an_enemy_vehicle_of_its_bases_on_the_surface_and_free() 
         match expected {
             Ok(()) => {
                 let until = sim.tick() + TIME;
-                assert_eq!(sim.disabled_of(target), Some(Disabled { caster, until }), "{name}");
+                assert_eq!(sim.tether_of(target), Some(Tether { caster, until }), "{name}");
                 assert_eq!(
                     sim.ability_cooldown(caster, DISABLE),
                     Some((COOLDOWN - 1, COOLDOWN)),
@@ -415,10 +415,13 @@ fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
     ]);
     let (first, friend) = (ObjectId(1), ObjectId(2));
     let until_tick = sim.tick() + 1 + TIME;
-    sim.object_mut(first).unwrap().disabled = Some(Disabled {
-        caster: friend,
-        until: until_tick,
-    });
+    sim.object_mut(first).unwrap().disabled = Some(
+        crate::disable::Tether {
+            caster: friend,
+            until: until_tick,
+        }
+        .into(),
+    );
     step(&mut sim, Vec::new());
     let still = pos(&sim, first);
     step(&mut sim, vec![move_to(P2, friend, B)]);
@@ -688,9 +691,10 @@ fn the_caster_put_in_stasis_keeps_its_disable_to_its_time() {
         sim.disabled_of(BIKE).is_none()
     });
     assert!(sim.stasis_of(CASTER).is_some(), "the caster still in stasis");
-    assert_eq!(sim.tick() + 1, disabled.unwrap().until, "at its time");
+    assert_eq!(sim.tick() + 1, disabled.unwrap().until(), "at its time");
     assert_eq!(ends_in(&events), vec![(BIKE, DisableEnd::Time)]);
 }
 
 mod paused;
 mod queued;
+mod sources;

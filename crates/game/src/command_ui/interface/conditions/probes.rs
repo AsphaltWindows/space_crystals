@@ -7,7 +7,7 @@ use sc_sim::{
     Ability, BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand,
     PlayerId, Reject, Sim, Target, TilePos, Vec2,
 };
-use sc_sim::{ability_cooldown, acts, disable, stasis};
+use sc_sim::{ability_cooldown, acts, disabled, stasis};
 
 use super::super::{PanelCommand, recipients};
 use crate::selection::Selection;
@@ -159,7 +159,7 @@ fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Opt
         let any = |state: fn(&sc_sim::Object) -> bool| casters.iter().any(|(object, _)| state(object));
         return Some(if any(stasis::holds) {
             Reject::InStasis
-        } else if any(disable::holds) {
+        } else if any(disabled::holds) {
             Reject::Disabled
         } else {
             Reject::LacksAbility

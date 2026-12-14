@@ -460,6 +460,8 @@ fn fuzz_run(seed: u64) -> Run {
                 | SimEvent::TalonLaunched { .. }
                 | SimEvent::Disabled { .. }
                 | SimEvent::DisableEnded { .. }
+                | SimEvent::TimedDisable { .. }
+                | SimEvent::TimedDisableEnded { .. }
                 | SimEvent::AnchorLaunched { .. }
                 | SimEvent::AnchorFizzled { .. } => {}
             }

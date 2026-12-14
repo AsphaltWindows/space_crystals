@@ -2,7 +2,7 @@
 //! when it may, the orders it keeps and the Disable it leaves behind.
 
 use super::*;
-use crate::disable::{DisableEnd, Disabled};
+use crate::disable::DisableEnd;
 use crate::elevation::Elevation;
 use crate::testing::invariants::Invariants;
 use crate::units::TilePos;
@@ -182,7 +182,7 @@ fn a_shift_is_refused_while_the_caster_cant_act() {
     };
     assert_eq!(refused_with(|o, until| o.stasis = Some(until)), Some(Reject::InStasis));
     assert_eq!(
-        refused_with(|o, until| o.disabled = Some(Disabled { caster: ENEMY, until })),
+        refused_with(|o, until| o.disabled = Some(crate::disable::Tether { caster: ENEMY, until }.into())),
         Some(Reject::Disabled)
     );
     assert_eq!(
@@ -297,12 +297,12 @@ fn a_shift_past_the_leash_ends_the_caster_s_disable() {
     let spells = vec![SpellDef::Anchor(anchor(SPEED, COOLDOWN)), disable];
     let (_defs, mut sim) = game_on(&open_map(), spells, |builder| builder);
     let until = sim.tick() + 400;
-    sim.object_mut(ENEMY).unwrap().disabled = Some(Disabled { caster: CASTER, until });
+    sim.object_mut(ENEMY).unwrap().disabled = Some(crate::disable::Tether { caster: CASTER, until }.into());
     step(&mut sim, vec![press(FROM + Vec2::new(0.0, -600.0))]);
     let lands_at = sim.anchor_of(CASTER).unwrap().1.lands_at;
     until_before(&mut sim, lands_at);
     assert!(
-        crate::disable::holds(sim.object(ENEMY).unwrap()),
+        crate::disabled::holds(sim.object(ENEMY).unwrap()),
         "held within the leash"
     );
     let events = step(&mut sim, vec![shift()]);
@@ -311,5 +311,5 @@ fn a_shift_past_the_leash_ends_the_caster_s_disable() {
         unit: ENEMY,
         why: DisableEnd::Leash,
     }));
-    assert!(!crate::disable::holds(sim.object(ENEMY).unwrap()));
+    assert!(!crate::disabled::holds(sim.object(ENEMY).unwrap()));
 }

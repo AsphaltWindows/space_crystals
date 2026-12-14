@@ -205,7 +205,6 @@ mod tests {
     #[test]
     fn a_disabled_unit_that_stops_reserving_its_spot_breaks_u3() {
         use crate::command::{Command, PlayerCommand};
-        use crate::disable::Disabled;
         use crate::ids::PlayerId;
         use crate::orders::OrderKind;
         let transport = ObjectId(1);
@@ -239,10 +238,13 @@ mod tests {
         assert!(underground::reserves(sim.object(transport).unwrap()), "surfacing");
         // As player 2's Psion (2) beside it would disable it.
         let until = sim.tick() + 20;
-        sim.object_mut(transport).unwrap().disabled = Some(Disabled {
-            caster: ObjectId(2),
-            until,
-        });
+        sim.object_mut(transport).unwrap().disabled = Some(
+            crate::disable::Tether {
+                caster: ObjectId(2),
+                until,
+            }
+            .into(),
+        );
         let before = Surfacing::of(&sim);
         sim.step(&TickInputs::default());
         assert!(sim.object(transport).unwrap().disabled.is_some(), "still Disabled");

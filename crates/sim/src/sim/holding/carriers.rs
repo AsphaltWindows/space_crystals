@@ -272,7 +272,7 @@ impl Sim {
                     self.events.push(SimEvent::OrderDropped { unit: carrier, order });
                     true
                 }
-                Some(target) if !down || (!called && crate::disable::holds(target)) => false,
+                Some(target) if !down || (!called && crate::disabled::holds(target)) => false,
                 Some(target) => called && !carry::boarding(target, carrier),
             };
             if done {

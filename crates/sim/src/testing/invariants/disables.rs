@@ -1,12 +1,14 @@
-//! The Disable invariant V3 (`crate::disable`; `systems/mechanics/disable.md > Rules`):
+//! The Disable invariant V3 (`crate::disable`, `crate::disabled`; `systems/mechanics/disable.md > Rules`,
+//! `systems/mechanics/disabled.md`):
 //!
-//! - **In the state**: a disabled object is a unit on the map (none held: a Load of it waits), of one of the bases its
-//!   caster's Disable lists (Which targets), on the surface (`crate::underground::below_ground`: a DrillUnit surfacing
+//! - **In the state**: a disabled object is a unit on the map (none held: a Load of it waits), on the surface, not in
+//!   stasis, its timed sources' end after the next tick and, disabled by them alone, a ground vehicle. A tethered
+//!   object is of one of the bases its caster's Disable lists (Which targets), on the surface (`crate::underground::below_ground`: a DrillUnit surfacing
 //!   counts), not in stasis (a stasis ends it); its caster is on the map (Also ends: its removal or its leaving the map
 //!   ends it at once) and within the leash (`crate::disable::past_leash`, judged after the tick's movement and
 //!   arrivals, the step's last); its release after the next tick (its time ends it in its last tick's economy phase)
 //!   and within its cast's time from now.
-//! - **From a tick to the next**: a Disable of the check before that is gone or changed now ended for a reason: its
+//! - **From a tick to the next**: a tether of the check before that is gone or changed now ended for a reason: its
 //!   time, its caster gone or past the leash, or its unit in stasis or gone. Its caster's stasis is none (Holds through
 //!   the caster's stasis).
 
@@ -14,19 +16,23 @@ use std::collections::BTreeMap;
 
 use super::Violation;
 use crate::defs::OnUnitEffect;
-use crate::disable::Disabled;
+use crate::disable::Tether;
 use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::sim::Sim;
 use crate::sim::cast_on::def_of;
 
-/// The Disables at a check, by their units, for V3 at the next.
+/// The tethers at a check, by their units, for V3 at the next.
 #[derive(Clone, Debug, Default)]
-pub(crate) struct Disables(BTreeMap<ObjectId, Disabled>);
+pub(crate) struct Disables(BTreeMap<ObjectId, Tether>);
 
 impl Disables {
     pub(crate) fn of(sim: &Sim) -> Self {
-        Self((sim.objects()).filter_map(|o| Some((o.id, o.disabled?))).collect())
+        Self(
+            (sim.objects())
+                .filter_map(|o| Some((o.id, crate::disable::tether(o)?)))
+                .collect(),
+        )
     }
 
     /// V3 (module docs), from these, the last check's, to `sim` now.
@@ -37,6 +43,27 @@ impl Disables {
         }
         for o in sim.objects() {
             let Some(disabled) = o.disabled else {
+                continue;
+            };
+            if crate::underground::below_ground(o) {
+                return Err(fail(o, "is disabled below ground".to_string()));
+            }
+            if o.stasis.is_some() {
+                return Err(fail(o, "is disabled in stasis".to_string()));
+            }
+            if let Some(until) = disabled.timed
+                && until <= now.saturating_add(1)
+            {
+                return Err(fail(
+                    o,
+                    format!("is disabled by a timed source until tick {until}, not after the next"),
+                ));
+            }
+            let Some(disabled) = disabled.tether else {
+                let base = o.def().unit.as_ref().map(|unit| unit.base);
+                if base.is_none_or(|base| !crate::disabled::VEHICLES.contains(&base)) {
+                    return Err(fail(o, format!("is disabled, of base {base:?}, not a ground vehicle")));
+                }
                 continue;
             };
             let Some(caster) = sim.object(disabled.caster) else {
@@ -58,12 +85,6 @@ impl Disables {
                     format!("is disabled, of base {base:?}, which the Disable doesn't list"),
                 ));
             }
-            if crate::underground::below_ground(o) {
-                return Err(fail(o, "is disabled below ground".to_string()));
-            }
-            if o.stasis.is_some() {
-                return Err(fail(o, "is disabled in stasis".to_string()));
-            }
             if crate::disable::past_leash(o, caster, sim.map()) {
                 return Err(fail(o, format!("is disabled past its caster #{}'s leash", caster.id.0)));
             }
@@ -81,7 +102,7 @@ impl Disables {
             let Some(o) = sim.object(id) else {
                 continue;
             };
-            if o.disabled == Some(was) {
+            if crate::disable::tether(o) == Some(was) {
                 continue;
             }
             let time = was.until <= now.saturating_add(1);

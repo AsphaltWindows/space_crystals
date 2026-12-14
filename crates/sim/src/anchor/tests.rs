@@ -248,7 +248,7 @@ fn it_is_refused_while_the_caster_cant_act() {
     };
     assert_eq!(refused_with(|o, until| o.stasis = Some(until)), Some(Reject::InStasis));
     assert_eq!(
-        refused_with(|o, until| { o.disabled = Some(crate::disable::Disabled { caster: ENEMY, until }) }),
+        refused_with(|o, until| { o.disabled = Some(crate::disable::Tether { caster: ENEMY, until }.into()) }),
         Some(Reject::Disabled)
     );
     assert_eq!(

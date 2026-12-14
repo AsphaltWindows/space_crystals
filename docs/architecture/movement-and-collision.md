@@ -114,7 +114,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
   unit in movement any other way. **A unit in stasis** (`crate::stasis`) is never crushed and never moved: its body
   (`scratch::body_of`) is an idle vehicle's that doesn't yield, whatever its mover keeps for afterwards (no velocity
   nor heading, stationary, on no way, not crushable), so a crusher is blocked by it and goes round it as round a Guard;
-  air separation (`air::separate`) pushes others off it but never it.
+  air separation (`air::separate`) pushes others off it but never it. **A disabled vehicle** (`crate::disabled`, by
+  any of its sources: the Disable's tether or a timed source; `systems/mechanics/disabled.md > What it does`) has the
+  same body while disabled, and the movement step holds it where it stands, its goal and path kept for its release.
 - **The exit doorway** (`core/entities.md > Structure Type > Exit Doorway`; a portal's energy doorway;
   `production/exit.rs`; `production::ExitDoor`) is the one exception against tiles, and the one case in which a unit's
   box overlaps a structure. A unit a producer released (or a building that holds units let out, `Sim::release_held`) has

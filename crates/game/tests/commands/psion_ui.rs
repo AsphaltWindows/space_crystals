@@ -144,7 +144,7 @@ fn r_f_f_and_d_disable_launch_shift_and_preserve() {
     let psion = sim.object(ObjectId(PSION)).unwrap();
     assert!(psion.pos.y > 1010.0, "shifted toward the point: {}", psion.pos);
     assert!(sc_sim::stasis::holds(psion));
-    assert!(sim.object(ObjectId(BIKE)).is_some_and(sc_sim::disable::holds));
+    assert!(sim.object(ObjectId(BIKE)).is_some_and(sc_sim::disabled::holds));
 }
 
 /// The cooldown `slot`'s button draws, if any: its bar's fill and the share it shows, and its seconds' text and what it

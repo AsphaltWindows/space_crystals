@@ -278,10 +278,10 @@ pub struct Object {
     /// own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ability_cooldowns: Vec<crate::ability_cooldown::AbilityCooldown>,
-    /// Its Disable while it is disabled (`crate::disable`). `None` for every other object. Optional in files and left
-    /// out of them while `None`, and hashed only while set, under a tag of its own.
+    /// Its sources while it is disabled (`crate::disabled`). `None` for every other object. Optional in files and left
+    /// out of them while `None`, and each source hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub disabled: Option<crate::disable::Disabled>,
+    pub disabled: Option<crate::disabled::Disabled>,
     /// Its anchor in flight, for a caster that launched one (`crate::anchor`). `None` for every other object. Optional
     /// in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]

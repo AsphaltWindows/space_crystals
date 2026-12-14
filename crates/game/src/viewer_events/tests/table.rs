@@ -230,6 +230,15 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
             },
             [W, W, N, W],
         ),
+        // A timed source's disable and its end happen to the vehicle, as the tether's.
+        (SimEvent::TimedDisable { unit: UNIT, until: 80 }, [W, W, N, W]),
+        (
+            SimEvent::TimedDisableEnded {
+                unit: UNIT,
+                why: sc_sim::disable::DisableEnd::Time,
+            },
+            [W, W, N, W],
+        ),
         // An anchor launched happens to its caster; one that fizzled, to whoever sees where its flight ended, as a
         // blast.
         (

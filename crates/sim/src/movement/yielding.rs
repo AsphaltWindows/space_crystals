@@ -90,7 +90,7 @@ pub(super) fn can_yield(o: &Object, mover: &Mover, movement: &MovementAttrs) -> 
         && !crate::tether::holds(o)
         && o.landing.is_none()
         && !crate::stasis::holds(o)
-        && !crate::disable::holds(o)
+        && !crate::disabled::holds(o)
 }
 
 /// Whether `other` yields to a moving unit of `owner` that moves under the order group `group`.

@@ -26,6 +26,7 @@ pub mod cooldown;
 pub mod defs;
 pub mod deploy;
 pub mod disable;
+pub mod disabled;
 pub mod economy;
 pub mod elevation;
 pub mod energy;

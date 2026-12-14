@@ -19,7 +19,7 @@ impl Sim {
     /// process under way, which pauses and goes on afterwards.
     pub(crate) fn stasis(&mut self, target: ObjectId, duration: u32) {
         let until = self.tick.saturating_add(duration);
-        self.end_disable(target, crate::disable::DisableEnd::Stasis);
+        self.end_disabled(target, crate::disable::DisableEnd::Stasis);
         let Some(t) = self.objects.get_mut(&target) else {
             return;
         };

@@ -601,8 +601,21 @@ pub enum SimEvent {
         caster: ObjectId,
         until: crate::units::Tick,
     },
-    /// `unit`'s Disable ended for `why` (`crate::disable`): it acts again from the next tick.
+    /// `unit`'s tether ended for `why` (`crate::disable`): it acts again from the next tick, unless a timed source
+    /// still holds it (`crate::disabled`).
     DisableEnded {
+        unit: ObjectId,
+        why: crate::disable::DisableEnd,
+    },
+    /// A timed source with no caster disabled `unit` until the tick `until`, its timed sources' end
+    /// (`crate::disabled`); on a vehicle already disabled, the tick its time now runs to.
+    TimedDisable {
+        unit: ObjectId,
+        until: crate::units::Tick,
+    },
+    /// `unit`'s timed sources ended for `why` (`crate::disabled`): it acts again from the next tick, unless a tether
+    /// still holds it.
+    TimedDisableEnded {
         unit: ObjectId,
         why: crate::disable::DisableEnd,
     },

@@ -155,7 +155,7 @@ pub(super) fn oriented_of(o: &Object, half: Vec2) -> Option<space::Oriented> {
 /// that. One in stasis (`crate::stasis`) or disabled (`crate::disable`) is an idle vehicle that doesn't yield,
 /// whatever its mover keeps for afterwards: it stands, on no way, and no crusher goes through it.
 pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half: Vec2) -> Body {
-    let frozen = crate::stasis::holds(o) || crate::disable::holds(o);
+    let frozen = crate::stasis::holds(o) || crate::disabled::holds(o);
     // Also while it waits for a path: a unit that just planned again is still on its way.
     let on_its_way = mover.goal != MoveGoal::None && !frozen;
     let oriented = oriented_of(o, half);

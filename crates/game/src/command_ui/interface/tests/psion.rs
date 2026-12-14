@@ -164,7 +164,7 @@ fn r_is_greyed_while_the_disable_cools_down() {
         target: id(2),
     };
     use_at(&mut t, 2, disable);
-    assert!(t.sim().object(id(2)).is_some_and(sc_sim::disable::holds));
+    assert!(t.sim().object(id(2)).is_some_and(sc_sim::disabled::holds));
     let cooling = Some(WhyUnavailable::CoolingDown(SpellKey::OnUnit(OnUnitEffect::Disable)));
     assert_eq!(greyed(&t), [cooling, None, None]);
 }

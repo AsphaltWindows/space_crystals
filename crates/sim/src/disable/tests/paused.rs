@@ -56,7 +56,7 @@ fn paused<T: PartialEq + std::fmt::Debug>(
     let before = value(sim);
     if direct {
         let until = sim.tick() + 1 + TIME;
-        sim.object_mut(target).unwrap().disabled = Some(Disabled { caster: CASTER, until });
+        sim.object_mut(target).unwrap().disabled = Some(crate::disable::Tether { caster: CASTER, until }.into());
         step(sim, with);
     } else {
         let mut commands = with;
@@ -64,7 +64,7 @@ fn paused<T: PartialEq + std::fmt::Debug>(
         step(sim, commands);
     }
     assert_eq!(
-        sim.disabled_of(target).map(|d| d.until),
+        sim.disabled_of(target).map(|d| d.until()),
         Some(sim.tick() + TIME),
         "disabled"
     );

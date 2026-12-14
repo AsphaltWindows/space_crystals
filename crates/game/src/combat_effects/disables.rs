@@ -35,11 +35,11 @@ pub struct DisabledMark {
     pub radius: f32,
 }
 
-/// The tethers to draw: one from the caster to each disabled target, where `sight` sees either.
+/// The tethers to draw: one from the caster to each tethered target, where `sight` sees either.
 pub fn tethers(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Tether> {
     (sim.objects())
         .filter_map(|target| {
-            let caster = sim.object(sim.disabled_of(target.id)?.caster)?;
+            let caster = sim.object(sim.tether_of(target.id)?.caster)?;
             tether(sim, sight, alpha, tuning, caster, target)
         })
         .collect()

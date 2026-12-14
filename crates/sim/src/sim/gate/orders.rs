@@ -628,7 +628,7 @@ impl Sim {
             };
             return Err(if any(crate::stasis::holds) {
                 Reject::InStasis
-            } else if any(crate::disable::holds) {
+            } else if any(crate::disabled::holds) {
                 Reject::Disabled
             } else {
                 Reject::LacksAbility

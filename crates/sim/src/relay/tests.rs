@@ -229,11 +229,11 @@ mod breaks {
         relay(&mut t, &[1], 3);
         assert_eq!(lock(&t, 1), chain(&[2, 3]));
         let until = t.sim().tick() + 1 + 40;
-        let disabled = crate::disable::Disabled {
+        let disabled = crate::disable::Tether {
             caster: ObjectId(4),
             until,
         };
-        t.sim_mut().object_mut(ObjectId(1)).unwrap().disabled = Some(disabled);
+        t.sim_mut().object_mut(ObjectId(1)).unwrap().disabled = Some(disabled.into());
         t.step();
         assert_eq!(lock(&t, 1), None, "relays nothing");
         assert!(ordered(&t, 1), "its order kept");

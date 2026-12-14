@@ -498,6 +498,7 @@ mod commands;
 mod construction;
 mod deploy;
 mod disable;
+mod disabled;
 mod drones;
 mod expansions;
 mod gate;
