@@ -24,7 +24,7 @@ It is the **only unit that can't get back into the Tunnel Network** (user, 2026-
 It sees through Shadebringer smoke (Shadebringer > Cover).
 
 ## Detector
-(user, 2026-12-13) The Prism is a **detector** (systems/mechanics/stealth_and_detection.md > Detection): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. Placeholder (designer): **DetectionRadius 5 grid units** (under its SightRange of 6).
+(user, 2026-12-13) The Prism is a **detector** (systems/mechanics/stealth_and_detection.md > Detection): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. **DetectionRadius = its SightRange** (user, 2026-12-14: "sight range and detection range should be the same"; replaces the designer placeholder 5): **6 grid units**, and anything that changes its SightRange changes its DetectionRadius with it.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Hardened Fuselages) (factions/syndicate/structures/forge.md > Research).

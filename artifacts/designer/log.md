@@ -2804,3 +2804,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Reserve Boosters (0633)
 - User: Orbital Command one-off Reserve Boosters increases Prism thrust charges (numbers later); only Prisms created after it is researched. Recorded as a Syndicate research exception.
+
+## 2026-12-14 — Prism detection = sight (0634)
+- User: Prism sight range and detection range are the same (detection 5 → 6, tied to sight). Prism vision research: name pending.
