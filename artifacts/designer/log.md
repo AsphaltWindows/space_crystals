@@ -2731,3 +2731,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Q0259 (0609)
 - User: Improved Communications is vision only (a). Change 0609. All Director questions through Q0259 answered.
+
+## 2026-12-13 — Q0255–Q0259 answered; Syndicate abilities: Sonic Grenade (0605–0610)
+- Director questions answered with the user: Q0255 a, Q0256 a, Q0257 b (leash on the target), Q0258 a, Q0259 a.
+- User wants abilities for the Syndicate before its research. Grenadier: Sonic Grenade (carries one, Vault rearm, may be tech-unlocked). Change 0610.

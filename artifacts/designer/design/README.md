@@ -109,7 +109,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/units/README.md` | Shared rules (red lasers); index of Syndicate units |
 | `factions/syndicate/units/agent.md` | Worker: pistol, crystal/Supplies gathering, building (Tunnel Construction Flow) |
 | `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab) |
-| `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant) |
+| `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant); Sonic Grenade (infantry slow, Vault rearm) |
 | `factions/syndicate/units/assault_bike.md` | Fastest wheeled vehicle, mortar turret |
 | `factions/syndicate/units/shadebringer.md` | Support vehicle: Sludge and Cover (smoke) toggles (Vault) |
 | `factions/syndicate/units/laser_battery.md` | Battery-powered laser tank; Amplify, Deploy (AA), Relay through Prisms |

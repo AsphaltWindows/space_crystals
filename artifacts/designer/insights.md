@@ -36,6 +36,9 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
+- **Syndicate abilities pass** (2026-12-13, user, before Syndicate research): Grenadier Sonic Grenade done (0610; Tech gate: possible, tech TBD; friendly fire on all infantry is a designer reading to confirm). Next: Guard, then (likely) Assault Bike, Phantom. Then Syndicate research (shape proposed: weapon lines by type at Optics Lab/Chemical Plant, armour at Forge, one-offs elsewhere; not confirmed; Agent pistol undecided).
+- GDO research complete for now (user moved on, 2026-12-13).
+
 - **Idle gliders and IdleLeashDistance** (2026-12-13): Q0257 fixed the Attack-move/Patrol leash for gliders (measured on the target); the idle leash may have the same loop-vs-leash problem. Not raised yet.
 
 - **GDO research in progress** (2026-12-13): Arsenal done (0594); Career Campus: Shield Training (0595; may later become a damage-reduction buff, user), Mechanical Expertise (0596, + mines/drones 0597), Improved Communications (0598); Career Campus complete; Rocketman gets nothing there. Advanced Mechanics: Vehicle Plating, Reinforced Structures (0599), per-object bonuses (0600), Reinforced Barrels (0601), Advanced Minelaying (0602) one-offs; ask if done. Propulsion Labs: Reinforced Airframes (0603), Automated Rearming + Expanded Cargo Bay (0604). Next: confirm GDO research complete; then Syndicate research. Career Campus one-off abilities; possible Advanced Mechanics / Propulsion Labs one-offs. Then Syndicate, Cults, Colonists research.

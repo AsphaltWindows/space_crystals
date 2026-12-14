@@ -34,6 +34,17 @@
 - ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s, so moving units can step out of the blast)
 - AimDuration: 6 frames; FiringDuration: 2 frames; CooldownDuration: 4 frames; ReloadDuration: 28 frames (one grenade per 40 frames, 2.5 s)
 
+## Sonic Grenade (ability)
+(user, 2026-12-13) A **targeted ability**: the Grenadier throws a **sonic grenade** at a spot **within its normal grenade Range** (4 GU). Its burst **slows every infantry unit** in its area: their **movement speed and attack speed are lowered** for a time.
+- **Tech gate: possible** (user, 2026-12-13: "maybe should be unlocked by technology"; core/tech_and_research.md > Tech Gates): build it ungated for now, as a gate that can be switched on; which technology, at which building, is for the Syndicate research pass.
+- **Carries one** (user). A new Grenadier **starts with it** (designer reading). Once thrown, it is **rearmed at a Vault** (user): inside the Tunnel Network while the player owns a Vault, network-wide, taking one of the Vault's places like any re-arming (factions/syndicate/structures/vault.md > Throughput), free (designer reading). Without its grenade, Sonic Grenade is greyed ("No sonic grenade").
+- **Throw** (designer reading, as its normal grenade): uses the **Targeted area cast** archetype (systems/mechanics/energy_and_effects.md) with a charge instead of energy: left-click a spot; out of range, the Grenadier walks into range, then throws (an order; Shift-queueable as every unit ability). It can be aimed anywhere on the ground in range, seen or not. The grenade is the same **slow projectile** as its normal grenade (8 su/frame) and bursts **where it was aimed**, so units can walk out before it lands.
+- **Who it affects** (user: "all infantry"): every **infantry** unit (LightInfantry or HeavyInfantry UnitBase) in the circle at the burst, **whoever owns it** (designer reading, as area damage: systems/combat.md > AoEDamage > Friendly fire), the Grenadier's own side included. Not vehicles or aircraft; not units inside a building, carrier or the Tunnel Network. **No damage** (designer reading).
+- **The slow** is a **timed debuff** (energy_and_effects.md > Timed effects): another sonic grenade restarts it; it doesn't stack with itself. It combines with other speed effects by the AttackSpeed rules (systems/combat.md > AttackSpeed: a buff or debuff multiplies). Units in stasis are unaffected (systems/mechanics/stasis.md).
+- **Groupable** Grenadiers: Sonic Grenade goes to every selected Grenadier that has one (systems/controls/selection.md > No smart-casting), each throwing its own at the spot.
+
 ## Cost - 150 Space Crystals; Build Time - 160 frames (10 seconds)
 
-## ObjectInterfaceState: BasicCombatUnitInterfaceState
+**Sonic Grenade placeholders** (designer, 2026-12-13, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)**; slow **5 s (80 frames)**: movement speed **×0.6** (−40%), attack speed **×0.67** (attack cycle ×1.5); Vault rearm **80 frames (5 s)**; hotkey **R**.
+
+## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Sonic Grenade** (then left-click a spot; right-click or Escape cancels the targeting)
