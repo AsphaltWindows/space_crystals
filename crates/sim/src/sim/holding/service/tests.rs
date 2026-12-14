@@ -247,6 +247,22 @@ fn a_lone_damaged_talon_is_repaired_and_charged_together() {
     assert!(charged(&t, talon(1)));
 }
 
+/// It can leave Charged before it is fully repaired (`factions/colonists/units/carrier.md > Service aboard`): a Talon
+/// at 1 HP is Charged after 128 frames with its repair still under way.
+#[test]
+fn a_badly_damaged_talon_is_charged_before_it_is_fully_repaired() {
+    let mut t = game(1, &[]);
+    unit_mut(&mut t, talon(1)).hp = Some(1.0);
+    board(&mut t, &[talon(1)]);
+    t.run(CHARGE);
+    assert!(charged(&t, talon(1)));
+    assert!(
+        hp(&t, talon(1)) > 1.0 && hp(&t, talon(1)) < max_hp(),
+        "{}",
+        hp(&t, talon(1))
+    );
+}
+
 /// `> Charging`: of Talons that board together, a whole one boarded after two damaged ones is Charged first, after
 /// 128 frames; then the first of the damaged, repaired by then, and the second last.
 #[test]

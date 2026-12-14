@@ -441,6 +441,49 @@ fn its_attack_run_at_full_speed_on_the_map_edge_turns_back_at_once_past_it() {
     assert!(deepest <= 302.0 + 64.0, "{deepest}");
 }
 
+/// Its attack run on a Deployment Center goes past the south edge and comes in again, never farther out than its turning
+/// circle takes it (`systems/units.md > UnitCollision > Air Collision`, Map edge): over 2000 ticks it crosses the edge out
+/// and back at least twice. A turn toward its target may curve outward first, its circle's centre beyond the edge, so
+/// its deepest point is bounded by two full speed turning radii, not one.
+#[test]
+fn its_attack_run_past_the_map_edge_comes_in_again() {
+    let x = 1600.0;
+    let mut t = quiet(
+        against_gdo()
+            .spawn(Talon, Some(P1), point(x, 200.0))
+            .spawn(
+                ObjectKind::DeploymentCenter,
+                Some(P2),
+                SpawnAt::Tile(TilePos::new(23, 23)),
+            )
+            .start(),
+    );
+    t.order_at(
+        1,
+        P1,
+        &[id(1)],
+        OrderKind::Move(Target::Point(Vec2::new(x, 1700.0))),
+        false,
+    );
+    t.run(105);
+    let tick = t.sim().tick() + 1;
+    t.order_at(tick, P1, &[id(1)], OrderKind::Attack(id(2)), false);
+    let (mut deepest, mut passes, mut outside) = (f32::MIN, 0, false);
+    for _ in 0..2000 {
+        t.step();
+        let past = t.pos(1).y - SOUTH_EDGE;
+        deepest = deepest.max(past);
+        if past > 0.0 && !outside {
+            passes += 1;
+        }
+        outside = past > 0.0;
+    }
+    // Two full speed turning radii (`its_full_speed_turn_has_a_radius_of_about_300_su`), plus a tile for the ticks of
+    // flight around the crossing; measured up to 521.
+    assert!(deepest <= 2.0 * 302.0 + 64.0, "{deepest}");
+    assert!(passes >= 2, "past the edge {passes} times");
+}
+
 /// Idle, circling its orbit one tile inside the south edge, it goes out only a little (`systems/units.md > Air
 /// Collision`, Map edge).
 #[test]

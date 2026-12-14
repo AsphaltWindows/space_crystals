@@ -11,7 +11,7 @@
 //!   at full HP first, then the others, each longest aboard first. The charge and the mark are the passenger's
 //!   (`network::Held::charge`), so one that leaves mid-charge loses its progress, and one back aboard starts again.
 //! - **One passenger for both**: each service picks by its own rule, so both may take the same passenger, a lone
-//!   damaged one repaired and charged together. Placeholder (Q0256).
+//!   damaged one repaired and charged together (`factions/colonists/units/carrier.md > Service aboard`).
 //! - **The Overcharge on leaving** ([`overcharge`]; `Sim::leave_hangar`, the one way out): a Charged passenger that
 //!   leaves, launched or thrown out (`factions/colonists/units/carrier.md > Destroyed`), gains the Overcharge cast of
 //!   the type the def names (the Shield Battery's, `factions/colonists/units/shield_battery.md > Overcharge`: its

@@ -17,8 +17,8 @@
 //!   (`factions/gdo/structures/career_campus.md > Mechanical Expertise`).
 //! - **Sight** ([`Effect::Sight`]; `factions/gdo/structures/career_campus.md > Improved Communications`): a unit's
 //!   SightRange as its eye has it, longer by the effect's grid units ([`TechEffects::sight`], `vision::sight::range`),
-//!   read by every vision update and by a load's. A type without a SightRange still sees nothing. Placeholder (Q0259):
-//!   vision only; the target scans read the type's SightRange.
+//!   read by every vision update and by a load's. A type without a SightRange still sees nothing. Vision only:
+//!   the target scans read the type's base SightRange (`systems/controls/behaviors.md > Acquisition reach`).
 //! - **Leash** ([`Effect::Leash`]; `factions/gdo/units/drone_operator.md > Research upgrades`): a drone's leash, longer
 //!   by the effect's grid units ([`TechEffects::leash`], `tether::leash`): the tether's step, its invariant and the
 //!   client's ring read it.

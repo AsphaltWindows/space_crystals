@@ -266,10 +266,6 @@ data files). Regenerate it before a playtest:
 
 - `WIDEST_RECRUITMENT_AREA = 255`: The widest Recruitment Area, tiles a side (`RecruitmentDef::area`; the design's is 10): a bound on the tiles a Hall's claims look over (`crate::recruitment`). Placeholder (not in the design: a technical bound, the side of the largest map). (`crates/sim/src/ruleset/check.rs`)
 
-### Service aboard (1)
-
-- **Q0256** One passenger for both: each service picks by its own rule, so both may take the same passenger, a lone damaged one repaired and charged together. Placeholder (Q0256). (`crates/sim/src/service_aboard.rs`)
-
 ### Sites (1)
 
 - The side it walked in from is a designer placeholder (`factions/gdo/units/field_engineer.md > Building`, point 3). Placeholder (not in the design: how far out it lands, and where if that side is blocked). (`crates/sim/src/sim/sites.rs`)
@@ -311,10 +307,6 @@ data files). Regenerate it before a playtest:
 - A unit already suppressed has it restarted by a recast: Placeholder (not in the design), as Inspire's recast restarts the duration. (`crates/sim/src/suppress.rs`)
 - The arc (`in_arc`): from the vehicle's centre, where the last tick left it, along the direction to the point, 45° to each side, bounds included, out to 5 grid units from its centre, the edge included: Placeholder (not in the design: the bounds), as a turret's arc (`combat::turret`) and the Shrine's circle (`crate::buffs`). (`crates/sim/src/suppress.rs`)
 - An attack under way as it is suppressed: Placeholder (not in the design: an Aiming cancelled or paused, and a Firing that has begun): an aim is cancelled, as a new command cancels one (`systems/combat.md > Aiming`), and a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. (`crates/sim/src/suppress.rs`)
-
-### Tech effects (1)
-
-- **Q0259** A type without a SightRange still sees nothing. Placeholder (Q0259): vision only; the target scans read the type's SightRange. (`crates/sim/src/tech_effects.rs`)
 
 ### Testing (1)
 

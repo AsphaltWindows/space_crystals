@@ -717,6 +717,59 @@ fn a_launch_on_a_remembered_enemy_structure_attacks_it() {
     );
 }
 
+/// A remembered enemy structure destroyed mid-stream (`factions/colonists/units/carrier.md > Launch Talons`): the
+/// stream stops once its owner learns of it, `seen_dead` first or only after scouting its spot (found gone), and the
+/// Talons still aboard stay aboard.
+fn remembered_structure_gone_mid_stream(seen_dead: bool) {
+    // A second Generator far off keeps player 2 in the game when the first is gone.
+    let mut t = loaded(6, |b| {
+        b.spawn(Generator, Some(P2), SpawnAt::Tile(TilePos::new(52, 24)))
+            .spawn(Peacekeeper, Some(P1), point(3200.0, 1450.0))
+            .spawn(Generator, Some(P2), SpawnAt::Tile(TilePos::new(2, 2)))
+    });
+    let (generator, spotter) = (id(8), id(9));
+    let near = Vec2::new(3200.0, 1450.0);
+    let away = Vec2::new(200.0, 1800.0);
+    t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id: spotter, pos: away });
+    step_until(&mut t, 200, "remembered", |t| {
+        matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
+    });
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 10);
+    assert_eq!(launches.len(), 2);
+    let place = |t: &mut TestSim, id, pos| {
+        t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id, pos });
+    };
+    if seen_dead {
+        place(&mut t, spotter, near);
+        step_until(&mut t, 20, "seen again", |t| {
+            !matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
+        });
+        t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: generator });
+    } else {
+        t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: generator });
+        t.step();
+        place(&mut t, spotter, near);
+    }
+    // Whichever the tick it takes the stream to learn of it, the Talons still aboard then stay aboard.
+    step_launches(&mut t, 4);
+    let kept = aboard(&t);
+    assert!(!kept.is_empty() && kept.len() <= 4, "{kept:?}");
+    let launches = step_launches(&mut t, 80);
+    assert!(launches.is_empty(), "{launches:?}");
+    assert!(launch_over(&t, CARRIER));
+    assert_eq!(aboard(&t), kept);
+}
+
+#[test]
+fn a_remembered_structure_destroyed_mid_stream_stops_it() {
+    remembered_structure_gone_mid_stream(true);
+}
+
+#[test]
+fn a_remembered_structure_found_gone_mid_stream_stops_it() {
+    remembered_structure_gone_mid_stream(false);
+}
+
 /// Mid-stream, the game goes on alike after a save, tick by tick (the state hash), and its replay plays back to the
 /// same state.
 #[test]

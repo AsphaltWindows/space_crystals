@@ -126,3 +126,66 @@ fn with_improved_communications_the_drone_falls_past_10_grid_units() {
         "at the leash's edge, a tick's flight past it: {out}"
     );
 }
+
+/// The Raptor (id 6) of player 1, 8 su east of the centre of tile ([`COLUMN`], [`ROW`]), with player 2's Storage (id 7,
+/// unarmed) on tiles from (`x`, `y`), auto-targeting on again from tick 2 and Improved Communications granted in tick 2
+/// if `granted`; tick 2 has run.
+fn raptor_by_a_storage(granted: bool, x: i32, y: i32) -> TestSim {
+    let mut t = gdo(10, |s| {
+        s.spawn(ObjectKind::Raptor, Some(P1), SpawnAt::Point(east_of(COLUMN, ROW, 8.0)))
+            .spawn(ObjectKind::Storage, Some(P2), tile(x, y))
+    });
+    t.debug_at(2, DebugCommand::SetAutoTargeting { on: true });
+    if granted {
+        t.grant_at(2, P1, IC);
+    }
+    run_checked(&mut t, 2);
+    t
+}
+
+/// Whether the Storage (7) has been hurt or the Raptor (6) has left its place by `ticks` more ticks.
+fn engaged_within(t: &mut TestSim, ticks: Tick) -> bool {
+    let start = t.pos(6);
+    let hp = t.sim().object(ObjectId(7)).and_then(|o| o.hp);
+    run_checked(t, t.sim().tick() + ticks);
+    t.pos(6) != start || t.sim().object(ObjectId(7)).and_then(|o| o.hp) != hp
+}
+
+/// Improved Communications changes sight only (`factions/gdo/structures/career_campus.md > Improved Communications`;
+/// `systems/controls/behaviors.md > Acquisition reach`): an idle Raptor sees a Storage 7.4 grid units off, which it sees
+/// only with the research, but acquires it neither way; one 3.5 grid units off, it acquires with it as without it.
+#[test]
+fn an_idle_raptor_with_improved_communications_acquires_only_within_its_old_reach() {
+    // The Storage's west edge lies 472 su (7.4 GU) east of the Raptor; the other's, 4 tiles nearer, 216 su.
+    for (x, acquires) in [(COLUMN + 8, false), (COLUMN + 4, true)] {
+        for granted in [false, true] {
+            let mut t = raptor_by_a_storage(granted, x, ROW);
+            let seen = t.sim().object(ObjectId(7)).is_some_and(|o| t.sim().is_visible(P1, o));
+            if x == COLUMN + 8 {
+                assert_eq!(seen, granted, "seen, granted {granted}");
+            }
+            assert_eq!(engaged_within(&mut t, 400), acquires, "x {x}, granted {granted}");
+        }
+    }
+}
+
+/// An Attack-moving Raptor with the research doesn't leave its route for a Storage 7.4 grid units to its side, which it
+/// passes in sight; for one 3.5 off it does.
+#[test]
+fn an_attack_moving_raptor_with_improved_communications_keeps_its_route_past_a_target_7_gu_off() {
+    let route_y = east_of(COLUMN, ROW, 0.0).y;
+    for (y, turns) in [(ROW + 8, false), (ROW + 4, true)] {
+        let mut t = raptor_by_a_storage(true, COLUMN + 2, y);
+        let to = east_of(COLUMN + 10, ROW, 8.0);
+        t.order_at(3, P1, &[ObjectId(6)], OrderKind::AttackMove(to), false);
+        let mut off_route = 0.0f32;
+        for _ in 0..600 {
+            t.step();
+            off_route = off_route.max((t.pos(6).y - route_y).abs());
+        }
+        assert_eq!(off_route > 8.0, turns, "y {y}: {off_route} su off the route");
+        if !turns {
+            assert!(t.pos(6).distance(to) < 8.0, "arrived at {}", t.pos(6));
+        }
+    }
+}
