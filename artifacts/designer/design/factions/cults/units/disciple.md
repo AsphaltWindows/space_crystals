@@ -55,7 +55,7 @@ Numbers: see Placeholder stats below.
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 ## UnitBase - LightInfantry
 ## Silhouette - 24x24 space units (square)
-## MaxHP - 40
+## MaxHP - 45 (user, 2026-12-14; was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
 ## PointArmor - 0
 ## FullArmor - 0
 ## SightRange - 6 grid units

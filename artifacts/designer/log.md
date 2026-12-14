@@ -2855,3 +2855,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0262 (0650)
 - User: option 3, entering the Tunnel Network ends Refract; cooldowns run inside.
+
+## 2026-12-14 — Augmentation Level 3 (0651)
+- User: Constitution HP is the infantry armour substitute; add Level 3 to both augmentation lines (requires a Shrine); raise all 4 Cults infantry to 45 HP.

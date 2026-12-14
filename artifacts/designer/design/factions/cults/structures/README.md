@@ -24,7 +24,7 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin) |
 | Altar | Mystical/Human Enhancement | 1 | Storage | Applies Augmentations (Enhanced Constitution, Improved Metabolism) to individual infantry |
 | Temple | Mystical/Human Enhancement | 2 | Altar | Researches technologies (staffed by Recruits), including the Augmentation improvement lines, Fervor (max energy) and Empowerment (unlocks the Shrine ability) |
-| Cathedral | Mystical/Human Enhancement | 3 | Temple | Trains Recruits into Disciples (spell caster); enables Level 2 of the Augmentation improvement lines |
+| Cathedral | Mystical/Human Enhancement | 3 | Temple | Trains Recruits into Disciples (spell caster); enables Level 2 of the Augmentation improvement lines (the Shrine enables Level 3) |
 | Shrine | Mystical/Human Enhancement | 3 | Temple | Ritual building powered by Recruits inside; casts area abilities, Perseverance (infantry health regeneration) and Empowerment (boosts Disciple and Prayer-mobile energy regeneration; unlocked by Temple research) |
 
 ### Cults Infantry

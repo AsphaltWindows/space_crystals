@@ -11,7 +11,7 @@ The two Augmentations are **Enhanced Constitution** and **Improved Metabolism** 
 Augmentation effects are expressed in two kinds of increments:
 
 - **Constitution increment**: +10 MaxHP; +1 melee Damage (unarmed units only)
-- **Metabolism increment** (user, 2026-11-27; Q0180; replaces +0.5 su/frame and −1 frame of FiringDuration): **+15% movement speed** (MaxSpeed); for unarmed units also **+15% attack speed**. Increments **add up**: a unit's Metabolism percentage is 15% × its net Metabolism increments, from **−45%** (−3) to **+90%** (+6). A buff such as Inspire then **multiplies** on top (factions/cults/units/prayer_mobile.md). How attack speed becomes frames: systems/combat.md > AttackSpeed. MaxSpeed needs no rounding (e.g. a Recruit at +90%: 4 × 1.9 = 7.6 su/frame).
+- **Metabolism increment** (user, 2026-11-27; Q0180; replaces +0.5 su/frame and −1 frame of FiringDuration): **+15% movement speed** (MaxSpeed); for unarmed units also **+15% attack speed**. Increments **add up**: a unit's Metabolism percentage is 15% × its net Metabolism increments, from **−60%** (−4) to **+120%** (+8) (with the Level 3 research, 2026-12-14; was −45% to +90%). A buff such as Inspire then **multiplies** on top (factions/cults/units/prayer_mobile.md). How attack speed becomes frames: systems/combat.md > AttackSpeed. MaxSpeed needs no rounding (e.g. a Recruit at +90%: 4 × 1.9 = 7.6 su/frame).
 
 Increments can be negative. A negative increment applies the opposite effect (e.g. −1 Constitution increment = −10 MaxHP, and −1 melee Damage for unarmed units).
 
@@ -19,7 +19,7 @@ Increments can be negative. A negative increment applies the opposite effect (e.
 - **MaxHP goes up**: HP goes up **by the same amount**, so the damage taken stays the same (a full unit stays full; 25/40 → 45/60).
 - **MaxHP goes down**: HP is **unchanged**, unless it is now above the new MaxHP, in which case it becomes the new MaxHP (40/40 → 10/10; 8/40 → 8/10).
 - An augmentation therefore never kills.
- **No floors** on the results (user, 2026-11-26; Q0114): e.g. an Improved Metabolism Level 2 Recruit (MaxHP 10, melee Damage 0, so each hit does the minimum) is fine as written.
+ **No floors** on the results (user, 2026-11-26; Q0114): e.g. an Improved Metabolism Level 3 Recruit (MaxHP 45 − 40 = **5**, melee Damage 3 − 4, so each hit does the minimum) is fine as written. **Cults infantry have MaxHP 45** (user, 2026-12-14; was 40) so that Level 3's −4 Constitution never brings an infantry unit to 0 MaxHP.
 
 **Unarmed units** are infantry whose attack is an unarmed melee attack — currently only the Recruit. Armed infantry (Militant, Gunner) receive only the MaxHP part of Constitution increments and only the movement-speed part of Metabolism increments.
 
@@ -27,10 +27,10 @@ Increments can be negative. A negative increment applies the opposite effect (e.
 
 Each Augmentation grants a positive amount of its own increment and a negative amount of the other. The amounts depend on the Temple research level **currently** researched (see Temple and Research applies to everyone below):
 
-| Augmentation | No research | Level 1 researched | Level 2 researched |
-|---|---|---|---|
-| Enhanced Constitution | +2 Constitution / −1 Metabolism | +4 Constitution / −2 Metabolism | +6 Constitution / −3 Metabolism |
-| Improved Metabolism | +2 Metabolism / −1 Constitution | +4 Metabolism / −2 Constitution | +6 Metabolism / −3 Constitution |
+| Augmentation | No research | Level 1 researched | Level 2 researched | Level 3 researched (user, 2026-12-14) |
+|---|---|---|---|---|
+| Enhanced Constitution | +2 Constitution / −1 Metabolism | +4 Constitution / −2 Metabolism | +6 Constitution / −3 Metabolism | +8 Constitution / −4 Metabolism |
+| Improved Metabolism | +2 Metabolism / −1 Constitution | +4 Metabolism / −2 Constitution | +6 Metabolism / −3 Constitution | +8 Metabolism / −4 Constitution |
 
 A unit may have neither, either, or both Augmentations. A unit with both sums their effects. Examples:
 - Both at no research: +1 Constitution / +1 Metabolism.

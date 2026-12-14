@@ -10,7 +10,7 @@ Size, armor and other stats: see Placeholder stats below. Space Crystals cost an
 
 ## Research (first set)
 
-Each Augmentation has its own two-level improvement line. Each level raises the effect of that Augmentation for **every** unit that has it, including units already augmented (retroactive; see Augmentation > Research applies to everyone).
+Each Augmentation has its own **three-level** improvement line (Level 3 added by the user, 2026-12-14). Each level raises the effect of that Augmentation for **every** unit that has it, including units already augmented (retroactive; see Augmentation > Research applies to everyone).
 
 | Technology | Requires | Effect | Cost / Time |
 |---|---|---|---|
@@ -18,8 +18,10 @@ Each Augmentation has its own two-level improvement line. Each level raises the 
 | Enhanced Constitution Level 2 | Enhanced Constitution Level 1; player owns at least one Cathedral | Enhanced Constitution becomes +6 Constitution / −3 Metabolism | 150 SC / 1440 frames (placeholder) |
 | Improved Metabolism Level 1 | — | Improved Metabolism becomes +4 Metabolism / −2 Constitution | 100 SC / 960 frames (placeholder) |
 | Improved Metabolism Level 2 | Improved Metabolism Level 1; player owns at least one Cathedral | Improved Metabolism becomes +6 Metabolism / −3 Constitution | 150 SC / 1440 frames (placeholder) |
+| Enhanced Constitution Level 3 | Enhanced Constitution Level 2; player owns at least one **Shrine** (user, 2026-12-14) | Enhanced Constitution becomes +8 Constitution / −4 Metabolism | 200 SC / 1920 frames (placeholder) |
+| Improved Metabolism Level 3 | Improved Metabolism Level 2; player owns at least one **Shrine** (user, 2026-12-14) | Improved Metabolism becomes +8 Metabolism / −4 Constitution | 200 SC / 1920 frames (placeholder) |
 
-Level 2 of both lines is researched at the Temple, but also requires the player to own a Cathedral (counting rule as in core/tech_and_research.md > Tech Prerequisites).
+Level 2 of both lines is researched at the Temple, but also requires the player to own a Cathedral; **Level 3 requires a Shrine** (user, 2026-12-14) (counting rule as in core/tech_and_research.md > Tech Prerequisites).
 
 ## Research (one-offs)
 
@@ -43,6 +45,6 @@ Recruits enter the Temple to staff its research (right-click own Temple with Rec
 - Size 3x3; SymmetryType ABAC, **EntranceSide B, ExitSide C** (like the Armory; user rule 2026-11-26, Q0116: research buildings have an entrance and an exit, and staff leave one at a time); MaxHP 450; PointArmor 1, FullArmor 9; SightRange 4 grid units; Groupable true.
 - Cost and time: Recruit > Constructs (200 SC, 640 frames).
 - Recruit staffing capacity 6; research queue 5.
-- **Levels** (user, 2026-11-26; Q0117): a Level 2 can't be queued until its Level 1 has **completed** (its key shows "In progress" meanwhile). Level 2's Cathedral prerequisite is checked only when it is queued; losing the Cathedral later doesn't cancel it.
-- Research (BaseResearchTime = with 1 Recruit): Enhanced Constitution L1 and Improved Metabolism L1: **100 SC, 960 frames (60 s)** each; L2 of each: **150 SC, 1440 frames (90 s)**.
+- **Levels** (user, 2026-11-26; Q0117): a Level 2 can't be queued until its Level 1 has **completed** (its key shows "In progress" meanwhile). Level 2's Cathedral (and Level 3's Shrine) prerequisite is checked only when it is queued; losing the Cathedral later doesn't cancel it.
+- Research (BaseResearchTime = with 1 Recruit): Enhanced Constitution L1 and Improved Metabolism L1: **100 SC, 960 frames (60 s)** each; L2 of each: **150 SC, 1440 frames (90 s)**; L3 of each: **200 SC, 1920 frames (120 s)** (designer, 2026-12-14).
 - Panel: **Q** Enhanced Constitution (next level), **W** Improved Metabolism (next level), **E** Fervor, **R** Empowerment (one-offs; gone once researched; Empowerment greyed "Requires a Shrine" until one is finished), **A/S/D/F** release one Recruit of a kind (README > Choosing Recruits, Release and Eject All), **V: Eject All** (staff leave), **X: Cancel** (last research). Recruits enter by right-click.
