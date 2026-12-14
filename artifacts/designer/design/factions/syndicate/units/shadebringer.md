@@ -51,14 +51,14 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **The tank drains while a toggle is on** (user, 2026-11-25), once per toggle that is on. Using an ability for a short while costs only a little. When the tank runs **empty**, both abilities switch off and can't be switched back on until it has some charge again.
 - Inside the Tunnel Network (with a Vault), the tank **refills gradually**, a partly used one included.
 - **A new Shadebringer starts with a full tank** (user, 2026-11-28; Q0190). If one of the two abilities is later gated by a tech, it is gated as an ability (core/tech_and_research.md > Tech Gates); the shared tank is unaffected.
-- Tank size, drain, refill, minimum charge: placeholders below.
+- Tank size, drain, refill, minimum charge: placeholders below. **Pressurized Tanks** (Chemical Plant one-off; user, 2026-12-14; factions/syndicate/structures/chemical_plant.md > Research) enlarges the tank.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 56x40 space units; MaxHP 160; PointArmor 2, FullArmor 2; SightRange 6 grid units; TunnelSpaceCost 2.
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - **Sludge**: each patch lasts **X = 10 s**; units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes while they stay in it**; trail width 48 su.
 - **Cover**: each piece of smoke lasts **12 s**; the wall is **64 su (1 grid unit)** wide and blocks sight at any height except satellites'.
-- **Tank** (one, shared; designer placeholder 2026-11-28, keeping the old total): **200**; drains **10 per second per toggle on** (20 s of one ability from full, 10 s of both); refills **10 per second** inside the network with a Vault (20 s from empty, as before); a toggle can be switched on with **any charge** left (user, 2026-11-27).
+- **Tank** (one, shared; designer placeholder 2026-11-28, keeping the old total): **200** (**250** with Pressurized Tanks, Chemical Plant, user 2026-12-14); drains **10 per second per toggle on** (20 s of one ability from full, 10 s of both); refills **10 per second** inside the network with a Vault (20 s from empty, as before); a toggle can be switched on with **any charge** left (user, 2026-11-27).
 - Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **R** Sludge, **F** Cover.
 - Cost: Vehicle Assembly, 150 Space Crystals, 320 frames.
 - **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D** (instant).

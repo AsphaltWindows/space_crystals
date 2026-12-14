@@ -2777,3 +2777,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Grenades gated by the Vault (0624)
 - User: both grenades available as long as a Vault is complete → Tech gate: Vault (continuous: designer reading of "as long as"), no research.
+
+## 2026-12-14 — Pressurized Tanks (0625)
+- User: Chemical Plant one-off, bigger Shadebringer tank, "Pressured tanks" (read as Pressurized Tanks, the suggestion), requires Vehicle Assembly + Vault. Placeholder 200 → 250.
