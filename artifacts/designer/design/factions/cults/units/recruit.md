@@ -1,6 +1,6 @@
 # Recruit
 
-The Recruit is the Cults' basic worker unit, automatically produced by Recruitment Halls from the surrounding Recruitable population. Recruits gather Space Crystals, construct buildings from outside the site, assist in-progress construction, can enter an Armory to be trained into Militants or Gunners, can enter an Altar to be augmented, can enter a Cathedral to be trained into Disciples, staff research buildings such as the Temple, Gunworks, and Machine Shop (only Recruits can staff research), and power the Shrine by joining its ritual. Recruits have a melee attack for basic self-defense.
+The Recruit is the Cults' basic worker unit, automatically produced by Recruitment Halls from the surrounding Recruitable population. Recruits gather Space Crystals, construct buildings from outside the site, assist in-progress construction, can enter an Armory to be trained into Militants or Gunners, can enter an Altar to be augmented, can enter a Cathedral to be trained into Disciples, staff research buildings such as the Temple, Gunworks, and Grease Pit (only Recruits can staff research), and power the Shrine by joining its ritual. Recruits have a melee attack for basic self-defense.
 
 ## Entity Type - Unit
 ## Faction - TheCults
@@ -67,7 +67,7 @@ Recruits construct Cults buildings from outside the site and can assist in-progr
 - Garrison: 150 Space Crystals, 400 frames (25 seconds) BaseConstructionTime (placeholder). Requires: Armory.
 - Gunworks: 150 Space Crystals, 480 frames (30 seconds) BaseConstructionTime (placeholder). Requires: Armory.
 - Junkyard: 200 Space Crystals, 640 frames (40 seconds) BaseConstructionTime (placeholder). Requires: Armory.
-- Machine Shop: 150 Space Crystals, 480 frames (30 seconds) BaseConstructionTime (placeholder). Requires: Junkyard.
+- Grease Pit: 150 Space Crystals, 480 frames (30 seconds) BaseConstructionTime (placeholder). Requires: Junkyard.
 - Airstrip: 250 Space Crystals, 640 frames (40 seconds) BaseConstructionTime (placeholder). Requires: Junkyard.
 - Scrap Hangar: 200 Space Crystals, 640 frames (40 seconds) BaseConstructionTime (placeholder). Requires: Airstrip.
 
@@ -85,7 +85,7 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 
   Two build menus (user, 2026-11-26; Q0096, "basic and advanced", as the GDO's Deployment Center). Fixed slots: every building keeps its key and is greyed until its TechPrerequisite is met, so no hotkey ever moves. Rows follow the branches: top row shared base, **A S D F row Tech/Weaponry, X C V row Mystical**; **Z** returns to DefaultState. (Split and slots: designer placeholder, 2026-11-26.)
   - **BuildMenu[Basic]**: **Q** Recruitment Hall, **W** Storage; **A** Armory, **S** Gunworks, **D** Garrison; **X** Altar.
-  - **BuildMenu[Advanced]**: **A** Junkyard, **S** Machine Shop, **D** Airstrip, **F** Scrap Hangar; **X** Temple, **C** Cathedral, **V** Shrine.
+  - **BuildMenu[Advanced]**: **A** Junkyard, **S** Grease Pit, **D** Airstrip, **F** Scrap Hangar; **X** Temple, **C** Cathedral, **V** Shrine.
 - **S: Assist Construction** — targeted command (StateOnlyTransition). Left-click an in-progress own building to join construction.
 - **D: Repair** — targeted command (StateOnlyTransition). Left-click a damaged own building or vehicle to repair it (see Repair).
 - **A: Attack** (user, 2026-11-27: "recruits should be able to attack (melee attack)"; on A like every unit) — as BasicCombatUnitInterfaceState's Attack: enters AwaitingTarget[Attack]; left-click an enemy to attack it in melee, or ground to Attack Move.
@@ -102,7 +102,7 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - **Enter Gunworks** (staff research; 2026-12-14) — right-click own Gunworks
 - **Enter Shrine** (join the ritual) — right-click own Shrine
 - **Enter Garrison** — right-click own Garrison
-- Machine Shop: **not enterable until its research is designed** (0319); a right-click on it is a Move
+- Grease Pit: **not enterable until its research is designed** (0319); a right-click on it is a Move
 - **Gather** — right-click Space Crystal patch
 - **Drop Off Resources** — right-click own Storage (when carrying Space Crystals)
 - **Construct** — via panel buttons A (Basic) and W (Advanced)
@@ -119,7 +119,7 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - Own Gunworks → Enter Gunworks (staff research; 2026-12-14)
 - Own Shrine → Enter Shrine (join the ritual)
 - Own Garrison → Enter Garrison
-- Own Machine Shop → Move (not enterable until its research is designed, 0319)
+- Own Grease Pit → Move (not enterable until its research is designed, 0319)
 - In-progress own building → Assist Construction
 - Damaged own building or vehicle (completed) → Repair, **unless the building can be entered** by the selection: then **Enter** wins (user, 2026-11-26). Repair those with **D: Repair**. **Except when it is full** (user, 2026-11-27; Q0140): a damaged enterable building that is **full at the moment of the click** resolves to **Repair** (the pointer shows Repair). This applies to every building that holds units.
 - Enemy unit/building → Attack (melee)

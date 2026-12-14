@@ -9,7 +9,7 @@
 - `recruit.md` — **Recruit**: Worker: gathering, building, Armory entry
 - `seeker.md` — **Seeker**: Light wheeled vehicle, 360° machine-gun turret (Junkyard)
 - `hand_of_heaven.md` — **Hand of Heaven**: Long-range shoot-and-scoot missile vehicle (Junkyard, 3 Recruits)
-- `bastion.md` — **Bastion**: Heavy front-line tracked vehicle, a Garrison on treads: 4 infantry fire out of it (Junkyard, 4 Recruits, Machine Shop)
+- `bastion.md` — **Bastion**: Heavy front-line tracked vehicle, a Garrison on treads: 4 infantry fire out of it (Junkyard, 4 Recruits, Grease Pit)
 - `sparrow.md` — **Sparrow**: Small glider, machine gun, air+ground (Airstrip)
 - `pilgrim.md` — **Pilgrim**: Paratrooper glider, carries 16 infantry, loads on an Airstrip, drops by parachute (Airstrip, 2 Recruits, Scrap Hangar)
 

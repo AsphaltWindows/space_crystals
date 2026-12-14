@@ -19,7 +19,7 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Gunworks | Tech/Weaponry | 2 | Armory | Unlocks Gunner training at the Armory; researches Gun Tuning, the weapon upgrades (staffed by Recruits) |
 | Garrison | Tech/Weaponry (defense) | 2 | Armory | Defensive structure; up to 4 Recruits/Militants/Gunners/Disciples garrison inside; Recruits fire as Militants; Disciples (and illusions) sheltered, no fire; Militants and Gunners get +1 range |
 | Junkyard | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
-| Machine Shop | Tech/Weaponry | 2 | Junkyard | Researches vehicle and air upgrades (staffed by Recruits); unlocks the Bastion at the Junkyard |
+| Grease Pit | Tech/Weaponry | 2 | Junkyard | Researches vehicle and air upgrades (staffed by Recruits); unlocks the Bastion at the Junkyard |
 | Airstrip | Tech/Weaponry | 3 | Junkyard | Aircraft production (from Recruits) |
 | Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin) |
 | Altar | Mystical/Human Enhancement | 1 | Storage | Applies Augmentations (Enhanced Constitution, Improved Metabolism) to individual infantry |
@@ -38,7 +38,7 @@ The Mystical/Human Enhancement branch forks after the Temple: the Cathedral and 
 ```
 Storage → Armory ─┬→ Gunworks
                   ├→ Garrison
-                  └→ Junkyard ─┬→ Machine Shop
+                  └→ Junkyard ─┬→ Grease Pit
                                 └→ Airstrip → Scrap Hangar
 
 Storage → Altar → Temple ─┬→ Cathedral
@@ -57,7 +57,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - **KindMenu[kind]**: the building's production options, using Recruits of that kind (e.g. Armory: **Q** Train Militant, **W** Train Gunner; a Seeker reserves 2 Recruits of the kind), plus **A: Release**; **Z** back. Clicks stay in the menu so they can be repeated. **You pick a kind at the Junkyard and Airstrip too**, even though vehicles lose augments, since you may want to release your augmented Recruits ("maybe they're just hiding out").
 - **Release** (user, 2026-11-26): a **no-op order**: **free**, very fast (**4 frames**, placeholder), queued like any order; when it completes the reserved unit walks out of the exit **unchanged** and goes to the RallyPoint. Press it n times to get n units of that kind out. Within a kind, the unit that entered first is used first (0332).
 
-**Tech buildings** (Temple, Gunworks, Machine Shop, Shrine): DefaultState has **one button per kind**, **A** Plain, **S** Constitution, **D** Metabolism, **F** Both: pressing one sends **one** Recruit of that kind out of the exit at once (no queue). Research and abilities keep the top row; **V** Eject All; **X** Cancel (letters: designer placeholder).
+**Tech buildings** (Temple, Gunworks, Grease Pit, Shrine): DefaultState has **one button per kind**, **A** Plain, **S** Constitution, **D** Metabolism, **F** Both: pressing one sends **one** Recruit of that kind out of the exit at once (no queue). Research and abilities keep the top row; **V** Eject All; **X** Cancel (letters: designer placeholder).
 
 **Entering pool buildings** (user, 2026-11-26; Q0104):
 - Units go in at the **entrance doorway** (middle of the entrance side; core/entities.md > Entrance and exit).
@@ -81,7 +81,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - `gunworks.md` — **Gunworks**: Tech/Weaponry T2 support; Gun Tuning research
 - `garrison.md` — **Garrison**: Defensive structure
 - `junkyard.md` — **Junkyard**: Tech/Weaponry T2 vehicle production
-- `machine_shop.md` — **Machine Shop**: Tech/Weaponry T2 support
+- `grease_pit.md` — **Grease Pit**: Tech/Weaponry T2 support
 - `airstrip.md` — **Airstrip**: Tech/Weaponry T3 aircraft production
 - `scrap_hangar.md` — **Scrap Hangar**: Tech/Weaponry T3 support
 - `temple.md` — **Temple**: Mystical T2; research, Recruit staffing

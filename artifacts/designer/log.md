@@ -2819,3 +2819,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Chop Shop → Junkyard (0638)
 - User: rename Chop Shop to Junkyard (confusable with Machine Shop). File renamed, all references updated.
+
+## 2026-12-14 — Machine Shop → Grease Pit (0639)
+- User: rename Machine Shop too; after several rounds of suggestions picked Grease Pit (scrappy, industrial).

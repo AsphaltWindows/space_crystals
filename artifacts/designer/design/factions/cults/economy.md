@@ -61,7 +61,7 @@ Available while a Cults building is under construction (not yet complete). Cance
 - **X: Cancel Construction**: refunds 75% of the building's Space Crystals cost (rounded down), destroys the partially-built structure. Only available while the building is under construction.
 
 ### Evacuation on Destruction
-Applies to every Cults building that can hold units inside (Armory, Altar, Temple, Cathedral, Shrine, Gunworks, Machine Shop, Garrison, and any future such building — e.g. the Junkyard and Airstrip if their production flow holds Recruits). When the building is destroyed:
+Applies to every Cults building that can hold units inside (Armory, Altar, Temple, Cathedral, Shrine, Gunworks, Grease Pit, Garrison, and any future such building — e.g. the Junkyard and Airstrip if their production flow holds Recruits). When the building is destroyed:
 - **Everyone inside is evacuated alive**: units in the internal pool, units reserved by queued orders, the unit currently being trained or augmented, Recruits staffing research, and Recruits powering the Shrine. This includes non-Recruit infantry held by the Altar (Militants, Gunners, Disciples).
 - **Units come out unchanged**: a Recruit mid-training comes out as a Recruit; a unit mid-augmentation does not receive the Augmentation. Existing AugmentationState is kept.
 - **Placement** (user, 2026-11-26; Q0106): the building is simply gone (its destruction is an animation; no debris affects play), and evacuated units **all appear at the same time inside its former footprint**, unharmed, spread over it. Units that overlap ignore each other until separated, and idle ones push apart (systems/units.md > Ground Collision).

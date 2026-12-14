@@ -100,7 +100,7 @@ Order the unit to enter an own structure that can hold units. The unit walks to 
 - **Syndicate — Tunnel**: any Syndicate unit, when the target Tunnel's tier is sufficient for the unit's base category. The unit walks to Side A and enters the Tunnel Network.
 - **Cults — Altar**: any Cults infantry (Recruit, Militant, Gunner, Disciple), up to the Altar's InternalUnitCapacity.
 - **Cults — Armory, Cathedral**: Recruits only (to be trained), up to the building's internal capacity.
-- **Cults — Temple, Gunworks, Machine Shop**: Recruits only (to staff research). (Machine Shop: not enterable until its research is designed; 0319; the Gunworks is enterable from 2026-12-14, Gun Tuning)
+- **Cults — Temple, Gunworks, Grease Pit**: Recruits only (to staff research). (Grease Pit: not enterable until its research is designed; 0319; the Gunworks is enterable from 2026-12-14, Gun Tuning)
 - **Cults — Shrine**: Recruits only (to join the ritual).
 - **Cults — Garrison** and **Bastion** (a vehicle; factions/cults/units/bastion.md): Recruits, Militants, Gunners, and Disciples (up to 4; Recruits fire as Militants; Disciples and their illusions are sheltered but don't fire; Militants and Gunners get +1 range).
 - **GDO — Bunker**: all GDO infantry (up to 4; fire their own weapons, no range bonus).
