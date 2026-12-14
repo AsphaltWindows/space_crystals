@@ -2710,3 +2710,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-13 — Advanced Minelaying (0602)
 - User: one-off "Advanced Minelaying" at Advanced Mechanics: tougher mines, faster laying. Change 0602.
+
+## 2026-12-13 — Reinforced Airframes (0603)
+- User: Propulsion Labs line "Reinforced Airframes"; L2 Supply Tower, L3 Industrial Powerplant. Change 0603.

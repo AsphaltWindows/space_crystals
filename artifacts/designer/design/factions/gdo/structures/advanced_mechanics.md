@@ -11,7 +11,7 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 - Research queue **5** (designer placeholder, as the Arsenal).
 
 ## Research
-(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is planned at the Propulsion Labs, not designed yet). Also two one-off technologies, Reinforced Barrels and Advanced Minelaying (below).
+(user, 2026-12-13) Two **armour level lines of 3 levels each** (core/tech_and_research.md > Research), the vehicle and building half of GDO armour (infantry armour is the Arsenal's Field Armor; aircraft armour is the Propulsion Labs' Reinforced Airframes). Also two one-off technologies, Reinforced Barrels and Advanced Minelaying (below).
 
 ### Vehicle Plating
 (named by the user, 2026-12-13) Raises PointArmor and FullArmor of every GDO **vehicle**: **Raptor, Twister, Artillery Rig, Prospector**.

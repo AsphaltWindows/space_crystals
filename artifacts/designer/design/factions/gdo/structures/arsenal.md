@@ -28,7 +28,7 @@ Raises the Damage of every GDO **barrel** weapon (user): the **Peacekeeper**'s g
 ### Not upgraded here
 - The **Twister's mines** and the **Drone Operator's suicide drones** get **no weapon upgrades** (user, 2026-12-13): they are explosives bought into a stock, big one-shot hits with fixed damage. (Any improvement for them would be a one-off technology, not designed.)
 - The **Bunker** has no weapon of its own; its occupants fire their own weapons (factions/gdo/structures/bunker.md), so they hit with whatever their own line gives them.
-- Unarmed units (Field Engineer, Prospector, Supply Chopper) have nothing to upgrade; vehicle and structure armour are Advanced Mechanics' (factions/gdo/structures/advanced_mechanics.md > Research); aircraft armour is planned at the Propulsion Labs.
+- Unarmed units (Field Engineer, Prospector, Supply Chopper) have nothing to upgrade; vehicle and structure armour are Advanced Mechanics' (factions/gdo/structures/advanced_mechanics.md > Research); aircraft armour is the Propulsion Labs' Reinforced Airframes (factions/gdo/structures/propulsion_labs.md > Research).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed (core/tech_and_research.md > Research Prerequisites), plus:

@@ -73,7 +73,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/gdo/structures/advanced_mechanics.md` | Vehicle upgrades; Vehicle Plating, Reinforced Structures (3 levels each); Reinforced Barrels, Advanced Minelaying (one-offs) |
 | `factions/gdo/structures/airfield.md` | Aircraft production; Aircraft Support |
 | `factions/gdo/structures/industrial_powerplant.md` | Power generation |
-| `factions/gdo/structures/propulsion_labs.md` | Advanced aircraft |
+| `factions/gdo/structures/propulsion_labs.md` | Advanced aircraft; Reinforced Airframes (3 levels) |
 | `factions/gdo/structures/defense_system.md` | Constructs defenses |
 | `factions/gdo/structures/missile_turret.md` | Defensive turret |
 | `factions/gdo/structures/bunker.md` | Field Engineer-built garrison |
