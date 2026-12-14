@@ -2774,3 +2774,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Explosive Weapons (0623)
 - User: Chemical Plant gets Explosive Weapons mirroring Laser Weapons (Grenadier, Assault Bike mortar, Specter bomb; T2/T3 Tunnel). Placeholders by designer.
+
+## 2026-12-14 — Grenades gated by the Vault (0624)
+- User: both grenades available as long as a Vault is complete → Tech gate: Vault (continuous: designer reading of "as long as"), no research.
