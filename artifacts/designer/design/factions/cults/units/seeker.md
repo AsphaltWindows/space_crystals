@@ -22,7 +22,7 @@
 - Silhouette 56x40 space units (length x width); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true.
 - FixedTurnRadiusMovement: MinimumTurnRadius 64 su (1 grid unit); ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1 su/frame²; ReverseMaxSpeed 3 su/frame; ReverseAcceleration 0.5 su/frame²; Deceleration 1 su/frame².
 - Turret: TurnAngle 360°, TurnRate 12°/frame.
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research); +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Attack: Damage 3; Range 4 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (one shot every 4 frames: 12 damage per second before armor).
 - Cost: Junkyard, 2 Recruits, 75 Space Crystals, 320 frames.
 - ObjectInterfaceState: BasicCombatUnitInterfaceState.

@@ -31,7 +31,7 @@
   - **Strafing**: after a pass it flies on until the target's **centre** is out of range (user, 2026-11-26; Q0149; systems/controls/command_behaviors.md > GliderMovement exception), then loops back at full speed. The loop is therefore the same size for every target, and SightRange 8 keeps even buildings in sight for a lone Sparrow.
   - **Stop**: it circles where it is. **Hold Position**: it circles there and fires only at what comes into range, without chasing.
 - Turret: TurnAngle 45° (total), TurnRate 8°/frame.
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research); +1 / +1 armour (Aircraft Plating) (factions/cults/structures/grease_pit.md > Research).
 - Attack: Damage 3; Range 3 grid units; MinRange 0; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (12 damage per second before armor).
 - Cost: Airstrip, 1 Recruit, 75 Space Crystals, 320 frames.
 - ObjectInterfaceState: BasicCombatUnitInterfaceState.

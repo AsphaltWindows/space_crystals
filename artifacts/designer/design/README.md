@@ -128,7 +128,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/cults/structures/gunworks.md` | Tech/Weaponry T2 support; researches Gun Tuning (3-level weapon line), Long Barrels |
 | `factions/cults/structures/garrison.md` | Defensive structure |
 | `factions/cults/structures/junkyard.md` | Tech/Weaponry T2 vehicle production |
-| `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support |
+| `factions/cults/structures/grease_pit.md` | Tech/Weaponry T2 support; researches Welded Armor and Aircraft Plating (armour lines) |
 | `factions/cults/structures/airstrip.md` | Tech/Weaponry T3 aircraft production |
 | `factions/cults/structures/scrap_hangar.md` | Tech/Weaponry T3 support |
 | `factions/cults/structures/temple.md` | Mystical T2; research, Recruit staffing |

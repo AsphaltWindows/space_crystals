@@ -2828,3 +2828,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Long Barrels (0641)
 - User: Gunworks one-off, Gunner range upgrade, named Long Barrels. Placeholder +1 (5 → 6); requirement none (designer reading).
+
+## 2026-12-14 — Grease Pit armour (0642)
+- User: Grease Pit vehicle armour line Welded Armor and aircraft armour line Aircraft Plating (user asked for a more generic aircraft name). Grease Pit enterable. Placeholders by designer.
