@@ -233,8 +233,8 @@ fn repair_and_charging_pause_in_stasis() {
     );
 }
 
-/// Each service picks by its own rule (`crate::service_aboard`, a placeholder): a lone damaged Talon aboard is repaired
-/// and charged together.
+/// Each service picks by its own rule (`crate::service_aboard`; `factions/colonists/units/carrier.md > Service
+/// aboard`): one damaged Talon, alone in the hold, gets both services at once.
 #[test]
 fn a_lone_damaged_talon_is_repaired_and_charged_together() {
     let mut t = game(1, &[]);
