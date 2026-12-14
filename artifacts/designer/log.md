@@ -2780,3 +2780,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Pressurized Tanks (0625)
 - User: Chemical Plant one-off, bigger Shadebringer tank, "Pressured tanks" (read as Pressurized Tanks, the suggestion), requires Vehicle Assembly + Vault. Placeholder 200 → 250.
+
+## 2026-12-14 — Concussive Charges (0626)
+- User: Chemical Plant one-off Concussive Charges, bigger radius for Sonic and EMP Grenades, requires Vault; all placeholders accepted.

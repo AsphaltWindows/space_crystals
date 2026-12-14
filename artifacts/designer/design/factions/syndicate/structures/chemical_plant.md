@@ -28,6 +28,11 @@ Syndicate tech building enabling the Syndicate's explosives and propulsion techn
 - **Requires** (user): a **Vehicle Assembly** and a **Vault** (what the Shadebringer needs to be produced, as the Optics Lab's one-offs).
 - **Placeholder** (designer, 2026-12-14): tank **200 → 250** (25 s of one toggle from full, 12.5 s of both). Shadebringers already on the field get the larger tank on completion, the extra **starting empty** and refilling inside the network as usual (as High-Density Batteries; designer reading); new ones start full (250).
 
+### Concussive Charges
+(user, 2026-12-14; name from the designer's suggestions, picked by the user) A one-off that **increases the blast radius of both ability grenades**: the Grenadier's **Sonic Grenade** and the Guard's **EMP Grenade** (factions/syndicate/units/grenadier.md > Sonic Grenade, guard.md > EMP Grenade). Not the Grenadier's normal grenade.
+- **Requires** (user): a **Vault** (the grenades' unlock).
+- **Placeholder** (designer, 2026-12-14; accepted by the user): radius **64 → 96 su** (1 → 1.5 grid units; about 2.25× the area) for both. A grenade uses the radius in force when it **bursts** (designer reading).
+
 ### Level requirements
 (user, 2026-12-14) As every Syndicate weapon line (factions/syndicate/overview.md > Research): each level needs the previous one completed, plus:
 
@@ -44,11 +49,12 @@ Syndicate tech building enabling the Syndicate's explosives and propulsion techn
 | Explosive Weapons 2 | 175 Space Crystals + 2 Supplies | 1200 frames (75 s) |
 | Explosive Weapons 3 | 250 Space Crystals + 4 Supplies | 1440 frames (90 s) |
 | Pressurized Tanks | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
+| Concussive Charges | 150 Space Crystals + 2 Supplies | 960 frames (60 s) |
 
 Research queue **5** (designer reading, as the Optics Lab).
 
 ### Panel
 (designer reading, as the Optics Lab)
 - **Q: Explosive Weapons**: shows the line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
-- **W: Pressurized Tanks**: queues it; greyed with the reason while a required building is missing ("Requires a Vault"); gone while queued and once researched.
+- **W: Pressurized Tanks**, **E: Concussive Charges**: each queues its one-off; greyed with the reason while a required building is missing ("Requires a Vault"); gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

@@ -48,6 +48,6 @@ One shot every 24 frames (1.5 s) ≈ 12 damage per second, the same output as th
 - A vehicle already disabled stays disabled until the later end (disabled.md > Duration and overlap).
 - Groupable Guards: EMP Grenade goes to every selected Guard that has one (systems/controls/selection.md > No smart-casting).
 
-**EMP Grenade placeholders** (designer, 2026-12-14, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)**; disabled **4 s (64 frames)**; projectile 8 su/frame; Vault rearm **80 frames (5 s)**; hotkey **R**.
+**EMP Grenade placeholders** (designer, 2026-12-14, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)** (**96 su** with Concussive Charges, Chemical Plant one-off, user 2026-12-14); disabled **4 s (64 frames)**; projectile 8 su/frame; Vault rearm **80 frames (5 s)**; hotkey **R**.
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: EMP Grenade** (then left-click a spot; right-click or Escape cancels the targeting)

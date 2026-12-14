@@ -100,7 +100,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/structures/README.md` | Tech tree overview, Tunnel Expansion rules (requirements, rally points), Surface Defensive Structures; index |
 | `factions/syndicate/structures/hideout.md` | Infantry production expansion |
 | `factions/syndicate/structures/optics_lab.md` | Laser tech building; researches Laser Weapons (3 levels), Refract, High-Density Batteries, Precision Collimators |
-| `factions/syndicate/structures/chemical_plant.md` | Explosives/propulsion tech building; researches Explosive Weapons (3 levels), Pressurized Tanks |
+| `factions/syndicate/structures/chemical_plant.md` | Explosives/propulsion tech building; researches Explosive Weapons (3 levels), Pressurized Tanks, Concussive Charges |
 | `factions/syndicate/structures/vault.md` | Re-arming/recharging, network-wide |
 | `factions/syndicate/structures/vehicle_assembly.md` | Ground vehicle production (Tier 2) |
 | `factions/syndicate/structures/forge.md` | Advanced materials (Tier 2) |

@@ -46,6 +46,6 @@
 
 ## Cost - 150 Space Crystals; Build Time - 160 frames (10 seconds)
 
-**Sonic Grenade placeholders** (designer, 2026-12-13, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)**; slow **5 s (80 frames)**: movement speed **×0.6** (−40%), attack speed **×0.67** (attack cycle ×1.5); Vault rearm **80 frames (5 s)**; hotkey **R**.
+**Sonic Grenade placeholders** (designer, 2026-12-13, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)** (**96 su** with Concussive Charges, Chemical Plant one-off, user 2026-12-14); slow **5 s (80 frames)**: movement speed **×0.6** (−40%), attack speed **×0.67** (attack cycle ×1.5); Vault rearm **80 frames (5 s)**; hotkey **R**.
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Sonic Grenade** (then left-click a spot; right-click or Escape cancels the targeting)
