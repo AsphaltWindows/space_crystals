@@ -1,0 +1,132 @@
+"""Build study 0004's review page: python3 review.py OUT_DIR -> OUT_DIR/tone_concepts.html
+
+Each concept is shown large, and shrunk to the game's size: the frame spans 1.75 tiles, so 112 px at 64 px per
+tile and 56 px at 32 px per tile (box filter), drawn enlarged with hard pixels.
+"""
+import base64
+import io
+import os
+import sys
+
+from PIL import Image
+
+MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 'Nano Banana 2')]
+TONES = [
+    ('A', 'Bright and playful', 'Saturated colours, glossy paint, chunkier shapes, sunny daylight.'),
+    ('B', 'Darker, with a touch of caricature', 'Worn matte paint, dust and scuffs, contractor markings, a muted palette '
+          'where only player colour and lights are strong, a low warm sun.'),
+    ('C', 'Grounded and realistic', 'Real proportions and materials, factory paint, neutral daylight.'),
+]
+
+
+def uri(img, fmt):
+    b = io.BytesIO()
+    if fmt == 'JPEG':
+        img.convert('RGB').save(b, 'JPEG', quality=86, optimize=True)
+        return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+    img.save(b, 'PNG', optimize=True)
+    return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
+def figure(path, label):
+    im = Image.open(path).convert('RGB')
+    big = uri(im.resize((768, 768), Image.LANCZOS), 'JPEG')
+    s64 = uri(im.resize((112, 112), Image.BOX), 'PNG')
+    s32 = uri(im.resize((56, 56), Image.BOX), 'PNG')
+    return f'''<figure class="card">
+  <figcaption>{label}</figcaption>
+  <img class="big" src="{big}" alt="{label}, full size" width="768" height="768">
+  <div class="small">
+    <div><img src="{s64}" alt="{label} at 64 px per tile" width="112" height="112"><span>64 px per tile</span></div>
+    <div><img src="{s32}" alt="{label} at 32 px per tile" width="56" height="56"><span>32 px per tile</span></div>
+  </div>
+</figure>'''
+
+
+def main(out):
+    ref = figure(os.path.join(out, 'inputs', 'raptor_B_se.png'), 'Our block-out (study 0003)')
+    rows = []
+    for t, title, desc in TONES:
+        cards = ''.join(figure(os.path.join(out, 't1', f'{m}_{t}_0.jpg'), label) for m, label in MODELS)
+        rows.append(f'''<section class="tone" aria-labelledby="t{t}">
+  <div class="tonehead"><span class="letter">{t}</span><div><h2 id="t{t}">{title}</h2><p>{desc}</p></div></div>
+  <div class="pair">{cards}</div>
+</section>''')
+    html = f'''<title>Tone Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a review sheet. The block-out first, then one band per tone with both models side by side; each card
+   shows the painting and the same painting shrunk to game size. */
+:root {{
+  --bg: #eef0ee; --panel: #ffffff; --fg: #1d2321; --muted: #5d6763; --line: #d3d8d5; --accent: #2b6f62;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }} }}
+:root[data-theme="dark"] {{ --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
+main {{ max-width: 1120px; margin: 0 auto; display: grid; gap: 32px }}
+h1, h2 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
+h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.3rem }}
+p {{ margin: 0; max-width: 70ch }}
+.intro {{ display: grid; gap: 10px }}
+.ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
+.refrow {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start }}
+.notes {{ display: grid; gap: 8px; align-content: start }}
+.notes h2 {{ font-size: 1.1rem }}
+ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px }}
+.tone {{ display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px }}
+.tonehead {{ display: flex; gap: 14px; align-items: flex-start }}
+.tonehead p {{ color: var(--muted) }}
+.letter {{ font: 600 1.6rem/1 var(--display); color: var(--accent); min-width: 1.2em }}
+.pair {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
+.card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
+.card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end }}
+.small div {{ display: grid; gap: 4px; justify-items: start }}
+.small img {{ width: 224px; max-width: 100%; height: auto; image-rendering: pixelated; border-radius: 2px }}
+.small div:last-child img {{ width: 112px }}
+.small span {{ font: .75rem var(--mono); color: var(--muted) }}
+footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
+code {{ font-family: var(--mono); font-size: .85em }}
+@media (max-width: 720px) {{ .refrow, .pair {{ grid-template-columns: minmax(0, 1fr) }} }}
+</style>
+<main>
+  <div class="intro">
+    <h1>Tone Concepts</h1>
+    <p>Our block-out of the GDO Raptor, painted over in three tones by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
+    <p class="ask"><b>To answer:</b> pick A, B or C, or a mix (for example "B's mood with A's clarity").</p>
+  </div>
+  <div class="refrow">
+    {ref}
+    <div class="notes">
+      <h2>What I see</h2>
+      <ul>
+        <li>Both models kept the camera, the truck's layout and the player-colour panels. Pro stays closer to the block-out; Nano Banana 2 invents more (red missile tips, a longer bed, headlight beams).</li>
+        <li>At game size, <b>A</b> reads best: the truck is the brightest thing on screen.</li>
+        <li><b>B</b> has the mood you described, but the khaki truck melts into the brown ground; only the player colour and the headlights carry it. Its low sun also throws long shadows, which would make every unit look bigger than its footprint.</li>
+        <li><b>C</b> is the plainest; too dull for a game that doesn't take itself too seriously.</li>
+        <li>My suggestion: B's wear, markings and warmth, with A's separation: units lighter and cleaner than a darker, quieter ground, and a sun high enough to keep shadows short.</li>
+      </ul>
+    </div>
+  </div>
+  {''.join(rows)}
+  <footer>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-15 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code>; prompts and scripts in <code>art/studies/0004_tone/</code>; terms in <code>art/CREDITS.md</code>.</p>
+  </footer>
+</main>
+'''
+    path = os.path.join(out, 'tone_concepts.html')
+    with open(path, 'w') as f:
+        f.write(html)
+    print(path, len(html) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])
