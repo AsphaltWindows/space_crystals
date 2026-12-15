@@ -248,7 +248,7 @@ impl Sim {
         observe(Phase::Combat);
         // The relays chains from the positions 5d left, and the armed Prisms surges, which 5e fires
         // (`crate::relay::step`).
-        let relayed = crate::relay::step(&mut self.objects, first_new);
+        let relayed = crate::relay::step(&mut self.objects, first_new, Research::new(&self.players));
         let turns = self.nav.turns();
         let mut emptied = Vec::new();
         let mut disabling = Vec::new();

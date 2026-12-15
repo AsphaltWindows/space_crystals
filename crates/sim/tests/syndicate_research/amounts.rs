@@ -50,9 +50,13 @@ fn each_objects_own_line_and_amounts_are_as_its_design_has_them() {
         (K::Grenadier, Some((EXPLOSIVE, 10.0)), Some((SUITS, plus(1.0, 1.0)))),
         (K::AssaultBike, Some((EXPLOSIVE, 12.0)), Some((CHASSIS, plus(1.0, 1.0)))),
         (K::Shadebringer, None, Some((CHASSIS, plus(1.0, 1.0)))),
-        // The Laser Battery's weapon follows nothing yet (its base damage is a later phase's).
-        (K::LaserBattery, None, Some((CHASSIS, plus(1.0, 2.0)))),
-        (K::LaserBatteryDeployed, None, Some((CHASSIS, plus(1.0, 2.0)))),
+        // The Laser Battery's on its base damage (`laser_battery.rs`, beside this file).
+        (K::LaserBattery, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0, 2.0)))),
+        (
+            K::LaserBatteryDeployed,
+            Some((LASER, 2.0)),
+            Some((CHASSIS, plus(1.0, 2.0))),
+        ),
         (K::SubterraneanTransport, None, Some((CHASSIS, plus(1.0, 2.0)))),
         (K::Phantom, Some((LASER, 1.0)), Some((FUSELAGES, plus(1.0, 1.0)))),
         (K::Specter, Some((EXPLOSIVE, 40.0)), Some((FUSELAGES, plus(1.0, 2.0)))),
@@ -151,6 +155,33 @@ fn before_and_after(kind: ObjectKind, tech: Tech) -> (f32, f32) {
 #[test]
 fn laser_weapons_1_raises_a_guards_shot_from_18_to_20() {
     assert_eq!(before_and_after(ObjectKind::Guard, Tech::LaserWeaponsL1), (18.0, 20.0));
+}
+
+/// A full Laser Battery's normal surge, its base damage, on a target without armour: 18.6 before research, its bits as
+/// they were, and 2 more a level of Laser Weapons (`factions/syndicate/units/laser_battery.md > Placeholder stats`),
+/// each Battery and victim fresh.
+#[test]
+fn laser_weapons_raises_a_laser_batterys_normal_surge_by_2_a_level() {
+    let mut t = started();
+    let mut dealt = Vec::new();
+    for tech in [
+        None,
+        Some(Tech::LaserWeaponsL1),
+        Some(Tech::LaserWeaponsL2),
+        Some(Tech::LaserWeaponsL3),
+    ] {
+        if let Some(tech) = tech {
+            grant(&mut t, tech);
+        }
+        let target = victim(&mut t);
+        dealt.push(next_hit(&mut t, ObjectKind::LaserBattery, target, None));
+        let now = t.sim().tick() + 1;
+        t.at(now, P2, Command::Debug(DebugCommand::Remove { id: target }));
+        t.run_until(now);
+    }
+    assert_eq!(dealt[0], 18.566_355, "without research, as it was");
+    let shown: Vec<_> = dealt.iter().map(|damage| format!("{damage:.1}")).collect();
+    assert_eq!(shown, ["18.6", "20.6", "22.6", "24.6"]);
 }
 
 #[test]

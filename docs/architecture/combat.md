@@ -63,12 +63,13 @@ ticks spent in it. Hashed and serialized like all state.
   bonus raises the total (`systems/combat.md > AoEDamage`); a ramp multiplies the raised Damage; a projectile keeps the
   damage it was launched with. Research is retroactive and nothing is stored on the unit. **Cost:** the line levels are
   looked up only for a unit whose weapons follow a line (`upgrades::follows_a_line`), and no copy is made when the
-  bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level` and an upgrade on a surge attack. A defeated
+  bonus is 0. `Ruleset::check` refuses a negative or NaN `per_level`. On a surge attack it raises the base damage, every surge in
+  proportion (**Surge attacks**, below). A defeated
   player's unit with a raised weapon keeps its research as it turns neutral (`economy::defeat::keeps`).
   **The Syndicate's lines** (`factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`,
   `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`, `factions/syndicate/structures/forge.md
   > Research`): each unit's and the Laser Turret's own `per_level` is in its def (the Upgrades per level line of its design
-  file); the Agent's pistol, the Laser Battery's laser (a later phase) and the Prism follow no weapon line, and the Sonic
+  file); the Laser Battery's laser follows Laser Weapons on its base damage (**Surge attacks**, below); the Agent's pistol and the Prism follow no weapon line, and the Sonic
   and EMP Grenades do no damage. The armour lines are `ObjectDef::armor_upgrade`, a unit with two forms (the Laser
   Battery) having it once, on the def both share. Tests: `crates/sim/tests/syndicate_research/amounts.rs`.
   **Range** (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`): `combat::weapons` then adds
@@ -872,17 +873,23 @@ ticks spent in it. Hashed and serialized like all state.
   is FullyConnected and single-target (`defs_are_consistent` checks that, the pool, and `0 < draw <= max`). A surge uses
   its `draw` of the charge, what is left if that is less, or the whole pool once Amplify marked it, and deals
   `constant × used^(2/3)` (`surge::damage`: 18.6 for a normal surge, 11.7 for the 5 an empty battery has, 86 amplified from
-  full). Each surge runs the normal attack cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
+  full). **Base damage** (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): a normal
+  surge's, the attack's `damage` (a def test checks it equals `surge::damage` at the draw). It follows the Laser
+  Weapons line like any weapon's Damage (`AttackAttrs::upgrade`, +2 a level; `factions/syndicate/structures/optics_lab.md
+  > Research > Laser Weapons`), and every surge is `base × (used ÷ draw)^(2/3)`: `surge::next` takes the weapon's
+  raised Damage from `combat::weapons` and scales `surge::damage`'s result by its ratio to the type's Damage, only when
+  they differ, so an unresearched surge keeps its bits. The relay reads each Battery's the same way (`relay::step`
+  takes the `Research`). Each surge runs the normal attack cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
   time, its aim interruptible as every weapon's (`combat/phases.rs`); the surge's hit lands in `end()` and its charge
   is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
-  (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers.
+  (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers; `surge/tests.rs`, `tests/syndicate_research/amounts.rs` and `tests/relay/main.rs` the research.
 - **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
   only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
   Prism is reachable from each: a Prism within its reach, then Prism to Prism within `RelayDef::link_range`, centre to
   centre; a Prism in stasis is none of these. `relay::step`, right before 5e, locks each relaying unit to the nearest
   Prism with a route to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
   `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its units'
-  own and spends each one's share (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still
+  own, each at its owner's research, and spends each one's share (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still
   there, linked and not in stasis, the last the target); a broken one re-locks the same way, the search run only for a
   group with a broken lock. No chain left, the target gone or in stasis among them, ends the unit's order. Tests:
   `tests/relay/`, `relay/tests.rs`.

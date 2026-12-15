@@ -4,7 +4,7 @@
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayingDef, SurgeDef, TargetDomain, TargetType,
-    TurretAttrs, UnitBase, UnitDef, VehicleDeploy,
+    TurretAttrs, UnitBase, UnitDef, VehicleDeploy, WeaponUpgrade,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::defs::{ArmorUpgrade, ResearchLine};
@@ -53,8 +53,8 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     ..LASER_BATTERY_DEF
 };
 
-/// The damage of a normal surge: 4 × 10^(2/3), [`SURGE`]'s of its draw (`crate::surge::damage`), which each surge
-/// computes from the charge it uses.
+/// The base damage, a normal surge's (`> Attack: constant beam with surges`): 4 × 10^(2/3), [`SURGE`]'s of its draw
+/// (`crate::surge::damage`), from which each surge is worked out by the charge it uses (`crate::surge`).
 const SURGE_DAMAGE: f32 = 18.566_355;
 
 /// `> Placeholder stats`: a normal surge uses 10 charge (twice one interval's charge), and its damage is 4 ×
@@ -88,6 +88,12 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     cooldown_ticks: 2,
     reload_ticks: 10,
     surge: Some(SURGE),
+    // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`: on the base damage, and every surge in
+    // proportion (`crate::surge`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::LaserWeapons,
+        per_level: 2.0,
+    }),
     ..AttackAttrs::BASE
 };
 

@@ -11,7 +11,7 @@
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject,
-    SimConfig, SimEvent, SpawnAt, Tick, Vec2, energy, gu, relay,
+    SimConfig, SimEvent, SpawnAt, Tech, Tick, Vec2, energy, gu, relay,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -211,6 +211,36 @@ fn the_armed_prism_fires_the_sum_of_the_batteries_surges() {
     t.step();
     assert_eq!((lock(&t, A), lock(&t, PRISM_3)), (None, None), "Stop ends the relay");
     assert!(t.sim().object(PRISM_3).unwrap().attack.is_none(), "disarmed");
+}
+
+/// The armed Prism carries its Batteries' Laser Weapons (`factions/syndicate/units/laser_battery.md > Relay (ability,
+/// deployed only)`, `crate::surge`): its surge is the sum of theirs at their owner's level. Another player's levels
+/// count for none of them: their sum as without research; then at their owner's level 1, 2 more each.
+#[test]
+fn the_armed_prism_carries_its_batteries_laser_weapons() {
+    let mut t = field();
+    let grant = |t: &mut TestSim, player: PlayerId, tech: Tech| {
+        let tick = t.sim().tick() + 1;
+        t.grant_at(tick, player, tech);
+        t.run_until(tick);
+    };
+    for tech in [Tech::LaserWeaponsL1, Tech::LaserWeaponsL2, Tech::LaserWeaponsL3] {
+        grant(&mut t, P2, tech);
+    }
+    give(&mut t, relay_to(PRISM_3));
+    let armor = 1.0;
+    let full = 18.566_355;
+    let damage = next_hit(&mut t, 40);
+    assert!(
+        (damage - (2.0 * full - armor)).abs() < 1e-4,
+        "as without research: {damage}"
+    );
+    grant(&mut t, P1, Tech::LaserWeaponsL1);
+    let damage = next_hit(&mut t, 20);
+    assert!(
+        (damage - (2.0 * (full + 2.0) - armor)).abs() < 1e-4,
+        "2 more each: {damage}"
+    );
 }
 
 #[test]

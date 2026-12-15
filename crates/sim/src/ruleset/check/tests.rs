@@ -480,10 +480,10 @@ fn a_ramp_is_an_instant_single_target_attack_s_without_a_falloff() {
     );
 }
 
-/// A research upgrade of an attack's Damage (`AttackAttrs::upgrade`): +2 and +0 a level pass; a negative amount, and
-/// one on an attack with surges (the Laser Battery's), are refused, each named where it is.
+/// A research upgrade of an attack's Damage (`AttackAttrs::upgrade`): +2 and +0 a level pass, on an attack with surges
+/// too (its base damage, `crate::surge`); a negative amount is refused, named where it is.
 #[test]
-fn an_upgrade_adds_no_less_than_nothing_to_an_attack_without_surges() {
+fn an_upgrade_adds_no_less_than_nothing_to_an_attack() {
     use crate::defs::{ResearchLine, WeaponUpgrade};
     let upgrade = |kind: ObjectKind, per_level: f32| {
         move |r: &mut Ruleset| {
@@ -498,10 +498,7 @@ fn an_upgrade_adds_no_less_than_nothing_to_an_attack_without_surges() {
         checked(&upgrade(ObjectKind::Peacekeeper, -1.0)),
         Some(("Peacekeeper", "per_level", "must not be negative"))
     );
-    assert_eq!(
-        checked(&upgrade(ObjectKind::LaserBattery, 2.0)),
-        Some(("LaserBattery", "upgrade", "must not be on an attack with surges"))
-    );
+    assert_eq!(checked(&upgrade(ObjectKind::LaserBattery, 2.0)), None);
 }
 
 /// A research upgrade of a type's armour (`ObjectDef::armor_upgrade`): +1 and +0 a level pass; a negative or NaN

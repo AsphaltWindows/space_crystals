@@ -8,6 +8,11 @@
 //!   fire then. It uses the def's draw if the pool holds it, else whatever is left, or the whole pool once Amplify marked it ([`used`]), and
 //!   deals `constant × used^(2/3)` ([`damage`]). Its charge is spent with the tick's hits (`combat::step`), before the
 //!   energy step regenerates the pool, so the pool charges every tick, attacking or not.
+//! - **The base damage** (`> Attack: constant beam with surges`) is a normal surge's, the attack's Damage
+//!   (`AttackAttrs::damage`), which research raises as any weapon's (`AttackAttrs::upgrade`, `combat::upgrades`; the
+//!   line is in the type's def). Every surge is worked out from it, `base × (used ÷ draw)^(2/3)`: [`damage`]'s at the
+//!   type's Damage, scaled by the raised base's ratio to it ([`next`]), so every surge rises in proportion. The relay
+//!   reads each unit's base the same way, at its own owner's research (`crate::relay`).
 //! - **The surge interval** is the attack's cycle (`> Attack: constant beam with surges`): Aim + Firing + Cooldown +
 //!   Reload, each surge aiming again (`combat::phases`), its Aiming interruptible as every weapon's. A new target is
 //!   aimed at as any attack's is, so its first surge comes one cycle after the last at the old one, plus any turn. So
@@ -57,12 +62,32 @@ pub(crate) struct Surge {
     pub damage: f32,
 }
 
-/// The surge of `def` that `o` would fire now, by its energy and its mark.
-pub(crate) fn next(o: &Object, def: &SurgeDef) -> Surge {
+/// The surge of `def` that `o` would fire now, by its energy and its mark, its weapon's base damage `base` (its
+/// Damage with its owner's research, `crate::combat::weapons`; module docs).
+pub(crate) fn next(o: &Object, def: &SurgeDef, base: f32) -> Surge {
     let used = used(def, o.energy.unwrap_or(0), o.amplified);
     Surge {
         used,
-        damage: damage(def, used),
+        damage: raised(damage(def, used), base, rated(o)),
+    }
+}
+
+/// The base damage of `o`'s type's attack: its Damage, a normal surge's, before research.
+fn rated(o: &Object) -> f32 {
+    o.def()
+        .unit
+        .as_ref()
+        .and_then(|unit| unit.attack)
+        .map_or(0.0, |attack| attack.damage)
+}
+
+/// A surge's `dealt` at its type's base damage `rated`, scaled to the base damage `base` (module docs): as it is
+/// where the two are the same, so a surge without research keeps its bits.
+fn raised(dealt: f32, base: f32, rated: f32) -> f32 {
+    if base == rated || rated == 0.0 {
+        dealt
+    } else {
+        dealt * (base / rated)
     }
 }
 

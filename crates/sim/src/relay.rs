@@ -23,8 +23,9 @@
 //!   ([`armed_weapon`], through `combat::weapons`), anything its owner sees within its Range, ground or air. It picks
 //!   its targets as a structure does (`combat::structures::pick`), except while an Attack order directs it
 //!   ([`picks_own`]: a specific target given to it). Each of its surges deals the sum of its relaying units' own
-//!   surges, each worked out from that unit's own charge, Amplify's mark included ([`Feed`], `crate::surge::next`).
-//!   Each unit's share is spent from its own pool (`crate::surge::spend`, `combat::step`).
+//!   surges, each worked out from that unit's own charge, Amplify's mark included, and its base damage with its
+//!   owner's research ([`Feed`], `crate::surge::next`). Each unit's share is spent from its own pool
+//!   (`crate::surge::spend`, `combat::step`).
 //! - **Locked in** ([`locked_in`]): a relaying unit makes no attack of its own (its weapon is held, `orders::run`,
 //!   `combat::step`). It takes no order but a Stop, which ends the relay, or another Relay ([`allows`],
 //!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
@@ -40,6 +41,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
+use crate::augmentation::Research;
 use crate::combat::AttackState;
 use crate::defs::{AttackAttrs, ObjectKind, RelayDef, RelayingDef};
 use crate::hash::{StateHash, StateHasher};
@@ -297,7 +299,7 @@ fn current(o: &Object) -> Option<OrderKind> {
 /// The relay step, right before phase 5e (module docs): every relaying unit's chain from the positions 5d left, its
 /// lock or, broken, the end of its order; every armed Prism, which gets an attack state as it is armed and loses it
 /// as it is disarmed (a type with no attack of its own); and their surges, for 5e, in the armed Prisms' id order.
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId) -> Vec<Feed> {
+pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, research: Research) -> Vec<Feed> {
     let mut relays: Vec<(PlayerId, ObjectId, ObjectId)> = Vec::new();
     let mut before: Vec<ObjectId> = Vec::new();
     for (&id, o) in objects.range(..first_new) {
@@ -386,7 +388,9 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
             for unit in units {
                 let o = &objects[unit];
                 if let Some(def) = surge::of_kind(o.kind) {
-                    let surge = surge::next(o, &def);
+                    // Its base damage with its owner's research, as its own surge's (`crate::combat::weapons`).
+                    let base = crate::combat::cycling_weapon(o, research).map_or(0.0, |attrs| attrs.damage);
+                    let surge = surge::next(o, &def, base);
                     feed.damage += surge.damage;
                     feed.used.push((*unit, surge.used));
                 }

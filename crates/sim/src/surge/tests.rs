@@ -66,6 +66,45 @@ fn only_the_laser_battery_s_two_types_have_surges() {
     assert_eq!(with, [&ObjectKind::LaserBattery, &ObjectKind::LaserBatteryDeployed]);
 }
 
+/// Laser Weapons raises the base damage by 2 a level and every surge in proportion
+/// (`factions/syndicate/units/laser_battery.md > Placeholder stats`, `factions/syndicate/structures/optics_lab.md >
+/// Research > Laser Weapons`), the base read as phase 5e reads it (`crate::combat::weapons`): a full Battery's normal
+/// surge, an empty one's (one interval's charge, 5) and Amplify's from full, at levels 0 to 3, in both modes. Without
+/// research, each is [`damage`]'s, bit for bit.
+#[test]
+fn laser_weapons_raises_the_base_damage_and_every_surge_in_proportion() {
+    use crate::augmentation::{LineLevels, Research};
+    use crate::defs::ResearchLine;
+    let def = laser_battery();
+    let surge = |kind: ObjectKind, level: u8, charge: f32, amplified: bool| {
+        let o = Object {
+            energy: Some(units(charge)),
+            amplified,
+            ..Object::new(ObjectId(1), kind, Some(P1), Vec2::ZERO)
+        };
+        let research = Research::at_lines(LineLevels::NONE.with(ResearchLine::LaserWeapons, level));
+        let base = crate::combat::cycling_weapon(&o, research).expect("armed").damage;
+        next(&o, &def, base).damage
+    };
+    for kind in [ObjectKind::LaserBattery, ObjectKind::LaserBatteryDeployed] {
+        for (charge, amplified) in [(100.0, false), (5.0, false), (100.0, true)] {
+            let used = used(&def, units(charge), amplified);
+            assert_eq!(
+                surge(kind, 0, charge, amplified).to_bits(),
+                damage(&def, used).to_bits()
+            );
+        }
+        let shown = |level| {
+            [(100.0, false), (5.0, false), (100.0, true)]
+                .map(|(charge, amplified)| format!("{:.1}", surge(kind, level, charge, amplified)))
+        };
+        assert_eq!(shown(0), ["18.6", "11.7", "86.2"], "{kind:?}");
+        assert_eq!(shown(1), ["20.6", "13.0", "95.5"], "{kind:?}");
+        assert_eq!(shown(2), ["22.6", "14.2", "104.7"], "{kind:?}");
+        assert_eq!(shown(3), ["24.6", "15.5", "114.0"], "{kind:?}");
+    }
+}
+
 /// The battery always charges, 5 a second (20480 a tick): emptied by an Amplified surge, it charges on the map, keeps
 /// its charge and Amplify's mark through the change of kind into its other mode and charges there, and charges held
 /// in the Tunnel Network (`energy::step`, which charges every held unit).

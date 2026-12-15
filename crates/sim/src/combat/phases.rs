@@ -183,7 +183,7 @@ impl<'a> Shooter<'a> {
             spent_by_attack: unit.is_some_and(|unit| unit.tether.is_some()),
             spends_rounds: o.aircraft.is_some(),
             speed: RATIO_ONE,
-            surge: attrs.surge.map(|def| surge::next(o, &def)),
+            surge: attrs.surge.map(|def| surge::next(o, &def, attrs.damage)),
             feeds: &[],
         }
     }
