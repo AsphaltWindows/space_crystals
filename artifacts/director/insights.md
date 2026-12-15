@@ -37,6 +37,11 @@
 - **Its `state/last_seen_change` was seeded at 673** so its first session doesn't list every old change entry: a new session reads the current docs, not the history.
 - **Our infantry against Brood War's** (the user asked; BWAPI's unit data, checked against its source): both games have 32-pixel tiles; our light infantry is 12×12 native pixels (24 su), our heavy 18×18, a zergling 16×16, a ghost 15×22, a marine 17×20. At 1080p a tile shows at about 69 px in ours and 72 in Brood War scaled to the screen's height.
 
+## The simulation rate (decided with the user, 2026-12-15, 0674)
+
+- **32 frames a second, after the research in flight**, in two steps: rate-independent units at 16 (provably no play change), then the switch. Pursuit braking and strides go between the two (M15), the start jitter after the switch.
+- **The design writes seconds from now on**; until the Designer converts them, frame numbers in the docs are at 16. Every brief says which.
+
 ## Codebase
 - Layout and rules: `ARCHITECTURE.md` at the repo root is the 20 KB core every sub-agent reads in full (X3, `830462ab`; it was 727 KB). The per-system rules are the 29 files of `docs/architecture/`, indexed in the core's *System docs*. Most are one section of bold-led paragraphs, up to 56 KB, so a brief names the file and a grep keyword, never the whole file. The citations gate checks that every architecture reference names a heading.
 - `cargo run` = game; `cargo test` = both crates (both are default-members).
