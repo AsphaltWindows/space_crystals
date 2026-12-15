@@ -1,0 +1,77 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 5000,
+     "alloys": 5000,
+     "essence": 5000,
+     "flux": 5000
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Shadebringer",
+     "owner": 1,
+     "at": {
+      "Point": [
+       860,
+       520
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Phantom",
+     "owner": 1,
+     "at": {
+      "Point": [
+       860,
+       600
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 8,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "CompleteResearch": {
+     "player": 1,
+     "tech": "Refract"
+    }
+   }
+  }
+ }
+]

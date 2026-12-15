@@ -1,0 +1,83 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 5000,
+     "alloys": 5000,
+     "essence": 5000,
+     "flux": 5000
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "FusionCore",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       10,
+       6
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "StructuralAnalyzer",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       14,
+       6
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "ExophysicsEngine",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       18,
+       6
+      ]
+     }
+    }
+   }
+  }
+ }
+]

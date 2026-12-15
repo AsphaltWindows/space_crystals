@@ -1,0 +1,136 @@
+[
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetResources": {
+     "player": 1,
+     "crystals": 5000,
+     "supplies": 5000,
+     "alloys": 5000,
+     "essence": 5000,
+     "flux": 5000
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "SetAutoTargeting": {
+     "on": false
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Gunworks",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       14,
+       6
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Generator",
+     "owner": 1,
+     "at": {
+      "Tile": [
+       18,
+       6
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       880,
+       420
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       880,
+       450
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 1,
+  "player": 1,
+  "command": {
+   "Debug": {
+    "Spawn": {
+     "kind": "Recruit",
+     "owner": 1,
+     "at": {
+      "Point": [
+       880,
+       480
+      ]
+     }
+    }
+   }
+  }
+ },
+ {
+  "tick": 10,
+  "player": 1,
+  "command": {
+   "Order": {
+    "units": [
+     32,
+     33,
+     34
+    ],
+    "kind": {
+     "Enter": 30
+    },
+    "queue": false
+   }
+  }
+ }
+]
