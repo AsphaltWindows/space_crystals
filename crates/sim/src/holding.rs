@@ -52,8 +52,8 @@ pub fn trains(kind: ObjectKind) -> bool {
 
 /// Whether objects of `kind` are staffed by the units inside them: tech buildings
 /// (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: Temple,
-/// Gunworks, Grease Pit, Shrine), the types that hold units and research (`StructureDef::research`) or cast
-/// (`StructureDef::abilities`). All four of them. A
+/// Gunworks, Grease Pit, Scrap Hangar, Shrine), the types that hold units and research (`StructureDef::research`) or
+/// cast (`StructureDef::abilities`). All five of them. A
 /// research building researches only while Recruits are inside, as fast as their number (`core/tech_and_research.md >
 /// Research > Faction Exceptions > Cults — research is staffed by Recruits`; `Sim::staff`), the Shrine's energy
 /// regenerates by them (`crate::energy`), and the A/S/D/F of either let one unit of a kind out at once

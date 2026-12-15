@@ -409,10 +409,10 @@ fn kind_label(kind: RecruitKind) -> &'static str {
     }
 }
 
-/// The label of a research key (a Temple's, a Gunworks', a Grease Pit's, an Arsenal's, a Career Campus's, Advanced Mechanics', the Propulsion Labs',
-/// a Syndicate expansion's) (`PanelCommand::Research`): a placeholder for the icon of its technology, its line's
-/// initials and its level, or a one-off's initials (a one-word name's first three letters, Reserve Boosters' `RBo`
-/// beside Reinforced Barrels' `RB`).
+/// The label of a research key (a Temple's, a Gunworks', a Grease Pit's, a Scrap Hangar's, an Arsenal's, a Career
+/// Campus's, Advanced Mechanics', the Propulsion Labs', a Syndicate expansion's) (`PanelCommand::Research`): a
+/// placeholder for the icon of its technology, its line's initials and its level, or a one-off's initials (a one-word
+/// name's first three letters, Reserve Boosters' `RBo` beside Reinforced Barrels' `RB`).
 fn tech_label(tech: Tech) -> &'static str {
     match tech {
         Tech::EnhancedConstitutionL1 => "EC L1",
@@ -480,6 +480,8 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::AircraftPlatingL1 => "AP L1",
         Tech::AircraftPlatingL2 => "AP L2",
         Tech::AircraftPlatingL3 => "AP L3",
+        Tech::SecondChance => "SC",
+        Tech::ReliableFrames => "RF",
     }
 }
 

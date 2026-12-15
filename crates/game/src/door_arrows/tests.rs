@@ -185,7 +185,7 @@ fn a_tunnel_is_entered_and_left_by_its_two_paths() {
 }
 
 /// No arrow where no unit goes in or out: a Hideout's units stay in the Tunnel Network (`core/entities.md >
-/// Exit Doorway`); a Generator, a Storage and a Scrap Hangar (`factions/cults/structures/scrap_hangar.md`) take
+/// Exit Doorway`); a Generator, a Storage and a Radar Station (`factions/gdo/structures/radar_station.md`) take
 /// none in.
 #[test]
 fn a_building_without_doorways_has_no_arrows() {
@@ -193,7 +193,7 @@ fn a_building_without_doorways_has_no_arrows() {
         ObjectKind::Hideout,
         ObjectKind::Generator,
         ObjectKind::Storage,
-        ObjectKind::ScrapHangar,
+        ObjectKind::RadarStation,
     ] {
         assert_eq!(
             door_arrows(kind, &placed(kind, BuildingOrientation::default())),

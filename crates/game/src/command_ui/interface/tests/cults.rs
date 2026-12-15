@@ -227,25 +227,53 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// The Scrap Hangar has no panel commands (`factions/cults/structures/scrap_hangar.md`): one, complete and selected,
-/// shows an empty panel.
+/// `factions/cults/structures/scrap_hangar.md > Panel`: the Scrap Hangar's panel is the Temple's over its own research.
+/// Q is Second Chance and W Reliable Frames, A/S/D/F each let one Recruit of a kind out, V Eject All and X Cancel
+/// Upgrade. A one-off's key shows `In progress` while it is queued, pressing it doing nothing, and is empty once it is
+/// researched.
 #[test]
-fn the_scrap_hangar_has_no_commands() {
-    let player = PlayerId(1);
-    let kind = ObjectKind::ScrapHangar;
-    let t = ScenarioBuilder::new(&vec![".".repeat(24); 24].join("\n"))
-        .faction(player, Faction::Cults)
-        .spawn(kind, Some(player), SpawnAt::Tile(TilePos::new(7, 4)))
-        .start();
-    assert_eq!(t.sim().object(id(1)).map(|o| o.kind), Some(kind));
-    let one = Selection::new([(id(1), kind)]);
-    let shown = panel(
-        &one,
-        InterfaceState::DefaultState,
-        &Conditions::of(t.sim(), player, &one),
+fn the_scrap_hangar_researches_second_chance_and_reliable_frames() {
+    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research, Researching};
+    use RecruitKind::{Both, Constitution, Metabolism, Plain};
+    use sc_sim::Tech;
+    let hangar = Selection::new([(id(1), ObjectKind::ScrapHangar)]);
+    let (sc, rf) = (Tech::SecondChance, Tech::ReliableFrames);
+    let conditions = Conditions::default().with_pool([1, 0, 0, 0]);
+    let shown = panel(&hangar, InterfaceState::DefaultState, &conditions);
+    let command = PanelButton::Command;
+    let (x, v) = (CommandSlot::CANCEL_PRODUCTION, slot(2, 3));
+    assert_eq!(
+        counted(&shown).iter().map(|&(s, b, _, _)| (s, b)).collect::<Vec<_>>(),
+        [
+            (slot(0, 0), command(Research(sc))),
+            (slot(0, 1), command(Research(rf))),
+            (slot(1, 0), command(ReleaseOne(Plain))),
+            (slot(1, 1), command(ReleaseOne(Constitution))),
+            (slot(1, 2), command(ReleaseOne(Metabolism))),
+            (slot(1, 3), command(ReleaseOne(Both))),
+            (x, command(CancelProduction)),
+            (v, command(EjectAll)),
+        ]
     );
-    assert!(shown.is_empty(), "{:?}", self::shown(&shown));
-    assert_eq!(InterfaceTemplate::of(kind), None);
+    assert_eq!(shown.get(slot(0, 0)).map(|s| s.label()), Some("SC"));
+    assert_eq!(shown.get(slot(0, 1)).map(|s| s.label()), Some("RF"));
+    assert_eq!(shown.name(x).as_deref(), Some("Cancel Upgrade"));
+    for (key, tech) in [(slot(0, 0), sc), (slot(0, 1), rf)] {
+        assert_eq!(
+            press(&shown, key),
+            SlotPress::Produce(Research(tech), ProductionCommand::Research(tech))
+        );
+    }
+    // Second Chance queued, Reliable Frames researched.
+    let later = Conditions::default()
+        .refusing(Research(sc), Reject::ResearchUnderWay(sc))
+        .refusing(Research(rf), Reject::Researched(rf));
+    let shown = panel(&hangar, InterfaceState::DefaultState, &later);
+    let q = shown.get(slot(0, 0)).expect("Q");
+    assert_eq!(q.button, command(Researching(sc)));
+    assert_eq!(press(&shown, slot(0, 0)), SlotPress::Nothing);
+    assert!(shown.get(slot(0, 1)).is_none(), "W is gone once researched");
+    assert!(InterfaceTemplate::of(ObjectKind::ScrapHangar).is_some());
 }
 
 /// `factions/cults/structures/gunworks.md > Research`: the Gunworks' panel is the Temple's over its own research. Q is

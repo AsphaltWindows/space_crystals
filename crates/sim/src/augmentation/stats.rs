@@ -84,11 +84,13 @@ impl Object {
         }
     }
 
-    /// Its MaxHP: [`Object::max_hp`]'s with its Augmentations' ([`max_hp_of`]). The MaxHP that a unit's HP
-    /// stays within and that its HP bar and panel show. `None` for an indestructible object.
+    /// Its MaxHP: [`Object::max_hp`]'s with its Augmentations' ([`max_hp_of`]) and its owner's technologies'
+    /// (`tech_effects::max_hp`). The MaxHP that a unit's HP stays within and that its HP bar and panel show. `None` for
+    /// an indestructible object.
     #[inline]
     pub fn max_hp_with(&self, research: Research) -> Option<f32> {
-        Some(max_hp_of(self.max_hp()?, self.increments(research)))
+        let max = max_hp_of(self.max_hp()?, self.increments(research));
+        Some(max + crate::tech_effects::max_hp(self, research))
     }
 
     /// Its movement numbers: its kind's with its Augmentations' top speed ([`movement_of`]). `None` for an

@@ -323,6 +323,7 @@ fn loading_rejects_broken_object_tables() {
 mod deploy_at;
 mod healing;
 mod held;
+mod max_hp_research;
 
 /// A save mid-stash loads with the same state and hash; the kept reload is in the hash, and an object without one
 /// hashes as it would without the part.

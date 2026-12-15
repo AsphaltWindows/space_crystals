@@ -327,14 +327,18 @@ Portals > Portal Exits (energy doorway)`).
   `factions/gdo/units/twister.md > Mines`) and one on `Job::Rearm` an aircraft's rounds on its Airfield
   (`landing::rearm`, read each frame, so that a round under way goes on at the new step), and `Effect::Places` adds
   places to the hold of the carriers it names (`TechEffects::places`, `Sim::extra_places`, *Object model*'s carrying;
-  `Ruleset::check` refuses it on a kind that carries nothing); all
+  `Ruleset::check` refuses it on a kind that carries nothing), and `Effect::MaxHp` adds MaxHP to the kinds it names
+  (`Object::max_hp_with`, so that every reader of a unit's MaxHP takes it; `Sim::give_tech` gives the units already
+  made as much HP as MaxHP, `Sim::new_object` makes new ones full at the raised MaxHP;
+  `factions/cults/structures/scrap_hangar.md > Reliable Frames`, `factions/cults/augmentation.md > Increments`;
+  `Ruleset::check` refuses it on an indestructible kind); all
   read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
   eye and a drone in flight follow them at once
   (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
   two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and the GDO's infantry follow Field Armor through `ObjectDef::armor_upgrade` (the Peacekeeper
   in both forms, the Rocketman, the Drone Operator and the Field Engineer; `factions/gdo/structures/arsenal.md > Research >
   Field Armor`). A structure type researches by
-  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Gunworks' four, Gun Tuning's three levels and Long Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`); the Grease Pit's six, Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue 5, staffed likewise (`factions/cults/structures/grease_pit.md > Research`); the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer;
+  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Gunworks' four, Gun Tuning's three levels and Long Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`); the Grease Pit's six, Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue 5, staffed likewise (`factions/cults/structures/grease_pit.md > Research`); the Scrap Hangar's two one-offs, Second Chance and Reliable Frames, queue 5, staffed likewise (`factions/cults/structures/scrap_hangar.md > Research`); the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer;
   the Career Campus's three one-offs, queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical Expertise's
   `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
   `factions/gdo/structures/career_campus.md > Research`; Advanced Mechanics' two lines of three levels, queue 5, the

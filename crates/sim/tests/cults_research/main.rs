@@ -1,5 +1,6 @@
-//! The Gunworks' research (`factions/cults/structures/gunworks.md > Research`) and the Grease Pit's
-//! (`factions/cults/structures/grease_pit.md > Research`), their Verification entries, one test binary:
+//! The Gunworks' research (`factions/cults/structures/gunworks.md > Research`), the Grease Pit's
+//! (`factions/cults/structures/grease_pit.md > Research`) and the Scrap Hangar's
+//! (`factions/cults/structures/scrap_hangar.md > Research`), their Verification entries, one test binary:
 //! - `staffing`: Recruits ordered into an own Gunworks enter it; Gun Tuning Level 1 progresses faster with more
 //!   Recruits inside and pauses with none;
 //! - `amounts`: after Level 1 each unit's hit on a 0-armour target is its base Damage plus its amount (the Militant, a
@@ -10,12 +11,15 @@
 //! - `armour`: Recruits enter an own Grease Pit and research Welded Armor Level 1 there; each level of Welded Armor
 //!   and Aircraft Plating adds its amount to each of the six units' armour; Aircraft Plating stops at Level 1 until a
 //!   Scrap Hangar is finished, where Welded Armor goes to Level 3.
+//! - `hangar`: Recruits enter an own Scrap Hangar and research Second Chance and Reliable Frames there; after
+//!   Reliable Frames a full Sparrow is at 70/70, and aircraft made after it are full at their raised MaxHP.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
 mod amounts;
 mod armour;
 mod barrels;
+mod hangar;
 mod requires;
 mod staffing;
 

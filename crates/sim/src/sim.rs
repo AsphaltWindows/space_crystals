@@ -452,6 +452,14 @@ impl Sim {
                 object.tanks = crate::patches::tank::raised(kind, room);
             }
         }
+        // Full at the MaxHP its owner's research gives it (`Effect::MaxHp`, `crate::tech_effects`).
+        let research = crate::augmentation::Research::new(&self.players);
+        let raised = crate::tech_effects::max_hp(&object, research);
+        if raised != 0.0
+            && let (Some(hp), Some(max)) = (object.hp, object.max_hp_with(research))
+        {
+            object.hp = Some(crate::transform::follow_max(hp, max - raised, max));
+        }
         if let Some(rally) = crate::production::default_rally(&self.map, &object)
             && let Some(production) = &mut object.production
         {

@@ -4,7 +4,8 @@
 //! of Gun Tuning and its Long Barrels (`factions/cults/structures/gunworks.md > Research`), whose levels the guns'
 //! damage follows (`WeaponUpgrade`), and the Grease Pit's three levels each of Welded Armor and Aircraft Plating
 //! (`factions/cults/structures/grease_pit.md > Research`), whose levels the vehicles' and aircraft's armour follows
-//! (`ArmorUpgrade`). Each structure offers its own (`StructureDef::research`).
+//! (`ArmorUpgrade`), and the Scrap Hangar's two one-offs, Second Chance and Reliable Frames
+//! (`factions/cults/structures/scrap_hangar.md > Research`). Each structure offers its own (`StructureDef::research`).
 
 use crate::defs::{Effect, ObjectKind, ResearchLine, Tech, TechDef};
 
@@ -251,6 +252,46 @@ pub(crate) const AIRCRAFT_PLATING_L3: TechDef = armour_level(
     Some(Tech::AircraftPlatingL2),
     &[ObjectKind::ScrapHangar],
 );
+
+/// Second Chance: `factions/cults/structures/scrap_hangar.md > Second Chance`, a one-off needing nothing beyond the
+/// Scrap Hangar. Its effect, a destroyed Pilgrim's passengers bailing out (`factions/cults/units/pilgrim.md >
+/// Carrying`), is not in yet: the technology alone, which a player can research and hold.
+pub(crate) const SECOND_CHANCE: TechDef = TechDef {
+    name: "Second Chance",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[],
+    requires_tunnel_tier: 0,
+    effects: &[],
+};
+
+/// Reliable Frames: `factions/cults/structures/scrap_hangar.md > Reliable Frames`, a one-off needing nothing beyond the
+/// Scrap Hangar, raising the Sparrow's and the Pilgrim's MaxHP (`Effect::MaxHp`).
+pub(crate) const RELIABLE_FRAMES: TechDef = TechDef {
+    name: "Reliable Frames",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[],
+    requires_tunnel_tier: 0,
+    effects: &[
+        Effect::MaxHp {
+            kinds: &[ObjectKind::Sparrow],
+            hp: 20.0, // factions/cults/structures/scrap_hangar.md > Reliable Frames
+        },
+        Effect::MaxHp {
+            kinds: &[ObjectKind::Pilgrim],
+            hp: 200.0, // factions/cults/structures/scrap_hangar.md > Reliable Frames
+        },
+    ],
+};
 
 #[cfg(test)]
 mod tests {

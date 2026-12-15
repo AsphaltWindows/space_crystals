@@ -982,6 +982,21 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
 
+#### Scrap Hangar (SH)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | SC | Research Second Chance |  |
+| W | RF | Research Reliable Frames |  |
+| A | Plain | Release one Plain Recruit |  |
+| S | Const. | Release one Constitution Recruit |  |
+| D | Metab. | Release one Metabolism Recruit |  |
+| F | Both | Release one Both Recruit |  |
+| X | Cancel | Cancel Upgrade |  |
+| V | Eject | Eject All |  |
+
+**Before it is finished:** X Cancel Construction.
+
 #### Altar (AR)
 
 | Keys | Button | Command | Notes |
@@ -1058,7 +1073,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-No commands: Storage (SE), Scrap Hangar (SH).
+No commands: Storage (SE).
 
 ## Colonists
 

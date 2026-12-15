@@ -139,7 +139,9 @@ Read this when you work on units off the map (the held store), sites, buildings 
     participants, staffed as the Temple's are, `holding::staffed`; they charge its energy, *Combat > Energy*) have
     theirs, and the Gunworks (ABAC, in at B, out at C, 4 Recruits, staffed as the Temple's are, its research Gun Tuning and
     Long Barrels, `factions/cults/structures/gunworks.md > Research`) and the Grease Pit (the same doors and staff, its
-    research Welded Armor and Aircraft Plating, `factions/cults/structures/grease_pit.md > Research`) theirs.
+    research Welded Armor and Aircraft Plating, `factions/cults/structures/grease_pit.md > Research`) and the
+    Scrap Hangar (the same doors and staff, its research the one-offs Second Chance and Reliable Frames,
+    `factions/cults/structures/scrap_hangar.md > Research`) theirs.
   - **The Garrison** (amended it; `factions/cults/structures/garrison.md`): `HoldsDef { entrance: B, exit:
     ExitRule::AtOnce(B), capacity: 4, accepts: Recruit, Militant, Gunner, Disciple }`, SymmetryType AAAB, entered at its
     middle as every entrance is (F3's `holding::entry_path`; the design nearest side went with the design). It produces

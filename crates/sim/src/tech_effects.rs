@@ -55,6 +55,11 @@
 //! - **Link** ([`Effect::Link`]; `factions/syndicate/structures/optics_lab.md > Research`, Precision Collimators): a
 //!   Prism's link range to another Prism, longer by the effect's grid units ([`link`]), read by the relay at its
 //!   owner's technologies wherever it measures a link (`crate::relay`), so at once on completion.
+//! - **MaxHP** ([`Effect::MaxHp`]; `factions/cults/structures/scrap_hangar.md > Reliable Frames`): an object's MaxHP,
+//!   larger by the effect's HP ([`max_hp`], `Object::max_hp_with`), which every reader of a unit's MaxHP takes (its
+//!   HP's bound, healing, repair, its HP bar). At the completion (`Sim::give_tech`) each object of its player's of
+//!   those kinds, on the map or held, gains as much HP as MaxHP ([`max_hp_gain`]; `factions/cults/augmentation.md >
+//!   Increments`): a full one stays full. A new one (`Sim::new_object`) is made full at the larger maximum.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -257,9 +262,26 @@ pub fn armor(o: &Object, research: Research) -> Armor {
         })
 }
 
-/// Whether `player`'s completed technologies change `o`'s stats as [`range`] and [`armor`] read them: its weapons' Range
-/// for its form, or its type's armour. A unit they change keeps them as it turns neutral (`economy::defeat::keeps`;
-/// `core/game_rules.md > On Defeat`). Work doesn't count: a neutral unit does none.
+/// The HP research adds to `o`'s type's MaxHP ([`Effect::MaxHp`]), at the research that applies to it
+/// (`Research::lines_of`'s whose): 0 for none.
+#[inline]
+pub fn max_hp(o: &Object, research: Research) -> f32 {
+    max_hp_gain(research.effects(o.owner.or(o.kept_research)), o.kind)
+}
+
+/// The HP `effects` add to the MaxHP of an object of `kind` ([`Effect::MaxHp`]): 0 for none.
+pub fn max_hp_gain<'a>(effects: impl IntoIterator<Item = &'a Effect>, kind: ObjectKind) -> f32 {
+    (effects.into_iter())
+        .filter_map(|effect| match *effect {
+            Effect::MaxHp { kinds, hp } if kinds.contains(&kind) => Some(hp),
+            _ => None,
+        })
+        .fold(0.0, |sum, hp| sum + hp)
+}
+
+/// Whether `player`'s completed technologies change `o`'s stats as [`range`], [`armor`] and [`max_hp`] read them: its
+/// weapons' Range for its form, its type's armour or its type's MaxHP. A unit they change keeps them as it turns
+/// neutral (`economy::defeat::keeps`; `core/game_rules.md > On Defeat`). Work doesn't count: a neutral unit does none.
 pub fn changes(o: &Object, research: Research, player: Option<PlayerId>) -> bool {
     let mut effects = research.effects(player).peekable();
     if effects.peek().is_none() {
@@ -269,6 +291,7 @@ pub fn changes(o: &Object, research: Research, player: Option<PlayerId>) -> bool
     effects.any(|effect| match *effect {
         Effect::Range { kinds, gu } => gu != 0.0 && kinds.contains(&form),
         Effect::Armor { kinds, armor } => armor != Armor::NONE && kinds.contains(&o.kind),
+        Effect::MaxHp { kinds, hp } => hp != 0.0 && kinds.contains(&o.kind),
         _ => false,
     })
 }

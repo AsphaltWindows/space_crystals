@@ -87,11 +87,13 @@ pub enum Tech {
     AircraftPlatingL3,
     EnhancedConstitutionL3,
     ImprovedMetabolismL3,
+    SecondChance,
+    ReliableFrames,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 65] = [
+    pub const ALL: [Tech; 67] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -157,6 +159,8 @@ impl Tech {
         Tech::AircraftPlatingL3,
         Tech::EnhancedConstitutionL3,
         Tech::ImprovedMetabolismL3,
+        Tech::SecondChance,
+        Tech::ReliableFrames,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -188,7 +192,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 65>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 67>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -257,6 +261,8 @@ pub const TECHS: Techs = Techs::from_static(&[
     cults::AIRCRAFT_PLATING_L3,
     cults::ENHANCED_CONSTITUTION_L3,
     cults::IMPROVED_METABOLISM_L3,
+    cults::SECOND_CHANCE,
+    cults::RELIABLE_FRAMES,
 ]);
 
 impl StateHash for Tech {
@@ -545,6 +551,15 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         gu: f32,
     },
+    /// Objects of `kinds` have `hp` more than their type's MaxHP (`factions/cults/structures/scrap_hangar.md > Reliable
+    /// Frames`): those there at its completion gain as much HP (`factions/cults/augmentation.md > Increments`,
+    /// `Sim::give_tech`), new ones are made full at the larger maximum (`Sim::new_object`; `crate::tech_effects`,
+    /// `Object::max_hp_with`).
+    MaxHp {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        hp: f32,
+    },
 }
 
 /// The pool whose capacity research raises ([`Effect::Capacity`]; `crate::pool`).
@@ -687,8 +702,8 @@ mod tests {
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
     /// their places 0 to 3, the Arsenal's nine theirs 4 to 12, the Career Campus's three 13 to 15 and
-    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's, the Gunworks', the Grease Pit's and the
-    /// Temple's Level 3s after them, whatever technologies come after them.
+    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's, the Gunworks', the Grease Pit's, the
+    /// Temple's Level 3s and the Scrap Hangar's after them, whatever technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
         let cults = [
@@ -757,6 +772,8 @@ mod tests {
             (Tech::AircraftPlatingL3, 62, "\"AircraftPlatingL3\""),
             (Tech::EnhancedConstitutionL3, 63, "\"EnhancedConstitutionL3\""),
             (Tech::ImprovedMetabolismL3, 64, "\"ImprovedMetabolismL3\""),
+            (Tech::SecondChance, 65, "\"SecondChance\""),
+            (Tech::ReliableFrames, 66, "\"ReliableFrames\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

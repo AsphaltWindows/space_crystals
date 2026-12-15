@@ -244,6 +244,16 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 }
                 continue;
             }
+            Effect::MaxHp { kinds, hp } => {
+                let destructible = |&kind: &ObjectKind| rules.def(kind).max_hp.is_some();
+                if !(hp >= 0.0 && hp.is_finite()) {
+                    return invalid("effects", "must add a finite MaxHP, 0 or more");
+                }
+                if !kinds.iter().all(destructible) {
+                    return invalid("effects", "must name destructible kinds");
+                }
+                continue;
+            }
         };
         if ratio.num == 0 || ratio.den == 0 {
             return invalid("effects", "must have ratios of nonzero terms");

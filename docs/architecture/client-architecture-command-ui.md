@@ -574,7 +574,7 @@ Drones, through one command flow.
   the Extraction Facility, the Defense System), an area ability's cast (`casts`: the Radar Station, the Shrine), a
   drop-off's Select Returning Drones (`drop_off`: the Egress Node), a one-door hold's Eject All (`door`: the
   Garrison), a staffed building's releases and Eject All (`staff`) and a research line's key (`research`: the Temple,
-  the Gunworks and the Grease Pit with the Temple's template, the Shrine). The structures whose panels are designs of their own keep their `InterfaceTemplate` variant and their
+  the Gunworks, the Grease Pit and the Scrap Hangar with the Temple's template, the Shrine). The structures whose panels are designs of their own keep their `InterfaceTemplate` variant and their
   grid in `templates/<faction>/`, each variant's doc saying why: `Production` (its recipes' Trains in the design's
   slots), `DeploymentCenter` (build menus following its stages), `Beacon` (its two Warp In menus), `Tunnel` (its
   EjectMenu and ExpandMenu), `PoolProducer` (a KindMenu per kind of Recruit) and `Altar` (its menus of types and

@@ -146,7 +146,9 @@ impl Sim {
     /// following its MaxHP ([`follow_max`]: a rise in MaxHP raises HP by the same amount; one that goes down only caps
     /// it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. Each of its objects whose pool `tech`
     /// raises gains the room empty (`Effect::Capacity`, `crate::tech_effects`): a Shadebringer's full tank of 200 holds
-    /// 200 of 250 with Pressurized Tanks. False for a player not in the game.
+    /// 200 of 250 with Pressurized Tanks. Each of its objects whose MaxHP `tech` raises (`Effect::MaxHp`) gains as much
+    /// HP, by the same rule: a Pilgrim at 300/600 goes to 500/800 with Reliable Frames. False for a player not in the
+    /// game.
     pub(in crate::sim) fn give_tech(&mut self, owner: PlayerId, tech: Tech) -> bool {
         let Some(p) = self.players.iter_mut().find(|p| p.id == owner) else {
             return false;
@@ -155,6 +157,7 @@ impl Sim {
         let new = p.techs.insert(tech);
         let after = Levels::of(p);
         let line = tech.def().line;
+        let research = Research::new(&self.players);
         let held = self.held.values_mut().map(|held| &mut held.object);
         for o in self.objects.values_mut().chain(held) {
             if o.owner != Some(owner) {
@@ -170,12 +173,27 @@ impl Sim {
                 let room = crate::tech_effects::capacity(tech.def().effects, o.kind, PoolUse::Energy);
                 o.energy_raised = o.energy_raised.saturating_add(crate::pool::units(room));
             }
-            if !line.is_some_and(|line| line.improves(o.augmentation)) {
+            // What its MaxHP rose by: its line's levels' amounts and `tech`'s own; its MaxHP now is with its owner's
+            // research, every technology's effects among it.
+            let raised = if new {
+                crate::tech_effects::max_hp_gain(tech.def().effects, o.kind)
+            } else {
+                0.0
+            };
+            let levels = match line.is_some_and(|line| line.improves(o.augmentation)) {
+                true => {
+                    let max = |levels| o.max_hp_with(Research::at(levels));
+                    max(after)
+                        .zip(max(before))
+                        .map_or(0.0, |(after, before)| after - before)
+                }
+                false => 0.0,
+            };
+            if raised == 0.0 && levels == 0.0 {
                 continue;
             }
-            let max = |levels| o.max_hp_with(Research::at(levels));
-            if let (Some(hp), Some(before), Some(after)) = (o.hp, max(before), max(after)) {
-                o.hp = Some(follow_max(hp, before, after));
+            if let (Some(hp), Some(max)) = (o.hp, o.max_hp_with(research)) {
+                o.hp = Some(follow_max(hp, max - levels - raised, max));
             }
         }
         true
