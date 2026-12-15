@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a114ce72ee7f14969/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The simulation will later run at 32 frames a second instead of 16. Before that switch, every time in the game is written in seconds, every speed and turn rate per second, every acceleration per second squared, converted at the current rate by the helpers in `crates/sim/src/units.rs` (`secs`, `per_sec`, `per_sec2`; read their docs there), so that the switch changes one constant. The sim's tunables and constants are done; the defs are next. **At 16 nothing changes: every value converts to the very bits it has today**, so every test and every recorded game (golden) passes unchanged. A golden that moves means a value changed: find it, don't re-bless.
@@ -26,7 +26,8 @@ The simulation will later run at 32 frames a second instead of 16. Before that s
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M17-U2**, finished, waiting for its merge: the GDO's, the Colonists' and the shared defs, converted the same way (177 durations, 65 speeds and turn rates, 40 accelerations); `drag_ratio`, a share a tick, left as it is. You both regenerate the placeholders list; the Director merges it.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M17-U3: times in seconds: the Cults' and the Syndicate's defs, and the client's`, amended as you go (commit after the first passing build). Its message ends with:
