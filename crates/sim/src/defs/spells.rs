@@ -242,6 +242,10 @@ pub struct OnUnitDef {
     /// Whether it may be Shift-queued as an order (`systems/mechanics/energy_and_effects.md > Queueing`): a queued
     /// `OrderKind::CastOn` of a cast that may not is refused (`Reject::NotQueueable`).
     pub queueable: bool,
+    /// The technology its owner needs to cast it (`core/tech_and_research.md > Tech Gates`; `Reject::RequiresTech`),
+    /// checked at the cast and again when a queued cast's turn comes; none for an ungated one. Optional in files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gate: Option<Tech>,
 }
 
 /// A cast on itself's numbers (`systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;

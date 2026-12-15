@@ -20,7 +20,7 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 11.0,
+    sight_range: 7.0,
     max_hp: Some(40.0),
     max_shields: Some(20.0),
     armor: Armor { point: 0.0, full: 0.0 },
@@ -47,7 +47,8 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
         ..UnitDef::NONE
     }),
     always_invisible: true,
-    detection_radius: 10.0,
+    // `> Stealth and detection`: its DetectionRadius is its SightRange.
+    detects_to_sight: true,
     ..ObjectDef::NONE
 };
 
@@ -73,9 +74,9 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(32.0, 32.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(40.0), Some(20.0), Armor { point: 0.0, full: 0.0 }, 11.0)
+            (Some(40.0), Some(20.0), Armor { point: 0.0, full: 0.0 }, 7.0)
         );
-        assert_eq!((def.always_invisible, def.detection_radius), (true, 10.0));
+        assert_eq!((def.always_invisible, def.detects_to_sight), (true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(
             (

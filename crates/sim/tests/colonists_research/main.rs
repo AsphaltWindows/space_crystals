@@ -6,6 +6,8 @@
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly, auto-targeting is off.
 
+mod one_offs;
+
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,

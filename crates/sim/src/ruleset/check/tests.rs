@@ -589,6 +589,7 @@ fn a_transport_s_delay_is_positive() {
                 amount: 0.0,
                 cooldown: 0,
                 bases: &[],
+                gate: None,
                 leash: None,
                 queueable: true,
             })]);
@@ -680,6 +681,7 @@ fn a_free_cast_s_cooldown_is_positive() {
                 amount: 0.0,
                 cooldown,
                 bases: &[],
+                gate: None,
                 leash: None,
                 queueable: true,
             })]);
@@ -710,6 +712,7 @@ fn an_overcharge_s_amount_and_duration_are_positive() {
                 amount,
                 cooldown: 0,
                 bases: &[],
+                gate: None,
                 leash: None,
                 queueable: true,
             })]);
@@ -742,6 +745,7 @@ fn a_stasis_s_duration_is_positive() {
                 amount: 0.0,
                 cooldown: 0,
                 bases: &[],
+                gate: None,
                 leash: None,
                 queueable: true,
             })]);
@@ -770,6 +774,7 @@ fn a_disable_s_duration_is_positive_and_its_leash_outreaches_its_range() {
                 amount: 0.0,
                 cooldown: 320,
                 bases: &[],
+                gate: None,
                 leash,
                 queueable: false,
             })]);
@@ -814,6 +819,7 @@ fn a_type_has_at_most_one_cast_of_each_effect() {
             amount: 0.0,
             cooldown: 0,
             bases: &[],
+            gate: None,
             leash: None,
             queueable: true,
         })

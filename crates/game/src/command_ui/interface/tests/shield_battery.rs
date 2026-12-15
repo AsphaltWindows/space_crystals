@@ -2,11 +2,13 @@
 //! movement commands, R and F awaiting a unit target, which Shift queues, and D empty (its Regeneration Field is
 //! passive).
 
+use sc_sim::Tech;
 use sc_sim::defs::OnUnitEffect;
 
 use super::*;
 use crate::command_ui::feedback::{TARGET_BEING_TRANSPORTED_TEXT, TARGET_IN_STASIS_TEXT, unavailable_text};
 
+const P1: sc_sim::PlayerId = sc_sim::PlayerId(1);
 const SB: ObjectKind = ObjectKind::ShieldBattery;
 const R: PanelCommand = PanelCommand::CastOn(OnUnitEffect::Overcharge);
 const F: PanelCommand = PanelCommand::CastOn(OnUnitEffect::Stasis);
@@ -59,4 +61,35 @@ fn the_stasis_shields_refusals_have_their_texts() {
         refused(Reject::TargetBeingTransported),
         Some(TARGET_BEING_TRANSPORTED_TEXT)
     );
+}
+
+/// Before its research F (Stasis Shield) is greyed `Requires Stasis Shield`, R (Overcharge) live; after it F is live.
+#[test]
+fn f_is_greyed_until_stasis_shield_is_researched() {
+    use sc_sim::testing::ScenarioBuilder;
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(32); 32].join("\n"))
+        .faction(P1, sc_sim::Faction::Colonists)
+        .spawn(
+            SB,
+            Some(P1),
+            sc_sim::SpawnAt::Point(bevy::math::Vec2::new(600.0, 600.0)),
+        )
+        .start();
+    t.run_until(70 * sc_sim::TICKS_PER_SECOND as sc_sim::Tick);
+    let why = |t: &sc_sim::testing::TestSim, command| {
+        let selection = Selection::new([(id(1), SB)]);
+        let conditions = Conditions::of(t.sim(), P1, &selection);
+        let shown = panel(&selection, InterfaceState::DefaultState, &conditions);
+        let slot = shown
+            .slots()
+            .find(|(_, s)| s.is_some_and(|s| s.button == PanelButton::Command(command)));
+        slot.and_then(|(_, s)| s.unwrap().why)
+    };
+    let gated = WhyUnavailable::Refused(Reject::RequiresTech(Tech::StasisShield));
+    assert_eq!((why(&t, R), why(&t, F)), (None, Some(gated)));
+    assert_eq!(unavailable_text(gated), "Requires Stasis Shield");
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, Tech::StasisShield);
+    t.run_until(now + 1);
+    assert_eq!((why(&t, R), why(&t, F)), (None, None));
 }

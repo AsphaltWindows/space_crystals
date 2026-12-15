@@ -46,6 +46,7 @@ fn game(units: &[(ObjectKind, PlayerId, Vec2)], tech: bool, auto: bool) -> TestS
     for &(kind, owner, at) in units {
         t.spawn_unit_at(1, kind, owner, at);
     }
+    t.grant_at(1, P1, sc_sim::defs::Tech::StasisShield);
     if tech {
         t.grant_at(1, P1, sc_sim::defs::Tech::Refract);
     }

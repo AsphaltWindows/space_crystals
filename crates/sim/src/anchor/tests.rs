@@ -79,6 +79,7 @@ fn game_on(
         amount: 0.0,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: true,
     })]);

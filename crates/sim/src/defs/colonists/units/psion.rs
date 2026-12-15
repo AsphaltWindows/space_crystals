@@ -82,6 +82,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
                 amount: 0.0,
                 cooldown: 0,
                 // `systems/mechanics/disable.md`: ground vehicles only.
+                gate: None,
                 bases: &[
                     UnitBase::WheeledVehicle,
                     UnitBase::TrackedVehicle,

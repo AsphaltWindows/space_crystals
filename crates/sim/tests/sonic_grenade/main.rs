@@ -46,6 +46,7 @@ fn game(units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
         t.spawn_unit_at(1, kind, owner, at);
     }
     t.debug_at(1, vault(TilePos::new(0, 0)));
+    t.grant_at(1, P1, sc_sim::defs::Tech::StasisShield);
     t.run_until(1);
     t
 }

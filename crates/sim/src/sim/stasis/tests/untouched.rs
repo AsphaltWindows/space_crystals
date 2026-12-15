@@ -53,6 +53,7 @@ fn casters() -> TestDef {
             amount,
             cooldown: 0,
             bases: &[],
+            gate: None,
             leash: None,
             queueable: true,
         })
@@ -81,6 +82,7 @@ fn casters() -> TestDef {
             amount: 0.0,
             cooldown: 0,
             bases: &[],
+            gate: None,
             leash: None,
             queueable: true,
         }),

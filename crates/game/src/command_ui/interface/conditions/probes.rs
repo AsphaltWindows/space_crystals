@@ -165,7 +165,19 @@ fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Opt
             Reject::LacksAbility
         });
     }
-    let ready: Vec<_> = (able.into_iter())
+    // The gate's tech (`OnUnitDef::gate`), as `Sim::may_cast_on` judges it: greyed `Reject::RequiresTech` while none
+    // of them has its owner's research.
+    let missing = |object: &sc_sim::Object, spell: &sc_sim::defs::SpellDef| {
+        let tech = spell.on_unit(effect)?.gate?;
+        let has = object.owner.and_then(|p| sim.player(p)).is_some_and(|p| p.has(tech));
+        (!has).then_some(tech)
+    };
+    let gated: Vec<_> = (able.iter().filter(|(o, spell)| missing(o, spell).is_none())).collect();
+    if gated.is_empty() {
+        let (object, spell) = able[0];
+        return missing(object, spell).map(Reject::RequiresTech);
+    }
+    let ready: Vec<_> = (gated.into_iter())
         .filter(|(object, _)| ability_cooldown::left(object, SpellKey::OnUnit(effect)).is_none())
         .collect();
     if ready.is_empty() {

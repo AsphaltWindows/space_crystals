@@ -43,6 +43,7 @@ fn spell(cost: CastCost, range: Option<f32>, targets: CastTargets) -> OnUnitDef 
         amount: 0.0,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: true,
     }

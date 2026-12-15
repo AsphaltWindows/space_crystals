@@ -23,6 +23,8 @@
 //!   unit in stasis, which no cast affects, [`Reject::TargetInStasis`] (`crate::stasis::untouched`), one in a
 //!   Transport's delay that a Stasis is aimed at, [`Reject::TargetBeingTransported`] (`crate::stasis::takes`), and one
 //!   disabled already that a Disable is aimed at, [`Reject::TargetDisabled`] (`crate::disable::takes`);
+//! - its owner has the technology the cast needs, if it needs one (`OnUnitDef::gate`), else [`Reject::RequiresTech`],
+//!   judged again at a queued step's turn;
 //! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else [`Reject::CoolingDown`]; and it has the
 //!   energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: both at the press, but for a queued step,
 //!   judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`). A cast that costs no energy
@@ -122,6 +124,11 @@ impl Sim {
     fn may_cast_on(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId, now: bool) -> Result<f32, Reject> {
         let o = self.objects.get(&caster).ok_or(Reject::LacksAbility)?;
         let def = def_of(o.kind, spell).ok_or(Reject::LacksAbility)?;
+        if let Some(tech) = def.gate
+            && !(o.owner.and_then(|p| self.player(p))).is_some_and(|p| p.has(tech))
+        {
+            return Err(Reject::RequiresTech(tech));
+        }
         if now {
             ability_cooldown::ready(o, SpellKey::OnUnit(spell))?;
         }

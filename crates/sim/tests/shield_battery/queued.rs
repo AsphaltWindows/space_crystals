@@ -72,6 +72,7 @@ fn a_queued_overcharge_whose_target_died_is_dropped() {
 #[test]
 fn a_queued_stasis_shield_whose_target_went_out_of_reach_is_dropped() {
     let mut t = game().start();
+    t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     t.without_auto_targeting();
     move_then(&mut t, OnUnitEffect::Stasis, ENEMY);
     let away = Vec2::new(2400.0, 1200.0);

@@ -1090,6 +1090,7 @@ pub(crate) fn shield_battery() -> Game {
         )
     };
     let commands = vec![
+        (1, grant(P1, sc_sim::Tech::StasisShield)),
         (
             1,
             player(Command::Debug(DebugCommand::SetResources {

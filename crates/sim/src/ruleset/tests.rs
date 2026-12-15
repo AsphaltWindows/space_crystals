@@ -665,6 +665,7 @@ fn a_disable_reads_back_as_it_was_written() {
         amount: 0.0,
         cooldown: 320,
         bases: &[UnitBase::WheeledVehicle, UnitBase::Mech],
+        gate: None,
         leash: Some(8.0),
         queueable: false,
     })]);

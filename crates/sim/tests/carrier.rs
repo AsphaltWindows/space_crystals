@@ -325,6 +325,7 @@ fn a_talon_waits_out_its_stasis_then_boards() {
             .start(),
     );
     let battery = id(3);
+    t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     // 100 energy, from 50 at three quarters a second.
     t.run_until(1100);
     let cast = Command::Ability {
@@ -584,6 +585,8 @@ fn a_new_order_mid_stream_leaves_the_rest_aboard() {
 fn a_stasis_mid_stream_drops_it_and_is_refused_in_stasis() {
     let mut t = loaded(6, |b| b.spawn(ShieldBattery, Some(P1), point(1000.0, 900.0)));
     let battery = id(8);
+    let now = t.sim().tick();
+    t.grant_at(now + 1, P1, sc_sim::Tech::StasisShield);
     // 100 energy, from 50 at three quarters a second.
     t.run_until(1089);
     let to = Target::Point(Vec2::new(2400.0, 900.0));
@@ -907,6 +910,8 @@ fn a_star_portal_rallied_on_the_carrier_in_stasis_sends_its_talon_out() {
         b.spawn(ShieldBattery, Some(P1), point(1000.0, 900.0))
     });
     let battery = id(8);
+    let now = t.sim().tick();
+    t.grant_at(now + 1, P1, sc_sim::Tech::StasisShield);
     // Queued so that it is done some 60 ticks into the stasis cast at 1101 (100 energy, from 50 at three quarters a
     // second).
     t.run_until(760);

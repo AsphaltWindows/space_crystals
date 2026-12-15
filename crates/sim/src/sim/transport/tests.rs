@@ -53,6 +53,7 @@ fn game_on(map: &str, energy: f32, more: impl FnOnce(ScenarioBuilder) -> Scenari
         amount: 0.0,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: true,
     })]);

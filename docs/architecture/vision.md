@@ -100,32 +100,35 @@ or `Visible` for each player, and each player remembers the structures and resou
   state changes).
 - **Hidden objects** (`vision/hidden.rs`, `systems/mechanics/stealth_and_detection.md`): an object's own rule,
   `Hiding::own`, hides it from every player but its owner: an owned underground structure (a Syndicate expansion,
-  `StructureDef::underground`), a mine, a unit whose Domain is Underground until it starts surfacing (`underground::reserves`: from then on on the
-  surface, `systems/mechanics/stealth_and_detection.md > Hidden`), an always invisible type
-  (`ObjectDef::always_invisible`), or a fully lowered pop-up turret (`popup::is_lowered`, by its state, which its kind
-  doesn't tell: seen and remembered like any structure while it rises, stands or retracts), or a refracted unit
-  (`refract::holds`, by its state: `crate::refract`; the combat doc's Refract). A neutral one is hidden from
-  nobody (`factions/syndicate/tunnels.md > Losing Tunnels`; a neutral turret is lowered for good). **Detection**
+  `StructureDef::underground`), a mine, a unit whose Domain is Underground until it starts surfacing
+  (`underground::reserves`: from then on on the surface, `systems/mechanics/stealth_and_detection.md > Hidden`), an
+  always invisible type (`ObjectDef::always_invisible`), or a fully lowered pop-up turret (`popup::is_lowered`, by its
+  state, which its kind doesn't tell: seen and remembered like any structure while it rises, stands or retracts), or a
+  refracted unit (`refract::holds`, by its state: `crate::refract`; the combat doc's Refract). A neutral one is hidden
+  from nobody (`factions/syndicate/tunnels.md > Losing Tunnels`; a neutral turret is lowered for good). **Detection**
   (`vision/detection.rs`) gives it back: in 5f, after the sight, each detector in the world (`ObjectDef::
-  detection_radius` above 0, or `detects_to_sight`, the Prism: complete, a sight source) reveals to its owner the objects hidden from them whose edge
-  (`Shape::on_map`) is within its radius of its centre (`detection::radius(o, sight)`: for `detects_to_sight` the eye's own sight, research and buffs included, `units/prism.md`, `systems/mechanics/stealth_and_detection.md > Detection`; the V2 invariant takes the same through `radius_with`), into that player's revealed objects (`PlayerVision::detects`,
-  ascending ids). They are derived: neither hashed nor saved, built again by a load's update and by V1's fresh build,
-  which compares them; with no detector and nothing revealed the pass is skipped. **The hook** is `Hiding::of(object,
-  vision)`: its own rule and the players it is revealed to (`PlayerSet`, a bit per player number), which the snapshots
-  carry (combat's `TargetView::hiding`, `World`'s views, `SimEvent::Died::hiding`) and `object_box_state` takes; one
-  predicate, `vision::hidden_from(object, vision, player)` (`Sim::hidden_from` for the client). A hidden object's state
-  is capped at Explored, however Visible its tiles are and whatever attack reveal it has, so targeting, `World::sees`,
-  the gate and the client's `Sight` never see it; a revealed one is seen where its tiles are Visible (a reveal grants no
-  sight). It hides again from the 5f its edge leaves every radius, and a unit attacking it loses it as a target lost
-  from vision. The memory never records an object hidden from the player (`remember` drops it, `Vision::seed` skips
-  it); a revealed structure seen is recorded, and its record goes as it hides again (`detection`), so nothing shows it in
-  the fog. A neutral expansion (its Tunnel lost) is seen and remembered by whoever sees its tiles; reclaimed, it is
-  hidden again: the other players' records of it go when they see its tiles, and its new owner's at once
-  (`Vision::forget_own`: a player never remembers its own objects, whether or not it sees them). **Damage never asks**
-  (`systems/combat.md > AoEDamage`): hidden objects are hit by any blast over them, seen or not: a hit on the tick's
-  list lands whoever sees its target (`combat/damage.rs`). **A new arm of the rule** goes in `Hiding::own` alone:
-  vision, targeting, the records and the client's `Sight` ask it of the live objects, a death carries it, and the
-  client's filter of events takes it for a removal (*Client architecture > Viewer events*).
+  detection_radius` above 0, or `detects_to_sight`, the Prism and the Observer: complete, a sight source) reveals to its
+  owner the objects hidden from them whose edge (`Shape::on_map`) is within its radius of its centre
+  (`detection::radius(o, sight)`: for `detects_to_sight` the eye's own sight, research and buffs included,
+  `units/prism.md`, `systems/mechanics/stealth_and_detection.md > Detection`; the V2 invariant takes the same through
+  `radius_with`), into that player's revealed objects (`PlayerVision::detects`, ascending ids). They are derived:
+  neither hashed nor saved, built again by a load's update and by V1's fresh build, which compares them; with no
+  detector and nothing revealed the pass is skipped. **The hook** is `Hiding::of(object, vision)`: its own rule and the
+  players it is revealed to (`PlayerSet`, a bit per player number), which the snapshots carry (combat's
+  `TargetView::hiding`, `World`'s views, `SimEvent::Died::hiding`) and `object_box_state` takes; one predicate,
+  `vision::hidden_from(object, vision, player)` (`Sim::hidden_from` for the client). A hidden object's state is capped
+  at Explored, however Visible its tiles are and whatever attack reveal it has, so targeting, `World::sees`, the gate
+  and the client's `Sight` never see it; a revealed one is seen where its tiles are Visible (a reveal grants no sight).
+  It hides again from the 5f its edge leaves every radius, and a unit attacking it loses it as a target lost from
+  vision. The memory never records an object hidden from the player (`remember` drops it, `Vision::seed` skips it); a
+  revealed structure seen is recorded, and its record goes as it hides again (`detection`), so nothing shows it in the
+  fog. A neutral expansion (its Tunnel lost) is seen and remembered by whoever sees its tiles; reclaimed, it is hidden
+  again: the other players' records of it go when they see its tiles, and its new owner's at once (`Vision::forget_own`:
+  a player never remembers its own objects, whether or not it sees them). **Damage never asks** (`systems/combat.md >
+  AoEDamage`): hidden objects are hit by any blast over them, seen or not: a hit on the tick's list lands whoever sees
+  its target (`combat/damage.rs`). **A new arm of the rule** goes in `Hiding::own` alone: vision, targeting, the records
+  and the client's `Sight` ask it of the live objects, a death carries it, and the client's filter of events takes it
+  for a removal (*Client architecture > Viewer events*).
 - **Paths** are planned from what each player knows (*Navigation > Path knowledge*):
   the records' footprints are the other players' structures and the resources it knows of, the map's from the start;
   its own come from the live objects, as they are never recorded.

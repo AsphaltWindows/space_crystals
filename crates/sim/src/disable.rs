@@ -147,6 +147,7 @@ pub(crate) fn any_disable(time: Tick) -> &'static [crate::defs::SpellDef] {
         amount: 0.0,
         cooldown: time,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: false,
     })])

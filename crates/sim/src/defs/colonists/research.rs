@@ -193,14 +193,28 @@ pub(crate) const PSIONIC_RESONANCE: TechDef = TechDef {
 /// (`OnSelfDef::gate`).
 pub(crate) const PRESERVATION: TechDef = one_off("Preservation");
 /// Power Cells: `factions/colonists/structures/fusion_core.md > Power Cells`, the Transporter's and the Shield
-/// Battery's energy. No effect yet (a later phase).
-pub(crate) const POWER_CELLS: TechDef = one_off("Power Cells");
+/// Battery's energy pools hold more (`crate::energy`); the Psion's is Psionic Resonance's.
+pub(crate) const POWER_CELLS: TechDef = TechDef {
+    effects: &[Effect::Capacity {
+        kinds: &[ObjectKind::Transporter, ObjectKind::ShieldBattery],
+        pool: PoolUse::Energy,
+        // `factions/colonists/units/transporter.md`, `factions/colonists/units/shield_battery.md > Placeholder stats`
+        points: 50.0,
+    }],
+    ..one_off("Power Cells")
+};
 /// Stasis Shield: `factions/colonists/structures/fusion_core.md > Research` (Stasis Shield), the Shield Battery's
-/// Stasis Shield spell's tech gate. No effect yet (a later phase).
+/// Stasis Shield spell's tech gate (`OnUnitDef::gate`). No effect of its own.
 pub(crate) const STASIS_SHIELD: TechDef = one_off("Stasis Shield");
 /// Wideband Sensors: `factions/colonists/structures/relay_array.md > Research` (Wideband Sensors), the Observer's
-/// sight and detection. No effect yet (a later phase).
-pub(crate) const WIDEBAND_SENSORS: TechDef = one_off("Wideband Sensors");
+/// sight, and with it its detection (`ObjectDef::detects_to_sight`).
+pub(crate) const WIDEBAND_SENSORS: TechDef = TechDef {
+    effects: &[Effect::Sight {
+        kinds: &[ObjectKind::Observer],
+        gu: 3.0, // `factions/colonists/units/observer.md > Placeholder stats`
+    }],
+    ..one_off("Wideband Sensors")
+};
 
 #[cfg(test)]
 mod tests {

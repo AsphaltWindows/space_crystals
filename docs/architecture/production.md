@@ -408,21 +408,23 @@ Portals > Portal Exits (energy doorway)`).
   `neutral.rs`: the design's Verification), each tick under the invariants, whose negative tests are in
   `tests/invariants_state.rs`; a tech's Supplies on tuned rules in `tests/rules.rs` (the refusal, the charge, X's and a
   destroyed Temple's refund), the checks in `ruleset/check/tests.rs`.
-- **Tech gates** (`core/tech_and_research.md > Tech Gates`): a mode toggle may name a technology,
-  `ModeToggleDef::gate`: the Peacekeeper's Riot Shield names Shield Training (`factions/gdo/units/peacekeeper.md > Riot
-  Shield`; the Shielded form's def inherits it). Its owner must have it for a press toward the toggle's
-  second form (`toggle::gate`: a raise of the Riot Shield, a Convert from the first form); the press back is never
-  gated, so a unit holding the gated form without the technology can always leave it. The command gate checks it at
-  each press (`Sim::check_ability`, `check_tech_gate`): it drops the units whose owner lacks it, `RequiresTech(tech)`
-  if none is left. It holds no state, so a technology completed later lets the next press of every unit through, units
-  made before it included. The panel greys the key through the gate's probe, as any refusal, its reason "Requires"
-  and the technology's name (`feedback::requires_tech_text`), and a press shows it. A tuned gate is free to change
-  (`ruleset/structure.rs`' `FREE`: read at each press), and `Ruleset::check` refuses one naming a technology no
-  structure type offers (`gate_bounds`). Tests and goldens that raise a shield grant Shield Training first
-  (`TestSim::grant_at`, or a `DebugCommand::CompleteResearch` in their script). Tests: `tests/riot_shield/shield_training.rs`
-  (the built-in gate: refused in a new game, every Peacekeeper after the research, the press back free),
-  `tests/rules/tech_gate.rs` (tuned rules on and off the Riot Shield),
-  `toggle::tests` (which press each toggle gates), the client's panel in `command_ui/interface/tests.rs`.
+- **Tech gates** (`core/tech_and_research.md > Tech Gates`): a mode toggle may name a technology, `ModeToggleDef::gate`:
+  the Peacekeeper's Riot Shield names Shield Training (`factions/gdo/units/peacekeeper.md > Riot Shield`; the Shielded
+  form's def inherits it). Its owner must have it for a press toward the toggle's second form (`toggle::gate`: a raise
+  of the Riot Shield, a Convert from the first form); the press back is never gated, so a unit holding the gated form
+  without the technology can always leave it. The command gate checks it at each press (`Sim::check_ability`,
+  `check_tech_gate`): it drops the units whose owner lacks it, `RequiresTech(tech)` if none is left. It holds no state,
+  so a technology completed later lets the next press of every unit through, units made before it included. The panel
+  greys the key through the gate's probe, as any refusal, its reason "Requires" and the technology's name
+  (`feedback::requires_tech_text`), and a press shows it. A targeted unit cast has the same gate, `OnUnitDef::gate` (the
+  Shield Battery's Stasis Shield, Stasis Shield research, `factions/colonists/structures/fusion_core.md > Research`),
+  judged in `Sim::may_cast_on` at the press, queued and at the step's turn, and probed by `cast_on_refusal` for the
+  panel. A tuned gate is free to change (`ruleset/structure.rs`' `FREE`: read at each press), and `Ruleset::check`
+  refuses one naming a technology no structure type offers (`gate_bounds`). Tests and goldens that raise a shield grant
+  Shield Training first (`TestSim::grant_at`, or a `DebugCommand::CompleteResearch` in their script). Tests:
+  `tests/riot_shield/shield_training.rs` (the built-in gate: refused in a new game, every Peacekeeper after the
+  research, the press back free), `tests/rules/tech_gate.rs` (tuned rules on and off the Riot Shield), `toggle::tests`
+  (which press each toggle gates), the client's panel in `command_ui/interface/tests.rs`.
 - **Upgrades in place** (`stage_upgrade.rs`, `sim/stage_upgrades.rs`; `factions/colonists/structures/README.md > Portal
   Upgrade Line > Upgrading a portal`): a structure type with `StructureDef::upgrade` (a `Recipe`: the kind it becomes,
   its Space Crystals and Supplies, its frames and its required types; the Bio Portal's, to the Heavy Portal, is the first) takes

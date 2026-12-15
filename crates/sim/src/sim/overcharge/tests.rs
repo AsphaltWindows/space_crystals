@@ -57,6 +57,7 @@ fn game(energy: f32) -> (Vec<TestDef>, Sim) {
         amount: AMOUNT,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: true,
     })]);

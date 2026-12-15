@@ -79,6 +79,7 @@ fn disable() -> &'static [SpellDef] {
         time: TIME,
         amount: 0.0,
         cooldown: COOLDOWN,
+        gate: None,
         bases: &[
             UnitBase::WheeledVehicle,
             UnitBase::TrackedVehicle,
@@ -485,6 +486,7 @@ fn with_cast(kind: ObjectKind, effect: OnUnitEffect, targets: CastTargets, time:
         amount: 0.0,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: None,
         queueable: true,
     })]);

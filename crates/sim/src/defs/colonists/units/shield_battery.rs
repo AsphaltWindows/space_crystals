@@ -7,7 +7,7 @@ use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect,
-    PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain,
+    PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain, Tech,
 };
 use crate::player::Faction;
 
@@ -56,6 +56,7 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 amount: 50.0,
                 cooldown: 0,
                 bases: &[],
+                gate: None,
                 leash: None,
                 queueable: true,
             }),
@@ -69,6 +70,7 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 amount: 0.0,
                 cooldown: 0,
                 bases: &[],
+                gate: Some(Tech::StasisShield), // `factions/colonists/structures/fusion_core.md > Research`
                 leash: None,
                 queueable: true,
             }),

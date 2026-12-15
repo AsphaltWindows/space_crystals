@@ -257,6 +257,7 @@ fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
 #[test]
 fn a_stasis_shield_holds_an_enemy_for_128_frames_never_a_building_nor_a_held_unit() {
     let mut t = game().start();
+    t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     t.without_auto_targeting();
     // 100 energy: from 50 at three quarters a second.
     t.run_until(1100);

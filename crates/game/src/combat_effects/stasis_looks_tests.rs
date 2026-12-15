@@ -25,6 +25,7 @@ fn game() -> TestSim {
         )
         .start();
     t.without_auto_targeting();
+    t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     t.run_until(1100);
     t
 }

@@ -194,11 +194,11 @@ fn an_observer_over_a_mine_reveals_it_and_loses_it_when_it_leaves() {
     assert!(t.sim().hidden_from(t.sim().object(mine).unwrap(), P1), "hidden");
     assert!(attack(&t).is_err(), "not targetable");
 
-    t.order_at(11, P1, &[id(3)], OrderKind::Move(Target::Point(near(8.0))), false);
+    t.order_at(11, P1, &[id(3)], OrderKind::Move(Target::Point(near(5.0))), false);
     t.run(300);
     assert!(
         !t.sim().hidden_from(t.sim().object(mine).unwrap(), P1),
-        "revealed within 10 grid units: {}",
+        "revealed within 7 grid units: {}",
         t.sim().object(id(3)).unwrap().pos
     );
     assert_eq!(attack(&t), Ok(()), "targetable");

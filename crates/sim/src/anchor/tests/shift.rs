@@ -291,6 +291,7 @@ fn a_shift_past_the_leash_ends_the_caster_s_disable() {
         amount: 0.0,
         cooldown: 0,
         bases: &[],
+        gate: None,
         leash: Some(10.0),
         queueable: false,
     });
