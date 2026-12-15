@@ -136,8 +136,8 @@ fn a_load_being_mined_as_the_research_completes_keeps_its_size_and_time() {
     assert_eq!(deliveries(&mut t, 3, 2), [8, 10]);
 }
 
-/// `factions/colonists/units/drone.md > Gathering`: the time per resource, a patch's last 3 in 12 frames, and in 10
-/// (9.375 rounded up) with Plasma Drills.
+/// `factions/colonists/units/drone.md > Gathering`: a load's time following its size, a patch's last 3 in 12 frames,
+/// and in 10 (9.375 rounded up) with Plasma Drills.
 #[test]
 fn a_patch_with_3_left_gives_a_load_of_3_in_12_frames_and_10_with_plasma_drills() {
     for (techs, load) in [(&[][..], (12, 3)), (&[PlasmaDrills][..], (10, 3))] {
