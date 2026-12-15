@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0275**: do idle infantry stride (and turn) for the make-way sidestep and push-apart nudge?
 - **Q0276**: standing infantry ordered behind it: walk the loop, or turn in place first?
 - **Q0277**: strides put a lone Recruit 15.4% under its gathering target; crowds worse. Tied to Q0276.
 
