@@ -228,7 +228,9 @@ impl StateHash for GatherPhase {
             GatherPhase::Mining { done, load } => {
                 h.tag(2);
                 done.hash(h);
+                // Only while set, under its own tag: a plain full load hashes as `done` alone.
                 if let Some(MiningLoad { amount, ticks }) = load {
+                    h.tag(1);
                     amount.hash(h);
                     ticks.hash(h);
                 }
