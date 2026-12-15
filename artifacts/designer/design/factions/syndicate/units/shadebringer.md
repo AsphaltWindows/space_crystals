@@ -60,9 +60,9 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - **Sludge**: each patch lasts **X = 10 s**; units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes while they stay in it**; trail width 48 su.
 - **Cover**: each piece of smoke lasts **12 s**; the wall is **64 su (1 grid unit)** wide and blocks sight at any height except satellites'.
 - **Tank** (one, shared; designer placeholder 2026-11-28, keeping the old total): **200** (**250** with Pressurized Tanks, Chemical Plant, user 2026-12-14); drains **10 per second per toggle on** (20 s of one ability from full, 10 s of both); refills **10 per second** inside the network with a Vault (20 s from empty, as before); a toggle can be switched on with **any charge** left (user, 2026-11-27).
-- Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **R** Sludge, **F** Cover.
+- Toggles follow the mode-switch rule (keep orders, not queueable). Hotkeys: **C** Sludge, **F** Cover (user, 2026-12-15; Q0271: Sludge moved from R to C to free R for Refract).
 - Cost: Vehicle Assembly, 150 Space Crystals, 320 frames.
-- **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D** (instant).
+- **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **R** (instant) (user, 2026-12-15; Q0271: R on every Refract unit, so it sits in one place and D stays Attack Ground's; placeholder, hotkeys to be redone later).
 
 ## ObjectInterfaceState
-Move-type commands like a combat unit without an attack, plus the two toggles and **D: Refract** (instant; 2026-12-14) (hotkeys and toggle rule: placeholders below; the Riot Shield/Convert rule, mode switches keep orders and are not queueable, is the likely model).
+Move-type commands like a combat unit without an attack, plus the two toggles (C Sludge, F Cover) and **R: Refract** (instant; 2026-12-14) (hotkeys and toggle rule: placeholders below; the Riot Shield/Convert rule, mode switches keep orders and are not queueable, is the likely model).

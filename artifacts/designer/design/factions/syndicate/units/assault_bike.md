@@ -27,6 +27,6 @@
 - **Upgrades per level** (designer placeholders, 2026-12-14): +12 total area Damage (Explosive Weapons; factions/syndicate/structures/chemical_plant.md > Research); +1 / +1 armour (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
 - Mortar: Damage 120 total over the circle; AoERadius 48 su; Range **5 grid units** (Grenadier: 4); **MinRange 1 grid unit** (user, 2026-11-27; Q0184: so it never fires close enough for its own blast to hit it; value placeholder, just beyond the 48 su blast; was 0); ProjectileSpeed 8 su/frame; Aim 8, Firing 2, Cooldown 4, Reload 34 frames (one round per 48 frames).
 - Cost: Vehicle Assembly, 125 Space Crystals, 240 frames.
-- **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D**.
+- **Refract** (designer, 2026-12-14): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **R** (user, 2026-12-15; Q0271: R on every Refract unit, so it sits in one place and D stays Attack Ground's; placeholder, hotkeys to be redone later).
 
-## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **D: Refract** (instant)
+## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Refract** (instant; D stays Attack Ground)

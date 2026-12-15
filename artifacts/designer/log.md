@@ -2944,3 +2944,9 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Session end
 - Next session: in-depth object descriptions or unit stat fine-tuning (user). No open questions pending.
+
+## 2026-12-15T13:50 — Q0271: Refract key
+- 9 new Director questions logged (Q0269–Q0277); the user chose to go through them one by one.
+- The user asked whether unit sizes are placeholders. Answer: mostly yes. Every vehicle and aircraft size is in a placeholder block, and Colonists infantry at 36x36 are the user's. Old-style sizes are unmarked. Marking them was offered and is not yet answered.
+- Q0271 decided: Refract on R for all four Refract units, and the Shadebringer's Sludge moves R→C. The user expects hotkeys to be redone later.
+- Files: assault_bike.md, specter.md, phantom.md, shadebringer.md. Change entry: 0677.

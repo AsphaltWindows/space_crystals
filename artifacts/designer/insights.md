@@ -27,6 +27,14 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0269**: suicide charge on a unit put in stasis: dropped (stasis.md) or kept (suicide_charge.md designer reading)?
+- **Q0270**: Drone's partial last load: size × time per resource (drone.md) vs full 32 frames (gathering.md). Likely answerable by docs (0658 later).
+- **Q0272**: attack-speed floors at 32 fps: times (1/16 s, 1/8 s) or frames?
+- **Q0273**: which turret units aim with their hull (Lancer, Laser Battery, Demolisher, Warden, Artillery Rig, Hand of Heaven) and which pursue.
+- **Q0274**: Demolisher SightRange 8 (centre) vs Range 8 (edge): it can't see the far end of its Range.
+- **Q0275**: do idle infantry stride (and turn) for the make-way sidestep and push-apart nudge?
+- **Q0276**: standing infantry ordered behind it: walk the loop, or turn in place first?
+- **Q0277**: strides put a lone Recruit 15.4% under its gathering target; crowds worse. Tied to Q0276.
 
 
 
@@ -36,6 +44,8 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **Hotkeys need a redo pass** (user, 2026-12-15, at Q0271: "these things will need to be redone in the future"). Placeholders everywhere; e.g. Refract on R, Shadebringer Sludge on C.
+- **Unit Silhouette marking for the Art Director**: offered (2026-12-15) to state in systems/units.md that every unit size is a placeholder unless marked as the user's, and to mark the unmarked old-style ones (Peacekeeper, Recruit, Militant, Gunner, Agent, Guard, Drone, Supply Chopper). User hasn't answered.
 
 - **NEXT SESSION (user, 2026-12-15)**: either in-depth object descriptions (visual, for art; see Visual descriptions loose end) or stat fine-tuning for units (the numbers pass; remember docs now use seconds: convert frame values as we go). Ask which.
 - **Convert docs to seconds / per-second units (user, 2026-12-15; Q0267, 0674)**: big job, every frame-based number across the docs (attack phases, durations, build times, speeds su/frame, accelerations, turn rates, drag). Until done, frame numbers are at 16 fps. Do it gradually (maybe with the numbers pass) or as a dedicated pass; new docs use seconds.

@@ -30,5 +30,5 @@
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Laser Weapons; factions/syndicate/structures/optics_lab.md > Research); +1 / +1 armour (Hardened Fuselages) (factions/syndicate/structures/forge.md > Research).
 - Laser: Damage 12; Range 5 grid units; Aim 2, Firing 1, Cooldown 3, Reload 10 frames (12 damage per second before armor).
 - Cost: Aerospace Assembly, 175 Space Crystals, 320 frames.
-- **Refract** (designer, 2026-12-14, as the Assault Bike's): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **D**.
-- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **D: Refract** (instant).
+- **Refract** (designer, 2026-12-14, as the Assault Bike's): duration **5 s (80 frames)**; cooldown **30 s (480 frames)**; hotkey **R** (user, 2026-12-15; Q0271: R on every Refract unit, so it sits in one place and D stays Attack Ground's; placeholder, hotkeys to be redone later).
+- ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Refract** (instant).
