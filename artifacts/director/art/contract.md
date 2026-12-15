@@ -75,10 +75,10 @@ loop = true
 
 ## The sprites
 
-For each part, two sheets with the same layout: a row per facing (facing 0 first) or per distinct orientation, a column per animation frame, the animations in `asset.toml`'s order. Every cell of a part is the same size, with the anchor (the projection of the part's ground origin) at the same pixel corner, which may lie outside the cell.
+For each part, two sheets with the same layout: a row per facing (facing 0 first) or per distinct orientation, a column per animation frame, the animations in `asset.toml`'s order. Every cell of a part is the same size, in even numbers of pixels, with the anchor (the projection of the part's ground origin) at the same pixel corner, which may lie outside the cell.
 
 - `<part>.png` (RGBA, sRGB): a native pixel is opaque where at least half of its 4×4 block is covered, its colour the average of the covered sub-pixels in linear light, as pixel art (no partial alpha). The `TeamColor` surfaces are rendered in a neutral grey, their shading only.
-- `<part>.mask.png` (RGBA, linear; alpha 255 where red or green is set, else 0, and unread by the client): red, the share of the pixel's covered sub-pixels that are `TeamColor` (the client tints them with the owner's colour); green, the ground shadow, set where at least a third of the block is in the object's shadow and the object doesn't cover it (the client draws it as a flat translucent dark).
+- `<part>.mask.png` (RGBA, linear, with no colour profile or gamma chunk; alpha 255 where red or green is set, else 0, and unread by the client): red, the share of the pixel's covered sub-pixels that are `TeamColor` (the client tints them with the owner's colour); green, the ground shadow, set where at least a third of the block is in the object's shadow and the object doesn't cover it (the client draws it as a flat translucent dark).
 - `sprite.json`: the contract version, the stage's values it was rendered with, and per part: the sheets, the cell size, the anchor, the facings or the orientation map, each animation's first column, frame count, fps and loop, and per point, for every row and frame, `[dx, dy, h]`: the offset of the point's ground position from the anchor in native px (right, down) and its height as screen lift in native px. The client draws a turret at its hull's anchor plus the pivot's `(dx, dy)`, and a muzzle flash at `(dx, dy − h)`.
 
 ## Hand-off
