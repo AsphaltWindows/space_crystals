@@ -1,0 +1,6 @@
+contract = 1
+class = "infantry"
+parts = ["body"]
+
+[animations.idle]
+frames = [1, 1]

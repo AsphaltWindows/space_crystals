@@ -1,0 +1,154 @@
+# The art pipeline
+
+Read this when you run or change the render tool (`tools/render/`), or read the sprites and `sprite.json` it writes.
+
+## The art pipeline
+
+The render tool turns an asset's 3D model into the game's pixel-art sprite sheets, by the asset contract
+(`artifacts/director/art/contract.md`; who writes what: `artifacts/director/art/contract.md > Folders`). The design it
+serves is `core/art_direction.md > Sprite Production`, `core/art_direction.md > Native Pixel Scale`,
+`core/art_direction.md > Unit Facings` and `core/art_direction.md > Building Orientations`. It is a Python script run
+inside headless Blender 5.3.1, using only Blender's bundled Python and numpy; the game never needs Blender, since the
+sprites are committed.
+
+### Running the tool
+
+```sh
+blender -b --factory-startup --python tools/render/render.py -- <asset dir> <out dir> \
+    [--stage <toml>] [--facings N] [--samples N] [--threads N]
+```
+
+- `<asset dir>`: `asset.toml` and exactly one of `model.py` and `model.blend`
+  (`artifacts/director/art/contract.md > asset.toml`, `artifacts/director/art/contract.md > Parts, facings and
+  orientations`). An asset of the game is `art/assets/<kind>`.
+- `<out dir>`: where the sheets and `sprite.json` go; for the game, `crates/game/assets/sprites/<kind>`. It is created
+  if missing; files of the same names are overwritten, others left alone.
+- `--stage`: the stage's look values (`artifacts/director/art/contract.md > The stage`); default `art/stage.toml`.
+- `--facings N`: N facings for every turning part (a unit's parts and any `turret`) instead of the class's count.
+  Building orientations are unaffected. For tests and previews only.
+- `--samples N`: Cycles samples per pixel instead of the stage's. For tests and previews only; the value used is the
+  one `sprite.json` records.
+- `--threads N`: render threads (default: all cores).
+
+The tool prints one line per part (its rows, columns and canvas) and `render.py: wrote <out dir>`. On any refusal it
+prints `render.py: error: <what is wrong>` and Blender exits 1; any other error prints its traceback and also exits 1
+(Blender itself would exit 0 after a failing script). It refuses: any Blender but 5.3.1 (`render.check_blender`); a
+missing stage or one with a missing or invalid value, or an engine other than `CYCLES`; an `asset.toml` with a
+`contract` other than 1, an unknown `class`, a building without a known `symmetry` (or a `symmetry` on a non-building),
+no `idle` animation, a bad frame range, or not exactly one model file; a model leaving no object named `Asset`; a
+listed part that is not a child of `Asset`; a `turret` part without an empty `turret_pivot` under another part; a part
+with no geometry; and a part whose render reaches its canvas's edge.
+
+A full render of a vehicle (32 facings for the hull and for the turret) at the stage's 48 samples is slow (one facing of
+the test tank, two parts of three frames, took 22 s on 2 threads of a busy machine): use `--facings` and `--samples`
+for previews.
+
+### The outputs
+
+Per part named in `asset.toml`, in its order (`artifacts/director/art/contract.md > The sprites`):
+
+- `<part>.png`: the colour sheet, 8-bit RGBA with an `sRGB` chunk, each pixel fully opaque or fully transparent.
+- `<part>.mask.png`: the mask sheet, 8-bit RGBA, linear (no colour chunk): red the team share, green 255 for the
+  ground shadow, alpha 255 where red or green is above 0 and 0 elsewhere.
+
+Both sheets of a part have the same layout: `rows × columns` cells of `cell` pixels each, row `r` and column `c` at
+`(c × cell[0], r × cell[1])` from the top left. A row is a facing (facing 0, east, first) or a distinct building
+orientation; a column is one timeline frame, the animations one after another in `asset.toml`'s order.
+
+And one `sprite.json` for the asset.
+
+### sprite.json
+
+The top level:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `contract` | int | The asset contract's version the sprites follow (1). |
+| `kind` | string | The asset folder's name (the sim's `ObjectKind` in snake case). |
+| `class` | string | `infantry`, `vehicle`, `aircraft` or `building`, from `asset.toml`. |
+| `symmetry` | string | Buildings only: the def's `SymmetryType` (`AAAA` … `ABCD`). |
+| `blender` | string | The Blender version that rendered it. |
+| `stage` | object | The stage values used: `phi_deg` (the camera's elevation, degrees), `engine`, `samples` (after `--samples`), `sun` (`azimuth_deg` towards the light from east, counterclockwise seen from above; `elevation_deg`; `energy`; `angle_deg`) and `world` (`color`, sRGB hex; `strength`). |
+| `team_grey` | float | The linear grey `TeamColor` surfaces were rendered in. |
+| `px_per_gu` | int | Native px per grid unit east, and north on the ground: 32. |
+| `height_px_per_gu` | float | Native px of screen lift per grid unit of height: 32 × cot φ (24 at the provisional tilt). |
+| `parts` | array | One entry per part, in `asset.toml`'s order (bottom to top). |
+
+A part's entry:
+
+| Key | Type | Meaning |
+|---|---|---|
+| `name` | string | The part's name (`body`, `hull`, `turret`). |
+| `sheet`, `mask` | string | The sheets' file names, beside `sprite.json`. |
+| `cell` | [int, int] | A cell's width and height, native px (both even). |
+| `anchor` | [int, int] | The pixel corner, from a cell's top left (x right, y down, native px), where the part's ground origin projects. The same in every cell; it may lie outside the cell. |
+| `rows`, `columns` | int | The sheets' rows and columns of cells. |
+| `facings` | int | Turning parts only: the number of facings, one row each; facing `i` is sim heading `i × 360° / facings`. |
+| `orientations` | [int; 8] | Buildings' parts but a `turret` only: the row of each of the sim's eight orientations, in `Orientation::ALL`'s order. |
+| `animations` | array | Per animation, in `asset.toml`'s order: `name`; `column`, its first column; `frames`, its column count; `fps`; `loop` (bool). |
+| `points` | object | Per point (an empty under the part whose name doesn't begin with `_`), by name: `[row][column] → [dx, dy, h]`. `dx`, `dy`: the offset of the point's ground position (straight below it) from the anchor, native px, right and down. `h`: its height as screen lift, native px. Rounded to 3 places. `{}` when the part has none. |
+
+The client draws a turret's anchor at its hull's anchor plus the hull's `turret_pivot` `(dx, dy)` for the hull's row
+and column, and a muzzle flash at the muzzle's `(dx, dy − h)` from the turret's anchor
+(`artifacts/director/art/contract.md > The sprites`).
+
+### The rendering steps
+
+`render.py` (`run`, `render_part`) and the modules of `tools/render/render_tool/`:
+
+1. **Checks** (`config.py`): the Blender version, the arguments, the stage, the asset (the refusals above).
+2. **The model** (`scene.py`, `load_model`): Blender's factory scene emptied; `model.py` run with the asset's folder and
+   `art/` on `sys.path`, or the object `Asset` and its children appended from `model.blend`. The parts and the turret
+   pivot are checked (`check_parts`).
+3. **The stage** (`scene.Stage`): Cycles on the CPU at the stage's samples, no denoising or adaptive sampling, seed 0
+   (the same input renders the same pixels), a transparent film and the Standard view transform. An orthographic
+   camera looks north and down at φ, with a pixel aspect of 1 / sin φ so that the ground draws 1:1
+   (`artifacts/director/art/contract.md > The stage`). The sun and the world's ambient come from the stage. A shadow
+   catcher plane lies on the ground. An empty `_sc_rig` parents `Asset` and carries each cell's transform, a
+   reflection allowed. Every material gets an AOV output, 1 in `TeamColor` and 0 elsewhere (`prepare_materials`), and
+   `TeamColor`'s base colour is set to `team_grey`.
+4. **Rows and columns** (`layout.py`): a turning part's facings turn the model by −heading about +Z; a building part's
+   rows are the distinct orientations of its symmetry (two orientations share a row when they put the same side
+   letters on the same sides), each rendered with the representative's matrix in Blender's axes. A `turret` turns
+   about the ground point below the hull's `turret_pivot`, read at each frame.
+5. **The canvas**: the corners of the part's bounding boxes, and their shadows on the ground along the sun, for every
+   row and frame, projected, plus a 2 px margin; the anchor is the origin's projection, at a pixel corner.
+6. **Two renders per cell**, at 4× (`Stage.render`): the colour pass (the world on, the ground hidden) giving the
+   premultiplied colour, the coverage and the team share; and the shadow pass (the world off, no bounces, the part
+   unseen by the camera but casting) giving the shadow catcher's alpha. Each is written to a multipart EXR and read
+   back by `exr.py`.
+7. **The reduction** (`reduce.py`, `reduce_cell`), per 4×4 block, by the rules of
+   `artifacts/director/art/contract.md > The sprites`: opaque at half coverage, the colour averaged over the covered
+   sub-pixels in linear light, the team share among them, the shadow at a third of the block where not opaque.
+8. **Cropping and writing** (`reduce.used_box`, `reduce.even_box`, `sheet.py`): every cell cut to the smallest box
+   holding any set pixel of any cell, grown to an even width and height; the part refused if that box touches the
+   canvas's edge. The cells packed into the two sheets, written as PNGs by the tool's own writer, and the part's entry
+   added to `sprite.json`.
+
+### Tests
+
+```sh
+blender -b --factory-startup --python tools/render/tests/run.py [-- <pattern>]
+```
+
+`tests/run.py` puts `tools/render` on `sys.path`, discovers every `tests/test_*.py` (or those matching `<pattern>`,
+such as `test_pure.py`), runs them with unittest, and makes Blender exit 1 on any failure or error. The renders take
+about a minute; everything they write goes under `tools/render/tests/.out/` (ignored by git).
+
+- `test_pure.py`, no rendering: the reduction's thresholds and averages, the mask's alpha, the facings, the orientation
+  classes of every symmetry type, the projection maths, the PNG round trip, the sheet packing, the stage and
+  `asset.toml` refusals, the Blender version check.
+- `test_render.py`, every render at 8 samples and 2 threads with `tests/stage.toml`:
+  - **Projection**: `tests/assets/test_markers`, small cubes at known points, lands each where the contract's numbers
+    put it, within a pixel: the origin on the anchor, 1 GU east 32 px right, 1 GU north 32 px up, 1 GU up
+    32 × cot φ px up.
+  - **Tank**: `tests/assets/test_tank` at 4 facings: the files, the sheet sizes `sprite.json` gives, the animations,
+    the pivot's and the muzzle's `[dx, dy, h]` turning with the hull's and the turret's facing, the team share only
+    within the stripe's projected box, the shadow on the side away from the sun, the mask's alpha.
+  - **Blend**: the tank saved to a `.blend` and rendered from there gives the same sheets and entries.
+  - **Hut**: `tests/assets/test_hut` (symmetry `AAAB`, its door on the B side): 4 rows, the eight orientations mapped
+    by where each puts the B side, and the door seen on that side in each row.
+  - **Refusals**: each refusal through `run()`, and one refused asset through a Blender subprocess, which exits
+    non-zero.
+
+The test assets' models document the sizes and positions the tests rely on.

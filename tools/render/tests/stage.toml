@@ -1,0 +1,14 @@
+# The test stage: the example values of artifacts/director/art/contract.md > The stage.
+phi_deg = 53.130102
+engine = "CYCLES"
+samples = 48
+
+[sun]
+azimuth_deg = 215
+elevation_deg = 55
+energy = 2.7
+angle_deg = 3
+
+[world]
+color = "#9aa7b8"
+strength = 0.5

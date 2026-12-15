@@ -270,6 +270,7 @@ your task touches. Cite a section as `docs/architecture/<file>.md > Section`.
 | `docs/architecture/qa-mode.md` | Running and scripting the game for QA; QA flags. |
 | `docs/architecture/replays-and-golden-hashes.md` | Replay files, saves, the state hash, golden replays. |
 | `docs/architecture/map-editor.md` | The map editor. |
+| `docs/architecture/art-pipeline.md` | The render tool (`tools/render/`): a model to sprite sheets, `sprite.json`'s schema, its tests. |
 | `docs/architecture/computer-players.md` | `sc_ai` and its tests. |
 | `docs/architecture/adding-a-faction.md` | The steps to add a faction. |
 | `docs/architecture/adding-a-unit-or-structure.md` | The long checklist for a unit or structure. |
