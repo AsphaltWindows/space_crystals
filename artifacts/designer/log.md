@@ -2969,3 +2969,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - User set the Rocketman's gameplay uses: anti-air support for Peacekeepers; high-damage glass cannon (micro, protection, punishes clumps); GDO's answer to kiting by out-ranging. rocketman.md > Gameplay uses; units.md > Infantry relationships (Range). Change 0692.
 - Q0281 answered from the docs: commands.md > Enter now points to the garrison docs for range bonuses. Change 0693.
 - Q0280 points 1–2 answered from the docs: acquisition reach weapon part = Range alone (behaviors.md); leashes from the creator's centre (spawned_objects.md, drone_operator.md). Change 0694. Point 3 (MaxDamage at a gap of 0) awaits the user.
+
+## 2026-12-15T23:14:40Z — A0001 part 1 deferred
+- User: hold off on vehicle sizes; infantry first, with descriptions for the Art Director. Change 0695 (partial answer to A0001). Parts 2–3 still open.
