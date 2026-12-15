@@ -31,3 +31,13 @@ From 0674 (answers Q0267). Order (plan.md, item 14): M17-U, then M15 (pursuit br
 ## Phases
 
 - **U1** (Opus; brief written 2026-12-15, `m6-briefs/m17-u1-time-units-core.md`): the `const fn` helpers in `units.rs` (a duration refusing a value that isn't a whole tick; per second; per second squared), the `tunables!` defaults, the sim's named timing consts and other tick literals outside the defs, the computer players' 12 timings; docs; no golden or test moving. **Launched** 2026-12-15 06:13 beside M12-C2b, seeded from M12-C3's gate's cache.
+
+## M17-S's phases (the Director's, 2026-12-15, after strides)
+
+Three things still assume 16 and can be made rate-independent first, at 16 with no change in play, each merged green so the game stays playable: then the switch starts one branch, red until its tests and goldens are re-timed, merged whole.
+- **S1** (Opus): DragMovement's `drag_ratio` per second through `per_sec` (it is a bare share a tick: at 32 it would drag twice as hard and halve the top speed; per second, the top speed holds exactly and the decay within a few percent); replays record their rate (one without it was recorded at 16), one of another rate refused with a typed error and shown as unplayable in the client's list (`core/scale.md > SimulationFrame`: old replays refused with a clear message).
+- **S2**: maps store a Supply Delivery Station's `delivery_interval` in seconds (`MAP_FORMAT_VERSION` 4; it is in ticks today, so a map saved at 16 would deliver twice as often at 32); version 3 still read, its ticks at 16; the repo's maps (`maps/`) re-saved; the editor's field checked. Goldens embed version-3 maps: they keep loading.
+- **S3** (Opus; draft `m17-s0-switch.draft.md` in the Director's scratchpad, to trim to what S1 and S2 leave): `TICKS_PER_SECOND` 32, the compile-time assert, the two test lines that overflow, every other 16 meaning the rate, the docs; a full run listing every failing test by target and module.
+- **T1..Tn** (Sonnet, two at a time, disjoint modules, each on S3's commit): the tests re-timed from S3's list, most by doubling their ticks and checking each expectation (a duration doubles exactly; an arrival or a hit can land a tick either side).
+- **G** (Sonnet): the goldens' inputs re-timed by a script (input ticks doubled, the rate set) and re-recorded; the replay tests' recordings.
+- Then the merge gate, and **M17-J** (the start jitter).
