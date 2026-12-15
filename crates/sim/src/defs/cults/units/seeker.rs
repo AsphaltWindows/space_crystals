@@ -7,6 +7,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine, Tech};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/cults/units/seeker.md`: its Silhouette turns with its facing, it drives by its FixedTurnRadiusMovement and
 /// backs up on a Reverse (`movement::wheeled`), and it fires from its turret. It leaves the Junkyard at full HP, the
@@ -36,16 +37,16 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 8.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(128.0),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: 12.0 * PI / 180.0,
+            turn_rate: per_sec(192.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
@@ -53,10 +54,10 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 4.0,
-            aim_ticks: 1,
-            firing_ticks: 1,
-            cooldown_ticks: 1,
-            reload_ticks: 1,
+            aim_ticks: secs(0.0625),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.0625),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,

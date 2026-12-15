@@ -7,6 +7,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/cults/units/militant.md`.
 pub(crate) const MILITANT: ObjectDef = ObjectDef {
@@ -26,10 +27,10 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,
@@ -41,10 +42,10 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 4.0,
             range: 4.0,
-            aim_ticks: 2,
-            firing_ticks: 2,
-            cooldown_ticks: 1,
-            reload_ticks: 3,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.1875),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,

@@ -6,6 +6,7 @@ use crate::defs::structures::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/null_chamber.md`: a Tier 2 Tunnel builds it ([`NULL_CHAMBER_EXPANSION`], its
 /// ExpandMenu entry its kind), and the manned units in its owner's network take their turns in it
@@ -59,7 +60,7 @@ pub(crate) const NULL_CHAMBER: ObjectDef = ObjectDef {
 pub(crate) const NULL_CHAMBER_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,
     cost: 200,
-    frames: 480,
+    frames: secs(30.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

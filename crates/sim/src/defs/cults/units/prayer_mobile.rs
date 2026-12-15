@@ -10,6 +10,7 @@ use crate::defs::{
 };
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2};
 
 /// `factions/cults/units/prayer_mobile.md`: a pure caster. Its energy (`> Energy`, `crate::energy`) feeds its two
 /// abilities (`> Abilities`, each cast by a `Command::Cast`, `crate::buffs`); its TechPrerequisite is its
@@ -41,11 +42,11 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
         // FixedTurnRadiusMovement as the Seeker, but with a lower ForwardMaxSpeed (`factions/cults/units/seeker.md`).
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 6.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(96.0),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,

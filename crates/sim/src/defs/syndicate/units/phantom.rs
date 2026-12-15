@@ -10,6 +10,7 @@ use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/phantom.md`: it flies by its DragMovement and fires from its turret as any HoverCraft
 /// does. The Aerospace Assembly trains it behind an Optics Lab; it comes out of a Tier 3 Tunnel's air exit door and
@@ -37,15 +38,15 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // DragMovement, a designer placeholder.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.78,
-            omni_directional_acceleration: 0.3,
+            forward_acceleration: per_sec2(199.68),
+            omni_directional_acceleration: per_sec2(76.8),
             drag_ratio: 0.12,
-            turn_rate: 10.0 * PI / 180.0,
+            turn_rate: per_sec(160.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 75.0 * PI / 180.0,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             // Its Range makes it the Ranged subtype (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
@@ -54,10 +55,10 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 12.0,
             range: 5.0,
-            aim_ticks: 2,
-            firing_ticks: 1,
-            cooldown_ticks: 3,
-            reload_ticks: 10,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.1875),
+            reload_ticks: secs(0.625),
             // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::LaserWeapons,
@@ -70,8 +71,8 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: 80,
-            cooldown: 480,
+            time: secs(5.0),
+            cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             // `factions/syndicate/units/phantom.md > Refract (ability)`.
             flying_only: true,
@@ -80,7 +81,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         // `factions/syndicate/units/phantom.md`: a designer placeholder.
         separation_radius: Some(52.0),
         // A designer placeholder.
-        air_door_ticks: 16,
+        air_door_ticks: secs(1.0),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

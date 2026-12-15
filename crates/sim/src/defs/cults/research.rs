@@ -8,6 +8,7 @@
 //! (`factions/cults/structures/scrap_hangar.md > Research`). Each structure offers its own (`StructureDef::research`).
 
 use crate::defs::{Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 /// Enhanced Constitution Level 1: `factions/cults/structures/temple.md > Research (first set)`, and `factions/cults/structures/temple.md > Placeholder
 /// stats`.
@@ -17,7 +18,7 @@ pub(crate) const ENHANCED_CONSTITUTION_L1: TechDef = TechDef {
     level: 1,
     cost: 100,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -32,7 +33,7 @@ pub(crate) const ENHANCED_CONSTITUTION_L2: TechDef = TechDef {
     level: 2,
     cost: 150,
     supplies: 0,
-    frames: 1440,
+    frames: secs(90.0),
     requires: Some(Tech::EnhancedConstitutionL1),
     requires_structures: &[ObjectKind::Cathedral],
     requires_tunnel_tier: 0,
@@ -47,7 +48,7 @@ pub(crate) const IMPROVED_METABOLISM_L1: TechDef = TechDef {
     level: 1,
     cost: 100,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -62,7 +63,7 @@ pub(crate) const IMPROVED_METABOLISM_L2: TechDef = TechDef {
     level: 2,
     cost: 150,
     supplies: 0,
-    frames: 1440,
+    frames: secs(90.0),
     requires: Some(Tech::ImprovedMetabolismL1),
     requires_structures: &[ObjectKind::Cathedral],
     requires_tunnel_tier: 0,
@@ -77,7 +78,7 @@ pub(crate) const ENHANCED_CONSTITUTION_L3: TechDef = TechDef {
     level: 3,
     cost: 200,
     supplies: 0,
-    frames: 1920,
+    frames: secs(120.0),
     requires: Some(Tech::EnhancedConstitutionL2),
     requires_structures: &[ObjectKind::Shrine],
     requires_tunnel_tier: 0,
@@ -92,7 +93,7 @@ pub(crate) const IMPROVED_METABOLISM_L3: TechDef = TechDef {
     level: 3,
     cost: 200,
     supplies: 0,
-    frames: 1920,
+    frames: secs(120.0),
     requires: Some(Tech::ImprovedMetabolismL2),
     requires_structures: &[ObjectKind::Shrine],
     requires_tunnel_tier: 0,
@@ -123,14 +124,14 @@ const fn gun_tuning(
 }
 
 /// Gun Tuning Level 1: `factions/cults/structures/gunworks.md > Gun Tuning`.
-pub(crate) const GUN_TUNING_L1: TechDef = gun_tuning("Gun Tuning Level 1", 1, 100, 960, None, &[]);
+pub(crate) const GUN_TUNING_L1: TechDef = gun_tuning("Gun Tuning Level 1", 1, 100, secs(60.0), None, &[]);
 
 /// Gun Tuning Level 2; it also needs a Junkyard.
 pub(crate) const GUN_TUNING_L2: TechDef = gun_tuning(
     "Gun Tuning Level 2",
     2,
     175,
-    1200,
+    secs(75.0),
     Some(Tech::GunTuningL1),
     &[ObjectKind::Junkyard],
 );
@@ -140,7 +141,7 @@ pub(crate) const GUN_TUNING_L3: TechDef = gun_tuning(
     "Gun Tuning Level 3",
     3,
     250,
-    1440,
+    secs(90.0),
     Some(Tech::GunTuningL2),
     &[ObjectKind::GreasePit],
 );
@@ -152,7 +153,7 @@ pub(crate) const LONG_BARRELS: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -171,7 +172,7 @@ pub(crate) const BLIGHT_PAYLOAD: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -187,7 +188,7 @@ pub(crate) const LAST_RESORT: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -202,7 +203,7 @@ pub(crate) const FERVOR: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -221,7 +222,7 @@ pub(crate) const EMPOWERMENT: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[ObjectKind::Shrine],
     requires_tunnel_tier: 0,
@@ -259,7 +260,7 @@ pub(crate) const WELDED_ARMOR_L1: TechDef = armour_level(
     ResearchLine::WeldedArmor,
     1,
     100,
-    960,
+    secs(60.0),
     None,
     &[],
 );
@@ -270,7 +271,7 @@ pub(crate) const WELDED_ARMOR_L2: TechDef = armour_level(
     ResearchLine::WeldedArmor,
     2,
     175,
-    1200,
+    secs(75.0),
     Some(Tech::WeldedArmorL1),
     &[],
 );
@@ -281,7 +282,7 @@ pub(crate) const WELDED_ARMOR_L3: TechDef = armour_level(
     ResearchLine::WeldedArmor,
     3,
     250,
-    1440,
+    secs(90.0),
     Some(Tech::WeldedArmorL2),
     &[],
 );
@@ -292,7 +293,7 @@ pub(crate) const AIRCRAFT_PLATING_L1: TechDef = armour_level(
     ResearchLine::AircraftPlating,
     1,
     100,
-    960,
+    secs(60.0),
     None,
     &[],
 );
@@ -303,7 +304,7 @@ pub(crate) const AIRCRAFT_PLATING_L2: TechDef = armour_level(
     ResearchLine::AircraftPlating,
     2,
     175,
-    1200,
+    secs(75.0),
     Some(Tech::AircraftPlatingL1),
     &[ObjectKind::ScrapHangar],
 );
@@ -314,7 +315,7 @@ pub(crate) const AIRCRAFT_PLATING_L3: TechDef = armour_level(
     ResearchLine::AircraftPlating,
     3,
     250,
-    1440,
+    secs(90.0),
     Some(Tech::AircraftPlatingL2),
     &[ObjectKind::ScrapHangar],
 );
@@ -328,7 +329,7 @@ pub(crate) const SECOND_CHANCE: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
@@ -345,7 +346,7 @@ pub(crate) const RELIABLE_FRAMES: TechDef = TechDef {
     level: 0,
     cost: 150,
     supplies: 0,
-    frames: 960,
+    frames: secs(60.0),
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,

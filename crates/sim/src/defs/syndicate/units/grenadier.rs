@@ -11,7 +11,7 @@ use crate::defs::{
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, secs};
 
 /// `factions/syndicate/units/grenadier.md`: produced at the Hideout behind a Chemical Plant (its recipe there,
 /// `defs::syndicate::structures::hideout`, with its TechPrerequisite). Its grenade is a DoublyDisjointed area attack
@@ -41,10 +41,10 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed: per_sec(80.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -58,11 +58,11 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             },
             damage: 100.0,
             range: 4.0,
-            projectile_speed: Some(8.0),
-            aim_ticks: 6,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 28,
+            projectile_speed: Some(per_sec(128.0)),
+            aim_ticks: secs(0.375),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(1.75),
             // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::ExplosiveWeapons,
@@ -99,7 +99,7 @@ pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
     // `> Sonic Grenade (ability)`; `core/tech_and_research.md > Tech Gates`.
     requires: Some(ObjectKind::Vault),
     // Its attack's grenade, `> AttackAttributes`.
-    projectile_speed: 8.0,
+    projectile_speed: per_sec(128.0),
 };
 
 #[cfg(test)]

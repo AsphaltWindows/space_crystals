@@ -4,6 +4,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/vehicle_assembly.md`: a Tier 2 Tunnel builds it ([`VEHICLE_ASSEMBLY_EXPANSION`], its
 /// ExpandMenu entry its kind), and its production is the Hideout's (`ExitRule::Network`): the Assault Bike its first
@@ -58,7 +59,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
 pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
@@ -72,7 +73,7 @@ pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
 pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
     kind: ObjectKind::AssaultBike,
     cost: 125,
-    frames: 240,
+    frames: secs(15.0),
     requires: &[],
     supplies: 0,
 };
@@ -81,7 +82,7 @@ pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
 pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Shadebringer,
     cost: 150,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[ObjectKind::Vault],
     supplies: 0,
 };
@@ -90,7 +91,7 @@ pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
 pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
     kind: ObjectKind::LaserBattery,
     cost: 200,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::OpticsLab],
     supplies: 0,
 };
@@ -99,7 +100,7 @@ pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
 pub(crate) const SUBTERRANEAN_TRANSPORT_RECIPE: Recipe = Recipe {
     kind: ObjectKind::SubterraneanTransport,
     cost: 200,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::Forge],
     supplies: 0,
 };

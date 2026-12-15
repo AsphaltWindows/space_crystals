@@ -7,6 +7,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/cults/units/recruit.md`: the Cults' worker, made by Recruitment Halls, with a melee attack to defend
 /// itself. Its gathering (`> Gathering`) and its building (`> Building`) are in its `worker`; its entering an Armory
@@ -28,10 +29,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,
@@ -41,10 +42,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: 2,
-            firing_ticks: 8,
-            cooldown_ticks: 1,
-            reload_ticks: 1,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.5),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.0625),
             ..AttackAttrs::BASE
         }),
         // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
@@ -54,8 +55,8 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 2,
-                pick_up_ticks: 8,
-                drop_off_ticks: 2,
+                pick_up_ticks: secs(0.5),
+                drop_off_ticks: secs(0.125),
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
                 per_resource: false,

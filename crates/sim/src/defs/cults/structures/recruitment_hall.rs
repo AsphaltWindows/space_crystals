@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/recruitment_hall.md`: its production, Recruitment Area and Unit Control are
 /// `crate::recruitment`'s, and Recruits build it from outside ([`RECRUITMENT_HALL_SITE`]).
@@ -33,7 +34,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
             recipes: &[Recipe {
                 kind: ObjectKind::Recruit,
                 cost: 0,
-                frames: 192,
+                frames: secs(12.0),
                 requires: &[],
                 supplies: 0,
             }],
@@ -56,7 +57,7 @@ pub(crate) const RECRUITMENT_HALL_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(300),
-    frames: 1440,
+    frames: secs(90.0),
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

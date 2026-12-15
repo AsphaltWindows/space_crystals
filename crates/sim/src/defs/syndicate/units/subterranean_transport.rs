@@ -10,6 +10,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
 /// and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit base is Underground, so this type has
@@ -28,10 +29,10 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 3.5,
-            reverse_max_speed: 2.25,
+            acceleration: Some(per_sec2(102.4)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(56.0),
+            reverse_max_speed: per_sec(36.0),
         },
         domain: None,
         crushes: None,
@@ -39,7 +40,7 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
         // `> Placeholder stats`: Burrow and Surface take the same time.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::SubterraneanTransport,
-            frames: 48,
+            frames: secs(3.0),
             targeted: false,
         }),
         ..SUBTERRANEAN_TRANSPORT_UNIT
@@ -84,10 +85,10 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     // 14.3° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
-        acceleration: Some(0.4),
-        deceleration: Some(1.0),
-        max_speed: 4.5,
-        reverse_max_speed: 2.25,
+        acceleration: Some(per_sec2(102.4)),
+        deceleration: Some(per_sec2(256.0)),
+        max_speed: per_sec(72.0),
+        reverse_max_speed: per_sec(36.0),
     },
     rugged_terrain_defense_bonus: None,
     turret: None,
@@ -119,7 +120,7 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     }),
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::SubterraneanTransportBurrowed,
-        frames: 48,
+        frames: secs(3.0),
         targeted: false,
     }),
     ..UnitDef::NONE

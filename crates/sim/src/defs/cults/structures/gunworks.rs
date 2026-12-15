@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/gunworks.md`: the Armory's Gunner recipe requires one
 /// (`defs::cults::structures::armory`), as `crate::tech` counts it. Recruits build it from outside ([`GUNWORKS_SITE`]).
@@ -74,7 +75,7 @@ pub(crate) const GUNWORKS_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(150),
-    frames: 480,
+    frames: secs(30.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

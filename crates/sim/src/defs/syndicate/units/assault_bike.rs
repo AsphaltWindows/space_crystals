@@ -8,7 +8,7 @@ use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/assault_bike.md`: it drives by its FixedTurnRadiusMovement and fires from its turret as
 /// any wheeled unit does; the Vehicle Assembly trains it (`defs::syndicate::structures::vehicle_assembly`).
@@ -37,16 +37,16 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 128.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 12.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(192.0),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 40.0 * PI / 180.0,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
@@ -61,11 +61,11 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             range: 5.0,
             // Just beyond the blast: a placeholder.
             min_range: 1.0,
-            projectile_speed: Some(8.0),
-            aim_ticks: 8,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 34,
+            projectile_speed: Some(per_sec(128.0)),
+            aim_ticks: secs(0.5),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(2.125),
             // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::ExplosiveWeapons,
@@ -78,8 +78,8 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: 80,
-            cooldown: 480,
+            time: secs(5.0),
+            cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             flying_only: false,
         })],

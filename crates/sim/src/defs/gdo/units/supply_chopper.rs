@@ -31,7 +31,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
             forward_acceleration: per_sec2(230.4),
             omni_directional_acceleration: per_sec2(25.6),
             drag_ratio: 0.1,
-            turn_rate: per_sec(1.6e+02 * PI / 180.0),
+            turn_rate: per_sec(160.0 * PI / 180.0),
         },
         turret: None,
         attack: None,

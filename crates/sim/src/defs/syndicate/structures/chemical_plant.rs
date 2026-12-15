@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/chemical_plant.md`: it researches (`> Research`) and is a prerequisite, of the Grenadier and the Vehicle Assembly,
 /// each naming it in its `requires`. A Tunnel builds it in its Tunnel Area ([`CHEMICAL_PLANT_EXPANSION`]); it counts as
@@ -63,7 +64,7 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
 pub(crate) const CHEMICAL_PLANT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

@@ -6,6 +6,7 @@ use crate::defs::{
 };
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/shrine.md`: Recruits it holds (`holds`) take part in its ritual (`> Ritual
 /// Participation`), which charges its energy (`> Energy`, `energy`, `crate::energy`), spent on its abilities
@@ -63,7 +64,7 @@ pub(crate) const SHRINE_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(200),
-    frames: 480,
+    frames: secs(30.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

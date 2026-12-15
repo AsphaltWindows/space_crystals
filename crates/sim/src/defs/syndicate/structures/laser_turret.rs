@@ -7,6 +7,7 @@ use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetD
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/laser_turret.md`: a pop-up (`> Pop-up turret`, `> Pop-up rules`). It has no commands:
 /// it picks its own targets (`combat::structures`).
@@ -60,10 +61,10 @@ pub(crate) const LASER_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 24.0,
     range: 5.0,
-    aim_ticks: 4,
-    firing_ticks: 1,
-    cooldown_ticks: 3,
-    reload_ticks: 16,
+    aim_ticks: secs(0.25),
+    firing_ticks: secs(0.0625),
+    cooldown_ticks: secs(0.1875),
+    reload_ticks: secs(1.0),
     // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
     upgrade: Some(WeaponUpgrade {
         line: ResearchLine::LaserWeapons,
@@ -79,7 +80,7 @@ pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
     // lost`).
     tier: 1,
     cost: 100,
-    frames: 320,
+    frames: secs(20.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
@@ -88,9 +89,9 @@ pub(crate) const LASER_TURRET_EXPANSION: ExpansionDef = ExpansionDef {
 /// placeholder stats): it rises already facing its target, retracts after a time with no target, and has the
 /// expansions' underground armour on its one square.
 pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
-    rise_frames: 8,
-    idle_frames: 32,
-    retract_frames: 8,
+    rise_frames: secs(0.5),
+    idle_frames: secs(2.0),
+    retract_frames: secs(0.5),
     lowered_armor: Armor { point: 6.0, full: 6.0 },
 };
 

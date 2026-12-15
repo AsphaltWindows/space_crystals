@@ -47,7 +47,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: per_sec(8e+01),
+            max_speed: per_sec(80.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,

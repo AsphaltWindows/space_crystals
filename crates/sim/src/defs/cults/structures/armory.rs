@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/armory.md`: its pool of Recruits is its `holds` (`crate::holding`), its training its
 /// `production` (`sim/producers/pool.rs`), and Recruits build it from outside ([`ARMORY_SITE`]), its TechPrerequisite
@@ -36,14 +37,14 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Militant,
                     cost: 20,
-                    frames: 32,
+                    frames: secs(2.0),
                     requires: &[],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Gunner,
                     cost: 40,
-                    frames: 32,
+                    frames: secs(2.0),
                     requires: &[ObjectKind::Gunworks],
                     supplies: 0,
                 },
@@ -77,7 +78,7 @@ pub(crate) const ARMORY_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(200),
-    frames: 480,
+    frames: secs(30.0),
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

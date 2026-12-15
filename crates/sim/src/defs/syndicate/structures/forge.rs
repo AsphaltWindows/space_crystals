@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/forge.md`: it researches (`> Research`) and is a prerequisite, of the Subterranean Transport and the Aerospace
 /// Assembly. A Tier 2 Tunnel builds it ([`FORGE_EXPANSION`], its ExpandMenu entry its kind).
@@ -64,7 +65,7 @@ pub(crate) const FORGE: ObjectDef = ObjectDef {
 pub(crate) const FORGE_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 2,
     cost: 200,
-    frames: 480,
+    frames: secs(30.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

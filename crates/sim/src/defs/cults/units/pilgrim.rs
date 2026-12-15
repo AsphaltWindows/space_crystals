@@ -5,6 +5,7 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, HoldDef, ObjectDef, ObjectKind, ResearchLine};
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/cults/units/pilgrim.md`: it flies as the Sparrow does (`movement::glider`) and lands on an own Airstrip's
 /// runway (`> On the runway`, `landing::Spot::Runway`). The Airstrip builds it (`defs/cults/structures/airstrip.rs`).
@@ -30,11 +31,11 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: 3.0,
-            max_speed: 7.0,
-            acceleration: Some(0.3),
-            deceleration: Some(0.3),
-            max_centripetal_acceleration: 0.25,
+            idle_speed: per_sec(48.0),
+            max_speed: per_sec(112.0),
+            acceleration: Some(per_sec2(76.8)),
+            deceleration: Some(per_sec2(76.8)),
+            max_centripetal_acceleration: per_sec2(64.0),
             idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
@@ -47,8 +48,8 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
         // `> On the runway` (`LandingDef::runway`). Its take-off takes as long as its landing: a placeholder, since the
         // design has no take-off straight up, which it never makes.
         landing: Some(LandingDef {
-            landing_ticks: 32,
-            takeoff_ticks: 32,
+            landing_ticks: secs(2.0),
+            takeoff_ticks: secs(2.0),
             runway: true,
         }),
         // `> Carrying`. An illusion is a Disciple (`crate::mirage`). Unload All is along the side of the runway, a

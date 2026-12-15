@@ -8,7 +8,7 @@ use crate::defs::{
 };
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It
 /// aims by its hull (`crate::combat::turret::aims_by_hull`): a target outside the launcher's arc stops it, and phase 5d
@@ -43,15 +43,15 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         // SpeedTurnRadiusMovement: it spins about 19° a frame when stopped, and can't turn at full speed.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 30.0,
-            acceleration: Some(0.5),
-            deceleration: Some(1.0),
-            max_speed: 5.0,
-            reverse_max_speed: 2.5,
+            acceleration: Some(per_sec2(128.0)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(80.0),
+            reverse_max_speed: per_sec(40.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 20.0 * PI / 180.0,
-            turn_rate: 4.0 * PI / 180.0,
+            turn_rate: per_sec(64.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
@@ -65,11 +65,11 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             damage: 600.0,
             range: 14.0,
             min_range: 4.0,
-            projectile_speed: Some(8.0),
-            aim_ticks: 48,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 96,
+            projectile_speed: Some(per_sec(128.0)),
+            aim_ticks: secs(3.0),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(6.0),
             ..AttackAttrs::BASE
         }),
         // `> Produced at - Junkyard`: its 3 Recruits are its Unit Control cost.
@@ -79,7 +79,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         payloads: Some(PayloadsDef {
             gate: Tech::BlightPayload,
             blight: BlightDef {
-                lifetime: 192,
+                lifetime: secs(12.0),
                 damage_per_second: 3.0,
             },
         }),

@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/orbital_command.md`: it researches (`> Research`) and is the Prism's prerequisite. A Tier 3 Tunnel builds it
 /// ([`ORBITAL_COMMAND_EXPANSION`]).
@@ -54,7 +55,7 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
 pub(crate) const ORBITAL_COMMAND_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,
     cost: 250,
-    frames: 640,
+    frames: secs(40.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

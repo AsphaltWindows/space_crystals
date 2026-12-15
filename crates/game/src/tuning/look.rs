@@ -3,7 +3,7 @@
 //! and how high the air units fly over their shadows (`crate::object_render::flight`); how the sludge's
 //! patches end (`crate::patches_view`). Their colours and the other drawing sizes stay with the drawing code.
 
-use sc_sim::Tick;
+use sc_sim::{Tick, secs};
 
 super::tunables! {
     /// The looks a playtest tunes (module docs; `client/look.json`).
@@ -22,7 +22,7 @@ super::tunables! {
     cloud_flash_alpha: f32 = 170.0,
 
     /// How long a release flashes, fading, ticks (`crate::shroud_view`). Placeholder (Q0001).
-    release_ticks: Tick = 6,
+    release_ticks: Tick = secs(0.375),
 
     /// The height of a bar over a unit or a building (HP, Shields, energy), su (`crate::combat_effects`). Placeholder
     /// .
@@ -48,5 +48,5 @@ super::tunables! {
 
     /// How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed
     /// after it leaves one (`crate::patches_view`). Placeholder (Q0001).
-    sludge_fade_ticks: Tick = 32,
+    sludge_fade_ticks: Tick = secs(2.0),
 }

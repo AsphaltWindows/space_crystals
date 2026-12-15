@@ -48,7 +48,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             // A short Aim keeps it smooth (the Aim value is a designer placeholder); no MinRange given.
             damage: 90.0,
             range: 6.0,
-            projectile_speed: Some(per_sec(3.2e+02)),
+            projectile_speed: Some(per_sec(320.0)),
             aim_ticks: secs(0.125),
             firing_ticks: secs(0.125),
             cooldown_ticks: secs(0.25),

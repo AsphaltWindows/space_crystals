@@ -10,6 +10,7 @@ use crate::defs::{
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/syndicate/units/guard.md`.
 pub(crate) const GUARD: ObjectDef = ObjectDef {
@@ -36,10 +37,10 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed: per_sec(80.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -52,10 +53,10 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 18.0,
             range: 3.0,
-            aim_ticks: 4,
-            firing_ticks: 1,
-            cooldown_ticks: 3,
-            reload_ticks: 16,
+            aim_ticks: secs(0.25),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.1875),
+            reload_ticks: secs(1.0),
             // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::LaserWeapons,
@@ -89,7 +90,7 @@ pub(crate) const EMP_GRENADE: AbilityDef = AbilityDef {
     rearm: 5.0,
     // `core/tech_and_research.md > Tech Gates`.
     requires: Some(ObjectKind::Vault),
-    projectile_speed: 8.0,
+    projectile_speed: per_sec(128.0),
 };
 
 #[cfg(test)]

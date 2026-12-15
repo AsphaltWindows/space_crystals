@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/scrap_hangar.md`: Recruits build it from outside ([`SCRAP_HANGAR_SITE`]), once their
 /// player owns an Airstrip. It researches as the Temple does (`defs::cults::structures::temple`): its research (`>
@@ -68,7 +69,7 @@ pub(crate) const SCRAP_HANGAR_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(200),
-    frames: 640,
+    frames: secs(40.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

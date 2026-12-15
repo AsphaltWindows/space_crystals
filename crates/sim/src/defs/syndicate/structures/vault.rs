@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExpansionDef, StructureDef, SymmetryType, VaultDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/vault.md`: the Shadebringer's prerequisite and, with a Chemical Plant, the Specter's.
 /// A Tier 1 Tunnel builds it ([`VAULT_EXPANSION`], its ExpandMenu entry a `Kind`), and it refills the tanks of the
@@ -41,7 +42,7 @@ pub(crate) const VAULT: ObjectDef = ObjectDef {
 pub(crate) const VAULT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

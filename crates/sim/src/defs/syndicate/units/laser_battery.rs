@@ -10,6 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, Po
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/laser_battery.md`: it drives by its SpeedTurnRadiusMovement and fires from its turret as
 /// any tracked unit does. Its battery, its surges' damage by the charge they use and Amplify are in `crate::surge` and
@@ -26,14 +27,14 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 33.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
+            acceleration: Some(per_sec2(102.4)),
+            deceleration: Some(per_sec2(256.0)),
             max_speed: 0.0,
             reverse_max_speed: 0.0,
         },
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: 6.0 * PI / 180.0,
+            turn_rate: per_sec(96.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             target_domain: TargetDomain::Air,
@@ -42,7 +43,7 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
         // `> Placeholder stats`: Deploy and Undeploy take the same time.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::LaserBattery,
-            frames: 48,
+            frames: secs(3.0),
             targeted: false,
         }),
         // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`), as far as its
@@ -83,10 +84,10 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     range: 8.0,
     // The attack cycle is the surge interval, with a designer placeholder phase split (`> Attack: constant beam with
     // surges`). The armed Prism's attack takes the same four (`super::prism`).
-    aim_ticks: 2,
-    firing_ticks: 2,
-    cooldown_ticks: 2,
-    reload_ticks: 10,
+    aim_ticks: secs(0.125),
+    firing_ticks: secs(0.125),
+    cooldown_ticks: secs(0.125),
+    reload_ticks: secs(0.625),
     surge: Some(SURGE),
     // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`: on the base damage, and every surge in
     // proportion (`crate::surge`).
@@ -130,22 +131,22 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     // SpeedTurnRadiusMovement: it spins about 15.6° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 33.0,
-        acceleration: Some(0.4),
-        deceleration: Some(1.0),
-        max_speed: 4.5,
-        reverse_max_speed: 2.25,
+        acceleration: Some(per_sec2(102.4)),
+        deceleration: Some(per_sec2(256.0)),
+        max_speed: per_sec(72.0),
+        reverse_max_speed: per_sec(36.0),
     },
     rugged_terrain_defense_bonus: None,
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
-        turn_rate: 6.0 * PI / 180.0,
+        turn_rate: per_sec(96.0 * PI / 180.0),
     }),
     attack: Some(LASER),
     tunnel_space_cost: Some(3),
     deploy: None,
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::LaserBatteryDeployed,
-        frames: 48,
+        frames: secs(3.0),
         targeted: false,
     }),
     ..UnitDef::NONE

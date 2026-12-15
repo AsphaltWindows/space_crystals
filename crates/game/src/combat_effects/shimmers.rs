@@ -13,7 +13,7 @@
 use bevy::prelude::*;
 use sc_sim::defs::OnSelfEffect;
 use sc_sim::transport::in_delay;
-use sc_sim::{Object, ObjectId, Sim, TICKS_PER_SECOND, refract};
+use sc_sim::{Object, ObjectId, Sim, TICKS_PER_SECOND, refract, secs};
 
 use super::locks::{body_center, reach};
 use crate::coords::view_to_world;
@@ -32,7 +32,7 @@ const PULSES_PER_SECOND: f32 = 3.0;
 /// The segments of the ring.
 const SEGMENTS: usize = 32;
 /// The ticks a Refract's cast shimmers, from its cast. Placeholder (not in the design: the shimmer's time).
-pub const REFRACT_SHIMMER_TICKS: u32 = 8;
+pub const REFRACT_SHIMMER_TICKS: u32 = secs(0.5);
 
 /// A unit's shimmer (module docs), view space.
 #[derive(Copy, Clone, Debug, PartialEq)]

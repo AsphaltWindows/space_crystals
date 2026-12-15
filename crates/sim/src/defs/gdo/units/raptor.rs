@@ -36,7 +36,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
             forward_acceleration: Some(per_sec2(256.0)),
-            forward_max_speed: per_sec(1.6e+02),
+            forward_max_speed: per_sec(160.0),
             reverse_acceleration: Some(per_sec2(128.0)),
             reverse_max_speed: per_sec(48.0),
             deceleration: Some(per_sec2(256.0)),
@@ -44,7 +44,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         // A placeholder, deliberately narrow.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
-            turn_rate: per_sec(1.6e+02 * PI / 180.0),
+            turn_rate: per_sec(160.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::HeadDisjointed,

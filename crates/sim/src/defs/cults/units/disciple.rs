@@ -7,7 +7,7 @@ use crate::defs::{
 };
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec};
 
 /// `factions/cults/units/disciple.md`. Its energy (`> Energy`, `crate::energy`) feeds its spells:
 /// Shroud (`> Spells > Shroud`, `crate::shroud`) and Mirage (`> Spells > Mirage`, `crate::mirage`).
@@ -28,10 +28,10 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,

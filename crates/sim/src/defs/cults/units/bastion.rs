@@ -7,6 +7,7 @@ use crate::defs::{
     Armor, ArmorUpgrade, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, ResearchLine,
 };
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2};
 
 /// `factions/cults/units/bastion.md`: unarmed itself; its occupants board it as a ground carrier's
 /// passengers (`crate::carry`, `UnitDef::carries`), fire out of it while it moves (`HoldDef::fire`,
@@ -35,10 +36,10 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 40.0,
-            acceleration: Some(0.3),
-            deceleration: Some(1.0),
-            max_speed: 3.5,
-            reverse_max_speed: 1.75,
+            acceleration: Some(per_sec2(76.8)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(56.0),
+            reverse_max_speed: per_sec(28.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,

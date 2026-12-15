@@ -4,6 +4,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/aerospace_assembly.md`: a Tier 3 Tunnel builds it ([`AEROSPACE_ASSEMBLY_EXPANSION`],
 /// its ExpandMenu entry its kind), and its production is the Hideout's (`ExitRule::Network`: into the Tunnel Network,
@@ -52,7 +53,7 @@ pub(crate) const AEROSPACE_ASSEMBLY: ObjectDef = ObjectDef {
 pub(crate) const AEROSPACE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 3,
     cost: 300,
-    frames: 640,
+    frames: secs(40.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };
@@ -67,7 +68,7 @@ pub(crate) const AEROSPACE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
 pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Phantom,
     cost: 175,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[ObjectKind::OpticsLab],
     supplies: 0,
 };
@@ -76,7 +77,7 @@ pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
 pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Specter,
     cost: 200,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::Vault, ObjectKind::ChemicalPlant],
     supplies: 0,
 };
@@ -85,7 +86,7 @@ pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
 pub(crate) const PRISM_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Prism,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[ObjectKind::OrbitalCommand],
     supplies: 0,
 };

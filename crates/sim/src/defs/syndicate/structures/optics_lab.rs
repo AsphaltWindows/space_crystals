@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, ResearchDef, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/optics_lab.md`: it researches (`> Research`) and is a prerequisite: the Hideout's Guard's
 /// (`Recipe::requires`) and the Laser Turret's (`StructureDef::requires`). A Tunnel builds it in its Tunnel Area
@@ -64,7 +65,7 @@ pub(crate) const OPTICS_LAB: ObjectDef = ObjectDef {
 pub(crate) const OPTICS_LAB_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

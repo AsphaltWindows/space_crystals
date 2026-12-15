@@ -7,6 +7,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine, Tech};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/cults/units/sparrow.md`: it flies by its numbers (`movement::glider`, its flight rules in `orders`), keeps
 /// apart from other air units by its SeparationRadius (`movement::air`), and fires from its turret. It takes off along
@@ -34,17 +35,17 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: 4.0,
-            max_speed: 10.0,
-            acceleration: Some(0.5),
-            deceleration: Some(0.5),
-            max_centripetal_acceleration: 0.5,
+            idle_speed: per_sec(64.0),
+            max_speed: per_sec(160.0),
+            acceleration: Some(per_sec2(128.0)),
+            deceleration: Some(per_sec2(128.0)),
+            max_centripetal_acceleration: per_sec2(128.0),
             idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: PI / 4.0,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
@@ -52,10 +53,10 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: 3.0,
-            aim_ticks: 1,
-            firing_ticks: 1,
-            cooldown_ticks: 1,
-            reload_ticks: 1,
+            aim_ticks: secs(0.0625),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.0625),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,

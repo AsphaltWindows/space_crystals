@@ -7,7 +7,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/specter.md`: it flies by its GliderMovement, circling when idle, and drops its one bomb
 /// from its base, with no turret, as any DoublyDisjointed attack lands, after its fixed fall
@@ -39,11 +39,11 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: 6.0,
-            max_speed: 11.0,
-            acceleration: Some(0.5),
-            deceleration: Some(0.5),
-            max_centripetal_acceleration: 0.5,
+            idle_speed: per_sec(96.0),
+            max_speed: per_sec(176.0),
+            acceleration: Some(per_sec2(128.0)),
+            deceleration: Some(per_sec2(128.0)),
+            max_centripetal_acceleration: per_sec2(128.0),
             idle_circle_gu: None,
         },
         rugged_terrain_defense_bonus: None,
@@ -59,12 +59,12 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             },
             damage: 400.0,
             range: 1.0,
-            aim_ticks: 2,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
             // Its one bomb comes back by rearming (`UnitDef::ammo`), not by a reload.
             reload_ticks: 0,
-            fall_ticks: Some(24),
+            fall_ticks: Some(secs(1.5)),
             // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::ExplosiveWeapons,
@@ -77,8 +77,8 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: 80,
-            cooldown: 480,
+            time: secs(5.0),
+            cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             // `factions/syndicate/units/specter.md > Refract (ability)`.
             flying_only: true,
@@ -86,10 +86,10 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
         tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.
         separation_radius: Some(64.0),
-        air_door_ticks: 24,
+        air_door_ticks: secs(1.5),
         ammo: Some(AmmoDef {
             max: 1,
-            rearm_ticks_per_ammo: 160,
+            rearm_ticks_per_ammo: secs(10.0),
             rearm: Rearm::Network {
                 service: ObjectKind::Vault,
             },

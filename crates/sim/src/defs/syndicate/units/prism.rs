@@ -9,6 +9,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/prism.md`: it drifts by its DragMovement as any HoverCraft flies, and has no attack of its
 /// own (an armed Prism attacks with its relaying Batteries' surges). The Aerospace Assembly trains it behind an Orbital
@@ -40,10 +41,10 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // DragMovement, a designer placeholder. The thrust charges below are separate bursts.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.05,
-            omni_directional_acceleration: 0.05,
+            forward_acceleration: per_sec2(12.8),
+            omni_directional_acceleration: per_sec2(12.8),
             drag_ratio: 0.1,
-            turn_rate: 4.0 * PI / 180.0,
+            turn_rate: per_sec(64.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -53,8 +54,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         separation_radius: Some(48.0),
         // `factions/syndicate/units/prism.md > Placeholder stats`: its launch is its rise out of the air exit door
         // (`Mover::rise`), its transform the unfold after it (`Mover::unfold`).
-        air_door_ticks: 32,
-        unfold_ticks: 32,
+        air_door_ticks: secs(2.0),
+        unfold_ticks: secs(2.0),
         satellite: true,
         one_way: true,
         thrust: Some(PRISM_THRUST),
@@ -71,7 +72,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
 pub(crate) const PRISM_THRUST: ThrustDef = ThrustDef {
     charges: 3,
     distance: 3.0,
-    frames: 16,
+    frames: secs(1.0),
 };
 
 /// The Prism's relay (`crate::relay`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`),

@@ -8,6 +8,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/syndicate/units/agent.md`: the Syndicate's worker, with its pistol and its gathering of Space Crystals and
 /// Supplies (`> Gathering`: its `worker`), and its Tunnels (`> Building`: its `builds`).
@@ -34,10 +35,10 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 6.0,
+            max_speed: per_sec(96.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -48,10 +49,10 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 5.0,
             range: 2.0,
-            aim_ticks: 3,
-            firing_ticks: 1,
-            cooldown_ticks: 2,
-            reload_ticks: 14,
+            aim_ticks: secs(0.1875),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.125),
+            reload_ticks: secs(0.875),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
@@ -60,8 +61,8 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             // `> Gathering > Space Crystals`
             crystals: LoadDef {
                 carry_capacity: 50,
-                pick_up_ticks: 64,
-                drop_off_ticks: 64,
+                pick_up_ticks: secs(4.0),
+                drop_off_ticks: secs(4.0),
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
                 per_resource: false,
@@ -69,8 +70,8 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
             // `> Gathering > Supplies`, and the rules at a station.
             supplies: Some(LoadDef {
                 carry_capacity: 1,
-                pick_up_ticks: 48,
-                drop_off_ticks: 48,
+                pick_up_ticks: secs(3.0),
+                drop_off_ticks: secs(3.0),
                 // The reaches for pick-up at a station and for drop-off at the Supplies hatch, placeholders as the
                 // crystals' are.
                 pick_up_reach: 8.0,

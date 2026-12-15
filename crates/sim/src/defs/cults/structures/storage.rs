@@ -3,6 +3,7 @@
 use crate::defs::structures::{BuilderGoes, DropOff, SiteDef, SitePrice, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/cults/structures/storage.md`: the Cults' drop-off point, and the Armory's TechPrerequisite. Recruits build
 /// it from outside ([`STORAGE_SITE`]).
@@ -42,7 +43,7 @@ pub(crate) const STORAGE_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(100),
-    frames: 320,
+    frames: secs(20.0),
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/junkyard.md`: trains Recruits into the Seeker, the Hand of Heaven and the Prayer-mobile,
 /// in the panel's order, the Prayer-mobile once its player owns a Temple. Recruits build it
@@ -39,7 +40,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Seeker,
                     cost: 75,
-                    frames: 320,
+                    frames: secs(20.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -48,7 +49,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
                     cost: 150,
-                    frames: 480,
+                    frames: secs(30.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -58,7 +59,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
                     cost: 125,
-                    frames: 400,
+                    frames: secs(25.0),
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                 },
@@ -68,7 +69,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Bastion,
                     cost: 250,
-                    frames: 480,
+                    frames: secs(30.0),
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                 },
@@ -104,7 +105,7 @@ pub(crate) const JUNKYARD_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(200),
-    frames: 640,
+    frames: secs(40.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

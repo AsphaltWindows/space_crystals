@@ -3,6 +3,7 @@
 use crate::defs::structures::{ExitRule, ExpansionDef, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/syndicate/structures/hideout.md`: an underground expansion: hidden from the other players while owned, it
 /// is walked over, and can be destroyed. It produces into its owner's Tunnel Network (`crate::network`): Agents, Guards
@@ -39,14 +40,14 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Agent,
                     cost: 100,
-                    frames: 240,
+                    frames: secs(15.0),
                     requires: &[],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Guard,
                     cost: 125,
-                    frames: 120,
+                    frames: secs(7.5),
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
                 },
@@ -54,7 +55,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     kind: ObjectKind::Grenadier,
                     // The Grenadier's cost and time are placeholders (`factions/syndicate/units/grenadier.md`).
                     cost: 150,
-                    frames: 160,
+                    frames: secs(10.0),
                     requires: &[ObjectKind::ChemicalPlant],
                     supplies: 0,
                 },
@@ -76,7 +77,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
 pub(crate) const HIDEOUT_EXPANSION: ExpansionDef = ExpansionDef {
     tier: 1,
     cost: 200,
-    frames: 400,
+    frames: secs(25.0),
     // `factions/syndicate/tunnel_menus.md > Expansions under construction`.
     start_hp: 0.1,
 };

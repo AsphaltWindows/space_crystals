@@ -7,14 +7,14 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
-use crate::units::Tick;
+use crate::units::{Tick, secs};
 
 /// The Tunnel Network's transit delay, ticks, as the Tunnel's def gives it (`TunnelDef::transit_delay`): its name for
 /// the tests that wait it out.
 pub const TRANSIT_DELAY_TICKS: Tick = TUNNEL_DEF.transit_delay;
 
 /// `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: the duration is a placeholder.
-const UPGRADE_FRAMES: u32 = 480;
+const UPGRADE_FRAMES: u32 = secs(30.0);
 
 /// `factions/syndicate/tunnels.md > Tunnel > Tiers`, its table column by column, each tier with its upgrade
 /// (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`), and `> Tunnel Network`'s numbers.
@@ -54,7 +54,7 @@ pub(crate) const TUNNEL_DEF: TunnelDef = TunnelDef {
     ],
     // `> Tunnel Network > Transit delay`: after a unit enters the network, a small delay (a placeholder) before it can
     // exit. Flat, not by distance.
-    transit_delay: 32,
+    transit_delay: secs(2.0),
     // `> Tunnel Network > Regeneration inside`: a placeholder.
     regen_per_second: 0.01,
 };
@@ -64,7 +64,7 @@ pub(crate) const TUNNEL_SITE: SiteDef = SiteDef {
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`.
     price: SitePrice::SuppliesPerOwned,
     // `factions/syndicate/tunnels.md > Cost Scaling > Construction Time`.
-    frames: 480,
+    frames: secs(30.0),
     // `factions/syndicate/units/agent.md > Building > Tunnel Construction Flow` (ConstructionHP Rule).
     start_hp: 0.1,
     // `factions/syndicate/units/agent.md > Tunnel Construction Flow`.

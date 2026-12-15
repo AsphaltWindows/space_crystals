@@ -5,6 +5,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, Po
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/syndicate/units/shadebringer.md`: the Syndicate support vehicle. Wheeled, with no attack and no turret,
 /// and its two toggles, Sludge and Cover. It drives by its FixedTurnRadiusMovement as any wheeled unit does; the
@@ -36,11 +37,11 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 8.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(128.0),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -50,8 +51,8 @@ pub(crate) const SHADEBRINGER: ObjectDef = ObjectDef {
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: 80,
-            cooldown: 480,
+            time: secs(5.0),
+            cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             flying_only: false,
         })],

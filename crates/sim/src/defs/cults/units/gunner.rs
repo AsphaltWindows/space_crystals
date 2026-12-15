@@ -6,6 +6,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/cults/units/gunner.md`: its MinRange is the first in the game
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, `crate::orders`). The Armory's
@@ -28,10 +29,10 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,
@@ -46,10 +47,10 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             min_range: 2.0,
             // No projectile: visually still an instant gunshot (`systems/combat.md > AttackType`).
             projectile_speed: None,
-            aim_ticks: 4,
-            firing_ticks: 4,
-            cooldown_ticks: 6,
-            reload_ticks: 8,
+            aim_ticks: secs(0.25),
+            firing_ticks: secs(0.25),
+            cooldown_ticks: secs(0.375),
+            reload_ticks: secs(0.5),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,

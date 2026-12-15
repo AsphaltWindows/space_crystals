@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/cathedral.md`. Its pool path is the Armory's as data
 /// (`sim/producers/pool.rs`); Recruits build it from outside ([`CATHEDRAL_SITE`]) while their player owns a Temple, as
@@ -39,7 +40,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Disciple,
                     cost: 75,
-                    frames: 320,
+                    frames: secs(20.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -74,7 +75,7 @@ pub(crate) const CATHEDRAL_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(250),
-    frames: 640,
+    frames: secs(40.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

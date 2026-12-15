@@ -6,6 +6,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/structures/airstrip.md`: its numbers, site and pool, and its production, the Sparrow and the
 /// Pilgrim, which take off along its runway (`ExitRule::Runway`).
@@ -47,7 +48,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Sparrow,
                     cost: 75,
-                    frames: 320,
+                    frames: secs(20.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -56,7 +57,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Pilgrim,
                     cost: 300,
-                    frames: 960,
+                    frames: secs(60.0),
                     requires: &[ObjectKind::ScrapHangar],
                     supplies: 0,
                 },
@@ -94,7 +95,7 @@ pub(crate) const AIRSTRIP_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(250),
-    frames: 640,
+    frames: secs(40.0),
     // `factions/cults/economy.md > Cults Building Mechanics`: a Cults building under construction can be attacked like
     // the finished structure, and its sites start at 10% of their maximum HP (`core/entities.md > ConstructionHP
     // Rule`).

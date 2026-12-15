@@ -39,7 +39,7 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
             forward_acceleration: per_sec2(128.0),
             omni_directional_acceleration: per_sec2(51.2),
             drag_ratio: 0.1,
-            turn_rate: per_sec(2.4e+02 * PI / 180.0),
+            turn_rate: per_sec(240.0 * PI / 180.0),
         },
         turret: None,
         attack: None,

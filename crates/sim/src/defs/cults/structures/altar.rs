@@ -7,6 +7,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/cults/augmentation.md > Altar`. It works like the Armory: its pool (`holds`, `crate::holding`) and queue
 /// (`production`), the queue's entries being augmentation orders (`ProductionDef::augment`, `QueueEntry::Augment`) and
@@ -42,17 +43,17 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
                 AugmentRecipe {
                     order: AugmentOrder::EnhancedConstitution,
                     cost: 25,
-                    frames: 48,
+                    frames: secs(3.0),
                 },
                 AugmentRecipe {
                     order: AugmentOrder::ImprovedMetabolism,
                     cost: 25,
-                    frames: 48,
+                    frames: secs(3.0),
                 },
                 AugmentRecipe {
                     order: AugmentOrder::Both,
                     cost: 50,
-                    frames: 96,
+                    frames: secs(6.0),
                 },
             ],
             default_rally: None,
@@ -86,7 +87,7 @@ pub(crate) const ALTAR_SITE: SiteDef = SiteDef {
     // `factions/cults/units/recruit.md > Constructs`: paid once as the order is given (`factions/cults/economy.md >
     // Build Command`).
     price: SitePrice::Crystals(150),
-    frames: 480,
+    frames: secs(30.0),
     start_hp: 0.1,
     builder_goes: BuilderGoes::Outside,
 };

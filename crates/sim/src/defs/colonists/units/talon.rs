@@ -38,7 +38,7 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: per_sec(8e+01),
+            idle_speed: per_sec(80.0),
             max_speed: per_sec(176.0),
             acceleration: Some(per_sec2(128.0)),
             deceleration: Some(per_sec2(128.0)),

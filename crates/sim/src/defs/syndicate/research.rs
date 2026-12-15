@@ -9,17 +9,18 @@
 //! buildings its building's `factions/syndicate/structures/optics_lab.md > Research > Level requirements` or its own section names.
 
 use crate::defs::{AreaAbility, Effect, InsightGain, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 /// A level's price in Space Crystals, Supplies and its time in frames: the same for the five lines
 /// (`factions/syndicate/structures/optics_lab.md > Research > Costs`, `factions/syndicate/structures/forge.md >
 /// Research > Costs`).
-const L1: (u32, u32, u32) = (100, 0, 960);
-const L2: (u32, u32, u32) = (175, 2, 1200);
-const L3: (u32, u32, u32) = (250, 4, 1440);
+const L1: (u32, u32, u32) = (100, 0, secs(60.0));
+const L2: (u32, u32, u32) = (175, 2, secs(75.0));
+const L3: (u32, u32, u32) = (250, 4, secs(90.0));
 
 /// A one-off's price: every one-off's (`factions/syndicate/structures/optics_lab.md > Research > Costs`; each other
 /// building's Costs or placeholder).
-const ONE_OFF: (u32, u32, u32) = (150, 2, 960);
+const ONE_OFF: (u32, u32, u32) = (150, 2, secs(60.0));
 
 /// The Tunnel tier each level of a line needs, by level from 1 (`factions/syndicate/overview.md > Research`).
 const TIERS: [u8; 3] = [0, 2, 3];
