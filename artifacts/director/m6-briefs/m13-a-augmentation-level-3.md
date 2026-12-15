@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aa5af35e9739fa931/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Cults' two augmentation lines (Enhanced Constitution, Improved Metabolism) are researched at the Temple in two levels today. The design gives each a **Level 3**: Enhanced Constitution +8 Constitution / −4 Metabolism, Improved Metabolism +8 Metabolism / −4 Constitution, each after its Level 2 and needing a finished **Shrine**, 200 SC and 1920 frames each, retroactive as the other levels (the amounts are read from the owner's current level). The net Metabolism range becomes −60% to +120%. And since −4 Constitution is −40 MaxHP, **the four Cults infantry (Recruit, Militant, Gunner, Disciple) go from MaxHP 40 to 45** (the Disciple's illusions copy its MaxHP), so none reaches 0.
@@ -14,7 +14,7 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 
 ## The map (on master)
 - **The levels:** `crates/sim/src/augmentation/levels.rs` (`Level`, `Level::ALL`, `Level::of_number`, `Levels::line`; a fieldless enum hashes by its declaration index: **new variants at its end**); the amounts and increments in `crates/sim/src/augmentation/stats.rs` (look for any bound on the Metabolism total, and the melee part for unarmed units); a completed level takes the HP of every unit it changes along with its MaxHP in `Sim::complete_research`.
-- **The techs:** `crates/sim/src/defs/research.rs` (`Tech`: **your two after the last variant**, the research table's size, the pinning test of saved names and hashes; the latest phase that added techs, `WCOMMIT`, `git show --stat WCOMMIT`, is the model), the Temple's in `crates/sim/src/defs/cults/research.rs`; a structure requirement is `requires_structures` (the Gunworks' Gun Tuning levels 2 and 3 are the model).
+- **The techs:** `crates/sim/src/defs/research.rs` (`Tech`: **your two after the last variant**, the research table's size, the pinning test of saved names and hashes; the latest phase that added techs, `0112c6c29`, `git show --stat 0112c6c29`, is the model), the Temple's in `crates/sim/src/defs/cults/research.rs`; a structure requirement is `requires_structures` (the Gunworks' Gun Tuning levels 2 and 3 are the model).
 - **The infantry:** `crates/sim/src/defs/cults/units/{recruit,militant,gunner,disciple}.rs` (their bodies' MaxHP; some share a body); the illusions (`grep -rn -i illusion crates/sim/src/defs/cults`).
 - **The client:** `tech_label`'s arms in `crates/game/src/command_ui/interface/commands/table.rs`; the Temple's panel (`crates/game/src/command_ui/interface/templates/cults/temple.rs`: Q and W show each line's next level) and its client tests in `crates/game/src/command_ui/interface/tests/cults.rs`.
 
@@ -36,7 +36,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-O3** (the Orbital Command's one-offs: the Prism's detection, sight and thrust charges): `crates/sim/src/defs/syndicate/units/prism.rs`, `vision/detection.rs`, `tech_effects.rs`, `sim/producers/`, `capabilities.rs`, `testing/invariants.rs`.
+- **M12-F2**, being merged by the Director (Refract for the Phantom and the Specter): `defs/spells.rs` (`OnSelfDef::flying_only`), `sim/cast_self.rs`, `Reject` (a variant at its end), the two aircraft's defs, `crates/sim/tests/refract/`, `docs/architecture/combat.md`.
 
 ## Commit
 One commit, `M13-A: the augmentation lines' Level 3, and the Cults infantry's MaxHP 45`, amended as you go. Its message ends with:
