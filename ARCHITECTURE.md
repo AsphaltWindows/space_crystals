@@ -73,6 +73,10 @@ pub const DEFAULT_PATCH_AMOUNT: u32 = 1500;
 - **Bevy `=0.20.1`** is built with `default-features = false` and an explicit feature list in
   `crates/game/Cargo.toml`. It leaves out `audio`, `bevy_gilrs` and `wayland`, because their system dev headers are
   not installed. If a Bevy item seems to be missing, it may sit behind a disabled feature.
+- **Bevy is linked dynamically** in development builds (the client's default feature `dynamic_linking`): the game and
+  the client's test programs share one Bevy library instead of each linking all of Bevy, which keeps their links light
+  on memory and quick. `cargo run` and `cargo test` find the library; a binary run outside Cargo needs it on the
+  library path, and a build for players leaves it out with `--no-default-features`.
 - **Shared dependencies** are `serde`, `libm` and `glam`. glam is the version `bevy_math` uses (so `sc_sim::Vec2` is
   Bevy's `Vec2`) and is built with its `libm` feature.
 - **Ask the Director before adding a Bevy feature or any new dependency.** `serde_json` is pre-approved for the client.
