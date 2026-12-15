@@ -4290,7 +4290,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0265 | **A queued one-off's button: greyed or gone?** (M13-S1; the GDO's panel docs said greyed, the others gone) | **answered by 0666** (neither as assumed: a one-off or a line's last level leaves the panel once queued and returns if cancelled; a line shows the level after the one under way, greyed; one rule for every faction; M13-RB changes the client) |
 | Q0266 | **Vehicle pursuit braking: ideas A and B assessed, and a variant C** (0670 asked for it) | answered by 0672: A with a margin of one tick's top speed (the user's choice over C); queued: M15-PB |
 | Q0267 | **Raising the simulation rate to 24 or 32: cost, risks, and the start jitter** (0671 asked for it) | answered by 0674: 32, after the research in flight, in the two steps; then the jitter's (a) for stride walkers; the docs move to seconds |
-| Q0268 | **Process: the Art Director's questions reach you too (your prompt and settings)** (the user asked for the note, 2026-12-15) | open: for the Designer to update its prompt and its settings' hooks |
+| Q0268 | **Process: the Art Director's questions reach you too (your prompt and settings)** (the user asked for the note, 2026-12-15) | answered by 0675: the Designer's prompt and settings handle the Art Director's questions (checked: the hook as given, in all three groups) |
 
 ## Design change entries
 Last triaged: 0610.
@@ -4940,4 +4940,5 @@ Last triaged: 0610.
 | 0672 **Q0266: pursuit braking, option A with a margin** (answers Q0266) | queued: M15-PB | |
 | 0673 **Infantry walk in strides (StrideMovement)** | queued: M15-SM (after M15-PB) | the start jitter waits on Q0267 |
 | 0674 **Q0267: 32 frames a second after the tech work, then the start jitter; docs in seconds** (answers Q0267) | queued: M17 (M17-U, then M15, then M17-S, then M17-J) | the docs' frame numbers are at 16 until the Designer converts them |
+| 0675 **Q0268: the Art Director's questions channel set up** (answers Q0268) | done (a process change; nothing for the game) | the Designer's entries will flag asset-relevant changes in their Implementation impact |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
