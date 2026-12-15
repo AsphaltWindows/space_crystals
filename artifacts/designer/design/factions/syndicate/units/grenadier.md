@@ -19,9 +19,8 @@
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: 5 space units/frame
-- Acceleration: infinite
-- Deceleration: infinite
-- TurnRate: 180 degrees/frame
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 
 ## AttackAttributes:
 - AttackType: DoublyDisjointed (slow projectile to the target's position at the end of Aiming; can be dodged)

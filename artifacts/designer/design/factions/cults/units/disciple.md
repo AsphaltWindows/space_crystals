@@ -60,7 +60,7 @@ Numbers: see Placeholder stats below.
 ## FullArmor - 0
 ## SightRange - 6 grid units
 ## Groupable - false (user, 2026-11-26; Q0112: each R press starts one Disciple's channel; Tab to the next)
-## UnitBaseAttributes[LightInfantry]: as the Militant (TurnRate 180°/frame, infinite acceleration, MaxSpeed 4 space units/frame, RuggedTerrainDefenseBonus 50%)
+## UnitBaseAttributes[LightInfantry]: as the Militant (TurnRate 90°/frame and the default stride (StrideMovement, 2026-12-15), MaxSpeed 4 space units/frame, RuggedTerrainDefenseBonus 50%)
 ## TurretAttributes - None
 ## AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP and speed parts of increments. To confirm with the user.)
 ## Energy - MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 50; regenerates 0.5 per second

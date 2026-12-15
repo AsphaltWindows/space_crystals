@@ -18,9 +18,8 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 ## BeaconCapacityCost - 2
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- TurnRate: 180 degrees/frame
-- Acceleration: infinite
-- Deceleration: infinite
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - MaxSpeed: 5 space units/frame
 
 ## TurretAttributes - None

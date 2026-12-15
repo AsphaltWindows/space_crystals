@@ -212,6 +212,9 @@ Defines the valid combinations of Locomotion and Orientation channel states for 
 - Stopping + Turning: maxTurnRate = TurnRate
 - Stopping + Maintaining: valid
 
+## LocomotionOrientationConstraints[StrideMovement]
+(2026-12-15) As TurnRateMovement: every combination valid, maxTurnRate = TurnRate; Stopping lasts no time (systems/units.md > StrideMovement).
+
 ## LocomotionOrientationConstraints[FixedTurnRadiusMovement]
 
 - Stationary + Turning: invalid

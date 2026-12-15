@@ -83,7 +83,7 @@ Units whose UnitBase can crush (TrackedVehicle, Mech, and a **DrillUnit in its a
 - **Turning in place crushes** (user, 2026-11-26; Q0153): a crusher turning in place (Stationary + Turning) **crushes the crushable enemies its turning Silhouette sweeps over**; they don't block the spin. Own and allied crushable units still block it (No friendly crushing): the spin stops at contact. A crusher that is stationary and **not** turning stays a hard obstacle, as above.
 
 ## MovementModel
-Defines how a unit moves, turns, accelerates, and decelerates. Each UnitBase uses one of five movement models.
+Defines how a unit moves, turns, accelerates, and decelerates. Each UnitBase uses one of six movement models.
 
 ### Value - MovementModelEnum
 
@@ -94,6 +94,30 @@ Unit turns in place or while moving at a fixed rate. Fast acceleration and decel
 ### Acceleration - number
 ### Deceleration - number
 ### MaxSpeed - number
+
+## StrideMovement
+(user, 2026-12-15; replaces TurnRateMovement for **LightInfantry and HeavyInfantry**, every faction) Infantry **walk in strides**, as in Brood War (the user's reference): the unit's position really advances in **steps** that follow a repeating **stride cycle**, not at a constant speed, so it reads as walking rather than gliding. The walk animation is drawn in step with it.
+
+### StrideCycle - seconds
+The length of one stride cycle (e.g. two footfalls). Written in seconds so it doesn't depend on the simulation rate.
+
+### StridePattern - list of shares
+How the cycle's distance is split over the cycle: the cycle is divided into equal parts, each covering a given share of the distance (shares add up to 100%). **Each infantry unit type has its own stride** (user, 2026-12-15).
+
+### MaxSpeed - number
+The **average** speed over a full cycle; a cycle covers MaxSpeed × StrideCycle.
+
+### TurnRate - number
+
+### Rules
+- **Real movement** (user): the simulation moves the unit by its stride's steps, frame by frame; the average is MaxSpeed. No Acceleration or Deceleration: the first step comes on the first frame of moving.
+- **Speed changes play the stride faster or slower** (user, 2026-12-15, option b): a movement speed buff or debuff (e.g. Urgency, a Metabolism percentage) **shortens or lengthens the cycle** in proportion, with the same steps, so the legs visibly move faster. **An effect's own doc may instead give the unit a different stride pattern** (user: possibly the Cults augmentations; not decided).
+- **Starting**: the stride starts at its first step. (A random start offset so a group isn't in lockstep is being decided with the simulation rate: Q0267.)
+- **Stopping: at once, mid-stride** (user, 2026-12-15): on reaching its destination, or stopping to attack, the unit stops that frame; a final step that would carry it past the destination is **trimmed** to end on it. Locomotion = Stopping lasts no time.
+- **Turning: always walks the curve** (user, 2026-12-15; no stop-and-turn rule): each frame it rotates toward where it must go by at most its TurnRate, then steps along its new facing; a sharp change of direction is a short arc, a U-turn a small loop. Standing still, it turns in place at TurnRate (CanTurnInPlace).
+- **Collisions**: as every ground unit (Collision Response): the blocked part of a step is dropped; the stride's rhythm runs on (designer reading).
+
+**Placeholder** (designer, 2026-12-15; until each infantry type gets its own stride, in the numbers pass or with its walk animation): **every infantry type uses the default stride**: StrideCycle **0.5 s**, StridePattern **40% / 10% / 40% / 10%** (two quick footfalls with a slow part after each); **TurnRate 90° per frame at 16 fps (1440° per second)** (the user is open to "slowing it a little" from today's instant 180°/frame; a U-turn takes 2 frames). Each unit's MaxSpeed is unchanged.
 
 ## FixedTurnRadiusMovement
 Unit cannot turn in place. Turns at a fixed minimum radius regardless of speed. Can stop and reverse. Models a simple wheeled vehicle with no drift or slippage.
@@ -166,7 +190,7 @@ Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Re
 ### Crushable - true
 ### CanTurnInPlace - true
 ### CanReverse - false
-### MovementModel - TurnRateMovement
+### MovementModel - StrideMovement
 ### RuggedTerrainDefenseBonus - number
 
 **Which tile counts** (user, 2026-11-23): a unit is "on Rugged terrain" when the tile under its **centre** is Rugged. This applies to the RuggedTerrainDefenseBonus and to the HoverVehicle's double drag. (Passability is different: a unit that can't enter Rugged terrain may not overlap a Rugged tile at all.)
@@ -181,7 +205,7 @@ Ground infantry unit. Sturdier than Light Infantry and cannot be crushed. Traver
 ### Crushable - false
 ### CanTurnInPlace - true
 ### CanReverse - false
-### MovementModel - TurnRateMovement
+### MovementModel - StrideMovement
 
 ## WheeledVehicle
 Ground vehicle that behaves like a simple car. Cannot turn in place, has a fixed turn radius, and can reverse. Has directional armor with frontal damage reduction and rear damage increase. Typically has wide to full turret turn angles.

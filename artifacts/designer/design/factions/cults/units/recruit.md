@@ -15,9 +15,8 @@ The Recruit is the Cults' basic worker unit, automatically produced by Recruitme
 ## Groupable - true (user, 2026-11-24: Recruits share a build, so Construct and Assist from the panel go to every selected Recruit; see systems/controls/selection.md > SelectionGroup > No smart-casting)
 
 ## UnitBaseAttributes[LightInfantry]:
-- TurnRate: 180 degrees/frame
-- Acceleration: infinite
-- Deceleration: infinite
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - MaxSpeed: 4 space units/frame
 - RuggedTerrainDefenseBonus: 50%
 

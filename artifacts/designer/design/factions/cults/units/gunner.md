@@ -16,9 +16,8 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 ## Upgrades per level - +2 Damage (Gun Tuning) (designer placeholders, 2026-12-14; factions/cults/structures/gunworks.md > Research)
 
 ## UnitBaseAttributes[LightInfantry]:
-- TurnRate: 180 degrees/frame
-- Acceleration: infinite
-- Deceleration: infinite
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - MaxSpeed: 4 space units/frame
 - RuggedTerrainDefenseBonus: 50%
 

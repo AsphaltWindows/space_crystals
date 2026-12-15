@@ -18,9 +18,8 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 ## BeaconCapacityCost - 2
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- TurnRate: 180 degrees/frame
-- Acceleration: infinite
-- Deceleration: infinite
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - MaxSpeed: 5 space units/frame
 
 ## TurretAttributes - None

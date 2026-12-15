@@ -2929,3 +2929,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Q0266 pursuit braking (0672)
 - Director assessed A/B/C (recommended C). User chose A with a margin. Q0267 (sim rate) received.
+
+## 2026-12-15 — Infantry strides (0673)
+- User: StrideMovement for infantry, per-type strides, tempo scaling (b), stop at once, always walk the curve. Verified BW speed upgrades scale step distance (OpenBW) but user chose tempo. Q0267 partly discussed.

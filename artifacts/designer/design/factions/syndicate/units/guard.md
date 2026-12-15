@@ -20,9 +20,8 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: 5 space units/frame
-- Acceleration: infinite
-- Deceleration: infinite
-- TurnRate: 180 degrees/frame
+- Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
+- TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 
 ## TurretAttributes - None
 
