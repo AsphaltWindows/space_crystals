@@ -4,6 +4,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/colonists/structures/bio_portal.md`: the infantry's producer.
 pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
@@ -32,7 +33,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::SabreLegionnaire,
                     cost: 100,
-                    frames: 160,
+                    frames: secs(10.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -51,7 +52,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
         upgrade: Some(Recipe {
             kind: ObjectKind::HeavyPortal,
             cost: 150,
-            frames: 480,
+            frames: secs(30.0),
             requires: &[],
             supplies: 0,
         }),

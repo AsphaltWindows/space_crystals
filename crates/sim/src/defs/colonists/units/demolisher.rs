@@ -13,6 +13,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/demolisher.md > Placeholder stats`.
 pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
@@ -39,16 +40,16 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 44.0,
-            acceleration: Some(0.3),
-            deceleration: Some(1.0),
-            max_speed: 3.5,
-            reverse_max_speed: 1.75,
+            acceleration: Some(per_sec2(76.8)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(56.0),
+            reverse_max_speed: per_sec(28.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/demolisher.md > TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
-            turn_rate: 4.0 * PI / 180.0,
+            turn_rate: per_sec(64.0 * PI / 180.0),
         }),
         // `factions/colonists/units/demolisher.md > AttackAttributes`, with its ramp from the placeholder stats.
         attack: Some(AttackAttrs {
@@ -57,10 +58,10 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 6.0,
             range: 8.0,
-            aim_ticks: 2,
-            firing_ticks: 1,
-            cooldown_ticks: 1,
-            reload_ticks: 4,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.25),
             ramp: Some(RampDef { time: 80, cap: 3.0 }),
             // `factions/colonists/units/demolisher.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
@@ -80,7 +81,7 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Demolisher,
     cost: 250,
-    frames: 560,
+    frames: secs(35.0),
     requires: &[ObjectKind::StructuralAnalyzer],
     supplies: 0,
 };

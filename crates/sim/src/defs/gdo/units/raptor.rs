@@ -11,6 +11,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/raptor.md`: its placeholder stats.
 pub(crate) const RAPTOR: ObjectDef = ObjectDef {
@@ -34,16 +35,16 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 10.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(1.6e+02),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         // A placeholder, deliberately narrow.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
-            turn_rate: 10.0 * PI / 180.0,
+            turn_rate: per_sec(1.6e+02 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::HeadDisjointed,
@@ -52,11 +53,11 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 14.0,
             range: 6.0,
-            projectile_speed: Some(14.0),
-            aim_ticks: 4,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 22,
+            projectile_speed: Some(per_sec(224.0)),
+            aim_ticks: secs(0.25),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(1.375),
             // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::MissileWeapons,
@@ -74,7 +75,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Raptor,
     cost: 100,
-    frames: 240,
+    frames: secs(15.0),
     requires: &[],
     supplies: 0,
 };

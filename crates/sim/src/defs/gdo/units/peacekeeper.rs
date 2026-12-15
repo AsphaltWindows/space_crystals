@@ -8,6 +8,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, Tech, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// The Peacekeeper's toggle time, ticks, as its Riot Shield gives it (`ModeToggleDef::ticks`): its name for
 /// the tests that count the frames of a toggle.
@@ -17,7 +18,7 @@ pub const RIOT_SHIELD_TOGGLE_TICKS: u32 = PEACEKEEPER_RIOT_SHIELD.ticks;
 const PEACEKEEPER_RIOT_SHIELD: ModeToggleDef = ModeToggleDef {
     forms: [ObjectKind::Peacekeeper, ObjectKind::PeacekeeperShielded],
     // A placeholder.
-    ticks: 6,
+    ticks: secs(0.375),
     mid_switch: MidSwitch::Reverse,
     command: ToggleCommand::PerForm,
     // `factions/gdo/units/peacekeeper.md > During the toggle`
@@ -52,10 +53,10 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
     name: "Peacekeeper (Shielded)",
     unit: Some(UnitDef {
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 2.0,
+            max_speed: per_sec(32.0),
         },
         ..PEACEKEEPER_UNIT
     }),
@@ -89,10 +90,10 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
     base: UnitBase::LightInfantry,
     // UnitBaseAttributes[LightInfantry]
     movement: MovementAttrs::TurnRate {
-        turn_rate: PI,
+        turn_rate: per_sec(16.0 * PI),
         acceleration: None,
         deceleration: None,
-        max_speed: 4.0,
+        max_speed: per_sec(64.0),
     },
     rugged_terrain_defense_bonus: Some(0.5),
     turret: None,
@@ -104,10 +105,10 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
         target_type: TargetType::SingleTarget,
         damage: 10.0,
         range: 4.0,
-        aim_ticks: 2,
-        firing_ticks: 1,
-        cooldown_ticks: 2,
-        reload_ticks: 12,
+        aim_ticks: secs(0.125),
+        firing_ticks: secs(0.0625),
+        cooldown_ticks: secs(0.125),
+        reload_ticks: secs(0.75),
         // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
         upgrade: Some(WeaponUpgrade {
             line: ResearchLine::BarrelWeapons,

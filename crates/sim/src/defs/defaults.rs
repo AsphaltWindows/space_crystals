@@ -11,6 +11,7 @@
 use super::structures::SymmetryType;
 use super::units::{MovementAttrs, UnitBase};
 use super::{Armor, Category, Footprint, ObjectDef, ObjectKind, StructureDef, UnitDef};
+use crate::units::{per_sec, secs};
 
 impl ObjectDef {
     /// The struct-update default of every object type's literal (module docs): no faction, MaxHP, MaxShields or armour
@@ -51,10 +52,10 @@ impl UnitDef {
     pub(crate) const NONE: UnitDef = UnitDef {
         base: UnitBase::LightInfantry,
         movement: MovementAttrs::TurnRate {
-            turn_rate: 0.0,
+            turn_rate: per_sec(0.0),
             acceleration: None,
             deceleration: None,
-            max_speed: 0.0,
+            max_speed: per_sec(0.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -72,7 +73,7 @@ impl UnitDef {
         target_lock: None,
         stock: None,
         tether: None,
-        air_door_ticks: 0,
+        air_door_ticks: secs(0.0),
         ammo: None,
         vehicle_deploy: None,
         tank: None,
@@ -83,7 +84,7 @@ impl UnitDef {
         carries: None,
         satellite: false,
         one_way: false,
-        unfold_ticks: 0,
+        unfold_ticks: secs(0.0),
         thrust: None,
         landing: None,
         relaying: None,

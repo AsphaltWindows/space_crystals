@@ -7,6 +7,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, ResearchDef, Stru
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Tech};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/gdo/structures/advanced_mechanics.md`: its placeholder stats.
 pub(crate) const ADVANCED_MECHANICS: ObjectDef = ObjectDef {
@@ -61,7 +62,7 @@ pub(crate) const ADVANCED_MECHANICS: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::AdvancedMechanics,
     cost: 200,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[],
     supplies: 0,
 };

@@ -5,6 +5,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/structures/industrial_powerplant.md`: its placeholder stats.
 pub(crate) const INDUSTRIAL_POWERPLANT: ObjectDef = ObjectDef {
@@ -37,7 +38,7 @@ pub(crate) const INDUSTRIAL_POWERPLANT: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::IndustrialPowerplant,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[],
     supplies: 0,
 };

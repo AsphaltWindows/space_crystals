@@ -9,6 +9,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/colonists/units/slinger_missile.md > Physical profile`, which both Slinger forms share: the Slinger
 /// (Rifle) takes it with its own weapon.
@@ -16,10 +17,10 @@ pub(crate) const SLINGER_UNIT: UnitDef = UnitDef {
     base: UnitBase::HeavyInfantry,
     // UnitBaseAttributes[HeavyInfantry]
     movement: MovementAttrs::TurnRate {
-        turn_rate: PI,
+        turn_rate: per_sec(16.0 * PI),
         acceleration: None,
         deceleration: None,
-        max_speed: 4.5,
+        max_speed: per_sec(72.0),
     },
     rugged_terrain_defense_bonus: None,
     turret: None,
@@ -61,13 +62,13 @@ pub(crate) const MISSILE_SALVO: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 6.0,
     range: 4.0,
-    projectile_speed: Some(16.0),
-    aim_ticks: 2,
-    firing_ticks: 6,
-    cooldown_ticks: 2,
-    reload_ticks: 14,
+    projectile_speed: Some(per_sec(256.0)),
+    aim_ticks: secs(0.125),
+    firing_ticks: secs(0.375),
+    cooldown_ticks: secs(0.125),
+    reload_ticks: secs(0.875),
     hit_count: 3,
-    hit_interval: 2,
+    hit_interval: secs(0.125) as u8,
     // `factions/colonists/units/slinger_missile.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {
@@ -91,7 +92,7 @@ pub(crate) const SLINGER_MISSILE: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::SlingerMissile,
     cost: 125,
-    frames: 192,
+    frames: secs(12.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
 };

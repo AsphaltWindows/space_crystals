@@ -11,6 +11,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/lancer.md > Placeholder stats`.
 pub(crate) const LANCER: ObjectDef = ObjectDef {
@@ -37,16 +38,16 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 1.2,
-            omni_directional_acceleration: 0.3,
+            forward_acceleration: per_sec2(307.2),
+            omni_directional_acceleration: per_sec2(76.8),
             drag_ratio: 0.15,
-            turn_rate: PI / 4.0,
+            turn_rate: per_sec(16.0 * PI / 4.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/lancer.md > TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: PI / 6.0,
-            turn_rate: 12.0 * PI / 180.0,
+            turn_rate: per_sec(192.0 * PI / 180.0),
         }),
         // `factions/colonists/units/lancer.md > AttackAttributes`.
         attack: Some(AttackAttrs {
@@ -55,10 +56,10 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 9.0,
             range: 4.0,
-            aim_ticks: 1,
-            firing_ticks: 1,
-            cooldown_ticks: 1,
-            reload_ticks: 5,
+            aim_ticks: secs(0.0625),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.3125),
             falloff: Some(Falloff { min_damage: 3.0 }),
             // `factions/colonists/units/lancer.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
@@ -78,7 +79,7 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Lancer,
     cost: 125,
-    frames: 240,
+    frames: secs(15.0),
     requires: &[],
     supplies: 0,
 };

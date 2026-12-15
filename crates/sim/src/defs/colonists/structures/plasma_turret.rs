@@ -8,6 +8,7 @@ use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetD
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/colonists/structures/plasma_turret.md > Placeholder stats`.
 pub(crate) const PLASMA_TURRET: ObjectDef = ObjectDef {
@@ -42,7 +43,7 @@ pub(crate) const PLASMA_TURRET: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::PlasmaTurret,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::FusionCore],
     supplies: 0,
 };
@@ -54,10 +55,10 @@ pub(crate) const PLASMA_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 20.0,
     range: 6.0,
-    aim_ticks: 4,
-    firing_ticks: 2,
-    cooldown_ticks: 4,
-    reload_ticks: 10,
+    aim_ticks: secs(0.25),
+    firing_ticks: secs(0.125),
+    cooldown_ticks: secs(0.25),
+    reload_ticks: secs(0.625),
     // `factions/colonists/structures/plasma_turret.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
     // Research`).
     upgrade: Some(WeaponUpgrade {

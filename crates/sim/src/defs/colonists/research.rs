@@ -13,17 +13,18 @@
 //! gives it its effect.
 
 use crate::defs::{Effect, Job, ObjectKind, PoolUse, Ratio, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 /// A level's price in Space Crystals and its time in frames: the other factions' prices, the same for every line
 /// (`core/tech_and_research.md > Research`), as a placeholder until the Colonists' own numbers pass
 /// (`factions/colonists/structures/fusion_core.md > Research`). The Colonists pay no Supplies.
-const L1: (u32, u32) = (100, 960);
-const L2: (u32, u32) = (175, 1200);
-const L3: (u32, u32) = (250, 1440);
+const L1: (u32, u32) = (100, secs(60.0));
+const L2: (u32, u32) = (175, secs(75.0));
+const L3: (u32, u32) = (250, secs(90.0));
 
 /// A one-off's price: the other factions' one-off price, as [`L1`] (`factions/colonists/structures/fusion_core.md >
 /// Research`).
-const ONE_OFF: (u32, u32) = (150, 960);
+const ONE_OFF: (u32, u32) = (150, secs(60.0));
 
 /// Level `level` of `line`, requiring `requires`, the previous level.
 const fn level(name: &'static str, line: ResearchLine, level: u8, requires: Option<Tech>) -> TechDef {

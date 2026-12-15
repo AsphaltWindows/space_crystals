@@ -5,6 +5,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/gdo/structures/barracks.md`.
 pub(crate) const BARRACKS: ObjectDef = ObjectDef {
@@ -31,14 +32,14 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Peacekeeper,
                     cost: 50,
-                    frames: 80,
+                    frames: secs(5.0),
                     requires: &[],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Rocketman,
                     cost: 100,
-                    frames: 160,
+                    frames: secs(10.0),
                     requires: &[ObjectKind::Arsenal],
                     supplies: 0,
                 },
@@ -47,7 +48,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     // `factions/gdo/units/field_engineer.md > Placeholder stats`
                     kind: ObjectKind::FieldEngineer,
                     cost: 75,
-                    frames: 160,
+                    frames: secs(10.0),
                     requires: &[ObjectKind::CareerCampus],
                     supplies: 1,
                 },

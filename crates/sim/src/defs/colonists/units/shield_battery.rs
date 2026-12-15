@@ -10,6 +10,7 @@ use crate::defs::{
     PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain, Tech,
 };
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/shield_battery.md > Placeholder stats`.
 pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
@@ -36,10 +37,10 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.3),
-            deceleration: Some(1.0),
-            max_speed: 4.0,
-            reverse_max_speed: 2.0,
+            acceleration: Some(per_sec2(76.8)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(64.0),
+            reverse_max_speed: per_sec(32.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -52,9 +53,9 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 cost: CastCost::Fixed(50.0),
                 range: Some(6.0),
                 targets: CastTargets::Own,
-                time: 320,
+                time: secs(20.0),
                 amount: 50.0,
-                cooldown: 0,
+                cooldown: secs(0.0),
                 bases: &[],
                 gate: None,
                 leash: None,
@@ -66,9 +67,9 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 cost: CastCost::Fixed(100.0),
                 range: Some(7.0),
                 targets: CastTargets::Any,
-                time: 128,
+                time: secs(8.0),
                 amount: 0.0,
-                cooldown: 0,
+                cooldown: secs(0.0),
                 bases: &[],
                 gate: Some(Tech::StasisShield), // `factions/colonists/structures/fusion_core.md > Research`
                 leash: None,
@@ -97,7 +98,7 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ShieldBattery,
     cost: 150,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[ObjectKind::FusionCore, ObjectKind::StructuralAnalyzer],
     supplies: 0,
 };

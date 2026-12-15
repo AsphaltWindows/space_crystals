@@ -10,6 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, RegenAuraDe
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/carrier.md`: a HoverCraft in the air, unarmed, carrying Talons.
 pub(crate) const CARRIER: ObjectDef = ObjectDef {
@@ -37,10 +38,10 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // `factions/colonists/units/carrier.md > Placeholder stats`: UnitBaseAttributes[HoverCraft].
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.3,
-            omni_directional_acceleration: 0.1,
+            forward_acceleration: per_sec2(76.8),
+            omni_directional_acceleration: per_sec2(25.6),
             drag_ratio: 0.1,
-            turn_rate: 4.0 * PI / 180.0,
+            turn_rate: per_sec(64.0 * PI / 180.0),
         },
         turret: None,
         attack: None,
@@ -56,7 +57,7 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
             }],
             only: &[ObjectKind::Talon],
             archetype: CarrierArchetype::Hangar {
-                launch_interval: 8,
+                launch_interval: secs(0.5),
                 passengers_survive: true,
             },
             paradrop: None,
@@ -72,7 +73,7 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
         // stats` (Repair, Charging).
         service_aboard: Some(ServiceAboardDef {
             repair_per_second: 10.0,
-            charge_frames: 128,
+            charge_frames: secs(8.0),
             overcharge: ObjectKind::ShieldBattery,
         }),
         ..UnitDef::NONE
@@ -85,7 +86,7 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Carrier,
     cost: 400,
-    frames: 960,
+    frames: secs(60.0),
     requires: &[ObjectKind::NavigationSpire],
     supplies: 0,
 };

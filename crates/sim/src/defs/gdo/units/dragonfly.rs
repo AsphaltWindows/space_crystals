@@ -11,6 +11,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/dragonfly.md`: its placeholder stats.
 pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
@@ -31,11 +32,11 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: 6.0,
-            max_speed: 14.0,
-            acceleration: Some(0.6),
-            deceleration: Some(0.6),
-            max_centripetal_acceleration: 0.6,
+            idle_speed: per_sec(96.0),
+            max_speed: per_sec(224.0),
+            acceleration: Some(per_sec2(153.6)),
+            deceleration: Some(per_sec2(153.6)),
+            max_centripetal_acceleration: per_sec2(153.6),
             idle_circle_gu: None,
         },
         turret: None,
@@ -47,11 +48,11 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
             // A short Aim keeps it smooth (the Aim value is a designer placeholder); no MinRange given.
             damage: 90.0,
             range: 6.0,
-            projectile_speed: Some(20.0),
-            aim_ticks: 2,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 0,
+            projectile_speed: Some(per_sec(3.2e+02)),
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(0.0),
             // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::MissileWeapons,
@@ -64,7 +65,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
         separation_radius: Some(48.0),
         ammo: Some(AmmoDef {
             max: 1,
-            rearm_ticks_per_ammo: 64,
+            rearm_ticks_per_ammo: secs(4.0),
             rearm: Rearm::Assigned,
         }),
         ..UnitDef::NONE
@@ -78,7 +79,7 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Dragonfly,
     cost: 175,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[ObjectKind::PropulsionLabs],
     supplies: 4,
 };

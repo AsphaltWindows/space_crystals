@@ -7,6 +7,7 @@ use super::{
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/structures/deployment_center.md`.
 pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
@@ -33,21 +34,21 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
             Recipe {
                 kind: ObjectKind::Generator,
                 cost: 100,
-                frames: 240,
+                frames: secs(15.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::Barracks,
                 cost: 200,
-                frames: 160,
+                frames: secs(10.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::ExtractionFacility,
                 cost: 200,
-                frames: 320,
+                frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
             },
@@ -55,14 +56,14 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
             Recipe {
                 kind: ObjectKind::Arsenal,
                 cost: 150,
-                frames: 320,
+                frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::CareerCampus,
                 cost: 150,
-                frames: 320,
+                frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
             },

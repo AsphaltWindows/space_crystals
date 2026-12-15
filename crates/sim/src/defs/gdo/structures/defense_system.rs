@@ -8,6 +8,7 @@ use super::missile_turret;
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/structures/defense_system.md`: its placeholder stats.
 pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
@@ -42,7 +43,7 @@ pub(crate) const DEFENSE_SYSTEM: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DefenseSystem,
     cost: 150,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[],
     supplies: 0,
 };

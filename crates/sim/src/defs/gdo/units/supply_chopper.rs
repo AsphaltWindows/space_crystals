@@ -7,6 +7,7 @@ use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, SupplyChopperDef};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/supply_chopper.md`.
 pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
@@ -27,10 +28,10 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // `> UnitBaseAttributes[HoverCraft]`: the DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.9,
-            omni_directional_acceleration: 0.1,
+            forward_acceleration: per_sec2(230.4),
+            omni_directional_acceleration: per_sec2(25.6),
             drag_ratio: 0.1,
-            turn_rate: 10.0 * PI / 180.0,
+            turn_rate: per_sec(1.6e+02 * PI / 180.0),
         },
         turret: None,
         attack: None,
@@ -41,8 +42,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         // `> Unit Transport`: landing and taking off take as long as at the Airfield (`crate::supply_run`,
         // `crate::landing`).
         landing: Some(LandingDef {
-            landing_ticks: 16,
-            takeoff_ticks: 16,
+            landing_ticks: secs(1.0),
+            takeoff_ticks: secs(1.0),
             runway: false,
         }),
         // `> Cargo` and `> Unit Transport`. A vehicle of any base (`Transit::Vehicles`) takes all 4 places.
@@ -94,7 +95,7 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::SupplyChopper,
     cost: 100,
-    frames: 160,
+    frames: secs(10.0),
     requires: &[],
     supplies: 0,
 };

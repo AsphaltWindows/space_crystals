@@ -3,6 +3,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/economy.md > ExtractionFacility`.
 pub(crate) const EXTRACTION_FACILITY: ObjectDef = ObjectDef {
@@ -27,7 +28,7 @@ pub(crate) const EXTRACTION_FACILITY: ObjectDef = ObjectDef {
         constructs: &[Recipe {
             kind: ObjectKind::ExtractionPlate,
             cost: 75,
-            frames: 400,
+            frames: secs(25.0),
             requires: &[],
             supplies: 0,
         }],

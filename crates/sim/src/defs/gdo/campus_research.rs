@@ -4,11 +4,12 @@
 //! `crate::tech_effects`.
 
 use crate::defs::{Effect, Job, ObjectKind, Ratio, TechDef};
+use crate::units::secs;
 
 /// The price of each of the three in Space Crystals, Supplies and its time in frames
 /// (`factions/gdo/structures/career_campus.md > Shield Training`, `> Mechanical Expertise`, `> Improved
 /// Communications`).
-const PRICE: (u32, u32, u32) = (150, 4, 960);
+const PRICE: (u32, u32, u32) = (150, 4, secs(60.0));
 
 /// A one-off technology with `effects`, at [`PRICE`], behind no other technology or structure.
 const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {

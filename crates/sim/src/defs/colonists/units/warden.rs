@@ -14,7 +14,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/warden.md > Antimatter missiles (against air)` and `factions/colonists/units/warden.md > Placeholder stats`.
 pub(crate) const MISSILES: AttackAttrs = AttackAttrs {
@@ -23,13 +23,13 @@ pub(crate) const MISSILES: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 8.0,
     range: 6.0,
-    projectile_speed: Some(18.0),
-    aim_ticks: 2,
-    firing_ticks: 8,
-    cooldown_ticks: 2,
-    reload_ticks: 20,
+    projectile_speed: Some(per_sec(288.0)),
+    aim_ticks: secs(0.125),
+    firing_ticks: secs(0.5),
+    cooldown_ticks: secs(0.125),
+    reload_ticks: secs(1.25),
     hit_count: 4,
-    hit_interval: 2,
+    hit_interval: secs(0.125) as u8,
     // `factions/colonists/units/warden.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {
@@ -50,11 +50,11 @@ pub(crate) const TORPEDOES: AttackAttrs = AttackAttrs {
     damage: 100.0,
     range: 6.0,
     min_range: 1.0,
-    projectile_speed: Some(6.0),
-    aim_ticks: 4,
-    firing_ticks: 2,
-    cooldown_ticks: 4,
-    reload_ticks: 30,
+    projectile_speed: Some(per_sec(96.0)),
+    aim_ticks: secs(0.25),
+    firing_ticks: secs(0.125),
+    cooldown_ticks: secs(0.25),
+    reload_ticks: secs(1.875),
     // `factions/colonists/units/warden.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {
@@ -89,16 +89,16 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the Warden's: much slower turning, more thrust and drag than the Lancer.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 2.0,
-            omni_directional_acceleration: 0.8,
+            forward_acceleration: per_sec2(512.0),
+            omni_directional_acceleration: per_sec2(204.8),
             drag_ratio: 0.4,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/warden.md > TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         }),
         attack: Some(MISSILES),
         second_attack: Some(TORPEDOES),
@@ -112,7 +112,7 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Warden,
     cost: 175,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
 };

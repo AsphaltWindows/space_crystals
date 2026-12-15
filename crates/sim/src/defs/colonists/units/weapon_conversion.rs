@@ -4,11 +4,12 @@
 
 use crate::defs::ObjectKind;
 use crate::defs::units::{Between, BetweenSpeed, FormAllows, MidSwitch, ModeToggleDef, ToggleCommand};
+use crate::units::secs;
 
 /// The Legionnaire's conversion, on both of its forms.
 pub(crate) const LEGIONNAIRE_CONVERSION: ModeToggleDef = ModeToggleDef {
     forms: [ObjectKind::SabreLegionnaire, ObjectKind::RifleLegionnaire],
-    ticks: 4, // `factions/colonists/units/weapon_conversion.md > Convert Command`
+    ticks: secs(0.25), // `factions/colonists/units/weapon_conversion.md > Convert Command`
     mid_switch: MidSwitch::FinishThenBack,
     command: ToggleCommand::Flip,
     // `factions/colonists/units/weapon_conversion.md > Convert Command`,

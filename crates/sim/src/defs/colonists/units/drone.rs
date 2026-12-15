@@ -5,6 +5,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Recipe};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/economy.md > Beacon Deployment` (`factions/colonists/units/drone.md > Deploying`): the Drone
 /// deploys into a Beacon, in place, as a transformation's recipe (`crate::deploy`, `crate::Transform::new`), for no
@@ -12,7 +13,7 @@ use crate::player::Faction;
 pub const BEACON_DEPLOYMENT: Recipe = Recipe {
     kind: ObjectKind::Beacon,
     cost: 0,
-    frames: 48, // `factions/colonists/economy.md > Deployment Duration`
+    frames: secs(3.0), // `factions/colonists/economy.md > Deployment Duration`
     requires: &[],
     supplies: 0,
 };
@@ -44,10 +45,10 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.9,
-            omni_directional_acceleration: 0.3,
+            forward_acceleration: per_sec2(230.4),
+            omni_directional_acceleration: per_sec2(76.8),
             drag_ratio: 0.15,
-            turn_rate: PI / 4.0,
+            turn_rate: per_sec(16.0 * PI / 4.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -58,8 +59,8 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 8,
-                pick_up_ticks: 32,
-                drop_off_ticks: 2,
+                pick_up_ticks: secs(2.0),
+                drop_off_ticks: secs(0.125),
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
                 per_resource: true,

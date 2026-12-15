@@ -9,6 +9,7 @@ use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/gdo/structures/missile_turret.md`: its placeholder stats.
 pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
@@ -43,7 +44,7 @@ pub(crate) const MISSILE_TURRET: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::MissileTurret,
     cost: 100,
-    frames: 240,
+    frames: secs(15.0),
     requires: &[],
     supplies: 0,
 };
@@ -56,11 +57,11 @@ pub(crate) const MISSILE_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 18.0,
     range: 6.0,
-    projectile_speed: Some(16.0),
-    aim_ticks: 4,
-    firing_ticks: 2,
-    cooldown_ticks: 4,
-    reload_ticks: 14,
+    projectile_speed: Some(per_sec(256.0)),
+    aim_ticks: secs(0.25),
+    firing_ticks: secs(0.125),
+    cooldown_ticks: secs(0.25),
+    reload_ticks: secs(0.875),
     // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
     upgrade: Some(WeaponUpgrade {
         line: ResearchLine::MissileWeapons,

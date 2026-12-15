@@ -3,6 +3,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/colonists/economy.md > Beacon`: a deployed Drone (`> Beacon Deployment`), onto which every other
 /// Colonists building is warped in (`> Warp In`).
@@ -30,63 +31,63 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
             Recipe {
                 kind: ObjectKind::EgressNode,
                 cost: 75,
-                frames: 320,
+                frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::RoboPortal,
                 cost: 250,
-                frames: 640,
+                frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::BioPortal,
                 cost: 150,
-                frames: 480,
+                frames: secs(30.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::ExophysicsEngine,
                 cost: 150,
-                frames: 640,
+                frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::FusionCore,
                 cost: 150,
-                frames: 640,
+                frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::RelayArray,
                 cost: 125,
-                frames: 480,
+                frames: secs(30.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::NavigationSpire,
                 cost: 150,
-                frames: 640,
+                frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::PsionicAmplifier,
                 cost: 200,
-                frames: 800,
+                frames: secs(50.0),
                 requires: &[],
                 supplies: 0,
             },
             Recipe {
                 kind: ObjectKind::StructuralAnalyzer,
                 cost: 150,
-                frames: 640,
+                frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
             },

@@ -4,6 +4,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/colonists/structures/robo_portal.md`: the Drones' and the Observers' producer.
 pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
@@ -33,7 +34,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Drone,
                     cost: 50,
-                    frames: 160,
+                    frames: secs(10.0),
                     requires: &[],
                     supplies: 0,
                 },

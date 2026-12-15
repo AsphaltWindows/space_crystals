@@ -12,6 +12,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/twister.md`: its placeholder stats.
 pub(crate) const TWISTER: ObjectDef = ObjectDef {
@@ -35,15 +36,15 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 8.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(per_sec2(256.0)),
+            forward_max_speed: per_sec(128.0),
+            reverse_acceleration: Some(per_sec2(128.0)),
+            reverse_max_speed: per_sec(48.0),
+            deceleration: Some(per_sec2(256.0)),
         },
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: 12.0 * PI / 180.0,
+            turn_rate: per_sec(192.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             // AttackType FullyConnected (Ranged): a machine-gun type weapon.
@@ -54,10 +55,10 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             // Machine gun: damage and range, one shot every 4 frames (16 damage per second before armor).
             damage: 4.0,
             range: 6.0,
-            aim_ticks: 1,
-            firing_ticks: 1,
-            cooldown_ticks: 1,
-            reload_ticks: 1,
+            aim_ticks: secs(0.0625),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.0625),
             // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::BarrelWeapons,
@@ -72,7 +73,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             max: 3,
             start: 3,
             price: 25,
-            frames: 80,
+            frames: secs(5.0),
             purchase: PurchaseRule::Queued,
         }),
         ..UnitDef::NONE
@@ -85,7 +86,7 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Twister,
     cost: 125,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[],
     supplies: 1,
 };

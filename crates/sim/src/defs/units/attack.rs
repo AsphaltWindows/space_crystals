@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::defs::ResearchLine;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, secs};
 
 /// `systems/combat.md > AttackType`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,14 +129,14 @@ impl AttackAttrs {
         range: 0.0,
         min_range: 0.0,
         projectile_speed: None,
-        aim_ticks: 0,
-        firing_ticks: 0,
-        cooldown_ticks: 0,
-        reload_ticks: 0,
+        aim_ticks: secs(0.0),
+        firing_ticks: secs(0.0),
+        cooldown_ticks: secs(0.0),
+        reload_ticks: secs(0.0),
         surge: None,
         fall_ticks: None,
         hit_count: 1,
-        hit_interval: 0,
+        hit_interval: secs(0.0) as u8,
         falloff: None,
         ramp: None,
         upgrade: None,

@@ -7,6 +7,7 @@ use crate::defs::gdo::units::{dragonfly, hornet};
 use crate::defs::structures::{AirfieldDef, ExitRule, ProductionDef, Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/structures/airfield.md`: its placeholder stats.
 pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
@@ -52,7 +53,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
 /// take-off time, the slots 48 su from its centre along both axes (**Placeholder (Q0189 point 4)**, the designer's).
 pub(crate) const AIRFIELD_SUPPORT: AirfieldDef = AirfieldDef {
     capacity: 4,
-    landing_ticks: 16,
+    landing_ticks: secs(1.0),
     slot_offset_su: 48.0,
 };
 
@@ -61,7 +62,7 @@ pub(crate) const AIRFIELD_SUPPORT: AirfieldDef = AirfieldDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Airfield,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[],
     supplies: 0,
 };

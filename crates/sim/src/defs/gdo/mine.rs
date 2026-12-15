@@ -5,6 +5,7 @@
 use crate::defs::units::UnitBase;
 use crate::defs::{Armor, Category, Footprint, MineDef, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/units/twister.md > Placeholder stats`.
 pub(crate) const MINE: ObjectDef = ObjectDef {
@@ -25,9 +26,9 @@ pub(crate) const MINE: ObjectDef = ObjectDef {
     },
     needs_flat_ground: false,
     mine: Some(MineDef {
-        lay_frames: 16,
+        lay_frames: secs(1.0),
         trigger_radius: 32.0,
-        delay: 8,
+        delay: secs(0.5),
         damage: 200.0,
         radius: 64.0,
         // `factions/gdo/units/twister.md > Mines`: hover units.

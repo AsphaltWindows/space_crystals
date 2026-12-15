@@ -6,6 +6,7 @@
 
 use super::research::{L1, L2, L3, TOWER, level};
 use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 /// Level 3's building beside Advanced Mechanics (`> Level requirements`); level 2's is the Arsenal's ([`TOWER`]).
 pub(super) const POWERPLANT: &[ObjectKind] = &[ObjectKind::IndustrialPowerplant];
@@ -69,7 +70,7 @@ const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
         level: 0,
         cost: 150,
         supplies: 4,
-        frames: 960,
+        frames: secs(60.0),
         requires: None,
         requires_structures: &[],
         requires_tunnel_tier: 0,

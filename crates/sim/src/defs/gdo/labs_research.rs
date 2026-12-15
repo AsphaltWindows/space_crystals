@@ -7,6 +7,7 @@
 use super::mechanics_research::POWERPLANT;
 use super::research::{L1, L2, L3, TOWER, level};
 use crate::defs::{Effect, Job, ObjectKind, Ratio, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 // The prices and times are the Arsenal's lines' (`> Costs`); the buildings beside the Labs, `> Level requirements`.
 pub(crate) const REINFORCED_AIRFRAMES_L1: TechDef = level(
@@ -43,7 +44,7 @@ const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
         level: 0,
         cost: 150,
         supplies: 4,
-        frames: 960,
+        frames: secs(60.0),
         requires: None,
         requires_structures: &[],
         requires_tunnel_tier: 0,

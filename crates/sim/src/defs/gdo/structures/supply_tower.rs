@@ -7,6 +7,7 @@ use crate::defs::structures::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, SupplyTowerDef};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/economy.md > SupplyTower`.
 pub(crate) const SUPPLY_TOWER: ObjectDef = ObjectDef {
@@ -66,7 +67,7 @@ pub(crate) const SUPPLY_LOOP: SupplyTowerDef = SupplyTowerDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::SupplyTower,
     cost: 150,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[],
     supplies: 0,
 };

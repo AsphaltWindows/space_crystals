@@ -12,7 +12,7 @@ use crate::defs::units::{
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/drone_operator.md`: the operator's placeholder stats.
 pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
@@ -37,10 +37,10 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
         // UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration and deceleration,
         // RuggedTerrainDefenseBonus 50%), as the Peacekeeper's.
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None,
@@ -51,7 +51,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
             max: 1,
             start: 1,
             price: 50,
-            frames: 160,
+            frames: secs(10.0),
             purchase: PurchaseRule::OnceEnded,
         }),
         ..UnitDef::NONE
@@ -79,10 +79,10 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // DragMovement, as the Supply Chopper's.
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.9,
-            omni_directional_acceleration: 0.1,
+            forward_acceleration: per_sec2(230.4),
+            omni_directional_acceleration: per_sec2(25.6),
             drag_ratio: 0.1,
-            turn_rate: 10.0 * PI / 180.0,
+            turn_rate: per_sec(1.6e+02 * PI / 180.0),
         },
         // `> Launching and piloting`, Detonation: using the attack destroys the drone (`crate::combat`: the blast is
         // centred on it).
@@ -97,10 +97,10 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
             range: MELEE_CONTACT_GU,
             // **Placeholder (not in the design: the explosion's timings)**: an Aim of 2 frames, the Recruit's, and its
             // blast at the end of a 1-frame Firing. The drone is gone then, so its Cooldown and Reload never run.
-            aim_ticks: 2,
-            firing_ticks: 1,
-            cooldown_ticks: 0,
-            reload_ticks: 0,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.0),
+            reload_ticks: secs(0.0),
             ..AttackAttrs::BASE
         }),
         unit_control_cost: Some(0),
@@ -122,7 +122,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::DroneOperator,
     cost: 100,
-    frames: 160,
+    frames: secs(10.0),
     requires: &[ObjectKind::CareerCampus],
     supplies: 1,
 };

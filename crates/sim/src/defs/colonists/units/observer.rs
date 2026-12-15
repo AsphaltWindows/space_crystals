@@ -7,6 +7,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/observer.md`: a HoverCraft in the air that hides by its type and detects within
 /// its DetectionRadius.
@@ -35,10 +36,10 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // `> Placeholder stats`: UnitBaseAttributes[HoverCraft].
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.5,
-            omni_directional_acceleration: 0.2,
+            forward_acceleration: per_sec2(128.0),
+            omni_directional_acceleration: per_sec2(51.2),
             drag_ratio: 0.1,
-            turn_rate: 15.0 * PI / 180.0,
+            turn_rate: per_sec(2.4e+02 * PI / 180.0),
         },
         turret: None,
         attack: None,
@@ -57,7 +58,7 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Observer,
     cost: 75,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[ObjectKind::RelayArray],
     supplies: 0,
 };

@@ -14,7 +14,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/artillery_rig.md`, mobile: it moves normally and has no attack.
 pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
@@ -44,10 +44,10 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
-        acceleration: Some(0.4),
-        deceleration: Some(1.0),
-        max_speed: 4.0,
-        reverse_max_speed: 2.0,
+        acceleration: Some(per_sec2(102.4)),
+        deceleration: Some(per_sec2(256.0)),
+        max_speed: per_sec(64.0),
+        reverse_max_speed: per_sec(32.0),
     },
     attack: None,
     turret: None,
@@ -56,7 +56,7 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     // deploying finishes.
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::ArtilleryRigDeployed,
-        frames: 48,
+        frames: secs(3.0),
         targeted: false,
     }),
     ..UnitDef::NONE
@@ -72,15 +72,15 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         // too: its hull doesn't turn).
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 0.0,
-            reverse_max_speed: 0.0,
+            acceleration: Some(per_sec2(102.4)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(0.0),
+            reverse_max_speed: per_sec(0.0),
         },
         // `> TurretAttributes`: a full rotation when deployed.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: 3.0 * PI / 180.0,
+            turn_rate: per_sec(48.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::TailDisjointed,
@@ -94,10 +94,10 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             damage: 300.0,
             range: 12.0,
             min_range: 3.0,
-            aim_ticks: 16,
-            firing_ticks: 16,
-            cooldown_ticks: 8,
-            reload_ticks: 64,
+            aim_ticks: secs(1.0),
+            firing_ticks: secs(1.0),
+            cooldown_ticks: secs(0.5),
+            reload_ticks: secs(4.0),
             // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::BarrelWeapons,
@@ -109,7 +109,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         // once it has.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::ArtilleryRig,
-            frames: 48,
+            frames: secs(3.0),
             targeted: false,
         }),
         ..ARTILLERY_RIG_UNIT
@@ -123,7 +123,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ArtilleryRig,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[ObjectKind::AdvancedMechanics],
     supplies: 5,
 };

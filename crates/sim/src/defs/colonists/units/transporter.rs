@@ -9,6 +9,7 @@ use crate::defs::{
 };
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/transporter.md > Placeholder stats`: a HoverCraft in the air, its energy (`> Energy`,
 /// `crate::energy`) feeding its one spell, a targeted unit cast (`> Transport`).
@@ -36,10 +37,10 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // `> Placeholder stats`: UnitBaseAttributes[HoverCraft].
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.6,
-            omni_directional_acceleration: 0.2,
+            forward_acceleration: per_sec2(153.6),
+            omni_directional_acceleration: per_sec2(51.2),
             drag_ratio: 0.1,
-            turn_rate: 12.0 * PI / 180.0,
+            turn_rate: per_sec(192.0 * PI / 180.0),
         },
         turret: None,
         attack: None,
@@ -51,9 +52,9 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
             // `> Transport`: any own unit, anywhere on the map.
             range: None,
             targets: CastTargets::Own,
-            time: 16,
+            time: secs(1.0),
             amount: 0.0,
-            cooldown: 0,
+            cooldown: secs(0.0),
             bases: &[],
             gate: None,
             leash: None,
@@ -75,7 +76,7 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Transporter,
     cost: 125,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::RelayArray],
     supplies: 0,
 };

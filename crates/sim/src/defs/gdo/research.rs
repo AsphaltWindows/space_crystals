@@ -5,12 +5,13 @@
 //! Advanced Mechanics' two lines are in `super::mechanics_research`.
 
 use crate::defs::{ObjectKind, ResearchLine, Tech, TechDef};
+use crate::units::secs;
 
 /// A level's price in Space Crystals, Supplies and its time in frames: the same for the three lines
 /// (`factions/gdo/structures/arsenal.md > Research > Costs`).
-pub(super) const L1: (u32, u32, u32) = (100, 0, 960);
-pub(super) const L2: (u32, u32, u32) = (175, 4, 1200);
-pub(super) const L3: (u32, u32, u32) = (250, 8, 1440);
+pub(super) const L1: (u32, u32, u32) = (100, 0, secs(60.0));
+pub(super) const L2: (u32, u32, u32) = (175, 4, secs(75.0));
+pub(super) const L3: (u32, u32, u32) = (250, 8, secs(90.0));
 
 /// A level of `line`: `price` is its row of the costs table, `requires` the previous level and `structure` the
 /// building its level needs beside the Arsenal (`> Level requirements`).

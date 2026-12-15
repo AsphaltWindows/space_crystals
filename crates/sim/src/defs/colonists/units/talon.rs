@@ -12,6 +12,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/colonists/units/talon.md > Movement`: its placeholder stats.
 pub(crate) const TALON: ObjectDef = ObjectDef {
@@ -37,18 +38,18 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::Glider,
         movement: MovementAttrs::Glider {
-            idle_speed: 5.0,
-            max_speed: 11.0,
-            acceleration: Some(0.5),
-            deceleration: Some(0.5),
-            max_centripetal_acceleration: 0.4,
+            idle_speed: per_sec(8e+01),
+            max_speed: per_sec(176.0),
+            acceleration: Some(per_sec2(128.0)),
+            deceleration: Some(per_sec2(128.0)),
+            max_centripetal_acceleration: per_sec2(102.4),
             idle_circle_gu: Some(1.5),
         },
         rugged_terrain_defense_bonus: None,
         // `> TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: PI / 3.0,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         }),
         // `> AttackAttributes`: no ammo, so it never returns to rearm.
         attack: Some(AttackAttrs {
@@ -57,10 +58,10 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 8.0,
             range: 5.0,
-            aim_ticks: 2,
-            firing_ticks: 1,
-            cooldown_ticks: 2,
-            reload_ticks: 5,
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.125),
+            reload_ticks: secs(0.3125),
             // `factions/colonists/units/talon.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
@@ -80,7 +81,7 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Talon,
     cost: 175,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[],
     supplies: 0,
 };

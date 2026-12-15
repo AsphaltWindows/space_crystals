@@ -4,6 +4,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/colonists/structures/heavy_portal.md > Placeholder stats`: the vehicles' producer, reached only by
 /// upgrading a Bio Portal in place (it has no Warp In recipe). Its list holds its vehicles: the Lancer, the Demolisher,
@@ -46,7 +47,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
         upgrade: Some(Recipe {
             kind: ObjectKind::StarPortal,
             cost: 200,
-            frames: 640,
+            frames: secs(40.0),
             requires: &[],
             supplies: 0,
         }),

@@ -10,7 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/hornet.md`: its placeholder stats.
 pub(crate) const HORNET: ObjectDef = ObjectDef {
@@ -32,10 +32,10 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         base: UnitBase::HoverCraft,
         // As the Supply Chopper's (designer placeholder).
         movement: MovementAttrs::Drag {
-            forward_acceleration: 0.8,
-            omni_directional_acceleration: 0.1,
+            forward_acceleration: per_sec2(204.8),
+            omni_directional_acceleration: per_sec2(25.6),
             drag_ratio: 0.1,
-            turn_rate: 8.0 * PI / 180.0,
+            turn_rate: per_sec(128.0 * PI / 180.0),
         },
         turret: None,
         attack: Some(AttackAttrs {
@@ -51,11 +51,11 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
             // given.
             damage: 45.0,
             range: 5.0,
-            projectile_speed: Some(14.0),
-            aim_ticks: 2,
-            firing_ticks: 2,
-            cooldown_ticks: 4,
-            reload_ticks: 22,
+            projectile_speed: Some(per_sec(224.0)),
+            aim_ticks: secs(0.125),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(0.25),
+            reload_ticks: secs(1.375),
             // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::MissileWeapons,
@@ -68,7 +68,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         separation_radius: Some(56.0),
         ammo: Some(AmmoDef {
             max: 5,
-            rearm_ticks_per_ammo: 32,
+            rearm_ticks_per_ammo: secs(2.0),
             rearm: Rearm::Assigned,
         }),
         ..UnitDef::NONE
@@ -81,7 +81,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Hornet,
     cost: 150,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[],
     supplies: 2,
 };

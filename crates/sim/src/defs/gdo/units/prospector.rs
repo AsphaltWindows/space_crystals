@@ -6,6 +6,7 @@ use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, VehicleDeploy};
 use crate::player::Faction;
+use crate::units::{per_sec, per_sec2, secs};
 
 /// `factions/gdo/units/prospector.md`: its placeholder stats.
 pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
@@ -30,17 +31,17 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
         // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 4.0,
-            reverse_max_speed: 2.0,
+            acceleration: Some(per_sec2(102.4)),
+            deceleration: Some(per_sec2(256.0)),
+            max_speed: per_sec(64.0),
+            reverse_max_speed: per_sec(32.0),
         },
         attack: None,
         unit_control_cost: Some(2),
         // `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`: the targeted form.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::Outpost,
-            frames: 64,
+            frames: secs(4.0),
             targeted: true,
         }),
         ..UnitDef::NONE
@@ -53,7 +54,7 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Prospector,
     cost: 300,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[ObjectKind::AdvancedMechanics],
     supplies: 8,
 };

@@ -11,6 +11,7 @@ use crate::defs::structures::{ExitRule, ProductionDef, Recipe, StructureDef, Sym
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/gdo/structures/factory.md`: its placeholder stats.
 pub(crate) const FACTORY: ObjectDef = ObjectDef {
@@ -62,7 +63,7 @@ pub(crate) const FACTORY: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Factory,
     cost: 250,
-    frames: 480,
+    frames: secs(30.0),
     requires: &[],
     supplies: 0,
 };

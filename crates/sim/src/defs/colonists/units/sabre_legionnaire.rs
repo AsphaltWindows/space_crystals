@@ -10,6 +10,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/colonists/units/legionnaire_sabre.md`: the melee form of the Legionnaire.
 /// `factions/colonists/units/weapon_conversion.md`: it shares the Rifle Legionnaire's physical profile and differs
@@ -38,10 +39,10 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed: per_sec(8e+01),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -51,10 +52,10 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 15.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: 3,
-            firing_ticks: 3,
-            cooldown_ticks: 1,
-            reload_ticks: 5,
+            aim_ticks: secs(0.1875),
+            firing_ticks: secs(0.1875),
+            cooldown_ticks: secs(0.0625),
+            reload_ticks: secs(0.3125),
             // `factions/colonists/units/legionnaire_sabre.md`: Energy Weapons
             // (`factions/colonists/structures/fusion_core.md > Research`).
             upgrade: Some(WeaponUpgrade {

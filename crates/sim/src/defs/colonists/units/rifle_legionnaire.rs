@@ -9,6 +9,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/colonists/units/legionnaire_rifle.md > AttackAttributes`: the plasma rifle. The Slinger (Rifle) carries
 /// this same weapon (`factions/colonists/units/slinger_rifle.md > AttackAttributes`), so one retune moves both.
@@ -18,10 +19,10 @@ pub(crate) const RIFLE_WEAPON: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 10.0,
     range: 4.0,
-    aim_ticks: 3,
-    firing_ticks: 2,
-    cooldown_ticks: 7,
-    reload_ticks: 4,
+    aim_ticks: secs(0.1875),
+    firing_ticks: secs(0.125),
+    cooldown_ticks: secs(0.4375),
+    reload_ticks: secs(0.25),
     // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
     // Research`).
     upgrade: Some(WeaponUpgrade {
@@ -56,10 +57,10 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed: per_sec(8e+01),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,

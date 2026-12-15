@@ -11,7 +11,7 @@ use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
-use crate::units::SU_PER_GU;
+use crate::units::{SU_PER_GU, per_sec, secs};
 
 /// `factions/gdo/units/rocketman.md`: its placeholder stats.
 pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
@@ -36,10 +36,10 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
         // Movement as the Peacekeeper, but slower (heavier kit): UnitBaseAttributes[LightInfantry] (TurnRate
         // 180°/frame, infinite acceleration and deceleration, RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 3.0,
+            max_speed: per_sec(48.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: Some(AttackAttrs {
@@ -54,11 +54,11 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             damage: 40.0,
             range: 6.0,
             min_range: 2.0,
-            projectile_speed: Some(16.0),
-            aim_ticks: 6,
-            firing_ticks: 2,
-            cooldown_ticks: 16,
-            reload_ticks: 8,
+            projectile_speed: Some(per_sec(256.0)),
+            aim_ticks: secs(0.375),
+            firing_ticks: secs(0.125),
+            cooldown_ticks: secs(1.0),
+            reload_ticks: secs(0.5),
             // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::MissileWeapons,
@@ -69,7 +69,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
         unit_control_cost: Some(1),
         // Locked missiles are area damage too (`crate::combat::target_lock::attrs`: its weapon's, homing).
         target_lock: Some(TargetLockDef {
-            lock_on_ticks: 48,
+            lock_on_ticks: secs(3.0),
             lock_range: 7.0,
         }),
         ..UnitDef::NONE

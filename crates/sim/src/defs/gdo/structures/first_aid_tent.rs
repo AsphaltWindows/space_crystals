@@ -6,6 +6,7 @@ use crate::defs::structures::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::secs;
 
 /// `factions/gdo/structures/first_aid_tent.md`: its placeholder stats.
 pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
@@ -47,7 +48,7 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
 pub(crate) const FIRST_AID_TENT_SITE: SiteDef = SiteDef {
     // Paid as the order is given (`factions/gdo/units/field_engineer.md > Building`).
     price: SitePrice::Crystals(75),
-    frames: 240,
+    frames: secs(15.0),
     // `core/entities.md > ConstructionHP Rule`.
     start_hp: 0.1,
     builder_goes: BuilderGoes::AtEdge,

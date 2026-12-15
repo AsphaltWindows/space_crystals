@@ -8,6 +8,7 @@ use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/colonists/structures/skysling.md > Placeholder stats`.
 pub(crate) const SKYSLING: ObjectDef = ObjectDef {
@@ -43,7 +44,7 @@ pub(crate) const SKYSLING: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Skysling,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
 };
@@ -55,13 +56,13 @@ pub(crate) const SKYSLING_ATTACK: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 8.0,
     range: 7.0,
-    projectile_speed: Some(18.0),
-    aim_ticks: 2,
-    firing_ticks: 10,
-    cooldown_ticks: 2,
-    reload_ticks: 18,
+    projectile_speed: Some(per_sec(288.0)),
+    aim_ticks: secs(0.125),
+    firing_ticks: secs(0.625),
+    cooldown_ticks: secs(0.125),
+    reload_ticks: secs(1.125),
     hit_count: 5,
-    hit_interval: 2,
+    hit_interval: secs(0.125) as u8,
     // `factions/colonists/structures/skysling.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {

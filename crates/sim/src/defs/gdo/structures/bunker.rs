@@ -7,6 +7,7 @@ use crate::defs::structures::{
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
 use crate::player::Faction;
 use crate::sides::SideLetter;
+use crate::units::secs;
 
 /// `factions/gdo/structures/bunker.md`: its placeholder stats.
 pub(crate) const BUNKER: ObjectDef = ObjectDef {
@@ -67,7 +68,7 @@ pub(crate) const BUNKER: ObjectDef = ObjectDef {
 pub(crate) const BUNKER_SITE: SiteDef = SiteDef {
     // Paid as the order is given (`factions/gdo/units/field_engineer.md > Building`).
     price: SitePrice::Crystals(100),
-    frames: 320,
+    frames: secs(20.0),
     // `core/entities.md > ConstructionHP Rule`.
     start_hp: 0.1,
     builder_goes: BuilderGoes::ThroughDoor,

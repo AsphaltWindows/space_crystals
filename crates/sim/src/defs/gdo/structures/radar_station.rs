@@ -5,6 +5,7 @@ use crate::defs::cults::abilities::{AbilityArea, AbilityDef, Affects, AreaAbilit
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/gdo/structures/radar_station.md`: its placeholder stats.
 pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
@@ -39,7 +40,7 @@ pub(crate) const RADAR_STATION: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::RadarStation,
     cost: 150,
-    frames: 320,
+    frames: secs(20.0),
     requires: &[],
     supplies: 0,
 };
@@ -59,7 +60,7 @@ pub(crate) const SCAN: AbilityDef = AbilityDef {
     gate: None,
     rearm: 0.0,
     requires: None,
-    projectile_speed: 0.0,
+    projectile_speed: per_sec(0.0),
 };
 
 #[cfg(test)]

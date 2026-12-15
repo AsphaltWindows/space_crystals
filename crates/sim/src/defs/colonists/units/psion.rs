@@ -17,6 +17,7 @@ use crate::defs::{
 };
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::{per_sec, secs};
 
 /// `factions/colonists/units/psion.md > Placeholder stats`.
 pub(crate) const PSION: ObjectDef = ObjectDef {
@@ -43,10 +44,10 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed: per_sec(8e+01),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -57,10 +58,10 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 30.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: 4,
-            firing_ticks: 4,
-            cooldown_ticks: 2,
-            reload_ticks: 6,
+            aim_ticks: secs(0.25),
+            firing_ticks: secs(0.25),
+            cooldown_ticks: secs(0.125),
+            reload_ticks: secs(0.375),
             // `factions/colonists/units/psion.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
@@ -78,9 +79,9 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
                 cost: CastCost::Fixed(50.0),
                 range: Some(5.0),
                 targets: CastTargets::Enemy,
-                time: 80,
+                time: secs(5.0),
                 amount: 0.0,
-                cooldown: 0,
+                cooldown: secs(0.0),
                 // `systems/mechanics/disable.md`: ground vehicles only.
                 gate: None,
                 bases: &[
@@ -95,18 +96,18 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
                 queueable: true,
             }),
             SpellDef::Anchor(AnchorDef {
-                speed: 16.0,
+                speed: per_sec(256.0),
                 max_distance: 8.0,
                 cost: CastCost::Free,
-                cooldown: 240,
+                cooldown: secs(15.0),
             }),
             SpellDef::OnSelf(OnSelfDef {
                 effect: OnSelfEffect::Stasis,
                 gate: Some(Tech::Preservation),
                 flying_only: false,
                 cost: CastCost::Fixed(75.0),
-                time: 48,
-                cooldown: 0,
+                time: secs(3.0),
+                cooldown: secs(0.0),
             }),
         ],
         ..UnitDef::NONE
@@ -126,7 +127,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Psion,
     cost: 150,
-    frames: 400,
+    frames: secs(25.0),
     requires: &[ObjectKind::PsionicAmplifier],
     supplies: 0,
 };

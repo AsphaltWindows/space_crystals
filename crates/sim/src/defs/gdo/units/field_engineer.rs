@@ -7,6 +7,7 @@ use crate::defs::units::{MovementAttrs, RepairDef, RepairTargets, UnitBase, Unit
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
+use crate::units::per_sec;
 
 /// `factions/gdo/units/field_engineer.md`: its placeholder stats.
 pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
@@ -31,10 +32,10 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration,
         // RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::TurnRate {
-            turn_rate: PI,
+            turn_rate: per_sec(16.0 * PI),
             acceleration: None,
             deceleration: None,
-            max_speed: 4.0,
+            max_speed: per_sec(64.0),
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None,
