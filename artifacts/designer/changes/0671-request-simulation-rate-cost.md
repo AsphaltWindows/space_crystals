@@ -17,6 +17,20 @@
 
 The design docs' frame-based numbers would be converted by the Designer if the user goes ahead. **Note from the user**: almost all numbers, frame counts included, are still placeholders awaiting the numbers pass, so exact preservation of today's values matters less than the structural cost (code, tests, data formats, replays).
 
+**Addendum (user, 2026-12-15): the start jitter.** The user considers a Brood War-like **random 0–2 frame start delay** on player orders important for infantry, so a group's movement doesn't look uncannily synchronized (in Brood War: every player-issued order, walkers only, applied when the unit starts its new path; the walk cycle then starts at step one, so the stride is offset by the same amount). The concern is its cost in reaction time, on top of the normal wait for the next tick:
+
+| Rate | 1 frame | 0–2 frame jitter, worst case |
+|---|---|---|
+| 16 fps | 62.5 ms | 125 ms |
+| 24 fps | ~42 ms | ~83 ms |
+| 32 fps | ~31 ms | 62.5 ms |
+
+Two options under consideration:
+- **a. Brood War's way**: random 0–2 frame start delay, stride from step one (costs reaction time, large at 16 fps).
+- **b. Random stride phase, no delay**: every unit sets off on the next tick, each at a random point of its stride cycle (or a randomly shortened first step); footsteps desync without delaying anyone's departure.
+
+Please include in your reply: whether (a)'s latency at each rate is acceptable in your view, any technical concern with either (e.g. determinism of the random draw, per-unit RNG, replays), and how this weighs on 16 vs 24 vs 32.
+
 ## Implementation impact
 None until the user decides. Don't change the rate yet.
 
