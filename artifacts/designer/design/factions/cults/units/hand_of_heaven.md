@@ -11,6 +11,7 @@
 
 ## TurretAttributes:
 - TurnAngle: **minimal** (user, 2026-11-27): the launcher barely turns, so to aim at most targets the vehicle must **stop and turn its hull** to face them. Placeholder: **20° total**.
+- **Attack approach** (user, 2026-12-15; Q0273): like every limited-arc turret unit, it takes the fastest way to a position and heading with the target in Range and inside its arc (turning in place when that is faster), and follows Pursuit braking like the others (systems/controls/command_behaviors.md > AttackingObject, step 4). No exception for its long aim: a fleeing target will often leave Range before it fires (user: fine).
 
 ## AttackAttributes:
 - AttackType: **DoublyDisjointed** (user, 2026-11-27: **no homing**): the missile flies to where the target was at the end of Aiming, so targets can dodge; it can also be fired at the ground (CanTargetGround, Attack Ground).
