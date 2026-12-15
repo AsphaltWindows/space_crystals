@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7ddd4e0e59b005ec/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The user's rule: comments cite the design by its location (`path/file.md > Section`) and never record history, and a design change entry's number is history. The test that enforces it, `design_citations` (in the `sim_game` program), rejects a bare number such as "0502" in a comment, but it blanks code spans before it looks, so a change entry's path in backticks (`artifacts/designer/changes/0645-last-resort.md`, or `changes/0625-pressurized-tanks.md`) passes. Three such paths are left on master.
@@ -24,7 +24,8 @@ The user's rule: comments cite the design by its location (`path/file.md > Secti
 - `cargo clippy --workspace --all-targets -- -D warnings`.
 
 ## Running beside you
-RUNNING
+- **M13-B2**'s merge gate (the Cults' Blight Payload in the client), then **M14-R2**'s (the Colonists research panels' client tests); none of your files.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `Comments: the history rule rejects a change entry's path`, amended as you go. Its message ends with:
