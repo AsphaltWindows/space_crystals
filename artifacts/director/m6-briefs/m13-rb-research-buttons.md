@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ad819a79c296df8af/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 A research building's panel shows each level line's next level, and each one-off, on its key. Today, while that level or one-off is queued or in progress at any of the player's buildings, the key shows it as `In progress` (`PanelCommand::Researching`, greyed). The design now has one rule for every faction:
@@ -35,7 +35,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `core/tec
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M14-R1** (the Colonists' research techs and their buildings' lists): `Tech`'s end, `crates/sim/src/defs/colonists/`, its `tech_label` arms in `commands/table.rs`, a client test of the Colonists' tech buildings, the panels' snapshot and `docs/playtest/controls.md` (the six Colonists research buildings gain their keys). Generated files merge when each phase regenerates its own lines.
+- **M12-O2**, being merged by the Director: the sim only.
 
 ## Commit
 One commit, `M13-RB: research buttons: a queued one-off or last level leaves the panel, a line shows the level after the one under way`, amended as you go. Its message ends with:
