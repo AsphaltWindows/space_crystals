@@ -27,8 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0276**: standing infantry ordered behind it: walk the loop, or turn in place first?
-- **Q0277**: strides put a lone Recruit 15.4% under its gathering target; crowds worse. Tied to Q0276.
+- **Q0277**: strides put a lone Recruit 15.4% under its gathering target; crowds worse. Q0276 is now answered (0685, fastest turn), so the figures should be re-measured first.
 
 
 
@@ -148,6 +147,7 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 - **Colonists faction — econ loop plus first combat units now defined**: Drone, Beacon, Warp In mechanic, Egress Node, Roboport, Bioport, Starting Conditions, and the first two combat units (Sabre Legionnaire, Rifle Legionnaire) are all fully stated (see colonists_objects.md summary in TOC above). Still open: Beacon's own ObjectInterfaceState (should expose Warp In as a command — never formalized which panel button/flow triggers it), Roboport's and Bioport's full ObjectInterfaceState (which panel button queues a unit into BuildQueue, how RallyPoint is set via panel — explicitly deferred by user across multiple sessions, not yet resumed), and Shield regen upgrades (still a placeholder noted in combat.md, "discuss later"). Colonists now have combat capability but still only one unit line (two forms of the same Legionnaire) — no Vehicle/Mech/Air combat units yet, unlike the analogous gaps already tracked for GDO/Syndicate. If/when new Colonists buildings are added, remember to also add their row to the Constructs List table in the Warp In section (colonists_objects.md) — cost/time is easy to forget since it lives in a separate section from the building's own stat block.
 
 ## Insights
+- **The user's movement principle (2026-12-15)**: pathing picks the **fastest sequence of actions**, turning in place included, for vehicles (0682) and infantry (0685). Don't propose fixed stop-and-turn rules or angle thresholds; frame turning questions as "what is fastest".
 
 - **Never attribute a decision to the user unless they said it** (2026-12-15: the Slinger's "LightInfantry" and "flexible light infantry" were recorded as the user's but were mine; the user caught it). Mark designer choices as designer readings/placeholders. Infantry standard: Syndicate/Colonists Heavy, GDO/Cults Light.
 - **Art Director** (2026-12-15, 0675): third session; its questions come as artifacts/art_director/questions/ANNNN (state/last_seen_art_question), handled like Director questions. Flag asset-relevant changes (new/renamed/removed objects, footprint, parts, visual effects) in change entries' Implementation impact.
