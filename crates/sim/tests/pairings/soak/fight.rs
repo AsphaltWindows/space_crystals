@@ -36,18 +36,22 @@ use super::grenades::Grenades;
 use super::labs::Labs;
 
 use ObjectKind::{
-    AdvancedMechanics, Arsenal, AssaultBike, CareerCampus, Carrier, Demolisher, Disciple, FieldEngineer, Generator,
-    Grenadier, Guard, Gunner, HandOfHeaven, IndustrialPowerplant, Lancer, Militant, NavigationSpire, Observer,
-    Peacekeeper, PrayerMobile, PropulsionLabs, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker,
-    ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon,
-    Transporter, Vault, Warden,
+    AdvancedMechanics, AerospaceAssembly, Arsenal, AssaultBike, CareerCampus, Carrier, ChemicalPlant, Demolisher,
+    Disciple, FieldEngineer, Forge, Generator, Grenadier, Guard, Gunner, HandOfHeaven, IndustrialPowerplant, Lancer,
+    Militant, NavigationSpire, NullChamber, Observer, OpticsLab, OrbitalCommand, Peacekeeper, Phantom, PrayerMobile,
+    PropulsionLabs, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, Shadebringer, ShieldBattery,
+    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon, Transporter, Vault,
+    VehicleAssembly, Warden,
 };
 
 /// Each faction's extras for the fight, spawned by their home: the GDO's labs research (`super::labs`), the Supply
-/// Tower, the Industrial Powerplant and the Generators giving the power they draw; the Cults' Recruits go into their
-/// Shrine; the Colonists'
-/// Carriers, Talons, Star Portal and second Shield Battery play the Carriers' arm ([`Fight::carriers`]), and their
-/// Navigation Spires, buildings that do nothing else, give the Beacon Capacity the Star Portal's Talons need to start
+/// Tower, the Industrial Powerplant and the Generators giving the power they draw; the Syndicate's labs research too,
+/// the Vehicle Assembly, the Vault and the Aerospace Assembly being the buildings some of their one-offs require
+/// (`factions/syndicate/structures/optics_lab.md > Research > Level requirements`), and its Shadebringer, Phantom and
+/// Assault Bikes press Refract, its Guards and Grenadiers throw their grenades (`super::grenades`); the Cults'
+/// Recruits go into their Shrine; the Colonists' Carriers, Talons, Star Portal and second Shield Battery play the
+/// Carriers' arm ([`Fight::carriers`]), and their Navigation Spires, buildings that do nothing else, give the Beacon
+/// Capacity the Star Portal's Talons need to start
 /// (`factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`), past what the other extras use.
 const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
     (
@@ -88,7 +92,21 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
     ),
     (
         Faction::Syndicate,
-        &[(Guard, 2), (Grenadier, 2), (AssaultBike, 2), (Vault, 1)],
+        &[
+            (Guard, 2),
+            (Grenadier, 2),
+            (AssaultBike, 2),
+            (Shadebringer, 1),
+            (Phantom, 1),
+            (Vault, 1),
+            (OpticsLab, 1),
+            (ChemicalPlant, 1),
+            (NullChamber, 1),
+            (Forge, 1),
+            (OrbitalCommand, 1),
+            (VehicleAssembly, 1),
+            (AerospaceAssembly, 1),
+        ],
     ),
     (
         Faction::Cults,
@@ -176,8 +194,8 @@ pub(super) struct Fight {
     launches: u32,
     refused_empty: u32,
     refused_stasis: u32,
-    /// The GDO sides' research and Riot Shield presses, and the Syndicate sides' Sonic Grenades, each on their own
-    /// random numbers.
+    /// The GDO and Syndicate sides' research and gated presses (Riot Shield, Refract), and the Syndicate sides'
+    /// grenades (Sonic, EMP), each on their own random numbers.
     labs: Labs,
     grenades: Grenades,
 }
@@ -339,6 +357,13 @@ impl Fight {
                         | AdvancedMechanics
                         | PropulsionLabs
                         | Vault
+                        | OpticsLab
+                        | ChemicalPlant
+                        | NullChamber
+                        | Forge
+                        | OrbitalCommand
+                        | VehicleAssembly
+                        | AerospaceAssembly
                         | SupplyTower
                         | IndustrialPowerplant
                         | Generator
@@ -921,6 +946,13 @@ fn is_structure(kind: ObjectKind) -> bool {
             | AdvancedMechanics
             | PropulsionLabs
             | Vault
+            | OpticsLab
+            | ChemicalPlant
+            | NullChamber
+            | Forge
+            | OrbitalCommand
+            | VehicleAssembly
+            | AerospaceAssembly
             | SupplyTower
             | IndustrialPowerplant
             | Generator

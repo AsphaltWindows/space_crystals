@@ -128,28 +128,38 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   crushing, a Sparrow off the map's edge, Suppress, Inspire, the Shrine's two abilities, Shroud, Target Lock; the GDO's
   Arsenal, Career Campus, Advanced Mechanics and Propulsion Labs (`factions/gdo/structures/propulsion_labs.md >
   Research`) queuing their technologies at random through the real commands, paid, some cancelled, and its Peacekeepers
-  pressing Raise and Lower Shield before and after Shield Training, `soak/labs.rs`:
-  `core/tech_and_research.md > Research > Shared Rules`, `core/tech_and_research.md > Tech Gates`; the Syndicate's
-  Grenadiers throwing their Sonic Grenade at enemy infantry near them through `Command::Cast`, now and then
-  Shift-queued behind a Move, a throw the gate refuses counted, not issued, and an arm sending one that has thrown into
-  its Tunnel, beside their Vault, and ejecting it at random, some before its rearm time is up, `soak/grenades.rs`:
-  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/structures/vault.md`),
-  counting the technologies completed, the hits raised by a weapon line and those on armour raised by a line, the
-  presses a tech gate refused and the Raises taken (each above 0 over the sweep when a game had a GDO side), and the
-  Sonic Grenades thrown, the infantry units a burst slowed (each unit each burst) and the grenades rearmed at a Vault
-  (each above 0 when a game had a Syndicate side); the books
-  (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and Supplies
-  (`core/tech_and_research.md > Research > Shared Rules` 6 and 7); checking
-  the design's invariants (each Cults player's usages and orphans against their units, held units only in buildings that
-  exist, sites within their totals) and the addendum's and later ones (a Glider within its overshoot bound, a crushed
-  unit gone with no Hit, a suppressed unit starting no attack, a buff lasting its full time) after every tick: 192 games
-  in about a minute. `playtest_map.rs` has `maps/playtest.json`: generated from its editable part and started in the 16
-  pairings; each slot's field the reference line of `testing::cults::fields` moved, and each of its Storage sites
-  holding the starting Storage or free for a Recruit's Build; the Hall at 100%; the Deployment Center seeing and
-  reaching every patch, the crystal hatch 3 grid units from the line, and the Drones clear of the node and the portal.
-  The Tunnel Area's rules are unit-tested in `placement/tests/tunnel_area.rs`, Tunnel Space in
-  `economy/army/tunnel_space.rs`, the geometry in `tunnel/area.rs`; a unit inside the network keeping its Tunnel Space
-  in `tests/tunnel_network/enter.rs`.
+  pressing Raise and Lower Shield before and after Shield Training, `soak/labs.rs`: `core/tech_and_research.md >
+  Research > Shared Rules`, `core/tech_and_research.md > Tech Gates`; the Syndicate's Optics Lab, Chemical Plant, Null
+  Chamber, Forge and Orbital Command (`factions/syndicate/structures/optics_lab.md > Research`,
+  `factions/syndicate/structures/chemical_plant.md > Research`, `factions/syndicate/structures/null_chamber.md >
+  Research`, `factions/syndicate/structures/forge.md > Research`, `factions/syndicate/structures/orbital_command.md >
+  Research`) researching the same way, beside the Vehicle Assembly, the Vault and the Aerospace Assembly some of their
+  one-offs require, its first step granting its Tunnels Tier 3 for its levels 2 and 3 (`factions/syndicate/overview.md >
+  Research`), and its Shadebringer, Phantom and Assault Bikes pressing Refract before and after the Optics Lab's
+  Refract, a press its gate refuses counted, not issued (`factions/syndicate/units/shadebringer.md > Refract (ability)`,
+  `factions/syndicate/units/phantom.md > Refract (ability)`, `factions/syndicate/units/assault_bike.md > Refract
+  (ability)`), `soak/labs.rs`; its Grenadiers throwing their Sonic Grenade at enemy infantry near them, and its Guards
+  their EMP Grenade at enemy vehicles near them that can be disabled (`factions/syndicate/units/guard.md > EMP Grenade
+  (ability)`, `systems/mechanics/disabled.md`), through `Command::Cast`, now and then Shift-queued behind a Move, a
+  throw the gate refuses counted, not issued, and an arm sending one that has thrown into its Tunnel, beside their
+  Vault, and ejecting it at random, some before its rearm time is up, `soak/grenades.rs`:
+  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/structures/vault.md`), counting
+  the GDO's technologies completed, the hits raised by a weapon line and those on armour raised by a line, the Riot
+  Shield presses a tech gate refused and the Raises taken (each above 0 over the sweep when a game had a GDO side), and
+  the Sonic Grenades thrown, the infantry units a burst slowed (each unit each burst), the grenades rearmed at a Vault,
+  the Syndicate's technologies completed, the Refracts cast, the Refract presses its gate refused, the EMP Grenades
+  thrown and the vehicles an EMP burst disabled (each vehicle each burst) (each above 0 when a game had a Syndicate
+  side); the books (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and
+  Supplies (`core/tech_and_research.md > Research > Shared Rules` 6 and 7); checking the design's invariants (each Cults
+  player's usages and orphans against their units, held units only in buildings that exist, sites within their totals)
+  and the addendum's and later ones (a Glider within its overshoot bound, a crushed unit gone with no Hit, a suppressed
+  unit starting no attack, a buff lasting its full time) after every tick: 192 games in about a minute.
+  `playtest_map.rs` has `maps/playtest.json`: generated from its editable part and started in the 16 pairings; each
+  slot's field the reference line of `testing::cults::fields` moved, and each of its Storage sites holding the starting
+  Storage or free for a Recruit's Build; the Hall at 100%; the Deployment Center seeing and reaching every patch, the
+  crystal hatch 3 grid units from the line, and the Drones clear of the node and the portal. The Tunnel Area's rules are
+  unit-tested in `placement/tests/tunnel_area.rs`, Tunnel Space in `economy/army/tunnel_space.rs`, the geometry in
+  `tunnel/area.rs`; a unit inside the network keeping its Tunnel Space in `tests/tunnel_network/enter.rs`.
 - **The building armor rule** (`core/entities.md > Structure Type > Building armor rule`):
   `crates/sim/tests/building_armor.rs` holds every faction's buildings, from the defs alone, to PointArmor n and
   FullArmor n × size, with an `EXCEPTIONS` list (empty; a stale entry fails), and every underground expansion to

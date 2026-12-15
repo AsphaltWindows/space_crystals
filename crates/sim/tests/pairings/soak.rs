@@ -181,6 +181,11 @@ fn soak_sweep() {
             (total.grenades_thrown, "Sonic Grenades thrown"),
             (total.slowed, "infantry units slowed by a burst"),
             (total.grenades_rearmed, "grenades rearmed at a Vault"),
+            (total.syndicate_researched, "technologies completed"),
+            (total.refracts, "Refracts cast"),
+            (total.refract_gated, "Refract presses refused by its tech gate"),
+            (total.emp_thrown, "EMP Grenades thrown"),
+            (total.emp_disabled, "vehicles disabled by an EMP burst"),
         ] {
             assert!(count > 0, "no {what} in the Syndicate sides' games");
         }
@@ -252,18 +257,29 @@ struct Tally {
     off_map: u64,
     farthest: f32,
     /// The GDO sides' research (`labs`): the technologies completed; the hits raised by a weapon line, and those on
-    /// armour raised by a line; the Riot Shield presses refused by a tech gate, and the Raises the gate took.
+    /// armour raised by a line (the Syndicate's too); the Riot Shield presses refused by a tech gate, and the Raises
+    /// the gate took.
     researched: u32,
     weapon_line_hits: u32,
     armour_line_hits: u32,
     gated: u32,
     raises: u32,
+    /// The Syndicate sides' research and Refract (`labs`): the technologies completed; the Refracts cast; the Refract
+    /// presses refused by its tech gate.
+    syndicate_researched: u32,
+    refracts: u32,
+    refract_gated: u32,
     /// The Syndicate sides' Sonic Grenades (`grenades`): thrown; the throws the gate refused; the infantry units a
     /// burst slowed, each unit each burst; the grenades rearmed at a Vault.
     grenades_thrown: u32,
     grenades_refused: u32,
     slowed: u32,
     grenades_rearmed: u32,
+    /// The Syndicate sides' EMP Grenades (`grenades`): thrown; the throws the gate refused; the vehicles a burst
+    /// disabled, each vehicle each burst.
+    emp_thrown: u32,
+    emp_refused: u32,
+    emp_disabled: u32,
 }
 
 impl Tally {
@@ -309,6 +325,12 @@ impl Tally {
         self.grenades_refused += other.grenades_refused;
         self.slowed += other.slowed;
         self.grenades_rearmed += other.grenades_rearmed;
+        self.syndicate_researched += other.syndicate_researched;
+        self.refracts += other.refracts;
+        self.refract_gated += other.refract_gated;
+        self.emp_thrown += other.emp_thrown;
+        self.emp_refused += other.emp_refused;
+        self.emp_disabled += other.emp_disabled;
     }
 
     fn summary(&self) -> String {
@@ -320,7 +342,9 @@ impl Tally {
              Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \
              weapon line, {} on armour raised by a line, {} presses refused by a tech gate, {} Raises; Sonic Grenades: {} thrown, {} throws \
-             refused, {} infantry slowed, {} rearmed at a Vault",
+             refused, {} infantry slowed, {} rearmed at a Vault; Syndicate research: {} technologies completed, \
+             {} Refracts cast, {} Refract presses refused by its tech gate; EMP Grenades: {} thrown, {} throws \
+             refused, {} vehicles disabled",
             self.destroyed,
             self.evacuated,
             self.refunded,
@@ -357,7 +381,13 @@ impl Tally {
             self.grenades_thrown,
             self.grenades_refused,
             self.slowed,
-            self.grenades_rearmed
+            self.grenades_rearmed,
+            self.syndicate_researched,
+            self.refracts,
+            self.refract_gated,
+            self.emp_thrown,
+            self.emp_refused,
+            self.emp_disabled
         )
     }
 }

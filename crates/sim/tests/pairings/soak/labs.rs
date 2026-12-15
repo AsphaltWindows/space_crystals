@@ -1,14 +1,22 @@
-//! The GDO side's research in the soak's fight (`super::fight`, [`Labs`]): its Arsenal, Career Campus, Advanced
-//! Mechanics and Propulsion Labs (`factions/gdo/structures/propulsion_labs.md > Research`), among its extras, queue
-//! their technologies at random through the real commands, paid, and some are cancelled
-//! (`core/tech_and_research.md > Research > Shared Rules`); its Peacekeepers press Raise and Lower Shield at random,
-//! before and after Shield Training (`factions/gdo/units/peacekeeper.md > Riot Shield`;
-//! `core/tech_and_research.md > Tech Gates`), a press the gate refuses for want of it counted, not issued.
+//! The GDO and Syndicate sides' research in the soak's fight (`super::fight`, [`Labs`]): the GDO's Arsenal, Career
+//! Campus, Advanced Mechanics and Propulsion Labs (`factions/gdo/structures/propulsion_labs.md > Research`), and the
+//! Syndicate's Optics Lab, Chemical Plant, Null Chamber, Forge and Orbital Command
+//! (`factions/syndicate/structures/optics_lab.md > Research`, `factions/syndicate/structures/chemical_plant.md >
+//! Research`, `factions/syndicate/structures/null_chamber.md > Research`, `factions/syndicate/structures/forge.md >
+//! Research`, `factions/syndicate/structures/orbital_command.md > Research`), among their extras, queue their
+//! technologies at random through the real commands, paid, and some are cancelled (`core/tech_and_research.md >
+//! Research > Shared Rules`). The gated presses, at random, before and after their technology
+//! (`core/tech_and_research.md > Tech Gates`), a press the gate refuses for want of it counted, not issued: the GDO's
+//! Peacekeepers press Raise and Lower Shield, before and after Shield Training (`factions/gdo/units/peacekeeper.md >
+//! Riot Shield`); the Syndicate's Shadebringers, Phantoms and Assault Bikes press Refract, before and after the Optics
+//! Lab's Refract (`factions/syndicate/units/shadebringer.md > Refract (ability)`,
+//! `factions/syndicate/units/phantom.md > Refract (ability)`, `factions/syndicate/units/assault_bike.md > Refract
+//! (ability)`).
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::combat::weapons_in_hand;
-use sc_sim::defs::Tech;
+use sc_sim::defs::{OnSelfEffect, SpellDef, Tech};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, PlayerCommand, PlayerId, ProductionCommand,
     Reject, Rng, Sim, SimEvent, TICKS_PER_SECOND,
@@ -16,41 +24,56 @@ use sc_sim::{
 
 use super::Tally;
 
-/// What a GDO side keeps in the bank beside a technology's price before it queues one, in Space Crystals (as the
+/// What a side keeps in the bank beside a technology's price before it queues one, in Space Crystals (as the
 /// Carriers' arm does, `fight::RESERVE`) and in Supplies, so that the opening's commands of the same step are paid
 /// first.
 const RESERVE: u32 = 500;
 const SUPPLY_RESERVE: u32 = 10;
 /// One in how many ticks a side cancels the last entry of a lab's queue of two or more, and presses a Peacekeeper's
-/// Riot Shield.
+/// Riot Shield or a unit's Refract.
 const CANCEL_ODDS: u32 = 12 * TICKS_PER_SECOND;
 const PRESS_ODDS: u32 = 3 * TICKS_PER_SECOND;
+/// The Tunnel tier a Syndicate side is granted on its first step, for its lines' levels 2 and 3 and its one-offs that
+/// need one (`factions/syndicate/overview.md > Research`; `TechDef::requires_tunnel_tier`).
+const TUNNEL_TIER: u8 = 3;
+/// The Syndicate's labs, whose technologies are its own ([`Labs::after`]'s count).
+const SYNDICATE_LABS: [ObjectKind; 5] = [
+    ObjectKind::OpticsLab,
+    ObjectKind::ChemicalPlant,
+    ObjectKind::NullChamber,
+    ObjectKind::Forge,
+    ObjectKind::OrbitalCommand,
+];
 
-/// The research and the Riot Shield presses of the fight's GDO sides, on their own random numbers.
+/// The research and the gated presses of the fight's GDO and Syndicate sides, on their own random numbers.
 pub(super) struct Labs {
     rng: Rng,
-    /// Whether the sides queue Shield Training before any other technology (the seed's pick).
-    shield_first: bool,
+    /// Whether the sides queue their gate's technology, Shield Training or Refract, before any other (the seed's
+    /// pick).
+    gate_first: bool,
     /// The players granted the research's means in the step being prepared ([`Labs::granting`]), and what each
     /// player's research of that step paid, Space Crystals and Supplies, for the books.
     granting: BTreeSet<PlayerId>,
     paid: BTreeMap<PlayerId, (u32, u32)>,
-    /// The presses the gate refused for want of a technology, and the Raises it took, since the last [`Labs::after`].
+    /// The Riot Shield presses the gate refused for want of a technology, the Raises it took, and the Refract presses
+    /// it refused for want of Refract, since the last [`Labs::after`].
     gated: u32,
     raises: u32,
+    refract_gated: u32,
 }
 
 impl Labs {
     pub(super) fn new(seed: u64) -> Self {
         let mut rng = Rng::new(seed, 0);
-        let shield_first = rng.below(2) == 1;
+        let gate_first = rng.below(2) == 1;
         Self {
             rng,
-            shield_first,
+            gate_first,
             granting: BTreeSet::new(),
             paid: BTreeMap::new(),
             gated: 0,
             raises: 0,
+            refract_gated: 0,
         }
     }
 
@@ -71,9 +94,10 @@ impl Labs {
     }
 
     /// `player`'s commands for the step to `tick`, `first` its first played one, each one the gate takes now: on the
-    /// first, the means of the research (a GDO side starts with one Supply, and nothing in the soak brings it more);
-    /// then at most one research command a step (a queue, or a cancel of a queue's last entry, so that the research
-    /// under way goes on), the bank covering the price and [`RESERVE`], and now and then a Riot Shield press.
+    /// first, the means of the research (a GDO side starts with one Supply, and nothing in the soak brings it more; a
+    /// Syndicate side's Tunnels are set to [`TUNNEL_TIER`] too); then at most one research command a step (a queue, or
+    /// a cancel of a queue's last entry, so that the research under way goes on), the bank covering the price and
+    /// [`RESERVE`], and now and then a Riot Shield or a Refract press.
     pub(super) fn commands(
         &mut self,
         sim: &Sim,
@@ -86,7 +110,7 @@ impl Labs {
         let Some(p) = sim.player(player) else {
             return commands;
         };
-        if faction != Faction::Gdo {
+        if !matches!(faction, Faction::Gdo | Faction::Syndicate) {
             return commands;
         }
         let labs: Vec<&Object> = (army.iter().copied())
@@ -121,6 +145,17 @@ impl Labs {
             if give(Command::Debug(grant)).is_ok() {
                 self.granting.insert(player);
             }
+            let tunnels = (sim.objects())
+                .filter(|o| o.owner == Some(player) && o.tunnel.as_ref().is_some_and(|t| t.tier < TUNNEL_TIER));
+            for tunnel in tunnels {
+                let tier = DebugCommand::SetTier {
+                    id: tunnel.id,
+                    tier: TUNNEL_TIER,
+                };
+                if give(Command::Debug(tier)).is_ok() {
+                    self.granting.insert(player);
+                }
+            }
             return commands;
         }
         let cancel = self.rng.below(CANCEL_ODDS) == 0;
@@ -145,9 +180,9 @@ impl Labs {
                 .flat_map(|lab| offered(lab).into_iter().map(|t| (lab.id, t)))
                 .filter(|&(lab, t)| affordable(&t) && sim.validate(&queue(lab, t)).is_ok())
                 .collect();
-            let shield = (choices.iter()).find(|&&(_, t)| t == Tech::ShieldTraining);
-            let pick = match shield {
-                Some(&choice) if self.shield_first => Some(choice),
+            let gate = (choices.iter()).find(|&&(_, t)| matches!(t, Tech::ShieldTraining | Tech::Refract));
+            let pick = match gate {
+                Some(&choice) if self.gate_first => Some(choice),
                 _ if choices.is_empty() => None,
                 _ => Some(choices[self.rng.below(choices.len() as u32) as usize]),
             };
@@ -174,18 +209,35 @@ impl Labs {
                 _ => {}
             }
         }
+        let refracting: Vec<&Object> = (army.iter().copied()).filter(|o| refracts(o)).collect();
+        if !refracting.is_empty() && self.rng.below(PRESS_ODDS) == 0 {
+            let unit = refracting[self.rng.below(refracting.len() as u32) as usize];
+            let press = give(Command::Ability {
+                units: vec![unit.id],
+                ability: Ability::CastSelf {
+                    spell: OnSelfEffect::Refract,
+                },
+            });
+            if let Err(Reject::RequiresTech(_)) = press {
+                self.refract_gated += 1;
+            }
+        }
         commands
     }
 
-    /// After the step: the technologies completed, the hits raised by a weapon line and those on armour raised by a
-    /// line (`core/tech_and_research.md > Research`), and the presses.
+    /// After the step: the technologies completed, the GDO's and the Syndicate's apart, the hits raised by a weapon
+    /// line and those on armour raised by a line (`core/tech_and_research.md > Research`), the presses, and the
+    /// Refracts cast.
     pub(super) fn after(&mut self, sim: &Sim, tally: &mut Tally) {
         tally.gated += std::mem::take(&mut self.gated);
         tally.raises += std::mem::take(&mut self.raises);
+        tally.refract_gated += std::mem::take(&mut self.refract_gated);
         let research = sim.research();
         for e in sim.events() {
             match *e {
+                SimEvent::ResearchCompleted { tech, .. } if syndicate(tech) => tally.syndicate_researched += 1,
                 SimEvent::ResearchCompleted { .. } => tally.researched += 1,
+                SimEvent::Refracted { .. } => tally.refracts += 1,
                 SimEvent::Hit { attacker, target, .. } => {
                     if let Some(a) = sim.object(attacker) {
                         let levels = research.lines_of(a);
@@ -203,4 +255,20 @@ impl Labs {
             }
         }
     }
+}
+
+/// Whether `o` casts Refract on itself (`factions/syndicate/units/shadebringer.md > Refract (ability)`).
+fn refracts(o: &Object) -> bool {
+    (o.def().unit.as_ref()).is_some_and(|unit| {
+        (unit.spells.iter()).any(|spell| matches!(spell, SpellDef::OnSelf(s) if s.effect == OnSelfEffect::Refract))
+    })
+}
+
+/// Whether `tech` is one of the Syndicate's, offered by one of its labs ([`SYNDICATE_LABS`]).
+fn syndicate(tech: Tech) -> bool {
+    SYNDICATE_LABS.iter().any(|kind| {
+        (kind.def().structure.as_ref())
+            .and_then(|s| s.research.as_ref())
+            .is_some_and(|r| r.techs.contains(&tech))
+    })
 }
