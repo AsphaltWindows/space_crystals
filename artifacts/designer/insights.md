@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0268** (non-blocking): process — Art Director's questions channel (artifacts/art_director/questions/ANNNN), update my prompt + settings (user's request). Ask the user to confirm edits (prompt is mine with user OK; settings file outside my space).
 
 
 
@@ -143,6 +142,8 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 - **Colonists faction — econ loop plus first combat units now defined**: Drone, Beacon, Warp In mechanic, Egress Node, Roboport, Bioport, Starting Conditions, and the first two combat units (Sabre Legionnaire, Rifle Legionnaire) are all fully stated (see colonists_objects.md summary in TOC above). Still open: Beacon's own ObjectInterfaceState (should expose Warp In as a command — never formalized which panel button/flow triggers it), Roboport's and Bioport's full ObjectInterfaceState (which panel button queues a unit into BuildQueue, how RallyPoint is set via panel — explicitly deferred by user across multiple sessions, not yet resumed), and Shield regen upgrades (still a placeholder noted in combat.md, "discuss later"). Colonists now have combat capability but still only one unit line (two forms of the same Legionnaire) — no Vehicle/Mech/Air combat units yet, unlike the analogous gaps already tracked for GDO/Syndicate. If/when new Colonists buildings are added, remember to also add their row to the Constructs List table in the Warp In section (colonists_objects.md) — cost/time is easy to forget since it lives in a separate section from the building's own stat block.
 
 ## Insights
+
+- **Art Director** (2026-12-15, 0675): third session; its questions come as artifacts/art_director/questions/ANNNN (state/last_seen_art_question), handled like Director questions. Flag asset-relevant changes (new/renamed/removed objects, footprint, parts, visual effects) in change entries' Implementation impact.
 
 - **Level-line bonuses are per object** (user, 2026-12-13): every unit and building a line upgrades lists its own "Upgrades per level" (+x Damage per weapon level, +y/+z armour per armour level) in its stats (core/tech_and_research.md > Upgrade stats). Do this for every faction's research.
 - **User (2026-12-13): "We're not yet at a point to finetune" stats** — keep proposing placeholder numbers and moving on; don't ask the user to tune.

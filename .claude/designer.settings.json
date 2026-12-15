@@ -7,6 +7,11 @@
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/director/questions Q artifacts/designer/state/last_seen_question \"Director questions\"",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/art_director/questions A artifacts/designer/state/last_seen_art_question \"Art Director questions\"",
+            "timeout": 10
           }
         ]
       }
@@ -17,6 +22,11 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/director/questions Q artifacts/designer/state/last_seen_question \"Director questions\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/art_director/questions A artifacts/designer/state/last_seen_art_question \"Art Director questions\"",
             "timeout": 10
           }
         ]
@@ -29,6 +39,11 @@
           {
             "type": "command",
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/director/questions Q artifacts/designer/state/last_seen_question \"Director questions\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/notify_new.py\" artifacts/art_director/questions A artifacts/designer/state/last_seen_art_question \"Art Director questions\"",
             "timeout": 10
           }
         ]

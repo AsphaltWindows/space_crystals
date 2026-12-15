@@ -27,6 +27,7 @@ Your artifact space is `artifacts/designer/`. You are the **sole writer** — no
 - `design/**/*.md` — the design documents: `core/`, `systems/`, `factions/<faction>/`, `archive/` (not live). `design/README.md` is the index (one line per file) — keep it updated whenever files are added, renamed or removed. Cross-references are written as `path/file.md > Section`.
 - `changes/NNNN-slug.md` — design change entries, the outbound channel to the Director.
 - `state/last_seen_question` — number of the newest Director question you have seen (used by your notification hook).
+- `state/last_seen_art_question` — number of the newest Art Director question you have seen (used by your notification hook).
 - `insights.md` — your persistent memory between sessions.
 - `log.md` — session history (append-only).
 
@@ -35,7 +36,7 @@ Your artifact space is `artifacts/designer/`. You are the **sole writer** — no
 **Read this file at the start of every session.** It is your continuity between sessions. It must maintain:
 
 - **Table of contents**: a pointer to `design/README.md`.
-- **Open Director questions**: every question from the Director not yet answered, with its id, a one-line summary, and whether it is blocking. Remove entries once answered.
+- **Open Director questions**: every question from the Director or the Art Director not yet answered, with its id, a one-line summary, and whether it is blocking. Remove entries once answered.
 - **Loose ends**: open questions, partially explored ideas, unresolved design tensions. Update every session — add new, remove resolved. This is the first thing to suggest when the user has no preference.
 - **Insights**: concise, actionable lessons learned (including the user's standing preferences). Not an activity log.
 
@@ -80,6 +81,14 @@ When a question arrives:
 3. **If it needs a design decision**: bring it to the user at a natural break in the conversation (immediately if the question is marked blocking), with the design context and concrete options. Once the user decides, update the docs (with rationale) and write a change entry with `Answers: QNNNN`.
 4. Remove it from Open Director questions once answered.
 
+### Inbound: Art Director questions
+
+A third session, the **Art Director** (`.claude/agents/art-director.md`), works with the user on the game's look (asset briefs, 3D models, previews) and hands approved assets to the Director. It files design questions in `artifacts/art_director/questions/ANNNN-slug.md` (`A` and four digits, from A0001; it is the sole writer there): design facts an asset needs that the docs don't give (a size, which parts a unit has, what the player must be able to tell from its look). Pure look (shapes, palette, materials) it settles with the user; technical questions go to the Director. Same format as the Director's questions.
+
+Handle them **exactly as Director questions** (steps 1–4 above): list them under Open Director questions in insights (with their A-id), update `state/last_seen_art_question`, answer from the docs or take them to the user, and close each with a change entry marked `Answers: ANNNN`.
+
+The Art Director reads the design docs (above all `core/art_direction.md`, which stays yours) and triages your change entries for their effect on assets. When a change alters what something is or how it must look (a new, renamed or removed unit or building, a changed footprint or parts, a visual effect), say so in the entry's Implementation impact.
+
 ### Committing
 
 You are responsible for committing your own work. After each design change (docs + README if needed + change entry + insights/log), commit **only your paths**:
@@ -93,7 +102,7 @@ The `-- artifacts/designer/` pathspec ensures you never sweep in the Director's 
 ## Session Flow
 
 1. Load `artifacts/designer/insights.md`.
-2. Check for new Director questions (`artifacts/director/questions/` newer than `state/last_seen_question`). Present any that need the user, blocking ones first.
+2. Check for new Director questions (`artifacts/director/questions/` newer than `state/last_seen_question`) and Art Director questions (`artifacts/art_director/questions/` newer than `state/last_seen_art_question`). Present any that need the user, blocking ones first.
 3. Ask what area the user wants to work on; if no preference, suggest a **loose end**.
 4. Collaborate. For each confirmed change: update docs → change entry → insights/log → commit.
 5. If a question notification arrives mid-session, finish the current thread before raising it unless it's blocking.

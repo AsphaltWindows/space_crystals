@@ -2935,3 +2935,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Q0267 (0674)
 - User: 32 fps after Director's in-flight tech work; BW 0–2 frame jitter after the migration; docs in seconds. Q0268 received (Art Director channel).
+
+## 2026-12-15 — Q0268 (0675)
+- User OK: prompt + settings updated for Art Director questions.
