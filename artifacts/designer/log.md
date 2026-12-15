@@ -2919,3 +2919,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Vehicle pursuit braking (0670, request)
 - Discussed stop-start when chasing. User's idea: look ahead to decide whether to brake. Two variants (one-frame vs full-stop) sent to the Director for input; no decision. Non-turret aiming concern logged as loose end.
+
+## 2026-12-14 — Infantry strides; sim-rate request (0671)
+- User wants Brood War-like stride movement for infantry, per-unit strides. Researched OpenBW (iscript move steps, 0–2 frame order delay, stop/turn rules; BW fastest ≈ 23.8 fps). Asked the Director (0671) to cost raising the sim rate to 24 or 32.
