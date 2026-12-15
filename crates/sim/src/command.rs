@@ -189,6 +189,12 @@ pub enum Ability {
     /// pool (`crate::surge`); it does not fire at once. Usable mobile and deployed, not queueable
     /// (`factions/syndicate/units/laser_battery.md > Placeholder stats`): its orders stay.
     Amplify,
+    /// `factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`: each unit's next missile takes the Blight
+    /// payload (`blight`) or the Smite one (`crate::blight`), from its next launch on; one in flight keeps its own. The
+    /// command says which, as the Riot Shield's does, so that it means the same to every unit of a group. A toggle: it
+    /// keeps orders and isn't queueable. Blight is refused until its owner has the payload's technology
+    /// (`Reject::RequiresTech`).
+    Payload { blight: bool },
     /// `systems/mechanics/spawned_objects.md > Stock and purchase`: each unit's last purchase for its stock
     /// (`crate::stock`), waiting or under way, is cancelled, and its price refunded in full. Its orders stay. Refused
     /// while none of them buys anything.
@@ -237,6 +243,7 @@ impl Ability {
             | Ability::CancelPurchase
             | Ability::Mirage
             | Ability::Amplify
+            | Ability::Payload { .. }
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
             | Ability::PhaseAnchor { .. }

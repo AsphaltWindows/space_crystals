@@ -162,6 +162,22 @@ pub(crate) const LONG_BARRELS: TechDef = TechDef {
     }],
 };
 
+/// Blight Payload: `factions/cults/structures/grease_pit.md > Research`, `### Blight Payload`, a one-off needing
+/// nothing beyond the Grease Pit. It unlocks the Hand of Heaven's Blight Payload
+/// (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`; `UnitDef::payloads`, `crate::blight`).
+pub(crate) const BLIGHT_PAYLOAD: TechDef = TechDef {
+    name: "Blight Payload",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[],
+    requires_tunnel_tier: 0,
+    effects: &[],
+};
+
 /// Last Resort: `factions/cults/structures/grease_pit.md > Research`, `### Last Resort`, a one-off needing nothing
 /// beyond the Grease Pit. It unlocks the Seeker's and the Sparrow's suicide charge (`UnitDef::suicide_charge`,
 /// `crate::suicide_charge`).

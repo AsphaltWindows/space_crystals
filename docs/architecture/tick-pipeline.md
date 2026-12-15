@@ -119,6 +119,10 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      charging an object it touches where 5d left them, neither held, leaves the game through the removal path with
      `SimEvent::Died`, and its blast lands in this tick's 5e (`SimEvent::Blast`, then its `Hit`s, the charger their
      attacker).
+   - Blight, `Sim::step_blight` (`sim/blight.rs`, `blight.rs`; *Combat > Blight*): in 5e, after the tick's dead left
+     and before the disabling grenades burst: the patches whose time is over go, the Blight missiles due land (a patch
+     each, picked up by whole shape), the ground units on the map pick up what they cover where 5d left them, in id
+     order, and every poisoned object, held ones too, loses its tick of HP.
    - Patches, `patches::lay`: right after the tethers, the patches whose time is over go; then each
      unit with a toggle on, in id order, lays its trail where 5d left it (a new patch, or its last again) and drains
      its tank, its toggle off once the tank is empty. Before 5f, whose vision the client shows them by.

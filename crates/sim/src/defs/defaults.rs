@@ -94,6 +94,7 @@ impl UnitDef {
         regeneration_aura: None,
         service_aboard: None,
         suicide_charge: None,
+        payloads: None,
     };
 }
 

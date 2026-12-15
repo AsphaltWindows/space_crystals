@@ -337,10 +337,10 @@ fn the_gunworks_researches_gun_tuning_and_long_barrels() {
 }
 
 /// `factions/cults/structures/grease_pit.md > Research > Panel`: the Grease Pit's panel is the Temple's over its own
-/// research. Q is Welded Armor's next level and W Aircraft Plating's, E Last Resort (the design's R: Blight Payload,
-/// its E, isn't built, and each one-off takes the next of Q, W, E, R), A/S/D/F each let one Recruit of a kind out, V
-/// Eject All and X Cancel Upgrade; with both Level 1s done and no Scrap Hangar, Q is Welded Armor Level 2, open, and W
-/// Aircraft Plating Level 2, greyed `Requires a Scrap Hangar`, and pressing it does nothing.
+/// research. Q is Welded Armor's next level and W Aircraft Plating's, E Blight Payload and R Last Resort, A/S/D/F each
+/// let one Recruit of a kind out, V Eject All and X Cancel Upgrade; with both Level 1s done and no Scrap Hangar, Q is
+/// Welded Armor Level 2, open, and W Aircraft Plating Level 2, greyed `Requires a Scrap Hangar`, and pressing it does
+/// nothing.
 #[test]
 fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
     use ButtonLook::Disabled;
@@ -359,7 +359,8 @@ fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
         [
             (slot(0, 0), command(Research(wa1))),
             (slot(0, 1), command(Research(ap1))),
-            (slot(0, 2), command(Research(Tech::LastResort))),
+            (slot(0, 2), command(Research(Tech::BlightPayload))),
+            (slot(0, 3), command(Research(Tech::LastResort))),
             (slot(1, 0), command(ReleaseOne(Plain))),
             (slot(1, 1), command(ReleaseOne(Constitution))),
             (slot(1, 2), command(ReleaseOne(Metabolism))),
@@ -370,7 +371,8 @@ fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
     );
     assert_eq!(shown.get(slot(0, 0)).map(|s| s.label()), Some("WA L1"));
     assert_eq!(shown.get(slot(0, 1)).map(|s| s.label()), Some("AP L1"));
-    assert_eq!(shown.get(slot(0, 2)).map(|s| s.label()), Some("LastR."));
+    assert_eq!(shown.get(slot(0, 2)).map(|s| s.label()), Some("Blight"));
+    assert_eq!(shown.get(slot(0, 3)).map(|s| s.label()), Some("LastR."));
     assert_eq!(shown.name(x).as_deref(), Some("Cancel Upgrade"));
     assert_eq!(
         press(&shown, slot(0, 0)),

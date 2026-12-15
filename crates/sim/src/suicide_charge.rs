@@ -60,6 +60,7 @@ pub(crate) fn blast(o: &Object, def: &SuicideChargeDef, at: Vec2, tick: Tick) ->
         domain: def.blast,
         homing: None,
         burst: None,
+        blight: None,
     }
 }
 

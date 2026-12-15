@@ -138,7 +138,7 @@ pub(super) fn launch(
     volley: &mut Volley,
     events: &mut Vec<SimEvent>,
 ) {
-    let projectile = Projectile::launch(
+    let mut projectile = Projectile::launch(
         shooter.id,
         shooter.owner,
         shooter.attrs,
@@ -147,6 +147,8 @@ pub(super) fn launch(
         target,
         volley.tick,
     );
+    // Its payload, loaded now (`crate::blight`): a later switch doesn't reach it.
+    projectile.blight = shooter.blight;
     events.push(projectile.launched());
     volley.launched.push(projectile);
 }

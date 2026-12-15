@@ -510,6 +510,7 @@ fn projectile() -> Projectile {
         domain: crate::defs::TargetDomain::Ground,
         homing: None,
         burst: None,
+        blight: None,
     }
 }
 

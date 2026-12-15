@@ -608,6 +608,8 @@ impl Sim {
                 .is_some_and(|(kind, _)| o.tanks.is_some() && patches::toggle_def(o.kind, kind).is_some()),
             // A unit whose attack has surges (`crate::surge`), in either of the Laser Battery's modes.
             Ability::Amplify => crate::surge::has(o),
+            // A unit whose missile has two payloads (`crate::blight`): the Hand of Heaven.
+            Ability::Payload { .. } => crate::blight::payloads_of(o.kind).is_some(),
             // A unit whose type has the targeted unit cast (`sim/cast_on.rs`).
             Ability::CastOn { spell, .. } => crate::sim::cast_on::def_of(o.kind, spell).is_some(),
             // A unit whose type has the cast on itself (`sim/cast_self.rs`).
@@ -671,8 +673,13 @@ impl Sim {
             // A relaying unit only while the Prism it relays to has an active target (`crate::relay`).
             Ability::Amplify => crate::relay::check_amplify(&self.objects, units)?,
             // Each whose owner has the technology its press needs, if it needs one (`toggle::gate`).
-            Ability::RiotShield { .. } | Ability::Convert => self.check_tech_gate(player, units, ability)?,
-            Ability::SetDropOff(_) | Ability::Sludge { on: false } | Ability::Cover { on: false } => units,
+            Ability::RiotShield { .. } | Ability::Convert | Ability::Payload { blight: true } => {
+                self.check_tech_gate(player, units, ability)?
+            }
+            Ability::SetDropOff(_)
+            | Ability::Payload { blight: false }
+            | Ability::Sludge { on: false }
+            | Ability::Cover { on: false } => units,
         };
         Ok(Checked::Ability { units, ability })
     }
@@ -690,7 +697,8 @@ impl Sim {
         let mut lacked = None;
         let units: Vec<ObjectId> = (units.into_iter())
             .filter(|id| {
-                let gate = (self.objects.get(id)).and_then(|o| toggle::gate(o.kind, ability));
+                let gate = (self.objects.get(id))
+                    .and_then(|o| toggle::gate(o.kind, ability).or_else(|| crate::blight::gate(o.kind, ability)));
                 match gate {
                     Some(tech) if !has(tech) => {
                         lacked.get_or_insert(tech);

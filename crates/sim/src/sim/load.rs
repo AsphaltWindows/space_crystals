@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize, Serializer};
 
 use super::capabilities::CAPABILITIES;
 use super::{Sim, SimConfig};
+use crate::blight::Blights;
 use crate::combat::Projectile;
 use crate::economy::Outcome;
 use crate::events::SimEvent;
@@ -87,6 +88,9 @@ pub(super) struct SimState {
     /// Optional, so that states saved before the Shadebringer still load, and those without a patch.
     #[serde(default)]
     patches: Patches,
+    /// Optional, so that states saved before the Blight Payload still load, and those without a blight patch.
+    #[serde(default)]
+    blights: Blights,
     next_id: u32,
     rng: Rng,
     config: SimConfig,
@@ -120,6 +124,7 @@ impl TryFrom<SimState> for Sim {
             projectiles,
             clouds,
             patches,
+            blights,
             next_id,
             rng,
             config,
@@ -222,6 +227,7 @@ impl TryFrom<SimState> for Sim {
             projectiles,
             clouds,
             patches,
+            blights,
             next_id,
             rng,
             config,

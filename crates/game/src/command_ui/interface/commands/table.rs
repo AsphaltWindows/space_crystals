@@ -514,6 +514,7 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::Fervor => "Fervor",
         Tech::Empowerment => "Empow.",
         Tech::LastResort => "LastR.",
+        Tech::BlightPayload => "Blight",
     }
 }
 

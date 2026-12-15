@@ -45,6 +45,7 @@ impl Ability {
             | Ability::Sludge { .. }
             | Ability::Cover { .. }
             | Ability::Amplify
+            | Ability::Payload { .. }
             | Ability::CastOn { .. }
             | Ability::CastSelf { .. }
             | Ability::PhaseAnchor { .. }
@@ -137,6 +138,8 @@ impl Sim {
                 Ability::CancelPurchase => self.cancel_purchase(id),
                 // `crate::surge`: the next surge uses the whole pool; the unit's orders go on.
                 Ability::Amplify => surge::amplify(o),
+                // `crate::blight`: the next missile's payload; the unit's orders go on.
+                Ability::Payload { blight } => crate::blight::switch(o, blight),
                 // `crate::patches`: one rule for both toggles.
                 Ability::Sludge { .. } | Ability::Cover { .. } => {
                     if let Some((kind, on)) = ability.toggle() {

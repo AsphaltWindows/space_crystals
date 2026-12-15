@@ -169,6 +169,14 @@ impl Shape {
         apart.max(Vec2::ZERO).length()
     }
 
+    /// Whether this shape covers `point`, its edges half-open (from its low edge, not up to its high one, in its own
+    /// frame), so that points on a regular grid as fine as its sides are covered in a whole number of rows and columns,
+    /// whatever its position: a 24 su wide shape covers 3 of every column of points 8 su apart (`crate::blight`).
+    pub fn covers(&self, point: Vec2) -> bool {
+        let p = self.local(point);
+        p.x >= -self.half.x && p.x < self.half.x && p.y >= -self.half.y && p.y < self.half.y
+    }
+
     /// The point of this shape nearest to `point`: `point` itself inside it, else the nearest point of its edge.
     pub fn nearest_point(&self, point: Vec2) -> Vec2 {
         let local = self.local(point).clamp(-self.half, self.half);

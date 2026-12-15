@@ -25,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use super::area::{self, Blast};
 use super::damage::{Hit, Origins, directional_multiplier};
 use super::targeting::{TargetView, Targets, domain_allows};
-use crate::defs::{AreaAbility, AttackAttrs, AttackType, TargetDomain, TargetType};
+use crate::defs::{AreaAbility, AttackAttrs, AttackType, BlightDef, TargetDomain, TargetType};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -73,6 +73,10 @@ pub struct Projectile {
     /// unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub burst: Option<AreaAbility>,
+    /// For a Blight missile, the blight patch it lays where it lands, in place of a blast (`crate::blight`), fixed at
+    /// its launch; none for every other projectile. Left out of files, and of the hash, while unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blight: Option<BlightDef>,
 }
 
 /// `systems/combat.md > DoublyDisjointed`: the ticks a projectile flies from `from` to `to` at `speed` space units per
@@ -126,6 +130,7 @@ impl Projectile {
             homing: matches!(attrs.attack_type, AttackType::HeadDisjointed)
                 .then(|| Homing::leaving(from, attrs.projectile_speed)),
             burst: None,
+            blight: None,
         }
     }
 
@@ -152,6 +157,7 @@ impl Projectile {
             radius: gu(ability.def().radius),
             homing: None,
             burst: Some(ability),
+            blight: None,
             ..Self::launch(shooter, owner, &attrs, from, to, None, tick)
         }
     }
@@ -201,7 +207,8 @@ pub(super) fn land(
     events: &mut Vec<SimEvent>,
 ) {
     store.retain(|p| {
-        if p.lands_at > tick {
+        // A Blight missile lands after the tick's dead have left (`Sim::step_blight`).
+        if p.lands_at > tick || p.blight.is_some() {
             return true;
         }
         events.push(SimEvent::Blast {
@@ -283,6 +290,7 @@ impl StateHash for Projectile {
             domain,
             homing,
             burst,
+            blight,
         } = self;
         shooter.hash(h);
         owner.hash(h);
@@ -302,6 +310,12 @@ impl StateHash for Projectile {
         if let Some(burst) = burst {
             h.tag(2);
             burst.hash(h);
+        }
+        // Only while set, as for `homing`.
+        if let Some(blight) = blight {
+            h.tag(3);
+            blight.lifetime.hash(h);
+            blight.damage_per_second.hash(h);
         }
     }
 }

@@ -277,6 +277,10 @@ impl Sim {
             self.remove_objects(&dead);
             paths::sync(&mut self.nav, &self.objects, &mut self.nav_version);
         }
+        // The blight (`sim/blight.rs`, `crate::blight`): the patches whose time is over go, the Blight missiles due
+        // land, the ground units pick up what they cover where 5d left them, and the poisoned lose HP. After the
+        // tick's dead left, who pick nothing up.
+        self.step_blight();
         // The disabling grenades that burst in 5e disable the vehicles round them, the dead gone
         // (`crate::grenades`).
         for (ability, at, wider) in disabling {

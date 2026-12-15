@@ -153,6 +153,9 @@ pub(super) struct Shooter<'a> {
     /// An armed Prism relaying units, each with the charge its share of a surge uses (`crate::relay::Feed`): each
     /// surge it fires spends theirs ([`Volley::surges`]). Empty for every other shooter.
     feeds: &'a [(ObjectId, u32)],
+    /// The Blight its missile carries, if its payload is Blight (`crate::blight::loaded`): fixed in the projectile it
+    /// launches. `None` for every other shooter.
+    blight: Option<crate::defs::BlightDef>,
 }
 
 impl<'a> Shooter<'a> {
@@ -189,6 +192,7 @@ impl<'a> Shooter<'a> {
             speed: RATIO_ONE,
             surge: attrs.surge.map(|def| surge::next(o, &def, attrs.damage)),
             feeds: &[],
+            blight: crate::blight::loaded(o),
         }
     }
 
@@ -223,6 +227,7 @@ impl<'a> Shooter<'a> {
             // No unit whose attack has surges goes into a building: a hit from inside deals the attack's Damage.
             surge: None,
             feeds: &[],
+            blight: None,
         }
     }
 

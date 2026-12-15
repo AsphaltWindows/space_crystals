@@ -277,6 +277,29 @@ pub struct UnitDef {
     /// the Seeker's and the Sparrow's Last Resort. `None` for every other type. Optional in files.
     #[serde(default)]
     pub suicide_charge: Option<SuicideChargeDef>,
+    /// `factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`: the payloads its missile toggles between
+    /// (`Ability::Payload`, `crate::blight`), the Hand of Heaven's. `None` for every other type. Optional in files.
+    #[serde(default)]
+    pub payloads: Option<PayloadsDef>,
+}
+
+/// A missile's two payloads (`crate::blight`): Smite, its attack as it is, and Blight, which lays a blight patch over
+/// the attack's circle in place of its blast.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PayloadsDef {
+    /// The technology its owner needs to switch to Blight (`Reject::RequiresTech`).
+    pub gate: super::Tech,
+    /// What its Blight missile lays.
+    pub blight: BlightDef,
+}
+
+/// A blight patch's parameters (`systems/mechanics/blight.md`; `crate::blight`).
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BlightDef {
+    /// The patch's lifetime X, ticks from its landing (`systems/mechanics/blight.md > The patch`).
+    pub lifetime: u32,
+    /// The HP a second a poisoned object loses (`systems/mechanics/blight.md > Poisoned`).
+    pub damage_per_second: f32,
 }
 
 /// A suicide charge's parameters (`systems/mechanics/suicide_charge.md > Rules`, its Parameters;

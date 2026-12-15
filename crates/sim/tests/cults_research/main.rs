@@ -14,12 +14,14 @@
 //! - `hangar`: Recruits enter an own Scrap Hangar and research Second Chance and Reliable Frames there; after
 //!   Reliable Frames a full Sparrow is at 70/70, and aircraft made after it are full at their raised MaxHP.
 //! - `last_resort`: the Seeker's and the Sparrow's suicide charge after Last Resort.
+//! - `blight`: the Hand of Heaven's Blight payload after Blight Payload: the toggle, the patch, who picks it up.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
 mod amounts;
 mod armour;
 mod barrels;
+mod blight;
 mod hangar;
 mod last_resort;
 mod requires;

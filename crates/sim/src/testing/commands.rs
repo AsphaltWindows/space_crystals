@@ -308,6 +308,7 @@ pub fn every_command() -> Vec<Command> {
                     | Ability::CancelPurchase
                     | Ability::Mirage
                     | Ability::Amplify
+                    | Ability::Payload { .. }
                     | Ability::CastOn { .. }
                     | Ability::CastSelf { .. }
                     | Ability::PhaseAnchor { .. }

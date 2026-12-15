@@ -6,6 +6,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Research;
+use crate::blight::Blights;
 use crate::combat::Projectile;
 use crate::defs::ObjectKind;
 use crate::economy;
@@ -94,6 +95,10 @@ pub struct Sim {
     /// hashed and serialized; left out of the hash and of files while there is none.
     #[serde(skip_serializing_if = "Patches::is_empty")]
     patches: Patches,
+    /// The blight patches on the ground (`crate::blight`). History, hashed and serialized; left out of the hash and
+    /// of files while there is none.
+    #[serde(default, skip_serializing_if = "Blights::is_empty")]
+    blights: Blights,
     next_id: u32,
     /// The only source of randomness (`ARCHITECTURE.md > Determinism`), seeded from
     /// `GameSetup::seed`.
@@ -184,6 +189,7 @@ impl Sim {
             projectiles: Vec::new(),
             clouds: Clouds::default(),
             patches: Patches::default(),
+            blights: Blights::default(),
             next_id: 1,
             rng: Rng::from_seed(scenario.setup.seed),
             config: scenario.setup.config,
@@ -296,6 +302,11 @@ impl Sim {
         &self.patches
     }
 
+    /// The blight patches on the ground as the latest tick left them (`crate::blight`).
+    pub fn blights(&self) -> &Blights {
+        &self.blights
+    }
+
     /// Every player's vision at the end of the latest tick (`core/vision.md`): tile states, which objects each
     /// player sees, and a revision per player that changes with its tiles.
     pub fn vision(&self) -> &Vision {
@@ -337,6 +348,7 @@ impl Sim {
             projectiles,
             clouds,
             patches,
+            blights,
             next_id,
             rng,
             config,
@@ -395,6 +407,11 @@ impl Sim {
         if !patches.is_empty() {
             h.tag(4);
             patches.hash(&mut h);
+        }
+        // The blight patches, the same way, under a tag of their own.
+        if !blights.is_empty() {
+            h.tag(5);
+            blights.hash(&mut h);
         }
         h.finish()
     }
@@ -511,6 +528,7 @@ mod abandon;
 mod ability_cooldown;
 mod aircraft;
 pub(crate) mod anchor;
+mod blight;
 mod builds;
 pub(crate) mod capabilities;
 pub(crate) mod cast_on;

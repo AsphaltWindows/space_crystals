@@ -52,6 +52,7 @@ pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
                 Tech::AircraftPlatingL1,
                 Tech::AircraftPlatingL2,
                 Tech::AircraftPlatingL3,
+                Tech::BlightPayload,
                 Tech::LastResort,
             ],
             queue: 5,
@@ -136,6 +137,7 @@ mod tests {
                     Tech::AircraftPlatingL1,
                     Tech::AircraftPlatingL2,
                     Tech::AircraftPlatingL3,
+                    Tech::BlightPayload,
                     Tech::LastResort,
                 ][..],
                 5

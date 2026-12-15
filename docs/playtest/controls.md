@@ -956,7 +956,8 @@ No commands: Laser Turret (LT), Vault (VT).
 |---|---|---|---|
 | Q | WA L1 | Research Welded Armor Level 1 | then Welded Armor Level 2; then Welded Armor Level 3 |
 | W | AP L1 | Research Aircraft Plating Level 1 | then Aircraft Plating Level 2, Requires a Scrap Hangar; then Aircraft Plating Level 3, Requires a Scrap Hangar |
-| E | LastR. | Research Last Resort |  |
+| E | Blight | Research Blight Payload |  |
+| R | LastR. | Research Last Resort |  |
 | A | Plain | Release one Plain Recruit |  |
 | S | Const. | Release one Constitution Recruit |  |
 | D | Metab. | Release one Metabolism Recruit |  |

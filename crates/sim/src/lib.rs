@@ -16,6 +16,7 @@ pub mod acts;
 pub mod aircraft;
 pub mod anchor;
 pub mod augmentation;
+pub mod blight;
 pub mod buffs;
 pub mod carry;
 pub mod combat;

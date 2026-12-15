@@ -3,7 +3,9 @@
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{
+    Armor, ArmorUpgrade, BlightDef, Category, Footprint, ObjectDef, ObjectKind, PayloadsDef, ResearchLine, Tech,
+};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -73,6 +75,14 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         // `> Produced at - Junkyard`: its 3 Recruits are its Unit Control cost.
         unit_control_cost: Some(3),
         deploy: None,
+        // `> Payloads: Smite and Blight`; its numbers: `> Placeholder stats`, Blight Payload.
+        payloads: Some(PayloadsDef {
+            gate: Tech::BlightPayload,
+            blight: BlightDef {
+                lifetime: 192,
+                damage_per_second: 3.0,
+            },
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

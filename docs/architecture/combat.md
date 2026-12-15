@@ -423,6 +423,20 @@ ticks spent in it. Hashed and serialized like all state.
   (`tests/rocketman/bursts.rs`); the mechanics' tests keep their test throwers, whose numbers stay put, among them a
   single-target dart (`combat::testing::DART`, the Rocketman's missile before the design), since no type of
   the game fires a single-target projectile now.
+- **Blight** (`blight.rs`, `sim/blight.rs`; `systems/mechanics/blight.md`; `factions/cults/units/hand_of_heaven.md >
+  Payloads: Smite and Blight`): the Hand of Heaven's second missile payload, `Ability::Payload { blight }` (a toggle
+  gated by `Tech::BlightPayload`, `Object::payload`, not an order). The missile takes the payload at its launch: a
+  Blight one carries the def's `BlightDef` in `Projectile::blight` and, landing in `Sim::step_blight`, makes no blast
+  and no hit but lays a `Patch`, a bitset of 8 su cells aligned to the world, those whose centres lie in its circle,
+  stored in `Sim::blights` (`Blights`; hashed and saved only while a patch lives or an object is poisoned, so no
+  golden moves). Each cell is picked up once, by an object of `blight::picks_up` (a destructible ground object not in
+  stasis, never an aircraft, an underground unit or a held one) whose shape covers its centre
+  (`Shape::covers`): at the landing every such object near the patch, then each tick the ground units on the map.
+  A pickup adds `cells x remaining` parts to the object's `Poisoned` timer (`Object::blight`), which
+  `blight::poison` runs down each tick while it drops the object's HP by the patch's damage a second, past Shields and
+  armour; the timer keeps running aboard a carrier, in a building or in the network, and stasis pauses it (the
+  stasis step moves its clock). The objects it kills leave through the removal path, credited to no one. The landing
+  reveals the shooter (`Vision::reveal`) to the owners of the objects that picked up.
 - **TailDisjointed attacks** (`combat/phases.rs`; `systems/combat.md > TailDisjointed`; the Cults'
   Gunner's): locked as a DoublyDisjointed attack is (`Shooter::locks`, `AttackPhase::FiringAt`),
   at an object or a location, with no projectile. At the end of Firing it strikes the locked spot (`phases::strike`):

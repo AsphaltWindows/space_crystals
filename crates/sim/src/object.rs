@@ -248,6 +248,15 @@ pub struct Object {
     /// while set, so that states saved before it existed load and those without it hash as they did.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub amplified: bool,
+    /// The payload of its next missile (`crate::blight`): Smite for every object, Blight once a Hand of Heaven has
+    /// switched to it (`Ability::Payload`). Optional in files and left out of them while Smite, and hashed only while
+    /// Blight.
+    #[serde(default, skip_serializing_if = "crate::blight::Payload::is_smite")]
+    pub payload: crate::blight::Payload,
+    /// Its blight timer (`crate::blight`): what is left of the Blight it carries. `None` for a clean object. Optional
+    /// in files and left out of them while `None`, and hashed only while set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blight: Option<crate::blight::Poisoned>,
     /// Its part in a relay (`crate::relay`): a relaying unit's lock, or an armed Prism's units. `None` for every other
     /// object. Optional in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -349,6 +358,8 @@ impl Object {
             schedule: None,
             landing: None,
             amplified: false,
+            payload: crate::blight::Payload::Smite,
+            blight: None,
             relay: None,
             fall: None,
             fuse: None,
