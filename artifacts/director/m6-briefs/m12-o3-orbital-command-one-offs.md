@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a0c3169c23a0acd95/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 Three Prism changes. **Its detection is its sight:** the Prism's DetectionRadius is now defined as its SightRange (6 grid units, was a separate 5), so anything changing its sight changes its detection alike. **Wide-Field Optics** (an Orbital Command one-off) raises every Prism's SightRange, and so its detection, from 6 to 8, existing Prisms included; vision only, not its auto-targeting reach. **Reserve Boosters** (the other one-off) gives Prisms more thrust charges, 5 instead of 3, **but only Prisms made after it completes** (a production finishing after the research gets them; existing Prisms keep theirs): the one exception to research applying to existing units, so a Prism's thrust charges become its own number, fixed when it is made. Both techs, costs and the Orbital Command's research panel are built already (`Tech::ReserveBoosters`, `Tech::WideFieldOptics`); they do nothing yet.
@@ -15,6 +15,7 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 ## The map (on master)
 - **The Prism:** `crates/sim/src/defs/syndicate/units/prism.rs` (its thrust charges, sight, `detection_radius`); the thrust mechanic (grep `thrust` in `crates/sim/src`), and the invariant that no unit spent more thrust charges than its type has (`crates/sim/src/testing/invariants.rs`, Q1): it must read the Prism's own number.
 - **Sight from research:** `Effect::Sight { kinds, gu }` (`crates/sim/src/tech_effects.rs`; model: the GDO's Improved Communications); detection `crates/sim/src/vision/detection.rs` (`ObjectDef::detection_radius`).
+- **Refract** (merged): a refracted unit is hidden by its state (`crate::refract`, `Hiding::own`); its tests in `crates/sim/tests/refract/` use an enemy Prism as the detector: keep them passing.
 - **A value fixed when a unit is made:** where production completes a unit (`crates/sim/src/sim/producers/`), its owner's completed techs (`crate::tech`); a new object field or capability must be hashed (`crates/sim/src/capabilities.rs`; new tags after the last) and saved.
 
 ## Goal, in this order (commit after the first passing step, amend after each)
@@ -33,7 +34,9 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-F2** (Refract for the Phantom and the Specter): their defs, the self-cast gate (`crates/sim/src/sim/cast_self.rs`), the air doors' code, `crates/sim/tests/refract/` (an enemy Prism as the detector there too), the Refract docs.
+- **M12-O4b**, being merged by the Director (the Chemical Plant's one-offs): `crates/sim/src/tech_effects.rs` (two new readers: keep your changes apart from them), `Effect` in `defs/research.rs`, `buffs.rs`, `grenades.rs`, `patches/tank.rs`, `sim/producers/research.rs`, `docs/architecture/combat.md`.
+- **M13-W**, being merged by the Director (the Cults' Grease Pit research): `Tech`'s new variants at the end of `defs/research.rs`, `defs/cults/`, the client's `commands/table.rs` and `kinds/cults/`, the panels' snapshot and `docs/playtest/controls.md`.
 
 ## Commit
 One commit, `M12-O3: Reserve Boosters, Wide-Field Optics, and the Prism's detection equal to its sight`, amended as you go. Its message ends with:
