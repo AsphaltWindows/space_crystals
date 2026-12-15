@@ -38,7 +38,7 @@ fn supply_free(world: &World, claims: &Claims, station: &KnownStation) -> bool {
 fn begin_pick_up(state: &mut Gather, unit: &mut Unit, station: &KnownStation, claims: &mut Claims) -> Flow {
     claims.take_supply(station.id);
     unit.halt();
-    state.enter(GatherPhase::Mining { done: 0 });
+    state.enter(GatherPhase::Mining { done: 0, load: None });
     Flow::Stay
 }
 

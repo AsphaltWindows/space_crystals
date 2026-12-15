@@ -65,7 +65,13 @@ fn an_agent_mines_for_64_frames_and_unloads_for_64() {
     t.run_until(began + MINING - 2);
     assert_eq!(
         (load(&t, 3), phase(&t, 3)),
-        (0, Some(GatherPhase::Mining { done: MINING - 1 }))
+        (
+            0,
+            Some(GatherPhase::Mining {
+                done: MINING - 1,
+                load: None
+            })
+        )
     );
     t.step();
     assert_eq!((load(&t, 3), remaining(&t, 2)), (LOAD, 1_000_000 - LOAD));

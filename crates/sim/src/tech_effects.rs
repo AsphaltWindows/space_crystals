@@ -177,6 +177,18 @@ impl TechEffects {
             .fold(0, u32::saturating_add)
     }
 
+    /// What research adds to the CarryCapacity of a worker of `kind` owned by `owner` ([`Effect::Carry`]); 0 for a
+    /// neutral one.
+    pub fn carry(&self, owner: Option<PlayerId>, kind: ObjectKind) -> u32 {
+        (self.effects.iter())
+            .filter(|(player, _)| owner == Some(*player))
+            .filter_map(|(_, effect)| match *effect {
+                Effect::Carry { kinds, extra } if kinds.contains(&kind) => Some(extra),
+                _ => None,
+            })
+            .fold(0, u32::saturating_add)
+    }
+
     /// The sum of `owner`'s effects' grid units that `gu` picks: 0 for none, and for no owner.
     fn sum(&self, owner: Option<PlayerId>, gu: impl Fn(&Effect) -> Option<f32>) -> f32 {
         if self.effects.is_empty() {

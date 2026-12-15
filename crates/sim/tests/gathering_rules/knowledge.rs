@@ -124,7 +124,8 @@ fn a_plate_placed_on_a_patch_a_drone_mines_goes_down_and_the_drone_moves_on() {
         object(t, 6).constructor.and_then(|c| c.ready()).is_some()
     });
     run_to(&mut t, 200, "the Drone is half-way through a mining of A", |t| {
-        matches!(phase(t, 4), Some(GatherPhase::Mining { done: 16 })) && order(t, 4) == Some(OrderKind::Gather(id(1)))
+        matches!(phase(t, 4), Some(GatherPhase::Mining { done: 16, load: None }))
+            && order(t, 4) == Some(OrderKind::Gather(id(1)))
     });
     let place = PlayerCommand {
         player: P2,

@@ -62,6 +62,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
                 drop_off_ticks: 2,
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
+                per_resource: true,
             },
             supplies: None,
             shares_patches: false,

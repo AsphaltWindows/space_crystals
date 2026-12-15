@@ -32,6 +32,26 @@ pub struct LoadDef {
     /// DropOffReach, space units: within this of the drop-off point's edge (`StructureDef::drop_off`: the whole
     /// structure, or the resource's hatch).
     pub drop_off_reach: f32,
+    /// `factions/colonists/units/drone.md > Gathering`: its MiningDuration is a time per resource mined,
+    /// `pick_up_ticks / carry_capacity`, so that a load's time follows its size ([`LoadDef::ticks_for`]), and its size
+    /// and time are fixed as its mining starts (`economy::gathering`). The Drone's. Otherwise every load takes
+    /// `pick_up_ticks`, whatever its size. Optional in files.
+    #[serde(default)]
+    pub per_resource: bool,
+}
+
+impl LoadDef {
+    /// The ticks a load of `amount` takes to mine for a load whose time is per resource ([`LoadDef::per_resource`]),
+    /// at `time`, research's ratio of it (`Effect::Work` with `Job::Mine`): `amount` × `pick_up_ticks /
+    /// carry_capacity` × `time`, in exact integers, rounded up to whole ticks, at least one.
+    pub fn ticks_for(self, amount: u32, time: crate::defs::Ratio) -> u32 {
+        let den = u64::from(self.carry_capacity) * u64::from(time.den);
+        if den == 0 {
+            return self.pick_up_ticks;
+        }
+        let num = u64::from(amount) * u64::from(self.pick_up_ticks) * u64::from(time.num);
+        num.div_ceil(den).clamp(1, u64::from(u32::MAX)) as u32
+    }
 }
 
 /// Which drop-off a worker's return trip heads for, and when it is chosen (`WorkerDef::drop_off`;

@@ -232,8 +232,14 @@ pub enum GatherPhase {
     /// `tuning::gathering::Gathering::recheck_ticks`, in the ticks that are multiples of it.
     Waiting { since: Tick },
     /// Mining the order's patch, which it occupies: `done` of MiningDuration frames
-    /// (`economy::gathering::step` counts them and takes the load).
-    Mining { done: u32 },
+    /// (`economy::gathering::step` counts them and takes the load). `load`: for a load whose time is per resource
+    /// (`LoadDef::per_resource`), its size and time as its first frame fixed them, while they differ from the type's
+    /// full load (`LoadDef::carry_capacity` in `LoadDef::pick_up_ticks`), which `None` stands for. Optional in files.
+    Mining {
+        done: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        load: Option<MiningLoad>,
+    },
     /// Carrying its load to the drop-off.
     ToDropOff,
     /// Within DropOffReach of the hatch of [`Gather::node`] since tick `since`, waiting for its turn there
@@ -246,6 +252,16 @@ pub enum GatherPhase {
     DroppingOff { done: u32 },
     /// The load was delivered in the last tick's economy phase: the behaviour decides what comes next.
     Delivered,
+}
+
+/// A load's size and time, fixed as its mining starts (`GatherPhase::Mining`; `factions/colonists/units/drone.md >
+/// Gathering`): a research that completes in the middle changes the next load.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MiningLoad {
+    /// What it takes from the patch, at most: the patch may have less left when its mining ends.
+    pub amount: u32,
+    /// Its mining's frames.
+    pub ticks: u32,
 }
 
 /// The state of a Gather or a Drop Off order (`orders::gather`).

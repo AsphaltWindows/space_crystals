@@ -225,9 +225,13 @@ impl StateHash for GatherPhase {
                 h.tag(1);
                 since.hash(h);
             }
-            GatherPhase::Mining { done } => {
+            GatherPhase::Mining { done, load } => {
                 h.tag(2);
                 done.hash(h);
+                if let Some(MiningLoad { amount, ticks }) = load {
+                    amount.hash(h);
+                    ticks.hash(h);
+                }
             }
             GatherPhase::ToDropOff => h.tag(3),
             GatherPhase::DroppingOff { done } => {

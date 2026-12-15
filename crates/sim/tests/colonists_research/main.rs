@@ -6,6 +6,7 @@
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly, auto-targeting is off.
 
+mod drone_mining;
 mod low_latency;
 mod one_offs;
 mod shield_generators;

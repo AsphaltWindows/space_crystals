@@ -60,7 +60,7 @@ pub(super) fn to_patch(
     if in_reach && !taken(world, claims, def, patch.id, unit.id, false) {
         claim(claims, def, patch.id, unit);
         unit.halt();
-        state.enter(GatherPhase::Mining { done: 0 });
+        state.enter(GatherPhase::Mining { done: 0, load: None });
         return Flow::Stay;
     }
     // `factions/colonists/units/drone.md > Patch Occupancy`: items 1 and 3. A patch it can't reach counts as occupied.
@@ -92,7 +92,7 @@ pub(super) fn wait(
     let in_reach = unit.shape().gap(&patch.shape) <= def.crystals.pick_up_reach;
     if in_reach && patch.seen && !taken(world, claims, def, patch.id, unit.id, true) {
         claim(claims, def, patch.id, unit);
-        state.enter(GatherPhase::Mining { done: 0 });
+        state.enter(GatherPhase::Mining { done: 0, load: None });
         return Flow::Stay;
     }
     // All of them re-check in the same ticks (`Gathering::recheck_ticks`), not in the tick it began to wait, when it

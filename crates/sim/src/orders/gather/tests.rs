@@ -31,7 +31,7 @@ fn a_job_moves_on_to_another_patch() {
     for phase in [
         GatherPhase::ToPatch,
         GatherPhase::Waiting { since: 5 },
-        GatherPhase::Mining { done: 9 },
+        GatherPhase::Mining { done: 9, load: None },
     ] {
         let (mut kind, mut state) = job(phase);
         let mut claims = Claims::default();
@@ -70,7 +70,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
     for (phase, load) in [
         (GatherPhase::ToPatch, 0),
         (GatherPhase::Waiting { since: 5 }, 0),
-        (GatherPhase::Mining { done: 9 }, 0),
+        (GatherPhase::Mining { done: 9, load: None }, 0),
         (GatherPhase::ToPatch, 8),
         (GatherPhase::ToDropOff, 8),
         (GatherPhase::DroppingOff { done: 1 }, 8),

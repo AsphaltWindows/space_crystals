@@ -206,7 +206,7 @@ fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
             Some(GatherPhase::Mining { .. }) => {
                 // It begins to mine as it comes within reach, with the last of its braking still to do.
                 assert!(y - patch_edge <= 8.0, "within MiningReach: {}", y - patch_edge);
-                if matches!(before, Some(GatherPhase::Mining { done }) if done >= 10) {
+                if matches!(before, Some(GatherPhase::Mining { done, .. }) if done >= 10) {
                     assert_eq!(d, Vec2::ZERO, "tick {}: at rest while it mines", t.sim().tick());
                 }
                 mined += u32::from(!matches!(before, Some(GatherPhase::Mining { .. })));

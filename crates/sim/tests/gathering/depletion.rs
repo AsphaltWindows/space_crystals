@@ -24,12 +24,9 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     assert_eq!((remaining(&t, 1), bank(&t, P1)), (4, 100 + 2 * LOAD));
     assert!(blocked(&t, 5, 2));
     let began = mines_from(&mut t, 4);
-    t.run_until(began + MINING - 2);
-    assert_eq!(
-        (remaining(&t, 1), load(&t, 4)),
-        (4, 0),
-        "the full 32 frames for the last 4"
-    );
+    // `factions/colonists/units/drone.md > Gathering`: 4 frames a resource.
+    t.run_until(began + 16 - 2);
+    assert_eq!((remaining(&t, 1), load(&t, 4)), (4, 0), "16 frames for the last 4");
     t.step();
     // The tick the patch is emptied in.
     assert!(t.sim().object(id(1)).is_none(), "the patch is gone");
@@ -57,19 +54,19 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
 /// The Drone on its way back to the patch walks on to where it was before it looks round.
 #[test]
 fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
-    // Patch 1 holds 12, node 2, Drone 3 mines first (south), Drone 4 waits (north).
+    // Patch 1 holds 16, node 2, Drone 3 mines first (south), Drone 4 waits (north).
     let mut t = flat(16, 10)
-        .spawn_with(patch_of(12), tile(5, 2))
+        .spawn_with(patch_of(16), tile(5, 2))
         .spawn(NODE, Some(P1), tile(5, 5))
         .spawn(DRONE, Some(P1), centre(5, 4))
         .spawn(DRONE, Some(P1), centre(5, 0))
         .start();
     gather(&mut t, 1, P1, &[3, 4], 1);
-    // Drone 3 takes 8 and delivers them; Drone 4 takes the last 4 while Drone 3 is on its way back for more.
+    // Drone 3 takes 8 and delivers them; Drone 4 takes the last 8 while Drone 3 is on its way back for more.
     let gone = run_to(&mut t, 200, "the patch is mined out", |t| {
         t.sim().object(id(1)).is_none()
     });
-    assert_eq!((load(&t, 3), load(&t, 4), bank(&t, P1)), (0, 4, 100 + LOAD));
+    assert_eq!((load(&t, 3), load(&t, 4), bank(&t, P1)), (0, LOAD, 100 + LOAD));
     assert_eq!(dangling_references(t.sim()), []);
     t.step();
     assert_eq!(
@@ -94,6 +91,6 @@ fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
     run_to(&mut t, 200, "the last load delivered", |t| deliveries(t).len() == 2);
     t.run(2);
     assert_eq!((order(&t, 3), order(&t, 4)), (None, None), "idle");
-    assert_eq!(bank(&t, P1), 100 + 12);
+    assert_eq!(bank(&t, P1), 100 + 16);
     assert_eq!(t.sim().returning_drones(id(2)), []);
 }

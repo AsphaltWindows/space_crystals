@@ -22,7 +22,7 @@ fn set_drop_offs(app: &App) -> Vec<(Vec<u32>, u32)> {
 /// How far Drone `id` has mined its patch, while it mines.
 fn mining(app: &App, id: u32) -> Option<u32> {
     match gather(app, id)?.phase {
-        GatherPhase::Mining { done } => Some(done),
+        GatherPhase::Mining { done, .. } => Some(done),
         _ => None,
     }
 }

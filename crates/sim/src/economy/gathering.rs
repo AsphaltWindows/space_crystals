@@ -15,7 +15,9 @@
 //! - **The load** leaves the worker only at a drop-off, here, or with the worker itself when it deploys: no order
 //!   clears it.
 //! - **The timed work** runs here, in the economy phase ([`step`], after the plates' mining): a Mining phase counts
-//!   its frames and, at MiningDuration, takes `min(CarryCapacity, remaining)` from the patch; a DroppingOff phase
+//!   its frames and, at MiningDuration, takes `min(CarryCapacity, remaining)` from the patch (for a load whose time is
+//!   per resource, the Drone's, that size and its time are fixed at its first frame, research's effects included:
+//!   `LoadDef::per_resource`, `MiningLoad`); a DroppingOff phase
 //!   counts its frames and, at DropOffDuration, credits the owner's bank (`SimEvent::ResourcesDelivered`). All bank
 //!   changes stay in the economy phase.
 //! - **Timing**, by the Director's convention for recipes (`docs/architecture/economy.md > Economy > Recipe timing`):
@@ -50,14 +52,15 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::stations::is_station;
-use crate::defs::{ObjectKind, Resource, WorkerDef};
+use crate::defs::{Job, ObjectKind, Resource, WorkerDef};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::object::{Object, ResourceState};
-use crate::orders::state::{Behaviour, GatherPhase};
+use crate::orders::state::{Behaviour, GatherPhase, MiningLoad};
 use crate::orders::{OrderKind, Orders};
 use crate::player::Player;
+use crate::tech_effects::TechEffects;
 
 /// A worker's own state (module docs): what it keeps whatever its orders are.
 ///
@@ -155,12 +158,22 @@ pub(super) fn credit(player: &mut Player, resource: Resource, amount: u32) {
     }
 }
 
+/// A full load of a type whose loads' time is per resource, unresearched: CarryCapacity in MiningDuration, which a
+/// [`GatherPhase::Mining`] without a load of its own stands for.
+fn full(def: WorkerDef) -> MiningLoad {
+    MiningLoad {
+        amount: def.crystals.carry_capacity,
+        ticks: def.crystals.pick_up_ticks,
+    }
+}
+
 /// The workers' timed work (module docs), for the workers from before this tick, in id order: the frames first,
 /// then the loads taken from the patches and the stations. Returns the patches that the loads emptied and that leave
 /// the map, in id order.
 pub(super) fn step(
     objects: &mut BTreeMap<ObjectId, Object>,
     players: &mut [Player],
+    effects: &TechEffects,
     first_new: ObjectId,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
@@ -173,6 +186,9 @@ pub(super) fn step(
     // pass over the workers can't look up. It is told after the pass, from their targets alone, so that no tick looks
     // for the stations among all the objects.
     let mut either: Vec<(ObjectId, ObjectId, u32)> = Vec::new();
+    // (worker, patch) of the loads whose time is per resource (`LoadDef::per_resource`) that began this tick: their
+    // size and time are fixed after the pass, from what the patch has left, which the pass can't look up.
+    let mut starting: Vec<(ObjectId, ObjectId)> = Vec::new();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let (Some(worker), Some(orders)) = (&mut o.worker, &mut o.orders) else {
             continue;
@@ -187,19 +203,31 @@ pub(super) fn step(
         match &mut gather.phase {
             // `factions/colonists/units/drone.md > Gathering`: MiningDuration; `factions/syndicate/units/agent.md >
             // Gathering > Supplies`: PickUpDuration at a station.
-            GatherPhase::Mining { done } => {
+            GatherPhase::Mining { done, load } => {
                 let source = match kind {
                     OrderKind::Gather(source) => Some(source),
                     _ => None,
                 };
+                let first = *done == 0;
                 *done = done.saturating_add(1);
                 if def.supplies.is_some()
                     && let Some(source) = source
                 {
                     either.push((o.id, source, *done));
+                } else if def.crystals.per_resource
+                    && let Some(source) = source
+                {
+                    let fixed = load.unwrap_or(full(def));
+                    if first {
+                        starting.push((o.id, source));
+                    } else if *done >= fixed.ticks {
+                        mined.push((o.id, source, fixed.amount));
+                        gather.enter(GatherPhase::ToDropOff);
+                    }
                 } else if *done >= def.crystals.pick_up_ticks {
                     if let Some(source) = source {
-                        mined.push((o.id, source, def.crystals.carry_capacity));
+                        let carry = (def.crystals.carry_capacity).saturating_add(effects.carry(o.owner, o.kind));
+                        mined.push((o.id, source, carry));
                     }
                     gather.enter(GatherPhase::ToDropOff);
                 }
@@ -235,6 +263,35 @@ pub(super) fn step(
             | GatherPhase::Delivered => {}
         }
     }
+    // `factions/colonists/units/drone.md > Gathering`: a load's size is CarryCapacity or what the patch has left, the
+    // smaller, and its time follows it; both stay as they are fixed here, whatever research completes before it ends.
+    for (id, patch) in starting {
+        let left = match objects.get(&patch).and_then(|o| o.resource.as_ref()) {
+            Some(ResourceState::CrystalPatch { remaining }) => Some(*remaining),
+            _ => None,
+        };
+        let Some(o) = objects.get_mut(&id) else {
+            continue;
+        };
+        let Some(def) = worker_def(o.kind) else {
+            continue;
+        };
+        let carry = (def.crystals.carry_capacity).saturating_add(effects.carry(o.owner, o.kind));
+        let amount = left.map_or(carry, |left| left.min(carry));
+        let ticks = (def.crystals).ticks_for(amount, effects.time(o.owner, o.kind, Job::Mine));
+        let fixed = MiningLoad { amount, ticks };
+        let Some((_, gather)) = o.orders.as_mut().and_then(job) else {
+            continue;
+        };
+        let GatherPhase::Mining { done, load } = &mut gather.phase else {
+            continue;
+        };
+        *load = (fixed != full(def)).then_some(fixed);
+        if *done >= ticks {
+            mined.push((id, patch, amount));
+            gather.enter(GatherPhase::ToDropOff);
+        }
+    }
     for (id, source, done) in either {
         let at_station = objects.get(&source).is_some_and(|o| is_station(o.kind));
         let Some(o) = objects.get_mut(&id) else {
@@ -254,7 +311,11 @@ pub(super) fn step(
         if let Some((_, gather)) = o.orders.as_mut().and_then(job) {
             gather.enter(GatherPhase::ToDropOff);
         }
-        let ended = (id, source, load.carry_capacity);
+        let ended = (
+            id,
+            source,
+            (load.carry_capacity).saturating_add(effects.carry(o.owner, o.kind)),
+        );
         if at_station {
             picked.push(ended);
         } else {

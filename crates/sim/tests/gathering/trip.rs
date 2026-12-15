@@ -20,7 +20,13 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     // economy phase.
     t.run_until(began + MINING - 2);
     assert_eq!((load(&t, 3), remaining(&t, 1)), (0, 1500));
-    assert_eq!(phase(&t, 3), Some(GatherPhase::Mining { done: MINING - 1 }));
+    assert_eq!(
+        phase(&t, 3),
+        Some(GatherPhase::Mining {
+            done: MINING - 1,
+            load: None
+        })
+    );
     t.step();
     assert_eq!((load(&t, 3), remaining(&t, 1)), (LOAD, 1500 - LOAD));
     assert_eq!(phase(&t, 3), Some(GatherPhase::ToDropOff));
@@ -70,7 +76,7 @@ fn interrupted_mining_collects_nothing_and_frees_the_patch_at_once() {
     t.order_at(began + 20, P1, &[id(3)], away, false);
     t.run_until(began + 20);
     assert_eq!((order(&t, 3), load(&t, 3), remaining(&t, 1)), (Some(away), 0, 1500));
-    assert_eq!(phase(&t, 4), Some(GatherPhase::Mining { done: 1 }));
+    assert_eq!(phase(&t, 4), Some(GatherPhase::Mining { done: 1, load: None }));
     t.run_until(began + 20 + MINING - 1);
     assert_eq!((load(&t, 4), remaining(&t, 1)), (LOAD, 1500 - LOAD));
 }

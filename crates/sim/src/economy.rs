@@ -76,9 +76,10 @@ pub(crate) fn step(
     crate::cooldown::step(objects, &power);
     crate::ability_cooldown::step(objects.values_mut());
     crate::refract::step(objects, events);
-    crate::landing::rearm(objects, &power, &crate::tech_effects::TechEffects::of(players));
+    let effects = crate::tech_effects::TechEffects::of(players);
+    crate::landing::rearm(objects, &power, &effects);
     mining::step(objects, players, &power, first_new, events);
-    let depleted = gathering::step(objects, players, first_new, events);
+    let depleted = gathering::step(objects, players, &effects, first_new, events);
     supply_run::step(objects, players, &power, first_new, events);
     depleted
 }

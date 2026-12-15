@@ -58,6 +58,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
                 drop_off_ticks: 2,
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
+                per_resource: false,
             },
             supplies: None,
             shares_patches: true,
@@ -133,6 +134,7 @@ mod tests {
             drop_off_ticks: 2,
             pick_up_reach: 8.0,
             drop_off_reach: 8.0,
+            per_resource: false,
         };
         assert_eq!((worker.crystals, worker.supplies), (crystals, None));
         assert!(worker.shares_patches && !worker.pass_through);

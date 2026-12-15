@@ -154,10 +154,11 @@ fn a_mixed_group_s_drop_off_goes_to_its_loaded_drones_only() {
 }
 
 /// The last load of a patch (`systems/mechanics/gathering.md > Last load of a patch`): a patch with 3
-/// left: the Drone mines 2 s, carries 3, the patch disappears; and (`systems/mechanics/gathering.md > When a Gather
-/// ends`) with no patch left the Gather ends once the 3 are delivered.
+/// left: the Drone mines 12 frames, its time per resource (`factions/colonists/units/drone.md > Gathering`), carries 3,
+/// the patch disappears; and (`systems/mechanics/gathering.md > When a Gather ends`) with no patch left the Gather ends
+/// once the 3 are delivered.
 #[test]
-fn a_patch_with_3_left_gives_a_load_of_3_after_the_full_mining() {
+fn a_patch_with_3_left_gives_a_load_of_3_after_12_frames() {
     // Patch 1 holds 3, node 2, Drone 3.
     let mut t = flat(16, 10)
         .spawn_with(patch_of(3), tile(5, 2))
@@ -166,12 +167,8 @@ fn a_patch_with_3_left_gives_a_load_of_3_after_the_full_mining() {
         .start();
     gather(&mut t, 1, P1, &[3], 1);
     let began = run_to(&mut t, 400, "it mines", |t| is_mining(t, 3));
-    t.run_until(began + MINING - 2);
-    assert_eq!(
-        (load(&t, 3), remaining(&t, 1)),
-        (0, 3),
-        "2 seconds, the full MiningDuration"
-    );
+    t.run_until(began + 12 - 2);
+    assert_eq!((load(&t, 3), remaining(&t, 1)), (0, 3), "12 frames, 4 a resource");
     t.step();
     assert_eq!(load(&t, 3), 3);
     assert!(!exists(&t, 1), "the patch is gone");

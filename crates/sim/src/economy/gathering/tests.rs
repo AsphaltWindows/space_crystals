@@ -101,6 +101,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         drop_off_ticks: 2,
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
+        per_resource: true,
     };
     assert_eq!((def.crystals, def.supplies), (crystals, None));
     assert_eq!(
@@ -118,6 +119,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         drop_off_ticks: 64,
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
+        per_resource: false,
     };
     let supplies = LoadDef {
         carry_capacity: 1,
@@ -125,6 +127,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         drop_off_ticks: 48,
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
+        per_resource: false,
     };
     assert_eq!((def.crystals, def.supplies), (crystals, Some(supplies)));
     assert_eq!(

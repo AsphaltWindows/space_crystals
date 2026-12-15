@@ -64,6 +64,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 drop_off_ticks: 64,
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
+                per_resource: false,
             },
             // `> Gathering > Supplies`, and the rules at a station.
             supplies: Some(LoadDef {
@@ -74,6 +75,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 // crystals' are.
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
+                per_resource: false,
             }),
             shares_patches: true,
             // `> Gathering rules`, Which Tunnel.

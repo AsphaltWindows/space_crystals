@@ -161,12 +161,26 @@ pub(crate) const ADAPTIVE_SPACEFRAMES_L3: TechDef = level(
     Some(Tech::AdaptiveSpaceframesL2),
 );
 
-/// Plasma Drills: `factions/colonists/structures/fusion_core.md > Plasma Drills`, an economic one-off. No effect yet
-/// (a later phase).
-pub(crate) const PLASMA_DRILLS: TechDef = one_off("Plasma Drills");
-/// Compact Storage: `factions/colonists/structures/structural_analyzer.md > Compact Storage`, an economic one-off. No
-/// effect yet (a later phase).
-pub(crate) const COMPACT_STORAGE: TechDef = one_off("Compact Storage");
+/// Plasma Drills: `factions/colonists/structures/fusion_core.md > Plasma Drills`, an economic one-off: the Drone's
+/// mining time per resource shortened (`Job::Mine`, `factions/colonists/units/drone.md > Gathering`), from its next
+/// load.
+pub(crate) const PLASMA_DRILLS: TechDef = TechDef {
+    effects: &[Effect::Work {
+        kinds: &[ObjectKind::Drone],
+        job: Job::Mine,
+        time: Ratio::new(25, 32), // `factions/colonists/units/drone.md > Gathering`
+    }],
+    ..one_off("Plasma Drills")
+};
+/// Compact Storage: `factions/colonists/structures/structural_analyzer.md > Compact Storage`, an economic one-off: the
+/// Drone's CarryCapacity raised (`Effect::Carry`, `factions/colonists/units/drone.md > Gathering`), from its next load.
+pub(crate) const COMPACT_STORAGE: TechDef = TechDef {
+    effects: &[Effect::Carry {
+        kinds: &[ObjectKind::Drone],
+        extra: 2, // `factions/colonists/units/drone.md > Gathering`
+    }],
+    ..one_off("Compact Storage")
+};
 /// Field Catalysts: `factions/colonists/structures/exophysics_engine.md > Field Catalysts`, an economic one-off. No
 /// effect yet (a later phase).
 pub(crate) const FIELD_CATALYSTS: TechDef = one_off("Field Catalysts");

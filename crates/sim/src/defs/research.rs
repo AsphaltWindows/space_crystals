@@ -728,6 +728,14 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         factor: Ratio,
     },
+    /// Workers of `kinds` carry `extra` more than their type's CarryCapacity, of every resource, from the next load
+    /// whose size is fixed after it completes (`factions/colonists/structures/structural_analyzer.md > Compact
+    /// Storage`; `economy::gathering`): a load being mined as it completes keeps its size.
+    Carry {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        extra: u32,
+    },
 }
 
 /// What a technology adds to Insight ([`Effect::Insight`]); its numbers are the buff's (`ChamberDef`).
@@ -764,6 +772,9 @@ pub enum Job {
     /// A Hangar carrier's charging of a passenger aboard (`ServiceAboardDef::charge_frames`, `crate::service_aboard`).
     /// A Hangar carrier's repair aboard is its `Repair` (`ServiceAboardDef::repair_per_second`).
     Charge,
+    /// Mining a load whose time is per resource (`LoadDef::per_resource`, `economy::gathering`): read as the load's
+    /// mining starts, so a load under way keeps its time.
+    Mine,
 }
 
 impl Job {
@@ -778,6 +789,7 @@ impl Job {
             Job::LayMine => (unit.stock.as_ref()).is_some_and(|stock| stock.item.def().mine.is_some()),
             Job::Rearm => unit.ammo.is_some(),
             Job::Charge => unit.service_aboard.is_some(),
+            Job::Mine => (unit.worker.as_ref()).is_some_and(|worker| worker.crystals.per_resource),
         }
     }
 }

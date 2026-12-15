@@ -79,12 +79,19 @@ section of its own.
   search radius) is a worker, and a structure type with `StructureDef::drop_off` (the Egress Node, the Tunnel) takes its
   loads. `Object::worker` (`Worker`) holds only what outlives an order: the load and the AssignedDropOff (the patch a
   Gather goes back to is the one its order names). The job is an order and its behaviour (see *Behaviours > Gathering*),
-  and **the timed work is part of the order's state** (`GatherPhase::Mining { done }`, `DroppingOff { done }`), so an
-  order that ends takes its unfinished work along and frees the patch at once. `gathering::step` counts the frames in
+  and **the timed work is part of the order's state** (`GatherPhase::Mining { done, load }`, `DroppingOff { done }`), so
+  an order that ends takes its unfinished work along and frees the patch at once. `gathering::step` counts the frames in
   the economy phase, by *Recipe timing*: a worker that reaches its patch in tick `t` holds its load (`min(8,
   remaining)`, taken from the patch) at the end of tick `t + 31` and the patch is free in `t + 32`; one that reaches its
   drop-off in tick `t` is paid at the end of `t + 1` (`SimEvent::ResourcesDelivered`). A patch emptied this way leaves
-  the map in the same tick, unless a plate stands on it; workers never gather a plated patch.
+  the map in the same tick, unless a plate stands on it; workers never gather a plated patch. **The Drone's mining time
+  is per resource** (`LoadDef::per_resource`, `LoadDef::ticks_for`; `factions/colonists/units/drone.md > Gathering`): a
+  load's time is its size × the time per resource × the research's `Effect::Work` ratio (Plasma Drills,
+  `factions/colonists/structures/fusion_core.md > Research`), in integers, rounded up, and a load's size
+  (`CarryCapacity` plus `Effect::Carry`, Compact Storage, `factions/colonists/structures/structural_analyzer.md >
+  Research`, read by `TechEffects::carry`) and time are fixed at its first mining frame in `GatherPhase::Mining`'s
+  `load: Option<MiningLoad>`: `None` is the plain full load (saved and hashed only when `Some`). A last load smaller
+  than the carry therefore takes less time. Other workers keep the whole `MiningDuration` per load.
   `Sim::returning_drones(node)` is the Egress Node's F. **Worker types and drop-offs are data**: a `WorkerDef` has a
   `LoadDef` per resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 48 frames to pick up and 48 to unload,
   reaches of 8 su, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off` (`DropOffChoice`: `Assigned`, the Drone;
@@ -108,15 +115,14 @@ section of its own.
   20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before the design's
   numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for 24; the
   stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for 24).
-  Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the
-  design they didn't: the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an
-  occupied patch to the nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24
-  went between two deliveries is 393 ticks, within 480, 30 s); and the
-  waiting Drones' re-check costs up to 0.6 per second below 16 Drones and up to 1.3 over 16 (measured): the patch a
-  waiting Drone leaves for is usually one whose own Drone is on its way back to it. The 24-Drone soak costs 25.4 µs a
-  tick in release (24.4 before the rules and 13 on the stand-in, each measured side by side: a Drone's tick is the
-  rules' step and then its own); with the numbers of the design, 25.8 against 27.0 before them, side by side. Under hard
-  collision, as it first was, the field gridlocked from 12 Drones on.
+  Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the design they didn't:
+  the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an occupied patch to the
+  nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24 went between two
+  deliveries is 393 ticks, within 480, 30 s); and the waiting Drones' re-check costs up to 0.6 per second below 16
+  Drones and up to 1.3 over 16 (measured): the patch a waiting Drone leaves for is usually one whose own Drone is on its
+  way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4 before the rules and 13 on the stand-in, each
+  measured side by side: a Drone's tick is the rules' step and then its own); with the numbers of the design, 25.8
+  against 27.0 before them, side by side. Under hard collision, as it first was, the field gridlocked from 12 Drones on.
 - **Removal** (`Sim::remove_objects`): a plate takes its patch along if that is depleted, in the same tick, which
   opens the tile (the caller's grid sync covers it); a patch with crystals left stays, uncovered.
   A plate whose patch is removed (only a debug command does that) loses its extractor. `testing::referenced_ids`

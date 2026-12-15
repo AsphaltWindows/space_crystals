@@ -23,7 +23,7 @@ fn set_drop_off_redirects_the_return_without_interrupting_the_mining() {
     assert_eq!(drop_off(&t, 4), Some(id(3)));
     assert_eq!(
         phase(&t, 4),
-        Some(GatherPhase::Mining { done: 11 }),
+        Some(GatherPhase::Mining { done: 11, load: None }),
         "the mining goes on"
     );
     assert_eq!(t.sim().returning_drones(id(3)), [id(4)]);

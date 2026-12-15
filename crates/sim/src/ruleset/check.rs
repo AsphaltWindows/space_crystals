@@ -229,6 +229,13 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 }
                 continue;
             }
+            Effect::Carry { kinds, .. } => {
+                let works = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.worker.is_some());
+                if !kinds.iter().all(works) {
+                    return invalid("effects", "must name workers");
+                }
+                continue;
+            }
             Effect::Thrusts { kinds, .. } => {
                 let thrusts = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.thrust.is_some());
                 if !kinds.iter().all(thrusts) {
