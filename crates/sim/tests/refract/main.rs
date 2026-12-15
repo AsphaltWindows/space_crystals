@@ -3,10 +3,11 @@
 //! hides its unit from the other players for its time (`systems/mechanics/stealth_and_detection.md > Hidden`),
 //! untargetable but for their detectors (`systems/mechanics/stealth_and_detection.md > Detection`) and still hit by
 //! area damage; firing, another ability or entering the Tunnel Network ends it (`network.rs`); its gate, its cooldown,
-//! stasis and the disable (`gate.rs`).
+//! stasis and the disable (`gate.rs`); the Phantom's and the Specter's, and their air doors (`aircraft.rs`).
 //!
-//! Every test runs under the invariants of `TestSim`, on 24 × 12 open tiles but for `network.rs`'s.
+//! Every test runs under the invariants of `TestSim`, on 24 × 12 open tiles but for `network.rs`'s and `aircraft.rs`'s Tunnel games.
 
+mod aircraft;
 mod gate;
 mod network;
 

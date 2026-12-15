@@ -9,6 +9,8 @@
 //! - its owner has the technology the cast needs, if it needs one (`OnSelfDef::gate`), else `Reject::RequiresTech`;
 //! - it can act: not falling, in a Transport's delay nor in stasis (`Sim::check_ability`, `Reject::InStasis`);
 //! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else `Reject::CoolingDown`;
+//! - a cast castable only while flying (`OnSelfDef::flying_only`): it isn't descending into an air entry door nor
+//!   rising out of an air exit door (`network::door_lift`), else `Reject::AtAirDoor`;
 //! - it has the energy the cast costs, else `Reject::NotEnoughEnergy`. A cast that costs no energy
 //!   (`defs::CastCost::Free`) needs no energy pool, and checks and spends none.
 //!
@@ -52,6 +54,9 @@ fn may_cast_self(sim: &Sim, o: &Object, spell: OnSelfEffect) -> Result<f32, Reje
     }
     sim.has_gate(o, def)?;
     ability_cooldown::ready(o, SpellKey::OnSelf(spell))?;
+    if def.flying_only && crate::network::door_lift(o).is_some() {
+        return Err(Reject::AtAirDoor);
+    }
     let takes = match spell {
         OnSelfEffect::Stasis => crate::stasis::takes(o),
         OnSelfEffect::Refract => Ok(()),

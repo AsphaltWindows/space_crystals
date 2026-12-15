@@ -38,6 +38,7 @@ fn self_stasis(cost: CastCost, time: u32, cooldown: u32) -> SpellDef {
     SpellDef::OnSelf(OnSelfDef {
         effect: OnSelfEffect::Stasis,
         gate: None,
+        flying_only: false,
         cost,
         time,
         cooldown,

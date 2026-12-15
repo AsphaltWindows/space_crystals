@@ -5,6 +5,7 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{CastCost, OnSelfDef, OnSelfEffect, SpellDef, Tech};
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
 
@@ -71,6 +72,17 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
             }),
             ..AttackAttrs::BASE
         }),
+        // Refract (`factions/syndicate/units/specter.md > Refract (ability)`; `crate::refract`), its numbers
+        // placeholders (`factions/syndicate/units/specter.md > Refract (ability)`).
+        spells: &[SpellDef::OnSelf(OnSelfDef {
+            effect: OnSelfEffect::Refract,
+            cost: CastCost::Free,
+            time: 80,
+            cooldown: 480,
+            gate: Some(Tech::Refract),
+            // `factions/syndicate/units/specter.md > Refract (ability)`.
+            flying_only: true,
+        })],
         tunnel_space_cost: Some(3),
         // SeparationRadius 64 su: it must exceed the 56 su Silhouette.
         separation_radius: Some(64.0),

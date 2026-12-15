@@ -384,6 +384,10 @@ pub enum Reject {
     NoSonicGrenade,
     /// The units that would throw an EMP Grenade have thrown theirs (`crate::grenades`).
     NoEmpGrenade,
+    /// The units that would cast a cast only castable while flying (`defs::OnSelfDef::flying_only`) are descending
+    /// into an air entry door or rising out of an air exit door (`crate::network`;
+    /// `factions/syndicate/units/specter.md > Refract (ability)`).
+    AtAirDoor,
 }
 
 impl fmt::Display for Reject {
@@ -517,6 +521,7 @@ impl fmt::Display for Reject {
             Reject::NoAnchor => write!(f, "no anchor is in flight"),
             Reject::NoSonicGrenade => write!(f, "no sonic grenade"),
             Reject::NoEmpGrenade => write!(f, "no EMP grenade"),
+            Reject::AtAirDoor => write!(f, "the units are at an air door"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

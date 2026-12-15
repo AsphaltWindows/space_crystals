@@ -163,11 +163,13 @@ mod tests {
                 &ObjectKind::PrayerMobile,
                 &ObjectKind::AssaultBike,
                 &ObjectKind::Shadebringer,
+                &ObjectKind::Phantom,
+                &ObjectKind::Specter,
                 &ObjectKind::Transporter,
                 &ObjectKind::ShieldBattery,
                 &ObjectKind::Psion
             ],
-            "the casters so far: (M5-N11) the Prayer-mobile's are casts (`SpellDef::Cast`), (M12-F1) the Refracts"
+            "the casters so far: (M5-N11) the Prayer-mobile's are casts (`SpellDef::Cast`), (M12-F1, M12-F2) the Refracts"
         );
         let channels =
             (ObjectKind::ALL.iter()).filter(|kind| kind.def().unit.as_ref().and_then(|u| u.shroud()).is_some());

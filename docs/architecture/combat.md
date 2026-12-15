@@ -831,7 +831,8 @@ ticks spent in it. Hashed and serialized like all state.
   every order behind it, each with its `OrderDropped` (`Sim::stasis`). `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
   (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
   stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
-- **Refract** (`refract.rs`; `systems/mechanics/refract.md`; the Assault Bike's and the Shadebringer's): a cast on
+- **Refract** (`refract.rs`; `systems/mechanics/refract.md`; the Assault Bike's, the Shadebringer's, the Phantom's and the
+  Specter's): a cast on
   itself, `OnSelfEffect::Refract` (hash sub-tag 1 of `OnSelfEffect`), free, on its cooldown, gated by a technology
   (`OnSelfDef::gate: Option<Tech>`, `Sim::has_gate`; `Sim::check_cast_self_gate` for a queued cast:
   `Reject::RequiresTech`). **The state**: `Object::refract: Option<Tick>`, the ticks left (`RefractCapability`, tag
@@ -844,8 +845,14 @@ ticks spent in it. Hashed and serialized like all state.
   `combat::step` ends it before the hits land: `RefractEnd::Fired`); another ability (`Ability::ends_refract`:
   any press but Refract itself or a toggle switched off, `Sim::use_ability`; a queued cast, `Sim::step_casts`:
   `RefractEnd::Ability`); going off the map (`Sim::take_off_map`: into the Tunnel Network among others,
-  `RefractEnd::Entered`), so it comes out visible. `Ruleset::check` refuses a Refract of time 0. Tests:
-  `refract/tests.rs`, and `tests/refract/` (in `sim_syndicate`).
+  `RefractEnd::Entered`), so it comes out visible. **The aircraft**: the Phantom's laser and the Specter's bomb drop
+  end it at their Firing, as any attack's (so the bomb falls from a visible Specter); both are refused it while they
+  descend into an air entry door or rise out of an air exit door
+  (`factions/syndicate/units/phantom.md > Refract (ability)`, `factions/syndicate/units/specter.md > Refract (ability)`):
+  `OnSelfDef::flying_only` (optional in files, false by default), judged by `network::door_lift` in
+  `sim/cast_self.rs`'s gate, `Reject::AtAirDoor`.
+  `Ruleset::check` refuses a Refract of time 0. Tests: `refract/tests.rs`, and `tests/refract/` (in `sim_syndicate`;
+  the aircraft in `aircraft.rs`).
 - **Anchored Teleport** (`anchor.rs`, `sim/anchor.rs`; `systems/mechanics/anchored_teleport.md`): its two stages, the
   launch and the teleport. **`SpellDef::Anchor(AnchorDef { speed, max_distance, cost, cooldown })`** (speed SU a tick, MaxDistance grid
   units; one a type, `SpellKey::Anchor`, hash sub-tag 2). **`Ability::PhaseAnchor { at }`**: the gate clamps `at` onto

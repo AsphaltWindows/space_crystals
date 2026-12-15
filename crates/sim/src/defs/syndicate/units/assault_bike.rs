@@ -81,6 +81,7 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             time: 80,
             cooldown: 480,
             gate: Some(Tech::Refract),
+            flying_only: false,
         })],
         tunnel_space_cost: Some(2),
         ..UnitDef::NONE

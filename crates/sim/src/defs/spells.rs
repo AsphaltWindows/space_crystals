@@ -262,6 +262,17 @@ pub struct OnSelfDef {
     /// none for an ungated one. Optional in files.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gate: Option<Tech>,
+    /// Whether it may be cast only while its caster flies: refused ([`Reject::AtAirDoor`]) while it descends into an
+    /// air entry door or rises out of an air exit door (`crate::network`; `UnitDef::air_door_ticks`). Optional in
+    /// files.
+    ///
+    /// [`Reject::AtAirDoor`]: crate::sim::Reject::AtAirDoor
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub flying_only: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 /// An anchor's launch's numbers (`systems/mechanics/anchored_teleport.md > Stage 1: launch`; `crate::anchor`): cast at

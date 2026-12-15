@@ -89,6 +89,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             SpellDef::OnSelf(OnSelfDef {
                 effect: OnSelfEffect::Stasis,
                 gate: None,
+                flying_only: false,
                 cost: CastCost::Free,
                 time: 48,
                 cooldown: 480,
