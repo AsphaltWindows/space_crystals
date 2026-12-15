@@ -54,11 +54,11 @@
 //! (`Reject::NoRecruit`; a type tile says so of its first state's); its orders and Releases ask the gate.
 //!
 //! A Temple's keys (`factions/cults/structures/temple.md > Placeholder stats`) show what the gate says of each
-//! technology of their line ([`Conditions::key`]): the first one not completed (`Reject::Researched`), `In progress`
-//! while it is queued or in progress at any of the player's structures (`Reject::ResearchUnderWay`), nothing once both
-//! are completed; Level 2 greyed while the player owns no Cathedral (`Reject::Requires`), any of them while the bank
-//! can't pay, with their price in the hint. Its releases of one Recruit of a kind count the staff of the kind and are
-//! greyed while there are none, as the gate would refuse them (`Reject::NoRecruit`).
+//! technology of their line ([`Conditions::key`]): the first neither completed (`Reject::Researched`) nor queued or in
+//! progress at any of the player's structures (`Reject::ResearchUnderWay`), nothing once both are one or the other;
+//! Level 2 greyed while the player owns no Cathedral (`Reject::Requires`), any of them while the bank can't pay, with
+//! their price in the hint. Its releases of one Recruit of a kind count the staff of the kind and are greyed while
+//! there are none, as the gate would refuse them (`Reject::NoRecruit`).
 //!
 //! A Disciple's R, Shroud (`factions/cults/units/disciple.md > Placeholder stats`), asks the gate for its Shroud order,
 //! unqueued, to the one Disciple of the ActiveGroup: it is greyed below 10 energy (`Reject::NotEnoughEnergy`). Its F,
@@ -557,12 +557,13 @@ impl Conditions {
             return Some(command);
         };
         let research = PanelCommand::Research;
-        let next = (tech.line_techs().iter().copied())
-            .find(|&tech| self.refusal(research(tech)) != Some(Reject::Researched(tech)))?;
-        Some(match self.refusal(research(next)) {
-            Some(Reject::ResearchUnderWay(_)) => PanelCommand::Researching(next),
-            _ => research(next),
-        })
+        let next = (tech.line_techs().iter().copied()).find(|&tech| {
+            !matches!(
+                self.refusal(research(tech)),
+                Some(Reject::Researched(_) | Reject::ResearchUnderWay(_))
+            )
+        })?;
+        Some(research(next))
     }
 
     /// Whether `command` shows in its slot now: the Egress Node's F only while there are Drones for it to select
@@ -694,7 +695,6 @@ impl Conditions {
             PanelCommand::AugmentState(unit, state) => {
                 (self.stored_state_count(unit, state) == 0).then_some(WhyUnavailable::Refused(Reject::NoRecruit(state)))
             }
-            PanelCommand::Researching(tech) => Some(WhyUnavailable::Refused(Reject::ResearchUnderWay(tech))),
             PanelCommand::Place(building) | PanelCommand::PlaceReady(building) => {
                 let ready = self.constructor.and_then(|c| c.ready());
                 (ready != Some(building)).then_some(WhyUnavailable::UnderConstruction)

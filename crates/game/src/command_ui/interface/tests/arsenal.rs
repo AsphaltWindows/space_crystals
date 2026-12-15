@@ -76,12 +76,13 @@ fn the_arsenals_keys_research_its_three_lines() {
 }
 
 /// A key shows its line's next level as the gate has it (`core/tech_and_research.md > Research > Shared Rules`): Level
-/// 2 once Level 1 is completed, `In progress` while it is under way, Level 3 once Level 2 is completed, and nothing once
-/// Level 3 is. The other lines' keys stay at their Level 1.
+/// 2 once Level 1 is completed, Level 3 greyed (`Requires Missile Weapons Level 2`) while Level 2 is under way, Level 3
+/// once Level 2 is completed, and nothing once Level 3 is completed or queued. The other lines' keys stay at their
+/// Level 1.
 #[test]
 fn a_key_shows_its_lines_next_level_after_each_completion() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{Research, Researching};
+    use PanelCommand::Research;
     let arsenal = Selection::new([(id(1), ARSENAL)]);
     let keys = |conditions: &Conditions| {
         let shown = panel(&arsenal, InterfaceState::DefaultState, conditions);
@@ -104,8 +105,11 @@ fn a_key_shows_its_lines_next_level_after_each_completion() {
         Some("Research Missile Weapons Level 2")
     );
 
-    let under_way = one.clone().refusing(Research(MW2), Reject::ResearchUnderWay(MW2));
-    assert_eq!(keys(&under_way)[0], Some((command(Researching(MW2)), Disabled)));
+    let under_way = (one.clone())
+        .refusing(Research(MW2), Reject::ResearchUnderWay(MW2))
+        .refusing(Research(MW3), Reject::RequiresTech(MW2));
+    assert_eq!(keys(&under_way)[0], Some((command(Research(MW3)), Disabled)));
+
     let two = one.refusing(Research(MW2), Reject::Researched(MW2));
     assert_eq!(
         keys(&two),

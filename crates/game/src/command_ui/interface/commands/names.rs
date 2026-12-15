@@ -22,7 +22,7 @@ impl PanelCommand {
     /// a Train does, its Release `Rel.` and its Eject All `Eject`. An Altar's unit type tiles show their type's tag, as
     /// an EjectMenu tile does, its state tiles their kind as the kind buttons do, and its orders the Augmentation they
     /// apply, `Const.`, `Metab.` and `Both`, for their icons. A Temple's keys show their technology, its line's
-    /// initials and its level, `EC L1`, `IM L2`, a key in progress `InProg`, and its releases their kind as the kind
+    /// initials and its level, `EC L1`, `IM L2`, and its releases their kind as the kind
     /// buttons do, with their counts. A Disciple's spell is its name, `Shroud`, whole (6 letters, as `AtkGnd`). A
     /// Shrine's casts are their names' first words, `Health` and `Energy`. A Rocketman's Target Lock is `Lock`, its
     /// name's second word, which says what it does. A Prayer-mobile's casts shorten their names, `Insp.` and `Suppr.`.

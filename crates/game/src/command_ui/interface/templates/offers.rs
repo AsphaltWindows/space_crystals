@@ -76,7 +76,7 @@ pub fn commands(ty: impl Into<GroupType>) -> Vec<PanelCommand> {
     commands.extend(menu_builds(kind));
     if let Some(research) = research_of(kind) {
         for &tech in research.techs {
-            commands.extend([PanelCommand::Research(tech), PanelCommand::Researching(tech)]);
+            commands.push(PanelCommand::Research(tech));
         }
     }
     let toggles = (grid(kind).into_iter().flatten()).filter_map(|command| match command {
@@ -138,7 +138,7 @@ pub fn offers(ty: impl Into<GroupType>, command: PanelCommand) -> bool {
             return augments(kind) && cults::altar::menus(kind).any(|entry| entry == command);
         }
         PanelCommand::Build(_) if menu_builds(kind).any(|build| build == command) => return true,
-        PanelCommand::Research(tech) | PanelCommand::Researching(tech) => {
+        PanelCommand::Research(tech) => {
             return research_of(kind).is_some_and(|research| research.offers(tech));
         }
         PanelCommand::Toggle { lays, on: false } => {

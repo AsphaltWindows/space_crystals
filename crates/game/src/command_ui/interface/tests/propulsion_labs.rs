@@ -7,7 +7,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Command, Faction, PlayerId, ProductionCommand, SpawnAt, Tech, TilePos};
 
 use super::*;
-use crate::command_ui::feedback::{IN_PROGRESS_TEXT, unavailable_text};
+use crate::command_ui::feedback::{requires_tech_text, unavailable_text};
 
 const LABS: ObjectKind = ObjectKind::PropulsionLabs;
 const P1: PlayerId = PlayerId(1);
@@ -75,12 +75,13 @@ fn propulsion_labs_keys_research_its_line_and_its_one_offs() {
     }
 }
 
-/// Q shows the line's next level, `In progress` (greyed, pressing nothing) while that level is under way, and nothing
-/// once Level 3 is completed; W and E are each `In progress` while under way and gone once researched.
+/// Q shows the line's next level, and the level after it (greyed, pressing nothing) while that one is under way, and
+/// nothing once Level 3 is completed or queued; W and E are each gone while under way and once researched
+/// (`core/tech_and_research.md > Research > Research buttons`).
 #[test]
 fn the_labs_keys_follow_their_research() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{Research, Researching};
+    use PanelCommand::Research;
     let labs = Selection::new([(id(1), LABS)]);
     let (q, w, e) = (slot(0, 0), slot(0, 1), slot(0, 2));
     let keys = |conditions: &Conditions| {
@@ -94,11 +95,16 @@ fn the_labs_keys_follow_their_research() {
         .refusing(Research(RA1), Reject::Researched(RA1))
         .refusing(Research(RA2), Reject::Researched(RA2));
     assert_eq!(keys(&two), [Some((command(Research(RA3)), Common)), ar, ecb]);
-    let under_way = two.clone().refusing(Research(RA3), Reject::ResearchUnderWay(RA3));
-    assert_eq!(keys(&under_way), [Some((command(Researching(RA3)), Disabled)), ar, ecb]);
-    let shown = panel(&labs, InterfaceState::DefaultState, &under_way);
-    assert_eq!(why_text(&shown, q), Some(IN_PROGRESS_TEXT));
+    let one = Conditions::default()
+        .refusing(Research(RA1), Reject::Researched(RA1))
+        .refusing(Research(RA2), Reject::ResearchUnderWay(RA2))
+        .refusing(Research(RA3), Reject::RequiresTech(RA2));
+    assert_eq!(keys(&one), [Some((command(Research(RA3)), Disabled)), ar, ecb]);
+    let shown = panel(&labs, InterfaceState::DefaultState, &one);
+    assert_eq!(why_text(&shown, q), Some(requires_tech_text(RA2)));
     assert_eq!(press(&shown, q), SlotPress::Nothing);
+    let last_queued = two.clone().refusing(Research(RA3), Reject::ResearchUnderWay(RA3));
+    assert_eq!(keys(&last_queued), [None, ar, ecb]);
     let three = two.refusing(Research(RA3), Reject::Researched(RA3));
     assert_eq!(keys(&three), [None, ar, ecb]);
 
@@ -106,16 +112,7 @@ fn the_labs_keys_follow_their_research() {
         .refusing(Research(AR), Reject::ResearchUnderWay(AR))
         .refusing(Research(ECB), Reject::ResearchUnderWay(ECB));
     let ra = Some((command(Research(RA1)), Common));
-    assert_eq!(
-        keys(&one_offs),
-        [
-            ra,
-            Some((command(Researching(AR)), Disabled)),
-            Some((command(Researching(ECB)), Disabled))
-        ]
-    );
-    let shown = panel(&labs, InterfaceState::DefaultState, &one_offs);
-    assert_eq!([w, e].map(|at| why_text(&shown, at)), [Some(IN_PROGRESS_TEXT); 2]);
+    assert_eq!(keys(&one_offs), [ra, None, None]);
     let done = Conditions::default()
         .refusing(Research(AR), Reject::Researched(AR))
         .refusing(Research(ECB), Reject::Researched(ECB));
@@ -163,11 +160,11 @@ fn level_2_is_greyed_until_a_supply_tower_stands() {
     assert_eq!(press(&shown, q), SlotPress::Nothing, "greyed");
 }
 
-/// In a game: Level 1 queued (paid), Q shows it `In progress` and X is live, pressing Cancel Upgrade; the cancel
-/// gives its Space Crystals back in full and Q offers Level 1 again.
+/// In a game: Level 1 queued (paid), Q shows Level 2 greyed and X is live, pressing Cancel Upgrade; the cancel gives
+/// its Space Crystals back in full and Q offers Level 1 again.
 #[test]
 fn x_takes_the_queued_level_off_with_its_full_refund() {
-    use PanelCommand::{CancelProduction, Research, Researching};
+    use PanelCommand::{CancelProduction, Research};
     let mut t = labs_game();
     let crystals = |t: &TestSim| t.sim().player(P1).expect("in the game").crystals;
     let bank = crystals(&t);
@@ -182,7 +179,7 @@ fn x_takes_the_queued_level_off_with_its_full_refund() {
     let (q, x) = (slot(0, 0), CommandSlot::CANCEL_PRODUCTION);
     assert_eq!(
         key(&shown, q),
-        Some((PanelButton::Command(Researching(RA1)), ButtonLook::Disabled))
+        Some((PanelButton::Command(Research(RA2)), ButtonLook::Disabled))
     );
     assert_eq!(
         press(&shown, x),

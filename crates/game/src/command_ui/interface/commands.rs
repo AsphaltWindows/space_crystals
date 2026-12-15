@@ -203,10 +203,6 @@ pub enum PanelCommand {
     /// Shared Rules` 2). Its slot holds its line's Level 1, which the panel shows as the line's next level
     /// (`super::Conditions::key`).
     Research(Tech),
-    /// The key of a line whose next level is queued or in progress, at any of the player's structures
-    /// (`factions/cults/structures/temple.md > Placeholder stats`): greyed, as the gate refuses the level again
-    /// (`sc_sim::Reject::ResearchUnderWay`), and saying so.
-    Researching(Tech),
     /// A Temple's (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), at once
     /// (`sc_sim::HoldCommand::ReleaseOne`): the one of the kind that went in first. Its button shows the count inside,
     /// greyed if there are none (`super::PanelSlot::count`,

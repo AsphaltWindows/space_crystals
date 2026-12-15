@@ -1,7 +1,7 @@
 //! The Temple's panel in the client (`factions/cults/structures/temple.md > Placeholder stats`): Recruits right-clicked
-//! into it staff it, Q researches Enhanced Constitution Level 1, its key "In progress" until it completes and Level 2
-//! after, greyed without a Cathedral; an Enhanced Constitution Militant's MaxHP rises at once; A/S/D/F let one Recruit
-//! of their kind out, V the others, X takes the last research back. The panel as plain data is the unit tests'
+//! into it staff it, Q researches Enhanced Constitution Level 1, its key Level 2, greyed, until it completes and Level
+//! 2 after, greyed without a Cathedral; an Enhanced Constitution Militant's MaxHP rises at once; A/S/D/F let one
+//! Recruit of their kind out, V the others, X takes the last research back. The panel as plain data is the unit tests'
 //! (`command_ui/interface/tests/temple.rs`), the research itself the sim's (`crates/sim/tests/research`).
 
 use bevy::prelude::*;
@@ -10,7 +10,7 @@ use sc_sim::{
     Augmentation, Command, DebugCommand, Faction, HoldCommand, ObjectId, ObjectKind, OrderKind, PlayerId,
     ProductionCommand, RecruitKind, SpawnAt, Tech, TilePos,
 };
-use space_crystals::command_ui::feedback::{IN_PROGRESS_TEXT, NO_RECRUIT_TEXT, TargetFeedback};
+use space_crystals::command_ui::feedback::{NO_RECRUIT_TEXT, TargetFeedback};
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand, PointerDisplay};
 use space_crystals::hud::info_panel::InfoText;
 use space_crystals::hud::info_panel::hint::CommandHint;
@@ -123,14 +123,14 @@ fn hp_of(app: &App, id: u32) -> (f32, f32) {
 /// `factions/cults/structures/temple.md > Placeholder stats`; `core/tech_and_research.md > Research > Faction
 /// Exceptions > Cults — research is staffed by Recruits`. The Temple's DefaultState shows Q and W each line's Level 1,
 /// A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel and V Eject All; the
-/// InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key shows "In progress",
-/// greyed, and says so when pressed, while W stays; the InfoPanel shows the research. 320 frames later it completes:
-/// the Militant with Enhanced Constitution goes from 65 to 85 MaxHP at once, its HP with it, and so does the Recruit
-/// inside; Q shows Level 2, greyed Requires a Cathedral.
+/// InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key shows Level 2, greyed,
+/// and says `Requires Enhanced Constitution Level 1` when pressed, while W stays; the InfoPanel shows the research. 320
+/// frames later it completes: the Militant with Enhanced Constitution goes from 65 to 85 MaxHP at once, its HP with it,
+/// and so does the Recruit inside; Q shows Level 2, greyed Requires a Cathedral.
 #[test]
 fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research, Researching};
+    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};
     let mut app = temple_game();
     click(&mut app, MILITANT_AT, &[]);
     assert_eq!(selected(&app), [MILITANT]);
@@ -170,12 +170,12 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     assert_eq!(
         keys(&mut app),
         [
-            (q, c(Researching(EC1)), Disabled, None),
+            (q, c(Research(EC2)), Disabled, None),
             (w, c(Research(IM1)), Common, None)
         ]
     );
     tap(&mut app, &[], KeyQ);
-    assert_eq!(said(&app), Some(IN_PROGRESS_TEXT));
+    assert_eq!(said(&app), Some("Requires Enhanced Constitution Level 1"));
     assert_eq!(productions(&app).len(), 1, "nothing more sent");
     let lines = activity_lines(&mut app);
     assert!(

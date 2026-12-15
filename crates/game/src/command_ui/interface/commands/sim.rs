@@ -124,8 +124,7 @@ impl PanelCommand {
     }
 
     /// Whether the sim has a command for it yet: a building or a unit that isn't in the game has none at all. A
-    /// StateOnlyTransition needs none (a build menu, the Egress Node's F). A Temple's key in progress has its line's
-    /// Research, which the gate refuses meanwhile (`PanelCommand::Researching`).
+    /// StateOnlyTransition needs none (a build menu, the Egress Node's F).
     pub fn has_sim_command(self) -> bool {
         self.row().gives != Gives::Nothing
     }

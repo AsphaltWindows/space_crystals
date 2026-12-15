@@ -371,10 +371,10 @@ Drones, through one command flow.
   `CancelProduction` and V `EjectAll`. **A key shows its line's next level** as the gate answers
   (`Conditions::key`, a substitution from `Sim::validate` alone has every button; the other is
   a toggle's off form, *The Shadebringer's panel*):
-  the first level the gate doesn't refuse as `Researched`; `PanelCommand::Researching(tech)`, labelled `InProg`,
-  greyed and saying `In progress`, while it refuses it as `ResearchUnderWay` (its key shows `In progress`
-  meanwhile); Level 2 greyed `Requires a Cathedral` while the gate wants one; nothing once the line is completed
-  (`core/tech_and_research.md > Research > Shared Rules` 4). So `Conditions::of` validates every level of both lines
+  the first level the gate refuses as neither `Researched` nor `ResearchUnderWay`
+  (the level after the one under way shows greyed, `Requires <the level before>`); Level 2 greyed `Requires a Cathedral`
+  while the gate wants one; nothing once the line's last level is completed or queued, and cancelling it brings it back
+  (`core/tech_and_research.md > Research > Research buttons`). So `Conditions::of` validates every level of both lines
   (`templates::offers` offers them all at a Temple). Q's hint prices it, `Q: Research Enhanced Constitution Level 1 (100
   Space Crystals)`. A, S, D and F count the staff of their kind (`Conditions::pool_count`, `Sim::pool_counts`
   summed over the Temples selected: **Placeholder**), greyed by the gate at none (`Reject::NoRecruit`, `No free unit of

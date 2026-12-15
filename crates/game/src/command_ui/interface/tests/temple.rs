@@ -6,12 +6,13 @@ use sc_sim::{HoldCommand, RecruitKind, Tech};
 
 use super::cults::counted;
 use super::*;
-use crate::command_ui::feedback::{IN_PROGRESS_TEXT, unavailable_text};
+use crate::command_ui::feedback::unavailable_text;
 
 const TEMPLE: ObjectKind = ObjectKind::Temple;
 const EC1: Tech = Tech::EnhancedConstitutionL1;
 const EC2: Tech = Tech::EnhancedConstitutionL2;
 const IM1: Tech = Tech::ImprovedMetabolismL1;
+const IM3: Tech = Tech::ImprovedMetabolismL3;
 const IM2: Tech = Tech::ImprovedMetabolismL2;
 const EC3: Tech = Tech::EnhancedConstitutionL3;
 
@@ -92,16 +93,17 @@ fn the_temples_panel_researches_releases_and_ejects() {
 }
 
 /// `factions/cults/structures/temple.md > Placeholder stats`. A key shows its line's next level as the gate has it:
-/// Level 1 `In progress` while the gate refuses it as under way (queued or in progress at any of the player's
-/// structures), greyed, saying so when pressed and pressing nothing; Level 2 once Level 1 is completed, greyed
-/// `Requires a Cathedral` while the gate wants one, and in progress in its turn; Level 3 once Level 2 is completed,
-/// greyed `Requires a Shrine` while the gate wants one (`factions/cults/structures/temple.md > Research (first set)`)
-/// and issued with one; nothing once all three are completed (`core/tech_and_research.md > Research > Shared Rules`).
-/// Each line's key follows its own line.
+/// Level 1 queued or in progress (the gate refuses it as under way, at any of the player's structures): the key shows
+/// Level 2, greyed with the gate's reason (`Requires Enhanced Constitution Level 1`), pressing nothing; Level 2 once
+/// Level 1 is completed, greyed `Requires a Cathedral` while the gate wants one, and Level 3 greyed in its turn while
+/// Level 2 is under way; Level 3 once Level 2 is completed, greyed `Requires a Shrine` while the gate wants one
+/// (`factions/cults/structures/temple.md > Research (first set)`) and issued with one; nothing once the last level is
+/// queued or completed (`core/tech_and_research.md > Research > Research buttons`). Each line's key follows its own
+/// line.
 #[test]
-fn a_key_shows_its_lines_next_level_and_in_progress() {
+fn a_key_shows_its_lines_next_level_after_the_one_under_way() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{Research, Researching};
+    use PanelCommand::Research;
     let temple = Selection::new([(id(1), TEMPLE)]);
     let (q, w) = (slot(0, 0), slot(0, 1));
     let keys = |conditions: &Conditions| {
@@ -109,22 +111,18 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
         [q, w].map(|at| shown.get(at).map(|s| (s.button, s.look)))
     };
     let command = PanelButton::Command;
-    let under_way = Conditions::default().refusing(Research(EC1), Reject::ResearchUnderWay(EC1));
+    let under_way = Conditions::default()
+        .refusing(Research(EC1), Reject::ResearchUnderWay(EC1))
+        .refusing(Research(EC2), Reject::RequiresTech(EC1));
     assert_eq!(
         keys(&under_way),
         [
-            Some((command(Researching(EC1)), Disabled)),
+            Some((command(Research(EC2)), Disabled)),
             Some((command(Research(IM1)), Common))
         ]
     );
     let shown = panel(&temple, InterfaceState::DefaultState, &under_way);
-    assert_eq!(shown.get(q).map(|s| s.label()), Some("InProg"));
-    assert_eq!(why_text(&shown, q), Some(IN_PROGRESS_TEXT));
-    assert_eq!(IN_PROGRESS_TEXT, "In progress");
-    assert_eq!(
-        shown.name(q).as_deref(),
-        Some("Enhanced Constitution Level 1: In progress")
-    );
+    assert_eq!(why_text(&shown, q), Some("Requires Enhanced Constitution Level 1"));
     assert_eq!(press(&shown, q), SlotPress::Nothing);
 
     let level_2 = Conditions::default()
@@ -136,8 +134,12 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
     assert_eq!(why_text(&shown, q), Some("Requires a Cathedral"));
     let cathedral = Conditions::default().refusing(Research(EC1), Reject::Researched(EC1));
     assert_eq!(keys(&cathedral)[0], Some((command(Research(EC2)), Common)));
-    let both = cathedral.clone().refusing(Research(EC2), Reject::ResearchUnderWay(EC2));
-    assert_eq!(keys(&both)[0], Some((command(Researching(EC2)), Disabled)));
+    let both = (cathedral.clone())
+        .refusing(Research(EC2), Reject::ResearchUnderWay(EC2))
+        .refusing(Research(EC3), Reject::RequiresTech(EC2));
+    assert_eq!(keys(&both)[0], Some((command(Research(EC3)), Disabled)));
+    let shown = panel(&temple, InterfaceState::DefaultState, &both);
+    assert_eq!(why_text(&shown, q), Some("Requires Enhanced Constitution Level 2"));
 
     let level_3 = cathedral
         .clone()
@@ -161,14 +163,12 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
         .refusing(Research(EC2), Reject::Researched(EC2))
         .refusing(Research(EC3), Reject::Researched(EC3))
         .refusing(Research(IM1), Reject::Researched(IM1))
-        .refusing(Research(IM2), Reject::ResearchUnderWay(IM2));
-    assert_eq!(keys(&done), [None, Some((command(Researching(IM2)), Disabled))]);
+        .refusing(Research(IM2), Reject::Researched(IM2))
+        .refusing(Research(IM3), Reject::ResearchUnderWay(IM3));
+    assert_eq!(keys(&done), [None, None]);
     let research = TEMPLE.def().structure.as_ref().and_then(|s| s.research.as_ref());
     for &tech in research.expect("the Temple researches").techs {
-        assert!(
-            offers(TEMPLE, Research(tech)) && offers(TEMPLE, Researching(tech)),
-            "{tech:?}"
-        );
+        assert!(offers(TEMPLE, Research(tech)), "{tech:?}");
         assert!(commands(TEMPLE).contains(&Research(tech)), "{tech:?}");
         assert!(!offers(ObjectKind::Armory, Research(tech)), "{tech:?}");
     }

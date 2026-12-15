@@ -1,7 +1,7 @@
 //! The Orbital Command's panel (`factions/syndicate/structures/orbital_command.md > Research > Panel`), built as the Propulsion Labs'
 //! (`super::super::gdo::propulsion_labs`):
 //! - Q and W research its one-offs, Reserve Boosters and Wide-Field Optics (`PanelCommand::Research`, its keys in its research's order, `sc_sim::defs::structures::ResearchDef::techs`),
-//!   each `In progress` while queued or in progress, empty once completed, greyed by the gate while a requirement is
+//!   each empty while queued or in progress and once completed, greyed by the gate while a requirement is
 //!   missing (`sc_sim::Reject::Requires`, `sc_sim::Reject::RequiresTunnelTier`) or its player can't pay;
 //! - X takes the last research off the queue with its full refund (`PanelCommand::CancelProduction`).
 //!

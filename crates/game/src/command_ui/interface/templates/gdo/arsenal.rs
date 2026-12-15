@@ -2,11 +2,11 @@
 //! (`super::super::cults::temple`):
 //! - Q, W and E research their line's next level (`PanelCommand::Research`): Missile Weapons, Barrel Weapons and Field
 //!   Armor, at once, paid as it is queued, its Supplies with its Space Crystals. The grid holds each line's Level 1,
-//!   which the panel shows as the line's next level, and as `In progress` while that level is queued or in progress
-//!   at any of the player's structures (`PanelCommand::Researching`, `super::super::super::Conditions::key`). A line
-//!   with its Level 3 completed leaves its key empty. A level is greyed by the gate while its player owns no structure
-//!   it requires (`sc_sim::Reject::Requires`; `factions/gdo/structures/arsenal.md > Level requirements`) or can't
-//!   pay.
+//!   which the panel shows as the line's next level, after the one queued or in progress at any of the player's
+//!   structures, greyed meanwhile by the gate's reason (`super::super::super::Conditions::key`). A line whose Level 3
+//!   is completed or queued leaves its key empty (`core/tech_and_research.md > Research > Research buttons`). A level
+//!   is greyed by the gate while its player owns no structure it requires (`sc_sim::Reject::Requires`;
+//!   `factions/gdo/structures/arsenal.md > Level requirements`) or can't pay.
 //! - X takes the last research off the queue with its full refund (`PanelCommand::CancelProduction`;
 //!   `core/tech_and_research.md > Research > Shared Rules`).
 //!

@@ -253,28 +253,26 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   while there are none), each tick checking the invariants, C1 among them. The
   golden `cults_shroud` is a battle under the clouds, and the ignored `shroud_perf.rs` times eight Disciples over
   sixty units under fire (*Combat > Shroud*).
-- **Armory tests** are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out
-  of side C 32 ticks later toward the rally point, first in first trained, X's refund, the gate, Q to three Armories;
-  `release.rs`: the design's Verification, X taking a Release back, a Release queued like any order;
-  `eject.rs`: Eject All leaving the reserved units inside, the order units are ready in; `capacity.rs`: the design's
-  Verification, the load a trained unit drops and a released one keeps; `destruction.rs`: an Armory destroyed
-  mid-training, and one holding a trained Militant waiting for its doorway, which comes out a Militant, unrefunded,
-  with the rest refunded; `control.rs`: the Unit Control unchanged through training, and a Militant
-  trained of a destroyed
-  Hall's Recruit an orphan; `saves.rs`: saves at every stage and a replay), each tick under the invariants, R1 among
-  them, and checking `testing::dangling_references`.
-  `sim/producers/pool/tests.rs` has a hurt Recruit's damage, a vehicle's full HP, a unit of two Recruits and an
-  orphan's point (test defs); `production/tests.rs` the queue's entries. In the client:
+- **Armory tests** are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out of side C 32 ticks
+  later toward the rally point, first in first trained, X's refund, the gate, Q to three Armories; `release.rs`: the
+  design's Verification, X taking a Release back, a Release queued like any order; `eject.rs`: Eject All leaving the
+  reserved units inside, the order units are ready in; `capacity.rs`: the design's Verification, the load a trained unit
+  drops and a released one keeps; `destruction.rs`: an Armory destroyed mid-training, and one holding a trained Militant
+  waiting for its doorway, which comes out a Militant, unrefunded, with the rest refunded; `control.rs`: the Unit
+  Control unchanged through training, and a Militant trained of a destroyed Hall's Recruit an orphan; `saves.rs`: saves
+  at every stage and a replay), each tick under the invariants, R1 among them, and checking
+  `testing::dangling_references`. `sim/producers/pool/tests.rs` has a hurt Recruit's damage, a vehicle's full HP, a unit
+  of two Recruits and an orphan's point (test defs); `production/tests.rs` the queue's entries. In the client:
   `tests/commands/armory.rs` (and the design's verifications, Q, X, Eject All and the right-click rally),
-  `command_ui/interface/tests/cults.rs` (the panel as data) and `hud/info_panel/activity/tests/armory.rs`. The
-  Altar's: `tests/commands/altar.rs` (units right-clicked in, W,Q,Q's order with the InfoPanel's
-  queue, R,R's Release alone, X's refund, Eject All) and `command_ui/interface/tests/altar.rs` (the three stages as
-  data, their counts from a game, one Altar Tabbed to). The Cathedral's: `tests/commands/cathedral.rs`
-  (Recruits right-clicked in, Q,Q's Disciple out with its energy, its panel and InfoPanel, its right-click on an enemy
-  a move), `command_ui/interface/tests/cathedral.rs` (the Cathedral's and the Disciple's panels as data, an Attack
-  sending the Disciple to its target), `tests/combat/` (the energy bar) and `hud/info_panel/tests.rs` (the energy
-  line). The
-  Temple's: `tests/commands/temple.rs` (Recruits right-clicked in, Q's research "In progress" then
-  Level 2 greyed `"Requires a Cathedral"`, an Enhanced Constitution Militant's MaxHP 65 to 85 at once, A/S/D/F's one
-  Recruit out of C, Eject All, X's refund), `command_ui/interface/tests/temple.rs` (the grid, the keys following the
-  gate, the counts, the group) and `command_ui/resolution/tests/temple.rs` (the Enter, no right-click of its own).
+  `command_ui/interface/tests/cults.rs` (the panel as data) and `hud/info_panel/activity/tests/armory.rs`. The Altar's:
+  `tests/commands/altar.rs` (units right-clicked in, W,Q,Q's order with the InfoPanel's queue, R,R's Release alone, X's
+  refund, Eject All) and `command_ui/interface/tests/altar.rs` (the three stages as data, their counts from a game, one
+  Altar Tabbed to). The Cathedral's: `tests/commands/cathedral.rs` (Recruits right-clicked in, Q,Q's Disciple out with
+  its energy, its panel and InfoPanel, its right-click on an enemy a move), `command_ui/interface/tests/cathedral.rs`
+  (the Cathedral's and the Disciple's panels as data, an Attack sending the Disciple to its target), `tests/combat/`
+  (the energy bar) and `hud/info_panel/tests.rs` (the energy line). The Temple's: `tests/commands/temple.rs` (Recruits
+  right-clicked in, Q's research shows Level 2 greyed `"Requires Enhanced Constitution Level 1"` while Level 1 is under
+  way, then `"Requires a Cathedral"` once it completes, an Enhanced Constitution Militant's MaxHP 65 to 85 at once,
+  A/S/D/F's one Recruit out of C, Eject All, X's refund), `command_ui/interface/tests/temple.rs` (the grid, the keys
+  following the gate, the counts, the group) and `command_ui/resolution/tests/temple.rs` (the Enter, no right-click of
+  its own).

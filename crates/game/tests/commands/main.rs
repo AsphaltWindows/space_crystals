@@ -39,15 +39,15 @@
 //! three stages of menus with their counts, an order by keys and the InfoPanel's queue, a fully augmented unit's
 //! Release, X's refund and Eject All): `altar`, on another. The Cathedral (Recruits right-clicked in, its kinds and its
 //! KindMenu's Train Disciple, then the Disciple's panel, its InfoPanel's energy and its right-click on an enemy, a
-//! move): `cathedral`, on another. The Temple (Recruits right-clicked in, Q's research `In progress` then Level 2, an
-//! Enhanced Constitution unit's MaxHP rising, A/S/D/F's releases of one Recruit, Eject All and X's refund): `temple`,
-//! on another. The Shrine (Recruits right-clicked in charging its energy, the InfoPanel's energy and participants, Q
-//! and W greyed below their costs, the cast's point in vision under the Cast pointer, an invalid target out of vision,
-//! the buffs and their marks, A's release of one participant and Eject All): `shrine`, on another. The Airstrip
-//! (Recruits right-clicked in, its door arrows along the runway, its KindMenu's Build Sparrow, and the Sparrow taking
-//! off): `airstrip`, on another. The Junkyard (Recruits right-clicked in, its door arrows, its KindMenu's Build
-//! Seeker, greyed with one Recruit free, the Seeker driving out of side C, and its W, Reverse; its E, Build
-//! Prayer-mobile, greyed until a Temple stands): `junkyard`, on another. The Prayer-mobile (R's Inspire and F's
+//! move): `cathedral`, on another. The Temple (Recruits right-clicked in, Q's research with its key Level 2 greyed
+//! meanwhile, then Level 2, an Enhanced Constitution unit's MaxHP rising, A/S/D/F's releases of one Recruit, Eject All
+//! and X's refund): `temple`, on another. The Shrine (Recruits right-clicked in charging its energy, the InfoPanel's
+//! energy and participants, Q and W greyed below their costs, the cast's point in vision under the Cast pointer, an
+//! invalid target out of vision, the buffs and their marks, A's release of one participant and Eject All): `shrine`, on
+//! another. The Airstrip (Recruits right-clicked in, its door arrows along the runway, its KindMenu's Build Sparrow,
+//! and the Sparrow taking off): `airstrip`, on another. The Junkyard (Recruits right-clicked in, its door arrows, its
+//! KindMenu's Build Seeker, greyed with one Recruit free, the Seeker driving out of side C, and its W, Reverse; its E,
+//! Build Prayer-mobile, greyed until a Temple stands): `junkyard`, on another. The Prayer-mobile (R's Inspire and F's
 //! Suppress cast at once, the buffs' marks, the cast's ring and wedge, and the keys greyed without the energy):
 //! `prayer_mobile`, on another. The Disciple's Mirage (F casting it, the illusions as their owner sees them, washed out
 //! and named `Disciple (illusion)`, with their parent's energy and their spells greyed, and as the other player sees

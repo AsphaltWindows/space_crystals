@@ -513,6 +513,63 @@ fn each_research_expansion_keys_its_research_in_its_panels_order() {
     assert_eq!(why_text(&greyed, slot(0, 0)), Some("Requires a Tier 2 Tunnel"));
 }
 
+/// `factions/syndicate/structures/optics_lab.md > Research > Panel`: a one-off queued or in progress leaves the key, at
+/// that Optics Lab and at another, and stays gone once researched; cancelling it brings it back. Laser Weapons with
+/// Level 1 completed and Level 2 queued shows Level 3 greyed, saying `Requires Laser Weapons Level 2`, and Level 3 is
+/// pressable once Level 2 completes (`core/tech_and_research.md > Research > Research buttons`).
+#[test]
+fn a_queued_one_off_leaves_every_optics_labs_panel_and_a_line_shows_its_next_level() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::Research;
+    use sc_sim::Tech::{HighDensityBatteries, LaserWeaponsL1, LaserWeaponsL2, LaserWeaponsL3, Refract};
+    let labs = Selection::new([(id(1), ObjectKind::OpticsLab)]);
+    let other = Selection::new([(id(2), ObjectKind::OpticsLab)]);
+    let ws = |selection: &Selection, conditions: &Conditions| {
+        let shown = panel(selection, InterfaceState::DefaultState, conditions);
+        [slot(0, 1), slot(0, 2)].map(|at| shown.get(at).map(|s| s.button))
+    };
+    let (refract, hdb) = (
+        PanelButton::Command(Research(Refract)),
+        PanelButton::Command(Research(HighDensityBatteries)),
+    );
+    let queued = Conditions::default().refusing(Research(Refract), Reject::ResearchUnderWay(Refract));
+    for selection in [&labs, &other] {
+        assert_eq!(ws(selection, &queued), [None, Some(hdb)]);
+        let done = Conditions::default().refusing(Research(Refract), Reject::Researched(Refract));
+        assert_eq!(ws(selection, &done), [None, Some(hdb)]);
+        assert_eq!(
+            ws(selection, &Conditions::default()),
+            [Some(refract), Some(hdb)],
+            "cancelled"
+        );
+    }
+    let key = |conditions: &Conditions| {
+        let shown = panel(&labs, InterfaceState::DefaultState, conditions);
+        (
+            shown.get(slot(0, 0)).map(|s| (s.button, s.look)),
+            why_text(&shown, slot(0, 0)),
+        )
+    };
+    let level = |tech| PanelButton::Command(Research(tech));
+    let two_queued = Conditions::default()
+        .refusing(Research(LaserWeaponsL1), Reject::Researched(LaserWeaponsL1))
+        .refusing(Research(LaserWeaponsL2), Reject::ResearchUnderWay(LaserWeaponsL2))
+        .refusing(Research(LaserWeaponsL3), Reject::RequiresTech(LaserWeaponsL2));
+    assert_eq!(
+        key(&two_queued),
+        (
+            Some((level(LaserWeaponsL3), Disabled)),
+            Some("Requires Laser Weapons Level 2")
+        )
+    );
+    let two_done = Conditions::default()
+        .refusing(Research(LaserWeaponsL1), Reject::Researched(LaserWeaponsL1))
+        .refusing(Research(LaserWeaponsL2), Reject::Researched(LaserWeaponsL2));
+    assert_eq!(key(&two_done), (Some((level(LaserWeaponsL3), Common)), None));
+    let three_queued = two_done.refusing(Research(LaserWeaponsL3), Reject::ResearchUnderWay(LaserWeaponsL3));
+    assert_eq!(key(&three_queued).0, None);
+}
+
 /// `factions/syndicate/units/grenadier.md > ObjectInterfaceState: BasicCombatUnitInterfaceState`: the Grenadier's panel
 /// is the generic combat grid, whose D, Attack Ground, it can take, as every attack that can miss (`systems/combat.md >
 /// AttackType > CanTargetGround`: true for a DoublyDisjointed one), where the Guard's laser can't. Common to

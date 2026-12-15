@@ -229,11 +229,11 @@ fn each_command_goes_to_the_armory_tabbed_to() {
 
 /// `factions/cults/structures/scrap_hangar.md > Panel`: the Scrap Hangar's panel is the Temple's over its own research.
 /// Q is Second Chance and W Reliable Frames, A/S/D/F each let one Recruit of a kind out, V Eject All and X Cancel
-/// Upgrade. A one-off's key shows `In progress` while it is queued, pressing it doing nothing, and is empty once it is
-/// researched.
+/// Upgrade. A one-off's key is gone while it is queued (at this Hangar and at another), and once it is researched;
+/// cancelling the queued one brings it back.
 #[test]
 fn the_scrap_hangar_researches_second_chance_and_reliable_frames() {
-    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research, Researching};
+    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};
     use RecruitKind::{Both, Constitution, Metabolism, Plain};
     use sc_sim::Tech;
     let hangar = Selection::new([(id(1), ObjectKind::ScrapHangar)]);
@@ -269,9 +269,17 @@ fn the_scrap_hangar_researches_second_chance_and_reliable_frames() {
         .refusing(Research(sc), Reject::ResearchUnderWay(sc))
         .refusing(Research(rf), Reject::Researched(rf));
     let shown = panel(&hangar, InterfaceState::DefaultState, &later);
-    let q = shown.get(slot(0, 0)).expect("Q");
-    assert_eq!(q.button, command(Researching(sc)));
-    assert_eq!(press(&shown, slot(0, 0)), SlotPress::Nothing);
+    assert!(shown.get(slot(0, 0)).is_none(), "Q is gone while queued");
+    let other = Selection::new([(id(2), ObjectKind::ScrapHangar)]);
+    let shown_there = panel(&other, InterfaceState::DefaultState, &later);
+    assert!(shown_there.get(slot(0, 0)).is_none(), "and at another Hangar");
+    let cancelled = Conditions::default().refusing(Research(rf), Reject::Researched(rf));
+    let shown = panel(&hangar, InterfaceState::DefaultState, &cancelled);
+    assert_eq!(
+        shown.get(slot(0, 0)).map(|s| s.button),
+        Some(command(Research(sc))),
+        "back once cancelled"
+    );
     assert!(shown.get(slot(0, 1)).is_none(), "W is gone once researched");
     assert!(InterfaceTemplate::of(ObjectKind::ScrapHangar).is_some());
 }

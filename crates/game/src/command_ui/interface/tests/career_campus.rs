@@ -57,11 +57,12 @@ fn the_career_campus_keys_research_its_three_one_offs() {
     }
 }
 
-/// A one-off's key shows `In progress` while it is under way and is gone once it is researched; the others stay.
+/// A one-off's key is gone while it is queued or in progress and once it is researched (`core/tech_and_research.md >
+/// Research > Research buttons`); the others stay.
 #[test]
-fn a_one_offs_key_is_gone_once_it_is_researched() {
-    use ButtonLook::{Common, Disabled};
-    use PanelCommand::{Research, Researching};
+fn a_one_offs_key_is_gone_once_it_is_queued_or_researched() {
+    use ButtonLook::Common;
+    use PanelCommand::Research;
     let campus = Selection::new([(id(1), CAMPUS)]);
     let keys = |conditions: &Conditions| {
         let shown = panel(&campus, InterfaceState::DefaultState, conditions);
@@ -71,7 +72,16 @@ fn a_one_offs_key_is_gone_once_it_is_researched() {
     let st = Some((command(Research(ST)), Common));
     let ic = Some((command(Research(IC)), Common));
     let under_way = Conditions::default().refusing(Research(ME), Reject::ResearchUnderWay(ME));
-    assert_eq!(keys(&under_way), [st, Some((command(Researching(ME)), Disabled)), ic]);
+    assert_eq!(keys(&under_way), [st, None, ic]);
     let done = Conditions::default().refusing(Research(ME), Reject::Researched(ME));
     assert_eq!(keys(&done), [st, None, ic]);
+    // The same at another Campus of the player's, and back once the research is cancelled.
+    let other = Selection::new([(id(2), CAMPUS)]);
+    let other_keys = |conditions: &Conditions| {
+        let shown = panel(&other, InterfaceState::DefaultState, conditions);
+        [slot(0, 0), slot(0, 1), slot(0, 2)].map(|at| shown.get(at).map(|s| (s.button, s.look)))
+    };
+    assert_eq!(other_keys(&under_way), [st, None, ic]);
+    let me = Some((command(Research(ME)), Common));
+    assert_eq!(other_keys(&Conditions::default()), [st, me, ic]);
 }

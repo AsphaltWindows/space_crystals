@@ -228,7 +228,6 @@ impl PanelCommand {
                 .gives(Production(ProductionCommand::ReleaseOf { kind, from })),
             C::Research(tech) => Row::new(tech_label(tech), Name::Parts(["Research ", tech.def().name, ""]))
                 .gives(Production(ProductionCommand::Research(tech))),
-            C::Researching(tech) => Row::new("InProg", Name::Parts([tech.def().name, ": In progress", ""])),
             C::ReleaseOne(kind) => Row::new(kind_label(kind), Name::Parts(["Release one ", kind.name(), " Recruit"]))
                 .instance()
                 .gives(Holding(HoldCommand::ReleaseOne(kind))),
