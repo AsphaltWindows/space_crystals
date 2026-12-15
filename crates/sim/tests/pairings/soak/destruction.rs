@@ -118,40 +118,7 @@ impl Destruction {
             return;
         };
         let tick = removal.tick;
-        assert!(
-            sim.object(removal.armory).is_none(),
-            "tick {tick}: the Armory {:?} is still there",
-            removal.armory
-        );
-        let evacuated: Vec<ObjectId> = (sim.events().iter())
-            .filter_map(|e| match *e {
-                SimEvent::Evacuated { unit, building } if building == removal.armory => Some(unit),
-                _ => None,
-            })
-            .collect();
-        let mut inside: Vec<ObjectId> = removal.units.iter().map(|&(id, _)| id).collect();
-        let mut out = evacuated.clone();
-        inside.sort();
-        out.sort();
-        assert_eq!(out, inside, "tick {tick}: the units evacuated from the Armory");
-        // Idle units push apart from the first movement phase on, in this tick too (`sim/holding/evacuation.rs`).
-        let slack = SU_PER_GU / 4.0;
-        for &(id, kind) in &removal.units {
-            let unit = sim
-                .object(id)
-                .unwrap_or_else(|| panic!("tick {tick}: evacuated {id:?} isn't on the map"));
-            assert_eq!(unit.kind, kind, "tick {tick}: evacuated {id:?}'s kind");
-            let (lo, hi) = (removal.min - Vec2::splat(slack), removal.max + Vec2::splat(slack));
-            assert!(
-                unit.pos.cmpge(lo).all() && unit.pos.cmple(hi).all(),
-                "tick {tick}: evacuated {id:?} at {} is outside the footprint {}..{}",
-                unit.pos,
-                removal.min,
-                removal.max
-            );
-            let idle = unit.orders.as_ref().is_none_or(|orders| orders.is_idle());
-            assert!(idle, "tick {tick}: evacuated {id:?} has orders: {:?}", unit.orders);
-        }
+        check_evacuation(sim, removal.armory, removal.min, removal.max, &removal.units, "Armory");
         let mut refunded: Vec<(ObjectKind, u32)> = (sim.events().iter())
             .filter_map(|e| match *e {
                 SimEvent::ProductionCancelled { producer, kind, refund } if producer == removal.armory => {
@@ -167,5 +134,50 @@ impl Destruction {
         tally.destroyed += 1;
         tally.evacuated += u32::try_from(removal.units.len()).unwrap_or(u32::MAX);
         tally.refunded += u32::try_from(owed.len()).unwrap_or(u32::MAX);
+    }
+}
+
+/// That `building` (a `what`), removed in the step to `sim.tick()`, is gone and each of `units` came out of it
+/// (`Sim::evacuate`): a `SimEvent::Evacuated`, on the map within its footprint `min`..`max`, idle, as the kind it comes
+/// out as (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`).
+pub(super) fn check_evacuation(
+    sim: &Sim,
+    building: ObjectId,
+    min: Vec2,
+    max: Vec2,
+    units: &[(ObjectId, ObjectKind)],
+    what: &str,
+) {
+    let tick = sim.tick();
+    assert!(
+        sim.object(building).is_none(),
+        "tick {tick}: the {what} {building:?} is still there"
+    );
+    let evacuated: Vec<ObjectId> = (sim.events().iter())
+        .filter_map(|e| match *e {
+            SimEvent::Evacuated { unit, building: from } if from == building => Some(unit),
+            _ => None,
+        })
+        .collect();
+    let mut inside: Vec<ObjectId> = units.iter().map(|&(id, _)| id).collect();
+    let mut out = evacuated;
+    inside.sort();
+    out.sort();
+    assert_eq!(out, inside, "tick {tick}: the units evacuated from the {what}");
+    // Idle units push apart from the first movement phase on, in this tick too (`sim/holding/evacuation.rs`).
+    let slack = SU_PER_GU / 4.0;
+    for &(id, kind) in units {
+        let unit = sim
+            .object(id)
+            .unwrap_or_else(|| panic!("tick {tick}: evacuated {id:?} isn't on the map"));
+        assert_eq!(unit.kind, kind, "tick {tick}: evacuated {id:?}'s kind");
+        let (lo, hi) = (min - Vec2::splat(slack), max + Vec2::splat(slack));
+        assert!(
+            unit.pos.cmpge(lo).all() && unit.pos.cmple(hi).all(),
+            "tick {tick}: evacuated {id:?} at {} is outside the footprint {min}..{max}",
+            unit.pos,
+        );
+        let idle = unit.orders.as_ref().is_none_or(|orders| orders.is_idle());
+        assert!(idle, "tick {tick}: evacuated {id:?} has orders: {:?}", unit.orders);
     }
 }

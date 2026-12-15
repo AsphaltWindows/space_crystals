@@ -14,8 +14,9 @@
 //!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on;
 //! - the Colonists' **Carriers** take their Talons aboard, launch them, are put in stasis and one is removed loaded,
 //!   and their Star Portal trains Talons into them by its rally (`Fight::carriers`).
-//! - the GDO's labs research at random (`super::labs`), and the Syndicate's **Grenadiers** throw their Sonic Grenade
-//!   and are rearmed beside their Vault (`super::grenades`).
+//! - the GDO's, the Syndicate's and the Cults' labs research at random, Recruits staffing the Cults'
+//!   (`super::labs`), and the Syndicate's **Grenadiers** throw their Sonic Grenade and are rearmed beside their Vault
+//!   (`super::grenades`).
 //!
 //! Each command is one the gate takes as the game stands before its step, a caster's one a tick.
 
@@ -37,11 +38,11 @@ use super::labs::Labs;
 
 use ObjectKind::{
     AdvancedMechanics, AerospaceAssembly, Arsenal, AssaultBike, CareerCampus, Carrier, ChemicalPlant, Demolisher,
-    Disciple, FieldEngineer, Forge, Generator, Grenadier, Guard, Gunner, HandOfHeaven, IndustrialPowerplant, Lancer,
-    Militant, NavigationSpire, NullChamber, Observer, OpticsLab, OrbitalCommand, Peacekeeper, Phantom, PrayerMobile,
-    PropulsionLabs, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire, Seeker, Shadebringer, ShieldBattery,
-    Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow, StarPortal, SupplyTower, Talon, Transporter, Vault,
-    VehicleAssembly, Warden,
+    Disciple, FieldEngineer, Forge, Generator, GreasePit, Grenadier, Guard, Gunner, Gunworks, HandOfHeaven,
+    IndustrialPowerplant, Lancer, Militant, NavigationSpire, NullChamber, Observer, OpticsLab, OrbitalCommand,
+    Peacekeeper, Phantom, PrayerMobile, PropulsionLabs, Psion, Recruit, RifleLegionnaire, Rocketman, SabreLegionnaire,
+    ScrapHangar, Seeker, Shadebringer, ShieldBattery, Shrine, Skysling, SlingerMissile, SlingerRifle, Sparrow,
+    StarPortal, SupplyTower, Talon, Temple, Transporter, Vault, VehicleAssembly, Warden,
 };
 
 /// Each faction's extras for the fight, spawned by their home: the GDO's labs research (`super::labs`), the Supply
@@ -49,7 +50,8 @@ use ObjectKind::{
 /// the Vehicle Assembly, the Vault and the Aerospace Assembly being the buildings some of their one-offs require
 /// (`factions/syndicate/structures/optics_lab.md > Research > Level requirements`), and its Shadebringer, Phantom and
 /// Assault Bikes press Refract, its Guards and Grenadiers throw their grenades (`super::grenades`); the Cults'
-/// Recruits go into their Shrine; the Colonists' Carriers, Talons, Star Portal and second Shield Battery play the
+/// first [`SHRINE_STAFF`] Recruits go into their Shrine, and the rest staff their labs, which research
+/// (`super::labs`); the Colonists' Carriers, Talons, Star Portal and second Shield Battery play the
 /// Carriers' arm ([`Fight::carriers`]), and their Navigation Spires, buildings that do nothing else, give the Beacon
 /// Capacity the Star Portal's Talons need to start
 /// (`factions/colonists/economy.md > Beacon > BeaconCapacity provided - 5`), past what the other extras use.
@@ -118,10 +120,17 @@ const EXTRAS: &[(Faction, &[(ObjectKind, usize)])] = &[
             (Militant, 3),
             (Gunner, 1),
             (Disciple, 2),
-            (Recruit, 8),
+            (Recruit, 18),
+            (Temple, 1),
+            (Gunworks, 1),
+            (GreasePit, 1),
+            (ScrapHangar, 1),
         ],
     ),
 ];
+/// The Cults' Recruits that go into their Shrine, as many as it holds
+/// (`factions/cults/structures/shrine.md`); the rest of their extras' Recruits staff their labs (`super::labs`).
+const SHRINE_STAFF: usize = 8;
 /// The lattice the extras' spots are on, around their home, and how far out it reaches, in steps.
 const STEP: f32 = 2.0 * SU_PER_GU;
 const REACH: i32 = 7;
@@ -321,7 +330,7 @@ impl Fight {
                 let corner_ends = self.from + 2 + CORNER_TIME;
                 let cornered = self.corner == Some(o.id);
                 if o.kind == Recruit {
-                    if first {
+                    if first && charging.len() < SHRINE_STAFF {
                         charging.push(o.id);
                     }
                     continue;
@@ -356,6 +365,10 @@ impl Fight {
                         | CareerCampus
                         | AdvancedMechanics
                         | PropulsionLabs
+                        | Temple
+                        | Gunworks
+                        | GreasePit
+                        | ScrapHangar
                         | Vault
                         | OpticsLab
                         | ChemicalPlant
@@ -945,6 +958,10 @@ fn is_structure(kind: ObjectKind) -> bool {
             | CareerCampus
             | AdvancedMechanics
             | PropulsionLabs
+            | Temple
+            | Gunworks
+            | GreasePit
+            | ScrapHangar
             | Vault
             | OpticsLab
             | ChemicalPlant

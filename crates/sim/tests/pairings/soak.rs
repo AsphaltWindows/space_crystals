@@ -9,7 +9,8 @@
 //! 2. **A fight** ([`FIGHT_TIME`], `fight`): each player's extras, debug spawns by their home, sent to meet the next
 //!    player's halfway; the Cults' Hand of Heaven driving through, a Sparrow circling a corner first, the Prayer-mobile
 //!    casting Suppress and Inspire, a Shrine casting its two abilities, the Disciples channelling Shroud, and the GDO's
-//!    Rocketmen locking on. The openings play on, their books balanced.
+//!    Rocketmen locking on; the GDO's, the Syndicate's and the Cults' labs research, Recruits staffing the Cults' and
+//!    one of them destroyed with its staff inside (`labs`). The openings play on, their books balanced.
 //! 3. **The end** ([`super::end`]): player 2's buildings removed, and player 1 wins.
 //!
 //! After every tick, beside `TestSim`'s invariants (among them that no unit overlaps a building (I1), that reserved
@@ -190,6 +191,19 @@ fn soak_sweep() {
             assert!(count > 0, "no {what} in the Syndicate sides' games");
         }
     }
+    if games
+        .iter()
+        .any(|(pairing, _)| pairing.factions.contains(&Faction::Cults))
+    {
+        for (count, what) in [
+            (total.cults_researched, "technologies completed"),
+            (total.lab_entries, "Recruit entries into a lab"),
+            (total.held_research, "lab ticks held with research queued and no staff"),
+            (total.labs_destroyed, "labs destroyed with staff inside"),
+        ] {
+            assert!(count > 0, "no {what} in the Cults sides' games");
+        }
+    }
 }
 
 /// A game played: its place in the sweep, its name, and what came of it or why it failed.
@@ -269,6 +283,13 @@ struct Tally {
     syndicate_researched: u32,
     refracts: u32,
     refract_gated: u32,
+    /// The Cults sides' research (`labs`): the technologies completed; the Recruits' entries into a lab; the lab ticks
+    /// with research queued and no staff, held; the labs destroyed with staff inside, and the staff evacuated.
+    cults_researched: u32,
+    lab_entries: u32,
+    held_research: u32,
+    labs_destroyed: u32,
+    staff_evacuated: u32,
     /// The Syndicate sides' Sonic Grenades (`grenades`): thrown; the throws the gate refused; the infantry units a
     /// burst slowed, each unit each burst; the grenades rearmed at a Vault.
     grenades_thrown: u32,
@@ -328,6 +349,11 @@ impl Tally {
         self.syndicate_researched += other.syndicate_researched;
         self.refracts += other.refracts;
         self.refract_gated += other.refract_gated;
+        self.cults_researched += other.cults_researched;
+        self.lab_entries += other.lab_entries;
+        self.held_research += other.held_research;
+        self.labs_destroyed += other.labs_destroyed;
+        self.staff_evacuated += other.staff_evacuated;
         self.emp_thrown += other.emp_thrown;
         self.emp_refused += other.emp_refused;
         self.emp_disabled += other.emp_disabled;
@@ -343,7 +369,9 @@ impl Tally {
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \
              weapon line, {} on armour raised by a line, {} presses refused by a tech gate, {} Raises; Sonic Grenades: {} thrown, {} throws \
              refused, {} infantry slowed, {} rearmed at a Vault; Syndicate research: {} technologies completed, \
-             {} Refracts cast, {} Refract presses refused by its tech gate; EMP Grenades: {} thrown, {} throws \
+             {} Refracts cast, {} Refract presses refused by its tech gate; Cults research: {} technologies completed, \
+             {} Recruit entries into a lab, {} lab ticks held with no staff, {} labs destroyed with {} staff \
+             evacuated; EMP Grenades: {} thrown, {} throws \
              refused, {} vehicles disabled",
             self.destroyed,
             self.evacuated,
@@ -385,6 +413,11 @@ impl Tally {
             self.syndicate_researched,
             self.refracts,
             self.refract_gated,
+            self.cults_researched,
+            self.lab_entries,
+            self.held_research,
+            self.labs_destroyed,
+            self.staff_evacuated,
             self.emp_thrown,
             self.emp_refused,
             self.emp_disabled
