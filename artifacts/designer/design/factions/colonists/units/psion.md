@@ -34,6 +34,7 @@ All use **Ability Cooldowns** (systems/mechanics/ability_cooldowns.md): no energ
 - **Pressed without Shift**, likewise (user, 2026-12-12): the Psion's orders are dropped as it enters stasis, and orders given during the stasis are refused (stasis.md > Orders are dropped). Preserve always leaves the Psion **idle** when the stasis ends. No longer an exception: every stasis drops orders.
 
 **Placeholder stats** (designer, 2026-12-11, user's standing permission; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): +3 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **32x32 su**; MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[HeavyInfantry]: TurnRate 180°/frame; Acceleration and Deceleration infinite; MaxSpeed **5 su/frame** (as the Legionnaire).
 - **Disable** (hotkey **R**): cast range **5 grid units**; duration **5 s (80 frames)**; LeashRange **8 grid units** (edge to edge); Cooldown **20 s (320 frames)**.

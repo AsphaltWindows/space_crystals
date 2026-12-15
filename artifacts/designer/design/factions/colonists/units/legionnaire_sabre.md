@@ -11,6 +11,7 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 ## MaxShields - 10
 ## PointArmor - 0
 ## FullArmor - 0
+## Upgrades per level - +2 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14). Shared armour with the Rifle form; each form lists its own weapon's bonus.
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true

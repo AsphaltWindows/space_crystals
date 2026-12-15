@@ -14,6 +14,7 @@ Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter
 
 ## Physical profile (shared by both Slinger forms)
 **Placeholder stats** (designer, 2026-11-29, user's standing permission; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage per missile (Antimatter Generators; 18 → 21 per salvo; factions/colonists/structures/exophysics_engine.md > Research); +1 / +1 armour (Adaptive Suits, both forms; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **28x28 su**; MaxHP **40**; MaxShields **20** (60 in all, against a Legionnaire's 80); PointArmor 0, FullArmor 0; SightRange 5 grid units; Groupable true; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[LightInfantry]: TurnRate 180°/frame; Acceleration and Deceleration infinite; MaxSpeed **4.5 su/frame** (Legionnaires 5); RuggedTerrainDefenseBonus 50%.
 - Cost: Bio Portal, **125 Space Crystals, 192 frames (12 s)**.

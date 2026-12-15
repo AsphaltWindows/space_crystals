@@ -29,6 +29,7 @@ One target at a time; **the target picks the weapon**; each weapon keeps its own
 - **MinRange** so it never fires close enough for its own blast to hit it (designer reading, as the Assault Bike's mortar, Q0184).
 
 **Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): Missiles +1 Damage per missile; Torpedoes +10 total area Damage (both Antimatter Generators; factions/colonists/structures/exophysics_engine.md > Research); +1 / +1 armour (Adaptive Plating; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **64x48 su** (length x width); MaxHP **180**; MaxShields **120**; PointArmor **1**, FullArmor **1**; SightRange **8 grid units**; Groupable true; **BeaconCapacityCost 3**.
 - UnitBaseAttributes[HoverVehicle] (user: **much slower rotation, much faster acceleration and higher drag** than the Lancer): TurnRate **8°/frame** (Lancer 45); ForwardAcceleration **2.0 su/frame²**; OmniDirectionalAcceleration **0.8 su/frame²**; DragRatio **0.4 per frame** (Lancer 0.15). MaxSpeed equilibrium = (2.0 + 0.8) / 0.4 = **7 su/frame**, reached within a few frames; it also stops almost at once.
 - **Missiles**: Damage **8 per missile**, **HitCount 4** (32 per salvo), **HitInterval 2 frames**; Range **6 grid units**; ProjectileSpeed **18 su/frame**; **Aim 2, Firing 8, Cooldown 2, Reload 20**: a 32-frame (2 s) cycle, about 16 damage per second before armor.

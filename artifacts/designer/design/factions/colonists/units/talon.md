@@ -28,6 +28,7 @@
 Flight rules as the other gliders (systems/units.md; strafing passes and loops: systems/controls/command_behaviors.md > GliderMovement exception; target lost from vision during a loop ends the Attack, Q0226).
 
 **Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **48x40 su**; **SeparationRadius 56 su**; MaxHP **100**; MaxShields **60**; PointArmor **1**, FullArmor **1**; SightRange **10 grid units**; Groupable true; **BeaconCapacityCost 3**.
 - GliderMovement: IdleSpeed **5 su/frame**; MaxSpeed **11 su/frame**; Acceleration 0.5; Deceleration 0.5; MaxCentripetalAcceleration **0.4 su/frame²**: tightest turn radius at full speed **about 300 su (4.7 grid units)** (Sparrow 200 su at 10; Dragonfly about 330 su at 14). Idle circle radius **1.5 grid units**.
 - Sight note: a strafing loop carries it roughly 700 su (11 grid units) from its target, a little beyond its 10 GU sight, so a **lone** Talon attacking a ground target may lose it at the far end of a loop unless other units provide vision (the Q0226 rule). Tune range, sight or turn in the numbers pass if that proves annoying.

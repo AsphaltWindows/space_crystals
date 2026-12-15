@@ -9,6 +9,7 @@ The **ground form of the Slinger**: the same light infantry as the Slinger (Miss
 ## UnitBase - LightInfantry
 ## Physical profile - identical to the Slinger (Missile)'s (factions/colonists/units/slinger_missile.md > Physical profile): Silhouette, MaxHP, MaxShields, armor, SightRange, UnitBaseAttributes, BeaconCapacityCost.
 ## TurretAttributes - None
+## Upgrades per level - +1 Damage (Energy Weapons, as the Legionnaire (Rifle)'s weapon; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14).
 
 ## AttackAttributes (user, 2026-12-06: **the same weapon as the Legionnaire (Rifle)'s**, factions/colonists/units/legionnaire_rifle.md):
 - AttackType: FullyConnected (Ranged)

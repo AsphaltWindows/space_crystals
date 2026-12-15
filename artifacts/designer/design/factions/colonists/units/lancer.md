@@ -29,6 +29,7 @@
 - **Upgrades**: an **energy weapon**, upgraded by the Fusion Core's energy weapon upgrades (user, 2026-12-06; factions/colonists/structures/fusion_core.md > Research). The bonus is added per hit after the distance falloff (systems/mechanics/damage_by_distance.md).
 
 **Placeholder stats** (designer, 2026-12-01, user's standing permission; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage per hit, after the distance falloff (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Plating; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **48x32 su** (length x width); MaxHP **60**; MaxShields **40** (100 in all; Raptor 110, Assault Bike 100, Seeker 120); PointArmor **1**, FullArmor **1**; SightRange **7 grid units**; Groupable true; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[HoverVehicle]: TurnRate **45°/frame**; ForwardAcceleration **1.2 su/frame²**; OmniDirectionalAcceleration **0.3 su/frame²**; DragRatio **0.15 per frame**. MaxSpeed equilibrium = (1.2 + 0.3) / 0.15 = **10 su/frame** (as the Raptor; Seeker 8, Assault Bike 12; the Drone, same drag, 8).
 - Attack: **MaxDamage 9** (point-blank), **MinDamage 3** (at Range): ×3; Range **4 grid units**; MinRange 0; **Aim 1, Firing 1, Cooldown 1, Reload 5**: one hit every 8 frames (0.5 s), **18 damage per second point-blank, 6 at max range**, before armor (against PointArmor 1: 16 and 4).

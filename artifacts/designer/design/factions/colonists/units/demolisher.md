@@ -27,6 +27,7 @@
 - Upgrades: an **energy weapon**, at the Fusion Core (designer reading, as the Lancer's beam).
 
 **Placeholder stats** (designer, 2026-12-06/07, user's standing permission: "you can make up the numbers for now"; tune in the numbers pass):
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage per hit (Energy Weapons; multiplied by the ramp: systems/mechanics/damage_ramp.md; factions/colonists/structures/fusion_core.md > Research); +1 / +2 armour (Adaptive Plating; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **80x56 su** (length x width); MaxHP **400**; MaxShields **200**; PointArmor **3**, FullArmor **3**; **SightRange 8 grid units** (equal to its Range, so it needs no spotter on level ground); Groupable true; **BeaconCapacityCost 4**.
 - SpeedTurnRadiusMovement: MaxSpeed **3.5 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 44 su; ReverseMaxSpeed 1.75.
 - Attack: Damage **6 per hit** (base); **Range 8 grid units**; MinRange 0; **Aim 2, Firing 1, Cooldown 1, Reload 4**: one hit every 8 frames, **12 damage per second** at first.
