@@ -1,12 +1,16 @@
 //! The Grease Pit — `factions/cults/structures/grease_pit.md`.
 
-use crate::defs::structures::{BuilderGoes, SiteDef, SitePrice, StructureDef, SymmetryType};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::structures::{
+    BuilderGoes, ExitRule, HoldsDef, ProductionDef, ResearchDef, SiteDef, SitePrice, StructureDef, SymmetryType,
+};
+use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, Tech};
 use crate::player::Faction;
+use crate::sides::SideLetter;
 
 /// `factions/cults/structures/grease_pit.md`: Recruits build it from outside ([`GREASE_PIT_SITE`]), once their
-/// player owns a Junkyard. Its research isn't designed (`> Research`): it holds no one, so the Recruits' right-click
-/// on it is a Move (`Sim::aimed`), and its panel is none.
+/// player owns a Junkyard. It researches as the Temple does (`defs::cults::structures::temple`): its research (`>
+/// Research`, `StructureDef::research`) runs on its queue (`production`), staffed by the Recruits it holds (`holds`;
+/// `sim/producers/research.rs`).
 pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
     kind: ObjectKind::GreasePit,
     name: "Grease Pit",
@@ -22,17 +26,47 @@ pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
     armor: Armor { point: 1.0, full: 4.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        // Its sides, for the staffing that comes with its research.
         symmetry: SymmetryType::ABAC,
         // The Cults have neither Power nor a build area (`factions/cults/economy.md > Cults Building Mechanics`).
         build_radius_extension: 0,
         power: 0,
+        // Its research queue (one queue engine), which produces no unit: `research` says what it takes. Its staff come
+        // out of the exit side as the units of a building that holds units do (`holds`).
+        production: Some(ProductionDef {
+            exits: ExitRule::Side(SideLetter::C),
+            recipes: &[],
+            recruitment: None,
+            augment: &[],
+            default_rally: None,
+            rally_aboard: false,
+        }),
         site: Some(GREASE_PIT_SITE),
         requires: &[ObjectKind::Junkyard],
+        // `> Research`: Welded Armor's levels, then Aircraft Plating's, as its panel has them (`> Panel`).
+        research: Some(ResearchDef {
+            techs: &[
+                Tech::WeldedArmorL1,
+                Tech::WeldedArmorL2,
+                Tech::WeldedArmorL3,
+                Tech::AircraftPlatingL1,
+                Tech::AircraftPlatingL2,
+                Tech::AircraftPlatingL3,
+            ],
+            queue: 5,
+        }),
         ..StructureDef::NONE
     }),
-    // Recruit staffing comes once it is enterable: none can enter it yet.
-    hold: None,
+    hold: Some(HoldDef {
+        // `> Placeholder stats`: Recruit staffing.
+        doors: Some(HoldsDef {
+            entrance: SideLetter::B,
+            exit: ExitRule::Side(SideLetter::C),
+            capacity: 4,
+            accepts: &[ObjectKind::Recruit],
+        }),
+        fire: None,
+        on_destroyed: OnDestroyed::EvacuateFootprint,
+    }),
     ..ObjectDef::NONE
 };
 
@@ -74,11 +108,39 @@ mod tests {
             [ObjectKind::Junkyard],
             "TechPrerequisite: a Junkyard"
         );
+        assert_eq!(structure.drop_off, None);
+        let holds = GREASE_PIT.doors().expect("Recruits staff it");
         assert_eq!(
-            (structure.production, structure.drop_off, GREASE_PIT.doors()),
-            (None, None, None),
-            "Recruits can't enter it"
+            (holds.entrance, holds.exit, holds.capacity, holds.accepts),
+            (
+                SideLetter::B,
+                ExitRule::Side(SideLetter::C),
+                4,
+                &[ObjectKind::Recruit][..]
+            )
         );
+        assert_eq!(
+            GREASE_PIT.hold.map(|hold| hold.on_destroyed),
+            Some(OnDestroyed::EvacuateFootprint)
+        );
+        let research = structure.research.expect("it researches");
+        assert_eq!(
+            (research.techs, research.queue),
+            (
+                &[
+                    Tech::WeldedArmorL1,
+                    Tech::WeldedArmorL2,
+                    Tech::WeldedArmorL3,
+                    Tech::AircraftPlatingL1,
+                    Tech::AircraftPlatingL2,
+                    Tech::AircraftPlatingL3,
+                ][..],
+                5
+            )
+        );
+        let production = structure.production.expect("on its queue");
+        assert!(production.recipes.is_empty() && production.augment.is_empty() && production.recruitment.is_none());
+        assert_eq!(production.exits, ExitRule::Side(SideLetter::C));
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),

@@ -2,9 +2,10 @@
 //! (`factions/cults/structures/grease_pit.md`) and the Scrap Hangar (`factions/cults/structures/scrap_hangar.md`),
 //! built by Recruits as every Cults building is (`factions/cults/units/recruit.md > Constructs`): each at its price and
 //! in its time, behind its TechPrerequisite (`Reject::Requires`), and a right-click on one with Recruits an Enter on
-//! the Gunworks, which they staff (`factions/cults/structures/gunworks.md > Research`), and a Move on the other two
-//! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: they are not enterable
-//! until their research is designed).
+//! the Gunworks and the Grease Pit, which they staff (`factions/cults/structures/gunworks.md > Research`,
+//! `factions/cults/structures/grease_pit.md > Research`), and a Move on the Scrap Hangar
+//! (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState > Right-Click Resolution`: it is not enterable
+//! until its research is implemented).
 
 use super::*;
 use sc_sim::{ProductionCommand, RecruitKind, Target};
@@ -83,10 +84,10 @@ fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
             "{kind:?}: {base_frames} frames over four"
         );
         let building = object(&t, site);
-        // Only the Gunworks has a queue (its research's), idle.
+        // Only the Gunworks and the Grease Pit have a queue (their research's), idle.
         let queue = building.production.as_ref().map(|p| p.queue.len());
         assert!(building.is_operational(), "{kind:?}");
-        assert_eq!(queue, (kind == ObjectKind::Gunworks).then_some(0), "{kind:?}");
+        assert_eq!(queue, (kind != SCRAP_HANGAR).then_some(0), "{kind:?}");
         assert_eq!(building.hp, Some(max_hp));
         assert_eq!(t.sim().held_in(site).len(), 0);
         assert_eq!(crystals(&t), BANK - price, "{kind:?} paid once");
@@ -178,7 +179,8 @@ fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
     assert_eq!(object(&t, id(trainee)).kind, GUNNER);
 }
 
-/// `factions/cults/structures/gunworks.md > Research`; `factions/cults/structures/grease_pit.md`
+/// `factions/cults/structures/gunworks.md > Research`; `factions/cults/structures/grease_pit.md > Research`;
+/// `factions/cults/structures/scrap_hangar.md`
 #[test]
 fn a_right_click_on_one_with_recruits_is_a_move() {
     let mut t = world(4);
@@ -190,24 +192,24 @@ fn a_right_click_on_one_with_recruits_is_a_move() {
     let ids: Vec<ObjectId> = (TECH.iter())
         .map(|&(kind, ..)| t.sim().objects().find(|o| o.kind == kind).expect("spawned").id)
         .collect();
-    // The Gunworks takes them in: Enter.
-    let right_click = t.sim().default_order(id(2), Target::Object(ids[0]));
-    assert_eq!(right_click, Some(OrderKind::Enter(ids[0])));
-    for &building in &ids[1..] {
+    // The Gunworks and the Grease Pit take them in: Enter.
+    for &building in &ids[..2] {
         let right_click = t.sim().default_order(id(2), Target::Object(building));
-        assert_eq!(right_click, Some(OrderKind::Move(Target::Object(building))));
-        let enter = order(&[2], OrderKind::Enter(building), false);
-        assert_eq!(gate(&t, P1, enter), Err(Reject::NotATunnel(building)));
+        assert_eq!(right_click, Some(OrderKind::Enter(building)));
     }
-    let grease_pit = ids[1];
+    let hangar = ids[2];
+    let right_click = t.sim().default_order(id(2), Target::Object(hangar));
+    assert_eq!(right_click, Some(OrderKind::Move(Target::Object(hangar))));
+    let enter = order(&[2], OrderKind::Enter(hangar), false);
+    assert_eq!(gate(&t, P1, enter), Err(Reject::NotATunnel(hangar)));
     let now = t.sim().tick() + 1;
     t.at(
         now,
         P1,
-        order(&recruits(4), OrderKind::Move(Target::Object(grease_pit)), false),
+        order(&recruits(4), OrderKind::Move(Target::Object(hangar)), false),
     );
     run(&mut t, WALK);
-    let works = object(&t, grease_pit);
+    let works = object(&t, hangar);
     let footprint = Shape::footprint(&works.placement.expect("a footprint"));
     for n in recruits(4) {
         let recruit = object(&t, id(n));
@@ -217,5 +219,5 @@ fn a_right_click_on_one_with_recruits_is_a_move() {
             recruit.pos
         );
     }
-    assert_eq!(t.sim().held_in(grease_pit).len(), 0, "no one went in");
+    assert_eq!(t.sim().held_in(hangar).len(), 0, "no one went in");
 }

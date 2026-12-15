@@ -2,7 +2,9 @@
 //! four technologies, two levels of each of its two lines (`factions/cults/structures/temple.md > Research (first
 //! set)`), whose levels the Augmentations' amounts follow (`augmentation::Levels::of`), and the Gunworks' three levels
 //! of Gun Tuning and its Long Barrels (`factions/cults/structures/gunworks.md > Research`), whose levels the guns'
-//! damage follows (`WeaponUpgrade`). Each structure offers its own (`StructureDef::research`).
+//! damage follows (`WeaponUpgrade`), and the Grease Pit's three levels each of Welded Armor and Aircraft Plating
+//! (`factions/cults/structures/grease_pit.md > Research`), whose levels the vehicles' and aircraft's armour follows
+//! (`ArmorUpgrade`). Each structure offers its own (`StructureDef::research`).
 
 use crate::defs::{Effect, ObjectKind, ResearchLine, Tech, TechDef};
 
@@ -128,6 +130,97 @@ pub(crate) const LONG_BARRELS: TechDef = TechDef {
         gu: 1.0, // factions/cults/units/gunner.md > AttackAttributes
     }],
 };
+
+/// A level of Welded Armor or Aircraft Plating: `factions/cults/structures/grease_pit.md > Costs`, its row, and
+/// `factions/cults/structures/grease_pit.md > Level requirements`.
+const fn armour_level(
+    name: &'static str,
+    line: ResearchLine,
+    level: u8,
+    cost: u32,
+    frames: u32,
+    requires: Option<Tech>,
+    requires_structures: &'static [ObjectKind],
+) -> TechDef {
+    TechDef {
+        name,
+        line: Some(line),
+        level,
+        cost,
+        supplies: 0,
+        frames,
+        requires,
+        requires_structures,
+        requires_tunnel_tier: 0,
+        effects: &[],
+    }
+}
+
+/// Welded Armor Level 1: `factions/cults/structures/grease_pit.md > Welded Armor`.
+pub(crate) const WELDED_ARMOR_L1: TechDef = armour_level(
+    "Welded Armor Level 1",
+    ResearchLine::WeldedArmor,
+    1,
+    100,
+    960,
+    None,
+    &[],
+);
+
+/// Welded Armor Level 2.
+pub(crate) const WELDED_ARMOR_L2: TechDef = armour_level(
+    "Welded Armor Level 2",
+    ResearchLine::WeldedArmor,
+    2,
+    175,
+    1200,
+    Some(Tech::WeldedArmorL1),
+    &[],
+);
+
+/// Welded Armor Level 3.
+pub(crate) const WELDED_ARMOR_L3: TechDef = armour_level(
+    "Welded Armor Level 3",
+    ResearchLine::WeldedArmor,
+    3,
+    250,
+    1440,
+    Some(Tech::WeldedArmorL2),
+    &[],
+);
+
+/// Aircraft Plating Level 1: `factions/cults/structures/grease_pit.md > Aircraft Plating`.
+pub(crate) const AIRCRAFT_PLATING_L1: TechDef = armour_level(
+    "Aircraft Plating Level 1",
+    ResearchLine::AircraftPlating,
+    1,
+    100,
+    960,
+    None,
+    &[],
+);
+
+/// Aircraft Plating Level 2; it also needs a Scrap Hangar.
+pub(crate) const AIRCRAFT_PLATING_L2: TechDef = armour_level(
+    "Aircraft Plating Level 2",
+    ResearchLine::AircraftPlating,
+    2,
+    175,
+    1200,
+    Some(Tech::AircraftPlatingL1),
+    &[ObjectKind::ScrapHangar],
+);
+
+/// Aircraft Plating Level 3; it also needs a Scrap Hangar.
+pub(crate) const AIRCRAFT_PLATING_L3: TechDef = armour_level(
+    "Aircraft Plating Level 3",
+    ResearchLine::AircraftPlating,
+    3,
+    250,
+    1440,
+    Some(Tech::AircraftPlatingL2),
+    &[ObjectKind::ScrapHangar],
+);
 
 #[cfg(test)]
 mod tests {
@@ -257,5 +350,107 @@ mod tests {
         assert_eq!(amount(ObjectKind::Sparrow), tuning(1.0));
         assert_eq!(amount(ObjectKind::HandOfHeaven), None);
         assert_eq!(amount(ObjectKind::Recruit), None);
+    }
+
+    /// `factions/cults/structures/grease_pit.md > Costs` and `factions/cults/structures/grease_pit.md > Level
+    /// requirements`: each line's three levels for 100, 175 and 250 Space Crystals in 960, 1200 and 1440 frames, each
+    /// behind the one before; Aircraft Plating's Levels 2 and 3 also behind a Scrap Hangar. Its units' amounts
+    /// (`factions/cults/units/{seeker,hand_of_heaven,prayer_mobile,bastion,sparrow,pilgrim}.md`, Upgrades per level): +1 / +1 for the Seeker, the Hand of Heaven, the
+    /// Prayer-mobile and the Sparrow, +1 / +2 for the Bastion and the Pilgrim.
+    #[test]
+    fn welded_armor_and_aircraft_plating_follow_the_design() {
+        let row = |tech: Tech| {
+            let def = tech.def();
+            (
+                def.name,
+                def.line,
+                def.level,
+                def.cost,
+                def.frames,
+                def.requires,
+                def.requires_structures,
+            )
+        };
+        let welded = Some(ResearchLine::WeldedArmor);
+        let plating = Some(ResearchLine::AircraftPlating);
+        let hangar = &[ObjectKind::ScrapHangar][..];
+        assert_eq!(
+            [
+                Tech::WeldedArmorL1,
+                Tech::WeldedArmorL2,
+                Tech::WeldedArmorL3,
+                Tech::AircraftPlatingL1,
+                Tech::AircraftPlatingL2,
+                Tech::AircraftPlatingL3,
+            ]
+            .map(row),
+            [
+                ("Welded Armor Level 1", welded, 1, 100, 960, None, &[][..]),
+                (
+                    "Welded Armor Level 2",
+                    welded,
+                    2,
+                    175,
+                    1200,
+                    Some(Tech::WeldedArmorL1),
+                    &[][..]
+                ),
+                (
+                    "Welded Armor Level 3",
+                    welded,
+                    3,
+                    250,
+                    1440,
+                    Some(Tech::WeldedArmorL2),
+                    &[][..]
+                ),
+                ("Aircraft Plating Level 1", plating, 1, 100, 960, None, &[][..]),
+                (
+                    "Aircraft Plating Level 2",
+                    plating,
+                    2,
+                    175,
+                    1200,
+                    Some(Tech::AircraftPlatingL1),
+                    hangar
+                ),
+                (
+                    "Aircraft Plating Level 3",
+                    plating,
+                    3,
+                    250,
+                    1440,
+                    Some(Tech::AircraftPlatingL2),
+                    hangar
+                ),
+            ]
+        );
+        assert_eq!(
+            ResearchLine::WeldedArmor.techs(),
+            [Tech::WeldedArmorL1, Tech::WeldedArmorL2, Tech::WeldedArmorL3]
+        );
+        assert_eq!(
+            ResearchLine::AircraftPlating.techs(),
+            [
+                Tech::AircraftPlatingL1,
+                Tech::AircraftPlatingL2,
+                Tech::AircraftPlatingL3
+            ]
+        );
+        let amount = |kind: ObjectKind| {
+            kind.def()
+                .armor_upgrade
+                .map(|u| (u.line, u.per_level.point, u.per_level.full))
+        };
+        let welded = |point: f32, full: f32| Some((ResearchLine::WeldedArmor, point, full));
+        let plating = |point: f32, full: f32| Some((ResearchLine::AircraftPlating, point, full));
+        assert_eq!(amount(ObjectKind::Seeker), welded(1.0, 1.0));
+        assert_eq!(amount(ObjectKind::HandOfHeaven), welded(1.0, 1.0));
+        assert_eq!(amount(ObjectKind::PrayerMobile), welded(1.0, 1.0));
+        assert_eq!(amount(ObjectKind::Bastion), welded(1.0, 2.0));
+        assert_eq!(amount(ObjectKind::Sparrow), plating(1.0, 1.0));
+        assert_eq!(amount(ObjectKind::Pilgrim), plating(1.0, 2.0));
+        assert_eq!(amount(ObjectKind::Recruit), None);
+        assert_eq!(amount(ObjectKind::Militant), None);
     }
 }

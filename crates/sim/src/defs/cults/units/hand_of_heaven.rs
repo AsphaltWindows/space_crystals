@@ -3,7 +3,7 @@
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -30,6 +30,11 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(200.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    // `factions/cults/structures/grease_pit.md > Welded Armor`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::WeldedArmor,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,

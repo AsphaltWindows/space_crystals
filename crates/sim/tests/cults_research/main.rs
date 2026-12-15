@@ -1,5 +1,5 @@
-//! The Gunworks' research (`factions/cults/structures/gunworks.md > Research`, its Verification entries), one
-//! test binary:
+//! The Gunworks' research (`factions/cults/structures/gunworks.md > Research`) and the Grease Pit's
+//! (`factions/cults/structures/grease_pit.md > Research`), their Verification entries, one test binary:
 //! - `staffing`: Recruits ordered into an own Gunworks enter it; Gun Tuning Level 1 progresses faster with more
 //!   Recruits inside and pauses with none;
 //! - `amounts`: after Level 1 each unit's hit on a 0-armour target is its base Damage plus its amount (the Militant, a
@@ -7,10 +7,14 @@
 //! - `requires`: Level 2 is refused until a Junkyard is finished, Level 3 until a Grease Pit is;
 //! - `barrels`: after Long Barrels a Gunner fires at an enemy 6 grid units off that another unit spots, where it had to
 //!   close to 5 before, and 7 from inside a Garrison.
+//! - `armour`: Recruits enter an own Grease Pit and research Welded Armor Level 1 there; each level of Welded Armor
+//!   and Aircraft Plating adds its amount to each of the six units' armour; Aircraft Plating stops at Level 1 until a
+//!   Scrap Hangar is finished, where Welded Armor goes to Level 3.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
 mod amounts;
+mod armour;
 mod barrels;
 mod requires;
 mod staffing;

@@ -756,8 +756,8 @@ No commands: Laser Turret (LT), Vault (VT).
 | W → D | GA | Build Garrison | place it; Shift queues; Requires an Armory |
 | W → X | AR | Build Altar | place it; Shift queues; Requires a Storage |
 | E | Adv. | Advanced Construct | opens a menu |
-| E → A | CS | Build Junkyard | place it; Shift queues; Requires an Armory |
-| E → S | MS | Build Grease Pit | place it; Shift queues; Requires a Junkyard |
+| E → A | JU | Build Junkyard | place it; Shift queues; Requires an Armory |
+| E → S | GP | Build Grease Pit | place it; Shift queues; Requires a Junkyard |
 | E → D | AP | Build Airstrip | place it; Shift queues; Requires a Junkyard |
 | E → F | SH | Build Scrap Hangar | place it; Shift queues; Requires an Airstrip |
 | E → X | TE | Build Temple | place it; Shift queues; Requires an Altar |
@@ -927,7 +927,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-#### Junkyard (CS)
+#### Junkyard (JU)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
@@ -947,6 +947,21 @@ No commands: Laser Turret (LT), Vault (VT).
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
 **Before it is finished:** X Cancel Construction, C Set Rally Point.
+
+#### Grease Pit (GP)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | WA L1 | Research Welded Armor Level 1 | then Welded Armor Level 2; then Welded Armor Level 3 |
+| W | AP L1 | Research Aircraft Plating Level 1 | then Aircraft Plating Level 2, Requires a Scrap Hangar; then Aircraft Plating Level 3, Requires a Scrap Hangar |
+| A | Plain | Release one Plain Recruit |  |
+| S | Const. | Release one Constitution Recruit |  |
+| D | Metab. | Release one Metabolism Recruit |  |
+| F | Both | Release one Both Recruit |  |
+| X | Cancel | Cancel Upgrade |  |
+| V | Eject | Eject All |  |
+
+**Before it is finished:** X Cancel Construction.
 
 #### Airstrip (AP)
 
@@ -1043,7 +1058,7 @@ No commands: Laser Turret (LT), Vault (VT).
 
 **Before it is finished:** X Cancel Construction.
 
-No commands: Storage (SE), Grease Pit (MS), Scrap Hangar (SH).
+No commands: Storage (SE), Scrap Hangar (SH).
 
 ## Colonists
 

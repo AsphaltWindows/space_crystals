@@ -91,7 +91,7 @@ fn every_panel_is_in_the_doc() {
             "{kind:?}"
         );
     }
-    let junkyard = section(&doc, "Junkyard (CS)");
+    let junkyard = section(&doc, "Junkyard (JU)");
     assert!(junkyard.contains("| Q → Q | SKR | Build Seeker |"), "{junkyard}");
     assert!(junkyard.contains("| W | Const. |"), "{junkyard}");
     let barracks = section(&doc, "Barracks (BR)");
@@ -137,7 +137,7 @@ fn faction_name(faction: Faction) -> &'static str {
     }
 }
 
-/// A type's name and its label, as its heading says them: Junkyard (CS).
+/// A type's name and its label, as its heading says them: Junkyard (JU).
 fn titled(kind: ObjectKind) -> String {
     format!("{} ({})", kind.def().name, kinds::short_label(kind))
 }

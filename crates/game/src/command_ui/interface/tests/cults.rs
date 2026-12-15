@@ -227,36 +227,25 @@ fn each_command_goes_to_the_armory_tabbed_to() {
     assert!(is_common(&one, CancelProduction), "the ActiveGroup is all of it");
 }
 
-/// The Grease Pit has no panel commands (`factions/cults/structures/grease_pit.md`), nor does the Scrap Hangar
-/// (`factions/cults/structures/scrap_hangar.md`): one of each, complete and selected, shows an empty panel, alone or
-/// together.
+/// The Scrap Hangar has no panel commands (`factions/cults/structures/scrap_hangar.md`): one, complete and selected,
+/// shows an empty panel.
 #[test]
-fn the_tech_buildings_have_no_commands() {
+fn the_scrap_hangar_has_no_commands() {
     let player = PlayerId(1);
-    let kinds = [ObjectKind::GreasePit, ObjectKind::ScrapHangar];
-    let mut builder = ScenarioBuilder::new(&vec![".".repeat(24); 24].join("\n")).faction(player, Faction::Cults);
-    for (x, kind) in [2, 7].into_iter().zip(kinds) {
-        builder = builder.spawn(kind, Some(player), SpawnAt::Tile(TilePos::new(x, 4)));
-    }
-    let t = builder.start();
-    for (n, kind) in (1..).zip(kinds) {
-        assert_eq!(t.sim().object(id(n)).map(|o| o.kind), Some(kind));
-        let one = Selection::new([(id(n), kind)]);
-        let shown = panel(
-            &one,
-            InterfaceState::DefaultState,
-            &Conditions::of(t.sim(), player, &one),
-        );
-        assert!(shown.is_empty(), "{kind:?}: {:?}", self::shown(&shown));
-        assert_eq!(InterfaceTemplate::of(kind), None, "{kind:?}");
-    }
-    let all = Selection::new([(id(1), kinds[0]), (id(2), kinds[1])]);
+    let kind = ObjectKind::ScrapHangar;
+    let t = ScenarioBuilder::new(&vec![".".repeat(24); 24].join("\n"))
+        .faction(player, Faction::Cults)
+        .spawn(kind, Some(player), SpawnAt::Tile(TilePos::new(7, 4)))
+        .start();
+    assert_eq!(t.sim().object(id(1)).map(|o| o.kind), Some(kind));
+    let one = Selection::new([(id(1), kind)]);
     let shown = panel(
-        &all,
+        &one,
         InterfaceState::DefaultState,
-        &Conditions::of(t.sim(), player, &all),
+        &Conditions::of(t.sim(), player, &one),
     );
-    assert!(shown.is_empty());
+    assert!(shown.is_empty(), "{:?}", self::shown(&shown));
+    assert_eq!(InterfaceTemplate::of(kind), None);
 }
 
 /// `factions/cults/structures/gunworks.md > Research`: the Gunworks' panel is the Temple's over its own research. Q is
@@ -309,6 +298,60 @@ fn the_gunworks_researches_gun_tuning_and_long_barrels() {
         Some("Requires a Junkyard")
     );
     assert_eq!(press(&shown, slot(0, 0)), SlotPress::Nothing);
+}
+
+/// `factions/cults/structures/grease_pit.md > Research > Panel`: the Grease Pit's panel is the Temple's over its own
+/// research. Q is Welded Armor's next level and W Aircraft Plating's, A/S/D/F each let one Recruit of a kind out, V
+/// Eject All and X Cancel Upgrade; with both Level 1s done and no Scrap Hangar, Q is Welded Armor Level 2, open, and W
+/// Aircraft Plating Level 2, greyed `Requires a Scrap Hangar`, and pressing it does nothing.
+#[test]
+fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
+    use ButtonLook::Disabled;
+    use PanelCommand::{CancelProduction, EjectAll, ReleaseOne, Research};
+    use RecruitKind::{Both, Constitution, Metabolism, Plain};
+    use sc_sim::Tech;
+    let pit = Selection::new([(id(1), ObjectKind::GreasePit)]);
+    let (wa1, wa2) = (Tech::WeldedArmorL1, Tech::WeldedArmorL2);
+    let (ap1, ap2) = (Tech::AircraftPlatingL1, Tech::AircraftPlatingL2);
+    let conditions = Conditions::default().with_pool([1, 0, 0, 0]);
+    let shown = panel(&pit, InterfaceState::DefaultState, &conditions);
+    let command = PanelButton::Command;
+    let (x, v) = (CommandSlot::CANCEL_PRODUCTION, slot(2, 3));
+    assert_eq!(
+        counted(&shown).iter().map(|&(s, b, _, _)| (s, b)).collect::<Vec<_>>(),
+        [
+            (slot(0, 0), command(Research(wa1))),
+            (slot(0, 1), command(Research(ap1))),
+            (slot(1, 0), command(ReleaseOne(Plain))),
+            (slot(1, 1), command(ReleaseOne(Constitution))),
+            (slot(1, 2), command(ReleaseOne(Metabolism))),
+            (slot(1, 3), command(ReleaseOne(Both))),
+            (x, command(CancelProduction)),
+            (v, command(EjectAll)),
+        ]
+    );
+    assert_eq!(shown.get(slot(0, 0)).map(|s| s.label()), Some("WA L1"));
+    assert_eq!(shown.get(slot(0, 1)).map(|s| s.label()), Some("AP L1"));
+    assert_eq!(shown.name(x).as_deref(), Some("Cancel Upgrade"));
+    assert_eq!(
+        press(&shown, slot(0, 0)),
+        SlotPress::Produce(Research(wa1), ProductionCommand::Research(wa1))
+    );
+    let level_2 = Conditions::default()
+        .refusing(Research(wa1), Reject::Researched(wa1))
+        .refusing(Research(ap1), Reject::Researched(ap1))
+        .refusing(Research(ap2), Reject::Requires(ObjectKind::ScrapHangar));
+    let shown = panel(&pit, InterfaceState::DefaultState, &level_2);
+    let q = shown.get(slot(0, 0)).expect("Q");
+    assert_eq!((q.button, q.label()), (command(Research(wa2)), "WA L2"));
+    assert_ne!(q.look, Disabled, "Welded Armor needs nothing more");
+    let w = shown.get(slot(0, 1)).expect("W");
+    assert_eq!(
+        (w.button, w.look, w.label()),
+        (command(Research(ap2)), Disabled, "AP L2")
+    );
+    assert_eq!(w.why.map(unavailable_text), Some("Requires a Scrap Hangar"));
+    assert_eq!(press(&shown, slot(0, 1)), SlotPress::Nothing);
 }
 
 /// `factions/cults/structures/garrison.md > Placeholder stats > Panel`. A Garrison shows A alone, which lets everyone

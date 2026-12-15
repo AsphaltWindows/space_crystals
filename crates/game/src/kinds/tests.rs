@@ -77,7 +77,7 @@ fn every_label_is_its_own() {
     ];
     assert_eq!(
         buildings.map(short_label),
-        ["GS", "GA", "CS", "MS", "AP", "SH", "AR", "TE", "CL", "SR"],
+        ["GS", "GA", "JU", "GP", "AP", "SH", "AR", "TE", "CL", "SR"],
         "slice M5-G2's buildings, each with its Construct menus' entry's label"
     );
     let units = [

@@ -3,7 +3,7 @@
 use crate::defs::units::{
     CarrierArchetype, CarrierDef, DockSide, LandingDef, MovementAttrs, ParadropDef, Places, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, HoldDef, ObjectDef, ObjectKind, ResearchLine};
 use crate::player::Faction;
 
 /// `factions/cults/units/pilgrim.md`: it flies as the Sparrow does (`movement::glider`) and lands on an own Airstrip's
@@ -21,6 +21,11 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     sight_range: 8.0,
     max_hp: Some(600.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    // `factions/cults/structures/grease_pit.md > Aircraft Plating`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AircraftPlating,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,

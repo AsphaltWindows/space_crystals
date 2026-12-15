@@ -108,8 +108,8 @@ fn the_construct_menus_keep_their_slots_greying_what_cant_be_built() {
     tap(&mut app, &[], KeyE);
     assert_eq!(interface(&app), InterfaceState::BuildMenu(BuildMenu::Advanced));
     let entries = [
-        (a(), cmd(Build(ObjectKind::Junkyard)), Common, "CS"),
-        (s(), cmd(Build(ObjectKind::GreasePit)), Disabled, "MS"),
+        (a(), cmd(Build(ObjectKind::Junkyard)), Common, "JU"),
+        (s(), cmd(Build(ObjectKind::GreasePit)), Disabled, "GP"),
         (d(), cmd(Build(ObjectKind::Airstrip)), Disabled, "AP"),
         (f(), cmd(Build(ObjectKind::ScrapHangar)), Disabled, "SH"),
         (x(), cmd(Build(ObjectKind::Temple)), Disabled, "TE"),

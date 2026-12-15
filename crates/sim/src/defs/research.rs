@@ -79,11 +79,17 @@ pub enum Tech {
     GunTuningL2,
     GunTuningL3,
     LongBarrels,
+    WeldedArmorL1,
+    WeldedArmorL2,
+    WeldedArmorL3,
+    AircraftPlatingL1,
+    AircraftPlatingL2,
+    AircraftPlatingL3,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 57] = [
+    pub const ALL: [Tech; 63] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -141,6 +147,12 @@ impl Tech {
         Tech::GunTuningL2,
         Tech::GunTuningL3,
         Tech::LongBarrels,
+        Tech::WeldedArmorL1,
+        Tech::WeldedArmorL2,
+        Tech::WeldedArmorL3,
+        Tech::AircraftPlatingL1,
+        Tech::AircraftPlatingL2,
+        Tech::AircraftPlatingL3,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -172,7 +184,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 57>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 63>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -233,6 +245,12 @@ pub const TECHS: Techs = Techs::from_static(&[
     cults::GUN_TUNING_L2,
     cults::GUN_TUNING_L3,
     cults::LONG_BARRELS,
+    cults::WELDED_ARMOR_L1,
+    cults::WELDED_ARMOR_L2,
+    cults::WELDED_ARMOR_L3,
+    cults::AIRCRAFT_PLATING_L1,
+    cults::AIRCRAFT_PLATING_L2,
+    cults::AIRCRAFT_PLATING_L3,
 ]);
 
 impl StateHash for Tech {
@@ -249,7 +267,8 @@ impl StateHash for Tech {
 /// unit's armour (`factions/gdo/structures/arsenal.md > Research`), Advanced Mechanics' a vehicle's or a building's
 /// armour (`factions/gdo/structures/advanced_mechanics.md > Research`), the Propulsion Labs' an aircraft's armour
 /// (`factions/gdo/structures/propulsion_labs.md > Reinforced Airframes`). The Gunworks' Gun Tuning raises the Cults'
-/// guns' damage (`factions/cults/structures/gunworks.md > Gun Tuning`).
+/// guns' damage (`factions/cults/structures/gunworks.md > Gun Tuning`), the Grease Pit's Welded Armor and Aircraft
+/// Plating their vehicles' and aircraft's armour (`factions/cults/structures/grease_pit.md > Research`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ResearchLine {
     EnhancedConstitution,
@@ -266,11 +285,13 @@ pub enum ResearchLine {
     ArmoredChassis,
     HardenedFuselages,
     GunTuning,
+    WeldedArmor,
+    AircraftPlating,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 14] = [
+    pub const ALL: [ResearchLine; 16] = [
         ResearchLine::EnhancedConstitution,
         ResearchLine::ImprovedMetabolism,
         ResearchLine::MissileWeapons,
@@ -285,6 +306,8 @@ impl ResearchLine {
         ResearchLine::ArmoredChassis,
         ResearchLine::HardenedFuselages,
         ResearchLine::GunTuning,
+        ResearchLine::WeldedArmor,
+        ResearchLine::AircraftPlating,
     ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
@@ -321,6 +344,12 @@ impl ResearchLine {
                 Tech::HardenedFuselagesL3,
             ],
             ResearchLine::GunTuning => &[Tech::GunTuningL1, Tech::GunTuningL2, Tech::GunTuningL3],
+            ResearchLine::WeldedArmor => &[Tech::WeldedArmorL1, Tech::WeldedArmorL2, Tech::WeldedArmorL3],
+            ResearchLine::AircraftPlating => &[
+                Tech::AircraftPlatingL1,
+                Tech::AircraftPlatingL2,
+                Tech::AircraftPlatingL3,
+            ],
         }
     }
 
@@ -343,8 +372,8 @@ impl ResearchLine {
             | ResearchLine::CombatSuits
             | ResearchLine::ArmoredChassis
             | ResearchLine::HardenedFuselages => false,
-            // Nor does the Cults' weapon line, the Gunworks'.
-            ResearchLine::GunTuning => false,
+            // Nor do the Cults' weapon and armour lines, the Gunworks' and the Grease Pit's.
+            ResearchLine::GunTuning | ResearchLine::WeldedArmor | ResearchLine::AircraftPlating => false,
         }
     }
 
@@ -365,6 +394,8 @@ impl ResearchLine {
             ResearchLine::ArmoredChassis => "Armored Chassis",
             ResearchLine::HardenedFuselages => "Hardened Fuselages",
             ResearchLine::GunTuning => "Gun Tuning",
+            ResearchLine::WeldedArmor => "Welded Armor",
+            ResearchLine::AircraftPlating => "Aircraft Plating",
         }
     }
 }
@@ -599,7 +630,7 @@ mod tests {
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
     /// their places 0 to 3, the Arsenal's nine theirs 4 to 12, the Career Campus's three 13 to 15 and
-    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's and the Gunworks' after them, whatever
+    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's, the Gunworks' and the Grease Pit's after them, whatever
     /// technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
@@ -661,6 +692,12 @@ mod tests {
             (Tech::GunTuningL2, 54, "\"GunTuningL2\""),
             (Tech::GunTuningL3, 55, "\"GunTuningL3\""),
             (Tech::LongBarrels, 56, "\"LongBarrels\""),
+            (Tech::WeldedArmorL1, 57, "\"WeldedArmorL1\""),
+            (Tech::WeldedArmorL2, 58, "\"WeldedArmorL2\""),
+            (Tech::WeldedArmorL3, 59, "\"WeldedArmorL3\""),
+            (Tech::AircraftPlatingL1, 60, "\"AircraftPlatingL1\""),
+            (Tech::AircraftPlatingL2, 61, "\"AircraftPlatingL2\""),
+            (Tech::AircraftPlatingL3, 62, "\"AircraftPlatingL3\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

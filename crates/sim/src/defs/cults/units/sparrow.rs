@@ -4,7 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
     UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -25,6 +25,11 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     sight_range: 8.0,
     max_hp: Some(50.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/cults/structures/grease_pit.md > Aircraft Plating`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AircraftPlating,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,

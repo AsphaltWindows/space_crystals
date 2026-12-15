@@ -225,8 +225,8 @@ fn the_advanced_menu_greys_what_cant_be_built() {
     let selection = Selection::new([(id(1), RECRUIT)]);
     let menu = panel(&selection, ADVANCED, &Conditions::of(t.sim(), P1, &selection));
     let entries = [
-        (slot(1, 0), Build(JUNKYARD), Disabled, "CS", "Build Junkyard"),
-        (slot(1, 1), Build(GREASE_PIT), Disabled, "MS", "Build Grease Pit"),
+        (slot(1, 0), Build(JUNKYARD), Disabled, "JU", "Build Junkyard"),
+        (slot(1, 1), Build(GREASE_PIT), Disabled, "GP", "Build Grease Pit"),
         (slot(1, 2), Build(AIRSTRIP), Disabled, "AP", "Build Airstrip"),
         (slot(1, 3), Build(SCRAP_HANGAR), Disabled, "SH", "Build Scrap Hangar"),
         (slot(2, 1), Build(TEMPLE), Disabled, "TE", "Build Temple"),

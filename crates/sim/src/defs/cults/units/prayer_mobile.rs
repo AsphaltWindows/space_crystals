@@ -5,7 +5,8 @@
 use crate::defs::cults::abilities::{AbilityArea, AbilityDef, Affects, BuffEffect};
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
-    AreaAbility, Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, SpellDef,
+    AreaAbility, Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill,
+    ResearchLine, SpellDef,
 };
 use crate::math::PI;
 use crate::player::Faction;
@@ -29,6 +30,11 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(150.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/cults/structures/grease_pit.md > Welded Armor`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::WeldedArmor,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,

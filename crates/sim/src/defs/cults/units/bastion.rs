@@ -3,7 +3,9 @@
 
 use crate::defs::structures::OccupantFire;
 use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed};
+use crate::defs::{
+    Armor, ArmorUpgrade, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, ResearchLine,
+};
 use crate::player::Faction;
 
 /// `factions/cults/units/bastion.md`: unarmed itself; its occupants board it as a ground carrier's
@@ -23,6 +25,11 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(600.0),
     armor: Armor { point: 3.0, full: 3.0 },
+    // `factions/cults/structures/grease_pit.md > Welded Armor`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::WeldedArmor,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,

@@ -4,7 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
     UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -26,6 +26,11 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(120.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/cults/structures/grease_pit.md > Welded Armor`.
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::WeldedArmor,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,

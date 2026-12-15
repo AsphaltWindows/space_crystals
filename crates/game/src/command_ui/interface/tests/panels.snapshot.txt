@@ -294,8 +294,8 @@ BuildMenu(Basic)
   Z Back [Back] "Back" Back -> Back
   X Build(Altar) [AR] "Build Altar" Disabled why=Refused(Requires(Storage)) -> Nothing
 BuildMenu(Advanced)
-  A Build(Junkyard) [CS] "Build Junkyard" Disabled why=Refused(Requires(Armory)) -> Nothing
-  S Build(GreasePit) [MS] "Build Grease Pit" Disabled why=Refused(Requires(Junkyard)) -> Nothing
+  A Build(Junkyard) [JU] "Build Junkyard" Disabled why=Refused(Requires(Armory)) -> Nothing
+  S Build(GreasePit) [GP] "Build Grease Pit" Disabled why=Refused(Requires(Junkyard)) -> Nothing
   D Build(Airstrip) [AP] "Build Airstrip" Disabled why=Refused(Requires(Junkyard)) -> Nothing
   F Build(ScrapHangar) [SH] "Build Scrap Hangar" Disabled why=Refused(Requires(Airstrip)) -> Nothing
   Z Back [Back] "Back" Back -> Back
@@ -431,7 +431,15 @@ KindMenu(Both)
 
 == GreasePit
 DefaultState
-  offers []
+  Q Research(WeldedArmorL1) [WA L1] "Research Welded Armor Level 1" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(AircraftPlatingL1) [AP L1] "Research Aircraft Plating Level 1" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  A ReleaseOne(Plain) [Plain] "Release one Plain Recruit" Disabled why=Refused(NoRecruit(Plain)) count=0 -> Nothing
+  S ReleaseOne(Constitution) [Const.] "Release one Constitution Recruit" Disabled why=Refused(NoRecruit(Constitution)) count=0 -> Nothing
+  D ReleaseOne(Metabolism) [Metab.] "Release one Metabolism Recruit" Disabled why=Refused(NoRecruit(Metabolism)) count=0 -> Nothing
+  F ReleaseOne(Both) [Both] "Release one Both Recruit" Disabled why=Refused(NoRecruit(Both)) count=0 -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  V EjectAll [Eject] "Eject All" Disabled why=Refused(NothingInside) -> Nothing
+  offers [CancelProduction, EjectAll, Research(WeldedArmorL1), Research(WeldedArmorL2), Research(WeldedArmorL3), Research(AircraftPlatingL1), Research(AircraftPlatingL2), Research(AircraftPlatingL3), Researching(WeldedArmorL1), Researching(WeldedArmorL2), Researching(WeldedArmorL3), Researching(AircraftPlatingL1), Researching(AircraftPlatingL2), Researching(AircraftPlatingL3), ReleaseOne(Plain), ReleaseOne(Constitution), ReleaseOne(Metabolism), ReleaseOne(Both)]
   right-click None
 
 == Airstrip
