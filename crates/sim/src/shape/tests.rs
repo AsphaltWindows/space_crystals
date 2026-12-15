@@ -275,3 +275,30 @@ fn a_turned_shape_is_tested_against_the_tiles_as_it_lies() {
     assert!(guard.clear_on(grid) && nav::box_clear(grid, guard.bound_half(), guard.centre()));
     assert!(!guard.at(Vec2::new(50.0, 50.0)).clear_on(grid));
 }
+
+#[test]
+fn the_nearest_point_lies_on_the_edge_facing_the_other_shape() {
+    // A 2x2 footprint's wall, x from 0 to 128, and a Guard (36 su) east of it, its centre level with y = 40.
+    let wall = Shape::rect(Vec2::splat(64.0), Vec2::splat(64.0));
+    let guard = unit(ObjectKind::Guard, 150.0, 40.0);
+    // Facing edges along a stretch: its middle.
+    assert_eq!(wall.nearest_to(&guard), Vec2::new(128.0, 40.0));
+    // Past the wall's corner, the corner.
+    assert_eq!(
+        wall.nearest_to(&unit(ObjectKind::Guard, 160.0, 170.0)),
+        Vec2::new(128.0, 128.0)
+    );
+    // The guard's own nearest point faces the wall.
+    assert_eq!(guard.nearest_to(&wall), Vec2::new(132.0, 40.0));
+    // Overlapping, the point nearest to the other's centre; inside, that centre.
+    assert_eq!(
+        wall.nearest_to(&unit(ObjectKind::Guard, 140.0, 40.0)),
+        Vec2::new(128.0, 40.0)
+    );
+    assert_eq!(wall.nearest_point(Vec2::new(10.0, 20.0)), Vec2::new(10.0, 20.0));
+    // A turned Seeker's nearest corner, against the wall's edge.
+    let turned = Shape::oriented(Vec2::new(180.0, 64.0), Vec2::new(28.0, 20.0), Vec2::new(0.6, 0.8));
+    let near = wall.nearest_to(&turned);
+    assert!(near.x == 128.0 && (0.0..=128.0).contains(&near.y), "{near}");
+    assert!((turned.distance_to(near) - turned.gap(&wall)).abs() < 1e-3);
+}

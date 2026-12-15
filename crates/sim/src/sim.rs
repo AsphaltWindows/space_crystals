@@ -547,6 +547,7 @@ mod sites;
 mod spot_work;
 mod stage_upgrades;
 mod stasis;
+mod suicide_charge;
 mod supply_run;
 #[cfg(test)]
 mod tests;

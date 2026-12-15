@@ -69,6 +69,7 @@ mod run;
 pub(crate) mod shroud;
 pub mod state;
 mod steps;
+pub(crate) mod suicide_charge;
 mod supply_run;
 mod target_lock;
 pub(crate) mod throw_grenade;

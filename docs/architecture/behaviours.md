@@ -105,6 +105,22 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   Attack's. **A Move or Follow whose target is the unit itself is a Stop**: it halts, and the
   order ends at once, as if arrived; a Shift-queued one completes in the tick it starts; the other units of the
   order follow it as usual (a right-click on one of the selected units).
+- **Suicide charge** (`orders/suicide_charge.rs`, `crate::suicide_charge`, whose module docs are the rules as built;
+  `systems/mechanics/suicide_charge.md > Rules`; the Seeker's and the Sparrow's Last Resort,
+  `factions/cults/units/seeker.md > Last Resort (ability)`, `factions/cults/units/sparrow.md > Last Resort (ability)`):
+  `OrderKind::SuicideCharge(target)`, by knowledge, as an Attack's. Its gate (`Sim::check_suicide_charge`) takes a
+  known destructible object (`Reject::NotAttackable`), the units with a `UnitDef::suicide_charge`
+  (`Reject::LacksAbility`) whose owner has its tech (`Reject::RequiresTech`, `Tech::LastResort`) and whose charge
+  reaches the target's domain (`suicide_charge::reaches`; `Reject::CannotHit`: a Seeker on an aircraft, a Sparrow on
+  a ground object). The unit closes in with `MoveGoal::Object` until it touches the target (`suicide_charge::touches`,
+  `CONTACT_SU` edge to edge); a target out of sight ends the order unless the owner remembers it (a structure, walked
+  to where it was seen). `Sim::step_charges` detonates it right after 5d (*Tick pipeline*): a `SimEvent::Died`, then
+  its blast through the area rule in 5e (*Combat > Area damage*), centred on the target's nearest point
+  (`Shape::nearest_to`), the Seeker's a Ground hit and the Sparrow's an Air one. The client draws its
+  `SimEvent::Blast` as any blast's (`combat_effects::blasts`). Its client row is the Attack's (a placeholder:
+  `systems/controls/hud.md > Indicator assignments` has no row for it); F on the units' panels
+  (`command_ui::interface::templates::parts`, `PanelCommand::LastResort`), greyed by the gate's refusal before the
+  target, and its click (`resolution::target_order`) takes any object, the gate judging it and a refusal saying why.
 - **AttackMove** (`travel::march`): one `Leg` to the unit's own destination (the magic box). While moving it scans its
   acquisition reach and engages with `close_in`, by **the reach rule** (`orders/reach.rs`, `travel::acquire`): an enemy
   in weapon range is always engaged; one out of range only if the route to a firing position (the path phase 5c would

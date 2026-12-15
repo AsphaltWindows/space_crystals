@@ -103,6 +103,7 @@ mod factory;
 mod field_engineer_ui;
 mod indicators;
 mod junkyard;
+mod last_resort_ui;
 mod minimap;
 mod mirage;
 mod panel;

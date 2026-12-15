@@ -236,6 +236,9 @@ impl Sim {
         // The mines (`sim/mines.rs`, `combat::mines`): the enemy units where 5d left them set their fuses off, and those
         // whose fuse runs out leave, their blasts landing in 5e.
         self.step_mines(first_new);
+        // The suicide charges (`sim/suicide_charge.rs`, `crate::suicide_charge`): the units that touch their targets
+        // where 5d left them leave, their blasts landing in 5e.
+        self.step_charges(first_new);
         // The patches whose time is over go, and the Shadebringers with a toggle on lay their trails where 5d
         // left them and drain (`patches::lay`): after the crushed left, who lay nothing; before 5f, which shows them.
         patches::lay(&mut self.objects, &mut self.patches, first_new, self.tick);

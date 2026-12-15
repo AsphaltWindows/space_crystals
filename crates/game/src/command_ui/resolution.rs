@@ -409,7 +409,9 @@ pub fn group_orders(orders: impl IntoIterator<Item = (ObjectId, OrderKind)>) -> 
 /// structure the player only remembers would break at once (`sc_sim::combat::target_lock`), so the click on it is an
 /// invalid target. A Supply Chopper's Pick Up Supplies takes a Supply Delivery Station ([`station_target`]), its Drop
 /// Off Supplies and Attach to Tower an own Supply Tower ([`tower_target`]). A Hangar carrier's Launch Talons takes any
-/// object or the ground, the sim judging which it attacks (`factions/colonists/units/carrier.md > Launch Talons`).
+/// object or the ground, the sim judging which it attacks (`factions/colonists/units/carrier.md > Launch Talons`). A
+/// Seeker's or a Sparrow's Last Resort takes any object, the gate judging it (`factions/cults/units/seeker.md > Last
+/// Resort (ability)`), and never the ground.
 pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKind> {
     use CursorTarget::{EnemyObject, FriendlyObject, Ground, NeutralObject};
     match (pending, target.target) {
@@ -431,6 +433,9 @@ pub fn target_order(pending: PanelCommand, target: &MapTarget) -> Option<OrderKi
         (PanelCommand::Repair, _) => repair_target(target).map(OrderKind::Repair),
         (PanelCommand::TargetLock, EnemyObject(id)) => {
             (target.destructible() && target.visible).then_some(OrderKind::TargetLock(id))
+        }
+        (PanelCommand::LastResort, EnemyObject(id) | FriendlyObject(id) | NeutralObject(id)) => {
+            Some(OrderKind::SuicideCharge(id))
         }
         (PanelCommand::PickUpSupplies, _) => station_target(target).map(OrderKind::PickUpSupplies),
         (PanelCommand::DropOffSupplies, _) => tower_target(target).map(OrderKind::DropOffSupplies),

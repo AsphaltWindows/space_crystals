@@ -1,10 +1,10 @@
 //! The Seeker — `factions/cults/units/seeker.md`.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
-    UnitDef, WeaponUpgrade,
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, SuicideChargeDef, TargetDomain, TargetType,
+    TurretAttrs, UnitBase, UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine, Tech};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -67,6 +67,14 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
         // `> Produced at - Junkyard`, and `factions/cults/structures/README.md > Cults Vehicles`: a vehicle's Unit
         // Control cost is the Recruits it consumes.
         unit_control_cost: Some(2),
+        // `factions/cults/units/seeker.md > Last Resort (ability)`, its numbers in `> Placeholder stats`.
+        suicide_charge: Some(SuicideChargeDef {
+            gate: Tech::LastResort,
+            targets: TargetDomain::Ground,
+            damage: 300.0,
+            radius: 64.0,
+            blast: TargetDomain::Ground,
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

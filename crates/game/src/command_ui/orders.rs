@@ -289,6 +289,14 @@ pub const ROWS: &[Row] = &[
         indicator: look(MOVE_COLOR, Mark::At),
         pointer: PointerDisplay::Move,
     },
+    // A Seeker's or a Sparrow's Last Resort (`sc_sim::suicide_charge`), an order on an object as an Attack: the
+    // Attack's indicator and pointer (**Placeholder (not in the design: `systems/controls/hud.md > Indicator
+    // assignments` has no row for it)**).
+    Row {
+        kind: "SuicideCharge",
+        indicator: look(ATTACK_COLOR, Mark::Around),
+        pointer: PointerDisplay::Attack,
+    },
 ];
 
 /// The indicator of order `kind`, its row's (`Row::indicator`), but for a cast round its caster queued as a direction

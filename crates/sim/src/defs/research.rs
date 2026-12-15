@@ -121,11 +121,12 @@ pub enum Tech {
     WidebandSensors,
     Fervor,
     Empowerment,
+    LastResort,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 98] = [
+    pub const ALL: [Tech; 99] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -224,6 +225,7 @@ impl Tech {
         Tech::WidebandSensors,
         Tech::Fervor,
         Tech::Empowerment,
+        Tech::LastResort,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -255,7 +257,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 98>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 99>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -357,6 +359,7 @@ pub const TECHS: Techs = Techs::from_static(&[
     colonists::WIDEBAND_SENSORS,
     cults::FERVOR,
     cults::EMPOWERMENT,
+    cults::LAST_RESORT,
 ]);
 
 impl StateHash for Tech {
@@ -967,6 +970,7 @@ mod tests {
             (Tech::WidebandSensors, 95, "\"WidebandSensors\""),
             (Tech::Fervor, 96, "\"Fervor\""),
             (Tech::Empowerment, 97, "\"Empowerment\""),
+            (Tech::LastResort, 98, "\"LastResort\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

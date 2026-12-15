@@ -13,6 +13,7 @@
 //!   Scrap Hangar is finished, where Welded Armor goes to Level 3.
 //! - `hangar`: Recruits enter an own Scrap Hangar and research Second Chance and Reliable Frames there; after
 //!   Reliable Frames a full Sparrow is at 70/70, and aircraft made after it are full at their raised MaxHP.
+//! - `last_resort`: the Seeker's and the Sparrow's suicide charge after Last Resort.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -20,6 +21,7 @@ mod amounts;
 mod armour;
 mod barrels;
 mod hangar;
+mod last_resort;
 mod requires;
 mod staffing;
 mod temple;

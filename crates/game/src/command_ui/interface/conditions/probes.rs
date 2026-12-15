@@ -39,6 +39,9 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
     if let PanelCommand::CastOn(effect) = command {
         return cast_on_refusal(sim, &objects, effect);
     }
+    if command == PanelCommand::LastResort {
+        return last_resort_refusal(sim, &objects);
+    }
     let sent = if let Some(production) = command.production() {
         Command::Production {
             objects,
@@ -185,6 +188,21 @@ fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Opt
     }
     let affordable = ready.iter().any(|(object, spell)| spell.affordable(object));
     (!affordable).then_some(Reject::NotEnoughEnergy)
+}
+
+/// Whether a suicide charge (`PanelCommand::LastResort`) can be given, as its gate judges the units before the target
+/// (`sc_sim::suicide_charge`): greyed `Reject::LacksAbility` while none of them has a charge, `Reject::RequiresTech`
+/// while none of those has its owner's research. The target is the click's, so the rest of the gate waits for it.
+fn last_resort_refusal(sim: &Sim, objects: &[ObjectId]) -> Option<Reject> {
+    let charges: Vec<_> = (objects.iter().filter_map(|&id| sim.object(id)))
+        .filter_map(|object| Some((object, sc_sim::suicide_charge::def_of(object.kind)?)))
+        .collect();
+    let has = |object: &sc_sim::Object, tech| object.owner.and_then(|p| sim.player(p)).is_some_and(|p| p.has(tech));
+    match charges.first() {
+        None => Some(Reject::LacksAbility),
+        Some(_) if charges.iter().any(|(object, def)| has(object, def.gate)) => None,
+        Some((_, def)) => Some(Reject::RequiresTech(def.gate)),
+    }
 }
 
 /// The Build order an Agent's W or a Recruits' Construct menu entry would send (`PanelCommand::Build`, to the command's

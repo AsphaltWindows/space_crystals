@@ -273,6 +273,27 @@ pub struct UnitDef {
     /// Hangar carrier (`carry::hangar`). Optional in files.
     #[serde(default)]
     pub service_aboard: Option<ServiceAboardDef>,
+    /// `systems/mechanics/suicide_charge.md`: its suicide charge (`OrderKind::SuicideCharge`, `crate::suicide_charge`),
+    /// the Seeker's and the Sparrow's Last Resort. `None` for every other type. Optional in files.
+    #[serde(default)]
+    pub suicide_charge: Option<SuicideChargeDef>,
+}
+
+/// A suicide charge's parameters (`systems/mechanics/suicide_charge.md > Rules`, its Parameters;
+/// `crate::suicide_charge`): the unit charges an object of `targets`' domain and, on touching it, is destroyed in an
+/// area hit centred on the point of the target nearest to it.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SuicideChargeDef {
+    /// The technology its owner needs to give the order (`Reject::RequiresTech`).
+    pub gate: super::Tech,
+    /// The domain of the objects it charges: Ground, ground and underground objects and buildings; Air, air units.
+    pub targets: TargetDomain,
+    /// Its blast's Damage, in all (`systems/combat.md > AoEDamage`).
+    pub damage: f32,
+    /// Its blast's AoERadius, space units.
+    pub radius: f32,
+    /// The domain its blast hits (`combat::area::hits_domain`), whoever owns what is there.
+    pub blast: TargetDomain,
 }
 
 /// A Hangar carrier's service aboard (`crate::service_aboard`): its repair and its charging, both free.

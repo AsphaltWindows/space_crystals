@@ -432,19 +432,20 @@ ticks spent in it. Hashed and serialized like all state.
   reaches further from its centre than it moves in two frames (the nearest, the Drone's: 18 su against 16). So its
   tests move the target with a debug teleport (`tests/gunner.rs`), and the dodge on foot is tested with a longer
   Firing (`combat/phases/tests/tail_disjointed.rs`).
-- **Area damage** (`combat/area.rs`; `systems/combat.md > AoEDamage`): the one path of every area attack, a blast's
-  hits. A blast takes every object whose domain its TargetDomain hits (`hits_domain`: Ground hits ground and underground
-  objects, Air the air, Universal all: underground and hidden ones too), that TargetDomain fixed as the attack fires by
-  its def (`TargetType::AoE`'s `BlastDomain`, `area::blast_domain`): the attack's own for every area attack but the
-  Rocketman's, whose missiles keep the domain of what they were fired at (`factions/gdo/units/rocketman.md >
-  AttackAttributes (normal attack)`: Air at an aircraft, Ground at anything else or the ground; Placeholder: Ground for
-  a missile whose target left the game during its Firing, launched at the spot alone), whoever owns it, its attacker and
-  the attacker's own objects included (point 1: friendly fire), by the exact overlap of its circle with the object's
-  shape (`area::overlap`, a closed form through `math::asin` and `math::sqrt`, whose bits a test pins): a share of the
-  Damage of overlap / circle, the FullArmor times overlap / shape, the directional zone from the blast's centre, a
-  minimum of 0.5 × the overlap fraction (`Hit::minimum`), the Shields first at full value (`damage::resolve`). Nothing
-  in it asks `hidden_from`. The reveal after the hits (see Vision) shows the attacker, if it still exists, to each
-  damaged object's owner, when the damage lands: a dodged grenade reveals nothing (point 2).
+- **Area damage** (`combat/area.rs`; `systems/combat.md > AoEDamage`): the one path of every area attack, a blast's hits
+  (a suicide charge's too: *Behaviours > Suicide charge*). A blast takes every object whose domain its TargetDomain hits
+  (`hits_domain`: Ground hits ground and underground objects, Air the air, Universal all: underground and hidden ones
+  too), that TargetDomain fixed as the attack fires by its def (`TargetType::AoE`'s `BlastDomain`,
+  `area::blast_domain`): the attack's own for every area attack but the Rocketman's, whose missiles keep the domain of
+  what they were fired at (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`: Air at an aircraft,
+  Ground at anything else or the ground; Placeholder: Ground for a missile whose target left the game during its Firing,
+  launched at the spot alone), whoever owns it, its attacker and the attacker's own objects included (point 1: friendly
+  fire), by the exact overlap of its circle with the object's shape (`area::overlap`, a closed form through `math::asin`
+  and `math::sqrt`, whose bits a test pins): a share of the Damage of overlap / circle, the FullArmor times overlap /
+  shape, the directional zone from the blast's centre, a minimum of 0.5 × the overlap fraction (`Hit::minimum`), the
+  Shields first at full value (`damage::resolve`). Nothing in it asks `hidden_from`. The reveal after the hits (see
+  Vision) shows the attacker, if it still exists, to each damaged object's owner, when the damage lands: a dodged
+  grenade reveals nothing (point 2).
 - **Attack Ground** (`orders/attack_ground.rs`; `systems/controls/command_behaviors.md > AttackingLocation`):
   `OrderKind::AttackGround(point)` sets `AttackState::location`; 5e aims at a point in reach (`reaches_point`, from the
   unit's shape) and fires. The behaviour walks the unit into range, and backs it off a point inside its MinRange by an

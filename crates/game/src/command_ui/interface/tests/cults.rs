@@ -337,7 +337,8 @@ fn the_gunworks_researches_gun_tuning_and_long_barrels() {
 }
 
 /// `factions/cults/structures/grease_pit.md > Research > Panel`: the Grease Pit's panel is the Temple's over its own
-/// research. Q is Welded Armor's next level and W Aircraft Plating's, A/S/D/F each let one Recruit of a kind out, V
+/// research. Q is Welded Armor's next level and W Aircraft Plating's, E Last Resort (the design's R: Blight Payload,
+/// its E, isn't built, and each one-off takes the next of Q, W, E, R), A/S/D/F each let one Recruit of a kind out, V
 /// Eject All and X Cancel Upgrade; with both Level 1s done and no Scrap Hangar, Q is Welded Armor Level 2, open, and W
 /// Aircraft Plating Level 2, greyed `Requires a Scrap Hangar`, and pressing it does nothing.
 #[test]
@@ -358,6 +359,7 @@ fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
         [
             (slot(0, 0), command(Research(wa1))),
             (slot(0, 1), command(Research(ap1))),
+            (slot(0, 2), command(Research(Tech::LastResort))),
             (slot(1, 0), command(ReleaseOne(Plain))),
             (slot(1, 1), command(ReleaseOne(Constitution))),
             (slot(1, 2), command(ReleaseOne(Metabolism))),
@@ -368,6 +370,7 @@ fn the_grease_pit_researches_welded_armor_and_aircraft_plating() {
     );
     assert_eq!(shown.get(slot(0, 0)).map(|s| s.label()), Some("WA L1"));
     assert_eq!(shown.get(slot(0, 1)).map(|s| s.label()), Some("AP L1"));
+    assert_eq!(shown.get(slot(0, 2)).map(|s| s.label()), Some("LastR."));
     assert_eq!(shown.name(x).as_deref(), Some("Cancel Upgrade"));
     assert_eq!(
         press(&shown, slot(0, 0)),
@@ -419,4 +422,45 @@ fn the_garrison_shows_eject_all_and_its_site_its_cancel() {
     let on_site = panel(&site, InterfaceState::DefaultState, &Conditions::default().on_site());
     assert_eq!(shown(&on_site), [(slot(2, 1), command(CancelConstruction), Common)]);
     assert_eq!(InterfaceTemplate::of(GARRISON), Some(InterfaceTemplate::Structure));
+}
+
+/// `factions/cults/units/seeker.md > Last Resort (ability)`, `factions/cults/units/sparrow.md > Last Resort (ability)`:
+/// the Seeker's and the Sparrow's F, Last Resort, awaits its target; before its research it is greyed `Requires Last
+/// Resort`, after it live, on both (the clicks are `tests/commands/last_resort_ui.rs`'s).
+#[test]
+fn f_is_last_resort_greyed_until_researched_on_the_seeker_and_the_sparrow() {
+    use sc_sim::Tech;
+    let point = |x, y| SpawnAt::Point(bevy::math::Vec2::new(x, y));
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(32); 32].join("\n"))
+        .faction(PlayerId(1), Faction::Cults)
+        .spawn(ObjectKind::Seeker, Some(PlayerId(1)), point(600.0, 600.0))
+        .spawn(ObjectKind::Sparrow, Some(PlayerId(1)), point(900.0, 900.0))
+        .start();
+    t.run_until(2);
+    let f = PanelCommand::LastResort;
+    assert!(f.needs_target() && f.queues() && !f.instance_only());
+    let shown = |t: &sc_sim::testing::TestSim, unit: (u32, ObjectKind)| {
+        let selection = Selection::new([(id(unit.0), unit.1)]);
+        let conditions = Conditions::of(t.sim(), PlayerId(1), &selection);
+        let shown = panel(&selection, InterfaceState::DefaultState, &conditions);
+        let f_slot = shown.get(slot(1, 3)).expect("F");
+        assert_eq!(
+            (f_slot.button, f_slot.label()),
+            (PanelButton::Command(f), "LastR."),
+            "{unit:?}"
+        );
+        f_slot.why
+    };
+    let units = [(1, ObjectKind::Seeker), (2, ObjectKind::Sparrow)];
+    let gated = WhyUnavailable::Refused(Reject::RequiresTech(Tech::LastResort));
+    for unit in units {
+        assert_eq!(shown(&t, unit), Some(gated), "{unit:?}");
+    }
+    assert_eq!(unavailable_text(gated), "Requires Last Resort");
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, PlayerId(1), Tech::LastResort);
+    t.run_until(now + 1);
+    for unit in units {
+        assert_eq!(shown(&t, unit), None, "{unit:?}");
+    }
 }

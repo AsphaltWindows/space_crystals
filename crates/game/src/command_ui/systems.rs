@@ -267,6 +267,13 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
     }
     let given = match target_resolution(click.pending, &target) {
         None => false,
+        // A suicide charge goes to every recipient as it is, the gate judging its target: a refusal says why.
+        Some(Resolved::Order(kind @ OrderKind::SuicideCharge(_))) => {
+            return match outbox.try_give(control.player(), recipients, kind, click.queue) {
+                Ok(()) => Clicked::Given,
+                Err(reject) => Clicked::Refused(reject),
+            };
+        }
         Some(Resolved::Order(kind)) => {
             let modes = Modes::of(control.sim(), &state.selection);
             let units = (recipients.into_iter()).filter_map(|id| Some((id, state.selection.kind_of(id)?)));

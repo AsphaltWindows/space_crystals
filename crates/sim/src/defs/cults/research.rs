@@ -162,6 +162,22 @@ pub(crate) const LONG_BARRELS: TechDef = TechDef {
     }],
 };
 
+/// Last Resort: `factions/cults/structures/grease_pit.md > Research`, `### Last Resort`, a one-off needing nothing
+/// beyond the Grease Pit. It unlocks the Seeker's and the Sparrow's suicide charge (`UnitDef::suicide_charge`,
+/// `crate::suicide_charge`).
+pub(crate) const LAST_RESORT: TechDef = TechDef {
+    name: "Last Resort",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[],
+    requires_tunnel_tier: 0,
+    effects: &[],
+};
+
 /// Fervor: `factions/cults/structures/temple.md > Research (one-offs)`, `### Fervor`, a one-off needing nothing beyond
 /// the Temple: the Disciple's, the Prayer-mobile's and the Shrine's energy pools hold more (`crate::energy`).
 pub(crate) const FERVOR: TechDef = TechDef {

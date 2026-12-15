@@ -1,10 +1,10 @@
 //! The Sparrow — `factions/cults/units/sparrow.md`.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase,
-    UnitDef, WeaponUpgrade,
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, SuicideChargeDef, TargetDomain, TargetType,
+    TurretAttrs, UnitBase, UnitDef, WeaponUpgrade,
 };
-use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine, Tech};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -68,6 +68,14 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
         // It must exceed the 40 su Silhouette. How slowly gliders push apart is their base's
         // (`UnitBaseDef::separation_strength`, `systems/units.md > Air Collision`).
         separation_radius: Some(48.0),
+        // `factions/cults/units/sparrow.md > Last Resort (ability)`, its numbers in `> Placeholder stats`.
+        suicide_charge: Some(SuicideChargeDef {
+            gate: Tech::LastResort,
+            targets: TargetDomain::Air,
+            damage: 300.0,
+            radius: 48.0,
+            blast: TargetDomain::Air,
+        }),
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE

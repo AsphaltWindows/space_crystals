@@ -265,6 +265,7 @@ impl PanelCommand {
                 .queues()
                 .gives(Gives::Ability(Ability::CastSelf { spell: effect })),
             C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
+            C::LastResort => Row::new("LastR.", "Last Resort").target().queues(),
             C::Launch => Row::new("Launch", "Launch Drone")
                 .queues()
                 .gives(Order(OrderKind::Launch)),
@@ -512,6 +513,7 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::WidebandSensors => "WS",
         Tech::Fervor => "Fervor",
         Tech::Empowerment => "Empow.",
+        Tech::LastResort => "LastR.",
     }
 }
 

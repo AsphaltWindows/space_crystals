@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-379 marks.
+381 marks.
 
 ## GDO (6)
 
@@ -292,6 +292,10 @@ data files). Regenerate it before a playtest:
 - **Q0242** `systems/mechanics/hp_restoration.md > Archetype: Repair (by a repairer)`, a target in stasis (Placeholder (Q0242 point 1)): its repairer's order stays on, but restores and costs nothing; it is repaired again after. (`crates/sim/src/sim/stasis/tests/paused.rs`)
 - **Q0242** No work on it: a repairer's repair of it restores and costs nothing, the repairer's order kept, so that it repairs once the stasis is over (`Sim::step_repairs`; Placeholder (Q0242 point 1)); a Healing area heals it no more (above). (`crates/sim/src/stasis.rs`)
 
+### Suicide charge (1)
+
+- `CONTACT_SU = MELEE_CONTACT_GU * SU_PER_GU`: How far apart, edge to edge, a charging unit and its target count as touching, space units. Placeholder (not in the design: the movement step may stop a unit a rounding error, or a ground unit a step, short of a building's wall): the melee contact gap (`MELEE_CONTACT_GU`). (`crates/sim/src/suicide_charge.rs`)
+
 ### Supply run (7)
 
 - Not for a tower a map or a debug spawn puts in the game, which places the one object it names: Placeholder (not in the design: whether a Supply Tower a map places comes with its chopper). (`crates/sim/src/sim/supply_run.rs`)
@@ -433,7 +437,7 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (7)
+### Orders (8)
 
 - A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object. (`crates/game/src/command_ui/orders.rs`)
 - Its point is marked as a Move's. Placeholder (not in the design: its indicator). (`crates/game/src/command_ui/orders.rs`)
@@ -442,6 +446,7 @@ data files). Regenerate it before a playtest:
 - No row for a Hangar carrier's Launch Talons: an Attack's indicator and pointer at its target (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
 - A Grenadier's Sonic Grenade throw (`sc_sim::orders::throw_grenade`): its point marked as a point cast's. Placeholder (not in the design: its indicator, `systems/controls/hud.md > Indicator assignments`). (`crates/game/src/command_ui/orders.rs`)
+- A Seeker's or a Sparrow's Last Resort (`sc_sim::suicide_charge`), an order on an object as an Attack: the Attack's indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 
 ### Patches view (1)
 

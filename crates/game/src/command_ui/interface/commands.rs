@@ -242,6 +242,13 @@ pub enum PanelCommand {
     /// (`sc_sim::OrderKind::TargetLock`, `crate::command_ui::resolution::target_order`) to every selected Rocketman,
     /// the Rocketman being Groupable. Shift queues it, as any unit order.
     TargetLock,
+    /// The Seeker's and the Sparrow's F (`factions/cults/units/seeker.md > Last Resort (ability)`,
+    /// `factions/cults/units/sparrow.md > Last Resort (ability)`): awaits its target, where a left-click on an object
+    /// gives a suicide charge on it (`sc_sim::OrderKind::SuicideCharge`, `crate::command_ui::resolution::target_order`)
+    /// to every selected unit of the kind, the gate judging the target (a click it refuses says why); a click on the
+    /// ground is an invalid target. Shift queues it, as any unit order. Greyed while the gate would refuse every
+    /// recipient (`Reject::RequiresTech` until its research).
+    LastResort,
     /// The Drone Operator's R (`factions/gdo/units/drone_operator.md > Placeholder stats`; `> Launching and piloting`):
     /// a Launch order, at once, where the operator stands (`sc_sim::OrderKind::Launch`), to every operator of the
     /// ActiveGroup, the operator being Groupable: each puts its drone over itself, and the selection stays as it is.

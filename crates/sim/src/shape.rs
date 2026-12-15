@@ -169,6 +169,41 @@ impl Shape {
         apart.max(Vec2::ZERO).length()
     }
 
+    /// The point of this shape nearest to `point`: `point` itself inside it, else the nearest point of its edge.
+    pub fn nearest_point(&self, point: Vec2) -> Vec2 {
+        let local = self.local(point).clamp(-self.half, self.half);
+        let (u, v) = self.edges();
+        self.centre + u * local.x + v * local.y
+    }
+
+    /// The point of this shape nearest to `other`, the one [`Shape::gap`] measures from: apart, the nearer end of the
+    /// shortest segment between them, a corner of either against the other's edge; overlapping, its point nearest to
+    /// `other`'s centre. Edges that face each other along a stretch give the middle of the stretch.
+    pub fn nearest_to(&self, other: &Shape) -> Vec2 {
+        if self.overlaps(other) {
+            return self.nearest_point(other.centre);
+        }
+        let from_theirs = other.corners().map(|corner| (self.nearest_point(corner), corner));
+        let from_mine = self.corners().map(|corner| (corner, other.nearest_point(corner)));
+        let pairs: Vec<(f32, Vec2)> = (from_theirs.into_iter().chain(from_mine))
+            .map(|(mine, theirs)| (mine.distance(theirs), mine))
+            .collect();
+        let least = pairs.iter().fold(f32::INFINITY, |least, &(d, _)| least.min(d));
+        // Two edges facing each other along a stretch: the middle of the stretch, between its ends.
+        let ends: Vec<Vec2> = (pairs.into_iter())
+            .filter(|&(d, _)| d <= least + 1e-3)
+            .map(|(_, mine)| mine)
+            .collect();
+        let farthest = |from: Vec2| {
+            (ends.iter().copied()).fold(
+                from,
+                |far, p| if p.distance(from) > far.distance(from) { p } else { far },
+            )
+        };
+        let one_end = farthest(ends[0]);
+        (one_end + farthest(one_end)) / 2.0
+    }
+
     /// The shape moving along `d` against `other`, which stands (collision, `movement::space::contact`): the
     /// part of `d` travelled when the two first overlap (`0..1`), and the edge direction of the two they meet on, the
     /// one along which their projections come to overlap last. `None` if they never overlap on the way. As for

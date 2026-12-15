@@ -93,6 +93,7 @@ impl UnitDef {
         second_attack: None,
         regeneration_aura: None,
         service_aboard: None,
+        suicide_charge: None,
     };
 }
 

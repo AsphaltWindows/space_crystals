@@ -511,6 +511,16 @@ Drones, through one command flow.
   objects, and a structure the player only remembers (Placeholder) are invalid targets. Shift queues it, as any unit
   order. The Barracks trains it in W, greyed `"Requires an Arsenal"` until one stands; the Arsenal, the Deployment
   Center's BuildMenu[Basic] S (greyed `"Requires a Barracks"`), has no panel (`PanelTemplate::NONE`).
+- **The Seeker's and the Sparrow's Last Resort** (`factions/cults/units/seeker.md > Last Resort (ability)`,
+  `factions/cults/units/sparrow.md > Last Resort (ability)`): **F Last Resort** (`PanelCommand::LastResort`, labelled
+  "LastR."), which the `last_resort` part (`templates/parts.rs`) puts in F for a kind with a
+  `UnitDef::suicide_charge`, greyed by the gate's refusal of the units alone (`probes::last_resort_refusal`:
+  `"Requires Last Resort"` until the Grease Pit's research). It awaits its target, a group command, and a left-click
+  on any object gives `OrderKind::SuicideCharge` on it to every selected unit of the kind, under the Attack's pointer;
+  the gate judges the target, and a refusal (`Reject::CannotHit`: a Seeker on an aircraft, a Sparrow on a ground
+  object; `Reject::NotAttackable`) says why and keeps the target awaited (`systems::give_targeted`). The ground is an
+  invalid target. Shift queues it, as any unit order. The Grease Pit researches it in E (the design's R: its E,
+  Blight Payload, isn't built; each one-off takes the next free key of Q, W, E, R).
 - **The Drone Operator's panel** (`factions/gdo/units/drone_operator.md`): `templates/gdo/drone_operator.rs` is the
   BasicCombatUnit's grid without attack commands, with **R Launch Drone** (`PanelCommand::Launch`, "Launch",
   `OrderKind::Launch` at once; Shift queues it) and **F Build Drone** (`PanelCommand::Buy(item)`, "DRN" by the item's

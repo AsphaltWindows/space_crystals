@@ -42,7 +42,8 @@ pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
         }),
         site: Some(GREASE_PIT_SITE),
         requires: &[ObjectKind::Junkyard],
-        // `> Research`: Welded Armor's levels, then Aircraft Plating's, as its panel has them (`> Panel`).
+        // `> Research`: Welded Armor's levels, then Aircraft Plating's, then the one-offs, as its panel has them (`>
+        // Panel`).
         research: Some(ResearchDef {
             techs: &[
                 Tech::WeldedArmorL1,
@@ -51,6 +52,7 @@ pub(crate) const GREASE_PIT: ObjectDef = ObjectDef {
                 Tech::AircraftPlatingL1,
                 Tech::AircraftPlatingL2,
                 Tech::AircraftPlatingL3,
+                Tech::LastResort,
             ],
             queue: 5,
         }),
@@ -134,6 +136,7 @@ mod tests {
                     Tech::AircraftPlatingL1,
                     Tech::AircraftPlatingL2,
                     Tech::AircraftPlatingL3,
+                    Tech::LastResort,
                 ][..],
                 5
             )

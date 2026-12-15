@@ -114,6 +114,11 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      its battery spent) leaves the game through the removal path with `SimEvent::DroneFell` and `Died`, and one past
      its leash drops its explosion where it fell. Before 5e, so that a fallen drone attacks nothing in the tick and
      its explosion lands in it.
+   - Suicide charges, `Sim::step_charges` (`sim/suicide_charge.rs`, `suicide_charge.rs`; *Behaviours > Suicide charge*):
+     right after the mines (`Sim::step_mines`), for the units before the tick's new objects, in id order. Each unit
+     charging an object it touches where 5d left them, neither held, leaves the game through the removal path with
+     `SimEvent::Died`, and its blast lands in this tick's 5e (`SimEvent::Blast`, then its `Hit`s, the charger their
+     attacker).
    - Patches, `patches::lay`: right after the tethers, the patches whose time is over go; then each
      unit with a toggle on, in id order, lays its trail where 5d left it (a new patch, or its last again) and drains
      its tank, its toggle off once the tank is empty. Before 5f, whose vision the client shows them by.

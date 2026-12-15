@@ -21,11 +21,12 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 29] = [
+pub const PARTS: [Part; 30] = [
     riot_shield,
     conversion,
     shroud,
     target_lock,
+    last_resort,
     casts,
     casts_on,
     anchor,
@@ -105,6 +106,14 @@ fn shroud(kind: ObjectKind, grid: &mut Grid) {
 fn target_lock(kind: ObjectKind, grid: &mut Grid) {
     if unit(kind).and_then(|unit| unit.target_lock).is_some() {
         grid[R] = Some(PanelCommand::TargetLock);
+    }
+}
+
+/// `sc_sim::defs::UnitDef::suicide_charge`, the Seeker's and the Sparrow's Last Resort, in F
+/// (`factions/cults/units/seeker.md > Placeholder stats`, `factions/cults/units/sparrow.md > Placeholder stats`).
+fn last_resort(kind: ObjectKind, grid: &mut Grid) {
+    if unit(kind).and_then(|unit| unit.suicide_charge).is_some() {
+        grid[F] = Some(PanelCommand::LastResort);
     }
 }
 

@@ -329,6 +329,7 @@ fn every_kind_starts_by_its_own_steps() {
             OrderKind::LaunchTalons(_) => matches!(state, Behaviour::LaunchTalons(_)),
             OrderKind::CastToward { .. } => matches!(state, Behaviour::Approach(_)),
             OrderKind::ThrowGrenade { .. } => matches!(state, Behaviour::Approach(_)),
+            OrderKind::SuicideCharge(_) => matches!(state, Behaviour::Approach(_)),
             _ => matches!(state, Behaviour::Plain),
         };
         assert!(own, "{kind:?} starts {state:?}");
@@ -411,6 +412,7 @@ fn every_kind_checks_by_its_own_steps() {
         "PhaseShift Err(LacksAbility)",
         "LaunchTalons Err(LacksAbility)",
         "ThrowGrenade Err(LacksAbility)",
+        "SuicideCharge Err(UnknownObject(ObjectId(18)))",
     ];
     assert_eq!(answers, expected, "{answers:#?}");
 }

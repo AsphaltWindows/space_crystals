@@ -270,7 +270,7 @@ macro_rules! order_registry {
     };
 }
 
-// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (56 is the highest
+// The registry: every order kind. New kinds go last, each with the next hash tag above the highest (58 is the highest
 // now); a tag is never reused. A kind's name is how replays store it.
 order_registry! {
     /// `systems/controls/commands.md > Move`.
@@ -482,6 +482,12 @@ order_registry! {
     /// Every unit that carries one takes it, Shift or not (the gate), from a `Command::Cast` of the ability or a
     /// `Command::Order` of it.
     ThrowGrenade { at: Vec2 } => tag 57 { moves: true },
+    /// `systems/mechanics/suicide_charge.md > Rules`: the unit charges the object `target`, following it as it moves,
+    /// and is destroyed in its blast on touching it ([`suicide_charge`](super::suicide_charge),
+    /// `crate::suicide_charge`); the order ends, the unit standing, once its owner no longer sees the target, unless it
+    /// remembers it (a structure). Every unit whose charge reaches the target takes it, if its owner has the charge's
+    /// technology (the gate).
+    SuicideCharge(target: ObjectId) => tag 58 { by_knowledge: true, moves: true },
 }
 
 #[cfg(test)]
@@ -568,6 +574,7 @@ pub(super) mod tests {
             OrderKind::ThrowGrenade {
                 at: Vec2::new(15.0, 16.0),
             },
+            OrderKind::SuicideCharge(ObjectId(18)),
         ]
     }
 
@@ -624,10 +631,11 @@ pub(super) mod tests {
             OrderKind::PhaseShift => 38,
             OrderKind::LaunchTalons(_) => 39,
             OrderKind::ThrowGrenade { .. } => 40,
+            OrderKind::SuicideCharge(_) => 41,
         }
     }
 
-    const VARIANTS: usize = 41;
+    const VARIANTS: usize = 42;
 
     /// The state hash of `kind` (`impl StateHash for OrderKind`).
     fn hashed(kind: &OrderKind) -> u64 {
