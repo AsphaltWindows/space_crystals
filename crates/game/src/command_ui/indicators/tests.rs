@@ -22,6 +22,24 @@ fn indicator_colours_follow_the_colour_language() {
     assert_eq!(order_color(OrderKind::DropOff(ObjectId(3))), Some(RETURN_COLOR));
 }
 
+/// A thrown grenade (a Sonic Grenade's or an EMP Grenade's throw) is marked at its point in Attack Ground's red, and
+/// its pointer is Attack Ground's (`systems/controls/hud.md > Indicator assignments`).
+#[test]
+fn a_grenade_throw_has_attack_grounds_indicator_and_pointer() {
+    let at = Vec2::new(10.0, 20.0);
+    let throw = OrderKind::ThrowGrenade { at };
+    let ground = OrderKind::AttackGround(at);
+    assert_eq!(order_color(throw), Some(ATTACK_COLOR));
+    assert_eq!(order_color(throw), order_color(ground));
+    let look = orders::indicator_of(throw).expect("a throw has an indicator");
+    assert!(matches!(look.mark, orders::Mark::At), "marked at its point");
+    assert_eq!(orders::row(throw).pointer, orders::row(ground).pointer);
+    assert_eq!(
+        orders::row(throw).pointer,
+        crate::command_ui::resolution::PointerDisplay::AttackGround
+    );
+}
+
 /// A queued Inspire, cast round its caster wherever it stands at its turn, has no mark and no leg of a route; a queued
 /// Suppress, aimed at its point, has a Move's (`super::orders::indicator_of`).
 #[test]

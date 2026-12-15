@@ -513,6 +513,86 @@ fn each_research_expansion_keys_its_research_in_its_panels_order() {
     assert_eq!(why_text(&greyed, slot(0, 0)), Some("Requires a Tier 2 Tunnel"));
 }
 
+/// The research keys that need a building besides their lab (`factions/syndicate/structures/{optics_lab,chemical_plant,
+/// null_chamber}.md > Research`), each greyed with its `Requires ...` reason (`Reject::Requires`, and a Tier 3 Tunnel's
+/// for the Null Chamber's Premonition) while its owner lacks the building, as the panels' snapshot shows them, and
+/// ready once it stands.
+#[test]
+fn the_labs_greyed_reasons_name_the_building_each_research_needs() {
+    use PanelCommand::Research;
+    use sc_sim::Tech::{self, *};
+    const VAULT: ObjectKind = ObjectKind::Vault;
+    let cases: [(ObjectKind, Tech, u8, Reject, &str); 6] = [
+        (
+            ObjectKind::OpticsLab,
+            Refract,
+            1,
+            Reject::Requires(VEHICLE_ASSEMBLY),
+            "Requires a Vehicle Assembly",
+        ),
+        (
+            ObjectKind::OpticsLab,
+            HighDensityBatteries,
+            2,
+            Reject::Requires(VEHICLE_ASSEMBLY),
+            "Requires a Vehicle Assembly",
+        ),
+        (
+            ObjectKind::OpticsLab,
+            PrecisionCollimators,
+            3,
+            Reject::Requires(AEROSPACE_ASSEMBLY),
+            "Requires an Aerospace Assembly",
+        ),
+        (
+            ObjectKind::ChemicalPlant,
+            PressurizedTanks,
+            1,
+            Reject::Requires(VEHICLE_ASSEMBLY),
+            "Requires a Vehicle Assembly",
+        ),
+        (
+            ObjectKind::ChemicalPlant,
+            ConcussiveCharges,
+            2,
+            Reject::Requires(VAULT),
+            "Requires a Vault",
+        ),
+        (
+            ObjectKind::NullChamber,
+            Premonition,
+            0,
+            Reject::RequiresTunnelTier(3),
+            "Requires a Tier 3 Tunnel",
+        ),
+    ];
+    for (kind, tech, at, reject, text) in cases {
+        let lab = Selection::new([(id(1), kind)]);
+        let key = slot(0, at);
+        let missing = Conditions::default().refusing(Research(tech), reject);
+        let greyed = panel(&lab, InterfaceState::DefaultState, &missing);
+        assert_eq!(
+            greyed.get(key).map(|s| (s.button, s.look)),
+            Some((PanelButton::Command(Research(tech)), ButtonLook::Disabled)),
+            "{tech:?}"
+        );
+        assert_eq!(why_text(&greyed, key), Some(text), "{tech:?}");
+        assert_eq!(press(&greyed, key), SlotPress::Nothing, "{tech:?} greyed");
+        let ready = panel(&lab, InterfaceState::DefaultState, &Conditions::default());
+        assert_eq!(
+            ready.get(key).map(|s| (s.button, s.look)),
+            Some((PanelButton::Command(Research(tech)), ButtonLook::Common)),
+            "{tech:?}"
+        );
+        assert_eq!(why_text(&ready, key), None, "{tech:?}");
+        assert_eq!(
+            press(&ready, key),
+            SlotPress::Produce(Research(tech), sc_sim::ProductionCommand::Research(tech)),
+            "{tech:?}"
+        );
+    }
+}
+
 /// `factions/syndicate/structures/optics_lab.md > Research > Panel`: a one-off queued or in progress leaves the key, at
 /// that Optics Lab and at another, and stays gone once researched; cancelling it brings it back. Laser Weapons with
 /// Level 1 completed and Level 2 queued shows Level 3 greyed, saying `Requires Laser Weapons Level 2`, and Level 3 is
@@ -675,6 +755,68 @@ fn r_is_greyed_while_no_selected_grenadier_carries_its_grenade() {
         Some((PanelButton::Command(SONIC), ButtonLook::Common))
     );
     assert_eq!(press(&both, r), SlotPress::AwaitTarget(SONIC));
+}
+
+/// A Guard's R, read from a game (`factions/syndicate/units/guard.md > EMP Grenade (ability)`): once it has thrown its
+/// grenade, greyed `No EMP grenade` alone, pressing nothing; beside a Guard that still carries one, live and awaiting
+/// its spot. Its owner has a Vault, which the grenade needs (`factions/syndicate/structures/vault.md`).
+#[test]
+fn r_is_greyed_while_no_selected_guard_carries_its_grenade() {
+    use bevy::math::Vec2;
+    use sc_sim::testing::ScenarioBuilder;
+    use sc_sim::{Command, Faction, PlayerId, SpawnAt};
+
+    use crate::command_ui::feedback::NO_EMP_GRENADE_TEXT;
+    const EMP: PanelCommand = PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade);
+    let (p1, r) = (PlayerId(1), slot(0, 3));
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
+        .faction(p1, Faction::Syndicate)
+        .spawn(GUARD, Some(p1), SpawnAt::Point(Vec2::new(500.0, 300.0)))
+        .spawn(GUARD, Some(p1), SpawnAt::Point(Vec2::new(500.0, 400.0)))
+        .spawn(
+            sc_sim::ObjectKind::Vault,
+            Some(p1),
+            SpawnAt::Tile(sc_sim::TilePos::new(0, 0)),
+        )
+        .start();
+    t.without_auto_targeting();
+    let throw = Command::Cast {
+        casters: vec![id(1)],
+        ability: sc_sim::defs::AreaAbility::EmpGrenade,
+        at: Vec2::new(650.0, 300.0),
+    };
+    t.at(2, p1, throw);
+    for _ in 0..200 {
+        if t.sim().object(id(1)).is_some_and(|o| o.grenade_thrown) {
+            break;
+        }
+        t.step();
+    }
+    assert!(
+        t.sim().object(id(1)).is_some_and(|o| o.grenade_thrown),
+        "thrown by 200 ticks"
+    );
+    let panel_of = |selection: &Selection| {
+        panel(
+            selection,
+            InterfaceState::DefaultState,
+            &Conditions::of(t.sim(), p1, selection),
+        )
+    };
+    let thrown = panel_of(&Selection::new([(id(1), GUARD)]));
+    assert_eq!(
+        thrown.get(r).map(|s| (s.button, s.look)),
+        Some((PanelButton::Command(EMP), ButtonLook::Disabled))
+    );
+    assert_eq!(why_text(&thrown, r), Some(NO_EMP_GRENADE_TEXT));
+    assert_eq!(NO_EMP_GRENADE_TEXT, "No EMP grenade");
+    assert_eq!(press(&thrown, r), SlotPress::Nothing, "greyed");
+    let both = panel_of(&Selection::new([(id(1), GUARD), (id(2), GUARD)]));
+    assert_eq!(
+        both.get(r).map(|s| (s.button, s.look)),
+        Some((PanelButton::Command(EMP), ButtonLook::Common))
+    );
+    assert_eq!(press(&both, r), SlotPress::AwaitTarget(EMP));
 }
 
 /// The Specter's F, Return to Base (`factions/syndicate/units/specter.md > Placeholder stats`), read from a game:

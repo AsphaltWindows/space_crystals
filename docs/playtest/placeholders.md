@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-384 marks.
+383 marks.
 
 ## GDO (6)
 
@@ -445,7 +445,7 @@ data files). Regenerate it before a playtest:
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = 32`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 
-### Orders (8)
+### Orders (7)
 
 - A targeted unit cast, on its unit (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: its indicator and pointer), a Move's to an object. (`crates/game/src/command_ui/orders.rs`)
 - Its point is marked as a Move's. Placeholder (not in the design: its indicator). (`crates/game/src/command_ui/orders.rs`)
@@ -453,7 +453,6 @@ data files). Regenerate it before a playtest:
 - No row for a Landing carrier's Load or targeted Unload All either: an Enter's and a Move's, indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for them)). (`crates/game/src/command_ui/orders.rs`)
 - No row for a Hangar carrier's Launch Talons: an Attack's indicator and pointer at its target (Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 - A Prism's thrust toward a point (`sc_sim::thrust`): Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` and `systems/controls/hud.md > Types` have no row for it), a Location, the Move's, and Move. (`crates/game/src/command_ui/orders.rs`)
-- A Grenadier's Sonic Grenade throw (`sc_sim::orders::throw_grenade`): its point marked as a point cast's. Placeholder (not in the design: its indicator, `systems/controls/hud.md > Indicator assignments`). (`crates/game/src/command_ui/orders.rs`)
 - A Seeker's or a Sparrow's Last Resort (`sc_sim::suicide_charge`), an order on an object as an Attack: the Attack's indicator and pointer (Placeholder (not in the design: `systems/controls/hud.md > Indicator assignments` has no row for it)). (`crates/game/src/command_ui/orders.rs`)
 
 ### Patches view (1)

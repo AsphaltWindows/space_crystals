@@ -282,12 +282,12 @@ pub const ROWS: &[Row] = &[
         indicator: None,
         pointer: PointerDisplay::Move,
     },
-    // A Grenadier's Sonic Grenade throw (`sc_sim::orders::throw_grenade`): its point marked as a point cast's.
-    // Placeholder (not in the design: its indicator, `systems/controls/hud.md > Indicator assignments`).
+    // A thrown grenade (`sc_sim::orders::throw_grenade`, a Grenadier's Sonic Grenade or a Guard's EMP Grenade): red as
+    // Attack Ground's, its indicator and its pointer (`systems/controls/hud.md > Indicator assignments`).
     Row {
         kind: "ThrowGrenade",
-        indicator: look(MOVE_COLOR, Mark::At),
-        pointer: PointerDisplay::Move,
+        indicator: look(ATTACK_COLOR, Mark::At),
+        pointer: PointerDisplay::AttackGround,
     },
     // A Seeker's or a Sparrow's Last Resort (`sc_sim::suicide_charge`), an order on an object as an Attack: the
     // Attack's indicator and pointer (**Placeholder (not in the design: `systems/controls/hud.md > Indicator
