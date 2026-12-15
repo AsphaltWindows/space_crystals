@@ -39,6 +39,7 @@ impl ObjectDef {
         hold: None,
         always_invisible: false,
         detection_radius: 0.0,
+        detects_to_sight: false,
         cast_arc: crate::math::TAU,
     };
 }

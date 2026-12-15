@@ -144,8 +144,9 @@ fn auto_targeting_passes_a_refracted_unit_by() {
     assert!(!refracted(&t, UNIT));
 }
 
-/// Player 1's bike at [`AT`] and player 2's Prism, a detector (5 grid units), 4 grid units off: refracted, the bike is
-/// revealed to player 2, who may attack it; player 1's second bike 7 grid units from the Prism stays hidden.
+/// Player 1's bike at [`AT`] and player 2's Prism, a detector (its sight, 6 grid units), 4 grid units off: refracted,
+/// the bike is revealed to player 2, who may attack it; player 1's second bike 7 grid units from the Prism stays
+/// hidden.
 #[test]
 fn an_enemy_detector_within_range_reveals_it() {
     let (near, far, prism) = (UNIT, ObjectId(2), ObjectId(3));

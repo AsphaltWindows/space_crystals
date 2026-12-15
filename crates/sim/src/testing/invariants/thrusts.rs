@@ -1,7 +1,7 @@
 //! The thrust invariant Q1 (`crate::thrust`; `factions/syndicate/units/prism.md > Movement`): a unit has spent at
-//! most its type's charges (`ThrustDef::charges`), held units too. The charges are a count that only goes up, so none
-//! goes below 0. The other charges are bounded elsewhere: a Laser Battery's charge is its energy pool (E1), and a
-//! drone's battery is a tick (D1).
+//! most the charges it was made with (`thrust::charges`: its type's and its extra ones), held units too. The charges
+//! are a count that only goes up, so none goes below 0. The other charges are bounded elsewhere: a Laser Battery's
+//! charge is its energy pool (E1), and a drone's battery is a tick (D1).
 
 use super::Violation;
 use crate::object::Object;
@@ -25,8 +25,9 @@ pub(crate) fn thrusts(sim: &Sim) -> Result<(), Violation> {
 /// What breaks Q1 in `o`, if anything.
 fn overspent(o: &Object) -> Option<String> {
     let def = o.kind.def().unit.as_ref()?.thrust?;
-    let used = o.thrust.as_ref()?.used;
-    (used > def.charges).then(|| format!("has spent {used} of its {} charges", def.charges))
+    let thrust = o.thrust.as_ref()?;
+    let (used, charges) = (thrust.used, thrust.charges(&def));
+    (used > charges).then(|| format!("has spent {used} of its {charges} charges"))
 }
 
 #[cfg(test)]

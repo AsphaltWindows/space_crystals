@@ -1,10 +1,11 @@
 //! The detection invariant V2 (`crate::vision::hidden`, `crate::vision::detection`;
 //! `systems/mechanics/stealth_and_detection.md`): an object its own rule hides from a player (`Hiding::own`) that no
 //! complete detector of that player's in the world covers (its DetectionRadius from the detector's centre reaching
-//! the object's edge; a type's, or a Null Chamber exit buff's: `crate::network::services`), nor a scan of theirs under
-//! way (its radius from its point: `crate::vision::scans`), is not in that player's sight (`Vision::sees`). Phase 5f,
-//! which works out the reveals, is the tick's last, so the positions the check reads are those it read. V1 checks that
-//! the vision is a fresh build's; V2 checks the rule itself, from the objects and the scans alone.
+//! the object's edge; a type's or its sight's, or a Null Chamber exit buff's: `crate::vision::detection::radius`), nor
+//! a scan of theirs under way (its radius from its point: `crate::vision::scans`), is not in that player's sight
+//! (`Vision::sees`). Phase 5f, which works out the reveals, is the tick's last, so the positions the check reads are
+//! those it read. V1 checks that the vision is a fresh build's; V2 checks the rule itself, from the objects and the
+//! scans alone.
 //!
 //! The underground invariant U3 (`crate::underground`; `systems/mechanics/stealth_and_detection.md > Hidden`,
 //! `systems/units.md > UnitCollision > Underground Collision`), the hiding of a DrillUnit and its surfacing:
@@ -26,7 +27,6 @@ use super::Violation;
 use crate::combat::object_domain;
 use crate::defs::Domain;
 use crate::ids::{ObjectId, PlayerId};
-use crate::network::services;
 use crate::object::Object;
 use crate::shape::Shape;
 use crate::sim::Sim;
@@ -37,7 +37,8 @@ use crate::vision::Hiding;
 /// V2 (module docs).
 pub(super) fn detection(sim: &Sim) -> Result<(), Violation> {
     let map = sim.map();
-    let radius = |o: &Object| o.def().detection_radius.max(services::detection_radius(o));
+    let effects = sim.tech_effects();
+    let radius = |o: &Object| crate::vision::detection::radius_with(o, &effects);
     let mut detectors: Vec<(PlayerId, Vec2, f32)> = (sim.objects())
         .filter(|o| o.construction.is_none() && radius(o) > 0.0)
         .filter_map(|o| Some((o.owner?, o.map_pos(map), gu(radius(o)))))

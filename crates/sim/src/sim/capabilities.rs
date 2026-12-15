@@ -17,6 +17,7 @@ use crate::ids::{ObjectId, PlayerId};
 pub(crate) use crate::object::Object;
 use crate::object::{Placement, ResourceState};
 use crate::orders::{Behaviour, Order, Orders};
+use crate::player::Player;
 pub(crate) use crate::testing::invariants::{Checks, Violation};
 use crate::units::Tick;
 
@@ -51,10 +52,12 @@ pub(crate) trait Capability: Sync {
     }
 }
 
-/// What a new object's capabilities start from: the objects in the game, and the tick its functions start in.
+/// What a new object's capabilities start from: the objects in the game, the tick its functions start in, and the
+/// players, whose completed research a unit may take as it is made (`crate::thrust`).
 pub(crate) struct Fresh<'a> {
     pub objects: &'a BTreeMap<ObjectId, Object>,
     pub tick: Tick,
+    pub players: &'a [Player],
 }
 
 /// A change of kind (`Sim::change_kind`), in tick `tick`.
@@ -151,7 +154,12 @@ pub(crate) fn of_kind(
     placement: Option<&Placement>,
     tick: Tick,
 ) -> Object {
-    let at = Fresh { objects, tick };
+    // No type of the design gains a part made from research by a change of kind.
+    let at = Fresh {
+        objects,
+        tick,
+        players: &[],
+    };
     fresh(ObjectId(0), kind, None, Vec2::ZERO, placement.copied(), None, &at)
 }
 
@@ -233,8 +241,8 @@ mod tests {
     use super::CAPABILITIES;
 
     /// The tags the state hash wrote, in its order, as the goldens hold them.
-    const HASHED: [u8; 24] = [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 37, 24, 17, 27, 28, 36, 23, 32, 35,
+    const HASHED: [u8; 25] = [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 37, 24, 17, 50, 27, 28, 36, 23, 32, 35,
     ];
 
     #[test]
@@ -245,8 +253,9 @@ mod tests {
         }
         assert_eq!(tags[..HASHED.len()], HASHED, "the hashed capabilities keep their order");
         for (i, tag) in tags.iter().enumerate().skip(HASHED.len()) {
+            // 50 is `Thrust.extra`'s, set apart from the numbering.
             assert!(
-                tags[..i].iter().all(|before| before < tag),
+                tags[..i].iter().all(|before| *before == 50 || before < tag),
                 "tag {tag} is not the next free number"
             );
         }

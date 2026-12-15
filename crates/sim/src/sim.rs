@@ -436,6 +436,7 @@ impl Sim {
         let at = capabilities::Fresh {
             objects: &self.objects,
             tick: self.tick,
+            players: &self.players,
         };
         let mut object = capabilities::fresh(id, kind, owner, pos, placement, resource, &at);
         // Its tank at the capacity its owner's research gives it (`crate::tech_effects`).

@@ -35,6 +35,7 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
         assert_eq!(
             thrust,
             Thrust {
+                extra: 0,
                 used: 1,
                 burst: Some(burst)
             },
@@ -50,7 +51,14 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
             moved += burst_step(&mut slot).expect("under way");
         }
         assert_eq!(moved, Vec2::new(192.0, 0.0));
-        assert_eq!(slot, Some(Thrust { used: 1, burst: None }));
+        assert_eq!(
+            slot,
+            Some(Thrust {
+                extra: 0,
+                used: 1,
+                burst: None
+            })
+        );
         assert_eq!(burst_step(&mut slot), None, "over");
         assert!(run(slot.as_mut(), PRISM, from + moved, 0.0, at, &mut fired), "complete");
     }
@@ -63,15 +71,30 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
 fn a_thrust_during_a_burst_waits_and_one_at_its_own_position_ends_at_once() {
     let from = Vec2::new(640.0, 640.0);
     let at = from + Vec2::new(0.0, 640.0);
-    let mut spent = Thrust { used: 3, burst: None };
+    let mut spent = Thrust {
+        extra: 0,
+        used: 3,
+        burst: None,
+    };
     let mut fired = false;
     assert!(run(Some(&mut spent), PRISM, from, 0.0, at, &mut fired));
-    assert_eq!((spent, fired), (Thrust { used: 3, burst: None }, false));
+    assert_eq!(
+        (spent, fired),
+        (
+            Thrust {
+                extra: 0,
+                used: 3,
+                burst: None
+            },
+            false
+        )
+    );
     let under_way = Burst {
         step: Vec2::new(12.0, 0.0),
         left: 5,
     };
     let mut busy = Thrust {
+        extra: 0,
         used: 1,
         burst: Some(under_way),
     };
@@ -80,6 +103,7 @@ fn a_thrust_during_a_burst_waits_and_one_at_its_own_position_ends_at_once() {
         (busy, fired),
         (
             Thrust {
+                extra: 0,
                 used: 1,
                 burst: Some(under_way)
             },
@@ -105,8 +129,13 @@ fn a_burst_moved_the_unit_only_in_its_ticks() {
         step: Vec2::new(12.0, 0.0),
         left: 3,
     };
-    let idle = Thrust { used: 1, burst: None };
+    let idle = Thrust {
+        extra: 0,
+        used: 1,
+        burst: None,
+    };
     let bursting = Thrust {
+        extra: 0,
         used: 1,
         burst: Some(burst),
     };
@@ -128,18 +157,24 @@ fn a_burst_moved_the_unit_only_in_its_ticks() {
 #[test]
 fn the_hash_follows_the_charges_and_the_burst() {
     let fresh = Thrust::default();
-    let spent = Thrust { used: 1, burst: None };
+    let spent = Thrust {
+        extra: 0,
+        used: 1,
+        burst: None,
+    };
     let burst = Burst {
         step: Vec2::new(12.0, 0.0),
         left: 16,
     };
     let bursting = Thrust {
+        extra: 0,
         used: 1,
         burst: Some(burst),
     };
     assert_ne!(hash_of(&fresh), hash_of(&spent));
     assert_ne!(hash_of(&spent), hash_of(&bursting));
     let later = Thrust {
+        extra: 0,
         burst: Some(Burst { left: 15, ..burst }),
         ..bursting
     };

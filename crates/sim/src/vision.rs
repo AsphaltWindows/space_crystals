@@ -300,7 +300,7 @@ impl Vision {
             }
             let previous = old.next_if(|s| s.id == o.id);
             let eye = self.eye(map, o, effects);
-            if let Some(detector) = eye.and_then(|eye| detection::Detector::of(o, eye.player, eye.at)) {
+            if let Some(detector) = eye.and_then(|eye| detection::Detector::of(o, eye.player, eye.at, eye.sight)) {
                 self.detectors.push(detector);
             }
             match (previous, eye) {

@@ -61,7 +61,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         relay: Some(PRISM_RELAY),
         ..UnitDef::NONE
     }),
-    detection_radius: 5.0,
+    // `> Detector`.
+    detects_to_sight: true,
     ..ObjectDef::NONE
 };
 
@@ -109,8 +110,9 @@ mod tests {
     /// grid units over 16 frames each.
     #[test]
     fn the_prism_follows_the_design() {
-        assert_eq!(ObjectKind::Prism.def().detection_radius, 5.0);
         let def = ObjectKind::Prism.def();
+        // A detector whose DetectionRadius is its SightRange (`> Detector`).
+        assert!(def.detects_to_sight);
         assert_eq!(
             (def.name, def.category, def.faction),
             ("Prism", Category::Unit, Some(Faction::Syndicate))

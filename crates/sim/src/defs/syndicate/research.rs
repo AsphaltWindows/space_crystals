@@ -162,8 +162,24 @@ pub(crate) const PREMONITION: TechDef = one_off("Premonition", &[], 3);
 pub(crate) const URGENCY: TechDef = one_off("Urgency", &[], 0);
 
 // The Orbital Command (`factions/syndicate/structures/orbital_command.md > Research`).
-pub(crate) const RESERVE_BOOSTERS: TechDef = one_off("Reserve Boosters", &[], 0);
-pub(crate) const WIDE_FIELD_OPTICS: TechDef = one_off("Wide-Field Optics", &[], 0);
+/// `factions/syndicate/structures/orbital_command.md > Research`, Reserve Boosters: Prisms made after it have more
+/// thrust charges (`crate::thrust`), those already made keep theirs.
+pub(crate) const RESERVE_BOOSTERS: TechDef = TechDef {
+    effects: &[Effect::Thrusts {
+        kinds: &[ObjectKind::Prism],
+        charges: 2, // Reserve Boosters' placeholder.
+    }],
+    ..one_off("Reserve Boosters", &[], 0)
+};
+/// Wide-Field Optics: every Prism sees farther, and so detects farther (`factions/syndicate/units/prism.md >
+/// Detector`); vision only.
+pub(crate) const WIDE_FIELD_OPTICS: TechDef = TechDef {
+    effects: &[Effect::Sight {
+        kinds: &[ObjectKind::Prism],
+        gu: 2.0, // Wide-Field Optics' placeholder.
+    }],
+    ..one_off("Wide-Field Optics", &[], 0)
+};
 
 #[cfg(test)]
 mod tests {
@@ -218,8 +234,27 @@ mod tests {
                 (structures, tier),
                 "{tech:?}"
             );
-            let effects = matches!(tech, Tech::PressurizedTanks | Tech::ConcussiveCharges);
-            assert_eq!(!def.effects.is_empty(), effects, "{tech:?}");
+            let effects = match tech {
+                Tech::ReserveBoosters => &[Effect::Thrusts {
+                    kinds: &[Prism],
+                    charges: 2,
+                }][..],
+                Tech::WideFieldOptics => &[Effect::Sight {
+                    kinds: &[Prism],
+                    gu: 2.0,
+                }][..],
+                Tech::PressurizedTanks => &[Effect::Capacity {
+                    kinds: &[ObjectKind::Shadebringer],
+                    pool: PoolUse::Tank,
+                    points: 50.0,
+                }][..],
+                Tech::ConcussiveCharges => &[Effect::Radius {
+                    abilities: &[AreaAbility::SonicGrenade, AreaAbility::EmpGrenade],
+                    gu: 0.5,
+                }][..],
+                _ => &[][..],
+            };
+            assert_eq!(def.effects, effects, "{tech:?}");
         }
     }
 }

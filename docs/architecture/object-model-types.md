@@ -40,7 +40,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   whose type has tanks, the Shadebringer, `tanks` (`Tanks`, `patches.rs`: what each tank has used, its toggle and its
   trail's newest patch, hashed under tag 24 and saved only while set; see *The Vault and the Sludge* below); for a unit
   whose type has thrusts (`UnitDef::thrust`), the Prism, `thrust` (`Thrust`, `thrust.rs`: the charges it has spent and
-  its burst under way, hashed under tag 17 and saved only while set); for a Supply Chopper, `chopper` (`ChopperState`,
+  its burst under way, hashed under tag 17 and saved only while set; `Thrust.extra`, the charges beyond the def's, fixed when the Prism is made from `Effect::Thrusts { kinds, charges }` (`TechEffects::thrusts`, Reserve Boosters, `factions/syndicate/structures/orbital_command.md > Research`), read through `thrust::charges`, hashed under tag 50 only above 0); for a Supply Chopper, `chopper` (`ChopperState`,
   `supply_run.rs`: its cargo, one kind at a time, the Supply Tower it is attached to, hashed under tag 27), and for a
   Supply Tower `schedule` (the station whose deliveries it runs, tag 28), each saved only while set; see *Production >
   The Supply Tower* below; for any unit that lands, `landing` (`landing::Landing` on a `landing::Spot`, `landing.rs`: on

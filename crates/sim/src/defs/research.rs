@@ -515,6 +515,14 @@ pub enum Effect {
         abilities: &'static [AreaAbility],
         gu: f32,
     },
+    /// Units of `kinds` made after it completes have `charges` thrust charges more than their type's; those already
+    /// made keep theirs (`factions/syndicate/structures/orbital_command.md > Reserve Boosters`, an exception to Shared
+    /// Rules 1; `crate::thrust`).
+    Thrusts {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        charges: u32,
+    },
 }
 
 /// The pool whose capacity research raises ([`Effect::Capacity`]; `crate::pool`).

@@ -107,8 +107,8 @@ or `Visible` for each player, and each player remembers the structures and resou
   (`refract::holds`, by its state: `crate::refract`; the combat doc's Refract). A neutral one is hidden from
   nobody (`factions/syndicate/tunnels.md > Losing Tunnels`; a neutral turret is lowered for good). **Detection**
   (`vision/detection.rs`) gives it back: in 5f, after the sight, each detector in the world (`ObjectDef::
-  detection_radius` above 0, complete, a sight source) reveals to its owner the objects hidden from them whose edge
-  (`Shape::on_map`) is within its radius of its centre, into that player's revealed objects (`PlayerVision::detects`,
+  detection_radius` above 0, or `detects_to_sight`, the Prism: complete, a sight source) reveals to its owner the objects hidden from them whose edge
+  (`Shape::on_map`) is within its radius of its centre (`detection::radius(o, sight)`: for `detects_to_sight` the eye's own sight, research and buffs included, `units/prism.md`, `systems/mechanics/stealth_and_detection.md > Detection`; the V2 invariant takes the same through `radius_with`), into that player's revealed objects (`PlayerVision::detects`,
   ascending ids). They are derived: neither hashed nor saved, built again by a load's update and by V1's fresh build,
   which compares them; with no detector and nothing revealed the pass is skipped. **The hook** is `Hiding::of(object,
   vision)`: its own rule and the players it is revealed to (`PlayerSet`, a bit per player number), which the snapshots

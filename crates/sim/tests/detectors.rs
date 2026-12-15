@@ -112,20 +112,20 @@ fn a_skysling_reveals_a_burrowed_transport_it_cannot_shoot() {
     assert_eq!(hits(&t, 1, 2), 0, "the Skysling never fires at it");
 }
 
-/// Player 1's Prism (1) and player 2's mines 4 grid units east of it (2) and 5.75 west (3, its edge beyond the 5 of the
-/// DetectionRadius, within the Prism's sight of 6): only the near one is revealed.
+/// Player 1's Prism (1) and player 2's mines (16 su wide) whose edges are 5.5 grid units east of it (2) and 6.5 west
+/// (3): its DetectionRadius is its SightRange of 6, so only the near one is revealed, and targetable.
 #[test]
-fn a_prism_reveals_mines_within_5_gu_and_not_beyond() {
+fn a_prism_reveals_mines_within_its_sight_of_6_gu_and_not_beyond() {
     let at = Vec2::new(1000.0, 1000.0);
     let mut t = field(Faction::Syndicate, Faction::Gdo)
         .spawn(Prism, Some(P1), SpawnAt::Point(at))
-        .spawn(Mine, Some(P2), point(at.x + 4.0 * GU, at.y))
-        .spawn(Mine, Some(P2), point(at.x - 5.75 * GU, at.y))
+        .spawn(Mine, Some(P2), point(at.x + 5.5 * GU + 8.0, at.y))
+        .spawn(Mine, Some(P2), point(at.x - 6.5 * GU - 8.0, at.y))
         .start();
     t.without_auto_targeting();
     t.run(2);
-    assert!(seen(&t, 2), "revealed within 5 GU");
-    assert!(hidden(&t, 3), "hidden beyond 5 GU");
+    assert!(seen(&t, 2), "revealed within 6 GU");
+    assert!(hidden(&t, 3), "hidden beyond 6 GU");
 }
 
 /// Player 1's empty Garrison (1, tiles (12, 10) to (13, 11)) and player 2's always-invisible Observer (2) 4 grid units

@@ -18,23 +18,35 @@
 //!   the
 //!   unit's velocity and momentum stay its own move's, so that the drift after a burst is its movement's alone
 //!   (`Mover::velocity`). On the map and against what blocks it as its own move is (`movement::step`).
-//! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17).
+//! - **Its charges**: its own number, fixed as it is made ([`charges`]): its type's (`ThrustDef::charges`) and what
+//!   its owner's completed research adds then (`Thrust::extra`, `tech_effects::TechEffects::thrusts`;
+//!   `factions/syndicate/structures/orbital_command.md > Reserve Boosters`). Research completed later changes none
+//!   already made, held in the network or not.
+//! - **The store**: `Object::thrust`, hashed and saved only while present (Object tag 17), its extra charges only
+//!   while there are some (tag 50), so that a unit without them hashes as before they existed.
 
-/// `Object::thrust` as a capability (`crate::sim::capabilities`): its type's thrusts, none spent. No type of the
-/// design gains or loses thrusts by a change of kind.
+/// `Object::thrust` as a capability (`crate::sim::capabilities`): its type's thrusts, none spent, with the extra
+/// charges its owner's research gives it as it is made (module docs). No type of the design gains or loses thrusts by a
+/// change of kind.
 pub(crate) struct ThrustCapability;
 
 impl cap::Capability for ThrustCapability {
     fn tags(&self) -> &'static [u8] {
-        &[17]
+        &[17, 50]
     }
 
     fn hash(&self, o: &cap::Object, h: &mut cap::StateHasher) {
         cap::tagged(h, 17, &o.thrust);
+        cap::tagged(h, 50, &o.thrust.map(|t| t.extra).filter(|&extra| extra > 0));
     }
 
-    fn fresh(&self, o: &mut cap::Object, _at: &cap::Fresh) {
+    fn fresh(&self, o: &mut cap::Object, at: &cap::Fresh) {
         o.thrust = self::fresh(o.kind);
+        if let Some(thrust) = &mut o.thrust
+            && !at.players.is_empty()
+        {
+            thrust.extra = TechEffects::of(at.players).thrusts(o.owner, o.kind);
+        }
     }
 
     /// One saved before it had thrusts has every charge.
@@ -61,12 +73,17 @@ use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::orders::{Behaviour, OrderKind};
 use crate::shape::Shape;
+use crate::tech_effects::TechEffects;
 use crate::units::gu;
 
-/// A unit's thrusts (`Object::thrust`, module docs): the charges it has spent, and its burst under way.
+/// A unit's thrusts (`Object::thrust`, module docs): its extra charges, the charges it has spent, and its burst under
+/// way.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Thrust {
+    /// The charges it was made with beyond its type's, from its owner's research then (module docs); fixed.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub extra: u32,
     /// The charges it has spent, one as each thrust starts; none ever comes back.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub used: u32,
@@ -91,7 +108,8 @@ fn is_zero(n: &u32) -> bool {
 
 impl StateHash for Thrust {
     fn hash(&self, h: &mut StateHasher) {
-        let Thrust { used, burst } = self;
+        // Its extra charges are hashed by the capability, under their own tag.
+        let Thrust { extra: _, used, burst } = self;
         used.hash(h);
         burst.hash(h);
     }
@@ -122,15 +140,27 @@ pub fn thrusts(o: &Object) -> bool {
     o.thrust.is_some() && def_of(o.kind).is_some()
 }
 
-/// The charges `o` has left: its type's less those it has spent, 0 for a unit that doesn't thrust. None left is the
-/// gate's [`Reject::NoCharges`], and what greys its Thrust.
+/// The charges `o` was made with (module docs): its type's and its extra ones, 0 for a unit that doesn't thrust.
+pub fn charges(o: &Object) -> u32 {
+    match (def_of(o.kind), &o.thrust) {
+        (Some(def), Some(thrust)) => thrust.charges(&def),
+        _ => 0,
+    }
+}
+
+impl Thrust {
+    /// The charges of a unit of these thrusts whose type's are `def`: its type's and its extra ones.
+    pub fn charges(&self, def: &ThrustDef) -> u32 {
+        def.charges.saturating_add(self.extra)
+    }
+}
+
+/// The charges `o` has left: those it was made with ([`charges`]) less those it has spent, 0 for a unit that doesn't
+/// thrust. None left is the gate's [`Reject::NoCharges`], and what greys its Thrust.
 ///
 /// [`Reject::NoCharges`]: crate::Reject::NoCharges
 pub fn charges_left(o: &Object) -> u32 {
-    match (def_of(o.kind), &o.thrust) {
-        (Some(def), Some(thrust)) => def.charges.saturating_sub(thrust.used),
-        _ => 0,
-    }
+    charges(o).saturating_sub(o.thrust.map_or(0, |thrust| thrust.used))
 }
 
 /// The charges `o`'s orders claim (module docs; `factions/syndicate/units/prism.md > Placeholder stats`): one for each
@@ -212,7 +242,7 @@ pub(crate) fn run(
     let Some(toward) = direction(kind, pos, facing, at) else {
         return true;
     };
-    if thrust.used >= def.charges {
+    if thrust.used >= thrust.charges(&def) {
         return true;
     }
     thrust.used += 1;

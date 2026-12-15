@@ -1,7 +1,7 @@
 //! The one-off effects of research (`core/tech_and_research.md > Research > Shared Rules` 1): what the technologies'
 //! [`Effect`]s do to their players' units, gathered from every player's completed technologies ([`TechEffects::of`])
 //! where each stat is read, so that work under way, units already on the map and drones in flight follow a technology
-//! from the tick it completes. Nothing is stored on the units.
+//! from the tick it completes. Nothing is stored on the units but their thrust charges (below).
 //!
 //! - **Work** ([`Effect::Work`]): a worker's job of F frames takes F' = F × the effect's ratio, rounded to the nearest
 //!   frame, at least one ([`Ratio::frames`]). Its progress, in fixed point
@@ -18,7 +18,9 @@
 //! - **Sight** ([`Effect::Sight`]; `factions/gdo/structures/career_campus.md > Improved Communications`): a unit's
 //!   SightRange as its eye has it, longer by the effect's grid units ([`TechEffects::sight`], `vision::sight::range`),
 //!   read by every vision update and by a load's. A type without a SightRange still sees nothing. Vision only:
-//!   the target scans read the type's base SightRange (`systems/controls/behaviors.md > Acquisition reach`).
+//!   the target scans read the type's base SightRange (`systems/controls/behaviors.md > Acquisition reach`). A type
+//!   whose DetectionRadius is its SightRange detects as far (`vision::detection::radius`;
+//!   `factions/syndicate/structures/orbital_command.md > Wide-Field Optics`).
 //! - **Leash** ([`Effect::Leash`]; `factions/gdo/units/drone_operator.md > Research upgrades`): a drone's leash, longer
 //!   by the effect's grid units ([`TechEffects::leash`], `tether::leash`): the tether's step, its invariant and the
 //!   client's ring read it.
@@ -47,6 +49,9 @@
 //!   ability's circle, wider by the effect's grid units ([`radius`]), at the thrower's owner's technologies as its
 //!   grenade bursts (`grenades::burst`, `Sim::disable_round`), so one thrown before the completion and bursting after
 //!   takes it.
+//! - **Thrusts** ([`Effect::Thrusts`]; `factions/syndicate/structures/orbital_command.md > Reserve Boosters`): the
+//!   one effect read once, as a unit is made: its thrust charges, more by the effect's ([`TechEffects::thrusts`],
+//!   `crate::thrust`), fixed then and stored on the unit, so that those made before keep theirs.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -136,6 +141,18 @@ impl TechEffects {
             .filter(|(player, _)| owner == Some(*player))
             .filter_map(|(_, effect)| match *effect {
                 Effect::Places { kinds, places } if kinds.contains(&kind) => Some(places),
+                _ => None,
+            })
+            .fold(0, u32::saturating_add)
+    }
+
+    /// The thrust charges research adds to a unit of `kind` made now for `owner` ([`Effect::Thrusts`]); 0 for a
+    /// neutral one.
+    pub fn thrusts(&self, owner: Option<PlayerId>, kind: ObjectKind) -> u32 {
+        (self.effects.iter())
+            .filter(|(player, _)| owner == Some(*player))
+            .filter_map(|(_, effect)| match *effect {
+                Effect::Thrusts { kinds, charges } if kinds.contains(&kind) => Some(charges),
                 _ => None,
             })
             .fold(0, u32::saturating_add)

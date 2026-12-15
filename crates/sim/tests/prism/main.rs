@@ -11,6 +11,9 @@
 //! - `one_way`: the Prism is never let back into the network (`Reject::OneWay`), its right-click on a Tunnel a Move
 //!   to it, and ordered in with a Guard it ignores the order; trained with a Null Chamber, it takes no turn and leaves
 //!   unbuffed;
+//! - `research`: the Orbital Command's one-offs (`factions/syndicate/structures/orbital_command.md > Research`):
+//!   Reserve Boosters gives 5 charges to the Prisms whose production completes after it, those made before keeping 3,
+//!   and Wide-Field Optics makes every Prism see and detect to 8 grid units;
 //! - `saves`: a game goes on alike after a save mid-burst, and the thrusts are in the save and the hash only while a
 //!   unit has them.
 //!
@@ -18,6 +21,7 @@
 
 mod launch;
 mod one_way;
+mod research;
 mod saves;
 mod thrust;
 

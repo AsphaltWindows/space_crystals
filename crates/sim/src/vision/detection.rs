@@ -1,6 +1,8 @@
 //! Detection (`systems/mechanics/stealth_and_detection.md > Detection`): a detector reveals to its owner the objects
 //! that their own rule hides from them ([`super::Hiding::own`]) while each one's edge is within the detector's
-//! DetectionRadius of its centre (`ObjectDef::detection_radius`, measured as sight: `core/vision.md > Visible`).
+//! DetectionRadius of its centre (`ObjectDef::detection_radius`, measured as sight: `core/vision.md > Visible`). A
+//! type whose DetectionRadius is its SightRange (`ObjectDef::detects_to_sight`) detects as far as its eye sees, its
+//! research and buffs included ([`radius`]; `factions/syndicate/units/prism.md > Detector`).
 //!
 //! - **When**: in phase 5f, after the sight ([`Vision::update`]), into each player's revealed objects
 //!   (`PlayerVision::detects`), which every reader of the rule asks through [`super::Hiding::of`] until the next
@@ -27,6 +29,7 @@ use crate::map::Map;
 use crate::network::services;
 use crate::object::Object;
 use crate::shape::Shape;
+use crate::tech_effects::TechEffects;
 use crate::units::gu;
 
 /// A detector in the world, as phase 5f found it.
@@ -42,9 +45,9 @@ pub(super) struct Detector {
 
 impl Detector {
     /// `o`'s detector, if it is one in the world: a complete object with a DetectionRadius ([`radius`]), whose owner is
-    /// player `player` of the vision and whose centre is `at` (its eye's).
-    pub(super) fn of(o: &Object, player: usize, at: Vec2) -> Option<Self> {
-        let radius = radius(o);
+    /// player `player` of the vision and whose centre is `at` and SightRange `sight` (its eye's).
+    pub(super) fn of(o: &Object, player: usize, at: Vec2, sight: f32) -> Option<Self> {
+        let radius = radius(o, sight);
         (radius > 0.0 && o.construction.is_none()).then(|| Self {
             player,
             at,
@@ -62,10 +65,22 @@ impl Detector {
     }
 }
 
-/// `o`'s DetectionRadius, grid units, 0 if it detects nothing: its type's, or its Null Chamber exit buff's while it
-/// holds one and that is larger (`crate::network::services`). Complete or not.
-pub(crate) fn radius(o: &Object) -> f32 {
-    o.def().detection_radius.max(services::detection_radius(o))
+/// `o`'s DetectionRadius, grid units, 0 if it detects nothing: its type's, or `sight` (its SightRange as its eye has
+/// it, `super::sight::range`) for a type whose DetectionRadius is its SightRange (`ObjectDef::detects_to_sight`); or
+/// its Null Chamber exit buff's while it holds one and that is larger (`crate::network::services`). Complete or not.
+pub(crate) fn radius(o: &Object, sight: f32) -> f32 {
+    let def = o.def();
+    let own = if def.detects_to_sight {
+        sight
+    } else {
+        def.detection_radius
+    };
+    own.max(services::detection_radius(o))
+}
+
+/// `o`'s DetectionRadius ([`radius`]) with its SightRange as its owner's research `effects` and its buffs make it.
+pub(crate) fn radius_with(o: &Object, effects: &TechEffects) -> f32 {
+    radius(o, super::sight::range(o, effects))
 }
 
 impl Vision {
