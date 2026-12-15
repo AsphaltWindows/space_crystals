@@ -41,7 +41,7 @@ fn its_tanks(o: &Object, on_the_ground: &Patches, held: bool) -> Result<(), Viol
     let Some(def) = def else {
         return fail("has a tank, its type none".to_string());
     };
-    if tank.used > patches::capacity(def) {
+    if tank.used > tank.pool(def).max {
         return fail(format!("has used more than its tank holds, {tank:?}"));
     }
     for kind in PatchKind::ALL {

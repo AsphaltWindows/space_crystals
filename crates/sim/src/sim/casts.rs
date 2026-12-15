@@ -37,6 +37,7 @@ use glam::Vec2;
 
 use super::Sim;
 use super::gate::{Checked, Reject};
+use crate::augmentation::Research;
 use crate::buffs;
 use crate::cooldown;
 use crate::defs::{AbilityArea, AreaAbility, BuffEffect};
@@ -183,6 +184,8 @@ impl Sim {
             AbilityArea::AtPoint | AbilityArea::AnyPoint | AbilityArea::Thrown => at,
             AbilityArea::AroundCaster | AbilityArea::Toward { .. } => pos,
         };
+        // Its circle, as wide as its owner's research makes it (`crate::tech_effects::radius`).
+        let wider = crate::tech_effects::radius(Research::new(&self.players), Some(owner), ability);
         match def.effect {
             BuffEffect::Sight => {
                 let scan = Scan {
@@ -193,13 +196,20 @@ impl Sim {
                 self.vision.scan(owner, scan);
             }
             // No buff: the units in its circle are disabled (`crate::grenades`).
-            BuffEffect::Disable => self.disable_round(ability, at),
+            BuffEffect::Disable => self.disable_round(ability, at, wider),
             BuffEffect::Health { .. }
             | BuffEffect::Energy { .. }
             | BuffEffect::Inspire { .. }
             | BuffEffect::HoldFire
             | BuffEffect::Slow { .. } => {
-                buffs::give(&mut self.objects, caster, owner, ability, (at, facing), self.tick);
+                buffs::give(
+                    &mut self.objects,
+                    caster,
+                    owner,
+                    ability,
+                    (at, facing, wider),
+                    self.tick,
+                );
             }
         }
         self.events.push(SimEvent::Cast {

@@ -374,3 +374,32 @@ fn without_a_finished_vault_both_grenades_are_refused() {
     t.run_until(now + 3);
     assert_eq!(verdicts(&t, guard, grenadier), refused, "every Vault lost");
 }
+
+/// Player 1 completes Concussive Charges in tick `tick` (`factions/syndicate/structures/chemical_plant.md >
+/// Research`).
+fn concussive(t: &mut TestSim, tick: Tick) {
+    let command = DebugCommand::CompleteResearch {
+        player: P1,
+        tech: sc_sim::Tech::ConcussiveCharges,
+    };
+    t.debug_at(tick, command);
+}
+
+/// A Raptor of player 2's whose centre is 90 su from the burst is outside the 64 su circle, and inside the 96 su one
+/// that Concussive Charges gives: disabled after the tech, not before. A grenade thrown before the tech completes and
+/// bursting after it uses the wider circle.
+#[test]
+fn concussive_charges_widen_the_circle_to_96_su_at_the_burst() {
+    let raptor = ObjectId(2);
+    for (tech_at, throw_at, disabled) in [(None, 3, false), (Some(2), 3, true), (Some(10), 2, true)] {
+        let mut t = game(&[(RAPTOR, P2, AT + Vec2::new(90.0, 0.0))]);
+        if let Some(tick) = tech_at {
+            concussive(&mut t, tick);
+        }
+        t.at(throw_at, P1, throw(&[THROWER], EMP, AT));
+        let burst = until_burst(&mut t);
+        assert!(tech_at.is_none_or(|tick| tick < burst), "the tech is in by the burst");
+        let expected = disabled.then_some(burst + DISABLE);
+        assert_eq!(until(&t, raptor), expected, "tech {tech_at:?}, thrown in {throw_at}");
+    }
+}

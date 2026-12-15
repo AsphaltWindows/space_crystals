@@ -250,7 +250,13 @@ pub fn casts(o: &Object, ability: AreaAbility) -> bool {
 /// Whether a unit at `pos` is in the circle of `ability` round `at`: its centre at most the ability's radius from
 /// `at` (module docs).
 pub fn in_circle(ability: AreaAbility, at: Vec2, pos: Vec2) -> bool {
-    let radius = gu(ability.def().radius);
+    in_wider_circle(ability, 0.0, at, pos)
+}
+
+/// Whether a unit at `pos` is in the circle of `ability` round `at`, `wider` grid units wider than its def's
+/// (`Effect::Radius`, `crate::tech_effects::radius`), as [`in_circle`].
+pub fn in_wider_circle(ability: AreaAbility, wider: f32, at: Vec2, pos: Vec2) -> bool {
+    let radius = gu(ability.def().radius + wider);
     pos.distance_squared(at) <= radius * radius
 }
 
@@ -259,12 +265,17 @@ pub fn in_circle(ability: AreaAbility, at: Vec2, pos: Vec2) -> bool {
 /// caster ([`in_circle`]); in Suppress's arc ahead of its caster ([`suppress::in_arc`]). In Scan's circle,
 /// which buffs no one (`BuffEffect::Sight`).
 pub fn in_area(ability: AreaAbility, at: Vec2, facing: f32, pos: Vec2) -> bool {
+    in_wider_area(ability, 0.0, at, facing, pos)
+}
+
+/// [`in_area`], its radius `wider` grid units wider than its def's (`Effect::Radius`).
+fn in_wider_area(ability: AreaAbility, wider: f32, at: Vec2, facing: f32, pos: Vec2) -> bool {
     let def = ability.def();
     match def.area {
         AbilityArea::AtPoint | AbilityArea::AroundCaster | AbilityArea::AnyPoint | AbilityArea::Thrown => {
-            in_circle(ability, at, pos)
+            in_wider_circle(ability, wider, at, pos)
         }
-        AbilityArea::Toward { arc } => suppress::in_arc(at, facing, arc, gu(def.radius), pos),
+        AbilityArea::Toward { arc } => suppress::in_arc(at, facing, arc, gu(def.radius + wider), pos),
     }
 }
 
@@ -279,20 +290,23 @@ fn reaches(ability: AreaAbility, caster: ObjectId, owner: PlayerId, o: &Object) 
 }
 
 /// `owner`'s `caster` casts `ability` from `at`, facing `facing`, in tick `tick` (module docs): its buff, until `tick`
-/// and its duration, to every unit in `objects` it takes in whose centre is in its area ([`in_area`]) and that is not
-/// in stasis (`crate::stasis`), restarted for one that has it. How many units it reached.
+/// and its duration, to every unit in `objects` it takes in whose centre is in its area ([`in_area`]), its radius
+/// `wider` grid units wider than its def's (`Effect::Radius`), and that is not in stasis (`crate::stasis`), restarted
+/// for one that has it. How many units it reached.
 pub(crate) fn give(
     objects: &mut BTreeMap<ObjectId, Object>,
     caster: ObjectId,
     owner: PlayerId,
     ability: AreaAbility,
-    (at, facing): (Vec2, f32),
+    (at, facing, wider): (Vec2, f32, f32),
     tick: Tick,
 ) -> usize {
     let until = tick.saturating_add(ability.duration());
     // A unit in stasis takes no new effect (`systems/mechanics/stasis.md > Rules`).
     let reached = (objects.values_mut()).filter(|o| {
-        reaches(ability, caster, owner, o) && in_area(ability, at, facing, o.pos) && !crate::stasis::holds(o)
+        reaches(ability, caster, owner, o)
+            && in_wider_area(ability, wider, at, facing, o.pos)
+            && !crate::stasis::holds(o)
     });
     let mut count = 0;
     for o in reached {

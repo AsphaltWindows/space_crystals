@@ -6,7 +6,8 @@
 //!   empty as its def says (`PoolDef::start`). In the pools' fixed point, `pool::ONE` to a unit of charge, so that
 //!   it drains and fills exactly: a tank of 200 holds 13 107 200; a toggle of 10 a second drains 40 960 a tick, so one
 //!   lasts 320 ticks from full and two 160; a refill of 10 a second fills 40 960 a tick, 320 ticks from empty
-//!   (`network::services`; [`Pool::regenerate`]).
+//!   (`network::services`; [`Pool::regenerate`]). Research can raise its capacity (`Effect::Capacity`;
+//!   [`Tank::raised`], [`Tank::raise`], `crate::tech_effects`).
 //! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). Switching on is refused
 //!   while the tank holds no more than its def's least charge (`PoolDef::min`; `Reject::TankEmpty`). A toggle keeps
 //!   orders and isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the
@@ -91,6 +92,10 @@ pub struct Tank {
     /// ([`capacity`]) empty.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub used: u32,
+    /// The room research has added to its type's capacity, in fixed point (`Effect::Capacity`, `crate::tech_effects`):
+    /// 0 for none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub raised: u32,
     /// Its Sludge's toggle (R).
     #[serde(default, skip_serializing_if = "Toggle::is_default")]
     pub sludge: Toggle,
@@ -139,9 +144,10 @@ impl Tank {
         self.used > 0
     }
 
-    /// It as a pool of its tank def `def` ([`Pool`]): what is left of its capacity.
+    /// It as a pool of its tank def `def` ([`Pool`]): what is left of its capacity, its type's and the room it has
+    /// gained.
     pub fn pool(&self, def: &TankDef) -> Pool {
-        let max = capacity(def);
+        let max = capacity(def).saturating_add(self.raised);
         Pool {
             level: max.saturating_sub(self.used),
             max,
@@ -171,6 +177,12 @@ impl Tank {
         !pool.is_empty() && pool.holds(pool::units(def.pool.min))
     }
 
+    /// It gains `room` more capacity, in fixed point, the room empty (`Sim::give_tech`, `crate::tech_effects`).
+    pub(crate) fn raise(&mut self, room: u32) {
+        self.raised = self.raised.saturating_add(room);
+        self.used = self.used.saturating_add(room);
+    }
+
     /// Every toggle goes off (module docs): its unit enters the Tunnel Network, or its tank is empty.
     pub(crate) fn switch_off(&mut self) {
         self.sludge.off();
@@ -184,11 +196,20 @@ impl StateHash for Tank {
         if self.is_default() {
             return;
         }
-        let Tank { used, sludge, smoke } = self;
+        let Tank {
+            used,
+            raised,
+            sludge,
+            smoke,
+        } = self;
         used.hash(h);
         for Toggle { on, laid } in [sludge, smoke] {
             on.hash(h);
             laid.hash(h);
+        }
+        // Nothing without research's room: a tank without it hashes as before it.
+        if *raised > 0 {
+            raised.hash(h);
         }
     }
 }
@@ -196,9 +217,19 @@ impl StateHash for Tank {
 /// The tank of a new object of `kind` (module docs): full or empty as its type's def says, every toggle off, for a
 /// type with a tank; `None` for every other.
 pub(crate) fn fresh(kind: ObjectKind) -> Option<Tank> {
+    raised(kind, 0.0)
+}
+
+/// The tank of a new object of `kind` whose owner's research adds `points` to its capacity (`Effect::Capacity`,
+/// `Sim::new_object`): as [`fresh`], at the larger capacity.
+pub(crate) fn raised(kind: ObjectKind, points: f32) -> Option<Tank> {
     let def = kind.def().unit.as_ref()?.tank.as_ref()?;
-    let max = capacity(def);
-    let mut tank = Tank::default();
+    let raised = pool::units(points);
+    let max = capacity(def).saturating_add(raised);
+    let mut tank = Tank {
+        raised,
+        ..Tank::default()
+    };
     tank.set(Pool {
         level: pool::start(&def.pool, max),
         max,

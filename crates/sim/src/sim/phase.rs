@@ -276,8 +276,8 @@ impl Sim {
         }
         // The disabling grenades that burst in 5e disable the vehicles round them, the dead gone
         // (`crate::grenades`).
-        for (ability, at) in disabling {
-            self.disable_round(ability, at);
+        for (ability, at, wider) in disabling {
+            self.disable_round(ability, at, wider);
         }
         // The aircraft whose last round went in 5e fly home by themselves (`sim/aircraft.rs`): after the
         // removal of the dead, which unassigns an Airfield's aircraft as it falls.

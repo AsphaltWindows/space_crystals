@@ -8,7 +8,7 @@
 //! level 2 needs a Tier 2 Tunnel and its level 3 a Tier 3 one (`TechDef::requires_tunnel_tier`); a one-off needs the
 //! buildings its building's `factions/syndicate/structures/optics_lab.md > Research > Level requirements` or its own section names.
 
-use crate::defs::{ObjectKind, ResearchLine, Tech, TechDef};
+use crate::defs::{AreaAbility, Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
 
 /// A level's price in Space Crystals, Supplies and its time in frames: the same for the five lines
 /// (`factions/syndicate/structures/optics_lab.md > Research > Costs`, `factions/syndicate/structures/forge.md >
@@ -95,12 +95,25 @@ pub(crate) const EXPLOSIVE_WEAPONS_L3: TechDef = level(
     3,
     Some(Tech::ExplosiveWeaponsL2),
 );
-pub(crate) const PRESSURIZED_TANKS: TechDef = one_off(
-    "Pressurized Tanks",
-    &[ObjectKind::VehicleAssembly, ObjectKind::Vault],
-    0,
-);
-pub(crate) const CONCUSSIVE_CHARGES: TechDef = one_off("Concussive Charges", &[ObjectKind::Vault], 0);
+pub(crate) const PRESSURIZED_TANKS: TechDef = TechDef {
+    effects: &[Effect::Capacity {
+        kinds: &[ObjectKind::Shadebringer],
+        pool: PoolUse::Tank,
+        points: 50.0, // Placeholder (factions/syndicate/structures/chemical_plant.md > Pressurized Tanks)
+    }],
+    ..one_off(
+        "Pressurized Tanks",
+        &[ObjectKind::VehicleAssembly, ObjectKind::Vault],
+        0,
+    )
+};
+pub(crate) const CONCUSSIVE_CHARGES: TechDef = TechDef {
+    effects: &[Effect::Radius {
+        abilities: &[AreaAbility::SonicGrenade, AreaAbility::EmpGrenade],
+        gu: 0.5, // Placeholder (factions/syndicate/structures/chemical_plant.md > Concussive Charges)
+    }],
+    ..one_off("Concussive Charges", &[ObjectKind::Vault], 0)
+};
 
 // The Forge (`factions/syndicate/structures/forge.md > Research > Level requirements`).
 pub(crate) const COMBAT_SUITS_L1: TechDef = level("Combat Suits Level 1", ResearchLine::CombatSuits, 1, None);
@@ -205,7 +218,8 @@ mod tests {
                 (structures, tier),
                 "{tech:?}"
             );
-            assert!(def.effects.is_empty(), "{tech:?}");
+            let effects = matches!(tech, Tech::PressurizedTanks | Tech::ConcussiveCharges);
+            assert_eq!(!def.effects.is_empty(), effects, "{tech:?}");
         }
     }
 }

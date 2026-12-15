@@ -37,6 +37,16 @@
 //!   hold, larger by the effect's places ([`TechEffects::places`], `carry::capacity`); a unit that took the whole hold
 //!   takes the whole larger one (`carry::places_in`). Read by the room left (`Sim::room`) and by each check of a unit's
 //!   places against it, so a loaded carrier takes more at once.
+//! - **Capacity** ([`Effect::Capacity`]; `factions/syndicate/structures/chemical_plant.md > Pressurized Tanks`): a
+//!   pool's maximum, larger by the effect's points ([`capacity`]). Unlike the others it is stored where the pool's fill
+//!   is, as the room the pool has gained: a tank's (`patches::Tank::raised`), whose readers and the client's gauge take
+//!   it from there. At the completion (`Sim::give_tech`) each object of its player's that has the pool, on the map or
+//!   held, gains the room empty (`patches::Tank::raise`); a new one (`Sim::new_object`) starts as its pool's def says
+//!   at the larger maximum, full for a tank that starts full. A unit keeps its room whoever owns it.
+//! - **Radius** ([`Effect::Radius`]; `factions/syndicate/structures/chemical_plant.md > Concussive Charges`): a thrown
+//!   ability's circle, wider by the effect's grid units ([`radius`]), at the thrower's owner's technologies as its
+//!   grenade bursts (`grenades::burst`, `Sim::disable_round`), so one thrown before the completion and bursting after
+//!   takes it.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -49,7 +59,7 @@
 mod tests;
 
 use crate::augmentation::Research;
-use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio};
+use crate::defs::{AreaAbility, Armor, Effect, Job, ObjectKind, PoolUse, Ratio};
 use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::player::Player;
@@ -174,6 +184,31 @@ pub fn range(o: &Object, research: Research) -> f32 {
         _ => None,
     }))
     .fold(0.0, |sum, gu| sum + gu)
+}
+
+/// The points `effects` add to the maximum of the `pool` of an object of `kind` ([`Effect::Capacity`]): 0 for none.
+pub fn capacity<'a>(effects: impl IntoIterator<Item = &'a Effect>, kind: ObjectKind, pool: PoolUse) -> f32 {
+    (effects.into_iter())
+        .filter_map(|effect| match *effect {
+            Effect::Capacity {
+                kinds,
+                pool: of,
+                points,
+            } if of == pool && kinds.contains(&kind) => Some(points),
+            _ => None,
+        })
+        .fold(0.0, |sum, points| sum + points)
+}
+
+/// The grid units `owner`'s technologies add to the radius of `ability` ([`Effect::Radius`]): 0 for none, and for no
+/// owner.
+pub fn radius(research: Research, owner: Option<PlayerId>, ability: AreaAbility) -> f32 {
+    (research.effects(owner))
+        .filter_map(|effect| match *effect {
+            Effect::Radius { abilities, gu } if abilities.contains(&ability) => Some(gu),
+            _ => None,
+        })
+        .fold(0.0, |sum, gu| sum + gu)
 }
 
 /// The armour research adds to `o`'s type's ([`Effect::Armor`]), at the research that applies to it

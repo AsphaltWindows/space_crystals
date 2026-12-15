@@ -46,7 +46,8 @@ use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
 use crate::combat::{Threat, can_target_ground};
 use crate::defs::{
-    Armor, AttackAttrs, AttackType, Effect, Job, ObjectDef, ObjectKind, Refill, ResearchLine, TargetType, Tech, TechDef,
+    AbilityArea, AreaAbility, Armor, AttackAttrs, AttackType, Effect, Job, ObjectDef, ObjectKind, PoolUse, Refill,
+    ResearchLine, TargetType, Tech, TechDef,
 };
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
@@ -206,6 +207,25 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 let carries = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.carries.is_some());
                 if !kinds.iter().all(carries) {
                     return invalid("effects", "must name carriers");
+                }
+                continue;
+            }
+            Effect::Capacity { kinds, pool, points } => {
+                let has = |&kind: &ObjectKind| match pool {
+                    PoolUse::Tank => (rules.def(kind).unit.as_ref()).is_some_and(|u| u.tank.is_some()),
+                };
+                if let Some(why) = grid_units(kinds, points, has, "must name kinds with the pool") {
+                    return invalid("effects", why);
+                }
+                continue;
+            }
+            Effect::Radius { abilities, gu } => {
+                let thrown = |ability: &AreaAbility| matches!(ability.def().area, AbilityArea::Thrown);
+                if let Some(why) = grid_units(&[], gu, |_| true, "") {
+                    return invalid("effects", why);
+                }
+                if !abilities.iter().all(thrown) {
+                    return invalid("effects", "must name thrown abilities");
                 }
                 continue;
             }

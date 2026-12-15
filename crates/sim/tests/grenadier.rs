@@ -14,8 +14,8 @@ use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::network::{Place, admits};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent, SpawnAt,
-    TICKS_PER_SECOND, Target, Tick, TilePos, TunnelCommand, Vec2,
+    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent,
+    SpawnAt, TICKS_PER_SECOND, Target, Tech, Tick, TilePos, TunnelCommand, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -259,4 +259,27 @@ fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
         exit - Vec2::new(0.0, 64.0),
         "1 grid unit straight out"
     );
+}
+
+/// Concussive Charges widens the two ability grenades only (`factions/syndicate/structures/chemical_plant.md >
+/// Research`): with it complete, the Grenadier's normal grenade still blasts in the same 40 su circle.
+#[test]
+fn concussive_charges_leave_the_normal_grenade_as_it_was() {
+    let from = Vec2::new(200.0, 320.0);
+    let stood = from + Vec2::new(256.0, 0.0);
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, GRENADIER, P1, from)
+        .spawn_unit_at(1, GRENADIER, P2, stood)
+        .debug_at(
+            1,
+            DebugCommand::CompleteResearch {
+                player: P1,
+                tech: Tech::ConcussiveCharges,
+            },
+        )
+        .order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false);
+    let launched = until_launched(&mut t);
+    t.run_until(launched + 2 * TICKS_PER_SECOND);
+    assert_eq!(blasts(&t), [(launched + 32, stood, RADIUS)]);
 }

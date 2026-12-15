@@ -41,6 +41,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec2;
 
+use crate::augmentation::Research;
 use crate::buffs;
 use crate::combat::Projectile;
 use crate::defs::{AbilityArea, AreaAbility, BuffEffect};
@@ -102,12 +103,15 @@ pub(crate) fn rearm(held: &mut Held) {
 
 /// Phase 5e of `tick`: every grenade of `store` due by then bursts, in launch order, and leaves the store, with a
 /// `SimEvent::Cast` of its ability where it burst: a slow to the units of `objects` it reaches; a disable joins
-/// `disabling`, its ability and its point, for `Sim::disable_round` once 5e's dead are gone (module docs).
+/// `disabling`, its ability, its point and how much wider than its def's its circle is, for `Sim::disable_round` once
+/// 5e's dead are gone (module docs). Its circle is as wide as its thrower's owner's `research` makes it now
+/// (`crate::tech_effects::radius`).
 pub(crate) fn burst(
     store: &mut Vec<Projectile>,
     tick: Tick,
     objects: &mut BTreeMap<ObjectId, Object>,
-    disabling: &mut Vec<(AreaAbility, Vec2)>,
+    research: Research,
+    disabling: &mut Vec<(AreaAbility, Vec2, f32)>,
     events: &mut Vec<SimEvent>,
 ) {
     if !store.iter().any(|p| p.burst.is_some()) {
@@ -122,11 +126,12 @@ pub(crate) fn burst(
         _ => true,
     });
     for (shooter, owner, ability, at) in due {
+        let wider = crate::tech_effects::radius(research, owner, ability);
         match ability.def().effect {
-            BuffEffect::Disable => disabling.push((ability, at)),
+            BuffEffect::Disable => disabling.push((ability, at, wider)),
             _ => {
                 if let Some(owner) = owner {
-                    buffs::give(objects, shooter, owner, ability, (at, 0.0), tick);
+                    buffs::give(objects, shooter, owner, ability, (at, 0.0, wider), tick);
                 }
             }
         }

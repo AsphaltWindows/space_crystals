@@ -134,11 +134,11 @@ impl Sim {
     }
 
     /// A disabling grenade's burst at `at` (`crate::grenades`), once phase 5e's dead are gone: every unit that can be
-    /// disabled (`disabled::can_be`) whose centre is in `ability`'s circle, whoever owns it, seen or not, is disabled
-    /// for its duration (`Sim::disable_for`), in id order.
-    pub(super) fn disable_round(&mut self, ability: AreaAbility, at: Vec2) {
+    /// disabled (`disabled::can_be`) whose centre is in `ability`'s circle, `wider` grid units wider than its def's
+    /// (`Effect::Radius`), whoever owns it, seen or not, is disabled for its duration (`Sim::disable_for`), in id order.
+    pub(super) fn disable_round(&mut self, ability: AreaAbility, at: Vec2, wider: f32) {
         let reached: Vec<ObjectId> = (self.objects.values())
-            .filter(|o| crate::disabled::can_be(o) && crate::buffs::in_circle(ability, at, o.pos))
+            .filter(|o| crate::disabled::can_be(o) && crate::buffs::in_wider_circle(ability, wider, at, o.pos))
             .map(|o| o.id)
             .collect();
         for id in reached {

@@ -251,3 +251,32 @@ fn out_of_range_the_grenadier_walks_into_range_then_throws() {
     t.run(10);
     assert_eq!(t.sim().object(THROWER).expect("alive").pos, stood, "stopped");
 }
+
+/// Player 1 completes Concussive Charges in tick `tick` (`factions/syndicate/structures/chemical_plant.md >
+/// Research`).
+fn concussive(t: &mut TestSim, tick: Tick) {
+    let command = DebugCommand::CompleteResearch {
+        player: P1,
+        tech: sc_sim::Tech::ConcussiveCharges,
+    };
+    t.debug_at(tick, command);
+}
+
+/// A Guard of player 2's whose centre is 90 su from the burst is outside the 64 su circle, and inside the 96 su one
+/// that Concussive Charges gives: slowed after the tech, not before. A grenade thrown before the tech completes and
+/// bursting after it uses the wider circle.
+#[test]
+fn concussive_charges_widen_the_circle_to_96_su_at_the_burst() {
+    let guard = ObjectId(2);
+    for (tech_at, throw_at, slowed_at_burst) in [(None, 3, false), (Some(2), 3, true), (Some(10), 2, true)] {
+        let mut t = game(&[(GUARD, P2, AT + Vec2::new(90.0, 0.0))]);
+        if let Some(tick) = tech_at {
+            concussive(&mut t, tick);
+        }
+        t.at(throw_at, P1, throw(&[THROWER], AT));
+        let burst = until_burst(&mut t);
+        assert!(tech_at.is_none_or(|tick| tick < burst), "the tech is in by the burst");
+        let expected = if slowed_at_burst { slowed(burst + SLOW) } else { vec![] };
+        assert_eq!(buffs(&t, guard), expected, "tech {tech_at:?}, thrown in {throw_at}");
+    }
+}

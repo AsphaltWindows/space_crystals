@@ -49,7 +49,7 @@ pub use gdo::units::peacekeeper::RIOT_SHIELD_TOGGLE_TICKS;
 pub use hold::{HoldDef, OnDestroyed};
 pub use map::crystal_patch::DEFAULT_STARTING_AMOUNT;
 pub use map::supply_delivery_station::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_SUPPLIES};
-pub use research::{Effect, Job, Ratio, ResearchLine, TECHS, Tech, TechDef, Techs};
+pub use research::{Effect, Job, PoolUse, Ratio, ResearchLine, TECHS, Tech, TechDef, Techs};
 pub use spells::{
     AnchorDef, CastCost, CastTargets, MirageDef, OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, ShroudDef, SpellDef,
     SpellKey,

@@ -245,6 +245,7 @@ fn entering_the_network_switches_every_toggle_off() {
     };
     let mut tank = Tank {
         used: 81_920,
+        raised: 0,
         sludge: on,
         smoke: on,
     };

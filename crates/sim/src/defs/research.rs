@@ -13,7 +13,7 @@ use crate::defs::gdo::labs_research as labs;
 use crate::defs::gdo::mechanics_research as mechanics;
 use crate::defs::gdo::research as gdo;
 use crate::defs::syndicate::research as syndicate;
-use crate::defs::{Armor, ObjectKind};
+use crate::defs::{AreaAbility, Armor, ObjectKind};
 use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 
@@ -497,6 +497,31 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         places: u32,
     },
+    /// Objects of `kinds` have a `pool` that holds `points` more than their type's (`core/tech_and_research.md >
+    /// Research > Shared Rules`; `factions/syndicate/structures/chemical_plant.md > Pressurized Tanks`): those there
+    /// at its completion gain the room empty, new ones start as their pool's def says at the larger maximum
+    /// (`crate::tech_effects`, `patches::Tank::raised`).
+    Capacity {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        pool: PoolUse,
+        points: f32,
+    },
+    /// The thrown abilities of `abilities` (`AbilityArea::Thrown`) burst in a circle `gu` grid units wider than their
+    /// def's radius, at their thrower's owner's technologies as they burst
+    /// (`factions/syndicate/structures/chemical_plant.md > Concussive Charges`; `crate::grenades::burst`).
+    Radius {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        abilities: &'static [AreaAbility],
+        gu: f32,
+    },
+}
+
+/// The pool whose capacity research raises ([`Effect::Capacity`]; `crate::pool`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PoolUse {
+    /// A unit's tank, which its toggles drain (`crate::patches::tank`).
+    Tank,
 }
 
 /// A worker's work that research can speed up ([`Effect::Work`]).

@@ -32,7 +32,7 @@
 
 use super::{ProductionPlan, producer};
 use crate::augmentation::{Levels, Research, follow_max};
-use crate::defs::{ResearchDef, ResearchLine, Tech};
+use crate::defs::{PoolUse, ResearchDef, ResearchLine, Tech};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::Place;
@@ -144,18 +144,29 @@ impl Sim {
     /// `owner` has `tech` from now on, by a structure's research or a debug command (`DebugCommand::CompleteResearch`),
     /// and each of its units with the Augmentation of `tech`'s line, on the map or held, takes the new amounts, its HP
     /// following its MaxHP ([`follow_max`]: a rise in MaxHP raises HP by the same amount; one that goes down only caps
-    /// it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. False for a player not in the game.
+    /// it): an Enhanced Constitution Recruit at 40/60 goes to 60/80 with Level 1. Each of its objects whose pool `tech`
+    /// raises gains the room empty (`Effect::Capacity`, `crate::tech_effects`): a Shadebringer's full tank of 200 holds
+    /// 200 of 250 with Pressurized Tanks. False for a player not in the game.
     pub(in crate::sim) fn give_tech(&mut self, owner: PlayerId, tech: Tech) -> bool {
         let Some(p) = self.players.iter_mut().find(|p| p.id == owner) else {
             return false;
         };
         let before = Levels::of(p);
-        p.techs.insert(tech);
+        let new = p.techs.insert(tech);
         let after = Levels::of(p);
         let line = tech.def().line;
         let held = self.held.values_mut().map(|held| &mut held.object);
         for o in self.objects.values_mut().chain(held) {
-            if o.owner != Some(owner) || !line.is_some_and(|line| line.improves(o.augmentation)) {
+            if o.owner != Some(owner) {
+                continue;
+            }
+            if new && let Some(tank) = &mut o.tanks {
+                let room = crate::tech_effects::capacity(tech.def().effects, o.kind, PoolUse::Tank);
+                if room > 0.0 {
+                    tank.raise(crate::pool::units(room));
+                }
+            }
+            if !line.is_some_and(|line| line.improves(o.augmentation)) {
                 continue;
             }
             let max = |levels| o.max_hp_with(Research::at(levels));

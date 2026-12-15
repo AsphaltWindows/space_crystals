@@ -438,6 +438,14 @@ impl Sim {
             tick: self.tick,
         };
         let mut object = capabilities::fresh(id, kind, owner, pos, placement, resource, &at);
+        // Its tank at the capacity its owner's research gives it (`crate::tech_effects`).
+        if object.tanks.is_some() {
+            let research = crate::augmentation::Research::new(&self.players);
+            let room = crate::tech_effects::capacity(research.effects(owner), kind, crate::defs::PoolUse::Tank);
+            if room > 0.0 {
+                object.tanks = crate::patches::tank::raised(kind, room);
+            }
+        }
         if let Some(rally) = crate::production::default_rally(&self.map, &object)
             && let Some(production) = &mut object.production
         {

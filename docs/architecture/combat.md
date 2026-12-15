@@ -183,6 +183,10 @@ ticks spent in it. Hashed and serialized like all state.
   regeneration step, `Pool::regenerate`, takes what each use adds as its parameters (`pool::Regen`: the units inside,
   the network's service, the timed effects' boost). The spells' costs and casts stay with the energy, the toggles that
   drain a tank with the tank (`patches/tank.rs`).
+  **Pressurized Tanks** (`factions/syndicate/structures/chemical_plant.md > Research`): `Effect::Capacity { kinds, pool:
+  PoolUse::Tank, points }` (`tech_effects::capacity`) raises a tank's maximum. `Tank::raised` is the room gained (out
+  of saves at 0, hashed only when not 0), read by `Tank::pool`; an existing tank, on the map or held, is raised empty
+  when the tech is new (`Sim::give_tech`, `Tank::raise`), a new one starts raised (`tank::raised`, `Sim::new_object`).
 - **Energy** (`energy.rs`; `factions/cults/units/disciple.md > Energy`): an object whose kind has an energy pool
   (`ObjectDef::energy`, a `PoolDef` in points as the design gives them: its maximum, its start and its regeneration,
   `Refill::PerSecond` or, for the Shrine, `PerUnitInside`: so many a second for each unit inside, everyone held
@@ -284,7 +288,11 @@ ticks spent in it. Hashed and serialized like all state.
   the buff `BuffEffect::Slow` (`systems/mechanics/energy_and_effects.md > Timed effects (buffs and debuffs)`),
   restarted, never deepened, by another burst: a movement percent and an attack-cycle percent (`buffs::movement_speed`,
   `buffs::attack_speed`, `SpeedFactor::cycle_percent`), terms of the same factor as Inspire's (`systems/combat.md >
-  AttackSpeed`). A disable is collected in 5e and applied once 5e's dead are removed (`Sim::disable_round`, from
+  AttackSpeed`). `Effect::Radius { abilities, gu }` (`tech_effects::radius`; Concussive Charges, `factions/syndicate/structures/
+  chemical_plant.md > Research`) widens an ability grenade's circle, read at the burst, so a grenade in flight when the
+  tech completes uses the wider one (`grenades::burst`; `buffs::give` and `buffs::in_wider_circle` for the slow, the
+  `wider` flag of `Sim::disable_round` for the disable); the Grenadier's normal grenade is an attack, not widened.
+  A disable is collected in 5e and applied once 5e's dead are removed (`Sim::disable_round`, from
   `sim/phase.rs`): every unit `disabled::can_be` takes (a ground vehicle on the surface, not in stasis) whose centre is
   in the circle, whoever owns it, seen or not, gets a timed source of the grenade's duration (`Sim::disable_for`;
   *Disabled, the state*), one already disabled keeping the later end (`systems/mechanics/disabled.md > Duration and
