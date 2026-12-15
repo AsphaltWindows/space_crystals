@@ -11,9 +11,13 @@ A surface-to-surface communications facility. Carries control signals and data b
 - **Transporter** production at the Robo Portal (Unit Prerequisite; user, 2026-12-03)
 
 ## Research
-Whether the Relay Array has upgrades: TBD.
+### Low-Latency Control
+(user, 2026-12-14; named by the user) A **one-off**: the remotely operated machines move faster: **Observer, Transporter and Drone**, **+20% top speed** (user's placeholder, "we'll adjust the numbers later").
+- How (designer reading): ForwardAcceleration and OmniDirectionalAcceleration **×1.2**, DragRatio unchanged, so top speed and acceleration both rise 20% and they handle the same; TurnRate unchanged. Observer 7 → 8.4 su/frame, Transporter 8 → 9.6, Drone 8 → 9.6.
+- **The Drone is included knowingly** (user, 2026-12-14): faster Drones don't raise a patch's maximum output (one Drone mines a patch at a time) but **lower the number of Drones needed to saturate it** (with Plasma Drills and Compact Storage, below the original number), speed up refinery feeding and hauling, and speed up Beacon deployment.
+- Requires nothing; placeholder cost: factions/colonists/structures/README.md > Upgrade Layout.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **2x2**; SymmetryType AAAA; MaxHP **300**; MaxShields **50**; PointArmor **1**, FullArmor **4** (Building armor rule, n = 1 × 4 squares); SightRange **6 grid units**; Groupable true.
 - Warp In: **125 Space Crystals, 480 frames (30 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
-- ObjectInterfaceState: **no commands beyond selection** until its research is designed; research buttons are added then.
+- ObjectInterfaceState (designer reading, 2026-12-14): **Q: Low-Latency Control** (gone while queued and once complete), **X: Cancel Upgrade**; research queue **5** (placeholder).

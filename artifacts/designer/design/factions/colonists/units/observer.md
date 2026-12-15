@@ -27,5 +27,6 @@ The Colonists' only air unit not produced at the Star Portal: the Robo Portal ca
 - Silhouette **32x32 su**; **SeparationRadius 40 su** (Silhouette side + 8 su, as other air units, Q0181); MaxHP **40**; MaxShields **20**; PointArmor 0, FullArmor 0; Groupable true; **BeaconCapacityCost 1**.
 - **SightRange 11 grid units** (large); **DetectionRadius 10 grid units**.
 - UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.5 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 7 su/frame: unhurried, slower than the combat aircraft); TurnRate **15°/frame**.
+- **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (factions/colonists/structures/relay_array.md > Research).
 - Cost: Robo Portal, **75 Space Crystals, 320 frames (20 s)**; hotkey **W** (greyed "Requires a Relay Array" until one stands).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop; no W Reverse, no A Attack); right-click: Move (Follow on a unit, as any unarmed unit).

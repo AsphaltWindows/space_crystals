@@ -27,6 +27,7 @@ With 5 BeaconCapacity per Beacon and the Drone's own 1 freed when it starts depl
 - DragRatio: 0.15 per frame
 
 MaxSpeed equilibrium = (ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio = (0.9 + 0.3) / 0.15 = 8 space units/frame.
+- **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (9.6 su/frame) (factions/colonists/structures/relay_array.md > Research).
 
 (User, 2026-11-25: thrust and drag raised ×1.5 from 0.6 / 0.2 / 0.1, keeping top speed 8 but reaching it faster: ~65% after ~7 frames, near top speed after ~20 frames, instead of 10 and ~30. Snappier starts, stops and turns. Tried while re-measuring the Colonists economy, Q0055.)
 

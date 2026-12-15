@@ -2892,3 +2892,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Navigation Spire research (0662)
 - User: Charge Accelerators, Hangar Fabricators (Carrier). Capacity upgrade dropped (stays 6).
+
+## 2026-12-14 — Relay Array research (0663)
+- User: Low-Latency Control, +20% speed for Observer, Transporter, Drone (Drone included knowingly).
