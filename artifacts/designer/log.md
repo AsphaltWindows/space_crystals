@@ -2861,3 +2861,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Cults producers have no research (0652)
 - User: Cults production buildings shouldn't research (confusing menus).
+
+## 2026-12-14 — Second Chance; Cults research complete (0653)
+- User: Scrap Hangar research Second Chance: Pilgrim passengers bail out on destruction (pilots die; not Sparrows). Scrap Hangar becomes staffed research building (designer placeholders).

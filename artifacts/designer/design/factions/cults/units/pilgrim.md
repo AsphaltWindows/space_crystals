@@ -26,7 +26,7 @@ Uses **Carrying, Docked carrier + Paradrop** (systems/mechanics/carrying.md), wi
 - **Docked on**: an own **Airstrip** (On the runway, above). Input: **Enter** (right-click the landed Pilgrim with infantry selected; they walk over to it).
 - **Unload All** (while landed; user, 2026-11-27): along the **side of the runway** (placeholder: the long side to the left of the takeoff direction).
 - **Drop** (user, 2026-11-27): targeted, anywhere on the map; one passenger every **2 frames** (placeholder; 16 in about 2 s); each falls for **3 s** (48 frames, placeholder) as an **air target** (user, 2026-11-27: anti-air can shoot them).
-- **Destroyed**: everyone aboard dies (user, 2026-11-27), as every carrier.
+- **Destroyed**: everyone aboard dies (user, 2026-11-27), as every carrier, **unless the Scrap Hangar's Second Chance is researched** (user, 2026-12-14): then the passengers **bail out** and survive (the Pilgrim's crew still dies): factions/cults/structures/scrap_hangar.md > Second Chance.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +2 armour (Aircraft Plating) (factions/cults/structures/grease_pit.md > Research).

@@ -72,4 +72,4 @@ An aircraft that loads and unloads **only while landed on a given own structure*
 **Everyone aboard dies with it** (user, 2026-11-25/26), wherever it is (landed, flying, underground). A carrier whose passengers should survive must say so as an exception.
 
 ## Used by (index only)
-Subterranean Transport (Ground carrier), Supply Chopper (Landing carrier), Pilgrim (Docked carrier + Paradrop), Colonists Carrier (Hangar carrier: Talons; passengers survive its destruction).
+Subterranean Transport (Ground carrier), Supply Chopper (Landing carrier), Pilgrim (Docked carrier + Paradrop; passengers bail out on its destruction with the Second Chance research), Colonists Carrier (Hangar carrier: Talons; passengers survive its destruction).

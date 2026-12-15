@@ -21,14 +21,14 @@ The Cults tech tree splits into two branches above a shared base. A player may b
 | Junkyard | Tech/Weaponry | 2 | Armory | Vehicle production (vehicles consume multiple Recruits) |
 | Grease Pit | Tech/Weaponry | 2 | Junkyard | Researches Welded Armor (vehicles) and Aircraft Plating (aircraft) ; Blight Payload; Last Resort (staffed by Recruits); unlocks the Bastion at the Junkyard |
 | Airstrip | Tech/Weaponry | 3 | Junkyard | Aircraft production (from Recruits) |
-| Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin) |
+| Scrap Hangar | Tech/Weaponry | 3 | Airstrip | Unlocks advanced aircraft at the Airstrip (a large paratrooper plane, an airship/zeppelin); researches Second Chance (staffed by Recruits) |
 | Altar | Mystical/Human Enhancement | 1 | Storage | Applies Augmentations (Enhanced Constitution, Improved Metabolism) to individual infantry |
 | Temple | Mystical/Human Enhancement | 2 | Altar | Researches technologies (staffed by Recruits), including the Augmentation improvement lines, Fervor (max energy) and Empowerment (unlocks the Shrine ability) |
 | Cathedral | Mystical/Human Enhancement | 3 | Temple | Trains Recruits into Disciples (spell caster); enables Level 2 of the Augmentation improvement lines (the Shrine enables Level 3) |
 | Shrine | Mystical/Human Enhancement | 3 | Temple | Ritual building powered by Recruits inside; casts area abilities, Perseverance (infantry health regeneration) and Empowerment (boosts Disciple and Prayer-mobile energy regeneration; unlocked by Temple research) |
 
 ### Research buildings
-(user, 2026-12-14) **Cults buildings that produce units have no research**: mixing production and research in one panel makes the menus confusing. Cults research is done at the **Temple**, **Gunworks** and **Grease Pit** (staffed by Recruits: core/tech_and_research.md > Faction Exceptions > Cults).
+(user, 2026-12-14) **Cults buildings that produce units have no research**: mixing production and research in one panel makes the menus confusing. Cults research is done at the **Temple**, **Gunworks**, **Grease Pit** and **Scrap Hangar** (staffed by Recruits: core/tech_and_research.md > Faction Exceptions > Cults).
 
 ### Cults Infantry
 
@@ -86,7 +86,7 @@ Every Cults unit, including vehicles and aircraft, is made from Recruits. Vehicl
 - `junkyard.md` — **Junkyard**: Tech/Weaponry T2 vehicle production
 - `grease_pit.md` — **Grease Pit**: Tech/Weaponry T2 support; Welded Armor, Aircraft Plating, Blight Payload, Last Resort research
 - `airstrip.md` — **Airstrip**: Tech/Weaponry T3 aircraft production
-- `scrap_hangar.md` — **Scrap Hangar**: Tech/Weaponry T3 support
+- `scrap_hangar.md` — **Scrap Hangar**: Tech/Weaponry T3 support; Second Chance research
 - `temple.md` — **Temple**: Mystical T2; research (augmentation lines, Fervor, Empowerment), Recruit staffing
 - `cathedral.md` — **Cathedral**: Mystical T3; trains Disciples
 - `shrine.md` — **Shrine**: Mystical T3; rituals, energy, abilities

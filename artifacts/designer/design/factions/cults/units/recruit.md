@@ -101,6 +101,7 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - **Enter Temple** (staff research) — right-click own Temple
 - **Enter Gunworks** (staff research; 2026-12-14) — right-click own Gunworks
 - **Enter Grease Pit** (staff research; 2026-12-14) — right-click own Grease Pit
+- **Enter Scrap Hangar** (staff research; 2026-12-14) — right-click own Scrap Hangar
 - **Enter Shrine** (join the ritual) — right-click own Shrine
 - **Enter Garrison** — right-click own Garrison
 - **Gather** — right-click Space Crystal patch
@@ -118,6 +119,7 @@ Recruits can enter an Armory to join its internal StoredRecruits pool (up to Int
 - Own Temple → Enter Temple (staff research)
 - Own Gunworks → Enter Gunworks (staff research; 2026-12-14)
 - Own Grease Pit → Enter Grease Pit (staff research; 2026-12-14)
+- Own Scrap Hangar → Enter Scrap Hangar (staff research; 2026-12-14)
 - Own Shrine → Enter Shrine (join the ritual)
 - Own Garrison → Enter Garrison
 - In-progress own building → Assist Construction
