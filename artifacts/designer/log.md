@@ -2910,3 +2910,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Wideband Sensors (0668)
 - User: Observer sight = detection, 7 base, 10 with Relay Array's Wideband Sensors.
+
+## 2026-12-14 — Colonists research complete (0669)
+- User: done with Colonists research. All four factions' research designed.

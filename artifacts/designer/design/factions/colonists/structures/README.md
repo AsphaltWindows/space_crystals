@@ -47,6 +47,8 @@ All Colonists research is split by weapon/defense technology. These are **increm
 
 Refineries are purely economic and research nothing (see Structural Analyzer > Rationale).
 
+**Colonists research is complete for now** (user, 2026-12-14): the table above is the full list; numbers (costs by resource type, per-level values) come in the numbers pass.
+
 ### Refining Chain
 
 ```
