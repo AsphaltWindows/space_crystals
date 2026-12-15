@@ -506,12 +506,14 @@ ticks spent in it. Hashed and serialized like all state.
   the latter only while its owner sees it, by its TurnRate, a full circle (`turret::full_turn`, within
   `Combat::facing_tolerance` of 360°) the shorter way, a limited arc only within it, to its edge toward a point outside;
   not when the tick starts in Firing or Cooldown (their TurretSourceActions are None). A sequence starts at a seen lock
-  in range and in the arc (`turret::in_arc`, bounds included), Aiming lasts until the turret faces it too and is
+  in range and in the arc (`turret::in_arc`, bounds included; a limited-arc turret holds a target when any part
+  of its shape, a unit's Silhouette or a building's footprint, is in the arc, `systems/controls/command_behaviors.md >
+  AttackingObject > Algorithm` 2), Aiming lasts until the turret faces it too and is
   cancelled when it leaves the arc, and an Attack Ground's location takes the same arc. The base turns only in 5d:
   `base_is_free` holds throughout. **A hull that aims too** (`turret::turns_hull_to_aim`: a turret on a base that turns
   in place, as the Hand of Heaven's TrackedVehicle, whose launcher turns 20° in all,
   `factions/cults/units/hand_of_heaven.md`, and the Lancer's HoverVehicle, `factions/colonists/units/lancer.md >
-  TurretAttributes`; the Warden, the Demolisher, the Artillery Rig and the Laser Battery likewise; Placeholder (Q0273)):
+  TurretAttributes`; the Warden, the Demolisher, the Artillery Rig and the Laser Battery likewise):
   its behaviour stops it in range wherever its target is (`Unit::takes_aim` in `close_in` and the Attack
   Ground) rather than approach, which heads where its path does and at a building's corner kept the target's centre out
   of the arc all the way in; while the target is outside the arc, it asks 5d to turn its hull toward it

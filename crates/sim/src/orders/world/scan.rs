@@ -256,7 +256,7 @@ impl World<'_> {
     pub(crate) fn turret_pick(&self, unit: &Unit, turret: &TurretAttrs) -> Option<ObjectId> {
         let (pos, facing) = (unit.pos, unit.facing);
         self.pick(unit, Scan::Weapon, false, |c| {
-            turret::in_arc(turret, facing, pos, c.view.pos)
+            turret::in_arc(turret, facing, pos, &c.view.shape)
         })
     }
 }

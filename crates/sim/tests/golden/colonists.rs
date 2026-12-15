@@ -1472,47 +1472,40 @@ pub(crate) fn carrier() -> Game {
                     (1446, 6),
                     (1454, 7),
                     (1762, 16),
-                    (2252, 16),
-                    (2258, 7),
-                    (2362, 6),
-                    (2392, 15),
+                    (2275, 15),
+                    (2285, 6),
+                    (2304, 7),
+                    (2313, 16),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
-                // the re-entry 16 and 7, and 6 and 15 once 16 and 7 are launched.
-                let charged = [
-                    (1490, 15),
-                    (1618, 6),
-                    (1746, 7),
-                    (2379, 16),
-                    (2507, 7),
-                    (2635, 6),
-                    (2763, 15),
-                ];
+                // the re-entry 15, 7 and 16.
+                let charged = [(1490, 15), (1618, 6), (1746, 7), (2402, 15), (2658, 7), (2786, 16)];
                 assert_eq!(log.charged, charged);
-                // Repair aboard: 15, hit by the Dragonfly, is back at its MaxHP.
-                assert_eq!(log.repaired, Some(2438));
+                // Repair aboard: 15, hit by the Raptor in tick 1883, loses only shield, never HP, so no repair aboard
+                // is seen.
+                assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
-                // overcharged and 16, mid-charge, not; on the Peacekeeper, 16 and 7, both Charged, and the stream stops
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 15 and 6, both Charged, and the stream stops
                 // as the Peacekeeper leaves P1's sight.
                 let launched = [
                     (1850, 15, true),
                     (1858, 6, true),
                     (1866, 7, true),
                     (1874, 16, false),
-                    (2522, 16, true),
-                    (2530, 7, true),
+                    (2522, 15, true),
+                    (2530, 6, true),
                 ];
                 assert_eq!(log.launched, launched);
-                // The stopped launch: 6 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
-                assert_eq!(log.stopped, Some((vec![6, 15], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 6 and 15,
+                // The stopped launch: 7 and 16 stay aboard; the Peacekeeper lives, out of P1's sight.
+                assert_eq!(log.stopped, Some((vec![7, 16], true, false)));
+                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 7 and 16,
                 // both Charged by then, so overcharged (`... > Destroyed`).
-                assert!(log.died.contains(&(2036, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(3158, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(3158, 6, true), (3158, 15, true)]);
+                assert!(log.died.contains(&(2060, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(3135, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(3135, 7, true), (3135, 16, true)]);
                 // The aura (`... > Shield Regeneration Aura`): 0.375 a tick inside it, the natural 0.25 outside.
-                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (27, 112, &[][..]));
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (0, 108, &[][..]));
             });
         },
     }

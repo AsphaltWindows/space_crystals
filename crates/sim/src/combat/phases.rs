@@ -390,24 +390,24 @@ impl<'a> Shooter<'a> {
         (to != Vec2::ZERO).then(|| math::wrap_angle(math::vector_angle(to)))
     }
 
-    /// Whether a unit facing `facing` faces the point `at`, its target's centre or a location
-    /// (`Combat::facing_tolerance`): its turret in `turret` does, on that base (`super::turret::aim_facing`); a
-    /// structure always does.
-    fn faces(&self, facing: f32, turret: Option<TurretState>, at: Vec2) -> bool {
-        let aim = match self.source {
-            Source::Base => facing,
-            Source::Turret(_) => turret::aim_facing(turret, facing),
-            Source::Structure => return true,
-        };
-        self.bearing(at)
-            .is_none_or(|wanted| math::wrap_angle(wanted - aim).abs() <= rules().tuning.combat.facing_tolerance)
+    /// Whether a unit facing `facing` faces `aim`, its target's shape or a location (`Shape::point`): its turret in
+    /// `turret`, on that base (`super::turret::aim_facing`), any part of it (`super::turret::aimed`); its base, its
+    /// centre (`Combat::facing_tolerance`). A structure always does.
+    fn faces(&self, facing: f32, turret: Option<TurretState>, aim: &Shape) -> bool {
+        match self.source {
+            Source::Base => self
+                .bearing(aim.centre())
+                .is_none_or(|wanted| math::wrap_angle(wanted - facing).abs() <= rules().tuning.combat.facing_tolerance),
+            Source::Turret(attrs) => turret::aimed(&attrs, facing, turret::aim_facing(turret, facing), self.pos, aim),
+            Source::Structure => true,
+        }
     }
 
-    /// Whether the point `at` is within its turret's arc, on its base facing `facing` (`super::turret::in_arc`);
-    /// always for an attack from its base or a structure's.
-    pub(super) fn in_arc(&self, facing: f32, at: Vec2) -> bool {
+    /// Whether any part of `aim`, its target's shape or a location (`Shape::point`), is within its turret's arc, on
+    /// its base facing `facing` (`super::turret::in_arc`); always for an attack from its base or a structure's.
+    pub(super) fn in_arc(&self, facing: f32, aim: &Shape) -> bool {
         match self.source {
-            Source::Turret(attrs) => turret::in_arc(&attrs, facing, self.pos, at),
+            Source::Turret(attrs) => turret::in_arc(&attrs, facing, self.pos, aim),
             Source::Base | Source::Structure => true,
         }
     }
@@ -494,13 +494,13 @@ pub(super) fn run(
         if let Some(target) = shooter.aimed(state)
             && targets
                 .get(target)
-                .is_some_and(|t| shooter.sees(t) && shooter.reaches(t) && shooter.in_arc(*facing, t.pos))
+                .is_some_and(|t| shooter.sees(t) && shooter.reaches(t) && shooter.in_arc(*facing, &t.shape))
         {
             state.phase = Some(AttackPhase::Aiming { target });
             state.elapsed = 0;
         } else if let Some(at) = state.location
             && shooter.reaches_point(at)
-            && shooter.in_arc(*facing, at)
+            && shooter.in_arc(*facing, &Shape::point(at))
         {
             state.phase = Some(AttackPhase::AimingAt { at });
             state.elapsed = 0;
@@ -518,21 +518,22 @@ pub(super) fn run(
                         && shooter.can_target(t)
                         && shooter.sees(t)
                         && shooter.reaches(t)
-                        && shooter.in_arc(*facing, t.pos)
+                        && shooter.in_arc(*facing, &t.shape)
                 });
                 let Some(t) = valid else {
                     state.cancel();
                     break;
                 };
-                Some(t.pos)
+                Some(t.shape)
             }
             // The same at a location: still the one engaged, and in range.
             AttackPhase::AimingAt { at } => {
-                if state.location != Some(at) || !shooter.reaches_point(at) || !shooter.in_arc(*facing, at) {
+                let aim = Shape::point(at);
+                if state.location != Some(at) || !shooter.reaches_point(at) || !shooter.in_arc(*facing, &aim) {
                     state.cancel();
                     break;
                 }
-                Some(at)
+                Some(aim)
             }
             AttackPhase::Firing { .. }
             | AttackPhase::FiringAt { .. }
@@ -542,12 +543,13 @@ pub(super) fn run(
         // Aiming also lasts until the unit faces its target (a placeholder reading: the design gives Aiming a
         // duration and a turn, and doesn't say which wins).
         let over = state.elapsed >= duration(shooter.attrs, phase)
-            && aimed_at.is_none_or(|at| shooter.faces(*facing, state.turret, at));
+            && aimed_at.is_none_or(|aim| shooter.faces(*facing, state.turret, &aim));
         if over {
             let mut holding = Holding {
                 ramp: &mut state.ramp,
                 tick: volley.tick,
             };
+            let aimed_at = aimed_at.map(|aim| aim.centre());
             state.phase = end(phase, aimed_at, shooter, targets, &mut holding, volley, events);
             state.elapsed = 0;
             if aimed_at.is_some() {
@@ -560,7 +562,7 @@ pub(super) fn run(
             break;
         }
         if let Some(at) = aimed_at {
-            shooter.turn_toward(facing, at);
+            shooter.turn_toward(facing, at.centre());
         }
         state.elapsed = state.elapsed.saturating_add(1);
         tick_left = false;

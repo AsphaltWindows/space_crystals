@@ -16,8 +16,8 @@
 //! A unit with a turret fires on the move, so it doesn't stop for a fleeing target: in range of a target that moves,
 //! it follows it, braking only while braking keeps the target in range (Pursuit braking, [`close_in`]). One whose base
 //! turns in place turns its hull toward a target in range out of its arc (`combat::turret::turns_hull_to_aim`), and
-//! pursues it once it is in the arc; the Hand of Heaven alone never pursues (`combat::turret::never_pursues`) and
-//! stops in range, as infantry do.
+//! pursues it once it is in the arc, as every turret unit does but a Glider, the Hand of Heaven included
+//! (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Pursuit braking).
 //!
 //! A Glider never stands in range: its [`close_in`] is a strafing run ([`strafe`]), and so every behaviour
 //! that closes in on a target (an Attack, an idle unit's engagement, an AttackMove's and a Patrol's fights) strafes
@@ -67,8 +67,8 @@ pub(super) enum Closing {
 ///   finding, reported; the literal step 4 kept for every other turret unit). A unit that can't turn in place, with a
 ///   turret whose arc is less than a full turn (the Assault Bike), stops only once the target will still be in its arc
 ///   where it comes to rest ([`rests_in_arc`]).
-/// - **Pursuit braking** (`> AttackingObject > Algorithm` 4, Pursuit braking): a unit that [`pursues`] (a turret unit,
-///   neither a Glider nor the Hand of Heaven, `combat::turret::never_pursues`) and is on its straight approach to the
+/// - **Pursuit braking** (`> AttackingObject > Algorithm` 4, Pursuit braking): a unit that [`pursues`] (a turret unit
+///   but a Glider, whatever its arc) and is on its straight approach to the
 ///   target ([`steers_at`]), the target in range and in its arc, doesn't stop: it brakes this tick (`Mover::brake`, for
 ///   phase 5d) only if, after a tick's braking (`movement::braking_step`), the target, gone on by the step it made in
 ///   the last tick (`View::motion`), would still be within Range less the margin (`Orders::pursuit_margin_ticks` of its
@@ -113,7 +113,7 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
     if state.repositioning.is_some() {
         match unit.mover.status {
             // On its way it stops as soon as it can fire.
-            MoveStatus::Moving if !(in_range && unit.in_arc(target.pos) && rests_in_arc(unit, target.pos)) => {
+            MoveStatus::Moving if !(in_range && unit.in_arc(&target.shape) && rests_in_arc(unit, &target.shape)) => {
                 return Closing::Approaching;
             }
             MoveStatus::Moving | MoveStatus::Arrived => *state.repositioning = None,
@@ -125,9 +125,9 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
     }
     // Pursuit braking: a chaser on its approach brakes only while braking keeps the target, else drives on, its turret
     // firing all the same.
-    if in_range && *state.chasing && unit.in_arc(target.pos) && pursues(unit) && steers_at(unit.mover, target.id) {
+    if in_range && *state.chasing && unit.in_arc(&target.shape) && pursues(unit) && steers_at(unit.mover, target.id) {
         unit.lock(Some(target.id));
-        if !(rests_in_arc(unit, target.pos) && keeps_braking(unit, attrs, target, world)) {
+        if !(rests_in_arc(unit, &target.shape) && keeps_braking(unit, attrs, target, world)) {
             return Closing::InRange;
         }
         // At rest, its target standing, it stands as any unit does, below.
@@ -142,7 +142,7 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         && !*state.chasing
         && target.motion != Vec2::ZERO
         && unit.may_move()
-        && unit.in_arc(target.pos)
+        && unit.in_arc(&target.shape)
         && pursues(unit)
         && !keeps_braking(unit, attrs, target, world)
         && straight_way(unit, target, world)
@@ -156,11 +156,11 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         *state.chasing = true;
         return Closing::InRange;
     }
-    if in_range && unit.takes_aim(target.pos) && rests_in_arc(unit, target.pos) {
+    if in_range && unit.takes_aim(&target.shape) && rests_in_arc(unit, &target.shape) {
         // A unit that aims with its hull, the target out of its arc and its turn cut where it stands, moves,
         // but for one that has just stopped its approach: it tries the turn first.
-        let aims = unit.in_arc(target.pos) || *state.chasing || !unit.may_move();
-        if !(aims || !aim::stuck(unit, attrs, target.pos, world)) {
+        let aims = unit.in_arc(&target.shape) || *state.chasing || !unit.may_move();
+        if !(aims || !aim::stuck(unit, attrs, &target.shape, world)) {
             if let Some(closing) = reposition(unit, attrs, &mut state, target, leash, world) {
                 return closing;
             }
@@ -171,7 +171,7 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         unit.halt();
         *state.chasing = false;
         unit.lock(Some(target.id));
-        unit.aim_hull(target.pos);
+        unit.aim_hull(&target.shape);
         return Closing::InRange;
     }
     if *state.chasing {
@@ -195,7 +195,7 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
     }
     if unit.may_move() {
         // A target it can't come round onto from here.
-        if in_range && aim::stuck(unit, attrs, target.pos, world) {
+        if in_range && aim::stuck(unit, attrs, &target.shape, world) {
             if let Some(closing) = reposition(unit, attrs, &mut state, target, leash, world) {
                 return closing;
             }
@@ -215,9 +215,9 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
 }
 
 /// Whether the unit takes `> AttackingObject`, step 4's Pursuit braking ([`close_in`]): it has a turret
-/// (`combat::turret`), and neither glides nor is marked never to pursue (`combat::turret::never_pursues`).
+/// (`combat::turret`), of a full turn or a limited arc, and doesn't glide.
 fn pursues(unit: &Unit) -> bool {
-    unit.turret().is_some() && !unit.glides() && !unit.unit_def().is_some_and(turret::never_pursues)
+    unit.turret().is_some() && !unit.glides()
 }
 
 /// Whether the unit's move steers it straight at the object `id`: its approach to it, on the last leg of its path, not
@@ -324,11 +324,11 @@ fn set_off(unit: &mut Unit, state: &mut Closer, spot: Vec2, world: &World) -> Cl
 /// LocomotionOrientationConstraints[FixedTurnRadiusMovement]`; `Wheeled::coast`), so a target
 /// that has just come into its arc as it turns toward it slips out again as it coasts on, and step 4 sends it after
 /// the target, round and round, until its move ends as near as it gets and it gives up without firing. So it stops only
-/// where the target will still be in its arc at rest: `at` from the point it comes to rest at if it brakes now, at its
+/// where the target will still be in its arc at rest: `aim` from the point it comes to rest at if it brakes now, at its
 /// speed (the coast's steps, `speed − Deceleration`, `speed − 2 × Deceleration`, … while above 0, along its facing, or
 /// against it backing up), its facing as it is. True for every other unit ([`brakes_into_arc`]), which stops where it
 /// stands. For one at rest it is the arc as it stands, `Unit::takes_aim`'s.
-pub(super) fn rests_in_arc(unit: &Unit, at: Vec2) -> bool {
+pub(super) fn rests_in_arc(unit: &Unit, aim: &Shape) -> bool {
     let Some((decel, attrs)) = unit.unit_def().and_then(brakes_into_arc) else {
         return true;
     };
@@ -340,7 +340,7 @@ pub(super) fn rests_in_arc(unit: &Unit, at: Vec2) -> bool {
         speed -= decel;
     }
     let way = if momentum.dot(ahead) < 0.0 { -1.0 } else { 1.0 };
-    turret::in_arc(&attrs, unit.facing, unit.pos + ahead * (braking * way), at)
+    turret::in_arc(&attrs, unit.facing, unit.pos + ahead * (braking * way), aim)
 }
 
 /// The Deceleration (one the design leaves out reached within the tick) and the turret of a unit type that

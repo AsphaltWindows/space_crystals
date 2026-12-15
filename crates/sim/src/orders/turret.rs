@@ -63,7 +63,7 @@ fn fireable(unit: &Unit, attrs: &AttackAttrs, turret: &TurretAttrs, target: &Vie
         && domain_allows(attrs.target_domain, target.domain)
         && world.sees(unit.owner, target)
         && world.within(unit, attrs, Scan::Weapon, target)
-        && turret::in_arc(turret, unit.facing, unit.pos, target.pos)
+        && turret::in_arc(turret, unit.facing, unit.pos, &target.shape)
 }
 
 #[cfg(test)]

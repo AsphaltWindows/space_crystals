@@ -53,8 +53,6 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: per_sec(64.0 * PI / 180.0),
         }),
-        // `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4.
-        aims_by_hull: true,
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,

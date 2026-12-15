@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-402 marks.
+399 marks.
 
 ## GDO (6)
 
@@ -110,7 +110,7 @@ data files). Regenerate it before a playtest:
 
 - A unit cast's order closes in to its range and doesn't turn: every caster of one has a full CastArc. Placeholder (not in the design: no such caster with a narrower arc). (`crates/sim/src/sim/cast_on.rs`)
 
-### Combat (12)
+### Combat (10)
 
 - Placeholder (not in the design: what a missile fired at an object that left the game while it was being fired, in its Firing, keeps): it is launched at the spot alone (`AttackPhase::FiringAt`'s target is cleared then), as at the ground, a Ground blast. (`crates/sim/src/combat/area.rs`)
 - `percent` faster (slower for a negative one): +15 is 115/100. Placeholder (not in the design: a factor of 0 or less): never below 1/100. (`crates/sim/src/combat/attack_speed.rs`)
@@ -122,8 +122,6 @@ data files). Regenerate it before a playtest:
 - A target that leaves the game in flight, killed by another attack or taken off the map (`super::forget`). Placeholder (not in the design): the missile flies on to where its target last stood and lands there, hitting nothing, as a FullyConnected shot at a target destroyed before it lands hits nothing (`systems/combat.md > FullyConnected > Hit timing and overkill`). (`crates/sim/src/combat/projectiles/homing.rs`)
 - A single-target projectile (no type of the game fires one; the sim's tests' dart, `super::testing::DART`) hits the object at the spot where it lands (`Targets::at_the_spot`), or nothing. Placeholder (not in the design: which object, of those at the spot, a single-target projectile hits, and whether a structure counts): TailDisjointed's rule, whose words for the spot are DoublyDisjointed's. (`crates/sim/src/combat/projectiles.rs`)
 - Its own weapon's sequence under way, if any, runs on to its end meanwhile, and it starts none: it engages nothing until it is locked. Placeholder (not in the design): the count is the order's ticks, not the ticks it faces the target (the Rocketman turns 180° a frame: it faces its target from its first tick), and the lock is complete only once no shot of its own weapon is being fired. (`crates/sim/src/combat/target_lock.rs`)
-- **Q0273** Whether a unit of `unit`'s type turns its hull toward a target in range but out of its turret's arc (module docs): a turret unit whose base turns in place. Placeholder (Q0273): the design names the Hand of Heaven (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) and the Lancer (`factions/colonists/units/lancer.md > TurretAttributes`); every turret unit whose base turns in place does so here. (`crates/sim/src/combat/turret.rs`)
-- **Q0273** A turret unit its def marks so (`UnitDef::aims_by_hull`), the Hand of Heaven alone. Placeholder (Q0273): `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4 excepts the units that aim with their hull from Pursuit braking; the other turret units whose base turns in place pursue (`factions/colonists/units/lancer.md > How close it fights`). (`crates/sim/src/combat/turret.rs`)
 
 ### Construction and placement (8)
 
@@ -136,7 +134,7 @@ data files). Regenerate it before a playtest:
 - `hug_step_su = 4.0`: Placeholder (not in the design: how finely a builder looks along the wall for room), space units: the wall-hug (`placement::Wall::hug`) tries the points of the wall this far apart, from the part of the footprint closest to the builder, so that a builder stands within this of the room the one beside it keeps (`Construction::build_standoff_su`). (`crates/sim/src/tuning/construction.rs`)
 - `respot_ticks = secs(1.0)`: Placeholder (not in the design: how soon a builder that couldn't get within reach looks again): in the ticks that are multiples of this, a worker working from a spot beside a footprint whose walk is over out of reach of the footprint looks again for a free spot within reach, and walks there (`crate::spot_work`). (`crates/sim/src/tuning/construction.rs`)
 
-### Definitions (7)
+### Definitions (6)
 
 - This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost). (`crates/sim/src/defs/spells.rs`)
 - Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does. (`crates/sim/src/defs/spells.rs`)
@@ -144,7 +142,6 @@ data files). Regenerate it before a playtest:
 - `spot_offset_su: [f32; 2]`: Its one landing spot, from its centre, space units (`factions/gdo/economy.md > SupplyTower > SupplyTowerInstanceState`): Placeholder (not in the design: where on the tower a chopper lands), its centre. (`crates/sim/src/defs/supply_run.rs`)
 - `MAX_STRIDE_PARTS = 8`: The most equal parts a stride cycle has (`systems/units.md > StrideMovement > StridePattern`: any number). Placeholder (not in the design: a technical bound, which keeps the defs `Copy`). (`crates/sim/src/defs/units/movement_attrs.rs`)
 - `DEFAULT_STRIDE_CYCLE = 0.5`: The stride every infantry type walks by, StrideCycle in seconds and StridePattern. Placeholder (`systems/units.md > StrideMovement`: the default stride, which every infantry type shares for now). (`crates/sim/src/defs/units/movement_attrs.rs`)
-- **Q0273** `aims_by_hull: bool`: Whether it turns its hull to aim is its base's (`combat::turret::turns_hull_to_aim`). Placeholder (Q0273). (`crates/sim/src/defs/units.rs`)
 
 ### Economy (1)
 

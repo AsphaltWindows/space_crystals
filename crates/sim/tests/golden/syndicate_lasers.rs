@@ -21,14 +21,17 @@ const SPARROW_AT: Vec2 = Vec2::new(2200.0, 300.0);
 /// Where it is sent, east of the spot the Battery deploys on, and where the Battery waits, out of the Factory's reach.
 const SPARROW_TO: Vec2 = Vec2::new(1000.0, 760.0);
 const WAIT_AT: Vec2 = Vec2::new(926.0, 1100.0);
-/// The Battery (id 6), queued in tick 2 (400 frames), finished in tick 401 and ejected the tick after.
-const BATTERY: ObjectId = ObjectId(6);
+/// Player 2's second Factory (id 6) on (30, 18), far from the fight, keeps player 2 in the game once the Battery has
+/// destroyed the first. The Battery (id 7), queued in tick 2 (400 frames), finished in tick 401 and ejected the tick
+/// after.
+const BATTERY: ObjectId = ObjectId(7);
 const TRAIN: Tick = 2;
 const DONE: Tick = TRAIN + 399;
 const EJECT: Tick = DONE + 1;
-/// It attacks the Factory, surging until its battery is empty (19 normal surges, about 20 s), and drives out of range
-/// when it is, to charge for 16 s; it Amplifies (its surge uses all it holds), attacks again, and deploys, the Attack
-/// given to the deploying Battery held for the Sparrow.
+/// It attacks the Factory, surging until its battery is empty (20 normal surges, the first at tick 406, before the
+/// order, from the Battery's own acquisition), and drives out of range when it is, to charge for 16 s; it Amplifies
+/// (its surge uses all it holds), attacks again, and deploys, the Attack given to the deploying Battery held for the
+/// Sparrow.
 const ATTACK: Tick = EJECT + 40;
 const STOP: Tick = ATTACK + 345;
 const AMPLIFY: Tick = STOP + 260;
@@ -72,7 +75,8 @@ pub(crate) fn syndicate_lasers() -> Game {
         .spawn(ObjectKind::OpticsLab, Some(P1), SpawnAt::Tile(TilePos::new(16, 14)))
         .spawn(ObjectKind::VehicleAssembly, Some(P1), SpawnAt::Tile(TilePos::new(9, 7)))
         .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(14, 5)))
-        .spawn(ObjectKind::Sparrow, Some(P2), SpawnAt::Point(SPARROW_AT));
+        .spawn(ObjectKind::Sparrow, Some(P2), SpawnAt::Point(SPARROW_AT))
+        .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(30, 18)));
     let bank = player(Command::Debug(DebugCommand::SetResources {
         player: P1,
         crystals: 200,
@@ -157,7 +161,7 @@ pub(crate) fn syndicate_lasers() -> Game {
                 let on_factory = on(FACTORY);
                 let full = 18.566_355 - 1.0;
                 let normal = on_factory.iter().filter(|hit| (hit.2 - full).abs() < 1e-3).count();
-                assert_eq!(normal, 19, "19 normal surges while the battery lasts: {on_factory:?}");
+                assert_eq!(normal, 20, "20 normal surges while the battery lasts: {on_factory:?}");
                 let small = 4.0 * libm::powf(5.0, 2.0 / 3.0) - 1.0;
                 assert!(
                     on_factory.iter().any(|hit| (hit.2 - small).abs() < 0.02),
@@ -177,7 +181,7 @@ pub(crate) fn syndicate_lasers() -> Game {
             assert!(sim.object(SPARROW).is_none(), "the Sparrow is shot down");
             let battery = sim.object(BATTERY).expect("the Battery lives");
             assert_eq!(battery.kind, ObjectKind::LaserBatteryDeployed);
-            assert!(sim.object(FACTORY).is_some());
+            assert!(sim.object(FACTORY).is_none(), "the first Factory is destroyed");
         },
     }
 }

@@ -30,8 +30,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   largest candidate's (`World::candidate_half`): a footprint in reach is found however far its centre lies.
 - **AttackingObject** (`orders/engage.rs`): `close_in` is its core, shared by all fighting. In range (`combat::
   reaches`) the unit stops and phase 5e attacks, but for **pursuit braking** (`systems/controls/command_behaviors.md >
-  AttackingObject > Algorithm` 4): a turret unit, neither a Glider nor the Hand of Heaven (`engage::pursues`;
-  `turret::never_pursues`, its def's mark, Placeholder (Q0273)), on its straight approach (`engage::steers_at`) with the
+  AttackingObject > Algorithm` 4): every turret unit but a Glider (`engage::pursues`; the Hand of Heaven
+  included), on its straight approach (`engage::steers_at`) with the
   target in
   range and arc, brakes a tick (`Mover::brake`, cleared for every mover at the top of 5d's loop, never saved nor
   hashed) only if the target, gone on by its last tick's step (`View::motion`), would still be within Range less the

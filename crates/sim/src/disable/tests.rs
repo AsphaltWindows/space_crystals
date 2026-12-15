@@ -5,6 +5,7 @@
 use glam::Vec2;
 
 use super::*;
+use crate::combat::AttackPhase;
 use crate::command::{Ability, Command, PlayerCommand, TickInputs};
 use crate::defs::test_defs::TestDef;
 use crate::defs::{CastCost, CastTargets, ObjectKind, OnUnitEffect, SpellDef, SpellKey, UnitBase};
@@ -327,8 +328,11 @@ fn a_disable_takes_only_an_enemy_vehicle_of_its_bases_on_the_surface_and_free() 
 }
 
 /// `systems/mechanics/disable.md > Rules`, Fully shut down: player 2's Bike under way and fighting stops dead at the
-/// cast, moves, turns and fires at nothing for exactly its time, and still takes damage; then it fires again and its
-/// own order resumes.
+/// cast, moves, turns and fires at nothing for exactly its time, and still takes damage; then it takes aim again at
+/// once and its own order resumes. Here it gets no shot off: its turret first locks player 1's Bike, the nearest target
+/// in its arc (by a part of its shape, not its centre), which comes inside its MinRange within that tick, and then the
+/// Grenadier, which comes inside it in the tick its Aim would end (`systems/controls/command_behaviors.md >
+/// AttackingObject > Algorithm` 2; `systems/controls/behaviors.md > TurretAutonomousScanning`).
 #[test]
 fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_takes_damage() {
     let (_defs, mut sim) = bike_game();
@@ -359,13 +363,23 @@ fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_t
     assert!(!fired(&events, BIKE));
     assert_eq!(pose(&sim, BIKE), still, "held in its last tick");
     assert_eq!(sim.disabled_of(BIKE), None, "released after its last tick");
-    let events = step(&mut sim, Vec::new());
+    step(&mut sim, Vec::new());
     assert_ne!(pose(&sim, BIKE).0, still.0, "under way again at once");
-    let mut again = fired(&events, BIKE);
-    for _ in 0..100 {
-        again |= fired(&step(&mut sim, Vec::new()), BIKE);
+    let aiming = |sim: &Sim| {
+        let phase = sim
+            .object(BIKE)
+            .unwrap()
+            .attack
+            .as_ref()
+            .and_then(|attack| attack.phase);
+        matches!(phase, Some(AttackPhase::Aiming { .. }))
+    };
+    let mut again = aiming(&sim);
+    for _ in 0..16 {
+        step(&mut sim, Vec::new());
+        again |= aiming(&sim);
     }
-    assert!(again, "it fires again");
+    assert!(again, "it takes aim again");
     until(&mut sim, 400, |sim| arrived(sim, BIKE, A), |_| {});
 }
 

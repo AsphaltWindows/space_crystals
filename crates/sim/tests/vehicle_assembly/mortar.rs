@@ -273,6 +273,27 @@ fn off_facing(t: &TestSim, bike: ObjectId, at: Vec2) -> (f32, f32) {
     (math::wrap_angle(towards - o.facing), math::wrap_angle(towards - turret))
 }
 
+/// Whether any part of unit `of`'s Silhouette lies within `half` radians either side of the direction `base` from unit
+/// `bike`: the bearings of its corners off `base` reach into ±`half` (`systems/controls/command_behaviors.md >
+/// AttackingObject > Algorithm` 2: any part of a target's shape counts). For a Silhouette ahead, less than a half turn
+/// off `base`.
+fn reaches(t: &TestSim, bike: ObjectId, of: ObjectId, base: f32, half: f32) -> bool {
+    let from = object(t, bike).pos;
+    let offs = (shape(t, of).corners()).map(|corner| math::wrap_angle(math::vector_angle(corner - from) - base));
+    offs.iter().any(|&off| off <= half) && offs.iter().any(|&off| off >= -half)
+}
+
+/// Whether a part of player 2's Guard (2) is within the arc of `bike`'s mortar, 20° either side of its facing, and
+/// its turret onto it.
+fn aimed_at_guard(t: &TestSim, bike: ObjectId) -> (bool, bool) {
+    let o = object(t, bike);
+    let aim = turret_facing(o).expect("a turret");
+    (
+        reaches(t, bike, id(2), o.facing, HALF_ARC + TOLERANCE),
+        reaches(t, bike, id(2), aim, 2.0 * TOLERANCE),
+    )
+}
+
 /// `bike`'s attack phase now.
 fn phase(t: &TestSim, bike: ObjectId) -> Option<AttackPhase> {
     object(t, bike).attack.as_ref().and_then(|attack| attack.phase)
@@ -295,8 +316,8 @@ fn bearing_game(degrees: f32, far: f32) -> (TestSim, Vec2) {
 /// off and 15° north of its facing, within the arc and in range: it fires from where it stands, its hull still, its
 /// turret turned the 15° onto the Guard in two ticks of its 8° a tick. 400 su off (out of its range) and 60°, 90° and
 /// 120° off, out of the arc: it drives on, turning toward the Guard as its wheels let it (it can't turn on the spot:
-/// the wheeled invariant W1 checks every tick), and its Aiming ends, the round's spot locked, only with the Guard
-/// within 20° of its facing and its turret onto it.
+/// the wheeled invariant W1 checks every tick), and its Aiming ends, the round's spot locked, only with a part of the
+/// Guard within 20° of its facing (any part counts) and its turret onto it.
 #[test]
 fn it_fires_from_its_40_degree_turret_once_its_hull_points_the_target_into_the_arc() {
     let (mut t, at) = bearing_game(15.0, 256.0);
@@ -318,14 +339,11 @@ fn it_fires_from_its_40_degree_turret_once_its_hull_points_the_target_into_the_a
         let aimed = |t: &TestSim| matches!(phase(t, bike), Some(AttackPhase::FiringAt { .. }));
         step_until(&mut t, 200, "the Aiming ends", aimed);
         let (off, turret) = off_facing(&t, bike, at);
-        assert!(
-            off.abs() <= HALF_ARC + TOLERANCE,
-            "{degrees}°: {}° off its facing",
-            off.to_degrees()
-        );
-        assert!(
-            turret.abs() <= 2.0 * TOLERANCE,
-            "{degrees}°: its turret {}° off",
+        assert_eq!(
+            aimed_at_guard(&t, bike),
+            (true, true),
+            "{degrees}°: its centre {}° off its facing, {}° off its turret",
+            off.to_degrees(),
             turret.to_degrees()
         );
         let o = object(&t, bike);
@@ -346,14 +364,15 @@ fn it_fires_from_its_40_degree_turret_once_its_hull_points_the_target_into_the_a
 /// (`systems/controls/command_behaviors.md > AttackingObject` step 2: Locomotion = Stopping; `orders::engage`'s
 /// `rests_in_arc`): player 1's Bike, standing and facing east, attacks player 2's Guard 4 grid units off, in its range,
 /// 45°, 60° or 90° north of its facing, out of its arc. It drives on, turning as its wheels let it, and stops only
-/// where the Guard will still be in its arc at rest: braking straight on (Stopping + Turning is invalid), it keeps the
-/// Guard within 20° of its facing from its Aiming to its launch, and fires at it, its turret onto it. (Were it to brake
-/// as soon as the Guard came into its arc, then coasting on straight the Guard would slip out of it again, its Aiming
-/// cancelled, and it would end beside the Guard and give the Attack up without firing.) The Guard lies inside the
-/// circle it turns on, or less than two grid units beyond its rim (`orders::aim`'s margin of a grid unit, and its
-/// mortar's MinRange, a grid unit): it can't aim from where it stands (`> Can't aim from where it stands`), so it
-/// repositions first, straight on (a vehicle backs up only on the Reverse order) until the Guard lies that far beyond
-/// the rim, and comes round onto it from there, to rest beyond its MinRange, so that its own blast never hits it.
+/// where the Guard will still be in its arc at rest: braking straight on (Stopping + Turning is invalid), it keeps a
+/// part of the Guard within 20° of its facing from its Aiming to its launch, and fires at it, its turret onto it. (Were
+/// it to brake as soon as the Guard came into its arc, then coasting on straight the Guard would slip out of it again,
+/// its Aiming cancelled, and it would end beside the Guard and give the Attack up without firing.) The Guard lies
+/// inside the circle it turns on, or less than two grid units beyond its rim (`orders::aim`'s margin of a grid unit,
+/// and its mortar's MinRange, a grid unit): it can't aim from where it stands (`> Can't aim from where it stands`), so
+/// it repositions first, straight on (a vehicle backs up only on the Reverse order) until the Guard lies that far
+/// beyond the rim, and comes round onto it from there, to rest beyond its MinRange, so that its own blast never hits
+/// it.
 #[test]
 fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_rest_and_fires() {
     let bike = id(1);
@@ -366,8 +385,8 @@ fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_re
             if aiming {
                 let (off, _) = off_facing(&t, bike, at);
                 assert!(
-                    off.abs() <= HALF_ARC + TOLERANCE,
-                    "{degrees}°: {}° off its facing in tick {}",
+                    aimed_at_guard(&t, bike).0,
+                    "{degrees}°: its centre {}° off its facing in tick {}",
                     off.to_degrees(),
                     t.sim().tick()
                 );
@@ -382,8 +401,8 @@ fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_re
         assert_eq!((launch.shooter, launch.to), (bike, at), "{degrees}°");
         let (_, turret) = off_facing(&t, bike, at);
         assert!(
-            turret.abs() <= 2.0 * TOLERANCE,
-            "{degrees}°: its turret {}° off",
+            aimed_at_guard(&t, bike).1,
+            "{degrees}°: its turret {}° off its centre",
             turret.to_degrees()
         );
         let o = object(&t, bike);
@@ -508,14 +527,11 @@ fn ordered_onto_a_target_48_su_beside_it_it_drives_off_comes_round_and_fires_fro
         "it drove off to MinRange + 1 grid unit: {farthest} su"
     );
     let (off, turret) = off_facing(&t, bike, at);
-    assert!(
-        off.abs() <= HALF_ARC + TOLERANCE,
-        "it came round: {}° off",
-        off.to_degrees()
-    );
-    assert!(
-        turret.abs() <= 2.0 * TOLERANCE,
-        "its turret {}° off",
+    assert_eq!(
+        aimed_at_guard(&t, bike),
+        (true, true),
+        "it came round: its centre {}° off its facing, {}° off its turret",
+        off.to_degrees(),
         turret.to_degrees()
     );
     step_until(&mut t, 600, "the Guard falls", |t| t.sim().object(guard).is_none());

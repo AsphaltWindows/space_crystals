@@ -170,12 +170,16 @@ fn an_idle_raptor_with_improved_communications_acquires_only_within_its_old_reac
 }
 
 /// An Attack-moving Raptor with the research doesn't leave its route for a Storage 7.4 grid units to its side, which it
-/// passes in sight; for one 3.5 off it does.
+/// passes in sight: it never hurts it and arrives. For one 3.5 off it does: it turns off its route toward the Storage,
+/// in its range already, only until a corner of it is within its turret's 60° arc (any part of it counts,
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2), stops a few su off its route and shells it
+/// from there.
 #[test]
 fn an_attack_moving_raptor_with_improved_communications_keeps_its_route_past_a_target_7_gu_off() {
     let route_y = east_of(COLUMN, ROW, 0.0).y;
     for (y, turns) in [(ROW + 8, false), (ROW + 4, true)] {
         let mut t = raptor_by_a_storage(true, COLUMN + 2, y);
+        let hp = t.sim().object(ObjectId(7)).and_then(|o| o.hp);
         let to = east_of(COLUMN + 10, ROW, 8.0);
         t.order_at(3, P1, &[ObjectId(6)], OrderKind::AttackMove(to), false);
         let mut off_route = 0.0f32;
@@ -183,7 +187,12 @@ fn an_attack_moving_raptor_with_improved_communications_keeps_its_route_past_a_t
             t.step();
             off_route = off_route.max((t.pos(6).y - route_y).abs());
         }
-        assert_eq!(off_route > 8.0, turns, "y {y}: {off_route} su off the route");
+        let hurt = t.sim().object(ObjectId(7)).and_then(|o| o.hp) < hp;
+        assert_eq!(
+            (off_route > 1.0, hurt),
+            (turns, turns),
+            "y {y}: {off_route} su off the route"
+        );
         if !turns {
             assert!(t.pos(6).distance(to) < 8.0, "arrived at {}", t.pos(6));
         }

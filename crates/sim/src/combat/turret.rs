@@ -5,8 +5,10 @@
 //!   TurretSourceActions are None), and with nothing to aim at it holds its facing
 //!   (`systems/controls/action_channels.md > TurretMaintaining`).
 //! - **It attacks** (`super::phases`): a sequence starts at its LockedTarget once its owner sees it and it is within
-//!   Range, beyond MinRange and within the arc (`systems/controls/action_channels.md > TurretAttackChannel`, whose
-//!   values are the phases); Aiming counts from then, lasts until the turret faces the target as well (within
+//!   Range, beyond MinRange and within the arc, any part of its shape ([`in_arc`];
+//!   `systems/controls/action_channels.md > TurretAttackChannel`, whose values are the phases); Aiming counts from
+//!   then, lasts until the turret faces the way it turns as well (the bearing of the target's centre, a limited arc's
+//!   clamped into the arc where the target's shape meets it: [`aimed`]; within
 //!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
 //!   the range. An Attack Ground's location is aimed at the same way, its turret's arc included.
 //! - **A hull that aims too** ([`turns_hull_to_aim`]): a unit whose base turns in place (a TrackedVehicle or a
@@ -17,14 +19,14 @@
 //!   (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A HoverVehicle (the
 //!   Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum not following its
 //!   facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md > TurretAttributes`). Within the arc
-//!   it pursues as every other turret unit does (`orders::engage`), the Hand of Heaven alone excepted
-//!   ([`never_pursues`]; `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4). Only toward
+//!   it pursues as every other turret unit does (`orders::engage`; `systems/controls/command_behaviors.md >
+//!   AttackingObject > Algorithm` 4, Pursuit braking). Only toward
 //!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
 //!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
 //!   `factions/cults/units/hand_of_heaven.md > TurretAttributes` (the launcher barely turns, so the vehicle turns its
 //!   hull to face most targets). A move toward a target out of range or arc
 //!   (`systems/controls/command_behaviors.md > AttackingObject` 4) heads where its path goes, which at a building's
-//!   corner may keep the target's centre out of a narrow arc all the way in.
+//!   corner may keep the target out of a narrow arc all the way in.
 //!
 //! **Not shared with the Laser Turret** (`super::structures`), whose sim stays as it was: a structure has no arc and
 //! no turn rate, its barrel is its object's facing, which it snaps to its target, and it picks its own target in phase
@@ -45,6 +47,7 @@ use crate::ids::ObjectId;
 use crate::math;
 use crate::object::Object;
 use crate::ruleset::rules;
+use crate::shape::Shape;
 
 /// A unit's turret (module docs): `systems/units.md > Unit Instance > TurretCommandState`, and its facing.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -82,20 +85,12 @@ pub(crate) fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
 }
 
 /// Whether a unit of `unit`'s type turns its hull toward a target in range but out of its turret's arc (module docs):
-/// a turret unit whose base turns in place. Placeholder (Q0273): the design names the Hand of Heaven
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) and the Lancer
-/// (`factions/colonists/units/lancer.md > TurretAttributes`); every turret unit whose base turns in place does so here.
+/// a turret unit whose base turns in place, as the way to a firing position does for a target in range beside it
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position;
+/// `factions/colonists/units/lancer.md > TurretAttributes`). It turns in place even where driving would reach a firing
+/// position sooner: the fastest way there, its end heading included, isn't planned yet.
 pub(crate) fn turns_hull_to_aim(unit: &UnitDef) -> bool {
     unit.has_turret() && unit.base_def().can_turn_in_place
-}
-
-/// Whether a unit of `unit`'s type never pursues (`orders::engage`'s Pursuit braking): it stops once its target is in
-/// range, as infantry do. A turret unit its def marks so (`UnitDef::aims_by_hull`), the Hand of Heaven alone.
-/// Placeholder (Q0273): `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4 excepts the units
-/// that aim with their hull from Pursuit braking; the other turret units whose base turns in place pursue
-/// (`factions/colonists/units/lancer.md > How close it fights`).
-pub(crate) fn never_pursues(unit: &UnitDef) -> bool {
-    unit.aims_by_hull && unit.has_turret()
 }
 
 /// Whether the arc of `attrs` is a full turn, which the turret turns round the shorter way (the Seeker's,
@@ -112,11 +107,88 @@ fn relative(facing: f32, from: Vec2, at: Vec2) -> Option<f32> {
     (to != Vec2::ZERO).then(|| math::wrap_angle(math::vector_angle(to) - facing))
 }
 
-/// Whether the point `at` is within the arc of a turret of `attrs` on a base at `from` facing `facing`: within
-/// ±TurnAngle/2 of the base's facing, bounds included (`systems/units.md > TurretAttributes`; module docs). A point
-/// right where the base is counts as in it.
-pub(crate) fn in_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, at: Vec2) -> bool {
-    full_turn(attrs) || relative(facing, from, at).is_none_or(|angle| angle.abs() <= attrs.turn_angle / 2.0)
+/// Whether any part of `shape` is within the arc of a turret of `attrs` on a base at `from` facing `facing`: the
+/// bearings its corners span from the base ([`Span`]) overlap ±TurnAngle/2 of the base's facing, bounds included
+/// (`systems/units.md > TurretAttributes`; `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2: a
+/// unit's Silhouette, a building's footprint). The base inside the shape, or on its edge, counts as in it. A point
+/// (`Shape::point`: an Attack Ground's location) is in it when its bearing is.
+pub(crate) fn in_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) -> bool {
+    full_turn(attrs) || Span::of(from, shape).is_none_or(|span| within(attrs, facing, &span).is_some())
+}
+
+/// The bearings a shape spans from a point outside it ([`in_arc`]): those of its centre and of its corners; a
+/// point's, its bearing alone.
+#[derive(Copy, Clone, Debug)]
+struct Span {
+    /// The bearing of the shape's centre, radians in `(-PI, PI]`.
+    centre: f32,
+    /// How far its corners' bearings reach round from the centre's, one way (`lo`, at most 0) and the other
+    /// (`hi`, at least 0): less than half a turn in all, as the shape is convex and the point outside it.
+    lo: f32,
+    hi: f32,
+}
+
+impl Span {
+    /// The bearings `shape` spans from `from`; `None` if `from` is inside it or on its edge, where every bearing
+    /// meets it.
+    fn of(from: Vec2, shape: &Shape) -> Option<Self> {
+        if shape.distance_to(from) == 0.0 {
+            return None;
+        }
+        let centre = math::wrap_angle(math::vector_angle(shape.centre() - from));
+        let (mut lo, mut hi) = (0.0_f32, 0.0_f32);
+        for corner in shape.corners() {
+            let off = math::wrap_angle(math::vector_angle(corner - from) - centre);
+            (lo, hi) = (lo.min(off), hi.max(off));
+        }
+        Some(Self { centre, lo, hi })
+    }
+}
+
+/// The direction, relative to `facing`, of the nearest part of `span`'s shape within the arc of a turret of `attrs`
+/// on a base facing `facing`: the bearing of its centre, clamped to where the arc and the span overlap (the end of
+/// the overlap nearer the centre's bearing, if they overlap on both sides of the arc); `None` if they don't overlap.
+fn within(attrs: &TurretAttrs, facing: f32, span: &Span) -> Option<f32> {
+    let half = attrs.turn_angle / 2.0;
+    let centre = math::wrap_angle(span.centre - facing);
+    // A span round behind the base may reach the arc from its other side: the arc a turn on, either way.
+    let mut nearest: Option<(f32, f32)> = None;
+    for round in [0.0, math::TAU, -math::TAU] {
+        let at = centre + round;
+        let (lo, hi) = ((at + span.lo).max(-half), (at + span.hi).min(half));
+        if lo <= hi {
+            let toward = at.clamp(lo, hi);
+            let off = (toward - at).abs();
+            if nearest.is_none_or(|(nearest, _)| off < nearest) {
+                nearest = Some((off, toward));
+            }
+        }
+    }
+    nearest.map(|(_, toward)| toward)
+}
+
+/// The direction a turret of `attrs` on a base at `from` facing `facing` turns toward to aim at `shape`, relative to
+/// the base's facing: a full turn's, the bearing of its centre; a limited arc's, that bearing clamped to where the arc
+/// and the shape's bearings overlap ([`within`]; the whole arc, the base inside the shape), else (no part in the arc)
+/// the bearing of its centre, which [`turn`] takes as far as the arc's edge. `None` if the base is at its centre.
+fn wanted(attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) -> Option<f32> {
+    let centre = relative(facing, from, shape.centre());
+    if full_turn(attrs) {
+        return centre;
+    }
+    let half = attrs.turn_angle / 2.0;
+    match Span::of(from, shape) {
+        Some(span) => within(attrs, facing, &span).or(centre),
+        None => centre.map(|centre| centre.clamp(-half, half)),
+    }
+}
+
+/// Whether a turret of `attrs` facing `aim` (radians), on a base at `from` facing `facing`, faces `shape`, as Aiming
+/// needs (`super::phases`): its facing is within `Combat::facing_tolerance` of the direction it turns toward
+/// ([`wanted`]); always with the base at the shape's centre.
+pub(super) fn aimed(attrs: &TurretAttrs, facing: f32, aim: f32, from: Vec2, shape: &Shape) -> bool {
+    wanted(attrs, facing, from, shape)
+        .is_none_or(|toward| math::wrap_angle(facing + toward - aim).abs() <= rules().tuning.combat.facing_tolerance)
 }
 
 /// The direction a turret in `turret` faces on a base facing `facing`, radians in `(-PI, PI]`; the base's own, as it
@@ -134,12 +206,13 @@ pub fn turret_facing(object: &Object) -> Option<f32> {
     Some(aim_facing(turret, object.facing))
 }
 
-/// `systems/controls/action_channels.md > TurretTurning`: one tick of the turret's turn toward the point `at`, on a base
-/// at `from` facing `facing`, by at most its TurnRate, landing exactly on the direction once within it. A full turn's
-/// turret goes the shorter way round; any other stays within ±TurnAngle/2, so it turns the only way its arc allows,
-/// and toward a point outside the arc it turns as far as the arc's edge.
-pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, from: Vec2, at: Vec2) {
-    let Some(wanted) = relative(facing, from, at) else {
+/// `systems/controls/action_channels.md > TurretTurning`: one tick of the turret's turn toward `shape`, on a base at
+/// `from` facing `facing` ([`wanted`]: the nearest part of it within the arc), by at most its TurnRate, landing exactly
+/// on the direction once within it. A full turn's turret goes the shorter way round; any other stays within
+/// ±TurnAngle/2, so it turns the only way its arc allows, and toward a shape outside the arc it turns as far as the
+/// arc's edge.
+pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) {
+    let Some(wanted) = wanted(attrs, facing, from, shape) else {
         return;
     };
     if full_turn(attrs) {
@@ -160,8 +233,8 @@ pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, f
 /// facing `facing` after phase 5d: it lets go of a LockedTarget its attack can't target at all, as the phases drop
 /// such a target (gone, itself, or in a domain its TargetDomain doesn't allow), then turns toward what it aims at
 /// ([`turn`]).
-/// - **What it aims at**: an Attack Ground's location while the unit engages one, else its LockedTarget, at its centre,
-///   only while its owner sees it, by the vision the last tick left.
+/// - **What it aims at**: an Attack Ground's location while the unit engages one, else its LockedTarget's shape, only
+///   while its owner sees it, by the vision the last tick left.
 /// - Not while the phase it starts the tick in is Firing or Cooldown (`systems/combat.md > AttackPhase`:
 ///   TurretSourceActions None); in Aiming, Reloading and with no sequence it turns (Turning).
 pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, shooter: &Shooter, targets: &Targets) {
@@ -177,15 +250,15 @@ pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, sh
     if held {
         return;
     }
-    let at = match state.location {
-        Some(at) => Some(at),
+    let aim = match state.location {
+        Some(at) => Some(Shape::point(at)),
         None => (state.locked())
             .and_then(|id| targets.get(id))
             .filter(|t| shooter.sees(t))
-            .map(|t| t.pos),
+            .map(|t| t.shape),
     };
-    if let Some(at) = at {
-        turn(state.turret.get_or_insert_default(), attrs, facing, shooter.pos, at);
+    if let Some(aim) = aim {
+        turn(state.turret.get_or_insert_default(), attrs, facing, shooter.pos, &aim);
     }
 }
 

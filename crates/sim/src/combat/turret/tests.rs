@@ -9,12 +9,13 @@ use super::testing::{
     GUN, TURRET_UNIT, current, facing_degrees, locked, ninety_at_ten, open, shots, toward, turret, turret_of,
     turret_unit,
 };
-use super::{TurretState, aim_facing, in_arc, turn};
+use super::{TurretState, aim_facing, turn};
 use crate::combat::AttackPhase;
 use crate::defs::ObjectKind;
 use crate::ids::{ObjectId, PlayerId};
 use crate::math;
 use crate::orders::{OrderKind, Target};
+use crate::shape::Shape;
 use crate::testing::{ScenarioBuilder, TestSim};
 
 const P1: PlayerId = PlayerId(1);
@@ -31,14 +32,23 @@ fn degrees(d: f32) -> f32 {
 /// The turn of a turret of `attrs` in `state`, on a base at the origin facing `facing` degrees, toward the point
 /// `degrees` from it: its facing after, degrees.
 fn turned(state: &mut TurretState, attrs: &crate::defs::TurretAttrs, facing: f32, toward_degrees: f32) -> f32 {
-    turn(
+    turned_to(
         state,
         attrs,
-        degrees(facing),
-        Vec2::ZERO,
-        toward(Vec2::ZERO, toward_degrees, 300.0),
-    );
+        facing,
+        &Shape::point(toward(Vec2::ZERO, toward_degrees, 300.0)),
+    )
+}
+
+/// The same toward `shape`.
+fn turned_to(state: &mut TurretState, attrs: &crate::defs::TurretAttrs, facing: f32, shape: &Shape) -> f32 {
+    turn(state, attrs, degrees(facing), Vec2::ZERO, shape);
     state.facing.to_degrees()
+}
+
+/// Whether the point `at` is within the arc ([`super::in_arc`] on a point).
+fn in_arc(attrs: &crate::defs::TurretAttrs, facing: f32, from: Vec2, at: Vec2) -> bool {
+    super::in_arc(attrs, facing, from, &Shape::point(at))
 }
 
 /// `systems/units.md > TurretAttributes`: a 90° arc reaches 45° either side of the base's facing, its bounds included,
@@ -129,6 +139,89 @@ fn a_turret_turns_at_its_rate_and_never_out_of_its_arc() {
     assert!((turned(&mut state, &full, 0.0, -170.0) + 170.0).abs() < ROUNDING);
 }
 
+/// A rectangle off a base at the origin facing east: its centre 21.8° off, its near corner 10.6° and its far one
+/// 32.7°.
+fn edge_in() -> Shape {
+    Shape::rect(Vec2::new(300.0, 120.0), Vec2::new(20.0, 60.0))
+}
+
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2: any part of the target's shape within the
+/// arc puts it in. A 30° arc on a base facing east takes [`edge_in`] by its near corner, though not its centre;
+/// neither a rectangle wholly beyond 29° nor one behind, though facing 30° it takes the first, and a full turn takes
+/// both; nor one 8° wide straight behind a 340° arc, which leaves 20° behind; and any rectangle round the base.
+#[test]
+fn any_part_of_a_shape_within_the_arc_puts_it_in() {
+    let thirty = turret(30.0, 5.0);
+    let beyond = Shape::rect(Vec2::new(300.0, 200.0), Vec2::new(20.0, 20.0));
+    let behind = Shape::rect(Vec2::new(-300.0, 0.0), Vec2::new(20.0, 20.0));
+    let round_the_base = Shape::rect(Vec2::new(-100.0, -50.0), Vec2::new(150.0, 60.0));
+    let shape_in = |attrs, facing: f32, shape: &Shape| super::in_arc(attrs, degrees(facing), Vec2::ZERO, shape);
+    assert!(
+        !in_arc(&thirty, 0.0, Vec2::ZERO, edge_in().centre()),
+        "its centre alone is out"
+    );
+    assert!(shape_in(&thirty, 0.0, &edge_in()), "its near corner is in");
+    assert!(!shape_in(&thirty, 0.0, &beyond) && !shape_in(&thirty, 0.0, &behind));
+    assert!(shape_in(&thirty, 30.0, &beyond) && shape_in(&thirty, 30.0, &edge_in()));
+    assert!(shape_in(&thirty, 0.0, &round_the_base), "the base inside it");
+    let full = turret(360.0, 12.0);
+    for shape in [edge_in(), beyond, behind, round_the_base] {
+        assert!(shape_in(&full, 45.0, &shape), "{shape:?}");
+    }
+    let wide = turret(340.0, 12.0);
+    assert!(!shape_in(&wide, 0.0, &behind));
+    let wider = Shape::rect(Vec2::new(-300.0, 0.0), Vec2::new(20.0, 80.0));
+    assert!(
+        shape_in(&wide, 0.0, &wider),
+        "its corners 16° either side of straight behind"
+    );
+}
+
+/// Aiming at a shape, a turret turns toward the bearing of its centre, a limited arc's clamped to where the arc and
+/// the shape's bearings overlap, and is aimed within `Combat::facing_tolerance` of that direction only, not anywhere
+/// on the shape. At [`edge_in`] a 30° arc stops at its edge, 15°, and a full turn turns on to its centre; at a
+/// rectangle 5.7° off, the arc turns to its centre; round a rectangle about the base, to the arc's edge on the side of
+/// its centre.
+#[test]
+fn a_turret_aims_at_the_centre_s_bearing_clamped_into_its_arc() {
+    let thirty = turret(30.0, 5.0);
+    let aimed = |attrs, aim: f32, shape: &Shape| super::aimed(attrs, 0.0, degrees(aim), Vec2::ZERO, shape);
+    let mut state = TurretState::default();
+    let ticks: Vec<f32> = (0..4)
+        .map(|_| turned_to(&mut state, &thirty, 0.0, &edge_in()))
+        .collect();
+    assert!(
+        (ticks[2] - 15.0).abs() < ROUNDING && (ticks[3] - 15.0).abs() < ROUNDING,
+        "{ticks:?}"
+    );
+    assert!(aimed(&thirty, 15.0, &edge_in()) && aimed(&thirty, 14.5, &edge_in()));
+    assert!(
+        !aimed(&thirty, 12.0, &edge_in()),
+        "on the shape, but not where the turret turns"
+    );
+    let centre = crate::math::atan2(0.4, 1.0).to_degrees();
+    let full = turret(360.0, 12.0);
+    let mut state = TurretState::default();
+    let ticks: Vec<f32> = (0..2).map(|_| turned_to(&mut state, &full, 0.0, &edge_in())).collect();
+    assert!((ticks[1] - centre).abs() < ROUNDING, "{ticks:?}");
+    assert!(aimed(&full, centre, &edge_in()) && !aimed(&full, 15.0, &edge_in()));
+    let near = Shape::rect(Vec2::new(300.0, 30.0), Vec2::new(20.0, 20.0));
+    let mut state = TurretState::default();
+    let ticks: Vec<f32> = (0..2).map(|_| turned_to(&mut state, &thirty, 0.0, &near)).collect();
+    let centre = crate::math::atan2(0.1, 1.0).to_degrees();
+    assert!(
+        (ticks[1] - centre).abs() < ROUNDING && aimed(&thirty, centre, &near),
+        "{ticks:?}"
+    );
+    let round_the_base = Shape::rect(Vec2::new(-100.0, -50.0), Vec2::new(150.0, 60.0));
+    let mut state = TurretState::default();
+    let ticks: Vec<f32> = (0..4)
+        .map(|_| turned_to(&mut state, &thirty, 0.0, &round_the_base))
+        .collect();
+    assert!((ticks[3] + 15.0).abs() < ROUNDING, "{ticks:?}");
+    assert!(aimed(&thirty, -15.0, &round_the_base) && !aimed(&thirty, 15.0, &round_the_base));
+}
+
 /// The direction the attack faces is the base's for a turret with no state yet (it starts centred), else the
 /// turret's on it.
 #[test]
@@ -183,8 +276,8 @@ fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_sh
 }
 
 /// The addendum's test unit, a turret unit on TurnRate movement (a 90° arc at 10° a tick), holding position: an enemy
-/// 40° to its left, it locks at once, turns to in 4 ticks and hits at the end of the 4th; one 50° to its left, outside
-/// its arc, it never locks nor fires at.
+/// 40° to its left, it locks at once, turns to in 4 ticks and hits at the end of the 4th; one 60° to its left, wholly
+/// outside its arc (its nearest corner 48° off), it never locks nor fires at.
 #[test]
 fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     let _def = ninety_at_ten();
@@ -194,19 +287,21 @@ fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     assert_eq!(shots(&t, UNIT), vec![(5, ENEMY)], "turned in ticks 2 to 5");
     let facing = turret_of(&t, UNIT).unwrap().facing.to_degrees();
     assert!((facing + 40.0).abs() < ROUNDING, "{facing}°");
-    let mut t = holding(at, toward(at, -50.0, 120.0));
+    let mut t = holding(at, toward(at, -60.0, 120.0));
     t.run_until(40);
     assert_eq!((shots(&t, UNIT), locked(&t, UNIT)), (vec![], None));
 }
 
-/// A test turret unit with a 45° arc holds position with an enemy 30° to its right, in range: its
-/// turret never locks it, nor turns, nor fires. Ordered to attack it, its base turns toward it, 5° a tick; once the
-/// enemy is within 22.5° of its facing the base stops, the turret locks it, and the shots follow.
+/// A test turret unit with a 45° arc holds position with an enemy 40° to its right, in range, its nearest corner 29°
+/// off: its turret never locks it, nor turns, nor fires. Ordered to attack it, its base turns toward it, 5° a tick;
+/// once a part of the enemy is within 22.5° of its facing, its centre still beyond
+/// (`systems/controls/command_behaviors.md
+/// > AttackingObject > Algorithm` 2), the base stops, the turret locks it, and the shots follow.
 #[test]
 fn a_45_degree_cone_holds_its_fire_at_a_target_30_degrees_off_until_the_base_turns() {
     let _def = turret_unit(turret(45.0, 10.0), GUN);
     let at = Vec2::new(300.0, 300.0);
-    let enemy = toward(at, 30.0, 130.0);
+    let enemy = toward(at, 40.0, 130.0);
     let mut t = holding(at, enemy);
     t.run_until(60);
     assert_eq!(shots(&t, UNIT), vec![]);
@@ -222,10 +317,15 @@ fn a_45_degree_cone_holds_its_fire_at_a_target_30_degrees_off_until_the_base_tur
     }
     let base = facing_degrees(&t, UNIT);
     let bearing = math::vector_angle(enemy - t.pos(1)).to_degrees();
-    assert!(base >= 7.5 - ROUNDING, "the base turned toward it: {base}°");
+    let drone = Shape::of(t.sim().object(ENEMY).expect("it lives"));
+    assert!(base >= 5.0 - ROUNDING, "the base turned toward it: {base}°");
     assert!(
-        (bearing - base).abs() <= 22.5 + ROUNDING,
-        "within the cone: {bearing}° on {base}°"
+        super::in_arc(&turret(45.0, 10.0), degrees(base), t.pos(1), &drone),
+        "a part of it within the cone"
+    );
+    assert!(
+        bearing - base > 22.5,
+        "its centre beyond the cone: {bearing}° on {base}°"
     );
     assert_eq!(locked(&t, UNIT), Some(ENEMY));
 }

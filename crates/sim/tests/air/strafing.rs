@@ -9,20 +9,37 @@ use super::*;
 /// TurretAttributes`).
 const HALF_CONE: f32 = 22.5;
 
-/// The gap, edge to edge, between objects `a` and `b`, and the angle of `b`'s centre off `a`'s facing, degrees.
-fn geometry(t: &TestSim, a: u32, b: u32) -> (f32, f32) {
+/// The gap, edge to edge, between objects `a` and `b`, the angle of `b`'s centre off `a`'s facing, degrees, and
+/// whether any part of `b`'s Silhouette is within `a`'s turret's cone (`systems/controls/command_behaviors.md >
+/// AttackingObject > Algorithm` 2): `a` over it, where every bearing meets it, or the bearings of its corners, which
+/// reach round either way from its centre's, overlapping ±22.5° of `a`'s facing.
+fn geometry(t: &TestSim, a: u32, b: u32) -> (f32, f32, bool) {
     let (a, b) = (
         t.sim().object(ObjectId(a)).unwrap(),
         t.sim().object(ObjectId(b)).unwrap(),
     );
-    let off = math::wrap_angle(math::vector_angle(b.pos - a.pos) - a.facing);
-    (Shape::of(a).gap(&Shape::of(b)), off.abs().to_degrees())
+    let shape = Shape::of(b);
+    let bearing = math::vector_angle(b.pos - a.pos);
+    let off = math::wrap_angle(bearing - a.facing).to_degrees();
+    let reach = shape
+        .corners()
+        .map(|c| math::wrap_angle(math::vector_angle(c - a.pos) - bearing).to_degrees());
+    let (lo, hi) = (
+        off + reach.into_iter().fold(0.0, f32::min),
+        off + reach.into_iter().fold(0.0, f32::max),
+    );
+    let in_cone = shape.distance_to(a.pos) == 0.0
+        || [0.0, 360.0, -360.0]
+            .iter()
+            .any(|round| lo + round <= HALF_CONE && hi + round >= -HALF_CONE);
+    (Shape::of(a).gap(&shape), off.abs(), in_cone)
 }
 
 /// Player 1's Sparrow (1), 880 su west of player 2's Hand of Heaven (2), which stands still (auto-targeting off) and
 /// shrugs off the machine gun (armour 2), and which player 1's Militant (3) keeps in sight from 150 su south of it:
 /// the Attack goes on for 80 s. The Sparrow makes pass after pass over it, each within a few su of its centre, and
-/// fires only while the target is within its turret's 45° cone and its Range of 3 grid units; between passes it flies
+/// fires only while a part of the target is within its turret's 45° cone (its centre behind it as it flies on over
+/// it) and its Range of 3 grid units; between passes it flies
 /// on until out of range, and it flies at MaxSpeed throughout, once it has reached it. Its Attack never ends. A shot
 /// is fired in the tick before it hits: its Firing begins there, the arc and the Range checked as its Aiming ends, and
 /// lasts a frame (`systems/combat.md > Firing`), so it is there that the target
@@ -52,7 +69,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
     for _ in 0..16 * 80 {
         t.step();
         let tick = t.sim().tick();
-        let (gap, off) = before;
+        let (gap, off, in_cone) = before;
         before = geometry(&t, 1, 2);
         let distance = t.pos(1).distance(t.pos(2));
         widest = widest.max(before.0);
@@ -63,11 +80,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
         for &(at, attacker, target, _) in &shots[seen..] {
             assert_eq!((at, attacker, target), (tick, 1, 2));
             assert!(gap <= RANGE + 1e-3, "tick {}: fired from {gap} su", tick - 1);
-            assert!(
-                off <= HALF_CONE + 1e-3,
-                "tick {}: fired {off}° off its facing",
-                tick - 1
-            );
+            assert!(in_cone, "tick {}: fired, its centre {off}° off its facing", tick - 1);
             match passes.last_mut() {
                 Some(pass) if tick - pass.1 <= 32 => pass.1 = tick,
                 _ => {

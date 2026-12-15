@@ -79,7 +79,7 @@ pub(super) fn check(state: &mut AttackState, facing: f32, shooter: &Shooter, tar
     let holds = shooter.aimed(state) == Some(ramp.target)
         && targets
             .get(ramp.target)
-            .is_some_and(|t| shooter.sees(t) && shooter.reaches(t) && shooter.in_arc(facing, t.pos));
+            .is_some_and(|t| shooter.sees(t) && shooter.reaches(t) && shooter.in_arc(facing, &t.shape));
     if !holds {
         state.end_ramp();
     }

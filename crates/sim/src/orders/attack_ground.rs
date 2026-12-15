@@ -45,6 +45,7 @@ use crate::defs::AttackAttrs;
 use crate::elevation::Elevation;
 use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus};
+use crate::shape::Shape;
 use crate::sim::Reject;
 
 /// One tick of an Attack Ground at `at` (module docs). Returns whether the behaviour is complete.
@@ -93,10 +94,13 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
         return complete;
     }
     let in_range = reaches_point(attrs, &shape, world.elevation(unit), at, ground);
+    let location = Shape::point(at);
     if state.repositioning.is_some() {
         match unit.mover.status {
             // On its way it stops as soon as it can fire.
-            MoveStatus::Moving if !(in_range && unit.in_arc(at) && rests_in_arc(unit, at)) => return false,
+            MoveStatus::Moving if !(in_range && unit.in_arc(&location) && rests_in_arc(unit, &location)) => {
+                return false;
+            }
             MoveStatus::Moving | MoveStatus::Arrived => state.repositioning = None,
             // The move to its spot failed (`systems/controls/command_behaviors.md > Failure`): as near as it gets.
             MoveStatus::Failed | MoveStatus::TargetLost | MoveStatus::Idle => {
@@ -106,18 +110,18 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
             }
         }
     }
-    if in_range && unit.takes_aim(at) && rests_in_arc(unit, at) {
+    if in_range && unit.takes_aim(&location) && rests_in_arc(unit, &location) {
         // A unit that aims with its hull, the location out of its arc and its turn cut where it stands, moves,
         // but for one that has just stopped its walk: it tries the turn first.
-        let aims = unit.in_arc(at) || state.moving || !unit.may_move();
+        let aims = unit.in_arc(&location) || state.moving || !unit.may_move();
         if !aims
-            && aim::stuck(unit, attrs, at, world)
+            && aim::stuck(unit, attrs, &location, world)
             && let Some(spot) = spot(unit, attrs, at, ground, world)
         {
             return set_off(unit, state, spot, world);
         }
         unit.halt();
-        unit.aim_hull(at);
+        unit.aim_hull(&location);
         state.moving = false;
         return false;
     }
@@ -140,7 +144,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
     if unit.may_move() {
         // A location it can't come round onto from here.
         if in_range
-            && aim::stuck(unit, attrs, at, world)
+            && aim::stuck(unit, attrs, &location, world)
             && let Some(spot) = spot(unit, attrs, at, ground, world)
         {
             return set_off(unit, state, spot, world);

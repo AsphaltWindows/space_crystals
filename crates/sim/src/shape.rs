@@ -63,6 +63,12 @@ impl Shape {
         }
     }
 
+    /// A point, `at`: a rectangle of no size, as a turret aims at an Attack Ground's location
+    /// (`combat::turret::in_arc`).
+    pub fn point(at: Vec2) -> Self {
+        Self::rect(at, Vec2::ZERO)
+    }
+
     /// The rectangle around `centre` whose length lies along the unit vector `axis`: `half` is half its length
     /// and half its width.
     pub fn oriented(centre: Vec2, half: Vec2, axis: Vec2) -> Self {
@@ -337,7 +343,7 @@ impl Shape {
     }
 
     /// Its four corners.
-    fn corners(&self) -> [Vec2; 4] {
+    pub fn corners(&self) -> [Vec2; 4] {
         let (u, v) = self.edges();
         let (along, across) = (u * self.half.x, v * self.half.y);
         [

@@ -121,14 +121,16 @@ impl Leash<'_> {
     }
 }
 
-/// Whether `unit` can't bring its weapon, `attrs`, to bear from where it stands on its mark at `at`, which its attack
-/// reaches (module docs). For a unit that aims with its hull, only while `at` is out of its turret's arc.
-pub(super) fn stuck(unit: &Unit, attrs: &AttackAttrs, at: Vec2, world: &World) -> bool {
+/// Whether `unit` can't bring its weapon, `attrs`, to bear from where it stands on its mark `aim` (a target's shape,
+/// or a location: `Shape::point`), which its attack reaches (module docs), the turns measured to its centre. For a unit
+/// that aims with its hull, only while no part of `aim` is within its turret's arc.
+pub(super) fn stuck(unit: &Unit, attrs: &AttackAttrs, aim: &Shape, world: &World) -> bool {
     let Some(def) = unit.unit_def() else {
         return false;
     };
+    let at = aim.centre();
     if turret::turns_hull_to_aim(def) {
-        return !unit.in_arc(at)
+        return !unit.in_arc(aim)
             && world
                 .plan_grid(unit)
                 .is_some_and(|grid| !turns_on_the_spot(unit, def, at, grid));

@@ -237,27 +237,27 @@ impl<'a> Unit<'a> {
         combat::turret::aim_facing(turret, self.facing)
     }
 
-    /// Whether the point `at` is within its turret's arc (`combat::turret::in_arc`); always for a unit
-    /// without a turret.
-    pub fn in_arc(&self, at: Vec2) -> bool {
-        (self.turret()).is_none_or(|turret| combat::turret::in_arc(&turret, self.facing, self.pos, at))
+    /// Whether any part of `aim`, a target's shape or a location (`Shape::point`), is within its turret's arc
+    /// (`combat::turret::in_arc`); always for a unit without a turret.
+    pub fn in_arc(&self, aim: &Shape) -> bool {
+        (self.turret()).is_none_or(|turret| combat::turret::in_arc(&turret, self.facing, self.pos, aim))
     }
 
-    /// Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
-    /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::turns_hull_to_aim`: the
-    /// Hand of Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle stops and turns its hull to
-    /// face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
-    pub fn takes_aim(&self, at: Vec2) -> bool {
-        self.in_arc(at) || self.unit_def().is_some_and(combat::turret::turns_hull_to_aim)
+    /// Whether, `aim` in range (a target's shape or a location), it takes it on from where it stands: within its
+    /// turret's arc ([`Unit::in_arc`]), or outside it if it aims with its hull as well
+    /// (`combat::turret::turns_hull_to_aim`: the Hand of Heaven), whose hull then turns toward it ([`Unit::aim_hull`]):
+    /// the vehicle stops and turns its hull to face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
+    pub fn takes_aim(&self, aim: &Shape) -> bool {
+        self.in_arc(aim) || self.unit_def().is_some_and(combat::turret::turns_hull_to_aim)
     }
 
-    /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward `at`
-    /// while `at` is outside its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
+    /// Stopped to take on `aim` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward `aim`'s centre
+    /// while no part of `aim` is within its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
     /// `movement::turn_in_place`), as infantry turns toward its target (`systems/controls/command_behaviors.md >
     /// AttackingObject` 3). Within the arc, its turret turns the rest of the way.
-    pub fn aim_hull(&mut self, at: Vec2) {
-        if !self.in_arc(at) && self.unit_def().is_some_and(combat::turret::turns_hull_to_aim) {
-            self.mover.turn_to = Some(at);
+    pub fn aim_hull(&mut self, aim: &Shape) {
+        if !self.in_arc(aim) && self.unit_def().is_some_and(combat::turret::turns_hull_to_aim) {
+            self.mover.turn_to = Some(aim.centre());
         }
     }
 
