@@ -193,6 +193,21 @@ Determines a Unit's movement behavior, physical characteristics, and interaction
   - **Colonists** heavy infantry: **combat suits**, and **heavily biologically engineered / evolved** bodies.
   - **Light infantry** (GDO, Cults): ordinary humans with ordinary gear (designer reading from the contrast; the factions' own Look lines give the detail).
 
+## Infantry relationships
+(user, 2026-12-15; numbers pass, first batch: the **basic and tier 1 / 1.5 infantry and the workers**: Peacekeeper, Rocketman (GDO); Agent, Guard, Grenadier (Syndicate); Recruit, Militant, Gunner (Cults); Legionnaire, Slinger, and the Drone (a hovercraft worker) (Colonists). Not in it: Field Engineer, Drone Operator, Disciple, Psion.)
+
+The user sets **orderings first** ("ordinalities"); numbers are then chosen to fit them. Orderings settled so far:
+- **Speed**: heavy infantry faster than light, as a rule (Infantry by faction). **Slowest: the Rocketman and the Gunner, tied.**
+- **Range**: **the Rocketman has the longest** (it can't chase, so it needs reach). The Guard's is shorter than the Peacekeeper's ("tougher but shorter range"). The Slinger's is about the Rifle Legionnaire's.
+- **Projectile speed**: the **Rocketman's missile is among the slowest projectiles**; **grenades** (the Grenadier's, the Guard's EMP grenade) are about as slow, maybe slower. The Grenadier makes up for it by moving faster.
+- **Toughness**: the **Rocketman is frailer than the Peacekeeper**.
+
+Considerations the user wants kept in mind (not rules):
+- **Early engagements must be balanced** ("if they're not there won't be late game"). Later, large armies favour **small units**: they pack more tightly without blocking each other's fire, so more of them fire at once.
+- **Costs aren't comparable across factions** (a Cults unit uses up a Recruit; GDO production is gated by building times, etc.), so balance is judged by **unit-against-unit interactions**.
+- **Faster and longer-ranged is a hard counter** (it can kite), unless the slower unit has a way to close: the faster unit's long Aim or Cooldown, a hard-to-hit projectile, or another mechanic.
+- **Colonists Shields** (continuous regeneration) give them a big advantage in **small** fights. Fine and expected.
+
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
 

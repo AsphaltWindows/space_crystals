@@ -31,7 +31,7 @@
 - AoE radius: 40 space units (0.625 grid units)
 - Range: 4 grid units
 - MinRange: 0
-- ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s, so moving units can step out of the blast)
+- ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s, so moving units can step out of the blast) (ordering, user 2026-12-15: about as slow as the Rocketman's missile, maybe slower; the Grenadier moves faster instead: systems/units.md > Infantry relationships)
 - AimDuration: 6 frames; FiringDuration: 2 frames; CooldownDuration: 4 frames; ReloadDuration: 28 frames (one grenade per 40 frames, 2.5 s)
 
 ## Sonic Grenade (ability)
