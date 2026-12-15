@@ -71,6 +71,6 @@ Research queue **5** (designer reading, as the GDO research buildings).
 
 ### Panel
 (designer reading, as factions/gdo/structures/arsenal.md > Research > Panel)
-- **Q: Laser Weapons**: shows the line's **next level** (e.g. "Laser Weapons 2") and queues it; greyed with the reason while a requirement is missing or the previous level is still queued or in progress; gone once level 3 is done.
+- **Q: Laser Weapons**: shows the line's **next level** (e.g. "Laser Weapons 2") and queues it; greyed with the reason while a requirement is missing or the previous level is still queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
 - **W: Refract**, **E: High-Density Batteries**, **R: Precision Collimators**: each queues its one-off; greyed with the reason while a required building is missing ("Requires a Vehicle Assembly"); gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund (core/tech_and_research.md > Shared Rules 6).

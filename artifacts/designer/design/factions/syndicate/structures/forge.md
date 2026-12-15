@@ -39,5 +39,5 @@ Structures (the Tunnel, expansions, the Laser Turret) get no armour line (none d
 
 ### Panel
 (designer reading, as the Optics Lab)
-- **Q: Combat Suits**, **W: Armored Chassis**, **E: Hardened Fuselages**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **Q: Combat Suits**, **W: Armored Chassis**, **E: Hardened Fuselages**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

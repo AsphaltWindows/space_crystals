@@ -2901,3 +2901,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Power Cells (0665)
 - User: Fusion Core one-off, +50 max energy for Transporter and Shield Battery. Q0265 received (queued one-off button).
+
+## 2026-12-14 — Q0265 (0666)
+- User: research buttons: lines show next level greyed; one-offs and last levels disappear once queued (cancel restores). All panels aligned.

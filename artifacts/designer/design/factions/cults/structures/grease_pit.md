@@ -46,7 +46,7 @@ A required building counts once Recruits have finished it; checked only when the
 
 ### Panel
 (designer reading, as the Gunworks)
-- **Q: Welded Armor**, **W: Aircraft Plating**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **Q: Welded Armor**, **W: Aircraft Plating**: each shows its line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
 - **E: Blight Payload**, **R: Last Resort**: each queues its one-off; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All**; **X: Cancel Upgrade**.
 

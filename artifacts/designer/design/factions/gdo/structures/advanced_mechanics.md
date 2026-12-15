@@ -54,6 +54,6 @@ Level 1 Space Crystals only, levels 2 and 3 add Supplies (following the GDO guid
 
 ### Panel
 (designer reading, as the Arsenal)
-- **Q: Vehicle Plating**, **W: Reinforced Structures**: each shows its line's next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone after level 3.
-- **E: Reinforced Barrels**, **R: Advanced Minelaying**: each queues it; greyed while queued or in progress; gone once researched.
+- **Q: Vehicle Plating**, **W: Reinforced Structures**: each shows its line's next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
+- **E: Reinforced Barrels**, **R: Advanced Minelaying**: each queues it; gone once queued and once researched (core/tech_and_research.md > Research buttons).
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

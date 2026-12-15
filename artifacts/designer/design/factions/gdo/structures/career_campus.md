@@ -41,6 +41,6 @@ The **Rocketman** gets nothing at the Career Campus (user, 2026-12-13); it belon
 
 ### Panel
 (designer reading, as the Arsenal)
-- **Q: Shield Training**: queues it; gone once researched; greyed while queued or in progress.
+- **Q: Shield Training**: queues it; gone once queued and once researched (core/tech_and_research.md > Research buttons).
 - **W: Mechanical Expertise**, **E: Improved Communications**: same behaviour.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

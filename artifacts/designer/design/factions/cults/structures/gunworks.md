@@ -47,7 +47,7 @@ A required building counts once Recruits have finished it (core/tech_and_researc
 
 ### Panel
 (designer reading, as factions/cults/structures/temple.md)
-- **Q: Gun Tuning**: shows the next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **Q: Gun Tuning**: shows the next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
 - **W: Long Barrels**: queues it; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All** (README > Choosing Recruits, Release and Eject All); **X: Cancel Upgrade**.
 

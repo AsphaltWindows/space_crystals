@@ -33,6 +33,6 @@ Level 1 Space Crystals only, levels 2 and 3 add Supplies (GDO guidance: factions
 
 ### Panel
 (designer reading, as the Arsenal)
-- **Q: Reinforced Airframes**: shows the next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone after level 3.
-- **W: Automated Rearming**, **E: Expanded Cargo Bay**: each queues it; greyed while queued or in progress; gone once researched.
+- **Q: Reinforced Airframes**: shows the next level and queues it; greyed with the reason while its requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
+- **W: Automated Rearming**, **E: Expanded Cargo Bay**: each queues it; gone once queued and once researched (core/tech_and_research.md > Research buttons).
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.

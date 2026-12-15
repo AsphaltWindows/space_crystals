@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0265** (non-blocking): queued one-off's research button greyed or gone, one rule for all factions? To present.
 
 
 

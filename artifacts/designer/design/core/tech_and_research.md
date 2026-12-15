@@ -51,6 +51,13 @@ A structure type may offer **Research**: technologies that a player pays for onc
 7. **Destruction**: if a research structure is destroyed, all of its in-progress and queued research is cancelled, with a full refund of each — the same as cancelling.
 8. **Permanence**: completed research is permanent. Losing the structure afterward does not revoke it.
 
+### Research buttons
+(user, 2026-12-14; Q0265) One rule for every faction's research panels:
+- **A level line with a level still to queue**: its button **shows the next level** and is **greyed** while the previous level is queued or in progress (it can't be queued until that level completes), or while a requirement is missing.
+- **Nothing left to queue**: a **one-off**, or a line's **last level**, **disappears from the panel once queued**, and stays gone once completed. **Cancelling** it brings the button back. Rationale (user): a greyed button stands for the next level it will offer; a button with no next level has nothing to show.
+- **Every building of that type** shows the same: while a technology is queued or in progress at one building, it is also gone from (or, for a line, shows greyed at) the others (shared rule 4).
+- Unmet requirements still grey a button with its reason ("Requires …"), as before.
+
 ### Upgrade stats (every unit)
 (user, 2026-12-13) **The per-level bonus of a level line is part of each unit's own stats**, not a single number for the whole line: a line's doc says **which** objects it upgrades; each of those objects lists **what it gets per level**:
 - **Weapon lines**: **+x Damage per level** for **each** of its weapons the line applies to (user, 2026-12-14: a unit with more than one weapon lists a value for every weapon) (for an area weapon, the total Damage spread over the circle: systems/combat.md > AoEDamage).

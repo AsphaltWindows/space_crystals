@@ -58,5 +58,5 @@ The same for all three lines.
 
 ### Panel
 (designer reading, as factions/cults/structures/temple.md's research panel)
-- **Q: Missile Weapons**, **W: Barrel Weapons**, **E: Field Armor**: each button shows the line's **next level** (e.g. "Missile Weapons 2") and queues it. It is greyed with the reason while its requirement is missing ("Requires a Supply Tower") or while the previous level is still queued or in progress; a line whose level 3 is done has no button.
+- **Q: Missile Weapons**, **W: Barrel Weapons**, **E: Field Armor**: each button shows the line's **next level** (e.g. "Missile Weapons 2") and queues it. It is greyed with the reason while its requirement is missing ("Requires a Supply Tower") or while the previous level is still queued or in progress; a line whose level 3 is queued has no button (core/tech_and_research.md > Research buttons).
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund (core/tech_and_research.md > Shared Rules 6).

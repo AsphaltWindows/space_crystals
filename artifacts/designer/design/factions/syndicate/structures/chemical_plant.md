@@ -55,6 +55,6 @@ Research queue **5** (designer reading, as the Optics Lab).
 
 ### Panel
 (designer reading, as the Optics Lab)
-- **Q: Explosive Weapons**: shows the line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone after level 3.
+- **Q: Explosive Weapons**: shows the line's next level and queues it; greyed with the reason while a requirement is missing or the previous level is queued or in progress; gone once level 3 is queued (core/tech_and_research.md > Research buttons).
 - **W: Pressurized Tanks**, **E: Concussive Charges**: each queues its one-off; greyed with the reason while a required building is missing ("Requires a Vault"); gone while queued and once researched.
 - **X: Cancel Upgrade**: cancels the last entry in the research queue, full refund.
