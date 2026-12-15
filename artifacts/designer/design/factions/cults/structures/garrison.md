@@ -11,7 +11,7 @@ The Cults' defensive structure. Infantry enter the Garrison and fire from inside
 Uses **Garrisoning, Garrison structure** (systems/mechanics/garrisoning.md), with:
 - **Capacity 4**. **Who**: Recruits, Militants, Gunners, Disciples, and Disciples' **illusions** (factions/cults/units/disciple.md > Mirage).
 - **Weapons inside**: a **Recruit** fires the **Militant's** attack (see Militant; the weapons come from the Armory); **Militants and Gunners** fire their own; **Disciples and illusions don't fire** (user, 2026-11-27; replaces "Disciples fire as Militants"): they are only sheltered. **Augmentations don't change the borrowed attack** (Q0115).
-- **Range bonus**: **Militants and Gunners** get **+1 grid unit**; Recruits (with the Militant's attack) don't.
+- **Range bonus** (user, 2026-12-15: "+2 now", with Range measured from the Garrison's centre: systems/mechanics/garrisoning.md): **Militants and Gunners** get **+2 grid units** (was +1 from its edge); **Recruits** (with the Militant's attack) **+1** (designer reading: the compensation only, as they had no bonus before; to confirm).
 - **Sight**: occupants see with the Garrison's SightRange (placeholder, below).
 - **Destroyed**: Evacuation on Destruction (factions/cults/economy.md): everyone inside comes out alive inside its former footprint.
 

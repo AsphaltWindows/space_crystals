@@ -8,7 +8,7 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 ## Faction - TheCults
 ## UnitBase - LightInfantry
 
-## Silhouette - 24x24 space units (square)
+## Silhouette - near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square)
 ## MaxHP - 45 (user, 2026-12-14; was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
 ## PointArmor - 0
 ## FullArmor - 0

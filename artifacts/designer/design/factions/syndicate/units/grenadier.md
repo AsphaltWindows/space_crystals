@@ -9,7 +9,7 @@
 ## Groupable - true (assumed)
 
 **Placeholder stats** (designer, 2026-11-25, Q0071; tune later):
-## Silhouette - 36x36
+## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
 ## MaxHP - 70
 ## PointArmor - 1
 ## FullArmor - 1
@@ -27,7 +27,7 @@
 - TargetDomain: Ground
 - TargetType: AoE (moderate-high damage)
 - CanTargetGround: true (derived)
-- Damage: 100 (total over the circle; systems/combat.md > AoEDamage: a 36x36 infantry fully inside takes about 26 before armor)
+- Damage: 100 (total over the circle; systems/combat.md > AoEDamage: a heavy infantry (41 su circle) fully inside takes about 26 before armor)
 - AoE radius: 40 space units (0.625 grid units)
 - Range: 4 grid units
 - MinRange: 0

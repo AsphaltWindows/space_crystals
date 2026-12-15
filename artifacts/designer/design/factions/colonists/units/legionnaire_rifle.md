@@ -6,7 +6,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry
 
-## Silhouette - 36x36 space units (square)
+## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
 ## MaxHP - 70
 ## MaxShields - 10
 ## PointArmor - 0

@@ -17,7 +17,7 @@ Uses **Garrisoning, Garrison vehicle** (systems/mechanics/garrisoning.md), with 
 - **Capacity 4**. **Who**: Recruits, Militants, Gunners, Disciples, and Disciples' illusions (as the Garrison).
 - **Weapons inside**: a **Recruit** fires the **Militant's** attack; **Militants and Gunners** fire their own, with **+1 grid unit of Range**; **Disciples and illusions don't fire** (sheltered only).
 - **Occupants fire while it moves** (user, 2026-11-28).
-- **Range** is measured from the Bastion's **edge** (its Silhouette).
+- **Range** is measured from the Bastion's **centre** (user, 2026-12-15; was its edge; systems/mechanics/garrisoning.md). Its range bonus (+1 for Militants and Gunners, above) is unchanged for now, so they reach about 0.44 grid units less than before (half its 56 su width); compensation: open, numbers pass.
 - **Protection**: occupants can't be targeted and take no damage while it stands; no abilities from inside.
 - **Entering**: right-click the Bastion with eligible infantry (Enter); they walk to it and board.
 - **Leaving**: **F: Eject All**: everyone comes out at once around it.

@@ -17,10 +17,14 @@ Combat statistics for a unit that can attack. Only present on units that can att
 ### ReloadDuration - number
 
 ### Range Measurement
-Range and MinRange are measured **edge to edge** (user, 2026-11-23): the shortest distance between the attacker's shape and the target's shape, i.e. the gap between them. Shapes are a unit's Silhouette and a structure's footprint. "Range 5" means the gap between attacker and target is at most 5 grid units.
-- Big targets are not harder to reach than small ones, and a big attacker's or turret's own body doesn't eat into its range.
-- Melee has a short **reach**: **8 space units** for every melee attack for now (placeholder; user, 2026-11-24). Melee units should have some reach, not exactly 0 (an exact 0 would fail on tiny collision gaps).
-- Ground-location targets (Attack Ground, TailDisjointed artillery): measured from the attacker's shape to the target point.
+Range and MinRange are measured **from the attacker's centre to the target's edge** (user, 2026-12-15; Q0274; replaces "edge to edge", user 2026-11-23): the shortest distance from the **centre** of the unit or structure firing to the target's **shape** (a unit's Silhouette, a structure's footprint). "Range 5" means some part of the target is within 5 grid units of the attacker's centre.
+- **Big targets** are still not harder to reach than small ones (it is their edge that counts).
+- **The attacker's own size doesn't add to its reach**: a long vehicle reaches as far whichever way it faces, and Range starts where sight does (core/vision.md: SightRange from the centre), so a unit whose SightRange equals its Range sees to the end of its Range on level ground. Acquisition reach is measured the same way (systems/controls/behaviors.md > Acquisition reach).
+- **Structures** that fire (turrets) measure from their centre. **Garrisons**: from the garrison's centre, with a range bonus (systems/mechanics/garrisoning.md).
+- **Melee** (user, 2026-12-15): reach = the attacker's **radius + 8 space units** from its centre, i.e. the same **8 su gap** as before (placeholder; user, 2026-11-24: some reach, not exactly 0, which would fail on tiny collision gaps). Every melee attacker is round (infantry, and the GDO Drone Operator's drone: systems/units.md > Infantry by faction).
+- **Ground-location targets** (Attack Ground, TailDisjointed artillery): from the attacker's centre to the target point.
+- **Other ranges defined "as weapon Range"** (cast ranges, leash ranges, the Laser Battery's relay, damage by distance) are measured the same way.
+- **Not changed: proximity** (orders that reach an object: Enter, repair, gathering, pick-up and drop-off reaches) stays an **8 su gap, edge to edge** (user, 2026-12-15, option b: exact from every side for non-round units; for round units it is the same thing as radius + 8 su from the centre). systems/controls/command_behaviors.md > Proximity.
 - ElevationModifier adds to Range as before (core/vision.md > ElevationModifier).
 
 ### Damage by distance
@@ -118,7 +122,7 @@ The animation and the effect on the target are a single unified animation during
 Standard ranged FullyConnected attack. Has meaningful Range. Benefits from ElevationModifier on range.
 
 ### Melee
-Close-quarters FullyConnected attack. Short reach: 8 space units for all melee attacks for now (placeholder; user, 2026-11-24); may become a per-attack value later. ElevationModifier does NOT apply to range.
+Close-quarters FullyConnected attack. Short reach: the attacker's radius + 8 space units from its centre (an 8 su gap; Range Measurement) for all melee attacks for now (placeholder; user, 2026-11-24); may become a per-attack value later. ElevationModifier does NOT apply to range.
 
 ## HeadDisjointed
 The Firing phase is short and spawns a projectile which tracks the target independently of the attacking unit's further actions. The unit enters Cooldown and Reloading while the projectile is in flight. The effect of the attack is delayed until the projectile reaches the target. The projectile cannot miss.

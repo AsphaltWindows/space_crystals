@@ -61,7 +61,7 @@ Same as MovingToLocation, except:
 - Optimization of recomputation frequency is stubbed out for future refinement
 
 ### Proximity:
-"Within proximity" = a gap of at most **8 space units** between the unit's Silhouette and the TargetObject's shape, measured edge to edge like range (systems/combat.md > Range Measurement). (User, 2026-11-23.)
+"Within proximity" = a gap of at most **8 space units** between the unit's Silhouette and the TargetObject's shape, measured edge to edge (User, 2026-11-23). **Kept edge to edge** when weapon Range moved to centre-to-edge (user, 2026-12-15, option b: exact from every side for vehicles; for round units, i.e. infantry, it equals radius + 8 su from the centre): systems/combat.md > Range Measurement.
 
 ### Completion:
 - **Static TargetObject** (structure, resource, Supply Delivery Station): behavior complete when the unit is within proximity of the TargetObject.
@@ -82,7 +82,7 @@ Base behavior for attacking a destructible object instance. The unit moves towar
 
 ### Algorithm:
 1. Begin MovingToObject toward TargetObject
-2. Each tick: check if TargetObject is within Range, beyond MinRange, and within turret arc (turret units) or unit facing (infantry). **Within the arc** (user, 2026-12-15; Q0273): **any part of the target's shape** (a unit's Silhouette, a building's footprint) inside the arc counts, not only its centre, as Range is measured edge to edge (systems/combat.md > Range).
+2. Each tick: check if TargetObject is within Range, beyond MinRange, and within turret arc (turret units) or unit facing (infantry). **Within the arc** (user, 2026-12-15; Q0273): **any part of the target's shape** (a unit's Silhouette, a building's footprint) inside the arc counts, not only its centre, as Range is measured to the target's edge (systems/combat.md > Range Measurement).
 3. When targetable:
    - Locomotion = Stopping, Orientation = Maintaining (or Turning toward target for infantry)
    - Begin attack sequence on BaseAttackChannel (infantry) or set TurretCommandState.LockedTarget = TargetObject (turret units)
@@ -106,7 +106,7 @@ Base behavior for attacking a destructible object instance. The unit moves towar
 Gliders cannot stop. Instead of stopping when in range, the Glider performs strafing runs:
 1. Fly toward TargetObject
 2. When in range and turret arc: fire while passing through
-3. Continue past the target until the target's **centre** is out of weapon range (user, 2026-11-26; Q0149: measured from the glider's edge to the target's centre, not edge to edge as range usually is, so the loop is the same size whatever the target's size and a lone glider's sight covers it; firing itself still uses normal edge-to-edge range)
+3. Continue past the target until the target's **centre** is out of weapon range (user, 2026-11-26; Q0149: measured from the glider's edge to the target's centre, not as Range is, so the loop is the same size whatever the target's size and a lone glider's sight covers it; firing itself uses normal Range, centre to edge since 2026-12-15; whether this pass distance should also move to the glider's centre: open)
 4. Loop around for another pass
 5. Repeat until target is destroyed or a new command is issued
 

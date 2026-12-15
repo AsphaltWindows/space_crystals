@@ -10,7 +10,7 @@ Look: corporate private security — polished body armor, branded, standardized 
 Role intent: in the early game the Peacekeeper should feel like a great all-rounder. Later in the game it may become slightly redundant as specialized units take over.
 
 ## Faction - GlobalDefenseOrganization
-## Silhouette - 24x24 space units (square)
+## Silhouette - near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square)
 ## MaxHP - 50
 ## PointArmor - 1
 ## FullArmor - 1

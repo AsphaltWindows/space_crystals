@@ -36,10 +36,10 @@
 
 **Placeholder stats** (designer, 2026-12-11, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +3 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research).
-- Silhouette **36x36 su** (user, 2026-12-15: as every Colonists infantry; was the designer's 32x32); MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
+- Silhouette near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was 36x36, before that the designer's 32x32); MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[HeavyInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **5 su/frame** (as the Legionnaire).
 - **Energy** (designer placeholders, 2026-12-14): **MaxEnergy 200** (**250** with Psionic Resonance); starts at **50**; regenerates **0.75 per second** (as the Shield Battery and Transporter). No regeneration while in stasis, its own Preservation included (systems/mechanics/stasis.md > Energy in stasis).
-- **Disable** (hotkey **R**): **50 energy** (user, 2026-12-14, placeholder); cast range **5 grid units**; duration **5 s (80 frames)**; LeashRange **8 grid units** (edge to edge); no cooldown.
+- **Disable** (hotkey **R**): **50 energy** (user, 2026-12-14, placeholder); cast range **5 grid units**; duration **5 s (80 frames)**; LeashRange **8 grid units** (centre to edge, as weapon Range); no cooldown.
 - **Phase Anchor** (hotkey **F**, then left-click a point): projectile speed **16 su/frame**; MaxDistance **8 grid units** (512 su: a full flight takes 32 frames, 2 s); Cooldown **15 s (240 frames)**.
 - **Phase Shift** (hotkey **F** again: while a projectile is in flight, the F button **becomes Phase Shift**, so the player presses F, clicks, then F to jump; designer reading).
 - **Preservation** (hotkey **D**): **75 energy** (user, 2026-12-14, placeholder); **3 s (48 frames)** of stasis; no cooldown.

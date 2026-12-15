@@ -9,7 +9,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## Faction - TheSyndicate
 ## UnitBase - HeavyInfantry
 
-## Silhouette - 36x36
+## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
 ## MaxHP - 80
 ## PointArmor - 1
 ## FullArmor - 1
