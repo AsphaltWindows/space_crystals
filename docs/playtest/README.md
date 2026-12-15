@@ -18,12 +18,21 @@ What to try in each milestone is in its own notes:
 - [M8](m8.md), the previous guide: the Colonists' Psion (Disable, Phase Anchor, Phase Shift, Preservation), abilities
   queued with Shift, what a stasis does to a unit's orders, and the Shield Battery's passive aura, with what M8 leaves
   out and what to try.
-- [M11](m11.md), the current guide: Advanced Mechanics' Reinforced Barrels and Advanced Minelaying, the Propulsion
+- [M11](m11.md), the previous guide: Advanced Mechanics' Reinforced Barrels and Advanced Minelaying, the Propulsion
   Labs' Reinforced Airframes, Automated Rearming and Expanded Cargo Bay, each GDO object's own armour, the glider leash
   and the Grenadier's Sonic Grenade, with what M11 leaves out and what to try.
 - [M10](m10.md), the previous guide: the GDO's research (the Arsenal's three lines, the Career Campus's Shield
   Training, Mechanical Expertise and Improved Communications, Advanced Mechanics' Vehicle Plating and Reinforced
   Structures, and the Riot Shield behind Shield Training), with what M10 leaves out and what to try.
+- [M12](m12.md), a current guide: the Syndicate's research (the Optics Lab, the Chemical Plant, the Forge, the Null
+  Chamber and the Orbital Command, their lines and one-offs), the Disabled state and the Guard's EMP Grenade, and
+  Refract, with what M12 leaves out and what to try.
+- [M13](m13.md), a current guide: the Cults' research, staffed by Recruits (the Gunworks, the Grease Pit, the Scrap
+  Hangar and the Temple, their lines and one-offs), and the Junkyard and the Grease Pit renamed, with what M13 leaves
+  out and what to try.
+- [M14](m14.md), a current guide: the Colonists' research (the Fusion Core, the Structural Analyzer, the Exophysics
+  Engine, the Psionic Amplifier, the Navigation Spire and the Relay Array, their lines and one-offs, the Stasis Shield's
+  among them), and their infantry made Heavy Infantry, with what M14 leaves out and what to try.
 
 - [The game flow](game-flow.md): the main menu, Custom Game, every game saved as a replay, the replay list and viewer,
   and the Map Editor from the menu, with what to try on each.
