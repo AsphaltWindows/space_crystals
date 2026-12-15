@@ -37,3 +37,4 @@ Study 0001 (2026-12-15) offers three directions per faction on its fast light ve
 
 ## Reference studies
 - **0001 Faction identity** (2026-12-15): `art/studies/0001_faction_identity/`. Status: shown to the user.
+- **0002 Native resolution** (2026-12-15): `art/studies/0002_resolution/`. Study 0001's block-outs reduced from one 192 px-per-tile render to 32, 48, 64 and 96 px per tile, shown at the same on-screen size. Asked by the user ("we may want to increase it"). Status: shown to the user.

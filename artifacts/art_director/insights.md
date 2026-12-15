@@ -27,5 +27,7 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 ## Open questions
 
+- **Native resolution** (study 0002, 2026-12-15): the user may want more than 32 px per tile. My recommendation: 64 (2x; 1 art pixel = 1 su; pixels still visible at 2560 and 3840, about 1:1 at 1920; 4x memory and render time; models need more detail). 96 is shrunk below 1:1 at 1920 and costs 9x. A change goes to the Designer (`core/art_direction.md > Native Pixel Scale`), then the Director's contract and client.
+- **Concept stage** (proposed 2026-12-15, not agreed yet): a concept sheet per faction before its roster; concepts for buildings, heroes and unusual assets; image-to-image paint-overs of block-out renders. The user offered an image-model API key: asked for it in a file outside the repo (`~/.config/space_crystals/image_api.env`, chmod 600), the provider's name, and OK on terms (concepts are reference only, never shipped; record provider and terms in `art/CREDITS.md`).
 - Camera tilt (height factor 0.75 is provisional), render treatment (soft / crisp / cel), light direction: settle with the user after the faction picks.
 - Syndicate lasers are red by design, and red is also a common player colour; vision.md says shots are drawn in the shooter's player colour. Check how this reads once the effects are briefed.

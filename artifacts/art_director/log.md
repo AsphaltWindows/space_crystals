@@ -6,3 +6,11 @@
 - Set up `insights.md`, `assets.md` (every unit and structure in the design), `style_guide.md` (skeleton), state files.
 - Hand-off 0001 (request) to the Director: Blender ready, pin the render tool to 5.3.1, the provisional stage as a starting point for the contract.
 - The user chose faction identities as the first study. Study 0001 (`art/studies/0001_faction_identity/`): three directions per faction on the four peer fast light vehicles (Raptor, Assault Bike, Seeker, Lancer), 8 facings, two player colours, native pixel scale. Self-review fixed a detached sidecar (Syndicate A), sub-pixel poles (Cults A, B) and weak team colour (Cults C, Colonists A). Review page published: https://claude.ai/artifact/5Xw18e7xx2DwwEcP3XycdT
+
+## 2026-12-15 (continued): study 0002, native resolution
+
+- The user asked to see the renders at higher resolution ("we may want to increase it"). Re-rendered study 0001's twelve variants at 192 px per tile (SS 6, about 40 s per variant) and reduced each to 32, 48, 64 and 96 px per tile (`art/studies/0002_resolution/`: render.py imports study 0001's stage and variants; post.py; review.py).
+- Self-review at all four resolutions: no detached parts, thin poles hold, team colour visible.
+- Review page: https://claude.ai/artifact/NAqPWpqxrMMjaG3C83hK5M (same on-screen size: "In game" on the viewer's monitor at 28 tiles across, or a 192 px-per-tile close-up; a table of scale factors at 1920/2560/3840 and costs).
+- The user asked whether to add a concept art stage and whether I'd want an image-model API key. Proposed a light concept stage (per faction, big or unusual assets, paint-overs of block-outs) and asked for the key in a file outside the repo; waiting on their answer.
+- Faction picks from study 0001 still pending.
