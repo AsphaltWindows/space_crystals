@@ -6,7 +6,7 @@ use super::*;
 /// An augmented Recruit trained at the Armory keeps its augmentation. A
 /// Recruit receives Enhanced Constitution at the Altar, comes out, walks into player 1's Armory and is trained there
 /// from the Constitution Recruits (KindMenu\[Constitution\]'s Q): the Militant has Enhanced Constitution, at the
-/// Militant's 60 MaxHP and full, as a Militant augmented at the Altar would be (`tests/altar/orders.rs`).
+/// Militant's 65 MaxHP and full, as a Militant augmented at the Altar would be (`tests/altar/orders.rs`).
 #[test]
 fn a_recruit_augmented_here_and_trained_at_the_armory_keeps_its_augmentation() {
     let armory = id(2);
@@ -21,7 +21,7 @@ fn a_recruit_augmented_here_and_trained_at_the_armory_keeps_its_augmentation() {
     run_checked(&mut t, start + 47);
     assert_eq!(produced(&t), [(start + 47, A1, recruit)], "48 ticks");
     assert_eq!(augmentation(&t, recruit), Augmentation::of(RecruitKind::Constitution));
-    assert_eq!(hp(&t, recruit), (60.0, 60.0));
+    assert_eq!(hp(&t, recruit), (65.0, 65.0));
     let now = t.sim().tick() + 1;
     t.at(now, P1, enter(&[recruit], armory));
     run_checked(&mut t, now);
@@ -40,6 +40,6 @@ fn a_recruit_augmented_here_and_trained_at_the_armory_keeps_its_augmentation() {
         (militant.kind, militant.augmentation),
         (MILITANT, Augmentation::of(RecruitKind::Constitution))
     );
-    assert_eq!(hp(&t, recruit), (60.0, 60.0));
+    assert_eq!(hp(&t, recruit), (65.0, 65.0));
     assert_eq!(bank(&t, P1), BANK - 25 - 20);
 }

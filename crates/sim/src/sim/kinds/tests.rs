@@ -452,8 +452,8 @@ fn a_changed_object_has_the_capabilities_of_a_new_one() {
 }
 
 /// `factions/cults/augmentation.md > Persistence`): a unit keeps its Augmentations through a change to a kind that can
-/// have them, its HP within that kind's MaxHP with them (a Recruit with Enhanced Constitution at 55 of its 60 is a
-/// Militant at 55 of 60, not held to the Militant's own 40), and loses them through a change to any other as a Seeker,
+/// have them, its HP within that kind's MaxHP with them (a Recruit with Enhanced Constitution at 55 of its 65 is a
+/// Militant at 55 of 65, not held to the Militant's own 45), and loses them through a change to any other as a Seeker,
 /// it has none, its HP at most the Seeker's MaxHP.
 #[test]
 fn a_unit_keeps_its_augmentations_only_as_a_kind_that_can_have_them() {
@@ -465,7 +465,7 @@ fn a_unit_keeps_its_augmentations_only_as_a_kind_that_can_have_them() {
     let o = object(&sim, 1);
     assert_eq!(
         (o.kind, o.augmentation, o.hp, o.max_hp_with(sim.research())),
-        (ObjectKind::Militant, constitution, Some(55.0), Some(60.0))
+        (ObjectKind::Militant, constitution, Some(55.0), Some(65.0))
     );
     assert!(sim.change_kind(ObjectId(1), ObjectKind::Seeker, None));
     let o = object(&sim, 1);

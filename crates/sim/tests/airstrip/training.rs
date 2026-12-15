@@ -41,7 +41,7 @@ fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_
     t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(1150.0, 704.0));
     t.spawn_unit_at(1, RECRUIT, P2, Vec2::new(1150.0, 740.0));
     let hp = hurt_and_inside(&mut t, recruit, id(recruit.0 + 1), RecruitKind::Both);
-    assert_eq!(hp, 47.0, "50, less a blow of 3");
+    assert_eq!(hp, 52.0, "55, less a blow of 3");
     assert_eq!(t.sim().pool_counts(A1), [0, 0, 0, 1]);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[A1], RecruitKind::Both));

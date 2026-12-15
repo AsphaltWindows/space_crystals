@@ -73,7 +73,7 @@ fn altar_game() -> App {
 /// Enhanced Constitution queued on a Recruit in the Altar: it exits augmented about 3 s later. A Recruit right-clicked
 /// into the Altar; with the Altar selected, Q, Q, Q (AugmentMenu\[Recruit\], its Unaugmented tile, Enhanced
 /// Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 48 frames later, 3 s at 16 a second,
-/// with Enhanced Constitution, at 60 MaxHP and full (`factions/cults/augmentation.md > Constitution and Metabolism`).
+/// with Enhanced Constitution, at 65 MaxHP and full (`factions/cults/augmentation.md > Constitution and Metabolism`).
 #[test]
 fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     const RECRUIT_ID: u32 = 2;
@@ -101,7 +101,7 @@ fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     assert_eq!(frames, 1 + 48, "the press's frame, which sends it, then 3 s");
     assert_eq!(bank(&app), 1000 - 25);
     let augmented = Augmentation::of(Constitution);
-    assert_eq!(out(&app, RECRUIT_ID), (RECRUIT, augmented, Some(60.0), Some(60.0)));
+    assert_eq!(out(&app, RECRUIT_ID), (RECRUIT, augmented, Some(65.0), Some(65.0)));
 }
 
 /// In a menu a right-click is the selection's usual one (a building's rally point, say); the menu stays open
@@ -143,7 +143,7 @@ fn out(app: &App, id: u32) -> (ObjectKind, Augmentation, Option<f32>, Option<f32
 /// nothing to cancel; W opens AugmentMenu\[Militant\], its Unaugmented tile 3 and the others 0; Q opens
 /// AugmentMenu\[Militant, Unaugmented\]: the augment tiles, A Release, Z Back. Q
 /// queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under way and the queue;
-/// the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution, MaxHP 60
+/// the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution, MaxHP 65
 /// (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the right-click set.
 /// Z goes back a stage at a time, the counts following.
 #[test]
@@ -273,7 +273,7 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
         "the press's frame, which sends it, then the order's 48 frames"
     );
     let augmented = Augmentation::of(Constitution);
-    assert_eq!(out(&app, first_in), (MILITANT, augmented, Some(60.0), Some(60.0)));
+    assert_eq!(out(&app, first_in), (MILITANT, augmented, Some(65.0), Some(65.0)));
     assert!(
         pos(&app, first_in).x <= 1024.0,
         "out of side C: {}",

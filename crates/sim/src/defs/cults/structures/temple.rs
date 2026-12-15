@@ -42,13 +42,15 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
         }),
         site: Some(TEMPLE_SITE),
         requires: &[ObjectKind::Altar],
-        // `> Research (first set)`, the four of its table in its order.
+        // `> Research (first set)`, the six of its table in its order.
         research: Some(ResearchDef {
             techs: &[
                 Tech::EnhancedConstitutionL1,
                 Tech::EnhancedConstitutionL2,
                 Tech::ImprovedMetabolismL1,
                 Tech::ImprovedMetabolismL2,
+                Tech::EnhancedConstitutionL3,
+                Tech::ImprovedMetabolismL3,
             ],
             queue: 5,
         }),
@@ -87,7 +89,7 @@ mod tests {
     use crate::defs::cults::tests::assert_structure;
 
     /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, Groupable,
-    /// behind an Altar. Six Recruits staff it, walking in at B and out of C; it researches the four technologies of
+    /// behind an Altar. Six Recruits staff it, walking in at B and out of C; it researches the six technologies of
     /// its table, five of them queued at most, and trains no unit. Recruits build it from outside for 200
     /// Space Crystals in 640 frames with one of them, from 10% HP.
     #[test]
@@ -115,7 +117,15 @@ mod tests {
             )
         );
         let research = structure.research.expect("it researches");
-        assert_eq!((research.techs, research.queue), (&Tech::ALL[..4], 5));
+        let table = [
+            Tech::EnhancedConstitutionL1,
+            Tech::EnhancedConstitutionL2,
+            Tech::ImprovedMetabolismL1,
+            Tech::ImprovedMetabolismL2,
+            Tech::EnhancedConstitutionL3,
+            Tech::ImprovedMetabolismL3,
+        ];
+        assert_eq!((research.techs, research.queue), (&table[..], 5));
         let production = structure.production.expect("on its queue");
         assert!(production.recipes.is_empty() && production.augment.is_empty() && production.recruitment.is_none());
         assert_eq!(production.exits, ExitRule::Side(SideLetter::C));

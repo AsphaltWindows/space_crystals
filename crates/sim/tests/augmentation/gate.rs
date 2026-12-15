@@ -32,7 +32,7 @@ fn it_is_refused_while_debug_commands_are_off() {
     t.at(next(&t), P1, command.command);
     t.step();
     assert_eq!(object(&t, id(1)).augmentation, Augmentation::NONE);
-    assert_eq!(hp(&t, id(1)), (40.0, 40.0));
+    assert_eq!(hp(&t, id(1)), (45.0, 45.0));
 }
 
 /// A structure is refused as for every unit's debug command (`Reject::TileObject`), a Peacekeeper as a unit that can't

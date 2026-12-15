@@ -145,7 +145,7 @@ fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
     assert_eq!(feedback(&app), None, "an empty slot says nothing");
     assert_eq!(interface(&app), InterfaceState::DefaultState, "no target awaited");
     let lines = info_lines(&mut app);
-    assert_eq!(lines[1..], ["HP 40 / 40", "Energy 50 / 200"], "{lines:?}");
+    assert_eq!(lines[1..], ["HP 45 / 45", "Energy 50 / 200"], "{lines:?}");
     tap(&mut app, &[], KeyR);
     assert_eq!(orders(&app).last(), Some(&given(&[first_in], OrderKind::Shroud, false)));
     assert_eq!(interface(&app), InterfaceState::DefaultState, "at once");

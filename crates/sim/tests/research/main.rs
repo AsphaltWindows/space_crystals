@@ -20,6 +20,7 @@
 //! (`testing/invariants/research.rs`), and checks that no reference to a unit that went inside is left behind.
 
 mod doors;
+mod level_three;
 mod levels;
 mod neutral;
 mod queue;

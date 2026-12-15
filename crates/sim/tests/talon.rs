@@ -211,7 +211,7 @@ fn it_shoots_a_ground_unit_a_bolt_every_10_frames_and_never_misses() {
     assert!(
         t.sim()
             .object(id(2))
-            .is_some_and(|o| o.hp == Some(40.0 - 8.0 * shots.len() as f32))
+            .is_some_and(|o| o.hp == Some(45.0 - 8.0 * shots.len() as f32))
     );
 }
 

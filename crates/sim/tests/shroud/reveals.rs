@@ -79,7 +79,7 @@ fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     let shot = t.sim().tick();
     assert_eq!(
         (hp(&t, VICTIM), hits_on(&t, VICTIM), buffer(&t, DISCIPLE_ID)),
-        (40.0, vec![], 10.0),
+        (45.0, vec![], 10.0),
         "the Peacekeeper's Damage, buffered"
     );
     order(&mut t, shot + 1, P2, &[ATTACKER], OrderKind::Stop);
@@ -151,7 +151,7 @@ fn an_absorbed_blast_reveals_its_unseen_attacker_as_it_lands() {
         t.step();
     }
     let blast = t.sim().tick();
-    assert_eq!((hp(&t, VICTIM), hits_on(&t, VICTIM)), (40.0, vec![]), "absorbed");
+    assert_eq!((hp(&t, VICTIM), hits_on(&t, VICTIM)), (45.0, vec![]), "absorbed");
     while t.sim().tick() < blast + REVEAL_TICKS + 8 {
         let tick = t.sim().tick();
         let revealed = tick < blast + REVEAL_TICKS;

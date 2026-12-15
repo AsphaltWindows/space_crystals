@@ -167,7 +167,7 @@ pub(crate) fn gdo_artillery() -> Game {
             }
         },
         // As the game played when it was made: it deployed in tick 708, its deploy started as its Move ended in 660;
-        // its five shells, 104 frames apart, killed the first Militant (the Attack) and then the third, which it picked
+        // its six shells, 104 frames apart, killed the first Militant (the Attack) and then the third, which it picked
         // by itself; the second, out of the Peacekeeper's sight of 5 grid units, it never fired at.
         expect: |sim| {
             let rig = sim.object(RIG).expect("the Rig stands");
@@ -193,13 +193,13 @@ pub(crate) fn gdo_artillery() -> Game {
                 );
                 assert!(deployed < HOLD_ATTACK + 48, "deploying as the Attack came: {deployed}");
                 assert_eq!(log.dropped, [(deployed, OrderKind::Move(Target::Point(point(20, 3))))]);
-                assert_eq!(log.blasts.len(), 5, "{:?}", log.blasts);
+                assert_eq!(log.blasts.len(), 6, "{:?}", log.blasts);
                 assert!(
                     log.blasts.windows(2).all(|pair| pair[1] - pair[0] == 104),
                     "{:?}",
                     log.blasts
                 );
-                assert!(deployed < log.blasts[0] && log.blasts[4] < UNDEPLOY, "{:?}", log.blasts);
+                assert!(deployed < log.blasts[0] && log.blasts[5] < UNDEPLOY, "{:?}", log.blasts);
                 assert!(
                     log.hits.iter().all(|&(_, target)| MILITANTS.contains(&target.0)),
                     "{:?}",

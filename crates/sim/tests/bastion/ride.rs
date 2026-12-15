@@ -209,7 +209,7 @@ fn destroyed_they_come_out_alive_where_it_stood() {
     t.run_until(now);
     for &unit in &units {
         let o = t.sim().object(unit).expect("alive, on the map");
-        assert_eq!(o.hp, Some(40.0), "{unit:?}");
+        assert_eq!(o.hp, Some(45.0), "{unit:?}");
         let off = (o.pos - hull).abs();
         assert!(
             off.x <= HALF_LEN && off.y <= HALF_WID,

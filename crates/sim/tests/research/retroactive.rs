@@ -48,8 +48,8 @@ fn complete(t: &mut TestSim, tech: Tech) -> Tick {
 }
 
 /// Augment a Recruit, then complete Enhanced Constitution L1: the existing Recruit's MaxHP rises from +20 to +40, and
-/// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 60 MaxHP (40, and +2
-/// Constitution): in the tick Level 1 completes they go to 80, +4 Constitution, their HP 20 up, so the hurt one keeps
+/// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 65 MaxHP (45, and +2
+/// Constitution): in the tick Level 1 completes they go to 85, +4 Constitution, their HP 20 up, so the hurt one keeps
 /// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration 2 frames longer and their
 /// MaxSpeed 2.8 (−2 Metabolism for −1, `systems/combat.md > AttackSpeed`), as an unarmed unit's. A Plain Recruit doesn't change.
 #[test]
@@ -62,7 +62,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     assert!(left > 20.0 && left <= 45.0, "{left}");
     assert_eq!(
         [hp(&t, hurt_one), hp(&t, full), hp(&t, plain)],
-        [(left, 60.0), (60.0, 60.0), (40.0, 40.0)]
+        [(left, 65.0), (65.0, 65.0), (45.0, 45.0)]
     );
     let (damage, firing, speed) = stats(&t, full);
     assert_eq!(damage, 5.0, "3, and +2 Constitution");
@@ -71,21 +71,21 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     let now = t.sim().tick() + 1;
     t.at(now, P1, research(&[T1], EC1));
     run_checked(&mut t, now + L1_FRAMES / 6 - 2);
-    assert_eq!(hp(&t, hurt_one), (left, 60.0), "the tick before");
+    assert_eq!(hp(&t, hurt_one), (left, 65.0), "the tick before");
     step_checked(&mut t);
     assert_eq!(completed(&t), [(now + L1_FRAMES / 6 - 1, T1, EC1)]);
-    assert_eq!(hp(&t, hurt_one), (left + 20.0, 80.0), "at once, its HP 20 up");
-    assert_eq!(hp(&t, full), (80.0, 80.0), "full, it stays full");
+    assert_eq!(hp(&t, hurt_one), (left + 20.0, 85.0), "at once, its HP 20 up");
+    assert_eq!(hp(&t, full), (85.0, 85.0), "full, it stays full");
     assert_eq!(stats(&t, full), (7.0, firing + 2, 2.8));
-    assert_eq!(hp(&t, plain), (40.0, 40.0));
+    assert_eq!(hp(&t, plain), (45.0, 45.0));
     assert_eq!(stats(&t, plain), plain_stats, "no Augmentation, no change");
 }
 
 /// Improved Metabolism Level 1 lowers the MaxHP of every unit with Improved Metabolism, from −1 Constitution to −2, and
-/// HP above the new MaxHP becomes it: an Improved Metabolism Recruit at full HP goes from 30/30 to 20/20, one hurt to
-/// 25 or below but above 20 to 20/20, one at 15 or below keeps its HP, of 20; a Recruit with Both from 50/50 (+1
-/// Constitution) to 40/40 (+0), its MaxSpeed 1.2 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
-/// from 30/30 to 20/20 and 1.2 su a frame faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
+/// HP above the new MaxHP becomes it: an Improved Metabolism Recruit at full HP goes from 35/35 to 25/25, one hurt to
+/// 30 or below but above 25 to 25/25, one at 20 or below keeps its HP, of 25; a Recruit with Both from 55/55 (+1
+/// Constitution) to 45/45 (+0), its MaxSpeed 1.2 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
+/// from 35/35 to 25/25 and 1.2 su a frame faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
 /// line, doesn't change.
 #[test]
 fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too() {
@@ -100,19 +100,19 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
         (RECRUIT, RecruitKind::Constitution),
     ];
     let units = spawn_augmented(&mut t, &kinds);
-    let middle = hurt(&mut t, units[1], 25.0);
-    assert!(middle > 20.0, "{middle}");
-    let low = hurt(&mut t, units[2], 15.0);
+    let middle = hurt(&mut t, units[1], 30.0);
+    assert!(middle > 25.0, "{middle}");
+    let low = hurt(&mut t, units[2], 20.0);
     let before: Vec<(f32, f32)> = units.iter().map(|&unit| hp(&t, unit)).collect();
     assert_eq!(
         before,
         [
-            (30.0, 30.0),
-            (middle, 30.0),
-            (low, 30.0),
-            (50.0, 50.0),
-            (30.0, 30.0),
-            (60.0, 60.0)
+            (35.0, 35.0),
+            (middle, 35.0),
+            (low, 35.0),
+            (55.0, 55.0),
+            (35.0, 35.0),
+            (65.0, 65.0)
         ]
     );
     let speeds = |t: &TestSim| units.iter().map(|&unit| stats(t, unit).2).collect::<Vec<f32>>();
@@ -122,12 +122,12 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
     assert_eq!(
         after,
         [
-            (20.0, 20.0),
-            (20.0, 20.0),
-            (low, 20.0),
-            (40.0, 40.0),
-            (20.0, 20.0),
-            (60.0, 60.0)
+            (25.0, 25.0),
+            (25.0, 25.0),
+            (low, 25.0),
+            (45.0, 45.0),
+            (25.0, 25.0),
+            (65.0, 65.0)
         ]
     );
     let faster: Vec<f32> = speeds(&t).iter().zip(&speed).map(|(now, then)| now - then).collect();
@@ -139,7 +139,7 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
 }
 
 /// Every unit that has that Augmentation: held ones too. The Temple's six staff, Enhanced Constitution Recruits at
-/// 60/60, are 80/80 once their own research is done, and an Enhanced Constitution Recruit hurt and then sent into an
+/// 65/65, are 85/85 once their own research is done, and an Enhanced Constitution Recruit hurt and then sent into an
 /// Armory (3) of player 1's comes out of it later with its HP 20 up and its damage kept.
 #[test]
 fn held_units_take_the_new_amounts_too() {
@@ -147,7 +147,7 @@ fn held_units_take_the_new_amounts_too() {
     let scenario = base().spawn(ARMORY, Some(P1), tile(20, 14)); // 3
     let (mut t, staff) = staffed_with(scenario, &[RecruitKind::Constitution; 6]);
     for &unit in &staff {
-        assert_eq!(hp(&t, unit), (60.0, 60.0));
+        assert_eq!(hp(&t, unit), (65.0, 65.0));
     }
     let [held] = spawn_augmented(&mut t, &[(RECRUIT, RecruitKind::Constitution)])[..] else {
         unreachable!()
@@ -157,24 +157,24 @@ fn held_units_take_the_new_amounts_too() {
     t.at(now, P1, enter(&[held], armory));
     run_checked(&mut t, now);
     fill(&mut t, armory, 1);
-    assert_eq!(hp(&t, held), (left, 60.0), "inside the Armory");
+    assert_eq!(hp(&t, held), (left, 65.0), "inside the Armory");
     complete(&mut t, EC1);
     for &unit in &staff {
         assert!(t.sim().held_unit(unit).is_some(), "still inside");
-        assert_eq!(hp(&t, unit), (80.0, 80.0), "#{}", unit.0);
+        assert_eq!(hp(&t, unit), (85.0, 85.0), "#{}", unit.0);
     }
-    assert_eq!(hp(&t, held), (left + 20.0, 80.0), "held in the Armory");
+    assert_eq!(hp(&t, held), (left + 20.0, 85.0), "held in the Armory");
     let now = t.sim().tick() + 1;
     t.at(now, P1, eject_all(&[armory]));
     while t.sim().object(held).is_none() {
         assert!(t.sim().tick() < now + 100, "it comes out");
         step_checked(&mut t);
     }
-    assert_eq!(hp(&t, held), (left + 20.0, 80.0), "out, as it was");
+    assert_eq!(hp(&t, held), (left + 20.0, 85.0), "out, as it was");
 }
 
 /// Along with units augmented later: after Enhanced Constitution Level 1, an Altar's Enhanced Constitution order (25
-/// Space Crystals, 48 frames) on a Plain Recruit at full HP gives it +4 Constitution: it comes out at 80/80.
+/// Space Crystals, 48 frames) on a Plain Recruit at full HP gives it +4 Constitution: it comes out at 85/85.
 #[test]
 fn a_unit_augmented_after_level_1_gets_its_amounts() {
     let altar = id(3);
@@ -203,13 +203,13 @@ fn a_unit_augmented_after_level_1_gets_its_amounts() {
         t.sim().object(recruit).map(|o| o.augmentation),
         Some(Augmentation::of(RecruitKind::Constitution))
     );
-    assert_eq!(hp(&t, recruit), (80.0, 80.0));
+    assert_eq!(hp(&t, recruit), (85.0, 85.0));
 }
 
 /// The same tick: the research level in effect at that moment includes research finishing that frame (with fixed
-/// amounts either order gives the same). An Altar's Enhanced Constitution order on a hurt Plain Recruit (h/40) and
+/// amounts either order gives the same). An Altar's Enhanced Constitution order on a hurt Plain Recruit (h/45) and
 /// Enhanced Constitution Level 1 finish in the same tick, 160 ticks after the research is queued: the order, 48 ticks
-/// long, is queued 112 ticks after it. The Recruit comes out with +4 Constitution, at 80 MaxHP, its HP 40 up.
+/// long, is queued 112 ticks after it. The Recruit comes out with +4 Constitution, at 85 MaxHP, its HP 40 up.
 #[test]
 fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
     let altar = id(3);
@@ -247,7 +247,7 @@ fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
                 }
     });
     assert!(out, "out in the same tick");
-    assert_eq!(hp(&t, recruit), (left + 40.0, 80.0), "+4 Constitution, its damage kept");
+    assert_eq!(hp(&t, recruit), (left + 40.0, 85.0), "+4 Constitution, its damage kept");
 }
 
 /// Speed and weapon are read live through the accessors, so a level completing mid-move breaks nothing: an Enhanced
@@ -299,20 +299,20 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
 }
 
 /// The debug grant (`DebugCommand::CompleteResearch`) gives a technology as a completed research does, without a queue,
-/// a price or a time: an Enhanced Constitution Recruit at 60 MaxHP goes to 80 in the tick it applies, its HP 20 up,
+/// a price or a time: an Enhanced Constitution Recruit at 65 MaxHP goes to 85 in the tick it applies, its HP 20 up,
 /// and the bank is untouched. No `SimEvent::ResearchCompleted` tells it (no structure completed it); a second grant is
 /// refused (`Reject::Researched`), as is one for a player not in the game.
 #[test]
 fn the_debug_grant_gives_a_technology_at_once_and_its_units_follow() {
     let (mut t, _) = staffed(6);
     let units = spawn_augmented(&mut t, &[(RECRUIT, RecruitKind::Constitution)]);
-    assert_eq!(hp(&t, units[0]), (60.0, 60.0));
+    assert_eq!(hp(&t, units[0]), (65.0, 65.0));
     let banked = bank(&t, P1);
     let now = t.sim().tick() + 1;
     t.grant_at(now, P1, EC1);
     run_checked(&mut t, now);
     assert_eq!(techs(&t, P1), [EC1]);
-    assert_eq!(hp(&t, units[0]), (80.0, 80.0), "at once");
+    assert_eq!(hp(&t, units[0]), (85.0, 85.0), "at once");
     assert_eq!(bank(&t, P1), banked, "no price");
     assert_eq!(completed(&t), [], "no structure completed it");
     let grant = |player, tech| Command::Debug(DebugCommand::CompleteResearch { player, tech });

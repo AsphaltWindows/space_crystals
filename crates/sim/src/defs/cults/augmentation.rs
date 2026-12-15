@@ -21,16 +21,16 @@ pub struct IncrementEffects {
 }
 
 /// The two Augmentations' increments by research level (`factions/cults/augmentation.md > Augmentation Effects`), each
-/// row's three columns: no research, Level 1 researched and Level 2 researched, in that order
+/// row's four columns: no research and Levels 1, 2 and 3 researched, in that order
 /// (`crate::augmentation::Level`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AugmentationTable {
     pub increments: IncrementEffects,
     /// Enhanced Constitution's increments at each level.
-    pub enhanced_constitution: [Increments; 3],
+    pub enhanced_constitution: [Increments; 4],
     /// Improved Metabolism's increments at each level.
-    pub improved_metabolism: [Increments; 3],
+    pub improved_metabolism: [Increments; 4],
 }
 
 /// The Cults' augmentation numbers (module docs), the built-in rules' (`CultsRules::augmentation`).
@@ -40,6 +40,16 @@ pub const AUGMENTATION: AugmentationTable = AugmentationTable {
         melee_damage: 1.0,
         speed_percent: 15,
     },
-    enhanced_constitution: [Increments::new(2, -1), Increments::new(4, -2), Increments::new(6, -3)],
-    improved_metabolism: [Increments::new(-1, 2), Increments::new(-2, 4), Increments::new(-3, 6)],
+    enhanced_constitution: [
+        Increments::new(2, -1),
+        Increments::new(4, -2),
+        Increments::new(6, -3),
+        Increments::new(8, -4),
+    ],
+    improved_metabolism: [
+        Increments::new(-1, 2),
+        Increments::new(-2, 4),
+        Increments::new(-3, 6),
+        Increments::new(-4, 8),
+    ],
 };

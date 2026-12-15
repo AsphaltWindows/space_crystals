@@ -57,7 +57,7 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   slots)` (a `Weapons` view by reference, `docs/architecture/combat.md`), or `combat::cycling_weapon(o, research)`, a
   copy; by reference, `Object::movement_ref` (below). The kind's
   numbers (`ObjectDef::max_hp`, `UnitDef::movement`, `UnitDef::attack`) and `Object::max_hp` (a tier's, a site's, a
-  transformation's) are the values before them. The effects table is data (`defs/cults/augmentation.rs`), and which
+  transformation's) are the values before them. The effects table is data (`defs/cults/augmentation.rs`: Levels 1 to 3 of each line, `Level::L3` in `augmentation/levels.rs`, researched at the Temple, Level 3 needing a Shrine, `factions/cults/structures/temple.md > Research (first set)`), and which
   kinds take Augmentations, armed or not, is `UnitDef::augmentable` (the four Cults infantry types, the Recruit alone
   unarmed).
   - **The amounts follow the owner's current levels**, read whenever a stat is (research is

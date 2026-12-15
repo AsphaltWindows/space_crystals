@@ -19,7 +19,7 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(40.0),
+    max_hp: Some(45.0),
     armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -70,7 +70,7 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Militant's body (LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, MaxSpeed 4) with its gun:
+    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 5, MaxSpeed 4) with its gun:
     /// FullyConnected, ground and air (Universal), single target, 4 damage at up to 4 grid units, no MinRange, one shot
     /// every 8 frames (Aim 2, Fire 2, Cooldown 1, Reload 3); Unit Control 1.
     #[test]

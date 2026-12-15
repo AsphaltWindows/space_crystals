@@ -11,7 +11,7 @@ use super::*;
 /// (`Reject::RequiresTech`), and Level 1 itself, queued, is under way (`Reject::ResearchUnderWay`, the key's `In
 /// progress`). Once it is done it is `Reject::Researched`, and Level 2 wants a Cathedral (`Reject::Requires`); with
 /// one, spawned complete, it is taken and paid, 150 Space Crystals; the Cathedral destroyed 10 ticks later cancels
-/// nothing, and Level 2 completes in its 1440 frames over six, 240 ticks. The line has no next level then
+/// nothing, and Level 2 completes in its 1440 frames over six, 240 ticks. The line's next level is then its Level 3
 /// (`Sim::next_tech`), and the other line is still at its Level 1.
 #[test]
 fn level_2_waits_for_level_1_to_complete_then_wants_a_cathedral_at_queue_only() {
@@ -55,7 +55,7 @@ fn level_2_waits_for_level_1_to_complete_then_wants_a_cathedral_at_queue_only() 
     assert_eq!(completed(&t)[1..], [(queue_at + L2_FRAMES / 6 - 1, T1, EC2)]);
     assert_eq!(techs(&t, P1), [EC1, EC2]);
     assert_eq!(validate(&t, research(&[T1], EC2)), Err(Reject::Researched(EC2)));
-    assert_eq!(t.sim().next_tech(P1, constitution), None, "the line is done");
+    assert_eq!(t.sim().next_tech(P1, constitution), Some(Tech::EnhancedConstitutionL3));
     let metabolism = ResearchLine::ImprovedMetabolism;
     assert_eq!(t.sim().next_tech(P1, metabolism), Some(IM1));
     assert_eq!(validate(&t, research(&[T1], IM2)), Err(Reject::RequiresTech(IM1)));

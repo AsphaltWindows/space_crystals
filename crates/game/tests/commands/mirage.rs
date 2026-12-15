@@ -108,7 +108,7 @@ fn f_casts_mirage_and_only_its_owner_tells_the_illusions_apart() {
     let (energy, max) = parent.as_ref().and_then(sc_sim::energy::of).expect("the parent's pool");
     assert!(energy < 5.0, "its 50 spent: {energy}");
     let line = format!("Energy {} / {}", energy.floor(), max.floor());
-    assert_eq!(own.body[1..], ["HP 40 / 40".to_string(), line], "its parent's energy");
+    assert_eq!(own.body[1..], ["HP 45 / 45".to_string(), line], "its parent's energy");
     assert_eq!(own.body, panel_of(&app, P1, DISCIPLE).body, "its parent's lines");
     for id in ILLUSIONS {
         assert_ne!(mesh(&app, id), mesh(&app, DISCIPLE), "#{id} washed out");

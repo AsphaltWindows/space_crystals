@@ -28,10 +28,10 @@ fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_8_ticks_later()
     let shot = t.sim().tick();
     assert_eq!(buffer(&t, 1), 4.0, "the Militant's Damage, whole");
     assert_eq!(t.sim().clouds().list()[0].release_at, Some(shot + 8));
-    assert_eq!((hp(&t, 2), hits_on(&t, 2)), (40.0, vec![]), "absorbed");
+    assert_eq!((hp(&t, 2), hits_on(&t, 2)), (45.0, vec![]), "absorbed");
     order(&mut t, shot + 1, P2, &[3], OrderKind::Stop);
     t.run_until(shot + 7);
-    assert_eq!((hp(&t, 2), releases(&t).len()), (40.0, 0), "not yet");
+    assert_eq!((hp(&t, 2), releases(&t).len()), (45.0, 0), "not yet");
     t.step();
     assert_eq!(releases(&t), [(shot + 8, vec![Vec2::new(400.0, 400.0)], 4.0)]);
     assert_eq!(
@@ -39,7 +39,7 @@ fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_8_ticks_later()
         [(shot + 8, 1, 0.5)],
         "the area minimum, by the cloud's Disciple"
     );
-    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (39.5, 39.5, 40.0));
+    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (44.5, 44.5, 45.0));
     t.run(40);
     assert_eq!(releases(&t).len(), 1, "no hit, no release");
     assert_eq!((buffer(&t, 1), t.sim().clouds().list()[0].release_at), (0.0, None));
@@ -63,11 +63,11 @@ fn fire_from_under_the_same_cloud_hits_in_full() {
     step_until(&mut t, 60, "the inside shot", |t| !hits_on(t, 2).is_empty());
     let shot = t.sim().tick();
     assert_eq!(hits_on(&t, 2), [(shot, 3, 4.0)], "in full");
-    assert_eq!((hp(&t, 2), buffer(&t, 1)), (36.0, 0.0));
+    assert_eq!((hp(&t, 2), buffer(&t, 1)), (41.0, 0.0));
     order(&mut t, shot + 1, P2, &[3], OrderKind::Stop);
     order(&mut t, shot + 1, P2, &[4], OrderKind::Attack(ObjectId(2)));
     step_until(&mut t, 60, "the outside shot absorbed", |t| buffer(t, 1) > 0.0);
-    assert_eq!((hp(&t, 2), buffer(&t, 1)), (36.0, 4.0), "into the buffer");
+    assert_eq!((hp(&t, 2), buffer(&t, 1)), (41.0, 4.0), "into the buffer");
     assert_eq!(hits_on(&t, 2).len(), 1);
 }
 

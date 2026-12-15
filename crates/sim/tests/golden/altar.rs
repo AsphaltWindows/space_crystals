@@ -23,15 +23,15 @@ const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
         AugmentOrder::EnhancedConstitution,
         ORDERS + 47,
         RecruitKind::Constitution,
-        60.0,
+        65.0,
     ),
     (
         AugmentOrder::ImprovedMetabolism,
         ORDERS + 95,
         RecruitKind::Metabolism,
-        30.0,
+        35.0,
     ),
-    (AugmentOrder::Both, ORDERS + 191, RecruitKind::Both, 50.0),
+    (AugmentOrder::Both, ORDERS + 191, RecruitKind::Both, 55.0),
 ];
 /// Player 2's Agents AttackMove onto the rally point from this tick on, the three Militants out and waiting there (the
 /// last since tick 291).
@@ -56,7 +56,7 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// They come out in turn, 48, 96 and 192 frames later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
 /// HP (the unit's MaxHP is recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5
 /// and 6) AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents go for the
-/// Enhanced Constitution Militant, which comes through at 15 of its 60 HP; the two others are unhurt.
+/// Enhanced Constitution Militant, which comes through at 20 of its 65 HP; the two others are unhurt.
 pub(crate) fn cults_altar() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Altar, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)));

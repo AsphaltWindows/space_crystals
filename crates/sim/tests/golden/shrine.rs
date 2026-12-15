@@ -163,7 +163,7 @@ pub(crate) fn cults_shrine() -> Game {
                 if tick == 1 {
                     *before = Before {
                         disciple: 50 * ONE,
-                        militants: MILITANTS.iter().map(|&id| (id, 40.0)).collect(),
+                        militants: MILITANTS.iter().map(|&id| (id, 45.0)).collect(),
                         ..Before::default()
                     };
                 }
@@ -196,14 +196,14 @@ pub(crate) fn cults_shrine() -> Game {
                     if healing {
                         assert_eq!(
                             hp,
-                            if then < 40.0 { (then + 0.125).min(40.0) } else { then },
+                            if then < 45.0 { (then + 0.125).min(45.0) } else { then },
                             "tick {tick}: #{id}"
                         );
                     } else {
                         assert_eq!(hp, then, "tick {tick}: #{id}");
                     }
                     if tick == HEAL {
-                        assert!(then < 40.0, "tick {tick}: #{id} is wounded");
+                        assert!(then < 45.0, "tick {tick}: #{id} is wounded");
                     }
                     before.militants.insert(id, hp);
                 }

@@ -83,7 +83,7 @@ fn a_blast_over_the_garrison_hurts_no_one_inside() {
     assert!(struck.contains(&G1), "the Garrison is hit");
     assert!(struck.iter().all(|target| !pool.contains(target)), "{struck:?}");
     for &unit in &pool {
-        assert_eq!(hp_inside(&t, unit), 40.0, "{unit:?} unhurt");
+        assert_eq!(hp_inside(&t, unit), 45.0, "{unit:?} unhurt");
     }
     let garrison = t.sim().object(G1).expect("standing");
     assert!(garrison.hp.unwrap() < 400.0);
@@ -127,7 +127,7 @@ fn destroying_the_garrison_evacuates_them_alive() {
             "{unit:?} inside the former footprint: {}",
             o.pos
         );
-        assert_eq!(o.hp, Some(40.0), "{unit:?}");
+        assert_eq!(o.hp, Some(45.0), "{unit:?}");
         assert!(o.orders.as_ref().unwrap().is_idle());
         match weapon(o, t.sim().research()) {
             Some(_) => {

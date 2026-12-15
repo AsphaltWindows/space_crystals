@@ -37,10 +37,10 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
 
 /// The trained Disciple keeps its Recruit's damage and augmentation, and gets only
 /// its MaxHP and speed parts, through the Cathedral. A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
-/// at no research: MaxHP 50, Damage 4, FiringDuration 6, MaxSpeed 4.6, `factions/cults/augmentation.md > Increments`)
-/// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 50 (40, +10) and its
+/// at no research: MaxHP 55, Damage 4, FiringDuration 6, MaxSpeed 4.6, `factions/cults/augmentation.md > Increments`)
+/// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 55 (45, +10) and its
 /// MaxSpeed 4.6 (4, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
-/// would have MaxHP 70 and MaxSpeed 5.8. Its augmentations stay its own.
+/// would have MaxHP 75 and MaxSpeed 5.8. Its augmentations stay its own.
 #[test]
 fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_parts() {
     let mut t = base().start();
@@ -50,7 +50,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(1150.0, 704.0));
     t.spawn_unit_at(1, RECRUIT, P2, Vec2::new(1150.0, 740.0));
     let hp = hurt_and_inside(&mut t, recruit, id(recruit.0 + 1), RecruitKind::Both);
-    assert_eq!(hp, 47.0, "50, less a blow of 3");
+    assert_eq!(hp, 52.0, "55, less a blow of 3");
     let recruit_weapon =
         (t.sim().held_unit(recruit)).and_then(|held| combat::cycling_weapon(&held.object, t.sim().research()));
     assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 6)));
@@ -68,7 +68,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     assert_eq!(o.augmentation, Augmentation::of(RecruitKind::Both), "inherited");
     assert_eq!(
         (o.hp, o.max_hp_with(research)),
-        (Some(47.0), Some(50.0)),
+        (Some(52.0), Some(55.0)),
         "the damage kept"
     );
     assert_eq!(o.max_speed(research), 4.6);
@@ -81,7 +81,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
         constitution: Level::L2,
         metabolism: Level::L2,
     });
-    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(70.0), 5.8));
+    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 5.8));
 }
 
 /// A Disciple never auto-targets, and a right-click on an enemy moves it. With auto-targeting

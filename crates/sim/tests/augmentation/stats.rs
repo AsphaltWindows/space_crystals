@@ -46,26 +46,26 @@ fn recruit_stats(o: &Object, research: Research) -> (Option<f32>, f32, u32, f32)
     )
 }
 
-/// A Militant (MaxHP 40) with Enhanced Constitution at no research: 60; at Level 2: 100: +2 Constitution increments,
+/// A Militant (MaxHP 45) with Enhanced Constitution at no research: 65; at Level 2: 105: +2 Constitution increments,
 /// +6 at Level 2 (`factions/cults/augmentation.md > Augmentation Effects`). A full unit stays full. Its kind's
-/// MaxHP, before Augmentations, is still 40.
+/// MaxHP, before Augmentations, is still 45.
 #[test]
-fn a_militant_with_enhanced_constitution_has_60_max_hp_and_100_at_level_2() {
+fn a_militant_with_enhanced_constitution_has_65_max_hp_and_105_at_level_2() {
     let mut t = infantry();
     augment(&mut t, MILITANT, RecruitKind::Constitution);
-    assert_eq!(hp(&t, MILITANT), (60.0, 60.0));
+    assert_eq!(hp(&t, MILITANT), (65.0, 65.0));
     let o = object(&t, MILITANT);
     let l2 = levels(Level::L2, Level::NoResearch);
     assert_eq!(
         (o.increments(l2), o.max_hp_with(l2)),
-        (Increments::new(6, -3), Some(100.0))
+        (Increments::new(6, -3), Some(105.0))
     );
-    assert_eq!((o.max_hp(), o.max_hp_with(Research::NONE)), (Some(40.0), Some(60.0)));
+    assert_eq!((o.max_hp(), o.max_hp_with(Research::NONE)), (Some(45.0), Some(65.0)));
 }
 
-/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 50, Damage 4, FiringDuration 6 (its
-/// cycle 10) and MaxSpeed 4.6 (a Plain one's 40, 3, 8 and 4). With Improved Metabolism at Level 2 instead (+6
-/// Metabolism / −3 Constitution), MaxHP 10, Damage 0, FiringDuration 3 (its cycle 6) and MaxSpeed 7.6: there are no
+/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 6 (its
+/// cycle 10) and MaxSpeed 4.6 (a Plain one's 45, 3, 8 and 4). With Improved Metabolism at Level 2 instead (+6
+/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 3 (its cycle 6) and MaxSpeed 7.6: there are no
 /// floors on the results.
 #[test]
 fn a_recruit_s_amounts_follow_its_augmentations() {
@@ -73,12 +73,12 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     augment(&mut t, RECRUIT, RecruitKind::Both);
     let research = t.sim().research();
     assert_eq!(object(&t, RECRUIT).increments(research), Increments::new(1, 1));
-    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(50.0), 4.0, 6, 4.6));
-    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(40.0), 3.0, 8, 4.0));
+    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 6, 4.6));
+    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 8, 4.0));
     augment(&mut t, PLAIN, RecruitKind::Metabolism);
     let l2 = levels(Level::NoResearch, Level::L2);
-    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(10.0), 0.0, 3, 7.6));
-    assert_eq!(hp(&t, PLAIN), (30.0, 30.0), "at no research, −1 Constitution increment");
+    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 3, 7.6));
+    assert_eq!(hp(&t, PLAIN), (35.0, 35.0), "at no research, −1 Constitution increment");
 }
 
 /// `factions/cults/units/disciple.md > AttackAttributes`
@@ -92,7 +92,7 @@ fn armed_infantry_get_only_the_max_hp_and_the_speed() {
     for unit in [MILITANT, GUNNER, DISCIPLE] {
         let o = object(&t, unit);
         let own = o.def().unit.as_ref().expect("a unit").attack;
-        assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(70.0), 5.8), "{:?}", o.kind);
+        assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 5.8), "{:?}", o.kind);
         assert_eq!(combat::cycling_weapon(o, l2), own, "{:?}", o.kind);
     }
 }

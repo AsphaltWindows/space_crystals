@@ -54,7 +54,7 @@ fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation(
     fill(&mut t, CS, 2);
     for recruit in recruits {
         let held = t.sim().held_unit(recruit).expect("inside");
-        assert_eq!(held.object.hp, Some(47.0), "50, less a blow of 3");
+        assert_eq!(held.object.hp, Some(52.0), "55, less a blow of 3");
         assert_eq!(held.object.augmentation, Augmentation::of(RecruitKind::Both));
     }
     assert_eq!(t.sim().pool_counts(CS), [0, 0, 0, 2]);

@@ -46,10 +46,10 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Constitution Level 1 (`factions/cults/structures/temple.md > Recruit Staffing`: 100 SC, 960 frames), all its 100
 /// Space Crystals, which six Recruits research in 160 frames (`core/tech_and_research.md > Research > Faction
 /// Exceptions > Cults — research is staffed by Recruits`: linear scaling). Its three Militants (ids 8–10), Enhanced
-/// Constitution since tick 1 (60 MaxHP: 40, +2 Constitution), stand south-west of it; at [`ATTACK`] three Agents of
+/// Constitution since tick 1 (65 MaxHP: 45, +2 Constitution), stand south-west of it; at [`ATTACK`] three Agents of
 /// player 2's (ids 11–13) AttackMove onto them. The Militants outrange them, 4 grid units to 2, and fire first, but the
 /// Agents close in and wear #9 down, and the fight is on when the research completes at [`COMPLETED`]: every Militant
-/// has 80 MaxHP from that tick (+4 Constitution) and 20 HP more, at once, its damage kept
+/// has 85 MaxHP from that tick (+4 Constitution) and 20 HP more, at once, its damage kept
 /// (`factions/cults/augmentation.md > Research applies to everyone`). #9 falls all the same; the two others kill the
 /// Agents.
 pub(crate) fn cults_temple() -> Game {
@@ -123,7 +123,7 @@ pub(crate) fn cults_temple() -> Game {
             }
             assert_eq!(techs.len(), usize::from(tick >= COMPLETED), "tick {tick}");
             let research = sim.research();
-            let max_hp = if tick >= COMPLETED { 80.0 } else { 60.0 };
+            let max_hp = if tick >= COMPLETED { 85.0 } else { 65.0 };
             let hit = |unit: ObjectId| -> f32 {
                 (sim.events().iter())
                     .filter_map(|e| match *e {
@@ -160,7 +160,7 @@ pub(crate) fn cults_temple() -> Game {
             assert!(!militants.is_empty(), "a Militant survives");
             let research = sim.research();
             for militant in militants {
-                assert_eq!(militant.max_hp_with(research), Some(80.0), "#{}", militant.id.0);
+                assert_eq!(militant.max_hp_with(research), Some(85.0), "#{}", militant.id.0);
             }
             let techs = &sim.player(P1).expect("in the game").techs;
             assert!(techs.contains(&Tech::EnhancedConstitutionL1), "researched");

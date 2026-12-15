@@ -6,6 +6,7 @@
 use std::cell::RefCell;
 
 use sc_sim::shroud::Cloud;
+use sc_sim::{Augmentation, DebugCommand, RecruitKind, SimConfig};
 
 use super::*;
 
@@ -92,6 +93,7 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
+        .config(SimConfig::DEBUG)
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Syndicate);
     for x in [7, 11, 15] {
@@ -107,7 +109,18 @@ pub(crate) fn cults_shroud() -> Game {
     }
     builder = builder.spawn(ObjectKind::Grenadier, Some(P2), at(12, 13));
     let shroud = |units| order(P1, units, OrderKind::Shroud);
+    // Militants 4 and 5 are Improved Metabolism ones, 10 MaxHP below a Plain Militant's 45: the two in front that fall
+    // in the open.
+    let weaken = |id| PlayerCommand {
+        player: P1,
+        command: Command::Debug(DebugCommand::SetAugmentation {
+            id: ObjectId(id),
+            augmentation: Augmentation::of(RecruitKind::Metabolism),
+        }),
+    };
     let commands = vec![
+        (1, weaken(4)),
+        (1, weaken(5)),
         (1, shroud(vec![1, 3])),
         (1, order(P1, MILITANTS, OrderKind::Hold)),
         (1, order(P2, ATTACKERS, OrderKind::AttackMove(point(11, 7)))),

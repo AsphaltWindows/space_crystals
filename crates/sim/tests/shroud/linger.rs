@@ -82,7 +82,7 @@ fn a_cloud_lingers_after_a_stop_or_its_disciple_s_death_absorbing_and_releasing_
             "{end:?}: where it was, for 24 ticks"
         );
         assert_eq!(buffer(&t, 1), 4.0, "{end:?}: absorbed");
-        assert_eq!((hp(&t, 2), hits_on(&t, 2)), (40.0, vec![]), "{end:?}: nothing hits it");
+        assert_eq!((hp(&t, 2), hits_on(&t, 2)), (45.0, vec![]), "{end:?}: nothing hits it");
         t.run_until(ended + LINGER - 1);
         assert_eq!(releases(&t), [], "{end:?}: not 8 ticks after the shot");
         t.step();
@@ -91,7 +91,7 @@ fn a_cloud_lingers_after_a_stop_or_its_disciple_s_death_absorbing_and_releasing_
             [(ended + LINGER, vec![Vec2::new(400.0, 400.0)], 4.0)],
             "{end:?}: as it vanishes, over the circle as it was"
         );
-        assert_eq!(hp(&t, 2), 39.5, "{end:?}: the area minimum");
+        assert_eq!(hp(&t, 2), 44.5, "{end:?}: the area minimum");
         assert!(clouds(&t).is_empty(), "{end:?}: gone");
     }
 }

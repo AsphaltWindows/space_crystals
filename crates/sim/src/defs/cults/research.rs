@@ -1,5 +1,5 @@
 //! The Cults' research, data only, which the shared table holds (`defs/research.rs`, `Ruleset::techs`): the Temple's
-//! four technologies, two levels of each of its two lines (`factions/cults/structures/temple.md > Research (first
+//! six technologies, three levels of each of its two lines (`factions/cults/structures/temple.md > Research (first
 //! set)`), whose levels the Augmentations' amounts follow (`augmentation::Levels::of`), and the Gunworks' three levels
 //! of Gun Tuning and its Long Barrels (`factions/cults/structures/gunworks.md > Research`), whose levels the guns'
 //! damage follows (`WeaponUpgrade`), and the Grease Pit's three levels each of Welded Armor and Aircraft Plating
@@ -64,6 +64,36 @@ pub(crate) const IMPROVED_METABOLISM_L2: TechDef = TechDef {
     frames: 1440,
     requires: Some(Tech::ImprovedMetabolismL1),
     requires_structures: &[ObjectKind::Cathedral],
+    requires_tunnel_tier: 0,
+    effects: &[],
+};
+
+/// Enhanced Constitution Level 3: `factions/cults/structures/temple.md > Research (first set)`, and
+/// `factions/cults/structures/temple.md > Placeholder stats`; it also needs a Shrine.
+pub(crate) const ENHANCED_CONSTITUTION_L3: TechDef = TechDef {
+    name: "Enhanced Constitution Level 3",
+    line: Some(ResearchLine::EnhancedConstitution),
+    level: 3,
+    cost: 200,
+    supplies: 0,
+    frames: 1920,
+    requires: Some(Tech::EnhancedConstitutionL2),
+    requires_structures: &[ObjectKind::Shrine],
+    requires_tunnel_tier: 0,
+    effects: &[],
+};
+
+/// Improved Metabolism Level 3: `factions/cults/structures/temple.md > Research (first set)`, and
+/// `factions/cults/structures/temple.md > Placeholder stats`; it also needs a Shrine.
+pub(crate) const IMPROVED_METABOLISM_L3: TechDef = TechDef {
+    name: "Improved Metabolism Level 3",
+    line: Some(ResearchLine::ImprovedMetabolism),
+    level: 3,
+    cost: 200,
+    supplies: 0,
+    frames: 1920,
+    requires: Some(Tech::ImprovedMetabolismL2),
+    requires_structures: &[ObjectKind::Shrine],
     requires_tunnel_tier: 0,
     effects: &[],
 };
@@ -227,9 +257,10 @@ mod tests {
     use super::*;
     use crate::augmentation::{Augmentation, Level};
 
-    /// `factions/cults/structures/temple.md > Research (first set)` and `factions/cults/structures/temple.md > Placeholder stats`: the four technologies,
-    /// each line's Level 1 for 100 Space Crystals and 960 frames, and its Level 2, behind its Level 1 and a Cathedral,
-    /// for 150 and 1440. Each is its line's level, and its line has it at that level.
+    /// `factions/cults/structures/temple.md > Research (first set)` and `factions/cults/structures/temple.md >
+    /// Placeholder stats`: the six technologies, each line's Level 1 for 100 Space Crystals and 960 frames, its Level
+    /// 2, behind its Level 1 and a Cathedral, for 150 and 1440, and its Level 3, behind its Level 2 and a Shrine, for
+    /// 200 and 1920. Each is its line's level, and its line has it at that level.
     #[test]
     fn the_technologies_follow_the_design() {
         let row = |tech: Tech| {
@@ -237,12 +268,15 @@ mod tests {
             (def.name, def.cost, def.frames, def.requires, def.requires_structures)
         };
         let cathedral: &[ObjectKind] = &[ObjectKind::Cathedral];
+        let shrine: &[ObjectKind] = &[ObjectKind::Shrine];
         assert_eq!(
             [
                 Tech::EnhancedConstitutionL1,
                 Tech::EnhancedConstitutionL2,
                 Tech::ImprovedMetabolismL1,
-                Tech::ImprovedMetabolismL2
+                Tech::ImprovedMetabolismL2,
+                Tech::EnhancedConstitutionL3,
+                Tech::ImprovedMetabolismL3,
             ]
             .map(row),
             [
@@ -262,11 +296,25 @@ mod tests {
                     Some(Tech::ImprovedMetabolismL1),
                     cathedral
                 ),
+                (
+                    "Enhanced Constitution Level 3",
+                    200,
+                    1920,
+                    Some(Tech::EnhancedConstitutionL2),
+                    shrine
+                ),
+                (
+                    "Improved Metabolism Level 3",
+                    200,
+                    1920,
+                    Some(Tech::ImprovedMetabolismL2),
+                    shrine
+                ),
             ]
         );
         for line in [ResearchLine::EnhancedConstitution, ResearchLine::ImprovedMetabolism] {
-            let &[l1, l2] = line.techs() else {
-                panic!("{line:?}: two levels");
+            let &[l1, l2, l3] = line.techs() else {
+                panic!("{line:?}: three levels");
             };
             assert_eq!(
                 (l1.def().line, Level::of_number(l1.def().level)),
@@ -276,8 +324,20 @@ mod tests {
                 (l2.def().line, Level::of_number(l2.def().level)),
                 (Some(line), Level::L2)
             );
-            assert_eq!((l1.def().supplies, l2.def().supplies), (0, 0), "no Supplies");
-            assert_eq!(l2.def().requires, Some(l1), "each requires the previous level");
+            assert_eq!(
+                (l3.def().line, Level::of_number(l3.def().level)),
+                (Some(line), Level::L3)
+            );
+            assert_eq!(
+                (l1.def().supplies, l2.def().supplies, l3.def().supplies),
+                (0, 0, 0),
+                "no Supplies"
+            );
+            assert_eq!(
+                (l2.def().requires, l3.def().requires),
+                (Some(l1), Some(l2)),
+                "each requires the previous level"
+            );
             assert!(l1.def().name.starts_with(line.name()));
         }
         let constitution = Augmentation::of(crate::augmentation::RecruitKind::Constitution);

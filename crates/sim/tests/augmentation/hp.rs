@@ -15,24 +15,24 @@ fn two_recruits() -> TestSim {
     t
 }
 
-/// A full Recruit, 40/40: Improved Metabolism (−1 Constitution increment at no research) caps it at its new MaxHP,
-/// 30/30, and Enhanced Constitution on top of it (+1 in all) takes it up as much, to 50/50, full; with neither again,
-/// 40/40.
+/// A full Recruit, 45/45: Improved Metabolism (−1 Constitution increment at no research) caps it at its new MaxHP,
+/// 35/35, and Enhanced Constitution on top of it (+1 in all) takes it up as much, to 55/55, full; with neither again,
+/// 45/45.
 #[test]
 fn a_full_unit_is_capped_as_max_hp_falls_and_stays_full_as_it_rises() {
     let mut t = two_recruits();
-    assert_eq!(hp(&t, UNIT), (40.0, 40.0));
+    assert_eq!(hp(&t, UNIT), (45.0, 45.0));
     augment(&mut t, UNIT, RecruitKind::Metabolism);
-    assert_eq!(hp(&t, UNIT), (30.0, 30.0));
+    assert_eq!(hp(&t, UNIT), (35.0, 35.0));
     augment(&mut t, UNIT, RecruitKind::Both);
-    assert_eq!(hp(&t, UNIT), (50.0, 50.0));
+    assert_eq!(hp(&t, UNIT), (55.0, 55.0));
     augment(&mut t, UNIT, RecruitKind::Plain);
-    assert_eq!(hp(&t, UNIT), (40.0, 40.0));
+    assert_eq!(hp(&t, UNIT), (45.0, 45.0));
 }
 
-/// A Recruit that an enemy hit down to 28 HP or below, its attacker then removed: Improved Metabolism (MaxHP 30)
-/// leaves its HP as it is, below the new maximum, and it lives; Enhanced Constitution instead (MaxHP 60) raises it by
-/// the 30 the maximum rose, the damage staying; neither again (MaxHP 40) brings it down to 40 only if it is above.
+/// A Recruit that an enemy hit down to 28 HP or below, its attacker then removed: Improved Metabolism (MaxHP 35)
+/// leaves its HP as it is, below the new maximum, and it lives; Enhanced Constitution instead (MaxHP 65) raises it by
+/// the 30 the maximum rose, the damage staying; neither again (MaxHP 45) brings it down to 45 only if it is above.
 #[test]
 fn a_hurt_unit_keeps_its_damage_as_max_hp_rises_and_its_hp_as_it_falls() {
     let mut t = two_recruits();
@@ -46,9 +46,9 @@ fn a_hurt_unit_keeps_its_damage_as_max_hp_rises_and_its_hp_as_it_falls() {
     let (hurt, _) = hp(&t, UNIT);
     assert!(hurt > 0.0);
     augment(&mut t, UNIT, RecruitKind::Metabolism);
-    assert_eq!(hp(&t, UNIT), (hurt, 30.0), "unchanged, below the new MaxHP");
+    assert_eq!(hp(&t, UNIT), (hurt, 35.0), "unchanged, below the new MaxHP");
     augment(&mut t, UNIT, RecruitKind::Constitution);
-    assert_eq!(hp(&t, UNIT), (hurt + 30.0, 60.0), "the damage stays");
+    assert_eq!(hp(&t, UNIT), (hurt + 30.0, 65.0), "the damage stays");
     augment(&mut t, UNIT, RecruitKind::Plain);
-    assert_eq!(hp(&t, UNIT), ((hurt + 30.0).min(40.0), 40.0));
+    assert_eq!(hp(&t, UNIT), ((hurt + 30.0).min(45.0), 45.0));
 }

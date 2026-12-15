@@ -6,10 +6,10 @@ use super::*;
 /// The middle of the tiles of [`base`]'s Armory, x 768..960 and y 640..768.
 const FOOTPRINT: (Vec2, Vec2) = (Vec2::new(768.0, 640.0), Vec2::new(960.0, 768.0));
 
-/// The full HP of Recruit `unit` of these tests: 40, 60 for `constitution`, the one with Enhanced Constitution
+/// The full HP of Recruit `unit` of these tests: 45, 65 for `constitution`, the one with Enhanced Constitution
 /// (+2 Constitution increments at no research, `factions/cults/augmentation.md > Augmentation Effects`).
 fn full_hp(unit: ObjectId, constitution: ObjectId) -> f32 {
-    if unit == constitution { 60.0 } else { 40.0 }
+    if unit == constitution { 65.0 } else { 45.0 }
 }
 
 /// The units evacuated out of `building` in tick `tick`, in order.

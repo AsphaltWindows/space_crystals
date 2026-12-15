@@ -80,7 +80,7 @@ fn a_game_with_research_goes_on_alike_after_a_save_and_in_a_replay() {
     game.until(100, "under way", |t| t.sim().tick() == start + 100);
     game.save(); // In progress.
     game.until(L1_FRAMES, "Enhanced Constitution Level 1", |t| !completed(t).is_empty());
-    assert_eq!(hp(&game.t, recruit), (80.0, 80.0));
+    assert_eq!(hp(&game.t, recruit), (85.0, 85.0));
     assert_eq!(
         saved_techs(&game.t),
         Some(serde_json::json!(["EnhancedConstitutionL1"]))

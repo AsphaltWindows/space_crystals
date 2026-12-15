@@ -125,7 +125,7 @@ fn hp_of(app: &App, id: u32) -> (f32, f32) {
 /// A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel and V Eject All; the
 /// InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key shows "In progress",
 /// greyed, and says so when pressed, while W stays; the InfoPanel shows the research. 320 frames later it completes:
-/// the Militant with Enhanced Constitution goes from 60 to 80 MaxHP at once, its HP with it, and so does the Recruit
+/// the Militant with Enhanced Constitution goes from 65 to 85 MaxHP at once, its HP with it, and so does the Recruit
 /// inside; Q shows Level 2, greyed Requires a Cathedral.
 #[test]
 fn q_researches_enhanced_constitution_in_progress_then_level_2() {
@@ -136,7 +136,7 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     assert_eq!(selected(&app), [MILITANT]);
     assert_eq!(
         info_lines(&mut app).get(1).map(String::as_str),
-        Some("HP 60 / 60"),
+        Some("HP 65 / 65"),
         "before"
     );
     click(&mut app, TEMPLE_AT, &[]);
@@ -192,12 +192,12 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     );
 
     let queued = tick(&app);
-    until(&mut app, 330, |app| hp_of(app, MILITANT).1 == 80.0);
+    until(&mut app, 330, |app| hp_of(app, MILITANT).1 == 85.0);
     assert!(tick(&app) <= queued + 320, "a third of 960 frames with three Recruits");
-    assert_eq!(hp_of(&app, MILITANT), (80.0, 80.0), "its HP rises by 20");
+    assert_eq!(hp_of(&app, MILITANT), (85.0, 85.0), "its HP rises by 20");
     assert_eq!(
         hp_of(&app, CONSTITUTION_RECRUIT),
-        (80.0, 80.0),
+        (85.0, 85.0),
         "the Recruit inside too"
     );
     app.update();
@@ -210,7 +210,7 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     click(&mut app, militant_at, &[]);
     assert_eq!(
         info_lines(&mut app).get(1).map(String::as_str),
-        Some("HP 80 / 80"),
+        Some("HP 85 / 85"),
         "after"
     );
 }

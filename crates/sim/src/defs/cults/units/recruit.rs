@@ -21,7 +21,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(40.0),
+    max_hp: Some(45.0),
     armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -103,7 +103,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Cults' worker: LightInfantry, 24×24, MaxHP 40, no armour, SightRange 5, Groupable, MaxSpeed 4, with its
+    /// The Cults' worker: LightInfantry, 24×24, MaxHP 45, no armour, SightRange 5, Groupable, MaxSpeed 4, with its
     /// melee attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact, one
     /// blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8 frames of
     /// mining and 2 of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage nearest

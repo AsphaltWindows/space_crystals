@@ -84,7 +84,7 @@ fn an_illusion_takes_double_damage_a_release_s_share_too() {
     let on_illusion = damage(hits_on(&t, 5));
     assert!(on_disciple.iter().all(|&d| d == 4.0), "{on_disciple:?}");
     assert!(on_illusion.iter().all(|&d| d == 8.0), "{on_illusion:?}");
-    assert_eq!(hp(&t, 5), 40.0 - 8.0 * on_illusion.len() as f32);
+    assert_eq!(hp(&t, 5), 45.0 - 8.0 * on_illusion.len() as f32);
 
     regenerate(&mut t, 1, 10.5);
     let channel = t.sim().tick() + 1;
@@ -146,7 +146,7 @@ fn the_altar_refuses_illusions() {
 }
 
 /// The Shrine's health regeneration works on illusions (they are own Cults infantry). Player 1's Disciple, shot by
-/// player 2's Militant to 32 HP, casts, and its illusions start at 32 too. Player 1's Shrine (1), as the Shrine tests
+/// player 2's Militant to 37 HP, casts, and its illusions start at 37 too. Player 1's Shrine (1), as the Shrine tests
 /// have it (tiles (6, 9) to (7, 10)), manned by eight Recruits and charged to 75, casts its Q at the Disciple
 /// (`factions/cults/structures/shrine.md > Abilities`): the Disciple and its illusions get the buff in the cast's tick
 /// and heal alike, 30 HP over 15 s capped at their MaxHP, an illusion's HP its parent's every tick.
@@ -177,10 +177,10 @@ fn the_shrine_heals_illusions() {
     order(&mut t, now + 1, P2, &[3], OrderKind::Stop);
     cast(&mut t, now + 2, &[2]);
     t.run(2);
-    assert_eq!(hp(&t, 2), 32.0);
+    assert_eq!(hp(&t, 2), 37.0);
     assert_eq!(illusions(&t, 2), [12, 13, 14, 15]);
     assert!(
-        [12, 13, 14, 15].iter().all(|&id| hp(&t, id) == 32.0),
+        [12, 13, 14, 15].iter().all(|&id| hp(&t, id) == 37.0),
         "the parent's current HP"
     );
     step_until(&mut t, 300, "the Shrine manned", |t| t.sim().held_in(shrine).len() == 8);
@@ -202,18 +202,18 @@ fn the_shrine_heals_illusions() {
         let o = t.sim().object(ObjectId(id)).expect("on the map");
         let kinds: Vec<BuffKind> = o.buffs.iter().map(|buff| buff.ability).collect();
         assert_eq!(kinds, [BuffKind::Area(AreaAbility::HealthRegeneration)], "#{id}");
-        assert_eq!(hp(&t, id), 32.125, "#{id}: healed in the cast's tick");
+        assert_eq!(hp(&t, id), 37.125, "#{id}: healed in the cast's tick");
     }
     for _ in 0..80 {
         step_checked(&mut t);
         let parent = hp(&t, 2);
         assert!(healed.iter().all(|&id| hp(&t, id) == parent), "tick {}", t.sim().tick());
     }
-    assert_eq!(hp(&t, 2), 40.0, "capped at its MaxHP");
+    assert_eq!(hp(&t, 2), 45.0, "capped at its MaxHP");
 }
 
 /// Kill the parent (`factions/cults/units/disciple.md > Spells > Mirage`): all its illusions vanish. Player 2's two
-/// Militants kill the east illusion first: 8 a hit, its 40 HP in five, and it dies as any unit does (`SimEvent::Died`),
+/// Militants kill the east illusion first: 8 a hit, its 45 HP in six, and it dies as any unit does (`SimEvent::Died`),
 /// the others staying. Then they kill the Disciple: in the tick it dies its three other illusions leave the game with
 /// it, with no death.
 #[test]
@@ -240,7 +240,7 @@ fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     assert_eq!(
         hits.len() - in_last_tick,
         4,
-        "the fifth hit kills it: {:?}",
+        "the sixth hit kills it: {:?}",
         hits_on(&t, 5)
     );
     assert_eq!(illusions(&t, 1), [4, 6, 7], "the others stay");

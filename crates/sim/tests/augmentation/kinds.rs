@@ -74,13 +74,13 @@ fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
         (militant.kind, militant.augmentation),
         (ObjectKind::Militant, Augmentation::of(RecruitKind::Constitution))
     );
-    assert_eq!(hp(&t, constitution), (60.0, 60.0));
+    assert_eq!(hp(&t, constitution), (65.0, 65.0));
     let gunner = object(&t, both);
     assert_eq!(
         (gunner.kind, gunner.augmentation.kind()),
         (ObjectKind::Gunner, RecruitKind::Both)
     );
-    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((50.0, 50.0), 4.6));
+    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((55.0, 55.0), 4.6));
     let own = ObjectKind::Gunner.def().unit.as_ref().unwrap().attack;
     assert_eq!(sc_sim::combat::cycling_weapon(gunner, Research::NONE), own);
 }

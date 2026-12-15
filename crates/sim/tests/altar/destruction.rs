@@ -83,7 +83,7 @@ fn an_altar_destroyed_mid_augmentation_lets_everyone_out_unaugmented_and_refunds
         assert_eq!(hp(&t, unit).0, hp(&t, unit).1, "{unit:?} unharmed");
         idle_on_the_footprint(&t, unit);
     }
-    assert_eq!(hp(&t, recruit), (40.0, 40.0));
+    assert_eq!(hp(&t, recruit), (45.0, 45.0));
     assert_eq!(bank(&t, P1), BANK);
     assert_eq!(
         cancellations_in(&t, gone),
@@ -172,9 +172,9 @@ fn a_unit_whose_augmentation_is_done_comes_out_augmented_and_unrefunded() {
         augmentation(&t, militants[0]),
         Augmentation::of(RecruitKind::Constitution)
     );
-    assert_eq!(hp(&t, militants[0]), (60.0, 60.0));
+    assert_eq!(hp(&t, militants[0]), (65.0, 65.0));
     assert_eq!(augmentation(&t, militants[1]), Augmentation::default());
-    assert_eq!(hp(&t, militants[1]), (40.0, 40.0));
+    assert_eq!(hp(&t, militants[1]), (45.0, 45.0));
     for unit in inside_then {
         idle_on_the_footprint(&t, unit);
     }

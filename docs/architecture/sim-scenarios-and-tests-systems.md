@@ -275,6 +275,6 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   sending the Disciple to its target), `tests/combat/` (the energy bar) and `hud/info_panel/tests.rs` (the energy
   line). The
   Temple's: `tests/commands/temple.rs` (Recruits right-clicked in, Q's research "In progress" then
-  Level 2 greyed `"Requires a Cathedral"`, an Enhanced Constitution Militant's MaxHP 60 to 80 at once, A/S/D/F's one
+  Level 2 greyed `"Requires a Cathedral"`, an Enhanced Constitution Militant's MaxHP 65 to 85 at once, A/S/D/F's one
   Recruit out of C, Eject All, X's refund), `command_ui/interface/tests/temple.rs` (the grid, the keys following the
   gate, the counts, the group) and `command_ui/resolution/tests/temple.rs` (the Enter, no right-click of its own).

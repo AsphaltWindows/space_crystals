@@ -286,10 +286,10 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
         .start();
     let energy = |sim: &Sim| (sim.object(ObjectId(1))).and_then(sc_sim::energy::of);
     assert_eq!(energy(t.sim()), Some((50.0, 200.0)));
-    let disciple = ["Player 1", "HP 40 / 40", "Energy 50 / 200"];
+    let disciple = ["Player 1", "HP 45 / 45", "Energy 50 / 200"];
     assert_eq!(panel(t.sim(), P1, 1).body, disciple);
     assert_eq!(panel(t.sim(), P2, 1).body, disciple);
-    assert_eq!(panel(t.sim(), P1, 2).body, ["Player 2", "HP 40 / 40"]);
+    assert_eq!(panel(t.sim(), P1, 2).body, ["Player 2", "HP 45 / 45"]);
     t.run(31);
     assert_eq!(energy(t.sim()), Some((50.0 + 31.0 / 32.0, 200.0)));
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 50 / 200");

@@ -19,11 +19,12 @@ pub enum Level {
     NoResearch,
     L1,
     L2,
+    L3,
 }
 
 impl Level {
-    /// The three, in the table's order.
-    pub const ALL: [Level; 3] = [Level::NoResearch, Level::L1, Level::L2];
+    /// The four, in the table's order.
+    pub const ALL: [Level; 4] = [Level::NoResearch, Level::L1, Level::L2, Level::L3];
 
     /// Its column of the effects table, from 0.
     pub fn index(self) -> usize {
@@ -32,7 +33,7 @@ impl Level {
 
     /// The level of a line's technology (`TechDef::level`): "No research" for 0, the table's last column beyond it.
     pub fn of_number(level: u8) -> Level {
-        Level::ALL.get(usize::from(level)).copied().unwrap_or(Level::L2)
+        Level::ALL.get(usize::from(level)).copied().unwrap_or(Level::L3)
     }
 }
 

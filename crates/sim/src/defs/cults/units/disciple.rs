@@ -22,7 +22,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     destructible: true,
     groupable: false,
     sight_range: 6.0,
-    max_hp: Some(40.0),
+    max_hp: Some(45.0),
     armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -83,7 +83,7 @@ mod tests {
 
     use super::*;
 
-    /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 40, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
+    /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 45, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
     /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is trained from;
     /// its energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius, drain and the energy needed to
     /// start) and its Mirage (energy, illusions, offset and the damage they take).
@@ -97,7 +97,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(40.0), None, Armor::NONE, 6.0)
+            (Some(45.0), None, Armor::NONE, 6.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, false));
         let unit = def.unit.as_ref().unwrap();

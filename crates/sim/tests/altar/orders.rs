@@ -60,8 +60,8 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
         (MILITANT, Augmentation::of(RecruitKind::Constitution))
     );
     assert!(in_the_exit(militant.pos), "in the doorway of side C: {}", militant.pos);
-    assert_eq!(hp(&t, order[0]), (60.0, 60.0));
-    assert_eq!(stats(&t, order[0]), (Some(60.0), 4.0, 2, 3.4));
+    assert_eq!(hp(&t, order[0]), (65.0, 65.0));
+    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 2, 3.4));
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::KindChanged { .. })));
     assert!(exits(&t).is_empty(), "augmented, not let out");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (order[1..].to_vec(), Vec::new()));
@@ -88,16 +88,16 @@ fn a_hurt_militant_keeps_the_damage_it_took() {
     t.at(start, P1, augment(&[A1], MILITANT, RecruitKind::Plain, constitution));
     run_checked(&mut t, start + 47);
     assert_eq!(augmented(&t), [(start + 47, units[0])]);
-    assert_eq!(hp(&t, units[0]), (left + 20.0, 60.0), "the damage stays");
+    assert_eq!(hp(&t, units[0]), (left + 20.0, 65.0), "the damage stays");
 }
 
-/// Both, on a Recruit: 50 Space Crystals and 96 frames. Result: MaxHP 50, Damage 4, speed 4.6,
+/// Both, on a Recruit: 50 Space Crystals and 96 frames. Result: MaxHP 55, Damage 4, speed 4.6,
 /// FiringDuration 6 (`factions/cults/augmentation.md > Augmentation Effects`: both at no research are +1 Constitution /
-/// +1 Metabolism; a Plain Recruit's are 40, 3, 4 and 8, and the Recruit is unarmed, so it gets +1 melee Damage and +15%
+/// +1 Metabolism; a Plain Recruit's are 45, 3, 4 and 8, and the Recruit is unarmed, so it gets +1 melee Damage and +15%
 /// attack speed, `systems/combat.md > AttackSpeed`). One order, applying both, for the Recruit that entered first: out after 96 ticks (6 s),
 /// full.
 #[test]
-fn both_gives_a_recruit_50_max_hp_4_damage_a_speed_of_4_6_and_6_frames_of_firing_for_50_space_crystals() {
+fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_4_6_and_6_frames_of_firing_for_50_space_crystals() {
     let (mut t, order) = filled(&[RECRUIT; 2], &[]);
     let start = t.sim().tick() + 1;
     t.at(
@@ -117,8 +117,8 @@ fn both_gives_a_recruit_50_max_hp_4_damage_a_speed_of_4_6_and_6_frames_of_firing
         (recruit.kind, recruit.augmentation),
         (RECRUIT, Augmentation::of(RecruitKind::Both))
     );
-    assert_eq!(stats(&t, order[0]), (Some(50.0), 4.0, 6, 4.6));
-    assert_eq!(hp(&t, order[0]), (50.0, 50.0));
+    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 6, 4.6));
+    assert_eq!(hp(&t, order[0]), (55.0, 55.0));
     assert_eq!(inside(&t, A1), [order[1]]);
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [1, 0, 0, 0]);
 }
@@ -129,7 +129,7 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     let (mut t, units) = spawned(&[RECRUIT; 2]);
     let (scratched, wounded) = (units[0], units[1]);
     let above = hurt(&mut t, scratched, 36.0);
-    assert!(above > 30.0, "{above}");
+    assert!(above > 35.0, "{above}");
     let below = hurt(&mut t, wounded, 10.0);
     assert!(below > 0.0 && below <= 10.0, "{below}");
     assert_eq!(go_in(&mut t, &[scratched]), [scratched]);
@@ -142,10 +142,10 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     assert_eq!(reserved(&t, A1), [[scratched], [wounded]]);
     run_checked(&mut t, start + 95);
     assert_eq!(augmented(&t), [(start + 47, scratched), (start + 95, wounded)]);
-    assert_eq!(hp(&t, scratched), (30.0, 30.0), "capped");
-    assert_eq!(hp(&t, wounded), (below, 30.0), "unchanged");
+    assert_eq!(hp(&t, scratched), (35.0, 35.0), "capped");
+    assert_eq!(hp(&t, wounded), (below, 35.0), "unchanged");
     for unit in [scratched, wounded] {
-        assert_eq!(stats(&t, unit), (Some(30.0), 2.0, 6, 5.2));
+        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 6, 5.2));
     }
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Died { .. })));
 }

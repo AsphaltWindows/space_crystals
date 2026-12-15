@@ -149,20 +149,20 @@ fn hp_above_its_maximum_or_at_0_and_shields_out_of_range_break_h1() {
     };
     assert_eq!(
         (max(PEACEKEEPER), max(CONSTITUTION), max(METABOLISM)),
-        (50.0, 60.0, 30.0)
+        (50.0, 65.0, 35.0)
     );
     // At its MaxHP, a unit keeps H1; a hair above it, it breaks it.
     let hp = |n: u32, hp: f32| with(&after, n, "hp", json!(hp));
     assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 50.0)), None);
     assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 50.5)), Some("H1"));
-    // The MaxHP is the one with the unit's Augmentations: above the kind's 40 with Enhanced Constitution, and below it
+    // The MaxHP is the one with the unit's Augmentations: above the kind's 45 with Enhanced Constitution, and below it
     // with Improved Metabolism.
-    assert_eq!(broken_alone(&before, &hp(CONSTITUTION, 60.0)), None);
-    assert_eq!(broken_alone(&before, &hp(CONSTITUTION, 60.5)), Some("H1"));
-    assert_eq!(broken_alone(&before, &hp(METABOLISM, 30.5)), Some("H1"));
+    assert_eq!(broken_alone(&before, &hp(CONSTITUTION, 65.0)), None);
+    assert_eq!(broken_alone(&before, &hp(CONSTITUTION, 65.5)), Some("H1"));
+    assert_eq!(broken_alone(&before, &hp(METABOLISM, 35.5)), Some("H1"));
     // A unit held in a building too.
     assert!(after.held_unit(id(HELD)).is_some());
-    assert_eq!(broken_alone(&before, &hp(HELD, 40.5)), Some("H1"));
+    assert_eq!(broken_alone(&before, &hp(HELD, 45.5)), Some("H1"));
     // At 0 HP or less an object is dead, and leaves the game in the phase that killed it.
     assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 0.0)), Some("H1"));
     assert_eq!(broken_alone(&before, &hp(ARMORY, -1.0)), Some("H1"));

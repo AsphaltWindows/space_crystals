@@ -13,6 +13,7 @@ const EC1: Tech = Tech::EnhancedConstitutionL1;
 const EC2: Tech = Tech::EnhancedConstitutionL2;
 const IM1: Tech = Tech::ImprovedMetabolismL1;
 const IM2: Tech = Tech::ImprovedMetabolismL2;
+const EC3: Tech = Tech::EnhancedConstitutionL3;
 
 /// The reason greying the button in `slot`, as pressing it says it.
 fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
@@ -93,8 +94,10 @@ fn the_temples_panel_researches_releases_and_ejects() {
 /// `factions/cults/structures/temple.md > Placeholder stats`. A key shows its line's next level as the gate has it:
 /// Level 1 `In progress` while the gate refuses it as under way (queued or in progress at any of the player's
 /// structures), greyed, saying so when pressed and pressing nothing; Level 2 once Level 1 is completed, greyed
-/// `Requires a Cathedral` while the gate wants one, and in progress in its turn; nothing once both are completed
-/// (`core/tech_and_research.md > Research > Shared Rules`). Each line's key follows its own line.
+/// `Requires a Cathedral` while the gate wants one, and in progress in its turn; Level 3 once Level 2 is completed,
+/// greyed `Requires a Shrine` while the gate wants one (`factions/cults/structures/temple.md > Research (first set)`)
+/// and issued with one; nothing once all three are completed (`core/tech_and_research.md > Research > Shared Rules`).
+/// Each line's key follows its own line.
 #[test]
 fn a_key_shows_its_lines_next_level_and_in_progress() {
     use ButtonLook::{Common, Disabled};
@@ -136,9 +139,27 @@ fn a_key_shows_its_lines_next_level_and_in_progress() {
     let both = cathedral.clone().refusing(Research(EC2), Reject::ResearchUnderWay(EC2));
     assert_eq!(keys(&both)[0], Some((command(Researching(EC2)), Disabled)));
 
+    let level_3 = cathedral
+        .clone()
+        .refusing(Research(EC2), Reject::Researched(EC2))
+        .refusing(Research(EC3), Reject::Requires(ObjectKind::Shrine));
+    assert_eq!(keys(&level_3)[0], Some((command(Research(EC3)), Disabled)));
+    let shown = panel(&temple, InterfaceState::DefaultState, &level_3);
+    assert_eq!(shown.get(q).map(|s| s.label()), Some("EC L3"));
+    assert_eq!(why_text(&shown, q), Some("Requires a Shrine"));
+    assert_eq!(shown.name(q).as_deref(), Some("Research Enhanced Constitution Level 3"));
+    let shrine = cathedral.clone().refusing(Research(EC2), Reject::Researched(EC2));
+    assert_eq!(keys(&shrine)[0], Some((command(Research(EC3)), Common)));
+    let shown = panel(&temple, InterfaceState::DefaultState, &shrine);
+    assert_eq!(
+        press(&shown, q),
+        SlotPress::Produce(Research(EC3), ProductionCommand::Research(EC3))
+    );
+
     let done = Conditions::default()
         .refusing(Research(EC1), Reject::Researched(EC1))
         .refusing(Research(EC2), Reject::Researched(EC2))
+        .refusing(Research(EC3), Reject::Researched(EC3))
         .refusing(Research(IM1), Reject::Researched(IM1))
         .refusing(Research(IM2), Reject::ResearchUnderWay(IM2));
     assert_eq!(keys(&done), [None, Some((command(Researching(IM2)), Disabled))]);

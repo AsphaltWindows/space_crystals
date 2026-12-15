@@ -417,8 +417,10 @@ fn tech_label(tech: Tech) -> &'static str {
     match tech {
         Tech::EnhancedConstitutionL1 => "EC L1",
         Tech::EnhancedConstitutionL2 => "EC L2",
+        Tech::EnhancedConstitutionL3 => "EC L3",
         Tech::ImprovedMetabolismL1 => "IM L1",
         Tech::ImprovedMetabolismL2 => "IM L2",
+        Tech::ImprovedMetabolismL3 => "IM L3",
         Tech::MissileWeaponsL1 => "MW L1",
         Tech::MissileWeaponsL2 => "MW L2",
         Tech::MissileWeaponsL3 => "MW L3",

@@ -44,7 +44,7 @@ fn an_augmentation_saves_only_what_it_has() {
 fn the_increments_are_the_table_s_at_each_line_s_level() {
     let [ec, im] = [RecruitKind::Constitution, RecruitKind::Metabolism].map(Augmentation::of);
     let both = Augmentation::of(RecruitKind::Both);
-    let table = [(2, -1), (4, -2), (6, -3)];
+    let table = [(2, -1), (4, -2), (6, -3), (8, -4)];
     for (level, (plus, minus)) in Level::ALL.into_iter().zip(table) {
         let at = levels(level, level);
         assert_eq!(ec.increments(at), Increments::new(plus, minus), "{level:?}");
@@ -71,11 +71,14 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
 
 /// `factions/cults/augmentation.md > Increments`, at explicit levels: +10 MaxHP per Constitution increment for every
 /// augmentable unit, +1 melee Damage per increment for an unarmed one, and +15% movement speed per Metabolism
-/// increment, and for an unarmed one +15% attack speed (`systems/combat.md > AttackSpeed`). The Recruit (MaxHP 40,
-/// Damage 3, cycle 12 with FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 100, Damage
-/// 9, cycle 22 with FiringDuration 14, MaxSpeed 2.2); Improved Metabolism at Level 2 is −3/+6 (MaxHP 10, Damage 0, cycle
-/// 6 with FiringDuration 3, MaxSpeed 7.6); both at no research, +1/+1 (MaxHP 50, Damage 4, cycle 10 with FiringDuration
-/// 6, MaxSpeed 4.6).
+/// increment, and for an unarmed one +15% attack speed (`systems/combat.md > AttackSpeed`). The Recruit (MaxHP 45,
+/// Damage 3, cycle 12 with FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 105, Damage
+/// 9, cycle 22 with FiringDuration 14, MaxSpeed 2.2); Improved Metabolism at Level 2 is −3/+6 (MaxHP 15, Damage 0,
+/// cycle 6 with FiringDuration 3, MaxSpeed 7.6); both at no research, +1/+1 (MaxHP 55, Damage 4, cycle 10 with
+/// FiringDuration 6, MaxSpeed 4.6). At Level 3 (`> Increments`' example): Improved Metabolism is −4/+8 (MaxHP 5, Damage
+/// −1, so each hit does the minimum, cycle 5 with FiringDuration 2, MaxSpeed 8.8, 2.2 times its own); Enhanced
+/// Constitution +8/−4 (MaxHP 125, Damage 11, cycle 30 with FiringDuration 20, MaxSpeed 1.6, 40% of its own); both sum
+/// them, +4/+4 (MaxHP 85, Damage 7, cycle 8 with FiringDuration 5, MaxSpeed 6.4).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -94,15 +97,19 @@ fn a_recruit_s_stats_at_explicit_levels() {
     let l2 = levels(Level::L2, Level::L2);
     assert_eq!(
         stats(RecruitKind::Plain, l2),
-        (40.0, 3.0, (12, 8), 4.0),
+        (45.0, 3.0, (12, 8), 4.0),
         "nothing without an Augmentation"
     );
-    assert_eq!(stats(RecruitKind::Constitution, l2), (100.0, 9.0, (22, 14), 2.2));
-    assert_eq!(stats(RecruitKind::Metabolism, l2), (10.0, 0.0, (6, 3), 7.6));
-    assert_eq!(stats(RecruitKind::Both, Levels::NONE), (50.0, 4.0, (10, 6), 4.6));
+    assert_eq!(stats(RecruitKind::Constitution, l2), (105.0, 9.0, (22, 14), 2.2));
+    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (6, 3), 7.6));
+    assert_eq!(stats(RecruitKind::Both, Levels::NONE), (55.0, 4.0, (10, 6), 4.6));
     let l1 = levels(Level::L1, Level::L1);
-    assert_eq!(stats(RecruitKind::Constitution, l1), (80.0, 7.0, (17, 11), 2.8));
-    assert_eq!(stats(RecruitKind::Metabolism, l1), (20.0, 1.0, (8, 5), 6.4));
+    assert_eq!(stats(RecruitKind::Constitution, l1), (85.0, 7.0, (17, 11), 2.8));
+    assert_eq!(stats(RecruitKind::Metabolism, l1), (25.0, 1.0, (8, 5), 6.4));
+    let l3 = levels(Level::L3, Level::L3);
+    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (5, 2), 8.8));
+    assert_eq!(stats(RecruitKind::Constitution, l3), (125.0, 11.0, (30, 20), 1.6));
+    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (8, 5), 6.4));
 }
 
 /// A weapon's attack cycle: Aim + Firing + Cooldown + Reload, frames.
@@ -217,14 +224,14 @@ fn a_neutral_unit_reads_the_research_it_keeps() {
     let research = Research::new(&players);
     let l1 = levels(Level::L1, Level::NoResearch);
     let mut o = recruit(RecruitKind::Constitution);
-    assert_eq!((research.levels_of(&o), o.max_hp_with(research)), (l1, Some(80.0)));
+    assert_eq!((research.levels_of(&o), o.max_hp_with(research)), (l1, Some(85.0)));
     o.owner = None;
     assert_eq!(
         (research.levels_of(&o), o.max_hp_with(research)),
-        (Levels::NONE, Some(60.0))
+        (Levels::NONE, Some(65.0))
     );
     o.kept_research = Some(PlayerId(1));
-    assert_eq!((research.levels_of(&o), o.max_hp_with(research)), (l1, Some(80.0)));
+    assert_eq!((research.levels_of(&o), o.max_hp_with(research)), (l1, Some(85.0)));
     o.owner = Some(PlayerId(2));
     assert_eq!(research.levels_of(&o), Levels::NONE, "its owner's");
     assert_eq!(Research::at(l1).levels_of(&o), l1, "everyone's");
@@ -253,21 +260,22 @@ fn a_borrowed_weapon_is_left_as_it_is() {
     assert_eq!(augmented(&o, &militant, Research::NONE), militant);
 }
 
-/// HP restored goes up to the MaxHP with the Augmentations: a Constitution Recruit at 50 HP, above the kind's 40, is
-/// below its own 60 to a repair (`repair::damage`, what it may restore, and the MaxHP of its rate and its price; no
-/// repairer repairs infantry yet) and regenerates up to 60 (`crate::hp_restoration::regeneration`, the Tunnel Network's).
+/// HP restored goes up to the MaxHP with the Augmentations: a Constitution Recruit at 50 HP, above the kind's 45, is
+/// below its own 65 to a repair (`repair::damage`, what it may restore, and the MaxHP of its rate and its price; no
+/// repairer repairs infantry yet) and regenerates up to 65 (`crate::hp_restoration::regeneration`, the Tunnel
+/// Network's).
 #[test]
 fn restored_hp_goes_up_to_the_max_hp_with_the_augmentations() {
     let mut o = recruit(RecruitKind::Constitution);
     o.hp = Some(50.0);
     assert_eq!(
         crate::hp_restoration::repair::damage(&o, Research::NONE),
-        Some((50.0, 60.0))
+        Some((50.0, 65.0))
     );
     for _ in 0..100 {
         use crate::hp_restoration::regeneration::{Rate, regenerate};
         regenerate(&mut o, Rate::Share(0.5), Research::NONE);
     }
-    assert_eq!(o.hp, Some(60.0));
+    assert_eq!(o.hp, Some(65.0));
     assert_eq!(crate::hp_restoration::repair::damage(&o, Research::NONE), None, "full");
 }

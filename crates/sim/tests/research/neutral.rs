@@ -10,10 +10,10 @@ const P3: PlayerId = PlayerId(3);
 /// In a 3-player game, research Enhanced Constitution Level 1, augment a Militant, and get defeated: the neutral
 /// Militant keeps its MaxHP (+40) and HP. The game has three players so that the defeat doesn't end it: player 2's
 /// Temple (1), six Recruits of theirs inside, completes Enhanced Constitution Level 1 and Improved Metabolism Level 1,
-/// and their Enhanced Constitution Militant, at full HP, goes from 60/60 to 80/80 (+4 Constitution), their Improved
-/// Metabolism one from 30/30 to 20/20 (−2), walking at 6.4 su a frame. Their Temple, their last structure, destroyed,
+/// and their Enhanced Constitution Militant, at full HP, goes from 65/65 to 85/85 (+4 Constitution), their Improved
+/// Metabolism one from 35/35 to 25/25 (−2), walking at 6.4 su a frame. Their Temple, their last structure, destroyed,
 /// they are defeated in that tick, and their units turn neutral with the research they had: the first Militant stays at
-/// 80/80, the second at 20/20 and 6 su a frame, stopped where it walked in that tick; the Plain Recruits evacuated from
+/// 85/85, the second at 25/25 and 6 su a frame, stopped where it walked in that tick; the Plain Recruits evacuated from
 /// the Temple, which no research changes, keep none. A save of the game loads with it. Players 1 and 3, each with a
 /// Storage, play on.
 #[test]
@@ -52,14 +52,14 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     t.at(3, P2, enter(&staff, T1));
     run_checked(&mut t, 3);
     fill(&mut t, T1, 6);
-    assert_eq!(hp(&t, militant), (60.0, 60.0));
+    assert_eq!(hp(&t, militant), (65.0, 65.0));
     let start = t.sim().tick() + 1;
     t.at(start, P2, research(&[T1], EC1));
     t.at(start, P2, research(&[T1], IM1));
     run_checked(&mut t, start + L1_FRAMES / 3 - 1);
     assert_eq!(techs(&t, P2), [EC1, IM1]);
-    assert_eq!(hp(&t, militant), (80.0, 80.0), "player 2's research");
-    assert_eq!(hp(&t, walker), (20.0, 20.0));
+    assert_eq!(hp(&t, militant), (85.0, 85.0), "player 2's research");
+    assert_eq!(hp(&t, walker), (25.0, 25.0));
     let walk = OrderKind::Move(Target::Point(Vec2::new(1850.0, 1300.0)));
     t.order_at(start + L1_FRAMES / 3, P2, &[walker], walk, false);
     let gone = start + L1_FRAMES / 3 + 10;
@@ -80,8 +80,8 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
             "neutral, with player 2's research"
         );
     }
-    assert_eq!(hp(&t, militant), (80.0, 80.0), "it keeps its MaxHP (+40) and HP");
-    assert_eq!(hp(&t, walker), (20.0, 20.0));
+    assert_eq!(hp(&t, militant), (85.0, 85.0), "it keeps its MaxHP (+40) and HP");
+    assert_eq!(hp(&t, walker), (25.0, 25.0));
     assert_eq!(speed(&t), 6.4, "and its speed");
     let o = t.sim().object(walker).unwrap();
     assert!(
@@ -90,10 +90,10 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     );
     for unit in staff {
         let o = t.sim().object(unit).expect("evacuated");
-        assert_eq!((o.owner, o.kept_research, hp(&t, unit)), (None, None, (40.0, 40.0)));
+        assert_eq!((o.owner, o.kept_research, hp(&t, unit)), (None, None, (45.0, 45.0)));
     }
     run_checked(&mut t, gone + 20);
-    assert_eq!(hp(&t, militant), (80.0, 80.0), "frozen");
+    assert_eq!(hp(&t, militant), (85.0, 85.0), "frozen");
     let saved = serde_json::to_string(t.sim()).unwrap();
     let loaded: Sim = serde_json::from_str(&saved).unwrap();
     assert_eq!(&loaded, t.sim(), "a save loads with it");
@@ -101,7 +101,7 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     let o = loaded.object(militant).unwrap();
     assert_eq!(
         (o.kept_research, o.max_hp_with(loaded.research())),
-        (Some(P2), Some(80.0))
+        (Some(P2), Some(85.0))
     );
     assert_eq!(t.sim().outcome(), None, "players 1 and 3 play on");
     let [p1, p3] = [P1, P3].map(|p| t.sim().player(p).unwrap().defeated_at);

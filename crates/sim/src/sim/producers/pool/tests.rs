@@ -112,7 +112,7 @@ fn train(sim: &mut Sim, invariants: &mut Invariants) -> (Tick, ObjectId, Vec<Obj
 }
 
 /// The rule's checks (`factions/cults/structures/armory.md > Training`: infantry trained from a Recruit keep its
-/// damage, the missing HP carrying over): a hurt Recruit, at 25 of its 40 HP, goes in first, a healthy one after it,
+/// damage, the missing HP carrying over): a hurt Recruit, at 30 of its 45 HP, goes in first, a healthy one after it,
 /// and a Militant is queued: it comes out of the hurt one, which entered the building first, missing its 15 HP: at 45
 /// of the 60 a test def gives the Militant (`transform::follow_max`), the same
 /// object. The healthy one stays inside, free.
@@ -122,14 +122,14 @@ fn a_militant_trained_of_a_hurt_recruit_keeps_its_damage() {
         max_hp: Some(60.0),
         ..ObjectKind::Militant.def().clone()
     });
-    let (mut sim, mut invariants) = armory(&[(25.0, &[]), (40.0, &[])]);
+    let (mut sim, mut invariants) = armory(&[(30.0, &[]), (45.0, &[])]);
     let (hurt, healthy) = (ObjectId(2), ObjectId(3));
     let (_, unit, removed) = train(&mut sim, &mut invariants);
     assert_eq!((unit, removed), (hurt, Vec::new()), "the first in, alone");
     let militant = sim.object(hurt).expect("out");
     assert_eq!((militant.kind, militant.hp), (ObjectKind::Militant, Some(45.0)));
     assert_eq!(sim.free_units(ARMORY, RecruitKind::Plain), [healthy]);
-    assert_eq!(sim.held_unit(healthy).unwrap().object.hp, Some(40.0));
+    assert_eq!(sim.held_unit(healthy).unwrap().object.hp, Some(45.0));
 }
 
 /// `factions/cults/structures/armory.md > Training`: the HP rule, and `factions/cults/augmentation.md > Persistence`:
@@ -168,7 +168,7 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
     let out = sim.object(recruit).expect("out");
     assert_eq!(
         (out.kind, out.hp, out.augmentation),
-        (ObjectKind::Militant, Some(40.0), Augmentation::NONE)
+        (ObjectKind::Militant, Some(45.0), Augmentation::NONE)
     );
     drop(_vehicle);
     let mut sim = infantry;

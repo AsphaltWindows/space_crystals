@@ -85,11 +85,13 @@ pub enum Tech {
     AircraftPlatingL1,
     AircraftPlatingL2,
     AircraftPlatingL3,
+    EnhancedConstitutionL3,
+    ImprovedMetabolismL3,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 63] = [
+    pub const ALL: [Tech; 65] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -153,6 +155,8 @@ impl Tech {
         Tech::AircraftPlatingL1,
         Tech::AircraftPlatingL2,
         Tech::AircraftPlatingL3,
+        Tech::EnhancedConstitutionL3,
+        Tech::ImprovedMetabolismL3,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -184,7 +188,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 63>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 65>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -251,6 +255,8 @@ pub const TECHS: Techs = Techs::from_static(&[
     cults::AIRCRAFT_PLATING_L1,
     cults::AIRCRAFT_PLATING_L2,
     cults::AIRCRAFT_PLATING_L3,
+    cults::ENHANCED_CONSTITUTION_L3,
+    cults::IMPROVED_METABOLISM_L3,
 ]);
 
 impl StateHash for Tech {
@@ -314,8 +320,16 @@ impl ResearchLine {
     /// `Ruleset::check` holds to this).
     pub fn techs(self) -> &'static [Tech] {
         match self {
-            ResearchLine::EnhancedConstitution => &[Tech::EnhancedConstitutionL1, Tech::EnhancedConstitutionL2],
-            ResearchLine::ImprovedMetabolism => &[Tech::ImprovedMetabolismL1, Tech::ImprovedMetabolismL2],
+            ResearchLine::EnhancedConstitution => &[
+                Tech::EnhancedConstitutionL1,
+                Tech::EnhancedConstitutionL2,
+                Tech::EnhancedConstitutionL3,
+            ],
+            ResearchLine::ImprovedMetabolism => &[
+                Tech::ImprovedMetabolismL1,
+                Tech::ImprovedMetabolismL2,
+                Tech::ImprovedMetabolismL3,
+            ],
             ResearchLine::MissileWeapons => &[Tech::MissileWeaponsL1, Tech::MissileWeaponsL2, Tech::MissileWeaponsL3],
             ResearchLine::BarrelWeapons => &[Tech::BarrelWeaponsL1, Tech::BarrelWeaponsL2, Tech::BarrelWeaponsL3],
             ResearchLine::FieldArmor => &[Tech::FieldArmorL1, Tech::FieldArmorL2, Tech::FieldArmorL3],
@@ -663,8 +677,8 @@ mod tests {
 
     /// Saves name a technology and the state hash takes its place in the list, so the Cults' four keep their names and
     /// their places 0 to 3, the Arsenal's nine theirs 4 to 12, the Career Campus's three 13 to 15 and
-    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's, the Gunworks' and the Grease Pit's after them, whatever
-    /// technologies come after them.
+    /// Advanced Mechanics' six 16 to 21, the Propulsion Labs', the Syndicate's, the Gunworks', the Grease Pit's and the
+    /// Temple's Level 3s after them, whatever technologies come after them.
     #[test]
     fn saved_names_and_hashes_stay() {
         let cults = [
@@ -731,6 +745,8 @@ mod tests {
             (Tech::AircraftPlatingL1, 60, "\"AircraftPlatingL1\""),
             (Tech::AircraftPlatingL2, 61, "\"AircraftPlatingL2\""),
             (Tech::AircraftPlatingL3, 62, "\"AircraftPlatingL3\""),
+            (Tech::EnhancedConstitutionL3, 63, "\"EnhancedConstitutionL3\""),
+            (Tech::ImprovedMetabolismL3, 64, "\"ImprovedMetabolismL3\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

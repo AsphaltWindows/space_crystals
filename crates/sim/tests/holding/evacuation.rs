@@ -132,7 +132,7 @@ fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {
             o.pos
         );
         assert!(on_footprint(o.pos), "{unit:?} at {}", o.pos);
-        assert_eq!((o.kind, o.owner, o.hp), (RECRUIT, Some(P1), Some(40.0)), "unchanged");
+        assert_eq!((o.kind, o.owner, o.hp), (RECRUIT, Some(P1), Some(45.0)), "unchanged");
         assert!(o.orders.as_ref().unwrap().is_idle());
     }
     let stacked = overlapping(&t, &order);

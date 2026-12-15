@@ -239,12 +239,12 @@
       ],
       "seed": 1,
       "config": {
-        "debug": false
+        "debug": true
       }
     }
   },
   "inputs": [
-    {"commands":[{"player":1,"command":{"Order":{"units":[1,3],"kind":"Shroud","queue":false}}},{"player":1,"command":{"Order":{"units":[4,5,6,7,8,9],"kind":"Hold","queue":false}}},{"player":2,"command":{"Order":{"units":[10,11,12,13],"kind":{"AttackMove":[736.0,480.0]},"queue":false}}}]},
+    {"commands":[{"player":1,"command":{"Debug":{"SetAugmentation":{"id":4,"augmentation":{"metabolism":true}}}}},{"player":1,"command":{"Debug":{"SetAugmentation":{"id":5,"augmentation":{"metabolism":true}}}}},{"player":1,"command":{"Order":{"units":[1,3],"kind":"Shroud","queue":false}}},{"player":1,"command":{"Order":{"units":[4,5,6,7,8,9],"kind":"Hold","queue":false}}},{"player":2,"command":{"Order":{"units":[10,11,12,13],"kind":{"AttackMove":[736.0,480.0]},"queue":false}}}]},
     {"commands":[]},
     {"commands":[]},
     {"commands":[]},
@@ -582,17 +582,17 @@
     {"commands":[]}
   ],
   "checkpoints": [
-    {"tick":0,"hash":14191107849585133614},
-    {"tick":32,"hash":17607878848925359552},
-    {"tick":64,"hash":1981504690190962370},
-    {"tick":96,"hash":2421584146242188339},
-    {"tick":128,"hash":4917548118181401968},
-    {"tick":160,"hash":1631735438396926314},
-    {"tick":192,"hash":4879332829708489451},
-    {"tick":224,"hash":15292156694327193500},
-    {"tick":256,"hash":1473169167202142005},
-    {"tick":288,"hash":13561096008012118822},
-    {"tick":320,"hash":2842078229173715828},
-    {"tick":336,"hash":8203795786667162653}
+    {"tick":0,"hash":6657610530696941835},
+    {"tick":32,"hash":15813959460808315095},
+    {"tick":64,"hash":12493776443903914279},
+    {"tick":96,"hash":17889306236273122900},
+    {"tick":128,"hash":12305841674359978557},
+    {"tick":160,"hash":9814404921741165603},
+    {"tick":192,"hash":16217280445184487860},
+    {"tick":224,"hash":6889831361073819284},
+    {"tick":256,"hash":9872884382980606352},
+    {"tick":288,"hash":14350268257739349759},
+    {"tick":320,"hash":7461486342530476343},
+    {"tick":336,"hash":4947584559010413850}
   ]
 }
