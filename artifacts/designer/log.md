@@ -2873,3 +2873,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Colonists research gating (0656)
 - User: no building requirements; gated by resource types (Alloys for some research); numbers later, focus on technologies now.
+
+## 2026-12-14 — Q0263 (0657)
+- User: Phantom can't Refract at the air doors, same as Specter.

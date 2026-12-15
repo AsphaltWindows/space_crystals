@@ -14,7 +14,7 @@
 - TargetType: SingleTarget (confirmed, Q0071)
 
 ## Refract (ability)
-(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Phantom **invisible** for a short time; **firing its laser or using another ability ends it**. **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Placeholders below.
+(user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Phantom **invisible** for a short time; **firing its laser or using another ability ends it**. **Not castable while descending into or rising out of an air door** (user, 2026-12-14; Q0263: as the Specter): D is greyed then. **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Placeholders below.
 
 ## Role
 (user, 2026-11-25) **Comparable to the Guard** (a laser all-rounder against air and ground), but **somewhat squishier for its cost**, and **faster**, and of course it **flies** (over cliffs, buildings and ground units like any air unit): the airborne, mobile counterpart of the Guard.

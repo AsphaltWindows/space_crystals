@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0263** (non-blocking): can the Phantom cast Refract while descending/rising at the air doors (Specter can't)? To present.
 
 
 
