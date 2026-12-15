@@ -17,8 +17,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const BEACON: ObjectId = ObjectId(1);
 
-/// A building with its cost, its WarpInTime and its stats, as the design's table gives them (the numbers of
-/// `artifacts/designer/changes/0548-colonists-tech-building-placeholders.md`).
+/// A building with its cost, its WarpInTime and its stats, as the design's table gives them (the "Placeholder
+/// stats" block of each building's file under `factions/colonists/structures/`; the Warp In cost and time:
+/// `factions/colonists/economy.md > Warp In > Constructs List`).
 struct Tech {
     kind: ObjectKind,
     cost: u32,

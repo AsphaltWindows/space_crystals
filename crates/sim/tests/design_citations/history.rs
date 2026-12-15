@@ -292,11 +292,27 @@ pub(super) fn blocks(text: &str, rust: bool) -> Vec<Block> {
     found
 }
 
+/// The offsets of each change entry's path in `text` (`changes/` and four digits), in a code span or not.
+fn change_entry_paths(text: &str) -> Vec<usize> {
+    text.match_indices("changes/")
+        .map(|(at, _)| at)
+        .filter(|&at| {
+            let digits = &text.as_bytes()[at + "changes/".len()..];
+            digits.len() >= 4
+                && digits[..4].iter().all(u8::is_ascii_digit)
+                && !digits.get(4).is_some_and(u8::is_ascii_digit)
+        })
+        .collect()
+}
+
 /// Each mark of design text or history in `text` (a Rust file's or a markdown file's), as its line (from 1) and a
 /// description.
 fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
     let mut found = Vec::new();
     for block in blocks(text, rust) {
+        for at in change_entry_paths(&block.joined) {
+            found.push((block.line_of(at), "a change entry's path `changes/NNNN`".to_string()));
+        }
         let mut bytes = block.joined.clone().into_bytes();
         blank_code_and_marks(&mut bytes);
         let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
@@ -347,6 +363,22 @@ fn comments_quote_no_design_and_record_no_history() {
 
 /// The rule on texts of its own: one line of each kind is named with its line; code spans, fences and Placeholder
 /// marks are not read, and a quote or a code span wraps across lines.
+/// A change entry's path is history, in backticks or not; a design location and a Placeholder mark are not.
+#[test]
+fn a_change_entry_path_is_named_in_a_code_span_or_not() {
+    let text = "// See `artifacts/designer/changes/0645-last-resort.md` and changes/0625-tanks.md.\n\
+                // Cite factions/cults/units/seeker.md > Last Resort (ability), Placeholder (Q0269).\n";
+    let found: Vec<_> = marks_in(text, true);
+    assert_eq!(
+        found,
+        [
+            (1, "a change entry's path `changes/NNNN`".to_string()),
+            (1, "a change entry's path `changes/NNNN`".to_string()),
+            (1, "a design change number `0625`".to_string()),
+        ]
+    );
+}
+
 #[test]
 fn a_planted_history_mark_is_named_with_its_line() {
     let found = |text, rust| -> Vec<String> {

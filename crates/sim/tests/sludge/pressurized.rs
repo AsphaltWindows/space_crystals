@@ -1,6 +1,6 @@
-//! Pressurized Tanks (`factions/syndicate/structures/chemical_plant.md > Research`; the change entry's Verification is
-//! `changes/0625-pressurized-tanks.md`): the Shadebringer's tank holds 50 more once the tech is complete, a tank that
-//! exists then gaining the room empty, and a Shadebringer built after it starting with the larger one.
+//! Pressurized Tanks (`factions/syndicate/structures/chemical_plant.md > Research`): the Shadebringer's tank holds 50
+//! more once the tech is complete, a tank that exists then gaining the room empty, and a Shadebringer built after it
+//! starting with the larger one.
 
 use sc_sim::Tech;
 

@@ -1,5 +1,4 @@
-//! The Bastion (`factions/cults/units/bastion.md`), through the gate, in the verification of its design's
-//! (`artifacts/designer/changes/0485-bastion-garrison-on-treads.md`):
+//! The Bastion (`factions/cults/units/bastion.md`), through the gate:
 //! - `ride`: infantry board it from any side and while it drives, its occupants fire from its edge, with the weapon
 //!   their kind has there, while it moves, can't be targeted, see with its sight, come out around it on Eject All and
 //!   alive where it stood when it is destroyed;
