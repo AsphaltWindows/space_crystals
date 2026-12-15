@@ -2913,3 +2913,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Colonists research complete (0669)
 - User: done with Colonists research. All four factions' research designed.
+
+## 2026-12-14 — Art workflow talk
+- User: visual descriptions of units/buildings/mechanics to be enriched together (future session); art production workflow to be settled with the Director. Pinned units and in-game menu reviewed, left for later.
