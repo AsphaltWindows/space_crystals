@@ -27,6 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0278**: fastest turn: does a turn in place step in its last frame; may a walker ordered behind curve at some stride positions (A as implemented / B no step / C angle threshold). Not blocking. My lean: A (fits the user's fastest-sequence principle, no thresholds).
 
 
 

@@ -188,6 +188,10 @@ Determines a Unit's movement behavior, physical characteristics, and interaction
 (user, 2026-12-15: "the established standard") **Syndicate and Colonists infantry are HeavyInfantry; GDO and Cults infantry are LightInfantry.** A new infantry unit follows its faction's standard unless the user decides otherwise.
 - **Infantry Silhouettes are near-circles** (user, 2026-12-15; replaces the 24x24 and 36x36 squares, and the Colonists' 36x36 of the same day): **LightInfantry 27 su across** (radius 13.5), **HeavyInfantry 41 su across** (radius 20.5). An **odd diameter**, so the shape has a true centre space unit (user). "Near-circle": a circle at space-unit resolution, or a close polygon (the Director's call). Being round, an infantry unit's shape is the same whichever way it faces, and its melee reach is its radius + 8 su from its centre (systems/combat.md > Range Measurement). The areas are about those of the old squares (573 su² vs 576; 1320 vs 1296), so area damage shares barely change.
 - A new infantry unit takes its type's circle unless the user decides otherwise.
+- **Heavy infantry are generally faster than light infantry** (user, 2026-12-15): heavy infantry aren't slow, armoured foot soldiers; they are **enhanced**. Exception: **heavily augmented Cults infantry** may outpace them (factions/cults/augmentation.md).
+  - **Syndicate** heavy infantry: **cybernetic**, or supported by **exoskeletons**.
+  - **Colonists** heavy infantry: **combat suits**, and **heavily biologically engineered / evolved** bodies.
+  - **Light infantry** (GDO, Cults): ordinary humans with ordinary gear (designer reading from the contrast; the factions' own Look lines give the detail).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
