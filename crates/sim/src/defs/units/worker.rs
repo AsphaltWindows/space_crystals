@@ -33,23 +33,27 @@ pub struct LoadDef {
     /// structure, or the resource's hatch).
     pub drop_off_reach: f32,
     /// `factions/colonists/units/drone.md > Gathering`: its MiningDuration is a time per resource mined,
-    /// `pick_up_ticks / carry_capacity`, so that a load's time follows its size ([`LoadDef::ticks_for`]), and its size
-    /// and time are fixed as its mining starts (`economy::gathering`). The Drone's. Otherwise every load takes
-    /// `pick_up_ticks`, whatever its size. Optional in files.
+    /// `pick_up_ticks / carry_capacity`, so that a full load's time follows its CarryCapacity, research's included
+    /// ([`LoadDef::ticks_for`]); a smaller load, a patch's last, takes a full load's time
+    /// (`systems/mechanics/gathering.md > Last load of a patch`). Its size and time are fixed as its mining starts
+    /// (`economy::gathering`). The Drone's. Otherwise every load takes `pick_up_ticks`, whatever its size. Optional in
+    /// files.
     #[serde(default)]
     pub per_resource: bool,
 }
 
 impl LoadDef {
-    /// The ticks a load of `amount` takes to mine for a load whose time is per resource ([`LoadDef::per_resource`]),
-    /// at `time`, research's ratio of it (`Effect::Work` with `Job::Mine`): `amount` × `pick_up_ticks /
-    /// carry_capacity` × `time`, in exact integers, rounded up to whole ticks, at least one.
-    pub fn ticks_for(self, amount: u32, time: crate::defs::Ratio) -> u32 {
+    /// The ticks a full load takes to mine for a load whose time is per resource ([`LoadDef::per_resource`]), at
+    /// `capacity`, the worker's CarryCapacity with research's (`TechEffects::carry`), and `time`, research's ratio of
+    /// it (`Effect::Work` with `Job::Mine`): `capacity` × `pick_up_ticks / carry_capacity` × `time`, in exact
+    /// integers, rounded up to whole ticks, at least one. A smaller load, a patch's last, takes this time too
+    /// (`systems/mechanics/gathering.md > Last load of a patch`).
+    pub fn ticks_for(self, capacity: u32, time: crate::defs::Ratio) -> u32 {
         let den = u64::from(self.carry_capacity) * u64::from(time.den);
         if den == 0 {
             return self.pick_up_ticks;
         }
-        let num = u64::from(amount) * u64::from(self.pick_up_ticks) * u64::from(time.num);
+        let num = u64::from(capacity) * u64::from(self.pick_up_ticks) * u64::from(time.num);
         num.div_ceil(den).clamp(1, u64::from(u32::MAX)) as u32
     }
 }

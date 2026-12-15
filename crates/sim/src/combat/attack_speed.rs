@@ -213,11 +213,13 @@ mod tests {
         }
     }
 
-    /// No cycle is shorter than the minimums' sum, 5 frames; a factor of 1 changes nothing; and a top speed takes the
-    /// factor unrounded: +90% and Inspire's ×1.25 on 4 su a tick.
+    /// No cycle is shorter than the minimums' sum (`systems/combat.md > AttackSpeed`), 4 frames at 16, every phase at
+    /// 1: each minimum is a time rounded to whole frames at the rate, and FiringDuration's 1/16 s is 1 frame at 16, as
+    /// is the others' 1/32 s. A factor of 1 changes nothing; and a top speed takes the factor unrounded: +90% and
+    /// Inspire's ×1.25 on 4 su a tick.
     #[test]
-    fn the_shortest_cycle_is_five_frames() {
-        assert_eq!(phases(&frames(&recruit(), SpeedFactor::percent(900))), [1, 2, 1, 1]);
+    fn the_shortest_cycle_is_four_frames() {
+        assert_eq!(phases(&frames(&recruit(), SpeedFactor::percent(900))), [1, 1, 1, 1]);
         assert_eq!(frames(&recruit(), SpeedFactor::ONE), recruit());
         assert_eq!(SpeedFactor::percent(90).times(SpeedFactor::percent(25)).of(4.0), 9.5);
     }

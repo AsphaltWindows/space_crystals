@@ -1,7 +1,8 @@
 //! The Drone's mining time per resource, and the Colonists' one-offs Plasma Drills and Compact Storage
 //! (`factions/colonists/units/drone.md > Gathering`, `factions/colonists/structures/fusion_core.md > Research > Plasma
-//! Drills`, `factions/colonists/structures/structural_analyzer.md > Research > Compact Storage`): a load's mining time
-//! follows its size, both fixed as its mining starts. The techs are granted (`TestSim::grant_at`).
+//! Drills`, `factions/colonists/structures/structural_analyzer.md > Research > Compact Storage`): a full load's mining
+//! time follows its size, a patch's smaller last load takes a full load's (`systems/mechanics/gathering.md > Last load
+//! of a patch`), both fixed as its mining starts. The techs are granted (`TestSim::grant_at`).
 
 use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -136,13 +137,21 @@ fn a_load_being_mined_as_the_research_completes_keeps_its_size_and_time() {
     assert_eq!(deliveries(&mut t, 3, 2), [8, 10]);
 }
 
-/// `factions/colonists/units/drone.md > Gathering`: a load's time following its size, a patch's last 3 in 12 frames,
-/// and in 10 (9.375 rounded up) with Plasma Drills.
+/// A patch's last 3 take as long as a whole load at the Drone's researches, unresearched 32 frames, 25 after Plasma
+/// Drills, 40 after Compact Storage alone and 32 after both, and not 3 times the time per resource (12 frames, 10
+/// after Plasma Drills), which sets only a whole load's length (`systems/mechanics/gathering.md > Last load of a
+/// patch`, `factions/colonists/units/drone.md > Gathering`).
 #[test]
-fn a_patch_with_3_left_gives_a_load_of_3_in_12_frames_and_10_with_plasma_drills() {
-    for (techs, load) in [(&[][..], (12, 3)), (&[PlasmaDrills][..], (10, 3))] {
+fn a_patch_with_3_left_gives_a_load_of_3_in_a_full_loads_32_25_40_and_32_frames() {
+    let cases: [(&[Tech], Tick); 4] = [
+        (&[], 32),
+        (&[PlasmaDrills], 25),
+        (&[CompactStorage], 40),
+        (&[PlasmaDrills, CompactStorage], 32),
+    ];
+    for (techs, ticks) in cases {
         let mut t = drone_with(3, techs);
-        assert_eq!(next_load(&mut t, 3), load, "{techs:?}");
+        assert_eq!(next_load(&mut t, 3), (ticks, 3), "{techs:?}");
         assert_eq!(deliveries(&mut t, 3, 1), [3], "{techs:?}");
     }
 }

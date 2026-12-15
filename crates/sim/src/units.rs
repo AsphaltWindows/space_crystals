@@ -41,6 +41,22 @@ pub const fn secs(s: f32) -> Tick {
     whole
 }
 
+/// A duration in seconds that the rules round → whole ticks at [`TICKS_PER_SECOND`]: the nearest, halves up, and at
+/// least one, so that it never vanishes at any rate (the attack phases' minimums: `systems/combat.md > AttackSpeed`).
+/// [`secs`] is the exact conversion, for a time the rules give on a tick. Panics on a negative duration, at compile
+/// time where it fills a `const`.
+pub const fn secs_rounded(s: f32) -> Tick {
+    secs_rounded_at(s, TICKS_PER_SECOND)
+}
+
+/// [`secs_rounded`] at `rate` ticks a second.
+const fn secs_rounded_at(s: f32, rate: u32) -> Tick {
+    assert!(s >= 0.0, "units::secs_rounded: a negative duration");
+    // `as` truncates the non-negative sum: a half rounds up.
+    let ticks = (s * rate as f32 + 0.5) as Tick;
+    if ticks == 0 { 1 } else { ticks }
+}
+
 /// A rate per second (a speed in su a second, a turn rate in radians a second, an amount a second) → the same per
 /// tick at [`TICKS_PER_SECOND`] (`core/scale.md > SimulationFrame > FramesPerSecond`). The rate is a power of two, so
 /// the division is exact in `f32`.
@@ -136,6 +152,18 @@ mod tests {
         assert_eq!(secs(0.0), 0);
         assert_eq!(per_sec(80.0).to_bits(), 5.0f32.to_bits());
         assert_eq!(per_sec2(32.0).to_bits(), 0.125f32.to_bits());
+    }
+
+    /// `systems/combat.md > AttackSpeed`: the phases' minimums at 16 and at 32 ticks a second, 1/32 s in 1 and 1, 1/16
+    /// s in 1 and 2; a half rounds up, and nothing comes to less than a tick.
+    #[test]
+    fn rounded_times_at_16_and_32() {
+        let at = |s: f32| [secs_rounded_at(s, 16), secs_rounded_at(s, 32)];
+        assert_eq!(at(1.0 / 32.0), [1, 1]);
+        assert_eq!(at(1.0 / 16.0), [1, 2]);
+        assert_eq!(at(3.0 / 32.0), [2, 3], "1.5 ticks at 16");
+        assert_eq!(at(0.0), [1, 1]);
+        assert_eq!(secs_rounded(1.0 / 16.0), secs_rounded_at(1.0 / 16.0, TICKS_PER_SECOND));
     }
 
     #[test]

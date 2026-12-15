@@ -2,7 +2,7 @@
 //! own numbers are their defs' (`defs::AttackAttrs`). Used by `crate::combat`.
 
 use crate::math::PI;
-use crate::units::secs;
+use crate::units::secs_rounded;
 
 tunables! {
     /// The tunables of combat (module docs).
@@ -29,11 +29,11 @@ tunables! {
     /// direction once it is within the TurnRate, so this only absorbs float rounding.
     facing_tolerance: f32 = PI / 180.0,
 
-    /// `systems/combat.md > AttackSpeed`: the fewest frames of FiringDuration that an attack-speed effect leaves
-    /// (`crate::combat::attack_speed`).
-    min_firing_ticks: u32 = secs(0.125),
+    /// `systems/combat.md > AttackSpeed` (its Minimums): the fewest frames of FiringDuration that an attack-speed
+    /// effect leaves (`crate::combat::attack_speed`), a time rounded to whole frames at the current rate.
+    min_firing_ticks: u32 = secs_rounded(1.0 / 16.0),
 
-    /// `systems/combat.md > AttackSpeed`: the fewest frames of Aim, Cooldown and Reload that an attack-speed effect
-    /// leaves.
-    min_phase_ticks: u32 = secs(0.0625),
+    /// `systems/combat.md > AttackSpeed` (its Minimums): the fewest frames of Aim, Cooldown and Reload that an
+    /// attack-speed effect leaves, a time rounded to whole frames at the current rate.
+    min_phase_ticks: u32 = secs_rounded(1.0 / 32.0),
 }

@@ -86,12 +86,14 @@ section of its own.
   drop-off in tick `t` is paid at the end of `t + 1` (`SimEvent::ResourcesDelivered`). A patch emptied this way leaves
   the map in the same tick, unless a plate stands on it; workers never gather a plated patch. **The Drone's mining time
   is per resource** (`LoadDef::per_resource`, `LoadDef::ticks_for`; `factions/colonists/units/drone.md > Gathering`): a
-  load's time is its size × the time per resource × the research's `Effect::Work` ratio (Plasma Drills,
-  `factions/colonists/structures/fusion_core.md > Research`), in integers, rounded up, and a load's size
-  (`CarryCapacity` plus `Effect::Carry`, Compact Storage, `factions/colonists/structures/structural_analyzer.md >
-  Research`, read by `TechEffects::carry`) and time are fixed at its first mining frame in `GatherPhase::Mining`'s
-  `load: Option<MiningLoad>`: `None` is the plain full load (saved and hashed only when `Some`). A last load smaller
-  than the carry therefore takes less time. Other workers keep the whole `MiningDuration` per load.
+  full load's time is its carry (`CarryCapacity` plus `Effect::Carry`, Compact Storage,
+  `factions/colonists/structures/structural_analyzer.md > Research`, read by `TechEffects::carry`) × the time per
+  resource × the research's `Effect::Work` ratio (Plasma Drills, `factions/colonists/structures/fusion_core.md >
+  Research`), in integers, rounded up. A last load smaller than the carry takes that full load's time all the same
+  (`systems/mechanics/gathering.md > Last load of a patch`): the time per resource sets only a full load's length. A
+  load's size (the carry, or what the patch has left) and time are fixed at its first mining frame in
+  `GatherPhase::Mining`'s `load: Option<MiningLoad>`: `None` is the plain full load (saved and hashed only when
+  `Some`). Other workers keep the whole `MiningDuration` per load.
   `Sim::returning_drones(node)` is the Egress Node's F. **Worker types and drop-offs are data**: a `WorkerDef` has a
   `LoadDef` per resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 48 frames to pick up and 48 to unload,
   reaches of 8 su, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off` (`DropOffChoice`: `Assigned`, the Drone;

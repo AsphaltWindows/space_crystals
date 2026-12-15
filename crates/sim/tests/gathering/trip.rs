@@ -80,3 +80,17 @@ fn interrupted_mining_collects_nothing_and_frees_the_patch_at_once() {
     t.run_until(began + 20 + MINING - 1);
     assert_eq!((load(&t, 4), remaining(&t, 1)), (LOAD, 1500 - LOAD));
 }
+
+/// A patch's last 3 take a full load's time (`systems/mechanics/gathering.md > Last load of a patch`), and
+/// `systems/mechanics/gathering.md > Interrupted mining` counts from it: a Drone ordered away from them at frame 20,
+/// past 3 times its time per resource but short of the 32, collects nothing, and the patch keeps its 3.
+#[test]
+fn a_drone_ordered_away_from_a_patchs_last_3_at_frame_20_collects_nothing() {
+    let mut t = one_patch(3).start();
+    gather(&mut t, 1, P1, &[3], 1);
+    let began = mines_from(&mut t, 3);
+    let away = OrderKind::Move(Target::Point(Vec2::new(800.0, 288.0)));
+    t.order_at(began + 20, P1, &[id(3)], away, false);
+    t.run_until(began + MINING);
+    assert_eq!((order(&t, 3), load(&t, 3), remaining(&t, 1)), (Some(away), 0, 3));
+}

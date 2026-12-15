@@ -24,9 +24,10 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     assert_eq!((remaining(&t, 1), bank(&t, P1)), (4, 100 + 2 * LOAD));
     assert!(blocked(&t, 5, 2));
     let began = mines_from(&mut t, 4);
-    // `factions/colonists/units/drone.md > Gathering`: 4 frames a resource.
-    t.run_until(began + 16 - 2);
-    assert_eq!((remaining(&t, 1), load(&t, 4)), (4, 0), "16 frames for the last 4");
+    // The last 4 take as long as a load of 8, not 4 frames each: the time per resource sets only a whole load's
+    // length (`systems/mechanics/gathering.md > Last load of a patch`).
+    t.run_until(began + MINING - 2);
+    assert_eq!((remaining(&t, 1), load(&t, 4)), (4, 0), "32 frames for the last 4");
     t.step();
     // The tick the patch is emptied in.
     assert!(t.sim().object(id(1)).is_none(), "the patch is gone");

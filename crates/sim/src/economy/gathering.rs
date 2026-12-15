@@ -264,7 +264,8 @@ pub(super) fn step(
         }
     }
     // `factions/colonists/units/drone.md > Gathering`: a load's size is CarryCapacity or what the patch has left, the
-    // smaller, and its time follows it; both stay as they are fixed here, whatever research completes before it ends.
+    // smaller, and its time a full load's, whatever its size (`systems/mechanics/gathering.md > Last load of a
+    // patch`); both stay as they are fixed here, whatever research completes before it ends.
     for (id, patch) in starting {
         let left = match objects.get(&patch).and_then(|o| o.resource.as_ref()) {
             Some(ResourceState::CrystalPatch { remaining }) => Some(*remaining),
@@ -278,7 +279,7 @@ pub(super) fn step(
         };
         let carry = (def.crystals.carry_capacity).saturating_add(effects.carry(o.owner, o.kind));
         let amount = left.map_or(carry, |left| left.min(carry));
-        let ticks = (def.crystals).ticks_for(amount, effects.time(o.owner, o.kind, Job::Mine));
+        let ticks = (def.crystals).ticks_for(carry, effects.time(o.owner, o.kind, Job::Mine));
         let fixed = MiningLoad { amount, ticks };
         let Some((_, gather)) = o.orders.as_mut().and_then(job) else {
             continue;
