@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a3f52cb5617eefe39/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Optics Lab's two one-offs exist in the research table (`Tech::HighDensityBatteries`, `Tech::PrecisionCollimators`, queueable, with the buildings they need) but do nothing yet. **High-Density Batteries** raises the Laser Battery's energy capacity by 20 (100 to 120): the Batteries already on the map get the extra 20 empty, charging as usual; new ones start full at 120; Amplify from full spends the whole 120. **Precision Collimators** raises the relay's Prism-to-Prism link range by 1 grid unit (8 to 9, centre to centre). And the relay's **first link**, from a deployed Battery to a Prism, is no longer a range of its own: it is the deployed Battery's weapon Range, measured as that weapon's range (edge to edge), so anything that changes that Range changes the link.
@@ -19,6 +19,8 @@ The change entries' Verification: `/home/iv/dev/space_crystals/artifacts/designe
 ## The map (on master)
 - **The relay:** `crates/sim/src/relay.rs` (module docs first: the reach of a relaying unit, the link range, [`reachable`], [`step`], [`holds`]), `RelayingDef` and `RelayDef` (grep them in `crates/sim/src/defs/`), the defs `crates/sim/src/defs/syndicate/units/{laser_battery,prism}.rs`; tests `crates/sim/src/relay/tests.rs` and `crates/sim/tests/` (grep `Relay`).
 - **The energy pool:** `crates/sim/src/energy.rs` (capacity, regeneration), the Battery's numbers in its def.
+- **A pool's capacity from research is built** (M12-O4, merged): `Effect::Capacity { kinds, pool: PoolUse, points }` (`defs/research.rs`), read by `tech_effects::capacity`; `PoolUse::Tank` only so far, its room stored on the tank (`patches::Tank::raised`), raised empty at completion in `Sim::give_tech` (`sim/producers/research.rs`) and at the raised maximum for new objects in `Sim::new_object`. **Add `PoolUse::Energy`** the same way for High-Density Batteries: `energy::max(kind)` doesn't know the owner, so the energy pool needs its room stored or its owner's research read where its maximum is; a later phase (the Cults' Fervor: the Disciple, the Prayer-mobile, the Shrine, a structure) uses the same variant, so build it for any object with an energy pool.
+- **The Battery's surges** (M12-R3, merged): `surge::next(o, def, base)` works each surge out from the charge it uses and the weapon's base damage: Amplify from full spending 120 must still give the surge its design says (`crate::surge` module docs).
 - **Research effects:** `Effect` in `crates/sim/src/defs/research.rs`, read through `crates/sim/src/tech_effects.rs` (`Effect::Range` the model of a per-kind effect); the two techs in `crates/sim/src/defs/syndicate/research.rs`. A weapon's Range from research: `tech_effects.rs` (the GDO's Reinforced Barrels).
 - **The client** shows the relay's targets highlighted (grep `relay` in `crates/game/src`): it must ask the sim's reach, not hold its own number.
 
@@ -38,7 +40,8 @@ The change entries' Verification: `/home/iv/dev/space_crystals/artifacts/designe
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M13-Ab** (finishing the Cults' augmentation Level 3 and the infantry's MaxHP 45): some 45 test files in `crates/sim/tests/` and the client's tests, `defs/cults/`, `augmentation/`, the panels' snapshot, `docs/playtest/controls.md`, and the Cults' and the GDO's goldens, `cults_vs_syndicate` among them: if that one moves for you too, report it; the Director re-blesses it after both merge.
+- **Merged since this brief was written:** M12-O3 (`be8d87586`): `Effect::Thrusts` is now `Effect`'s last variant (yours go after it), `Fresh.players` (`crate::sim::capabilities`) gives a capability its owner's research as an object is made, and `Thrust.extra` took the capabilities' hash tag 50 (the next free one is 51; `tags_are_unique_and_in_hash_order`).
 
 ## Commit
 One commit, `M12-O1: High-Density Batteries, Precision Collimators, and the relay's first link by the Battery's weapon Range`, amended as you go. Its message ends with:
