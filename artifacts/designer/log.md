@@ -2867,3 +2867,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Reliable Frames (0654)
 - User: Scrap Hangar research raising Sparrow and Pilgrim HP, named Reliable Frames.
+
+## 2026-12-14 — Colonists research: 3 levels (0655)
+- Cults research complete (Reliable Frames noted "may be a bit much"). Colonists: user confirms 3 levels per line. Q0263 received (Phantom Refract at air doors).

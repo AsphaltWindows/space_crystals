@@ -27,7 +27,7 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 (user, 2026-12-14; named by the user) A **one-off** raising the **MaxHP** of the **Sparrow** and the **Pilgrim**.
 - Existing aircraft gain the extra MaxHP **and the same amount of HP** (designer reading, as augmentation's MaxHP rule: factions/cults/augmentation.md > HP when MaxHP changes): a full one stays full.
 - **Requires**: nothing beyond the Scrap Hangar (designer reading).
-- **Placeholder** (designer, 2026-12-14): Sparrow **50 → 70**, Pilgrim **600 → 800** (+40% each); **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+- **Placeholder** (designer, 2026-12-14): Sparrow **50 → 70**, Pilgrim **600 → 800** (+40% each; user, 2026-12-14: "may be a bit much", to tune later); **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
 ### Panel
 (designer reading, as the Gunworks)

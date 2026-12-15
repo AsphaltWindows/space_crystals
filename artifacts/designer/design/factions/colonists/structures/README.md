@@ -32,7 +32,7 @@ This keeps the Colonists' fiction consistent: they are colonizing an alien world
 
 ### Upgrade Layout
 
-All Colonists research is split by weapon/defense technology. These are **incremental stat upgrades**: each level adds a flat bonus (e.g. +1 damage or +1 armor) to every eligible unit, in multi-level lines (core/tech_and_research.md > Research, rule 5). As the Colonists have no Research exception, they apply to existing and future units alike (rule 1). Number of levels and per-level values TBD.
+All Colonists research is split by weapon/defense technology. These are **incremental stat upgrades**: each level adds a flat bonus (e.g. +1 damage or +1 armor) to every eligible unit, in multi-level lines (core/tech_and_research.md > Research, rule 5). As the Colonists have no Research exception, they apply to existing and future units alike (rule 1). **Every Colonists level line has 3 levels** (user, 2026-12-14). Level requirements, costs and per-level values: being designed (per-unit values in each unit's Upgrades per level: core/tech_and_research.md > Upgrade stats).
 
 | Building | Researches |
 |---|---|

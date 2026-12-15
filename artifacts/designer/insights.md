@@ -28,6 +28,7 @@
 
 ## Open Director Questions
 
+- **Q0263** (non-blocking): can the Phantom cast Refract while descending/rising at the air doors (Specter can't)? To present.
 
 
 
@@ -37,7 +38,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
-- **Cults research COMPLETE** (user, 2026-12-14; 0637–0653): Gunworks (Gun Tuning L2 Junkyard/L3 Grease Pit; Long Barrels), Grease Pit (Welded Armor; Aircraft Plating L2/L3 Scrap Hangar; Blight Payload; Last Resort), Temple (augmentation L1–L3, L2 Cathedral, L3 Shrine; Fervor; Empowerment needs Shrine), Scrap Hangar (Second Chance; Reliable Frames 0654). Chop Shop→Junkyard, Machine Shop→Grease Pit. Cults infantry MaxHP 45; no infantry armour (Constitution instead). Rule: Cults producers have no research (0652). New mechanics: blight.md, suicide_charge.md. NEXT: Colonists research.
+- **Cults research COMPLETE** (user, 2026-12-14; 0637–0653): Gunworks (Gun Tuning L2 Junkyard/L3 Grease Pit; Long Barrels), Grease Pit (Welded Armor; Aircraft Plating L2/L3 Scrap Hangar; Blight Payload; Last Resort), Temple (augmentation L1–L3, L2 Cathedral, L3 Shrine; Fervor; Empowerment needs Shrine), Scrap Hangar (Second Chance; Reliable Frames 0654). Chop Shop→Junkyard, Machine Shop→Grease Pit. Cults infantry MaxHP 45; no infantry armour (Constitution instead). Rule: Cults producers have no research (0652). New mechanics: blight.md, suicide_charge.md. Colonists research STARTED: 3 levels per line (0655); next: level requirements, costs (refined resources?), values; Navigation Spire / Relay Array / Psionic Amplifier research TBD.
 - **Syndicate research COMPLETE** (user, 2026-12-14; 0616–0636): Optics Lab (Laser Weapons; Refract, High-Density Batteries, Precision Collimators), Chemical Plant (Explosive Weapons; Pressurized Tanks, Concussive Charges), Forge (Combat Suits, Armored Chassis, Hardened Fuselages), Null Chamber (Insight buff: Premonition T3 dmg reduction, Urgency infantry speed), Orbital Command (Reserve Boosters new-Prisms-only exception; Wide-Field Optics). Level lines need T2/T3 Tunnels. Grenades: Tech gate Vault (continuous). Refract also Phantom + Specter (0636). Agent pistol not upgraded. Vault/Hideout: no research. Prism detection = sight. Numbers/costs later with unit stats. Guard range to be revisited in general (user). Name suggestions: vary them (user disliked 'alloy' repeats). NEXT: Colonists research after Cults.
 - GDO research complete for now (user moved on, 2026-12-13).
 
