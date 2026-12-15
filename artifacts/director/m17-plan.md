@@ -22,4 +22,4 @@ From 0674 (answers Q0267). Order (plan.md, item 14): M17-U, then M15 (pursuit br
 
 ## Phases
 
-- **U1** (Opus; brief written 2026-12-15, `m6-briefs/m17-u1-time-units-core.md`): the `const fn` helpers in `units.rs` (a duration refusing a value that isn't a whole tick; per second; per second squared), the `tunables!` defaults, the sim's named timing consts and other tick literals outside the defs, the computer players' 12 timings; docs; no golden or test moving.
+- **U1** (Opus; brief written 2026-12-15, `m6-briefs/m17-u1-time-units-core.md`): the `const fn` helpers in `units.rs` (a duration refusing a value that isn't a whole tick; per second; per second squared), the `tunables!` defaults, the sim's named timing consts and other tick literals outside the defs, the computer players' 12 timings; docs; no golden or test moving. **Launched** 2026-12-15 06:13 beside M12-C2b, seeded from M12-C3's gate's cache.

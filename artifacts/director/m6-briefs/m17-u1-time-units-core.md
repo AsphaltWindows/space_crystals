@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aa8f2784fade9ae73/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The simulation will later run at 32 frames a second instead of 16 (the user's decision). Before that switch, every time in the game is to be written in seconds (durations), per second (speeds, rates) and per second squared (accelerations), converted to ticks at the current rate by one set of helpers, so that the switch changes one constant and the values follow. **At 16, nothing changes: every value converts to the very number it has today**, every test and every recorded game (golden) passes unchanged. A golden that moves means a value changed: find it, don't re-bless.
@@ -28,7 +28,8 @@ A value that isn't a whole number of ticks at 16 can't be written in seconds exa
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-C2b**, Refract in the client's checks (`crates/game` only: the panels, `fog/sight.rs`, `object_render`, `combat_effects/shimmers.rs`, the playtest docs).
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M17-U1: times in seconds: the helpers, the sim's tunables and constants, the computer players' timings`, amended as you go. Its message ends with:
