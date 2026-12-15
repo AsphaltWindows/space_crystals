@@ -159,8 +159,13 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   Syndicate's technologies completed, the Refracts cast, the Refract presses its gate refused, the EMP Grenades thrown
   and the vehicles an EMP burst disabled (each vehicle each burst) (each above 0 when a game had a Syndicate side), and
   the Cults' technologies completed, the Recruits' entries into a lab, the lab ticks with research queued and no staff
-  (held), and the labs destroyed with staff inside (each above 0 when a game had a Cults side); the books
-  (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and Supplies
+  (held), and the labs destroyed with staff inside (each above 0 when a game had a Cults side), and the Colonists'
+  technologies completed, researched in their six labs (the Fusion Core, Structural Analyzer, Exophysics Engine, Psionic
+  Amplifier, Navigation Spire and Relay Array: `factions/colonists/structures/fusion_core.md > Research` and the five
+  others') with a first-step grant of Alloys, Essence and Flux (`factions/colonists/overview.md > Alloys`; no technology
+  prices a refined resource yet, so none is counted as paid), and the Stasis presses of their Shield Batteries refused
+  for want of Stasis Shield (`core/tech_and_research.md > Tech Gates`) (each above 0 when a game had a Colonists side);
+  the books (`testing::build_order::refund_in`) take a cancelled research's full refund, Space Crystals and Supplies
   (`core/tech_and_research.md > Research > Shared Rules` 6 and 7); checking the design's invariants (each Cults player's
   usages and orphans against their units, held units only in buildings that exist, sites within their totals) and the
   addendum's and later ones (a Glider within its overshoot bound, a crushed unit gone with no Hit, a suppressed unit

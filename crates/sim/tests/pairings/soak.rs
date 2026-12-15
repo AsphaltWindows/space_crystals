@@ -193,6 +193,17 @@ fn soak_sweep() {
     }
     if games
         .iter()
+        .any(|(pairing, _)| pairing.factions.contains(&Faction::Colonists))
+    {
+        for (count, what) in [
+            (total.colonists_researched, "technologies completed"),
+            (total.stasis_gated, "Stasis presses refused by its tech gate"),
+        ] {
+            assert!(count > 0, "no {what} in the Colonists sides' games");
+        }
+    }
+    if games
+        .iter()
         .any(|(pairing, _)| pairing.factions.contains(&Faction::Cults))
     {
         for (count, what) in [
@@ -286,6 +297,9 @@ struct Tally {
     /// The Cults sides' research (`labs`): the technologies completed; the Recruits' entries into a lab; the lab ticks
     /// with research queued and no staff, held; the labs destroyed with staff inside, and the staff evacuated.
     cults_researched: u32,
+    /// The Colonists sides' research (`labs`): the technologies completed; the Stasis presses refused by its tech gate.
+    colonists_researched: u32,
+    stasis_gated: u32,
     lab_entries: u32,
     held_research: u32,
     labs_destroyed: u32,
@@ -350,6 +364,8 @@ impl Tally {
         self.refracts += other.refracts;
         self.refract_gated += other.refract_gated;
         self.cults_researched += other.cults_researched;
+        self.colonists_researched += other.colonists_researched;
+        self.stasis_gated += other.stasis_gated;
         self.lab_entries += other.lab_entries;
         self.held_research += other.held_research;
         self.labs_destroyed += other.labs_destroyed;
@@ -371,8 +387,8 @@ impl Tally {
              refused, {} infantry slowed, {} rearmed at a Vault; Syndicate research: {} technologies completed, \
              {} Refracts cast, {} Refract presses refused by its tech gate; Cults research: {} technologies completed, \
              {} Recruit entries into a lab, {} lab ticks held with no staff, {} labs destroyed with {} staff \
-             evacuated; EMP Grenades: {} thrown, {} throws \
-             refused, {} vehicles disabled",
+             evacuated; Colonists research: {} technologies completed, {} Stasis presses refused by its tech gate; \
+             EMP Grenades: {} thrown, {} throws refused, {} vehicles disabled",
             self.destroyed,
             self.evacuated,
             self.refunded,
@@ -418,6 +434,8 @@ impl Tally {
             self.held_research,
             self.labs_destroyed,
             self.staff_evacuated,
+            self.colonists_researched,
+            self.stasis_gated,
             self.emp_thrown,
             self.emp_refused,
             self.emp_disabled

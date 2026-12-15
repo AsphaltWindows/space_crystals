@@ -25,7 +25,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use sc_sim::combat::weapons_in_hand;
-use sc_sim::defs::{OnSelfEffect, SpellDef, Tech};
+use sc_sim::defs::{OnSelfEffect, OnUnitEffect, SpellDef, Tech};
 use sc_sim::holding::{holds, staffed};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, HoldCommand, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
@@ -48,6 +48,17 @@ const PRESS_ODDS: u32 = 3 * TICKS_PER_SECOND;
 /// The Tunnel tier a Syndicate side is granted on its first step, for its lines' levels 2 and 3 and its one-offs that
 /// need one (`factions/syndicate/overview.md > Research`; `TechDef::requires_tunnel_tier`).
 const TUNNEL_TIER: u8 = 3;
+/// The Alloys, Essence and Flux a Colonists side is granted on its first step.
+const REFINED: u32 = 500;
+/// The Colonists' labs, whose technologies are theirs ([`Labs::after`]'s count).
+const COLONISTS_LABS: [ObjectKind; 6] = [
+    ObjectKind::FusionCore,
+    ObjectKind::StructuralAnalyzer,
+    ObjectKind::ExophysicsEngine,
+    ObjectKind::PsionicAmplifier,
+    ObjectKind::NavigationSpire,
+    ObjectKind::RelayArray,
+];
 /// The Syndicate's labs, whose technologies are its own ([`Labs::after`]'s count).
 const SYNDICATE_LABS: [ObjectKind; 5] = [
     ObjectKind::OpticsLab,
@@ -94,6 +105,8 @@ pub(super) struct Labs {
     gated: u32,
     raises: u32,
     refract_gated: u32,
+    /// The Stasis presses of a Colonists Shield Battery the gate refused for want of Stasis Shield.
+    stasis_gated: u32,
     /// Each Cults side's lab destruction (module docs), from its first research step.
     doom: BTreeMap<PlayerId, Doom>,
     /// The Cults labs with research queued and no staff after the last step: the entry in progress, and its progress.
@@ -132,6 +145,7 @@ impl Labs {
             granting: BTreeSet::new(),
             paid: BTreeMap::new(),
             gated: 0,
+            stasis_gated: 0,
             raises: 0,
             refract_gated: 0,
             doom: BTreeMap::new(),
@@ -173,7 +187,10 @@ impl Labs {
         let Some(p) = sim.player(player) else {
             return commands;
         };
-        if !matches!(faction, Faction::Gdo | Faction::Syndicate | Faction::Cults) {
+        if !matches!(
+            faction,
+            Faction::Gdo | Faction::Syndicate | Faction::Cults | Faction::Colonists
+        ) {
             return commands;
         }
         let labs: Vec<&Object> = (army.iter().copied())
@@ -204,13 +221,15 @@ impl Labs {
             let techs: Vec<Tech> = labs.iter().flat_map(|lab| offered(lab)).collect();
             let crystals: u32 = techs.iter().map(|t| t.def().cost).sum();
             let supplies: u32 = techs.iter().map(|t| t.def().supplies).sum();
+            // A Colonists side holds refined resources as it plays on, though no technology of theirs prices any.
+            let refined = if faction == Faction::Colonists { REFINED } else { 0 };
             let grant = DebugCommand::SetResources {
                 player,
                 crystals: p.crystals + crystals,
                 supplies: p.supplies + supplies + SUPPLY_RESERVE,
-                alloys: p.alloys,
-                essence: p.essence,
-                flux: p.flux,
+                alloys: p.alloys + refined,
+                essence: p.essence + refined,
+                flux: p.flux + refined,
             };
             if give(Command::Debug(grant)).is_ok() {
                 self.granting.insert(player);
@@ -250,7 +269,8 @@ impl Labs {
                 .flat_map(|lab| offered(lab).into_iter().map(|t| (lab.id, t)))
                 .filter(|&(lab, t)| affordable(&t) && sim.validate(&queue(lab, t)).is_ok())
                 .collect();
-            let gate = (choices.iter()).find(|&&(_, t)| matches!(t, Tech::ShieldTraining | Tech::Refract));
+            let gate = (choices.iter())
+                .find(|&&(_, t)| matches!(t, Tech::ShieldTraining | Tech::Refract | Tech::StasisShield));
             let pick = match gate {
                 Some(&choice) if self.gate_first => Some(choice),
                 _ if choices.is_empty() => None,
@@ -335,6 +355,32 @@ impl Labs {
                 self.refract_gated += 1;
             }
         }
+        let batteries: Vec<&Object> = (army.iter().copied())
+            .filter(|o| o.kind == ObjectKind::ShieldBattery)
+            .collect();
+        let targets: Vec<&Object> = (army.iter().copied())
+            .filter(|o| {
+                o.def().unit.is_some()
+                    && !matches!(
+                        o.kind,
+                        ObjectKind::ShieldBattery | ObjectKind::Carrier | ObjectKind::Talon
+                    )
+            })
+            .collect();
+        if !batteries.is_empty() && !targets.is_empty() && self.rng.below(PRESS_ODDS) == 0 {
+            let battery = batteries[self.rng.below(batteries.len() as u32) as usize];
+            let target = targets[self.rng.below(targets.len() as u32) as usize];
+            let press = give(Command::Ability {
+                units: vec![battery.id],
+                ability: Ability::CastOn {
+                    spell: OnUnitEffect::Stasis,
+                    target: target.id,
+                },
+            });
+            if let Err(Reject::RequiresTech(_)) = press {
+                self.stasis_gated += 1;
+            }
+        }
         commands
     }
 
@@ -384,10 +430,14 @@ impl Labs {
         tally.gated += std::mem::take(&mut self.gated);
         tally.raises += std::mem::take(&mut self.raises);
         tally.refract_gated += std::mem::take(&mut self.refract_gated);
+        tally.stasis_gated += std::mem::take(&mut self.stasis_gated);
         let research = sim.research();
         for e in sim.events() {
             match *e {
                 SimEvent::ResearchCompleted { tech, .. } if syndicate(tech) => tally.syndicate_researched += 1,
+                SimEvent::ResearchCompleted { tech, .. } if offered_by(&COLONISTS_LABS, tech) => {
+                    tally.colonists_researched += 1
+                }
                 SimEvent::ResearchCompleted { tech, .. } if offered_by(&CULTS_LABS, tech) => {
                     tally.cults_researched += 1
                 }
