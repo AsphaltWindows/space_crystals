@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- **Q0267** (non-blocking): sim rate (Director recommends 32; user said 'fine'), start jitter (a/b/blend), docs units (seconds vs frames). Partly presented; finish with the user.
+- **Q0268** (non-blocking): process — Art Director's questions channel (artifacts/art_director/questions/ANNNN), update my prompt + settings (user's request). Ask the user to confirm edits (prompt is mine with user OK; settings file outside my space).
 
 
 
@@ -38,7 +38,8 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
-- **Infantry stride movement WRITTEN (user, 2026-12-15; 0673)**: StrideMovement for Light/Heavy Infantry: per-type stride (cycle seconds + pattern shares; default placeholder 0.5 s, 40/10/40/10); speed changes alter tempo (b) unless an effect gives a new pattern (maybe Cults augmentations); stop at once, last step trimmed; always walk the curve; TurnRate placeholder 90°/frame. Per-unit strides: numbers pass / with walk animations. Start jitter + rate: Q0267 (still to finish: rate 32 (user 'fine', not yet recorded), jitter (a)/(b)/blend, docs units seconds vs frames).
+- **Convert docs to seconds / per-second units (user, 2026-12-15; Q0267, 0674)**: big job, every frame-based number across the docs (attack phases, durations, build times, speeds su/frame, accelerations, turn rates, drag). Until done, frame numbers are at 16 fps. Do it gradually (maybe with the numbers pass) or as a dedicated pass; new docs use seconds.
+- **Infantry stride movement WRITTEN (user, 2026-12-15; 0673)**: StrideMovement for Light/Heavy Infantry: per-type stride (cycle seconds + pattern shares; default placeholder 0.5 s, 40/10/40/10); speed changes alter tempo (b) unless an effect gives a new pattern (maybe Cults augmentations); stop at once, last step trimmed; always walk the curve; TurnRate placeholder 90°/frame. Per-unit strides: numbers pass / with walk animations. Q0267 DONE (0674): 32 fps after the Director's in-flight tech work; then BW 0–2 frame jitter; docs in seconds.
 - **Non-turret attackers vs moving targets (user, 2026-12-14, raised in passing; separate from vehicle pursuit)**: units that must stop to attack and have a long Aim phase may never get a shot off at a target that keeps slipping in and out of Range. Not discussed yet.
 - **Visual descriptions (user, 2026-12-14)**: enrich the description of every unit, building and mechanic with what it looks like (for art), together with the user, in a future session. Art style: core/art_direction.md (3D-rendered pixel sprites). The art **production workflow** (who makes models, pipeline) is the user's to settle with the Director, not a design-doc topic.
 - **Colonists research COMPLETE** (user, 2026-12-14; 0655–0668): 3 levels per line, no building reqs, gated by resource types (Alloys for some; numbers pass), placeholder SC costs (0661). Fusion Core: Shield Generators (shared +1/s per level; +1 vs +2 undecided), Energy Weapons, Plasma Drills, Power Cells, Stasis Shield (unlock). Exophysics Engine: Antimatter Generators, Field Catalysts. Structural Analyzer: Adaptive Suits/Plating (incl. Drone)/Spaceframes, Compact Storage. Navigation Spire: Charge Accelerators, Hangar Fabricators (capacity upgrade dropped). Relay Array: Low-Latency Control (Drones included knowingly), Wideband Sensors (Observer sight=detection 7→10). Psionic Amplifier: Psionic Resonance, Preservation (Psion: energy for Disable 50/Preservation 75, cooldown Phase Anchor). Research-button rule for all factions (0666). **ALL FOUR FACTIONS' RESEARCH DONE**; next big item: the numbers pass (or other loose ends).

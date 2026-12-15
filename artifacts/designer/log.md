@@ -2932,3 +2932,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Infantry strides (0673)
 - User: StrideMovement for infantry, per-type strides, tempo scaling (b), stop at once, always walk the curve. Verified BW speed upgrades scale step distance (OpenBW) but user chose tempo. Q0267 partly discussed.
+
+## 2026-12-15 — Q0267 (0674)
+- User: 32 fps after Director's in-flight tech work; BW 0–2 frame jitter after the migration; docs in seconds. Q0268 received (Art Director channel).
