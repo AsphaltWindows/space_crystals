@@ -52,6 +52,9 @@
 //! - **Thrusts** ([`Effect::Thrusts`]; `factions/syndicate/structures/orbital_command.md > Reserve Boosters`): the
 //!   one effect read once, as a unit is made: its thrust charges, more by the effect's ([`TechEffects::thrusts`],
 //!   `crate::thrust`), fixed then and stored on the unit, so that those made before keep theirs.
+//! - **Link** ([`Effect::Link`]; `factions/syndicate/structures/optics_lab.md > Research`, Precision Collimators): a
+//!   Prism's link range to another Prism, longer by the effect's grid units ([`link`]), read by the relay at its
+//!   owner's technologies wherever it measures a link (`crate::relay`), so at once on completion.
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -201,6 +204,17 @@ pub fn range(o: &Object, research: Research) -> f32 {
         _ => None,
     }))
     .fold(0.0, |sum, gu| sum + gu)
+}
+
+/// The grid units `owner`'s technologies add to the link range of a Prism of `kind` ([`Effect::Link`]): 0 for none,
+/// and for no owner.
+pub fn link(research: Research, owner: Option<PlayerId>, kind: ObjectKind) -> f32 {
+    (research.effects(owner))
+        .filter_map(|effect| match *effect {
+            Effect::Link { kinds, gu } if kinds.contains(&kind) => Some(gu),
+            _ => None,
+        })
+        .fold(0.0, |sum, gu| sum + gu)
 }
 
 /// The points `effects` add to the maximum of the `pool` of an object of `kind` ([`Effect::Capacity`]): 0 for none.

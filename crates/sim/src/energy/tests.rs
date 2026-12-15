@@ -52,8 +52,10 @@ fn every_energy_pool_converts_exactly() {
         },
     ) in pools
     {
-        let PoolStart::At(start) = start else {
-            panic!("{kind:?}: an energy pool starts at a number of points, {start:?}");
+        let start = match start {
+            PoolStart::At(start) => start,
+            PoolStart::Full => max,
+            PoolStart::Empty => 0.0,
         };
         assert_eq!(min, 0.0, "{kind:?}: an energy pool has no least to switch on with");
         assert!(max > 0.0 && (0.0..=max).contains(&start), "{kind:?}: {start} of {max}");
@@ -113,14 +115,21 @@ fn spending_is_all_or_nothing_and_the_need_compares_exactly() {
 fn a_change_of_kind_keeps_the_energy_within_the_new_pool() {
     let disciple = ObjectKind::Disciple;
     assert_eq!(
-        after_change(None, disciple),
+        after_change(None, disciple, 0),
         Some(units(50.0)),
         "a Recruit trained: the start"
     );
-    assert_eq!(after_change(Some(units(120.0)), disciple), Some(units(120.0)));
-    assert_eq!(after_change(Some(units(250.0)), disciple), Some(units(200.0)));
-    assert_eq!(after_change(Some(units(120.0)), ObjectKind::Recruit), None);
-    assert_eq!(after_change(None, ObjectKind::Recruit), None);
+    assert_eq!(after_change(Some(units(120.0)), disciple, 0), Some(units(120.0)));
+    assert_eq!(after_change(Some(units(250.0)), disciple, 0), Some(units(200.0)));
+    assert_eq!(after_change(Some(units(120.0)), ObjectKind::Recruit, 0), None);
+    assert_eq!(after_change(None, ObjectKind::Recruit, 0), None);
+    let deployed = ObjectKind::LaserBatteryDeployed;
+    assert_eq!(
+        after_change(Some(units(120.0)), deployed, units(20.0)),
+        Some(units(120.0)),
+        "room from research kept"
+    );
+    assert_eq!(after_change(None, deployed, units(20.0)), Some(units(120.0)));
     assert_eq!(start(disciple), Some(units(50.0)));
     assert_eq!((max(disciple), max(ObjectKind::Recruit)), (Some(units(200.0)), None));
 }

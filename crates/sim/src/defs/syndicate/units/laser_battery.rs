@@ -45,9 +45,9 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
             frames: 48,
             targeted: false,
         }),
-        // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`); `> Placeholder
-        // stats`: the Battery-to-Prism range.
-        relaying: Some(RelayingDef { reach: 8.0 }),
+        // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`), as far as its
+        // weapon's Range (`> The relay`).
+        relaying: Some(RelayingDef {}),
         ..LASER_BATTERY_UNIT
     }),
     ..LASER_BATTERY_DEF
@@ -69,7 +69,7 @@ const SURGE: SurgeDef = SurgeDef {
 /// Placeholder (not in the design: its start, full, as a unit's Shields).
 const BATTERY: PoolDef = PoolDef {
     max: 100.0,
-    start: PoolStart::At(100.0),
+    start: PoolStart::Full,
     refill: Refill::PerSecond(5.0),
     min: 0.0,
 };
@@ -215,7 +215,7 @@ mod tests {
         assert_eq!(attack.damage, crate::surge::damage(&surge, crate::energy::units(10.0)));
         let battery = PoolDef {
             max: 100.0,
-            start: PoolStart::At(100.0),
+            start: PoolStart::Full,
             refill: Refill::PerSecond(5.0),
             min: 0.0,
         };
@@ -270,11 +270,7 @@ mod tests {
         assert_eq!(turret.turn_rate, mobile.turret.unwrap().turn_rate);
         let attack = deployed.attack.expect("its laser");
         assert_eq!(attack.target_domain, TargetDomain::Air, "only air units");
-        assert_eq!(
-            deployed.relaying,
-            Some(RelayingDef { reach: 8.0 }),
-            "Battery-to-Prism range 8"
-        );
+        assert_eq!(deployed.relaying, Some(RelayingDef {}), "it relays");
         assert_eq!(mobile.relaying, None, "only a deployed Laser Battery can relay");
         assert_eq!(
             AttackAttrs {

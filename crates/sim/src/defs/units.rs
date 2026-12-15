@@ -300,12 +300,11 @@ pub struct RegenAuraDef {
     pub affects: TargetDomain,
 }
 
-/// A relaying unit's part (`UnitDef::relaying`, `crate::relay`).
+/// A relaying unit's part (`UnitDef::relaying`, `crate::relay`): it reaches a Prism within its weapon's Range, edge to
+/// edge, with its owner's research (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The
+/// relay`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct RelayingDef {
-    /// How far a Prism may be from it for it to lock onto it, grid units, centre to centre.
-    pub reach: f32,
-}
+pub struct RelayingDef {}
 
 /// A Prism's relay part (`UnitDef::relay`, `crate::relay`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]

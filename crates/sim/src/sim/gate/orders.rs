@@ -171,7 +171,13 @@ impl Sim {
         units: Vec<ObjectId>,
         prism: ObjectId,
     ) -> Result<Vec<ObjectId>, Reject> {
-        crate::relay::check(&self.objects, player, units, prism)
+        crate::relay::check(
+            &self.objects,
+            player,
+            units,
+            prism,
+            crate::augmentation::Research::new(&self.players),
+        )
     }
 
     /// The gate for an Assist of `site` (`factions/cults/economy.md > Assist Construction Command`: Recruits selected,

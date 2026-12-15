@@ -6,7 +6,7 @@ fn unit(rules: &mut Ruleset, kind: ObjectKind) -> &mut UnitDef {
     rules.defs.get_mut(kind).unit.as_mut().unwrap()
 }
 
-/// X1: the relay parts' numbers apply live (a reach, a link range, the armed attack's Range); having either part is
+/// X1: the relay parts' numbers apply live (a link range, the armed attack's Range); having either part is
 /// structure, the Battery's and the Prism's as another type's.
 #[test]
 fn the_relay_parts_are_structure_and_their_numbers_live() {
@@ -18,10 +18,6 @@ fn the_relay_parts_are_structure_and_their_numbers_live() {
     };
     let change = |entry, field| Some(RuleField { entry, field });
     let deployed = ObjectKind::LaserBatteryDeployed;
-    assert_eq!(
-        changed(&|r| unit(r, deployed).relaying = Some(RelayingDef { reach: 3.0 })),
-        None
-    );
     assert_eq!(
         changed(&|r| {
             let relay = unit(r, ObjectKind::Prism).relay.as_mut().unwrap();
@@ -40,7 +36,7 @@ fn the_relay_parts_are_structure_and_their_numbers_live() {
         change("Prism", "relay")
     );
     assert_eq!(
-        changed(&|r| unit(r, ObjectKind::Phantom).relaying = Some(RelayingDef { reach: 8.0 })),
+        changed(&|r| unit(r, ObjectKind::Phantom).relaying = Some(RelayingDef {})),
         change("Phantom", "relaying")
     );
 }
@@ -50,7 +46,10 @@ fn the_relay_parts_are_structure_and_their_numbers_live() {
 fn the_relay_parts_are_data() {
     let builtin = Ruleset::builtin();
     let mut json = serde_json::to_value(&builtin).unwrap();
-    assert_eq!(json["defs"]["LaserBatteryDeployed"]["unit"]["relaying"]["reach"], 8.0);
+    assert_eq!(
+        json["defs"]["LaserBatteryDeployed"]["unit"]["relaying"],
+        serde_json::json!({})
+    );
     assert_eq!(json["defs"]["Prism"]["unit"]["relay"]["link_range"], 8.0);
     assert_eq!(json["defs"]["Prism"]["unit"]["relay"]["attack"]["range"], 6.0);
     json["defs"]["Prism"]["unit"]["relay"]["link_range"] = 5.0.into();
@@ -65,6 +64,7 @@ fn the_search_follows_links_within_range() {
     let node = |id, x: f32| Node {
         id: ObjectId(id),
         pos: Vec2::new(x, 0.0),
+        shape: Shape::rect(Vec2::new(x, 0.0), Vec2::ZERO),
         link: gu(8.0),
     };
     let nodes = [node(1, 0.0), node(2, gu(8.0)), node(3, gu(16.0)), node(4, gu(24.5))];

@@ -92,7 +92,7 @@ fn follow(o: &mut Object, before: Maxima, research: Research) {
     if let (Some(shields), Some(before), Some(after)) = (o.shields, before.shields, after.shields) {
         o.shields = Some(transform::follow_max(shields, before, after));
     }
-    if let (Some(energy), Some(max)) = (o.energy, energy::max(o.kind)) {
+    if let (Some(energy), Some(max)) = (o.energy, energy::max_of(o)) {
         o.energy = Some(energy.min(max));
     }
     // A stock holds at most its max (`crate::stock`).

@@ -166,6 +166,10 @@ impl Sim {
                     tank.raise(crate::pool::units(room));
                 }
             }
+            if new && o.energy.is_some() {
+                let room = crate::tech_effects::capacity(tech.def().effects, o.kind, PoolUse::Energy);
+                o.energy_raised = o.energy_raised.saturating_add(crate::pool::units(room));
+            }
             if !line.is_some_and(|line| line.improves(o.augmentation)) {
                 continue;
             }

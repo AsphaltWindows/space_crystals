@@ -32,17 +32,31 @@ fn awaiting() -> InterfaceState {
     }
 }
 
-/// Battery (1), a Prism (2) at exactly 8 grid units centre to centre, one (3) at 8.1 and one (4) chained to the first
-/// at 8: the Relay's highlights are the sim's own set (`Sim::relay_targets`), and only while the Relay awaits.
+/// The deployed Battery's weapon Range, grid units: its reach, measured edge to edge (`crate::relay`'s in the sim).
+fn range() -> f32 {
+    let unit = BATTERY.def().unit.as_ref().expect("a unit");
+    unit.attack.expect("its laser").range
+}
+
+/// Battery (1), a Prism (2) whose centre is its Range away (nearer, edge to edge), one (3) whose centre is 2 grid units
+/// beyond that (beyond it, edge to edge) and one (4) its link range beyond the first, chained to it: the Relay's
+/// highlights are the sim's own set (`Sim::relay_targets`), and only while the Relay awaits.
 #[test]
-fn the_highlights_are_the_prisms_the_sim_reaches_centre_to_centre() {
+fn the_highlights_are_the_prisms_the_sim_reaches_edge_to_edge() {
     let gu = SU_PER_GU;
+    let link = PRISM
+        .def()
+        .unit
+        .as_ref()
+        .and_then(|unit| unit.relay)
+        .expect("its relay part")
+        .link_range;
     let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));
     let mut t = scenario()
         .spawn(BATTERY, Some(P1), at(600.0, Y))
-        .spawn(PRISM, Some(P1), at(600.0 + 8.0 * gu, Y))
-        .spawn(PRISM, Some(P1), at(600.0, Y + 8.1 * gu))
-        .spawn(PRISM, Some(P1), at(600.0 + 16.0 * gu, Y))
+        .spawn(PRISM, Some(P1), at(600.0 + range() * gu, Y))
+        .spawn(PRISM, Some(P1), at(600.0, Y + (range() + 2.0) * gu))
+        .spawn(PRISM, Some(P1), at(600.0 + (range() + link) * gu, Y))
         .start();
     t.run_until(1);
     let selection = Selection::new([(id(1), BATTERY)]);
@@ -51,7 +65,7 @@ fn the_highlights_are_the_prisms_the_sim_reaches_centre_to_centre() {
     assert_eq!(
         shown,
         [id(2), id(4)],
-        "8 GU yes, 8.1 GU no, and the one chained to the first"
+        "within the Range edge to edge yes, beyond it no, and the one chained to the first"
     );
     assert_eq!(highlights(t.sim(), P1, &selection, InterfaceState::DefaultState), []);
 }
@@ -94,8 +108,8 @@ fn the_pointer_shows_move_over_a_reachable_prism_and_inactive_over_another() {
     let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));
     let mut t = scenario()
         .spawn(BATTERY, Some(P1), at(600.0, Y))
-        .spawn(PRISM, Some(P1), at(600.0 + 8.0 * gu, Y))
-        .spawn(PRISM, Some(P1), at(600.0, Y + 8.1 * gu))
+        .spawn(PRISM, Some(P1), at(600.0 + range() * gu, Y))
+        .spawn(PRISM, Some(P1), at(600.0, Y + (range() + 2.0) * gu))
         .start();
     t.run_until(1);
     let selection = Selection::new([(id(1), BATTERY)]);

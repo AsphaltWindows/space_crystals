@@ -213,6 +213,7 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
             Effect::Capacity { kinds, pool, points } => {
                 let has = |&kind: &ObjectKind| match pool {
                     PoolUse::Tank => (rules.def(kind).unit.as_ref()).is_some_and(|u| u.tank.is_some()),
+                    PoolUse::Energy => rules.def(kind).energy.is_some(),
                 };
                 if let Some(why) = grid_units(kinds, points, has, "must name kinds with the pool") {
                     return invalid("effects", why);
@@ -233,6 +234,13 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 let thrusts = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.thrust.is_some());
                 if !kinds.iter().all(thrusts) {
                     return invalid("effects", "must name kinds that thrust");
+                }
+                continue;
+            }
+            Effect::Link { kinds, gu } => {
+                let relays = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.relay.is_some());
+                if let Some(why) = grid_units(kinds, gu, relays, "must name kinds with the relay part") {
+                    return invalid("effects", why);
                 }
                 continue;
             }

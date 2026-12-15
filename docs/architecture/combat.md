@@ -199,7 +199,11 @@ ticks spent in it. Hashed and serialized like all state.
   from before loads with none and a game without a pool hashes as it did. Spending is the spells' (Shroud's drain; the
   Shrine's casts; Mirage's cost). The client reads it in points (`energy::of`): the energy bar and the InfoPanel's line,
   through `Sim::energy_shown`, which for an illusion, which has no pool, is its parent's, live. E1 (*Movement and
-  collision > Invariants*) holds it within the pool.
+  collision > Invariants*) holds it within the pool. Research raises a type's pool (`Effect::Capacity` with
+  `PoolUse::Energy`: High-Density Batteries, `factions/syndicate/structures/optics_lab.md > Research`) by
+  `Object::energy_raised` (tag 51, hashed only when not 0) on top of its type's maximum (`energy::max_of`): an object on
+  the map gains it empty when the tech is new (`Sim::give_tech`), a new one starts at its start at the raised maximum
+  (`energy::raised`), and a change of kind into a type with a pool keeps it (`energy::after_change`).
 - **Buffs** (`buffs.rs`; `defs/cults/abilities.rs`; `sim/casts.rs`; `factions/cults/structures/shrine.md > Abilities`):
   an area ability (`AreaAbility`, the Shrine's two, Q Health regeneration and W Energy regeneration; its numbers an
   `AbilityDef`: cost, radius, duration, the kinds it affects, its `BuffEffect`) is cast by a structure whose type lists
@@ -917,9 +921,12 @@ ticks spent in it. Hashed and serialized like all state.
   (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers; `surge/tests.rs`, `tests/syndicate_research/amounts.rs` and `tests/relay/main.rs` the research.
 - **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
   only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
-  Prism is reachable from each: a Prism within its reach, then Prism to Prism within `RelayDef::link_range`, centre to
+  Prism is reachable from each: a Prism within its reach, its deployed weapon's Range with its owner's research,
+  measured edge to edge as that weapon's is (`relay::Reach`, `combat::targeting::within_range`; `systems/combat.md >
+  Range Measurement`), then Prism to Prism within `RelayDef::link_range` with its owner's research (`Effect::Link`,
+  `tech_effects::link`: Precision Collimators, `factions/syndicate/structures/optics_lab.md > Research`), centre to
   centre; a Prism in stasis is none of these. `relay::step`, right before 5e, locks each relaying unit to the nearest
-  Prism with a route to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
+  Prism, edge to edge, with a route to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
   `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its units'
   own, each at its owner's research, and spends each one's share (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still
   there, linked and not in stasis, the last the target); a broken one re-locks the same way, the search run only for a

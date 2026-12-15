@@ -241,9 +241,13 @@ mod tests {
     use super::CAPABILITIES;
 
     /// The tags the state hash wrote, in its order, as the goldens hold them.
-    const HASHED: [u8; 25] = [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 37, 24, 17, 50, 27, 28, 36, 23, 32, 35,
+    const HASHED: [u8; 26] = [
+        1, 2, 3, 4, 5, 6, 7, 51, 8, 9, 10, 11, 12, 13, 14, 15, 37, 24, 17, 50, 27, 28, 36, 23, 32, 35,
     ];
+
+    /// The tags of hashed parts numbered after the unhashed ones: each took the next free number, and is hashed where
+    /// its capability's order puts it (`Thrust.extra`'s 50, `Object::energy_raised`'s 51).
+    const LATER_HASHED: [u8; 2] = [50, 51];
 
     #[test]
     fn tags_are_unique_and_in_hash_order() {
@@ -253,9 +257,10 @@ mod tests {
         }
         assert_eq!(tags[..HASHED.len()], HASHED, "the hashed capabilities keep their order");
         for (i, tag) in tags.iter().enumerate().skip(HASHED.len()) {
-            // 50 is `Thrust.extra`'s, set apart from the numbering.
             assert!(
-                tags[..i].iter().all(|before| *before == 50 || before < tag),
+                tags[..i]
+                    .iter()
+                    .all(|before| LATER_HASHED.contains(before) || before < tag),
                 "tag {tag} is not the next free number"
             );
         }

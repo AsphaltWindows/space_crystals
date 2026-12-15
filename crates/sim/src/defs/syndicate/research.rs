@@ -73,12 +73,27 @@ pub(crate) const LASER_WEAPONS_L3: TechDef = level(
     Some(Tech::LaserWeaponsL2),
 );
 pub(crate) const REFRACT: TechDef = one_off("Refract", &[ObjectKind::VehicleAssembly], 0);
-pub(crate) const HIGH_DENSITY_BATTERIES: TechDef = one_off("High-Density Batteries", &[ObjectKind::VehicleAssembly], 0);
-pub(crate) const PRECISION_COLLIMATORS: TechDef = one_off(
-    "Precision Collimators",
-    &[ObjectKind::AerospaceAssembly, ObjectKind::OrbitalCommand],
-    0,
-);
+/// High-Density Batteries: the Laser Battery's energy pool, both forms, holds more (`crate::energy`).
+pub(crate) const HIGH_DENSITY_BATTERIES: TechDef = TechDef {
+    effects: &[Effect::Capacity {
+        kinds: &[ObjectKind::LaserBattery, ObjectKind::LaserBatteryDeployed],
+        pool: PoolUse::Energy,
+        points: 20.0, // `factions/syndicate/units/laser_battery.md > Placeholder stats`
+    }],
+    ..one_off("High-Density Batteries", &[ObjectKind::VehicleAssembly], 0)
+};
+/// Precision Collimators: the Prism-to-Prism link range only, not a Battery's reach (`crate::relay`).
+pub(crate) const PRECISION_COLLIMATORS: TechDef = TechDef {
+    effects: &[Effect::Link {
+        kinds: &[ObjectKind::Prism],
+        gu: 1.0, // `factions/syndicate/units/laser_battery.md > Placeholder stats`
+    }],
+    ..one_off(
+        "Precision Collimators",
+        &[ObjectKind::AerospaceAssembly, ObjectKind::OrbitalCommand],
+        0,
+    )
+};
 
 // The Chemical Plant (`factions/syndicate/structures/chemical_plant.md > Research`).
 pub(crate) const EXPLOSIVE_WEAPONS_L1: TechDef =
@@ -247,6 +262,15 @@ mod tests {
                     kinds: &[ObjectKind::Shadebringer],
                     pool: PoolUse::Tank,
                     points: 50.0,
+                }][..],
+                Tech::HighDensityBatteries => &[Effect::Capacity {
+                    kinds: &[LaserBattery, LaserBatteryDeployed],
+                    pool: PoolUse::Energy,
+                    points: 20.0,
+                }][..],
+                Tech::PrecisionCollimators => &[Effect::Link {
+                    kinds: &[Prism],
+                    gu: 1.0,
                 }][..],
                 Tech::ConcussiveCharges => &[Effect::Radius {
                     abilities: &[AreaAbility::SonicGrenade, AreaAbility::EmpGrenade],

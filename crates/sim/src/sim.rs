@@ -266,7 +266,12 @@ impl Sim {
     /// The Prisms of `player`'s that `units` can relay to, in id order: what the gate's Relay takes
     /// (`crate::relay::reachable`), which the client highlights while the Relay awaits its target.
     pub fn relay_targets(&self, player: PlayerId, units: &[ObjectId]) -> Vec<ObjectId> {
-        crate::relay::reachable(&self.objects, player, units)
+        crate::relay::reachable(
+            &self.objects,
+            player,
+            units,
+            crate::augmentation::Research::new(&self.players),
+        )
     }
 
     /// Events emitted during the most recent [`Sim::step`].

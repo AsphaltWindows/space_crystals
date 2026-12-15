@@ -29,7 +29,7 @@ pub(crate) fn energy(sim: &Sim) -> Result<(), Violation> {
 
 /// E1 for one object.
 fn within_its_pool(o: &Object) -> Result<(), Violation> {
-    let pool = energy::max(o.kind).filter(|_| !mirage::is_illusion(o));
+    let pool = energy::max_of(o).filter(|_| !mirage::is_illusion(o));
     let problem = match (o.energy, pool) {
         (None, None) => return Ok(()),
         (Some(energy), Some(max)) if energy <= max => return Ok(()),

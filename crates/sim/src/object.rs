@@ -145,6 +145,11 @@ pub struct Object {
     /// hashed only while set (`sim/load.rs`: an object of such a type at its start when absent).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<u32>,
+    /// The room its energy pool has gained from research (`crate::energy::max_of`; `Effect::Capacity` with
+    /// `PoolUse::Energy`, `crate::tech_effects`), in `energy`'s units: 0 for most objects. Optional in files and left
+    /// out of them while 0, and hashed only while set.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub energy_raised: u32,
     /// The defeated player whose research a neutral unit keeps (`core/game_rules.md > On Defeat`): its owner, set as
     /// it turns neutral (`economy::defeat`) if its stats follow research (`economy::defeat::keeps_research`: an
     /// Augmentation, or a weapon raised by a level of its owner's). Their research is frozen with no copy of it: a
@@ -328,6 +333,7 @@ impl Object {
             lineage: Vec::new(),
             augmentation: Default::default(),
             energy: None,
+            energy_raised: 0,
             kept_research: None,
             buffs: Vec::new(),
             stock: None,
@@ -456,6 +462,11 @@ pub enum ResourceState {
         /// Ticks until the next delivery (`NextDeliveryTime`); `None` while supplies remain.
         next_delivery_in: Option<u32>,
     },
+}
+
+/// Whether `n` is 0: a field serialized only while set.
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 #[cfg(test)]

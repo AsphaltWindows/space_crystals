@@ -2,9 +2,10 @@
 //! `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only)`), as the tick leaves the state:
 //! - **A lock** (`Relay::Lock`): its unit is of a relaying type (`UnitDef::relaying`); its chain names at least one
 //!   Prism, none twice, each on the map, of a type with the relay part (`UnitDef::relay`) and of the unit's owner; the
-//!   first within the unit's reach, each next linked to the one before (each within the other's link range, centre to
-//!   centre: the relay step found it from the positions phase 5d left, the tick's last move); the last an armed Prism
-//!   that names the unit.
+//!   first within the unit's reach (its weapon's Range, edge to edge: `relay::reaches`), each next linked to the one
+//!   before (each within the other's link range with its owner's research, centre to centre: `relay::links`; the relay
+//!   step found it from the positions phase 5d left, the tick's last move); the last an armed Prism that names
+//!   the unit.
 //! - **An armed Prism** (`Relay::Armed`): of a type with the relay part, naming its units in id order, each once,
 //!   each on the map and of its owner, and each locked onto a chain that ends at it. Its live chains are the locks of
 //!   its units.
@@ -23,7 +24,6 @@ use crate::ids::ObjectId;
 use crate::object::Object;
 use crate::relay::{self, Relay};
 use crate::sim::Sim;
-use crate::units::gu;
 
 /// The armed Prisms whose unit has no lock (the Prism and the unit), or that have no unit (the Prism and `None`), as a
 /// check found them: J1's dropped locks (module docs).
@@ -104,9 +104,7 @@ pub(crate) fn relays(sim: &Sim, before: &Dropped) -> Result<(), Violation> {
 
 /// What breaks J1 in the lock `chain` of `o`, if anything.
 fn lock(sim: &Sim, o: &Object, chain: &[ObjectId]) -> Result<(), String> {
-    let reach = relay::relaying_of(o.kind)
-        .ok_or("locks, of a type that doesn't relay")?
-        .reach;
+    relay::relaying_of(o.kind).ok_or("locks, of a type that doesn't relay")?;
     let mut before: Option<&Object> = None;
     for (i, &id) in chain.iter().enumerate() {
         if chain[..i].contains(&id) {
@@ -115,9 +113,8 @@ fn lock(sim: &Sim, o: &Object, chain: &[ObjectId]) -> Result<(), String> {
         let link = sim
             .object(id)
             .ok_or_else(|| format!("locks through #{}, not on the map", id.0))?;
-        let range = relay::relay_of(link.kind)
-            .ok_or_else(|| format!("locks through #{} ({:?}), which takes no relay", id.0, link.kind))?
-            .link_range;
+        relay::relay_of(link.kind)
+            .ok_or_else(|| format!("locks through #{} ({:?}), which takes no relay", id.0, link.kind))?;
         if link.owner != o.owner {
             return Err(format!("locks through #{}, {:?}'s", id.0, link.owner));
         }
@@ -125,16 +122,13 @@ fn lock(sim: &Sim, o: &Object, chain: &[ObjectId]) -> Result<(), String> {
             return Err(format!("locks through #{}, in stasis", id.0));
         }
         match before {
-            None if o.pos.distance(link.pos) > gu(reach) => {
+            None if !relay::reaches(o, link, sim.research()) => {
                 return Err(format!("locks onto #{} beyond its reach", id.0));
             }
-            Some(prev) => {
-                let both = range.min(relay::relay_of(prev.kind).map_or(0.0, |def| def.link_range));
-                if prev.pos.distance(link.pos) > gu(both) {
-                    return Err(format!("locks through #{} and #{}, out of link range", prev.id.0, id.0));
-                }
+            Some(prev) if !relay::links(prev, link, sim.research()) => {
+                return Err(format!("locks through #{} and #{}, out of link range", prev.id.0, id.0));
             }
-            None => {}
+            _ => {}
         }
         before = Some(link);
     }

@@ -141,16 +141,59 @@ fn lone(prisms: &[Vec2]) -> TestSim {
     t
 }
 
-/// The relay's ranges are measured centre to centre (`factions/syndicate/units/laser_battery.md > Relay (ability,
-/// deployed only) > The relay`): a Prism whose centre is 8 grid units from the Battery's can be relayed to, one 8.1
-/// away can't.
+/// A Battery reaches a Prism within its deployed weapon's Range, 8 grid units, edge to edge
+/// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`; `systems/combat.md >
+/// Range Measurement`). Its Silhouette is 64x44 and the Prism's 40x40: a Prism east of it whose centre is 8 GU and
+/// 42 su away is within 8 GU of it, edge to edge, however the Battery faces; one south whose centre is 8 GU and 58 su
+/// away is beyond.
 #[test]
-fn a_prism_8_gu_away_centre_to_centre_is_in_reach_and_one_8_1_gu_away_is_not() {
-    let t = lone(&[Vec2::new(640.0 + gu(8.0), Y), Vec2::new(640.0, Y + gu(8.1))]);
+fn a_prism_within_8_gu_of_the_battery_edge_to_edge_is_in_reach_though_their_centres_are_farther() {
+    let t = lone(&[
+        Vec2::new(640.0 + gu(8.0) + 42.0, Y),
+        Vec2::new(640.0, Y + gu(8.0) + 58.0),
+    ]);
     let relay = |prism| order(&[A], OrderKind::Relay { prism });
-    assert_eq!(gate(&t, relay(ObjectId(2))), Ok(()), "8 GU");
+    assert_eq!(gate(&t, relay(ObjectId(2))), Ok(()), "within 8 GU, edge to edge");
     let far = ObjectId(3);
-    assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "8.1 GU");
+    assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "beyond 8 GU");
+}
+
+/// Precision Collimators (`factions/syndicate/structures/optics_lab.md > Research`,
+/// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > Placeholder stats`): its researcher's
+/// Prisms link at 9 grid units, centre to centre, at once, but a Battery's reach is its weapon's Range still. The first
+/// Prism (2) 5 GU east of the Battery; one (3) 9 GU east of that, one (4) 9.5 GU south of it, and one (5) 9 GU from the
+/// Battery, edge to edge, north. The other player's research changes nothing.
+#[test]
+fn precision_collimators_link_prisms_at_9_gu_and_leave_the_battery_s_reach() {
+    let first = Vec2::new(640.0 + gu(5.0), Y);
+    let mut t = lone(&[
+        first,
+        first + Vec2::new(gu(9.0), 0.0),
+        first + Vec2::new(0.0, gu(9.5)),
+        Vec2::new(640.0, Y - gu(9.0) - 42.0),
+    ]);
+    let ids = |ids: &[u32]| ids.iter().map(|&n| ObjectId(n)).collect::<Vec<_>>();
+    let targets = |t: &TestSim| t.sim().relay_targets(P1, &[A]);
+    assert_eq!(targets(&t), ids(&[2]), "8 GU between Prisms");
+    let grant = |t: &mut TestSim, player: PlayerId| {
+        let tick = t.sim().tick() + 1;
+        t.grant_at(tick, player, Tech::PrecisionCollimators);
+        t.run_until(tick);
+    };
+    grant(&mut t, P2);
+    assert_eq!(targets(&t), ids(&[2]), "not the other player's research");
+    grant(&mut t, P1);
+    assert_eq!(
+        targets(&t),
+        ids(&[2, 3]),
+        "9 GU yes, 9.5 GU no, and the Battery's reach unchanged"
+    );
+    give(&mut t, order(&[A], OrderKind::Relay { prism: ObjectId(3) }));
+    assert_eq!(
+        lock(&t, A),
+        Some(relay::Relay::Lock(ids(&[2, 3]))),
+        "the chain locks at 9 GU"
+    );
 }
 
 /// Each Battery picks the farther Prism that leads to the target over a nearer one off the chain (`> The relay`).

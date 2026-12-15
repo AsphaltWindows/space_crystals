@@ -96,7 +96,7 @@ pub mod ramp;
 mod step;
 mod structures;
 pub mod target_lock;
-mod targeting;
+pub(crate) mod targeting;
 #[cfg(test)]
 pub(crate) mod testing;
 pub(crate) mod turret;

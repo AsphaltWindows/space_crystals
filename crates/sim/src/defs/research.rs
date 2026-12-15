@@ -537,6 +537,14 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         charges: u32,
     },
+    /// The Prisms of `kinds` link to each other `gu` grid units farther than their relay part's link range, at their
+    /// owner's technologies, so at once on completion (`factions/syndicate/structures/optics_lab.md > Research`,
+    /// Precision Collimators; `crate::relay`, `crate::tech_effects::link`).
+    Link {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        gu: f32,
+    },
 }
 
 /// The pool whose capacity research raises ([`Effect::Capacity`]; `crate::pool`).
@@ -544,6 +552,8 @@ pub enum Effect {
 pub enum PoolUse {
     /// A unit's tank, which its toggles drain (`crate::patches::tank`).
     Tank,
+    /// An object's energy pool (`crate::energy`), stored as the room it has gained (`Object::energy_raised`).
+    Energy,
 }
 
 /// A worker's work that research can speed up ([`Effect::Work`]).

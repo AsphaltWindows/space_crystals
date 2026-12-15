@@ -30,8 +30,12 @@
 //!   `combat::step`). It takes no order but a Stop, which ends the relay, or another Relay ([`allows`],
 //!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
 //!   [`Reject::NoRelayTarget`]).
-//! - **Ranges** are measured centre to centre, and each relaying unit takes the nearest Prism that leads to the target
-//!   (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`).
+//! - **Ranges**: a relaying unit's reach is its weapon's Range with its owner's research (`combat::cycling_weapon`;
+//!   research raising the Range raises the reach), measured edge to edge as that weapon's is (`systems/combat.md >
+//!   Range Measurement`), a Prism exempt from the ElevationModifier as it flies; it takes the nearest Prism, edge to
+//!   edge, that leads to the target. Prism to Prism is centre to centre, within both link ranges with their owner's
+//!   research (`tech_effects::link`: Precision Collimators, `factions/syndicate/structures/optics_lab.md > Research`,
+//!   from its completion). `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`.
 //! - **Cost**: [`step`] passes once over the objects. The search runs only for a group (an owner and a target) with a
 //!   unit whose lock doesn't hold, once per group.
 
@@ -44,10 +48,12 @@ use serde::{Deserialize, Serialize};
 use crate::augmentation::Research;
 use crate::combat::AttackState;
 use crate::defs::{AttackAttrs, ObjectKind, RelayDef, RelayingDef};
+use crate::elevation::Elevation;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 use crate::orders::OrderKind;
+use crate::shape::Shape;
 use crate::sim::Reject;
 use crate::surge;
 use crate::units::gu;
@@ -134,12 +140,14 @@ fn has_target(o: &Object) -> bool {
 struct Node {
     id: ObjectId,
     pos: Vec2,
-    /// Its link range, space units.
+    /// Its shape, which a relaying unit's reach is measured to, edge to edge.
+    shape: Shape,
+    /// Its link range with its owner's research (`crate::tech_effects::link`), space units.
     link: f32,
 }
 
 /// `o` as a Prism of `owner`'s that the search sees: one of its, not in stasis (module docs).
-fn node(o: &Object, owner: PlayerId) -> Option<Node> {
+fn node(o: &Object, owner: PlayerId, research: Research) -> Option<Node> {
     if o.owner != Some(owner) || crate::stasis::holds(o) {
         return None;
     }
@@ -147,13 +155,14 @@ fn node(o: &Object, owner: PlayerId) -> Option<Node> {
     Some(Node {
         id: o.id,
         pos: o.pos,
-        link: gu(relay.link_range),
+        shape: Shape::of(o),
+        link: gu(relay.link_range + crate::tech_effects::link(research, Some(owner), o.kind)),
     })
 }
 
 /// The Prisms of `owner` that the search sees, in id order.
-fn prisms(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId) -> Vec<Node> {
-    objects.values().filter_map(|o| node(o, owner)).collect()
+fn prisms(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId, research: Research) -> Vec<Node> {
+    objects.values().filter_map(|o| node(o, owner, research)).collect()
 }
 
 /// Whether Prisms `a` and `b` are linked: each within the other's link range.
@@ -183,14 +192,59 @@ fn search(nodes: &[Node], from: impl Iterator<Item = usize>) -> Vec<Option<usize
     parent
 }
 
-/// Whether `at` is within `o`'s reach, if its type relays.
-fn reaches(o: &Object, at: Vec2) -> bool {
-    relaying_of(o.kind).is_some_and(|def| o.pos.distance(at) <= gu(def.reach))
+/// A relaying unit's reach (module docs): its weapon's Range with its owner's research, from its shape.
+struct Reach {
+    shape: Shape,
+    attrs: AttackAttrs,
 }
 
-/// The Prisms within `o`'s reach, if its type relays.
-fn within_reach<'a>(o: &'a Object, nodes: &'a [Node]) -> impl Iterator<Item = usize> + 'a {
-    (0..nodes.len()).filter(move |&i| reaches(o, nodes[i].pos))
+impl Reach {
+    /// `o`'s, if its type relays and it holds a weapon.
+    fn of(o: &Object, research: Research) -> Option<Reach> {
+        relaying_of(o.kind)?;
+        Some(Reach {
+            shape: Shape::of(o),
+            attrs: crate::combat::cycling_weapon(o, research)?,
+        })
+    }
+
+    /// The gap from the unit to `node`, edge to edge, space units.
+    fn gap(&self, node: &Node) -> f32 {
+        self.shape.gap(&node.shape)
+    }
+
+    /// Whether `node` is within it, as its weapon's Range is measured (`systems/combat.md > Range Measurement`): a
+    /// Prism flies, exempt from the ElevationModifier (`crate::elevation`).
+    fn reaches(&self, node: &Node) -> bool {
+        let exempt = Elevation::Exempt;
+        crate::combat::targeting::within_range(&self.attrs, self.gap(node), exempt, exempt)
+    }
+}
+
+/// Whether the relaying unit `o` reaches `prism`, a Prism of its owner's that the search sees, as the search's first
+/// link (module docs). What the relay invariant checks a lock's first Prism by.
+pub(crate) fn reaches(o: &Object, prism: &Object, research: Research) -> bool {
+    let (Some(owner), Some(reach)) = (o.owner, Reach::of(o, research)) else {
+        return false;
+    };
+    node(prism, owner, research).is_some_and(|node| reach.reaches(&node))
+}
+
+/// Whether Prisms `a` and `b`, both of `a`'s owner's and seen by the search, are linked with that owner's research
+/// (module docs). What the relay invariant checks a lock's next links by.
+pub(crate) fn links(a: &Object, b: &Object, research: Research) -> bool {
+    let Some(owner) = a.owner else {
+        return false;
+    };
+    match (node(a, owner, research), node(b, owner, research)) {
+        (Some(a), Some(b)) => linked(&a, &b),
+        _ => false,
+    }
+}
+
+/// The Prisms within `reach`, none without one.
+fn within_reach<'a>(reach: &'a Option<Reach>, nodes: &'a [Node]) -> impl Iterator<Item = usize> + 'a {
+    (0..nodes.len()).filter(move |&i| reach.as_ref().is_some_and(|reach| reach.reaches(&nodes[i])))
 }
 
 /// Whether the relaying unit `o`'s lock `chain` still holds toward `target` (module docs): its first Prism within
@@ -201,17 +255,18 @@ fn holds(
     owner: PlayerId,
     target: ObjectId,
     chain: &[ObjectId],
+    research: Research,
 ) -> bool {
     if chain.last() != Some(&target) {
         return false;
     }
     let mut before: Option<Node> = None;
     for id in chain {
-        let Some(node) = objects.get(id).and_then(|prism| node(prism, owner)) else {
+        let Some(node) = objects.get(id).and_then(|prism| node(prism, owner, research)) else {
             return false;
         };
         let held = match &before {
-            None => reaches(o, node.pos),
+            None => Reach::of(o, research).is_some_and(|reach| reach.reaches(&node)),
             Some(before) => linked(before, &node),
         };
         if !held {
@@ -224,14 +279,19 @@ fn holds(
 
 /// The Prisms of `owner`'s that `units` can relay to, in id order: those reachable from every one of them (module
 /// docs), none if one of them can't relay. What the client highlights for the Relay command.
-pub(crate) fn reachable(objects: &BTreeMap<ObjectId, Object>, owner: PlayerId, units: &[ObjectId]) -> Vec<ObjectId> {
-    let nodes = prisms(objects, owner);
+pub(crate) fn reachable(
+    objects: &BTreeMap<ObjectId, Object>,
+    owner: PlayerId,
+    units: &[ObjectId],
+    research: Research,
+) -> Vec<ObjectId> {
+    let nodes = prisms(objects, owner, research);
     let mut all = vec![!units.is_empty(); nodes.len()];
     for id in units {
         let Some(o) = objects.get(id).filter(|o| relaying_of(o.kind).is_some()) else {
             return Vec::new();
         };
-        let reached = search(&nodes, within_reach(o, &nodes));
+        let reached = search(&nodes, within_reach(&Reach::of(o, research), &nodes));
         for (keep, reached) in all.iter_mut().zip(reached) {
             *keep &= reached.is_some();
         }
@@ -250,6 +310,7 @@ pub(crate) fn check(
     player: PlayerId,
     units: Vec<ObjectId>,
     prism: ObjectId,
+    research: Research,
 ) -> Result<Vec<ObjectId>, Reject> {
     let relaying: Vec<ObjectId> = (units.into_iter())
         .filter(|id| objects.get(id).is_some_and(|o| relaying_of(o.kind).is_some()))
@@ -257,7 +318,10 @@ pub(crate) fn check(
     if relaying.is_empty() {
         return Err(Reject::LacksAbility);
     }
-    if reachable(objects, player, &relaying).binary_search(&prism).is_err() {
+    if reachable(objects, player, &relaying, research)
+        .binary_search(&prism)
+        .is_err()
+    {
         return Err(Reject::RelayUnreachable(prism));
     }
     Ok(relaying)
@@ -334,13 +398,13 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
                 now.insert(unit, Relay::Lock(lock));
             };
             if let Some(Relay::Lock(chain)) = &o.relay
-                && holds(objects, o, owner, target, chain)
+                && holds(objects, o, owner, target, chain, research)
             {
                 arm(chain.clone());
                 continue;
             }
             if nodes.as_ref().is_none_or(|(of, _)| *of != owner) {
-                nodes = Some((owner, prisms(objects, owner)));
+                nodes = Some((owner, prisms(objects, owner, research)));
             }
             let Some((_, nodes)) = &nodes else {
                 continue;
@@ -349,9 +413,11 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
                 Some(t) => search(nodes, std::iter::once(t)),
                 None => vec![None; nodes.len()],
             });
-            let nearest = within_reach(o, nodes)
+            let reach = Reach::of(o, research);
+            let gap = |i: usize| reach.as_ref().map_or(f32::INFINITY, |reach| reach.gap(&nodes[i]));
+            let nearest = within_reach(&reach, nodes)
                 .filter(|&i| toward[i].is_some())
-                .min_by(|&i, &j| o.pos.distance(nodes[i].pos).total_cmp(&o.pos.distance(nodes[j].pos)));
+                .min_by(|&i, &j| gap(i).total_cmp(&gap(j)));
             let Some(mut i) = nearest else {
                 broken.push(unit);
                 continue;
