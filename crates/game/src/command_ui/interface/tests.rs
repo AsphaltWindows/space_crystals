@@ -9,6 +9,7 @@ mod career_campus;
 mod carrier;
 mod cathedral;
 mod colonists;
+mod colonists_research;
 mod construction;
 mod cults;
 mod drone_operator;
