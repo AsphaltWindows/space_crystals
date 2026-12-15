@@ -11,11 +11,40 @@ import sys
 from PIL import Image
 
 MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 'Nano Banana 2')]
-TONES = [
-    ('A', 'Bright and playful', 'Saturated colours, glossy paint, chunkier shapes, sunny daylight.'),
-    ('B', 'Darker, with a touch of caricature', 'Worn matte paint, dust and scuffs, contractor markings, a muted palette '
-          'where only player colour and lights are strong, a low warm sun.'),
-    ('C', 'Grounded and realistic', 'Real proportions and materials, factory paint, neutral daylight.'),
+ROUNDS = [
+    {
+        'id': 'r2', 'title': 'Round 2: corporate', 'dir': 't2', 'input': 'raptor_A_se.png',
+        'ref': 'Our block-out: GDO A, corporate white',
+        'tones': [
+            ('1', 'Clean corporate', 'Showroom-fresh off-white with graphite trim, a logo, a light bar; bright daylight.'),
+            ('2', 'Corporate in the field', 'The same kit after weeks beyond the border: dust, mud, scuffs, stencils, '
+                  'hazard stripes; warm light with the sun still high; the truck kept lighter than a darker ground.'),
+            ('3', 'Dark corporate', 'Executive graphite with off-white and orange accents, tinted windows, a glowing '
+                  'light bar; cooler, darker light.'),
+        ],
+        'notes': [
+            'White kit does the readability work by itself: at game size the white trucks are the clearest of all twelve paintings.',
+            '<b>2</b> is the direction I would take, Pro\'s version especially: worn corporate kit on a darker, quieter ground, warm light, short shadows. It is round 1\'s B mood with A\'s clarity. (Pro turned the ground grey; in the game the terrain is its own asset, and the point is that it stays darker and quieter than the units.)',
+            '<b>3</b> is stylish and a little sinister, but a dark unit leans on its accents and lights to read. Worth keeping in mind for a faction that should look like black ops.',
+            '<b>1</b> is the brochure: clean and readable, but it says showroom rather than beyond the border.',
+        ],
+    },
+    {
+        'id': 'r1', 'title': 'Round 1: tone', 'dir': 't1', 'input': 'raptor_B_se.png',
+        'ref': 'Our block-out: GDO B, military olive',
+        'tones': [
+            ('A', 'Bright and playful', 'Saturated colours, glossy paint, chunkier shapes, sunny daylight.'),
+            ('B', 'Darker, with a touch of caricature', 'Worn matte paint, dust and scuffs, contractor markings, a muted '
+                  'palette where only player colour and lights are strong, a low warm sun.'),
+            ('C', 'Grounded and realistic', 'Real proportions and materials, factory paint, neutral daylight.'),
+        ],
+        'notes': [
+            'Both models kept the camera, the truck\'s layout and the player-colour panels. Pro stays closer to the block-out; Nano Banana 2 invents more (red missile tips, a longer bed, headlight beams).',
+            'At game size, <b>A</b> reads best: the truck is the brightest thing on screen.',
+            '<b>B</b> has the mood, but the khaki truck melts into the brown ground; only the player colour and the headlights carry it. Its low sun also throws long shadows, which would make every unit look bigger than its footprint.',
+            '<b>C</b> is the plainest; too dull for a game that doesn\'t take itself too seriously.',
+        ],
+    },
 ]
 
 
@@ -44,13 +73,24 @@ def figure(path, label):
 
 
 def main(out):
-    ref = figure(os.path.join(out, 'inputs', 'raptor_B_se.png'), 'Our block-out (study 0003)')
-    rows = []
-    for t, title, desc in TONES:
-        cards = ''.join(figure(os.path.join(out, 't1', f'{m}_{t}_0.jpg'), label) for m, label in MODELS)
-        rows.append(f'''<section class="tone" aria-labelledby="t{t}">
-  <div class="tonehead"><span class="letter">{t}</span><div><h2 id="t{t}">{title}</h2><p>{desc}</p></div></div>
+    blocks = []
+    for rd in ROUNDS:
+        ref = figure(os.path.join(out, 'inputs', rd['input']), rd['ref'])
+        notes = ''.join(f'<li>{n}</li>' for n in rd['notes'])
+        rows = []
+        for t, title, desc in rd['tones']:
+            cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label) for m, label in MODELS)
+            rows.append(f'''<section class="tone" aria-labelledby="{rd['id']}t{t}">
+  <div class="tonehead"><span class="letter">{t}</span><div><h3 id="{rd['id']}t{t}">{title}</h3><p>{desc}</p></div></div>
   <div class="pair">{cards}</div>
+</section>''')
+        blocks.append(f'''<section class="round" aria-labelledby="{rd['id']}">
+  <h2 id="{rd['id']}">{rd['title']}</h2>
+  <div class="refrow">
+    {ref}
+    <div class="notes"><h3>What I see</h3><ul>{notes}</ul></div>
+  </div>
+  {''.join(rows)}
 </section>''')
     html = f'''<title>Tone Concepts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -72,13 +112,15 @@ body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
 main {{ max-width: 1120px; margin: 0 auto; display: grid; gap: 32px }}
 h1, h2 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
-h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.3rem }}
+h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.5rem }}
+h3 {{ font-family: var(--display); font-weight: 600; font-size: 1.2rem; margin: 0; text-wrap: balance }}
+.round {{ display: grid; gap: 22px; border-top: 2px solid var(--line); padding-top: 26px }}
 p {{ margin: 0; max-width: 70ch }}
 .intro {{ display: grid; gap: 10px }}
 .ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
 .refrow {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start }}
 .notes {{ display: grid; gap: 8px; align-content: start }}
-.notes h2 {{ font-size: 1.1rem }}
+.notes h3 {{ font-size: 1.05rem }}
 ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px }}
 .tone {{ display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px }}
 .tonehead {{ display: flex; gap: 14px; align-items: flex-start }}
@@ -100,23 +142,11 @@ code {{ font-family: var(--mono); font-size: .85em }}
 <main>
   <div class="intro">
     <h1>Tone Concepts</h1>
-    <p>Our block-out of the GDO Raptor, painted over in three tones by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
-    <p class="ask"><b>To answer:</b> pick A, B or C, or a mix (for example "B's mood with A's clarity").</p>
+    <p>Our GDO Raptor block-out, painted over by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
+    <p><b>Round 2</b> (first below) takes the corporate white look in three treatments, from clean to dark. <b>Round 1</b> tried three tones on the olive military look.</p>
+    <p class="ask"><b>To answer:</b> pick a corporate treatment, 1, 2 or 3, or a mix. My pick: 2, with Pro's darker ground.</p>
   </div>
-  <div class="refrow">
-    {ref}
-    <div class="notes">
-      <h2>What I see</h2>
-      <ul>
-        <li>Both models kept the camera, the truck's layout and the player-colour panels. Pro stays closer to the block-out; Nano Banana 2 invents more (red missile tips, a longer bed, headlight beams).</li>
-        <li>At game size, <b>A</b> reads best: the truck is the brightest thing on screen.</li>
-        <li><b>B</b> has the mood you described, but the khaki truck melts into the brown ground; only the player colour and the headlights carry it. Its low sun also throws long shadows, which would make every unit look bigger than its footprint.</li>
-        <li><b>C</b> is the plainest; too dull for a game that doesn't take itself too seriously.</li>
-        <li>My suggestion: B's wear, markings and warmth, with A's separation: units lighter and cleaner than a darker, quieter ground, and a sun high enough to keep shadows short.</li>
-      </ul>
-    </div>
-  </div>
-  {''.join(rows)}
+  {''.join(blocks)}
   <footer>
     <p>Concept images are reference only and never ship in the game. Made 2026-12-15 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code>; prompts and scripts in <code>art/studies/0004_tone/</code>; terms in <code>art/CREDITS.md</code>.</p>
   </footer>
