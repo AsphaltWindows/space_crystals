@@ -2926,3 +2926,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Session end
 - Waiting on the Director: 0670 (pursuit braking), 0671 (sim rate + start jitter). User will discuss the art workflow with the Director. Next with the user: visual descriptions; stride design after 0671 reply.
+
+## 2026-12-15 — Q0266 pursuit braking (0672)
+- Director assessed A/B/C (recommended C). User chose A with a margin. Q0267 (sim rate) received.
