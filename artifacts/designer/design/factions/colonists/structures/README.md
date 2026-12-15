@@ -36,7 +36,7 @@ All Colonists research is split by weapon/defense technology. These are **increm
 
 | Building | Researches |
 |---|---|
-| Fusion Core | **Shield Generators** (shield regeneration); **Energy Weapons** (beam/particle weapons, both Legionnaire weapons); Plasma Drills |
+| Fusion Core | **Shield Generators** (shield regeneration); **Energy Weapons** (beam/particle weapons, both Legionnaire weapons); Plasma Drills; Power Cells (Transporter, Shield Battery energy) |
 | Exophysics Engine | **Antimatter Generators** (antimatter weapons: missiles; the Warden's torpedoes too); Field Catalysts |
 | Navigation Spire | **Charge Accelerators**, **Hangar Fabricators** (Carrier one-offs: faster charging, faster repair) |
 | Relay Array | **Low-Latency Control** (Observer, Transporter, Drone speed) |

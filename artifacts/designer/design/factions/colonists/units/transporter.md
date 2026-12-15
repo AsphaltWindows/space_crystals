@@ -40,7 +40,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - Silhouette **48x48 su**; **SeparationRadius 56 su** (Silhouette side + 8 su); MaxHP **60**; MaxShields **40**; PointArmor 0, FullArmor 0; SightRange **8 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.6 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 8 su/frame); TurnRate **12°/frame**.
 - **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (factions/colonists/structures/relay_array.md > Research).
-- Energy: **MaxEnergy 200**; starts at **50**; regenerates **0.75 per second** (a full pool moves 8 Beacon Capacity of units, e.g. 4 Lancers or 8 Drones; 25 energy refills in about 33 s).
+- Energy: **MaxEnergy 200** (**250** with **Power Cells**, Fusion Core one-off, user 2026-12-14); starts at **50**; regenerates **0.75 per second** (a full pool moves 8 Beacon Capacity of units, e.g. 4 Lancers or 8 Drones; 25 energy refills in about 33 s).
 - Transport delay **16 frames (1 s)**.
 - Cost: Robo Portal, **125 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires a Relay Array" until one stands).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop), plus **F: Transport** (then left-click an own unit; right-click or Escape cancels the targeting). Right-click: Move (Follow on a unit).

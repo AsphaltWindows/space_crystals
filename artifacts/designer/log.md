@@ -2898,3 +2898,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Psion energy, Psionic Amplifier (0664)
 - User: Disable and Preservation use energy (50 / 75 placeholders), Phase Anchor keeps cooldown; Preserve renamed Preservation; Amplifier: Psionic Resonance (max energy), Preservation (unlock).
+
+## 2026-12-14 — Power Cells (0665)
+- User: Fusion Core one-off, +50 max energy for Transporter and Shield Battery. Q0265 received (queued one-off button).
