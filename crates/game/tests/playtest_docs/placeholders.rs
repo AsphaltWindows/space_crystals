@@ -27,6 +27,8 @@ const PART: &str = "placeholders";
 const MARK: &str = "Placeholder (";
 /// This generator's folder, whose examples of marks aren't marks.
 const OWN: &str = "crates/game/tests/playtest_docs";
+/// The citation rules' test folder, whose strings are those rules' own test data, marks among them.
+const CITATION_TESTS: &str = "crates/sim/tests/design_citations";
 /// The design folder, whose top-level entries begin a citation, as `crates/sim/tests/design_citations/` reads them.
 const DESIGN: &str = "artifacts/designer/design";
 
@@ -148,13 +150,14 @@ fn scan(root: &Path) -> Vec<Mark> {
     marks
 }
 
-/// The `.rs` files under `dir`, but in build output, hidden folders and this generator's ([`OWN`]).
+/// The `.rs` files under `dir`, but in build output, hidden folders, this generator's ([`OWN`]) and the citation
+/// rules' tests' ([`CITATION_TESTS`]).
 fn rust_files(dir: &Path, files: &mut Vec<std::path::PathBuf>) {
     let entries = fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
     for entry in entries.map(|entry| entry.expect("a folder entry")) {
         let (path, name) = (entry.path(), entry.file_name().to_string_lossy().into_owned());
         if entry.file_type().is_ok_and(|t| t.is_dir()) {
-            if name != "target" && !name.starts_with('.') && !path.ends_with(OWN) {
+            if name != "target" && !name.starts_with('.') && !path.ends_with(OWN) && !path.ends_with(CITATION_TESTS) {
                 rust_files(&path, files);
             }
         } else if name.ends_with(".rs") {

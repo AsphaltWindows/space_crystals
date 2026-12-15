@@ -4,10 +4,13 @@
 
 use sc_sim::anchor::Anchor;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Faction, ObjectKind, PlayerId, SpawnAt, Vec2};
+use sc_sim::{
+    AreaAbility, BuildingOrientation, Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, SpawnAt, TilePos,
+    Vec2,
+};
 
 use super::anchors::{anchor_mark, anchor_marks};
-use super::disables::{disabled_mark, disabled_marks, tether, tethers};
+use super::disables::{DisabledMark, disabled_mark, disabled_marks, disabled_shape, tether, tethers};
 use crate::fog::Sight;
 use crate::tuning::ClientTuning;
 
@@ -101,4 +104,76 @@ fn the_disabled_look_is_on_the_target_for_whoever_sees_it() {
         disabled_marks(sim, &sight(&t, 2), 1.0, tuning).is_empty(),
         "none disabled: no look"
     );
+}
+
+/// A Raptor of player 2's disabled by a Guard's EMP Grenade (a timed disable; `factions/syndicate/units/guard.md > EMP
+/// Grenade (ability)`) shows its owner a timer shrinking as the seconds go (`systems/mechanics/disabled.md > Shown`);
+/// player 1, the thrower, sees the look without it.
+#[test]
+fn the_disabled_vehicles_owner_sees_its_timer_shrink() {
+    let at = Vec2::new(392.0, 320.0);
+    let mut t = ScenarioBuilder::new(&"........................\n".repeat(12)).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(200.0, 320.0));
+    t.spawn_unit_at(1, ObjectKind::Raptor, P2, at);
+    t.debug_at(
+        1,
+        DebugCommand::Spawn {
+            kind: ObjectKind::Vault,
+            owner: Some(P1),
+            at: SpawnAt::Tile(TilePos::new(0, 0)),
+            orientation: BuildingOrientation::default(),
+        },
+    );
+    let cast = Command::Cast {
+        casters: vec![ObjectId(1)],
+        ability: AreaAbility::EmpGrenade,
+        at,
+    };
+    t.at(2, P1, cast);
+    let tuning = &ClientTuning::BUILTIN;
+    let marks =
+        |t: &TestSim, player| disabled_marks(t.sim(), &Sight::new(t.sim(), PlayerId(player), false), 1.0, tuning);
+    for _ in 0..100 {
+        if t.sim().disabled_of(ObjectId(2)).is_some() {
+            break;
+        }
+        t.step();
+    }
+    assert!(
+        t.sim().disabled_of(ObjectId(2)).is_some(),
+        "the burst disabled the Raptor in 100 ticks"
+    );
+    let seconds = |t: &TestSim| {
+        let (own, foe) = (marks(t, 2), marks(t, 1));
+        assert_eq!((own.len(), foe.len()), (1, 1), "no fog: both see the look");
+        assert_eq!(foe[0].seconds, None, "without the timer");
+        assert_eq!(
+            foe[0],
+            DisabledMark {
+                seconds: None,
+                ..own[0]
+            },
+            "and nothing else differs"
+        );
+        own[0].seconds.expect("the owner's timer")
+    };
+    let first = seconds(&t);
+    assert!(first > 0.0, "time left");
+    let vertices = |mark| {
+        let mut mesh = crate::shapes::ColorMesh::triangles();
+        disabled_shape(&mut mesh, mark, 0.0);
+        mesh.vertex_count()
+    };
+    assert!(vertices(marks(&t, 2)[0]) > vertices(marks(&t, 1)[0]), "the timer's bar");
+    t.run(10);
+    let later = seconds(&t);
+    assert!(later < first && later > 0.0, "shrinking: {first} then {later}");
+    for _ in 0..200 {
+        if t.sim().disabled_of(ObjectId(2)).is_none() {
+            break;
+        }
+        t.step();
+    }
+    assert!(marks(&t, 2).is_empty(), "released: no look, no timer");
 }

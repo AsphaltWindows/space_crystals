@@ -125,7 +125,20 @@ pub(super) fn blight_shape(mesh: &mut ColorMesh, mark: BlightMark, z: f32) {
         return;
     };
     let top = center.y - ARM - RIM - 1.0;
-    let (left, right) = (center.x - ARM, center.x + ARM);
+    let span = (center.x - ARM, center.x + ARM);
+    timer_bar(
+        mesh,
+        span,
+        top,
+        seconds / TIMER_FULL_SECONDS,
+        crate::blight_view::BLIGHT,
+        z,
+    );
+}
+
+/// Draws a timer's bar on a dark ground (the blight mark's, the disabled look's): `share` of the way across `span`
+/// (an x range, world space), hanging from `top`.
+pub(super) fn timer_bar(mesh: &mut ColorMesh, (left, right): (f32, f32), top: f32, share: f32, color: Color, z: f32) {
     let ground = (Vec2::new(left, top - TIMER_HEIGHT), Vec2::new(right, top));
     mesh.rect(
         ground.0 - Vec2::splat(RIM / 2.0),
@@ -133,9 +146,8 @@ pub(super) fn blight_shape(mesh: &mut ColorMesh, mark: BlightMark, z: f32) {
         z,
         RIM_COLOR,
     );
-    let share = (seconds / TIMER_FULL_SECONDS).clamp(0.0, 1.0);
-    let end = Vec2::new(left + share * (right - left), top);
-    mesh.rect(ground.0, end, z, crate::blight_view::BLIGHT);
+    let end = Vec2::new(left + share.clamp(0.0, 1.0) * (right - left), top);
+    mesh.rect(ground.0, end, z, color);
 }
 
 /// Draws `mark` in its buff's colour inside a dark rim: a cross, Inspire's chevron and Suppress's X,

@@ -141,10 +141,6 @@ data files). Regenerate it before a playtest:
 - **Q0189** `slot_offset_su: f32`: Placeholder (Q0189 point 4), the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su apart from the next. (`crates/sim/src/defs/structures.rs`)
 - `spot_offset_su: [f32; 2]`: Its one landing spot, from its centre, space units (`factions/gdo/economy.md > SupplyTower > SupplyTowerInstanceState`): Placeholder (not in the design: where on the tower a chopper lands), its centre. (`crates/sim/src/defs/supply_run.rs`)
 
-### Design citations (1)
-
-- **Q0204** Q0204 is open, `Q0204` is code, Placeholder (Q0204 point 3) is a mark. (`crates/sim/tests/design_citations/history.rs`)
-
 ### Economy (1)
 
 - Its order ends, and it lifts off: Placeholder (not in the design: whether a chopper stays down on a station after its pick-up), the station's one spot free for the next. (`crates/sim/src/economy/supply_run.rs`)
@@ -340,12 +336,13 @@ data files). Regenerate it before a playtest:
 
 - A sickly yellow-green with a darker rim, every rim drawn first and every body over them, so that the cells of a patch show as one field with one outline round it, and round each cleaned track. Placeholder (not in the design: the patch's look). (`crates/game/src/blight_view.rs`)
 
-### Combat (27)
+### Combat (28)
 
 - Its look is Placeholder (not in the design: the anchor's look). (`crates/game/src/combat_effects/anchors.rs`)
 - A bomb is a projectile whose attack falls a fixed time (`sc_sim::defs::units::AttackAttrs::fall_ticks`). Placeholder (not in the design: the art pass): the look. (`crates/game/src/combat_effects/bomb_marks.rs`)
 - `srgba(0.75, 0.95, 1.0, 0.85)`: The outline's colour: Placeholder (not in the design: the art direction), a pale cyan. (`crates/game/src/combat_effects/burrowing.rs`)
 - Both are Placeholder (not in the design: the disable's look), distinct from the stasis shell's cyan and from the beams. (`crates/game/src/combat_effects/disables.rs`)
+- A disabled vehicle's owner also sees its timer under the ring, a short bar as long as the seconds it stays disabled over `TIMER_FULL_SECONDS`, full beyond (`systems/mechanics/disabled.md > Shown`), drawn as the blight mark's (`super::buffs::timer_bar`). Placeholder (not in the design: the timer's look and its full bar's seconds). (`crates/game/src/combat_effects/disables.rs`)
 - `srgb(0.72, 0.45, 1.0)`: An energy bar's fill: Placeholder (not in the design: the art direction), a violet, apart from the HP bar's green, yellow and red and the shield bar's blue. (`crates/game/src/combat_effects/draw.rs`)
 - `srgb(1.0, 0.68, 0.15)`: An ammo pip's fill, a round left: Placeholder (not in the design: the art direction), an amber, apart from the bars' colours; a spent round's pip is its dark frame alone. (`crates/game/src/combat_effects/draw.rs`)
 - `rgb(0.55, 0.50, 0.16)`: The tank bar's fill: Placeholder (not in the design: the art direction), the sludge's olive brown (`crate::patches_view`); while a toggle is on, lightened by `TANK_ON_LIGHTEN`. (`crates/game/src/combat_effects/draw.rs`)

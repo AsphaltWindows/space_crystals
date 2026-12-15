@@ -220,13 +220,17 @@ these.
   Disable's tether (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the
   caster to the target, seen by a viewer who sees either end, and the disabled look on the target (`disabled_marks`): a
   violet ring slashed through, seen by whoever sees the target (both Placeholders, apart from the shell's cyan and the
-  beams); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a ring the size
-  of the area, shown while the tile under its centre is Visible (`shows_blast`), a missile's burst the same at its
-  radius of 32 su, its ring in its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from
-  the landed flight or `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at (`Blast::lift`), and
-  a single-target one's, of radius 0, a small puff at the height it struck (none of the game's types fires one now). One
-  alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows; effects age by the sim's tick and
-  the render alpha, so screenshots stay deterministic.
+  beams), with, for the vehicle's owner alone (`DisabledMark::seconds`, from `sc_sim::disabled::left`), its timer under
+  the ring (`systems/mechanics/disabled.md > Shown`): a bar as long as the seconds left over
+  `disables::TIMER_FULL_SECONDS`, drawn by `buffs::timer_bar`, which the blight mark's timer shares (Placeholder, not in
+  the design: its look and its full bar's seconds); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
+  `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
+  (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
+  (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)
+  and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target one's, of radius 0, a small puff
+  at the height it struck (none of the game's types fires one now). One alpha-blended mesh in the overlays layer,
+  rebuilt every frame while anything shows; effects age by the sim's tick and the render alpha, so screenshots stay
+  deterministic.
 - **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`): a pale haze over each
   cloud's circles, one haze where they overlap, and a release's flash (`SimEvent::ShroudReleased`) over the circles it
   went over for `look.release_ticks`, fading; both only over the local player's Visible tiles (`shroud_view::texels`),
