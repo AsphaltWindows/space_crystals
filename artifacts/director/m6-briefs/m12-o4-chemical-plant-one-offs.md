@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a1a2034dfa7e5eca4/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 **Pressurized Tanks** raises the Shadebringer's tank from 200 to 250: existing Shadebringers gain the capacity with the extra empty (it refills in the network with a Vault, as the tank does), new ones start at 250. **Concussive Charges** raises both ability grenades' blast radius (the Sonic Grenade's and the EMP Grenade's, not the Grenadier's normal grenade) from 64 to 96 su, a grenade using the radius in force when it bursts. Both techs, their costs and requirements (Pressurized Tanks a Vehicle Assembly and a Vault; Concussive Charges a Vault) and the Chemical Plant's panel are built already (`Tech::PressurizedTanks`, `Tech::ConcussiveCharges`); they do nothing yet. Two later phases raise a pool's capacity the same way: the Laser Battery's High-Density Batteries (its energy, +20) and the Cults' Fervor (the energy of the Disciple, the Prayer-mobile and the Shrine, a structure: 200 to 250). Build the capacity raise as one research effect that serves any object's pool, energy or tank, unit or structure, the existing objects' extra empty at completion, new ones as their pool starts.
@@ -32,7 +32,9 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M13-W** (the Cults' Grease Pit research): `Tech`'s new variants at the end of `crates/sim/src/defs/research.rs` (keep your `Effect` changes apart from them), `defs/cults/`, `crates/sim/tests/cults_research/`, the client's `commands/table.rs`, `kinds/cults/`, the panels' snapshot and `docs/playtest/controls.md`.
+- **M12-F1** (Refract), being merged by the Director: `crates/sim/src/{refract.rs,defs/spells.rs,combat/phases.rs,combat/step.rs,vision/hidden.rs,sim/modes.rs,sim/cast_self.rs,sim/network.rs,sim/phase.rs,ability_cooldown.rs}`, Refract's lines in the Assault Bike's and the Shadebringer's defs (keep to your own lines there), `docs/architecture/{combat,vision}.md`.
+- **M12-R3** (the Laser Battery's base damage), being merged by the Director: `crates/sim/src/{surge.rs,relay.rs,ruleset/check.rs}`, `defs/syndicate/units/laser_battery.rs`, `docs/architecture/combat.md`.
 
 ## Commit
 One commit, `M12-O4: Pressurized Tanks and Concussive Charges`, amended as you go. Its message ends with:
