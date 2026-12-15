@@ -14,6 +14,7 @@ MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 
 ROUNDS = [
     {
         'id': 'r3', 'title': 'Round 3: advanced military', 'dir': 't3', 'input': 'raptor_B_se.png',
+        'pick': ('1', 'gemini-3.1-flash-image'),
         'ref': 'Our block-out: GDO B, military olive',
         'tones': [
             ('1', 'Gunmetal grey', 'Matte medium gunmetal with charcoal details.'),
@@ -73,13 +74,14 @@ def uri(img, fmt):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-def figure(path, label):
+def figure(path, label, pick=False):
     im = Image.open(path).convert('RGB')
     big = uri(im.resize((768, 768), Image.LANCZOS), 'JPEG')
     s64 = uri(im.resize((112, 112), Image.BOX), 'PNG')
     s32 = uri(im.resize((56, 56), Image.BOX), 'PNG')
-    return f'''<figure class="card">
-  <figcaption>{label}</figcaption>
+    cls, cap = ('card pick', f'{label} <b>· my pick</b>') if pick else ('card', label)
+    return f'''<figure class="{cls}">
+  <figcaption>{cap}</figcaption>
   <img class="big" src="{big}" alt="{label}, full size" width="768" height="768">
   <div class="small">
     <div><img src="{s64}" alt="{label} at 64 px per tile" width="112" height="112"><span>64 px per tile</span></div>
@@ -95,7 +97,8 @@ def main(out):
         notes = ''.join(f'<li>{n}</li>' for n in rd['notes'])
         rows = []
         for t, title, desc in rd['tones']:
-            cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label) for m, label in MODELS)
+            cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label, rd.get('pick') == (t, m))
+                            for m, label in MODELS)
             rows.append(f'''<section class="tone" aria-labelledby="{rd['id']}t{t}">
   <div class="tonehead"><span class="letter">{t}</span><div><h3 id="{rd['id']}t{t}">{title}</h3><p>{desc}</p></div></div>
   <div class="pair">{cards}</div>
@@ -145,6 +148,8 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px }}
 .pair {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
 .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.card.pick {{ border: 2px solid var(--accent); padding: 11px }}
+.card.pick figcaption, .card.pick figcaption b {{ color: var(--accent); font-weight: 600 }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
 .small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end }}
 .small div {{ display: grid; gap: 4px; justify-items: start }}
@@ -160,7 +165,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>Tone Concepts</h1>
     <p>Our GDO Raptor block-out, painted over by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
     <p><b>Round 3</b> (first below): a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
-    <p class="ask"><b>To answer:</b> pick a paint scheme from round 3 (1, 2 or 3), or say what's still missing. My pick: 1, gunmetal grey, in Nano Banana 2's shape.</p>
+    <p class="ask"><b>To answer:</b> pick a paint scheme from round 3 (1, 2 or 3), or say what's still missing. My pick, outlined below: 1, gunmetal grey, the Nano Banana 2 version (the right-hand picture).</p>
   </div>
   {''.join(blocks)}
   <footer>
