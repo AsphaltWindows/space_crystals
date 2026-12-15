@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a436887304d3a8aae/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The sim's Refract is done and tested (`crates/sim/src/refract.rs`; `crates/sim/tests/refract/`): an instant self-cast on a cooldown, gated by the Refract research, that makes the unit invisible for a short time (`OnSelfEffect::Refract` through `Ability::CastSelf`; refused in stasis, disabled, without the research, and for the aircraft while descending or rising at the air doors, `Reject::AtAirDoor`). In the client, nothing shows it: no key on any panel (its label exists, `commands/table.rs`), and a refracting enemy isn't shown as a refraction.
@@ -31,7 +31,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `systems/
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-C1**, finishing: the Syndicate labs' reasons and the Guard's grey (`command_ui/interface/tests/syndicate.rs`), the grenade throw's indicator (`command_ui/orders.rs`, `command_ui/indicators/tests.rs`); it regenerates the placeholders list. None of your files; if both of you move the placeholders list, the Director merges it.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M12-C2: Refract in the client: the Shadebringer's and the Phantom's key, its reasons, its looks`, amended as you go. Its message ends with:
