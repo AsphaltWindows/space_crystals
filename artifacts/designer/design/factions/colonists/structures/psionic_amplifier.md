@@ -11,9 +11,15 @@ A facility that amplifies psionic power, allowing the Colonists' psionic units t
 - **Psionic air unit** at the Star Portal (Unit Prerequisite) — **pinned** for later (user, 2026-12-13: rosters complete for now; factions/colonists/units/README.md > Roster status).
 
 ## Research
-Whether the Psionic Amplifier has upgrades: TBD.
+(user, 2026-12-14) Two **one-offs** for the **Psion** (factions/colonists/units/psion.md). Require nothing (factions/colonists/structures/README.md > Upgrade Layout); placeholder costs there.
+
+### Psionic Resonance
+(user, 2026-12-14; named by the user) Raises the Psion's **MaxEnergy**: placeholder **200 → 250**. Existing Psions' current energy is unchanged; they can now fill to the new maximum (designer reading).
+
+### Preservation
+(user, 2026-12-14; named by the user, the ability's own name, as the Cults Shrine's Empowerment) **Unlocks the Psion's Preservation** (self-stasis): Tech gate, checked continuously, so existing Psions gain it.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **3x3**; SymmetryType AAAA; MaxHP **450**; MaxShields **50**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.
 - Warp In: **200 Space Crystals, 800 frames (50 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
-- ObjectInterfaceState: **no commands beyond selection** until its research is designed; research buttons are added then.
+- ObjectInterfaceState (designer reading, 2026-12-14): **Q: Psionic Resonance**, **W: Preservation** (gone while queued and once complete), **X: Cancel Upgrade**; research queue **5** (placeholder).

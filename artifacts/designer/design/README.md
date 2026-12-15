@@ -52,7 +52,7 @@ Index of the design docs. Paths are relative to this folder.
 | `systems/mechanics/damage_ramp.md` | Damage ramp: an attack's damage grows with the time held on one target, up to a cap; resets instantly on leaving it |
 | `systems/mechanics/stealth_and_detection.md` | Stealth and detection: hidden objects (invisible units and underground objects alike), detectors and DetectionRadius |
 | `systems/mechanics/carrying.md` | Carrying units: Ground, Landing, Docked and Hangar carriers, Paradrop; loading, unloading, passengers, carrier destroyed |
-| `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preserve) |
+| `systems/mechanics/stasis.md` | Stasis: a unit frozen in time; can't act, nothing can affect it (Stasis Shield, Preservation) |
 | `systems/mechanics/ability_cooldowns.md` | Ability cooldowns: abilities limited by their own timers, no energy |
 | `systems/mechanics/disabled.md` | Disabled (vehicle state): a ground vehicle fully shut down for a time (held, can't be pushed, processes pause, auras stop, orders held); any source |
 | `systems/mechanics/disable.md` | Disable (tether): a targeted cast that disables one vehicle for a time, broken by a leash |
@@ -161,14 +161,14 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/plasma_turret.md` | Anti-ground defense: instant plasma streak, single target (requires Fusion Core) |
 | `factions/colonists/structures/relay_array.md` | Communications tech building; Low-Latency Control (machine speed) |
 | `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building; Charge Accelerators, Hangar Fabricators (Carrier) |
-| `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building |
+| `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building; Psionic Resonance, Preservation (Psion) |
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building; armour research, Compact Storage |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own ground units and buildings) |
 | `factions/colonists/units/transporter.md` | Transporter: Robo Portal hover aircraft, Colonists transport: teleports one own unit from anywhere to itself (energy) |
 | `factions/colonists/units/carrier.md` | Carrier: Star Portal large aircraft (Navigation Spire); unarmed hovering Talon support: 6 Talons aboard (Enter / portal rally into it), repair + charging (Overcharge on exit), Launch Talons, air shield aura |
-| `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preserve self-stasis); cooldowns; strong melee |
+| `factions/colonists/units/psion.md` | Psion: Bio Portal psionic heavy infantry; anti-vehicle disruptor (Disable tether, Phase Anchor / Phase Shift blink, Preservation self-stasis); energy (Disable, Preservation) and a cooldown (Phase Anchor); strong melee |
 | `factions/colonists/units/demolisher.md` | Demolisher: Heavy Portal treaded semi-siege vehicle (Structural Analyzer): damage-ramp energy beam, outranges every static ground defense |
 | `factions/colonists/units/warden.md` | Warden: Heavy Portal hover vehicle with two weapons (missile salvo vs air, AoE torpedo vs ground; Exophysics Engine) |
 | `factions/colonists/units/talon.md` | Talon: Star Portal all-round combat glider (plasma bolts, air and ground, ±30° turret, wide turns) |

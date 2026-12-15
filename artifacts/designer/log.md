@@ -2895,3 +2895,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Relay Array research (0663)
 - User: Low-Latency Control, +20% speed for Observer, Transporter, Drone (Drone included knowingly).
+
+## 2026-12-14 — Psion energy, Psionic Amplifier (0664)
+- User: Disable and Preservation use energy (50 / 75 placeholders), Phase Anchor keeps cooldown; Preserve renamed Preservation; Amplifier: Psionic Resonance (max energy), Preservation (unlock).

@@ -1,6 +1,6 @@
 # Mechanic: Stasis
 
-(Mechanics doc, 2026-12-11: moved out of the Colonists Shield Battery's Stasis Shield (factions/colonists/units/shield_battery.md), no rule changed in the move, so a second source (the Colonists Psion's Preserve) can use it. Defined independently of any unit.)
+(Mechanics doc, 2026-12-11: moved out of the Colonists Shield Battery's Stasis Shield (factions/colonists/units/shield_battery.md), no rule changed in the move, so a second source (the Colonists Psion's Preservation) can use it. Defined independently of any unit.)
 
 A unit **in stasis** is frozen in time for a set duration: it can't act and **nothing can affect it**. What puts a unit in stasis, which units it may target and for how long is the source's doc (Used by, below).
 
@@ -11,7 +11,7 @@ A unit **in stasis** is frozen in time for a set duration: it can't act and **no
 - It **can still be targeted by attacks** (user, 2026-12-06): attacks on it land and **do nothing**. So enemies may waste fire on an own unit in stasis, and an enemy in stasis may draw an army's fire (as its targeting picks it).
 - **Frozen in time** (user, 2026-12-06): no HP or Shield regeneration; its **timed effects pause** and resume afterwards with the time they had left; a **process** under way (a transformation, deploy, burrow or surfacing, a Weapon Conversion) stops where it is and resumes after (designer reading, from "frozen in time"). An attack sequence under way is abandoned with its orders (Orders, below; 2026-12-12). Its **ability cooldowns pause** too (designer reading, 2026-12-11; systems/mechanics/ability_cooldowns.md).
 - **Effects it has on others keep going** unless a rule below says otherwise: e.g. a **Disable** it cast holds through its stasis (user, 2026-12-11; systems/mechanics/disable.md).
-- **Orders are dropped** (user, 2026-12-12; Q0253; replaces the designer reading "its orders resume; orders given meanwhile are held"): a unit in stasis **can't carry out orders**, so when it is put in stasis, **all its orders (current and queued) are dropped**, with the **unavailable-command feedback** (systems/controls/interface.md > Pressing an unavailable command; e.g. "Cannot act in stasis"), shown **once** for the stasis, not once per order (as the orders a vehicle's deploy drops: factions/gdo/units/artillery_rig.md). **Orders and commands given to it during stasis are refused** with the same feedback. It is **idle** when stasis ends. This applies to **every stasis**, whatever its source (Stasis Shield, own or enemy; the Psion's Preserve).
+- **Orders are dropped** (user, 2026-12-12; Q0253; replaces the designer reading "its orders resume; orders given meanwhile are held"): a unit in stasis **can't carry out orders**, so when it is put in stasis, **all its orders (current and queued) are dropped**, with the **unavailable-command feedback** (systems/controls/interface.md > Pressing an unavailable command; e.g. "Cannot act in stasis"), shown **once** for the stasis, not once per order (as the orders a vehicle's deploy drops: factions/gdo/units/artillery_rig.md). **Orders and commands given to it during stasis are refused** with the same feedback. It is **idle** when stasis ends. This applies to **every stasis**, whatever its source (Stasis Shield, own or enemy; the Psion's Preservation).
   - What is kept is not an order: **modes** stay as they were (e.g. a raised Riot Shield), and a **process** under way pauses and resumes (Frozen in time, above). A drain toggle stays on, paused (below).
 - **Can't be moved by anything**: a **Transport** aimed at it is refused (user, 2026-12-06), and it can't be loaded into a carrier (designer reading). It is an obstacle to other units, as an idle vehicle (doesn't yield).
 - **No early release** (user, 2026-12-06): it always runs its full duration.
@@ -27,4 +27,4 @@ A unit **in stasis** is frozen in time for a set duration: it can't act and **no
 - **Look**: a visible stasis shell round the unit, seen by every player who sees it (designer reading).
 
 ## Used by (index only)
-Colonists Shield Battery's **Stasis Shield** (one unit, own or enemy; factions/colonists/units/shield_battery.md); Colonists Psion's **Preserve** (on itself; factions/colonists/units/psion.md).
+Colonists Shield Battery's **Stasis Shield** (one unit, own or enemy; factions/colonists/units/shield_battery.md); Colonists Psion's **Preservation** (on itself; factions/colonists/units/psion.md).
