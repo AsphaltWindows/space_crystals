@@ -15,7 +15,7 @@
 3. **Behaviour risk**: anything that would play differently after conversion (rounding, collision response, which depends on single-frame acceleration, glider loops, determinism, replays — old replays would no longer play back?).
 4. **Your recommendation**: 24 vs 32 vs staying at 16, and a rough size of the job.
 
-The design docs' frame-based numbers would be converted by the Designer if the user goes ahead.
+The design docs' frame-based numbers would be converted by the Designer if the user goes ahead. **Note from the user**: almost all numbers, frame counts included, are still placeholders awaiting the numbers pass, so exact preservation of today's values matters less than the structural cost (code, tests, data formats, replays).
 
 ## Implementation impact
 None until the user decides. Don't change the rate yet.
