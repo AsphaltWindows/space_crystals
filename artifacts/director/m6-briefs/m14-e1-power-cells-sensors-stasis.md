@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ad680623d011356c4/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 Three of the Colonists' one-offs exist as techs without effects (`crates/sim/src/defs/colonists/research.rs`); they get them here, all on existing mechanisms but one small gate:
@@ -38,7 +38,9 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M14-P merged just before you** (the Psion's energy: its pool and costs, Preserve renamed Preservation and gated by `OnSelfDef::gate`, Psionic Resonance's `Capacity`): mirror its gate for yours.
+- **M13-T**, finishing (the Cults Temple's one-offs, Fervor and Empowerment, techs at `Tech`'s end; the Shrine's abilities renamed Perseverance and Empowerment). The panels' snapshot and `docs/playtest/controls.md` merge when each phase regenerates its own lines: regenerate yours, never edit them by hand.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M14-E1: Power Cells, Wideband Sensors and Stasis Shield's gate; the Observer's sight and detection 7`, amended as you go. Its message ends with:
