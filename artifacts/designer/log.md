@@ -2870,3 +2870,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Colonists research: 3 levels (0655)
 - Cults research complete (Reliable Frames noted "may be a bit much"). Colonists: user confirms 3 levels per line. Q0263 received (Phantom Refract at air doors).
+
+## 2026-12-14 — Colonists research gating (0656)
+- User: no building requirements; gated by resource types (Alloys for some research); numbers later, focus on technologies now.
