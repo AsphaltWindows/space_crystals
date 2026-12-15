@@ -74,7 +74,7 @@ fn a_game_with_casts_goes_on_alike_after_a_save_and_in_a_replay() {
     let saved = saved_buffs(&game.t, militant).expect("saved");
     assert_eq!(
         saved,
-        serde_json::json!([{"ability": "HealthRegeneration", "until": c + Q_TICKS}])
+        serde_json::json!([{"ability": "Perseverance", "until": c + Q_TICKS}])
     );
     assert!(saved_buffs(&game.t, disciple).is_some());
     game.save(); // Both under way.

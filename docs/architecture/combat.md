@@ -205,26 +205,27 @@ ticks spent in it. Hashed and serialized like all state.
   the map gains it empty when the tech is new (`Sim::give_tech`), a new one starts at its start at the raised maximum
   (`energy::raised`), and a change of kind into a type with a pool keeps it (`energy::after_change`).
 - **Buffs** (`buffs.rs`; `defs/cults/abilities.rs`; `sim/casts.rs`; `factions/cults/structures/shrine.md > Abilities`):
-  an area ability (`AreaAbility`, the Shrine's two, Q Health regeneration and W Energy regeneration; its numbers an
-  `AbilityDef`: cost, radius, duration, the kinds it affects, its `BuffEffect`) is cast by a structure whose type lists
-  it (`StructureDef::abilities`), at a point (`Command::Cast`, *Commands, events and replays*), and every unit of the
-  caster's owner on the map whose centre is in its circle as the last tick left it (`buffs::in_circle`, the edge
+  an area ability (`AreaAbility`, the Shrine's two, Q Perseverance and W Empowerment; its numbers an `AbilityDef`: cost,
+  radius, duration, the kinds it affects, its `BuffEffect`) is cast by a structure whose type lists it
+  (`StructureDef::abilities`), at a point (`Command::Cast`, *Commands, events and replays*; an ability with a `gate`,
+  Empowerment's research of the same name, is refused as `Reject::RequiresTech` by `Sim::can_cast` until its owner has
+  it, after the under-construction check: `factions/cults/structures/temple.md > Research (one-offs)`), and every unit
+  of the caster's owner on the map whose centre is in its circle as the last tick left it (`buffs::in_circle`, the edge
   included: a Placeholder), of a kind it affects, gets its `Buff` until the cast's tick plus its duration
   (`Object::buffs`: one of an ability at most, a recast restarting it, so that effects never stack). It works every tick
-  from its cast's on (*Tick pipeline*: Health regeneration's 0.125 HP a tick in the Buffs step, up to
-  `Object::max_hp_with`; Energy regeneration's 4096 in the energy step, up to the MaxEnergy), wherever the unit goes,
-  into a building too (a Placeholder), and the unit keeps it through a change of kind its ability still affects. Units
-  inside a building or a Tunnel Network aren't in the area, and the buff stays when its caster is gone (a Placeholder).
-  Hashed (tag 9) and saved only while a unit has one. `Buff::ability` is a `BuffKind`: an area ability's
-  (`BuffKind::Area`), or a buff no cast gives, the Null Chamber exit buff's (`BuffKind::NullChamber`, *The Null
-  Chamber*; `BuffKind::duration` and `affects` in place of an `AbilityDef`'s, `effect()` `None`); an area ability's
-  hashes and saves as the ability did, so no state moved. So is the sludge's slow (`BuffKind::Sludge`, *The Vault and
-  the Sludge*): held while a unit's centre is in a sludge patch and for 2 s after, its top speeds × 0.6
-  (`patches::speed_factor`). So is the Overcharge's (`BuffKind::Overcharge`, *The Overcharge*), the one buff that
-  carries an amount: `Buff::max_shields`, which `Object::max_shields` adds (hashed, and in files, only for it); at its
-  wear-off `buffs::step_object` cuts the Shields down to the maximum. F1 (*Movement and collision > Invariants*) checks
-  them. The client marks each buff a seen
-  unit has beside its HP bar's place (`combat_effects/buffs.rs`, *Client architecture*).
+  from its cast's on (*Tick pipeline*: Perseverance's 0.125 HP a tick in the Buffs step, up to `Object::max_hp_with`;
+  Empowerment's 4096 in the energy step, up to the MaxEnergy), wherever the unit goes, into a building too (a
+  Placeholder), and the unit keeps it through a change of kind its ability still affects. Units inside a building or a
+  Tunnel Network aren't in the area, and the buff stays when its caster is gone (a Placeholder). Hashed (tag 9) and
+  saved only while a unit has one. `Buff::ability` is a `BuffKind`: an area ability's (`BuffKind::Area`), or a buff no
+  cast gives, the Null Chamber exit buff's (`BuffKind::NullChamber`, *The Null Chamber*; `BuffKind::duration` and
+  `affects` in place of an `AbilityDef`'s, `effect()` `None`); an area ability's hashes and saves as the ability did, so
+  no state moved. So is the sludge's slow (`BuffKind::Sludge`, *The Vault and the Sludge*): held while a unit's centre
+  is in a sludge patch and for 2 s after, its top speeds × 0.6 (`patches::speed_factor`). So is the Overcharge's
+  (`BuffKind::Overcharge`, *The Overcharge*), the one buff that carries an amount: `Buff::max_shields`, which
+  `Object::max_shields` adds (hashed, and in files, only for it); at its wear-off `buffs::step_object` cuts the Shields
+  down to the maximum. F1 (*Movement and collision > Invariants*) checks them. The client marks each buff a seen unit
+  has beside its HP bar's place (`combat_effects/buffs.rs`, *Client architecture*).
 - **Inspire and Suppress** (`buffs.rs`; `suppress.rs`; `defs/cults/units/prayer_mobile.rs`;
   `factions/cults/units/prayer_mobile.md`): the Prayer-mobile's two casts are area abilities too, which a unit casts
   from where it stands (`UnitDef::spells`, `SpellDef::Cast`; `buffs::casts`), its area taken from the caster as the

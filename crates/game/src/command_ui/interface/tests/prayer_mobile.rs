@@ -98,7 +98,7 @@ fn a_cast_is_issued_at_once_from_the_one_prayer_mobile_tabbed_to() {
             "{cast:?}"
         );
     }
-    let heal = PanelCommand::Cast(AreaAbility::HealthRegeneration);
+    let heal = PanelCommand::Cast(AreaAbility::Perseverance);
     assert!(heal.needs_target(), "the Shrine's, at a point");
     let mut two = Selection::new([(id(1), PRAYER_MOBILE), (id(2), PRAYER_MOBILE)]);
     assert_eq!(two.groups().len(), 2, "Ungroupable");

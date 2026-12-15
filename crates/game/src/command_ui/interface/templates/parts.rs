@@ -111,7 +111,7 @@ fn target_lock(kind: ObjectKind, grid: &mut Grid) {
 /// A type's casts of its area abilities: a unit's spells (`sc_sim::defs::SpellDef::Cast`), the Prayer-mobile's Inspire
 /// in R and Suppress in F (`factions/cults/units/prayer_mobile.md > Placeholder stats`); and a structure's abilities
 /// (`sc_sim::defs::StructureDef::abilities`), the Radar Station's Scan in Q (`factions/gdo/structures/radar_station.md >
-/// Placeholder stats`) and the Shrine's Health and Energy regeneration in Q and W (`factions/cults/structures/shrine.md
+/// Placeholder stats`) and the Shrine's Perseverance and Empowerment in Q and W (`factions/cults/structures/shrine.md
 /// > Placeholder stats`).
 fn casts(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
@@ -124,8 +124,8 @@ fn casts(kind: ObjectKind, grid: &mut Grid) {
         let slot = match ability {
             AreaAbility::Inspire => R,
             AreaAbility::Suppress => F,
-            AreaAbility::Scan | AreaAbility::HealthRegeneration => Q,
-            AreaAbility::EnergyRegeneration => W,
+            AreaAbility::Scan | AreaAbility::Perseverance => Q,
+            AreaAbility::Empowerment => W,
             AreaAbility::SonicGrenade | AreaAbility::EmpGrenade => R,
         };
         grid[slot] = Some(PanelCommand::Cast(ability));

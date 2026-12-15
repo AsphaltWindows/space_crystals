@@ -44,6 +44,8 @@ fn the_temples_panel_researches_releases_and_ejects() {
         [
             (slot(0, 0), command(Research(EC1)), Common, None),
             (slot(0, 1), command(Research(IM1)), Common, None),
+            (slot(0, 2), command(Research(Tech::Fervor)), Common, None),
+            (slot(0, 3), command(Research(Tech::Empowerment)), Common, None),
             (slot(1, 0), command(ReleaseOne(Plain)), Common, Some(2)),
             (slot(1, 1), command(ReleaseOne(Constitution)), Common, Some(1)),
             (slot(1, 2), command(ReleaseOne(Metabolism)), Disabled, Some(0)),
@@ -56,7 +58,9 @@ fn the_temples_panel_researches_releases_and_ejects() {
     let labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
     assert_eq!(
         labels,
-        ["EC L1", "IM L1", "Plain", "Const.", "Metab.", "Both", "Cancel", "Eject"]
+        [
+            "EC L1", "IM L1", "Fervor", "Empow.", "Plain", "Const.", "Metab.", "Both", "Cancel", "Eject"
+        ]
     );
     let names: Vec<String> = shown.slots().filter_map(|(slot, _)| shown.name(slot)).collect();
     assert_eq!(
@@ -64,6 +68,8 @@ fn the_temples_panel_researches_releases_and_ejects() {
         [
             "Research Enhanced Constitution Level 1",
             "Research Improved Metabolism Level 1",
+            "Research Fervor",
+            "Research Empowerment",
             "Release one Plain Recruit",
             "Release one Constitution Recruit",
             "Release one Metabolism Recruit",
@@ -87,7 +93,7 @@ fn the_temples_panel_researches_releases_and_ejects() {
         press(&shown, x),
         SlotPress::Produce(CancelProduction, ProductionCommand::CancelProduction)
     );
-    for free in [CommandSlot::BACK, CommandSlot::RALLY_POINT, slot(0, 2), slot(0, 3)] {
+    for free in [CommandSlot::BACK, CommandSlot::RALLY_POINT] {
         assert_eq!(shown.get(free), None);
     }
 }
@@ -189,4 +195,46 @@ fn temples_group_and_have_no_rally_point() {
     let mixed = Selection::new([(id(1), TEMPLE), (id(3), BARRACKS)]);
     assert!(is_common(&mixed, CancelProduction));
     assert!(!offers(TEMPLE, PanelCommand::SetRallyPoint));
+}
+
+/// `factions/cults/structures/temple.md > Research (one-offs)`: E is Fervor and R Empowerment, each gone once
+/// researched; R is greyed `Requires a Shrine` until a finished Shrine exists (the gate's `Reject::Requires`), pressing
+/// nothing, and issued with one.
+#[test]
+fn the_one_offs_are_e_and_r_and_empowerment_wants_a_shrine() {
+    use ButtonLook::{Common, Disabled};
+    use PanelCommand::Research;
+    let temple = Selection::new([(id(1), TEMPLE)]);
+    let (e, r) = (slot(0, 2), slot(0, 3));
+    let command = PanelButton::Command;
+    let no_shrine = Conditions::default().refusing(Research(Tech::Empowerment), Reject::Requires(ObjectKind::Shrine));
+    let shown = panel(&temple, InterfaceState::DefaultState, &no_shrine);
+    assert_eq!(
+        shown.get(e).map(|s| (s.button, s.look)),
+        Some((command(Research(Tech::Fervor)), Common))
+    );
+    assert_eq!(
+        shown.get(r).map(|s| (s.button, s.look)),
+        Some((command(Research(Tech::Empowerment)), Disabled))
+    );
+    assert_eq!(why_text(&shown, r), Some("Requires a Shrine"));
+    assert_eq!(press(&shown, r), SlotPress::Nothing);
+    assert_eq!(
+        press(&shown, e),
+        SlotPress::Produce(Research(Tech::Fervor), ProductionCommand::Research(Tech::Fervor))
+    );
+    let shrine = Conditions::default();
+    let shown = panel(&temple, InterfaceState::DefaultState, &shrine);
+    assert_eq!(
+        press(&shown, r),
+        SlotPress::Produce(
+            Research(Tech::Empowerment),
+            ProductionCommand::Research(Tech::Empowerment)
+        )
+    );
+    let done = Conditions::default()
+        .refusing(Research(Tech::Fervor), Reject::Researched(Tech::Fervor))
+        .refusing(Research(Tech::Empowerment), Reject::Researched(Tech::Empowerment));
+    let shown = panel(&temple, InterfaceState::DefaultState, &done);
+    assert!(shown.get(e).is_none() && shown.get(r).is_none(), "gone once researched");
 }

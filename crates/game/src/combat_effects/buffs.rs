@@ -1,6 +1,6 @@
 //! The marks of the buffs under way (`factions/cults/structures/shrine.md > Abilities`): beside the place of its HP
 //! bar, right of it, a mark for each buff a unit has (`sc_sim::Object::buffs`), in its abilities' order, whether its
-//! bars show or not. Health regeneration's is a green cross, Energy regeneration's a violet one, the energy bar's
+//! bars show or not. Perseverance's is a green cross, Empowerment's a violet one, the energy bar's
 //! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up, its Suppress's a red X, on every unit
 //! Suppress took in, of any player; the Sonic Grenade's slow two pink upright bars, a pause
 //! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`); the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
@@ -25,9 +25,9 @@ const ARM: f32 = 4.5;
 const THICK: f32 = 1.6;
 const RIM: f32 = 1.2;
 const GAP: f32 = 4.0;
-/// Health regeneration's colour: a green brighter than the HP bar's.
+/// Perseverance's colour: a green brighter than the HP bar's.
 const HEALTH_COLOR: Color = Color::srgb(0.45, 1.0, 0.50);
-/// Energy regeneration's: the energy bar's violet.
+/// Empowerment's: the energy bar's violet.
 const ENERGY_COLOR: Color = Color::srgb(0.72, 0.45, 1.0);
 /// Inspire's gold and Suppress's red (placeholders).
 const INSPIRE_COLOR: Color = Color::srgb(1.0, 0.80, 0.25);
@@ -105,8 +105,8 @@ pub(super) fn mark_shape(mesh: &mut ColorMesh, mark: BuffMark, z: f32) {
         AreaAbility::Scan => {}
         // The EMP Grenade gives no buff either: its burst disables (`sc_sim::grenades`).
         AreaAbility::EmpGrenade => {}
-        AreaAbility::HealthRegeneration => cross(mesh, center, HEALTH_COLOR, z),
-        AreaAbility::EnergyRegeneration => cross(mesh, center, ENERGY_COLOR, z),
+        AreaAbility::Perseverance => cross(mesh, center, HEALTH_COLOR, z),
+        AreaAbility::Empowerment => cross(mesh, center, ENERGY_COLOR, z),
         AreaAbility::Inspire => chevron(mesh, center, 1.0, INSPIRE_COLOR, z),
         // Two upright bars, a pause: the slow.
         AreaAbility::SonicGrenade => {

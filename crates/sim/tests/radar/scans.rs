@@ -80,7 +80,7 @@ fn a_scan_is_cast_anywhere_on_the_map_and_nowhere_off_it() {
     assert_eq!(gate(&t, P1, scan(&[DC], FAR)), Err(Reject::LacksAbility));
     let heal = Command::Cast {
         casters: vec![id(S1)],
-        ability: AreaAbility::HealthRegeneration,
+        ability: AreaAbility::Perseverance,
         at: FAR,
     };
     assert_eq!(gate(&t, P1, heal), Err(Reject::LacksAbility));

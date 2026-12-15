@@ -34,8 +34,8 @@
 //!     takes a Shroud order of its own, in place of whatever it did (even a moving or busy illusion: the designer's
 //!     reading), which drains nothing and casts no cloud (`shroud::member`), and ends as the parent's channel does, or
 //!     by an order of its own (Stop or another order cancels one illusion's channel).
-//!   - other effects: the Shrine's health regeneration reaches them as own Cults infantry: a buff affects
-//!     an illusion as it does a Disciple (`AreaAbility::affects`), the Shrine's Energy regeneration too, which does
+//!   - other effects: the Shrine's Perseverance reaches them as own Cults infantry: a buff affects
+//!     an illusion as it does a Disciple (`AreaAbility::affects`), the Shrine's Empowerment too, which does
 //!     nothing for it.
 //! - **How illusions end**: an illusion ends when its parent dies or recasts Mirage, or when it dies as any unit does
 //!   (even inside a Garrison); its parent's removal takes its illusions along, on the map and held, with no death

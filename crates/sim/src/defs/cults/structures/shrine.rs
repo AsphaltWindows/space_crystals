@@ -32,8 +32,8 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
         power: 0,
         site: Some(SHRINE_SITE),
         requires: &[ObjectKind::Temple],
-        // `> Abilities`, the two of its table in the order of its keys: Health regeneration, then Energy regeneration.
-        abilities: Some(&[AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration]),
+        // `> Abilities`, the two of its table in the order of its keys: Perseverance, then Empowerment.
+        abilities: Some(&[AreaAbility::Perseverance, AreaAbility::Empowerment]),
         ..StructureDef::NONE
     }),
     // `> Energy` and `> Placeholder stats`.
@@ -78,7 +78,7 @@ mod tests {
 
     /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, not Groupable,
     /// behind a Temple. It holds 8 Recruits, in at B and out of C, produces nothing, has a pool of 200 energy
-    /// from 0 that regenerates 0.25 a second for each Recruit inside, and casts Health and Energy regeneration.
+    /// from 0 that regenerates 0.25 a second for each Recruit inside, and casts Perseverance and Empowerment.
     /// Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_shrine_follows_the_design() {
@@ -104,7 +104,7 @@ mod tests {
                 &[ObjectKind::Recruit][..]
             )
         );
-        let abilities = [AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration];
+        let abilities = [AreaAbility::Perseverance, AreaAbility::Empowerment];
         assert_eq!(structure.abilities, Some(&abilities[..]));
         let energy = ObjectKind::Shrine.def().energy.expect("its pool");
         assert_eq!(

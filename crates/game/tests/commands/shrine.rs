@@ -20,7 +20,7 @@ use space_crystals::hud::info_panel::InfoText;
 use super::armory::{buttons, holdings, inside, tick, until};
 use super::temple::{activity_lines, info_lines, said};
 use super::*;
-use AreaAbility::{EnergyRegeneration, HealthRegeneration};
+use AreaAbility::{Empowerment, Perseverance};
 use KeyCode::{KeyA, KeyQ, KeyV, KeyW};
 
 const P1: PlayerId = PlayerId(1);
@@ -44,8 +44,9 @@ const FAR: Vec2 = Vec2::new(2400.0, 600.0);
 
 /// A game of player 1, the Cults, on a flat 64 × 48 map, set up as [`game`] does: a Shrine, eight Recruits, which a box
 /// selects and a right-click on the Shrine sends in (`factions/cults/structures/shrine.md > Ritual Participation`; the
-/// Enter pointer over it), a Militant and a Disciple; returned once the eight are inside, its energy set to `energy`
-/// points and the Militant's HP to `hp` (a replaced state, as [`set_hp`] makes: nothing is selected then).
+/// Enter pointer over it), a Militant and a Disciple; returned, with Empowerment researched, once the eight are inside,
+/// its energy set to `energy` points and the Militant's HP to `hp` (a replaced state, as [`set_hp`] makes: nothing is
+/// selected then).
 fn shrine_game(energy: u32, hp: f32) -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -60,6 +61,14 @@ fn shrine_game(energy: u32, hp: f32) -> App {
         .spawn(ObjectKind::Militant, Some(P1), point(MILITANT_AT.x, MILITANT_AT.y))
         .spawn(ObjectKind::Disciple, Some(P1), point(DISCIPLE_AT.x, DISCIPLE_AT.y));
     let mut app = game_of(builder.build());
+    // Its Empowerment needs its owner's research (`factions/cults/structures/temple.md > Research (one-offs)`).
+    let tech = sc_sim::Tech::Empowerment;
+    submit(
+        &mut app,
+        P1,
+        Command::Debug(DebugCommand::CompleteResearch { player: P1, tech }),
+    );
+    app.update();
     select_units(&mut app, &RECRUITS);
     assert_eq!(pointer_over(&mut app, SHRINE_AT), Some(PointerDisplay::Enter));
     right_click(&mut app, SHRINE_AT, &[]);
@@ -156,10 +165,7 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     );
     let lines = activity_lines(&mut app);
     assert!(lines.iter().any(|line| line == "Participants: 8 / 8"), "{lines:?}");
-    let (heal, boost) = (
-        PanelCommand::Cast(HealthRegeneration),
-        PanelCommand::Cast(EnergyRegeneration),
-    );
+    let (heal, boost) = (PanelCommand::Cast(Perseverance), PanelCommand::Cast(Empowerment));
     let c = PanelButton::Command;
     let points = energy(&app, SHRINE) / ONE;
     assert!(points < 50, "{points}");
@@ -188,8 +194,8 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
         queued: false,
     };
     assert_eq!(interface(&app), awaiting);
-    assert_eq!(cast::awaited(interface(&app)), Some(HealthRegeneration));
-    assert_eq!(cast::radius(HealthRegeneration), 256.0, "4 grid units");
+    assert_eq!(cast::awaited(interface(&app)), Some(Perseverance));
+    assert_eq!(cast::radius(Perseverance), 256.0, "4 grid units");
     assert_eq!(pointer_over(&mut app, FAR), Some(PointerDisplay::Inactive));
     assert_eq!(pointer_over(&mut app, MILITANT_AT), Some(PointerDisplay::Cast));
     click(&mut app, FAR, &[]);
@@ -202,18 +208,15 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     let [(player, casters, ability, at)] = &sent[..] else {
         panic!("one cast: {sent:?}")
     };
-    assert_eq!(
-        (*player, &casters[..], *ability),
-        (P1, &[SHRINE][..], HealthRegeneration)
-    );
+    assert_eq!((*player, &casters[..], *ability), (P1, &[SHRINE][..], Perseverance));
     assert!(near(*at, MILITANT_AT), "{at}");
     assert_eq!(interface(&app), InterfaceState::DefaultState);
     assert!(energy(&app, SHRINE) < before - 70 * ONE, "75 paid");
-    assert_eq!(buffs(&app, MILITANT), [HealthRegeneration]);
-    assert_eq!(buffs(&app, DISCIPLE), [HealthRegeneration], "Cults infantry too");
+    assert_eq!(buffs(&app, MILITANT), [Perseverance]);
+    assert_eq!(buffs(&app, DISCIPLE), [Perseverance], "Cults infantry too");
     let mut shown = marks(&app);
     shown.sort_unstable_by_key(|&(id, _)| id);
-    assert_eq!(shown, [(MILITANT, HealthRegeneration), (DISCIPLE, HealthRegeneration)]);
+    assert_eq!(shown, [(MILITANT, Perseverance), (DISCIPLE, Perseverance)]);
     let healed = hp(&app, MILITANT).unwrap();
     assert!(healed > 20.0 && healed < 23.0, "{healed}");
     updates(&mut app, 16);
@@ -234,12 +237,12 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     let mut app = shrine_game(60, 60.0);
     click(&mut app, SHRINE_AT, &[]);
     tap(&mut app, &[], KeyW);
-    let boost = PanelCommand::Cast(EnergyRegeneration);
-    assert_eq!(cast::awaited(interface(&app)), Some(EnergyRegeneration));
+    let boost = PanelCommand::Cast(Empowerment);
+    assert_eq!(cast::awaited(interface(&app)), Some(Empowerment));
     click(&mut app, DISCIPLE_AT, &[]);
     assert_eq!(casts(&app).len(), 1);
-    assert_eq!(casts(&app)[0].2, EnergyRegeneration);
-    assert_eq!(buffs(&app, DISCIPLE), [EnergyRegeneration]);
+    assert_eq!(casts(&app)[0].2, Empowerment);
+    assert_eq!(buffs(&app, DISCIPLE), [Empowerment]);
     assert_eq!(buffs(&app, MILITANT), [], "not a Disciple");
     let (from, since) = (energy(&app, DISCIPLE), tick(&app));
     updates(&mut app, 16);
@@ -249,7 +252,7 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
         ticks as u32 * 3 * ONE / 32,
         "1.5 a second"
     );
-    let heal = PanelCommand::Cast(HealthRegeneration);
+    let heal = PanelCommand::Cast(Perseverance);
     let c = PanelButton::Command;
     assert_eq!(keys(&mut app)[0], (c(heal), Disabled));
     assert_eq!(keys(&mut app)[1].0, c(boost));
@@ -288,7 +291,7 @@ fn a_shift_click_casts_the_shrines_heal_at_once() {
     super::shift_targeting::bare_click(&mut app, MILITANT_AT);
     let sent = casts(&app);
     assert!(
-        matches!(&sent[..], [(P1, casters, HealthRegeneration, at)] if casters == &[SHRINE] && near(*at, MILITANT_AT)),
+        matches!(&sent[..], [(P1, casters, Perseverance, at)] if casters == &[SHRINE] && near(*at, MILITANT_AT)),
         "{sent:?}"
     );
     assert_eq!(interface(&app), InterfaceState::DefaultState, "not kept awaited");

@@ -145,7 +145,7 @@ fn the_altar_refuses_illusions() {
     }
 }
 
-/// The Shrine's health regeneration works on illusions (they are own Cults infantry). Player 1's Disciple, shot by
+/// The Shrine's Perseverance works on illusions (they are own Cults infantry). Player 1's Disciple, shot by
 /// player 2's Militant to 37 HP, casts, and its illusions start at 37 too. Player 1's Shrine (1), as the Shrine tests
 /// have it (tiles (6, 9) to (7, 10)), manned by eight Recruits and charged to 75, casts its Q at the Disciple
 /// (`factions/cults/structures/shrine.md > Abilities`): the Disciple and its illusions get the buff in the cast's tick
@@ -192,7 +192,7 @@ fn the_shrine_heals_illusions() {
     let q = t.sim().tick() + 1;
     let heal = Command::Cast {
         casters: vec![shrine],
-        ability: AreaAbility::HealthRegeneration,
+        ability: AreaAbility::Perseverance,
         at,
     };
     t.at(q, P1, heal);
@@ -201,7 +201,7 @@ fn the_shrine_heals_illusions() {
     for id in healed {
         let o = t.sim().object(ObjectId(id)).expect("on the map");
         let kinds: Vec<BuffKind> = o.buffs.iter().map(|buff| buff.ability).collect();
-        assert_eq!(kinds, [BuffKind::Area(AreaAbility::HealthRegeneration)], "#{id}");
+        assert_eq!(kinds, [BuffKind::Area(AreaAbility::Perseverance)], "#{id}");
         assert_eq!(hp(&t, id), 37.125, "#{id}: healed in the cast's tick");
     }
     for _ in 0..80 {

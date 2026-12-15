@@ -1,4 +1,4 @@
-//! The Shrine's panel (`factions/cults/structures/shrine.md > Placeholder stats`): Health regeneration on Q, Energy
+//! The Shrine's panel (`factions/cults/structures/shrine.md > Placeholder stats`): Perseverance on Q, Energy
 //! regeneration on W, a release of one Recruit of a kind on A, S, D and F, and Eject All on V.
 //! - Q and W await their point (`PanelCommand::Cast`), where a left-click on a point the player sees now casts the
 //!   ability there from this Shrine (`sc_sim::Command::Cast`); a click out of vision is an invalid target

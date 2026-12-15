@@ -175,5 +175,5 @@ fn recruits_build_a_shrine_with_a_temple_and_its_site_casts_nothing() {
         step_checked(&mut t);
     }
     assert_eq!(energy(&t, new), 0, "it starts at 0");
-    assert_eq!(t.sim().can_cast(P1, &[new], W), Err(Reject::NotEnoughEnergy));
+    assert_eq!(t.sim().can_cast(P1, &[new], Q), Err(Reject::NotEnoughEnergy));
 }

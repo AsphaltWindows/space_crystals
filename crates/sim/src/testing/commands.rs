@@ -348,8 +348,8 @@ pub fn every_command() -> Vec<Command> {
             } => {}
             Command::Cast {
                 ability:
-                    AreaAbility::HealthRegeneration
-                    | AreaAbility::EnergyRegeneration
+                    AreaAbility::Perseverance
+                    | AreaAbility::Empowerment
                     | AreaAbility::Inspire
                     | AreaAbility::Suppress
                     | AreaAbility::Scan

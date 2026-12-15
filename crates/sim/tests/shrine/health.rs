@@ -1,4 +1,4 @@
-//! Health regeneration, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`).
+//! Perseverance, the Shrine's Q (`factions/cults/structures/shrine.md > Abilities`, `> Placeholder stats`).
 
 use super::*;
 

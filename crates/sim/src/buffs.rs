@@ -12,9 +12,9 @@
 //!   grid units of the vehicle), on its edge too, as the Shrine's; Suppress's an arc ahead of its caster's facing
 //!   (`crate::suppress::in_arc`). Both are where the last tick left the caster.
 //! - **The effects** ([`step`]): every tick the buff lasts, its own included, right after the energy pools
-//!   (`docs/architecture/tick-pipeline.md > Tick pipeline`), so that the dead never heal: Health regeneration adds its
+//!   (`docs/architecture/tick-pipeline.md > Tick pipeline`), so that the dead never heal: Perseverance adds its
 //!   HP a tick, 0.125 (exact in an `f32`, as the Shields' 0.25), up to the unit's MaxHP with its Augmentations
-//!   (`Object::max_hp_with`), 30 HP over its 240 ticks; Energy regeneration adds its energy to the unit's own
+//!   (`Object::max_hp_with`), 30 HP over its 240 ticks; Empowerment adds its energy to the unit's own
 //!   regeneration, 4096 a tick (`crate::energy::step`, [`energy_bonus`]), up to its MaxEnergy. Then each buff whose
 //!   last tick this was ends. Wherever the unit is: one inside a building keeps its buff, which goes on working there.
 //!   **Placeholder (not in the design: keeping the buff after leaving the area names no exception)**, as the energy's
@@ -102,7 +102,7 @@ impl StateHash for Buff {
 /// exit buff (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`,
 /// `network::services`), or the sludge's slow (`crate::patches`), or an Overcharge (`crate::overcharge`). Ordered as
 /// the abilities are, the others after them: a unit's buffs keep that order. In files by its name: an ability's
-/// (`"HealthRegeneration"`), `"NullChamber"`, `"Sludge"` and `"Overcharge"`, which no ability is called. Hashed as its
+/// (`"Perseverance"`), `"NullChamber"`, `"Sludge"` and `"Overcharge"`, which no ability is called. Hashed as its
 /// ability, and the others as numbers past every ability's place.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(from = "SavedKind", into = "SavedKind")]
@@ -316,7 +316,7 @@ pub(crate) fn give(
     count
 }
 
-/// What `o`'s buffs add to its energy's regeneration in a tick, in `Object::energy`'s units: an Energy regeneration's
+/// What `o`'s buffs add to its energy's regeneration in a tick, in `Object::energy`'s units: an Empowerment's
 /// rate (`crate::energy::step`). 0 for a unit without one.
 pub(crate) fn energy_bonus(o: &Object) -> u32 {
     (o.buffs.iter())
@@ -430,7 +430,7 @@ impl cap::Capability for BuffsCapability {
         }
     }
 
-    /// Kept while their ability affects the new kind: a Recruit's Health regeneration in the Militant it is trained
+    /// Kept while their ability affects the new kind: a Recruit's Perseverance in the Militant it is trained
     /// into, not in a Seeker.
     fn on_change_kind(&self, o: &mut cap::Object, _fresh: &mut cap::Object, change: &cap::KindChange) {
         o.buffs.retain(|buff| buff.ability.affects(change.to));

@@ -72,8 +72,8 @@ fn the_sonic_slow_has_a_mark_of_its_own() {
     let sonic = drawn(AreaAbility::SonicGrenade);
     assert!(!sonic.is_empty(), "drawn");
     for other in [
-        AreaAbility::HealthRegeneration,
-        AreaAbility::EnergyRegeneration,
+        AreaAbility::Perseverance,
+        AreaAbility::Empowerment,
         AreaAbility::Inspire,
         AreaAbility::Suppress,
     ] {

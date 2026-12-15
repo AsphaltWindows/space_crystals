@@ -328,8 +328,8 @@ impl PanelCommand {
 /// The label of a Shrine's, Prayer-mobile's or Radar Station's cast (`PanelCommand::Cast`).
 fn cast_label(ability: AreaAbility) -> &'static str {
     match ability {
-        AreaAbility::HealthRegeneration => "Health",
-        AreaAbility::EnergyRegeneration => "Energy",
+        AreaAbility::Perseverance => "Persev",
+        AreaAbility::Empowerment => "Empow.",
         AreaAbility::Inspire => "Insp.",
         AreaAbility::Suppress => "Suppr.",
         AreaAbility::Scan => "Scan",
@@ -510,6 +510,8 @@ fn tech_label(tech: Tech) -> &'static str {
         Tech::PowerCells => "PC",
         Tech::StasisShield => "SS",
         Tech::WidebandSensors => "WS",
+        Tech::Fervor => "Fervor",
+        Tech::Empowerment => "Empow.",
     }
 }
 

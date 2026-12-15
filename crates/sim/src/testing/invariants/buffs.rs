@@ -84,7 +84,7 @@ mod tests {
     /// the buffs a cast gives keep.
     #[test]
     fn two_buffs_of_an_ability_too_long_a_buff_or_one_of_another_kind_breaks_f1() {
-        let (health, energy) = (AreaAbility::HealthRegeneration, AreaAbility::EnergyRegeneration);
+        let (health, energy) = (AreaAbility::Perseverance, AreaAbility::Empowerment);
         let both = json!([buff(health, 240), buff(energy, 320)]);
         assert_eq!(check_with(saved(), 1, both), Ok(()), "a cast's, in tick 0");
         assert_eq!(check_with(saved(), 2, json!([buff(health, 2)])), Ok(()), "a tick more");

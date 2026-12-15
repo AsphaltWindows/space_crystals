@@ -187,7 +187,7 @@ these.
   any, one square per place of its capacity, filled pale for each its passengers take (`HpBar::passengers`, from
   `sc_sim::carry::def_of` and `Sim::room`; `PASSENGER_FILL`, a placeholder look), shown with the HP bar, to its owner
   alone with the fog on (Placeholder), a mark of each buff a unit the local player sees has, a cross in a dark rim right
-  of its HP bar's place, whether the bar shows or not, green for Health regeneration and violet for Energy regeneration,
+  of its HP bar's place, whether the bar shows or not, green for Perseverance and violet for Empowerment,
   in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look
   are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a pale blue diamond; the
   Sludge's slow a murky green chevron; the Overcharge's a cross in the shield bar's blue; downward), where a cast round its caster or ahead of it was seen, for

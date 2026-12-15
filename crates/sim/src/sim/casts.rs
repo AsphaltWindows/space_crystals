@@ -77,6 +77,12 @@ impl Sim {
         if operational.is_empty() {
             return Err(Reject::UnderConstruction(first));
         }
+        // Its technology gate (`AbilityDef::gate`, `core/tech_and_research.md > Tech Gates`): the Shrine's Empowerment.
+        if let Some(tech) = ability.def().gate
+            && !self.player(player).is_some_and(|p| p.has(tech))
+        {
+            return Err(Reject::RequiresTech(tech));
+        }
         let cost = ability.def().cost;
         // A free ability, Scan's, needs no energy pool.
         let paid = |o: &Object| cost <= 0.0 || energy::has(o, cost);

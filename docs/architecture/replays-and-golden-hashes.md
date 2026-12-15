@@ -158,9 +158,9 @@ unchecked.
   left (no death) and makes four more, walks into the Guards' fire and dies at 1753, its new illusions removed with it.
   In `cults_shrine` (to 1:28, on a test map) eight Recruits go into a Shrine at tick 1 and charge it 2 energy a second
   once all are in; three Agents attack-move onto three Militants at tick 520, and the middle ones of both sides fall
-  together; at tick 680 the Shrine casts Health regeneration over the two Militants left, both wounded: each heals 0.125
+  together; at tick 680 the Shrine casts Perseverance over the two Militants left, both wounded: each heals 0.125
   HP a tick after the tick's hits for 240 ticks, up to its MaxHP, the Agents in the circle get nothing, and the two kill
-  the Agents; at tick 1072 it casts Energy regeneration on a Disciple, whose energy rises 1.5 a second for 320 ticks
+  the Agents; at tick 1072 it casts Empowerment on a Disciple, whose energy rises 1.5 a second for 320 ticks
   (`during`, every tick, with the Shrine's energy). In `cults_air` (to 1:30, on a test map, debug commands on for the
   three Sparrows' 225 Space Crystals) three Recruits go into an Airstrip, which queues three Sparrows: each takes off in
   its tick, the Recruit inside the longest first, over the runway's B end on its takeoff run (`during`), and circles the

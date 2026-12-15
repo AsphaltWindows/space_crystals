@@ -148,6 +148,8 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
         [
             (q, c(Research(EC1)), Common, None),
             (w, c(Research(IM1)), Common, None),
+            (slot(0, 2), c(Research(Tech::Fervor)), Common, None),
+            (slot(0, 3), c(Research(Tech::Empowerment)), Disabled, None),
             (slot(1, 0), c(ReleaseOne(Plain)), Common, Some(2)),
             (slot(1, 1), c(ReleaseOne(Constitution)), Common, Some(1)),
             (slot(1, 2), c(ReleaseOne(Metabolism)), Disabled, Some(0)),

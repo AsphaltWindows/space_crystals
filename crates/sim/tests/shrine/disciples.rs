@@ -1,4 +1,4 @@
-//! Energy regeneration, the Shrine's W (`factions/cults/structures/shrine.md > Abilities`,
+//! Empowerment, the Shrine's W (`factions/cults/structures/shrine.md > Abilities`,
 //! `factions/cults/structures/shrine.md > Placeholder stats`), beside the Disciple's own
 //! (`factions/cults/units/disciple.md > Placeholder stats > Energy`) and Shroud's drain
 //! (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`).
@@ -66,13 +66,15 @@ fn a_disciple_channelling_shroud_under_w_nets_0_5_plus_1_minus_5_a_second() {
     assert_eq!(outside_before - energy(&t, outside), 16 * (DRAIN - OWN), "4.5 a second");
 }
 
-/// Energy regeneration goes up to MaxEnergy. A Disciple 3,000 units below its 200 (a save edited to it, and its
+/// Empowerment goes up to MaxEnergy. A Disciple 3,000 units below its 200 (a save edited to it, and its
 /// Shrine's energy to 200) gets 6,144 in the tick of W, and stops at 200: no further while W lasts.
 #[test]
 fn w_stops_at_the_disciples_max_energy() {
-    let t = base()
+    let mut t = base()
         .spawn(DISCIPLE, Some(P1), SpawnAt::Point(Vec2::new(640.0, 640.0)))
         .start(); // 3
+    t.grant_at(1, P1, Tech::Empowerment);
+    t.step();
     let mut json = serde_json::to_value(t.sim()).unwrap();
     assert_eq!(json["objects"][2]["id"], 3);
     json["objects"][0]["energy"] = serde_json::json!(200 * ONE);

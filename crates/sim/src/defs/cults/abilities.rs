@@ -24,10 +24,10 @@ use crate::units::{Tick, seconds};
 /// ([`AreaAbility::def`]). In files by its name, hashed by its place in the list.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum AreaAbility {
-    /// Health regeneration (the design's name is TBD).
-    HealthRegeneration,
-    /// Energy regeneration (the design's name is TBD).
-    EnergyRegeneration,
+    /// Perseverance: health regeneration (`factions/cults/structures/shrine.md > Abilities`).
+    Perseverance,
+    /// Empowerment: energy regeneration, once its owner researches Empowerment (`> Abilities`).
+    Empowerment,
     /// `factions/cults/units/prayer_mobile.md > Abilities`.
     Inspire,
     /// `factions/cults/units/prayer_mobile.md > Abilities`; its status is `crate::suppress`'s.
@@ -48,8 +48,8 @@ pub enum AreaAbility {
 impl AreaAbility {
     /// Every one: the Cults' four ([`AreaAbility::CULTS`]), then the GDO's Scan and the Syndicate's two grenades.
     pub const ALL: [AreaAbility; 7] = [
-        AreaAbility::HealthRegeneration,
-        AreaAbility::EnergyRegeneration,
+        AreaAbility::Perseverance,
+        AreaAbility::Empowerment,
         AreaAbility::Inspire,
         AreaAbility::Suppress,
         AreaAbility::Scan,
@@ -60,8 +60,8 @@ impl AreaAbility {
     /// The Cults' four, the keys of their table ([`Abilities`]): the Shrine's in the order of its keys, then the
     /// Prayer-mobile's in the order of its.
     pub const CULTS: [AreaAbility; 4] = [
-        AreaAbility::HealthRegeneration,
-        AreaAbility::EnergyRegeneration,
+        AreaAbility::Perseverance,
+        AreaAbility::Empowerment,
         AreaAbility::Inspire,
         AreaAbility::Suppress,
     ];
@@ -75,10 +75,9 @@ impl AreaAbility {
             AreaAbility::Scan => &rules.factions.gdo.scan,
             AreaAbility::SonicGrenade => &rules.factions.syndicate.sonic_grenade,
             AreaAbility::EmpGrenade => &rules.factions.syndicate.emp_grenade,
-            AreaAbility::HealthRegeneration
-            | AreaAbility::EnergyRegeneration
-            | AreaAbility::Inspire
-            | AreaAbility::Suppress => &rules.factions.cults.abilities[self],
+            AreaAbility::Perseverance | AreaAbility::Empowerment | AreaAbility::Inspire | AreaAbility::Suppress => {
+                &rules.factions.cults.abilities[self]
+            }
         }
     }
 
@@ -250,10 +249,10 @@ pub struct AbilityDef {
     pub projectile_speed: f32,
 }
 
-/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Health regeneration (hotkey Q), a
+/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Perseverance (hotkey Q), a
 /// circle of radius 4 grid units that grants +2 HP per second for 15 seconds, for 75 energy.
 const HEALTH_REGENERATION: AbilityDef = AbilityDef {
-    name: "Health regeneration",
+    name: "Perseverance",
     cost: 75.0,
     area: AbilityArea::AtPoint,
     radius: 4.0,
@@ -274,20 +273,21 @@ const HEALTH_REGENERATION: AbilityDef = AbilityDef {
     projectile_speed: 0.0,
 };
 
-/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Energy regeneration (hotkey W), a
-/// circle of radius 4 grid units that adds +1 energy regeneration per second to the affected Disciples for 20
-/// seconds, for 50 energy.
+/// `factions/cults/structures/shrine.md > Abilities`, and `> Placeholder stats`: Empowerment (hotkey W), a circle of
+/// radius 4 grid units that adds +1 energy regeneration per second to the affected Disciples and Prayer-mobiles for 20
+/// seconds, for 50 energy; gated by its owner's Empowerment (`factions/cults/structures/temple.md > Research
+/// (one-offs)`).
 const ENERGY_REGENERATION: AbilityDef = AbilityDef {
-    name: "Energy regeneration",
+    name: "Empowerment",
     cost: 50.0,
     area: AbilityArea::AtPoint,
     radius: 4.0,
-    affects: Affects::Own(&[ObjectKind::Disciple]),
+    affects: Affects::Own(&[ObjectKind::Disciple, ObjectKind::PrayerMobile]),
     effect: BuffEffect::Energy { per_second: 1.0 },
     duration: 20.0,
     // "Cooldowns: none."
     cooldown: 0.0,
-    gate: None,
+    gate: Some(crate::defs::Tech::Empowerment),
     rearm: 0.0,
     requires: None,
     projectile_speed: 0.0,
@@ -298,9 +298,9 @@ mod tests {
     use super::*;
     use crate::energy;
 
-    /// `factions/cults/structures/shrine.md > Abilities` and `> Placeholder stats`: Health regeneration for 75 energy,
+    /// `factions/cults/structures/shrine.md > Abilities` and `> Placeholder stats`: Perseverance for 75 energy,
     /// on own Cults infantry (the four of `factions/cults/structures/README.md > Cults Infantry`), +2 HP a second for
-    /// 15 s, 240 ticks of 0.125 HP, 30 HP in all, exactly; Energy regeneration for 50, on own Disciples, +1 a second
+    /// 15 s, 240 ticks of 0.125 HP, 30 HP in all, exactly; Empowerment for 50, on own Disciples, +1 a second
     /// for 20 s, 320 ticks of 4096 units, 20 points; both in a circle of radius 4 grid units round a point.
     /// The Prayer-mobile's after them (`defs::cults::units::prayer_mobile`'s tests): Inspire round it, Suppress ahead.
     #[test]
@@ -312,15 +312,15 @@ mod tests {
         assert_eq!(
             AreaAbility::CULTS.map(row),
             [
-                ("Health regeneration", 75.0, 4.0, 15.0, 240),
-                ("Energy regeneration", 50.0, 4.0, 20.0, 320),
+                ("Perseverance", 75.0, 4.0, 15.0, 240),
+                ("Empowerment", 50.0, 4.0, 20.0, 320),
                 ("Inspire", 75.0, 4.0, 10.0, 160),
                 ("Suppress", 100.0, 5.0, 4.0, 64),
             ]
         );
         // The Cults' have no cooldowns (Scan's is `defs::gdo::structures::radar_station`'s test's).
         assert!(AreaAbility::CULTS.iter().all(|ability| ability.cooldown() == 0));
-        let health = AreaAbility::HealthRegeneration;
+        let health = AreaAbility::Perseverance;
         const INFANTRY: [ObjectKind; 4] = [
             ObjectKind::Recruit,
             ObjectKind::Militant,
@@ -330,8 +330,12 @@ mod tests {
         assert_eq!(health.def().affects, Affects::Own(&INFANTRY));
         assert_eq!(health.def().effect, BuffEffect::Health { per_second: 2.0 });
         assert_eq!(2.0 / 16.0 * 240.0, 30.0, "0.125 a tick, exact in an f32");
-        let energy_regeneration = AreaAbility::EnergyRegeneration;
-        assert_eq!(energy_regeneration.def().affects, Affects::Own(&[ObjectKind::Disciple]));
+        let energy_regeneration = AreaAbility::Empowerment;
+        assert_eq!(
+            energy_regeneration.def().affects,
+            Affects::Own(&[ObjectKind::Disciple, ObjectKind::PrayerMobile])
+        );
+        assert_eq!(energy_regeneration.def().gate, Some(crate::defs::Tech::Empowerment));
         assert!(!energy_regeneration.affects(ObjectKind::Recruit));
         assert_eq!(energy_regeneration.def().effect, BuffEffect::Energy { per_second: 1.0 });
         assert_eq!(energy::per_tick(1.0), 4096);

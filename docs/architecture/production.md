@@ -340,14 +340,17 @@ Portals > Portal Exits (energy doorway)`).
   Artillery Rig Barrel Weapons; mines and drones none), and the GDO's infantry follow Field Armor through
   `ObjectDef::armor_upgrade` (the Peacekeeper in both forms, the Rocketman, the Drone Operator and the Field Engineer;
   `factions/gdo/structures/arsenal.md > Research > Field Armor`). A structure type researches by
-  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Gunworks' four, Gun Tuning's
-  three levels and Long Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`);
-  the Grease Pit's six, Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue
-  5, staffed likewise (`factions/cults/structures/grease_pit.md > Research`); the Scrap Hangar's two one-offs, Second
-  Chance and Reliable Frames, queue 5, staffed likewise (`factions/cults/structures/scrap_hangar.md > Research`); the
-  Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer; the Career
-  Campus's three one-offs, queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical
-  Expertise's `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
+  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's six, queue 5, its two one-offs Fervor
+  (`Effect::Capacity` of 50 energy on the Disciple, the Prayer-mobile and the Shrine) and Empowerment (behind a finished
+  Shrine, `requires_structures`; it unlocks the Shrine's Empowerment cast, *Combat > Buffs*):
+  `factions/cults/structures/temple.md > Research (one-offs)`; the Gunworks' four, Gun Tuning's three levels and Long
+  Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`); the Grease Pit's six,
+  Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue 5, staffed likewise
+  (`factions/cults/structures/grease_pit.md > Research`); the Scrap Hangar's two one-offs, Second Chance and Reliable
+  Frames, queue 5, staffed likewise (`factions/cults/structures/scrap_hangar.md > Research`); the Arsenal's nine, queue
+  5, on a production queue that makes no unit, under its Power as any GDO producer; the Career Campus's three one-offs,
+  queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical Expertise's `Work` and
+  `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
   `factions/gdo/structures/career_campus.md > Research`; Advanced Mechanics' two lines of three levels, queue 5, the
   same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on its
   buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md > Building

@@ -20,6 +20,7 @@
 
 mod disciples;
 mod doors;
+mod empowerment;
 mod energy;
 mod health;
 mod refusals;
@@ -29,7 +30,7 @@ use sc_sim::buffs::Buff;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     AreaAbility, Augmentation, BuildingOrientation, Command, DebugCommand, Faction, HoldCommand, ObjectId, ObjectKind,
-    OrderKind, PlayerCommand, PlayerId, RecruitKind, Reject, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
+    OrderKind, PlayerCommand, PlayerId, RecruitKind, Reject, SimEvent, SpawnAt, Target, Tech, Tick, TilePos, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -41,8 +42,8 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 const SHRINE: ObjectKind = ObjectKind::Shrine;
 const TEMPLE: ObjectKind = ObjectKind::Temple;
 
-const Q: AreaAbility = AreaAbility::HealthRegeneration;
-const W: AreaAbility = AreaAbility::EnergyRegeneration;
+const Q: AreaAbility = AreaAbility::Perseverance;
+const W: AreaAbility = AreaAbility::Empowerment;
 
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
@@ -103,9 +104,19 @@ fn manned(count: usize) -> (TestSim, Vec<ObjectId>) {
 /// [`manned`] on `scenario`, a [`base`] with more objects, with a Recruit of each kind of `kinds` (their Augmentations
 /// given by a debug command in tick 2, before they are ordered in), in that order from the north.
 fn manned_with(scenario: ScenarioBuilder, kinds: &[RecruitKind]) -> (TestSim, Vec<ObjectId>) {
+    manned_as(scenario, kinds, false)
+}
+
+/// [`manned_with`], player 1 without Empowerment when `unresearched`.
+fn manned_as(scenario: ScenarioBuilder, kinds: &[RecruitKind], unresearched: bool) -> (TestSim, Vec<ObjectId>) {
     let mut t = scenario.start();
     t.without_auto_targeting();
     t.debug_at(1, crystals(P1, BANK));
+    // Its W needs its owner's Empowerment (`factions/cults/structures/temple.md > Research (one-offs)`); `unresearched`
+    // is without it.
+    if !unresearched {
+        t.grant_at(1, P1, Tech::Empowerment);
+    }
     let recruits = block(&mut t, 1, RECRUIT, kinds.len(), Vec2::new(650.0, 640.0));
     run_checked(&mut t, 1);
     for (&unit, &kind) in recruits.iter().zip(kinds) {
@@ -288,7 +299,7 @@ fn buffs(t: &TestSim, unit: ObjectId) -> Vec<Buff> {
     o.unwrap_or_else(|| panic!("no unit {unit:?}")).buffs.clone()
 }
 
-/// A Health or Energy regeneration buff, until `until`.
+/// A Perseverance or Empowerment buff, until `until`.
 fn buff(ability: AreaAbility, until: Tick) -> Vec<Buff> {
     vec![Buff::new(ability.into(), until)]
 }

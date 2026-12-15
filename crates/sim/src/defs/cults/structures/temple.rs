@@ -51,6 +51,8 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
                 Tech::ImprovedMetabolismL2,
                 Tech::EnhancedConstitutionL3,
                 Tech::ImprovedMetabolismL3,
+                Tech::Fervor,
+                Tech::Empowerment,
             ],
             queue: 5,
         }),
@@ -124,6 +126,8 @@ mod tests {
             Tech::ImprovedMetabolismL2,
             Tech::EnhancedConstitutionL3,
             Tech::ImprovedMetabolismL3,
+            Tech::Fervor,
+            Tech::Empowerment,
         ];
         assert_eq!((research.techs, research.queue), (&table[..], 5));
         let production = structure.production.expect("on its queue");

@@ -9,8 +9,8 @@ use super::*;
 use crate::command_ui::feedback::{NOT_ENOUGH_ENERGY_TEXT, unavailable_text};
 
 const SHRINE: ObjectKind = ObjectKind::Shrine;
-const HEAL: PanelCommand = PanelCommand::Cast(AreaAbility::HealthRegeneration);
-const BOOST: PanelCommand = PanelCommand::Cast(AreaAbility::EnergyRegeneration);
+const HEAL: PanelCommand = PanelCommand::Cast(AreaAbility::Perseverance);
+const BOOST: PanelCommand = PanelCommand::Cast(AreaAbility::Empowerment);
 
 /// The Shrine's DefaultState: Q and W its two casts, labelled with their names' first words and named after the
 /// abilities, each awaiting its point (AwaitingTarget), Q greyed here as the gate refuses it for want of energy (N5's
@@ -47,14 +47,14 @@ fn the_shrines_panel_casts_releases_and_ejects() {
     let labels: Vec<&str> = shown.slots().filter_map(|(_, s)| Some(s?.label())).collect();
     assert_eq!(
         labels,
-        ["Health", "Energy", "Plain", "Const.", "Metab.", "Both", "Eject"]
+        ["Persev", "Empow.", "Plain", "Const.", "Metab.", "Both", "Eject"]
     );
     let names: Vec<String> = shown.slots().filter_map(|(slot, _)| shown.name(slot)).collect();
     assert_eq!(
         names,
         [
-            "Health regeneration",
-            "Energy regeneration",
+            "Perseverance",
+            "Empowerment",
             "Release one Plain Recruit",
             "Release one Constitution Recruit",
             "Release one Metabolism Recruit",
@@ -108,4 +108,24 @@ fn a_cast_awaits_its_point_and_goes_to_the_one_shrine_tabbed_to() {
     }
     assert!(!offers(SHRINE, PanelCommand::SetRallyPoint));
     assert!(!offers(SHRINE, PanelCommand::CancelProduction));
+}
+
+/// `factions/cults/structures/shrine.md > Abilities`: W Empowerment is greyed `Requires Empowerment` until its owner
+/// has researched it (the gate's `Reject::RequiresTech`), pressing nothing; Q Perseverance needs no research.
+#[test]
+fn w_is_greyed_until_empowerment_is_researched() {
+    use ButtonLook::{Common, Disabled};
+    let shrine = Selection::new([(id(1), SHRINE)]);
+    let (q, w) = (slot(0, 0), slot(0, 1));
+    let gated = Conditions::default().refusing(BOOST, Reject::RequiresTech(sc_sim::Tech::Empowerment));
+    let shown = panel(&shrine, InterfaceState::DefaultState, &gated);
+    assert_eq!(shown.get(w).map(|s| s.look), Some(Disabled));
+    assert_eq!(shown.get(q).map(|s| s.look), Some(Common));
+    assert_eq!(
+        shown.get(w).and_then(|s| s.why).map(unavailable_text),
+        Some("Requires Empowerment")
+    );
+    assert_eq!(press(&shown, w), SlotPress::Nothing);
+    let open = panel(&shrine, InterfaceState::DefaultState, &Conditions::default());
+    assert_eq!(press(&open, w), SlotPress::AwaitTarget(BOOST));
 }

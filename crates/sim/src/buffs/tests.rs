@@ -10,8 +10,8 @@ use crate::testing::ScenarioBuilder;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const HEALTH: AreaAbility = AreaAbility::HealthRegeneration;
-const ENERGY: AreaAbility = AreaAbility::EnergyRegeneration;
+const HEALTH: AreaAbility = AreaAbility::Perseverance;
+const ENERGY: AreaAbility = AreaAbility::Empowerment;
 /// The circle's radius, space units: 4 grid units.
 const RADIUS: f32 = 256.0;
 /// The Shrine that casts, which none of the objects is.
@@ -72,7 +72,7 @@ fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_rest
         [health(250), health(250), health(250)]
     );
     assert!([4, 5, 6].iter().all(|&id| buffs(&objects, id).is_empty()));
-    // Energy regeneration reaches the Disciple alone, and its buffs keep the abilities' order.
+    // Empowerment reaches the Disciple alone, and its buffs keep the abilities' order.
     assert_eq!(give(&mut objects, SHRINE, P1, ENERGY, (AT, 0.0, 0.0), 20), 1);
     let both = vec![Buff::new(HEALTH.into(), 250), Buff::new(ENERGY.into(), 340)];
     assert_eq!(buffs(&objects, 3), both);
@@ -86,9 +86,9 @@ fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_rest
     assert_eq!(buffs(&objects, 4), health(340));
 }
 
-/// Health regeneration's 0.125 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
+/// Perseverance's 0.125 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
 /// Augmentations (an Enhanced Constitution Recruit's at Level 1, above its 40), never above it, and never lowering HP
-/// above it; Energy regeneration's 4096 a tick ([`energy_bonus`]), for the energy's own step to add.
+/// above it; Empowerment's 4096 a tick ([`energy_bonus`]), for the energy's own step to add.
 #[test]
 fn a_buff_works_every_tick_before_its_end() {
     let mut objects = objects(&[
@@ -160,7 +160,7 @@ fn a_buff_kind_hashes_and_saves_as_its_ability_did() {
     assert_eq!((chamber.ability(), chamber.effect()), (None, None));
     assert_eq!(chamber.duration(), 320, "20 s");
     let buff = Buff::new(HEALTH.into(), 240);
-    let file = serde_json::json!({ "ability": "HealthRegeneration", "until": 240 });
+    let file = serde_json::json!({ "ability": "Perseverance", "until": 240 });
     assert_eq!(serde_json::to_value(buff).unwrap(), file);
     assert_eq!(serde_json::from_value::<Buff>(file).unwrap(), buff);
     assert!(serde_json::from_value::<BuffKind>(serde_json::json!("Detection")).is_err());

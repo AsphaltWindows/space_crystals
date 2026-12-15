@@ -4,9 +4,9 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use sc_sim::AreaAbility;
 use sc_sim::buffs::Buff;
 use sc_sim::energy::ONE;
+use sc_sim::{AreaAbility, SimConfig};
 
 use super::*;
 
@@ -26,12 +26,12 @@ const ATTACK: Tick = 520;
 /// Player 2's Agents attack the middle Militant in this tick, in their sight by then: each Agent's acquisition reach
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Militant ahead of it.
 const FOCUS: Tick = 590;
-/// The Shrine casts Health regeneration over the Militants in this tick, mid-fight, at [`HEAL_AT`]: it has its 75 from
+/// The Shrine casts Perseverance over the Militants in this tick, mid-fight, at [`HEAL_AT`]: it has its 75 from
 /// tick 664.
 const HEAL: Tick = 680;
 /// Where: the middle Militant's spot.
 const HEAL_AT: (i32, i32) = (12, 9);
-/// The Shrine casts Energy regeneration on the Disciple in this tick, at its spot: it has its 50 again from tick 1064.
+/// The Shrine casts Empowerment on the Disciple in this tick, at its spot: it has its 50 again from tick 1064.
 const BOOST: Tick = 1072;
 /// The buffs' 15 s and 20 s, in ticks (`> Placeholder stats`).
 const HEAL_TICKS: Tick = 240;
@@ -39,7 +39,7 @@ const BOOST_TICKS: Tick = 320;
 /// What eight Recruits inside add to the Shrine's energy in a tick: 0.25 a second each (`> Energy`), 2 a second.
 const FULL: u32 = 8 * ONE / 64;
 /// What a Disciple regenerates in a tick, 0.5 a second (`factions/cults/units/disciple.md > Energy`), and
-/// what Energy regeneration adds to it, 1 a second.
+/// what Empowerment adds to it, 1 a second.
 const DISCIPLE_RATE: u32 = ONE / 32;
 const BOOST_RATE: u32 = ONE / 16;
 /// The game's last tick: a second after the Disciple's buff ends.
@@ -82,11 +82,11 @@ fn buffs(sim: &Sim, id: u32) -> Vec<Buff> {
 /// by tick 94, and charge its energy, 0.25 a second each (`factions/cults/structures/shrine.md > Energy`): 2 a second,
 /// every tick of the game from then on. At [`ATTACK`] the Agents AttackMove onto the Militants, at [`FOCUS`] they
 /// attack the middle one, and the middle ones of both sides fall together before the Shrine has its 75. At [`HEAL`] it
-/// casts Health regeneration over the two Militants left, both wounded and under fire
+/// casts Perseverance over the two Militants left, both wounded and under fire
 /// (`factions/cults/structures/shrine.md > Placeholder stats`): they get its buff, and
 /// the Agents in its circle don't (only the caster's own units are affected); for its 240 ticks each heals 0.125 HP a
 /// tick after the tick's hits, up to its MaxHP, and the two kill the two Agents, which would have killed them without
-/// it. At [`BOOST`] the Shrine casts Energy regeneration on the Disciple (+1 per second for 20 seconds): its energy
+/// it. At [`BOOST`] the Shrine casts Empowerment on the Disciple (+1 per second for 20 seconds): its energy
 /// rises by 1.5 a second for 320 ticks, its own 0.5 and the buff's 1, then by 0.5 again.
 pub(crate) fn cults_shrine() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(30, 14)))
@@ -105,13 +105,15 @@ pub(crate) fn cults_shrine() -> Game {
     }
     let commands = vec![
         (1, order(P1, RECRUITS, OrderKind::Enter(SHRINE))),
+        // Its Empowerment needs its owner's research (`factions/cults/structures/temple.md > Research (one-offs)`).
+        (2, grant(P1, Tech::Empowerment)),
         (ATTACK, order(P2, AGENTS, OrderKind::AttackMove(point(12, 9)))),
         (FOCUS, order(P2, AGENTS, OrderKind::Attack(ObjectId(MILITANTS[1])))),
-        (HEAL, cast(AreaAbility::HealthRegeneration, HEAL_AT)),
-        (BOOST, cast(AreaAbility::EnergyRegeneration, (19, 9))),
+        (HEAL, cast(AreaAbility::Perseverance, HEAL_AT)),
+        (BOOST, cast(AreaAbility::Empowerment, (19, 9))),
     ];
     Game {
-        scenario: builder.build(),
+        scenario: builder.config(SimConfig::DEBUG).build(),
         commands,
         script: None,
         end: END,
@@ -129,19 +131,19 @@ pub(crate) fn cults_shrine() -> Game {
                 facing: 0.0,
             };
             match tick {
-                HEAL => assert_eq!(casts, [&cast_event(AreaAbility::HealthRegeneration, HEAL_AT)]),
-                BOOST => assert_eq!(casts, [&cast_event(AreaAbility::EnergyRegeneration, (19, 9))]),
+                HEAL => assert_eq!(casts, [&cast_event(AreaAbility::Perseverance, HEAL_AT)]),
+                BOOST => assert_eq!(casts, [&cast_event(AreaAbility::Empowerment, (19, 9))]),
                 _ => assert_eq!(casts, Vec::<&SimEvent>::new(), "tick {tick}"),
             }
             // Only the caster's own units, and none of player 2's, ever.
             for id in AGENTS {
                 assert_eq!(buffs(sim, id), [], "tick {tick}: Agent #{id}");
             }
-            let heal = Buff::new(AreaAbility::HealthRegeneration.into(), HEAL + HEAL_TICKS);
+            let heal = Buff::new(AreaAbility::Perseverance.into(), HEAL + HEAL_TICKS);
             // A buff works in the tick of its cast and every tick before its `until`, and ends with the last of them.
             let healing = (HEAL..HEAL + HEAL_TICKS).contains(&tick);
             let heal_held = (HEAL..HEAL + HEAL_TICKS - 1).contains(&tick);
-            let boost = Buff::new(AreaAbility::EnergyRegeneration.into(), BOOST + BOOST_TICKS);
+            let boost = Buff::new(AreaAbility::Empowerment.into(), BOOST + BOOST_TICKS);
             let boosted = (BOOST..BOOST + BOOST_TICKS).contains(&tick);
             let boost_held = (BOOST..BOOST + BOOST_TICKS - 1).contains(&tick);
             let hit = |unit: u32| -> f32 {

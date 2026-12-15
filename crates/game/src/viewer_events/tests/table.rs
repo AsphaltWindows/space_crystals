@@ -546,7 +546,7 @@ pub(super) fn table(sim: &Sim) -> Vec<(SimEvent, [Seen; 4])> {
         (
             SimEvent::Cast {
                 caster: TUNNEL,
-                ability: sc_sim::AreaAbility::HealthRegeneration,
+                ability: sc_sim::AreaAbility::Perseverance,
                 at: unit,
                 facing: 0.0,
             },

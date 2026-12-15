@@ -148,10 +148,10 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      its MaxEnergy: after 5e's removals, so that the dead regenerate nothing; before the economy, so that a unit it
      trains has its type's start at the end of its first tick. An object created in the tick (`first_new` on)
      regenerates from the next; a unit trained as its building is destroyed (the evacuation, in 5e) gets its pool
-     before this step, and ends its tick a tick's regeneration above its start. An Energy regeneration buff
+     before this step, and ends its tick a tick's regeneration above its start. An Empowerment buff
      adds its rate here (`buffs::energy_bonus`), from the tick of its cast.
    - Buffs, `buffs::step` (see *Combat > Buffs*): right after the energy. Every
-     object's buffs, on the map and then held, in id order: a Health regeneration adds its HP, up to the unit's MaxHP
+     object's buffs, on the map and then held, in id order: a Perseverance adds its HP, up to the unit's MaxHP
      with its Augmentations, and each buff whose last tick this was ends. After 5e's removals, so that the dead never
      heal and a hit's tick ends with the heal on top of it; an object created in the tick (`first_new` on) has its
      effects from the next. Inspire and Suppress do nothing here but end: what they change is read where it

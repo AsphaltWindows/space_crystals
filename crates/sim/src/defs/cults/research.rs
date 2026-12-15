@@ -7,7 +7,7 @@
 //! (`ArmorUpgrade`), and the Scrap Hangar's two one-offs, Second Chance and Reliable Frames
 //! (`factions/cults/structures/scrap_hangar.md > Research`). Each structure offers its own (`StructureDef::research`).
 
-use crate::defs::{Effect, ObjectKind, ResearchLine, Tech, TechDef};
+use crate::defs::{Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
 
 /// Enhanced Constitution Level 1: `factions/cults/structures/temple.md > Research (first set)`, and `factions/cults/structures/temple.md > Placeholder
 /// stats`.
@@ -160,6 +160,40 @@ pub(crate) const LONG_BARRELS: TechDef = TechDef {
         kinds: &[ObjectKind::Gunner],
         gu: 1.0, // factions/cults/units/gunner.md > AttackAttributes
     }],
+};
+
+/// Fervor: `factions/cults/structures/temple.md > Research (one-offs)`, `### Fervor`, a one-off needing nothing beyond
+/// the Temple: the Disciple's, the Prayer-mobile's and the Shrine's energy pools hold more (`crate::energy`).
+pub(crate) const FERVOR: TechDef = TechDef {
+    name: "Fervor",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[],
+    requires_tunnel_tier: 0,
+    effects: &[Effect::Capacity {
+        kinds: &[ObjectKind::Disciple, ObjectKind::PrayerMobile, ObjectKind::Shrine],
+        pool: PoolUse::Energy,
+        points: 50.0, // factions/cults/units/disciple.md > Energy
+    }],
+};
+
+/// Empowerment: `factions/cults/structures/temple.md > Research (one-offs)`, `### Empowerment`; it needs a finished
+/// Shrine, checked as it is queued. It unlocks the Shrine's Empowerment (`AbilityDef::gate`).
+pub(crate) const EMPOWERMENT: TechDef = TechDef {
+    name: "Empowerment",
+    line: None,
+    level: 0,
+    cost: 150,
+    supplies: 0,
+    frames: 960,
+    requires: None,
+    requires_structures: &[ObjectKind::Shrine],
+    requires_tunnel_tier: 0,
+    effects: &[],
 };
 
 /// A level of Welded Armor or Aircraft Plating: `factions/cults/structures/grease_pit.md > Costs`, its row, and

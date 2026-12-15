@@ -1032,6 +1032,8 @@ No commands: Laser Turret (LT), Vault (VT).
 |---|---|---|---|
 | Q | EC L1 | Research Enhanced Constitution Level 1 | then Enhanced Constitution Level 2, Requires a Cathedral; then Enhanced Constitution Level 3, Requires a Shrine |
 | W | IM L1 | Research Improved Metabolism Level 1 | then Improved Metabolism Level 2, Requires a Cathedral; then Improved Metabolism Level 3, Requires a Shrine |
+| E | Fervor | Research Fervor |  |
+| R | Empow. | Research Empowerment | Requires a Shrine |
 | A | Plain | Release one Plain Recruit |  |
 | S | Const. | Release one Constitution Recruit |  |
 | D | Metab. | Release one Metabolism Recruit |  |
@@ -1063,8 +1065,8 @@ No commands: Laser Turret (LT), Vault (VT).
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
-| Q | Health | Health regeneration | click a target |
-| W | Energy | Energy regeneration | click a target |
+| Q | Persev | Perseverance | click a target |
+| W | Empow. | Empowerment | click a target |
 | A | Plain | Release one Plain Recruit |  |
 | S | Const. | Release one Constitution Recruit |  |
 | D | Metab. | Release one Metabolism Recruit |  |

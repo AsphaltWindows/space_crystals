@@ -6,8 +6,8 @@ use sc_sim::AreaAbility;
 
 use super::*;
 
-const HEAL: PanelCommand = PanelCommand::Cast(AreaAbility::HealthRegeneration);
-const BOOST: PanelCommand = PanelCommand::Cast(AreaAbility::EnergyRegeneration);
+const HEAL: PanelCommand = PanelCommand::Cast(AreaAbility::Perseverance);
+const BOOST: PanelCommand = PanelCommand::Cast(AreaAbility::Empowerment);
 
 /// An own Shrine in operation at id 4 (`holding::admits`), as the sim aims it: it takes Recruits alone.
 fn shrine() -> MapTarget {
@@ -28,10 +28,7 @@ fn a_cast_takes_a_point_in_vision() {
     use PointerDisplay as D;
     let shrine_itself = [UnitCapabilities::of(id(4), ObjectKind::Shrine, &Modes::default())];
     let awaiting = |pending| InterfaceState::AwaitingTarget { pending, queued: false };
-    for (pending, ability) in [
-        (HEAL, AreaAbility::HealthRegeneration),
-        (BOOST, AreaAbility::EnergyRegeneration),
-    ] {
+    for (pending, ability) in [(HEAL, AreaAbility::Perseverance), (BOOST, AreaAbility::Empowerment)] {
         for seen in [MapTarget::ground(P), own(), enemy(), shrine()] {
             assert_eq!(
                 target_resolution(pending, &seen),
@@ -45,7 +42,7 @@ fn a_cast_takes_a_point_in_vision() {
         }
     }
     assert_eq!(
-        PointerDisplay::of(Resolved::Cast(AreaAbility::HealthRegeneration, P)),
+        PointerDisplay::of(Resolved::Cast(AreaAbility::Perseverance, P)),
         D::Cast
     );
 }

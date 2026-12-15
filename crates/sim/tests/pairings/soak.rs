@@ -213,7 +213,7 @@ struct Tally {
     destroyed: u32,
     evacuated: u32,
     refunded: u32,
-    /// Casts, by ability: Health regeneration, Energy regeneration, Inspire, Suppress, Scan, Sonic Grenade (bursts).
+    /// Casts, by ability: Perseverance, Empowerment, Inspire, Suppress, Scan, Sonic Grenade (bursts).
     casts: [u32; 7],
     shrouds: u32,
     /// Mirages cast.
@@ -314,8 +314,8 @@ impl Tally {
     fn summary(&self) -> String {
         let [health, energy, inspire, suppress, scan, sonic, _emp] = self.casts;
         format!(
-            "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Health regeneration, \
-             {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan, {sonic} Sonic Grenade; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preservation commands, {} commands taken, {} refused; {} buffs ended on time; \
+            "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Perseverance, \
+             {energy} Empowerment, {inspire} Inspire, {suppress} Suppress, {scan} Scan, {sonic} Sonic Grenade; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preservation commands, {} commands taken, {} refused; {} buffs ended on time; \
              Carriers: {} boardings, {} delivered aboard, {} launches, {} Talons launched, {} launches stopped, {} left \
              Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \

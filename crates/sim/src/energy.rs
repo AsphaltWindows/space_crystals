@@ -142,7 +142,7 @@ fn inside(held: &BTreeMap<ObjectId, Held>) -> BTreeMap<ObjectId, u32> {
 
 /// One tick of `o`'s regeneration, if it has energy ([`Pool::regenerate`]): its type's rate, by the units inside it
 /// for a pool that regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a
-/// Disciple's Energy regeneration, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder
+/// Disciple's Empowerment, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder
 /// stats`).
 fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
     let (Some(level), Some(def)) = (o.energy, o.def().energy) else {

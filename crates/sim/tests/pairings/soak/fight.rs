@@ -9,7 +9,7 @@
 //!   choosing which comes first (it starts with 50 energy, regains 0.5 a second, and they cost 100 and 75): for
 //!   Suppress first it waits at home until it can, then drives to the meeting point;
 //! - their **Shrine**, spawned with the Recruits that charge it (`Refill::PerUnitInside`), casts Health
-//!   regeneration on their army and Energy regeneration on their casters, in turn;
+//!   regeneration on their army and Empowerment on their casters, in turn;
 //! - their **Disciples** channel Shroud with enemies near, the first of each player's casting Mirage once
 //!   first, its illusions mirroring its channels from then on; and the GDO's **Rocketmen** lock on;
 //! - the Colonists' **Carriers** take their Talons aboard, launch them, are put in stasis and one is removed loaded,
@@ -490,7 +490,7 @@ impl Fight {
                         queue: false,
                     });
                 }
-                let next = *self.next.entry(shrine).or_insert(AreaAbility::HealthRegeneration);
+                let next = *self.next.entry(shrine).or_insert(AreaAbility::Perseverance);
                 let on = (army.iter())
                     .find(|o| o.kind != Recruit && next.affects(o.kind))
                     .map(|o| o.pos);
@@ -500,8 +500,8 @@ impl Fight {
                     && give(cast(shrine, next, at))
                 {
                     let other = match next {
-                        AreaAbility::HealthRegeneration => AreaAbility::EnergyRegeneration,
-                        _ => AreaAbility::HealthRegeneration,
+                        AreaAbility::Perseverance => AreaAbility::Empowerment,
+                        _ => AreaAbility::Perseverance,
                     };
                     self.next.insert(shrine, other);
                 }
@@ -740,8 +740,8 @@ impl Fight {
                 }
                 SimEvent::Cast { ability, .. } => {
                     let i = match ability {
-                        AreaAbility::HealthRegeneration => 0,
-                        AreaAbility::EnergyRegeneration => 1,
+                        AreaAbility::Perseverance => 0,
+                        AreaAbility::Empowerment => 1,
                         AreaAbility::Inspire => 2,
                         AreaAbility::Suppress => 3,
                         AreaAbility::Scan => 4,

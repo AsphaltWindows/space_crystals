@@ -22,6 +22,7 @@ mod barrels;
 mod hangar;
 mod requires;
 mod staffing;
+mod temple;
 
 use sc_sim::economy::RATIO_ONE;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
