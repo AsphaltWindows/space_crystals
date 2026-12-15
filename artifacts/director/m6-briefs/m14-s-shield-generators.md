@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a5ea8f438d0616a5f/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Fusion Core's research line **Shield Generators** (three levels, the techs and the line done) raises **ShieldRegenRate**, 4 Shields a second for every object with Shields today, by a placeholder **+1 a second per level** (5, 6, 7), for **every object of the researching player that has Shields**: units and buildings, one bonus for all (only the Colonists' objects have Shields). MaxShields is unchanged. A Shield Regeneration Aura's bonus (the Shield Battery's Regeneration Field, the Carrier's aura) adds on top. Objects already on the map gain it when a level completes.
@@ -33,7 +33,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations` (a citation it rejects names a heading that doesn't exist; fix the citation, never the test).
 
 ## Running beside you
-RUNNING
+- **M13-B1c**, writing game tests for the Cults' Blight Payload (`crates/sim/tests/cults_research/`) on a commit that adds a tick step of its own in `crates/sim/src/sim/phase.rs`: if you both touch that file, keep to your own lines (the Director merges).
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M14-S: Shield Generators raise shield regeneration`, amended as you go. Its message ends with:
