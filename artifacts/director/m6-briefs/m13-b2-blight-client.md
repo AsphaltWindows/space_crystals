@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a0e951abfeca5345f/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The sim side of the Cults' **Blight Payload** is done and tested: the Hand of Heaven toggles its next missile's payload between Smite and Blight (a one-off researched at the Grease Pit); a Blight missile does no blast damage and lays a **patch** of Blight over its circle (96 su), which ground units pick up by walking over it (the ground they pick up is **cleaned**), and a poisoned object loses HP while its **timer** runs. The client shows none of it yet.
@@ -34,7 +34,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations` (a citation it rejects names a heading that doesn't exist; fix the citation, never the test).
 
 ## Running beside you
-RUNNING
+- **M14-E4a**, the Colonists' Drone mining and two research effects in the sim (`crates/sim/src/economy/gathering.rs`, `crates/sim/src/defs/`, `crates/sim/tests/colonists_research/`); none of your files. If you both touch a docs file, keep to your own paragraphs.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M13-B2: the Blight Payload in the client: R Payload, the patch, the poisoned mark`, amended as you go. Its message ends with:
