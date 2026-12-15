@@ -4,10 +4,10 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a0c3169c23a0acd95/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
-Refract is built for the Assault Bike and the Shadebringer (the commit `F1COMMIT`, `M12-F1: Refract ...`: `git show --stat F1COMMIT`, then the parts you need). The design gives it to the two Syndicate aircraft too, with the same rules, numbers (80 frames, cooldown 480) and gate (`Tech::Refract`): the **Phantom**, whose laser's Firing ends it, and the **Specter**, whose bomb drop ends it (the drop is its attack's Firing, so the bomb falls from a visible Specter). The Specter can't cast it while descending into or rising out of a Tier 3 Tunnel's air door. Entering the network ends any Refract (built in F1: `RefractEnd::Entered`), and cooldowns run on inside.
+Refract is built for the Assault Bike and the Shadebringer (the commit `29bb6237a`, `M12-F1: Refract ...`: `git show --stat 29bb6237a`, then the parts you need). The design gives it to the two Syndicate aircraft too, with the same rules, numbers (80 frames, cooldown 480) and gate (`Tech::Refract`): the **Phantom**, whose laser's Firing ends it, and the **Specter**, whose bomb drop ends it (the drop is its attack's Firing, so the bomb falls from a visible Specter). The Specter can't cast it while descending into or rising out of a Tier 3 Tunnel's air door. Entering the network ends any Refract (built in F1: `RefractEnd::Entered`), and cooldowns run on inside.
 
 ## The design (cite locations, never quote)
 Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions/syndicate/units/phantom.md > Refract (ability)` and its Placeholder stats (At the air doors); `factions/syndicate/units/specter.md > Refract (ability)` and its Placeholder stats; `systems/mechanics/refract.md`; `systems/mechanics/aircraft_landing.md > Network base`. The change entry's Verification: `/home/iv/dev/space_crystals/artifacts/designer/changes/0636-refract-for-aircraft.md`. **An open question** (Q0263): whether the Phantom may cast it at the air doors. Build it as the docs say today: **only the Specter** is refused there.
@@ -31,7 +31,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-O4b** (the Chemical Plant's one-offs): `crates/sim/src/{patches/tank.rs,grenades.rs,buffs.rs,tech_effects.rs,sim.rs,sim/producers/research.rs,sim/phase.rs,sim/casts.rs,sim/throws.rs,combat/step.rs,ruleset/check.rs}`, `Effect` in `defs/research.rs`, `defs/syndicate/research.rs`, `crates/sim/tests/{sludge,sonic_grenade,emp_grenade}/`, the tank and grenade docs in `docs/architecture/`.
+- **M13-W**, being merged by the Director (the Cults' Grease Pit research): `Tech`'s new variants at the end of `crates/sim/src/defs/research.rs`, `defs/cults/`, the client's `commands/table.rs` and `kinds/cults/`, the panels' snapshot and `docs/playtest/controls.md`.
 
 ## Commit
 One commit, `M12-F2: Refract for the Phantom and the Specter`, amended as you go. Its message ends with:
