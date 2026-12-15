@@ -76,6 +76,8 @@ pub struct CliOptions {
     pub export_data: Option<PathBuf>,
     /// `--tuning`: the game's data directory, read before the first tick and while it runs.
     pub tuning: Option<PathBuf>,
+    /// `--sprites`: the units' sprites folder, in place of the game's (`crate::sprites`).
+    pub sprites: Option<PathBuf>,
     /// `--game`: start the default game directly (the other flags that pick a game imply it).
     pub game: bool,
     /// `--player` was given.
@@ -116,6 +118,7 @@ impl Default for CliOptions {
             no_record: false,
             export_data: None,
             tuning: None,
+            sprites: None,
             game: false,
             player_given: false,
             menu: false,
@@ -165,6 +168,7 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
             "--no-record" => options.no_record = true,
             "--export-data" => options.export_data = Some(value()?.into()),
             "--tuning" => options.tuning = Some(value()?.into()),
+            "--sprites" => options.sprites = Some(value()?.into()),
             "--menu" => options.menu = true,
             "--widgets" => {
                 options.menu = true;
@@ -380,6 +384,7 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
         playback,
         ai: options.ai,
         tuning,
+        sprites: options.sprites,
         start,
     })
 }

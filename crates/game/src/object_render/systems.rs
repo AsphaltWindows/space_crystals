@@ -5,13 +5,14 @@ use bevy::prelude::*;
 
 use super::{
     FacingTick, FlightShadow, LoadMarker, Look, MeshKey, ObjectVisual, ObjectVisualAssets, ObjectVisuals,
-    RiotShieldVisual, SiteProgress, TurretBarrel, body_height, body_turns, drawn_kind, flies, flight, has_tick, load,
-    object_transform, parachute, site, structures, turret, units, visual_mesh,
+    RiotShieldVisual, SiteProgress, TurretBarrel, body_height, body_turns, drawn_kind, flies, flight, has_tick,
+    key_color, load, object_transform, parachute, site, structures, turret, units, visual_mesh,
 };
 use crate::coords::{facing_to_rotation, lerp_facing};
 use crate::kinds::object_label;
 use crate::shapes::vertex_color_material;
 use crate::sim_driver::{LocalPlayer, RenderAlpha, SimRes};
+use crate::sprites::{SpriteDraw, SpritedVisual};
 use crate::tuning::ClientTuning;
 
 /// Spawns a visual for every object without one and despawns visuals whose object is gone, or is drawn otherwise
@@ -30,6 +31,7 @@ pub(super) fn sync_object_visuals(
     mut assets: ResMut<ObjectVisualAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
+    mut sprite_draw: SpriteDraw,
 ) {
     if !sim.is_changed() && !player.is_changed() {
         return;
@@ -79,17 +81,48 @@ pub(super) fn sync_object_visuals(
             .or_insert_with(|| meshes.add(visual_mesh(key)))
             .clone();
         let height = body_height(sim.map(), object, object.pos, look);
-        let facing = if body_turns(drawn) { object.facing } else { 0.0 };
+        // A ground unit whose kind has sprites, above ground, is drawn by them, its visual unturned
+        // (`crate::sprites`); any other object by its placeholder shape. `Some(whether it has a turret part)`.
+        let sprited = (key.size.is_none() && !key.underground() && drawn.def().unit.is_some() && !flies(drawn))
+            .then(|| sprite_draw.of(drawn).map(|s| s.has_turret()))
+            .flatten();
+        let facing = if body_turns(drawn) && sprited.is_none() {
+            object.facing
+        } else {
+            0.0
+        };
         let body = if key.underground() { &blended } else { &material };
-        let entity = commands
-            .spawn((
-                Name::new(format!("{:?} #{}", drawn, object.id.0)),
-                ObjectVisual(object.id),
-                Mesh2d(mesh),
-                MeshMaterial2d(body.clone()),
-                object_transform(drawn, object.pos, height, facing),
-            ))
-            .id();
+        let transform = object_transform(drawn, object.pos, height, facing);
+        let name = Name::new(format!("{:?} #{}", drawn, object.id.0));
+        let entity = match sprited {
+            Some(_) => {
+                let root = commands
+                    .spawn((name, ObjectVisual(object.id), transform, Visibility::default()))
+                    .id();
+                let parts = sprite_draw.spawn_parts(
+                    &mut commands,
+                    &mut meshes,
+                    root,
+                    drawn,
+                    object,
+                    key_color(key),
+                    look.sprite_shadow_alpha,
+                    sim.tick(),
+                );
+                commands.entity(root).insert(parts);
+                root
+            }
+            None => commands
+                .spawn((
+                    name,
+                    ObjectVisual(object.id),
+                    Mesh2d(mesh),
+                    MeshMaterial2d(body.clone()),
+                    transform,
+                ))
+                .id(),
+        };
+        let sprited_turret = sprited == Some(true);
         if let Some(size) = key.size {
             let label = object_label(drawn, object.tunnel.clone());
             commands.spawn((structures::tag(object.id, label, size, 1.0), ChildOf(entity)));
@@ -145,7 +178,8 @@ pub(super) fn sync_object_visuals(
         }
         // A unit's turret too, turned to its own facing on its body's (`turret::TurretTrack`).
         let unit_turret = (sc_sim::combat::turret_facing(object)).filter(|_| turret::on_unit(drawn));
-        if (Look::of(drawn) == Look::Turret && !key.site && !key.lowered) || unit_turret.is_some() {
+        if ((Look::of(drawn) == Look::Turret && !key.site && !key.lowered) || unit_turret.is_some()) && !sprited_turret
+        {
             let barrel = assets
                 .barrel
                 .get_or_insert_with(|| meshes.add(turret::barrel_mesh()))
@@ -163,7 +197,7 @@ pub(super) fn sync_object_visuals(
                 barrel.insert(turret::TurretTrack::new(sim.tick(), aim));
             }
         }
-        if has_tick(drawn) {
+        if has_tick(drawn) && sprited.is_none() {
             let tick = assets
                 .ticks
                 .entry(drawn)
@@ -220,10 +254,10 @@ pub(super) fn place_object_visuals(
     sim: Res<SimRes>,
     alpha: Res<RenderAlpha>,
     tuning: Res<ClientTuning>,
-    mut visuals: Query<(&ObjectVisual, &mut Transform), Without<FacingTick>>,
+    mut visuals: Query<(&ObjectVisual, &mut Transform, Has<SpritedVisual>), Without<FacingTick>>,
     mut ticks: Query<(&FacingTick, &mut Transform), Without<ObjectVisual>>,
 ) {
-    for (visual, mut transform) in &mut visuals {
+    for (visual, mut transform, sprited) in &mut visuals {
         let Some(object) = sim.object(visual.0) else {
             continue;
         };
@@ -231,7 +265,8 @@ pub(super) fn place_object_visuals(
         let pos = object.prev_pos.lerp(object.pos, alpha.0);
         let facing = lerp_facing(object.prev_facing, object.facing, alpha.0);
         let height = body_height(sim.map(), object, pos, &tuning.look);
-        let facing = if body_turns(drawn) { facing } else { 0.0 };
+        // A sprite shows its facing in its cells (`crate::sprites`): its visual stays unturned.
+        let facing = if body_turns(drawn) && !sprited { facing } else { 0.0 };
         let drawn_at = object_transform(drawn, pos, height, facing).with_scale(Vec3::splat(unfold_scale(object)));
         transform.set_if_neq(drawn_at);
     }

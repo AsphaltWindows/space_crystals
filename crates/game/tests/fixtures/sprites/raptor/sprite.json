@@ -1,0 +1,234 @@
+{
+ "contract": 1,
+ "kind": "raptor",
+ "class": "vehicle",
+ "blender": "5.3.1",
+ "stage": {
+  "phi_deg": 53.130102,
+  "engine": "CYCLES",
+  "samples": 8,
+  "sun": {
+   "azimuth_deg": 215.0,
+   "elevation_deg": 55.0,
+   "energy": 2.7,
+   "angle_deg": 3.0
+  },
+  "world": {
+   "color": "#9aa7b8",
+   "strength": 0.5
+  }
+ },
+ "team_grey": 0.5,
+ "px_per_gu": 32,
+ "height_px_per_gu": 24.0,
+ "parts": [
+  {
+   "name": "hull",
+   "sheet": "hull.png",
+   "mask": "hull.mask.png",
+   "cell": [
+    50,
+    52
+   ],
+   "anchor": [
+    19,
+    33
+   ],
+   "rows": 4,
+   "columns": 3,
+   "facings": 4,
+   "animations": [
+    {
+     "name": "idle",
+     "column": 0,
+     "frames": 1,
+     "fps": 8,
+     "loop": true
+    },
+    {
+     "name": "move",
+     "column": 1,
+     "frames": 2,
+     "fps": 8,
+     "loop": true
+    }
+   ],
+   "points": {
+    "turret_pivot": [
+     [
+      [
+       3.2,
+       0.0,
+       12.0
+      ],
+      [
+       3.2,
+       0.0,
+       12.0
+      ],
+      [
+       3.2,
+       0.0,
+       13.44
+      ]
+     ],
+     [
+      [
+       0.0,
+       3.2,
+       12.0
+      ],
+      [
+       0.0,
+       3.2,
+       12.0
+      ],
+      [
+       0.0,
+       3.2,
+       13.44
+      ]
+     ],
+     [
+      [
+       -3.2,
+       0.0,
+       12.0
+      ],
+      [
+       -3.2,
+       0.0,
+       12.0
+      ],
+      [
+       -3.2,
+       0.0,
+       13.44
+      ]
+     ],
+     [
+      [
+       0.0,
+       -3.2,
+       12.0
+      ],
+      [
+       0.0,
+       -3.2,
+       12.0
+      ],
+      [
+       0.0,
+       -3.2,
+       13.44
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "turret",
+   "sheet": "turret.png",
+   "mask": "turret.mask.png",
+   "cell": [
+    62,
+    58
+   ],
+   "anchor": [
+    24,
+    41
+   ],
+   "rows": 4,
+   "columns": 3,
+   "facings": 4,
+   "animations": [
+    {
+     "name": "idle",
+     "column": 0,
+     "frames": 1,
+     "fps": 8,
+     "loop": true
+    },
+    {
+     "name": "move",
+     "column": 1,
+     "frames": 2,
+     "fps": 8,
+     "loop": true
+    }
+   ],
+   "points": {
+    "muzzle": [
+     [
+      [
+       24.0,
+       0.0,
+       14.4
+      ],
+      [
+       24.0,
+       0.0,
+       14.4
+      ],
+      [
+       24.0,
+       0.0,
+       15.84
+      ]
+     ],
+     [
+      [
+       0.0,
+       24.0,
+       14.4
+      ],
+      [
+       0.0,
+       24.0,
+       14.4
+      ],
+      [
+       0.0,
+       24.0,
+       15.84
+      ]
+     ],
+     [
+      [
+       -24.0,
+       0.0,
+       14.4
+      ],
+      [
+       -24.0,
+       0.0,
+       14.4
+      ],
+      [
+       -24.0,
+       0.0,
+       15.84
+      ]
+     ],
+     [
+      [
+       0.0,
+       -24.0,
+       14.4
+      ],
+      [
+       0.0,
+       -24.0,
+       14.4
+      ],
+      [
+       0.0,
+       -24.0,
+       15.84
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

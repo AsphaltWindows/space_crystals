@@ -46,6 +46,8 @@ Game (each flag below, and --game, starts a game directly instead of the main me
                               first tick, then every 0.5 s while the game runs. A refused file keeps
                               the data as it was and says why above the HUD. F8 restarts the game with
                               the directory's data. Needs debug commands; not with --editor or --replay
+  --sprites <dir>             Draw the units by the sprites of <dir> (a folder per kind, each with its
+                              sprite.json and sheets) in place of the game's assets/sprites/
   --export-data <dir>         Write the built-in data as files into <dir> to start from, and exit
   In a game, F10 opens the playtest menu and pauses the game: Resume (or F10 again), Restart (the
   same game over from 0:00, as launched), Quit. At the game's end it opens with the result.

@@ -152,3 +152,35 @@ about a minute; everything they write goes under `tools/render/tests/.out/` (ign
     non-zero.
 
 The test assets' models document the sizes and positions the tests rely on.
+
+### In the client
+
+`crate::sprites` (`crates/game/src/sprites.rs` and its modules) draws a ground unit by the tool's outputs.
+
+- **The folder**: at startup the client reads `crates/game/assets/sprites/` (Bevy's asset folder), or the folder
+  `--sprites <dir>` gives: a subfolder per kind, named in snake case (`raptor`), with its `sprite.json` and sheets. A
+  kind keeps its placeholder shape when its folder has no `sprite.json`, or one it can't draw (another contract
+  version, a missing sheet or a sheet of another size, parts other than a `body` or a `hull` and its `turret`), which
+  a warning names. The tests' folder is `crates/game/tests/fixtures/sprites/` (the tool's `test_tank` rendered as a
+  Raptor at 4 facings).
+- **Which objects**: a ground unit of a kind with sprites, above ground (not burrowed nor lowered); structures, sites
+  and aircraft keep their shapes. Its visual has no shape of its own and stays unturned; each part, and each part's
+  shadow, is a child quad showing one cell (`SpritePart`), with no placeholder barrel and no facing tick.
+- **The rows**: a part shows the row of the facing nearest its heading (`nearest_row`; `facings` above),
+  between ticks interpolated as the placeholder bodies are; a `turret` the row of the turret's own facing, which
+  turns on the hull's as the placeholder barrel's did.
+- **The anchors**: a part's quad has its anchor at the visual's origin, a turret's at its hull's `turret_pivot`
+  `(dx, dy)` for the hull's row and column, in screen axes; the turret just above its hull.
+- **The animations' clock**: the sim's ticks plus the render alpha, in seconds, so that a pause holds them and a fast
+  replay speeds them; a moving unit plays `move` where its part has one, else `idle`. A looping animation starts at
+  the unit's own phase (`phase_of`, from its id), so that a group's frames don't step together.
+- **The tint**: `rgb × mix(1, team / team_grey, red)`, the owner's colour linear, `red` the mask's share
+  ("The outputs" above); the colour sheet is sRGB, the mask linear data.
+- **The edges**: the colour sheet's transparent pixels are made black on load (and the mask's red cleared under
+  them), so that a sample blended across a silhouette's edge is a premultiplied colour; the shader divides it by its
+  alpha, so an edge never darkens.
+- **The shadow**: the mask's green, drawn black at `look.sprite_shadow_alpha` (the Art Director's to tune) in the
+  shadows' layer (`DrawLayer::Shadows`), under every unit and above the terrain.
+- **The scaling** (`core/art_direction.md > Native Pixel Scale`): a native pixel is `SU_PER_GU / px_per_gu` su, and
+  the camera's zoom scales it. The shader samples each native pixel whole, from its texel's centre, and blends two
+  texels only within one screen pixel of their edge (`fwidth`), so the pixels stay crisp and evenly sized at any zoom.

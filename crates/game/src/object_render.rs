@@ -240,7 +240,15 @@ impl Plugin for ObjectRenderPlugin {
             .add_systems(
                 Update,
                 (
-                    (place_object_visuals, (units::upright_tags, flight::place_shadows)).chain(),
+                    (
+                        place_object_visuals,
+                        (
+                            units::upright_tags,
+                            flight::place_shadows,
+                            crate::sprites::place_sprite_parts,
+                        ),
+                    )
+                        .chain(),
                     place_riot_shields,
                     parachute::place_parachutes,
                     load::place_load_markers,
@@ -352,24 +360,30 @@ fn has_tick(kind: ObjectKind) -> bool {
 /// while it is lowered, with neither head nor barrel; tinted while it transforms; a site, on the surface
 /// or underground (an expansion), tinted and braced by its scaffold, with its progress bar's track
 /// ([`site`]).
+/// The colour a visual of `key` is drawn in: its owner's, changed while it transforms, as a site or an illusion.
+fn key_color(key: MeshKey) -> Color {
+    let owner = player_color(key.owner);
+    match (key.transforming, key.site, key.illusion) {
+        (true, ..) => transforming_color(owner),
+        (false, true, _) => site::site_color(owner),
+        (false, false, true) => illusion_color(owner),
+        (false, false, false) => owner,
+    }
+}
+
 fn visual_mesh(key: MeshKey) -> Mesh {
     let MeshKey {
         kind,
         owner,
         size,
-        transforming,
+        transforming: _,
         site,
         tunnel,
         lowered,
-        illusion,
+        illusion: _,
         burrowed,
     } = key;
-    let color = match (transforming, site, illusion) {
-        (true, ..) => transforming_color(player_color(owner)),
-        (false, true, _) => site::site_color(player_color(owner)),
-        (false, false, true) => illusion_color(player_color(owner)),
-        (false, false, false) => player_color(owner),
-    };
+    let color = key_color(key);
     match size {
         Some((w, h)) => {
             let mut mesh = if key.underground() {

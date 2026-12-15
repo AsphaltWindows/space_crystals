@@ -165,6 +165,9 @@ pub enum DrawLayer {
     Terrain,
     /// Decals on the ground, under every object: the sludge's patches (`crate::patches_view`).
     GroundDecals,
+    /// The sprites' ground shadows (`crate::sprites`): over the terrain and its decals, under every object. Flat, they
+    /// all lie at the layer's base z ([`DrawLayer::base_z`]), not y-sorted.
+    Shadows,
     /// The tile-based objects, structures and map resources (live, and the records of the remembered ones), and the
     /// selection frames inside their footprints.
     GroundObjects,
@@ -192,6 +195,8 @@ impl DrawLayer {
         let index = match self {
             DrawLayer::Terrain => 0.0,
             DrawLayer::GroundDecals => 1.0,
+            // Above the decals' band, whose depths reach 65.5 z (`Z_PER_SU`).
+            DrawLayer::Shadows => 1.7,
             DrawLayer::GroundObjects => 2.0,
             DrawLayer::UnitDecals => 3.0,
             DrawLayer::GroundUnits => 4.0,

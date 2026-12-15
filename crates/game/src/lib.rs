@@ -71,6 +71,7 @@ pub mod selection;
 pub mod shapes;
 pub mod shroud_view;
 pub mod sim_driver;
+pub mod sprites;
 pub mod tuning;
 pub mod viewer_events;
 
@@ -103,6 +104,7 @@ use crate::replay::{PlaybackPlugin, RecordPlugin, RecordingNames};
 use crate::selection::SelectionPlugin;
 use crate::shroud_view::ShroudViewPlugin;
 use crate::sim_driver::SimDriverPlugin;
+use crate::sprites::SpritesPlugin;
 use crate::tuning::ClientTuning;
 use crate::viewer_events::ViewerEventsPlugin;
 
@@ -186,6 +188,8 @@ pub struct AppConfig {
     /// The game's data directory (`--tuning`, [`data`]): games only, with debug commands on. `None` in
     /// [`AppConfig::new`], so tests and goldens never read one.
     pub tuning: Option<PathBuf>,
+    /// The units' sprites folder (`--sprites`, [`sprites`]); `None` for the game's, [`sprites::default_dir`].
+    pub sprites: Option<PathBuf>,
     /// The first screen ([`front_end`]): the game in [`AppConfig::new`], the replay in [`AppConfig::playback`], the
     /// editor in [`AppConfig::editor`], the main menu in [`AppConfig::main_menu`].
     pub start: AppScreen,
@@ -218,6 +222,7 @@ impl AppConfig {
             playback: None,
             ai: Vec::new(),
             tuning: None,
+            sprites: None,
             start: AppScreen::InGame,
         }
     }
@@ -304,7 +309,12 @@ pub fn build_app(config: AppConfig) -> App {
             ActionInputPlugin { raw_input: !qa_run },
             GameCameraPlugin,
             MapRenderPlugin,
-            ObjectRenderPlugin,
+            (
+                SpritesPlugin {
+                    dir: config.sprites.clone(),
+                },
+                ObjectRenderPlugin,
+            ),
             PathOverlayPlugin {
                 visible: config.qa.show_paths,
             },

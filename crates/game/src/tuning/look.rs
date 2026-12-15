@@ -1,7 +1,8 @@
-//! The looks a playtest tunes, all placeholders until the art direction settles them: the
-//! Shroud's clouds (`crate::shroud_view`), the bars over the units (`crate::combat_effects`: HP, Shields and energy)
-//! and how high the air units fly over their shadows (`crate::object_render::flight`); how the sludge's
-//! patches end (`crate::patches_view`). Their colours and the other drawing sizes stay with the drawing code.
+//! The looks a playtest tunes, all placeholders until the art direction settles them: the Shroud's clouds
+//! (`crate::shroud_view`), the bars over the units (`crate::combat_effects`: HP, Shields and energy) and how high the
+//! air units fly over their shadows (`crate::object_render::flight`); how the sludge's patches end
+//! (`crate::patches_view`); a sprite's shadow (`crate::sprites`). Their colours and the other drawing sizes stay with
+//! the drawing code.
 
 use sc_sim::{Tick, secs};
 
@@ -49,4 +50,9 @@ super::tunables! {
     /// How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed
     /// after it leaves one (`crate::patches_view`). Placeholder (Q0001).
     sludge_fade_ticks: Tick = secs(2.0),
+
+    /// A sprite-drawn unit's ground shadow, its opacity from 0 to 1 (`crate::sprites`), the Art Director's to tune
+    /// (`artifacts/director/art/contract.md > The sprites`). Placeholder (not in the design: the Art Director's
+    /// choice).
+    sprite_shadow_alpha: f32 = 0.35,
 }

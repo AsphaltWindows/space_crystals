@@ -1,0 +1,323 @@
+//! A unit drawn by its sprites: its visual ([`SpritedVisual`]) carries no mesh of its own but a child per part and
+//! one per part's shadow ([`SpritePart`]), each a quad of its current cell, never turned. The visual itself is placed
+//! and turned as a placeholder's is (`crate::object_render`), so that what it carries besides its shape (tags, ticks,
+//! markers) stays as it was; its parts undo its turn ([`place_sprite_parts`]).
+
+use std::collections::BTreeMap;
+
+use bevy::asset::RenderAssetUsages;
+use bevy::ecs::system::SystemParam;
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::prelude::*;
+use sc_sim::{Object, ObjectId, ObjectKind, TICKS_PER_SECOND, Tick};
+
+use super::format::{PartFile, frame_at, nearest_row, phase_of, turret_offset};
+use super::material::SpriteMaterial;
+use super::{KindSprites, Sprites};
+use crate::coords::{DrawLayer, lerp_facing};
+use crate::object_render::{ObjectVisual, TurretTrack};
+use crate::sim_driver::{RenderAlpha, SimRes};
+
+/// How far above its hull a turret is drawn, z.
+const TURRET_Z: f32 = 0.0002;
+
+/// The sprites' meshes and materials, shared: a quad per kind, part and cell, a colour material per kind, part and
+/// owner's colour, a shadow material per kind, part and opacity.
+#[derive(Resource, Default)]
+pub struct SpriteAssets {
+    meshes: BTreeMap<(ObjectKind, usize, u32, u32), Handle<Mesh>>,
+    colours: BTreeMap<(ObjectKind, usize, [u32; 3]), Handle<SpriteMaterial>>,
+    shadows: BTreeMap<(ObjectKind, usize, u32), Handle<SpriteMaterial>>,
+}
+
+impl SpriteAssets {
+    fn mesh(
+        &mut self,
+        meshes: &mut Assets<Mesh>,
+        kind: ObjectKind,
+        sprites: &KindSprites,
+        part: usize,
+        (row, column): (u32, u32),
+    ) -> Handle<Mesh> {
+        self.meshes
+            .entry((kind, part, row, column))
+            .or_insert_with(|| meshes.add(cell_mesh(&sprites.file.parts[part], sprites.su_per_px, row, column)))
+            .clone()
+    }
+}
+
+/// What spawning a visual's parts needs ([`SpriteDraw::spawn_parts`]).
+#[derive(SystemParam)]
+pub struct SpriteDraw<'w> {
+    sprites: Res<'w, Sprites>,
+    assets: ResMut<'w, SpriteAssets>,
+    materials: ResMut<'w, Assets<SpriteMaterial>>,
+}
+
+/// On the visual of a unit drawn by its sprites: its kind, its turret's facing between ticks, and each part's cell
+/// this frame, in `sprite.json`'s order.
+#[derive(Component, Clone, Debug, PartialEq)]
+pub struct SpritedVisual {
+    pub kind: ObjectKind,
+    pub track: Option<TurretTrack>,
+    pub cells: Vec<Cell>,
+}
+
+/// A part's cell and its anchor's offset from the unit's, native px (x right, y down).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Cell {
+    pub row: u32,
+    pub column: u32,
+    pub offset: Vec2,
+}
+
+/// A part of a sprite-drawn visual, or its shadow: part `part` of `sprite.json`'s, showing cell `cell` (row, column).
+#[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
+pub struct SpritePart {
+    pub object: ObjectId,
+    pub part: usize,
+    pub role: SpriteRole,
+    pub cell: (u32, u32),
+}
+
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum SpriteRole {
+    /// The part itself, in its owner's colour.
+    Part,
+    /// Its ground shadow, in the shadows' layer ([`DrawLayer::Shadows`]).
+    Shadow,
+}
+
+impl SpriteDraw<'_> {
+    /// The sprites of `kind`, if it has some.
+    pub fn of(&self, kind: ObjectKind) -> Option<&KindSprites> {
+        self.sprites.of(kind)
+    }
+
+    /// Spawns the parts of `object`'s visual `root`, drawn as `kind` with its owner's surfaces in `team`, and their
+    /// shadows `shadow_alpha` opaque, at the sim's `tick`; returns the visual's [`SpritedVisual`].
+    #[expect(clippy::too_many_arguments, reason = "what a visual's parts are made of")]
+    pub fn spawn_parts(
+        &mut self,
+        commands: &mut Commands,
+        meshes: &mut Assets<Mesh>,
+        root: Entity,
+        kind: ObjectKind,
+        object: &Object,
+        team: Color,
+        shadow_alpha: f32,
+        tick: Tick,
+    ) -> SpritedVisual {
+        let Self {
+            sprites,
+            assets,
+            materials,
+        } = self;
+        let Some(sprites) = sprites.of(kind) else {
+            return SpritedVisual {
+                kind,
+                track: None,
+                cells: Vec::new(),
+            };
+        };
+        let aim = sc_sim::combat::turret_facing(object);
+        let track = aim
+            .filter(|_| sprites.has_turret())
+            .map(|aim| TurretTrack::new(tick, aim));
+        let cells = cells(sprites, object, aim.unwrap_or(object.facing), seconds(tick, 1.0), 1.0);
+        let key = team.to_srgba().to_u8_array_no_alpha().map(u32::from);
+        for (index, (part, cell)) in sprites.file.parts.iter().zip(&cells).enumerate() {
+            let at = (cell.row, cell.column);
+            let mesh = assets.mesh(meshes, kind, sprites, index, at);
+            let sheets = &sprites.sheets[index];
+            let colour = assets
+                .colours
+                .entry((kind, index, key))
+                .or_insert_with(|| {
+                    materials.add(SpriteMaterial::colour(
+                        sheets.sheet.clone(),
+                        sheets.mask.clone(),
+                        team,
+                        sprites.file.team_grey,
+                    ))
+                })
+                .clone();
+            let shadow = assets
+                .shadows
+                .entry((kind, index, shadow_alpha.to_bits()))
+                .or_insert_with(|| {
+                    materials.add(SpriteMaterial::shadow(
+                        sheets.sheet.clone(),
+                        sheets.mask.clone(),
+                        shadow_alpha,
+                    ))
+                })
+                .clone();
+            for (role, material) in [(SpriteRole::Part, colour), (SpriteRole::Shadow, shadow)] {
+                commands.spawn((
+                    Name::new(format!("Sprite {} {:?}", part.name, role)),
+                    SpritePart {
+                        object: object.id,
+                        part: index,
+                        role,
+                        cell: at,
+                    },
+                    Mesh2d(mesh.clone()),
+                    MeshMaterial2d(material),
+                    Transform::default(),
+                    Visibility::Inherited,
+                    ChildOf(root),
+                ));
+            }
+        }
+        SpritedVisual { kind, track, cells }
+    }
+}
+
+/// The sim's time at `tick` plus `alpha` of the next, s: the animations' clock, which a pause holds and a fast replay
+/// speeds.
+fn seconds(tick: Tick, alpha: f32) -> f32 {
+    ((f64::from(tick) + f64::from(alpha)) / f64::from(TICKS_PER_SECOND)) as f32
+}
+
+/// Each part's cell for `object` this frame, its turret aiming at `aim`: the row of the facing nearest its heading,
+/// the column of its animation (`move` while the unit moves, where the part has one, else `idle`) at `seconds`, and a
+/// turret's anchor on its hull's pivot.
+fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: f32) -> Vec<Cell> {
+    let heading = lerp_facing(object.prev_facing, object.facing, alpha);
+    let moving = object.pos != object.prev_pos;
+    let phase = phase_of(object.id.0);
+    let mut cells: Vec<Cell> = Vec::new();
+    for part in &sprites.file.parts {
+        let animation = moving
+            .then(|| part.animation("move"))
+            .flatten()
+            .or_else(|| part.animation("idle"));
+        let column = animation.map_or(0, |a| frame_at(a, seconds, phase));
+        let facings = part.facings.unwrap_or(1);
+        let cell = if part.name == "turret" {
+            let hull = sprites.part("hull");
+            let offset = hull
+                .and_then(|h| cells.get(h).map(|c| (h, c)))
+                .map_or(Vec2::ZERO, |(h, c)| {
+                    Vec2::from(turret_offset(&sprites.file.parts[h], c.row, c.column))
+                });
+            Cell {
+                row: nearest_row(aim, facings),
+                column,
+                offset,
+            }
+        } else {
+            Cell {
+                row: nearest_row(heading, facings),
+                column,
+                offset: Vec2::ZERO,
+            }
+        };
+        cells.push(cell);
+    }
+    cells
+}
+
+/// A quad of `part`'s cell at `row` and `column`, a native pixel `su` su wide, its anchor at the origin.
+fn cell_mesh(part: &PartFile, su: f32, row: u32, column: u32) -> Mesh {
+    let [w, h] = part.cell.map(|c| c as f32);
+    let [ax, ay] = part.anchor.map(|a| a as f32);
+    let (left, right, top, bottom) = (-ax * su, (w - ax) * su, ay * su, -(h - ay) * su);
+    let (sheet_w, sheet_h) = (w * part.columns as f32, h * part.rows as f32);
+    let (u0, u1) = (column as f32 * w / sheet_w, (column + 1) as f32 * w / sheet_w);
+    let (v0, v1) = (row as f32 * h / sheet_h, (row + 1) as f32 * h / sheet_h);
+    Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::default())
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_POSITION,
+            vec![
+                [right, top, 0.0],
+                [left, top, 0.0],
+                [left, bottom, 0.0],
+                [right, bottom, 0.0],
+            ],
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, vec![[u1, v0], [u0, v0], [u0, v1], [u1, v1]])
+        .with_inserted_indices(Indices::U32(vec![0, 1, 2, 0, 2, 3]))
+}
+
+/// Every frame, after the visuals are placed: each sprite-drawn visual's cells, and its parts on them, unturned, a
+/// turret just above its hull, a shadow in the shadows' layer.
+pub fn place_sprite_parts(
+    sim: Res<SimRes>,
+    alpha: Res<RenderAlpha>,
+    sprites: Res<Sprites>,
+    mut assets: ResMut<SpriteAssets>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut visuals: Query<(&ObjectVisual, &mut SpritedVisual, &Transform)>,
+    mut parts: Query<(&mut SpritePart, &ChildOf, &mut Transform, &mut Mesh2d), Without<SpritedVisual>>,
+) {
+    let now = seconds(sim.tick(), alpha.0);
+    for (visual, mut sprited, _) in &mut visuals {
+        let (Some(object), Some(kind_sprites)) = (sim.object(visual.0), sprites.of(sprited.kind)) else {
+            continue;
+        };
+        let aim = match (&mut sprited.track, sc_sim::combat::turret_facing(object)) {
+            (Some(track), Some(facing)) => {
+                track.observe(sim.tick(), facing);
+                track.at(alpha.0)
+            }
+            _ => lerp_facing(object.prev_facing, object.facing, alpha.0),
+        };
+        let cells = cells(kind_sprites, object, aim, now, alpha.0);
+        if sprited.cells != cells {
+            sprited.cells = cells;
+        }
+    }
+    for (mut part, parent, mut transform, mut mesh) in &mut parts {
+        let Ok((_, sprited, root)) = visuals.get(parent.parent()) else {
+            continue;
+        };
+        let (Some(kind_sprites), Some(cell)) = (sprites.of(sprited.kind), sprited.cells.get(part.part)) else {
+            continue;
+        };
+        let at = (cell.row, cell.column);
+        if part.cell != at {
+            mesh.0 = assets.mesh(&mut meshes, sprited.kind, kind_sprites, part.part, at);
+            part.cell = at;
+        }
+        transform.set_if_neq(part_transform(
+            root,
+            cell.offset * kind_sprites.su_per_px,
+            part.part,
+            part.role,
+        ));
+    }
+}
+
+/// A part's transform under its visual's `root` transform, which is unturned (`place_object_visuals`): its anchor
+/// `offset` su from the visual's (right, down, in screen axes as `sprite.json` gives it); at the visual's depth, a
+/// turret just above (each part a step above the one before), a shadow at its layer's.
+fn part_transform(root: &Transform, offset: Vec2, part: usize, role: SpriteRole) -> Transform {
+    let scale = root.scale.x.max(1e-3);
+    let z = match role {
+        SpriteRole::Part => TURRET_Z * part as f32,
+        SpriteRole::Shadow => DrawLayer::Shadows.base_z() - root.translation.z,
+    };
+    Transform::from_translation(Vec3::new(offset.x, -offset.y, z) / scale)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A part under a shrunk visual stands at its offset in screen axes, a shadow at its layer's depth.
+    #[test]
+    fn a_part_stands_at_its_offset() {
+        let root = Transform::from_xyz(100.0, -50.0, 20.0).with_scale(Vec3::splat(0.5));
+        let at = |local: Transform| root * local;
+        let part = at(part_transform(&root, Vec2::new(4.0, 2.0), 1, SpriteRole::Part));
+        assert!(
+            part.translation
+                .abs_diff_eq(Vec3::new(104.0, -52.0, 20.0 + TURRET_Z), 1e-4),
+            "{part:?}"
+        );
+        let shadow = at(part_transform(&root, Vec2::ZERO, 0, SpriteRole::Shadow));
+        assert!((shadow.translation.z - DrawLayer::Shadows.base_z()).abs() < 1e-4);
+    }
+}

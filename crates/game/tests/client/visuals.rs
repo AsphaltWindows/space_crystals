@@ -10,6 +10,7 @@ mod interpolation;
 mod kinds;
 mod map;
 mod objects;
+mod sprites;
 
 use std::collections::BTreeSet;
 
