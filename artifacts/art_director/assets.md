@@ -1,0 +1,144 @@
+# Asset Tracker
+
+Every unit, building, tile set and effect the design names. Status: planned → brief → modelling → preview → approved → delivered → integrated (or rework / retired). Sizes come from the design (su = space units, 2 su = 1 native px; structures in grid units, 1 GU = 32 native px). The design doc is the source; this table only tracks the art.
+
+Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and structure docs, change entries up to 0676).
+
+## GDO
+
+| Asset | Kind | Design | Size | Status | Approved | Notes |
+|---|---|---|---|---|---|---|
+| Peacekeeper | LightInfantry | gdo/units/peacekeeper.md | 24x24 su | planned | | "corporate private security: polished body armor, branded, standardized gear"; Riot Shield |
+| Rocketman | LightInfantry | gdo/units/rocketman.md | 24x24 su | planned | | |
+| Drone Operator | LightInfantry | gdo/units/drone_operator.md | 24x24 su | planned | | plus its suicide Drone (HoverCraft) |
+| Field Engineer | LightInfantry | gdo/units/field_engineer.md | 24x24 su | planned | | |
+| Raptor | WheeledVehicle, turret ±30° | gdo/units/raptor.md | 48x32 su | planned | | Humvee-like, missile launcher turret. Study 0001 subject |
+| Twister | WheeledVehicle | gdo/units/twister.md | 52x36 su | planned | | AA; lays mines (mine asset) |
+| Artillery Rig | TrackedVehicle, deploys | gdo/units/artillery_rig.md | 64x48 su | planned | | deploy animation |
+| Prospector | TrackedVehicle, deploys | gdo/units/prospector.md | 64x48 su | planned | | deploys into the Outpost |
+| Hornet | HoverCraft | gdo/units/hornet.md | 48x48 su | planned | | chopper |
+| Dragonfly | Glider | gdo/units/dragonfly.md | 40x40 su | planned | | |
+| Supply Chopper | HoverCraft | gdo/units/supply_chopper.md | 60x60 su | planned | | |
+| Deployment Center | Structure | gdo/structures/deployment_center.md | 4x4 | planned | | |
+| Barracks | Structure | gdo/structures/barracks.md | 2x3 | planned | | |
+| Arsenal | Structure | gdo/structures/arsenal.md | 2x2 AAAA | planned | | |
+| Career Campus | Structure | gdo/structures/career_campus.md | 2x2 AAAA | planned | | |
+| Factory | Structure | gdo/structures/factory.md | 3x3 ABAC | planned | | |
+| Radar Station | Structure | gdo/structures/radar_station.md | 2x2 AAAA | planned | | |
+| Advanced Mechanics | Structure | gdo/structures/advanced_mechanics.md | 2x2 AAAA | planned | | |
+| Airfield | Structure | gdo/structures/airfield.md | | planned | | landing slots |
+| Industrial Powerplant | Structure | gdo/structures/industrial_powerplant.md | 3x3 AAAA | planned | | |
+| Propulsion Labs | Structure | gdo/structures/propulsion_labs.md | 2x2 AAAA | planned | | |
+| Defense System | Structure | gdo/structures/defense_system.md | 2x2 AAAA | planned | | |
+| Missile Turret | Structure, turret | gdo/structures/missile_turret.md | 1x1 AAAA | planned | | 32 turret facings |
+| Bunker | Structure | gdo/structures/bunker.md | | planned | | Field Engineer-built garrison |
+| First Aid Tent | Structure | gdo/structures/first_aid_tent.md | 2x2 AAAA | planned | | |
+| Outpost | Structure | gdo/structures/outpost.md | 3x3 AAAA | planned | | |
+| Generator | Structure | gdo/economy.md > Generator | | planned | | |
+| Extraction Facility | Structure | gdo/economy.md > ExtractionFacility | | planned | | |
+| Extraction Plate | Structure | gdo/economy.md > ExtractionPlate | | planned | | sits on crystal patches |
+| Supply Tower | Structure | gdo/economy.md | | planned | | |
+
+## Syndicate
+
+| Asset | Kind | Design | Size | Status | Approved | Notes |
+|---|---|---|---|---|---|---|
+| Agent | HeavyInfantry | syndicate/units/agent.md | 36x36 su | planned | | worker, pistol |
+| Guard | HeavyInfantry | syndicate/units/guard.md | 36x36 su | planned | | red laser |
+| Grenadier | HeavyInfantry | syndicate/units/grenadier.md | 36x36 su | planned | | |
+| Assault Bike | WheeledVehicle, turret (narrow) | syndicate/units/assault_bike.md | 56x32 su | planned | | mortar; Refract. Study 0001 subject |
+| Shadebringer | WheeledVehicle | syndicate/units/shadebringer.md | 56x40 su | planned | | Sludge and Cover (smoke) fields |
+| Laser Battery | TrackedVehicle, turret, deploys | syndicate/units/laser_battery.md | 64x44 su | planned | | red beam with surges; deployed AA form |
+| Subterranean Transport | DrillUnit | syndicate/units/subterranean_transport.md | 72x48 su | planned | | burrow / surface |
+| Phantom | HoverCraft | syndicate/units/phantom.md | 44x44 su | planned | | red laser |
+| Specter | Glider | syndicate/units/specter.md | 56x56 su | planned | | bomber, single payload |
+| Prism | HoverCraft (satellite) | syndicate/units/prism.md | 40x40 su | planned | | laser relay |
+| Tunnel (Tiers 1–3) | Structure | syndicate/tunnels.md | | planned | | look by tier: shaggy paths → paved → two circular air doors |
+| Hideout | Expansion | syndicate/structures/hideout.md | 2x2 | planned | | |
+| Optics Lab | Expansion | syndicate/structures/optics_lab.md | 2x2 | planned | | |
+| Chemical Plant | Expansion | syndicate/structures/chemical_plant.md | 2x2 | planned | | |
+| Vault | Expansion | syndicate/structures/vault.md | | planned | | |
+| Vehicle Assembly | Expansion | syndicate/structures/vehicle_assembly.md | | planned | | |
+| Forge | Expansion | syndicate/structures/forge.md | | planned | | |
+| Null Chamber | Expansion | syndicate/structures/null_chamber.md | | planned | | |
+| Aerospace Assembly | Expansion | syndicate/structures/aerospace_assembly.md | | planned | | |
+| Orbital Command | Expansion | syndicate/structures/orbital_command.md | | planned | | |
+| Laser Turret | Structure, pop-up turret | syndicate/structures/laser_turret.md | 1x1 | planned | | pop-up animation |
+
+## Cults
+
+| Asset | Kind | Design | Size | Status | Approved | Notes |
+|---|---|---|---|---|---|---|
+| Recruit | LightInfantry | cults/units/recruit.md | 24x24 su | planned | | worker |
+| Militant | LightInfantry | cults/units/militant.md | 24x24 su | planned | | |
+| Gunner | LightInfantry | cults/units/gunner.md | 24x24 su | planned | | |
+| Disciple | LightInfantry | cults/units/disciple.md | 24x24 su | planned | | caster; its illusions look different to the owner |
+| Seeker | WheeledVehicle, turret 360° | cults/units/seeker.md | 56x40 su | planned | | ATV/buggy, MG. Study 0001 subject |
+| Hand of Heaven | TrackedVehicle | cults/units/hand_of_heaven.md | 64x40 su | planned | | missiles, shoot-and-scoot |
+| Prayer Mobile | WheeledVehicle | cults/units/prayer_mobile.md | 56x40 su | planned | | megaphone, no weapon |
+| Bastion | TrackedVehicle | cults/units/bastion.md | | planned | | garrison on treads, 4 infantry fire out |
+| Sparrow | Glider, turret 45° | cults/units/sparrow.md | 40x40 su | planned | | |
+| Pilgrim | Glider | cults/units/pilgrim.md | 96x96 su | planned | | paratrooper plane; parachutes |
+| Recruitment Hall | Structure | cults/structures/recruitment_hall.md | 4x4 | planned | | |
+| Storage | Structure | cults/structures/storage.md | 3x2 | planned | | |
+| Armory | Structure | cults/structures/armory.md | 2x3 | planned | | |
+| Gunworks | Structure | cults/structures/gunworks.md | 2x2 ABAC | planned | | |
+| Garrison | Structure | cults/structures/garrison.md | | planned | | |
+| Junkyard | Structure | cults/structures/junkyard.md | 3x3 ABAC | planned | | |
+| Grease Pit | Structure | cults/structures/grease_pit.md | 2x2 ABAC | planned | | |
+| Airstrip | Structure | cults/structures/airstrip.md | 2x4 ABAC | planned | | runway |
+| Scrap Hangar | Structure | cults/structures/scrap_hangar.md | 3x3 ABAC | planned | | |
+| Temple | Structure | cults/structures/temple.md | 3x3 ABAC | planned | | |
+| Cathedral | Structure | cults/structures/cathedral.md | 2x3 ABAC | planned | | |
+| Shrine | Structure | cults/structures/shrine.md | 2x2 ABAC | planned | | |
+| Altar | Structure | cults/augmentation.md > Altar | | planned | | |
+
+## Colonists
+
+| Asset | Kind | Design | Size | Status | Approved | Notes |
+|---|---|---|---|---|---|---|
+| Drone | HoverVehicle | colonists/units/drone.md | 36x36 su | planned | | worker; deploys into Beacons |
+| Legionnaire (Sabre / Rifle) | HeavyInfantry | colonists/units/legionnaire_sabre.md, legionnaire_rifle.md | 36x36 su | planned | | two weapon forms of one unit |
+| Slinger (Missile / Rifle) | HeavyInfantry | colonists/units/slinger_missile.md, slinger_rifle.md | 36x36 su | planned | | 0676: now HeavyInfantry, 28x28 → 36x36 (Legionnaire's size class) |
+| Psion | HeavyInfantry | colonists/units/psion.md | 36x36 su | planned | | 0676: 32x32 → 36x36 |
+| Lancer | HoverVehicle, turret ±15° | colonists/units/lancer.md | 48x32 su | planned | | beam. Study 0001 subject |
+| Warden | HoverVehicle | colonists/units/warden.md | 64x48 su | planned | | two weapons |
+| Shield Battery | TrackedVehicle | colonists/units/shield_battery.md | 64x48 su | planned | | regeneration field |
+| Demolisher | TrackedVehicle | colonists/units/demolisher.md | 80x56 su | planned | | energy beam |
+| Transporter | HoverCraft | colonists/units/transporter.md | 48x48 su | planned | | |
+| Observer | HoverCraft | colonists/units/observer.md | 32x32 su | planned | | invisible detector |
+| Talon | Glider, turret ±30° | colonists/units/talon.md | 48x40 su | planned | | |
+| Carrier | HoverCraft | colonists/units/carrier.md | 112x112 su | planned | | |
+| Beacon | Structure | colonists/economy.md > Beacon | | planned | | Drone deploys into it |
+| Egress Node | Structure | colonists/economy.md > Egress Node | | planned | | |
+| Alloy Furnace | Structure | colonists/economy.md > Alloy Furnace | | planned | | |
+| Essence Refinery | Structure | colonists/economy.md > Essence Refinery | | planned | | |
+| Flux Reactor | Structure | colonists/economy.md > Flux Reactor | | planned | | |
+| Robo Portal | Structure | colonists/structures/robo_portal.md | 4x4 | planned | | |
+| Bio Portal → Heavy Portal → Star Portal | Structure (upgrade line) | colonists/structures/bio_portal.md, heavy_portal.md, star_portal.md | 3x3 | planned | | three stages of one building |
+| Exophysics Engine | Structure | colonists/structures/exophysics_engine.md | 3x3 AAAA | planned | | |
+| Skysling | Structure, turret | colonists/structures/skysling.md | 2x2 AAAA | planned | | |
+| Fusion Core | Structure | colonists/structures/fusion_core.md | 3x3 AAAA | planned | | |
+| Plasma Turret | Structure, turret | colonists/structures/plasma_turret.md | 2x2 AAAA | planned | | |
+| Relay Array | Structure | colonists/structures/relay_array.md | 2x2 AAAA | planned | | |
+| Navigation Spire | Structure | colonists/structures/navigation_spire.md | 2x2 AAAA | planned | | |
+| Psionic Amplifier | Structure | colonists/structures/psionic_amplifier.md | 3x3 AAAA | planned | | |
+| Structural Analyzer | Structure | colonists/structures/structural_analyzer.md | 3x3 AAAA | planned | | |
+| Warp-in | Effect | colonists/economy.md > Warp In | | planned | | buildings warp in onto Beacons |
+
+## Neutral and terrain
+
+| Asset | Kind | Design | Size | Status | Approved | Notes |
+|---|---|---|---|---|---|---|
+| Space Crystals patch | Neutral object | core/map.md | | planned | | flat tiles only |
+| Supply Delivery Station | Neutral object | core/map.md | | planned | | building-like |
+| Tile set: Plane | Terrain | core/map.md > DefaultTilePresets | 1x1 | planned | | |
+| Tile set: Rugged Terrain | Terrain | core/map.md > DefaultTilePresets | 1x1 | planned | | |
+| Tile set: Cliff | Terrain | core/map.md > DefaultTilePresets | 1x1 | planned | | cliff faces |
+| Tile set: Mountain | Terrain | core/map.md > DefaultTilePresets | 1x1 | planned | | |
+| Tile set: Water | Terrain | core/map.md > DefaultTilePresets | 1x1 | planned | | |
+| Slopes | Terrain | core/art_direction.md > Elevation Display | | planned | | shaded by facing |
+
+## Effects (to be listed in full)
+
+Shots, tracers, missiles, lasers (Syndicate: red), beams, explosions, death markers, blast marks, smoke (Cover) and sludge fields, blight, stasis shell, shields, mines, parachutes. To be broken down when the pipeline slice is done.
