@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a04938a4c55833e40/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 Three Colonists one-offs exist as techs without effects (`CHARGE_ACCELERATORS`, `HANGAR_FABRICATORS`, `LOW_LATENCY_CONTROL` in `crates/sim/src/defs/colonists/research.rs`); they get them here:
@@ -41,7 +41,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations` (a citation it rejects names a heading that doesn't exist; fix the citation, never the test).
 
 ## Running beside you
-RUNNING
+- **M13-Lc**, finishing the Cults' Last Resort in the client (`crates/game/src/command_ui/`: the order's row, the Seeker's and the Sparrow's F, the Grease Pit's E, the panels' snapshot, the playtest docs) and `docs/architecture/`. If you both touch a docs file, keep to your own paragraphs.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M14-E3: Charge Accelerators, Hangar Fabricators and Low-Latency Control`, amended as you go. Its message ends with:
