@@ -37,6 +37,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 
+- **NEXT SESSION (user, 2026-12-15)**: either in-depth object descriptions (visual, for art; see Visual descriptions loose end) or stat fine-tuning for units (the numbers pass; remember docs now use seconds: convert frame values as we go). Ask which.
 - **Convert docs to seconds / per-second units (user, 2026-12-15; Q0267, 0674)**: big job, every frame-based number across the docs (attack phases, durations, build times, speeds su/frame, accelerations, turn rates, drag). Until done, frame numbers are at 16 fps. Do it gradually (maybe with the numbers pass) or as a dedicated pass; new docs use seconds.
 - **Infantry stride movement WRITTEN (user, 2026-12-15; 0673)**: StrideMovement for Light/Heavy Infantry: per-type stride (cycle seconds + pattern shares; default placeholder 0.5 s, 40/10/40/10); speed changes alter tempo (b) unless an effect gives a new pattern (maybe Cults augmentations); stop at once, last step trimmed; always walk the curve; TurnRate placeholder 90°/frame. Per-unit strides: numbers pass / with walk animations. Q0267 DONE (0674): 32 fps after the Director's in-flight tech work; then BW 0–2 frame jitter; docs in seconds.
 - **Non-turret attackers vs moving targets (user, 2026-12-14, raised in passing; separate from vehicle pursuit)**: units that must stop to attack and have a long Aim phase may never get a shot off at a target that keeps slipping in and out of Range. Not discussed yet.

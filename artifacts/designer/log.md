@@ -2941,3 +2941,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15 — Colonists infantry heavy (0676)
 - User: all Colonists infantry HeavyInfantry, 36x36 (Slinger, Psion); standard Syndicate/Colonists heavy, GDO/Cults light. Corrected misattributed Slinger LightInfantry.
+
+## 2026-12-15 — Session end
+- Next session: in-depth object descriptions or unit stat fine-tuning (user). No open questions pending.
