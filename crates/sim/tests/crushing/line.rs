@@ -1,7 +1,7 @@
 //! A Hand of Heaven driving through enemy infantry (`systems/units.md > UnitCollision > Crushing`), and past a Guard,
 //! which isn't crushable (`systems/units.md > HeavyInfantry`).
 
-use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt};
+use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, SpawnAt};
 
 use super::{GUARD, HAND, P1, P2, PEACEKEEPER, alive, any_died, centre, crushes, facing, flat, move_to};
 
@@ -79,4 +79,30 @@ fn a_guard_is_never_crushed() {
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(13, 4)));
     assert!(alive(&t, 2) && crushes(&t).is_empty() && !any_died(&t));
+}
+
+/// A Slinger (HeavyInfantry, `factions/colonists/units/slinger_missile.md > UnitBase`; both forms) is never crushed:
+/// the tank, sent through a line of five enemy ones, crushes none and gets where it was sent. The control: the same
+/// drive through five Peacekeepers (LightInfantry) crushes them all, so the test can't pass by missing the line.
+#[test]
+fn a_tank_driving_through_a_line_of_slingers_crushes_none_but_through_peacekeepers_all() {
+    let drive = |kind: ObjectKind| {
+        let mut builder = flat(24, 8).spawn(HAND, Some(P1), SpawnAt::Point(centre(2, 4)));
+        for x in 5..10 {
+            builder = builder.spawn(kind, Some(P2), SpawnAt::Point(centre(x, 4)));
+        }
+        let mut t = builder.start();
+        t.without_auto_targeting();
+        move_to(&mut t, 1, P1, 1, centre(20, 4));
+        while t.sim().tick() < 2 || t.status(1) == MoveStatus::Moving {
+            t.step();
+            assert!(t.sim().tick() < 600, "{kind:?}: it gets there");
+        }
+        assert_eq!(t.status(1), MoveStatus::Arrived, "{kind:?}");
+        (crushes(&t).len(), (2..7).filter(|&id| alive(&t, id)).count())
+    };
+    assert_eq!(drive(PEACEKEEPER), (5, 0), "the control");
+    for kind in [ObjectKind::SlingerMissile, ObjectKind::SlingerRifle] {
+        assert_eq!(drive(kind), (0, 5), "{kind:?}");
+    }
 }

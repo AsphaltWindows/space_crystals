@@ -113,6 +113,33 @@ fn armor_and_the_rugged_terrain_bonus() {
     )));
 }
 
+/// `factions/colonists/units/slinger_missile.md > UnitBase` (the Slinger is HeavyInfantry: no rugged-terrain defence
+/// bonus; `systems/units.md > LightInfantry` has it): a Guard's first hit on a Slinger (either form) on the Rugged
+/// tiles is the same as on one on open ground; the control, a Peacekeeper (LightInfantry) on the Rugged tiles, takes
+/// less.
+#[test]
+fn a_slinger_on_rugged_ground_takes_the_same_hit_as_on_open_ground() {
+    // The first hit's damage of a Guard on `kind` at `pos`, the Guard 180 su south of it.
+    let first_hit = |kind: ObjectKind, pos: Vec2| {
+        let mut t = spawned(&[(kind, P1, pos), (ObjectKind::Guard, P2, pos + Vec2::new(0.0, 180.0))]);
+        attack(&mut t, 2, P2, &[2], 1, false);
+        t.run_until(8);
+        hits_on(&t, 1)
+            .first()
+            .map(|&(_, damage)| damage)
+            .expect("the Guard hits")
+    };
+    let (rugged, open) = (Vec2::new(160.0, 100.0), Vec2::new(800.0, 200.0));
+    for kind in [ObjectKind::SlingerMissile, ObjectKind::SlingerRifle] {
+        assert_eq!(first_hit(kind, rugged), first_hit(kind, open), "{kind:?}");
+    }
+    let control = (
+        first_hit(ObjectKind::Peacekeeper, rugged),
+        first_hit(ObjectKind::Peacekeeper, open),
+    );
+    assert!(control.0 < control.1, "the control: LightInfantry on Rugged takes less");
+}
+
 /// `systems/combat.md > MinimumDamage`, `systems/combat.md > DirectionalArmor` (no M1 unit has directional armor or
 /// out-armors a hit).
 #[test]

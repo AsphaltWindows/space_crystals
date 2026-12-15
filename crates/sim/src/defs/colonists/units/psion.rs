@@ -24,7 +24,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
     name: "Psion",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 32.0, h: 32.0 },
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
     selectable: true,
     destructible: true,
     groupable: false,
@@ -137,14 +137,14 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: a HeavyInfantry, 32x32, 50 HP and 50 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
+    /// The placeholder stats: a HeavyInfantry, 36x36, 50 HP and 50 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
     /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable and Preservation on energy, Phase
     /// Anchor free on its cooldown.
     #[test]
     fn the_psion_follows_the_design() {
         let def = ObjectKind::Psion.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(32.0, 32.0)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
             (Some(50.0), Some(50.0), Armor { point: 0.0, full: 0.0 }, 7.0, false)

@@ -13,15 +13,15 @@ use crate::player::Faction;
 /// `factions/colonists/units/slinger_missile.md > Physical profile`, which both Slinger forms share: the Slinger
 /// (Rifle) takes it with its own weapon.
 pub(crate) const SLINGER_UNIT: UnitDef = UnitDef {
-    base: UnitBase::LightInfantry,
-    // UnitBaseAttributes[LightInfantry]
+    base: UnitBase::HeavyInfantry,
+    // UnitBaseAttributes[HeavyInfantry]
     movement: MovementAttrs::TurnRate {
         turn_rate: PI,
         acceleration: None,
         deceleration: None,
         max_speed: 4.5,
     },
-    rugged_terrain_defense_bonus: Some(0.5),
+    rugged_terrain_defense_bonus: None,
     turret: None,
     attack: None,
     beacon_capacity_cost: Some(2),
@@ -35,7 +35,7 @@ pub(crate) const SLINGER_DEF: ObjectDef = ObjectDef {
     name: "Slinger (Missile)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 28.0, h: 28.0 },
+    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
     selectable: true,
     destructible: true,
     groupable: true,
@@ -109,7 +109,7 @@ mod tests {
         for kind in [ObjectKind::SlingerMissile, ObjectKind::SlingerRifle] {
             let def = kind.def();
             assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-            assert_eq!(def.silhouette(), Some(Vec2::new(28.0, 28.0)), "{kind:?}");
+            assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
             assert_eq!(
                 (def.max_hp, def.max_shields, def.armor, def.sight_range),
                 (Some(40.0), Some(20.0), Armor { point: 0.0, full: 0.0 }, 5.0),
@@ -118,10 +118,10 @@ mod tests {
             let unit = def.unit.as_ref().unwrap();
             assert_eq!(
                 (unit.base, unit.beacon_capacity_cost),
-                (UnitBase::LightInfantry, Some(2))
+                (UnitBase::HeavyInfantry, Some(2))
             );
             assert!(matches!(unit.movement, MovementAttrs::TurnRate { max_speed, .. } if max_speed == 4.5));
-            assert_eq!(unit.rugged_terrain_defense_bonus, Some(0.5), "{kind:?}");
+            assert_eq!(unit.rugged_terrain_defense_bonus, None, "{kind:?}");
             let toggle = unit.mode_toggle.unwrap();
             assert_eq!(
                 (toggle.forms, toggle.ticks, toggle.keeps_reloads),
