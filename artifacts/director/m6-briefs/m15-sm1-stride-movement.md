@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a48cd83d752ef3ac1/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 `/home/iv/dev/space_crystals/artifacts/designer/design/systems/units.md > StrideMovement` (lines 98 to 125: its attributes StrideCycle, StridePattern, MaxSpeed, TurnRate, its Rules and the Placeholder; read it in full), `> LightInfantry`, `> HeavyInfantry` (their MovementModel); `systems/combat.md > LocomotionOrientationConstraints[StrideMovement]`; the infantry stat blocks (their TurnRate and stride lines). **The start jitter in the Rules is not yours** (it comes after the move to 32 frames a second).
@@ -19,7 +19,7 @@ Every Light and Heavy infantry type moves by a stride (Mechs keep TurnRateMoveme
 
 ## The map (line numbers on master, approximate)
 - `crates/sim/src/defs/units/movement_attrs.rs`: `MovementAttrs` (line 12; `TurnRate` at 14, `FixedTurnRadius` 23, `SpeedTurnRadius` 34, `Drag` 46, `Glider` 54).
-- `crates/sim/src/movement.rs`: `turn_rate` (107), `step` (148: one unit's tick; a `TurnRate` unit has no momentum model and stops within the tick), `turn_in_place` (548), `stand` (621), `wait` (629). `crates/sim/src/movement/model.rs`: `Model` (the momentum models; `Model::of` returns `None` for a unit that stops within the tick). Pursuit braking (`movement::braking_step`, `Mover::brake`) is the vehicles': infantry don't take it.
+- `crates/sim/src/movement.rs`: `turn_rate` (107), `step` (175: one unit's tick; a `TurnRate` unit has no momentum model and stops within the tick), `turn_in_place` (572), `stand` (645), `wait` (653). `crates/sim/src/movement/model.rs`: `Model` (the momentum models; `Model::of` returns `None` for a unit that stops within the tick). Pursuit braking (`movement::braking_step`, `Mover::brake`) is the vehicles': infantry don't take it.
 - `crates/sim/src/mover.rs`: `Mover` (`speed_factor`, the goal and path, `status`); `crates/sim/src/mover/hash.rs` (what the hash covers).
 - Every `MovementAttrs::TurnRate` outside the defs: `crates/sim/src/augmentation/stats.rs` (209, 230: max speed scaled), `crates/sim/src/combat/turret/testing.rs` (62); `grep -rn 'MovementAttrs::TurnRate' crates/ | grep -v '/defs/'` for the rest (the client and the computer players included).
 - The infantry defs: `grep -rln 'UnitBase::\(Light\|Heavy\)Infantry' crates/sim/src/defs` (GDO Peacekeeper, Field Engineer, Rocketman, Drone Operator; Syndicate Agent, Guard, Grenadier; Cults Recruit, Militant, Gunner, Disciple; Colonists Sabre and Rifle Legionnaires, Slinger, Psion; any other). Each holds `MovementAttrs::TurnRate { turn_rate: per_sec(16.0 * PI), acceleration: None, deceleration: None, max_speed: .. }`.
@@ -28,7 +28,7 @@ Every Light and Heavy infantry type moves by a stride (Mechs keep TurnRateMoveme
 1. **The model**: `MovementAttrs::Stride`, the phase on `Mover`, the stride's step in `movement::step` (start, tempo, trimmed stop, walking the curve, turning in place, collisions), every match on `MovementAttrs` handling it.
 2. **The defs**: every Light and Heavy infantry def on `Stride` with the default stride and TurnRate; the Mechs untouched.
 3. **Tests, as the change entry's Verification**, each checking every tick: a Peacekeeper walking a straight line advances in the stride's rhythm (two quick pushes a half-second), averaging its MaxSpeed over whole cycles; under Urgency (+20%) its steps come faster, not longer (the same step lengths, a shorter cycle); ordered to a point it stops exactly on it, even mid-stride; ordered to reverse it walks a small loop (2 ticks of turning) rather than snapping round; a blocked step drops its blocked part and the rhythm runs on; stopping to attack is at once; a Mech moves as before; a save and load mid-stride plays on as without it.
-4. **The goldens**: run them (`cargo test -p sc_sim --test golden` or the target holding them: `ls crates/sim/tests | grep -i golden`) and **list which move**, with the first differing tick of each and whether an infantry unit is moving there; **don't re-record them** (the next phase proves and re-records them).
+4. **The goldens**: run them (`cargo test --workspace --test sim_golden`) and **list which move**, with the first differing tick of each and whether an infantry unit is moving there; **don't re-record them** (the next phase proves and re-records them).
 
 ## Checks, once each at the end
 - your tests by name;
@@ -38,7 +38,7 @@ Every Light and Heavy infantry type moves by a stride (Mechs keep TurnRateMoveme
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+No other phase builds beside you; the Director's merge gates aside. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`): not yours, and nothing of yours.
 
 ## Commit
 One commit, `M15-SM1: infantry walk in strides: the movement model, the defs, the tests`, amended as you go. Its message ends with:
