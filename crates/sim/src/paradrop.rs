@@ -15,6 +15,8 @@
 //!   (`combat::object_domain`) with its normal HP and armour, and can't act: its orders are held
 //!   (`Object::holds_orders`; `orders::run` runs none) and start the tick after it lands (`Sim::step_falls`), and
 //!   the gate gives it no ability (`Sim::check_ability`).
+//! - **The bail-out** (`factions/cults/structures/scrap_hangar.md > Second Chance`, `Effect::BailOut`): a carrier
+//!   destroyed in flight lets every passenger jump at once, falling as above (`Sim::bail_out`).
 
 use crate::sim::capabilities as cap;
 use serde::{Deserialize, Serialize};

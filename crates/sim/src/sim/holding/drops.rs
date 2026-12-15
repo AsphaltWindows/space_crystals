@@ -75,7 +75,7 @@ impl Sim {
             let next = (self.passengers(carrier).get(skipped as usize)).map(|held| (held.object.id, held.object.kind));
             let state = match (def, next) {
                 (Some(def), Some((unit, kind))) => {
-                    let skipped = skipped + u32::from(!self.jump(carrier, unit, kind, def.fall));
+                    let skipped = skipped + u32::from(!self.jump(carrier, unit, kind, Some(def.fall)));
                     let left = self.passengers(carrier).len() > skipped as usize;
                     left.then_some(Behaviour::Drop {
                         sent: true,
@@ -86,6 +86,46 @@ impl Sim {
                 _ => None,
             };
             self.set_drop(carrier, state);
+        }
+    }
+
+    /// The carriers among `gone` whose passengers bail out (`Effect::BailOut`, at their owners' technologies now:
+    /// `tech_effects::bails_out`), in id order, with a passenger aboard.
+    pub(in crate::sim) fn bail_outs(&self, gone: &[ObjectId]) -> Vec<ObjectId> {
+        if self.held.is_empty() {
+            return Vec::new();
+        }
+        let research = crate::augmentation::Research::new(&self.players);
+        (gone.iter().filter_map(|id| self.objects.get(id)))
+            .filter(|o| carry::def_of(o).is_some() && crate::tech_effects::bails_out(o, research))
+            .map(|o| o.id)
+            .filter(|&id| !self.passengers(id).is_empty())
+            .collect()
+    }
+
+    /// The passengers of `carrier`, about to be destroyed, bail out of it before it goes
+    /// (`factions/cults/structures/scrap_hangar.md > Second Chance`), all at once, each with a `SimEvent::Unloaded`.
+    /// In flight, each jumps as in its Drop ([`Sim::jump`]: below it, or on the nearest spot where it fits, falling its
+    /// `ParadropDef::fall` frames, an air target with its orders held). Landed, or landing or on its take-off run, they
+    /// come out as its Unload All puts them ([`Sim::unload`]), and one with no free spot round it lands as a jump does,
+    /// without the fall. One with nowhere on the map stays aboard, and dies with it.
+    pub(in crate::sim) fn bail_out(&mut self, carrier: ObjectId) {
+        let Some(o) = self.objects.get(&carrier) else {
+            return;
+        };
+        let fall = carry::def_of(o).and_then(|def| def.paradrop).map(|def| def.fall);
+        let grounded = o.landing.is_some() || o.mover.as_ref().is_some_and(|mover| mover.takeoff.is_some());
+        let fall = if grounded {
+            self.unload(carrier);
+            None
+        } else {
+            fall
+        };
+        let passengers: Vec<(ObjectId, ObjectKind)> = (self.passengers(carrier).into_iter())
+            .map(|held| (held.object.id, held.object.kind))
+            .collect();
+        for (unit, kind) in passengers {
+            self.jump(carrier, unit, kind, fall);
         }
     }
 
@@ -102,9 +142,9 @@ impl Sim {
 
     /// Passenger `unit` of type `kind` jumps out of `carrier` (`crate::paradrop`): onto the nearest spot to the
     /// carrier's point on the map where it fits facing as the carrier does (`Sim::check_unit_fits_facing`,
-    /// [`nearest_spot`]), falling there for `frames` frames, with a `SimEvent::Unloaded`. Whether it found one:
-    /// without, nowhere on the map, it stays aboard.
-    fn jump(&mut self, carrier: ObjectId, unit: ObjectId, kind: ObjectKind, frames: u32) -> bool {
+    /// [`nearest_spot`]), falling there for `frames` frames (none: down at once), with a `SimEvent::Unloaded`. Whether
+    /// it found one: without, nowhere on the map, it stays aboard.
+    fn jump(&mut self, carrier: ObjectId, unit: ObjectId, kind: ObjectKind, frames: Option<u32>) -> bool {
         let Some(o) = self.objects.get(&carrier) else {
             return false;
         };
@@ -120,7 +160,7 @@ impl Sim {
         if let Some(out) = self.objects.get_mut(&unit) {
             out.facing = facing;
             out.prev_facing = facing;
-            out.fall = Some(Fall::new(frames));
+            out.fall = frames.map(Fall::new);
         }
         self.events.push(SimEvent::Unloaded { unit, carrier });
         true

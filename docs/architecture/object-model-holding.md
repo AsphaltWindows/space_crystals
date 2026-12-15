@@ -433,7 +433,15 @@ Read this when you work on units off the map (the held store), sites, buildings 
   first ring's corners. A passenger with no free spot stays aboard, for the next F (`systems/mechanics/carrying.md >
   Unloading`). **Death**: the removal path takes a carrier's passengers along (`Sim::passengers_of`): on the map each
   dies with a `SimEvent::Died` where the carrier was (`Sim::passengers_die`), held (stranded, a defeat) each is removed
-  with it (`Sim::remove_held`). **No firing out**: a held unit fires nothing; only a building's occupants fire from
+  with it (`Sim::remove_held`). **Bailing out** (`factions/cults/structures/scrap_hangar.md > Second Chance`): a
+  carrier of a kind its owner's technologies name in an `Effect::BailOut`, read as it is destroyed
+  (`tech_effects::bails_out`, `Sim::bail_outs`), lets its passengers out before it goes (`Sim::bail_out`, in
+  `sim/holding/drops.rs`), all at once, each with a `SimEvent::Unloaded`, so that the client shows them as it shows a
+  Drop's: in flight each jumps as in its Drop (`Sim::jump`: the nearest spot below where it fits, falling its
+  `ParadropDef::fall` frames, an air target with its orders held); landed, landing or on its take-off run
+  (`Object::landing`, `Mover::takeoff`) they come out as its Unload All puts them (`Sim::unload`), one with no free spot
+  round it landing as a jump does without the fall. The Pilgrim's Second Chance is the one such effect. **No firing
+  out**: a held unit fires nothing; only a building's occupants fire from
   inside (`combat::occupants`). **Archetypes** (`systems/mechanics/carrying.md > Archetypes`): `CarrierDef::archetype`,
   read by `carry`, never the kind: `Ground { loading_state: Option<Domain> }` (the Transport's `Some(Ground)`, its
   Unload All untargeted, `OrderKind::UnloadAll`) and `Landing { load }` (the Supply Chopper: 4 places, a vehicle 4). A

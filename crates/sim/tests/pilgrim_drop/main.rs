@@ -12,6 +12,8 @@ use sc_sim::{
     SpawnAt, Target, Vec2,
 };
 
+mod second_chance;
+
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// Player 1's Airstrip, at tiles (12, 10) to (15, 11), its take-off run westward along y 704.

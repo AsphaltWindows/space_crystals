@@ -255,6 +255,16 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 continue;
             }
             Effect::Insight { .. } => continue,
+            Effect::BailOut { kinds } => {
+                let drops = |&kind: &ObjectKind| {
+                    (rules.def(kind).unit.as_ref())
+                        .is_some_and(|u| u.carries.as_ref().is_some_and(|c| c.paradrop.is_some()))
+                };
+                if !kinds.iter().all(drops) {
+                    return invalid("effects", "must name carriers that drop");
+                }
+                continue;
+            }
         };
         if ratio.num == 0 || ratio.den == 0 {
             return invalid("effects", "must have ratios of nonzero terms");

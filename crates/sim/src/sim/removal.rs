@@ -101,6 +101,12 @@ impl Sim {
         // (`sim/holding/hangar.rs`). They don't die either.
         let throw_outs = self.throw_outs(&gone);
         passengers.retain(|&id| !throw_outs.iter().any(|throw_out| throw_out.holds(id)));
+        // A carrier whose passengers bail out lets them out before it goes, while it is there to say where
+        // (`Effect::BailOut`, `sim/holding/drops.rs`): those with nowhere on the map stay aboard and die with it.
+        for carrier in self.bail_outs(&gone) {
+            self.bail_out(carrier);
+        }
+        passengers.retain(|id| self.held.contains_key(id));
         self.passengers_die(&passengers);
         // The workers gathering at a patch that goes, while it is still there to say where it was
         // (`Sim::keep_gatherers_on_spots`), and those on their way back to a drop-off that goes

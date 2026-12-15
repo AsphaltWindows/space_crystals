@@ -60,6 +60,8 @@
 //!   HP's bound, healing, repair, its HP bar). At the completion (`Sim::give_tech`) each object of its player's of
 //!   those kinds, on the map or held, gains as much HP as MaxHP ([`max_hp_gain`]; `factions/cults/augmentation.md >
 //!   Increments`): a full one stays full. A new one (`Sim::new_object`) is made full at the larger maximum.
+//! - **Bail-out** ([`Effect::BailOut`]; `factions/cults/structures/scrap_hangar.md > Second Chance`): whether a
+//!   destroyed carrier's passengers survive it ([`bails_out`]), read at its destruction (`sim/holding/drops.rs`).
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -277,6 +279,12 @@ pub fn max_hp_gain<'a>(effects: impl IntoIterator<Item = &'a Effect>, kind: Obje
             _ => None,
         })
         .fold(0.0, |sum, hp| sum + hp)
+}
+
+/// Whether the passengers of carrier `o` survive its destruction now ([`Effect::BailOut`]), at its owner's completed
+/// technologies as it is destroyed: none for a neutral one.
+pub fn bails_out(o: &Object, research: Research) -> bool {
+    (research.effects(o.owner)).any(|effect| matches!(*effect, Effect::BailOut { kinds } if kinds.contains(&o.kind)))
 }
 
 /// Whether `player`'s completed technologies change `o`'s stats as [`range`], [`armor`] and [`max_hp`] read them: its

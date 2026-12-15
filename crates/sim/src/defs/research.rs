@@ -699,6 +699,14 @@ pub enum Effect {
     /// holds it, those holding it as it completes included (`core/tech_and_research.md > Research > Shared Rules`;
     /// `factions/syndicate/structures/null_chamber.md > Research`).
     Insight { gain: InsightGain },
+    /// The passengers of carriers of `kinds` survive their carrier's destruction, at its owner's technologies then:
+    /// they bail out and fall as in its Drop in flight, and come out as its Unload All on the ground
+    /// (`factions/cults/structures/scrap_hangar.md > Second Chance`, an exception to `systems/mechanics/carrying.md >
+    /// Carrier destroyed`; `crate::tech_effects::bails_out`, `sim/holding/drops.rs`).
+    BailOut {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+    },
 }
 
 /// What a technology adds to Insight ([`Effect::Insight`]); its numbers are the buff's (`ChamberDef`).

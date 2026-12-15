@@ -254,8 +254,8 @@ pub(crate) const AIRCRAFT_PLATING_L3: TechDef = armour_level(
 );
 
 /// Second Chance: `factions/cults/structures/scrap_hangar.md > Second Chance`, a one-off needing nothing beyond the
-/// Scrap Hangar. Its effect, a destroyed Pilgrim's passengers bailing out (`factions/cults/units/pilgrim.md >
-/// Carrying`), is not in yet: the technology alone, which a player can research and hold.
+/// Scrap Hangar: a destroyed Pilgrim's passengers bail out (`factions/cults/units/pilgrim.md > Carrying`,
+/// `Effect::BailOut`).
 pub(crate) const SECOND_CHANCE: TechDef = TechDef {
     name: "Second Chance",
     line: None,
@@ -266,7 +266,9 @@ pub(crate) const SECOND_CHANCE: TechDef = TechDef {
     requires: None,
     requires_structures: &[],
     requires_tunnel_tier: 0,
-    effects: &[],
+    effects: &[Effect::BailOut {
+        kinds: &[ObjectKind::Pilgrim],
+    }],
 };
 
 /// Reliable Frames: `factions/cults/structures/scrap_hangar.md > Reliable Frames`, a one-off needing nothing beyond the
