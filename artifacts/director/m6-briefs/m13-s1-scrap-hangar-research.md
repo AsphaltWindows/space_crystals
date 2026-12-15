@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7a5cc068181bdce1/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Cults' last research building is the Scrap Hangar. As the Gunworks and the Grease Pit did (`git show --stat 0112c6c29`, the Grease Pit's commit, is the model), it becomes **a staffed research building**: Recruits enter it (capacity 4, queue 5), and its SymmetryType changes **from AAAA to ABAC, EntranceSide B, ExitSide C**. It researches two one-offs: **Second Chance** (a destroyed Pilgrim's passengers bail out and survive: **its mechanic is the next phase's**, M13-S2; here the tech only, with no effect yet) and **Reliable Frames**, which raises the MaxHP of the Sparrow (50 to 70) and the Pilgrim (600 to 800), existing aircraft gaining the extra MaxHP **and as much HP** (a full one stays full; 300/600 becomes 500/800). Each 150 SC, 960 frames, nothing required beyond the Scrap Hangar. Its panel: Q Second Chance, W Reliable Frames, A/S/D/F, V Eject All, X Cancel Upgrade.
@@ -35,7 +35,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-O1b** (the Optics Lab's one-offs and the relay's first link): `relay.rs`, `energy.rs`, `object.rs` (`Object::energy_raised`, hash tag 51), `sim/capabilities.rs`, `PoolUse::Energy` and `Effect::Link` at `Effect`'s end in `defs/research.rs`, `tech_effects.rs`, `sim/producers/research.rs` (`give_tech`), `sim.rs`, `sim/gate/orders.rs`, `crates/sim/tests/{relay,laser_battery}/`, the client's relay test, the `syndicate_lasers` golden. A research effect you add goes at `Effect`'s end too: the Director orders the two at the merge.
+- **Merged since this brief was written:** M13-A (`5f8540ce5`): `Tech::EnhancedConstitutionL3` and `Tech::ImprovedMetabolismL3` are `Tech`'s last two (yours go after them); the Cults infantry have MaxHP 45; `Sim::complete_research` gives each unit a raised MaxHP's HP (its model for Reliable Frames).
 
 ## Commit
 One commit, `M13-S1: the Scrap Hangar's research: Second Chance and Reliable Frames, staffed by Recruits`, amended as you go. Its message ends with:
