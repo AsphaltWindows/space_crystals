@@ -129,8 +129,8 @@ pub(super) fn to_drop_off(
         side: None,
     };
     let point = world.drop_point(node.id, resource).unwrap_or(&anywhere);
-    // `factions/syndicate/units/agent.md > Gathering`: DropOffReach; `factions/syndicate/units/agent.md > Supplies`:
-    // the same 8 su, from the Supplies hatch on Side D.
+    // The load's DropOffReach: crystals' at `factions/syndicate/units/agent.md > Gathering`, Supplies' at
+    // `factions/syndicate/units/agent.md > Supplies`.
     let reach = def.load(resource).unwrap_or(def.crystals).drop_off_reach;
     let in_reach = unit.shape().gap(&point.shape) <= reach;
     let Some(side) = point.side else {
