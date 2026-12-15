@@ -28,6 +28,7 @@
 
 ## Open Director Questions
 
+- **Q0266** (non-blocking): vehicle pursuit braking — A one-tick, B full-stop, or Director's C (follow at target's speed, hold a margin inside Range; recommended, margin ≈ one tick of top speed). Presented to the user 2026-12-15.
 
 
 
