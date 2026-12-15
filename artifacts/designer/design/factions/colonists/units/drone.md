@@ -45,8 +45,17 @@ Every Drone job is **pick up at X, deliver to Y**. The pick-up point is set by t
 
 Feeding and hauling are separate jobs — the player assigns different Drones to each. Resources only enter the player's resource pool when delivered to an Egress Node.
 
-- CarryCapacity: 8 per load, for every resource type (Space Crystals, Alloys, Essence, Flux)
-- MiningDuration: 32 frames
+- CarryCapacity: 8 per load, for every resource type (Space Crystals, Alloys, Essence, Flux); **10** with **Compact Storage** (Structural Analyzer one-off, user 2026-12-14)
+- MiningDuration: 32 frames for a load of 8; **25** with **Plasma Drills** (Fusion Core one-off, user 2026-12-14). **Mining time grows with the load** (user, 2026-12-14): it is a time per resource mined (4 frames base; 3.125 with Plasma Drills), so a load of 10 takes **40** frames, or **32** with Plasma Drills (rounded to whole frames as below).
+
+| Researched | Load | MiningDuration | Output per patch | Drones to saturate a patch |
+|---|---|---|---|---|
+| Neither | 8 | 32 frames | 1× | baseline |
+| Plasma Drills | 8 | 25 frames | ~1.28× | more |
+| Compact Storage | 10 | 40 frames | 1× | fewer (fewer trips) |
+| Both | 10 | 32 frames | 1.25× | about the baseline (user's intent) |
+
+A load being mined when either completes keeps its current size and time; the change applies from the next load (designer reading).
 - PickUpDuration (from a refinery's output): TBD
 - DropOffDuration: 2 frames
 - MiningReach: 8 space units — a Drone can mine once its Silhouette is within 8 su of the patch's edge (placeholder)

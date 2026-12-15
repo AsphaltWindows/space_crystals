@@ -2876,3 +2876,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0263 (0657)
 - User: Phantom can't Refract at the air doors, same as Specter.
+
+## 2026-12-14 — Colonists economic one-offs (0658)
+- User: Plasma Drills (Fusion Core, 32→25 frames), Compact Storage (Structural Analyzer, 8→10, mining time with load), Field Catalysts (Exophysics Engine, refinery speed). Independent.

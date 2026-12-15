@@ -40,6 +40,8 @@ All Colonists research is split by weapon/defense technology. These are **increm
 | Exophysics Engine | Antimatter weapon upgrades (missiles; the Warden's torpedoes too) |
 | Structural Analyzer | All armor upgrades (infantry, vehicle, flying) |
 
+**Economic one-offs** (user, 2026-12-14), spread over the tech buildings: **Plasma Drills** (Fusion Core: Drones mine faster), **Compact Storage** (Structural Analyzer: Drones carry more), **Field Catalysts** (Exophysics Engine: refineries convert faster).
+
 Refineries are purely economic and research nothing (see Structural Analyzer > Rationale).
 
 ### Refining Chain

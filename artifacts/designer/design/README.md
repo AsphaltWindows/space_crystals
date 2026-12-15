@@ -155,14 +155,14 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/bio_portal.md` | Basic military production |
 | `factions/colonists/structures/heavy_portal.md` | Portal upgrade stage 2; produces vehicles (Lancer, Shield Battery, Warden, Demolisher) |
 | `factions/colonists/structures/star_portal.md` | Portal upgrade stage 3; produces aircraft (Talon) |
-| `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling |
+| `factions/colonists/structures/exophysics_engine.md` | Tech building; unlocks Skysling; antimatter weapons research, Field Catalysts |
 | `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
-| `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret |
+| `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret; shield and energy weapon research, Plasma Drills |
 | `factions/colonists/structures/plasma_turret.md` | Anti-ground defense: instant plasma streak, single target (requires Fusion Core) |
 | `factions/colonists/structures/relay_array.md` | Communications tech building |
 | `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building |
 | `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building |
-| `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building |
+| `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building; armour research, Compact Storage |
 | `factions/colonists/units/README.md` | Index of Colonists units |
 | `factions/colonists/units/drone.md` | Worker: jobs, gathering, patch occupancy, deploying into Beacons |
 | `factions/colonists/units/shield_battery.md` | Shield Battery: Heavy Portal treaded support vehicle (Fusion Core + Structural Analyzer): Overcharge, Stasis Shield (own or enemy); passive Regeneration Field (+2 shields/s, own ground units and buildings) |

@@ -193,7 +193,7 @@ Shared rules for the three Colonists refineries (Alloy Furnace, Essence Refinery
 - **Physical logistics**: Drones carry input resources into a refinery and carry output resources out of it (see Drone > Gathering). Refineries never draw from, or deposit into, the player's resource pool directly. Since resources in the pool cannot be withdrawn, the Flux Reactor's Alloys and Essence must come straight from Alloy Furnace / Essence Refinery output.
 - **Input and output sides**: each refinery has specific sides where input is delivered and output is picked up (exact sides set per building with its Size and SymmetryType — TBD).
 - **Storage**: each refinery has a MaxInputStorage and a MaxOutputStorage (values TBD per building).
-- **Automatic conversion**: a refinery converts continuously whenever it has input and room in its output storage. Conversion rate: TBD per building.
+- **Automatic conversion**: a refinery converts continuously whenever it has input and room in its output storage. Conversion rate: TBD per building; **+25% with Field Catalysts** (Exophysics Engine one-off, user 2026-12-14; placeholder).
 - **Output full**: if output storage reaches its maximum, the refinery pauses conversion; delivered input keeps stacking up in input storage.
 - **Input full**: if input storage reaches its maximum, the refinery accepts no more input; arriving feeder Drones wait with their load and a notification is raised (see Drone > Gathering > Waiting at a Full Refinery).
 - **Conversion ratios preserve quantity**: the cost of refining is entirely the Drone time and the refinery buildings — no resources are lost.

@@ -12,6 +12,10 @@ A facility that analyzes this world's local materials and conditions and transmi
 ## Research
 - **Armor upgrades** — all Colonists armor upgrades are researched here: separate lines for **infantry**, **vehicle**, and **flying** unit armor. Buildings get no armor upgrades (their upgradeable protection is shield regeneration, via the Fusion Core). Levels, costs, and times TBD.
 
+### Compact Storage
+(user, 2026-12-14; named by the user) A **one-off** economic upgrade: Drones **carry 10 per load** instead of 8 (every resource type). Mining time grows with the load (40 frames for 10, 32 with Plasma Drills), so a patch's output is unchanged by it alone but **fewer Drones saturate a patch**; with Plasma Drills, saturation returns to about the original number at +25% output (factions/colonists/units/drone.md > gathering table).
+- **Requires**: nothing (Colonists research has no building requirements; gated by resource costs: factions/colonists/structures/README.md > Upgrade Layout). Cost: numbers pass.
+
 ### Rationale: why armor is not researched at the Alloy Furnace
 The refineries stay purely economic buildings. Refinery placement is driven by Drone logistics (near patches and Egress Nodes), while research buildings want safe placement; a refinery that also researched would force a bad trade-off, and a raid on it would cost both economy and research (Research rule 7). Every player builds an Alloy Furnace anyway, so armor there would come free with the economy — whereas every other Colonists upgrade or unlock is a commitment to a dedicated building.
 
