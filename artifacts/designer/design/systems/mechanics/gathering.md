@@ -11,10 +11,11 @@ A worker **picks up at X and delivers to Y**, repeating the trip: a Gather order
 
 ## Job rules
 ### Last load of a patch
-(user, 2026-11-24) A Drone mining a patch with fewer crystals left than its CarryCapacity mines the full 32 frames and takes **what is left**; the patch is then depleted. Same as the GDO plate's last partial load (factions/gdo/economy.md > ExtractionPlate).
+(user, 2026-11-24) A Drone mining a patch with fewer crystals left than its CarryCapacity mines **a full load's time** and takes **what is left**; the patch is then depleted. Same as the GDO plate's last partial load (factions/gdo/economy.md > ExtractionPlate).
+- **A full load's time, whatever is left** (user, 2026-12-15; Q0270): the time of a full load at the Drone's current researches (factions/colonists/units/drone.md > MiningDuration: 32 frames; 25 with Plasma Drills; 40 with Compact Storage; 32 with both), not the time per resource × what is left.
 
 ### Interrupted mining
-(user, 2026-11-24) A Drone ordered away (or otherwise stopped) before its 32 MiningDuration frames finish **collects nothing**, and the patch is **freed immediately** for another Drone.
+(user, 2026-11-24) A Drone ordered away (or otherwise stopped) before its MiningDuration finishes (32 frames, or as researched: factions/colonists/units/drone.md) **collects nothing**, and the patch is **freed immediately** for another Drone.
 
 ### Other orders keep the load
 (user, 2026-11-24) A carrying Drone given any other order (Move, Stop, …) **keeps its load**. It delivers it at its next drop-off: on its next Gather trip (Gather while carrying a load below) or with a Drop Off order. (Deploying with a load: factions/colonists/economy.md > Beacon Deployment > Deploying with a load.)
