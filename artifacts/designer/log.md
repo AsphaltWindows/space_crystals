@@ -2879,3 +2879,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Colonists economic one-offs (0658)
 - User: Plasma Drills (Fusion Core, 32→25 frames), Compact Storage (Structural Analyzer, 8→10, mining time with load), Field Catalysts (Exophysics Engine, refinery speed). Independent.
+
+## 2026-12-14 — Colonists line names (0659)
+- User: Shield Generators, Energy Weapons, Antimatter Generators, Adaptive Suits, Adaptive Plating, Adaptive Spaceframes.

@@ -12,7 +12,7 @@ A computing facility that models the physics of this planet's surface — gravit
 - **Skysling** Warp In (TechPrerequisite of a defensive structure)
 
 ## Research
-**Missile upgrades** — improve antimatter-missile weapons (Slinger (Missile), Skysling; the **Warden's** missiles **and torpedoes**, user, 2026-12-06). List, levels, costs, and times TBD.
+**Antimatter Generators** (named by the user, 2026-12-14; 3 levels) — antimatter weapon upgrades: improve antimatter weapons (Slinger (Missile), Skysling; the **Warden's** missiles **and torpedoes**, user, 2026-12-06). List, levels, costs, and times TBD.
 
 ### Field Catalysts
 (user, 2026-12-14; named by the user) A **one-off** economic upgrade: the **Alloy Furnace, Essence Refinery and Flux Reactor convert faster** (factions/colonists/economy.md > Refining). Placeholder (designer): **+25% conversion speed** (base rates still TBD).

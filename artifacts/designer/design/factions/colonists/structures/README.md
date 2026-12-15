@@ -36,9 +36,9 @@ All Colonists research is split by weapon/defense technology. These are **increm
 
 | Building | Researches |
 |---|---|
-| Fusion Core | Shield regeneration upgrades; energy weapon upgrades (beam/particle weapons, both Legionnaire weapons) |
-| Exophysics Engine | Antimatter weapon upgrades (missiles; the Warden's torpedoes too) |
-| Structural Analyzer | All armor upgrades (infantry, vehicle, flying) |
+| Fusion Core | **Shield Generators** (shield regeneration); **Energy Weapons** (beam/particle weapons, both Legionnaire weapons); Plasma Drills |
+| Exophysics Engine | **Antimatter Generators** (antimatter weapons: missiles; the Warden's torpedoes too); Field Catalysts |
+| Structural Analyzer | All armor upgrades: **Adaptive Suits** (infantry), **Adaptive Plating** (vehicles), **Adaptive Spaceframes** (flying); Compact Storage |
 
 **Economic one-offs** (user, 2026-12-14), spread over the tech buildings: **Plasma Drills** (Fusion Core: Drones mine faster), **Compact Storage** (Structural Analyzer: Drones carry more), **Field Catalysts** (Exophysics Engine: refineries convert faster).
 

@@ -10,7 +10,7 @@ A facility that analyzes this world's local materials and conditions and transmi
 - **Treaded vehicles** (TrackedVehicle base) at the Heavy Portal (Unit Prerequisite) — their treads and armor must be adapted to this world's terrain. The **Shield Battery** (which also needs a Fusion Core) and the **Demolisher**.
 
 ## Research
-- **Armor upgrades** — all Colonists armor upgrades are researched here: separate lines for **infantry**, **vehicle**, and **flying** unit armor. Buildings get no armor upgrades (their upgradeable protection is shield regeneration, via the Fusion Core). Levels, costs, and times TBD.
+- **Armor upgrades** — all Colonists armor upgrades are researched here: separate lines (3 levels each; named by the user, 2026-12-14): **Adaptive Suits** (infantry), **Adaptive Plating** (vehicles), **Adaptive Spaceframes** (flying units). Buildings get no armor upgrades (their upgradeable protection is shield regeneration, via the Fusion Core). Levels, costs, and times TBD.
 
 ### Compact Storage
 (user, 2026-12-14; named by the user) A **one-off** economic upgrade: Drones **carry 10 per load** instead of 8 (every resource type). Mining time grows with the load (40 frames for 10, 32 with Plasma Drills), so a patch's output is unchanged by it alone but **fewer Drones saturate a patch**; with Plasma Drills, saturation returns to about the original number at +25% output (factions/colonists/units/drone.md > gathering table).
