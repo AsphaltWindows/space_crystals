@@ -4307,6 +4307,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0278 | The fastest turn (0685): does a turn in place step in its last frame (with no step the curve always wins an about-turn), and may a walker ordered behind curve at the 2 of 8 stride positions where that is quicker? (`systems/units.md > StrideMovement > Rules`) | no: it steps in its last turning frame; the quicker at every position (M15-SM3) | answered (0690: option A, as built) |
 | Q0279 | Does a turret's autonomous scan count a target within its arc when any part of it is, as the attack's check does? (`systems/controls/behaviors.md > TurretAutonomousScanning`) | no: yes, one meaning everywhere (M15-AP1) | open |
 | Q0280 | Range from the centre's leftovers: the acquisition reach's half-width term, the spawned objects' edge-to-edge leash, damage by distance's MaxDamage at a gap of 0 (`systems/combat.md > Range Measurement`) | no: as written (the half-width kept), leashes from the centre, damage over the distance from the centre (M18-R1) | open |
+| Q0281 | commands.md's Enter still gives the garrisons' earlier range bonuses (+1 for the Cults garrisons, none for the Bunker) against the structure docs (`systems/controls/commands.md > Enter`) | no: the structure docs' numbers (M18-R1c) | open |
 
 ## Design change entries
 Last triaged: 0610.
