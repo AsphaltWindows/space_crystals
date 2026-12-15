@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7b441d9977b9c3b5/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 `/home/iv/dev/space_crystals/artifacts/designer/design/systems/controls/command_behaviors.md > AttackingObject > Algorithm`, step 4's **Pursuit braking** (read it, about 10 lines at its line 90), and the GliderMovement exception below it; `factions/colonists/units/lancer.md` (its note); `systems/controls/commands.md` (turret units fire on the move).
@@ -37,7 +37,8 @@ For a unit with a turret, **except gliders and hull-aimers** (infantry unchanged
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M17-U3**, times in seconds in the Cults' and the Syndicate's defs (`crates/sim/src/defs/cults*`, `defs/syndicate*`) and the client's time constants: stay out of them.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M15-PB: pursuit braking: a turreted vehicle follows a fleeing target without stopping`, amended as you go. Its message ends with:
