@@ -20,6 +20,10 @@ Costs and times: placeholders in factions/colonists/structures/README.md > Upgra
 (user, 2026-12-14; named by the user) A **one-off**: **+50 MaxEnergy** for the **Transporter** and the **Shield Battery** (200 → 250). Existing units' current energy is unchanged; they can now fill to the new maximum (designer reading, as Psionic Resonance).
 - **Requires**: nothing (Colonists research has no building requirements). Cost: placeholder in factions/colonists/structures/README.md > Upgrade Layout.
 
+### Stasis Shield
+(user, 2026-12-14; named by the user, the ability's own name, as Preservation) A **one-off**: **unlocks the Shield Battery's Stasis Shield** (factions/colonists/units/shield_battery.md > Stasis Shield): Tech gate, checked continuously, so existing Shield Batteries gain it. Overcharge needs no research.
+- **Requires**: nothing. Cost: placeholder in factions/colonists/structures/README.md > Upgrade Layout.
+
 ### Plasma Drills
 (user, 2026-12-14; named by the user) A **one-off** economic upgrade: Drones **mine faster**: a load of 8 in **25 frames** instead of 32, raising each patch's maximum output (more Drones needed to saturate it). Works with the Structural Analyzer's Compact Storage (factions/colonists/units/drone.md > gathering table).
 - **Requires**: nothing (Colonists research has no building requirements; gated by resource costs: factions/colonists/structures/README.md > Upgrade Layout). Cost: numbers pass.
@@ -27,4 +31,4 @@ Costs and times: placeholders in factions/colonists/structures/README.md > Upgra
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **3x3**; SymmetryType AAAA; MaxHP **500**; MaxShields **100**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.
 - Warp In: **150 Space Crystals, 640 frames (40 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
-- ObjectInterfaceState (designer reading, 2026-12-14): research buttons **Q: Shield Generators**, **W: Energy Weapons**, **E: Plasma Drills**, **R: Power Cells** (a level line's button shows and queues its next level, greyed until the previous one completes; a one-off, or a line's level 3, is gone once queued: core/tech_and_research.md > Research buttons), **X: Cancel Upgrade**; research queue **5** (placeholder). More buttons if more research is added.
+- ObjectInterfaceState (designer reading, 2026-12-14): research buttons **Q: Shield Generators**, **W: Energy Weapons**, **E: Plasma Drills**, **R: Power Cells**, **A: Stasis Shield** (second row: the panel is a 4x3 grid) (a level line's button shows and queues its next level, greyed until the previous one completes; a one-off, or a line's level 3, is gone once queued: core/tech_and_research.md > Research buttons), **X: Cancel Upgrade**; research queue **5** (placeholder). More buttons if more research is added.

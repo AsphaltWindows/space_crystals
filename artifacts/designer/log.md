@@ -2904,3 +2904,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0265 (0666)
 - User: research buttons: lines show next level greyed; one-offs and last levels disappear once queued (cancel restores). All panels aligned.
+
+## 2026-12-14 — Stasis Shield research (0667)
+- User: Shield Battery's Stasis Shield unlocked by a Fusion Core one-off of the same name. Stasis Shield targets unchanged (any unit, ground or air).

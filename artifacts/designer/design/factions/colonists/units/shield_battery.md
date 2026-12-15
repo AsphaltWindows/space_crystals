@@ -35,6 +35,7 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - Radius: placeholder below.
 
 ## Stasis Shield
+**Tech gate: Stasis Shield** (user, 2026-12-14; the Fusion Core's one-off of the same name; checked continuously, so existing Batteries gain it: core/tech_and_research.md > Tech Gates). Greyed "Requires Stasis Shield" until researched.
 (user, 2026-12-06) Puts **one unit, own or enemy**, in **stasis** (systems/mechanics/stasis.md: it can't act and nothing can affect it, frozen in time, no early release; rules moved there 2026-12-11, unchanged).
 - **Targets**: **units only**, never buildings (user, 2026-12-06); an enemy must be visible, i.e. detected if hidden.
 - **A unit already in stasis can't be targeted** (user, 2026-12-06): the click is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command), and no energy is spent. A Shift-queued Stasis Shield whose target is in stasis when its turn comes is dropped likewise. Likewise refused on a unit being transported (Q0234).
