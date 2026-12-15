@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7ddd4e0e59b005ec/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Colonists research at six buildings (the Fusion Core, the Exophysics Engine, the Structural Analyzer, the Navigation Spire, the Relay Array, the Psionic Amplifier). Their panels are built (`RESEARCH_TEMPLATE`, `crates/game/src/command_ui/interface/templates/colonists.rs`) and the panels' snapshot shows each one's default keys (`tests/panels.snapshot.txt`, `== FusionCore` and the others). Nothing yet tests how the keys follow the research, the queue or the cancel.
@@ -31,7 +31,8 @@ A test that finds the client and the design disagree: report it, don't change th
 The panels' snapshot and the playtest docs must not move (tests only): if one does, report why.
 
 ## Running beside you
-RUNNING
+- **M13-B2**, the Cults' Blight Payload in the client, finishing: it adds `tests/hand_of_heaven.rs`, registered in `crates/game/src/command_ui/interface/tests.rs` beside yours (keep to your own line), and regenerates the panels' snapshot and the playtest docs (yours must not move: don't regenerate them).
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M14-R2: the Colonists research panels' client tests`, amended as you go. Its message ends with:
