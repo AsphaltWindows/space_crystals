@@ -2964,3 +2964,8 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - 17:45 Numbers pass batch 1: orderings approach. Rocketman: slowest (tied with Gunner), longest range, slow missile (grenades comparable or slower), frailer than the Peacekeeper. New section systems/units.md > Infantry relationships. Gunner MaxSpeed 4→3 placeholder. Change entry: 0689.
 - 17:55 Q0278 decided (A): a turn in place steps in its last frame; quickest sequence at every stride point, no threshold. Change entry: 0690.
 - 18:10 Rocketman role and theme: moderate blast, high damage; armed for targets that don't shoot back (Syndicate infrastructure, fleeing smuggling vehicles); air secondary (Lock-on). Change entry: 0691. Q0279 arrived and is logged.
+
+## 2026-12-15T23:08:28Z — Rocketman gameplay uses; Q0280 (1–2), Q0281
+- User set the Rocketman's gameplay uses: anti-air support for Peacekeepers; high-damage glass cannon (micro, protection, punishes clumps); GDO's answer to kiting by out-ranging. rocketman.md > Gameplay uses; units.md > Infantry relationships (Range). Change 0692.
+- Q0281 answered from the docs: commands.md > Enter now points to the garrison docs for range bonuses. Change 0693.
+- Q0280 points 1–2 answered from the docs: acquisition reach weapon part = Range alone (behaviors.md); leashes from the creator's centre (spawned_objects.md, drone_operator.md). Change 0694. Point 3 (MaxDamage at a gap of 0) awaits the user.

@@ -21,7 +21,7 @@ Some units **create other objects** in the field: from a **stock** they carry an
 
 ### Piloted object
 (the Drone Operator's drone) A separate unit **controlled directly by the player**, tied to its creator.
-- Parameters: **one active at a time**; what the creator can't do meanwhile (e.g. can't move); **how it ends**, e.g. leaving a **leash range** around the creator (measured edge to edge), a **battery** time limit, the **creator's death**; whether ending makes it explode; whether it can return (no recall: spent once launched).
+- Parameters: **one active at a time**; what the creator can't do meanwhile (e.g. can't move); **how it ends**, e.g. leaving a **leash range** around the creator (measured from the creator's **centre** to the spawned object's **edge**, like every range defined as weapon Range: systems/combat.md > Range Measurement; Q0280; edge to edge until 2026-12-15), a **battery** time limit, the **creator's death**; whether ending makes it explode; whether it can return (no recall: spent once launched).
 
 ### Deployed object
 (the Twister's mine; user, 2026-11-26; Q0160) Placed by its creator at a location (the creator drives there, stops briefly to lay it, then is free). Closer to a **permanently deployed unit** than to a structure: **not a structure** (doesn't count for the Defeat Condition).

@@ -28,6 +28,7 @@
 
 ## Open Director Questions
 - **Q0279**: does the turret autonomous scan count a target as in its arc when any part is (A, as implemented, one meaning everywhere) or only its centre (B)? Not blocking. Lean A (consistent with 0682).
+- **Q0280 point 3** (points 1–2 answered from the docs, 0694): damage by distance measured from the attacker's centre; where is MaxDamage? A: at distance 0 (never reached); B: at the attacker's own edge (its half-size); C: keep the gap edge to edge. Not blocking (Director proceeds on A). Lean B.
 
 
 
@@ -37,9 +38,9 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Numbers pass, batch 1 (in progress)**: basic + T1/T1.5 infantry + workers (systems/units.md > Infantry relationships). The user wants **orderings, not numbers**: go unit by unit and attribute by attribute (speed, range, toughness, damage, projectile). Done: Rocketman (slowest, tied with the Gunner; longest range; slow missile; frailer than the Peacekeeper). Next: the other units; also art descriptions ("Look") for each.
+- **Numbers pass, batch 1 (in progress)**: basic + T1/T1.5 infantry + workers (systems/units.md > Infantry relationships). The user wants **orderings, not numbers**: go unit by unit and attribute by attribute (speed, range, toughness, damage, projectile). Done: Rocketman (slowest, tied with the Gunner; longest range; slow missile; frailer than the Peacekeeper; gameplay uses: anti-air support for Peacekeepers, glass cannon that rewards micro and protection and punishes clumps, GDO's anti-kiting answer by out-ranging; 0692). Still open for it: vs the Grenadier (damage per shot, blast size). Next: the other units; also art descriptions ("Look") for each.
 - **Report to the user when the Recruit re-measure comes back** (0686, Q0277): the user's intuition is that round Silhouettes + the fastest turn **more than make up** for the 15.4% stride loss. Tell them whether it held, with the Director's figures (lone Recruit vs 1.45 SC/s target; crowd efficiency vs the pre-stride 94%; Agents).
-- **Range-from-centre follow-ups (0683)**: glider pass distance still from the glider's edge (move to its centre?); spawned objects' leash (spawned_objects.md) still says edge to edge; big attackers' Range values to retune in the numbers pass.
+- **Range-from-centre follow-ups (0683)**: glider pass distance still from the glider's edge (move to its centre?); big attackers' Range values to retune in the numbers pass.
 - **Hotkeys need a redo pass** (user, 2026-12-15, at Q0271: "these things will need to be redone in the future"). Placeholders everywhere; e.g. Refract on R, Shadebringer Sludge on C.
 
 - **NEXT SESSION (user, 2026-12-15)**: either in-depth object descriptions (visual, for art; see Visual descriptions loose end) or stat fine-tuning for units (the numbers pass; remember docs now use seconds: convert frame values as we go). Ask which.

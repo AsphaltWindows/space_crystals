@@ -102,8 +102,8 @@ Order the unit to enter an own structure that can hold units. The unit walks to 
 - **Cults — Armory, Cathedral**: Recruits only (to be trained), up to the building's internal capacity.
 - **Cults — Temple, Gunworks, Grease Pit, Scrap Hangar**: Recruits only (to staff research). (both enterable from 2026-12-14, when their research was designed; were not enterable before, 0319)
 - **Cults — Shrine**: Recruits only (to join the ritual).
-- **Cults — Garrison** and **Bastion** (a vehicle; factions/cults/units/bastion.md): Recruits, Militants, Gunners, and Disciples (up to 4; Recruits fire as Militants; Disciples and their illusions are sheltered but don't fire; Militants and Gunners get +1 range).
-- **GDO — Bunker**: all GDO infantry (up to 4; fire their own weapons, no range bonus).
+- **Cults — Garrison** and **Bastion** (a vehicle; factions/cults/units/bastion.md): Recruits, Militants, Gunners, and Disciples (up to 4; Recruits fire as Militants; Disciples and their illusions are sheltered but don't fire; **range bonuses**, by occupant, in factions/cults/structures/garrison.md and factions/cults/units/bastion.md; Q0281).
+- **GDO — Bunker**: all GDO infantry (up to 4; fire their own weapons, with the **range bonus** in factions/gdo/structures/bunker.md; Q0281).
 - **Carriers** (units that carry units): eligible units walk to the carrier and board it (systems/mechanics/carrying.md > Loading).
 
 Each faction's unit and building docs define the right-click resolution and capacity details (factions/syndicate/, factions/cults/).

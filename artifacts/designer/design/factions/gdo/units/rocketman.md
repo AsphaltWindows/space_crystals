@@ -3,7 +3,11 @@ GDO missile infantry, trained at the Barracks once the player owns an Arsenal. F
 
 **Role intent** (user, 2026-12-15): a **moderate blast area** and **high overall damage**. Slow, long-ranged and frail (systems/units.md > Infantry relationships): it hits hard from afar but can't hold its own up close.
 - **Air is a secondary use** (user): it can shoot into the air, and with **Target Lock** it can be effective there, but that isn't its main job.
-- Its main gameplay use: to be settled (numbers pass).
+
+**Gameplay uses** (user, 2026-12-15: "it serves a lot of purposes"):
+- **Anti-air support for Peacekeepers**, which can't shoot air (factions/gdo/units/peacekeeper.md: TargetDomain Ground).
+- **A high-damage glass cannon** that **benefits from micro** (aiming its dodgeable missiles) and **from being protected**; its blast **discourages enemies from clumping**.
+- **GDO's answer to kiting**: an almost necessary unit to keep Peacekeepers from being **endlessly kited by faster, longer-ranged enemies**. It does this by out-ranging them (longest range: systems/units.md > Infantry relationships).
 
 **Lore / theme** (user, 2026-12-15; **lore, not its gameplay use**): someone **equipped without necessarily expecting to be part of firefights**: armed to deal with things that **don't shoot back**, such as **Syndicate infrastructure** and **smuggling vehicles** that are just there or **trying to escape**; they expect to be **well protected**, and their weapon is meant even for **demolishing structures**. In practice it ends up on whatever the battlefield is.
 - **Look** (designer reading, to confirm): a demolitions specialist rather than a soldier, with little personal protection and a heavy launcher, within the GDO look (corporate, branded, standardized gear: factions/gdo/units/peacekeeper.md).

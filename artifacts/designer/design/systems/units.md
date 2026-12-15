@@ -199,7 +199,7 @@ Determines a Unit's movement behavior, physical characteristics, and interaction
 
 The user sets **orderings first** ("ordinalities"); numbers are then chosen to fit them. Orderings settled so far:
 - **Speed**: heavy infantry faster than light, as a rule (Infantry by faction). **Slowest: the Rocketman and the Gunner, tied.**
-- **Range**: **the Rocketman has the longest** (it can't chase, so it needs reach). The Guard's is shorter than the Peacekeeper's ("tougher but shorter range"). The Slinger's is about the Rifle Legionnaire's.
+- **Range**: **the Rocketman has the longest** (it can't chase, so it needs reach). It is GDO's answer to kiting: it keeps Peacekeepers from being endlessly kited by faster, longer-ranged enemies (factions/gdo/units/rocketman.md > Gameplay uses), so its range must beat theirs. The Guard's is shorter than the Peacekeeper's ("tougher but shorter range"). The Slinger's is about the Rifle Legionnaire's.
 - **Projectile speed**: the **Rocketman's missile is among the slowest projectiles**; **grenades** (the Grenadier's, the Guard's EMP grenade) are about as slow, maybe slower. The Grenadier makes up for it by moving faster.
 - **Toughness**: the **Rocketman is frailer than the Peacekeeper**.
 
