@@ -238,7 +238,7 @@ impl Targets {
                     shape: Shape::on_map(o, map),
                     domain: object_domain(o),
                     elevation: Elevation::of_object(map, o),
-                    pre_armor: pre_armor_multiplier(map, o),
+                    pre_armor: pre_armor_multiplier(map, o, research),
                     point_armor: armor.point,
                     full_armor: armor.full,
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),

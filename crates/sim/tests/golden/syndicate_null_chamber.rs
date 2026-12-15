@@ -1,5 +1,5 @@
-//! The Null Chamber's golden game (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
-//! `factions/syndicate/structures/null_chamber.md > Placeholder stats`): a Tier 2 Tunnel
+//! The Null Chamber's golden game (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit
+//! buff)`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`): a Tier 2 Tunnel
 //! builds a Null Chamber behind its Hideout while five Guards go in and wait; the chamber finished, they take their
 //! turns, four at a time, come out buffed and fight three Peacekeepers beside a sixth Guard that never went in. A
 //! Peacekeeper's hit takes 7 HP of a buffed Guard and 9 of the other, and each buff ends 20 s after its Guard came out.
@@ -9,6 +9,7 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 
 use sc_sim::buffs::BuffKind;
+use sc_sim::defs::Tech;
 use sc_sim::{BuildingOrientation, DebugCommand, SimConfig, TunnelCommand};
 
 use super::*;
@@ -73,7 +74,8 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
 }
 
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 200 Space Crystals by debug commands in tick 1 (its
-/// upgrade and its mining aren't what the game is about), a Hideout and six Guards north of the Tunnel; player 2 (the
+/// upgrade and its mining aren't what the game is about), and Premonition, which unlocks the buff's damage reduction,
+/// by another, a Hideout and six Guards north of the Tunnel; player 2 (the
 /// GDO), three Peacekeepers on Hold north-east of it. At [`EXPAND`] the Tunnel expands a Null Chamber (200, 480
 /// frames), complete at [`BUILT`]. Five Guards go in from [`ENTER`] on and take no turn until it is finished; then the
 /// first four in take theirs, done 2 s later, and the fifth begins, done 2 s after them. Ejected at [`EJECT`], the five
@@ -104,6 +106,10 @@ pub(crate) fn syndicate_null_chamber() -> Game {
         flux: 0,
     });
     let tier = player_debug(DebugCommand::SetTier { id: TUNNEL, tier: 2 });
+    let premonition = player_debug(DebugCommand::CompleteResearch {
+        player: P1,
+        tech: Tech::Premonition,
+    });
     let tunnel = |command: TunnelCommand| PlayerCommand {
         player: P1,
         command: Command::Tunnel {
@@ -120,6 +126,7 @@ pub(crate) fn syndicate_null_chamber() -> Game {
         (1, player_debug(DebugCommand::SetAutoTargeting { on: false })),
         (1, bank),
         (1, tier),
+        (1, premonition),
         (1, order(P2, PEACEKEEPERS.map(|id| id.0), OrderKind::Hold)),
         (EXPAND, expand),
         (ENTER, order(P1, INSIDE.map(|id| id.0), OrderKind::Enter(TUNNEL))),

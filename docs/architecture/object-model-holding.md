@@ -312,7 +312,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (8; `TunnelState::air_out`, `TunnelState::air_in`). `network::door_lift` is how far up out of a door a unit is, which
   the client draws (`object_render/flight.rs`). Tests: `tests/air_doors/`, the golden `syndicate_air`.
 - **The Null Chamber** (`network/services.rs`; `sim/network/ejects.rs`; `factions/syndicate/structures/null_chamber.md >
-  Null Chamber Exit Buff`): a Tier 2 Tunnel's expansion behind a Hideout, its service's numbers its def's
+  Insight (the Null Chamber exit buff)`): a Tier 2 Tunnel's expansion behind a Hideout, its service's numbers its def's
   (`StructureDef::chamber`, a `ChamberDef`: 4 slots, a 2 s turn, a 20 s buff, +2 GU of sight, a 20% reduction,
   Placeholders; `Ruleset::check` bounds the turn as a recipe). **The turns** (`services::step`, in `Sim::step_network`
   after the regeneration and before the eject queues): while a player owns a chamber in operation (not a site; one left
@@ -331,9 +331,14 @@ Read this when you work on units off the map (the held store), sites, buildings 
   one): +2 GU in its eye (`vision/sight.rs`'s `range`, `services::sight_bonus`; the acquisition reach,
   `docs/architecture/behaviours.md > Behaviours`, and the AttackMove reach rule keep the type's SightRange: "**vision
   only**", though a scan takes only what its owner sees, so a buffed unit alone may engage up to its and its target's
-  half extents sooner, `tests/null_chamber/buff.rs`'s reading) and the hits on it × 0.8 before armour
-  (`services::damage_factor` in `combat::pre_armor_multiplier`). `buffs::step` drops it as any buff, in the 319th tick
-  after the exit's. Detection, the design's first effect, isn't built. The step returns at once while no unit waits or
+  half extents sooner, `tests/null_chamber/buff.rs`'s reading) and detection (`services::detection_radius`). **Its
+  one-offs** (`factions/syndicate/structures/null_chamber.md > Research`), each an `Effect::Insight` naming its
+  `InsightGain`, the number the `ChamberDef`'s, read at the owner's completed research each time (`Research::effects`),
+  so a buff already running gains it the tick its research completes (`core/tech_and_research.md > Research > Shared
+  Rules`): Premonition, the hits on it × 0.8 before armour (`services::damage_factor` in
+  `combat::pre_armor_multiplier`, at `Targets::snapshot`'s research); Urgency, × 1.2 an infantry unit's MaxSpeed
+  (`UnitBase::is_infantry`; `services::speed_factor`, one of the buffs' factors in `buffs::movement_speed`, so it
+  multiplies with a Sonic Grenade's slow). `buffs::step` drops it as any buff, in the 319th tick after the exit's. The step returns at once while no unit waits or
   no player owns a chamber: `tests/agents_perf.rs` (no chamber) measured the same A/B against master (mean 0.090 ms a
   tick with the network, 0.125 ms shelled; load 3). Tests: `tests/null_chamber/`, the golden `syndicate_null_chamber`.
 - **The Vault and the Sludge** (`patches.rs`; `network/services.rs`; `defs/units/tanks.rs`;

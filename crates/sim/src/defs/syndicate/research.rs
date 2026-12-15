@@ -8,7 +8,7 @@
 //! level 2 needs a Tier 2 Tunnel and its level 3 a Tier 3 one (`TechDef::requires_tunnel_tier`); a one-off needs the
 //! buildings its building's `factions/syndicate/structures/optics_lab.md > Research > Level requirements` or its own section names.
 
-use crate::defs::{AreaAbility, Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
+use crate::defs::{AreaAbility, Effect, InsightGain, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
 
 /// A level's price in Space Crystals, Supplies and its time in frames: the same for the five lines
 /// (`factions/syndicate/structures/optics_lab.md > Research > Costs`, `factions/syndicate/structures/forge.md >
@@ -173,8 +173,20 @@ pub(crate) const HARDENED_FUSELAGES_L3: TechDef = level(
 );
 
 // The Null Chamber (`factions/syndicate/structures/null_chamber.md > Research`).
-pub(crate) const PREMONITION: TechDef = one_off("Premonition", &[], 3);
-pub(crate) const URGENCY: TechDef = one_off("Urgency", &[], 0);
+/// Premonition: Insight takes damage off the hits before armour (`crate::network::services::damage_factor`).
+pub(crate) const PREMONITION: TechDef = TechDef {
+    effects: &[Effect::Insight {
+        gain: InsightGain::Reduction,
+    }],
+    ..one_off("Premonition", &[], 3)
+};
+/// Urgency: Insight speeds infantry up (`crate::network::services::speed_factor`).
+pub(crate) const URGENCY: TechDef = TechDef {
+    effects: &[Effect::Insight {
+        gain: InsightGain::Speed,
+    }],
+    ..one_off("Urgency", &[], 0)
+};
 
 // The Orbital Command (`factions/syndicate/structures/orbital_command.md > Research`).
 /// `factions/syndicate/structures/orbital_command.md > Research`, Reserve Boosters: Prisms made after it have more
@@ -250,6 +262,12 @@ mod tests {
                 "{tech:?}"
             );
             let effects = match tech {
+                Tech::Premonition => &[Effect::Insight {
+                    gain: InsightGain::Reduction,
+                }][..],
+                Tech::Urgency => &[Effect::Insight {
+                    gain: InsightGain::Speed,
+                }][..],
                 Tech::ReserveBoosters => &[Effect::Thrusts {
                     kinds: &[Prism],
                     charges: 2,

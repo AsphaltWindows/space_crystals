@@ -188,3 +188,34 @@ fn the_null_chamber_s_buff_affects_the_syndicate_s_units() {
         assert!(!chamber.affects(kind), "{kind:?}");
     }
 }
+
+/// Insight's speed (`network::services::speed_factor`): with Urgency, a buffed infantry unit's MaxSpeed is ×1.2 its
+/// type's, and ×1.2 × 0.6 with a Sonic Grenade's slow on top; a buffed vehicle's stays its type's, and so does a buffed
+/// Guard's whose owner hasn't Urgency.
+#[test]
+fn urgency_speeds_insight_s_infantry_and_multiplies_with_a_sonic_grenade_s_slow() {
+    use crate::defs::Tech;
+    use crate::player::Player;
+    let mut urgent = Player::starting(P1, "P1".to_string(), Faction::Syndicate);
+    urgent.techs.insert(Tech::Urgency);
+    let players = [urgent, Player::starting(P2, "P2".to_string(), Faction::Syndicate)];
+    let research = Research::new(&players);
+    let objects = objects(&[
+        (ObjectKind::Guard, P1, Vec2::ZERO),
+        (ObjectKind::AssaultBike, P1, Vec2::new(64.0, 0.0)),
+        (ObjectKind::Guard, P2, Vec2::new(-64.0, 0.0)),
+    ]);
+    let [mut guard, mut bike, mut other] = [1, 2, 3].map(|n| objects[&ObjectId(n)].clone());
+    let base = |o: &Object| o.def().unit.as_ref().unwrap().movement.max_speed();
+    let close = |a: f32, b: f32| assert!((a - b).abs() < 1e-4, "{a} vs {b}");
+    close(guard.max_speed(research), base(&guard));
+    for o in [&mut guard, &mut bike, &mut other] {
+        hold(o, BuffKind::NullChamber, 400);
+    }
+    close(guard.max_speed(research), base(&guard) * 1.2);
+    close(guard.max_speed(Research::NONE), base(&guard));
+    close(bike.max_speed(research), base(&bike));
+    close(other.max_speed(research), base(&other));
+    hold(&mut guard, BuffKind::Area(AreaAbility::SonicGrenade), 400);
+    close(guard.max_speed(research), base(&guard) * 1.2 * 0.6);
+}

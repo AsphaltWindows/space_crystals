@@ -1,5 +1,5 @@
 //! The Tunnel Network's services: what a Syndicate player's structures do for the units inside their network. The Null
-//! Chamber's (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
+//! Chamber's (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`,
 //! `factions/syndicate/structures/null_chamber.md > Placeholder stats`; its numbers are its def's,
 //! `StructureDef::chamber`), and the Vault's (`factions/syndicate/structures/vault.md`; `StructureDef::vault`).
 //!
@@ -38,8 +38,12 @@
 //!   abruptly, as every buff does (`crate::buffs`): dropped in its last tick, the 319th after the one its unit came
 //!   out in, after that tick's hits and before its vision, so the hits of the 320th meet no reduction.
 //! - **Its effects**, while it lasts, wherever the unit is: +2 grid units of SightRange in the unit's eye
-//!   ([`sight_bonus`], `vision/sight.rs`), from the tick it comes out, and a 20% damage-taken reduction applied before
-//!   armor (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`], in `combat::pre_armor_multiplier`).
+//!   ([`sight_bonus`], `vision/sight.rs`), from the tick it comes out; once its owner has Premonition, a 20%
+//!   damage-taken reduction applied before armor (`systems/combat.md > DamageModifierOrder` step 1; [`damage_factor`],
+//!   in `combat::pre_armor_multiplier`); once its owner has Urgency, ×1.2 an infantry unit's MaxSpeed
+//!   ([`speed_factor`], in `crate::buffs::movement_speed`). Each is read at the owner's completed research
+//!   ([`Effect::Insight`]), so a running buff gains it as its research completes
+//!   (`factions/syndicate/structures/null_chamber.md > Research`).
 //!   The other readers of a type's SightRange, the auto-targeting scan (`orders::world`) and the AttackMove reach
 //!   (`orders::reach`), keep the type's: the buff is vision only. **Detection**: the unit is a detector
 //!   ([`detection_radius`], `vision::detection`) for the whole buff, of the larger of the buff's DetectionRadius
@@ -52,8 +56,10 @@ use serde::{Deserialize, Serialize};
 
 use super::{Held, Place};
 use crate::aircraft;
+use crate::augmentation::Research;
 use crate::buffs::{self, BuffKind};
-use crate::defs::{AmmoDef, ChamberDef, ObjectKind, Rearm, VaultDef};
+use crate::combat::attack_speed::SpeedFactor;
+use crate::defs::{AmmoDef, ChamberDef, Effect, InsightGain, ObjectKind, Rearm, VaultDef};
 use crate::economy::RATIO_ONE;
 use crate::grenades;
 use crate::hash::{StateHash, StateHasher};
@@ -369,8 +375,30 @@ pub fn detection_radius(o: &Object) -> f32 {
     if buffed(o) { chamber().detection } else { 0.0 }
 }
 
+/// Whether `o` holds the Null Chamber exit buff and its owner's completed technologies add `gain` to it
+/// ([`Effect::Insight`], at the research that applies to it, as `crate::tech_effects::armor`'s).
+fn gains(o: &Object, research: Research, gain: InsightGain) -> bool {
+    buffed(o) && (research.effects(o.owner.or(o.kept_research))).any(|effect| *effect == Effect::Insight { gain })
+}
+
 /// The pre-armor multiplier `o`'s Null Chamber exit buff gives the hits against it (module docs), 0.8 while it holds
-/// one ([`ChamberDef::reduction`]), else 1.
-pub fn damage_factor(o: &Object) -> f32 {
-    if buffed(o) { 1.0 - chamber().reduction } else { 1.0 }
+/// one ([`ChamberDef::reduction`]) and its owner has the technology that unlocks it ([`InsightGain::Reduction`]),
+/// else 1.
+pub fn damage_factor(o: &Object, research: Research) -> f32 {
+    if gains(o, research, InsightGain::Reduction) {
+        1.0 - chamber().reduction
+    } else {
+        1.0
+    }
+}
+
+/// The factor `o`'s Null Chamber exit buff puts on its MaxSpeed (module docs; [`ChamberDef::speed`]): an infantry
+/// unit's (`UnitBase::is_infantry`) while it holds one and its owner has the technology that unlocks it
+/// ([`InsightGain::Speed`]); 1 for every other.
+pub fn speed_factor(o: &Object, research: Research) -> SpeedFactor {
+    let infantry = (o.def().unit.as_ref()).is_some_and(|unit| unit.base.is_infantry());
+    match infantry && gains(o, research, InsightGain::Speed) {
+        true => SpeedFactor::percent(((chamber().speed - 1.0) * 100.0).round() as i64),
+        false => SpeedFactor::ONE,
+    }
 }

@@ -14,7 +14,8 @@ use crate::math;
 use crate::ruleset::rules;
 use crate::units::gu;
 
-/// Which enemies a scan takes. Never one inside the unit's MinRange (`systems/controls/behaviors.md > BaseAutoTargeting`).
+/// Which enemies a scan takes. Never one inside the unit's MinRange (`systems/controls/behaviors.md >
+/// BaseAutoTargeting`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scan {
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
@@ -42,10 +43,10 @@ pub(crate) struct Candidate<'v> {
 ///   so a target within it is within Range edge to edge (`systems/combat.md > Range Measurement`).
 ///
 /// The sight part never takes a buff: the type's SightRange (a sight buff widens vision only,
-/// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`). The weapon part reads the attack's
-/// current effective Range: the attrs `combat::weapons` makes, with research and buffs, so a range bonus moves it too.
-/// The ElevationModifier (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part as an
-/// attack does, ranged attacks only (`combat::max_range`).
+/// `factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`). The weapon part reads the
+/// attack's current effective Range: the attrs `combat::weapons` makes, with research and buffs, so a range bonus moves
+/// it too. The ElevationModifier (`core/vision.md > ElevationModifier`): the sight part takes it, and the weapon part
+/// as an attack does, ranged attacks only (`combat::max_range`).
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct Acquisition<'a> {
     attrs: &'a AttackAttrs,
@@ -124,7 +125,7 @@ impl World<'_> {
     /// measures it: from the unit's centre, as vision does (`core/vision.md > Vision`), to the nearest point of
     /// `view`'s shape (`Shape::distance_to`), the boundary included, with the ElevationModifier (`core/vision.md >
     /// ElevationModifier`). The type's SightRange alone: a sight buff widens vision only
-    /// (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`).
+    /// (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`).
     pub(crate) fn in_sight_range(kind: ObjectKind, at: Vec2, source: Elevation, view: &View) -> bool {
         view.shape.distance_to(at) <= gu(elevation::sight_range(kind.def().sight_range, source, view.elevation))
     }

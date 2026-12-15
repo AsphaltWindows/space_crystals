@@ -1,11 +1,14 @@
-//! What a unit whose turn is done leaves with (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit
-//! Buff`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`; `network::services`): +2 grid units
-//! SightRange in its eye and a 20% damage-taken reduction before armour while the buff lasts, its abrupt end 20 s after
+//! What a unit whose turn is done leaves with (`factions/syndicate/structures/null_chamber.md > Insight (the Null
+//! Chamber exit buff)`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`; `network::services`): +2
+//! grid units SightRange in its eye, and with Premonition a 20% damage-taken reduction before armour, with Urgency
+//! ×1.2 MaxSpeed, while the buff lasts, its abrupt end 20 s after
 //! the unit came out, its restart, by Side A or a Tier 3 Tunnel's air exit door, and none without a chamber of its
 //! owner's; its eye's alone, its scans keeping the type's SightRange; and the DetectionRadius of 4 grid units it
 //! gives for the whole buff.
 
 use sc_sim::combat::pre_armor_multiplier;
+use sc_sim::defs::Tech;
+use sc_sim::network::services;
 use sc_sim::orders::Behaviour;
 use sc_sim::vision::TILE_SIGHT_POINT;
 use sc_sim::{VisibilityState, Vision};
@@ -59,10 +62,18 @@ fn sees_as_far_as(t: &TestSim, id: ObjectId, radius: f32) {
     assert!(seen > 0, "{id:?} sees something");
 }
 
-/// [`with_chamber`] started, with a Guard sent in, done with its turn and ejected in the first tick it may leave: the
-/// game, at the end of that tick, the Guard and the tick.
+/// [`buffed_guard_with`] Premonition, which unlocks the buff's damage reduction.
 fn buffed_guard() -> (TestSim, ObjectId, Tick) {
+    buffed_guard_with(&[Tech::Premonition])
+}
+
+/// [`with_chamber`] started, player 1 granted `techs` in tick 2, with a Guard sent in, done with its turn and ejected
+/// in the first tick it may leave: the game, at the end of that tick, the Guard and the tick.
+fn buffed_guard_with(techs: &[Tech]) -> (TestSim, ObjectId, Tick) {
     let mut t = started(with_chamber(), 1);
+    for &tech in techs {
+        t.grant_at(2, P1, tech);
+    }
     let guard = guards_in(&mut t, 1)[0];
     let out = entered(&t, guard) + TURN;
     t.at(out, P1, eject(T1, GUARD));
@@ -104,8 +115,8 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
     let pk = peacekeeper(&mut t, Vec2::new(1060.0, 400.0));
     sees_as_far_as(&t, plain, GUARD_SIGHT);
     let map = t.sim().map();
-    assert_eq!(pre_armor_multiplier(map, object(&t, guard)), 0.8);
-    assert_eq!(pre_armor_multiplier(map, object(&t, plain)), 1.0);
+    assert_eq!(pre_armor_multiplier(map, object(&t, guard), t.sim().research()), 0.8);
+    assert_eq!(pre_armor_multiplier(map, object(&t, plain), t.sim().research()), 1.0);
     let now = t.sim().tick();
     t.at(now + 1, P2, order(&[pk], OrderKind::Attack(guard)));
     step_until(&mut t, 80, "the Peacekeeper hits the buffed Guard", |t| {
@@ -123,13 +134,13 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
 }
 
 /// A buffed unit on Attack Move reveals 2 GU more of the map but engages at the same distance as an unbuffed one
-/// (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`: vision only, target scans keep the
-/// unbuffed SightRange). With auto-targeting on, the buffed Guard and one that never went in AttackMove east in the
-/// same tick, each from the same spot of a lane of its own, 1024 su apart (so that the same tiles lie round each): past
-/// a Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which the buffed
-/// one's owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another straight
-/// ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5 grid units
-/// from the Shadebringer's edge. Scans reach the target by its edge (`systems/controls/behaviors.md >
+/// (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`: vision only, target scans
+/// keep the unbuffed SightRange). With auto-targeting on, the buffed Guard and one that never went in AttackMove east
+/// in the same tick, each from the same spot of a lane of its own, 1024 su apart (so that the same tiles lie round
+/// each): past a Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which
+/// the buffed one's owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another
+/// straight ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5
+/// grid units from the Shadebringer's edge. Scans reach the target by its edge (`systems/controls/behaviors.md >
 /// BaseAutoTargeting > Active during Idle`), so a lone Guard engages at the same distance buffed and unbuffed: the same
 /// with a Shadebringer of player 1's beyond each target, spotting it for both, and without. The one ahead lies where
 /// the unbuffed eye sees it before the scan reaches it: the sight point of the nearest tile it covers, (32, 3), lies 10
@@ -237,12 +248,18 @@ fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
     run_checked(&mut t, last - 1);
     assert_eq!(buff_until(&t, guard), Some(out + DURATION));
     sees_as_far_as(&t, guard, GUARD_SIGHT + BONUS);
-    assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard)), 0.8);
+    assert_eq!(
+        pre_armor_multiplier(t.sim().map(), object(&t, guard), t.sim().research()),
+        0.8
+    );
     step_checked(&mut t);
     assert_eq!(t.sim().tick(), last);
     assert_eq!(object(&t, guard).buffs, []);
     sees_as_far_as(&t, guard, GUARD_SIGHT);
-    assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard)), 1.0);
+    assert_eq!(
+        pre_armor_multiplier(t.sim().map(), object(&t, guard), t.sim().research()),
+        1.0
+    );
     run_checked(&mut t, out + DURATION + 60);
     let hits = hits_on(&t, guard);
     let (during, after): (Vec<_>, Vec<_>) = hits.iter().partition(|&&(tick, ..)| tick <= last);
@@ -251,10 +268,10 @@ fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
     assert!(after.iter().all(|&&(.., damage)| damage == PLAIN_HIT), "{hits:?}");
 }
 
-/// Refresh (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`): the buffed Guard goes back in,
-/// keeping its buff inside, takes its turn again from the tick it goes in and comes out with the buff restarted, 20 s
-/// from then: one buff, not two. Then in again with no chamber left: no new turn, and it comes out with the buff it
-/// had, which ends at its own end.
+/// Refresh (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`): the buffed Guard
+/// goes back in, keeping its buff inside, takes its turn again from the tick it goes in and comes out with the buff
+/// restarted, 20 s from then: one buff, not two. Then in again with no chamber left: no new turn, and it comes out with
+/// the buff it had, which ends at its own end.
 #[test]
 fn leaving_again_restarts_the_buff_and_leaving_without_a_new_turn_keeps_the_old_one() {
     let (mut t, guard, out) = buffed_guard();
@@ -306,7 +323,10 @@ fn without_a_chamber_of_its_owner_s_a_guard_leaves_unbuffed() {
     assert_eq!(left(&t, guard), out);
     assert_eq!(buff_until(&t, guard), None);
     sees_as_far_as(&t, guard, GUARD_SIGHT);
-    assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard)), 1.0);
+    assert_eq!(
+        pre_armor_multiplier(t.sim().map(), object(&t, guard), t.sim().research()),
+        1.0
+    );
 }
 
 /// A Phantom, manned, comes in by a Tier 3 Tunnel's air entry door, takes its turn as a Guard does, and leaves buffed
@@ -335,11 +355,11 @@ fn a_phantom_out_of_the_air_exit_door_leaves_buffed() {
     sees_as_far_as(&t, phantom, PHANTOM_SIGHT + BONUS);
 }
 
-/// Detection (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`, `> Placeholder stats`): the
-/// buffed Guard detects within 4 grid units for the whole buff. Player 2's mines, spawned the tick after it comes out
-/// 2.5 grid units north of it and 6 north (inside its buffed sight, beyond the DetectionRadius): the near one is
-/// revealed to player 1 in each tick the Guard holds the buff and hidden again in the tick the buff ends; the far one
-/// never is.
+/// Detection (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`, `> Placeholder
+/// stats`): the buffed Guard detects within 4 grid units for the whole buff. Player 2's mines, spawned the tick after
+/// it comes out 2.5 grid units north of it and 6 north (inside its buffed sight, beyond the DetectionRadius): the near
+/// one is revealed to player 1 in each tick the Guard holds the buff and hidden again in the tick the buff ends; the
+/// far one never is.
 #[test]
 fn a_buffed_guard_reveals_mines_within_4_gu_for_the_whole_buff() {
     let (mut t, guard, out) = buffed_guard();
@@ -364,4 +384,61 @@ fn a_buffed_guard_reveals_mines_within_4_gu_for_the_whole_buff() {
         assert!(!revealed(&t, far), "tick {tick}: the far mine");
         step_checked(&mut t);
     }
+}
+
+/// Without Premonition (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`): a
+/// Guard out of the network with a chamber of its owner's detects within 4 grid units and sees 2 farther, but a
+/// Peacekeeper's hit of 10 takes the full 9 HP of it; once Premonition completes, in the buff, its next hit takes 7
+/// (`core/tech_and_research.md > Research > Shared Rules`: the running buff gains the reduction at once).
+#[test]
+fn without_premonition_insight_detects_and_sees_farther_and_gains_the_reduction_when_it_completes() {
+    let (mut t, guard, out) = buffed_guard_with(&[]);
+    assert_eq!(buff_until(&t, guard), Some(out + DURATION));
+    sees_as_far_as(&t, guard, GUARD_SIGHT + BONUS);
+    assert_eq!(services::detection_radius(object(&t, guard)), 4.0);
+    let research = t.sim().research();
+    assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard), research), 1.0);
+    let pk = peacekeeper(&mut t, Vec2::new(1060.0, 400.0));
+    let now = t.sim().tick();
+    t.at(now + 1, P2, order(&[pk], OrderKind::Attack(guard)));
+    step_until(&mut t, 80, "the Peacekeeper hits the Guard", |t| {
+        !hits_on(t, guard).is_empty()
+    });
+    assert_eq!(hits_since(&t, guard, 0), [PLAIN_HIT], "10 − 1");
+    let granted = t.sim().tick() + 1;
+    t.grant_at(granted, P1, Tech::Premonition);
+    run_checked(&mut t, granted);
+    let research = t.sim().research();
+    assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard), research), 0.8);
+    step_until(&mut t, 80, "its next hit", |t| hits_since(t, guard, granted).len() == 1);
+    assert_eq!(hits_since(&t, guard, granted), [BUFFED_HIT], "10 × 0.8 − 1");
+    assert!(t.sim().tick() < out + DURATION, "all while the buff lasts");
+}
+
+/// With Urgency (`factions/syndicate/structures/null_chamber.md > Research`): a buffed Guard's MaxSpeed is ×1.2 a
+/// Guard's that never went in, from the tick it comes out to the buff's end, and the same as the other's after it.
+#[test]
+fn with_urgency_a_buffed_guard_moves_a_fifth_faster_for_the_buff() {
+    let (mut t, guard, out) = buffed_guard_with(&[Tech::Urgency]);
+    let plain = id(next_id(&t));
+    t.spawn_unit_at(out + 1, GUARD, P1, Vec2::new(1200.0, 500.0));
+    run_checked(&mut t, out + 1);
+    let speeds = |t: &TestSim| {
+        let research = t.sim().research();
+        (
+            object(t, guard).max_speed(research),
+            object(t, plain).max_speed(research),
+        )
+    };
+    while t.sim().tick() < out + DURATION + 10 {
+        let tick = t.sim().tick();
+        let (buffed, other) = speeds(&t);
+        let factor = if buff_until(&t, guard).is_some() { 1.2 } else { 1.0 };
+        assert!(
+            (buffed - other * factor).abs() < 1e-4,
+            "tick {tick}: {buffed} vs {other}"
+        );
+        step_checked(&mut t);
+    }
+    assert_eq!(buff_until(&t, guard), None);
 }

@@ -99,11 +99,11 @@ impl StateHash for Buff {
 }
 
 /// What a buff is of ([`Buff::ability`]): an area ability's effect, the Null Chamber
-/// exit buff (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`, `network::services`), or
-/// the sludge's slow (`crate::patches`), or an Overcharge (`crate::overcharge`). Ordered as the abilities are, the
-/// others after them: a unit's buffs keep that order. In files by its name: an ability's (`"HealthRegeneration"`),
-/// `"NullChamber"`, `"Sludge"` and `"Overcharge"`, which no ability is called. Hashed as its ability, and the others as numbers past every ability's
-/// place.
+/// exit buff (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`,
+/// `network::services`), or the sludge's slow (`crate::patches`), or an Overcharge (`crate::overcharge`). Ordered as
+/// the abilities are, the others after them: a unit's buffs keep that order. In files by its name: an ability's
+/// (`"HealthRegeneration"`), `"NullChamber"`, `"Sludge"` and `"Overcharge"`, which no ability is called. Hashed as its
+/// ability, and the others as numbers past every ability's place.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(from = "SavedKind", into = "SavedKind")]
 pub enum BuffKind {
@@ -261,8 +261,8 @@ pub fn in_wider_circle(ability: AreaAbility, wider: f32, at: Vec2, pos: Vec2) ->
 }
 
 /// Whether a unit at `pos` is in the area of `ability` cast from `at`, its caster facing `facing` where it
-/// casts round or ahead of itself (module docs): in the circle of the Shrine's round its point, and of Inspire round its
-/// caster ([`in_circle`]); in Suppress's arc ahead of its caster ([`suppress::in_arc`]). In Scan's circle,
+/// casts round or ahead of itself (module docs): in the circle of the Shrine's round its point, and of Inspire round
+/// its caster ([`in_circle`]); in Suppress's arc ahead of its caster ([`suppress::in_arc`]). In Scan's circle,
 /// which buffs no one (`BuffEffect::Sight`).
 pub fn in_area(ability: AreaAbility, at: Vec2, facing: f32, pos: Vec2) -> bool {
     in_wider_area(ability, 0.0, at, facing, pos)
@@ -279,8 +279,8 @@ fn in_wider_area(ability: AreaAbility, wider: f32, at: Vec2, facing: f32, pos: V
     }
 }
 
-/// Whether `ability`, cast by `caster` of `owner`'s, takes in `o` (module docs): another unit than the caster, of a type
-/// it affects, and its owner's if it affects only its own (`Affects::own_only`). A thrown grenade's burst
+/// Whether `ability`, cast by `caster` of `owner`'s, takes in `o` (module docs): another unit than the caster, of a
+/// type it affects, and its owner's if it affects only its own (`Affects::own_only`). A thrown grenade's burst
 /// (`AbilityArea::Thrown`) takes in its thrower too, as an area attack's blast would (`systems/combat.md > AoEDamage`).
 fn reaches(ability: AreaAbility, caster: ObjectId, owner: PlayerId, o: &Object) -> bool {
     let def = ability.def();
@@ -335,9 +335,10 @@ pub(crate) fn energy_bonus(o: &Object) -> u32 {
         .fold(0, u32::saturating_add)
 }
 
-/// `o`'s buffs' movement-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's and a Sonic Grenade's slow, each
-/// multiplying after its Augmentations' (`Object::movement`). 1 for a unit without one.
-pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
+/// `o`'s buffs' movement-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's, a Sonic Grenade's slow and
+/// the Null Chamber exit buff's at `research` (`network::services::speed_factor`), each multiplying after its
+/// Augmentations' (`Object::movement`). 1 for a unit without one.
+pub(crate) fn movement_speed(o: &Object, research: Research) -> SpeedFactor {
     (o.buffs.iter())
         .filter_map(|buff| match buff.ability.effect() {
             Some(&BuffEffect::Inspire { speed_percent, .. }) => Some(SpeedFactor::percent(speed_percent.into())),
@@ -351,7 +352,7 @@ pub(crate) fn movement_speed(o: &Object) -> SpeedFactor {
             )
             | None => None,
         })
-        .fold(SpeedFactor::ONE, SpeedFactor::times)
+        .fold(crate::network::services::speed_factor(o, research), SpeedFactor::times)
 }
 
 /// `o`'s buffs' attack-speed factor (`systems/combat.md > AttackSpeed`): an Inspire's and a Sonic Grenade's slow

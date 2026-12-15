@@ -560,6 +560,19 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         hp: f32,
     },
+    /// Insight, the Null Chamber exit buff (`crate::network::services`), gains `gain` on every unit of its owner's that
+    /// holds it, those holding it as it completes included (`core/tech_and_research.md > Research > Shared Rules`;
+    /// `factions/syndicate/structures/null_chamber.md > Research`).
+    Insight { gain: InsightGain },
+}
+
+/// What a technology adds to Insight ([`Effect::Insight`]); its numbers are the buff's (`ChamberDef`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum InsightGain {
+    /// The damage-taken reduction before armour (`ChamberDef::reduction`).
+    Reduction,
+    /// The infantry's MaxSpeed factor (`ChamberDef::speed`).
+    Speed,
 }
 
 /// The pool whose capacity research raises ([`Effect::Capacity`]; `crate::pool`).

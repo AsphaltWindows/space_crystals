@@ -134,7 +134,7 @@ fn augmented_movement<'a>(
     research: Research,
     slot: &'a mut Option<MovementAttrs>,
 ) -> &'a MovementAttrs {
-    let factor = metabolism_speed(o.increments(research)).times(buffs::movement_speed(o));
+    let factor = metabolism_speed(o.increments(research)).times(buffs::movement_speed(o, research));
     let movement = match factor.is_one() {
         true => *movement,
         false => faster(*movement, factor),

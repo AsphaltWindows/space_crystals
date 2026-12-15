@@ -254,6 +254,7 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 }
                 continue;
             }
+            Effect::Insight { .. } => continue,
         };
         if ratio.num == 0 || ratio.den == 0 {
             return invalid("effects", "must have ratios of nonzero terms");

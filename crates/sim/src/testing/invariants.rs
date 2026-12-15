@@ -227,7 +227,7 @@ fn seen(o: &Object, mover: &Mover, research: Research) -> Seen {
         gathering: gather::on_gather_job(o),
         momentum: mover.momentum,
         max_speed: o.max_speed(research),
-        speed_bonus: crate::buffs::movement_speed(o),
+        speed_bonus: crate::buffs::movement_speed(o, research),
         owned: o.owner.is_some(),
         thrust: o.thrust,
     }
@@ -437,7 +437,7 @@ impl Invariants {
             let glides = gliders::glides(o);
             let max_speed = o.max_speed(sim.research());
             let max_speed = match before {
-                Some(b) if levels_changed || b.speed_bonus != crate::buffs::movement_speed(o) => {
+                Some(b) if levels_changed || b.speed_bonus != crate::buffs::movement_speed(o, sim.research()) => {
                     b.max_speed.max(max_speed)
                 }
                 _ => max_speed,

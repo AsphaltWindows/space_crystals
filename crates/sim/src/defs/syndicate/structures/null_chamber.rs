@@ -73,6 +73,7 @@ const NULL_CHAMBER_SERVICE: ChamberDef = ChamberDef {
     sight: 2.0,
     detection: 4.0,
     reduction: 0.2,
+    speed: 1.2,
 };
 
 #[cfg(test)]
@@ -118,6 +119,7 @@ mod tests {
             sight: 2.0,
             detection: 4.0,
             reduction: 0.2,
+            speed: 1.2,
         };
         assert_eq!(structure.chamber, Some(service));
         let others = ObjectKind::ALL

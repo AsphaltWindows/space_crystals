@@ -1,4 +1,4 @@
-//! The Null Chamber (`factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff`,
+//! The Null Chamber (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`,
 //! `factions/syndicate/structures/null_chamber.md > Placeholder stats`), through the gate, one test binary:
 //! - `building`: a Tier 2 Tunnel builds it behind a Hideout, for 200 Space Crystals in 480 frames, refused a tier lower
 //!   and without its prerequisite, and it serves no one before it is finished;

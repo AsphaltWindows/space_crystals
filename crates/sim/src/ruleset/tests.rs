@@ -463,6 +463,7 @@ fn a_chamber_is_structure_and_its_numbers_live() {
         sight: 1.0,
         detection: 2.0,
         reduction: 0.5,
+        speed: 1.5,
     };
     assert_eq!(
         changed(&|r| structure(r, ObjectKind::NullChamber).chamber = Some(numbers)),

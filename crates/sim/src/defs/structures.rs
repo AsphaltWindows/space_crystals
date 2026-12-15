@@ -173,7 +173,7 @@ pub struct VaultDef {
 }
 
 /// A Null Chamber's service of the Tunnel Network (`StructureDef::chamber`, `network::services`):
-/// `factions/syndicate/structures/null_chamber.md > Null Chamber Exit Buff` and `> Placeholder stats`.
+/// `factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)` and `> Placeholder stats`.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ChamberDef {
     /// How many units it buffs at a time.
@@ -188,8 +188,11 @@ pub struct ChamberDef {
     /// (`crate::vision::detection`).
     pub detection: f32,
     /// The share of the damage the buff takes off the hits on the unit before armour: damage taken = Attack Damage × (1
-    /// − reduction) − armor.
+    /// − reduction) − armor. Only once its owner has the technology that unlocks it (`InsightGain::Reduction`).
     pub reduction: f32,
+    /// What the buff multiplies an infantry unit's MaxSpeed by (`UnitBase::is_infantry`), once its owner has the
+    /// technology that unlocks it (`InsightGain::Speed`).
+    pub speed: f32,
 }
 
 /// An Airfield's support of its aircraft (`StructureDef::airfield`, `crate::aircraft`); its landing slots
