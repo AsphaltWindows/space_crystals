@@ -20,7 +20,9 @@ The algorithm the unit base executes based on its BaseCommandState, in response 
 The algorithm the unit's turret executes based on its TurretCommandState. When the turret has a locked target, it engages that target. When the turret has no locked target, it autonomously scans for and engages the best available target within range and turn angle. Reads and writes TurretBehaviorState as internal working data. Composed of a sequence of turret actions.
 
 ## TurretAutonomousScanning
-When the turret has no locked target (TurretCommandState.LockedTarget = None), it autonomously selects the best available target from ValidTarget enemies within weapon range and turret arc.
+When the turret has no locked target (TurretCommandState.LockedTarget = None), it autonomously selects the best available target from ValidTarget enemies within weapon range and turret arc, **beyond MinRange**.
+- **Within the arc** (user, 2026-12-15; Q0279): **one rule everywhere**: a target is within the arc when **any part** of its shape is, as for an attack (systems/controls/command_behaviors.md > AttackingObject > Algorithm, step 2).
+- **Inside MinRange is ignored** (user, 2026-12-15; Q0279): an enemy within the arc but **inside the weapon's MinRange** is never picked (Targets inside MinRange, below).
 
 ### Target Selection Priority:
 1. **Threatening units first**: Prefer ValidTargets whose AttackAttributes.TargetDomain includes this unit's domain (Ground, Air, or Universal). These are units that have the capability to attack this unit. **Buildings that fire through their occupants** (e.g. the Cults Garrison; user, 2026-11-27; Q0139) count as threatening while **any occupant's weapon** (as fired from inside, e.g. a Recruit's Militant stand-in) could attack this unit's domain.
@@ -28,7 +30,7 @@ When the turret has no locked target (TurretCommandState.LockedTarget = None), i
 3. **Closest distance**: Among targets in the same rotation step, prefer the closest target by distance. (Example: an enemy at max range straight ahead and an adjacent enemy 5° to the side are in the same step, so the adjacent one is chosen.) Remaining ties: a fixed deterministic order.
 
 ### Algorithm:
-1. Gather all ValidTarget enemies within Range and within TurnAngle arc
+1. Gather all ValidTarget enemies within Range, beyond MinRange, and within TurnAngle arc (any part)
 2. Partition into threatening (can target this unit's domain) and non-threatening
 3. From the highest-priority non-empty partition, select the target in the lowest 45° rotation step, breaking ties by closest distance
 4. Set TurretCommandState.LockedTarget to the selected target

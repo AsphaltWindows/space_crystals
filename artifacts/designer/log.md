@@ -2972,3 +2972,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15T23:14:40Z — A0001 part 1 deferred
 - User: hold off on vehicle sizes; infantry first, with descriptions for the Art Director. Change 0695 (partial answer to A0001). Parts 2–3 still open.
+
+## 2026-12-15T23:16:27Z — Q0279
+- User: one any-part arc rule everywhere; ignore enemies within the arc inside MinRange (autonomous locks dropped when the target enters MinRange). behaviors.md > TurretAutonomousScanning; commands.md > When a lock ends. Change 0696.
