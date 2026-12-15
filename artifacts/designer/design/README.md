@@ -160,7 +160,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret; shield and energy weapon research, Plasma Drills |
 | `factions/colonists/structures/plasma_turret.md` | Anti-ground defense: instant plasma streak, single target (requires Fusion Core) |
 | `factions/colonists/structures/relay_array.md` | Communications tech building |
-| `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building |
+| `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building; Charge Accelerators, Hangar Fabricators (Carrier) |
 | `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building |
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building; armour research, Compact Storage |
 | `factions/colonists/units/README.md` | Index of Colonists units |

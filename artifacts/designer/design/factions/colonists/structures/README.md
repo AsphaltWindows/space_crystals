@@ -38,6 +38,7 @@ All Colonists research is split by weapon/defense technology. These are **increm
 |---|---|
 | Fusion Core | **Shield Generators** (shield regeneration); **Energy Weapons** (beam/particle weapons, both Legionnaire weapons); Plasma Drills |
 | Exophysics Engine | **Antimatter Generators** (antimatter weapons: missiles; the Warden's torpedoes too); Field Catalysts |
+| Navigation Spire | **Charge Accelerators**, **Hangar Fabricators** (Carrier one-offs: faster charging, faster repair) |
 | Structural Analyzer | All armor upgrades: **Adaptive Suits** (infantry), **Adaptive Plating** (vehicles), **Adaptive Spaceframes** (flying); Compact Storage |
 
 **Economic one-offs** (user, 2026-12-14), spread over the tech buildings: **Plasma Drills** (Fusion Core: Drones mine faster), **Compact Storage** (Structural Analyzer: Drones carry more), **Field Catalysts** (Exophysics Engine: refineries convert faster).
@@ -134,6 +135,6 @@ Heavy Portal and Star Portal: the same way, with the Bio Portal's footprint and 
 - `fusion_core.md` — **Fusion Core**: Tech building; unlocks Plasma Turret
 - `plasma_turret.md` — **Plasma Turret**: Anti-ground defense
 - `relay_array.md` — **Relay Array**: Communications tech building
-- `navigation_spire.md` — **Navigation Spire**: Large-aircraft navigation tech building
+- `navigation_spire.md` — **Navigation Spire**: Large-aircraft navigation tech building; Carrier one-offs Charge Accelerators, Hangar Fabricators
 - `psionic_amplifier.md` — **Psionic Amplifier**: Psionic tech building
 - `structural_analyzer.md` — **Structural Analyzer**: Materials-analysis tech building

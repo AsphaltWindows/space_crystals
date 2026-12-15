@@ -2889,3 +2889,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Q0264 (0661)
 - Colonists research placeholder costs: SC only, other factions' prices (designer, standing permission). User asked for a Navigation Spire upgrade: Carrier Talon capacity.
+
+## 2026-12-14 — Navigation Spire research (0662)
+- User: Charge Accelerators, Hangar Fabricators (Carrier). Capacity upgrade dropped (stays 6).
