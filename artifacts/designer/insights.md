@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0277**: strides put a lone Recruit 15.4% under its gathering target; crowds worse. Q0276 is now answered (0685, fastest turn), so the figures should be re-measured first.
 
 
 
@@ -37,6 +36,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **Report to the user when the Recruit re-measure comes back** (0686, Q0277): the user's intuition is that round Silhouettes + the fastest turn **more than make up** for the 15.4% stride loss. Tell them whether it held, with the Director's figures (lone Recruit vs 1.45 SC/s target; crowd efficiency vs the pre-stride 94%; Agents).
 - **Range-from-centre follow-ups (0683)**: Bastion range compensation (occupants lost ~0.44 GU; numbers pass); Cults Garrison Recruit +1 is a designer reading, to confirm; glider pass distance still from the glider's edge (move to its centre?); spawned objects' leash (spawned_objects.md) still says edge to edge; big attackers' Range values to retune in the numbers pass.
 - **Hotkeys need a redo pass** (user, 2026-12-15, at Q0271: "these things will need to be redone in the future"). Placeholders everywhere; e.g. Refract on R, Shadebringer Sludge on C.
 - **Unit Silhouette marking for the Art Director**: offered (2026-12-15) to state in systems/units.md that every unit size is a placeholder unless marked as the user's, and to mark the unmarked old-style ones (Peacekeeper, Recruit, Militant, Gunner, Agent, Guard, Drone, Supply Chopper). User hasn't answered.
