@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "map_type": "SkirmishDefault",
   "name": "playtest",
   "description": "Playtest map: two bases in opposite corners, each beside an 8-patch crystal line with room for Storages on both long sides, and a central plateau with two ramps.",
@@ -722,7 +722,7 @@
         "SupplyDeliveryStation": {
           "starting_supplies": 0,
           "delivery_size": 4,
-          "delivery_interval": 960
+          "delivery_interval_seconds": 60.0
         }
       }
     },

@@ -21,7 +21,7 @@ fn built_in_scenarios_load() {
         assert_eq!(scenario.setup, GameSetup::default_for(&scenario.map));
     }
     assert!(scenarios::by_name("no_such_map").is_none());
-    assert_eq!(MAP_FORMAT_VERSION, 3);
+    assert_eq!(MAP_FORMAT_VERSION, 4);
 }
 
 #[test]

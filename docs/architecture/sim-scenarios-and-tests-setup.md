@@ -41,26 +41,27 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
 - **Starting Conditions** (`scenario/starting.rs`): `StartingConditions::of(faction)` is a faction's table
   (`factions/gdo/economy.md > Starting Conditions`; the Colonists', `factions/colonists/economy.md > Starting
   Conditions`: an Egress Node, a Robo Portal and four Drones; the Syndicate's, `factions/syndicate/tunnels.md > Tunnel >
-  Starting Conditions`;
-  the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage
-  and six Recruits of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their
-  counts, its starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is
-  total: no faction is "not implemented", and a test that needs a faction without something uses `test_defs`. A game
-  starts each player's banks from it (`Player::starting`). On a Skirmish Default map (`core/map_editor.md > Skirmish
-  Default restriction`) a layout holds only its faction's Starting Conditions objects, no more of a kind than they do
+  Starting Conditions`; the Cults', `factions/cults/economy.md > Starting Conditions`: a Recruitment Hall, a Storage and
+  six Recruits of the Hall's lineage, 0 Space Crystals, the camera on the Hall): its starting objects with their counts,
+  its starting banks, and its primary structure, which the camera starts on. Every faction has one, so `of` is total: no
+  faction is "not implemented", and a test that needs a faction without something uses `test_defs`. A game starts each
+  player's banks from it (`Player::starting`). On a Skirmish Default map (`core/map_editor.md > Skirmish Default
+  restriction`) a layout holds only its faction's Starting Conditions objects, no more of a kind than they do
   (`LayoutExtra`), and every faction's layout is complete at every start (`LayoutMissing`), so a new Skirmish Default
   map isn't playable until its layouts are placed. "Outdated" layouts (`MapDef::outdated_layouts`: holding objects, but
-  not exactly the current Starting Conditions) are derived, never stored, so the map format stays at 3. When a faction
-  gets its table, every Skirmish Default map in `maps/` needs its layouts (`the_maps_in_the_repository_are_playable`
-  says which).
+  not exactly the current Starting Conditions) are derived, never stored, so the map format is not bumped for them. When
+  a faction gets its table, every Skirmish Default map in `maps/` needs its layouts
+  (`the_maps_in_the_repository_are_playable` says which).
 - **Map files** are a `MapDef`'s serde form, written with `serde_json::to_string_pretty`. A `version` field
-  (`MAP_FORMAT_VERSION`, now 3) comes first; bump it on any incompatible change. The terrain is stored as rows of
-  strings in the ASCII format below: `tiles` (H rows of W symbols) and `heights` (H + 1 rows of W + 1 corner digits),
-  with the custom presets (and their looks) listed by symbol. Every spawn of a kind with per-object values stores them
-  explicitly in `settings` (`SpawnSettings`, `core/map_editor.md > Per-object Resource Values`: a patch's starting
-  amount, a station's starting supplies, delivery size and interval in ticks); `SpawnSettings::defaults` are the named
-  placeholder values that new objects get. Reading rejects other versions, unknown fields, maps over the largest side,
-  and a game setup: a map file holds a map only.
+  (`MAP_FORMAT_VERSION`, 4) comes first; bump it on any incompatible change. Version 4 stores a Supply Delivery
+  Station's interval in seconds (`delivery_interval_seconds`, a whole number of ticks at the simulation rate, else the
+  map is refused); in memory it stays in ticks. Version 3 is still read, its `delivery_interval` in ticks at 16 a
+  second. The terrain is stored as rows of strings in the ASCII format below: `tiles` (H rows of W symbols) and
+  `heights` (H + 1 rows of W + 1 corner digits), with the custom presets (and their looks) listed by symbol. Every spawn
+  of a kind with per-object values stores them explicitly in `settings` (`SpawnSettings`, `core/map_editor.md >
+  Per-object Resource Values`: a patch's starting amount, a station's starting supplies, delivery size and interval in
+  ticks); `SpawnSettings::defaults` are the named placeholder values that new objects get. Reading rejects other
+  versions, unknown fields, maps over the largest side, and a game setup: a map file holds a map only.
 - **Map creation** (`MapSettings`, `scenario/create.rs`): type, size, slot count, symmetry, name and description, with
   placeholder limits (sides from `MIN_MAP_SIDE` 16 to `MAX_MAP_SIDE` 256, at most `MAX_SLOTS` 8 slots in whole sets of
   the symmetry's images, `MapSettings::slot_counts`). A Skirmish Default map needs a symmetry, and 90° rotation a

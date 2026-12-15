@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "map_type": "SkirmishDefault",
   "name": "dev_skirmish",
   "description": "Development map: two bases in opposite corners, a central plateau with two ramps.",
@@ -706,7 +706,7 @@
         "SupplyDeliveryStation": {
           "starting_supplies": 0,
           "delivery_size": 4,
-          "delivery_interval": 960
+          "delivery_interval_seconds": 60.0
         }
       }
     },

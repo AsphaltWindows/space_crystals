@@ -19,12 +19,13 @@
 //! # Map files
 //!
 //! A [`MapDef`] is the map editor's file format. It serializes as an object whose first field is `version`
-//! ([`MAP_FORMAT_VERSION`]), followed by `map_type`, `name`, `description`, `symmetry`, `terrain` (the compact row
-//! form in the [`crate::map`] docs: custom presets, tile rows and corner height rows), `slots` (each with its `start`,
+//! ([`MAP_FORMAT_VERSION`]), followed by `map_type`, `name`, `description`, `symmetry`, `terrain` (the compact row form
+//! in the [`crate::map`] docs: custom presets, tile rows and corner height rows), `slots` (each with its `start`,
 //! `camera_start` and per-faction `layouts`) and `spawns` (each with its per-object `settings`, [`SpawnSettings`]).
-//! Written with `serde_json::to_string_pretty`, a file shows the map as one line per row, so it stays short,
-//! diffable and editable by hand. Reading rejects other versions and unknown fields, and checks the format only: run
-//! [`MapDef::validate`] or [`Scenario::validate`] (or [`crate::Sim::try_new`]) before using a loaded map.
+//! Written with `serde_json::to_string_pretty`, a file shows the map as one line per row, so it stays short, diffable
+//! and editable by hand. Reading accepts versions 3 (a station's interval in ticks at 16 a second) and 4 (in seconds),
+//! rejects other versions and unknown fields, and checks the format only: run [`MapDef::validate`] or
+//! [`Scenario::validate`] (or [`crate::Sim::try_new`]) before using a loaded map.
 
 mod create;
 mod edit;

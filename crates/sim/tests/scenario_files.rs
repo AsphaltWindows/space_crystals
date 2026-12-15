@@ -41,7 +41,7 @@ fn tiny_map() -> MapDef {
 }
 
 const TINY_FILE: &str = r#"{
-  "version": 3,
+  "version": 4,
   "map_type": "Custom",
   "name": "tiny",
   "description": "A test map.",
@@ -108,7 +108,7 @@ const TINY_FILE: &str = r#"{
 
 #[test]
 fn file_format() {
-    assert_eq!(MAP_FORMAT_VERSION, 3);
+    assert_eq!(MAP_FORMAT_VERSION, 4);
     assert_eq!(serde_json::to_string_pretty(&tiny_map()).unwrap(), TINY_FILE);
     assert_eq!(serde_json::from_str::<MapDef>(TINY_FILE).unwrap(), tiny_map());
     assert_eq!(tiny_map().validate(), []);
@@ -188,9 +188,9 @@ fn reading_rejects_other_versions_unknown_fields_and_typos() {
     let json = serde_json::to_string(&tiny_map()).unwrap();
     let error = |json: &str| serde_json::from_str::<MapDef>(json).unwrap_err().to_string();
     // Version 2 (players and seed in the map) is not read: there is no loader for old versions.
-    let v2 = json.replacen("\"version\":3", "\"version\":2", 1);
+    let v2 = json.replacen("\"version\":4", "\"version\":2", 1);
     assert!(
-        error(&v2).contains("unsupported map format version 2 (this build reads version 3)"),
+        error(&v2).contains("unsupported map format version 2 (this build reads versions 3 and 4)"),
         "{}",
         error(&v2)
     );
@@ -201,9 +201,9 @@ fn reading_rejects_other_versions_unknown_fields_and_typos() {
         "{}",
         error(old)
     );
-    let v4 = json.replacen("\"version\":3", "\"version\":4", 1);
-    assert!(error(&v4).contains("unsupported map format version 4"));
-    let unversioned = json.replacen("\"version\":3,", "", 1);
+    let v5 = json.replacen("\"version\":4", "\"version\":5", 1);
+    assert!(error(&v5).contains("unsupported map format version 5"));
+    let unversioned = json.replacen("\"version\":4,", "", 1);
     assert!(error(&unversioned).contains("missing field `version`"));
     let extra = json.replacen("\"name\":\"tiny\"", "\"name\":\"tiny\",\"seed\":0", 1);
     assert!(error(&extra).contains("unknown field `seed`"), "{}", error(&extra));
@@ -279,4 +279,57 @@ fn damaged_files_never_panic() {
     }
     try_load(&json);
     assert!(loaded > 100, "only {loaded} edited files loaded");
+}
+
+/// A map with one Supply Delivery Station of the given interval, as a file of the given version.
+fn station_file(version: u32, interval_field: &str) -> String {
+    format!(
+        r#"{{
+        "version": {version}, "map_type": "Custom", "name": "station", "symmetry": "None",
+        "terrain": {{ "tiles": ["...."] }},
+        "slots": [ {{ "start": {{ "x": 0, "y": 0 }} }} ],
+        "spawns": [ {{ "kind": "SupplyDeliveryStation", "owner": null, "at": {{ "Tile": {{ "x": 1, "y": 0 }} }},
+          "settings": {{ "SupplyDeliveryStation": {{ "starting_supplies": 0, "delivery_size": 4, {interval_field} }} }} }} ]
+    }}"#
+    )
+}
+
+fn station_interval(map: &MapDef) -> u32 {
+    match map.spawns[0].settings {
+        Some(SpawnSettings::SupplyDeliveryStation { delivery_interval, .. }) => delivery_interval,
+        other => panic!("not a station: {other:?}"),
+    }
+}
+
+/// The file holds a station's interval in seconds (version 4); the map holds ticks, and the file round-trips.
+#[test]
+fn a_stations_interval_is_in_seconds_in_the_file_and_ticks_in_memory() {
+    let map: MapDef = serde_json::from_str(&station_file(4, r#""delivery_interval_seconds": 60.0"#)).unwrap();
+    assert_eq!(station_interval(&map), 60 * sc_sim::units::TICKS_PER_SECOND);
+    let json = serde_json::to_string(&map).unwrap();
+    assert!(json.contains("\"delivery_interval_seconds\":60.0"), "{json}");
+    assert!(!json.contains("\"delivery_interval\""), "{json}");
+    assert_eq!(serde_json::from_str::<MapDef>(&json).unwrap(), map);
+}
+
+/// A version-3 file's interval is in ticks at 16 a second: it reads as the same time at the simulation rate.
+#[test]
+fn version_3_reads_its_interval_in_ticks_at_16() {
+    let map: MapDef = serde_json::from_str(&station_file(3, r#""delivery_interval": 960"#)).unwrap();
+    assert_eq!(station_interval(&map), 60 * sc_sim::units::TICKS_PER_SECOND);
+    let again: MapDef = serde_json::from_str(&serde_json::to_string(&map).unwrap()).unwrap();
+    assert_eq!(again, map);
+    // The wrong key for the version is a bad file.
+    assert!(serde_json::from_str::<MapDef>(&station_file(3, r#""delivery_interval_seconds": 60.0"#)).is_err());
+    assert!(serde_json::from_str::<MapDef>(&station_file(4, r#""delivery_interval": 960"#)).is_err());
+}
+
+/// A version-4 interval that is no whole tick at the rate is a bad map.
+#[test]
+fn an_interval_that_is_no_whole_tick_is_refused() {
+    for seconds in ["0.01", "-1.0", "1e30"] {
+        let json = station_file(4, &format!(r#""delivery_interval_seconds": {seconds}"#));
+        let error = serde_json::from_str::<MapDef>(&json).unwrap_err().to_string();
+        assert!(error.contains("no whole tick"), "{seconds}: {error}");
+    }
 }

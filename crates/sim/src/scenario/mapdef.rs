@@ -14,6 +14,7 @@ use crate::object::Rotation;
 use crate::player::Faction;
 use crate::symmetry::Symmetry;
 use crate::units::TilePos;
+use crate::units::{TICKS_PER_SECOND, Tick};
 
 /// Version of the map file format. Bump it on any incompatible change.
 ///
@@ -21,7 +22,15 @@ use crate::units::TilePos;
 /// - 2: corner heights (`core/map.md > Elevation`) and per-object spawn settings.
 /// - 3: the map alone, without players or seed (they are the game setup): map type, description, symmetry, slots
 ///   with Starting Layouts, spawns owned by slots, and a look per custom preset.
-pub const MAP_FORMAT_VERSION: u32 = 3;
+/// - 4: a Supply Delivery Station's interval is stored in seconds (`delivery_interval_seconds`, a whole number of
+///   ticks at the simulation rate) instead of ticks (`delivery_interval`, ticks at 16 a second), so a map holds at
+///   any rate (`core/scale.md > SimulationFrame`). Version 3 is still read; in memory the interval stays in ticks.
+pub const MAP_FORMAT_VERSION: u32 = 4;
+
+/// The last version whose Supply Delivery Station interval is in ticks, counted at [`V3_TICKS_PER_SECOND`].
+const TICKS_VERSION: u32 = 3;
+/// The simulation rate of the ticks in a version-3 file's interval.
+const V3_TICKS_PER_SECOND: u64 = 16;
 
 /// `core/map_editor.md > Map Types`.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -222,6 +231,126 @@ pub enum SpawnAt {
     Point(Vec2),
 }
 
+/// A [`Spawn`] as a file holds it: the same fields, with the station's interval in the file's unit.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SpawnFile {
+    kind: ObjectKind,
+    owner: Option<SlotId>,
+    at: SpawnAt,
+    #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
+    orientation: BuildingOrientation,
+    settings: Option<SettingsFile>,
+}
+
+/// [`SpawnSettings`] as a file holds it. A station has exactly one of `delivery_interval` (version 3: ticks at 16 a
+/// second) and `delivery_interval_seconds` (version 4); a file is written with the second.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+enum SettingsFile {
+    CrystalPatch {
+        starting_amount: u32,
+    },
+    SupplyDeliveryStation {
+        starting_supplies: u32,
+        delivery_size: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delivery_interval: Option<u64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delivery_interval_seconds: Option<f64>,
+    },
+}
+
+impl From<&Spawn> for SpawnFile {
+    fn from(spawn: &Spawn) -> Self {
+        SpawnFile {
+            kind: spawn.kind,
+            owner: spawn.owner,
+            at: spawn.at,
+            orientation: spawn.orientation,
+            settings: spawn.settings.map(|settings| match settings {
+                SpawnSettings::CrystalPatch { starting_amount } => SettingsFile::CrystalPatch { starting_amount },
+                SpawnSettings::SupplyDeliveryStation {
+                    starting_supplies,
+                    delivery_size,
+                    delivery_interval,
+                } => SettingsFile::SupplyDeliveryStation {
+                    starting_supplies,
+                    delivery_size,
+                    delivery_interval: None,
+                    delivery_interval_seconds: Some(f64::from(delivery_interval) / f64::from(TICKS_PER_SECOND)),
+                },
+            }),
+        }
+    }
+}
+
+impl SpawnFile {
+    /// The spawn, its interval in ticks at the simulation rate; an error names a value that is no whole tick.
+    fn into_spawn(self, version: u32) -> Result<Spawn, String> {
+        let settings = match self.settings {
+            None => None,
+            Some(SettingsFile::CrystalPatch { starting_amount }) => {
+                Some(SpawnSettings::CrystalPatch { starting_amount })
+            }
+            Some(SettingsFile::SupplyDeliveryStation {
+                starting_supplies,
+                delivery_size,
+                delivery_interval,
+                delivery_interval_seconds,
+            }) => {
+                let delivery_interval = if version <= TICKS_VERSION {
+                    let ticks = delivery_interval
+                        .filter(|_| delivery_interval_seconds.is_none())
+                        .ok_or("a version 3 station has `delivery_interval` in ticks and no other interval")?;
+                    ticks_at_rate(ticks).ok_or_else(|| {
+                        format!(
+                            "a delivery interval of {ticks} ticks at 16 a second is no whole tick at {TICKS_PER_SECOND}"
+                        )
+                    })?
+                } else {
+                    let seconds = delivery_interval_seconds
+                        .filter(|_| delivery_interval.is_none())
+                        .ok_or("a station has `delivery_interval_seconds` and no other interval")?;
+                    whole_ticks(seconds).ok_or_else(|| {
+                        format!(
+                            "a delivery interval of {seconds} seconds is no whole tick at {TICKS_PER_SECOND} a second"
+                        )
+                    })?
+                };
+                Some(SpawnSettings::SupplyDeliveryStation {
+                    starting_supplies,
+                    delivery_size,
+                    delivery_interval,
+                })
+            }
+        };
+        Ok(Spawn {
+            kind: self.kind,
+            owner: self.owner,
+            at: self.at,
+            orientation: self.orientation,
+            settings,
+        })
+    }
+}
+
+/// Ticks counted at 16 a second → ticks at the simulation rate, if whole.
+fn ticks_at_rate(ticks_at_16: u64) -> Option<Tick> {
+    let scaled = ticks_at_16 * u64::from(TICKS_PER_SECOND);
+    scaled
+        .is_multiple_of(V3_TICKS_PER_SECOND)
+        .then(|| Tick::try_from(scaled / V3_TICKS_PER_SECOND).ok())
+        .flatten()
+}
+
+/// Seconds → ticks at the simulation rate, if whole.
+fn whole_ticks(seconds: f64) -> Option<Tick> {
+    let ticks = seconds * f64::from(TICKS_PER_SECOND);
+    (ticks.is_finite() && ticks >= 0.0 && ticks.fract() == 0.0 && ticks <= f64::from(Tick::MAX))
+        .then_some(ticks as Tick)
+}
+
 /// The serialized form of [`MapDef`], borrowed for writing.
 #[derive(Serialize)]
 struct MapFileRef<'a> {
@@ -232,7 +361,7 @@ struct MapFileRef<'a> {
     symmetry: Symmetry,
     terrain: &'a Map,
     slots: &'a [Slot],
-    spawns: &'a [Spawn],
+    spawns: Vec<SpawnFile>,
 }
 
 /// The serialized form of [`MapDef`], owned for reading. Every field but the version is optional here, and unknown
@@ -247,7 +376,7 @@ struct MapFile {
     symmetry: Option<Symmetry>,
     terrain: Option<Map>,
     slots: Option<Vec<Slot>>,
-    spawns: Option<Vec<Spawn>>,
+    spawns: Option<Vec<SpawnFile>>,
     #[serde(flatten)]
     unknown: BTreeMap<String, IgnoredAny>,
 }
@@ -271,7 +400,7 @@ impl Serialize for MapDef {
             symmetry: *symmetry,
             terrain,
             slots,
-            spawns,
+            spawns: spawns.iter().map(SpawnFile::from).collect(),
         }
         .serialize(serializer)
     }
@@ -280,9 +409,9 @@ impl Serialize for MapDef {
 impl<'de> Deserialize<'de> for MapDef {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let file = MapFile::deserialize(deserializer)?;
-        if file.version != MAP_FORMAT_VERSION {
+        if file.version != MAP_FORMAT_VERSION && file.version != TICKS_VERSION {
             return Err(D::Error::custom(format!(
-                "unsupported map format version {} (this build reads version {MAP_FORMAT_VERSION})",
+                "unsupported map format version {} (this build reads versions {TICKS_VERSION} and {MAP_FORMAT_VERSION})",
                 file.version
             )));
         }
@@ -299,7 +428,11 @@ impl<'de> Deserialize<'de> for MapDef {
             terrain: required(file.terrain, "terrain")?,
             symmetry: required(file.symmetry, "symmetry")?,
             slots: required(file.slots, "slots")?,
-            spawns: required(file.spawns, "spawns")?,
+            spawns: required(file.spawns, "spawns")?
+                .into_iter()
+                .map(|spawn| spawn.into_spawn(file.version))
+                .collect::<Result<_, _>>()
+                .map_err(D::Error::custom)?,
         })
     }
 }
