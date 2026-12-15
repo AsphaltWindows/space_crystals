@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ad5a2e9ccdd1012c0/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The user set a standard: Syndicate and Colonists infantry are HeavyInfantry, GDO and Cults infantry LightInfantry, and every Colonists infantry is 36x36 su, the Legionnaire's size. Two Colonists units differ today:
@@ -41,7 +41,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `systems/
 - `cargo test --workspace --test sim_game design_citations` (a citation it rejects names a heading that doesn't exist; fix the citation, never the test).
 
 ## Running beside you
-RUNNING
+- **M13-Lb**, building the Cults' Last Resort: a new order kind (`OrderKind::SuicideCharge`), `UnitDef` gaining `suicide_charge`, the Seeker's and the Sparrow's defs, `crates/sim/src/shape.rs`; none of your files.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M14-H: the Slinger HeavyInfantry at 36x36, the Psion 36x36`, amended as you go. Its message ends with:
