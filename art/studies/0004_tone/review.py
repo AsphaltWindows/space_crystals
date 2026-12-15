@@ -13,6 +13,22 @@ from PIL import Image
 MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 'Nano Banana 2')]
 ROUNDS = [
     {
+        'id': 'r3', 'title': 'Round 3: advanced military', 'dir': 't3', 'input': 'raptor_B_se.png',
+        'ref': 'Our block-out: GDO B, military olive',
+        'tones': [
+            ('1', 'Gunmetal grey', 'Matte medium gunmetal with charcoal details.'),
+            ('2', 'Desert tan', 'Two-tone: light desert tan body, dark grey armour details.'),
+            ('3', 'Slate green-grey', 'A modern muted slate green-grey with dark grey details.'),
+        ],
+        'notes': [
+            'All six read as a well-funded military contractor rather than a civilian truck. Nano Banana 2 went furthest: angular composite armour and an armoured front, which look the most advanced.',
+            'At game size, <b>2, desert tan</b>, reads best because it is the lightest. But it sits close to the Cults\' sand-and-rust scrap from the first faction page.',
+            '<b>1, gunmetal grey</b>, keeps the factions apart (the Syndicate is near-black, the Cults rust and sand, the Colonists pearl or violet) and still reads on darker ground, with the blue popping.',
+            '<b>3, slate green-grey</b>, is the most distinct hue, but the quietest at game size.',
+            'Whichever you pick, I would rebuild the Raptor block-out to match its shapes, and judge it again at game size on real terrain.',
+        ],
+    },
+    {
         'id': 'r2', 'title': 'Round 2: corporate', 'dir': 't2', 'input': 'raptor_A_se.png',
         'ref': 'Our block-out: GDO A, corporate white',
         'tones': [
@@ -143,8 +159,8 @@ code {{ font-family: var(--mono); font-size: .85em }}
   <div class="intro">
     <h1>Tone Concepts</h1>
     <p>Our GDO Raptor block-out, painted over by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
-    <p><b>Round 2</b> (first below) takes the corporate white look in three treatments, from clean to dark. <b>Round 1</b> tried three tones on the olive military look.</p>
-    <p class="ask"><b>To answer:</b> pick a corporate treatment, 1, 2 or 3, or a mix. My pick: 2, with Pro's darker ground.</p>
+    <p><b>Round 3</b> (first below): a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
+    <p class="ask"><b>To answer:</b> pick a paint scheme from round 3 (1, 2 or 3), or say what's still missing. My pick: 1, gunmetal grey, in Nano Banana 2's shape.</p>
   </div>
   {''.join(blocks)}
   <footer>
