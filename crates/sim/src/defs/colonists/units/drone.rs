@@ -47,7 +47,7 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(230.4),
             omni_directional_acceleration: per_sec2(76.8),
-            drag_ratio: 0.15,
+            drag_ratio: per_sec(2.4),
             turn_rate: per_sec(16.0 * PI / 4.0),
         },
         rugged_terrain_defense_bonus: None,

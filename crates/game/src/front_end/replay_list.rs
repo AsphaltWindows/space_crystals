@@ -3,9 +3,10 @@
 //! faction and result. Picking a row loads the replay and plays it back ([`start_playback`]); Back returns to the
 //! main menu.
 //!
-//! The list reads each file's info only ([`read_info`]), never its inputs. A replay saved before the info existed
-//! shows the date and time of its file name, and can still be picked; a file whose info can't be read is greyed
-//! with the reason. A replay that fails to load when picked shows the error under the list, which stays.
+//! The list reads each file's info only ([`read_info`]), never its inputs. A replay saved before the info existed shows
+//! the date and time of its file name, and can still be picked; a file whose info can't be read is greyed with the
+//! reason; so is one recorded at another simulation rate than this version plays (`core/scale.md > SimulationFrame`),
+//! its details shown. A replay that fails to load when picked shows the error under the list, which stays.
 //!
 //! The widgets are placed in the units of [`WidgetBox`]; [`ReplayListWidget`] marks each, for the tests.
 
@@ -22,7 +23,7 @@ use super::widgets::{self, ListRow, SelectList, WidgetBox, WidgetEvent, use_widg
 use crate::PlaybackSource;
 use crate::editor::objects::faction_name;
 use crate::hud::{LABEL_COLOR, TEXT_COLOR};
-use crate::replay::{REPLAYS_DIR, load_replay, read_info};
+use crate::replay::{REPLAYS_DIR, load_replay, read_head};
 
 /// Placeholder sizes, in percent of the surface height.
 const TEXT_VH: f32 = 2.8;
@@ -65,18 +66,23 @@ pub struct ReplayChoice {
     pub info: Option<ReplayInfo>,
     /// Why its info can't be read.
     pub unreadable: Option<String>,
+    /// Why this version can't play it: it was recorded at another simulation rate.
+    pub refused: Option<String>,
 }
 
 impl ReplayChoice {
     /// The file at `path`, its info read.
     fn read(path: PathBuf) -> Self {
-        let (info, unreadable) = match read_info(&path) {
-            Ok(info) => (info, None),
+        let (info, unreadable, refused) = match read_head(&path) {
+            Ok(head) => {
+                let refused = head.check_rate().err().map(|wrong| format!("Can't be played: {wrong}"));
+                (head.info, None, refused)
+            }
             Err(error) => {
                 // The reason without the file's path, which its row shows already.
                 let prefix = format!("{}: ", path.display());
                 let reason = error.strip_prefix(&prefix).map_or(error.clone(), str::to_string);
-                (None, Some(reason))
+                (None, Some(reason), None)
             }
         };
         let started = match &info {
@@ -88,6 +94,7 @@ impl ReplayChoice {
             started,
             info,
             unreadable,
+            refused,
         }
     }
 
@@ -119,7 +126,7 @@ impl ReplayChoice {
     }
 
     fn row(&self) -> ListRow {
-        match &self.unreadable {
+        match self.unreadable.as_ref().or(self.refused.as_ref()) {
             Some(reason) => ListRow::unavailable(self.text(), reason),
             None => ListRow::new(self.text()),
         }

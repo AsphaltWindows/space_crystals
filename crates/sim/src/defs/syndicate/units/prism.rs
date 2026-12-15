@@ -43,7 +43,7 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(12.8),
             omni_directional_acceleration: per_sec2(12.8),
-            drag_ratio: 0.1,
+            drag_ratio: per_sec(1.6),
             turn_rate: per_sec(64.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,

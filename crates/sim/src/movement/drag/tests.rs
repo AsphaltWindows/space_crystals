@@ -3,13 +3,14 @@
 
 use super::*;
 use crate::defs::ObjectKind;
+use crate::units::per_sec;
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, thrust and drag ×1.5 of [`BEFORE_0205`], the
 /// same top speed.
 const DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.9,
     omni_directional_acceleration: 0.3,
-    drag_ratio: 0.15,
+    drag_ratio: per_sec(2.4),
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 
@@ -17,7 +18,7 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
 const BEFORE_0205: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.6,
     omni_directional_acceleration: 0.2,
-    drag_ratio: 0.1,
+    drag_ratio: per_sec(1.6),
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 
@@ -274,7 +275,7 @@ fn degenerate_numbers_give_finite_speeds() {
 const HORNET: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.8,
     omni_directional_acceleration: 0.1,
-    drag_ratio: 0.1,
+    drag_ratio: per_sec(1.6),
     turn_rate: 8.0 * crate::math::PI / 180.0,
 };
 

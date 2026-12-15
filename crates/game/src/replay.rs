@@ -13,7 +13,7 @@ pub mod seek;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use sc_sim::{Replay, ReplayInfo};
+use sc_sim::{RATE_OF_A_REPLAY_WITHOUT_ONE, Replay, ReplayInfo, WrongRate};
 
 pub use playback::{Playback, PlaybackPlugin};
 pub use record::{RecordPlugin, Recorder, RecordingNames};
@@ -23,7 +23,8 @@ use crate::editor::files;
 /// Where games are recorded unless `--record` names a file: `replays/` under the working directory.
 pub const REPLAYS_DIR: &str = "replays";
 
-/// `replay` as JSON: the scenario pretty-printed, then one line per tick's inputs and one per checkpoint.
+/// `replay` as JSON: its rate and its info on a line each, the scenario pretty-printed, then one line per tick's
+/// inputs and one per checkpoint.
 pub fn replay_json(replay: &Replay) -> Result<String, String> {
     let error = |e: serde_json::Error| format!("can't serialize the replay: {e}");
     let scenario = serde_json::to_string_pretty(&replay.scenario)
@@ -42,32 +43,71 @@ pub fn replay_json(replay: &Replay) -> Result<String, String> {
         .map(serde_json::to_string)
         .collect::<Result<_, _>>()
         .map_err(error)?;
-    // The info comes first, on one line, so that a list can read it without the rest of the file ([`read_info`]).
+    // The rate and the info come first, on a line each, so that a list can read them without the rest of the file
+    // ([`read_head`]).
     let info = match &replay.info {
         Some(info) => format!("  \"info\": {},\n", serde_json::to_string(info).map_err(error)?),
         None => String::new(),
     };
     Ok(format!(
-        "{{\n{info}  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \"checkpoints\": [\n    {}\n  ]\n}}\n",
+        "{{\n  \"ticks_per_second\": {},\n{info}  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \"checkpoints\": [\n    {}\n  ]\n}}\n",
+        replay.ticks_per_second,
         lines(inputs),
         lines(checkpoints)
     ))
 }
 
-/// The info of the replay file at `path` ([`sc_sim::ReplayInfo`]), read without running the replay or reading its
-/// inputs: the recorder writes it on the first line after the opening brace ([`replay_json`]). `Ok(None)` for a
-/// replay with no info (one saved before it existed).
-pub fn read_info(path: &Path) -> Result<Option<ReplayInfo>, String> {
+/// What a list shows of a replay file without reading the rest of it ([`read_head`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReplayHead {
+    /// The simulation rate it was recorded at ([`Replay::ticks_per_second`]).
+    pub ticks_per_second: u32,
+    /// Its info: none in a replay saved before it existed.
+    pub info: Option<ReplayInfo>,
+}
+
+impl ReplayHead {
+    /// Whether this build can play the replay back ([`Replay::check_rate`]).
+    pub fn check_rate(&self) -> Result<(), WrongRate> {
+        WrongRate::check(self.ticks_per_second)
+    }
+}
+
+/// The rate and the info of the replay file at `path`, read without running the replay or reading its inputs: the
+/// recorder writes them on the first lines after the opening brace ([`replay_json`]). A file without the rate's line
+/// was recorded at [`RATE_OF_A_REPLAY_WITHOUT_ONE`] (one saved before replays said their rate), one without the
+/// info's line has no info (one saved before it existed).
+pub fn read_head(path: &Path) -> Result<ReplayHead, String> {
     use std::io::{BufRead, BufReader};
     let file = std::fs::File::open(path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
     let mut lines = BufReader::new(file).lines().skip(1);
-    let Some(Ok(line)) = lines.next() else { return Ok(None) };
-    let Some(json) = line.trim().strip_prefix("\"info\":") else {
-        return Ok(None);
+    let mut head = ReplayHead {
+        ticks_per_second: RATE_OF_A_REPLAY_WITHOUT_ONE,
+        info: None,
     };
-    serde_json::from_str(json.trim().trim_end_matches(','))
-        .map(Some)
-        .map_err(|e| format!("{}: the replay's info can't be read: {e}", path.display()))
+    let Some(Ok(mut line)) = lines.next() else {
+        return Ok(head);
+    };
+    if let Some(rate) = line.trim().strip_prefix("\"ticks_per_second\":") {
+        head.ticks_per_second = (rate.trim().trim_end_matches(',').parse())
+            .map_err(|e| format!("{}: the replay's rate can't be read: {e}", path.display()))?;
+        let Some(Ok(next)) = lines.next() else { return Ok(head) };
+        line = next;
+    }
+    let Some(json) = line.trim().strip_prefix("\"info\":") else {
+        return Ok(head);
+    };
+    head.info = Some(
+        serde_json::from_str(json.trim().trim_end_matches(','))
+            .map_err(|e| format!("{}: the replay's info can't be read: {e}", path.display()))?,
+    );
+    Ok(head)
+}
+
+/// The info of the replay file at `path` ([`sc_sim::ReplayInfo`]), read as [`read_head`] does. `Ok(None)` for a
+/// replay with no info (one saved before it existed).
+pub fn read_info(path: &Path) -> Result<Option<ReplayInfo>, String> {
+    read_head(path).map(|head| head.info)
 }
 
 /// The local date and time now, as the replay's info and its file name give it: `2026-12-12 14:30:05`.
@@ -103,12 +143,13 @@ pub fn save_replay(path: &Path, replay: &Replay) -> Result<(), String> {
     files::write_atomically(path, &replay_json(replay)?)
 }
 
-/// Reads a replay file. Its checkpoints must be in ascending tick order and none after its end; its scenario may
-/// still be invalid (`Scenario::validate`).
+/// Reads a replay file. It must have been recorded at this build's rate ([`Replay::check_rate`]), its checkpoints
+/// in ascending tick order and none after its end; its scenario may still be invalid (`Scenario::validate`).
 pub fn load_replay(path: &Path) -> Result<Replay, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("can't read {}: {e}", path.display()))?;
     let replay: Replay =
         serde_json::from_str(&text).map_err(|e| format!("{} is not a replay file: {e}", path.display()))?;
+    (replay.check_rate()).map_err(|wrong| format!("{} can't be played back: {wrong}", path.display()))?;
     let ordered = replay.checkpoints.windows(2).all(|pair| pair[0].tick < pair[1].tick);
     if !ordered || replay.checkpoints.last().is_some_and(|c| c.tick > replay.end_tick()) {
         return Err(format!(

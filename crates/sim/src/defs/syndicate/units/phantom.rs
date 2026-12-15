@@ -40,7 +40,7 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(199.68),
             omni_directional_acceleration: per_sec2(76.8),
-            drag_ratio: 0.12,
+            drag_ratio: per_sec(1.92),
             turn_rate: per_sec(160.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,

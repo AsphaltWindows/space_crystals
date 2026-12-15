@@ -39,7 +39,7 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(153.6),
             omni_directional_acceleration: per_sec2(51.2),
-            drag_ratio: 0.1,
+            drag_ratio: per_sec(1.6),
             turn_rate: per_sec(192.0 * PI / 180.0),
         },
         turret: None,

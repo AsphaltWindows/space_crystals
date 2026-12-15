@@ -4,11 +4,15 @@ Read this when you touch replay files, saves, the state hash or the golden repla
 
 ## Replays and golden hashes
 
-A replay file is `sc_sim::Replay` as JSON: `scenario` (the map in its file format and the game setup, game options
-included), `inputs` (the `TickInputs` of every tick: `inputs[t]` is what the step from tick `t` to `t + 1` applied)
-and `checkpoints` (`{"tick", "hash"}`: `Sim::state_hash` at the end of that tick, ascending). The client writes it
-with one line per tick (`replay::replay_json`), as the golden files are; a file without `checkpoints` still plays,
-unchecked.
+A replay file is `sc_sim::Replay` as JSON: `ticks_per_second` (the simulation rate it was played at, `TICKS_PER_SECOND`
+when recorded; a file without it was recorded at 16, `RATE_OF_A_REPLAY_WITHOUT_ONE`), `scenario` (the map in its file
+format and the game setup, game options included), `inputs` (the `TickInputs` of every tick: `inputs[t]` is what the
+step from tick `t` to `t + 1` applied) and `checkpoints` (`{"tick", "hash"}`: `Sim::state_hash` at the end of that tick,
+ascending). The client writes it with one line per tick (`replay::replay_json`), as the golden files are; a file without
+`checkpoints` still plays, unchecked. A replay of another rate than this build's is refused (`core/scale.md >
+SimulationFrame`): its inputs, one a tick, would play at the wrong speed. `Replay::check_rate` says so with a
+`WrongRate` naming both rates, which `Replay::run_checked` returns as `ReplayError::Rate` and the client's `load_replay`
+as its error.
 
 - **Checkpoints** (`sc_sim::replay`): `Replay::record_checked` notes one at tick 0 and every `CHECKPOINT_INTERVAL`
   (64) ticks, and `Replay::checkpoint` one at the last tick (the client, whenever it writes the file).
@@ -36,8 +40,9 @@ unchecked.
   and the state hash never read it): the start's local date and time, the map's name, each player's name, faction (the
   rolled one), computer profile and result (`GameResult`: Victory, Defeat or Draw from the `Outcome`; none while the game
   has no outcome), and the end tick. The recorder sets it at the launch and brings it up to date at every save.
-  `replay_json` writes it first, on one line, so `replay::read_info(path)` reads it from the file's first lines
-  without parsing or running the replay: the list of replays uses that.
+  `replay_json` writes the rate and then the info first, on a line each, so `replay::read_head(path)` reads them from
+  the file's first lines without parsing or running the replay (`read_info` the info alone): the list of replays uses
+  that.
 - **Playback** (`--replay` or the main menu's Load Replay, `crates/game/src/replay/playback.rs`; started by
   `front_end::launch::start_playback`, ended by the viewer's Leave: `docs/architecture/front-end.md > Load Replay and
   the replay viewer`): the game starts from the replay's scenario with its game options, and each step applies the recorded inputs of its tick and nothing else. The local player can't give

@@ -102,6 +102,7 @@ fn the_clients_recording_replays_to_the_same_state_hashes() {
 
         // A replay is the map, the game setup (game options included) and the inputs.
         let replay = Replay {
+            ticks_per_second: sc_sim::TICKS_PER_SECOND,
             scenario: app.world().resource::<LoadedScenario>().0.clone(),
             inputs: app.world().resource::<RecordedInputs>().ticks.clone(),
             checkpoints: Vec::new(),

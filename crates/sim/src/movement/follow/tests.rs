@@ -6,6 +6,7 @@ use crate::map::Map;
 use crate::movement::MoveCounters;
 use crate::movement::space::Body;
 use crate::nav::{Nav, NavClass, NavRules};
+use crate::units::per_sec;
 const MAX_REPATHS: u8 = crate::tuning::movement::BUILTIN.max_repaths;
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]` (`movement/drag/tests.rs` checks them against
@@ -13,7 +14,7 @@ const MAX_REPATHS: u8 = crate::tuning::movement::BUILTIN.max_repaths;
 const DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.9,
     omni_directional_acceleration: 0.3,
-    drag_ratio: 0.15,
+    drag_ratio: per_sec(2.4),
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 

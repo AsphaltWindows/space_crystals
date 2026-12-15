@@ -69,11 +69,13 @@ shows its text above Start. Tests: `crates/game/tests/front_end/custom_game.rs`.
 to (`replay_list::replays_dir`: `MenuRecordings`'s, else `replays/`; a test sets `MenuRecordings` to a temporary
 folder), scanned on entering the screen (`scan_replays`), newest first (by their date and time, else by file name, as
 text). Each is read with `replay::read_info` only, never its inputs; a row (`ReplayChoice::text`, two lines in a
-`select_list_of_rows` list) is its date and time and its map, then each player's name, faction and result (none
-before the game's end). A replay with no info shows the date and time of its file name and can be picked; a file whose
-info can't be read is greyed with the reason; an empty folder shows a line instead of the list. Picking a row loads
-the replay (`load_choice`: `load_replay` and `Scenario::validate`) and calls `start_playback`; a failure shows its
-text under the list, which stays. Back returns to the main menu. The parts carry a `ReplayListWidget` marker.
+`select_list_of_rows` list) is its date and time and its map, then each player's name, faction and result (none before
+the game's end). A replay with no info shows the date and time of its file name and can be picked; a file whose info
+can't be read is greyed with the reason; one recorded at another simulation rate (`ReplayHead::check_rate`) is greyed
+with its details and the reason, naming both rates, and doesn't open; an empty folder shows a line instead of the list.
+Picking a row loads the replay (`load_choice`: `load_replay` and `Scenario::validate`) and calls `start_playback`; a
+failure shows its text under the list, which stays. Back returns to the main menu. The parts carry a `ReplayListWidget`
+marker.
 
 `launch::start_playback(world, PlaybackSource, player)`, beside `start_game` and on any screen: it ends what ran (`end_game`),
 then sets a new `Sim` of the replay's scenario, `LoadedScenario`, `LocalPlayer` (the given player: player 1 from the list, the command line's from `--replay`), the inputs and the pause,

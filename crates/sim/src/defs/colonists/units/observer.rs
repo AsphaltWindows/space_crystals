@@ -38,7 +38,7 @@ pub(crate) const OBSERVER: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(128.0),
             omni_directional_acceleration: per_sec2(51.2),
-            drag_ratio: 0.1,
+            drag_ratio: per_sec(1.6),
             turn_rate: per_sec(240.0 * PI / 180.0),
         },
         turret: None,

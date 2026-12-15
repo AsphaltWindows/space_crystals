@@ -46,6 +46,9 @@ pub enum MovementAttrs {
     Drag {
         forward_acceleration: f32,
         omni_directional_acceleration: f32,
+        /// DragRatio, the share of its velocity the unit loses a tick, written per second through
+        /// [`per_sec`](crate::units::per_sec): thrust and drag balance at `(Omni + Forward) / DragRatio`, so the top
+        /// speed in space units a second holds at any rate, and the velocity's decay a second within a few percent.
         drag_ratio: f32,
         /// Radians per tick.
         turn_rate: f32,

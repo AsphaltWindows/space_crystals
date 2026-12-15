@@ -13,11 +13,19 @@ use crate::ids::PlayerId;
 use crate::player::Faction;
 use crate::scenario::{Scenario, ScenarioProblem};
 use crate::sim::Sim;
-use crate::units::Tick;
+use crate::units::{TICKS_PER_SECOND, Tick};
 
 /// How often a recording notes the state hash ([`Replay::record_checked`]): every this many ticks, 4 s of game
 /// time, so playback finds a desync within 4 s of where it began. A QA setting, not a design number.
 pub const CHECKPOINT_INTERVAL: Tick = 64;
+
+/// The simulation rate of a replay that doesn't say its own ([`Replay::ticks_per_second`]): every replay saved
+/// before replays recorded it was played at 16 frames a second (`core/scale.md > SimulationFrame`).
+pub const RATE_OF_A_REPLAY_WITHOUT_ONE: u32 = 16;
+
+const fn rate_of_a_replay_without_one() -> u32 {
+    RATE_OF_A_REPLAY_WITHOUT_ONE
+}
 
 /// The recorded game's state hash ([`Sim::state_hash`]) at the end of one tick.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -27,10 +35,15 @@ pub struct Checkpoint {
     pub hash: u64,
 }
 
-/// A recorded game. Serializes as `{ "scenario": { "map": …, "setup": … }, "inputs": […], "checkpoints": […] }`,
-/// the map in its versioned file format.
+/// A recorded game. Serializes as `{ "ticks_per_second": 16, "scenario": { "map": …, "setup": … }, "inputs": […],
+/// "checkpoints": […] }`, the map in its versioned file format.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Replay {
+    /// The simulation rate the game was played at, frames a second (`core/scale.md > SimulationFrame`):
+    /// [`TICKS_PER_SECOND`] when it was recorded, [`RATE_OF_A_REPLAY_WITHOUT_ONE`] in a file without it. A replay
+    /// of another rate than this build's can't be played back ([`Replay::check_rate`]).
+    #[serde(default = "rate_of_a_replay_without_one")]
+    pub ticks_per_second: u32,
     /// The map and the game setup the game started with, game options included.
     pub scenario: Scenario,
     /// `inputs[t]` is what the step from tick `t` to tick `t + 1` applied, empty ticks
@@ -125,9 +138,44 @@ impl fmt::Display for Desync {
     }
 }
 
+/// A replay recorded at another simulation rate than this build plays ([`Replay::check_rate`]): its inputs, one a
+/// tick, would play back at the wrong speed and diverge, so it is refused (`core/scale.md > SimulationFrame`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct WrongRate {
+    /// The replay's rate, frames a second.
+    pub recorded: u32,
+    /// This build's, [`TICKS_PER_SECOND`].
+    pub plays: u32,
+}
+
+impl WrongRate {
+    /// Whether this build plays a replay recorded at `recorded` frames a second: only one of its own rate.
+    pub fn check(recorded: u32) -> Result<(), WrongRate> {
+        match recorded {
+            TICKS_PER_SECOND => Ok(()),
+            recorded => Err(WrongRate {
+                recorded,
+                plays: TICKS_PER_SECOND,
+            }),
+        }
+    }
+}
+
+impl fmt::Display for WrongRate {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "recorded at {} frames a second; this version plays {}",
+            self.recorded, self.plays
+        )
+    }
+}
+
 /// Why a replay can't be played back to its end ([`Replay::run_checked`]).
 #[derive(Clone, Debug, PartialEq)]
 pub enum ReplayError {
+    /// It was recorded at another simulation rate.
+    Rate(WrongRate),
     /// The scenario is invalid: [`Sim::try_new`] rejects it.
     Invalid(Vec<ScenarioProblem>),
     /// The game diverged from the recording.
@@ -142,6 +190,7 @@ impl fmt::Display for ReplayError {
                 write!(f, "the replay's scenario is invalid: {}", problems.join("; "))
             }
             ReplayError::Desync(desync) => desync.fmt(f),
+            ReplayError::Rate(wrong) => wrong.fmt(f),
         }
     }
 }
@@ -150,11 +199,17 @@ impl Replay {
     /// An empty recording of a game that starts from `scenario`.
     pub fn new(scenario: Scenario) -> Self {
         Self {
+            ticks_per_second: TICKS_PER_SECOND,
             scenario,
             inputs: Vec::new(),
             checkpoints: Vec::new(),
             info: None,
         }
+    }
+
+    /// Whether this build can play the replay back: refused if it was recorded at another simulation rate.
+    pub fn check_rate(&self) -> Result<(), WrongRate> {
+        WrongRate::check(self.ticks_per_second)
     }
 
     /// The game as it starts: the sim to play this replay back on with [`Replay::step`]. Panics on an invalid
@@ -248,8 +303,10 @@ impl Replay {
     }
 
     /// Plays the whole recording from the start, checking every checkpoint on the way ([`Replay::verify`]): the
-    /// game at its end, or the scenario's problems, or the first checkpoint that differs.
+    /// game at its end, or why it can't be played ([`Replay::check_rate`]), or the scenario's problems, or the first
+    /// checkpoint that differs.
     pub fn run_checked(&self) -> Result<Sim, ReplayError> {
+        self.check_rate().map_err(ReplayError::Rate)?;
         let mut sim = Sim::try_new(&self.scenario).map_err(ReplayError::Invalid)?;
         self.verify(&sim).map_err(ReplayError::Desync)?;
         for inputs in &self.inputs {
@@ -269,3 +326,6 @@ impl Replay {
         sim
     }
 }
+
+#[cfg(test)]
+mod tests;

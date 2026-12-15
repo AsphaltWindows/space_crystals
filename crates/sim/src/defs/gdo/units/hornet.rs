@@ -34,7 +34,7 @@ pub(crate) const HORNET: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(204.8),
             omni_directional_acceleration: per_sec2(25.6),
-            drag_ratio: 0.1,
+            drag_ratio: per_sec(1.6),
             turn_rate: per_sec(128.0 * PI / 180.0),
         },
         turret: None,

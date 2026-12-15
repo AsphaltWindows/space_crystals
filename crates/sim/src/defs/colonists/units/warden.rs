@@ -91,7 +91,7 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(512.0),
             omni_directional_acceleration: per_sec2(204.8),
-            drag_ratio: 0.4,
+            drag_ratio: per_sec(6.4),
             turn_rate: per_sec(128.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,

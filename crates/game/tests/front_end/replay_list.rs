@@ -8,7 +8,8 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{
-    Faction, GameResult, ObjectKind, PlayerId, Replay, ReplayInfo, ReplayPlayer, SpawnAt, TickInputs, TilePos,
+    Faction, GameResult, ObjectKind, PlayerId, Replay, ReplayInfo, ReplayPlayer, SpawnAt, TICKS_PER_SECOND, TickInputs,
+    TilePos,
 };
 use space_crystals::front_end::AppScreen;
 use space_crystals::front_end::custom_game::MenuRecordings;
@@ -18,7 +19,7 @@ use space_crystals::front_end::replay_viewer::ReplayViewerButton;
 use space_crystals::front_end::widgets::{ListRow, SelectList, WidgetBox};
 use space_crystals::input::{ActionState, InjectedInput, MapClick, SelectionBox};
 use space_crystals::platform::{DisplayMode, SurfaceSize};
-use space_crystals::replay::{Playback, save_replay};
+use space_crystals::replay::{Playback, load_replay, save_replay};
 use space_crystals::sim_driver::{LoadedScenario, SimRes};
 use space_crystals::{AppConfig, build_app};
 
@@ -205,6 +206,55 @@ fn the_list_shows_the_saved_replays_newest_first() {
     let at = app.world().get::<WidgetBox>(back).unwrap().rect(surface(&app));
     click_at(&mut app, at.center());
     assert_eq!(screen(&app), AppScreen::MainMenu);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// A replay recorded at another simulation rate than this version plays (`core/scale.md > SimulationFrame`) is
+/// greyed with its details and the reason, naming both rates, and a click doesn't open it.
+#[test]
+fn a_replay_of_another_rate_is_greyed_with_the_reason() {
+    let dir = std::env::temp_dir().join(format!("sc_replay_list_rate_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let info = ReplayInfo {
+        started: "2026-12-13 11:00:00".into(),
+        map: "Gamma".into(),
+        players: vec![
+            player("Player 1", Faction::Gdo, None),
+            player("Player 2", Faction::Cults, None),
+        ],
+        end_tick: END,
+    };
+    let mut other = replay(1, Some(info));
+    other.ticks_per_second = TICKS_PER_SECOND * 2;
+    let path = dir.join("2026-12-13 11-00-00.json");
+    save_replay(&path, &other).unwrap();
+    let error = load_replay(&path).expect_err("refused");
+    assert!(
+        error.ends_with(&format!("this version plays {TICKS_PER_SECOND}")),
+        "{error}"
+    );
+
+    let mut app = menu(&dir);
+    open_list(&mut app);
+    let rows = rows(&mut app);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0].text,
+        "2026-12-13 11:00:00   Gamma\nPlayer 1 (GDO)   vs   Player 2 (Cults)"
+    );
+    assert_eq!(
+        rows[0].unavailable.as_deref(),
+        Some(
+            format!(
+                "Can't be played: recorded at {} frames a second; this version plays {TICKS_PER_SECOND}",
+                TICKS_PER_SECOND * 2
+            )
+            .as_str()
+        )
+    );
+    click_row(&mut app, 0);
+    assert_eq!(screen(&app), AppScreen::ReplayList);
     let _ = std::fs::remove_dir_all(dir);
 }
 
