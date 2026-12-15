@@ -14,3 +14,12 @@ StrideMovement's Rules say the unit always walks the curve, with no stop-and-tur
 1. **Walk the curve from the first frame** (as built): the first step comes at once and a sharp turn from standing is a small loop, like a turn on the move.
 2. **Turn in place first, then walk**: from standing, it turns at TurnRate (2 frames for a U-turn at 1440°/s) without stepping, then takes its first step along the path. The loop only happens when it changes direction while already walking.
 3. **Turn in place only for large turns**: from standing, turn in place when the path is more than some angle away (say 90°), and walk the curve otherwise.
+
+## Update (2026-12-15, from the tests strides moved)
+What option 1, as built, does elsewhere in the game:
+- **Gathering**: each of a Recruit's legs starts from standing with an about-turn, so each opens with a small loop. A lone Recruit gathers 15.4% under the Cults' economy target, and crowds lose efficiency (Q0277).
+- **Re-taking a target behind it**: a Peacekeeper standing idle that takes up a building behind it walks its first two strides (12.8 su) round the loop. In one corridor scene that carries it beyond its sight reach, so it drops the target and never fires.
+- **Queued moves and about-turns**: a walker turning round 180° takes its first stride back 6.4 su sideways, which costs about one tick per about-turn.
+
+Tests that depend on the answer carry a placeholder mark naming this question, so they can be revisited when it is answered.
+
