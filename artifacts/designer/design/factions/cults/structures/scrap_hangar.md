@@ -1,6 +1,6 @@
 # Scrap Hangar
 
-Tier 3 support building of the Tech/Weaponry branch (sits beside the Airstrip). Unlocks production of advanced aircraft at the Airstrip, and **researches Second Chance** (user, 2026-12-14; Research, below).
+Tier 3 support building of the Tech/Weaponry branch (sits beside the Airstrip). Unlocks production of advanced aircraft at the Airstrip, and **researches Second Chance and Reliable Frames** (user, 2026-12-14; Research, below).
 
 ## Faction - TheCults
 ## Constructed by - Recruit
@@ -23,9 +23,15 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 - **Requires**: nothing beyond the Scrap Hangar (designer reading).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
+### Reliable Frames
+(user, 2026-12-14; named by the user) A **one-off** raising the **MaxHP** of the **Sparrow** and the **Pilgrim**.
+- Existing aircraft gain the extra MaxHP **and the same amount of HP** (designer reading, as augmentation's MaxHP rule: factions/cults/augmentation.md > HP when MaxHP changes): a full one stays full.
+- **Requires**: nothing beyond the Scrap Hangar (designer reading).
+- **Placeholder** (designer, 2026-12-14): Sparrow **50 → 70**, Pilgrim **600 → 800** (+40% each); **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+
 ### Panel
 (designer reading, as the Gunworks)
-- **Q: Second Chance**: queues it; gone while queued and once researched.
+- **Q: Second Chance**, **W: Reliable Frames**: each queues its one-off; gone while queued and once researched.
 - **A/S/D/F** release one Recruit of a kind, **V: Eject All** (README > Choosing Recruits, Release and Eject All); **X: Cancel Upgrade**.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
