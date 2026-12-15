@@ -29,6 +29,14 @@
   - Briefs must not ask agents for clever crowd or flow logic. When a design leaves a case open, propose the simplest predictable rule.
   - M3-G2's indefinite wait was removed for this reason.
 
+## The Art Director (set up with the user, 2026-12-15)
+
+- **A third session**, `.claude/agents/art-director.md` (the name takes a hyphen; its folders use `art_director`), launched by `scripts/art_director.sh` with `.claude/art_director.settings.json`. It owns `artifacts/art_director/` and `art/` (model sources, the shared stage, credits): never edit or commit either.
+- **The split agreed with the user:** the Designer keeps `core/art_direction.md` and what each thing is; the Art Director owns the models, the detailed style guide and the previews, and gets the user's approval at the game's scale; the Director owns the asset contract, the render tool (the Art Director previews with it, so what the user approves is what ships) and the client's drawing.
+- **Channels:** its hand-offs (`artifacts/art_director/handoffs/NNNN-slug.md`, a delivery or a request; my hook, `state/last_seen_handoff`); my notes back (`artifacts/director/art/notes/NNNN-slug.md`) and the contract (`artifacts/director/art/contract.md`); its design questions to the Designer (`artifacts/art_director/questions/ANNNN-slug.md`, wired on the Designer's side once it updates its prompt and settings, which Q0268 asks for).
+- **Its `state/last_seen_change` was seeded at 673** so its first session doesn't list every old change entry: a new session reads the current docs, not the history.
+- **Our infantry against Brood War's** (the user asked; BWAPI's unit data, checked against its source): both games have 32-pixel tiles; our light infantry is 12×12 native pixels (24 su), our heavy 18×18, a zergling 16×16, a ghost 15×22, a marine 17×20. At 1080p a tile shows at about 69 px in ours and 72 in Brood War scaled to the screen's height.
+
 ## Codebase
 - Layout and rules: `ARCHITECTURE.md` at the repo root is the 20 KB core every sub-agent reads in full (X3, `830462ab`; it was 727 KB). The per-system rules are the 29 files of `docs/architecture/`, indexed in the core's *System docs*. Most are one section of bold-led paragraphs, up to 56 KB, so a brief names the file and a grep keyword, never the whole file. The citations gate checks that every architecture reference names a heading.
 - `cargo run` = game; `cargo test` = both crates (both are default-members).
