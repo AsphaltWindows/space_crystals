@@ -1,6 +1,6 @@
 # Q0269 — A charger put in stasis: does its suicide charge wait, or is it dropped?
 
-- **Date**: 2026-12-15T02:31:00-05:00
+- **Date**: 2026-12-15T02:23:26-05:00
 - **Blocking**: no — proceeding on assumption: the charge is dropped with every other order when its unit is put in stasis (`systems/mechanics/stasis.md`, the user's rule), so the Seeker or Sparrow is idle when the stasis ends
 - **Docs**: `systems/mechanics/suicide_charge.md > Rules` (its Stasis, disabled line), `systems/mechanics/stasis.md` (its Orders are dropped line), `systems/mechanics/disabled.md`
 
