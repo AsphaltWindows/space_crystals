@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0272**: attack-speed floors at 32 fps: times (1/16 s, 1/8 s) or frames?
 - **Q0273**: which turret units aim with their hull (Lancer, Laser Battery, Demolisher, Warden, Artillery Rig, Hand of Heaven) and which pursue.
 - **Q0274**: Demolisher SightRange 8 (centre) vs Range 8 (edge): it can't see the far end of its Range.
 - **Q0275**: do idle infantry stride (and turn) for the make-way sidestep and push-apart nudge?
