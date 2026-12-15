@@ -67,9 +67,11 @@ mod anti_air;
 mod artillery;
 mod bunker;
 mod colonists;
+mod colonists_research;
 mod cults;
 mod cults_bastion;
 mod cults_pilgrim;
+mod cults_research;
 mod defense;
 mod dragonflies;
 mod drones;
@@ -95,6 +97,7 @@ mod syndicate_burrow;
 mod syndicate_lasers;
 mod syndicate_null_chamber;
 mod syndicate_relay;
+mod syndicate_research;
 mod syndicate_sludge;
 mod syndicate_smoke;
 mod syndicate_specter;
@@ -487,6 +490,21 @@ fn golden_gdo_research() {
 #[test]
 fn golden_gdo_labs() {
     golden("gdo_labs", labs::gdo_labs);
+}
+
+#[test]
+fn golden_syndicate_research() {
+    golden("syndicate_research", syndicate_research::syndicate_research);
+}
+
+#[test]
+fn golden_cults_research() {
+    golden("cults_research", cults_research::cults_research);
+}
+
+#[test]
+fn golden_colonists_research() {
+    golden("colonists_research", colonists_research::colonists_research);
 }
 
 #[test]

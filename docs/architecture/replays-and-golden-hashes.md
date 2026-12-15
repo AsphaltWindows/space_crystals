@@ -58,7 +58,7 @@ unchecked.
   `defense.rs`, `factory.rs`, `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`,
   `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`, `syndicate_transport.rs`, `syndicate_burrow.rs`,
   `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): sixty-one games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `harness.rs`): sixty-four games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
@@ -71,7 +71,8 @@ unchecked.
   `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `gdo_bunker` (below), `syndicate_air` (below),
   `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
   `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `syndicate_specter`, `gdo_dragonflies`
-  (below), `gdo_supplies` (below), `gdo_research` (below), `gdo_labs` (below) and `syndicate_grenade` (below), are
+  (below), `gdo_supplies` (below), `gdo_research` (below), `gdo_labs` (below), `syndicate_research`, `cults_research`,
+  `colonists_research` (below) and `syndicate_grenade` (below), are
   blessed as replays with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another,
   `area_attacks`, is a unit test (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`):
   grenades in flight, blasts over a hidden Hideout and a group, an Attack Ground. Its file is
@@ -285,7 +286,20 @@ unchecked.
   (`factions/gdo/structures/propulsion_labs.md > Research`): a Hornet that has emptied its five missiles on a raid
   rearms at the Airfield in 160 frames before the first completes and 80 after, and a Supply Chopper takes four
   Peacekeepers of nine before the second completes, another eight after, a ninth staying outside
-  (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_grenade` (to 0:35, debug commands on) two Grenadiers
+  (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_research` (to 1300 ticks, debug commands on) two
+  Optics Labs queue Laser Weapons 1 and Refract, paid (`factions/syndicate/structures/optics_lab.md > Research`): a
+  Guard hits a Disciple (no armour) for 18 until the first completes and 20 after, and a Shadebringer's Refract press is
+  refused with `Reject::RequiresTech` until the second does, then cast: refracted and hidden from player 2 for its 80
+  frames (`factions/syndicate/units/shadebringer.md > Refract (ability)`). In `cults_research` a Gunworks queues Gun
+  Tuning 1 with no Recruit inside (`factions/cults/structures/gunworks.md > Research`): its progress stays at 0; one
+  Recruit enters and it gains one frame a tick, two more and three, one released and two
+  (`core/tech_and_research.md > Research > Faction Exceptions`); a Militant hits a Disciple for 4 before it completes
+  and 5 after. In `colonists_research` a Fusion Core researches Energy Weapons 1, 2 and 3 in turn
+  (`factions/colonists/structures/fusion_core.md > Research`), each level refused with `Reject::RequiresTech` until the
+  one before completes, and a Rifle Legionnaire hits a Disciple for 10, 11, 12 and 13; a second Fusion Core researches
+  Stasis Shield, and a Shield Battery's press is refused until it completes and casts after
+  (`factions/colonists/units/shield_battery.md > Stasis Shield`). In `syndicate_grenade` (to 0:35, debug commands on)
+  two Grenadiers
   throw their Sonic Grenades at a clump of four Guards with a Shadebringer at its centre, one at once and one
   Shift-queued behind a move (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): each burst slows the
   Guards in its circle for exactly 80 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade` after the
