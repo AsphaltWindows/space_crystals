@@ -13,6 +13,22 @@ from PIL import Image
 MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 'Nano Banana 2')]
 ROUNDS = [
     {
+        'id': 'r4', 'title': 'Round 4: wheel size', 'pick': 2,
+        'ladder': [
+            ('inputs/pick_r3_gunmetal_nb2.jpg', '1 · Current wheels (round 3 pick)'),
+            ('t4/gemini-3-pro-image_1_0.jpg', '2 · Bigger · Nano Banana Pro'),
+            ('t4/gemini-3-pro-image_2_0.jpg', '3 · Much bigger · Nano Banana Pro'),
+            ('t4/gemini-3.1-flash-image_2_0.jpg', '4 · Extreme · Nano Banana 2'),
+        ],
+        'notes': [
+            'The small wheels come from our block-out. The wheels are a fifth of the truck\'s length, but the body sits low over them, covering their top half, and they stand barely 1 su out from its sides. Every painting copied that.',
+            'Here my round 3 pick is painted again with bigger wheels that stand further out from the body. Pro kept everything else as it was.',
+            'At 64 px per tile, the four wheels read as separate wheels from 3 on. At 32 px per tile they are only a few dark pixels in all four, which is one more reason for 64.',
+            '<b>My pick: 3.</b> It looks fast and rugged, which suits the very fast Raptor, without becoming a monster truck. <b>4</b> is fun but toy-like, closer to the cartoon end than the darker tone you want.',
+            'Whichever size you pick, I will build the 3D model to it, within the Raptor\'s 48 by 32 su footprint.',
+        ],
+    },
+    {
         'id': 'r3', 'title': 'Round 3: advanced military', 'dir': 't3', 'input': 'raptor_B_se.png',
         'pick': ('1', 'gemini-3.1-flash-image'),
         'ref': 'Our block-out: GDO B, military olive',
@@ -93,8 +109,17 @@ def figure(path, label, pick=False):
 def main(out):
     blocks = []
     for rd in ROUNDS:
-        ref = figure(os.path.join(out, 'inputs', rd['input']), rd['ref'])
         notes = ''.join(f'<li>{n}</li>' for n in rd['notes'])
+        if 'ladder' in rd:
+            cards = ''.join(figure(os.path.join(out, path), label, i == rd.get('pick'))
+                            for i, (path, label) in enumerate(rd['ladder']))
+            blocks.append(f'''<section class="round" aria-labelledby="{rd['id']}">
+  <h2 id="{rd['id']}">{rd['title']}</h2>
+  <div class="notes"><h3>What I see</h3><ul>{notes}</ul></div>
+  <div class="pair">{cards}</div>
+</section>''')
+            continue
+        ref = figure(os.path.join(out, 'inputs', rd['input']), rd['ref'])
         rows = []
         for t, title, desc in rd['tones']:
             cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label, rd.get('pick') == (t, m))
@@ -138,7 +163,7 @@ p {{ margin: 0; max-width: 70ch }}
 .intro {{ display: grid; gap: 10px }}
 .ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
 .refrow {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start }}
-.notes {{ display: grid; gap: 8px; align-content: start }}
+.notes {{ display: grid; gap: 8px; align-content: start; max-width: 75ch }}
 .notes h3 {{ font-size: 1.05rem }}
 ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px }}
 .tone {{ display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px }}
@@ -164,8 +189,8 @@ code {{ font-family: var(--mono); font-size: .85em }}
   <div class="intro">
     <h1>Tone Concepts</h1>
     <p>Our GDO Raptor block-out, painted over by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
-    <p><b>Round 3</b> (first below): a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
-    <p class="ask"><b>To answer:</b> pick a paint scheme from round 3 (1, 2 or 3), or say what's still missing. My pick, outlined below: 1, gunmetal grey, the Nano Banana 2 version (the right-hand picture).</p>
+    <p><b>Round 4</b> (first below): my round 3 pick with bigger wheels. <b>Round 3</b>: a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
+    <p class="ask"><b>To answer:</b> pick a wheel size from round 4 (1 to 4), and a paint scheme from round 3 if it isn't gunmetal grey. My picks are outlined: wheel size 3, and gunmetal grey (round 3, the right-hand picture in row 1).</p>
   </div>
   {''.join(blocks)}
   <footer>
