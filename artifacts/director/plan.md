@@ -4899,4 +4899,5 @@ Last triaged: 0610.
 | 0652 **Cults: no research in production buildings** | **done**: no change (no Cults producer has a `ResearchDef`; the research is the Temple's and the Gunworks', the Grease Pit's to come) | |
 | 0653 **Scrap Hangar: Second Chance (Pilgrim passengers bail out); Cults research complete** | queued: M13-S | |
 | 0654 **Scrap Hangar one-off: Reliable Frames (Sparrow and Pilgrim MaxHP)** | queued: M13-S, with 0653 | |
+| 0655 **Colonists research lines have 3 levels** | **no change now**: no Colonists research is built (no `TechDef` under `defs/colonists/`); the count goes into the Colonists research phase when its entries come | |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
