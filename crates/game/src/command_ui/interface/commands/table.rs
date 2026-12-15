@@ -260,10 +260,17 @@ impl PanelCommand {
                 .instance()
                 .queues()
                 .gives(Gives::Ability(Ability::PhaseShift)),
-            C::CastSelf(effect) => Row::new(on_self_label(effect), on_self_name(effect))
-                .instance()
-                .queues()
-                .gives(Gives::Ability(Ability::CastSelf { spell: effect })),
+            C::CastSelf(effect) => {
+                let row = Row::new(on_self_label(effect), on_self_name(effect))
+                    .queues()
+                    .gives(Gives::Ability(Ability::CastSelf { spell: effect }));
+                // Preservation spends its one Psion's energy; Refract, free, goes to every selected unit that has it.
+                if effect == OnSelfEffect::Refract {
+                    row
+                } else {
+                    row.instance()
+                }
+            }
             C::TargetLock => Row::new("Lock", "Target Lock").target().queues(),
             C::LastResort => Row::new("LastR.", "Last Resort").target().queues(),
             C::Launch => Row::new("Launch", "Launch Drone")

@@ -1,8 +1,9 @@
 //! The refraction of an enemy's invisible unit (`systems/mechanics/stealth_and_detection.md > Invisible units show as a
-//! refraction`): while the local player sees the tiles under an enemy's undetected invisible unit
-//! ([`Sight::refracts`]), a faint wobbling blur in its shape is drawn where it is, moving or still. It is a visual of
-//! its own, not the unit's (which stays hidden, [`crate::fog`]), and no object: it carries no `ObjectVisual`, so
-//! nothing that picks, targets or draws on the minimap sees it. Out of sight, or detected (the unit then shows as it
+//! refraction`): while the local player sees the tiles under an enemy's undetected invisible unit, always invisible or
+//! refracting (`systems/mechanics/refract.md > Rules`; [`Sight::refracts`]), a faint wobbling blur in its shape is
+//! drawn where it is, moving or still. It is a visual of its own, not the unit's (which stays hidden, [`crate::fog`]),
+//! and no object: it carries no `ObjectVisual`, so nothing that picks, targets or draws on the minimap sees it. Out of
+//! sight, or detected (the unit then shows as it
 //! is), it is gone at once.
 //!
 //! Placeholder (not in the design: the art direction): a pale translucent ellipse with a fainter rim, swelling and
@@ -83,7 +84,7 @@ pub(super) fn sync_refractions(
         refractions.generation = generation;
     }
     let mut shown = Vec::new();
-    for object in sim.objects().filter(|o| o.def().always_invisible && seen.refracts(o)) {
+    for object in sim.objects().filter(|o| seen.refracts(o)) {
         let drawn = drawn_kind(object);
         let pos = object.prev_pos.lerp(object.pos, alpha.0);
         let height = body_height(sim.map(), object, pos, &tuning.look);

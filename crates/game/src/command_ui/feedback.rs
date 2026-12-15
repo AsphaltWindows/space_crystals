@@ -246,6 +246,10 @@ pub const INVALID_CAST_TARGET_TEXT: &str = "Invalid target";
 /// The message of a toggle switched on with its tank empty (`Reject::TankEmpty`;
 /// `factions/syndicate/units/shadebringer.md > Charges and recharging`). Placeholder wording.
 pub const TANK_EMPTY_TEXT: &str = "Tank empty";
+/// The message of a cast only castable in flight while its aircraft descends into an air entry door or rises out of an
+/// air exit door (`Reject::AtAirDoor`; `systems/mechanics/refract.md > Rules`).
+/// Placeholder (not in the design: the wording).
+pub const AT_AIR_DOOR_TEXT: &str = "Cannot cast at an air door";
 /// The message of a Thrust pressed with every charge spent (`Reject::NoCharges`;
 /// `factions/syndicate/units/prism.md > Thrust`). Placeholder wording.
 pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
@@ -503,6 +507,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::InvalidCastTarget => INVALID_CAST_TARGET_TEXT,
         Reject::TankEmpty => TANK_EMPTY_TEXT,
         Reject::NoCharges => NO_CHARGES_TEXT,
+        Reject::AtAirDoor => AT_AIR_DOOR_TEXT,
         Reject::ChargesClaimed => CHARGES_CLAIMED_TEXT,
         Reject::ThrustAtSelf => THRUST_AT_SELF_TEXT,
         Reject::NoSonicGrenade => NO_SONIC_GRENADE_TEXT,

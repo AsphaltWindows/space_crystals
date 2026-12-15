@@ -212,11 +212,12 @@ impl<'a> Sight<'a> {
     }
 
     /// Whether the player is shown the refraction of `object` (`systems/mechanics/stealth_and_detection.md > Invisible
-    /// units show as a refraction`): an invisible unit of another player's that it doesn't see (no detector of theirs
+    /// units show as a refraction`): an invisible unit of another player's, always invisible or refracting
+    /// (`sc_sim::refract::holds`; `systems/mechanics/refract.md > Rules`), that it doesn't see (no detector of theirs
     /// reveals it) while a tile it covers is Visible. Never while the fog doesn't apply, which shows the unit itself.
     pub fn refracts(&self, object: &Object) -> bool {
         self.fog.is_some()
-            && object.def().always_invisible
+            && (object.def().always_invisible || sc_sim::refract::holds(object))
             && object.owner.is_some_and(|owner| owner != self.player)
             && !self.sees(object)
             && {

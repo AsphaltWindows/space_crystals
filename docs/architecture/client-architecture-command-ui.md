@@ -169,6 +169,16 @@ Drones, through one command flow.
   cooldown). R and D cost energy (`factions/colonists/units/psion.md > Disable` and `factions/colonists/units/psion.md >
   Preservation`; `CastCost::Fixed`), refused without it; D is gated by `Tech::Preservation` and reads `Requires
   Preservation` until it is researched. Tests: `interface/tests/psion.rs`, `tests/commands/psion_ui.rs`.
+- **Refract** (`systems/mechanics/refract.md > Rules`; the ObjectInterfaceState of
+  `factions/syndicate/units/shadebringer.md` and `factions/syndicate/units/phantom.md`): **D** on the Shadebringer's and
+  the Phantom's panels (`PanelCommand::CastSelf(OnSelfEffect::Refract)`, `parts.rs::casts_self`, for a def whose
+  spells carry it), gives `Ability::CastSelf` at once. Not instance-only, unlike Preservation: a press goes to every
+  selected unit that has it while all of them do (two Shadebringers and a Phantom together), else to the ActiveGroup's
+  (`panel.rs::recipients`). A unit whose attack can target the ground keeps Attack Ground in D (the Assault Bike, the
+  Specter: Placeholder, an open question). Greyed by the gate's refusal (`probes.rs`): `Requires Refract` before
+  `Tech::Refract`, `Reject::InStasis`, `Reject::Disabled`, `Reject::CoolingDown`, and for the Phantom while it descends
+  into or rises out of an air door (`Reject::AtAirDoor`, `feedback.rs::AT_AIR_DOOR_TEXT`, its wording a Placeholder).
+  Tests: `interface/tests/refract.rs`.
 - **Construction** (`factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`; `factions/gdo/economy.md > ExtractionFacility >
   ObjectInterfaceState[ExtractionFacility]`): the constructors' commands are `PanelCommand`s too: `BuildMenu(menu)` (the

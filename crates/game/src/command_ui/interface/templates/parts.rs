@@ -177,13 +177,17 @@ fn anchor(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`): the Psion's Preservation in D
-/// (`factions/colonists/units/psion.md > Placeholder stats`).
+/// A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`), each in D: the Psion's Preservation
+/// (`factions/colonists/units/psion.md > Placeholder stats`); Refract, the Shadebringer's and the Phantom's
+/// (`factions/syndicate/units/shadebringer.md`, `factions/syndicate/units/phantom.md`), but not on a unit whose attack
+/// can target the ground, whose D is its Attack Ground (the Assault Bike, the Specter): Placeholder (Q0271).
 fn casts_self(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);
-    let effect = OnSelfEffect::Stasis;
-    if spells.iter().any(|spell| spell.on_self(effect).is_some()) {
-        grid[D] = Some(PanelCommand::CastSelf(effect));
+    for effect in [OnSelfEffect::Stasis, OnSelfEffect::Refract] {
+        let attacks_ground = effect == OnSelfEffect::Refract && sc_sim::combat::weapons_of(kind).targets_ground();
+        if spells.iter().any(|spell| spell.on_self(effect).is_some()) && !attacks_ground {
+            grid[D] = Some(PanelCommand::CastSelf(effect));
+        }
     }
 }
 

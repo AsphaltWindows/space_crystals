@@ -125,8 +125,9 @@ struct MeshKey {
     /// as one ([`illusion_color`]; `factions/cults/units/disciple.md > Spells > Mirage`). The debug player
     /// switch (F2) changes it, which makes the visual anew.
     illusion: bool,
-    /// Whether the object is a burrowed unit (`sc_sim::underground::is_underground`), or an always invisible one
-    /// (`ObjectDef::always_invisible`) of the local player's, drawn as an outline ([`units::burrowed_mesh`]) in the
+    /// Whether the object is a burrowed unit (`sc_sim::underground::is_underground`), or an always invisible or a
+    /// refracting one (`ObjectDef::always_invisible`, `sc_sim::refract::holds`; `systems/mechanics/refract.md > Rules`)
+    /// of the local player's, drawn as an outline ([`units::burrowed_mesh`]) in the
     /// blending material: its owner sees it so, and others only while it is detected (`sc_sim::vision::hidden`; a
     /// detected invisible unit shows to them as it is, and an undetected one as a refraction, [`refraction`]). The
     /// debug player switch (F2) changes it.
@@ -169,7 +170,7 @@ impl MeshKey {
             site: object.is_site(),
             lowered: sc_sim::popup::is_lowered(object),
             burrowed: (object.def().unit.is_some() && sc_sim::underground::is_underground(object.kind))
-                || (object.def().always_invisible && object.owner == Some(viewer)),
+                || ((object.def().always_invisible || sc_sim::refract::holds(object)) && object.owner == Some(viewer)),
             illusion: object.owner == Some(viewer) && sc_sim::mirage::is_illusion(object),
             ..Self::of(drawn_kind(object), object.owner, placement, object.tunnel.clone())
         }

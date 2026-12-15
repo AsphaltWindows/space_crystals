@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-383 marks.
+386 marks.
 
 ## GDO (6)
 
@@ -336,7 +336,7 @@ data files). Regenerate it before a playtest:
 
 - A sickly yellow-green with a darker rim, every rim drawn first and every body over them, so that the cells of a patch show as one field with one outline round it, and round each cleaned track. Placeholder (not in the design: the patch's look). (`crates/game/src/blight_view.rs`)
 
-### Combat (28)
+### Combat (29)
 
 - Its look is Placeholder (not in the design: the anchor's look). (`crates/game/src/combat_effects/anchors.rs`)
 - A bomb is a projectile whose attack falls a fixed time (`sc_sim::defs::units::AttackAttrs::fall_ticks`). Placeholder (not in the design: the art pass): the look. (`crates/game/src/combat_effects/bomb_marks.rs`)
@@ -353,7 +353,8 @@ data files). Regenerate it before a playtest:
 - `srgb(0.35, 0.95, 1.0)`: The Charged mark over a Hangar carrier's passenger pip, a bright cyan strip along its top edge, a third of its height: Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - Each lock has its own, several on one target drawn over each other. Placeholder (not in the design: who sees a lock, and its look): only the unit's owner, whose order the lock is. (`crates/game/src/combat_effects/locks.rs`)
 - `ARC = 0.25`: How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a lob, so that a grenade reads as thrown. (`crates/game/src/combat_effects/projectiles.rs`)
-- Placeholder (not in the design: the art direction): a pale cyan ring, its brightness pulsing a few times a second. (`crates/game/src/combat_effects/shimmers.rs`)
+- Placeholder (not in the design: the art direction): a pale cyan ring, its brightness pulsing a few times a second; at a Refract's cast, at its brightest, fading out. (`crates/game/src/combat_effects/shimmers.rs`)
+- `REFRACT_SHIMMER_TICKS = 8`: The ticks a Refract's cast shimmers, from its cast. Placeholder (not in the design: the shimmer's time). (`crates/game/src/combat_effects/shimmers.rs`)
 - The shell is the design's, its colour and size Placeholder (not in the design: the shell's look); the ring's look and who sees it are Placeholder (not in the design: the field's look, who sees it). (`crates/game/src/combat_effects/stasis_looks.rs`)
 - The shell is the design's, its colour and size Placeholder (not in the design: the shell's look); the ring's look and who sees it are Placeholder (not in the design: the field's look, who sees it). (`crates/game/src/combat_effects/stasis_looks.rs`)
 - A tracer's glow and a projectile's body are in the colour of their shooter's owner, even one the viewer doesn't see (`core/vision.md > Attacks from outside vision`). Placeholder (the art): the look. (`crates/game/src/combat_effects.rs`)
@@ -367,7 +368,7 @@ data files). Regenerate it before a playtest:
 - An object with an energy pool has its energy bar with its HP bar: Placeholder (not in the design, which says nothing of energy's display), so shown when the HP bar is, energy short of its maximum not counting as damage. (`crates/game/src/combat_effects.rs`)
 - A crush is a death, marked as any other (Placeholder (not in the design: no look of its own)). (`crates/game/src/combat_effects.rs`)
 
-### Commands and panels (12)
+### Commands and panels (13)
 
 - Draws the wedge of a direction cast of `ability` from the caster at `from` toward the pointer at `to`, at `z`: a faint fill and its edges, in the Cast pink while a click there casts it (`valid`), else grey. Placeholder (not in the design: the look of the wedge while awaiting). (`crates/game/src/command_ui/indicators/cast.rs`)
 - The scheduled stations of the selected Supply Towers (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`): Placeholder (not in the design: `systems/controls/hud.md > CommandIndicators > Indicator assignments` has no row for a schedule), shown as a rally point is (`super::rally`): the Gather marker on the station, where the Tower's chopper picks up (`GatheringMarker::Gather`, the marker of an Agent's Gather there), with a line from the Tower's footprint to it, in the marker's colour. (`crates/game/src/command_ui/indicators/schedule.rs`)
@@ -376,6 +377,7 @@ data files). Regenerate it before a playtest:
 - A Shrine's cast is no order but a command of a structure, which has no order queue: a Shift-click casts it like a plain click and ends the targeting, as a rally point's (Placeholder (not in the design: Shift's meaning for a cast)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - A Supply Chopper's three supply commands are orders (`sc_sim::OrderKind::PickUpSupplies` and the next two), which Shift queues (`factions/gdo/units/supply_chopper.md > Unit Transport`); a Supply Tower's Schedule Deliveries is a command of a structure, which has no order queue (`sc_sim::Command::Schedule`): a Shift-click sets it and ends the targeting like a plain click, as a rally point's (Placeholder (not in the design: Shift's meaning for a schedule)). (`crates/game/src/command_ui/interface/commands/flow.rs`)
 - `pool: [u32; 4]`: The free units of each kind in the active pool building (`Sim::pool_counts`, by `RecruitKind as usize`): those no order reserves; the staff of each kind in the ActiveGroup's Temples, which each let one out (`sc_sim::HoldCommand::ReleaseOne`; Placeholder (not in the design: several Temples' counts are their sum)); none while the ActiveGroup is neither. (`crates/game/src/command_ui/interface/conditions.rs`)
+- **Q0271** A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`), each in D: the Psion's Preservation (`factions/colonists/units/psion.md > Placeholder stats`); Refract, the Shadebringer's and the Phantom's (`factions/syndicate/units/shadebringer.md`, `factions/syndicate/units/phantom.md`), but not on a unit whose attack can target the ground, whose D is its Attack Ground (the Assault Bike, the Specter): Placeholder (Q0271). (`crates/game/src/command_ui/interface/templates/parts.rs`)
 - A Shrine's cast (`factions/cults/structures/shrine.md > Placeholder stats`), over a point the player sees now, while Q or W awaits it: Placeholder (not in the design's Types), a look of its own (`crate::command_ui::cursor`), with the ability's circle on the ground around the point (`crate::command_ui::indicators::cast`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - A Laser Battery's Relay, over a Prism it can relay to, while C awaits its target (`systems/controls/hud.md > PointerDisplayType > Types`): Placeholder (not in the design: the art pass), a look of its own (`crate::command_ui::cursor`). (`crates/game/src/command_ui/resolution/pointer.rs`)
 - An aircraft's right-click on an own Airfield, a Rebase onto another or a Return to Base onto its own (`systems/mechanics/aircraft_landing.md > Assigned base`), shows Enter: Placeholder (not in the design: `systems/controls/hud.md > Types` has no row for it; the aircraft flies there to land, as a unit goes into what it enters); and so does a Supply Chopper's Attach to Tower, the same placeholder, its Pick Up Supplies GatherResources and its Drop Off Supplies ReturnResources, an Agent's on a station and at its Tunnel (placeholders: no row names them). (`crates/game/src/command_ui/resolution/pointer.rs`)
@@ -405,11 +407,12 @@ data files). Regenerate it before a playtest:
 - A burrowed unit's visual: the outline of its body's extents, drawn in the blending material (`structures::underground_material`). Placeholder (not in the design: the art direction) (`factions/syndicate/units/subterranean_transport.md > Looks`). (`crates/game/src/object_render/units.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
-### Feedback (12)
+### Feedback (13)
 
 - `CANNOT_MOVE_TEXT = "Cannot move while deployed"`: The message of an order that would move units of a type that can't move (`Reject::CannotMove`; `factions/gdo/units/artillery_rig.md > Modes`), and of such an order a deploy dropped (`SimEvent::OrderDropped`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `DEPLOYING_TEXT = "Still switching modes"`: The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`; `factions/gdo/units/artillery_rig.md > Modes`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `INVALID_CAST_TARGET_TEXT = "Invalid target"`: The message of a targeted unit cast on a unit it doesn't take, and of such a queued cast dropped at its turn (`Reject::InvalidCastTarget`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
+- `AT_AIR_DOOR_TEXT = "Cannot cast at an air door"`: The message of a cast only castable in flight while its aircraft descends into an air entry door or rises out of an air exit door (`Reject::AtAirDoor`; `systems/mechanics/refract.md > Rules`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - A cast the gate would take now failed for what it doesn't judge (a Suppress whose point its caster couldn't turn within its CastArc, `sc_sim::orders::cast_toward`): `CANNOT_DO_TEXT`. Placeholder (not in the design: the message of a failure no press refuses). (`crates/game/src/command_ui/feedback.rs`)
 - `flash_ticks = 8`: How long the flash of a given order lasts, ticks (`crate::command_ui::indicators`). Placeholder (not in the design): half a second. (`crates/game/src/tuning/feedback.rs`)
 - `feedback_ticks = 32`: How long a refused command's message shows, ticks (2 s; `crate::command_ui::feedback`). Placeholder (not in the design): the design says "short". (`crates/game/src/tuning/feedback.rs`)

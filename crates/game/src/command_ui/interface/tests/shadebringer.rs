@@ -3,7 +3,7 @@
 //! `crates/game/tests/commands/sludge.rs`.
 
 use bevy::math::Vec2;
-use sc_sim::defs::PatchKind;
+use sc_sim::defs::{OnSelfEffect, PatchKind};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{Command, Faction, PlayerId, SpawnAt};
 
@@ -12,6 +12,7 @@ use crate::command_ui::feedback::{TANK_EMPTY_TEXT, unavailable_text};
 
 const SHADEBRINGER: ObjectKind = ObjectKind::Shadebringer;
 const P1: PlayerId = PlayerId(1);
+const REFRACT: PanelCommand = PanelCommand::CastSelf(OnSelfEffect::Refract);
 /// R, switching the Sludge on, and off.
 const ON: PanelCommand = PanelCommand::Toggle {
     lays: PatchKind::Sludge,
@@ -72,6 +73,7 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
             (slot(0, 2), c(HoldPosition), Common),
             (r, c(ON), Common),
             (slot(1, 1), c(Patrol), Common),
+            (slot(1, 2), c(REFRACT), ButtonLook::Disabled),
             (f, c(COVER), Common),
             (slot(2, 1), c(Stop), Common),
         ]

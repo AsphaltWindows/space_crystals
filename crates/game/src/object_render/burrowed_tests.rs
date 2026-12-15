@@ -1,11 +1,16 @@
-//! A burrowed unit's outline (`MeshKey::burrowed`): to its owner, and to another player only while it is detected.
+//! A burrowed unit's outline (`MeshKey::burrowed`): to its owner, and to another player only while it is detected. A
+//! refracting unit's looks (`systems/mechanics/refract.md > Rules`): its outline to its owner, a refraction to the
+//! others it is hidden from, and its cast's shimmer.
 
 use bevy::color::Alpha;
+use sc_sim::defs::{OnSelfEffect, Tech};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Faction, ObjectKind, PlayerId, SpawnAt, Vec2};
+use sc_sim::{Ability, Faction, ObjectId, ObjectKind, PlayerId, SpawnAt, Vec2};
 
 use super::{MeshKey, units};
+use crate::combat_effects::shimmers::{REFRACT_SHIMMER_TICKS, shimmers};
 use crate::fog::Sight;
+use crate::tuning::ClientTuning;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -82,4 +87,68 @@ fn a_burrowed_units_tag_is_faint() {
         super::structures::UNDERGROUND_FILL_ALPHA
     );
     assert_eq!(alpha(ObjectKind::SubterraneanTransport), 1.0);
+}
+
+/// Player 1's Shadebringer (1), beside player 2's Guard (2), refracted in tick 2, its Refract researched, and player
+/// 2's Prism (3), a detector, at `prism` if any; tick 2 has run.
+fn refracted(prism: Option<Vec2>) -> TestSim {
+    let mut t = with(ObjectKind::Shadebringer);
+    if let Some(at) = prism {
+        t.spawn_unit_at(1, ObjectKind::Prism, P2, at);
+    }
+    t.grant_at(1, P1, Tech::Refract);
+    let cast = Ability::CastSelf {
+        spell: OnSelfEffect::Refract,
+    };
+    t.ability_at(2, P1, &[ObjectId(1)], cast).run_until(2);
+    assert!(
+        t.sim().object(ObjectId(1)).is_some_and(sc_sim::refract::holds),
+        "refracted"
+    );
+    t
+}
+
+/// A refracting Shadebringer is an outline to its owner, who sees it, and a refraction to the player whose Guard
+/// stands beside it, who doesn't; to that player it is drawn as it is once their Prism detects it.
+#[test]
+fn a_refracting_unit_is_an_outline_to_its_owner_and_a_refraction_to_an_enemy_without_detection() {
+    let t = refracted(None);
+    let sim = t.sim();
+    let o = sim.object(ObjectId(1)).unwrap();
+    let own = MeshKey::of_object(o, P1);
+    assert!(own.burrowed && own.underground());
+    assert!(Sight::new(sim, P1, true).sees(o) && !Sight::new(sim, P1, true).refracts(o));
+    assert!(Sight::new(sim, P2, true).refracts(o) && !Sight::new(sim, P2, true).sees(o));
+    let detected = refracted(Some(Vec2::new(860.0, 900.0)));
+    let sim = detected.sim();
+    let o = sim.object(ObjectId(1)).unwrap();
+    assert!(Sight::new(sim, P2, true).sees(o), "the Prism detects it");
+    assert!(!Sight::new(sim, P2, true).refracts(o));
+    assert!(!MeshKey::of_object(o, P2).burrowed, "drawn as it is");
+}
+
+/// At its cast, the refracting Shadebringer shimmers for its owner and for the player shown its refraction, the ring
+/// at its brightest, fading; it is gone once the shimmer's time has passed, the Shadebringer still refracting.
+#[test]
+fn a_refracts_cast_shimmers_for_everyone_who_sees_the_unit() {
+    let mut t = refracted(None);
+    let shimmering = |t: &TestSim, player| {
+        let sight = Sight::new(t.sim(), player, true);
+        (shimmers(t.sim(), &sight, 0.0, &ClientTuning::BUILTIN).into_iter())
+            .map(|shimmer| (shimmer.id, shimmer.alpha))
+            .collect::<Vec<_>>()
+    };
+    let start = shimmering(&t, P1);
+    assert_eq!(start.len(), 1);
+    assert_eq!(start[0].0, ObjectId(1));
+    assert_eq!(shimmering(&t, P2), start, "the enemy shown its refraction");
+    t.step();
+    let later = shimmering(&t, P1);
+    assert!(later.len() == 1 && later[0].1 < start[0].1, "fading: {later:?}");
+    t.run_until(2 + REFRACT_SHIMMER_TICKS);
+    assert_eq!(shimmering(&t, P1), [], "gone");
+    assert!(
+        t.sim().object(ObjectId(1)).is_some_and(sc_sim::refract::holds),
+        "still refracted"
+    );
 }

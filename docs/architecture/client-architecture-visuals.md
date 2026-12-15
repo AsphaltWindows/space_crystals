@@ -155,7 +155,8 @@ these.
   body, with no head, turned to its turret's facing (`sc_sim::combat::turret_facing`); the sim keeps no turret facing of
   the tick before, so the barrel's `TurretTrack` remembers the last two ticks it saw and interpolates between them, and
   on a round body, which turns with the unit, the barrel turns by the turret's facing less the body's.
-  **An always-invisible unit** (`ObjectDef::always_invisible`: the Observer, the Mine) of the local player's is drawn as the same
+  **An always-invisible unit** (`ObjectDef::always_invisible`: the Observer, the Mine), or a refracting one
+  (`sc_sim::refract::holds`; `systems/mechanics/refract.md > Rules`), of the local player's is drawn as the same
   kind of outline (`MeshKey::burrowed`, `units::burrowed_mesh`). Another player's is drawn only through `Sight::sees`: as itself while
   one of the viewer's detectors reveals it, otherwise not at all, except that while a Visible tile lies under its box
   (`Sight::refracts`) `object_render/refraction.rs` (`sync_refractions`) draws a faint wobbling ellipse in the blending material at its
@@ -215,22 +216,24 @@ these.
   aiming line, a red ring once locked; the shimmer of each unit in a Transport's delay (`sc_sim::transport::in_delay`)
   that the local player sees, whoever owns it (`combat_effects/shimmers.rs`; `shimmers`; its look a Placeholder): a pale
   cyan ring round its body, its alpha pulsing three times a second by the sim's time, gone at the arrival, which draws
-  nothing; the Phase Anchor in flight (`combat_effects/anchors.rs`; `anchor_marks`, from `Sim::anchor_of`; its look a
-  Placeholder): an amber diamond in a ring flying straight over everything, drawn while the point under it is Visible; a
-  Disable's tether (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the
-  caster to the target, seen by a viewer who sees either end, and the disabled look on the target (`disabled_marks`): a
-  violet ring slashed through, seen by whoever sees the target (both Placeholders, apart from the shell's cyan and the
-  beams), with, for the vehicle's owner alone (`DisabledMark::seconds`, from `sc_sim::disabled::left`), its timer under
-  the ring (`systems/mechanics/disabled.md > Shown`): a bar as long as the seconds left over
-  `disables::TIMER_FULL_SECONDS`, drawn by `buffs::timer_bar`, which the blight mark's timer shares (Placeholder, not in
-  the design: its look and its full bar's seconds); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
-  `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
-  (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
-  (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)
-  and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target one's, of radius 0, a small puff
-  at the height it struck (none of the game's types fires one now). One alpha-blended mesh in the overlays layer,
-  rebuilt every frame while anything shows; effects age by the sim's tick and the render alpha, so screenshots stay
-  deterministic.
+  nothing; the same ring at a Refract's cast (`systems/mechanics/refract.md > Rules`), for `REFRACT_SHIMMER_TICKS` from
+  the cast (the cast's time less `sc_sim::refract::left`), fading out, shown to every player who sees the unit or is
+  shown its refraction (`Sight::refracts`), its time a Placeholder; the Phase Anchor in flight
+  (`combat_effects/anchors.rs`; `anchor_marks`, from `Sim::anchor_of`; its look a Placeholder): an amber diamond in a
+  ring flying straight over everything, drawn while the point under it is Visible; a Disable's tether
+  (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the caster to the
+  target, seen by a viewer who sees either end, and the disabled look on the target (`disabled_marks`): a violet ring
+  slashed through, seen by whoever sees the target (both Placeholders, apart from the shell's cyan and the beams), with,
+  for the vehicle's owner alone (`DisabledMark::seconds`, from `sc_sim::disabled::left`), its timer under the ring
+  (`systems/mechanics/disabled.md > Shown`): a bar as long as the seconds left over `disables::TIMER_FULL_SECONDS`,
+  drawn by `buffs::timer_bar`, which the blight mark's timer shares (Placeholder, not in the design: its look and its
+  full bar's seconds); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a
+  ring the size of the area, shown while the tile under its centre is Visible (`shows_blast`), a missile's burst the
+  same at its radius of 32 su, its ring in its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and
+  `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at
+  (`Blast::lift`), and a single-target one's, of radius 0, a small puff at the height it struck (none of the game's
+  types fires one now). One alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows; effects
+  age by the sim's tick and the render alpha, so screenshots stay deterministic.
 - **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`): a pale haze over each
   cloud's circles, one haze where they overlap, and a release's flash (`SimEvent::ShroudReleased`) over the circles it
   went over for `look.release_ticks`, fading; both only over the local player's Visible tiles (`shroud_view::texels`),

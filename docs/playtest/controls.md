@@ -524,6 +524,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | E | Hold | Hold Position | Shift queues |
 | R | Sludge | Sludge On |  |
 | S | Patrol | Patrol | click a target; Shift queues |
+| D | Refr. | Refract | Shift queues |
 | F | Cover | Cover On |  |
 | X | Stop | Stop | Shift queues |
 
@@ -583,7 +584,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | E | Hold | Hold Position | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
+| D | Refr. | Refract | Shift queues |
 | X | Stop | Stop | Shift queues |
 
 #### Specter (SPR)
