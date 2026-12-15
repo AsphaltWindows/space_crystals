@@ -17,6 +17,13 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   - **C&C3**: modern enough and sci-fi; a great art style and artistic clarity for its setting, but gameplay clarity suffers among effects and explosions.
   - **Red Alert 3, Warcraft 3**: great on both clarities but cartoony; acceptable for fantasy, criticized for sci-fi (RA3, Stormgate).
 
+- **Tone and references** (2026-12-15, the user):
+  - **Tone**: not humourless like Stormgate or StarCraft 2; it can take itself a little less seriously, and some cartoonishness is not a deal breaker. But a **somewhat darker setting than Red Alert 3**, which overdoes it.
+  - **Red Alert 3** is better than Stormgate before its rework; **Stormgate's rework made it worse**, a middle ground between Red Alert 3 and C&C3.
+  - **C&C3 is a poor direction** in general. A bright environment with darker units is a mistake (agreed).
+  - **Warcraft 3** is a great example of handling many effects and abilities with good clarity (fantasy allows less realism).
+  - **C&C Generals** is less cartoony than Red Alert 3, but could have been more cartoony, since its theme is sarcastic.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
