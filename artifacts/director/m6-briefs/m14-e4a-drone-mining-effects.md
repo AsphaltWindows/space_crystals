@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a1777b12e5f2646a3/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 Two Colonists one-offs exist as techs without effects (`PLASMA_DRILLS`, `COMPACT_STORAGE` in `crates/sim/src/defs/colonists/research.rs`); they get them here, with a change to how the Drone mines:
@@ -43,7 +43,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo fmt --all -- --check`.
 
 ## Running beside you
-RUNNING
+- **M13-B1**, the Cults' Blight Payload, at its merge gate: it adds `Tech::BlightPayload` at `Tech`'s end in `crates/sim/src/defs/research.rs`, beside your `Job` and `Effect` variants: keep to your own lines, the Director merges. Then **M13-B2**, its client (`crates/game/src/`).
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `WIP M14-E4: Plasma Drills and Compact Storage; the Drone's mining time per resource` (the next phase drops the WIP), amended as you go. Its message ends with:
