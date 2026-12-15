@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at nearly master's code) and build, in the background:
-`cp -a --reflink=always SEED target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-adb4dd6b7d87c1e92/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 `/home/iv/dev/space_crystals/artifacts/designer/design/systems/mechanics/disabled.md > Shown`: the disabled look to every player who sees the vehicle (built), and a timer for its owner (not built; its look a placeholder).
@@ -27,7 +27,8 @@ Your worktree starts at origin/master. Seed your build cache from an idle one (b
 - `cargo clippy --workspace --all-targets -- -D warnings`.
 
 ## Running beside you
-RUNNING
+- **M12-C2**, Refract in the client: the panels (`command_ui/`), `fog/sight.rs`, `object_render`, `combat_effects/shimmers.rs`; it regenerates the snapshot and the playtest docs, and may write in `docs/architecture/client-architecture-visuals.md` (keep to your own paragraphs there). If both of you move the placeholders list, the Director merges it.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M12-C3: the disabled vehicle's timer for its owner`, amended as you go. Its message ends with:
