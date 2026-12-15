@@ -21,13 +21,20 @@
 //!   well (`systems/combat.md > ShieldRegenRate`). Within a Shield Regeneration Aura of its owner's that affects it,
 //!   at the rate plus the aura's bonus ([`regenerate_by`]; `crate::regeneration_aura`: the auras that give are
 //!   gathered once, before the objects regenerate).
-//!
-//! TODO(Fusion Core): the Fusion Core's shield upgrades raise the rate (`systems/combat.md > ShieldRegenRate`,
-//! `factions/colonists/structures/fusion_core.md > Research`; per-level values are still to be decided).
+//! - **Shield Generators** (`factions/colonists/structures/fusion_core.md > Research`, its Shield Generators line;
+//!   `systems/combat.md > ShieldRegenRate`): each level the owner has researched adds
+//!   `Shields::shield_regen_per_level_per_tick` (1 Shield a second) to the rate of every object of theirs that has
+//!   Shields, units and buildings alike, those already on the map included ([`rate`] reads the levels each tick). An
+//!   aura's bonus adds on top. A defeated player's object, now neutral, keeps their levels (`Object::kept_research`;
+//!   `core/game_rules.md > On Defeat`), like every research effect; an object with no research behind it has the base
+//!   rate (and an aura's).
 
 use std::collections::BTreeMap;
 
+use crate::augmentation::Research;
+use crate::defs::ResearchLine;
 use crate::ids::ObjectId;
+use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::regeneration_aura::Auras;
 use crate::ruleset::rules;
@@ -38,6 +45,15 @@ pub fn regenerate(shields: f32, max: f32) -> f32 {
     (shields + rules().tuning.shields.shield_regen_per_tick).min(max)
 }
 
+/// The regeneration a tick adds to `owner`'s object, before any aura's bonus: the base rate plus, for each level of the
+/// owner's Shield Generators, `Shields::shield_regen_per_level_per_tick` (module docs). No owner: the base rate; pass a
+/// neutral object's kept research as `owner`.
+pub fn rate(research: Research<'_>, owner: Option<PlayerId>) -> f32 {
+    let t = &rules().tuning.shields;
+    let level = research.lines(owner).level(ResearchLine::ShieldGenerators);
+    t.shield_regen_per_tick + f32::from(level) * t.shield_regen_per_level_per_tick
+}
+
 /// [`regenerate`] at the rate plus `bonus` a tick: within a Shield Regeneration Aura (`crate::regeneration_aura`).
 pub fn regenerate_by(shields: f32, max: f32, bonus: f32) -> f32 {
     (shields + (rules().tuning.shields.shield_regen_per_tick + bonus)).min(max)
@@ -46,7 +62,12 @@ pub fn regenerate_by(shields: f32, max: f32, bonus: f32) -> f32 {
 /// The regeneration of a tick (module docs): every object before `first_new` with Shields, in id order (an object
 /// created this tick has full Shields, and starts in the next, `docs/architecture/tick-pipeline.md > Tick pipeline`),
 /// plus the bonus of the Shield Regeneration Auras that affect it and take it in, `fields` (`Auras::of`).
-pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId, fields: &Auras) {
+pub(crate) fn step(
+    objects: &mut BTreeMap<ObjectId, Object>,
+    first_new: ObjectId,
+    fields: &Auras,
+    research: Research<'_>,
+) {
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         if o.shields.is_none() || crate::stasis::holds(o) {
             continue;
@@ -56,10 +77,12 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
             true => None,
             false => fields.bonus(o),
         };
+        // The owner's Shield Generators ([`rate`]), with an aura's bonus on top.
+        let raised = rate(research, o.owner.or(o.kept_research)) - rules().tuning.shields.shield_regen_per_tick;
         if let (Some(shields), Some(max)) = (&mut o.shields, max) {
             *shields = match bonus {
-                None => regenerate(*shields, max),
-                Some(bonus) => regenerate_by(*shields, max, bonus),
+                None if raised == 0.0 => regenerate(*shields, max),
+                bonus => regenerate_by(*shields, max, bonus.unwrap_or(0.0) + raised),
             };
         }
     }

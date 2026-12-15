@@ -171,8 +171,12 @@ ticks spent in it. Hashed and serialized like all state.
   DirectionalArmor touch the overflow only. `SimEvent::Hit` says what each hit took (`damage` of
   the HP, `shield_damage`). The Shields regenerate 0.25 a tick (`Shields::shield_regen_per_tick`; `systems/combat.md >
   ShieldRegenRate`) up to the maximum now, a neutral object's
-  too, in their own step (see *Tick pipeline*). A transforming object's follow its interpolated
-  maximum as its HP do and regenerate up to it (`transform::follow_max`), and a cancel
+  too, in their own step (see *Tick pipeline*). Each level of its owner's Colonists Shield Generators adds 1 Shield a
+  second (`Shields::shield_regen_per_level_per_tick`, a sixteenth of a Shield a tick; `shields::rate`;
+  `factions/colonists/structures/fusion_core.md > Research`) to every object of theirs with Shields, on the map already
+  or not, and an aura's bonus adds on top; MaxShields is unchanged. A defeated player's units keep that research as they
+  turn neutral (`Object::kept_research`; `economy::defeat::keeps_research`). A transforming object's follow its
+  interpolated maximum as its HP do and regenerate up to it (`transform::follow_max`), and a cancel
   keeps their fraction, with no minimum (`transform::keep_fraction`). The vision's records keep no Shields.
 - **Pools** (`pool.rs`; `systems/mechanics/energy_and_effects.md > Energy pools`,
   `systems/mechanics/energy_and_effects.md > Drain toggle`): the one kind of pool of the energy and of a unit's tank. Its def, `PoolDef`, in points: its maximum, its start (`PoolStart::At`,

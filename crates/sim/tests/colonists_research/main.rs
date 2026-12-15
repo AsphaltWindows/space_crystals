@@ -8,6 +8,7 @@
 
 mod low_latency;
 mod one_offs;
+mod shield_generators;
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{

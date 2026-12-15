@@ -297,7 +297,7 @@ impl Sim {
         // never do; before the economy, whose transformations then raise them with their maxima.
         observe(Phase::Shields);
         let fields = Auras::of(self.objects.values());
-        shields::step(&mut self.objects, first_new, &fields);
+        shields::step(&mut self.objects, first_new, &fields, Research::new(&self.players));
         // The energy pools regenerate, right after the Shields and for the same reasons:
         // the dead never do, and the units the economy brings into the game start at their start in their first tick
         // (a Disciple trained as it leaves its Cathedral, `Sim::step_holding`).

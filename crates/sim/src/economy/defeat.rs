@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{LineLevels, Research};
 use crate::combat::{self, upgrades};
-use crate::defs::Category;
+use crate::defs::{Category, ResearchLine};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -235,12 +235,15 @@ pub(crate) fn keeps(o: &Object, research: Research, player: Option<PlayerId>) ->
 }
 
 /// Whether `o`, a unit whose owner's line levels are `lines`, has stats that follow its owner's research, and so keeps
-/// it as it turns neutral (`core/game_rules.md > On Defeat`; [`to_neutral`]): an Augmentation, whose amounts follow
+/// it as it turns neutral (`core/game_rules.md > On Defeat`; [`to_neutral`]): an Augmentation, Shields that a level of
+/// Shield Generators raises, whose amounts follow
 /// their lines at every level, a weapon in hand that a level of its owner's raises, or a type whose armour a level of
 /// its owner's raises (`combat::upgrades`). Not a unit whose owner has no level in its weapon's or its armour's line,
 /// so a game without research keeps none but the augmented units'.
 pub(crate) fn keeps_research(o: &Object, lines: LineLevels) -> bool {
     !o.augmentation.is_none()
+        // Shields regenerate faster by Shield Generators (`shields::rate`).
+        || (o.shields.is_some() && lines.level(ResearchLine::ShieldGenerators) > 0)
         || (!lines.is_none()
             && (upgrades::raises(combat::weapons_in_hand(o), lines) || upgrades::raises_armor(o.def(), lines)))
 }

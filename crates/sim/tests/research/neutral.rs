@@ -162,3 +162,59 @@ fn a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral() {
     );
     assert_eq!(speed(&t, mine), 8.0, "player 1's as it was");
 }
+
+/// In a 3-player game of the Colonists, player 2 is granted Shield Generators 1 and 2 (`factions/colonists/structures/
+/// fusion_core.md > Research`), and their Rifle Legionnaire is shot down to a few Shields by a Guard of player 1's,
+/// which is then removed. Their Storage, their last structure, removed, they are defeated and the Legionnaire turns
+/// neutral with their research (`core/game_rules.md > On Defeat`): it regenerates 6 Shields a second, not the 4 of an
+/// object with no research behind it.
+#[test]
+fn a_defeated_players_unit_keeps_shield_generators_when_it_turns_neutral() {
+    let builder = ScenarioBuilder::new(&flat(30, 22))
+        .spawn(ObjectKind::Storage, Some(P2), tile(12, 10)) // 1
+        .spawn(ObjectKind::Storage, Some(P1), tile(2, 2)); // 2
+    let mut scenario = builder.build();
+    scenario.map.slots.push(Slot::new(TilePos::new(26, 18)));
+    scenario.setup = GameSetup::default_for(&scenario.map);
+    for player in &mut scenario.setup.players {
+        player.faction = Faction::Colonists;
+    }
+    let mut t = TestSim::new(scenario);
+    t.without_auto_targeting();
+    let spawn = DebugCommand::Spawn {
+        kind: ObjectKind::Storage,
+        owner: Some(P3),
+        at: tile(26, 18),
+        orientation: BuildingOrientation::default(),
+    };
+    t.debug_at(1, spawn); // 3
+    run_checked(&mut t, 1);
+    let first = next_id(&t);
+    let (rifle, guard) = (id(first), id(first + 1));
+    t.spawn_unit_at(2, ObjectKind::RifleLegionnaire, P2, Vec2::new(500.0, 500.0));
+    t.spawn_unit_at(2, ObjectKind::Guard, P1, Vec2::new(700.0, 500.0));
+    t.grant_at(2, P2, Tech::ShieldGeneratorsL1);
+    t.grant_at(2, P2, Tech::ShieldGeneratorsL2);
+    run_checked(&mut t, 2);
+    t.order_at(3, P1, &[guard], OrderKind::Attack(rifle), false);
+    let shields = |t: &TestSim| t.sim().object(rifle).unwrap().shields.unwrap();
+    while shields(&t) > 3.0 {
+        assert!(t.sim().tick() < 300, "the Guard shoots it down");
+        step_checked(&mut t);
+    }
+    let gone = t.sim().tick() + 1;
+    remove_at(&mut t, gone, guard);
+    remove_at(&mut t, gone, id(1));
+    run_checked(&mut t, gone);
+    assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(gone));
+    let o = t.sim().object(rifle).expect("on the map");
+    assert_eq!(
+        (o.owner, o.kept_research),
+        (None, Some(P2)),
+        "neutral, with their research"
+    );
+    let before = shields(&t);
+    run_for(&mut t, 8);
+    let per_second = 2.0 * (shields(&t) - before);
+    assert!((per_second - 6.0).abs() < 0.01, "{per_second} Shields a second");
+}

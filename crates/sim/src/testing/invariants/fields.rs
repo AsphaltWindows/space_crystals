@@ -89,6 +89,12 @@ impl Regenerated {
                 .flatten()
                 .reduce(f32::max)
                 .unwrap_or(0.0);
+            // The owner's Shield Generators raise the rate (`shields::rate`), at either check's owner.
+            // (a neutral object's kept research too).
+            let kept = sim.object(*id).and_then(|o| o.kept_research);
+            let base = ([was.owner, is.owner, kept].into_iter())
+                .map(|owner| crate::shields::rate(sim.research(), owner))
+                .fold(base, f32::max);
             if gain > base + bonus + SLACK {
                 return Err(Violation {
                     invariant: "N2",

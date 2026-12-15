@@ -144,10 +144,11 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      `paths::sync` runs again. Before 5f, so that a turret is seen from the tick it starts to rise and hidden from the
      tick it is down.
    - Shields, `shields::step` (see *Combat > Shields*): every object's Shields regenerate
-     `Shields::shield_regen_per_tick`, up to its MaxShields now (`Object::max_shields`). Right after 5e's removals, so that the
-     dead regenerate nothing and a hit's tick ends with the regeneration on top of it; before the economy, so that a
-     transforming object regenerates up to the maximum its tick began with, which `Sim::step_transforms` then raises,
-     its Shields with it.
+     `Shields::shield_regen_per_tick` plus its owner's Shield Generators levels times
+     `Shields::shield_regen_per_level_per_tick` (`shields::rate`), up to its MaxShields now (`Object::max_shields`).
+     Right after 5e's removals, so that the dead regenerate nothing and a hit's tick ends with the regeneration on top
+     of it; before the economy, so that a transforming object regenerates up to the maximum its tick began with, which
+     `Sim::step_transforms` then raises, its Shields with it.
    - Energy, `energy::step` (see *Combat > Energy*): right after the Shields, as the design
      has it. Every object's energy, on the map and then held, in id order, regenerates its type's rate a tick, up to
      its MaxEnergy: after 5e's removals, so that the dead regenerate nothing; before the economy, so that a unit it
