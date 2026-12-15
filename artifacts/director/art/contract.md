@@ -1,0 +1,85 @@
+# The asset contract
+
+- **Version**: 1 (draft, 2026-12-15). An asset declares the version it was made for (`contract = 1`); the render tool refuses any other.
+- **Design**: `core/art_direction.md` (projection, sprite production, native pixel scale, building orientations, unit facings, elevation display), `core/scale.md`.
+- **Who**: the Art Director makes the sources and the stage's look values; the Director owns this contract, the render tool, the sprites it writes and the client that draws them. A change to this file is announced in a note (`artifacts/director/art/notes/`).
+
+## Folders
+
+| What | Where | Writer |
+|---|---|---|
+| An asset's sources | `art/assets/<kind>/`: `asset.toml`, and `model.py` or `model.blend` | Art Director |
+| The stage's look values | `art/stage.toml` | Art Director |
+| The render tool | `tools/render/` | Director |
+| The sprites | `crates/game/assets/sprites/<kind>/`: `<part>.png`, `<part>.mask.png`, `sprite.json` | the render tool (the Director commits them) |
+
+`<kind>` is the sim's `ObjectKind` in snake case (`AssaultBike` is `assault_bike`). The tool runs as `blender -b --factory-startup --python tools/render/render.py -- art/assets/<kind> crates/game/assets/sprites/<kind>` and refuses any Blender but 5.3.1. The sprites are committed, so building the game never needs Blender.
+
+## Space
+
+- **Scale**: 1 Blender unit = 1 grid unit = 64 su = 32 native px (`core/art_direction.md > Native Pixel Scale`), the same in all three axes: a model is built at its true size.
+- **Axes**: +X east, +Y north, +Z up; the ground at z = 0. The sim's +y points south, so a sim offset `(x, y)` su is Blender `(x / 64, −y / 64)`.
+- **Origin**: a unit's at its centre on the ground (where the sim holds its position); a building's at its footprint's centre on the ground, the footprint laid out as its def gives it in the default orientation (rotation 0, unflipped: the width along +X, the height along −Y).
+- **Front**: +X. A unit at sim heading θ (0 east, growing clockwise on screen) is drawn from the model turned by −θ about Z.
+
+## The stage
+
+- **Camera**: orthographic, looking north and down at the elevation φ in `art/stage.toml` (the tilt, still being settled; provisional atan(4/3) = 53.13°). In a native sprite, 1 GU east is 32 px right, 1 GU north on the ground is 32 px up (the ground draws 1:1, as the client draws the map), and 1 GU of height is 32 × cot φ px up (24 px at the provisional tilt).
+- **Terrain levels**: the client lifts ground one level higher by `HEIGHT_OFFSET_PER_LEVEL` (0.25 GU, a placeholder: `core/art_direction.md > Elevation Display`), so one level is 0.25 / cot φ model units high (1/3 GU at the provisional tilt). The two are fixed together.
+- **Light and render**: one sun, an ambient, the engine and its samples, all in `art/stage.toml`; the tool uses no other light. Every image is rendered at 4× and reduced to native (below).
+
+```toml
+phi_deg = 53.130102      # the camera's elevation (the tilt)
+engine = "CYCLES"
+samples = 48
+
+[sun]
+azimuth_deg = 215        # towards the light, from +X (east), counterclockwise seen from above
+elevation_deg = 55
+energy = 2.7
+angle_deg = 3
+
+[world]                  # the ambient
+color = "#9aa7b8"        # sRGB
+strength = 0.5
+```
+
+## Parts, facings and orientations
+
+- **Parts**: the model's root is an object named `Asset`; each part is a child of it, named as `asset.toml` lists it (`body`; a turreted vehicle's `hull` and `turret`). Each part is rendered alone, in place (a turret at its true height, the hull hidden), so every part's anchor is its own ground origin.
+- **Unit facings** (`core/art_direction.md > Unit Facings`): an infantry part 16, a vehicle's, an aircraft's and every turret 32. Facing `i` of `N` is sim heading `i × 360° / N`; the client draws the facing nearest the sim's heading. Each facing is rendered, never mirrored.
+- **Building orientations** (`core/art_direction.md > Building Orientations`): one render per distinct orientation of the building's symmetry type, its flips from the mirrored model. The eight orientations, in the sim's order (`Orientation::ALL`, offsets in sim axes): identity, 90° clockwise, 180°, 270°, mirrored east-west, then the three rotations of that mirror. Two orientations are one render when they put the same side letters on the same sides (`core/entities.md > Structure Type`); `sprite.json` maps each of the eight to its row.
+
+## The model's names
+
+- `TeamColor`: the material of every surface the owner's colour shows on. Its base colour is ignored (the tool sets its own); its roughness and metallic are kept.
+- **Points**: empties under a part: `turret_pivot` (on the hull: where the turret part's origin sits), `muzzle`, `muzzle.001`, … (where shots start), and any other the client comes to need. An empty whose name begins with `_` is ignored.
+- **Animations**: frame ranges of the Blender timeline, named in `asset.toml`. `idle` is required; `move`, `fire` and `death` are drawn once the client knows them, and others are rendered and kept until it does. Every animation is rendered at every facing or orientation.
+
+## `asset.toml`
+
+```toml
+contract = 1
+class = "vehicle"            # infantry | vehicle | aircraft | building: sets the facings or orientations
+parts = ["hull", "turret"]   # bottom to top
+symmetry = "ABCD"            # buildings only: the def's SymmetryType
+
+[animations.idle]
+frames = [1, 1]              # first and last timeline frame
+[animations.move]
+frames = [2, 9]
+fps = 8
+loop = true
+```
+
+## The sprites
+
+For each part, two sheets with the same layout: a row per facing (facing 0 first) or per distinct orientation, a column per animation frame, the animations in `asset.toml`'s order. Every cell of a part is the same size, with the anchor (the projection of the part's ground origin) at the same pixel corner.
+
+- `<part>.png` (RGBA, sRGB): a native pixel is opaque where at least half of its 4×4 block is covered, its colour the average of the covered sub-pixels in linear light, as pixel art (no partial alpha). The `TeamColor` surfaces are rendered in a neutral grey, their shading only.
+- `<part>.mask.png` (RGBA, linear): red, the share of the pixel's covered sub-pixels that are `TeamColor` (the client tints them with the owner's colour); green, the ground shadow, set where at least a third of the block is in the object's shadow and the object doesn't cover it (the client draws it as a flat translucent dark).
+- `sprite.json`: the contract version, the stage's values it was rendered with, and per part: the sheets, the cell size, the anchor, the facings or the orientation map, each animation's first column, frame count, fps and loop, and per point, for every row and frame, `[dx, dy, h]`: the offset of the point's ground position from the anchor in native px (right, down) and its height as screen lift in native px. The client draws a turret at its hull's anchor plus the pivot's `(dx, dy)`, and a muzzle flash at `(dx, dy − h)`.
+
+## Hand-off
+
+An approved asset reaches the Director as a hand-off entry naming its folder and the commit. The Director renders it, checks it in the running game, and commits the sprites and any client support; a problem goes back as a note.
