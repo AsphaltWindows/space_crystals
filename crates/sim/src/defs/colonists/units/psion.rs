@@ -1,7 +1,8 @@
 //! The Psion — `factions/colonists/units/psion.md`: the Bio Portal's psionic infantry ([`RECIPE`]), a heavy infantryman
-//! with a strong ground-only melee attack (`systems/combat.md > Melee`), and three abilities on their own cooldowns
-//! (`factions/colonists/units/psion.md > Abilities`, `crate::ability_cooldown`), with no energy: Disable
-//! (`crate::disable`), Phase Anchor and Phase Shift (`crate::anchor`), and Preserve (`crate::stasis`).
+//! with a strong ground-only melee attack (`systems/combat.md > Melee`), and three abilities
+//! (`factions/colonists/units/psion.md > Abilities`): Disable (`crate::disable`) and Preservation (`crate::stasis`)
+//! cost energy (`crate::energy`) with no cooldown, Preservation once researched; Phase Anchor and Phase Shift
+//! (`crate::anchor`) are free, on a cooldown (`crate::ability_cooldown`).
 //!
 //! Not built: the energy-weapon upgrades of the Fusion Core (their research is not in the game).
 
@@ -12,7 +13,7 @@ use crate::defs::units::{
 };
 use crate::defs::{
     AnchorDef, Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnSelfDef,
-    OnSelfEffect, OnUnitDef, OnUnitEffect, ResearchLine, SpellDef, WeaponUpgrade,
+    OnSelfEffect, OnUnitDef, OnUnitEffect, PoolDef, PoolStart, Refill, ResearchLine, SpellDef, Tech, WeaponUpgrade,
 };
 use crate::math::PI;
 use crate::player::Faction;
@@ -74,12 +75,12 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
         spells: &[
             SpellDef::OnUnit(OnUnitDef {
                 effect: OnUnitEffect::Disable,
-                cost: CastCost::Free,
+                cost: CastCost::Fixed(50.0),
                 range: Some(5.0),
                 targets: CastTargets::Enemy,
                 time: 80,
                 amount: 0.0,
-                cooldown: 320,
+                cooldown: 0,
                 // `systems/mechanics/disable.md`: ground vehicles only.
                 bases: &[
                     UnitBase::WheeledVehicle,
@@ -100,14 +101,21 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             }),
             SpellDef::OnSelf(OnSelfDef {
                 effect: OnSelfEffect::Stasis,
-                gate: None,
+                gate: Some(Tech::Preservation),
                 flying_only: false,
-                cost: CastCost::Free,
+                cost: CastCost::Fixed(75.0),
                 time: 48,
-                cooldown: 480,
+                cooldown: 0,
             }),
         ],
         ..UnitDef::NONE
+    }),
+    // `factions/colonists/units/psion.md > Placeholder stats`: MaxEnergy, its start and its regeneration.
+    energy: Some(PoolDef {
+        max: 200.0,
+        start: PoolStart::At(50.0),
+        refill: Refill::PerSecond(0.75),
+        min: 0.0,
     }),
     ..ObjectDef::NONE
 };
@@ -129,8 +137,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a HeavyInfantry, 32x32, 50 HP and 50 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
-    /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable, Phase Anchor and Preserve, free,
-    /// on their own cooldowns.
+    /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable and Preservation on energy, Phase
+    /// Anchor free on its cooldown.
     #[test]
     fn the_psion_follows_the_design() {
         let def = ObjectKind::Psion.def();
@@ -174,7 +182,7 @@ mod tests {
                 disable.cooldown,
                 disable.leash
             ),
-            (CastCost::Free, Some(5.0), CastTargets::Enemy, 80, 320, Some(8.0))
+            (CastCost::Fixed(50.0), Some(5.0), CastTargets::Enemy, 80, 0, Some(8.0))
         );
         assert_eq!((disable.bases.len(), disable.queueable), (5, true));
         assert!(!disable.bases.contains(&UnitBase::HeavyInfantry));
@@ -183,14 +191,24 @@ mod tests {
             (anchor.speed, anchor.max_distance, anchor.cost, anchor.cooldown),
             (16.0, 8.0, CastCost::Free, 240)
         );
-        let preserve = unit
+        let preservation = unit
             .spells
             .iter()
             .find_map(|spell| spell.on_self(OnSelfEffect::Stasis))
             .unwrap();
         assert_eq!(
-            (preserve.cost, preserve.time, preserve.cooldown),
-            (CastCost::Free, 48, 480)
+            (
+                preservation.cost,
+                preservation.time,
+                preservation.cooldown,
+                preservation.gate
+            ),
+            (CastCost::Fixed(75.0), 48, 0, Some(Tech::Preservation))
+        );
+        let energy = def.energy.expect("its pool");
+        assert_eq!(
+            (energy.max, energy.start, energy.refill),
+            (200.0, PoolStart::At(50.0), Refill::PerSecond(0.75))
         );
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),

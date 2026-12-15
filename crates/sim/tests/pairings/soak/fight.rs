@@ -147,11 +147,11 @@ pub(super) struct Fight {
     /// Whether a Prayer-mobile saves its energy for Suppress until it has cast one (the seed's pick), and those that
     /// have.
     suppress_first: bool,
-    /// The Psions' commands the gate took and refused, and the Preserves (self-casts of Stasis) among those taken,
+    /// The Psions' commands the gate took and refused, and the Preservations (self-casts of Stasis) among those taken,
     /// since the last [`Fight::after`].
     psion_taken: u32,
     psion_refused: u32,
-    psion_preserves: u32,
+    psion_preservations: u32,
     suppressed: Vec<ObjectId>,
     /// The ability each Shrine casts next.
     next: BTreeMap<ObjectId, AreaAbility>,
@@ -199,7 +199,7 @@ impl Fight {
             suppress_first: rng.below(2) == 1,
             psion_taken: 0,
             psion_refused: 0,
-            psion_preserves: 0,
+            psion_preservations: 0,
             suppressed: Vec::new(),
             next: BTreeMap::new(),
             crossings: BTreeMap::new(),
@@ -435,7 +435,7 @@ impl Fight {
                             _ => None,
                         };
                         if let Some(command) = command {
-                            let preserve = matches!(
+                            let preservation = matches!(
                                 command,
                                 Command::Ability {
                                     ability: Ability::CastSelf { .. },
@@ -447,7 +447,7 @@ impl Fight {
                             );
                             if give(command) {
                                 self.psion_taken += 1;
-                                self.psion_preserves += u32::from(preserve);
+                                self.psion_preservations += u32::from(preservation);
                             } else {
                                 self.psion_refused += 1;
                             }
@@ -712,7 +712,7 @@ impl Fight {
         }
         tally.psion_taken += std::mem::take(&mut self.psion_taken);
         tally.psion_refused += std::mem::take(&mut self.psion_refused);
-        tally.preserves += std::mem::take(&mut self.psion_preserves);
+        tally.preservations += std::mem::take(&mut self.psion_preservations);
         tally.launches += std::mem::take(&mut self.launches);
         tally.launch_refused_empty += std::mem::take(&mut self.refused_empty);
         tally.launch_refused_stasis += std::mem::take(&mut self.refused_stasis);

@@ -15,9 +15,9 @@ What to try in each milestone is in its own notes:
 - [M7](m7.md), the previous guide: the Colonists' remaining content (the tech buildings, the Heavy and Star Portals, the
   Slinger, Lancer, Observer, Transporter, Talon, Demolisher, Warden and Shield Battery) and the Prayer-mobile's aimed
   Suppress, with what M7 leaves out, how to get each and what to try.
-- [M8](m8.md), the previous guide: the Colonists' Psion (Disable, Phase Anchor, Phase Shift, Preserve), abilities queued
-  with Shift, what a stasis does to a unit's orders, and the Shield Battery's passive aura, with what M8 leaves out
-  and what to try.
+- [M8](m8.md), the previous guide: the Colonists' Psion (Disable, Phase Anchor, Phase Shift, Preservation), abilities
+  queued with Shift, what a stasis does to a unit's orders, and the Shield Battery's passive aura, with what M8 leaves
+  out and what to try.
 - [M11](m11.md), the current guide: Advanced Mechanics' Reinforced Barrels and Advanced Minelaying, the Propulsion
   Labs' Reinforced Airframes, Automated Rearming and Expanded Cargo Bay, each GDO object's own armour, the glider leash
   and the Grenadier's Sonic Grenade, with what M11 leaves out and what to try.

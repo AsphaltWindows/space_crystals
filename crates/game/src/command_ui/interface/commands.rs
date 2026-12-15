@@ -233,7 +233,7 @@ pub enum PanelCommand {
     /// The Psion's F while its anchor flies: the teleport to it (`sc_sim::Ability::PhaseShift`), at once, by the one
     /// Psion of the ActiveGroup. Greyed while the gate would refuse it.
     PhaseShift,
-    /// A unit's cast on itself (`sc_sim::defs::SpellDef::OnSelf`), the Psion's Preserve in D
+    /// A unit's cast on itself (`sc_sim::defs::SpellDef::OnSelf`), the Psion's Preservation in D
     /// (`factions/colonists/units/psion.md > Placeholder stats`): at once (`sc_sim::Ability::CastSelf`), by the one unit
     /// of the ActiveGroup; Shift changes nothing. Greyed while the gate would refuse it.
     CastSelf(OnSelfEffect),

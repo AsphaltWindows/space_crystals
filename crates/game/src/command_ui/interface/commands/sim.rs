@@ -55,11 +55,11 @@ impl PanelCommand {
     }
 
     /// The order that Shift gives instead of the command's ability `ability`, if Shift queues the command
-    /// ([`Self::queues`]): the ability as a step of the queue (`systems/mechanics/energy_and_effects.md > Queueing`).
-    /// A Disciple's Mirage (`factions/cults/units/disciple.md > Spells > Mirage`), a Psion's Preserve, Phase Anchor and
-    /// Phase Shift (`factions/colonists/units/psion.md > Preserve`, `systems/mechanics/anchored_teleport.md > Stage 2:
-    /// teleport`). `None` for the others, which Shift uses at once like a plain press, the queue untouched: the mode
-    /// switches and drain toggles.
+    /// ([`Self::queues`]): the ability as a step of the queue (`systems/mechanics/energy_and_effects.md > Queueing`). A
+    /// Disciple's Mirage (`factions/cults/units/disciple.md > Spells > Mirage`), a Psion's Preservation, Phase Anchor
+    /// and Phase Shift (`factions/colonists/units/psion.md > Preservation`, `systems/mechanics/anchored_teleport.md >
+    /// Stage 2: teleport`). `None` for the others, which Shift uses at once like a plain press, the queue untouched:
+    /// the mode switches and drain toggles.
     pub fn queued_form(self, ability: Ability) -> Option<OrderKind> {
         if !self.queues() {
             return None;

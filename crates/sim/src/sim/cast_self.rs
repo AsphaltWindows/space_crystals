@@ -19,10 +19,10 @@
 //! its turn if the unit may then (its cooldown and its energy judged then), else dropped. A press without Shift casts
 //! at once, the unit's orders kept.
 //!
-//! **Its orders** (`factions/colonists/units/psion.md > Preserve`; `systems/mechanics/stasis.md > Rules`): its stasis
-//! drops them, as any stasis does (`Sim::stasis`, `crate::stasis`), so that it is idle when it ends: pressed, its
-//! current order and its queue; queued, the orders behind it, the cast's own step having ended. An order given during
-//! its stasis is refused.
+//! **Its orders** (`factions/colonists/units/psion.md > Preservation`; `systems/mechanics/stasis.md > Rules`): its
+//! stasis drops them, as any stasis does (`Sim::stasis`, `crate::stasis`), so that it is idle when it ends: pressed,
+//! its current order and its queue; queued, the orders behind it, the cast's own step having ended. An order given
+//! during its stasis is refused.
 //!
 //! The cast spends its cost, starts its cooldown (`crate::ability_cooldown::start`) and applies its effect: a Stasis
 //! puts the caster in stasis for its time, as a Stasis Shield's target (`Sim::stasis`; `crate::stasis`), with no early

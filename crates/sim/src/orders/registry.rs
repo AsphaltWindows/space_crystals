@@ -457,10 +457,10 @@ order_registry! {
     /// `Command::Order` of it without Shift is refused (the gate).
     CastToward { ability: AreaAbility, at: Vec2 } => tag 52 { moves: true },
     /// `systems/mechanics/energy_and_effects.md > Queueing` and `systems/mechanics/ability_cooldowns.md`: the unit's
-    /// cast on itself whose effect is `spell` as a step of the queue, cast where it stands when its turn comes if it may
-    /// then (its cooldown and its energy judged then), else dropped ([`cast_self`](super::cast_self)). A Stasis that
-    /// goes off drops the orders behind it (`factions/colonists/units/psion.md > Preserve`). Only a unit whose type has
-    /// the cast takes it, not an illusion (the gate); without Shift, only one that may cast it now.
+    /// cast on itself whose effect is `spell` as a step of the queue, cast where it stands when its turn comes if it
+    /// may then (its cooldown and its energy judged then), else dropped ([`cast_self`](super::cast_self)). A Stasis
+    /// that goes off drops the orders behind it (`factions/colonists/units/psion.md > Preservation`). Only a unit whose
+    /// type has the cast takes it, not an illusion (the gate); without Shift, only one that may cast it now.
     CastSelf { spell: OnSelfEffect } => tag 53 { ends_at: EndsAt::Stands, tethered_ok: true },
     /// `systems/mechanics/anchored_teleport.md > Stage 2: teleport` (both stages Shift-queueable): the unit's anchor
     /// launch toward `at` as a step of the queue, from where it stands when its turn comes if it may launch then, else

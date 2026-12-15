@@ -3,10 +3,11 @@
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 
+use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
-    Reject, SimEvent, SpawnAt, Tick, TilePos, Vec2,
+    Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
+    ProductionCommand, Reject, SimEvent, SpawnAt, TICKS_PER_SECOND, Tech, Tick, TilePos, Vec2, energy,
 };
 
 use ObjectKind::{BioPortal, EgressNode, Militant, Psion, PsionicAmplifier, SabreLegionnaire, Sparrow};
@@ -177,4 +178,141 @@ fn it_cannot_attack_aircraft() {
     t.order_at(10, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     t.run(120);
     assert_eq!(hits(&t).iter().filter(|&&(_, a, tg, _)| (a, tg) == (1, 2)).count(), 0);
+}
+
+/// A Psion (1) of player 1 with two Raptors (2, 3) of player 2 (Gdo) within Disable's reach: the energy tests' field.
+fn caster() -> TestSim {
+    let mut t = ScenarioBuilder::new(&flat())
+        .faction(P1, Faction::Colonists)
+        .faction(P2, Faction::Gdo)
+        .spawn(Psion, Some(P1), point(600.0, 400.0))
+        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 400.0))
+        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 440.0))
+        .start();
+    t.without_auto_targeting();
+    t
+}
+
+fn disable(target: u32) -> PlayerCommand {
+    player(Command::Ability {
+        units: vec![id(1)],
+        ability: Ability::CastOn {
+            spell: OnUnitEffect::Disable,
+            target: id(target),
+        },
+    })
+}
+
+fn preservation() -> PlayerCommand {
+    player(Command::Ability {
+        units: vec![id(1)],
+        ability: Ability::CastSelf {
+            spell: OnSelfEffect::Stasis,
+        },
+    })
+}
+
+fn player(command: Command) -> PlayerCommand {
+    PlayerCommand { player: P1, command }
+}
+
+fn energy_of(t: &TestSim, n: u32) -> (f32, f32) {
+    energy::of(t.sim().object(id(n)).unwrap()).expect("a pool")
+}
+
+/// `command` of player 1's, an ability, at `tick`.
+fn command_at(t: &mut TestSim, tick: Tick, command: PlayerCommand) {
+    let Command::Ability { units, ability } = command.command else {
+        unreachable!()
+    };
+    t.ability_at(tick, P1, &units, ability);
+}
+
+/// A new Psion reads 50 of 200 and casts Disable at once, which empties it; a second Disable is refused for energy,
+/// not for a cooldown, until it has regenerated 50 at 0.75 a second (about 67 s).
+#[test]
+fn disable_costs_50_energy_and_has_no_cooldown() {
+    let mut t = caster();
+    assert_eq!(energy_of(&t, 1), (50.0, 200.0));
+    assert_eq!(t.sim().validate(&disable(2)), Ok(()));
+    command_at(&mut t, 2, disable(2));
+    t.run_until(3);
+    assert!(energy_of(&t, 1).0 < 1.0, "spent: {:?}", energy_of(&t, 1));
+    assert!(t.events().iter().any(|(_, e)| matches!(e, SimEvent::Disabled { .. })));
+    assert_eq!(t.sim().validate(&disable(3)), Err(Reject::NotEnoughEnergy));
+    t.run_until(3 + 60 * TICKS_PER_SECOND as Tick);
+    assert_eq!(
+        t.sim().validate(&disable(3)),
+        Err(Reject::NotEnoughEnergy),
+        "60 s: 45 energy"
+    );
+    t.run_until(3 + 68 * TICKS_PER_SECOND as Tick);
+    assert_eq!(
+        t.sim().validate(&disable(3)),
+        Ok(()),
+        "68 s: 51 energy, and no cooldown"
+    );
+}
+
+/// Preservation is refused until researched, then costs 75, and no energy regenerates in its 3 s stasis.
+#[test]
+fn preservation_needs_its_research_costs_75_and_pauses_energy_in_stasis() {
+    let mut t = caster();
+    assert_eq!(
+        t.sim().validate(&preservation()),
+        Err(Reject::RequiresTech(Tech::Preservation))
+    );
+    t.grant_at(2, P1, Tech::Preservation);
+    t.run_until(2);
+    assert_eq!(
+        t.sim().validate(&preservation()),
+        Err(Reject::NotEnoughEnergy),
+        "50 of 75"
+    );
+    t.run_until(2 + 36 * TICKS_PER_SECOND as Tick);
+    assert_eq!(t.sim().validate(&preservation()), Ok(()), "77 energy");
+    let at = t.sim().tick() + 1;
+    command_at(&mut t, at, preservation());
+    t.run_until(at);
+    let after_cast = energy_of(&t, 1).0;
+    assert!((1.0..=3.0).contains(&after_cast), "75 spent: {after_cast}");
+    t.run_until(at + 2 * TICKS_PER_SECOND as Tick);
+    assert_eq!(energy_of(&t, 1).0, after_cast, "none regenerated in stasis");
+    t.run_until(at + 6 * TICKS_PER_SECOND as Tick);
+    assert!(energy_of(&t, 1).0 > after_cast, "regenerating again after it");
+}
+
+/// Psionic Resonance: a Psion on the map reads 250 with the 50 empty, a new one 50 of 250.
+#[test]
+fn psionic_resonance_raises_the_psions_energy_to_250_empty() {
+    let mut t = caster();
+    t.grant_at(2, P1, Tech::PsionicResonance);
+    t.run_until(2);
+    let (now, max) = energy_of(&t, 1);
+    assert_eq!(max, 250.0);
+    assert!((50.0..51.0).contains(&now), "the 50 added empty: {now}");
+    t.spawn_unit_at(3, Psion, P1, Vec2::new(600.0, 600.0));
+    t.run_until(3);
+    assert_eq!(energy_of(&t, 4), (50.0, 250.0), "a new one");
+}
+
+/// A Shift-queued Disable that finds too little energy at its turn is dropped (`SimEvent::OrderDropped`).
+#[test]
+fn a_queued_disable_without_the_energy_at_its_turn_is_dropped() {
+    let mut t = caster();
+    command_at(&mut t, 2, disable(2));
+    let to = OrderKind::Move(sc_sim::Target::Point(Vec2::new(620.0, 400.0)));
+    t.order_at(3, P1, &[id(1)], to, false);
+    let queued = OrderKind::CastOn {
+        spell: OnUnitEffect::Disable,
+        target: id(3),
+    };
+    t.order_at(3, P1, &[id(1)], queued, true);
+    t.run_until(3 + 5 * TICKS_PER_SECOND as Tick);
+    assert!(
+        t.events()
+            .iter()
+            .any(|(_, e)| matches!(e, SimEvent::OrderDropped { unit, .. } if *unit == id(1))),
+        "dropped"
+    );
 }

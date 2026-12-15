@@ -1263,7 +1263,7 @@ DefaultState
   R CastOn(Disable) [Disab.] "Disable" Common -> AwaitTarget(CastOn(Disable))
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
-  D CastSelf(Stasis) [Pres.] "Preserve" Common -> UseAbility(CastSelf(Stasis), CastSelf { spell: Stasis })
+  D CastSelf(Stasis) [Pres.] "Preservation" Disabled why=Refused(RequiresTech(Preservation)) -> Nothing
   F PhaseAnchor [Anchor] "Phase Anchor" Common -> AwaitTarget(PhaseAnchor)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
   offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, CastOn(Disable), PhaseAnchor, PhaseShift, CastSelf(Stasis)]

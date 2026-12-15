@@ -219,13 +219,13 @@ struct Tally {
     /// Mirages cast.
     mirages: u32,
     /// The Psions' Disables, launched anchors and Phase Shifts, from the events; their commands the gate took and
-    /// refused, and the Preserves among those taken (the sim has no event for a Preserve).
+    /// refused, and the Preservations among those taken (the sim has no event for a Preservation).
     disables: u32,
     anchors: u32,
     shifts: u32,
     psion_taken: u32,
     psion_refused: u32,
-    preserves: u32,
+    preservations: u32,
     crushed: u32,
     /// The Carriers' arm (`fight`, `Fight::carriers`): boardings of a Carrier, and of them the units delivered aboard
     /// by the Star Portal's rally; the Launch Talons the gate took, and the Talons launched; the launches whose enemy
@@ -282,7 +282,7 @@ impl Tally {
         self.shifts += other.shifts;
         self.psion_taken += other.psion_taken;
         self.psion_refused += other.psion_refused;
-        self.preserves += other.preserves;
+        self.preservations += other.preservations;
         self.crushed += other.crushed;
         self.boardings += other.boardings;
         self.delivered += other.delivered;
@@ -315,7 +315,7 @@ impl Tally {
         let [health, energy, inspire, suppress, scan, sonic, _emp] = self.casts;
         format!(
             "{} Armories destroyed, {} units evacuated, {} trainings refunded; casts: {health} Health regeneration, \
-             {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan, {sonic} Sonic Grenade; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preserve commands, {} commands taken, {} refused; {} buffs ended on time; \
+             {energy} Energy regeneration, {inspire} Inspire, {suppress} Suppress, {scan} Scan, {sonic} Sonic Grenade; {} Shrouds; {} Mirages; Psions: {} Disables, {} anchors, {} Phase Shifts, {} Preservation commands, {} commands taken, {} refused; {} buffs ended on time; \
              Carriers: {} boardings, {} delivered aboard, {} launches, {} Talons launched, {} launches stopped, {} left \
              Charged, {} overcharged, {} thrown out, {} launches refused empty, {} in stasis; \
              {} unit ticks suppressed; {} crushed; {} attacks, {} deaths; {} Glider ticks off the map, at most {:.0} su; research: {} technologies completed, {} hits raised by a \
@@ -329,7 +329,7 @@ impl Tally {
             self.disables,
             self.anchors,
             self.shifts,
-            self.preserves,
+            self.preservations,
             self.psion_taken,
             self.psion_refused,
             self.ended,

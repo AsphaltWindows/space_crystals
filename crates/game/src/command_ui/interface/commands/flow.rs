@@ -85,7 +85,7 @@ impl PanelCommand {
     /// untargeted and queueable, as the Launch): Shift-F after a Move unloads where the move ends. A targeted unit cast
     /// is queued if its def lets it be (`sc_sim::defs::OnUnitDef::queueable`), as a Psion's Disable is
     /// (`systems/mechanics/disable.md > Rules`); one whose def doesn't is cast by a Shift-click like a plain click,
-    /// which ends the targeting. A Psion's Phase Anchor, Phase Shift and Preserve are
+    /// which ends the targeting. A Psion's Phase Anchor, Phase Shift and Preservation are
     /// abilities, cast at once, which Shift queues as orders instead (`sc_sim::OrderKind::PhaseAnchor` and the next
     /// two, [`PanelCommand::queued_form`]; `systems/mechanics/anchored_teleport.md > Stage 2: teleport`). A
     /// Prayer-mobile's Inspire and Suppress are casts (`sc_sim::Command::Cast`), which Shift queues as

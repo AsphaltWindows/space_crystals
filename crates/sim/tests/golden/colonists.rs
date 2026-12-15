@@ -18,7 +18,7 @@ use sc_sim::{
 };
 
 use super::harness::{Game, Script};
-use super::{P1, open, order, units_of};
+use super::{P1, grant, open, order, units_of};
 
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
@@ -1135,13 +1135,14 @@ const PSION_END: Tick = 5400;
 /// The Psion (`factions/colonists/units/psion.md`): player 1, with a Bio Portal (1), an Egress Node (2), a Psionic
 /// Amplifier (3) and 500 Space Crystals set by a debug command, trains one (7) in tick 3. Player 2's Raptor (4) and
 /// Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2 in the game. The Psion Disables
-/// the Raptor, launches a Phase Anchor and Shifts to it, then Preserves itself with a Move queued before the cast and
-/// another behind it (the stasis drops it), and fights the Peacekeeper in melee.
+/// the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself with a Move queued before the cast
+/// and another behind it (the stasis drops it; 75 energy takes 1600 ticks to come back after the Disable), and fights
+/// the Peacekeeper in melee.
 pub(crate) fn psion() -> Game {
     use ObjectKind::{EgressNode, MissileTurret, Peacekeeper, Psion, PsionicAmplifier, Raptor};
     use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
     use sc_sim::testing::ScenarioBuilder;
-    use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target};
+    use sc_sim::{Ability, DebugCommand, Faction, OrderKind, ProductionCommand, SimConfig, SpawnAt, Target, Tech};
     let gdo = Some(PlayerId(2));
     let builder = ScenarioBuilder::new(&open(40, 20))
         .faction(P1, Faction::Colonists)
@@ -1174,6 +1175,7 @@ pub(crate) fn psion() -> Game {
     };
     let go = |x, y| OrderKind::Move(Target::Point(TilePos::new(x, y).center()));
     let commands = vec![
+        (1, grant(P1, Tech::Preservation)),
         (
             1,
             player(Command::Debug(DebugCommand::SetResources {
@@ -1206,16 +1208,16 @@ pub(crate) fn psion() -> Game {
             },
         ),
         ability(712, Ability::PhaseShift),
-        queued(1000, go(20, 12)),
+        queued(2060, go(20, 12)),
         queued(
-            1001,
+            2061,
             OrderKind::CastSelf {
                 spell: OnSelfEffect::Stasis,
             },
         ),
-        queued(1002, go(22, 12)),
+        queued(2062, go(22, 12)),
         (
-            1500,
+            2560,
             player(Command::Order {
                 units: vec![ObjectId(7)],
                 kind: OrderKind::Attack(ObjectId(5)),

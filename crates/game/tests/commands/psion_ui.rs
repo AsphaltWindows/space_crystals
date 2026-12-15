@@ -1,6 +1,6 @@
 //! The Psion's R, F and D in the client (`factions/colonists/units/psion.md > Placeholder stats`): R awaits an enemy
 //! ground vehicle, a click on one disabling it at once, while infantry and an own vehicle are invalid targets; F
-//! awaits a point, where a click launches the anchor, and while it flies F is Phase Shift; D casts Preserve. With
+//! awaits a point, where a click launches the anchor, and while it flies F is Phase Shift; D casts Preservation. With
 //! Shift, each is queued as a step instead (`systems/mechanics/energy_and_effects.md > Queueing`). The panel as plain
 //! data is `command_ui::interface::tests::psion`'s, the casts the sim's.
 
@@ -8,7 +8,9 @@ use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Ability, Faction};
 use space_crystals::command_ui::PanelCommand;
-use space_crystals::command_ui::feedback::{IN_STASIS_TEXT, INVALID_TARGET_TEXT, TargetFeedback};
+use space_crystals::command_ui::feedback::{
+    IN_STASIS_TEXT, INVALID_TARGET_TEXT, NOT_ENOUGH_ENERGY_TEXT, TargetFeedback,
+};
 use space_crystals::hud::command_panel::{CommandButton, CooldownSeconds};
 use space_crystals::hud::progress_bar::ProgressFill;
 
@@ -32,8 +34,12 @@ const LANCER: u32 = 4;
 /// A point of the ground in the world view (`VIEW_CENTER`), with nothing on it, within the anchor's MaxDistance.
 pub(super) const GROUND: Vec2 = Vec2::new(1200.0, 1200.0);
 
+/// The ticks [`psion_game`] runs before it hands the game over: the Psion's energy regenerates from its 50 to 125
+/// (0.75 a second), a Disable and a Preservation.
+const CHARGE_TICKS: usize = 1600;
+
 /// A game of the Colonists against the Syndicate on a flat 64 × 48 map, as [`game`] sets it up, with the Psion
-/// selected.
+/// selected, Preservation researched and the Psion charged for a Disable and a Preservation.
 pub(super) fn psion_game() -> App {
     let point = |x, y| SpawnAt::Point(Vec2::new(x, y));
     let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
@@ -46,6 +52,10 @@ pub(super) fn psion_game() -> App {
     let mut app = game_of(builder.build());
     let at = drawn_at(&mut app, PSION);
     select_around(&mut app, &[at], &[PSION]);
+    let tech = sc_sim::Tech::Preservation;
+    let research = Command::Debug(DebugCommand::CompleteResearch { player: P1, tech });
+    submit(&mut app, P1, research);
+    updates(&mut app, CHARGE_TICKS);
     app
 }
 
@@ -115,7 +125,7 @@ fn a_shift_click_queues_the_disable() {
 /// R on the Bike, F and a click on the ground, F again, and D, through the sim: the Bike is disabled, the anchor
 /// launched toward the point, the Psion shifted to where it flew, and then in stasis.
 #[test]
-fn r_f_f_and_d_disable_launch_shift_and_preserve() {
+fn r_f_f_and_d_disable_launch_shift_and_preservation() {
     let mut app = psion_game();
     tap(&mut app, &[], KeyR);
     let bike_at = pos(&app, BIKE);
@@ -134,12 +144,12 @@ fn r_f_f_and_d_disable_launch_shift_and_preserve() {
     assert!(!flying(&app), "the Psion shifted to it");
     tap(&mut app, &[], KeyD);
     updates(&mut app, 2);
-    let preserve = Ability::CastSelf {
+    let preservation = Ability::CastSelf {
         spell: OnSelfEffect::Stasis,
     };
     let given: Vec<_> = abilities(&app).into_iter().map(|(_, _, ability)| ability).collect();
     assert_eq!(given[0], disable_on(BIKE));
-    assert_eq!(given[2..], [Ability::PhaseShift, preserve]);
+    assert_eq!(given[2..], [Ability::PhaseShift, preservation]);
     let sim = app.world().resource::<SimRes>();
     let psion = sim.object(ObjectId(PSION)).unwrap();
     assert!(psion.pos.y > 1010.0, "shifted toward the point: {}", psion.pos);
@@ -167,11 +177,10 @@ fn drawn_cooldown(app: &mut App, slot: CommandSlot) -> Option<((Entity, f32), (E
     Some((fill, text))
 }
 
-/// After the Disable, R draws its cooldown, a bar and the whole seconds left, both counting down in place, the button
-/// not rebuilt; R pressed says the Disable is cooling down, and in Preserve's stasis that the Psion is in stasis. Once
-/// the cooldown ends, R draws none.
+/// After the Disable, R draws no cooldown (the cost is energy). Preservation then spends the rest: R pressed in its
+/// stasis says so, and once it ends, that there is too little energy.
 #[test]
-fn r_draws_the_disables_cooldown_and_says_why_it_is_greyed() {
+fn r_draws_no_cooldown_and_says_why_it_is_greyed() {
     let mut app = psion_game();
     let r = slot(0, 3);
     assert_eq!(drawn_cooldown(&mut app, r), None);
@@ -179,38 +188,34 @@ fn r_draws_the_disables_cooldown_and_says_why_it_is_greyed() {
     let bike_at = pos(&app, BIKE);
     click(&mut app, bike_at, &[]);
     updates(&mut app, 2);
-    let ((fill, first), (text, said)) = drawn_cooldown(&mut app, r).expect("R draws its cooldown");
-    assert!(first > 0.9 && first <= 1.0, "{first}");
-    let left = |app: &App| {
-        let sim = app.world().resource::<SimRes>();
-        let psion = sim.object(ObjectId(PSION)).unwrap();
-        sc_sim::ability_cooldown::left(psion, sc_sim::defs::SpellKey::OnUnit(OnUnitEffect::Disable)).unwrap()
-    };
-    let seconds = |ticks: u32| ticks.div_ceil(sc_sim::units::TICKS_PER_SECOND).to_string();
-    assert_eq!(said, seconds(left(&app)));
-    updates(&mut app, 40);
-    let ((moved, later), (counted, now)) = drawn_cooldown(&mut app, r).expect("still cooling down");
-    assert_eq!((moved, counted), (fill, text), "drawn in place");
-    assert!(later < first, "{first} then {later}");
-    assert_eq!(now, seconds(left(&app)));
-    assert_ne!(now, said);
-    app.world_mut().resource_mut::<TargetFeedback>().since = None;
-    tap(&mut app, &[], KeyR);
-    assert_eq!(interface(&app), InterfaceState::DefaultState);
+    assert!(
+        app.world()
+            .resource::<SimRes>()
+            .object(ObjectId(BIKE))
+            .is_some_and(sc_sim::disabled::holds)
+    );
+    assert_eq!(drawn_cooldown(&mut app, r), None);
     let feedback = |app: &App| {
         let feedback = app.world().resource::<TargetFeedback>();
         feedback.since.map(|_| feedback.text)
     };
-    assert_eq!(feedback(&app), Some("Disable is cooling down"));
     tap(&mut app, &[], KeyD);
     updates(&mut app, 2);
+    app.world_mut().resource_mut::<TargetFeedback>().since = None;
     tap(&mut app, &[], KeyR);
     assert_eq!(feedback(&app), Some(IN_STASIS_TEXT));
-    let sim = app.world().resource::<SimRes>();
-    let ends = sim.tick() + 2000;
-    while app.world().resource::<SimRes>().tick() < ends && drawn_cooldown(&mut app, r).is_some() {
-        updates(&mut app, 16);
+    let in_stasis = |app: &App| app.world().resource::<SimRes>().stasis_of(ObjectId(PSION)).is_some();
+    for _ in 0..40 {
+        if !in_stasis(&app) {
+            break;
+        }
+        updates(&mut app, 4);
     }
+    assert!(!in_stasis(&app), "the stasis ended");
+    app.world_mut().resource_mut::<TargetFeedback>().since = None;
+    tap(&mut app, &[], KeyR);
+    assert_eq!(interface(&app), InterfaceState::DefaultState);
+    assert_eq!(feedback(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
     assert_eq!(drawn_cooldown(&mut app, r), None);
 }
 
@@ -225,10 +230,10 @@ pub(super) fn steps(app: &App, id: u32) -> Vec<sc_sim::OrderKind> {
 }
 
 /// Shift with F and a click, then with D, after a Move (`systems/mechanics/anchored_teleport.md > Stage 2: teleport`,
-/// `factions/colonists/units/psion.md > Preserve`): the launch and Preserve go to the Psion as queued steps behind its
-/// Move, nothing cast at once. A launch merely queued flies nothing, so F is still the Phase Anchor.
+/// `factions/colonists/units/psion.md > Preservation`): the launch and Preservation go to the Psion as queued steps
+/// behind its Move, nothing cast at once. A launch merely queued flies nothing, so F is still the Phase Anchor.
 #[test]
-fn shift_queues_the_launch_and_preserve_behind_a_move() {
+fn shift_queues_the_launch_and_preservation_behind_a_move() {
     use sc_sim::OrderKind;
     let mut app = psion_game();
     right_click(&mut app, Vec2::new(900.0, 1000.0), &[]);
@@ -248,7 +253,7 @@ fn shift_queues_the_launch_and_preserve_behind_a_move() {
     tap(&mut app, &[ShiftLeft], KeyD);
     assert_eq!(abilities(&app), [], "nothing at once");
     let given = orders(&app);
-    let preserve = OrderKind::CastSelf {
+    let preservation = OrderKind::CastSelf {
         spell: OnSelfEffect::Stasis,
     };
     assert!(
@@ -256,7 +261,7 @@ fn shift_queues_the_launch_and_preserve_behind_a_move() {
             if matches!(moved.kind, OrderKind::Move(_)) && !moved.queue
             && launch.units == [PSION] && launch.queue
             && matches!(launch.kind, OrderKind::PhaseAnchor { at } if near(at, GROUND))
-            && *last == super::given(&[PSION], preserve, true)),
+            && *last == super::given(&[PSION], preservation, true)),
         "{given:?}"
     );
     updates(&mut app, 1);
@@ -283,7 +288,7 @@ fn shift_queues_the_launch_and_preserve_behind_a_move() {
 }
 
 /// While the anchor flies, Shift with F queues the Phase Shift behind the Psion's Move, nothing at once; without Shift
-/// it shifts at once (`r_f_f_and_d_disable_launch_shift_and_preserve`).
+/// it shifts at once (`r_f_f_and_d_disable_launch_shift_and_preservation`).
 #[test]
 fn while_the_anchor_flies_shift_f_queues_the_phase_shift() {
     use sc_sim::OrderKind;

@@ -17,7 +17,7 @@
 //!   target ([`CastCost`]), paid at the cast.
 //! - **A cast on itself** ([`SpellDef::OnSelf`]; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant
 //!   cast`) has no target and acts on its caster, at once in the commands phase (`Ability::CastSelf`,
-//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preserve`), and Refract
+//!   `sim/cast_self.rs`): a self-cast stasis (`factions/colonists/units/psion.md > Preservation`), and Refract
 //!   (`crate::refract`). Its Shift-queued form is `OrderKind::CastSelf`.
 //! - **An anchor's launch** ([`SpellDef::Anchor`]; `systems/mechanics/anchored_teleport.md > Stage 1: launch`) is a
 //!   targeted point cast, at once in the commands phase (`Ability::PhaseAnchor`, `crate::anchor`): it sends an anchor
@@ -295,7 +295,7 @@ pub struct AnchorDef {
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum OnSelfEffect {
     /// The Stasis (`crate::stasis`): its caster held still and untouchable for [`OnSelfDef::time`]
-    /// (`factions/colonists/units/psion.md > Preserve`).
+    /// (`factions/colonists/units/psion.md > Preservation`).
     Stasis,
     /// Refract (`crate::refract`): its caster hidden from the other players for [`OnSelfDef::time`]
     /// (`systems/mechanics/refract.md`).

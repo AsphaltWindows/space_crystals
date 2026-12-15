@@ -53,22 +53,25 @@ unchecked.
   playback keys), `--windowed` and `--headless` work with it; a windowless playback ends at the replay's end unless
   told otherwise. To check a replay quickly: `cargo run -- --replay <file> --headless --fast`.
 - **Golden hashes** (`crates/sim/tests/golden/`: the games in `units.rs`, `gdo.rs`, `colonists.rs`, `syndicate.rs`,
-  `cults.rs`, `cults_bastion.rs`, `garrison.rs`, `bunker.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`, `air.rs`, `anti_air.rs`, `vehicles.rs`,
-  `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`, `defense.rs`, `factory.rs`,
-  `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`, `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`,
-  `syndicate_transport.rs`, `syndicate_burrow.rs`, `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
+  `cults.rs`, `cults_bastion.rs`, `garrison.rs`, `bunker.rs`, `altar.rs`, `temple.rs`, `shroud.rs`, `shrine.rs`,
+  `air.rs`, `anti_air.rs`, `vehicles.rs`, `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`,
+  `defense.rs`, `factory.rs`, `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`,
+  `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`, `syndicate_transport.rs`, `syndicate_burrow.rs`,
+  `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
   `harness.rs`): sixty-one games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
   Peacekeepers to player 2's crystal field, where they destroy four plates, while player 2 plates its field and builds
   Generators), the Colonists' `colonists_opening` and `colonists_vs_gdo` (below), the Syndicate's `syndicate_opening`
-  and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below), `cults_bastion` (the Bastion built, boarded, driven and brought down; `tests/bastion/`),
-  `cults_altar` (below), `cults_temple` (below), `cults_shroud` (below), `cults_shrine` (below), `cults_air` (below),
-  `gdo_anti_air` (below), `cults_vehicles` (below), `hand_of_heaven` (below), `cults_prayer_mobile` (below),
-  `syndicate_vehicles` (below), `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `gdo_bunker` (below), `syndicate_air`
-  (below), `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
-  `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `syndicate_specter`, `gdo_dragonflies` (below), `gdo_supplies` (below), `gdo_research` (below), `gdo_labs` (below) and `syndicate_grenade` (below), are
+  and `syndicate_vs_gdo` (below), the Cults' `cults_opening` and `cults_vs_syndicate` (below), `cults_garrison` (below),
+  `cults_bastion` (the Bastion built, boarded, driven and brought down; `tests/bastion/`), `cults_altar` (below),
+  `cults_temple` (below), `cults_shroud` (below), `cults_shrine` (below), `cults_air` (below), `gdo_anti_air` (below),
+  `cults_vehicles` (below), `hand_of_heaven` (below), `cults_prayer_mobile` (below), `syndicate_vehicles` (below),
+  `gdo_drones` (below), `gdo_defense` (below), `gdo_vehicles` (below), `gdo_bunker` (below), `syndicate_air` (below),
+  `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
+  `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `syndicate_specter`, `gdo_dragonflies`
+  (below), `gdo_supplies` (below), `gdo_research` (below), `gdo_labs` (below) and `syndicate_grenade` (below), are
   blessed as replays with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another,
   `area_attacks`, is a unit test (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`):
   grenades in flight, blasts over a hidden Hideout and a group, an Attack Ground. Its file is
@@ -77,24 +80,47 @@ unchecked.
   and compares the checkpoints; a mismatch fails with the first diverging tick and the last one that matched. A game may
   not end before its last tick, where the client's playback would stop. Each game also asserts what it is about, at its
   end (`expect`: one side of the duel is gone, the group passed the choke, …) and along the way (`during`: the shielded
-  Peacekeepers held their fire), so a re-bless can't hide a broken game.
-  `gdo_opening`'s players play by script (a `Script`, here two `testing::build_order`s), which gives their commands
-  before each step from the game as it is and checks what it saw at the end: both players' books balance every step, the
-  patch of a destroyed plate keeps what it held until a plate covers it again, player 2's income falls (210 crystals in
-  the 9 s before its first plate fell, 130 in the last 9) and it is not defeated. Its commands are recorded like the
-  others', so the file plays back without the script; as they follow the game, they are compared after the checkpoints,
-  not as its definition. The Colonists' games play `dev_skirmish` with player 1 as the Colonists, by
-  `testing::colonists::skirmish`: in `colonists_opening` (to 1:50) player 1 gathers, trains Drones, deploys, warps in a
-  Bio Portal on its first Beacon, trains two Sabre Legionnaires and converts the first; in `colonists_vs_gdo` (to 3:00)
-  it trains eight Sabres and converts each to a Rifle Legionnaire to wait east of the Bio Portal, while player 2 plays
-  `gdo_opening`'s Barracks line and sends its ten Peacekeepers to player 1's field in two waves of AttackMove: the
-  Colonists' Shields take hits and units die on both sides. Both players' books balance every step, the Drones'
-  deliveries included, and every command the scripts give is one the gate takes. In `colonists_tech_buildings` (to 0:55,
-  on a test map) six Beacons warp in the six tech buildings while four Drones gather. In `colonists_skysling` (to 1:20, on a test map) a Beacon warps in an Exophysics Engine and, once it stands, another a Skysling, which shoots down a Dragonfly. In `colonists_observer` (to 1:20, on a test map) a Robo Portal beside a Relay Array trains an Observer, which flies to a hidden enemy mine and reveals it to a Rifle Legionnaire that then attacks it. In `colonists_plasma_turret` (to 1:30, on a test map) a Beacon warps in a Fusion Core and, once it stands, another a Plasma Turret, which shoots down an enemy Peacekeeper walking into its range. In `colonists_star_portal` (to 2:42, on a test map) a Heavy Portal upgrades to a Star Portal and trains a Talon, which, ordered again after each pass, shoots down an enemy Dragonfly. In `colonists_slinger` (to 0:56, on a test map) a Bio Portal beside an Exophysics Engine trains two Slingers (Missile); one fires its salvos at a Dragonfly, the other converts to a Slinger (Rifle) and shoots a Peacekeeper. In `colonists_transporter` (to 1:15, on a test map) a Robo Portal beside a Relay Array trains a Transporter, which, moving on, pulls a Lancer from afar with a Transport Shift-queued after its move, then a Drone with one cast at once; both arrive beside it. In `colonists_demolisher` (to 2:05, on a test map) a Heavy Portal beside a Structural Analyzer trains a Demolisher, which burns down a Missile Turret from beyond its range. In `colonists_warden` (to 1:53, on a test map) a Heavy Portal beside an Exophysics Engine trains a Warden, whose missiles shoot down a Dragonfly and whose torpedo blasts two Peacekeepers together. In `colonists_shield_battery` (to 3:20, on a test map) a Heavy Portal beside a Fusion Core and a Structural Analyzer trains a Shield Battery, which Overcharges a Lancer under a Peacekeeper's fire, its passive Regeneration Field speeding the Shields round it, and holds another Peacekeeper in stasis. In `colonists_psion` (to 1:30, on a test map) a Bio Portal beside a Psionic Amplifier trains a Psion, which Disables an enemy Raptor, launches a Phase Anchor and Shifts to it, Preserves itself with a Move queued either side of the cast (the stasis drops the one behind it) and fights a Peacekeeper in melee. In `colonists_carrier` (to 1:00, on a test map) a Star Portal beside a Navigation Spire trains a Carrier and, rallied on it, two Talons that board it as they come out, while two more Enter it; charged one at a time aboard, they launch in a stream on an enemy Raptor and board again, a Dragonfly-hit Talon repaired aboard and the Shield Regeneration Aura's gain checked either side of its edge; a launch on a Peacekeeper stops as it leaves sight, and the Carrier, sent over Rocketmen, dies and throws out its two Talons overcharged. The Syndicate's games play
-  `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to 2:15) its
-  Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third of them
-  builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel expands
-  an Optics Lab; in `syndicate_vs_gdo` (to 3:07.38, where it ends) six Guards follow behind the Optics Lab, the
+  Peacekeepers held their fire), so a re-bless can't hide a broken game. `gdo_opening`'s players play by script (a
+  `Script`, here two `testing::build_order`s), which gives their commands before each step from the game as it is and
+  checks what it saw at the end: both players' books balance every step, the patch of a destroyed plate keeps what it
+  held until a plate covers it again, player 2's income falls (210 crystals in the 9 s before its first plate fell, 130
+  in the last 9) and it is not defeated. Its commands are recorded like the others', so the file plays back without the
+  script; as they follow the game, they are compared after the checkpoints, not as its definition. The Colonists' games
+  play `dev_skirmish` with player 1 as the Colonists, by `testing::colonists::skirmish`: in `colonists_opening` (to
+  1:50) player 1 gathers, trains Drones, deploys, warps in a Bio Portal on its first Beacon, trains two Sabre
+  Legionnaires and converts the first; in `colonists_vs_gdo` (to 3:00) it trains eight Sabres and converts each to a
+  Rifle Legionnaire to wait east of the Bio Portal, while player 2 plays `gdo_opening`'s Barracks line and sends its ten
+  Peacekeepers to player 1's field in two waves of AttackMove: the Colonists' Shields take hits and units die on both
+  sides. Both players' books balance every step, the Drones' deliveries included, and every command the scripts give is
+  one the gate takes. In `colonists_tech_buildings` (to 0:55, on a test map) six Beacons warp in the six tech buildings
+  while four Drones gather. In `colonists_skysling` (to 1:20, on a test map) a Beacon warps in an Exophysics Engine and,
+  once it stands, another a Skysling, which shoots down a Dragonfly. In `colonists_observer` (to 1:20, on a test map) a
+  Robo Portal beside a Relay Array trains an Observer, which flies to a hidden enemy mine and reveals it to a Rifle
+  Legionnaire that then attacks it. In `colonists_plasma_turret` (to 1:30, on a test map) a Beacon warps in a Fusion
+  Core and, once it stands, another a Plasma Turret, which shoots down an enemy Peacekeeper walking into its range. In
+  `colonists_star_portal` (to 2:42, on a test map) a Heavy Portal upgrades to a Star Portal and trains a Talon, which,
+  ordered again after each pass, shoots down an enemy Dragonfly. In `colonists_slinger` (to 0:56, on a test map) a Bio
+  Portal beside an Exophysics Engine trains two Slingers (Missile); one fires its salvos at a Dragonfly, the other
+  converts to a Slinger (Rifle) and shoots a Peacekeeper. In `colonists_transporter` (to 1:15, on a test map) a Robo
+  Portal beside a Relay Array trains a Transporter, which, moving on, pulls a Lancer from afar with a Transport
+  Shift-queued after its move, then a Drone with one cast at once; both arrive beside it. In `colonists_demolisher` (to
+  2:05, on a test map) a Heavy Portal beside a Structural Analyzer trains a Demolisher, which burns down a Missile
+  Turret from beyond its range. In `colonists_warden` (to 1:53, on a test map) a Heavy Portal beside an Exophysics
+  Engine trains a Warden, whose missiles shoot down a Dragonfly and whose torpedo blasts two Peacekeepers together. In
+  `colonists_shield_battery` (to 3:20, on a test map) a Heavy Portal beside a Fusion Core and a Structural Analyzer
+  trains a Shield Battery, which Overcharges a Lancer under a Peacekeeper's fire, its passive Regeneration Field
+  speeding the Shields round it, and holds another Peacekeeper in stasis. In `colonists_psion` (to 1:30, on a test map)
+  a Bio Portal beside a Psionic Amplifier trains a Psion, which Disables an enemy Raptor, launches a Phase Anchor and
+  Shifts to it, Preservations itself with a Move queued either side of the cast (the stasis drops the one behind it) and
+  fights a Peacekeeper in melee. In `colonists_carrier` (to 1:00, on a test map) a Star Portal beside a Navigation Spire
+  trains a Carrier and, rallied on it, two Talons that board it as they come out, while two more Enter it; charged one
+  at a time aboard, they launch in a stream on an enemy Raptor and board again, a Dragonfly-hit Talon repaired aboard
+  and the Shield Regeneration Aura's gain checked either side of its edge; a launch on a Peacekeeper stops as it leaves
+  sight, and the Carrier, sent over Rocketmen, dies and throws out its two Talons overcharged. The Syndicate's games
+  play `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to
+  2:15) its Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third
+  of them builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel
+  expands an Optics Lab; in `syndicate_vs_gdo` (to 3:07.38, where it ends) six Guards follow behind the Optics Lab, the
   Hideout's rally point cleared so that they stay in the Tunnel Network, four of them ejected by the second Tunnel to
   hold the top of the plateau's west ramp, while player 2 plays the same Barracks line with sixteen Peacekeepers, sent
   in waves of six to the Syndicate's Tunnel nearest them: Guards and Peacekeepers die, the second Tunnel falls, then the
@@ -152,13 +178,13 @@ unchecked.
   map, debug commands on for the two Seekers' 150 Space Crystals) four Recruits go into a Junkyard, which queues two
   Seekers, each of the two Recruits inside the longest of those left: each comes out in its tick half inside the middle
   of side C, facing west, the first of its Recruits, the second gone (`during`), and drives to the rally point
-  (re-blessed: the Junkyard starts with its default rally point, 3 grid units out of side C, until the game sets its
-  own in tick 64, so the checkpoints of ticks 0 and 32 alone moved); at tick 760 the two attack-move onto two Militants
-  and two Guards behind them (player 2's, the Syndicate), firing their turrets on the move: they kill the Militants, a
-  Guard kills one Seeker, and the other kills both Guards; every hit of the game is a Seeker's on them or theirs on a
-  Seeker. In `hand_of_heaven` (to 1:08.75, on a test map, debug commands on for its 150 Space Crystals) three Recruits
-  go into a Junkyard, which queues a Hand of Heaven (W) once they are in: it comes out in its tick, the Recruit inside
-  the longest, the other two gone (`during`), and drives to the default rally point; at tick 620 it is ordered to attack
+  (re-blessed: the Junkyard starts with its default rally point, 3 grid units out of side C, until the game sets its own
+  in tick 64, so the checkpoints of ticks 0 and 32 alone moved); at tick 760 the two attack-move onto two Militants and
+  two Guards behind them (player 2's, the Syndicate), firing their turrets on the move: they kill the Militants, a Guard
+  kills one Seeker, and the other kills both Guards; every hit of the game is a Seeker's on them or theirs on a Seeker.
+  In `hand_of_heaven` (to 1:08.75, on a test map, debug commands on for its 150 Space Crystals) three Recruits go into a
+  Junkyard, which queues a Hand of Heaven (W) once they are in: it comes out in its tick, the Recruit inside the
+  longest, the other two gone (`during`), and drives to the default rally point; at tick 620 it is ordered to attack
   player 2's Deployment Center 20 grid units west, drives into range and shells it from 13.8 grid units off, beyond its
   own sight and the Deployment Center's, which only a Recruit on Hold beside it sees: two missiles 150 ticks apart, each
   of 592.9 (600 less FullArmor 16 times the 0.44 of the footprint the circle covers), which player 2 sees nothing of
@@ -251,14 +277,26 @@ unchecked.
   touches down there in the tick after each of its two deliveries and drops the 4 off at home. The chopper the Tower
   trains attaches to a Tower the map placed, scheduled on a near station a Syndicate Agent picks up at too, and takes
   what the Agent hasn't claimed (2, then 3 of a delivery it waited over); a Drone Operator is trained with a Supply the
-  runs brought (`expect`: every landing, load and payment, the bank at 12 Supplies). In `gdo_research` (to 1:15, debug commands on) the Arsenal queues Missile Weapons 1 and the Career Campus Shield Training, paid; a Raptor hits a Disciple (no armour) for 14 until the first completes and 16 after, and a Peacekeeper's Raise is refused with `Reject::RequiresTech` until the second does, and goes up after (`during`, `expect`). In `gdo_labs` (to 2:36, debug commands on) the Propulsion Labs queues Automated Rearming and Expanded Cargo Bay, both paid (`factions/gdo/structures/propulsion_labs.md > Research`): a Hornet that has emptied its five missiles on a raid rearms at the Airfield in 160 frames before the first completes and 80 after, and a Supply Chopper takes four Peacekeepers of nine before the second completes, another eight after, a ninth staying outside (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_grenade` (to 0:35, debug commands on) two Grenadiers throw their Sonic Grenades at a clump of four Guards with a Shadebringer at its centre, one at once and one Shift-queued behind a move (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): each burst slows the Guards in its circle for exactly 80 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade` after the throw, and the first Grenadier, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`), comes out carrying its grenade and throws it again (`during`, `expect`). The ignored
-  `tests/skirmish_soak.rs` plays the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the
-  movement invariants and the books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting
-  Drone re-checks within 16 ticks once its patch is free), the field's 12000 crystals all delivered, no game end, and
-  the hash every 64 ticks equal over both runs and the replay (`cargo test -p sc_sim --release --test sim_game skirmish_soak
-  -- --ignored --nocapture` prints what it saw: the longest step of each order, each Drone's longest gap between
-  deliveries, the losses). Any change to the sim's rules or state changes the hashes: when the change is intended,
-  re-bless and commit the files with it:
+  runs brought (`expect`: every landing, load and payment, the bank at 12 Supplies). In `gdo_research` (to 1:15, debug
+  commands on) the Arsenal queues Missile Weapons 1 and the Career Campus Shield Training, paid; a Raptor hits a
+  Disciple (no armour) for 14 until the first completes and 16 after, and a Peacekeeper's Raise is refused with
+  `Reject::RequiresTech` until the second does, and goes up after (`during`, `expect`). In `gdo_labs` (to 2:36, debug
+  commands on) the Propulsion Labs queues Automated Rearming and Expanded Cargo Bay, both paid
+  (`factions/gdo/structures/propulsion_labs.md > Research`): a Hornet that has emptied its five missiles on a raid
+  rearms at the Airfield in 160 frames before the first completes and 80 after, and a Supply Chopper takes four
+  Peacekeepers of nine before the second completes, another eight after, a ninth staying outside
+  (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_grenade` (to 0:35, debug commands on) two Grenadiers
+  throw their Sonic Grenades at a clump of four Guards with a Shadebringer at its centre, one at once and one
+  Shift-queued behind a move (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): each burst slows the
+  Guards in its circle for exactly 80 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade` after the
+  throw, and the first Grenadier, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`), comes
+  out carrying its grenade and throws it again (`during`, `expect`). The ignored `tests/skirmish_soak.rs` plays the
+  Colonists' two players for 10 minutes, twice, until player 1's field runs out: the movement invariants and the books
+  every tick, no dangling id, no order stuck in one step beyond a bound (a waiting Drone re-checks within 16 ticks once
+  its patch is free), the field's 12000 crystals all delivered, no game end, and the hash every 64 ticks equal over both
+  runs and the replay (`cargo test -p sc_sim --release --test sim_game skirmish_soak -- --ignored --nocapture` prints
+  what it saw: the longest step of each order, each Drone's longest gap between deliveries, the losses). Any change to
+  the sim's rules or state changes the hashes: when the change is intended, re-bless and commit the files with it:
 
   ```sh
   SC_BLESS=1 cargo test -p sc_sim golden

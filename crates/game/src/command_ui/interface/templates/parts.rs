@@ -159,7 +159,7 @@ fn anchor(kind: ObjectKind, grid: &mut Grid) {
     }
 }
 
-/// A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`): the Psion's Preserve in D
+/// A unit's casts on itself (`sc_sim::defs::SpellDef::OnSelf`): the Psion's Preservation in D
 /// (`factions/colonists/units/psion.md > Placeholder stats`).
 fn casts_self(kind: ObjectKind, grid: &mut Grid) {
     let spells = unit(kind).map_or(&[][..], |unit| unit.spells);

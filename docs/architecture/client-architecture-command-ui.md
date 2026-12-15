@@ -124,37 +124,36 @@ Drones, through one command flow.
   on a cast** (`systems/mechanics/energy_and_effects.md > Queueing`): a row that `.queues()` (`table.rs`) has Shift send
   its queued form, a `Command::Order { queue: true }` to the press's one caster (`recipients`, an instance command:
   `systems/mechanics/energy_and_effects.md > Energy pools`), at the press (`systems/panel.rs::press_command_slots`:
-  `SlotPress::UseAbility` through
-  `PanelCommand::queued_form`, `SlotPress::Cast` as `OrderKind::CastToward` at the caster's position) or at the
-  Shift-click (`give_targeted`: `Resolved::Ability`, `Resolved::Cast`, `Resolved::CastOn`): the Psion's Preserve, Phase
-  Anchor and Phase Shift, the Disciple's Mirage and Shroud, the Prayer-mobile's Inspire and Suppress (a cast round or
-  ahead of its caster, `AbilityArea::AroundCaster`/`Toward`), the queueable unit casts. A row that doesn't queue is used
-  at once, Shift or not, the queue untouched: the mode switches and drain toggles (Convert, Riot Shield, Sludge, Cover,
-  Amplify), and a structure's cast (the Shrine's, Scan: no queue). **A greyed cast with Shift**: a queueable
-  command greyed only for its cooldown or its energy (`WhyUnavailable::judged_at_turn`: `CoolingDown`,
-  `Refused(Reject::CoolingDown | NotEnoughEnergy)`) is pressed as if it weren't (`interface/panel.rs::press_queued`,
-  called by `press_command_slots` while Shift is held; a targeted one awaits its target and its Shift-click queues),
-  its step judged at its turn; a target awaited stays while its button greys only for those (`interface.rs::still_valid`),
-  and a click without Shift is refused with their message (`systems.rs::judged`); without Shift, or greyed for anything else (stasis, a Disable, Phase Shift with no
-  anchor, Waiting) it is refused as before, its look unchanged. **A step dropped at its turn**
-  (`SimEvent::OrderDropped`, `feedback.rs::dropped_text`): the message of the refusal its press or click would get now,
-  the cast re-validated unqueued as that press sends it (`feedback.rs::dropped_cast`: `Command::Ability` for a
-  self-cast, a launch, Phase Shift, a Mirage or a unit cast, `Command::Cast` for a Prayer-mobile's, an Inspire at
-  where its caster stands now, the unqueued order for a Shroud): a cooldown as its greyed button says it
-  (`cooling_down_text`), the energy, no anchor, a target gone or unseen; a cast the gate would take now (a Suppress its
-  caster couldn't turn within its CastArc) `Cannot do that now` (placeholder). The orders of a unit put in stasis (a queued
-  Preserve going off), dropped as it enters it, give its stasis's refusal, `Cannot act in stasis`, once however many
-  they are (`systems/mechanics/stasis.md > Rules`): their unit is in stasis (`Sim::stasis_of`), and they drop on one
-  tick, whose events show one message. A vehicle deploy's drops as before. **An Inspire step** (a `CastToward` of a cast round its caster) has no mark
-  and no leg of a route (`orders.rs::indicator_of`, read by `indicators.rs::indicator` and `order_color`). Tests:
-  `tests/commands/queued_casts.rs`. A click without Shift returns to DefaultState. A
-  Shift-click (`Queue` held as the button went down, where the click counts) queues its order, one more in each unit's
-  queue, and keeps the target awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`,
-  first in `Input`, after a targeting press still held has had its click), while before the first queued click it
-  changes nothing (TBD, its proposed default). Esc, a right-click and Back cancel, Shift held or not. The player's
-  changes of the selection or the ActiveGroup cancel targeting (`LocalControl::update`), and so does every control group
-  recall, of the same selection too; removals by the game (deaths) don't, unless the whole ActiveGroup is gone
-  (`ControlState::retain`).
+  `SlotPress::UseAbility` through `PanelCommand::queued_form`, `SlotPress::Cast` as `OrderKind::CastToward` at the
+  caster's position) or at the Shift-click (`give_targeted`: `Resolved::Ability`, `Resolved::Cast`, `Resolved::CastOn`):
+  the Psion's Preservation, Phase Anchor and Phase Shift, the Disciple's Mirage and Shroud, the Prayer-mobile's Inspire
+  and Suppress (a cast round or ahead of its caster, `AbilityArea::AroundCaster`/`Toward`), the queueable unit casts. A
+  row that doesn't queue is used at once, Shift or not, the queue untouched: the mode switches and drain toggles
+  (Convert, Riot Shield, Sludge, Cover, Amplify), and a structure's cast (the Shrine's, Scan: no queue). **A greyed cast
+  with Shift**: a queueable command greyed only for its cooldown or its energy (`WhyUnavailable::judged_at_turn`:
+  `CoolingDown`, `Refused(Reject::CoolingDown | NotEnoughEnergy)`) is pressed as if it weren't
+  (`interface/panel.rs::press_queued`, called by `press_command_slots` while Shift is held; a targeted one awaits its
+  target and its Shift-click queues), its step judged at its turn; a target awaited stays while its button greys only
+  for those (`interface.rs::still_valid`), and a click without Shift is refused with their message
+  (`systems.rs::judged`); without Shift, or greyed for anything else (stasis, a Disable, Phase Shift with no anchor,
+  Waiting) it is refused as before, its look unchanged. **A step dropped at its turn** (`SimEvent::OrderDropped`,
+  `feedback.rs::dropped_text`): the message of the refusal its press or click would get now, the cast re-validated
+  unqueued as that press sends it (`feedback.rs::dropped_cast`: `Command::Ability` for a self-cast, a launch, Phase
+  Shift, a Mirage or a unit cast, `Command::Cast` for a Prayer-mobile's, an Inspire at where its caster stands now, the
+  unqueued order for a Shroud): a cooldown as its greyed button says it (`cooling_down_text`), the energy, no anchor, a
+  target gone or unseen; a cast the gate would take now (a Suppress its caster couldn't turn within its CastArc) `Cannot
+  do that now` (placeholder). The orders of a unit put in stasis (a queued Preservation going off), dropped as it enters
+  it, give its stasis's refusal, `Cannot act in stasis`, once however many they are (`systems/mechanics/stasis.md >
+  Rules`): their unit is in stasis (`Sim::stasis_of`), and they drop on one tick, whose events show one message. A
+  vehicle deploy's drops as before. **An Inspire step** (a `CastToward` of a cast round its caster) has no mark and no
+  leg of a route (`orders.rs::indicator_of`, read by `indicators.rs::indicator` and `order_color`). Tests:
+  `tests/commands/queued_casts.rs`. A click without Shift returns to DefaultState. A Shift-click (`Queue` held as the
+  button went down, where the click counts) queues its order, one more in each unit's queue, and keeps the target
+  awaited, marked `queued`; letting go of Shift then ends targeting (`end_queued_targeting`, first in `Input`, after a
+  targeting press still held has had its click), while before the first queued click it changes nothing (TBD, its
+  proposed default). Esc, a right-click and Back cancel, Shift held or not. The player's changes of the selection or the
+  ActiveGroup cancel targeting (`LocalControl::update`), and so does every control group recall, of the same selection
+  too; removals by the game (deaths) don't, unless the whole ActiveGroup is gone (`ControlState::retain`).
 - **The Psion's abilities** (`factions/colonists/units/psion.md > Abilities`; ungroupable, so one caster): **R**, the
   Disable, is the targeted unit cast above (`templates/parts.rs::casts_on`). **F**, the Phase Anchor
   (`PanelCommand::PhaseAnchor`, `parts.rs::anchor`), awaits a point: a click anywhere on the map, seen or not, gives
@@ -162,12 +161,14 @@ Drones, through one command flow.
   (`Conditions::anchor_flies`, from `Sim::anchor_of`), F is **Phase Shift** (`PanelCommand::PhaseShift`, swapped in by
   `Conditions::key` as a Field's key is), giving `Ability::PhaseShift` at once (only while the anchor flies, so a queued
   launch that hasn't gone yet leaves F the Phase Anchor); once the anchor lands, F is the Phase Anchor again
-  (`templates/offers.rs` offers both). **D**, Preserve (`PanelCommand::CastSelf(OnSelfEffect::Stasis)`,
+  (`templates/offers.rs` offers both). **D**, Preservation (`PanelCommand::CastSelf(OnSelfEffect::Stasis)`,
   `parts.rs::casts_self`), gives `Ability::CastSelf` at once. With Shift each is queued instead
   (`OrderKind::PhaseAnchor`, `PhaseShift`, `CastSelf`; **Shift on a cast** above). Each is greyed while no recipient can
   act (`Reject::InStasis`, `Reject::Disabled`: `sc_sim::acts::can_act`), then while it cools down
-  (`Reject::CoolingDown`; `probes.rs`, `cast_on_refusal` for R). Tests: `interface/tests/psion.rs`,
-  `tests/commands/psion_ui.rs`.
+  (`Reject::CoolingDown`; `probes.rs`, `cast_on_refusal` for R; the Phase Anchor only: the Psion's casts have no
+  cooldown). R and D cost energy (`factions/colonists/units/psion.md > Disable` and `factions/colonists/units/psion.md >
+  Preservation`; `CastCost::Fixed`), refused without it; D is gated by `Tech::Preservation` and reads `Requires
+  Preservation` until it is researched. Tests: `interface/tests/psion.rs`, `tests/commands/psion_ui.rs`.
 - **Construction** (`factions/gdo/structures/deployment_center.md >
   ObjectInterfaceState[DeploymentCenter]`; `factions/gdo/economy.md > ExtractionFacility >
   ObjectInterfaceState[ExtractionFacility]`): the constructors' commands are `PanelCommand`s too: `BuildMenu(menu)` (the

@@ -578,9 +578,10 @@ pub fn requires_tunnel_tier_text(tier: u8) -> &'static str {
 ///   within its CastArc, `sc_sim::orders::cast_toward`): [`CANNOT_DO_TEXT`]. **Placeholder (not in the design: the
 ///   message of a failure no press refuses)**.
 /// - **The orders of a unit put in stasis**, dropped as it entered it (`systems/mechanics/stasis.md > Rules`; a Psion's
-///   queued Preserve going off, `factions/colonists/units/psion.md > Preserve`), the unit in stasis now: its stasis's
-///   refusal, [`IN_STASIS_TEXT`]. They are dropped on one tick, and the frame shows one message for its tick's events
-///   (`show_feedback`), so the stasis gives it once, however many orders it dropped; a unit with none raises none.
+///   queued Preservation going off, `factions/colonists/units/psion.md > Preservation`), the unit in stasis now: its
+///   stasis's refusal, [`IN_STASIS_TEXT`]. They are dropped on one tick, and the frame shows one message for its tick's
+///   events (`show_feedback`), so the stasis gives it once, however many orders it dropped; a unit with none raises
+///   none.
 pub fn dropped_text(sim: &Sim, unit: ObjectId, order: OrderKind) -> &'static str {
     let Some(o) = sim.object(unit) else {
         return NOT_FOR_TYPE_TEXT;

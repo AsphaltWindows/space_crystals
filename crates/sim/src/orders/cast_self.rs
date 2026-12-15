@@ -5,7 +5,7 @@
 //! cooldown and its energy judged then, `Sim::cast_self`), else drops it with a `SimEvent::OrderDropped`, the refusal
 //! feedback, nothing spent or started. A Stasis that goes off drops every order queued behind it, each with its
 //! `SimEvent::OrderDropped`, so that the unit is idle when its stasis ends (`factions/colonists/units/psion.md >
-//! Preserve`). Else its queued orders go on from the next tick.
+//! Preservation`). Else its queued orders go on from the next tick.
 
 use super::state::Behaviour;
 use super::steps::{OrderGate, Run, Steps};

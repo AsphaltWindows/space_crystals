@@ -135,7 +135,14 @@ fn a_queue_of_every_cast_step_survives_save_and_load() {
             },
         },
     };
-    step(&mut sim, vec![launch]);
+    let research = PlayerCommand {
+        player: P1,
+        command: Command::Debug(crate::command::DebugCommand::CompleteResearch {
+            player: P1,
+            tech: crate::defs::Tech::Preservation,
+        }),
+    };
+    step(&mut sim, vec![research, launch]);
     assert!(sim.anchor_of(psion).is_some());
     let steps = [
         (OrderKind::Move(Target::Point(a())), false),

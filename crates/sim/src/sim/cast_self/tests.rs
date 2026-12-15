@@ -103,7 +103,7 @@ fn hits_on(events: &[SimEvent], id: ObjectId) -> usize {
 
 /// Cast in tick `t` while it walks off and its enemy fires at it: it is in stasis from `t` for exactly its time, held
 /// where it is, every hit doing nothing; its Move dropped at the press (`SimEvent::OrderDropped`), it is idle when
-/// released at the end of its last tick (`factions/colonists/units/psion.md > Preserve`).
+/// released at the end of its last tick (`factions/colonists/units/psion.md > Preservation`).
 #[test]
 fn it_is_held_for_exactly_its_time_untouched_and_idle_after() {
     let (_defs, mut sim) = game();
@@ -314,7 +314,7 @@ fn a_press_behind_queued_orders_casts_at_once_and_clears_them() {
     );
 }
 
-/// Move A, Shift Preserve, Shift Move B: at A it enters stasis, and Move B is dropped (`SimEvent::OrderDropped`),
+/// Move A, Shift Preservation, Shift Move B: at A it enters stasis, and Move B is dropped (`SimEvent::OrderDropped`),
 /// so that it is idle when its stasis ends; its cooldown starts at the cast, not at the order.
 #[test]
 fn a_queued_stasis_at_its_turn_drops_the_orders_behind_it() {

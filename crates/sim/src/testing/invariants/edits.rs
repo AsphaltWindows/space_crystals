@@ -62,21 +62,22 @@ pub(super) fn broken(before: &Value, edit: impl Fn(&mut Value), invariant: &str,
     assert!(violation.message.contains(problem), "{problem}: {violation:?}");
 }
 
-/// Player 1's Psion (1), with 100 ticks left of its Disable, which holds player 2's Prospector (2) beside it until
-/// tick 50, and its Psion (3), whose anchor flies from where it stands 4 gu along x, landing at tick 20, with 200
-/// ticks left of its launch: as saved at tick 0.
+/// Player 1's Psion (1), with 100 ticks left of its anchor's cooldown and its Disable holding player 2's Prospector (2)
+/// beside it until tick 50, its Psion (3), whose anchor flies from where it stands 4 gu along x, landing at tick 20,
+/// with 200 ticks left of its launch, and its Psion (4), idle: as saved at tick 0.
 pub(super) fn psions() -> Value {
     use crate::ability_cooldown::AbilityCooldown;
     use crate::anchor::Anchor;
-    use crate::defs::{OnUnitEffect, SpellKey};
+    use crate::defs::SpellKey;
     use crate::units::gu;
     let mut json = saved(&[
         (ObjectKind::Psion, P1, Vec2::new(320.0, 320.0)),
         (ObjectKind::Prospector, P2, Vec2::new(320.0 + gu(3.0), 320.0)),
         (ObjectKind::Psion, P1, Vec2::new(1100.0, 320.0)),
+        (ObjectKind::Psion, P1, Vec2::new(1500.0, 320.0)),
     ]);
     let timer = |spell, left| serde_json::to_value([AbilityCooldown { spell, left }]).expect("a timer serializes");
-    object(&mut json, 1)["ability_cooldowns"] = timer(SpellKey::OnUnit(OnUnitEffect::Disable), 100);
+    object(&mut json, 1)["ability_cooldowns"] = timer(SpellKey::Anchor, 100);
     object(&mut json, 2)["disabled"] = json!({ "caster": 1, "until": 50 });
     let from = pos(&mut json, 3);
     let anchor = Anchor {

@@ -1,8 +1,8 @@
 //! Orders and commands to units all in stasis are refused with the unavailable-command feedback
 //! (`systems/mechanics/stasis.md > Rules`; `systems/controls/interface.md > Pressing an unavailable command`), once per
 //! press or click, by a right-click, plain or Shift, and by the panel's orders, targeted or not: their buttons grey and
-//! say why. A selection with others besides gives the others the order and says nothing. The Psion's Preserve puts it
-//! in stasis (`factions/colonists/units/psion.md > Preserve`).
+//! say why. A selection with others besides gives the others the order and says nothing. The Psion's Preservation puts
+//! it in stasis (`factions/colonists/units/psion.md > Preservation`).
 
 use sc_sim::Reject;
 use space_crystals::command_ui::CommandRefused;
@@ -26,7 +26,7 @@ fn count_refusals(mut said: MessageReader<CommandRefused>, mut refusals: ResMut<
     refusals.0.extend(said.read().copied());
 }
 
-/// [`psion_game`] with its Psion put in stasis by its Preserve (D), and the refusals counted from then on.
+/// [`psion_game`] with its Psion put in stasis by its Preservation (D), and the refusals counted from then on.
 fn psion_in_stasis() -> App {
     let mut app = psion_game();
     tap(&mut app, &[], KeyD);

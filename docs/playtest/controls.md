@@ -1229,7 +1229,7 @@ No commands: Storage (SE).
 | R | Disab. | Disable | click a target; Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | Pres. | Preserve | Shift queues |
+| D | Pres. | Preservation | Shift queues |
 | F | Anchor | Phase Anchor | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 

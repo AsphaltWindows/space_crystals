@@ -155,24 +155,23 @@ mod tests {
     use crate::defs::ObjectKind;
     use crate::units::gu;
 
-    /// Psion 1 launching an anchor a tick on, its timer then at `left`.
+    /// Psion 4 launching an anchor a tick on, its timer then at `left`.
     fn launched(json: &mut Value, left: Tick) {
         ticked(json);
-        let from = pos(json, 1);
+        let from = pos(json, 4);
         let def = crate::sim::anchor::def_of(ObjectKind::Psion).expect("a Psion launches anchors");
         let anchor = Anchor::launch(def, from, from + Vec2::new(gu(2.0), 0.0), 1);
-        object(json, 1)["anchor"] = serde_json::to_value(anchor).expect("an anchor serializes");
+        object(json, 4)["anchor"] = serde_json::to_value(anchor).expect("an anchor serializes");
         let timer = AbilityCooldown {
             spell: SpellKey::Anchor,
             left,
         };
-        let timers = object(json, 1)["ability_cooldowns"].as_array_mut().expect("a list");
-        timers.push(serde_json::to_value(timer).expect("a timer serializes"));
+        object(json, 4)["ability_cooldowns"] = serde_json::to_value([timer]).expect("a timer serializes");
         let (to, lands_at) = (anchor.to, anchor.lands_at);
         event(
             json,
             SimEvent::AnchorLaunched {
-                unit: ObjectId(1),
+                unit: ObjectId(4),
                 from,
                 to,
                 lands_at,

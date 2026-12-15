@@ -819,22 +819,23 @@ ticks spent in it. Hashed and serialized like all state.
   CasterGone, Stasis}`, via `Sim::end_disable` but at a removal) and ends the tether only: a timed source still
   running holds the vehicle on. The client's query: `Sim::tether_of` (the tether's line).
 - **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
-  `factions/colonists/units/psion.md > Preserve`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown })`**,
-  named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect
+  `factions/colonists/units/psion.md > Preservation`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown
+  })`**, named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect
   `Stasis`, a second source of the Stasis above. **`Ability::CastSelf { spell }`**: no target; the gate's
   `Sim::check_ability` takes the units with the cast that can act (`Reject::InStasis` while only units in stasis would),
   then `Sim::check_cast_self` keeps each that may now: no illusion (`Reject::IllusionsCantCast`), its cooldown ready
   (`Reject::CoolingDown`), `stasis::takes` itself, and its energy for a cost (`CastCost::Free`: no pool needed; a
-  `PerCapacity` cost by its own BeaconCapacityCost). Each such unit casts at once in the commands phase (`Sim::use_ability`,
-  `Sim::cast_self`): it pays, starts its cooldown and is put in stasis for `OnSelfDef::time` (`Sim::stasis`; no early
-  release). Its cooldown pauses in that stasis as in any, so it is ready again `time + cooldown` after the cast. Its
-  stasis drops its orders as any stasis does (`Sim::stasis`), the press's its current order and queue. **Shift-queued**,
-  it is the step `OrderKind::CastSelf { spell }` (tag 53, `orders/cast_self.rs`): the gate takes the units with the
-  cast, no illusion (without Shift, `check_cast_self` too); phase 5a starts it standing, and `Sim::step_casts` casts
-  it, its cooldown and energy judged then, else drops it (`SimEvent::OrderDropped`); a Stasis that goes off drops
-  every order behind it, each with its `OrderDropped` (`Sim::stasis`). `Ruleset::check` refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0
-  (`SpellDef::is_free`). X1 bounds a stasis by the longest of every source (`SpellDef::stasis_time`). No event: the
-  stasis is the client's to show (`Sim::stasis_of`). Tests: `sim/cast_self/tests.rs`.
+  `PerCapacity` cost by its own BeaconCapacityCost). Each such unit casts at once in the commands phase
+  (`Sim::use_ability`, `Sim::cast_self`): it pays, starts its cooldown and is put in stasis for `OnSelfDef::time`
+  (`Sim::stasis`; no early release). Its cooldown pauses in that stasis as in any, so it is ready again `time +
+  cooldown` after the cast. Its stasis drops its orders as any stasis does (`Sim::stasis`), the press's its current
+  order and queue. **Shift-queued**, it is the step `OrderKind::CastSelf { spell }` (tag 53, `orders/cast_self.rs`): the
+  gate takes the units with the cast, no illusion (without Shift, `check_cast_self` too); phase 5a starts it standing,
+  and `Sim::step_casts` casts it, its cooldown and energy judged then, else drops it (`SimEvent::OrderDropped`); a
+  Stasis that goes off drops every order behind it, each with its `OrderDropped` (`Sim::stasis`). `Ruleset::check`
+  refuses a Stasis `time` of 0 and a free cast's `cooldown` of 0 (`SpellDef::is_free`). X1 bounds a stasis by the
+  longest of every source (`SpellDef::stasis_time`). No event: the stasis is the client's to show (`Sim::stasis_of`).
+  Tests: `sim/cast_self/tests.rs`.
 - **Refract** (`refract.rs`; `systems/mechanics/refract.md`; the Assault Bike's, the Shadebringer's, the Phantom's and the
   Specter's): a cast on
   itself, `OnSelfEffect::Refract` (hash sub-tag 1 of `OnSelfEffect`), free, on its cooldown, gated by a technology

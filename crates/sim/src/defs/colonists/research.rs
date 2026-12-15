@@ -12,7 +12,7 @@
 //! the eleven one-offs are technologies without effects yet: each one's doc says where its design is and which phase
 //! gives it its effect.
 
-use crate::defs::{ResearchLine, Tech, TechDef};
+use crate::defs::{Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
 
 /// A level's price in Space Crystals and its time in frames: the other factions' prices, the same for every line
 /// (`core/tech_and_research.md > Research`), as a placeholder until the Colonists' own numbers pass
@@ -179,11 +179,18 @@ pub(crate) const HANGAR_FABRICATORS: TechDef = one_off("Hangar Fabricators");
 /// Low-Latency Control: `factions/colonists/structures/relay_array.md > Low-Latency Control`, the Observer's,
 /// Transporter's and Drone's speed. No effect yet (a later phase).
 pub(crate) const LOW_LATENCY_CONTROL: TechDef = one_off("Low-Latency Control");
-/// Psionic Resonance: `factions/colonists/structures/psionic_amplifier.md > Psionic Resonance`, the Psion's. No effect
-/// yet (a later phase).
-pub(crate) const PSIONIC_RESONANCE: TechDef = one_off("Psionic Resonance");
-/// Preservation: `factions/colonists/structures/psionic_amplifier.md > Preservation`, the Psion's ability (the code
-/// still calls it Preserve). No effect yet (a later phase).
+/// Psionic Resonance: `factions/colonists/structures/psionic_amplifier.md > Psionic Resonance`, the Psion's energy pool
+/// holds more (`crate::energy`).
+pub(crate) const PSIONIC_RESONANCE: TechDef = TechDef {
+    effects: &[Effect::Capacity {
+        kinds: &[ObjectKind::Psion],
+        pool: PoolUse::Energy,
+        points: 50.0, // `factions/colonists/units/psion.md > Placeholder stats`
+    }],
+    ..one_off("Psionic Resonance")
+};
+/// Preservation: `factions/colonists/structures/psionic_amplifier.md > Preservation`, the Psion's ability: its gate
+/// (`OnSelfDef::gate`).
 pub(crate) const PRESERVATION: TechDef = one_off("Preservation");
 /// Power Cells: `factions/colonists/structures/fusion_core.md > Power Cells`, the Transporter's and the Shield
 /// Battery's energy. No effect yet (a later phase).

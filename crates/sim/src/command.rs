@@ -205,7 +205,7 @@ pub enum Ability {
     },
     /// `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`, on itself: each unit casts its cast
     /// on itself whose effect is `spell` (`defs::OnSelfDef`), at once (`sim/cast_self.rs`): a self-cast stasis
-    /// (`factions/colonists/units/psion.md > Preserve`), its orders kept, but for a Stasis, whose stasis drops them
+    /// (`factions/colonists/units/psion.md > Preservation`), its orders kept, but for a Stasis, whose stasis drops them
     /// (`Sim::stasis`), so that the unit is idle when it ends. Its Shift-queued form is the order
     /// `OrderKind::CastSelf`. Refused for a unit whose cooldown of it is under way and for one without the energy it
     /// costs.

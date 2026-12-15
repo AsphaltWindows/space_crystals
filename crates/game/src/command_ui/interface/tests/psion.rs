@@ -1,22 +1,30 @@
 //! The Psion's panel (`factions/colonists/units/psion.md > Placeholder stats`), read from a game: the basic combat
 //! unit's commands but W and D Attack Ground, and R, F and D, its Disable, Phase Anchor (Phase Shift while its anchor
-//! flies) and Preserve, greyed in stasis and while cooling down. Its clicks are `tests/commands/psion_ui.rs`'s.
+//! flies) and Preservation, greyed in stasis and while cooling down. Its clicks are `tests/commands/psion_ui.rs`'s.
 
 use bevy::math::Vec2;
 use sc_sim::defs::{OnSelfEffect, OnUnitEffect, SpellKey};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Ability, Command, Faction, PlayerId, Reject, SpawnAt};
+use sc_sim::{Ability, Command, Faction, PlayerId, Reject, SpawnAt, TICKS_PER_SECOND, Tech};
 
 use super::*;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const DISABLE: PanelCommand = PanelCommand::CastOn(OnUnitEffect::Disable);
-const PRESERVE: PanelCommand = PanelCommand::CastSelf(OnSelfEffect::Stasis);
+const PRESERVATION: PanelCommand = PanelCommand::CastSelf(OnSelfEffect::Stasis);
 
 /// Player 1's Psion (1) and player 2's Assault Bike (2), 3 grid units apart, within the Disable's range, on a flat map;
-/// tick 1 has run.
+/// tick 1 has run, with the Preservation researched.
 fn field() -> TestSim {
+    let mut t = unresearched();
+    t.grant_at(2, P1, Tech::Preservation);
+    t.run_until(2);
+    t
+}
+
+/// [`field`] without the research.
+fn unresearched() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(32); 32].join("\n"))
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Syndicate)
@@ -37,8 +45,9 @@ fn panel_of(t: &TestSim) -> Panel {
     panel(&selection, InterfaceState::DefaultState, &conditions)
 }
 
-/// Player 1's Psion uses `ability` at `tick`, which then runs.
-fn use_at(t: &mut TestSim, tick: u32, ability: Ability) {
+/// Player 1's Psion uses `ability` in the next tick, which runs.
+fn use_at(t: &mut TestSim, ability: Ability) {
+    let tick = t.sim().tick() + 1;
     let units = vec![id(1)];
     t.at(tick, P1, Command::Ability { units, ability });
     t.run_until(tick + 1);
@@ -56,8 +65,8 @@ fn greyed(t: &TestSim) -> [Option<WhyUnavailable>; 3] {
 }
 
 /// Q Move, E Hold Position, A Attack, S Patrol and X Stop, W Reverse greyed (a HeavyInfantry can't back up) and no D
-/// Attack Ground (a melee attack), and R
-/// Disable, F Phase Anchor and D Preserve, each live: R and F await their targets, D casts at once. Their labels fit.
+/// Attack Ground (a melee attack), and R Disable, F Phase Anchor and D Preservation, each live: R and F await their
+/// targets, D casts at once. Their labels fit.
 #[test]
 fn the_psions_panel_has_the_basic_combat_commands_and_its_three_abilities() {
     use PanelCommand::{Attack, HoldPosition, Move, Patrol, PhaseAnchor, Reverse, Stop};
@@ -75,24 +84,31 @@ fn the_psions_panel_has_the_basic_combat_commands_and_its_three_abilities() {
             (r, c(DISABLE)),
             (slot(1, 0), c(Attack)),
             (slot(1, 1), c(Patrol)),
-            (d, c(PRESERVE)),
+            (d, c(PRESERVATION)),
             (f, c(PhaseAnchor)),
             (slot(2, 1), c(Stop)),
         ]
     );
     let reverse = now.get(slot(0, 1)).and_then(|s| s.why);
     assert_eq!(reverse, Some(WhyUnavailable::NotForThisType));
-    assert_eq!(greyed(&t), [None; 3]);
+    assert_eq!(
+        greyed(&t),
+        [None, None, Some(WhyUnavailable::Refused(Reject::NotEnoughEnergy))],
+        "D costs 75 of the 50 a new Psion has"
+    );
     let labels = rfd().map(|at| now.get(at).unwrap().label());
     assert_eq!(labels, ["Disab.", "Anchor", "Pres."]);
     assert_eq!(press(&now, r), SlotPress::AwaitTarget(DISABLE));
     assert_eq!(press(&now, f), SlotPress::AwaitTarget(PhaseAnchor));
-    let preserve = Ability::CastSelf {
+    let preservation = Ability::CastSelf {
         spell: OnSelfEffect::Stasis,
     };
-    assert_eq!(press(&now, d), SlotPress::UseAbility(PRESERVE, preserve));
+    let mut charged = field();
+    charged.run_until(charged.sim().tick() + 40 * TICKS_PER_SECOND);
+    let now = panel_of(&charged);
+    assert_eq!(press(&now, d), SlotPress::UseAbility(PRESERVATION, preservation));
     assert!(DISABLE.queues(), "its def's");
-    assert!(PhaseAnchor.queues() && PRESERVE.queues() && PanelCommand::PhaseShift.queues());
+    assert!(PhaseAnchor.queues() && PRESERVATION.queues() && PanelCommand::PhaseShift.queues());
     assert!(PanelCommand::CastOn(OnUnitEffect::Transport).queues());
 }
 
@@ -105,7 +121,6 @@ fn f_is_phase_shift_while_the_anchor_flies() {
     let f = slot(1, 3);
     use_at(
         &mut t,
-        2,
         Ability::PhaseAnchor {
             at: Vec2::new(600.0, 1200.0),
         },
@@ -136,97 +151,61 @@ fn f_is_phase_shift_while_the_anchor_flies() {
     );
 }
 
-/// In Preserve's stasis, R, F and D are greyed for it; once it ends, D is still greyed while it cools down, R and F
-/// live.
+/// In Preservation's stasis, R, F and D are greyed for it; once it ends, R and D are greyed for the energy it left
+/// (5 of the 80 it had), F live; with no cooldown shown on any.
 #[test]
-fn r_f_and_d_are_greyed_in_stasis_and_while_cooling_down() {
+fn r_f_and_d_are_greyed_in_stasis_and_for_the_energy_after_it() {
     let mut t = field();
+    t.run_until(t.sim().tick() + 40 * TICKS_PER_SECOND);
     use_at(
         &mut t,
-        2,
         Ability::CastSelf {
             spell: OnSelfEffect::Stasis,
         },
     );
     let stasis = Some(WhyUnavailable::Refused(Reject::InStasis));
     assert_eq!(greyed(&t), [stasis; 3]);
-    t.run_until(60);
-    let cooling = Some(WhyUnavailable::CoolingDown(SpellKey::OnSelf(OnSelfEffect::Stasis)));
-    assert_eq!(greyed(&t), [None, None, cooling]);
-}
-
-/// After the Disable on the Bike, R is greyed while it cools down.
-#[test]
-fn r_is_greyed_while_the_disable_cools_down() {
-    let mut t = field();
-    let disable = Ability::CastOn {
-        spell: OnUnitEffect::Disable,
-        target: id(2),
-    };
-    use_at(&mut t, 2, disable);
-    assert!(t.sim().object(id(2)).is_some_and(sc_sim::disabled::holds));
-    let cooling = Some(WhyUnavailable::CoolingDown(SpellKey::OnUnit(OnUnitEffect::Disable)));
-    assert_eq!(greyed(&t), [cooling, None, None]);
-}
-
-/// After the Disable, R's slot carries its cooldown's time left, of the Disable's Cooldown, one tick less each tick,
-/// none once it ends, R live again; the others carry none. Its press says the Disable is cooling down.
-#[test]
-fn r_shows_the_disables_cooldown_counting_down() {
-    let mut t = field();
-    let disable = Ability::CastOn {
-        spell: OnUnitEffect::Disable,
-        target: id(2),
-    };
-    use_at(&mut t, 2, disable);
-    let spells = ObjectKind::Psion.def().unit.as_ref().unwrap().spells;
-    let key = SpellKey::OnUnit(OnUnitEffect::Disable);
-    let total = spells.iter().find(|spell| spell.key() == Some(key)).unwrap().cooldown();
-    let [r, f, d] = rfd();
-    let cooldown = |t: &TestSim| panel_of(t).get(r).and_then(|s| s.cooldown);
-    let first = cooldown(&t).expect("R cools down");
-    assert_eq!(first.total, total);
-    assert!(first.left > 0 && first.left <= total);
-    let shown = panel_of(&t);
-    assert_eq!([f, d].map(|at| shown.get(at).and_then(|s| s.cooldown)), [None, None]);
-    let why = shown.get(r).and_then(|s| s.why).unwrap();
-    assert_eq!(
-        crate::command_ui::feedback::unavailable_text(why),
-        "Disable is cooling down"
-    );
-    let start = t.sim().tick();
-    t.run_until(start + 1);
-    let next = cooldown(&t).unwrap();
-    assert_eq!(next.left, first.left - 1);
-    assert!(shown.same_but_progress(&panel_of(&t)));
-    t.run_until(start + first.left);
-    assert_eq!(cooldown(&t), None);
-    assert_eq!(greyed(&t)[0], None);
-}
-
-/// While R cools down, no other slot of the Psion's carries a cooldown, nor any of the disabled Bike's panel.
-#[test]
-fn other_slots_carry_no_cooldown() {
-    let mut t = field();
-    let disable = Ability::CastOn {
-        spell: OnUnitEffect::Disable,
-        target: id(2),
-    };
-    use_at(&mut t, 2, disable);
-    let r = rfd()[0];
-    let cooling: Vec<_> = (panel_of(&t).slots())
-        .filter(|(_, shown)| shown.is_some_and(|shown| shown.cooldown.is_some()))
-        .map(|(at, _)| at)
-        .collect();
-    assert_eq!(cooling, [r]);
-    let bike = Selection::new([(id(2), ObjectKind::AssaultBike)]);
-    let conditions = Conditions::of(t.sim(), P2, &bike);
-    let shown = panel(&bike, InterfaceState::DefaultState, &conditions);
+    t.run_until(t.sim().tick() + 4 * TICKS_PER_SECOND);
+    let short = Some(WhyUnavailable::Refused(Reject::NotEnoughEnergy));
+    assert_eq!(greyed(&t), [short, None, short]);
     assert!(
-        shown
+        panel_of(&t)
             .slots()
-            .all(|(_, shown)| shown.is_none_or(|shown| shown.cooldown.is_none()))
+            .all(|(_, shown)| shown.is_none_or(|s| s.cooldown.is_none()))
     );
+}
+
+/// Before its research, D is greyed `Requires Preservation`, R and F live.
+#[test]
+fn d_is_greyed_until_preservation_is_researched() {
+    let t = unresearched();
+    let gated = WhyUnavailable::Refused(Reject::RequiresTech(Tech::Preservation));
+    assert_eq!(greyed(&t), [None, None, Some(gated)]);
+    assert_eq!(
+        crate::command_ui::feedback::unavailable_text(gated),
+        "Requires Preservation"
+    );
+}
+
+/// After the Disable on the Bike, R is greyed for the energy (all 50 spent), with no cooldown shown on any slot; it is
+/// live again once 50 have regenerated.
+#[test]
+fn r_is_greyed_for_energy_after_the_disable_with_no_cooldown() {
+    let mut t = field();
+    let disable = Ability::CastOn {
+        spell: OnUnitEffect::Disable,
+        target: id(2),
+    };
+    use_at(&mut t, disable);
+    assert!(t.sim().object(id(2)).is_some_and(sc_sim::disabled::holds));
+    let short = Some(WhyUnavailable::Refused(Reject::NotEnoughEnergy));
+    assert_eq!(greyed(&t)[0], short);
+    let shown = panel_of(&t);
+    assert!(shown.slots().all(|(_, s)| s.is_none_or(|s| s.cooldown.is_none())));
+    let why = shown.get(rfd()[0]).and_then(|s| s.why).unwrap();
+    assert!(!crate::command_ui::feedback::unavailable_text(why).contains("cooling"));
+    t.run_until(t.sim().tick() + 68 * TICKS_PER_SECOND);
+    assert_eq!(greyed(&t)[0], None);
 }
 
 /// Each cooldown names its spell, the Scan's keeps its text, and the gate's other refusals of the Psion's spells say
@@ -242,7 +221,7 @@ fn the_refusals_name_their_reasons() {
     assert_eq!(cooling(SpellKey::Anchor), "Phase Anchor is cooling down");
     assert_eq!(
         cooling(SpellKey::OnSelf(OnSelfEffect::Stasis)),
-        "Preserve is cooling down"
+        "Preservation is cooling down"
     );
     let anchor = SpellKey::Anchor;
     assert!(std::ptr::eq(cooling(anchor), cooling(anchor)), "made once");

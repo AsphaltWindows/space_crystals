@@ -1,14 +1,12 @@
 //! Queued casts in the client (`systems/mechanics/energy_and_effects.md > Queueing`): Shift on a cast greyed only for
 //! its cooldown or its energy queues it all the same, judged at its turn; a step dropped at its turn says why, as its
-//! press would; the orders a queued Preserve drops as it goes off give the stasis's refusal once
-//! (`systems/mechanics/stasis.md > Rules`, `factions/colonists/units/psion.md > Preserve`).
+//! press would; the orders a queued Preservation drops as it goes off give the stasis's refusal once
+//! (`systems/mechanics/stasis.md > Rules`, `factions/colonists/units/psion.md > Preservation`).
 
 use bevy::prelude::*;
 use sc_sim::defs::{OnSelfEffect, SpellKey};
 use sc_sim::{AreaAbility, Command, ObjectId, OrderKind, PlayerId, Target};
-use space_crystals::command_ui::feedback::{
-    IN_STASIS_TEXT, NO_ANCHOR_TEXT, NOT_ENOUGH_ENERGY_TEXT, TargetFeedback, cooling_down_text,
-};
+use space_crystals::command_ui::feedback::{IN_STASIS_TEXT, NO_ANCHOR_TEXT, NOT_ENOUGH_ENERGY_TEXT, TargetFeedback};
 use space_crystals::command_ui::{InterfaceState, PanelCommand};
 
 use super::prayer_mobile::prayer_mobile_game;
@@ -20,7 +18,7 @@ use KeyCode::{KeyD, KeyF, KeyR, ShiftLeft};
 /// The Psion of [`psion_game`] and the Prayer-mobile of [`prayer_mobile_game`].
 const PSION: u32 = 1;
 const PRAYER_MOBILE: u32 = 1;
-const PRESERVE: OrderKind = OrderKind::CastSelf {
+const PRESERVATION: OrderKind = OrderKind::CastSelf {
     spell: OnSelfEffect::Stasis,
 };
 
@@ -37,29 +35,29 @@ fn said_within(app: &mut App, ticks: u32) -> Option<&'static str> {
     said(app)
 }
 
-/// The Psion pressed D: its stasis over, Preserve still cooling down.
-fn preserve_cooling_down() -> App {
+/// The Psion pressed D: its stasis over, 50 of its energy left, too little for another Preservation, with no cooldown.
+fn preservation_unaffordable() -> App {
     let mut app = psion_game();
     tap(&mut app, &[], KeyD);
     updates(&mut app, 2);
     let in_stasis = |app: &App| app.world().resource::<SimRes>().stasis_of(ObjectId(PSION)).is_some();
-    assert!(in_stasis(&app), "Preserve went off");
+    assert!(in_stasis(&app), "Preservation went off");
     while in_stasis(&app) {
         updates(&mut app, 4);
     }
     let sim = app.world().resource::<SimRes>();
     let psion = sim.object(ObjectId(PSION)).unwrap();
     let left = sc_sim::ability_cooldown::left(psion, SpellKey::OnSelf(OnSelfEffect::Stasis));
-    assert!(left.is_some_and(|left| left > 30), "still cooling down: {left:?}");
+    assert_eq!(left, None, "no cooldown");
     app
 }
 
-/// D on a cooling-down Preserve is refused, as its greyed button says; Shift+D queues it, and at its turn, its cooldown
-/// not over, the step is dropped with the cooldown's message.
+/// D on a Preservation the Psion can't afford is refused, as its greyed button says; Shift+D queues it, and at its
+/// turn, its energy not enough, the step is dropped with the energy's message.
 #[test]
-fn shift_d_queues_a_cooling_down_preserve_which_drops_with_the_cooldowns_message() {
-    let mut app = preserve_cooling_down();
-    let cooling = cooling_down_text(SpellKey::OnSelf(OnSelfEffect::Stasis));
+fn shift_d_queues_an_unaffordable_preservation_which_drops_with_the_energy_message() {
+    let mut app = preservation_unaffordable();
+    let cooling = NOT_ENOUGH_ENERGY_TEXT;
     let given = orders(&app).len();
     clear_feedback(&mut app);
     tap(&mut app, &[], KeyD);
@@ -67,7 +65,7 @@ fn shift_d_queues_a_cooling_down_preserve_which_drops_with_the_cooldowns_message
     assert_eq!(orders(&app).len(), given, "nothing sent");
     clear_feedback(&mut app);
     tap(&mut app, &[ShiftLeft], KeyD);
-    assert_eq!(orders(&app).last(), Some(&super::given(&[PSION], PRESERVE, true)));
+    assert_eq!(orders(&app).last(), Some(&super::given(&[PSION], PRESERVATION, true)));
     assert_eq!(said_within(&mut app, 10), Some(cooling), "dropped at its turn");
     assert_eq!(steps(&app, PSION), [], "nothing left");
 }
@@ -86,19 +84,19 @@ fn shift_f_in_stasis_is_refused() {
     assert_eq!(orders(&app).len(), given, "nothing sent");
 }
 
-/// A queued Preserve going off drops the two Moves behind it, which give the stasis's refusal once
+/// A queued Preservation going off drops the two Moves behind it, which give the stasis's refusal once
 /// (`systems/mechanics/stasis.md > Rules`).
 #[test]
-fn the_moves_a_queued_preserve_drops_say_in_stasis_once() {
+fn the_moves_a_queued_preservation_drops_say_in_stasis_once() {
     let mut app = psion_game();
-    // On one tick, as a Psion's own queue would hold them: a Preserve alone in it goes off at once.
+    // On one tick, as a Psion's own queue would hold them: a Preservation alone in it goes off at once.
     let queued = |kind| Command::Order {
         units: vec![ObjectId(PSION)],
         kind,
         queue: true,
     };
     let to = |x, y| OrderKind::Move(Target::Point(Vec2::new(x, y)));
-    for kind in [PRESERVE, to(900.0, 1000.0), to(900.0, 1200.0)] {
+    for kind in [PRESERVATION, to(900.0, 1000.0), to(900.0, 1200.0)] {
         submit(&mut app, PlayerId(1), queued(kind));
     }
     clear_feedback(&mut app);
@@ -114,7 +112,7 @@ fn the_moves_a_queued_preserve_drops_say_in_stasis_once() {
             shown.push((since, feedback.text));
         }
     }
-    assert!(entered, "Preserve went off");
+    assert!(entered, "Preservation went off");
     assert_eq!(steps(&app, PSION), [], "the Moves dropped");
     assert_eq!(
         shown.iter().map(|&(_, text)| text).collect::<Vec<_>>(),
