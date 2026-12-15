@@ -11,8 +11,9 @@
 //!   If nothing lets it move that way (a wall, a unit it doesn't overlap), it tries the other axis, then the
 //!   two ways back through the unit.
 //! - **How far**: `Movement::separate_speed_su` a tick, at most its own speed, and no farther than to where the two
-//!   boxes touch: minimal, just until clear. It is a plain step for every movement model, like a yielding unit's
-//!   sidestep: a unit with momentum takes it without any, so it neither overshoots nor swings back.
+//!   boxes touch: minimal, just until clear. It is a plain step for every movement model but StrideMovement, like a
+//!   yielding unit's sidestep: a unit with momentum takes it without any, so it neither overshoots nor swings back.
+//!   A StrideMovement unit walks to where it is clear instead, in its stride's steps ([`step`]).
 //! - **Collision stays hard**: the step goes through `World::shuffle` like any other, so it never enters a unit
 //!   the mover doesn't already overlap, nor a blocked tile. A unit shut in on every side stays where it is.
 //!
@@ -23,30 +24,30 @@
 use glam::Vec2;
 
 use super::collide::World;
-use super::space::{overlaps, resting};
+use super::space::{Body, overlaps, resting};
+use super::stride;
+use crate::defs::MovementAttrs;
 use crate::mover::{Locomotion, Mover, Orientation};
 use crate::ruleset::rules;
 
 /// One tick of an idle unit at rest (module docs): if its box overlaps another unit's, it takes a step off it.
-/// Returns whether it overlapped one, moved or not. `speed` is its own, space units per tick.
+/// Returns whether it overlapped one, moved or not. `facing` is its facing, and `turned` gets the angle it turned.
 ///
-/// A StrideMovement unit's step off is one of its two moves outside its stride (the other, `yielding::sidestep`): at
-/// MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules`
-/// and `systems/units.md > Units that already overlap` leave open whether it strides or turns for it.
-pub(super) fn step(pos: &mut Vec2, mover: &mut Mover, speed: f32, world: &mut World, touched: &mut Vec<usize>) -> bool {
+/// A StrideMovement unit walks its step off (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked
+/// too): to where it is clear along the way found, turning towards it at its TurnRate and taking its stride's steps
+/// (`stride::walk_to`), so it ends facing the way it moved; its stride is back at its start once it overlaps no unit.
+pub(super) fn step(
+    pos: &mut Vec2,
+    facing: &mut f32,
+    turned: &mut f32,
+    mover: &mut Mover,
+    movement: &MovementAttrs,
+    world: &mut World,
+    touched: &mut Vec<usize>,
+) -> bool {
     let tuning = &rules().tuning.movement;
-    let (Some(layer), me) = (world.layer, *world.body()) else {
-        return false;
-    };
-    // The overlapping unit with the lowest id: bodies are in id order.
-    let mut first: Option<usize> = None;
-    layer.near(*pos - me.half, *pos + me.half, |index| {
-        let other = &world.bodies[index as usize];
-        if other.id != me.id && overlaps(&me, *pos, other) {
-            first = Some(first.map_or(index as usize, |found| found.min(index as usize)));
-        }
-    });
-    let Some(other) = first.map(|index| world.bodies[index]) else {
+    let me = *world.body();
+    let Some(other) = overlapping(world, &me, *pos).map(|index| world.bodies[index]) else {
         return false;
     };
     let (offset, reach) = (*pos - other.pos, me.half + other.half);
@@ -60,8 +61,10 @@ pub(super) fn step(pos: &mut Vec2, mover: &mut Mover, speed: f32, world: &mut Wo
         }
     };
     let near = usize::from(overlap.y < overlap.x);
-    let step = speed.min(tuning.separate_speed_su);
+    let step = (movement.max_speed() * mover.speed_factor).min(tuning.separate_speed_su);
     let from = *pos;
+    let walks = matches!(movement, MovementAttrs::Stride { .. });
+    let mut spot = None;
     for (axis, positive) in [
         (near, away(near)),
         (1 - near, away(1 - near)),
@@ -75,9 +78,20 @@ pub(super) fn step(pos: &mut Vec2, mover: &mut Mover, speed: f32, world: &mut Wo
         touched.clear();
         let to = world.shuffle(from, d, touched);
         if to != from {
-            *pos = to;
+            if walks {
+                let mut clear_at = from;
+                clear_at[axis] += clear;
+                spot = Some(clear_at);
+            } else {
+                *pos = to;
+            }
             break;
         }
+    }
+    // Turning in place, it stands this tick.
+    if let Some(d) = spot.and_then(|spot| stride::walk_to(movement, mover, from, facing, turned, spot)) {
+        touched.clear();
+        *pos = world.shuffle(from, d, touched);
     }
     mover.sidestep = None;
     mover.velocity = *pos - from;
@@ -86,7 +100,27 @@ pub(super) fn step(pos: &mut Vec2, mover: &mut Mover, speed: f32, world: &mut Wo
     } else {
         Locomotion::Moving
     };
-    mover.orientation = Orientation::Maintaining;
+    mover.orientation = match spot {
+        Some(spot) if *turned > 0.0 => Orientation::Turning(spot),
+        _ => Orientation::Maintaining,
+    };
+    if walks && overlapping(world, &me, *pos).is_none() {
+        // Clear: it stands, and sets off again at its stride's first step.
+        mover.stride = 0.0;
+    }
     mover.blocked_ticks = 0;
     true
+}
+
+/// The unit of `me`'s layer with the lowest id whose box overlaps `me`'s at `pos`, by index: bodies are in id order.
+fn overlapping(world: &World, me: &Body, pos: Vec2) -> Option<usize> {
+    let layer = world.layer?;
+    let mut first: Option<usize> = None;
+    layer.near(pos - me.half, pos + me.half, |index| {
+        let other = &world.bodies[index as usize];
+        if other.id != me.id && overlaps(me, pos, other) {
+            first = Some(first.map_or(index as usize, |found| found.min(index as usize)));
+        }
+    });
+    first
 }

@@ -186,6 +186,7 @@ fn follow(
     let scrapes = matches!(model, Some(Model::Wheeled(_) | Model::Tracked(_)));
     // A StrideMovement unit's step is its stride's for this tick, and the tick moves it on in its cycle, whatever of
     // the step it gets to take: the rhythm runs on (`super::stride`).
+    let phase = mover.stride;
     let step = stride::take(movement, mover);
     let last_index = mover.path.len().saturating_sub(1);
     while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
@@ -228,7 +229,8 @@ fn follow(
         let wanted = math::wrap_angle(math::vector_angle(to));
         // Phase 5d turns a unit first in the tick: the whole budget is left.
         let from = *facing;
-        let turn = math::turn_toward(facing, wanted, turn_rate(movement));
+        let rate = turn_rate(movement);
+        let turn = math::turn_toward(facing, wanted, rate);
         *turned = turn.angle;
         // A Silhouette that turns with the facing turns only as far as it stays free (`World::turn`).
         let turn_made = world.turn(*pos, from, *facing);
@@ -237,12 +239,13 @@ fn follow(
             *turned = math::wrap_angle(turn_made.facing - from).abs();
             creep_on(*pos, to, turn_made.blocker, mover, world, requests, chased);
             turning = true;
-        } else if !turn.done && matches!(movement, MovementAttrs::Stride { .. }) {
-            // `systems/units.md > StrideMovement > Rules`: turning, it always walks the curve.
+        } else if !turn.done && stride::walks_curve(movement, mover.speed_factor, phase, *pos, from, target, rate) {
+            // `systems/units.md > StrideMovement > Rules`: turning, it takes the quicker of the curve and a turn in
+            // place first.
             walks_curve = Some(math::facing_vector(*facing));
             turning = true;
         } else if !turn.done {
-            // Turning in place for the whole tick.
+            // Turning in place for the whole tick (a StrideMovement unit stops at once, its stride back to its start).
             stand(mover);
             mover.orientation = Orientation::Turning(target);
             return false;
@@ -268,7 +271,7 @@ fn follow(
     let mut spinning = false;
     let d = match walks_curve {
         // Its goal within this step: never past it along the way it faces, so that it doesn't circle round it. A goal
-        // further off, even its last waypoint, is walked to round the curve (a U-turn is a small loop).
+        // further off, even its last waypoint, is walked to round the curve.
         Some(ahead) if usize::from(mover.next) == last_index && dist <= reach => {
             ahead * reach.min(to.dot(ahead).max(0.0))
         }

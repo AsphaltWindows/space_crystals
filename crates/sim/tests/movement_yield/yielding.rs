@@ -192,8 +192,10 @@ fn idle_unit_in_a_mode(mode: Mode) -> Vec<Vec2> {
     places
 }
 
-/// Walk a unit through your own idle Peacekeepers with shields raised: they step aside (at their shielded speed). A
-/// deployed Artillery Rig, by contrast, makes the mover path around it. The shield stays up all the while.
+/// Walk a unit through your own idle Peacekeepers with shields raised: they step aside, walked in their stride's steps
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too), the fastest 410/64 su, and shielded
+/// at their shielded pace, half that: 205/64 su. A deployed Artillery Rig, by contrast, makes the mover path around
+/// it. The shield stays up all the while.
 ///
 /// TODO(Artillery Rig): the deployed mode doesn't exist in the sim yet. Until it does, it is stood in for by what it
 /// will set: the hook for a unit that can't move, `Mover::can_move`, which a speed factor of 0 answers.
@@ -206,11 +208,15 @@ fn a_shielded_unit_yields_at_its_speed_and_a_unit_that_cant_move_never_yields() 
     };
     let fastest = |steps: &[f32]| steps.iter().copied().fold(0.0_f32, f32::max);
     let unshielded = steps(&idle_unit_in_a_mode(Mode::Normal));
-    assert!((fastest(&unshielded) - 4.0).abs() < 1e-3, "{unshielded:?}");
+    assert!((fastest(&unshielded) - 410.0 / 64.0).abs() < 1e-3, "{unshielded:?}");
 
     let shielded = idle_unit_in_a_mode(Mode::Shielded);
     assert_ne!(*shielded.last().unwrap(), start, "it stepped aside");
-    assert!((fastest(&steps(&shielded)) - 2.0).abs() < 1e-3, "at its shielded speed");
+    let shielded = steps(&shielded);
+    assert!(
+        (fastest(&shielded) - 205.0 / 64.0).abs() < 1e-3,
+        "at its shielded pace: {shielded:?}"
+    );
 
     let deployed = idle_unit_in_a_mode(Mode::Fixed);
     assert!(deployed.iter().all(|p| *p == start), "a fixed obstacle");
@@ -244,4 +250,91 @@ fn a_save_in_the_middle_of_a_sidestep_continues_identically() {
     again.run_until(t.sim().tick());
     assert_eq!(again.sim().state_hash(), t.sim().state_hash());
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
+}
+
+/// Unit `id`'s facing (radians).
+fn facing(t: &TestSim, id: u32) -> f32 {
+    t.sim().object(ObjectId(id)).expect("exists").facing
+}
+
+/// The angle between two directions, in radians.
+fn angle_between(a: f32, b: f32) -> f32 {
+    let d = (a - b).rem_euclid(std::f32::consts::TAU);
+    d.min(std::f32::consts::TAU - d)
+}
+
+/// An idle Peacekeeper that makes way for a walker turns and takes the stride's steps aside
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): it faces east, the sidestep is
+/// across the way, so it first turns, every step it takes is along its facing (never sideways), each is one of the
+/// stride's (6.4, 6.4, 1.6, 1.6 su; the last may be cut short at its spot) and it ends facing the way of its last step.
+#[test]
+fn an_idle_peacekeeper_making_way_turns_and_strides_aside() {
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    t.without_auto_targeting();
+    let start = v(400.0, 300.0);
+    t.spawn_unit_at(1, PK, P1, v(300.0, 300.0))
+        .spawn_unit_at(1, PK, P1, start)
+        .order_at(2, P1, &[ObjectId(1)], move_to(v(600.0, 300.0)), false);
+    t.run(1);
+    let (mut steps, mut last_move) = (Vec::new(), None);
+    let mut turned_in_place = false;
+    for _ in 0..120 {
+        let (from, before) = (t.pos(2), facing(&t, 2));
+        t.step();
+        let step = t.pos(2) - from;
+        if step.length() == 0.0 {
+            turned_in_place |= angle_between(facing(&t, 2), before) > 1e-3;
+            continue;
+        }
+        let heading = sc_sim::math::atan2(step.y, step.x);
+        assert!(
+            angle_between(heading, facing(&t, 2)) < 1e-2,
+            "tick {}: stepped {step:?} facing {}",
+            t.sim().tick(),
+            facing(&t, 2)
+        );
+        steps.push(step.length());
+        last_move = Some(heading);
+    }
+    let last_move = last_move.expect("it made way");
+    assert!(
+        steps
+            .iter()
+            .all(|s| [6.4, 1.6].iter().any(|r| (s - r).abs() < 0.05) || *s < 6.45),
+        "{steps:?}"
+    );
+    assert!(steps.iter().filter(|s| **s > 6.0).count() >= 2, "{steps:?}");
+    assert!(t.pos(2).y != start.y, "it moved across the way: {}", t.pos(2));
+    assert!(
+        angle_between(facing(&t, 2), last_move) < 1e-2,
+        "ends facing its last move's way"
+    );
+    assert!(
+        turned_in_place || angle_between(last_move, 0.0) > 0.1,
+        "it turned towards the way it went"
+    );
+    assert!(is_idle(&t, 2));
+}
+
+/// A yielding HoverVehicle (a Drone) keeps its behaviour: it drifts straight across the way without a stride, so
+/// its step lengths aren't the stride's and its facing is not part of the move.
+#[test]
+fn an_idle_drone_making_way_slides_aside_without_a_stride() {
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    t.without_auto_targeting();
+    let start = v(400.0, 300.0);
+    t.spawn_unit_at(1, ObjectKind::Drone, P1, v(300.0, 300.0))
+        .spawn_unit_at(1, ObjectKind::Drone, P1, start)
+        .order_at(2, P1, &[ObjectId(1)], move_to(v(600.0, 300.0)), false);
+    t.run(1);
+    let mut moved = false;
+    for _ in 0..120 {
+        let before = t.pos(2);
+        t.step();
+        let step = t.pos(2) - before;
+        moved |= step.length() > 0.0;
+        assert!(step.length() < 6.4 || step.x.abs() < 6.4, "{step:?}");
+    }
+    assert!(moved && t.pos(2).y != start.y, "it made way: {}", t.pos(2));
+    assert!(is_idle(&t, 2));
 }

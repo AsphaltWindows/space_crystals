@@ -23,6 +23,7 @@ use glam::Vec2;
 
 use super::collide::{Moved, World};
 use super::space::{Body, Layer};
+use super::stride;
 use crate::augmentation::Research;
 use crate::combat::AttackPhase;
 use crate::defs::MovementAttrs;
@@ -288,22 +289,32 @@ pub(crate) fn clear_spot(
         return false;
     };
     let speed = movement.max_speed() * mover.speed_factor;
-    mover.sidestep = Some(Sidestep::new(dir, dist, speed, 0, None));
+    mover.sidestep = Some(Sidestep::new(o.pos, dir, dist, speed, 0, None));
     true
 }
 
 /// One tick of a yielding unit's sidestep (`systems/units.md > Friendly yielding`): up to its speed along the
 /// sidestep's direction, the whole step if it is free, else each axis as far as tiles and units allow. Its facing
-/// stays. An idle unit of its owner in its way is asked on, the same way (`Movement::yield_chain_depth`). The sidestep
-/// ends when its distance is done or its time is up; the unit stays where it got to, with no way back.
+/// stays, but for a StrideMovement unit's (below). An idle unit of its owner in its way is asked on, the same way
+/// (`Movement::yield_chain_depth`). The sidestep ends when its distance is done or its time is up; the unit stays
+/// where it got to, with no way back.
 ///
-/// A StrideMovement unit's sidestep is one of its two moves outside its stride (the other, `separate::step`): at
-/// MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules`
-/// and `systems/units.md > Friendly yielding` leave open whether it strides or turns for it.
+/// A StrideMovement unit walks its sidestep (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked
+/// too): to its spot ([`Sidestep::to`], fixed where it started, so a step its turning takes off the direction doesn't
+/// move it), turning towards it at its TurnRate and taking its stride's steps (`stride::walk_to`), standing while it
+/// turns in place, so it ends facing the way it moved; its stride is back at its start when the sidestep ends. What it
+/// has left, for a request it passes on and for its end, is its distance to the spot. `facing` is its facing, and
+/// `turned` gets the angle it turned.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the unit's state, split into the borrows the step holds"
+)]
 pub(super) fn sidestep(
     pos: &mut Vec2,
+    facing: &mut f32,
+    turned: &mut f32,
     mover: &mut Mover,
-    speed: f32,
+    movement: &MovementAttrs,
     world: &mut World,
     touched: &mut Vec<usize>,
     requests: &mut Vec<Request>,
@@ -312,12 +323,22 @@ pub(super) fn sidestep(
     let Some(mut step) = mover.sidestep else {
         return;
     };
-    let d = step.dir * speed.min(step.left);
+    let walks = matches!(movement, MovementAttrs::Stride { .. });
+    let d = if walks {
+        // Turning in place, it stands this tick.
+        stride::walk_to(movement, mover, *pos, facing, turned, step.to).unwrap_or(Vec2::ZERO)
+    } else {
+        step.dir * (movement.max_speed() * mover.speed_factor).min(step.left)
+    };
     touched.clear();
     let at = world.shuffle(*pos, d, touched);
     let went = at - *pos;
     *pos = at;
-    step.left -= went.dot(step.dir);
+    step.left = if walks {
+        at.distance(step.to)
+    } else {
+        step.left - went.dot(step.dir)
+    };
     step.ticks_left = step.ticks_left.saturating_sub(1);
     if went != d && step.depth < tuning.yield_chain_depth {
         let owner = world.body().owner;
@@ -338,8 +359,7 @@ pub(super) fn sidestep(
     if step.left < 0.01 || step.ticks_left == 0 {
         // Like an arrival: the unit stands from this tick on.
         mover.sidestep = None;
-        mover.velocity = Vec2::ZERO;
-        mover.locomotion = Locomotion::Stationary;
+        super::stand(mover);
     } else {
         mover.sidestep = Some(step);
         mover.velocity = went;
@@ -349,7 +369,11 @@ pub(super) fn sidestep(
             Locomotion::Moving
         };
     }
-    mover.orientation = Orientation::Maintaining;
+    mover.orientation = if *turned > 0.0 {
+        Orientation::Turning(step.to)
+    } else {
+        Orientation::Maintaining
+    };
     mover.blocked_ticks = 0;
 }
 
@@ -374,6 +398,7 @@ pub(super) fn apply(
         if let Some(mover) = o.mover.as_mut().filter(|_| free) {
             let speed = movement.max_speed() * mover.speed_factor;
             mover.sidestep = Some(Sidestep::new(
+                o.pos,
                 request.dir,
                 request.dist,
                 speed,

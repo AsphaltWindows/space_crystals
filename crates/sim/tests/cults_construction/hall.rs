@@ -155,8 +155,13 @@ fn gatherers_taken_off_to_build_and_sent_back_gather_on() {
         .sum();
     assert_eq!(loads, carried, "the loads are kept while building");
     t.at(back, P1, gather(&group));
-    run_to(&mut t, 600, "each delivers again", |t| {
-        deliveries(t).len() >= after_build + 8
+    // Each delivers again, in a crowd round one face where each gets in the others' way: every one of the group has
+    // delivered by then.
+    run_to(&mut t, 900, "each delivers again", |t| {
+        let since = &deliveries(t)[after_build..];
+        group
+            .iter()
+            .all(|&n| since.iter().any(|&(_, (worker, _, _))| worker == id(n)))
     });
     let since: Vec<(Tick, (ObjectId, ObjectId, u32))> = deliveries(&t).split_off(after_build);
     for &n in &group {

@@ -1,7 +1,9 @@
 //! Infantry walk in strides (`systems/units.md > StrideMovement`): a Peacekeeper's stride is the default one, a cycle
 //! of 8 ticks covering 32 su (4 su a tick on average) in four parts of 2 ticks, 6.4, 6.4, 1.6 and 1.6 su a tick. Its
-//! steps, its last step trimmed to its goal, its turns walked as curves, a blocked step, a stop mid-stride, a save
-//! mid-stride, its contact step and its walk out of a Barracks' doorway.
+//! steps, its last step trimmed to its goal, its turns by the quicker of a curve and a turn in place, a blocked step, a
+//! stop mid-stride, a save mid-stride, its contact step and its walk out of a Barracks' doorway.
+
+use std::f32::consts::{FRAC_PI_2, PI};
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
@@ -76,28 +78,115 @@ fn the_last_step_is_trimmed_to_end_on_the_goal() {
     assert_eq!(mover(&t, 1).stride, 0.0, "standing, it sets off at its stride's start");
 }
 
-/// `systems/units.md > StrideMovement > Rules`: sent back the way it came, it walks the U-turn as a small loop: it
-/// steps in every tick until it arrives, and its loop takes it off the line it walked.
+/// Unit `id`'s facing.
+fn facing(t: &TestSim, id: u32) -> f32 {
+    t.sim().object(ObjectId(id)).expect("exists").facing
+}
+
+/// Steps until unit #1 arrives on `goal`, at most `max_ticks`; returns the most it strayed from the line y = `y`.
+fn walk_to_arrival(t: &mut TestSim, goal: Vec2, y: f32, max_ticks: u32) -> f32 {
+    let mut off_line: f32 = 0.0;
+    for _ in 0..max_ticks {
+        let from = pos(t, 1);
+        t.step();
+        let tick = t.sim().tick();
+        assert!(pos(t, 1) != from, "tick {tick}: it stood");
+        off_line = off_line.max((pos(t, 1).y - y).abs());
+        if mover(t, 1).status == MoveStatus::Arrived {
+            assert_eq!(pos(t, 1), goal);
+            return off_line;
+        }
+    }
+    panic!("#1 didn't arrive within {max_ticks} ticks: {:?}", mover(t, 1));
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning): standing, facing east, sent to a point straight behind it,
+/// it turns on the spot, the quicker sequence there: in the order's tick it stands, turned its TurnRate's quarter
+/// turn, and in the next its turn ends and it sets off at its stride's first step, straight back along its line with
+/// no loop.
 #[test]
-fn a_u_turn_is_walked_as_a_small_loop() {
+fn standing_sent_straight_behind_it_turns_on_the_spot() {
+    let (from, goal) = (v(300.0, 300.0), v(100.0, 300.0));
+    let mut t = walker(OPEN, from, goal);
+    t.run(2);
+    assert_eq!(pos(&t, 1), from, "tick 2: it stands, turning");
+    assert!(
+        (facing(&t, 1).abs() - FRAC_PI_2).abs() < 1e-6,
+        "tick 2: {}",
+        facing(&t, 1)
+    );
+    t.step();
+    assert_eq!(pos(&t, 1), from - v(STEPS[0], 0.0), "tick 3: its first step, west");
+    assert!((facing(&t, 1).abs() - PI).abs() < 1e-6, "tick 3: {}", facing(&t, 1));
+    assert_eq!(walk_to_arrival(&mut t, goal, 300.0, 100), 0.0, "no loop");
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning): standing, facing east, sent to a point a little behind its
+/// side, it walks off in a gentle curve, the quicker sequence there: in the order's tick it turns its TurnRate's
+/// quarter turn and takes its stride's first step along that facing, south; in the next it heads at its goal.
+#[test]
+fn standing_sent_a_little_behind_its_side_it_walks_off_in_a_curve() {
+    let (from, goal) = (v(300.0, 300.0), v(268.0, 500.0));
+    let mut t = walker(OPEN, from, goal);
+    t.run(2);
+    assert_eq!(facing(&t, 1), FRAC_PI_2, "tick 2: a quarter turn");
+    assert!(
+        pos(&t, 1).distance(from + v(0.0, STEPS[0])) < 1e-4,
+        "tick 2: its first step along its facing: {}",
+        pos(&t, 1)
+    );
+    let at = pos(&t, 1);
+    t.step();
+    let heading = (goal - at).to_angle();
+    assert!((facing(&t, 1) - heading).abs() < 1e-6, "tick 3: it heads at its goal");
+    assert!(pos(&t, 1).distance(at + (goal - at).normalize() * STEPS[1]) < 1e-4);
+    walk_to_arrival(&mut t, goal, 300.0, 100);
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning): walking east, halfway through its stride (4/8 of its cycle:
+/// its next steps 6.4 and 6.4 su), sent back the way it came, it stops at once and turns in place, the quicker sequence
+/// there: in tick 6 it stands, its stride back at its start, and in tick 7 its turn ends and it sets off west at its
+/// stride's first step, straight back along its line.
+#[test]
+fn walking_sent_back_mid_stride_it_stops_and_turns_in_place() {
     let mut t = walker(OPEN, v(300.0, 300.0), v(700.0, 300.0));
     let goal = v(100.0, 300.0);
     t.order_at(6, P1, &[ObjectId(1)], move_to(goal), false);
     t.run(5);
-    let mut off_line: f32 = 0.0;
-    for _ in 0..200 {
-        let from = pos(&t, 1);
-        t.step();
-        let tick = t.sim().tick();
-        if mover(&t, 1).status == MoveStatus::Arrived {
-            assert_eq!(pos(&t, 1), goal);
-            assert!(off_line > 1.0, "a loop, not a turn in place: {off_line}");
-            return;
-        }
-        assert!(pos(&t, 1) != from, "tick {tick}: it turned in place");
-        off_line = off_line.max((pos(&t, 1).y - 300.0).abs());
-    }
-    panic!("#1 didn't arrive within 200 ticks: {:?}", mover(&t, 1));
+    let at = pos(&t, 1);
+    assert_eq!((at, mover(&t, 1).stride), (v(316.0, 300.0), 0.5));
+    t.step();
+    assert_eq!(
+        (pos(&t, 1), mover(&t, 1).stride),
+        (at, 0.0),
+        "tick 6: it stands, turning"
+    );
+    t.step();
+    assert_eq!(pos(&t, 1), at - v(STEPS[0], 0.0), "tick 7: its first step, west");
+    assert_eq!(walk_to_arrival(&mut t, goal, 300.0, 100), 0.0, "no loop");
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning): walking east, 3/8 into its cycle (its next steps 1.6 and
+/// 6.4 su), sent back the way it came, it walks the U-turn as a small loop, the quicker sequence there: it steps in
+/// every tick until it arrives, the first a quarter turn's step of 1.6 su aside, and its loop takes it off its line.
+#[test]
+fn walking_sent_back_three_eighths_into_its_stride_it_walks_a_small_loop() {
+    let mut t = walker(OPEN, v(300.0, 300.0), v(700.0, 300.0));
+    let goal = v(100.0, 300.0);
+    t.order_at(5, P1, &[ObjectId(1)], move_to(goal), false);
+    t.run(4);
+    let at = pos(&t, 1);
+    assert_eq!(mover(&t, 1).stride, 0.375);
+    t.step();
+    let aside = pos(&t, 1) - at;
+    assert!(
+        aside.x.abs() < 1e-4 && (aside.y.abs() - STEPS[3]).abs() < 1e-4,
+        "tick 5: a quarter turn's step aside: {aside}"
+    );
+    assert!(
+        walk_to_arrival(&mut t, goal, 300.0, 100) > 1.0,
+        "a loop, not a turn in place"
+    );
 }
 
 /// A step that meets an enemy Peacekeeper in a corridor takes only its free part, and the stride's phase moves on all
@@ -271,22 +360,26 @@ fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
     );
 }
 
-/// A walker 1.59 su short of a structure's face takes the free part of its step and ends that tick at contact. It
-/// faces north and is sent south along the Barracks' west face (x 512), its goal a little east of it, so it walks its
-/// turn as a curve through east: its first step, 6.4 su along that facing, runs into the face.
+/// A walker 1 su short of a structure's face takes the free part of its step and ends that tick at contact. It walks
+/// north beside the Barracks' west face (x 512) for three ticks and is sent south, its goal a little east of it: 3/8
+/// into its cycle the curve is the quicker (`systems/units.md > StrideMovement > Rules`, Turning), so it walks its turn
+/// through east, and its step, 1.6 su along that facing, runs into the face.
 #[test]
 fn a_walker_closes_to_contact_with_a_structure_s_face() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
         .spawn(ObjectKind::Barracks, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
         .start();
-    t.spawn_unit_at(1, PK, P1, v(498.41, 320.0))
-        .order_at(2, P1, &[ObjectId(2)], move_to(v(500.0, 700.0)), false);
-    t.run(1);
-    t.face(2, -std::f32::consts::FRAC_PI_2);
+    t.spawn_unit_at(1, PK, P1, v(499.0, 340.0))
+        .order_at(2, P1, &[ObjectId(2)], move_to(v(499.0, 100.0)), false)
+        .order_at(5, P1, &[ObjectId(2)], move_to(v(500.0, 700.0)), false);
+    t.run(4);
+    assert_eq!(mover(&t, 2).stride, 0.375);
+    let y = pos(&t, 2).y;
     t.step();
     assert!(
-        pos(&t, 2).distance(v(500.0, 320.0)) < 1e-3,
-        "at contact: {}",
-        pos(&t, 2)
+        facing(&t, 2).abs() < 1e-6,
+        "a quarter turn, to face east: {}",
+        facing(&t, 2)
     );
+    assert!(pos(&t, 2).distance(v(500.0, y)) < 1e-3, "at contact: {}", pos(&t, 2));
 }

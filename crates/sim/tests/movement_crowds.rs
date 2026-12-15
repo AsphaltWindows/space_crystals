@@ -128,9 +128,10 @@ fn eighteen_meet_eighteen_head_on() {
 /// arrives.
 ///
 /// (G) The idle block **parts** for the group and isn't shoved along: the movers walk between its rows, and the
-/// idle units step straight across their way (`docs/movement.md > 6.6`). Before, the block was pushed ahead of the
-/// group, its units 204 su on average and up to 373 su; now they end 12 su from their places on average and at
-/// most 35 su. The bounds leave room for tuning.
+/// idle units walk their sidesteps across their way (`docs/movement.md > 6.6`; `systems/units.md > StrideMovement >
+/// Rules`, Unordered moves are walked too), each to the spot its sidestep set when it started. Turning as they set
+/// off, they sweep sideways into their neighbours, who are asked on in turn. They end 16 su from their places on
+/// average and at most 57 su; the bounds leave room for tuning.
 #[test]
 fn eighteen_walk_through_eighteen_idle() {
     let mut failed_by_owner = Vec::new();

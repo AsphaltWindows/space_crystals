@@ -233,3 +233,70 @@ fn the_mech_steps_its_max_speed_every_tick() {
         assert_eq!(mover.stride, 0.0);
     }
 }
+
+/// A walker of the default stride (`systems/units.md > StrideMovement`): a cycle of 8 ticks covering 32 su, its steps
+/// 6.4, 6.4, 1.6 and 1.6 su a tick twice over (each within 1/64 su: `STRIDE_STEP_GRAIN`), turning a quarter turn a
+/// tick.
+const STRIDER: MovementAttrs = MovementAttrs::Stride {
+    max_speed: 4.0,
+    turn_rate: core::f32::consts::FRAC_PI_2,
+    stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
+    stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
+};
+
+/// `systems/units.md > StrideMovement > Rules` (Turning): a path east to a corner at (100, 0), then to (80, 120), a
+/// turn of more than a quarter, two ticks of the walker's TurnRate. Within a step of the corner it steers at the goal
+/// and takes the quicker sequence by their times to it ([`stride::walks_curve`]), which hang on where in its stride
+/// it is there:
+/// - from x 64, it is 4 su short of the corner at its cycle's start, its next steps 6.4 and 6.4 su: by the curve it
+///   arrives in 29.1 ticks, by a turn in place in 31.3: it walks the curve, a quarter turn's step south;
+/// - from x 54, it is 1.2 su short of it 2/8 into its cycle, its next steps 1.6 and 1.6 su: 31.6 ticks by the curve,
+///   31.4 by a turn in place: it stops, turns in place, and sets off at its stride's first step.
+///
+/// The path is made by hand, and only `follow` moves the steering on: in a game, the staggered check of phase 5c may
+/// move it on to the goal before the corner, as soon as the walker sees the goal (`paths::checks`).
+#[test]
+fn a_sharp_corner_is_taken_by_the_quicker_sequence() {
+    use core::f32::consts::FRAC_PI_2;
+    let (corner, goal) = (Vec2::new(100.0, 0.0), Vec2::new(80.0, 120.0));
+    let first_step = 410.0 / 64.0;
+    for (from, ticks, at, phase) in [(64.0, 8, 96.0, 0.0), (54.0, 10, 98.796875, 0.25)] {
+        let path = [Vec2::new(from, 0.0), corner, goal];
+        let mut mover = walking(&path);
+        let (mut pos, mut facing) = (path[0], 0.0);
+        let mut now = 2;
+        let mut step = |pos: &mut Vec2, facing: &mut f32, mover: &mut Mover| {
+            tick(pos, facing, mover, &STRIDER, now);
+            now += 1;
+        };
+        for _ in 0..ticks {
+            step(&mut pos, &mut facing, &mut mover);
+        }
+        let at = Vec2::new(at, 0.0);
+        assert_eq!((pos, mover.stride, mover.next), (at, phase, 1), "from x {from}");
+        step(&mut pos, &mut facing, &mut mover);
+        assert_eq!(
+            (mover.next, facing),
+            (2, FRAC_PI_2),
+            "from x {from}: a quarter turn towards the goal"
+        );
+        if phase == 0.0 {
+            assert!(
+                pos.distance(at + Vec2::new(0.0, first_step)) < 1e-4,
+                "the curve, a step south: {pos}"
+            );
+        } else {
+            assert_eq!((pos, mover.stride), (at, 0.0), "it stands, turning in place");
+            step(&mut pos, &mut facing, &mut mover);
+            let first = at + (goal - at).normalize() * first_step;
+            assert!(pos.distance(first) < 1e-4, "its first step at its goal: {pos}");
+        }
+        for _ in 0..40 {
+            if mover.status == MoveStatus::Arrived {
+                break;
+            }
+            step(&mut pos, &mut facing, &mut mover);
+        }
+        assert_eq!((pos, mover.status), (goal, MoveStatus::Arrived), "from x {from}");
+    }
+}

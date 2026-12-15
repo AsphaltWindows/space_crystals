@@ -190,7 +190,7 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
 /// leaves (it is removed in tick 301): the idle ones within sight of the building walk up and fire, with no order,
-/// each once its next try has come; the last walks out of its sight reach turning round (Placeholder (Q0276)).
+/// each once its next try has come; the last stays out of its reach and fires nothing.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -209,10 +209,11 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
         let failed = story.failed.first().map(|&(tick, ..)| tick);
         let ended = story.order_ended();
         assert!(
-            // By tick 200: walking in strides, the last one's move fails in tick 185. A walker closes to contact
-            // before it goes round (`systems/units.md > StrideMovement`, Rules: Collisions), so each time the line
-            // ahead of it closes up it gets a little nearer and its stuck clock starts again.
-            failed.is_some_and(|failed| ended == Some(failed + 1) && failed < 200),
+            // By tick 250: walking in strides, the last one's move fails in tick 238 (its make-way sidesteps and turns
+            // are walked too, so the line closes up later). A walker closes to contact before it goes round
+            // (`systems/units.md > StrideMovement`, Rules: Collisions), so each time the line ahead of it closes up it
+            // gets a little nearer and its stuck clock starts again.
+            failed.is_some_and(|failed| ended == Some(failed + 1) && failed < 250),
             "#{unit} doesn't wait behind the first: its move fails, and then its Attack completes: {story:?}\n{}",
             t.ascii(None)
         );
@@ -235,9 +236,8 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             "#{unit} takes it up again by itself 32 ticks after it gave it up: {story:?}"
         );
         if unit == FIRST + 3 {
-            // Placeholder (Q0276): turning round to the building when it takes it up again (tick 218), the last walks
-            // its turn as a loop whose first two strides take it 12.8 su away from it, beyond its sight reach of the
-            // building; it drops it there and, idle out of its reach, never takes it up again.
+            // It takes the building up again by itself like the others but, standing, turns in place to it
+            // (`systems/units.md > StrideMovement > Rules`, Turning) and never gets into reach: it fires nothing.
             assert_eq!(story.shots, [], "#{unit} stays where it turned: {story:?}");
             continue;
         }

@@ -68,7 +68,7 @@ type Layout = (bool, i32, u32);
 /// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 85% of its full rate of 12.5.
 const OVERSATURATED: f32 = 10.6;
 
-const WAITS: [Layout; 10] = [
+const WAITS: [Layout; 11] = [
     (false, 1, 4),
     (false, 1, 5),
     (false, 1, 6),
@@ -79,6 +79,7 @@ const WAITS: [Layout; 10] = [
     (true, 2, 6),
     (true, 4, 6),
     (true, 5, 6),
+    (true, 3, 5),
 ];
 
 /// Tunnel 1 turned Side A south at tiles (6, 6) to (9, 9), its crystal hatch (6, 7) facing west, as player 1's in
@@ -173,7 +174,7 @@ fn four_agents_coming_along_the_wall_keep_delivering() {
 ///   side, the walk to the first load);
 /// - **no Agent goes 60 seconds without delivering**, in every layout but [`WAITS`];
 /// - **in the layouts of [`WAITS`]**: the income stays near the hatch's full rate of 12.5 Space Crystals per second,
-///   [`OVERSATURATED`] at least (10.8 to 12.5 measured), and no limit is set on an extra Agent's wait.
+///   [`OVERSATURATED`] at least (11.0 to 12.5 measured), and no limit is set on an extra Agent's wait.
 ///
 /// It prints the measurements of `docs/playtest/m4.md > Known issues`.
 #[test]

@@ -209,7 +209,7 @@ fn state_hash_covers_every_field() {
         ("avoid_side", |s| mover(s, 3).avoid_side = crate::mover::Side::Left),
         ("avoid_until", |s| mover(s, 3).avoid_until += 1),
         ("sidestep", |s| {
-            mover(s, 3).sidestep = Some(crate::mover::Sidestep::new(Vec2::X, 24.0, 4.0, 0, None));
+            mover(s, 3).sidestep = Some(crate::mover::Sidestep::new(Vec2::ZERO, Vec2::X, 24.0, 4.0, 0, None));
         }),
         // A Glider's flight (`mover::flight`).
         ("orbit", |s| mover(s, 3).orbit = Some(Vec2::new(64.0, 64.0))),

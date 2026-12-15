@@ -21,10 +21,10 @@ fn two_peacekeepers_pass_each_other_in_a_corridor() {
         let (a, b) = (t.pos(1), t.pos(2));
         if passed_at.is_none() && a.x > b.x {
             passed_at = Some(t.sim().tick());
-            // Side by side, a unit's width apart. Not each to its right: the westbound unit starts facing east and
-            // walks its U-turn as a small loop (`systems/units.md > StrideMovement`, Turning), its first step 6.4 su
-            // south, so it comes in south of the line and the eastbound unit passes it on the north.
-            assert!(b.y - a.y >= 24.0, "{a} and {b}");
+            // Side by side, a unit's width apart, each to its right: the westbound unit starts facing east and turns
+            // on the spot before it sets off (`systems/units.md > StrideMovement > Rules`, Turning), so the two meet
+            // head on along the line.
+            assert!(a.y - b.y >= 24.0, "{a} and {b}");
         }
     }
     assert!(passed_at.is_some(), "they never passed:\n{}", t.ascii(None));
@@ -71,8 +71,9 @@ fn two_guards_head_on_in_a_corridor_both_fail() {
 }
 
 /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: an idle unit of
-/// the mover's owner standing exactly in its way takes one short sidestep, without turning, and stays there (no
-/// way back); an enemy's idle unit never moves, and the mover walks around it.
+/// the mover's owner standing exactly in its way takes one short sidestep and stays there (no way back), walked
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): it ends facing the way it stepped. An
+/// enemy's idle unit never moves, and the mover walks around it.
 #[test]
 fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -91,7 +92,8 @@ fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
     assert!(stepped.x > 0.0 && stepped.y < 0.0, "{stepped}");
     assert!((stepped.length() - 36.0).abs() < 1e-3, "{stepped}");
     assert_eq!(t.pos(3), v(600.0, 304.0));
-    assert_eq!(t.sim().object(ObjectId(2)).unwrap().facing, 0.0);
+    let facing = t.sim().object(ObjectId(2)).unwrap().facing;
+    assert!((facing + std::f32::consts::FRAC_PI_4).abs() < 1e-6, "{facing}");
     assert_eq!(t.mover(2).sidestep, None);
     assert!(done >= 177);
 }

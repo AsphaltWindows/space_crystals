@@ -186,8 +186,8 @@ pub(crate) fn cults_vehicles() -> Game {
             let p1: Vec<ObjectKind> = units_of(sim, P1).iter().map(|o| o.kind).collect();
             assert_eq!(
                 p1,
-                [ObjectKind::Junkyard, ObjectKind::Seeker],
-                "a Guard took one Seeker with it"
+                [ObjectKind::Junkyard, ObjectKind::Seeker, ObjectKind::Seeker],
+                "both Seekers outlived the Guards"
             );
             HITS.with_borrow(|hits| {
                 assert!(hits.on_militants >= 28, "40 HP each, 3 a hit: {}", hits.on_militants);

@@ -366,8 +366,10 @@ pub(crate) fn step(
             && door.is_none()
             && separate::step(
                 &mut o.pos,
+                &mut o.facing,
+                &mut turned,
                 mover,
-                movement.max_speed() * mover.speed_factor,
+                movement,
                 &mut world,
                 &mut scratch.touched,
             )
@@ -375,11 +377,12 @@ pub(crate) fn step(
             // An idle unit that overlaps another moves off it.
             false
         } else if mover.goal == MoveGoal::None && mover.sidestep.is_some() && !coasting {
-            let speed = movement.max_speed() * mover.speed_factor;
             yielding::sidestep(
                 &mut o.pos,
+                &mut o.facing,
+                &mut turned,
                 mover,
-                speed,
+                movement,
                 &mut world,
                 &mut scratch.touched,
                 &mut scratch.requests,

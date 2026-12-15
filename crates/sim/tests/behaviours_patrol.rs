@@ -96,12 +96,13 @@ fn a_patrol_cycles_and_engages() {
         }
         assert_eq!(current(&t, 1), Some(OrderKind::Patrol(b)));
     }
-    // In strides (`systems/units.md > StrideMovement`): the first leg's 400 su are 12.5 cycles of 32 su, 100 ticks;
-    // every later leg starts facing away and walks its U-turn as a small loop, a little further, and arrives 101
-    // ticks after the leg before (the second, 102), as measured.
-    let expected: Vec<(Tick, Vec2)> = [101, 203, 304, 405, 506, 607]
+    // In strides (`systems/units.md > StrideMovement`): the first leg's 400 su are 12.5 cycles of 32 su, 100 ticks.
+    // Standing at the end facing away, a unit turns about in place (`systems/units.md > StrideMovement > Rules`,
+    // Turning): it is still at the end in the next tick (102), then walks the 400 su of the leg in 100 ticks (202), and
+    // later legs take 101, as measured.
+    let expected: Vec<(Tick, Vec2)> = [101, 102, 202, 304, 405, 506, 607]
         .into_iter()
-        .zip([b, a, b, a, b, a])
+        .zip([b, b, a, b, a, b, a])
         .collect();
     assert_eq!(ends, expected);
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::Patrol(p)) if p.origin == a && p.destination == b));

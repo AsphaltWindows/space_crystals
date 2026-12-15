@@ -10,19 +10,16 @@ fn formula(tiles: u32) -> f32 {
     2.0 * walk / 4.0 + (MINING + DROP_OFF) as f32
 }
 
-/// One Recruit's trip as measured, ticks, at gaps of 1, 2 and 3 tiles: 8 of mining, 2 of unloading and two legs, each
-/// two ticks longer than the formula's (`systems/units.md > StrideMovement`). A Recruit walks in strides of 6.40625,
-/// 6.390625, 1.609375 and 1.59375 su from a standing start (32 su a cycle of 8 ticks), and each leg starts with a turn
-/// about: its first step goes sideways while it turns, so it walks the rest of a whole cycle, 25.59 su, to cover the
-/// 24-odd su that bring it within reach (seven steps from the turn cover 24.0 su, just short), and a leg is 8 ticks
-/// where the formula has 6. 1.23, 0.55 and 0.36 Space Crystals per second.
-const TRIP: [Tick; 3] = [26, 58, 90];
+/// One Recruit's trip as measured, ticks, at gaps of 1, 2 and 3 tiles: 8 of mining, 2 of unloading and two legs. A
+/// Recruit walks in strides of 6.40625, 6.390625, 1.609375 and 1.59375 su from a standing start (32 su a cycle of 8
+/// ticks), and each leg starts by turning about in place (`systems/units.md > StrideMovement > Rules`, Turning), one
+/// tick, its stride setting off at its first step: a leg is 8 ticks where the formula has 6. 1.33, 0.53 and 0.36
+/// Space Crystals per second.
+const TRIP: [Tick; 3] = [24, 60, 90];
 
 /// The single-Recruit rates against the formula's 1.45, 0.59 and 0.37 Space Crystals per second at gaps of 1, 2 and 3
-/// tiles. Measured: 15.4%, 6.9% and 4.4% under: the formula counts no turn at either end of a leg, and at 1 tile the
-/// two turns' ticks are near a sixth of the trip. Placeholder (Q0277): the 1-tile rate is 15.4% under the design's
-/// target, past the tolerance of `factions/cults/economy.md > Economy check`; the band stays at 16% until the design's
-/// answer.
+/// tiles. Measured: 8.3%, 10.0% and 4.4% under: the formula counts no turn at either end of a leg. All within the
+/// tolerance of `factions/cults/economy.md > Economy check`; the checks' band stays at 16%.
 #[test]
 fn one_recruits_rate_follows_the_formula_at_gaps_of_one_to_three_tiles() {
     let table = [1.45, 0.59, 0.37];
@@ -37,9 +34,9 @@ fn one_recruits_rate_follows_the_formula_at_gaps_of_one_to_three_tiles() {
         );
         let gaps: Vec<Tick> = delivered.windows(2).map(|d| d[1].0 - d[0].0).collect();
         assert!(gaps.len() >= 10, "{tiles} tiles: {gaps:?}");
-        // The first two trips come from its start (where and which way it stood); then every trip is the same.
+        // The first four trips come from its start (where and which way it stood); then every trip is the same.
         assert!(
-            gaps[2..].iter().all(|&gap| gap == trip),
+            gaps[4..].iter().all(|&gap| gap == trip),
             "{tiles} tiles: {gaps:?}, not {trip}"
         );
         let per_second = |frames: f32| LOAD as f32 * 16.0 / frames;
@@ -91,8 +88,8 @@ fn a_recruit_mines_for_8_frames_and_unloads_for_2() {
     assert!(gap_to(&t, 1) <= REACH, "within DropOffReach of the Storage's edge");
     assert_eq!(
         unloading - (began + MINING - 1),
-        9,
-        "a whole stride cycle, its first step in the turn about, and the tick it sets off in"
+        8,
+        "a whole stride cycle: it turns about in place and sets off with its stride at its first step"
     );
     assert_eq!((bank(&t), load(&t, 3)), (LOAD, LOAD));
     t.run(DROP_OFF - 1);

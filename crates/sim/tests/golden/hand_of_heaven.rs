@@ -11,10 +11,10 @@ use super::*;
 /// Player 1's Junkyard (id 1), on tiles (30, 8) to (32, 10), unturned: its exit, side C, to the west, the middle of
 /// which is [`EXIT`].
 const JUNKYARD: ObjectId = ObjectId(1);
-/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the middle one,
-/// comes out the Hand of Heaven ([`HAND`]), the other two gone into it.
+/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the southern one (it
+/// walks straight, the others turn first), comes out the Hand of Heaven ([`HAND`]), the other two gone into it.
 const RECRUITS: [u32; 3] = [2, 3, 4];
-const HAND: ObjectId = ObjectId(3);
+const HAND: ObjectId = ObjectId(4);
 /// Player 1's Recruit by player 2's Deployment Center, on Hold: the spotter.
 const SPOTTER: ObjectId = ObjectId(5);
 /// Player 2's Deployment Center (4 × 4, 1000 HP, FullArmor 16), the target, and its Generator in the far corner, which

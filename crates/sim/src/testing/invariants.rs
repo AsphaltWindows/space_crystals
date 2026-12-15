@@ -643,7 +643,8 @@ fn floats_finite(o: &Object) -> bool {
             && m.speed_factor.is_finite()
             && m.planned_target.is_finite()
             && m.best_remaining.is_finite()
-            && m.sidestep.is_none_or(|s| s.dir.is_finite() && s.left.is_finite())
+            && m.sidestep
+                .is_none_or(|s| s.dir.is_finite() && s.to.is_finite() && s.left.is_finite())
             && m.orbit.is_none_or(Vec2::is_finite)
             && m.strafe.is_none_or(|s| s.range.is_finite())
             && m.path.iter().all(|p| p.is_finite())

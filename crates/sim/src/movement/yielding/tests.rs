@@ -82,7 +82,7 @@ fn only_idle_units_that_can_move_yield() {
     assert!(!yields(&deployed), "a unit that can't move is a fixed obstacle");
 
     let mut stepping = idle.clone();
-    stepping.mover.as_mut().unwrap().sidestep = Some(Sidestep::new(Vec2::X, 24.0, 4.0, 0, None));
+    stepping.mover.as_mut().unwrap().sidestep = Some(Sidestep::new(Vec2::ZERO, Vec2::X, 24.0, 4.0, 0, None));
     assert!(!yields(&stepping), "one sidestep per request");
 }
 

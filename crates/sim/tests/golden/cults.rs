@@ -36,11 +36,11 @@ use ObjectKind::{
 /// [`opening`]'s last tick, 2:45: the fourth Militant came out of the Armory at 2:21.38, and the four wait at their
 /// rally point.
 const OPENING_END: Tick = 2640;
-/// [`versus_syndicate`]'s last tick, 2885 (about 3:00): the game's end, as player 2's Tunnel falls and it is defeated.
+/// [`versus_syndicate`]'s last tick, 2778 (about 2:53): the game's end, as player 2's Tunnel falls and it is defeated.
 /// A replay plays back in the client to where its game ended (`docs/architecture/replays-and-golden-hashes.md > Replays
 /// and golden hashes`, "Playback"), so the golden game ends there too, with its last checkpoint. A change that moves
 /// the end fails [`versus_syndicate`]'s `expect`: set this to the tick it names.
-const VERSUS_END: Tick = 2885;
+const VERSUS_END: Tick = 2778;
 /// [`opening`]'s camera starts over this tile: player 1's base, between its Halls.
 const OPENING_CAMERA: TilePos = TilePos::new(14, 12);
 /// [`versus_syndicate`]'s: player 2's Tunnel, where the Militants and Gunners fight.

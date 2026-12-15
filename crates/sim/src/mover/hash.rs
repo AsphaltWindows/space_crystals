@@ -249,12 +249,14 @@ impl StateHash for Sidestep {
     fn hash(&self, h: &mut StateHasher) {
         let Sidestep {
             dir,
+            to,
             left,
             ticks_left,
             depth,
             for_group,
         } = self;
         dir.hash(h);
+        to.hash(h);
         left.hash(h);
         ticks_left.hash(h);
         depth.hash(h);

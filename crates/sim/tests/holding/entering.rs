@@ -122,12 +122,12 @@ fn ejected_recruits_go_round_to_side_b_and_back_in() {
     let recruits: Vec<ObjectId> = (3..14).map(id).collect();
     t.at(2, P1, enter(&recruits, A1));
     t.at(130, P1, eject_all(&[A1]));
-    t.at(260, P1, enter(&recruits, A1));
+    t.at(290, P1, enter(&recruits, A1));
     run_checked(&mut t, 129);
     assert_eq!((inside(&t, A1).len(), failed(&t).len()), (10, 1));
-    run_checked(&mut t, 259);
+    run_checked(&mut t, 289);
     assert_eq!(inside(&t, A1), [], "all ejected");
-    run_checked(&mut t, 520);
+    run_checked(&mut t, 550);
     assert_eq!(
         inside(&t, A1).len(),
         10,

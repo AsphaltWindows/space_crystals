@@ -22,7 +22,7 @@ const ENEMIES: [u32; 8] = [12, 13, 14, 15, 16, 17, 18, 19];
 /// the damage by area (`systems/combat.md > AoEDamage`), about a tenth of its HP.
 const HANDS: [u32; 6] = [20, 21, 22, 23, 24, 25];
 /// The Bastion: the Recruit that goes into the Junkyard first.
-const BASTION: ObjectId = ObjectId(4);
+const BASTION: ObjectId = ObjectId(5);
 /// The Bastion is queued in this tick, and finished 480 frames on.
 const TRAIN: Tick = 150;
 /// The Bastion drives empty over the first Recruits; the riders are sent aboard; it drives west with auto-targeting
@@ -30,7 +30,7 @@ const TRAIN: Tick = 150;
 /// at it.
 const CRUSH: Tick = TRAIN + 510;
 const BOARD: Tick = CRUSH + 140;
-const DRIVE: Tick = BOARD + 120;
+const DRIVE: Tick = BOARD + 240;
 const BRING_DOWN: Tick = DRIVE + 90;
 const END: Tick = BRING_DOWN + 600;
 

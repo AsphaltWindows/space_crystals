@@ -179,10 +179,12 @@ fn separates_within(sim: &mut Sim, half: f32, limit: Tick) -> Tick {
 
 /// Units never stay stacked indefinitely: 2, 3, 5 and 8 idle Drones on one point come apart within the documented bound
 /// of `movement::separate`, 18 ticks for each unit but the first (36 su at 2 su a tick), without ever entering a unit
-/// they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide: 12 ticks each.
+/// they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide, which walk off in their stride's steps
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 7 ticks each, a tick to turn in place
+/// and 6 to stride 24 su from their stride's start.
 #[test]
 fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
-    for (kind, half, each) in [(DRONE, HALF, 18), (ObjectKind::Peacekeeper, 12.0, 12)] {
+    for (kind, half, each) in [(DRONE, HALF, 18), (ObjectKind::Peacekeeper, 12.0, 7)] {
         for count in [2, 3, 5, 8] {
             let mut sim = stack(kind, count, Vec2::new(500.0, 400.0));
             let ticks = separates_within(&mut sim, half, each * (count - 1));
@@ -294,4 +296,50 @@ fn an_idle_drone_moves_off_one_that_dies_in_the_same_tick() {
         }
     }
     panic!("no Drone died while they overlapped");
+}
+
+/// A Recruit stopped overlapping another idle unit turns and walks off in strides until clear
+/// (`systems/units.md > UnitCollision > Units that already overlap > Idle units push apart`; `systems/units.md >
+/// StrideMovement > Rules`, Unordered moves are walked too): each step it takes is along its facing, never sideways,
+/// and it ends facing the way of its last step, with its box clear of the other's.
+#[test]
+fn an_overlapping_recruit_turns_and_strides_off() {
+    let recruit = ObjectKind::Recruit;
+    let mut sim = stack(recruit, 2, Vec2::new(300.0, 300.0));
+    let mut last = None;
+    for _ in 0..200 {
+        let before: Vec<Vec2> = sim.objects().map(|o| o.pos).collect();
+        sim.step(&TickInputs::default());
+        for (o, b) in sim.objects().zip(&before) {
+            let step = o.pos - *b;
+            if step.length() == 0.0 {
+                continue;
+            }
+            let heading = sc_sim::math::atan2(step.y, step.x);
+            let d = (heading - o.facing).rem_euclid(std::f32::consts::TAU);
+            assert!(
+                d.min(std::f32::consts::TAU - d) < 1e-2,
+                "{:?} stepped {step:?} facing {}",
+                o.id,
+                o.facing
+            );
+            last = Some((o.id, heading));
+        }
+    }
+    let (who, heading) = last.expect("they came apart");
+    let o = sim.object(who).unwrap();
+    let d = (heading - o.facing).rem_euclid(std::f32::consts::TAU);
+    assert!(
+        d.min(std::f32::consts::TAU - d) < 1e-2,
+        "ends facing its last move's way"
+    );
+    let (a, b) = (
+        sim.object(ObjectId(1)).unwrap().pos,
+        sim.object(ObjectId(2)).unwrap().pos,
+    );
+    let size = recruit.def().silhouette().expect("a unit").x;
+    assert!(
+        (a.x - b.x).abs() >= size || (a.y - b.y).abs() >= size,
+        "{a:?} {b:?} still overlap"
+    );
 }

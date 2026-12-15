@@ -69,10 +69,10 @@ fn eject_all_streams_the_pool_out_of_side_c_one_at_a_time() {
     let ticks: Vec<Tick> = out.iter().map(|&(tick, _, _)| tick).collect();
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
     println!("out in ticks {ticks:?} (gaps {gaps:?})");
-    // Each walks 24 su out at 4 su a tick, the one in front shouldered aside on the way (about 12 ticks a unit,
-    // measured): never a hold of more than 1.25 s, and the ten out within 8 s.
-    assert!(gaps.iter().all(|&gap| gap <= 20), "a stream, no jam: {gaps:?}");
-    assert!(ticks[9] - ticks[0] <= 9 * 14, "one after another: {ticks:?}");
+    // Each walks 24 su out at 4 su a tick, the one in front making way on the way: it turns and strides aside, so
+    // about 15 ticks a unit, measured: never a hold of more than 1.4 s, and the ten out within 9 s.
+    assert!(gaps.iter().all(|&gap| gap <= 22), "a stream, no jam: {gaps:?}");
+    assert!(ticks[9] - ticks[0] <= 9 * 16, "one after another: {ticks:?}");
     run_for(&mut t, 64);
     assert!(inside(&t, A1).is_empty());
     assert_eq!(t.sim().room(A1), 10);

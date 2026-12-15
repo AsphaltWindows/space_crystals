@@ -225,7 +225,7 @@ fn a_unit_can_move_unless_its_mode_stops_it() {
     mover.speed_factor = 0.0;
     assert!(!mover.can_move(4.0));
     assert_eq!(
-        Sidestep::new(Vec2::X, 24.0, 2.0, 0, None).ticks_left,
+        Sidestep::new(Vec2::ZERO, Vec2::X, 24.0, 2.0, 0, None).ticks_left,
         12 + YIELD_WAIT_TICKS
     );
 }

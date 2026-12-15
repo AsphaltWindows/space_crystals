@@ -1,7 +1,7 @@
 {
   "scenario": {
     "map": {
-      "version": 3,
+      "version": 4,
       "map_type": "Custom",
       "name": "syndicate_vehicles",
       "description": "",

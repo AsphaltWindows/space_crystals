@@ -18,8 +18,9 @@ const TILES: [Vec2; 6] = [
     Vec2::new(928.0, 736.0),
 ];
 
-/// How far an idle unit steps off another in a tick (`tuning::movement::Movement::separate_speed_su`).
-const SEPARATE_SPEED: f32 = 2.0;
+/// How far an idle unit steps off another in its first tick: a stride's first step, 6.40625 su
+/// (`systems/units.md > StrideMovement`; the push-apart is walked like any walk).
+const SEPARATE_SPEED: f32 = 6.41;
 
 /// Player 1's Recruits ordered into [`A1`] at tick 2, run until they all are in; they are in the order they went in,
 /// longest inside first.

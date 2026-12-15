@@ -224,8 +224,8 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             t.ascii(None)
         );
     }
-    // A tick later than 500 su straight back would take: a walker turns round by walking the turn as a small loop
-    // (Placeholder (Q0276)), its first stride back taking it 6.4 su sideways.
+    // A tick later than 500 su straight back would take: each unit stands at its arrival, so it turns round in place
+    // (`systems/units.md > StrideMovement > Rules`, Turning), and its stride sets off at its first step.
     assert_eq!(t.sim().tick(), 253, "the Peacekeepers arrived last, in tick 252");
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
