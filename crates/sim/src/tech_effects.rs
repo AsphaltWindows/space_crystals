@@ -62,6 +62,15 @@
 //!   Increments`): a full one stays full. A new one (`Sim::new_object`) is made full at the larger maximum.
 //! - **Bail-out** ([`Effect::BailOut`]; `factions/cults/structures/scrap_hangar.md > Second Chance`): whether a
 //!   destroyed carrier's passengers survive it ([`bails_out`]), read at its destruction (`sim/holding/drops.rs`).
+//! - **Acceleration** ([`Effect::Acceleration`]; `factions/colonists/structures/relay_array.md > Research >
+//!   Low-Latency Control`): a drag model's ForwardAcceleration and OmniDirectionalAcceleration × the effect's factor,
+//!   its DragRatio and TurnRate as they were, so that its top speed rises by as much ([`accelerated`]), read by
+//!   `Object::movement_ref`, every reader's source of a unit's movement, so at once on completion. Its fast path, the
+//!   kind's own numbers by reference, takes one check more: whether the owner's technologies have such an effect at
+//!   all (`Research::may_accelerate`, a bit per player found as the `Research` is made).
+//! - **Charging and repair aboard** ([`Effect::Work`] with `Job::Charge` and `Job::Repair`;
+//!   `factions/colonists/structures/navigation_spire.md > Research`): a Hangar carrier's charge is a job as above, its
+//!   repair aboard a speed as a repairer's (`crate::service_aboard`, `Sim::step_service_aboard`).
 //! - **Whose**: the unit's owner's completed technologies. A neutral unit gets none: its ratios are 1 and it gains no
 //!   grid units. Range and armour, read through `Research` beside the line levels, follow
 //!   `Research::lines_of`'s whose: a defeated player's unit that they change keeps them, frozen at the defeat, as it
@@ -74,7 +83,7 @@
 mod tests;
 
 use crate::augmentation::Research;
-use crate::defs::{AreaAbility, Armor, Effect, Job, ObjectKind, PoolUse, Ratio};
+use crate::defs::{AreaAbility, Armor, Effect, Job, MovementAttrs, ObjectKind, PoolUse, Ratio};
 use crate::ids::PlayerId;
 use crate::object::Object;
 use crate::player::Player;
@@ -287,9 +296,10 @@ pub fn bails_out(o: &Object, research: Research) -> bool {
     (research.effects(o.owner)).any(|effect| matches!(*effect, Effect::BailOut { kinds } if kinds.contains(&o.kind)))
 }
 
-/// Whether `player`'s completed technologies change `o`'s stats as [`range`], [`armor`] and [`max_hp`] read them: its
-/// weapons' Range for its form, its type's armour or its type's MaxHP. A unit they change keeps them as it turns
-/// neutral (`economy::defeat::keeps`; `core/game_rules.md > On Defeat`). Work doesn't count: a neutral unit does none.
+/// Whether `player`'s completed technologies change `o`'s stats as [`range`], [`armor`], [`max_hp`] and [`accelerated`]
+/// read them: its weapons' Range for its form, its type's armour, MaxHP or accelerations. A unit they change keeps them
+/// as it turns neutral (`economy::defeat::keeps`; `core/game_rules.md > On Defeat`). Work doesn't count: a neutral unit
+/// does none.
 pub fn changes(o: &Object, research: Research, player: Option<PlayerId>) -> bool {
     let mut effects = research.effects(player).peekable();
     if effects.peek().is_none() {
@@ -300,8 +310,44 @@ pub fn changes(o: &Object, research: Research, player: Option<PlayerId>) -> bool
         Effect::Range { kinds, gu } => gu != 0.0 && kinds.contains(&form),
         Effect::Armor { kinds, armor } => armor != Armor::NONE && kinds.contains(&o.kind),
         Effect::MaxHp { kinds, hp } => hp != 0.0 && kinds.contains(&o.kind),
+        Effect::Acceleration { kinds, factor } => !factor.is_one() && kinds.contains(&o.kind),
         _ => false,
     })
+}
+
+/// `movement`, a unit of `kind`'s owned by `owner`, with its accelerations × `owner`'s technologies' factors for `kind`
+/// ([`Effect::Acceleration`]): a drag model's ForwardAcceleration and OmniDirectionalAcceleration, its DragRatio and
+/// TurnRate as they were, so that its top speed rises by as much. Another model's, and that of a neutral unit that kept
+/// no research, as it was.
+pub fn accelerated(
+    movement: MovementAttrs,
+    research: Research,
+    owner: Option<PlayerId>,
+    kind: ObjectKind,
+) -> MovementAttrs {
+    if !research.may_accelerate(owner) {
+        return movement;
+    }
+    let factor = (research.effects(owner))
+        .filter_map(|effect| match *effect {
+            Effect::Acceleration { kinds, factor } if kinds.contains(&kind) => Some(factor),
+            _ => None,
+        })
+        .fold(Ratio::ONE, Ratio::then);
+    match movement {
+        MovementAttrs::Drag {
+            forward_acceleration,
+            omni_directional_acceleration,
+            drag_ratio,
+            turn_rate,
+        } if !factor.is_one() => MovementAttrs::Drag {
+            forward_acceleration: factor.of(forward_acceleration),
+            omni_directional_acceleration: factor.of(omni_directional_acceleration),
+            drag_ratio,
+            turn_rate,
+        },
+        _ => movement,
+    }
 }
 
 /// The ratio of the time a unit of `kind` owned by `owner` takes for its `job` ([`Effect::Work`]), as

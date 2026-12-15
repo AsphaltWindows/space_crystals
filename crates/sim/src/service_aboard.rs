@@ -10,6 +10,10 @@
 //!   runs to its end, whoever boards meanwhile; with none under way, it takes, among the passengers not Charged, those
 //!   at full HP first, then the others, each longest aboard first. The charge and the mark are the passenger's
 //!   (`network::Held::charge`), so one that leaves mid-charge loses its progress, and one back aboard starts again.
+//! - **Research** (`crate::tech_effects`, at the carrier's owner's technologies each tick): the repair's rate × its
+//!   `Job::Repair` speed (`factions/colonists/structures/navigation_spire.md > Hangar Fabricators`), the charge's step
+//!   by its `Job::Charge` time (`factions/colonists/structures/navigation_spire.md > Charge Accelerators`), so that a
+//!   charge under way keeps what it has done and goes on at the new step.
 //! - **One passenger for both**: each service picks by its own rule, so both may take the same passenger, a lone
 //!   damaged one repaired and charged together (`factions/colonists/units/carrier.md > Service aboard`).
 //! - **The Overcharge on leaving** ([`overcharge`]; `Sim::leave_hangar`, the one way out): a Charged passenger that
@@ -31,7 +35,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Research;
 use crate::defs::{ObjectKind, OnUnitEffect, ServiceAboardDef};
-use crate::economy::RATIO_ONE;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::network::Held;
@@ -68,14 +71,16 @@ impl Charge {
         *self == Charge::Charged
     }
 
-    /// One tick of its charging, `frames` long in all: started if it wasn't under way, Charged once every tick is done.
-    pub(crate) fn step(self, frames: u32) -> Charge {
+    /// One tick of its charging, `frames` long in all, `step` `RATIO_ONE`s of progress a tick (`Ratio::step`; Charge
+    /// Accelerators' `Job::Charge`, so that one under way keeps what it has done and goes on at the new step): started
+    /// if it wasn't under way, Charged once every tick is done.
+    pub(crate) fn step(self, frames: u32, step: u32) -> Charge {
         let mut progress = match self {
             Charge::None => Progress::new(frames),
             Charge::Charging(progress) => progress,
             Charge::Charged => return Charge::Charged,
         };
-        if progress.step(RATIO_ONE) {
+        if progress.step(step) {
             Charge::Charged
         } else {
             Charge::Charging(progress)

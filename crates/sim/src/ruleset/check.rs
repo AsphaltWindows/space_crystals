@@ -14,32 +14,31 @@
 //!   (`core/tech_and_research.md > Research Prerequisites`): its `line` the line that lists it, its `level` its place
 //!   there (0 for a one-off), its `requires` the previous level, and a structure type offers it
 //!   (`StructureDef::research`), so that no level is out of reach or out of order, and so is a toggle's Tech gate
-//!   (`ModeToggleDef::gate`), so that the gated press is in reach; a technology's effects
-//!   (`crate::tech_effects`) have ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair
-//!   price, a repairer), or add a finite count of grid units, 0 or more, to kinds that have the stat (a sight to
-//!   kinds with a SightRange above 0, a leash to kinds on one, a Range to armed kinds, an armour to destructible
-//!   ones); a Recruitment Area covers its building and stays within [`WIDEST_RECRUITMENT_AREA`] tiles a side; an air
-//!   unit's SeparationRadius is longer than its Silhouette's longer side; a default rally point lies out of its building
-//!   (`ProductionDef::default_rally`, which
-//!   isn't structure, so the signs don't take it); a stock's purchase takes at most [`LONGEST_RECIPE`] ticks, as a
-//!   recipe, and a unit starts with at most its stock's max (`UnitDef::stock`); so does an aircraft's rise and descent
-//!   at an air door (`UnitDef::air_door_ticks`), counted in fixed point as well (`Mover::rise`,
-//!   `orders::state::Enter::descent`); a Null Chamber turn (`ChamberDef::turn`, in seconds, counted in ticks in fixed
-//!   point: `network::Service::chamber`); and a vehicle deploy (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`);
-//!   and an aircraft's landing and take-off at an Airfield (`AirfieldDef::landing_ticks`) and its rearm of a round
-//!   (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point as well (`crate::landing`). An Airfield has a landing
-//!   slot for each of its assignments, so its capacity is at most [`LANDING_SLOTS`], the slots of the placeholder
-//!   layout (`landing::slots`), which lie inside its footprint (`AirfieldDef::slot_offset_su`). A tank holds at most
-//!   [`LARGEST_TANK`] units of charge, counted in fixed point (`crate::patches`), refilled by a service alone
-//!   (`Refill::Service`, the one refill of a tank: `network::services`), and a field's slow takes less than
-//!   the whole of a unit's speed (`SlowDef::by`), so that a unit in sludge still moves out of it. An aircraft's own
-//!   landing and take-off on a spot take at most [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at
-//!   an Airfield (`crate::landing`), and a Supply Tower's spot lies inside its footprint
-//!   (`SupplyTowerDef::spot_offset_su`). A multi-hit attack's Firing holds its deliveries (`AttackAttrs::hit_count`).
-//!   A falloff (`AttackAttrs::falloff`) is a single-target attack's delivered at once, without surges, and its
-//!   MinDamage is at most the attack's Damage. A damage ramp (`AttackAttrs::ramp`) is one too, on an attack without a
-//!   falloff, its RampTime positive and its RampCap at least 1. A research upgrade of an attack's Damage
-//!   (`AttackAttrs::upgrade`) adds no less than 0 a level, and one of a type's armour
+//!   (`ModeToggleDef::gate`), so that the gated press is in reach; a technology's effects (`crate::tech_effects`) have
+//!   ratios of nonzero terms and name kinds that do their job (`Job::done_by`: a repair price, a repairer), or add a
+//!   finite count of grid units, 0 or more, to kinds that have the stat (a sight to kinds with a SightRange above 0, a
+//!   leash to kinds on one, a Range to armed kinds, an armour to destructible ones), and an acceleration's factor names
+//!   kinds that move by drag; a Recruitment Area covers its building and stays within [`WIDEST_RECRUITMENT_AREA`] tiles
+//!   a side; an air unit's SeparationRadius is longer than its Silhouette's longer side; a default rally point lies out
+//!   of its building (`ProductionDef::default_rally`, which isn't structure, so the signs don't take it); a stock's
+//!   purchase takes at most [`LONGEST_RECIPE`] ticks, as a recipe, and a unit starts with at most its stock's max
+//!   (`UnitDef::stock`); so does an aircraft's rise and descent at an air door (`UnitDef::air_door_ticks`), counted in
+//!   fixed point as well (`Mover::rise`, `orders::state::Enter::descent`); a Null Chamber turn (`ChamberDef::turn`, in
+//!   seconds, counted in ticks in fixed point: `network::Service::chamber`); and a vehicle deploy
+//!   (`UnitDef::vehicle_deploy`, `crate::vehicle_deploy`); and an aircraft's landing and take-off at an Airfield
+//!   (`AirfieldDef::landing_ticks`) and its rearm of a round (`AmmoDef::rearm_ticks_per_ammo`), counted in fixed point
+//!   as well (`crate::landing`). An Airfield has a landing slot for each of its assignments, so its capacity is at most
+//!   [`LANDING_SLOTS`], the slots of the placeholder layout (`landing::slots`), which lie inside its footprint
+//!   (`AirfieldDef::slot_offset_su`). A tank holds at most [`LARGEST_TANK`] units of charge, counted in fixed point
+//!   (`crate::patches`), refilled by a service alone (`Refill::Service`, the one refill of a tank:
+//!   `network::services`), and a field's slow takes less than the whole of a unit's speed (`SlowDef::by`), so that a
+//!   unit in sludge still moves out of it. An aircraft's own landing and take-off on a spot take at most
+//!   [`LONGEST_RECIPE`] ticks (`LandingDef`), counted in fixed point as at an Airfield (`crate::landing`), and a Supply
+//!   Tower's spot lies inside its footprint (`SupplyTowerDef::spot_offset_su`). A multi-hit attack's Firing holds its
+//!   deliveries (`AttackAttrs::hit_count`). A falloff (`AttackAttrs::falloff`) is a single-target attack's delivered at
+//!   once, without surges, and its MinDamage is at most the attack's Damage. A damage ramp (`AttackAttrs::ramp`) is one
+//!   too, on an attack without a falloff, its RampTime positive and its RampCap at least 1. A research upgrade of an
+//!   attack's Damage (`AttackAttrs::upgrade`) adds no less than 0 a level, and one of a type's armour
 //!   (`ObjectDef::armor_upgrade`) no less than 0 to either armour.
 
 use super::structure::{Skeleton, variant_name};
@@ -234,6 +233,19 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
                 let thrusts = |&kind: &ObjectKind| (rules.def(kind).unit.as_ref()).is_some_and(|u| u.thrust.is_some());
                 if !kinds.iter().all(thrusts) {
                     return invalid("effects", "must name kinds that thrust");
+                }
+                continue;
+            }
+            Effect::Acceleration { kinds, factor } => {
+                let drags = |&kind: &ObjectKind| {
+                    (rules.def(kind).unit.as_ref())
+                        .is_some_and(|u| matches!(u.movement, crate::defs::MovementAttrs::Drag { .. }))
+                };
+                if factor.num == 0 || factor.den == 0 {
+                    return invalid("effects", "must have ratios of nonzero terms");
+                }
+                if !kinds.iter().all(drags) {
+                    return invalid("effects", "must name kinds that move by drag");
                 }
                 continue;
             }

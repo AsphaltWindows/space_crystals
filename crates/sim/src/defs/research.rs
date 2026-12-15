@@ -716,6 +716,15 @@ pub enum Effect {
         #[serde(deserialize_with = "crate::defs::leak::slice")]
         kinds: &'static [ObjectKind],
     },
+    /// Units of `kinds` have their type's ForwardAcceleration and OmniDirectionalAcceleration × `factor`, their
+    /// DragRatio and TurnRate as they were, so that a drag model's top speed rises by as much, read wherever their
+    /// movement is, so at once on completion (`factions/colonists/structures/relay_array.md > Research > Low-Latency
+    /// Control`; `crate::tech_effects::acceleration`, `Object::movement_ref`).
+    Acceleration {
+        #[serde(deserialize_with = "crate::defs::leak::slice")]
+        kinds: &'static [ObjectKind],
+        factor: Ratio,
+    },
 }
 
 /// What a technology adds to Insight ([`Effect::Insight`]); its numbers are the buff's (`ChamberDef`).
@@ -749,19 +758,23 @@ pub enum Job {
     LayMine,
     /// An aircraft's round of ammo at its Airfield (`AmmoDef::rearm_ticks_per_ammo`, `landing::rearm`).
     Rearm,
+    /// A Hangar carrier's charging of a passenger aboard (`ServiceAboardDef::charge_frames`, `crate::service_aboard`).
+    /// A Hangar carrier's repair aboard is its `Repair` (`ServiceAboardDef::repair_per_second`).
+    Charge,
 }
 
 impl Job {
     /// Whether units of a type with unit def `unit` do this work: build sites (`UnitDef::builds`), repair
-    /// (`UnitDef::repairs`), buy for a stock (`UnitDef::stock`), lay the mines their stock holds, or rearm
-    /// (`UnitDef::ammo`).
+    /// (`UnitDef::repairs`, or aboard: `UnitDef::service_aboard`), buy for a stock (`UnitDef::stock`), lay the mines
+    /// their stock holds, rearm (`UnitDef::ammo`), or charge aboard (`UnitDef::service_aboard`).
     pub fn done_by(self, unit: &crate::defs::UnitDef) -> bool {
         match self {
             Job::Build => !unit.builds.is_empty(),
-            Job::Repair => unit.repairs.is_some(),
+            Job::Repair => unit.repairs.is_some() || unit.service_aboard.is_some(),
             Job::Purchase => unit.stock.is_some(),
             Job::LayMine => (unit.stock.as_ref()).is_some_and(|stock| stock.item.def().mine.is_some()),
             Job::Rearm => unit.ammo.is_some(),
+            Job::Charge => unit.service_aboard.is_some(),
         }
     }
 }

@@ -107,3 +107,58 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     let [p1, p3] = [P1, P3].map(|p| t.sim().player(p).unwrap().defeated_at);
     assert_eq!((p1, p3), (None, None));
 }
+
+/// In a 3-player game of the Colonists, player 2 is granted Low-Latency Control: their Drone's top speed goes from 8
+/// to 9.6 su a tick (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`), player 1's
+/// stays at 8. Their Storage, their last structure, removed, they are defeated, and their Drone turns neutral with
+/// their research and keeps 9.6; player 1's stays at 8.
+#[test]
+fn a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral() {
+    let builder = ScenarioBuilder::new(&flat(30, 22))
+        .spawn(ObjectKind::Storage, Some(P2), tile(12, 10)) // 1
+        .spawn(ObjectKind::Storage, Some(P1), tile(2, 2)); // 2
+    let mut scenario = builder.build();
+    scenario.map.slots.push(Slot::new(TilePos::new(26, 18)));
+    scenario.setup = GameSetup::default_for(&scenario.map);
+    for player in &mut scenario.setup.players {
+        player.faction = Faction::Colonists;
+    }
+    let mut t = TestSim::new(scenario);
+    t.without_auto_targeting();
+    let spawn = DebugCommand::Spawn {
+        kind: ObjectKind::Storage,
+        owner: Some(P3),
+        at: tile(26, 18),
+        orientation: BuildingOrientation::default(),
+    };
+    t.debug_at(1, spawn); // 3
+    run_checked(&mut t, 1);
+    let first = next_id(&t);
+    let (theirs, mine) = (id(first), id(first + 1));
+    t.spawn_unit_at(2, ObjectKind::Drone, P2, Vec2::new(500.0, 300.0));
+    t.spawn_unit_at(2, ObjectKind::Drone, P1, Vec2::new(500.0, 500.0));
+    t.grant_at(2, P2, Tech::LowLatencyControl);
+    run_checked(&mut t, 2);
+    let speed = |t: &TestSim, unit| t.sim().object(unit).unwrap().max_speed(t.sim().research());
+    assert!(
+        (speed(&t, theirs) - 9.6).abs() < 1e-4,
+        "player 2's: {}",
+        speed(&t, theirs)
+    );
+    assert_eq!(speed(&t, mine), 8.0, "player 1's");
+    remove_at(&mut t, 3, id(1));
+    run_checked(&mut t, 3);
+    assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(3));
+    let o = t.sim().object(theirs).expect("on the map");
+    assert_eq!(
+        (o.owner, o.kept_research),
+        (None, Some(P2)),
+        "neutral, with player 2's research"
+    );
+    assert!(
+        (speed(&t, theirs) - 9.6).abs() < 1e-4,
+        "it keeps its speed: {}",
+        speed(&t, theirs)
+    );
+    assert_eq!(speed(&t, mine), 8.0, "player 1's as it was");
+}

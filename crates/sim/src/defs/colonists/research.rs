@@ -12,7 +12,7 @@
 //! the eleven one-offs are technologies without effects yet: each one's doc says where its design is and which phase
 //! gives it its effect.
 
-use crate::defs::{Effect, ObjectKind, PoolUse, ResearchLine, Tech, TechDef};
+use crate::defs::{Effect, Job, ObjectKind, PoolUse, Ratio, ResearchLine, Tech, TechDef};
 
 /// A level's price in Space Crystals and its time in frames: the other factions' prices, the same for every line
 /// (`core/tech_and_research.md > Research`), as a placeholder until the Colonists' own numbers pass
@@ -170,15 +170,36 @@ pub(crate) const COMPACT_STORAGE: TechDef = one_off("Compact Storage");
 /// Field Catalysts: `factions/colonists/structures/exophysics_engine.md > Field Catalysts`, an economic one-off. No
 /// effect yet (a later phase).
 pub(crate) const FIELD_CATALYSTS: TechDef = one_off("Field Catalysts");
-/// Charge Accelerators: `factions/colonists/structures/navigation_spire.md > Charge Accelerators`, the Carrier's. No
-/// effect yet (a later phase).
-pub(crate) const CHARGE_ACCELERATORS: TechDef = one_off("Charge Accelerators");
-/// Hangar Fabricators: `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`, the Carrier's. No
-/// effect yet (a later phase).
-pub(crate) const HANGAR_FABRICATORS: TechDef = one_off("Hangar Fabricators");
+/// Charge Accelerators: `factions/colonists/structures/navigation_spire.md > Charge Accelerators`, the Carrier charges
+/// a passenger aboard faster (`Job::Charge`, `crate::service_aboard`), a charge under way at the new rate.
+pub(crate) const CHARGE_ACCELERATORS: TechDef = TechDef {
+    effects: &[Effect::Work {
+        kinds: &[ObjectKind::Carrier],
+        job: Job::Charge,
+        time: Ratio::new(5, 8), // `factions/colonists/structures/navigation_spire.md > Charge Accelerators`
+    }],
+    ..one_off("Charge Accelerators")
+};
+/// Hangar Fabricators: `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`, the Carrier repairs a
+/// passenger aboard faster (`Job::Repair` read as a speed, `crate::service_aboard`).
+pub(crate) const HANGAR_FABRICATORS: TechDef = TechDef {
+    effects: &[Effect::Work {
+        kinds: &[ObjectKind::Carrier],
+        job: Job::Repair,
+        time: Ratio::new(2, 3), // `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`
+    }],
+    ..one_off("Hangar Fabricators")
+};
 /// Low-Latency Control: `factions/colonists/structures/relay_array.md > Low-Latency Control`, the Observer's,
-/// Transporter's and Drone's speed. No effect yet (a later phase).
-pub(crate) const LOW_LATENCY_CONTROL: TechDef = one_off("Low-Latency Control");
+/// Transporter's and Drone's accelerations, and with them their top speeds (`Effect::Acceleration`,
+/// `Object::movement_ref`).
+pub(crate) const LOW_LATENCY_CONTROL: TechDef = TechDef {
+    effects: &[Effect::Acceleration {
+        kinds: &[ObjectKind::Observer, ObjectKind::Transporter, ObjectKind::Drone],
+        factor: Ratio::new(6, 5), // `factions/colonists/structures/relay_array.md > Low-Latency Control`
+    }],
+    ..one_off("Low-Latency Control")
+};
 /// Psionic Resonance: `factions/colonists/structures/psionic_amplifier.md > Psionic Resonance`, the Psion's energy pool
 /// holds more (`crate::energy`).
 pub(crate) const PSIONIC_RESONANCE: TechDef = TechDef {

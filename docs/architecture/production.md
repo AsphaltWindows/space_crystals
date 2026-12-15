@@ -330,7 +330,13 @@ Portals > Portal Exits (energy doorway)`).
   `Effect::MaxHp` adds MaxHP to the kinds it names (`Object::max_hp_with`, so that every reader of a unit's MaxHP takes
   it; `Sim::give_tech` gives the units already made as much HP as MaxHP, `Sim::new_object` makes new ones full at the
   raised MaxHP; `factions/cults/structures/scrap_hangar.md > Reliable Frames`, `factions/cults/augmentation.md >
-  Increments`; `Ruleset::check` refuses it on an indestructible kind); all read through `crate::tech_effects`, from the
+  Increments`; `Ruleset::check` refuses it on an indestructible kind), a `Work` on `Job::Charge` or `Job::Repair` of a
+  Hangar carrier speeds its service aboard (`Sim::step_service_aboard`: the charge's step, so that one under way keeps
+  its progress, and the repair's rate; `factions/colonists/structures/navigation_spire.md > Research`), and
+  `Effect::Acceleration` multiplies the ForwardAcceleration and OmniDirectionalAcceleration of the drag kinds it names,
+  and with them their top speeds (`tech_effects::accelerated`, in `Object::movement_ref`;
+  `factions/colonists/structures/relay_array.md > Research > Low-Latency Control`; `Ruleset::check` refuses a zero term
+  and a kind that doesn't move by drag); all read through `crate::tech_effects`, from the
   players' completed technologies each tick, so that work under way, an eye and a drone in flight follow them at once
   (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each
   an Augmentation's two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor,

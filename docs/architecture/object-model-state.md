@@ -79,14 +79,18 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   - **Why this shape.** The systems that hold the objects mutably (phases 5a, 5d and 5e, the network's regeneration)
     take a `Research` beside them, a borrow of the players alone, which a `Sim` method couldn't be; code that has the
     `Sim` asks `Sim::research()`. Stats stored on the object would go stale when a level completes or a def changes
-    (rejected alternative). A unit without an Augmentation costs a branch (`Augmentation::is_none`): the loops
-    over every unit (phases 5a, 5d and 5e) borrow its kind's numbers (`Object::movement_ref`, `combat::weapons`,
-    which make an augmented unit's in a slot of the caller's), through accessors inlined into them, their augmented
-    paths out of line (`augmented_increments`, `augmented_movement`); an augmented unit looks its owner up among the
-    few players. The behaviours keep a unit's increments (`orders::world::Unit::increments`) and work out its top
-    speed only where they need it. Measured (release, 10 interleaved rounds against build, load average
-    1.5 to 2.2): `movement_perf` 0.481 ms and `recruits_perf` 0.078 ms a whole tick on both sides; a first version
-    that copied the numbers out (`Object::movement`, `combat::weapons` in the loops) ran `movement_perf` 2% slower.
+    (rejected alternative). A unit without an Augmentation costs a branch (`Augmentation::is_none`): the loops over
+    every unit (phases 5a, 5d and 5e) borrow its kind's numbers (`Object::movement_ref`, `combat::weapons`, which make
+    an augmented unit's in a slot of the caller's), through accessors inlined into them, their augmented paths out of
+    line (`augmented_increments`, `augmented_movement`); an augmented unit looks its owner up among the few players.
+    Research that changes a kind's accelerations (`Effect::Acceleration`; `factions/colonists/structures/
+    relay_array.md > Research > Low-Latency Control`) takes the out-of-line path too, which applies it first
+    (`tech_effects::accelerated`): the fast path's one check more is a bit per player that has such an effect, found as
+    the `Research` is made (`Research::may_accelerate`), so a unit whose owner has none costs a mask test. The
+    behaviours keep a unit's increments (`orders::world::Unit::increments`) and work out its top speed only where they
+    need it. Measured (release, 10 interleaved rounds against build, load average 1.5 to 2.2): `movement_perf` 0.481 ms
+    and `recruits_perf` 0.078 ms a whole tick on both sides; a first version that copied the numbers out
+    (`Object::movement`, `combat::weapons` in the loops) ran `movement_perf` 2% slower.
   - **HP restored** goes up to `max_hp_with`: the repair's (`repair::damage`, whose MaxHP also sets its rate and its
     price's steps) and the regeneration's (`crate::hp_restoration::regeneration`). No repairer repairs infantry yet.
   - **HP when MaxHP changes**: `augmentation::follow_max`, applied by

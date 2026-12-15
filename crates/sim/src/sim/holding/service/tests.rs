@@ -8,6 +8,7 @@ use glam::Vec2;
 use crate::buffs::BuffKind;
 use crate::command::{Command, DebugCommand};
 use crate::defs::ObjectKind::{self, Carrier, Lancer, ShieldBattery, Talon};
+use crate::defs::Tech;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::Place;
@@ -429,6 +430,61 @@ fn leaving_charged_while_overcharged_is_a_recast() {
         (Some(own + amount), Some(own + amount)),
         "not stacked"
     );
+}
+
+/// Gives player 1 `tech` in the next tick, which is run.
+fn grant(t: &mut TestSim, tech: Tech) {
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, tech);
+    t.step();
+}
+
+/// The ticks until `id` is Charged, at most `ticks`.
+fn ticks_to_charged(t: &mut TestSim, id: ObjectId, ticks: u32) -> u32 {
+    let from = t.sim().tick();
+    step_until(t, ticks, "Charged", |t| charged(t, id));
+    t.sim().tick() - from
+}
+
+/// `factions/colonists/structures/navigation_spire.md > Charge Accelerators`: with it, a Talon boarding the Carrier is
+/// Charged 80 ticks after its charge starts, not 128.
+#[test]
+fn with_charge_accelerators_a_talon_is_charged_in_80_ticks() {
+    let mut t = game(1, &[]);
+    grant(&mut t, Tech::ChargeAccelerators);
+    board(&mut t, &[talon(1)]);
+    assert_eq!(ticks_to_charged(&mut t, talon(1), CHARGE), 80);
+}
+
+/// `factions/colonists/structures/navigation_spire.md > Charge Accelerators`: a charge half done as it completes keeps
+/// its half and does the rest at the new rate, in 40 ticks rather than 64.
+#[test]
+fn a_charge_half_done_at_charge_accelerators_ends_40_ticks_later() {
+    let mut t = game(1, &[]);
+    board(&mut t, &[talon(1)]);
+    t.run(CHARGE / 2);
+    assert!(matches!(charge(&t, talon(1)), Charge::Charging(p) if p.ticks_done() == CHARGE / 2));
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, Tech::ChargeAccelerators);
+    assert_eq!(ticks_to_charged(&mut t, talon(1), CHARGE), 40);
+}
+
+/// `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`: a Talon at 40 of its 100 HP is whole 96
+/// ticks after it boards, and 64 with it (15 HP a second, not 10).
+#[test]
+fn with_hangar_fabricators_a_talon_at_40_hp_is_whole_in_64_ticks_not_96() {
+    for (tech, ticks) in [(None, 96), (Some(Tech::HangarFabricators), 64)] {
+        let mut t = game(1, &[]);
+        if let Some(tech) = tech {
+            grant(&mut t, tech);
+        }
+        unit_mut(&mut t, talon(1)).hp = Some(40.0);
+        board(&mut t, &[talon(1)]);
+        t.run(ticks - 1);
+        assert!(hp(&t, talon(1)) < max_hp() - 1e-3, "{tech:?}: {}", hp(&t, talon(1)));
+        t.step();
+        assert!(hp(&t, talon(1)) >= max_hp() - 1e-3, "{tech:?}: {}", hp(&t, talon(1)));
+    }
 }
 
 /// A game mid-charge, a Talon Charged and another under way, goes on alike after a save, tick by tick; the charge is

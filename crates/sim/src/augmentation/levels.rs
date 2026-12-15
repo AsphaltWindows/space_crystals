@@ -148,6 +148,9 @@ impl LineLevels {
 #[derive(Copy, Clone, Debug)]
 pub struct Research<'a> {
     source: Source<'a>,
+    /// The players whose completed technologies change some kind's accelerations ([`Effect::Acceleration`]), a bit
+    /// each ([`accelerating`]): `Object::movement_ref`'s one check before it reads a unit's kind's own numbers.
+    accelerated: u64,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -175,6 +178,7 @@ impl Research<'static> {
     pub const fn at_lines(lines: LineLevels) -> Self {
         Research {
             source: Source::Everyone(lines),
+            accelerated: 0,
         }
     }
 }
@@ -182,9 +186,24 @@ impl Research<'static> {
 impl<'a> Research<'a> {
     /// The research of `players`, the game's.
     pub fn new(players: &'a [Player]) -> Self {
+        let accelerated = (players.iter())
+            .filter(|player| {
+                (player.techs.iter())
+                    .any(|tech| (tech.def().effects.iter()).any(|effect| matches!(effect, Effect::Acceleration { .. })))
+            })
+            .fold(0, |bits, player| bits | bit(player.id));
         Self {
             source: Source::Players(players),
+            accelerated,
         }
+    }
+
+    /// Whether `owner`'s technologies may change a kind's accelerations ([`Effect::Acceleration`]): false for no owner
+    /// and for a player none of whose technologies has one; true for one whose have, and, rarely, for another player
+    /// sharing its bit (ids 64 apart), whose effects the reader then finds empty.
+    #[inline]
+    pub fn may_accelerate(self, owner: Option<PlayerId>) -> bool {
+        self.accelerated != 0 && owner.is_some_and(|id| self.accelerated & bit(id) != 0)
     }
 
     /// The levels that apply to `o` (module docs): its owner's, or, once it is neutral, those of the defeated player
@@ -227,4 +246,9 @@ impl<'a> Research<'a> {
             Source::Everyone(lines) => lines,
         }
     }
+}
+
+/// `id`'s bit among [`Research`]'s accelerating players: its id modulo 64.
+fn bit(id: PlayerId) -> u64 {
+    1 << (id.0 % 64)
 }

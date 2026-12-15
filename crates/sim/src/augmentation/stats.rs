@@ -100,8 +100,9 @@ impl Object {
         self.movement_ref(research, &mut None).copied()
     }
 
-    /// Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation (nor, a buff),
-    /// else made in `slot`. What phase 5d moves it by, with nothing copied for a unit without one.
+    /// Its movement numbers ([`Object::movement`]) by reference: its kind's own without an Augmentation, a buff or an
+    /// owner whose technologies change accelerations (`Research::may_accelerate`), else made in `slot`. What phase 5d
+    /// moves it by, with nothing copied for a unit without one.
     #[inline]
     pub fn movement_ref<'a>(
         &self,
@@ -109,7 +110,10 @@ impl Object {
         slot: &'a mut Option<MovementAttrs>,
     ) -> Option<&'a MovementAttrs> {
         let movement = &self.def().unit.as_ref()?.movement;
-        match self.augmentation.is_none() && self.buffs.is_empty() {
+        match self.augmentation.is_none()
+            && self.buffs.is_empty()
+            && !research.may_accelerate(self.owner.or(self.kept_research))
+        {
             true => Some(movement),
             false => Some(augmented_movement(self, movement, research, slot)),
         }
@@ -123,8 +127,9 @@ impl Object {
     }
 }
 
-/// The movement numbers of `o`, which has an Augmentation or a buff, from its kind's `movement`, made in `slot`
-/// ([`Object::movement_ref`]): its Augmentations' factor ([`metabolism_speed`]) and its Inspire's after it
+/// The movement numbers of `o`, which has an Augmentation, a buff or an owner whose technologies change accelerations,
+/// from its kind's `movement`, made in `slot` ([`Object::movement_ref`]): its owner's research's accelerations
+/// (`tech_effects::accelerated`), then its Augmentations' factor ([`metabolism_speed`]) and its Inspire's after it
 /// (`crate::buffs::movement_speed`), one factor on its top speed (`systems/combat.md > AttackSpeed`), as [`faster`]
 /// raises it; then the sludge's slow on the whole, as [`slower`] lowers it.
 #[inline(never)]
@@ -134,10 +139,11 @@ fn augmented_movement<'a>(
     research: Research,
     slot: &'a mut Option<MovementAttrs>,
 ) -> &'a MovementAttrs {
+    let movement = crate::tech_effects::accelerated(*movement, research, o.owner.or(o.kept_research), o.kind);
     let factor = metabolism_speed(o.increments(research)).times(buffs::movement_speed(o, research));
     let movement = match factor.is_one() {
-        true => *movement,
-        false => faster(*movement, factor),
+        true => movement,
+        false => faster(movement, factor),
     };
     let factor = patches::speed_factor(o);
     slot.insert(if factor == 1.0 {

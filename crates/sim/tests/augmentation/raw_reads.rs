@@ -80,6 +80,12 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "whether a Prism's type has a weapon of its own",
     ),
     (
+        "crates/sim/src/ruleset/check.rs",
+        MOVEMENT,
+        1,
+        "a ruleset check of a kind's movement model (an acceleration effect's kinds), not a unit's stat",
+    ),
+    (
         "crates/sim/src/combat/occupants.rs",
         WEAPON_OF,
         1,
