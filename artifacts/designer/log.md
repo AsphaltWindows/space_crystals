@@ -2953,3 +2953,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - 13:55 Q0269 decided (option 1): a charger put in stasis drops its charge like every order. suicide_charge.md updated. Change entry: 0678.
 - 14:00 Q0270 decided (option 2, against my recommendation): the Drone's partial last load takes a full load's time at its current researches. gathering.md and drone.md updated. Change entry: 0679.
 - 14:10 Q0272 decided: attack-speed minimums are 1/32 s for every phase (FiringDuration included), rounded to frames, never below 1 frame. combat.md updated. Change entry: 0680.
+- 14:15 Q0272 amended: FiringDuration minimum 1/16 s (Aim/Cooldown/Reload stay 1/32 s). combat.md updated. Change entry: 0681.
