@@ -12,7 +12,7 @@ A **targeted** ability: the unit **charges a target** and, on reaching it, **des
   - With the circle on the target's edge, at most about half of it covers the target; the rest falls around it.
 - **Target lost** (designer reading, as Attack): if the target dies, or leaves the player's vision (and isn't a remembered structure), the order ends and the unit stops, idle; **it doesn't detonate**.
 - **Groupable** units: every selected unit of the group charges (systems/controls/selection.md > No smart-casting; user, 2026-12-14: the Seeker stays groupable).
-- **Stasis, disabled**: a unit in stasis or disabled can't move, so its charge waits (designer reading); a target in stasis can't be affected, so the order waits too.
+- **Stasis, disabled**: a charger **put in stasis drops its charge** with all its orders (user, 2026-12-15; Q0269; as every order: systems/mechanics/stasis.md > Orders are dropped; replaces the designer reading "its charge waits"): it is idle when the stasis ends. A **disabled** charger keeps its orders (systems/mechanics/disabled.md), so its charge waits (designer reading). A **target** in stasis can't be affected, so the charge waits for it (designer reading).
 - **Parameters**: target domain; blast Damage and AoERadius; blast domain; hotkey.
 
 ## Used by (index only)

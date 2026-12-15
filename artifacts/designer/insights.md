@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0269**: suicide charge on a unit put in stasis: dropped (stasis.md) or kept (suicide_charge.md designer reading)?
 - **Q0270**: Drone's partial last load: size × time per resource (drone.md) vs full 32 frames (gathering.md). Likely answerable by docs (0658 later).
 - **Q0272**: attack-speed floors at 32 fps: times (1/16 s, 1/8 s) or frames?
 - **Q0273**: which turret units aim with their hull (Lancer, Laser Battery, Demolisher, Warden, Artillery Rig, Hand of Heaven) and which pursue.

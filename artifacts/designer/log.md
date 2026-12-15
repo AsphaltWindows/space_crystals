@@ -2950,3 +2950,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - The user asked whether unit sizes are placeholders. Answer: mostly yes. Every vehicle and aircraft size is in a placeholder block, and Colonists infantry at 36x36 are the user's. Old-style sizes are unmarked. Marking them was offered and is not yet answered.
 - Q0271 decided: Refract on R for all four Refract units, and the Shadebringer's Sludge moves R→C. The user expects hotkeys to be redone later.
 - Files: assault_bike.md, specter.md, phantom.md, shadebringer.md. Change entry: 0677.
+- 13:55 Q0269 decided (option 1): a charger put in stasis drops its charge like every order. suicide_charge.md updated. Change entry: 0678.
