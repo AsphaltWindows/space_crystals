@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-381 marks.
+384 marks.
 
 ## GDO (6)
 
@@ -86,6 +86,10 @@ data files). Regenerate it before a playtest:
 
 - For the others, Placeholder (not in the design: no such kind can be augmented): the field that is their MaxSpeed, the forward one alone for a fixed turn radius, and for a model with momentum the thrust that balances its drag at the new top speed. (`crates/sim/src/augmentation/stats.rs`)
 - The debug command can take one away, which the game never does: Placeholder (not in the design, and none is lost but with the unit or into a vehicle), its MaxHP then going up or down by the same rule. (`crates/sim/src/augmentation/stats.rs`)
+
+### Blight (1)
+
+- `damage_per_second: f32`: The HP a second it takes while it runs: its last pickup's patch's. Placeholder (not in the design: a damage a second for each patch; only the Blight Payload lays one). (`crates/sim/src/blight.rs`)
 
 ### Buildings that hold units (8)
 
@@ -332,6 +336,10 @@ data files). Regenerate it before a playtest:
 
 - **Q0001** `SHADOW_ALPHA = 0.35`: A shadow's darkness: black at this alpha. Placeholder (Q0001). (`crates/game/src/object_render/flight.rs`)
 
+### Blight view (1)
+
+- A sickly yellow-green with a darker rim, every rim drawn first and every body over them, so that the cells of a patch show as one field with one outline round it, and round each cleaned track. Placeholder (not in the design: the patch's look). (`crates/game/src/blight_view.rs`)
+
 ### Combat (27)
 
 - Its look is Placeholder (not in the design: the anchor's look). (`crates/game/src/combat_effects/anchors.rs`)
@@ -461,9 +469,10 @@ data files). Regenerate it before a playtest:
 
 - A violet ring just outside the unit's silhouette, which swells and settles once a second by the sim's ticks plus the render alpha, so that a QA screenshot of a tick shows it alike. Placeholder (not in the design: the animation's look): the Disciple had no channelling animation of its own before its illusions needed one to mirror. (`crates/game/src/shroud_view/stance.rs`)
 
-### Spells and energy (2)
+### Spells and energy (3)
 
 - Every player who sees the unit sees them, as its bars: Placeholder (not in the design: who sees a buff, and its look). (`crates/game/src/combat_effects/buffs.rs`)
+- A poisoned object (`sc_sim::Object::blight`), a building too, shows a blight mark after its buffs' (`BlightMark`): a blot in the blight's yellow-green (`crate::blight_view`), seen by every player who sees the object; its owner also sees its timer, a short bar under the mark, as long as the seconds it has left over `TIMER_FULL_SECONDS`, full beyond (`systems/mechanics/blight.md > Poisoned`). Placeholder (not in the design: the mark's look, and the timer's). (`crates/game/src/combat_effects/buffs.rs`)
 - The Sonic Grenade's burst (`AbilityArea::Thrown`, cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`). Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
 
 ### The HUD (8)

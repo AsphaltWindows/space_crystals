@@ -314,6 +314,16 @@ pub enum PanelCommand {
         lays: PatchKind,
         on: bool,
     },
+    /// The Hand of Heaven's R (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`; its
+    /// ObjectInterfaceState): the payload of the next missile of every Hand of Heaven of the ActiveGroup, switched to
+    /// Blight (`blight`) or to Smite, at once (`sc_sim::Ability::Payload`). Its button shows the payload the press
+    /// switches from, the ActiveGroup's first unit's (`super::Conditions::key`): a press switches every recipient to
+    /// the payload that unit wasn't using, as the Riot Shield's R turns every shield the same way. An ability, which
+    /// keeps the orders and which Shift doesn't queue. Greyed while the gate would refuse it: switching to Blight
+    /// before its research (`sc_sim::Reject::RequiresTech`).
+    Payload {
+        blight: bool,
+    },
     /// A carrier's F (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`; `sc_sim::carry`): an
     /// Unload All order, at once (`sc_sim::OrderKind::UnloadAll`), to every carrier of the ActiveGroup, each putting
     /// its passengers on the map round it once it is at rest. Shift queues it, as any unit order (so Shift-F after a

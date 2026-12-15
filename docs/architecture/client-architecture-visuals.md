@@ -187,11 +187,15 @@ these.
   any, one square per place of its capacity, filled pale for each its passengers take (`HpBar::passengers`, from
   `sc_sim::carry::def_of` and `Sim::room`; `PASSENGER_FILL`, a placeholder look), shown with the HP bar, to its owner
   alone with the fog on (Placeholder), a mark of each buff a unit the local player sees has, a cross in a dark rim right
-  of its HP bar's place, whether the bar shows or not, green for Perseverance and violet for Empowerment,
-  in `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look
-  are Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a pale blue diamond; the
-  Sludge's slow a murky green chevron; the Overcharge's a cross in the shield bar's blue; downward), where a cast round its caster or ahead of it was seen, for
-  `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc and Suppress's red wedge along
+  of its HP bar's place, whether the bar shows or not, green for Perseverance and violet for Empowerment, in
+  `Object::buffs`' order, their `BuffKind`s' (`combat_effects/buffs.rs`; `buff_marks`; who sees a buff and its look are
+  Placeholders; Inspire's a gold chevron; Suppress's a red X; the Null Chamber exit buff's a pale blue diamond; the
+  Sludge's slow a murky green chevron; the Overcharge's a cross in the shield bar's blue; downward), after them a
+  poisoned object's blight mark, buildings included (`systems/mechanics/blight.md > Poisoned`; `blight_marks`,
+  `BlightMark`): a yellow-green blot in a dark rim, seen by every player who sees the object, with, for its owner alone,
+  its timer, a short bar under it, full at `TIMER_FULL_SECONDS` of what is left (its look and the timer's are
+  Placeholders; tests: `combat_effects/blight_mark_tests.rs`), where a cast round its caster or ahead of it was seen,
+  for `feedback.cast_ticks` (16), Inspire's gold ring of its radius over a faint disc and Suppress's red wedge along
   `SimEvent::Cast::facing`, fading (`combat_effects/casts.rs`, `CastFlash`; a placeholder look; under the blasts, as
   each shows only while its point's tile is Visible), and a fading marker for each `SimEvent::Died` and
   `SimEvent::Crushed` (`feedback.death_marker_ticks`; a crush has no look of its own: Placeholder (not in the design: no
@@ -209,21 +213,20 @@ these.
   target while they see it (`combat_effects/locks.rs`; `lock_marks`; who sees it and its look are Placeholders): an
   amber arc that fills clockwise over LockOnDuration outside the order's marker, four ticks closing in and a faint
   aiming line, a red ring once locked; the shimmer of each unit in a Transport's delay (`sc_sim::transport::in_delay`)
-  that the local player sees, whoever owns it (`combat_effects/shimmers.rs`; `shimmers`; its look a Placeholder): a
-  pale cyan ring round its body, its alpha pulsing three times a second by the sim's time, gone at the arrival, which
-  draws nothing; the Phase Anchor in flight (`combat_effects/anchors.rs`; `anchor_marks`, from `Sim::anchor_of`; its look
-  a Placeholder): an amber diamond in a ring flying straight over everything, drawn while the point under it is Visible;
-  a Disable's tether (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the
+  that the local player sees, whoever owns it (`combat_effects/shimmers.rs`; `shimmers`; its look a Placeholder): a pale
+  cyan ring round its body, its alpha pulsing three times a second by the sim's time, gone at the arrival, which draws
+  nothing; the Phase Anchor in flight (`combat_effects/anchors.rs`; `anchor_marks`, from `Sim::anchor_of`; its look a
+  Placeholder): an amber diamond in a ring flying straight over everything, drawn while the point under it is Visible; a
+  Disable's tether (`combat_effects/disables.rs`; `tethers`, from `Sim::disabled_of`): a dashed violet line from the
   caster to the target, seen by a viewer who sees either end, and the disabled look on the target (`disabled_marks`): a
   violet ring slashed through, seen by whoever sees the target (both Placeholders, apart from the shell's cyan and the
-  beams); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`,
-  `feedback.blast_ticks`): a ring the size of the area, shown while the tile under its centre is Visible
-  (`shows_blast`), a missile's burst the same at its radius of 32 su, its ring in its shooter's colour
-  (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from the landed flight or `SimEvent::Blast::attacker`)
-  and in the air over an aircraft it was fired at (`Blast::lift`), and a single-target one's, of radius 0, a small puff
-  at the height it struck (none of the game's types fires one now). One alpha-blended mesh in the overlays layer,
-  rebuilt every frame while anything shows; effects age by the sim's tick and the render alpha, so screenshots stay
-  deterministic.
+  beams); and the blasts (`combat_effects/blasts.rs`, from `SimEvent::Blast`, `feedback.blast_ticks`): a ring the size
+  of the area, shown while the tile under its centre is Visible (`shows_blast`), a missile's burst the same at its
+  radius of 32 su, its ring in its shooter's colour (`blasts::ring_color`, by `Blast::weapon` and `Blast::owner`, from
+  the landed flight or `SimEvent::Blast::attacker`) and in the air over an aircraft it was fired at (`Blast::lift`), and
+  a single-target one's, of radius 0, a small puff at the height it struck (none of the game's types fires one now). One
+  alpha-blended mesh in the overlays layer, rebuilt every frame while anything shows; effects age by the sim's tick and
+  the render alpha, so screenshots stay deterministic.
 - **Shroud's clouds** (`shroud_view.rs`; `factions/cults/units/disciple.md > Spells > Shroud`): a pale haze over each
   cloud's circles, one haze where they overlap, and a release's flash (`SimEvent::ShroudReleased`) over the circles it
   went over for `look.release_ticks`, fading; both only over the local player's Visible tiles (`shroud_view::texels`),
@@ -249,6 +252,15 @@ these.
   (`patches_view::shown_share`). One mesh, all the rims then all the bodies, rebuilt every frame while a patch shows
   and hidden while none does. Its look is a placeholder; smoke needs its own. Tests:
   `patches_view/tests.rs`, `tests/commands/sludge.rs` (with the slow's mark on another player's unit).
+- **The blight patches** (`blight_view.rs`; `systems/mechanics/blight.md > The patch`,
+  `systems/mechanics/energy_and_effects.md > Ground fields`): each live patch of `Sim::blights` drawn cell by cell, an
+  8 su square (`sc_sim::blight::CELL`) for each cell that still holds Blight, so that a track units picked up shows
+  cleaned; a yellow-green body over a darker rim, all the rims then all the bodies, so a patch shows as one field with
+  one outline (a placeholder look). In `DrawLayer::GroundDecals`, a little over the sludge trails, at each cell's
+  centre's height; each cell shown while the tile it lies in is Visible to the local player
+  (`Sight::shows_field`; with the fog off, every one), with no memory on Explored tiles. One mesh, rebuilt every
+  frame while a cell shows and hidden while none does (`blight_view::blight_cells`). The landing has no effect of its
+  own: the patch appearing is its look. Tests: `blight_view/tests.rs`.
 - **Fog of war** (`fog.rs`, `core/vision.md`): `Sight` (`fog/sight.rs`) says what the local player is shown: its own
   objects, and everything on its Visible tiles (`Sight::sees`); on Explored tiles the terrain and the player's records
   of the structures and resources it saw there, in their last-known state, never the live objects (`Sight::remembered`,

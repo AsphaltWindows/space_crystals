@@ -139,6 +139,10 @@ mod tests {
             if let PanelCommand::Toggle { lays, .. } = command {
                 conditions.push(base.clone().toggled_on(lays));
             }
+            // A Hand of Heaven on Blight, whose key then switches to Smite.
+            if let PanelCommand::Payload { .. } = command {
+                conditions.push(base.clone().blighted());
+            }
             // A Phase Anchor in flight, whose key is then Phase Shift.
             if command == PanelCommand::PhaseAnchor {
                 conditions.push(base.clone().anchor_flying());

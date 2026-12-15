@@ -519,8 +519,8 @@ Drones, through one command flow.
   on any object gives `OrderKind::SuicideCharge` on it to every selected unit of the kind, under the Attack's pointer;
   the gate judges the target, and a refusal (`Reject::CannotHit`: a Seeker on an aircraft, a Sparrow on a ground
   object; `Reject::NotAttackable`) says why and keeps the target awaited (`systems::give_targeted`). The ground is an
-  invalid target. Shift queues it, as any unit order. The Grease Pit researches it in E (the design's R: its E,
-  Blight Payload, isn't built; each one-off takes the next free key of Q, W, E, R).
+  invalid target. Shift queues it, as any unit order. The Grease Pit researches it in R, and Blight Payload
+  in E (`factions/cults/structures/grease_pit.md > Research`; each one-off takes the next free key of Q, W, E, R).
 - **The Drone Operator's panel** (`factions/gdo/units/drone_operator.md`): `templates/gdo/drone_operator.rs` is the
   BasicCombatUnit's grid without attack commands, with **R Launch Drone** (`PanelCommand::Launch`, "Launch",
   `OrderKind::Launch` at once; Shift queues it) and **F Build Drone** (`PanelCommand::Buy(item)`, "DRN" by the item's
@@ -547,6 +547,14 @@ Drones, through one command flow.
   and off, `Sl.Off` / `Sludge Off`, once every one has it on (Placeholders); greyed `Tank empty` by the gate
   (`Reject::TankEmpty`). The Vehicle Assembly trains it in W, greyed `Requires a Vault` until one stands; the Tunnel's
   ExpandMenu builds the Vault in R, greyed `Requires a Hideout`; the Vault has no panel.
+- **The Hand of Heaven's R Payload** (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`, and its
+  ObjectInterfaceState): `templates::parts` puts `PanelCommand::Payload { blight }` in R for a kind with payloads
+  (`sc_sim::blight::payloads_of`), a toggle as the Shadebringer's. A press sends `Ability::Payload { blight }` at once
+  (no target, no queue: the mode-switch rule) to every Hand of Heaven of the ActiveGroup. **The key shows the payload a
+  press switches from**, the ActiveGroup's first unit's (`Conditions::blighted`, `Conditions::key`): `Smite` / `Smite
+  Payload`, a press switching to Blight, and `Blight` / `Blight Payload` the other way. Switching to Blight is greyed
+  `Requires Blight Payload` by the gate (`Reject::RequiresTech`) until the Grease Pit's research; switching to Smite
+  never. Tests: `interface/tests/hand_of_heaven.rs`.
 - **The Laser Battery's panels** (`factions/syndicate/units/laser_battery.md > Amplify (ability)` and
   `factions/gdo/units/artillery_rig.md > Placeholder stats`): both types' are the BasicCombatUnit template, as the
   Rig's, with **R Deploy / Undeploy** (the grid adds it for a type with `vehicle_deploy`) and **F Amplify**

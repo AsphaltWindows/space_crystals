@@ -311,6 +311,14 @@ impl PanelCommand {
                 let name = Name::Parts([toggle_name(lays), if on { " On" } else { " Off" }, ""]);
                 Row::new(label, name).gives(Gives::Ability(Ability::switching(lays, on)))
             }
+            // The label shows the payload the press switches from (`PanelCommand::Payload`).
+            C::Payload { blight } => {
+                let (label, name) = match blight {
+                    true => ("Smite", "Smite Payload"),
+                    false => ("Blight", "Blight Payload"),
+                };
+                Row::new(label, name).gives(Gives::Ability(Ability::Payload { blight }))
+            }
             C::UnloadAll => Row::new("Unload", "Unload All")
                 .queues()
                 .gives(Order(OrderKind::UnloadAll)),

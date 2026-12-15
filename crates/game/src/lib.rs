@@ -22,6 +22,8 @@
 //! - [`shroud_view`]: the Disciples' Shroud clouds and their releases, over each player's Visible tiles;
 //! - [`patches_view`]: the patches on the ground, the Shadebringers' trails of sludge, over each player's
 //!   Visible tiles;
+//! - [`blight_view`]: the blight patches on the ground, laid by the Hand of Heaven's Blight missiles, over each
+//!   player's Visible tiles;
 //! - [`selection`]: the players' selections and control groups (client-side UI state), and their markers;
 //! - [`command_ui`]: orders from the command panel, right-clicks and targeting; command indicators and cursors;
 //! - [`placement`]: the placement ghost of the building being placed, and the build area overlay;
@@ -42,6 +44,7 @@
 //! ([`ClientMode::input_context`]).
 
 pub mod ai_players;
+pub mod blight_view;
 pub mod camera;
 pub mod cli;
 pub mod combat_effects;
@@ -77,6 +80,7 @@ use bevy::prelude::*;
 use sc_sim::{PlayerId, Replay, Scenario, SimConfig};
 
 use crate::ai_players::{AiPlayersPlugin, AiSlot};
+use crate::blight_view::BlightViewPlugin;
 use crate::camera::GameCameraPlugin;
 use crate::combat_effects::CombatEffectsPlugin;
 use crate::command_ui::CommandUiPlugin;
@@ -306,7 +310,7 @@ pub fn build_app(config: AppConfig) -> App {
             },
             CombatEffectsPlugin,
             ShroudViewPlugin,
-            PatchesViewPlugin,
+            (PatchesViewPlugin, BlightViewPlugin),
             FogPlugin {
                 enabled: !config.qa.no_fog,
             },

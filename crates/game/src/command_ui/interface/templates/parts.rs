@@ -21,8 +21,9 @@ pub type Part = fn(ObjectKind, &mut Grid);
 
 /// Every part that brings commands, in the order they are put in: a later part's command takes a slot an earlier one
 /// filled (the builder's Assist the worker's drop-off, [`builds`]).
-pub const PARTS: [Part; 30] = [
+pub const PARTS: [Part; 31] = [
     riot_shield,
+    payload,
     conversion,
     shroud,
     target_lock,
@@ -83,6 +84,14 @@ fn riot_shield(kind: ObjectKind, grid: &mut Grid) {
             true => PanelCommand::LowerShield,
             false => PanelCommand::RaiseShield,
         });
+    }
+}
+
+/// A unit with the payloads (`sc_sim::blight::payloads_of`), the Hand of Heaven: its toggle in R, switching to Blight,
+/// which its key turns about (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`).
+fn payload(kind: ObjectKind, grid: &mut Grid) {
+    if sc_sim::blight::payloads_of(kind).is_some() {
+        grid[R] = Some(PanelCommand::Payload { blight: true });
     }
 }
 

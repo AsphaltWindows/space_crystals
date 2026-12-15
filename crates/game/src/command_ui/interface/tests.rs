@@ -14,6 +14,7 @@ mod cults;
 mod drone_operator;
 mod expansions;
 mod gathering;
+mod hand_of_heaven;
 mod junkyard;
 mod laser_battery;
 mod pilgrim;

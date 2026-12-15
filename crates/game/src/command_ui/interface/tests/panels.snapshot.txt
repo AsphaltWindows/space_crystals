@@ -624,11 +624,12 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R Payload { blight: true } [Smite] "Smite Payload" Disabled why=Refused(RequiresTech(BlightPayload)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Payload { blight: false }, Payload { blight: true }]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == PrayerMobile

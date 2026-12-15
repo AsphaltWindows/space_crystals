@@ -436,7 +436,10 @@ ticks spent in it. Hashed and serialized like all state.
   `blight::poison` runs down each tick while it drops the object's HP by the patch's damage a second, past Shields and
   armour; the timer keeps running aboard a carrier, in a building or in the network, and stasis pauses it (the
   stasis step moves its clock). The objects it kills leave through the removal path, credited to no one. The landing
-  reveals the shooter (`Vision::reveal`) to the owners of the objects that picked up.
+  reveals the shooter (`Vision::reveal`) to the owners of the objects that picked up. The client draws the patches
+  (`crates/game/src/blight_view.rs`), a poisoned object's mark and its owner's timer (`combat_effects/buffs.rs`,
+  `blight_marks`) and the Hand of Heaven's R Payload (see `client-architecture-visuals.md` and
+  `client-architecture-command-ui.md`).
 - **TailDisjointed attacks** (`combat/phases.rs`; `systems/combat.md > TailDisjointed`; the Cults'
   Gunner's): locked as a DoublyDisjointed attack is (`Shooter::locks`, `AttackPhase::FiringAt`),
   at an object or a location, with no projectile. At the end of Firing it strikes the locked spot (`phases::strike`):

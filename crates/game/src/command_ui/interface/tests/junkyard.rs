@@ -160,10 +160,12 @@ fn e_builds_a_prayer_mobile_once_a_temple_stands() {
 /// The Hand of Heaven's panel is the BasicCombatUnit's (`factions/cults/units/hand_of_heaven.md > Placeholder stats`):
 /// its DoublyDisjointed missile can target the ground, so D, Attack Ground, is available and awaits its ground point,
 /// as the Seeker's machine gun and the Guard's rifle can't; and it CanReverse, a TrackedVehicle, so W, Reverse, is too.
+/// R is its Payload toggle (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`), not greyed here,
+/// with no game behind the panel to refuse it.
 #[test]
 fn the_hand_of_heaven_has_attack_ground_and_reverse() {
     use ButtonLook::Common;
-    use PanelCommand::{Attack, AttackGround, HoldPosition, Move, Patrol, Reverse, Stop};
+    use PanelCommand::{Attack, AttackGround, HoldPosition, Move, Patrol, Payload, Reverse, Stop};
     assert_eq!(InterfaceTemplate::of(HAND), Some(InterfaceTemplate::BasicCombatUnit));
     assert!(offers(HAND, AttackGround) && offers(HAND, Reverse));
     assert!(!offers(SEEKER, AttackGround) && !offers(GUARD, AttackGround));
@@ -176,6 +178,7 @@ fn the_hand_of_heaven_has_attack_ground_and_reverse() {
             (slot(0, 0), command(Move), Common),
             (slot(0, 1), command(Reverse), Common),
             (slot(0, 2), command(HoldPosition), Common),
+            (slot(0, 3), command(Payload { blight: true }), Common),
             (slot(1, 0), command(Attack), Common),
             (slot(1, 1), command(Patrol), Common),
             (slot(1, 2), command(AttackGround), Common),

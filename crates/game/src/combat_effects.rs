@@ -48,6 +48,8 @@ mod ammo_tests;
 pub mod anchors;
 pub mod beams;
 pub mod blasts;
+#[cfg(test)]
+mod blight_mark_tests;
 pub mod bomb_marks;
 pub mod buffs;
 pub mod burrowing;

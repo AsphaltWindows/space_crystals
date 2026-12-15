@@ -83,6 +83,11 @@
 //! gate takes the press for each of them (`sc_sim::Ability::Sludge`). It asks for its `Command::Ability`: switched on,
 //! it is greyed while none of its recipients has any charge left (`Reject::TankEmpty`); switched off, never.
 //!
+//! A Hand of Heaven's R, its Payload (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`), shows the
+//! payload its ActiveGroup's first unit uses, and a press switches every recipient to the other one
+//! ([`Conditions::key`]). It asks for its `Command::Ability`: to Blight, it is greyed until the research
+//! (`Reject::RequiresTech`); to Smite, never.
+//!
 //! A Supply Chopper's S, Drop Off Supplies, is greyed while none of its recipients carries Supplies
 //! (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`), and a Supply Tower's S, Schedule
 //! Deliveries, while none of its recipients has a chopper attached (`factions/gdo/economy.md > SupplyTower >
@@ -223,6 +228,9 @@ pub struct Conditions {
     /// The toggles that every recipient of theirs has on (`sc_sim::patches::Tank::on`), whose keys switch them
     /// off ([`Conditions::key`]); none while the ActiveGroup has no toggle.
     on: BTreeSet<PatchKind>,
+    /// Whether the ActiveGroup's first unit's next missile is Blight (`sc_sim::Object::payload`), which makes the key
+    /// of its R Payload switch to Smite ([`Conditions::key`]).
+    blighted: bool,
     /// Whether a unit of the ActiveGroup relays (`sc_sim::relay::locked_in`), which shows its Stop Relaying.
     relaying: bool,
     /// Whether the anchor of the recipient of the Psion's F flies (`sc_sim::Sim::anchor_of`), which makes its key
@@ -249,7 +257,8 @@ impl Conditions {
     /// participants as a Temple's count its staff. A Drone Operator's Launch Drone asks for its `Command::Order`,
     /// unqueued, and its Build Drone for its `Command::Ability`, priced at its stock's price, its bar the ActiveGroup's
     /// first purchase under way. A tank's toggle asks for its `Command::Ability` both ways, its key showing the way a
-    /// press switches it, by its recipients' tanks.
+    /// press switches it, by its recipients' tanks. A Hand of Heaven's R Payload asks for its `Command::Ability` both
+    /// ways, its key the payload its ActiveGroup's first unit isn't using.
     pub fn of(sim: &Sim, player: PlayerId, selection: &Selection) -> Self {
         let commands = selection
             .active()
@@ -370,6 +379,7 @@ impl Conditions {
             deploy,
             upgrading,
             on,
+            blighted: first.is_some_and(|o| o.payload == sc_sim::blight::Payload::Blight),
             anchor_flies,
             relaying: group
                 .iter()
@@ -401,6 +411,7 @@ impl Conditions {
             deploy: None,
             upgrading: false,
             on: BTreeSet::new(),
+            blighted: false,
             relaying: false,
             anchor_flies: false,
         }
@@ -409,6 +420,12 @@ impl Conditions {
     /// The same, with the anchor of the recipient of the Psion's F in flight: for the unit tests.
     pub fn anchor_flying(mut self) -> Self {
         self.anchor_flies = true;
+        self
+    }
+
+    /// The same, with the ActiveGroup's first unit's next missile Blight: for the unit tests.
+    pub fn blighted(mut self) -> Self {
+        self.blighted = true;
         self
     }
 
@@ -540,12 +557,17 @@ impl Conditions {
     /// that one is queued or in progress (`Reject::ResearchUnderWay`: `PanelCommand::Researching`;
     /// `factions/cults/structures/temple.md > Placeholder stats`); nothing once the line is completed
     /// (`core/tech_and_research.md > Research > Shared Rules`). A tank's toggle, which holds it switching on: switching
-    /// off while every one of its recipients has it on, on otherwise (module docs). The Psion's F, Phase Shift while
+    /// off while every one of its recipients has it on, on otherwise (module docs). The Hand of Heaven's R Payload,
+    /// which holds it switching to Blight: to Smite while the ActiveGroup's first unit is on Blight
+    /// (`factions/cults/units/hand_of_heaven.md > Payloads: Smite and Blight`). The Psion's F, Phase Shift while
     /// its anchor flies (`factions/colonists/units/psion.md > Placeholder stats`). Any other command itself.
     pub fn key(&self, command: PanelCommand) -> Option<PanelCommand> {
         if let PanelCommand::Toggle { lays, .. } = command {
             let on = !self.on.contains(&lays);
             return Some(PanelCommand::Toggle { lays, on });
+        }
+        if let PanelCommand::Payload { .. } = command {
+            return Some(PanelCommand::Payload { blight: !self.blighted });
         }
         if command == PanelCommand::PhaseAnchor && self.anchor_flies {
             return Some(PanelCommand::PhaseShift);

@@ -8,10 +8,16 @@
 //! over (`sc_sim::patches`), on every unit the sludge holds back, of any player; an Overcharge's a cross in the shield
 //! bar's blue (`sc_sim::overcharge`). Every player who sees the unit sees them, as its bars: **Placeholder (not in the
 //! design: who sees a buff, and its look)**.
+//!
+//! A poisoned object (`sc_sim::Object::blight`), a building too, shows a blight mark after its buffs' ([`BlightMark`]):
+//! a blot in the blight's yellow-green (`crate::blight_view`), seen by every player who sees the object; its owner also
+//! sees its timer, a short bar under the mark, as long as the seconds it has left over [`TIMER_FULL_SECONDS`], full
+//! beyond (`systems/mechanics/blight.md > Poisoned`). Placeholder (not in the design: the mark's look, and the
+//! timer's).
 
 use bevy::prelude::*;
 use sc_sim::buffs::BuffKind;
-use sc_sim::{AreaAbility, Sim};
+use sc_sim::{AreaAbility, Object, Sim, TICKS_PER_SECOND};
 
 use super::hp_bar;
 use crate::coords::view_to_world;
@@ -40,6 +46,20 @@ const SLUDGE_COLOR: Color = Color::srgb(0.55, 0.70, 0.22);
 const SONIC_COLOR: Color = Color::srgb(1.0, 0.35, 0.75);
 const RIM_COLOR: Color = Color::srgb(0.05, 0.05, 0.05);
 
+/// The seconds of blight a full timer bar shows, and its height, su (placeholders, module docs).
+pub const TIMER_FULL_SECONDS: f32 = 20.0;
+const TIMER_HEIGHT: f32 = 1.6;
+/// The blot's corners.
+const BLOT_SIDES: usize = 8;
+
+/// A poisoned object's blight mark (module docs): centred on `center` (view space), after its buffs' marks; with its
+/// timer, the seconds it has left (`sc_sim::blight::Poisoned::ticks`), for its owner alone.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct BlightMark {
+    pub center: Vec2,
+    pub seconds: Option<f32>,
+}
+
 /// A buff's mark: centred on `center` (view space), of the buff `ability` (`sc_sim::buffs::Buff::ability`): an
 /// ability's, or the Null Chamber's.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -53,18 +73,69 @@ pub struct BuffMark {
 pub fn buff_marks(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<BuffMark> {
     let mut marks = Vec::new();
     for o in sim.objects().filter(|o| !o.buffs.is_empty() && sight.sees(o)) {
-        let bar = hp_bar(sim.map(), o, alpha, (1.0, (None, None)), &tuning.look);
-        let first = bar.center + Vec2::new(bar.width / 2.0 + GAP + ARM, 0.0);
         // A unit's buffs are in their kinds' order, one of each (`sc_sim::buffs::Buff`).
         for (i, buff) in o.buffs.iter().enumerate() {
-            let center = first + Vec2::new(i as f32 * (2.0 * ARM + GAP), 0.0);
             marks.push(BuffMark {
-                center,
+                center: mark_center(sim, o, i, alpha, tuning),
                 ability: buff.ability,
             });
         }
     }
     marks
+}
+
+/// The blight marks to draw (module docs): one for each poisoned object `sight` sees, after its buffs' marks, with its
+/// timer for its owner, the player `sight` is for.
+pub fn blight_marks(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<BlightMark> {
+    (sim.objects())
+        .filter(|o| sight.sees(o))
+        .filter_map(|o| {
+            let timer = o.blight?;
+            let own = o.owner == Some(sight.player());
+            Some(BlightMark {
+                center: mark_center(sim, o, o.buffs.len(), alpha, tuning),
+                seconds: own.then(|| timer.ticks() / TICKS_PER_SECOND as f32),
+            })
+        })
+        .collect()
+}
+
+/// The centre of `o`'s mark number `i` (view space): right of its HP bar's place, where [`hp_bar`] puts it as
+/// `tuning` sizes the bars, at its interpolated position.
+fn mark_center(sim: &Sim, o: &Object, i: usize, alpha: f32, tuning: &ClientTuning) -> Vec2 {
+    let bar = hp_bar(sim.map(), o, alpha, (1.0, (None, None)), &tuning.look);
+    let first = bar.center + Vec2::new(bar.width / 2.0 + GAP + ARM, 0.0);
+    first + Vec2::new(i as f32 * (2.0 * ARM + GAP), 0.0)
+}
+
+/// Draws `mark` (module docs): the blot inside a dark rim, and under it, with its timer, the timer's bar on a dark
+/// ground as wide as the blot.
+pub(super) fn blight_shape(mesh: &mut ColorMesh, mark: BlightMark, z: f32) {
+    let center = view_to_world(mark.center);
+    for (grow, color) in [(RIM, RIM_COLOR), (0.0, crate::blight_view::BLIGHT)] {
+        let points: Vec<Vec2> = (0..BLOT_SIDES)
+            .map(|i| {
+                let angle = (i as f32 + 0.5) * std::f32::consts::TAU / BLOT_SIDES as f32;
+                center + (ARM * 0.8 + grow) * Vec2::from_angle(angle)
+            })
+            .collect();
+        mesh.polygon(&points, z, color);
+    }
+    let Some(seconds) = mark.seconds else {
+        return;
+    };
+    let top = center.y - ARM - RIM - 1.0;
+    let (left, right) = (center.x - ARM, center.x + ARM);
+    let ground = (Vec2::new(left, top - TIMER_HEIGHT), Vec2::new(right, top));
+    mesh.rect(
+        ground.0 - Vec2::splat(RIM / 2.0),
+        ground.1 + Vec2::splat(RIM / 2.0),
+        z,
+        RIM_COLOR,
+    );
+    let share = (seconds / TIMER_FULL_SECONDS).clamp(0.0, 1.0);
+    let end = Vec2::new(left + share * (right - left), top);
+    mesh.rect(ground.0, end, z, crate::blight_view::BLIGHT);
 }
 
 /// Draws `mark` in its buff's colour inside a dark rim: a cross, Inspire's chevron and Suppress's X,
