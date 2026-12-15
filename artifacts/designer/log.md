@@ -2916,3 +2916,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Art workflow talk
 - User: visual descriptions of units/buildings/mechanics to be enriched together (future session); art production workflow to be settled with the Director. Pinned units and in-game menu reviewed, left for later.
+
+## 2026-12-14 — Vehicle pursuit braking (0670, request)
+- Discussed stop-start when chasing. User's idea: look ahead to decide whether to brake. Two variants (one-frame vs full-stop) sent to the Director for input; no decision. Non-turret aiming concern logged as loose end.
