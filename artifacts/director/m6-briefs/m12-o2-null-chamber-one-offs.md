@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7a5cc068181bdce1/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 A Syndicate unit leaving the Tunnel Network while its owner has a Null Chamber gets the exit buff, now named **Insight**: today it detects, adds sight and cuts the damage the unit takes by 20% before armour. The design moves the reduction behind a one-off, **Premonition**: without it, Insight gives only the detection and the sight. A second one-off, **Urgency**, adds ×1.2 MaxSpeed to buffed infantry (Agent, Guard, Grenadier; not vehicles or aircraft), multiplying with other speed effects (a Sonic Grenade's slow: ×1.2 × 0.6). Buffs already running gain each effect when its research completes. Both techs, their costs and requirements (Premonition a Tier 3 Tunnel, Urgency nothing more) and the Null Chamber's research panel are already built (`Tech::Premonition`, `Tech::Urgency`); they do nothing yet.
@@ -15,6 +15,7 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 ## The map (on master)
 - **The buff:** `crates/sim/src/buffs.rs` (grep `NullChamber`), its grant on leaving the network `crates/sim/src/network/services.rs`, the Null Chamber's def `crates/sim/src/defs/syndicate/structures/null_chamber.rs` and its numbers in `defs/syndicate.rs`; the damage taken through it (`combat::damage`); speed multipliers from buffs (the Sonic Grenade's slow, `BuffEffect`).
 - **Research:** the owner's completed techs (`crate::tech`, the `Research` view), the techs in `crates/sim/src/defs/syndicate/research.rs`.
+- **Merged since this brief was written:** M12-O4 changed `buffs.rs` (`buffs::give(at, facing, wider)`, `buffs::in_wider_circle`: the ability grenades' wider circle) and added `Effect::Capacity`, `Effect::Radius` (read in `tech_effects.rs`); M12-O3 (being merged) adds `Effect::Thrusts`. A research effect you add goes after the last `Effect` variant.
 - **Tests to change:** the existing Null Chamber buff tests that expect the reduction without research (grep `NullChamber` in `crates/sim/tests/` and `crates/sim/src/**/tests*`): they now need Premonition granted (`TestSim::grant_at`), or expect no reduction.
 
 ## Goal, in this order (commit after the first passing step, amend after each)
@@ -32,7 +33,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `factions
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M12-O1**, being merged by the Director (the Optics Lab's one-offs): `Effect::Link` at `Effect`'s end and `PoolUse::Energy` (`defs/research.rs`), `tech_effects.rs`, `ruleset/check.rs`, `energy.rs`, `relay.rs`, `object.rs` (`Object::energy_raised`), `sim/capabilities.rs` (hash tags 50 and 51 in its `LATER_HASHED` list). A research effect you add goes at `Effect`'s end: the Director orders it after O1's at the merge.
+- **M13-S1b** (the Cults' Scrap Hangar research): `Tech`'s end, `Effect::MaxHp` at `Effect`'s end, `augmentation/stats.rs`, `sim/producers/research.rs`, `sim.rs`, `defs/cults/`, the Cults' tests, the client's Cults panels, the panels' snapshot, `docs/playtest/controls.md`.
 
 ## Commit
 One commit, `M12-O2: Premonition unlocks Insight's damage reduction; Urgency's infantry speed`, amended as you go. Its message ends with:
