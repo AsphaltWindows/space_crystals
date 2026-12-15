@@ -36,7 +36,7 @@
 
 **Placeholder stats** (designer, 2026-12-11, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +3 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research).
-- Silhouette **32x32 su**; MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
+- Silhouette **36x36 su** (user, 2026-12-15: as every Colonists infantry; was the designer's 32x32); MaxHP **50**; MaxShields **50**; PointArmor **0**, FullArmor **0**; SightRange **7 grid units**; **Groupable false**; **BeaconCapacityCost 2**.
 - UnitBaseAttributes[HeavyInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **5 su/frame** (as the Legionnaire).
 - **Energy** (designer placeholders, 2026-12-14): **MaxEnergy 200** (**250** with Psionic Resonance); starts at **50**; regenerates **0.75 per second** (as the Shield Battery and Transporter). No regeneration while in stasis, its own Preservation included (systems/mechanics/stasis.md > Energy in stasis).
 - **Disable** (hotkey **R**): **50 energy** (user, 2026-12-14, placeholder); cast range **5 grid units**; duration **5 s (80 frames)**; LeashRange **8 grid units** (edge to edge); no cooldown.

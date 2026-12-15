@@ -2,21 +2,21 @@
 
 (Named by the user, 2026-12-06; the Slinger's missile form. The Slinger was named 2026-11-29; it was "Lancer" before: a lance suggests a beam or spear, not missiles. The name "Lancer" now belongs to the Colonists hover beam vehicle, factions/colonists/units/lancer.md.)
 
-Colonists light infantry produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Slinger (Rifle)** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
+Colonists infantry (HeavyInfantry, as all Colonists infantry) produced at the Bio Portal. Fires a salvo of antimatter missiles at **air targets only**. One of the **two forms of the Slinger**: it may convert at will into the **Slinger (Rifle)** (a plasma rifle, ground only) and back (factions/colonists/units/weapon_conversion.md).
 
-**Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger stays a flexible light infantry covering both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/mechanics/multi_hit_attacks.md), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
+**Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger covers both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/mechanics/multi_hit_attacks.md), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
 
 ## Entity Type - Unit
 ## Faction - Colonists
-## UnitBase - LightInfantry (user, 2026-11-29: lighter than the Legionnaires' HeavyInfantry)
+## UnitBase - HeavyInfantry (user, 2026-12-15: **all Colonists infantry are HeavyInfantry**; corrects "LightInfantry", which the Designer had recorded as the user's on 2026-11-29 without the user having said so)
 ## Produced at - Bio Portal (the Slinger comes out in this form; user, 2026-12-06)
 ## Unit Prerequisite - player owns at least one Exophysics Engine
 
 ## Physical profile (shared by both Slinger forms)
 **Placeholder stats** (designer, 2026-11-29, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage per missile (Antimatter Generators; 18 → 21 per salvo; factions/colonists/structures/exophysics_engine.md > Research); +1 / +1 armour (Adaptive Suits, both forms; factions/colonists/structures/structural_analyzer.md > Research).
-- Silhouette **28x28 su**; MaxHP **40**; MaxShields **20** (60 in all, against a Legionnaire's 80); PointArmor 0, FullArmor 0; SightRange 5 grid units; Groupable true; **BeaconCapacityCost 2**.
-- UnitBaseAttributes[LightInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **4.5 su/frame** (Legionnaires 5); RuggedTerrainDefenseBonus 50%.
+- Silhouette **36x36 su** (user, 2026-12-15: as every Colonists infantry; was 28x28); MaxHP **40**; MaxShields **20** (60 in all, against a Legionnaire's 80); PointArmor 0, FullArmor 0; SightRange 5 grid units; Groupable true; **BeaconCapacityCost 2**.
+- UnitBaseAttributes[HeavyInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **4.5 su/frame** (Legionnaires 5). Not crushable; no rugged-terrain defence bonus (HeavyInfantry; was 50% as LightInfantry).
 - Cost: Bio Portal, **125 Space Crystals, 192 frames (12 s)**.
 
 ## AttackAttributes (user, 2026-11-29; air only from 2026-12-06):

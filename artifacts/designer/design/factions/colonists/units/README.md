@@ -12,7 +12,7 @@
 - `talon.md` — **Talon**: Star Portal all-round glider: instant plasma bolts, air and ground, ±30° turret, wide turns, unlimited ammo
 - `observer.md` — **Observer**: Flying invisible detector machine (Robo Portal; was "Scout", then "Wisp")
 - `lancer.md` — **Lancer**: Heavy Portal fast hover vehicle: narrow-arc beam, more damage up close, ground only
-- `slinger_missile.md` — **Slinger (Missile)**: Bio Portal light infantry, 3-missile homing salvo, air only; converts to Slinger (Rifle)
+- `slinger_missile.md` — **Slinger (Missile)**: Bio Portal heavy infantry, 3-missile homing salvo, air only; converts to Slinger (Rifle)
 - `slinger_rifle.md` — **Slinger (Rifle)**: Slinger's ground form: the Legionnaire (Rifle)'s plasma rifle
 - `legionnaire_sabre.md` — **Legionnaire (Sabre)**: Melee form of the Legionnaire
 - `legionnaire_rifle.md` — **Legionnaire (Rifle)**: Ranged form of the Legionnaire

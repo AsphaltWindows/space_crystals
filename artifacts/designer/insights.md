@@ -143,6 +143,7 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 
 ## Insights
 
+- **Never attribute a decision to the user unless they said it** (2026-12-15: the Slinger's "LightInfantry" and "flexible light infantry" were recorded as the user's but were mine; the user caught it). Mark designer choices as designer readings/placeholders. Infantry standard: Syndicate/Colonists Heavy, GDO/Cults Light.
 - **Art Director** (2026-12-15, 0675): third session; its questions come as artifacts/art_director/questions/ANNNN (state/last_seen_art_question), handled like Director questions. Flag asset-relevant changes (new/renamed/removed objects, footprint, parts, visual effects) in change entries' Implementation impact.
 
 - **Level-line bonuses are per object** (user, 2026-12-13): every unit and building a line upgrades lists its own "Upgrades per level" (+x Damage per weapon level, +y/+z armour per armour level) in its stats (core/tech_and_research.md > Upgrade stats). Do this for every faction's research.

@@ -174,7 +174,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/units/talon.md` | Talon: Star Portal all-round combat glider (plasma bolts, air and ground, ±30° turret, wide turns) |
 | `factions/colonists/units/observer.md` | Observer: flying invisible detector machine (Robo Portal; was "Scout", then "Wisp") |
 | `factions/colonists/units/lancer.md` | Heavy Portal fast hover vehicle: narrow-arc beam, damage by distance (more up close), ground only |
-| `factions/colonists/units/slinger_missile.md` | Slinger (Missile): Bio Portal light infantry, 3-missile homing salvo (multi-hit), air only; shared Slinger profile |
+| `factions/colonists/units/slinger_missile.md` | Slinger (Missile): Bio Portal heavy infantry, 3-missile homing salvo (multi-hit), air only; shared Slinger profile |
 | `factions/colonists/units/slinger_rifle.md` | Slinger (Rifle): the Slinger's ground form (Legionnaire (Rifle)'s plasma rifle) |
 | `factions/colonists/units/legionnaire_sabre.md` | Melee form of the Legionnaire |
 | `factions/colonists/units/legionnaire_rifle.md` | Ranged form of the Legionnaire |

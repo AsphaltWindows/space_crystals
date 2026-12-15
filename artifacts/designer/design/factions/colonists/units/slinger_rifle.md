@@ -2,11 +2,11 @@
 
 (Named by the user, 2026-12-06.)
 
-The **ground form of the Slinger**: the same light infantry as the Slinger (Missile), carrying a **plasma rifle**. Not directly produced: reached only by converting a Slinger (Missile), and it may convert back at will (factions/colonists/units/weapon_conversion.md).
+The **ground form of the Slinger**: the same infantry as the Slinger (Missile), carrying a **plasma rifle**. Not directly produced: reached only by converting a Slinger (Missile), and it may convert back at will (factions/colonists/units/weapon_conversion.md).
 
 ## Entity Type - Unit
 ## Faction - Colonists
-## UnitBase - LightInfantry
+## UnitBase - HeavyInfantry (user, 2026-12-15: all Colonists infantry)
 ## Physical profile - identical to the Slinger (Missile)'s (factions/colonists/units/slinger_missile.md > Physical profile): Silhouette, MaxHP, MaxShields, armor, SightRange, UnitBaseAttributes, BeaconCapacityCost.
 ## TurretAttributes - None
 ## Upgrades per level - +1 Damage (Energy Weapons, as the Legionnaire (Rifle)'s weapon; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14).

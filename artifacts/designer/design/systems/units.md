@@ -181,6 +181,10 @@ Determines a Unit's movement behavior, physical characteristics, and interaction
 ### MovementModel - MovementModelEnum
 ### MovementModelAttributes[MovementModel] - struct
 
+## Infantry by faction
+(user, 2026-12-15: "the established standard") **Syndicate and Colonists infantry are HeavyInfantry; GDO and Cults infantry are LightInfantry.** A new infantry unit follows its faction's standard unless the user decides otherwise.
+- Colonists infantry are all **36x36 su** (user, 2026-12-15: Legionnaire, Slinger, Psion).
+
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
 
