@@ -46,7 +46,8 @@ strength = 0.5
 
 ## Parts, facings and orientations
 
-- **Parts**: the model's root is an object named `Asset`; each part is a child of it, named as `asset.toml` lists it (`body`; a turreted vehicle's `hull` and `turret`). Each part is rendered alone, in place (a turret at its true height, the hull hidden), so every part's anchor is its own ground origin.
+- **The model**: `model.py` runs in an empty scene with the asset's folder and `art/` on `sys.path`, and must leave an object named `Asset`; from `model.blend`, the tool appends the object `Asset` with its children.
+- **Parts**: each part is a child of `Asset`, named as `asset.toml` lists it (`body`; a turreted vehicle's `hull` and `turret`). Each part is rendered alone, the others hidden, at its true height, with its own ground origin at the world origin: a body's or hull's is the unit's origin, a turret's the ground point under the hull's `turret_pivot` (it turns about the vertical through that point). So every part's anchor is its own ground origin.
 - **Unit facings** (`core/art_direction.md > Unit Facings`): an infantry part 16, a vehicle's, an aircraft's and every turret 32. Facing `i` of `N` is sim heading `i × 360° / N`; the client draws the facing nearest the sim's heading. Each facing is rendered, never mirrored.
 - **Building orientations** (`core/art_direction.md > Building Orientations`): one render per distinct orientation of the building's symmetry type, its flips from the mirrored model. The eight orientations, in the sim's order (`Orientation::ALL`, offsets in sim axes): identity, 90° clockwise, 180°, 270°, mirrored east-west, then the three rotations of that mirror. Two orientations are one render when they put the same side letters on the same sides (`core/entities.md > Structure Type`); `sprite.json` maps each of the eight to its row.
 
