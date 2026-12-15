@@ -27,6 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0279**: does the turret autonomous scan count a target as in its arc when any part is (A, as implemented, one meaning everywhere) or only its centre (B)? Not blocking. Lean A (consistent with 0682).
 
 
 
