@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a832d1e5e58fd5b41/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Grease Pit researches **Last Resort** (a one-off, 150 SC, 960 frames, nothing required beyond it), which gives the Seeker and the Sparrow a **suicide charge**: F on their panels, then a left-click on an object (never a location), greyed "Requires Last Resort" until researched.
@@ -40,7 +40,9 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `systems/
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M14-E1b**, finishing the Colonists' Power Cells, Wideband Sensors and Stasis Shield's gate. It adds **`OnUnitDef::gate: Option<Tech>`** (`crates/sim/src/defs/spells.rs`; `gate: None` on every other `OnUnitDef`), checked in `may_cast_on` (`crates/sim/src/sim/cast_on.rs`: the press, the queueing and a queued cast's turn, refused as `Reject::RequiresTech`), and the client greys such a button with its reason. **If you make Last Resort a gated on-unit ability, use that gate, never one of your own.** Until it reaches master, write the rest; the Director messages you when it lands. Then `git rebase master` (non-interactive; on a conflict keep both sides' changes, then `GIT_EDITOR=true git rebase --continue`), rebuild, and add the gate. If you make it an order kind of its own, refuse it the same way (`Reject::RequiresTech`).
+- The panels' snapshot and `docs/playtest/controls.md` merge when each phase regenerates its own lines: regenerate yours after that rebase, never edit them by hand.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M13-L: Last Resort: the Seeker's and the Sparrow's suicide charge`, amended as you go. Its message ends with:
