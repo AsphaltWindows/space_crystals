@@ -1068,32 +1068,55 @@ DefaultState
 
 == ExophysicsEngine
 DefaultState
-  offers []
+  Q Research(AntimatterGeneratorsL1) [AG L1] "Research Antimatter Generators Level 1" Common -> Produce(Research(AntimatterGeneratorsL1), Research(AntimatterGeneratorsL1))
+  W Research(FieldCatalysts) [FC] "Research Field Catalysts" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(AntimatterGeneratorsL1), Research(AntimatterGeneratorsL2), Research(AntimatterGeneratorsL3), Research(FieldCatalysts)]
   right-click None
 
 == FusionCore
 DefaultState
-  offers []
+  Q Research(ShieldGeneratorsL1) [SG L1] "Research Shield Generators Level 1" Common -> Produce(Research(ShieldGeneratorsL1), Research(ShieldGeneratorsL1))
+  W Research(EnergyWeaponsL1) [EW L1] "Research Energy Weapons Level 1" Common -> Produce(Research(EnergyWeaponsL1), Research(EnergyWeaponsL1))
+  E Research(PlasmaDrills) [PD] "Research Plasma Drills" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  R Research(PowerCells) [PC] "Research Power Cells" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  A Research(StasisShield) [SS] "Research Stasis Shield" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ShieldGeneratorsL1), Research(ShieldGeneratorsL2), Research(ShieldGeneratorsL3), Research(EnergyWeaponsL1), Research(EnergyWeaponsL2), Research(EnergyWeaponsL3), Research(PlasmaDrills), Research(PowerCells), Research(StasisShield)]
   right-click None
 
 == RelayArray
 DefaultState
-  offers []
+  Q Research(LowLatencyControl) [LLC] "Research Low-Latency Control" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(WidebandSensors) [WS] "Research Wideband Sensors" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(LowLatencyControl), Research(WidebandSensors)]
   right-click None
 
 == NavigationSpire
 DefaultState
-  offers []
+  Q Research(ChargeAccelerators) [ChA] "Research Charge Accelerators" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(HangarFabricators) [HF] "Research Hangar Fabricators" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(ChargeAccelerators), Research(HangarFabricators)]
   right-click None
 
 == PsionicAmplifier
 DefaultState
-  offers []
+  Q Research(PsionicResonance) [PR] "Research Psionic Resonance" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  W Research(Preservation) [Pre] "Research Preservation" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(PsionicResonance), Research(Preservation)]
   right-click None
 
 == StructuralAnalyzer
 DefaultState
-  offers []
+  Q Research(AdaptiveSuitsL1) [AS L1] "Research Adaptive Suits Level 1" Common -> Produce(Research(AdaptiveSuitsL1), Research(AdaptiveSuitsL1))
+  W Research(AdaptivePlatingL1) [AP L1] "Research Adaptive Plating Level 1" Common -> Produce(Research(AdaptivePlatingL1), Research(AdaptivePlatingL1))
+  E Research(AdaptiveSpaceframesL1) [ASp L1] "Research Adaptive Spaceframes Level 1" Common -> Produce(Research(AdaptiveSpaceframesL1), Research(AdaptiveSpaceframesL1))
+  R Research(CompactStorage) [CS] "Research Compact Storage" Disabled why=Refused(InsufficientCrystals) -> Nothing
+  X CancelProduction [Cancel] "Cancel Upgrade" Disabled why=Refused(NothingQueued) -> Nothing
+  offers [CancelProduction, Research(AdaptiveSuitsL1), Research(AdaptiveSuitsL2), Research(AdaptiveSuitsL3), Research(AdaptivePlatingL1), Research(AdaptivePlatingL2), Research(AdaptivePlatingL3), Research(AdaptiveSpaceframesL1), Research(AdaptiveSpaceframesL2), Research(AdaptiveSpaceframesL3), Research(CompactStorage)]
   right-click None
 
 == SlingerMissile

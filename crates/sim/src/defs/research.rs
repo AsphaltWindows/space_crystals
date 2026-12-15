@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::Augmentation;
+use crate::defs::colonists::research as colonists;
 use crate::defs::cults::research as cults;
 use crate::defs::gdo::campus_research as campus;
 use crate::defs::gdo::labs_research as labs;
@@ -89,11 +90,40 @@ pub enum Tech {
     ImprovedMetabolismL3,
     SecondChance,
     ReliableFrames,
+    ShieldGeneratorsL1,
+    ShieldGeneratorsL2,
+    ShieldGeneratorsL3,
+    EnergyWeaponsL1,
+    EnergyWeaponsL2,
+    EnergyWeaponsL3,
+    AntimatterGeneratorsL1,
+    AntimatterGeneratorsL2,
+    AntimatterGeneratorsL3,
+    AdaptiveSuitsL1,
+    AdaptiveSuitsL2,
+    AdaptiveSuitsL3,
+    AdaptivePlatingL1,
+    AdaptivePlatingL2,
+    AdaptivePlatingL3,
+    AdaptiveSpaceframesL1,
+    AdaptiveSpaceframesL2,
+    AdaptiveSpaceframesL3,
+    PlasmaDrills,
+    CompactStorage,
+    FieldCatalysts,
+    ChargeAccelerators,
+    HangarFabricators,
+    LowLatencyControl,
+    PsionicResonance,
+    Preservation,
+    PowerCells,
+    StasisShield,
+    WidebandSensors,
 }
 
 impl Tech {
     /// Every technology, in declaration order.
-    pub const ALL: [Tech; 67] = [
+    pub const ALL: [Tech; 96] = [
         Tech::EnhancedConstitutionL1,
         Tech::EnhancedConstitutionL2,
         Tech::ImprovedMetabolismL1,
@@ -161,6 +191,35 @@ impl Tech {
         Tech::ImprovedMetabolismL3,
         Tech::SecondChance,
         Tech::ReliableFrames,
+        Tech::ShieldGeneratorsL1,
+        Tech::ShieldGeneratorsL2,
+        Tech::ShieldGeneratorsL3,
+        Tech::EnergyWeaponsL1,
+        Tech::EnergyWeaponsL2,
+        Tech::EnergyWeaponsL3,
+        Tech::AntimatterGeneratorsL1,
+        Tech::AntimatterGeneratorsL2,
+        Tech::AntimatterGeneratorsL3,
+        Tech::AdaptiveSuitsL1,
+        Tech::AdaptiveSuitsL2,
+        Tech::AdaptiveSuitsL3,
+        Tech::AdaptivePlatingL1,
+        Tech::AdaptivePlatingL2,
+        Tech::AdaptivePlatingL3,
+        Tech::AdaptiveSpaceframesL1,
+        Tech::AdaptiveSpaceframesL2,
+        Tech::AdaptiveSpaceframesL3,
+        Tech::PlasmaDrills,
+        Tech::CompactStorage,
+        Tech::FieldCatalysts,
+        Tech::ChargeAccelerators,
+        Tech::HangarFabricators,
+        Tech::LowLatencyControl,
+        Tech::PsionicResonance,
+        Tech::Preservation,
+        Tech::PowerCells,
+        Tech::StasisShield,
+        Tech::WidebandSensors,
     ];
 
     /// Its numbers, in the current rules (`crate::ruleset::rules`).
@@ -192,7 +251,7 @@ impl crate::ruleset::Key for Tech {
 }
 
 /// Every technology's numbers, by technology (`Ruleset::techs`).
-pub type Techs = crate::ruleset::Table<Tech, TechDef, 67>;
+pub type Techs = crate::ruleset::Table<Tech, TechDef, 96>;
 
 /// The built-in technologies' numbers, in [`Tech::ALL`]'s order, from each faction's module.
 pub const TECHS: Techs = Techs::from_static(&[
@@ -263,6 +322,35 @@ pub const TECHS: Techs = Techs::from_static(&[
     cults::IMPROVED_METABOLISM_L3,
     cults::SECOND_CHANCE,
     cults::RELIABLE_FRAMES,
+    colonists::SHIELD_GENERATORS_L1,
+    colonists::SHIELD_GENERATORS_L2,
+    colonists::SHIELD_GENERATORS_L3,
+    colonists::ENERGY_WEAPONS_L1,
+    colonists::ENERGY_WEAPONS_L2,
+    colonists::ENERGY_WEAPONS_L3,
+    colonists::ANTIMATTER_GENERATORS_L1,
+    colonists::ANTIMATTER_GENERATORS_L2,
+    colonists::ANTIMATTER_GENERATORS_L3,
+    colonists::ADAPTIVE_SUITS_L1,
+    colonists::ADAPTIVE_SUITS_L2,
+    colonists::ADAPTIVE_SUITS_L3,
+    colonists::ADAPTIVE_PLATING_L1,
+    colonists::ADAPTIVE_PLATING_L2,
+    colonists::ADAPTIVE_PLATING_L3,
+    colonists::ADAPTIVE_SPACEFRAMES_L1,
+    colonists::ADAPTIVE_SPACEFRAMES_L2,
+    colonists::ADAPTIVE_SPACEFRAMES_L3,
+    colonists::PLASMA_DRILLS,
+    colonists::COMPACT_STORAGE,
+    colonists::FIELD_CATALYSTS,
+    colonists::CHARGE_ACCELERATORS,
+    colonists::HANGAR_FABRICATORS,
+    colonists::LOW_LATENCY_CONTROL,
+    colonists::PSIONIC_RESONANCE,
+    colonists::PRESERVATION,
+    colonists::POWER_CELLS,
+    colonists::STASIS_SHIELD,
+    colonists::WIDEBAND_SENSORS,
 ]);
 
 impl StateHash for Tech {
@@ -299,11 +387,17 @@ pub enum ResearchLine {
     GunTuning,
     WeldedArmor,
     AircraftPlating,
+    ShieldGenerators,
+    EnergyWeapons,
+    AntimatterGenerators,
+    AdaptiveSuits,
+    AdaptivePlating,
+    AdaptiveSpaceframes,
 }
 
 impl ResearchLine {
     /// Every line, in declaration order.
-    pub const ALL: [ResearchLine; 16] = [
+    pub const ALL: [ResearchLine; 22] = [
         ResearchLine::EnhancedConstitution,
         ResearchLine::ImprovedMetabolism,
         ResearchLine::MissileWeapons,
@@ -320,6 +414,12 @@ impl ResearchLine {
         ResearchLine::GunTuning,
         ResearchLine::WeldedArmor,
         ResearchLine::AircraftPlating,
+        ResearchLine::ShieldGenerators,
+        ResearchLine::EnergyWeapons,
+        ResearchLine::AntimatterGenerators,
+        ResearchLine::AdaptiveSuits,
+        ResearchLine::AdaptivePlating,
+        ResearchLine::AdaptiveSpaceframes,
     ];
 
     /// Its technologies, Level 1 first: the one at index `i` is its level `i + 1` (`TechDef::level`, which
@@ -370,6 +470,28 @@ impl ResearchLine {
                 Tech::AircraftPlatingL2,
                 Tech::AircraftPlatingL3,
             ],
+            ResearchLine::ShieldGenerators => &[
+                Tech::ShieldGeneratorsL1,
+                Tech::ShieldGeneratorsL2,
+                Tech::ShieldGeneratorsL3,
+            ],
+            ResearchLine::EnergyWeapons => &[Tech::EnergyWeaponsL1, Tech::EnergyWeaponsL2, Tech::EnergyWeaponsL3],
+            ResearchLine::AntimatterGenerators => &[
+                Tech::AntimatterGeneratorsL1,
+                Tech::AntimatterGeneratorsL2,
+                Tech::AntimatterGeneratorsL3,
+            ],
+            ResearchLine::AdaptiveSuits => &[Tech::AdaptiveSuitsL1, Tech::AdaptiveSuitsL2, Tech::AdaptiveSuitsL3],
+            ResearchLine::AdaptivePlating => &[
+                Tech::AdaptivePlatingL1,
+                Tech::AdaptivePlatingL2,
+                Tech::AdaptivePlatingL3,
+            ],
+            ResearchLine::AdaptiveSpaceframes => &[
+                Tech::AdaptiveSpaceframesL1,
+                Tech::AdaptiveSpaceframesL2,
+                Tech::AdaptiveSpaceframesL3,
+            ],
         }
     }
 
@@ -394,6 +516,13 @@ impl ResearchLine {
             | ResearchLine::HardenedFuselages => false,
             // Nor do the Cults' weapon and armour lines, the Gunworks' and the Grease Pit's.
             ResearchLine::GunTuning | ResearchLine::WeldedArmor | ResearchLine::AircraftPlating => false,
+            // Nor do the Colonists'.
+            ResearchLine::ShieldGenerators
+            | ResearchLine::EnergyWeapons
+            | ResearchLine::AntimatterGenerators
+            | ResearchLine::AdaptiveSuits
+            | ResearchLine::AdaptivePlating
+            | ResearchLine::AdaptiveSpaceframes => false,
         }
     }
 
@@ -416,6 +545,12 @@ impl ResearchLine {
             ResearchLine::GunTuning => "Gun Tuning",
             ResearchLine::WeldedArmor => "Welded Armor",
             ResearchLine::AircraftPlating => "Aircraft Plating",
+            ResearchLine::ShieldGenerators => "Shield Generators",
+            ResearchLine::EnergyWeapons => "Energy Weapons",
+            ResearchLine::AntimatterGenerators => "Antimatter Generators",
+            ResearchLine::AdaptiveSuits => "Adaptive Suits",
+            ResearchLine::AdaptivePlating => "Adaptive Plating",
+            ResearchLine::AdaptiveSpaceframes => "Adaptive Spaceframes",
         }
     }
 }
@@ -787,6 +922,35 @@ mod tests {
             (Tech::ImprovedMetabolismL3, 64, "\"ImprovedMetabolismL3\""),
             (Tech::SecondChance, 65, "\"SecondChance\""),
             (Tech::ReliableFrames, 66, "\"ReliableFrames\""),
+            (Tech::ShieldGeneratorsL1, 67, "\"ShieldGeneratorsL1\""),
+            (Tech::ShieldGeneratorsL2, 68, "\"ShieldGeneratorsL2\""),
+            (Tech::ShieldGeneratorsL3, 69, "\"ShieldGeneratorsL3\""),
+            (Tech::EnergyWeaponsL1, 70, "\"EnergyWeaponsL1\""),
+            (Tech::EnergyWeaponsL2, 71, "\"EnergyWeaponsL2\""),
+            (Tech::EnergyWeaponsL3, 72, "\"EnergyWeaponsL3\""),
+            (Tech::AntimatterGeneratorsL1, 73, "\"AntimatterGeneratorsL1\""),
+            (Tech::AntimatterGeneratorsL2, 74, "\"AntimatterGeneratorsL2\""),
+            (Tech::AntimatterGeneratorsL3, 75, "\"AntimatterGeneratorsL3\""),
+            (Tech::AdaptiveSuitsL1, 76, "\"AdaptiveSuitsL1\""),
+            (Tech::AdaptiveSuitsL2, 77, "\"AdaptiveSuitsL2\""),
+            (Tech::AdaptiveSuitsL3, 78, "\"AdaptiveSuitsL3\""),
+            (Tech::AdaptivePlatingL1, 79, "\"AdaptivePlatingL1\""),
+            (Tech::AdaptivePlatingL2, 80, "\"AdaptivePlatingL2\""),
+            (Tech::AdaptivePlatingL3, 81, "\"AdaptivePlatingL3\""),
+            (Tech::AdaptiveSpaceframesL1, 82, "\"AdaptiveSpaceframesL1\""),
+            (Tech::AdaptiveSpaceframesL2, 83, "\"AdaptiveSpaceframesL2\""),
+            (Tech::AdaptiveSpaceframesL3, 84, "\"AdaptiveSpaceframesL3\""),
+            (Tech::PlasmaDrills, 85, "\"PlasmaDrills\""),
+            (Tech::CompactStorage, 86, "\"CompactStorage\""),
+            (Tech::FieldCatalysts, 87, "\"FieldCatalysts\""),
+            (Tech::ChargeAccelerators, 88, "\"ChargeAccelerators\""),
+            (Tech::HangarFabricators, 89, "\"HangarFabricators\""),
+            (Tech::LowLatencyControl, 90, "\"LowLatencyControl\""),
+            (Tech::PsionicResonance, 91, "\"PsionicResonance\""),
+            (Tech::Preservation, 92, "\"Preservation\""),
+            (Tech::PowerCells, 93, "\"PowerCells\""),
+            (Tech::StasisShield, 94, "\"StasisShield\""),
+            (Tech::WidebandSensors, 95, "\"WidebandSensors\""),
         ];
         for (tech, index, name) in cults {
             assert_eq!(tech as u32, index, "{tech:?}");

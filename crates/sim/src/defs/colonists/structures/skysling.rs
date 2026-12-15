@@ -6,6 +6,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 
 /// `factions/colonists/structures/skysling.md > Placeholder stats`.
@@ -61,6 +62,12 @@ pub(crate) const SKYSLING_ATTACK: AttackAttrs = AttackAttrs {
     reload_ticks: 18,
     hit_count: 5,
     hit_interval: 2,
+    // `factions/colonists/structures/skysling.md`: Antimatter Generators
+    // (`factions/colonists/structures/exophysics_engine.md > Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::AntimatterGenerators,
+        per_level: 1.0,
+    }),
     ..AttackAttrs::BASE
 };
 

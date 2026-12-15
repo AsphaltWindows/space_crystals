@@ -307,66 +307,89 @@ Portals > Portal Exits (energy doorway)`).
   (`PowerSummary::speed`: a reading). It is an air target but down (`landing::of`). The GDO starts with 1 Supply. L1
   checks the spots (*Movement and collision > Invariants*). Tests: `crates/sim/tests/supply_tower/` (below) and the
   golden `gdo_supplies`.
-- **Research** (amend them; `core/tech_and_research.md > Research`; `factions/cults/structures/temple.md`; `factions/gdo/structures/arsenal.md > Research`;
-  `defs/research.rs`; `defs/cults/research.rs`; `defs/gdo/research.rs`; `defs/structures/research.rs`; `sim/producers/research.rs`): the
-  technologies are data, **one list for every faction** (`Tech`, append-only, hashed by its place) and one table
-  (`Ruleset::techs`, each faction's numbers in its own module): a `TechDef` holds its name, its line (`None` for a
-  one-off technology, which changes no Augmentation's amounts), its level (its place in its line, 0 for a one-off),
-  Space Crystals, **Supplies** (0 for the Cults' four), frames, the previous level it `requires`, the structures it
-  `requires_structures`, and its **effects** (`TechDef::effects`, none on the Cults' four): `Effect::Work` puts a
-  ratio on the time of a `Job` (Build, Repair, Purchase) of the kinds it names, `Effect::RepairPrice` one on their
-  price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md > Mechanical Expertise`), `Effect::Sight`
-  adds grid units to the SightRange of the kinds it names and `Effect::Leash` to their leash
-  (`factions/gdo/structures/career_campus.md > Improved Communications`; *Vision* and *Object model*; `Ruleset::check`
-  refuses a count below 0, NaN or infinite, a Sight on a kind that doesn't see and a Leash on one without a tether),
-  `Effect::Range` adds grid units to the Range of the weapons of the forms it names and `Effect::Armor` armour to the
-  types it names (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`,
-  `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`;
-  *Combat*'s weapon and armour upgrades; `Ruleset::check` refuses a Range on an unarmed kind and an Armor on an
-  indestructible one), a `Work` on `Job::LayMine` shortens the Lay Mine order's stop (`orders::lay_mine`,
-  `factions/gdo/units/twister.md > Mines`) and one on `Job::Rearm` an aircraft's rounds on its Airfield
-  (`landing::rearm`, read each frame, so that a round under way goes on at the new step), and `Effect::Places` adds
-  places to the hold of the carriers it names (`TechEffects::places`, `Sim::extra_places`, *Object model*'s carrying;
-  `Ruleset::check` refuses it on a kind that carries nothing), and `Effect::MaxHp` adds MaxHP to the kinds it names
-  (`Object::max_hp_with`, so that every reader of a unit's MaxHP takes it; `Sim::give_tech` gives the units already
-  made as much HP as MaxHP, `Sim::new_object` makes new ones full at the raised MaxHP;
-  `factions/cults/structures/scrap_hangar.md > Reliable Frames`, `factions/cults/augmentation.md > Increments`;
-  `Ruleset::check` refuses it on an indestructible kind); all
-  read through `crate::tech_effects`, from the players' completed technologies each tick, so that work under way, an
-  eye and a drone in flight follow them at once
-  (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each an Augmentation's
-  two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor, `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor, Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the Artillery Rig Barrel Weapons; mines and drones none), and the GDO's infantry follow Field Armor through `ObjectDef::armor_upgrade` (the Peacekeeper
-  in both forms, the Rocketman, the Drone Operator and the Field Engineer; `factions/gdo/structures/arsenal.md > Research >
-  Field Armor`). A structure type researches by
-  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Gunworks' four, Gun Tuning's three levels and Long Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`); the Grease Pit's six, Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue 5, staffed likewise (`factions/cults/structures/grease_pit.md > Research`); the Scrap Hangar's two one-offs, Second Chance and Reliable Frames, queue 5, staffed likewise (`factions/cults/structures/scrap_hangar.md > Research`); the Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer;
-  the Career Campus's three one-offs, queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical Expertise's
-  `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
+- **Research** (amend them; `core/tech_and_research.md > Research`; `factions/cults/structures/temple.md`;
+  `factions/gdo/structures/arsenal.md > Research`; `defs/research.rs`; `defs/cults/research.rs`; `defs/gdo/research.rs`;
+  `defs/structures/research.rs`; `sim/producers/research.rs`): the technologies are data, **one list for every faction**
+  (`Tech`, append-only, hashed by its place) and one table (`Ruleset::techs`, each faction's numbers in its own module):
+  a `TechDef` holds its name, its line (`None` for a one-off technology, which changes no Augmentation's amounts), its
+  level (its place in its line, 0 for a one-off), Space Crystals, **Supplies** (0 for the Cults' four), frames, the
+  previous level it `requires`, the structures it `requires_structures`, and its **effects** (`TechDef::effects`, none
+  on the Cults' four): `Effect::Work` puts a ratio on the time of a `Job` (Build, Repair, Purchase) of the kinds it
+  names, `Effect::RepairPrice` one on their price per HP, each a `Ratio` (`factions/gdo/structures/career_campus.md >
+  Mechanical Expertise`), `Effect::Sight` adds grid units to the SightRange of the kinds it names and `Effect::Leash` to
+  their leash (`factions/gdo/structures/career_campus.md > Improved Communications`; *Vision* and *Object model*;
+  `Ruleset::check` refuses a count below 0, NaN or infinite, a Sight on a kind that doesn't see and a Leash on one
+  without a tether), `Effect::Range` adds grid units to the Range of the weapons of the forms it names and
+  `Effect::Armor` armour to the types it names (`factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels`,
+  `factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`; *Combat*'s weapon and armour upgrades;
+  `Ruleset::check` refuses a Range on an unarmed kind and an Armor on an indestructible one), a `Work` on `Job::LayMine`
+  shortens the Lay Mine order's stop (`orders::lay_mine`, `factions/gdo/units/twister.md > Mines`) and one on
+  `Job::Rearm` an aircraft's rounds on its Airfield (`landing::rearm`, read each frame, so that a round under way goes
+  on at the new step), and `Effect::Places` adds places to the hold of the carriers it names (`TechEffects::places`,
+  `Sim::extra_places`, *Object model*'s carrying; `Ruleset::check` refuses it on a kind that carries nothing), and
+  `Effect::MaxHp` adds MaxHP to the kinds it names (`Object::max_hp_with`, so that every reader of a unit's MaxHP takes
+  it; `Sim::give_tech` gives the units already made as much HP as MaxHP, `Sim::new_object` makes new ones full at the
+  raised MaxHP; `factions/cults/structures/scrap_hangar.md > Reliable Frames`, `factions/cults/augmentation.md >
+  Increments`; `Ruleset::check` refuses it on an indestructible kind); all read through `crate::tech_effects`, from the
+  players' completed technologies each tick, so that work under way, an eye and a drone in flight follow them at once
+  (*Economy > Repair* and *Tick pipeline*); the `ResearchLine`s list their levels in order (`ResearchLine::techs`), each
+  an Augmentation's two, and the GDO's three lines of three levels (Missile Weapons, Barrel Weapons, Field Armor,
+  `defs/gdo/research.rs`; `factions/gdo/structures/arsenal.md > Research > Costs`: Supplies from level 2) raise no
+  Augmentation: a weapon follows a line through `AttackAttrs::upgrade` (`combat/upgrades.rs`; the Rocketman, Raptor,
+  Hornet, Dragonfly and Missile Turret follow Missile Weapons, the Peacekeeper, the Twister's machine gun and the
+  Artillery Rig Barrel Weapons; mines and drones none), and the GDO's infantry follow Field Armor through
+  `ObjectDef::armor_upgrade` (the Peacekeeper in both forms, the Rocketman, the Drone Operator and the Field Engineer;
+  `factions/gdo/structures/arsenal.md > Research > Field Armor`). A structure type researches by
+  `StructureDef::research` (`ResearchDef { techs, queue }`: the Temple's four, queue 5; the Gunworks' four, Gun Tuning's
+  three levels and Long Barrels, queue 5, staffed as the Temple's (`factions/cults/structures/gunworks.md > Research`);
+  the Grease Pit's six, Welded Armor's three levels and Aircraft Plating's (Levels 2 and 3 behind a Scrap Hangar), queue
+  5, staffed likewise (`factions/cults/structures/grease_pit.md > Research`); the Scrap Hangar's two one-offs, Second
+  Chance and Reliable Frames, queue 5, staffed likewise (`factions/cults/structures/scrap_hangar.md > Research`); the
+  Arsenal's nine, queue 5, on a production queue that makes no unit, under its Power as any GDO producer; the Career
+  Campus's three one-offs, queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical
+  Expertise's `Work` and `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
   `factions/gdo/structures/career_campus.md > Research`; Advanced Mechanics' two lines of three levels, queue 5, the
-  same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on
-  its buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md >
-  Building armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an
-  Industrial Powerplant, and its two one-offs, Reinforced Barrels (`Range`) and Advanced Minelaying (`Armor` on the
-  mine, `Work` on the Twister's laying), `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md >
-  Research`; the Propulsion Labs' line and two one-offs, queue 5, the same way: Reinforced Airframes on the Hornet,
-  the Dragonfly and the Supply Chopper (`airframes(point, full)`, each type its own amounts a level, the drones left
-  out), levels 2 and 3 behind the same two buildings, Automated Rearming (`Work` on `Job::Rearm`) and Expanded Cargo
-  Bay (`Places` on the Supply Chopper), `defs/gdo/labs_research.rs`; `factions/gdo/structures/propulsion_labs.md >
-  Research`; the Syndicate's five research buildings, queue 5, the same way and unstaffed (the Optics Lab, the Chemical Plant, the Forge, the Null Chamber and the Orbital Command: five lines of three levels and nine one-offs, `defs/syndicate/research.rs`; `factions/syndicate/overview.md > Research`, each building's `factions/syndicate/structures/optics_lab.md > Research` and its siblings), whose levels 2 and 3 need a finished Tier 2 and Tier 3 Tunnel (`TechDef::requires_tunnel_tier`, `Sim::owns_tunnel_tier`: a Tunnel counts at the tier it has finished, so one upgrading counts at its old tier; `Reject::RequiresTunnelTier`, checked at queue time only, so losing the Tunnel later cancels nothing; `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`, `core/tech_and_research.md > Counting Rule`), the one-offs their buildings (`Reject::Requires`) and Premonition a Tier 3 Tunnel, none with an effect yet; a defeated player's unit that its owner's levels or technologies change keeps that research, frozen at
-  the defeat, as it turns neutral: `economy::defeat::keeps`, stored as `Object::kept_research`, whose research it is,
-  hashed only while set; `core/game_rules.md > On Defeat`) **on its production queue**, as
-  the design has it, not a second one: `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's
-  full refund of the last entry, a destroyed Temple's refund of every entry and the evacuation of its staff, all the
-  queue engine's, Supplies included (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the building (`Sim::staff`: held and
-  not on its way out; the progress grows with the staff, stops when it is empty and does not decay), exact in integers:
-  Level 1's 960 frames take 320 with three Recruits; a type that holds no one would research at one a frame. **The
-  gate** (`Sim::plan_research`), in the design's order: `CannotResearch` where none of the producers offers it,
-  `Researched`, `ResearchUnderWay` (queued or in progress at any of the player's structures, `Sim::research_site`),
-  `RequiresTech(previous)` until the previous level has **completed**, `Requires(Cathedral)` for Level 2, checked as it
-  is queued and never again, then the Temple with room in its queue and the least work (order, ties by id), `QueueFull`,
-  `InsufficientCrystals`, `InsufficientSupplies`. **The checks** of a tuned table (`Ruleset::check`, `tech_bounds`;
-  `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line that lists it, its `level` its
-  place there, its `requires` the previous level, and a structure type offers it; its frames at most `LONGEST_RECIPE`; an effect's `Ratio` has nonzero terms and its
-  kinds do its job (`Job::done_by`: a repair price, a repairer). A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
+  same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on its
+  buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md > Building
+  armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an Industrial
+  Powerplant, and its two one-offs, Reinforced Barrels (`Range`) and Advanced Minelaying (`Armor` on the mine, `Work` on
+  the Twister's laying), `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md > Research`;
+  the Propulsion Labs' line and two one-offs, queue 5, the same way: Reinforced Airframes on the Hornet, the Dragonfly
+  and the Supply Chopper (`airframes(point, full)`, each type its own amounts a level, the drones left out), levels 2
+  and 3 behind the same two buildings, Automated Rearming (`Work` on `Job::Rearm`) and Expanded Cargo Bay (`Places` on
+  the Supply Chopper), `defs/gdo/labs_research.rs`; `factions/gdo/structures/propulsion_labs.md > Research`; the
+  Colonists' six research buildings, queue 5 (the Structural Analyzer, the Fusion Core, the Exophysics Engine, the
+  Navigation Spire, the Relay Array and the Psionic Amplifier: six lines of three levels and eleven one-offs,
+  `defs/colonists/research.rs`; `factions/colonists/structures/README.md > Upgrade Layout` and each building's
+  `Research` section), whose levels need only the one before them (`core/tech_and_research.md > Research`); the Adaptive
+  Suits and Plating lines act through `ObjectDef::armor_upgrade` and Energy Weapons and Antimatter Generators through
+  `AttackAttrs::upgrade` (`factions/colonists/units/demolisher.md > Upgrades per level` and
+  `factions/colonists/units/warden.md > Upgrades per level`), the others still without an effect; the Syndicate's five
+  research buildings, queue 5, the same way and unstaffed (the Optics Lab, the Chemical Plant, the Forge, the Null
+  Chamber and the Orbital Command: five lines of three levels and nine one-offs, `defs/syndicate/research.rs`;
+  `factions/syndicate/overview.md > Research`, each building's `factions/syndicate/structures/optics_lab.md > Research`
+  and its siblings), whose levels 2 and 3 need a finished Tier 2 and Tier 3 Tunnel (`TechDef::requires_tunnel_tier`,
+  `Sim::owns_tunnel_tier`: a Tunnel counts at the tier it has finished, so one upgrading counts at its old tier;
+  `Reject::RequiresTunnelTier`, checked at queue time only, so losing the Tunnel later cancels nothing;
+  `core/tech_and_research.md > Tech Prerequisites > Research Prerequisites`, `core/tech_and_research.md > Counting
+  Rule`), the one-offs their buildings (`Reject::Requires`) and Premonition a Tier 3 Tunnel, none with an effect yet; a
+  defeated player's unit that its owner's levels or technologies change keeps that research, frozen at the defeat, as it
+  turns neutral: `economy::defeat::keeps`, stored as `Object::kept_research`, whose research it is, hashed only while
+  set; `core/game_rules.md > On Defeat`) **on its production queue**, as the design has it, not a second one:
+  `QueueEntry::Research { tech }` (serde `{"tech":...}`), paid when queued, X's full refund of the last entry, a
+  destroyed Temple's refund of every entry and the evacuation of its staff, all the queue engine's, Supplies included
+  (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the
+  building (`Sim::staff`: held and not on its way out; the progress grows with the staff, stops when it is empty and
+  does not decay), exact in integers: Level 1's 960 frames take 320 with three Recruits; a type that holds no one would
+  research at one a frame. **The gate** (`Sim::plan_research`), in the design's order: `CannotResearch` where none of
+  the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at any of the player's structures,
+  `Sim::research_site`), `RequiresTech(previous)` until the previous level has **completed**, `Requires(Cathedral)` for
+  Level 2, checked as it is queued and never again, then the Temple with room in its queue and the least work (order,
+  ties by id), `QueueFull`, `InsufficientCrystals`, `InsufficientSupplies`. **The checks** of a tuned table
+  (`Ruleset::check`, `tech_bounds`; `core/tech_and_research.md > Research Prerequisites`): a tech's `line` is the line
+  that lists it, its `level` its place there, its `requires` the previous level, and a structure type offers it; its
+  frames at most `LONGEST_RECIPE`; an effect's `Ratio` has nonzero terms and its kinds do its job (`Job::done_by`: a
+  repair price, a repairer). A Temple has no rally point: `SetRally` leaves research structures out (`NoProducers` for a
   Temple alone), and its staff step out of C and stop (**Placeholder**). **Completion**, in the producers' step
   (`Sim::complete_research`): the technology joins `Player::techs` (a `BTreeSet<Tech>`, hashed under a tag and saved
   only while non-empty), and every unit of the owner's with the line's Augmentation, on the map or held anywhere,

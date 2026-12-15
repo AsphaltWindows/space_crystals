@@ -6,6 +6,7 @@ use super::weapon_conversion::SLINGER_CONVERSION;
 use crate::defs::structures::Recipe;
 use crate::defs::units::{AttackAttrs, AttackType, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -42,6 +43,12 @@ pub(crate) const SLINGER_DEF: ObjectDef = ObjectDef {
     max_hp: Some(40.0),
     max_shields: Some(20.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/colonists/units/slinger_missile.md`: Adaptive Suits
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: None,
     ..ObjectDef::NONE
@@ -61,6 +68,12 @@ pub(crate) const MISSILE_SALVO: AttackAttrs = AttackAttrs {
     reload_ticks: 14,
     hit_count: 3,
     hit_interval: 2,
+    // `factions/colonists/units/slinger_missile.md`: Antimatter Generators
+    // (`factions/colonists/structures/exophysics_engine.md > Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::AntimatterGenerators,
+        per_level: 1.0,
+    }),
     ..AttackAttrs::BASE
 };
 

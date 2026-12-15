@@ -6,8 +6,8 @@
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
-    Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect, PoolDef,
-    PoolStart, Refill, RegenAuraDef, SpellDef, TargetDomain,
+    Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect,
+    PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain,
 };
 use crate::player::Faction;
 
@@ -25,6 +25,12 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
     max_hp: Some(200.0),
     max_shields: Some(150.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    // `factions/colonists/units/shield_battery.md`: Adaptive Plating
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptivePlating,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,

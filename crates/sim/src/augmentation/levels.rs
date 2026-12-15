@@ -86,7 +86,13 @@ impl Levels {
             | ResearchLine::HardenedFuselages
             | ResearchLine::GunTuning
             | ResearchLine::WeldedArmor
-            | ResearchLine::AircraftPlating => Level::NoResearch,
+            | ResearchLine::AircraftPlating
+            | ResearchLine::ShieldGenerators
+            | ResearchLine::EnergyWeapons
+            | ResearchLine::AntimatterGenerators
+            | ResearchLine::AdaptiveSuits
+            | ResearchLine::AdaptivePlating
+            | ResearchLine::AdaptiveSpaceframes => Level::NoResearch,
         }
     }
 }

@@ -11,6 +11,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::SU_PER_GU;
@@ -29,6 +30,12 @@ pub(crate) const MISSILES: AttackAttrs = AttackAttrs {
     reload_ticks: 20,
     hit_count: 4,
     hit_interval: 2,
+    // `factions/colonists/units/warden.md`: Antimatter Generators
+    // (`factions/colonists/structures/exophysics_engine.md > Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::AntimatterGenerators,
+        per_level: 1.0,
+    }),
     ..AttackAttrs::BASE
 };
 
@@ -48,6 +55,12 @@ pub(crate) const TORPEDOES: AttackAttrs = AttackAttrs {
     firing_ticks: 2,
     cooldown_ticks: 4,
     reload_ticks: 30,
+    // `factions/colonists/units/warden.md`: Antimatter Generators
+    // (`factions/colonists/structures/exophysics_engine.md > Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::AntimatterGenerators,
+        per_level: 10.0,
+    }),
     ..AttackAttrs::BASE
 };
 
@@ -65,6 +78,12 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
     max_hp: Some(180.0),
     max_shields: Some(120.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/colonists/units/warden.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
+    // Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptivePlating,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverVehicle,

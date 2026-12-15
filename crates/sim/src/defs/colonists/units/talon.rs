@@ -9,6 +9,7 @@ use crate::defs::units::{
     UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -26,6 +27,12 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
     max_hp: Some(100.0),
     max_shields: Some(60.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/colonists/units/talon.md`: Adaptive Spaceframes
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSpaceframes,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
@@ -54,6 +61,12 @@ pub(crate) const TALON: ObjectDef = ObjectDef {
             firing_ticks: 1,
             cooldown_ticks: 2,
             reload_ticks: 5,
+            // `factions/colonists/units/talon.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+            // Research`).
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::EnergyWeapons,
+                per_level: 1.0,
+            }),
             ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(3),

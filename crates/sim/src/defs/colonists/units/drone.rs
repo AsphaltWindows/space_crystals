@@ -2,6 +2,7 @@
 
 use crate::defs::units::{DropOffChoice, LoadDef, MovementAttrs, UnitBase, UnitDef, WorkerDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, Recipe};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -32,6 +33,12 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
     max_hp: Some(20.0),
     max_shields: Some(10.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/colonists/units/drone.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
+    // Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptivePlating,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverVehicle,

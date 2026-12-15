@@ -6,6 +6,7 @@
 use crate::defs::structures::{Recipe, StructureDef, SymmetryType};
 use crate::defs::units::{AttackAttrs, AttackType, FullyConnectedSubtype, TargetDomain, TargetType};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::player::Faction;
 
 /// `factions/colonists/structures/plasma_turret.md > Placeholder stats`.
@@ -57,6 +58,12 @@ pub(crate) const PLASMA_TURRET_ATTACK: AttackAttrs = AttackAttrs {
     firing_ticks: 2,
     cooldown_ticks: 4,
     reload_ticks: 10,
+    // `factions/colonists/structures/plasma_turret.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+    // Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::EnergyWeapons,
+        per_level: 2.0,
+    }),
     ..AttackAttrs::BASE
 };
 

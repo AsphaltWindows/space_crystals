@@ -1306,6 +1306,71 @@ No commands: Storage (SE).
 
 **Before it is finished:** X Cancel Warp In, C Set Rally Point.
 
+#### Exophysics Engine (EE)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | AG L1 | Research Antimatter Generators Level 1 | then Antimatter Generators Level 2; then Antimatter Generators Level 3 |
+| W | FC | Research Field Catalysts |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
+#### Fusion Core (FC)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | SG L1 | Research Shield Generators Level 1 | then Shield Generators Level 2; then Shield Generators Level 3 |
+| W | EW L1 | Research Energy Weapons Level 1 | then Energy Weapons Level 2; then Energy Weapons Level 3 |
+| E | PD | Research Plasma Drills |  |
+| R | PC | Research Power Cells |  |
+| A | SS | Research Stasis Shield |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
+#### Relay Array (RA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | LLC | Research Low-Latency Control |  |
+| W | WS | Research Wideband Sensors |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
+#### Navigation Spire (NS)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | ChA | Research Charge Accelerators |  |
+| W | HF | Research Hangar Fabricators |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
+#### Psionic Amplifier (PA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | PR | Research Psionic Resonance |  |
+| W | Pre | Research Preservation |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
+#### Structural Analyzer (SA)
+
+| Keys | Button | Command | Notes |
+|---|---|---|---|
+| Q | AS L1 | Research Adaptive Suits Level 1 | then Adaptive Suits Level 2; then Adaptive Suits Level 3 |
+| W | AP L1 | Research Adaptive Plating Level 1 | then Adaptive Plating Level 2; then Adaptive Plating Level 3 |
+| E | ASp L1 | Research Adaptive Spaceframes Level 1 | then Adaptive Spaceframes Level 2; then Adaptive Spaceframes Level 3 |
+| R | CS | Research Compact Storage |  |
+| X | Cancel | Cancel Upgrade |  |
+
+**Before it is finished:** X Cancel Warp In.
+
 #### Heavy Portal (HV)
 
 | Keys | Button | Command | Notes |
@@ -1331,6 +1396,6 @@ No commands: Storage (SE).
 
 **Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it.
 
-No commands: Exophysics Engine (EE), Fusion Core (FC), Relay Array (RA), Navigation Spire (NS), Psionic Amplifier (PA), Structural Analyzer (SA), Skysling (SK), Plasma Turret (PT).
+No commands: Skysling (SK), Plasma Turret (PT).
 
 <!-- generated: controls, end -->

@@ -1,0 +1,349 @@
+//! The Colonists' research (`factions/colonists/structures/README.md > Upgrade Layout`): the numbers of its
+//! twenty-nine technologies, data only, which the shared table holds (`defs/research.rs`, `Ruleset::techs`). Six
+//! buildings offer them (`StructureDef::research`): the Fusion Core (`factions/colonists/structures/fusion_core.md >
+//! Research`), the Exophysics Engine (`factions/colonists/structures/exophysics_engine.md > Research`), the Structural
+//! Analyzer (`factions/colonists/structures/structural_analyzer.md > Research`), the Navigation Spire
+//! (`factions/colonists/structures/navigation_spire.md > Research`), the Relay Array
+//! (`factions/colonists/structures/relay_array.md > Research`) and the Psionic Amplifier
+//! (`factions/colonists/structures/psionic_amplifier.md > Research`). A line has three levels, each needing only the
+//! one before it, and no building requirement (`core/tech_and_research.md > Research`).
+//!
+//! The weapon and armour lines act through `AttackAttrs::upgrade` and `ObjectDef::armor_upgrade`. Shield Generators and
+//! the eleven one-offs are technologies without effects yet: each one's doc says where its design is and which phase
+//! gives it its effect.
+
+use crate::defs::{ResearchLine, Tech, TechDef};
+
+/// A level's price in Space Crystals and its time in frames: the other factions' prices, the same for every line
+/// (`core/tech_and_research.md > Research`), as a placeholder until the Colonists' own numbers pass
+/// (`factions/colonists/structures/fusion_core.md > Research`). The Colonists pay no Supplies.
+const L1: (u32, u32) = (100, 960);
+const L2: (u32, u32) = (175, 1200);
+const L3: (u32, u32) = (250, 1440);
+
+/// A one-off's price: the other factions' one-off price, as [`L1`] (`factions/colonists/structures/fusion_core.md >
+/// Research`).
+const ONE_OFF: (u32, u32) = (150, 960);
+
+/// Level `level` of `line`, requiring `requires`, the previous level.
+const fn level(name: &'static str, line: ResearchLine, level: u8, requires: Option<Tech>) -> TechDef {
+    let price = [L1, L2, L3][level as usize - 1];
+    TechDef {
+        name,
+        line: Some(line),
+        level,
+        cost: price.0,
+        supplies: 0,
+        frames: price.1,
+        requires,
+        requires_structures: &[],
+        requires_tunnel_tier: 0,
+        effects: &[],
+    }
+}
+
+/// A one-off technology at [`ONE_OFF`]'s price, needing nothing beyond its building.
+const fn one_off(name: &'static str) -> TechDef {
+    TechDef {
+        name,
+        line: None,
+        level: 0,
+        cost: ONE_OFF.0,
+        supplies: 0,
+        frames: ONE_OFF.1,
+        requires: None,
+        requires_structures: &[],
+        requires_tunnel_tier: 0,
+        effects: &[],
+    }
+}
+
+/// Shield Generators (the Fusion Core's; `factions/colonists/structures/fusion_core.md > Research`): its levels'
+/// effect, the shield regeneration every Colonists object shares, comes in a later phase.
+pub(crate) const SHIELD_GENERATORS_L1: TechDef =
+    level("Shield Generators Level 1", ResearchLine::ShieldGenerators, 1, None);
+pub(crate) const SHIELD_GENERATORS_L2: TechDef = level(
+    "Shield Generators Level 2",
+    ResearchLine::ShieldGenerators,
+    2,
+    Some(Tech::ShieldGeneratorsL1),
+);
+pub(crate) const SHIELD_GENERATORS_L3: TechDef = level(
+    "Shield Generators Level 3",
+    ResearchLine::ShieldGenerators,
+    3,
+    Some(Tech::ShieldGeneratorsL2),
+);
+
+/// Energy Weapons (the Fusion Core's): the Colonists' plasma weapons' Damage (`WeaponUpgrade`).
+pub(crate) const ENERGY_WEAPONS_L1: TechDef = level("Energy Weapons Level 1", ResearchLine::EnergyWeapons, 1, None);
+pub(crate) const ENERGY_WEAPONS_L2: TechDef = level(
+    "Energy Weapons Level 2",
+    ResearchLine::EnergyWeapons,
+    2,
+    Some(Tech::EnergyWeaponsL1),
+);
+pub(crate) const ENERGY_WEAPONS_L3: TechDef = level(
+    "Energy Weapons Level 3",
+    ResearchLine::EnergyWeapons,
+    3,
+    Some(Tech::EnergyWeaponsL2),
+);
+
+/// Antimatter Generators (the Exophysics Engine's): the Colonists' antimatter weapons' Damage (`WeaponUpgrade`).
+pub(crate) const ANTIMATTER_GENERATORS_L1: TechDef = level(
+    "Antimatter Generators Level 1",
+    ResearchLine::AntimatterGenerators,
+    1,
+    None,
+);
+pub(crate) const ANTIMATTER_GENERATORS_L2: TechDef = level(
+    "Antimatter Generators Level 2",
+    ResearchLine::AntimatterGenerators,
+    2,
+    Some(Tech::AntimatterGeneratorsL1),
+);
+pub(crate) const ANTIMATTER_GENERATORS_L3: TechDef = level(
+    "Antimatter Generators Level 3",
+    ResearchLine::AntimatterGenerators,
+    3,
+    Some(Tech::AntimatterGeneratorsL2),
+);
+
+/// Adaptive Suits (the Structural Analyzer's): the infantry's armour (`ArmorUpgrade`).
+pub(crate) const ADAPTIVE_SUITS_L1: TechDef = level("Adaptive Suits Level 1", ResearchLine::AdaptiveSuits, 1, None);
+pub(crate) const ADAPTIVE_SUITS_L2: TechDef = level(
+    "Adaptive Suits Level 2",
+    ResearchLine::AdaptiveSuits,
+    2,
+    Some(Tech::AdaptiveSuitsL1),
+);
+pub(crate) const ADAPTIVE_SUITS_L3: TechDef = level(
+    "Adaptive Suits Level 3",
+    ResearchLine::AdaptiveSuits,
+    3,
+    Some(Tech::AdaptiveSuitsL2),
+);
+
+/// Adaptive Plating (the Structural Analyzer's): the vehicles' and the Drone's armour (`ArmorUpgrade`).
+pub(crate) const ADAPTIVE_PLATING_L1: TechDef =
+    level("Adaptive Plating Level 1", ResearchLine::AdaptivePlating, 1, None);
+pub(crate) const ADAPTIVE_PLATING_L2: TechDef = level(
+    "Adaptive Plating Level 2",
+    ResearchLine::AdaptivePlating,
+    2,
+    Some(Tech::AdaptivePlatingL1),
+);
+pub(crate) const ADAPTIVE_PLATING_L3: TechDef = level(
+    "Adaptive Plating Level 3",
+    ResearchLine::AdaptivePlating,
+    3,
+    Some(Tech::AdaptivePlatingL2),
+);
+
+/// Adaptive Spaceframes (the Structural Analyzer's): the flying units' armour (`ArmorUpgrade`).
+pub(crate) const ADAPTIVE_SPACEFRAMES_L1: TechDef = level(
+    "Adaptive Spaceframes Level 1",
+    ResearchLine::AdaptiveSpaceframes,
+    1,
+    None,
+);
+pub(crate) const ADAPTIVE_SPACEFRAMES_L2: TechDef = level(
+    "Adaptive Spaceframes Level 2",
+    ResearchLine::AdaptiveSpaceframes,
+    2,
+    Some(Tech::AdaptiveSpaceframesL1),
+);
+pub(crate) const ADAPTIVE_SPACEFRAMES_L3: TechDef = level(
+    "Adaptive Spaceframes Level 3",
+    ResearchLine::AdaptiveSpaceframes,
+    3,
+    Some(Tech::AdaptiveSpaceframesL2),
+);
+
+/// Plasma Drills: `factions/colonists/structures/fusion_core.md > Plasma Drills`, an economic one-off. No effect yet
+/// (a later phase).
+pub(crate) const PLASMA_DRILLS: TechDef = one_off("Plasma Drills");
+/// Compact Storage: `factions/colonists/structures/structural_analyzer.md > Compact Storage`, an economic one-off. No
+/// effect yet (a later phase).
+pub(crate) const COMPACT_STORAGE: TechDef = one_off("Compact Storage");
+/// Field Catalysts: `factions/colonists/structures/exophysics_engine.md > Field Catalysts`, an economic one-off. No
+/// effect yet (a later phase).
+pub(crate) const FIELD_CATALYSTS: TechDef = one_off("Field Catalysts");
+/// Charge Accelerators: `factions/colonists/structures/navigation_spire.md > Charge Accelerators`, the Carrier's. No
+/// effect yet (a later phase).
+pub(crate) const CHARGE_ACCELERATORS: TechDef = one_off("Charge Accelerators");
+/// Hangar Fabricators: `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`, the Carrier's. No
+/// effect yet (a later phase).
+pub(crate) const HANGAR_FABRICATORS: TechDef = one_off("Hangar Fabricators");
+/// Low-Latency Control: `factions/colonists/structures/relay_array.md > Low-Latency Control`, the Observer's,
+/// Transporter's and Drone's speed. No effect yet (a later phase).
+pub(crate) const LOW_LATENCY_CONTROL: TechDef = one_off("Low-Latency Control");
+/// Psionic Resonance: `factions/colonists/structures/psionic_amplifier.md > Psionic Resonance`, the Psion's. No effect
+/// yet (a later phase).
+pub(crate) const PSIONIC_RESONANCE: TechDef = one_off("Psionic Resonance");
+/// Preservation: `factions/colonists/structures/psionic_amplifier.md > Preservation`, the Psion's ability (the code
+/// still calls it Preserve). No effect yet (a later phase).
+pub(crate) const PRESERVATION: TechDef = one_off("Preservation");
+/// Power Cells: `factions/colonists/structures/fusion_core.md > Power Cells`, the Transporter's and the Shield
+/// Battery's energy. No effect yet (a later phase).
+pub(crate) const POWER_CELLS: TechDef = one_off("Power Cells");
+/// Stasis Shield: `factions/colonists/structures/fusion_core.md > Research` (Stasis Shield), the Shield Battery's
+/// Stasis Shield spell's tech gate. No effect yet (a later phase).
+pub(crate) const STASIS_SHIELD: TechDef = one_off("Stasis Shield");
+/// Wideband Sensors: `factions/colonists/structures/relay_array.md > Research` (Wideband Sensors), the Observer's
+/// sight and detection. No effect yet (a later phase).
+pub(crate) const WIDEBAND_SENSORS: TechDef = one_off("Wideband Sensors");
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each line's three levels: named by level, each needing only the one before it (no building), at the level
+    /// prices.
+    #[test]
+    fn the_lines_follow_the_design() {
+        let lines = [
+            (ResearchLine::ShieldGenerators, "Shield Generators"),
+            (ResearchLine::EnergyWeapons, "Energy Weapons"),
+            (ResearchLine::AntimatterGenerators, "Antimatter Generators"),
+            (ResearchLine::AdaptiveSuits, "Adaptive Suits"),
+            (ResearchLine::AdaptivePlating, "Adaptive Plating"),
+            (ResearchLine::AdaptiveSpaceframes, "Adaptive Spaceframes"),
+        ];
+        for (line, name) in lines {
+            assert_eq!(line.name(), name);
+            let mut previous = None;
+            for (i, &tech) in line.techs().iter().enumerate() {
+                let def = tech.def();
+                let (cost, frames) = [(100, 960), (175, 1200), (250, 1440)][i];
+                assert_eq!(
+                    (def.name, def.line, def.level, def.requires, def.requires_structures),
+                    (
+                        &*format!("{name} Level {}", i + 1),
+                        Some(line),
+                        i as u8 + 1,
+                        previous,
+                        &[][..]
+                    ),
+                    "{tech:?}"
+                );
+                assert_eq!(
+                    (def.cost, def.supplies, def.frames, def.requires_tunnel_tier),
+                    (cost, 0, frames, 0)
+                );
+                previous = Some(tech);
+            }
+            assert_eq!(line.techs().len(), 3);
+        }
+    }
+
+    /// The eleven one-offs: no line, nothing required, 150 SC and 960 frames.
+    #[test]
+    fn the_one_offs_follow_the_design() {
+        let one_offs = [
+            (Tech::PlasmaDrills, "Plasma Drills"),
+            (Tech::CompactStorage, "Compact Storage"),
+            (Tech::FieldCatalysts, "Field Catalysts"),
+            (Tech::ChargeAccelerators, "Charge Accelerators"),
+            (Tech::HangarFabricators, "Hangar Fabricators"),
+            (Tech::LowLatencyControl, "Low-Latency Control"),
+            (Tech::PsionicResonance, "Psionic Resonance"),
+            (Tech::Preservation, "Preservation"),
+            (Tech::PowerCells, "Power Cells"),
+            (Tech::StasisShield, "Stasis Shield"),
+            (Tech::WidebandSensors, "Wideband Sensors"),
+        ];
+        for (tech, name) in one_offs {
+            let def = tech.def();
+            assert_eq!(
+                (
+                    def.name,
+                    def.line,
+                    def.level,
+                    def.requires,
+                    def.requires_structures,
+                    def.requires_tunnel_tier
+                ),
+                (name, None, 0, None, &[][..], 0),
+                "{tech:?}"
+            );
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 960), "{tech:?}");
+        }
+    }
+
+    /// Every Colonists kind's weapon and armour lines and their amounts a level, as one table
+    /// (`factions/colonists/structures/README.md > Upgrade Layout`; the units' `Upgrades per level`): the kinds that
+    /// follow none are absent.
+    #[test]
+    fn every_kinds_lines_and_amounts() {
+        use crate::ObjectKind::*;
+        use ResearchLine::{AdaptivePlating, AdaptiveSpaceframes, AdaptiveSuits, AntimatterGenerators, EnergyWeapons};
+        let mut actual = Vec::new();
+        for &kind in crate::ObjectKind::ALL {
+            let def = kind.def();
+            if def.faction != Some(crate::player::Faction::Colonists) {
+                continue;
+            }
+            let unit = def.unit.as_ref();
+            let relay = unit.and_then(|unit| unit.relay.as_ref()).map(|relay| &relay.attack);
+            let weapons = unit
+                .and_then(|unit| unit.attack.as_ref())
+                .into_iter()
+                .chain(unit.and_then(|unit| unit.second_attack.as_ref()))
+                .chain(relay)
+                .chain(def.structure.as_ref().and_then(|structure| structure.attack.as_ref()));
+            let weapons: Vec<_> = weapons
+                .filter_map(|attack| attack.upgrade.map(|upgrade| (upgrade.line, upgrade.per_level)))
+                .collect();
+            let armour = def.armor_upgrade.map(|u| (u.line, u.per_level.point, u.per_level.full));
+            if !weapons.is_empty() || armour.is_some() {
+                actual.push((kind, weapons, armour));
+            }
+        }
+        let expected = vec![
+            (Drone, vec![], Some((AdaptivePlating, 1.0, 1.0))),
+            (
+                SabreLegionnaire,
+                vec![(EnergyWeapons, 2.0)],
+                Some((AdaptiveSuits, 1.0, 1.0)),
+            ),
+            (
+                RifleLegionnaire,
+                vec![(EnergyWeapons, 1.0)],
+                Some((AdaptiveSuits, 1.0, 1.0)),
+            ),
+            (
+                SlingerMissile,
+                vec![(AntimatterGenerators, 1.0)],
+                Some((AdaptiveSuits, 1.0, 1.0)),
+            ),
+            (
+                SlingerRifle,
+                vec![(EnergyWeapons, 1.0)],
+                Some((AdaptiveSuits, 1.0, 1.0)),
+            ),
+            (Skysling, vec![(AntimatterGenerators, 1.0)], None),
+            (Observer, vec![], Some((AdaptiveSpaceframes, 1.0, 1.0))),
+            (Lancer, vec![(EnergyWeapons, 1.0)], Some((AdaptivePlating, 1.0, 1.0))),
+            (Transporter, vec![], Some((AdaptiveSpaceframes, 1.0, 1.0))),
+            (PlasmaTurret, vec![(EnergyWeapons, 2.0)], None),
+            (Talon, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSpaceframes, 1.0, 1.0))),
+            (
+                Demolisher,
+                vec![(EnergyWeapons, 1.0)],
+                Some((AdaptivePlating, 1.0, 2.0)),
+            ),
+            // The torpedoes' +10 is the area total a level (`factions/colonists/units/warden.md`).
+            (
+                Warden,
+                vec![(AntimatterGenerators, 1.0), (AntimatterGenerators, 10.0)],
+                Some((AdaptivePlating, 1.0, 1.0)),
+            ),
+            (ShieldBattery, vec![], Some((AdaptivePlating, 1.0, 2.0))),
+            (Psion, vec![(EnergyWeapons, 3.0)], Some((AdaptiveSuits, 1.0, 1.0))),
+            (Carrier, vec![], Some((AdaptiveSpaceframes, 1.0, 2.0))),
+        ];
+        assert_eq!(actual, expected);
+    }
+}

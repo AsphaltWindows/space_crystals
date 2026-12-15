@@ -11,8 +11,8 @@ use crate::defs::units::{
     UnitBase, UnitDef,
 };
 use crate::defs::{
-    AnchorDef, Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnSelfDef, OnSelfEffect,
-    OnUnitDef, OnUnitEffect, SpellDef,
+    AnchorDef, Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnSelfDef,
+    OnSelfEffect, OnUnitDef, OnUnitEffect, ResearchLine, SpellDef, WeaponUpgrade,
 };
 use crate::math::PI;
 use crate::player::Faction;
@@ -31,6 +31,12 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
     max_hp: Some(50.0),
     max_shields: Some(50.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/colonists/units/psion.md`: Adaptive Suits (`factions/colonists/structures/structural_analyzer.md >
+    // Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
@@ -54,6 +60,12 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             firing_ticks: 4,
             cooldown_ticks: 2,
             reload_ticks: 6,
+            // `factions/colonists/units/psion.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+            // Research`).
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::EnergyWeapons,
+                per_level: 3.0,
+            }),
             ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(2),

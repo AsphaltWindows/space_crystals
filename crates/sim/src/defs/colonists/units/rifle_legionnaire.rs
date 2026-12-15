@@ -6,6 +6,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -21,6 +22,12 @@ pub(crate) const RIFLE_WEAPON: AttackAttrs = AttackAttrs {
     firing_ticks: 2,
     cooldown_ticks: 7,
     reload_ticks: 4,
+    // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+    // Research`).
+    upgrade: Some(WeaponUpgrade {
+        line: ResearchLine::EnergyWeapons,
+        per_level: 1.0,
+    }),
     ..AttackAttrs::BASE
 };
 
@@ -38,6 +45,12 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     max_hp: Some(70.0),
     max_shields: Some(10.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/colonists/units/legionnaire_rifle.md`: Adaptive Suits
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSuits,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
@@ -78,6 +91,12 @@ mod tests {
                 firing_ticks: 2,
                 cooldown_ticks: 7,
                 reload_ticks: 4,
+                // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons
+                // (`factions/colonists/structures/fusion_core.md > Research`).
+                upgrade: Some(WeaponUpgrade {
+                    line: ResearchLine::EnergyWeapons,
+                    per_level: 1.0,
+                }),
                 ..AttackAttrs::BASE
             }
         );

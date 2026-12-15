@@ -8,6 +8,7 @@ use crate::defs::units::{
     UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -25,6 +26,12 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
     max_hp: Some(60.0),
     max_shields: Some(40.0),
     armor: Armor { point: 1.0, full: 1.0 },
+    // `factions/colonists/units/lancer.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
+    // Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptivePlating,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverVehicle,
@@ -53,6 +60,12 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
             cooldown_ticks: 1,
             reload_ticks: 5,
             falloff: Some(Falloff { min_damage: 3.0 }),
+            // `factions/colonists/units/lancer.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+            // Research`).
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::EnergyWeapons,
+                per_level: 1.0,
+            }),
             ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(2),

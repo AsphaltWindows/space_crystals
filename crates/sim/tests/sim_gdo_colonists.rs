@@ -10,6 +10,8 @@ mod bunker;
 mod campus_research;
 mod carrier;
 mod colonists;
+#[path = "colonists_research/main.rs"]
+mod colonists_research;
 #[path = "conversion/main.rs"]
 mod conversion;
 #[path = "defense_system/main.rs"]

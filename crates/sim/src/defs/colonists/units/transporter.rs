@@ -4,8 +4,8 @@
 use crate::defs::structures::Recipe;
 use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
-    Armor, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect, PoolDef,
-    PoolStart, Refill, SpellDef,
+    Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect,
+    PoolDef, PoolStart, Refill, ResearchLine, SpellDef,
 };
 use crate::math::PI;
 use crate::player::Faction;
@@ -25,6 +25,12 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
     max_hp: Some(60.0),
     max_shields: Some(40.0),
     armor: Armor { point: 0.0, full: 0.0 },
+    // `factions/colonists/units/transporter.md`: Adaptive Spaceframes
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSpaceframes,
+        per_level: Armor { point: 1.0, full: 1.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,

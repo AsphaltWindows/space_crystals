@@ -7,6 +7,7 @@
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, RegenAuraDef, ServiceAboardDef, TargetDomain};
+use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -25,6 +26,12 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
     max_hp: Some(600.0),
     max_shields: Some(400.0),
     armor: Armor { point: 2.0, full: 2.0 },
+    // `factions/colonists/units/carrier.md`: Adaptive Spaceframes
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptiveSpaceframes,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,

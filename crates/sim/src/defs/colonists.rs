@@ -11,6 +11,7 @@
 //! The Colonists have neither Power nor a build area, so both are 0, and a Beacon may be deployed with no range limit
 //! from other Colonists buildings (`factions/colonists/economy.md > Beacon Deployment > Placement`).
 
+pub(crate) mod research;
 pub(crate) mod structures;
 pub(crate) mod units;
 

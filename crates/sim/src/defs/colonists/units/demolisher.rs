@@ -10,6 +10,7 @@ use crate::defs::units::{
     UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 
@@ -27,6 +28,12 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
     max_hp: Some(400.0),
     max_shields: Some(200.0),
     armor: Armor { point: 3.0, full: 3.0 },
+    // `factions/colonists/units/demolisher.md`: Adaptive Plating
+    // (`factions/colonists/structures/structural_analyzer.md > Research`).
+    armor_upgrade: Some(ArmorUpgrade {
+        line: ResearchLine::AdaptivePlating,
+        per_level: Armor { point: 1.0, full: 2.0 },
+    }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,
@@ -55,6 +62,12 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             cooldown_ticks: 1,
             reload_ticks: 4,
             ramp: Some(RampDef { time: 80, cap: 3.0 }),
+            // `factions/colonists/units/demolisher.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
+            // Research`).
+            upgrade: Some(WeaponUpgrade {
+                line: ResearchLine::EnergyWeapons,
+                per_level: 1.0,
+            }),
             ..AttackAttrs::BASE
         }),
         beacon_capacity_cost: Some(4),
