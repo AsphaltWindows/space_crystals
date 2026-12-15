@@ -20,6 +20,14 @@ From 0674 (answers Q0267). Order (plan.md, item 14): M17-U, then M15 (pursuit br
 - **What stays in ticks:** the replay and save intervals above; test tick literals; anything the design gives in frames (the design's frame numbers are at 16 until the Designer converts them; briefs say so).
 - **Phases (each about 80 calls, disjoint files):** **U1** the helpers and the sim's constants (`units.rs`, `pool.rs`, `tuning/*`, the named consts, sim/src's other tick literals) and `crates/ai/src/tuning.rs`; **U2** the defs (GDO and Colonists), **U3** the defs (Cults and Syndicate) and the client's conversions. U2 and U3 can run side by side after U1 (disjoint trees). Each: the workspace tests and every golden unchanged.
 
+## M17-S's probe (the Director's, 2026-12-15, master `4d5eee9e0`, before strides)
+
+`TICKS_PER_SECOND` set to 32 in a scratch worktree (`.claude/worktrees/director-m17s-probe`, kept as a seed built at 32):
+- **The build**: one compile-time assert pins a count at 16 (`tuning/movement.rs:191`, `BUILTIN.give_up_ticks() == 104`); two test lines overflow (`tests/riot_shield/toggle.rs:69`, `tests/riot_shield/main.rs:193`: tick arithmetic written for 16). Nothing else fails to compile: M17-U's helpers hold at 32.
+- **The tests**: **1519 fail** of about 4623 (every one of the 67 goldens; the lib's `defs` 111, `sim` 51, `production` 50, `commands` 43, `combat` 29, `movement` 29, then some 150 modules with 1 to 22 each).
+- **No shortcut through the harness**: reading every tick a test gives (`at`, `run`, `run_until`) as a tick at 16 fails **1981**: tests read the sim's ticks back (`run_until(sim.tick() + n)`, event ticks compared with literals), so a blanket scaling counts twice. The re-timing is per test: most by doubling a test's ticks and checking its expectations (a duration doubles exactly; an arrival or a hit can land a tick either side of double).
+- **So M17-S is larger than its 4 to 8 phases**: the switch itself is small (the constant, drag and fixed point, the assert), the tests about 1450 by hand, the goldens' inputs re-timed and re-recorded. The test phases split by module, disjoint files, two at a time, on one branch merged whole when green.
+
 ## Phases
 
 - **U1** (Opus; brief written 2026-12-15, `m6-briefs/m17-u1-time-units-core.md`): the `const fn` helpers in `units.rs` (a duration refusing a value that isn't a whole tick; per second; per second squared), the `tunables!` defaults, the sim's named timing consts and other tick literals outside the defs, the computer players' 12 timings; docs; no golden or test moving. **Launched** 2026-12-15 06:13 beside M12-C2b, seeded from M12-C3's gate's cache.
