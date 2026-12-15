@@ -4,7 +4,7 @@
 use super::*;
 
 /// `factions/cults/units/recruit.md` (throughput note), `docs/movement.md > 6.3` rule 4: a 64 su gap fits two
-/// 24 su units side by side. Two Peacekeepers meeting head-on in it each step to their right and pass.
+/// 24 su units side by side. Two Peacekeepers meeting in it pass, side by side.
 #[test]
 fn two_peacekeepers_pass_each_other_in_a_corridor() {
     let mut t = ScenarioBuilder::new(CORRIDOR).start();
@@ -21,8 +21,10 @@ fn two_peacekeepers_pass_each_other_in_a_corridor() {
         let (a, b) = (t.pos(1), t.pos(2));
         if passed_at.is_none() && a.x > b.x {
             passed_at = Some(t.sim().tick());
-            // Like traffic: each keeps to its right, the eastbound unit south (+y), the westbound north.
-            assert!(a.y - b.y >= 24.0, "{a} and {b}");
+            // Side by side, a unit's width apart. Not each to its right: the westbound unit starts facing east and
+            // walks its U-turn as a small loop (`systems/units.md > StrideMovement`, Turning), its first step 6.4 su
+            // south, so it comes in south of the line and the eastbound unit passes it on the north.
+            assert!(b.y - a.y >= 24.0, "{a} and {b}");
         }
     }
     assert!(passed_at.is_some(), "they never passed:\n{}", t.ascii(None));
@@ -96,7 +98,10 @@ fn an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own() {
 
 /// The contact step's direction and length (`systems/units.md > UnitCollision > Ground Collision`). An Agent (36 su
 /// wide, 6 su a tick) walks east at an enemy's Agent, which stands and never yields: in contact it steps straight
-/// south, its Right, for six ticks, 36 su in all and not a step forward, then walks on past it and arrives.
+/// south, its Right, for six ticks, 36 su in all and not a step forward, then walks on past it and arrives. Its
+/// steps are its stride's (`systems/units.md > StrideMovement`, the default stride: a cycle of 48 su in 8 ticks,
+/// steps of 9.6, 9.6, 2.4 and 2.4 su, each exact to 1/64 su), contact meeting it at the start of a cycle: a whole
+/// cycle's four steps, 24 su, then 9.6 su and the last 2.4 su.
 #[test]
 fn a_blocked_agent_steps_fully_sideways_by_its_own_width() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -116,7 +121,8 @@ fn a_blocked_agent_steps_fully_sideways_by_its_own_width() {
             aside.push(step.y);
         }
     }
-    assert_eq!(aside, [6.0; 6], "straight south, its own width in all");
+    let exact = [614.0, 615.0, 153.0, 154.0, 614.0, 154.0].map(|sixty_fourths: f32| sixty_fourths / 64.0);
+    assert_eq!(aside, exact, "straight south, its own width in all");
     assert_eq!((t.pos(1), t.status(1)), (goal, MoveStatus::Arrived));
     assert_eq!(t.pos(2), v(400.0, 300.0), "the enemy's Agent never moved");
 }

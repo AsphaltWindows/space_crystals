@@ -263,8 +263,7 @@ impl Sim {
         self.objects.get(&id)
     }
 
-    /// The object `id`, to edit in a test outside `crate::sim`.
-    #[cfg(test)]
+    /// The object `id`, to edit in a test outside `crate::sim` (and by `crate::testing::TestSim::face`).
     pub(crate) fn object_mut(&mut self, id: ObjectId) -> Option<&mut Object> {
         self.objects.get_mut(&id)
     }

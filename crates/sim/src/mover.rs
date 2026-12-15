@@ -264,6 +264,12 @@ pub struct Mover {
     /// zero (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub momentum: Vec2,
+    /// Where a StrideMovement unit is in its stride cycle, as a share of the cycle, from 0 up to 1
+    /// (`systems/units.md > StrideMovement`, `movement::stride`): each tick of walking moves it on, and it is back at
+    /// the cycle's start whenever the unit stands. Always zero for the other models. Left out of files and of the
+    /// hash while zero (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_share")]
+    pub stride: f32,
     /// The heading of a unit in a portal's energy doorway (`production::EnergyDoorway`):
     /// the unit vector it moves out along, straight from the portal's centre, chosen when it was released. Set with
     /// `exit` by that release alone and cleared with it; `None` in a side doorway (the Barracks'). Left out of files
@@ -372,6 +378,10 @@ fn is_zero(v: &Vec2) -> bool {
     *v == Vec2::ZERO
 }
 
+fn is_zero_share(share: &f32) -> bool {
+    *share == 0.0
+}
+
 fn is_zero_index(index: &u16) -> bool {
     *index == 0
 }
@@ -409,6 +419,7 @@ impl Default for Mover {
             sidestep: None,
             exit: None,
             momentum: Vec2::ZERO,
+            stride: 0.0,
             exit_heading: None,
             detour_end: 0,
             presses_on: false,
@@ -484,6 +495,7 @@ impl Mover {
         self.velocity = Vec2::ZERO;
         self.locomotion = Locomotion::Stationary;
         self.orientation = Orientation::Maintaining;
+        self.stride = 0.0;
     }
 
     /// The current goal ends with `status` (`Arrived`, `Failed` or `TargetLost`): no goal, no path, standing still.

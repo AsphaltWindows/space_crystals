@@ -103,6 +103,7 @@ impl StateHash for Mover {
             sidestep,
             exit,
             momentum,
+            stride,
             exit_heading,
             detour_end,
             presses_on,
@@ -218,6 +219,12 @@ impl StateHash for Mover {
         if let Some(approach) = approach {
             h.tag(13);
             approach.hash(h);
+        }
+        // Likewise only while a StrideMovement unit is part way through its stride: games without infantry walking
+        // hash as before the field existed.
+        if *stride != 0.0 {
+            h.tag(19);
+            stride.hash(h);
         }
         // Likewise only while a Glider lands along a runway or is down on one: games without one hash as before the
         // field existed.

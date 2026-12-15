@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-390 marks.
+402 marks.
 
 ## GDO (6)
 
@@ -136,12 +136,14 @@ data files). Regenerate it before a playtest:
 - `hug_step_su = 4.0`: Placeholder (not in the design: how finely a builder looks along the wall for room), space units: the wall-hug (`placement::Wall::hug`) tries the points of the wall this far apart, from the part of the footprint closest to the builder, so that a builder stands within this of the room the one beside it keeps (`Construction::build_standoff_su`). (`crates/sim/src/tuning/construction.rs`)
 - `respot_ticks = secs(1.0)`: Placeholder (not in the design: how soon a builder that couldn't get within reach looks again): in the ticks that are multiples of this, a worker working from a spot beside a footprint whose walk is over out of reach of the footprint looks again for a free spot within reach, and walks there (`crate::spot_work`). (`crates/sim/src/tuning/construction.rs`)
 
-### Definitions (5)
+### Definitions (7)
 
 - This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost). (`crates/sim/src/defs/spells.rs`)
 - Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does. (`crates/sim/src/defs/spells.rs`)
 - **Q0189** `slot_offset_su: f32`: Placeholder (Q0189 point 4), the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su apart from the next. (`crates/sim/src/defs/structures.rs`)
 - `spot_offset_su: [f32; 2]`: Its one landing spot, from its centre, space units (`factions/gdo/economy.md > SupplyTower > SupplyTowerInstanceState`): Placeholder (not in the design: where on the tower a chopper lands), its centre. (`crates/sim/src/defs/supply_run.rs`)
+- `MAX_STRIDE_PARTS = 8`: The most equal parts a stride cycle has (`systems/units.md > StrideMovement > StridePattern`: any number). Placeholder (not in the design: a technical bound, which keeps the defs `Copy`). (`crates/sim/src/defs/units/movement_attrs.rs`)
+- `DEFAULT_STRIDE_CYCLE = 0.5`: The stride every infantry type walks by, StrideCycle in seconds and StridePattern. Placeholder (`systems/units.md > StrideMovement`: the default stride, which every infantry type shares for now). (`crates/sim/src/defs/units/movement_attrs.rs`)
 - **Q0273** `aims_by_hull: bool`: Whether it turns its hull to aim is its base's (`combat::turret::turns_hull_to_aim`). Placeholder (Q0273). (`crates/sim/src/defs/units.rs`)
 
 ### Economy (1)
@@ -166,14 +168,16 @@ data files). Regenerate it before a playtest:
 - A blocked spot moves its illusion to the nearest free one: where it fits by the rule of every unit put on the map (`Sim::check_unit_fits_facing`: on the map, its box clear of blocked tiles, of blocking footprints and of the units of its layer, its parent and the illusions placed before it among them), the first free point of the rings round the spot, from the nearest out, each ring's points from the one straight on from the Disciple round both ways in turn. Placeholder (not in the design: how finely and how far it looks, which of two spots as near it takes, and what becomes of an illusion with no free spot near): the rings `Spells::mirage_search_step_su` apart out to `Spells::mirage_search_radius_gu`, and an illusion with no free spot within them isn't made. (`crates/sim/src/mirage.rs`)
 - It starts idle. Placeholder (not in the design: what else of its parent's it has): nothing more. (`crates/sim/src/mirage.rs`)
 
-### Movement (32)
+### Movement (34)
 
 - **Q0192** It turns toward the point by at most its turn at its speed (MaxCentripetalAcceleration / v), but for a point inside the circle it flies turning its most at that speed (`circles`), which it would circle for ever, that the tick's turn can't bring ahead of it: it flies straight on until it can turn onto it, round again if it overflew it. Placeholder (Q0192 point 2), the designer's. (`crates/sim/src/movement/approach.rs`)
 - One tick of a Glider's landing along a runway (`Mover::touchdown`), its landing's frames `descent`: it holds as on any spot (`hold`), where its touch-down has it, slowing from where its landing began to its spot as from IdleSpeed to rest at an even rate (the distance left as the square of the share of its frames left), and on its spot once it is down. Placeholder (not in the design: how it slows along the runway). (`crates/sim/src/movement/approach.rs`)
 - Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and Placeholder (not in the design: how a unit braking by drag alone comes to rest): it holds still once a tick's thrust takes all its drag leaves (the HoverCraft). (`crates/sim/src/movement/drag.rs`)
 - `ARRIVED_WITHIN = 0.001`: How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design: arrivals land on the goal; this is float noise). (`crates/sim/src/movement/follow.rs`)
 - `BESIDE_GOAL_WITHIN = 1.0`: How near its goal a vehicle whose Silhouette turns, its step sliding along tiles, has arrived, in su. Placeholder (not in the design: a path ends where the unit's Silhouette, unturned, fits; turned a few degrees off square against a wall, it stays short by a fraction of a su). (`crates/sim/src/movement/follow.rs`)
+- **Q0275** A StrideMovement unit's step off is one of its two moves outside its stride (the other, `yielding::sidestep`): at MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules` and `systems/units.md > Units that already overlap` leave open whether it strides or turns for it. (`crates/sim/src/movement/separate.rs`)
 - `SCRAPE_GAIN = 0.001`: What a unit scraping along tiles must gain on its best remaining length for that to be progress, in su: above rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out). (`crates/sim/src/movement/stuck.rs`)
+- **Q0275** A StrideMovement unit's sidestep is one of its two moves outside its stride (the other, `separate::step`): at MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules` and `systems/units.md > Friendly yielding` leave open whether it strides or turns for it. (`crates/sim/src/movement/yielding.rs`)
 - `stagger = secs(0.25)`: `docs/movement.md > 5.6`: a unit runs its staggered checks in the ticks where `(tick + id) % stagger == 0`. Placeholder (not in the design): the movement implementation's; a quarter of the units check in each tick, and each unit four times a second. (`crates/sim/src/tuning/movement.rs`)
 - `jammed_ticks = secs(0.75) as u16`: `docs/movement.md > 6.3`: a unit that found no way forward for this many ticks in a row counts as stationary for the others. Placeholder (not in the design): the movement implementation's, three quarters of a second. (`crates/sim/src/tuning/movement.rs`)
 - `avoid_commit_ticks = secs(1.0)`: `docs/movement.md > 6.3`, rule 4: a switch of `avoid_side` commits for this many ticks. Placeholder (not in the design): the movement implementation's, a second, so that a unit doesn't swap sides at every contact. (`crates/sim/src/tuning/movement.rs`)
@@ -248,9 +252,25 @@ data files). Regenerate it before a playtest:
 - `parking_radius_gu = 3.0`: Placeholder (not in the design: how far from its taken rally point a released vehicle may park), grid units: the search of `Production::parking_step_su` goes this far out from the point, the radius of MovingToLocation's Occupied target location (`systems/controls/command_behaviors.md`). (`crates/sim/src/tuning/production.rs`)
 - `parking_lane_margin_su = 8.0`: Placeholder (not in the design: how much room a released vehicle wants on its way to a parking spot), space units: the spot is one it drives to straight from the doorway without meeting the vehicles parked round the point, the lane there as wide as the vehicle and this much more on either side (`sim/producers/park.rs`, *Free*). (`crates/sim/src/tuning/production.rs`)
 
+### Queued group destinations (1)
+
+- **Q0276** A tick later than 500 su straight back would take: a walker turns round by walking the turn as a small loop (Placeholder (Q0276)), its first stride back taking it 6.4 su sideways. (`crates/sim/tests/queued_group_destinations.rs`)
+
 ### Radar (1)
 
 - A press that names both stations (Placeholder (not in the design: a command naming several casters), as the Shrine's): it scans from the first in id order that is ready, once. (`crates/sim/tests/radar/cooldown.rs`)
+
+### Reach inset (2)
+
+- **Q0276** The first unit leaves (it is removed in tick 301): the idle ones within sight of the building walk up and fire, with no order, each once its next try has come; the last walks out of its sight reach turning round (Placeholder (Q0276)). (`crates/sim/tests/reach_inset/attack_behind_friends/no_room.rs`)
+- **Q0276** Placeholder (Q0276): turning round to the building when it takes it up again (tick 218), the last walks its turn as a loop whose first two strides take it 12.8 su away from it, beyond its sight reach of the building; it drops it there and, idle out of its reach, never takes it up again. (`crates/sim/tests/reach_inset/attack_behind_friends/no_room.rs`)
+
+### Recruit gathering (4)
+
+- **Q0277** `CROWD_WAIT = 2 * JAM`: Nobody stops for good; crowding a face is the player's to sort out. Placeholder (Q0277): with strides a long side's six need it too (`recruits_mining_a_patch_facing_a_long_side_use_three_lanes`); it stays until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
+- **Q0277** So moving a Storage one tile closer gains 0.70 per Recruit with four (the design's ~0.86, from its formula, which counts no turns: the alone rates give 0.68) and 2.1 for the face with five (the design's ~+4 SC/s per face). Placeholder (Q0277): the bound for five at 1 tile, 75% of five alone, is what strides give, below the design's figures; it stays until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
+- **Q0277** On the patch at the end of a short side, where the Storage stops at the patch's edge on the side they come from, the three share the patch's width and bring 2.87: with the contact rule the three lanes bring one patch no gain, and the middle patch keeps within 3% of the end's. Placeholder (Q0277): the one patch's bound, 75%, and the crowd's wait for the six are what strides give, below the design's full efficiency; they stay until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
+- **Q0277** Measured: 15.4%, 6.9% and 4.4% under: the formula counts no turn at either end of a leg, and at 1 tile the two turns' ticks are near a sixth of the trip. Placeholder (Q0277): the 1-tile rate is 15.4% under the design's target, past the tolerance of `factions/cults/economy.md > Economy check`; the band stays at 16% until the design's answer. (`crates/sim/tests/recruit_gathering/trips.rs`)
 
 ### Repair (11)
 
@@ -437,7 +457,7 @@ data files). Regenerate it before a playtest:
 - `marker_grab_radius_gu = 0.5`: How close (in tiles) a click must be to a camera start marker in the map editor to grab it. Placeholder (not in the design): half a tile. (`crates/game/src/tuning/input.rs`)
 - `pixels_per_line = 40.0`: Wheels that report pixels instead of lines: this many pixels count as one line (`crate::input`). Placeholder (not in the design). (`crates/game/src/tuning/input.rs`)
 
-### Look (9)
+### Look (10)
 
 - **Q0001** `cloud_alpha = 100`: The Shroud's haze, its opacity out of 255 (`crate::shroud_view`): under half opaque, so that the units under it show. Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - `smoke_alpha = 80`: The Shadebringer's smoke haze, its opacity out of 255 (`crate::patches_view`): light, so that its owner's units in it show. Placeholder (the art pass). (`crates/game/src/tuning/look.rs`)
@@ -448,6 +468,7 @@ data files). Regenerate it before a playtest:
 - **Q0001** `flight_lift_levels = 3.0`: How high an air unit's body is drawn above the ground under it, in terrain levels: its shadow's offset down the screen (`crate::coords::lift`: 16 su a level, so 48 su, more than a Sparrow's own height; `crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `lift_off_su = 128.0`: How far before its run's end an aircraft on its takeoff run leaves the runway, su: 2 grid units, about half the Airstrip's runway (4 grid units long), so that a Sparrow rolls along its first half and rises along the rest (`crate::object_render::flight`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
 - **Q0001** `sludge_fade_ticks = secs(2.0)`: How long a patch of sludge shrinks before it goes, ticks: its last 2 s, as long as a unit stays slowed after it leaves one (`crate::patches_view`). Placeholder (Q0001). (`crates/game/src/tuning/look.rs`)
+- `sprite_shadow_alpha = 0.35`: A sprite-drawn unit's ground shadow, its opacity from 0 to 1 (`crate::sprites`), the Art Director's to tune (`artifacts/director/art/contract.md > The sprites`). Placeholder (not in the design: the Art Director's choice). (`crates/game/src/tuning/look.rs`)
 
 ### Orders (7)
 

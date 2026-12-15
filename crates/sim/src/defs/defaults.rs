@@ -51,11 +51,11 @@ impl UnitDef {
     /// vehicle deploy, a tank, or a Supply Chopper's part); its base's Domain, crushing and yielding, and no hold.
     pub(crate) const NONE: UnitDef = UnitDef {
         base: UnitBase::LightInfantry,
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(0.0),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(0.0),
+            turn_rate: per_sec(0.0),
+            stride_cycle: super::DEFAULT_STRIDE_CYCLE,
+            stride_pattern: super::DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,

@@ -442,3 +442,33 @@ fn with_urgency_a_buffed_guard_moves_a_fifth_faster_for_the_buff() {
     }
     assert_eq!(buff_until(&t, guard), None);
 }
+
+/// `systems/units.md > StrideMovement > Rules`: Urgency plays the Guard's stride a fifth faster with the same steps.
+/// Its cycle of 8 ticks takes 8 / 1.2, so its phase advances 0.15 a tick, and a cycle still covers 40 su (5 su a tick
+/// over 8 ticks): 20 ticks of walking east are three cycles, 120 su, from any point of its cycle.
+#[test]
+fn with_urgency_a_buffed_guard_plays_its_stride_a_fifth_faster() {
+    let (mut t, guard, out) = buffed_guard_with(&[Tech::Urgency]);
+    let spot = Vec2::new(1200.0, 700.0);
+    t.debug_at(out + 1, DebugCommand::SetPosition { id: guard, pos: spot });
+    let east = OrderKind::Move(sc_sim::Target::Point(Vec2::new(1800.0, 700.0)));
+    t.at(out + 2, P1, order(&[guard], east));
+    // Two ticks turn it east at most (its TurnRate, 90° a tick): from then on it walks straight.
+    run_checked(&mut t, out + 4);
+    let start = object(&t, guard).pos;
+    let stride = |t: &TestSim| object(t, guard).mover.as_ref().expect("a unit").stride;
+    let mut phase = stride(&t);
+    for _ in 0..20 {
+        step_checked(&mut t);
+        let now = stride(&t);
+        let tick = t.sim().tick();
+        assert!(
+            ((now - phase).rem_euclid(1.0) - 0.15).abs() < 1e-4,
+            "tick {tick}: {phase} to {now}"
+        );
+        phase = now;
+    }
+    let walked = object(&t, guard).pos.distance(start);
+    assert!((walked - 120.0).abs() < 1e-2, "three cycles of 40 su: {walked}");
+    assert!(buff_until(&t, guard).is_some(), "buffed throughout");
+}

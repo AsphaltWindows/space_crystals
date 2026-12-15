@@ -11,10 +11,10 @@ use super::*;
 /// Player 1's Junkyard (id 1), on tiles (30, 8) to (32, 10), unturned: its exit, side C, to the west, the middle of
 /// which is [`EXIT`].
 const JUNKYARD: ObjectId = ObjectId(1);
-/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the southern one,
+/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the middle one,
 /// comes out the Hand of Heaven ([`HAND`]), the other two gone into it.
 const RECRUITS: [u32; 3] = [2, 3, 4];
-const HAND: ObjectId = ObjectId(4);
+const HAND: ObjectId = ObjectId(3);
 /// Player 1's Recruit by player 2's Deployment Center, on Hold: the spotter.
 const SPOTTER: ObjectId = ObjectId(5);
 /// Player 2's Deployment Center (4 × 4, 1000 HP, FullArmor 16), the target, and its Generator in the far corner, which
@@ -26,8 +26,9 @@ const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 /// The Junkyard's default rally point, 3 grid units out of side C, where the Hand of Heaven
 /// drives on its way out, and back to at [`SCOOT`].
 const RALLY: Vec2 = Vec2::new(1728.0, 608.0);
-/// The Hand of Heaven is queued in this tick, the three Recruits inside.
-const TRAIN: Tick = 64;
+/// The Hand of Heaven is queued in this tick, the three Recruits inside (walking in strides, the last goes in in tick
+/// 67), early enough that it stands at the rally point by [`ATTACK`].
+const TRAIN: Tick = 72;
 /// It comes out 480 frames after the queue, the queue's tick the first.
 const OUT: Tick = TRAIN + 479;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.

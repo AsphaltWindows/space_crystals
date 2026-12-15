@@ -9,6 +9,7 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, secs};
@@ -33,13 +34,13 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,
-        // Movement as the Peacekeeper, but slower (heavier kit): UnitBaseAttributes[LightInfantry] (TurnRate
-        // 180°/frame, infinite acceleration and deceleration, RuggedTerrainDefenseBonus 50%).
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        // Movement as the Peacekeeper, but slower (heavier kit): UnitBaseAttributes[LightInfantry] (StrideMovement,
+        // infinite acceleration and deceleration, RuggedTerrainDefenseBonus 50%).
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(48.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: Some(AttackAttrs {

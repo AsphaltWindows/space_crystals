@@ -22,22 +22,23 @@ fn laying(scenario: ScenarioBuilder) -> TestSim {
 fn ticks(t: &mut TestSim, unit: ObjectId, until: Tick) -> Vec<(Tick, bool, Option<Tick>, f32)> {
     let mut ticks = Vec::new();
     while t.sim().tick() < until {
-        let was_in = in_sludge(t, object(t, unit).pos);
+        let (was_in, stride) = (in_sludge(t, object(t, unit).pos), t.mover(unit.0).stride);
         t.step();
-        ticks.push((t.sim().tick(), was_in, slow_until(t, unit), speed(t, unit)));
+        ticks.push((t.sim().tick(), was_in, slow_until(t, unit), speed(t, unit, stride)));
     }
     ticks
 }
 
 /// A Peacekeeper crossing the trail moves at 0.6 × its speed while in it and for 2 s after: player 2's Peacekeeper,
-/// walking south across the trail at its MaxSpeed of 4 su a tick, holds the slow from the tick whose start finds its
+/// walking south across the trail at its MaxSpeed, holds the slow from the tick whose start finds its
 /// centre in the sludge, given again in every such tick, until 33 ticks after the last (`Buff::until`), the last tick
-/// it works in the 32nd after it (a buff is dropped at the end of its last tick): in those ticks it walks 2.4 su a
-/// tick, and 4 again from the tick after.
+/// it works in the 32nd after it (a buff is dropped at the end of its last tick): in those ticks it walks at 0.6 of its
+/// speed, and at its full speed again from the tick after. It faces south from the start.
 #[test]
 fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_after() {
     let mut t = laying(trail(Faction::Gdo).spawn(ObjectKind::Peacekeeper, Some(P2), point(1000.0, 500.0)));
     let pk = id(2);
+    t.face(pk.0, sc_sim::math::PI / 2.0);
     t.at(60, P2, order(&[pk], move_to(1000.0, 1100.0)));
     run_until(&mut t, 60);
     let mut last_in: Option<Tick> = None;
@@ -50,8 +51,11 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
         let holds = last_in.is_some_and(|last| tick <= last + AFTER);
         let kept = last_in.filter(|last| tick < last + AFTER).map(|last| last + AFTER + 1);
         assert_eq!(until, kept, "tick {tick}");
-        let top = if holds { 4.0 * SLOWED } else { 4.0 };
-        assert!((speed - top).abs() < 1e-4, "tick {tick}: {speed} su, not {top}");
+        let top = if holds { SLOWED } else { 1.0 };
+        assert!(
+            (speed - top).abs() < 1e-4,
+            "tick {tick}: at {speed} of its speed, not {top}"
+        );
         slowed += u32::from(holds);
     }
     assert!(inside >= 15, "{inside} ticks in it");
@@ -163,8 +167,8 @@ fn hover_units_and_aircraft_cross_the_trail_unslowed() {
 
 /// A 36x36 unit overlapping the sludge's edge but with its centre outside isn't slowed: a Guard (36 × 36) walking east
 /// along the trail 30 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
-/// MaxSpeed of 5 su a tick, never slowed; another, 18 su from the line, its centre in the trail all along (the discs 24
-/// to 32 su apart, 48 across), holds the slow and walks at 3.
+/// MaxSpeed, never slowed; another, 18 su from the line, its centre in the trail all along (the discs 24 to 32 su
+/// apart, 48 across), holds the slow and walks at 0.6 of it.
 #[test]
 fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_slowed() {
     let mut t = laying(trail(Faction::Gdo));
@@ -177,13 +181,13 @@ fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_sl
     let walk = ticks(&mut t, out, 159);
     for &(tick, was_in, until, speed) in &walk {
         assert!(!was_in && until.is_none(), "tick {tick}: out of it");
-        assert!((speed - 5.0).abs() < 1e-4, "tick {tick}: {speed} su");
+        assert!((speed - 1.0).abs() < 1e-4, "tick {tick}: at {speed} of its speed");
     }
     let box_top = object(&t, out).pos.y - 18.0;
     assert!(box_top < 800.0 + RADIUS, "its box in the discs");
     run_until(&mut t, 162);
     for (tick, was_in, until, speed) in ticks(&mut t, inside, 230) {
         assert!(was_in && until == Some(tick + AFTER + 1), "tick {tick}: in it");
-        assert!((speed - 5.0 * SLOWED).abs() < 1e-4, "tick {tick}: {speed} su");
+        assert!((speed - SLOWED).abs() < 1e-4, "tick {tick}: at {speed} of its speed");
     }
 }

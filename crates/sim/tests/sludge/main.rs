@@ -27,12 +27,13 @@ mod vault;
 
 use sc_sim::buffs::BuffKind;
 use sc_sim::command::Ability;
-use sc_sim::defs::PatchKind;
+use sc_sim::defs::{MovementAttrs, PatchKind};
 use sc_sim::patches::Patch;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     BuildingOrientation, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
-    PlayerId, ProductionCommand, Reject, SimEvent, SpawnAt, Target, Tick, TilePos, TunnelCommand, Vec2,
+    PlayerId, ProductionCommand, Reject, SimEvent, SpawnAt, TICKS_PER_SECOND, Target, Tick, TilePos, TunnelCommand,
+    Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -172,10 +173,18 @@ fn tank(t: &TestSim, id: ObjectId) -> SludgeTank {
     }
 }
 
-/// How far unit `id` moved in the last tick, su.
-fn speed(t: &TestSim, id: ObjectId) -> f32 {
+/// How fast unit `id` went in the last tick, which began with it at `stride` in its stride's cycle (`Mover::stride`):
+/// a walker's pace, the share of its own cycle the tick played, as a share of its kind's, since its steps are its
+/// strides', which vary step by step, and a slow plays the cycle slower (`systems/units.md > StrideMovement`); any
+/// other unit's move, su.
+fn speed(t: &TestSim, id: ObjectId, stride: f32) -> f32 {
     let o = object(t, id);
-    o.pos.distance(o.prev_pos)
+    match o.def().unit.as_ref().expect("a unit").movement {
+        MovementAttrs::Stride { stride_cycle, .. } => {
+            (t.mover(id.0).stride - stride).rem_euclid(1.0) * stride_cycle * TICKS_PER_SECOND as f32
+        }
+        _ => o.pos.distance(o.prev_pos),
+    }
 }
 
 /// The tick unit `id`'s slow ends by (`Buff::until`, `BuffKind::Sludge`), if it holds it.

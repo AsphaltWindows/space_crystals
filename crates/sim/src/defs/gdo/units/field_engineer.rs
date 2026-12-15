@@ -5,6 +5,7 @@
 
 use crate::defs::units::{MovementAttrs, RepairDef, RepairTargets, UnitBase, UnitDef};
 use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::per_sec;
@@ -29,13 +30,13 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,
-        // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (TurnRate 180°/frame, infinite acceleration,
+        // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (StrideMovement, infinite acceleration,
         // RuggedTerrainDefenseBonus 50%).
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(64.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: Some(0.5),
         attack: None,

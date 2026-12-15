@@ -19,7 +19,7 @@ const GUARDS: [ObjectId; 2] = [ObjectId(8), ObjectId(9)];
 /// The middle of side C, where a Seeker appears, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 /// The two Seekers are queued in this tick, with the four Recruits inside, and the rally point set.
-const TRAIN: Tick = 64;
+const TRAIN: Tick = 96;
 /// The tick each Seeker comes out in: the first 320 frames after the queue (the queue's tick the first), the other
 /// 320 after it.
 const OUT: [Tick; 2] = [TRAIN + 319, TRAIN + 639];

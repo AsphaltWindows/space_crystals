@@ -9,8 +9,11 @@ const TABLE_TRIP_S: [f32; 7] = [8.0, 9.3, 10.7, 12.0, 13.3, 14.7, 16.0];
 /// One Agent's trip as measured, ticks, at 0 to 6 grid units: 64 of mining, 64 of unloading and
 /// the two legs. At 0 the Agent stands within both reaches at once and never walks. The legs are shorter than the
 /// table's (which walks the whole distance both ways at 1.5 grid units per second): the Agent's own 36 su and the two
-/// reaches come off. With 80 frames of mining they were 16 ticks longer: 144, 150, 172, 192, 214, 236 and 256.
-const TRIP: [Tick; 7] = [128, 134, 156, 176, 198, 220, 240];
+/// reaches come off. An Agent walks in strides (`systems/units.md > StrideMovement`) of 9.61, 9.59, 2.41 and 2.39 su
+/// from a standing start, 48 su a cycle of 8 ticks, and each leg starts with a turn about walked as a small loop, its
+/// first stride sideways: a leg ends on the first stride that brings it within reach, so the trips are from 2 ticks
+/// shorter to 4 longer than at an even 6 su a tick (134, 156, 176, 198, 220 and 240 at 1 to 6 grid units).
+const TRIP: [Tick; 7] = [128, 132, 156, 180, 200, 220, 242];
 
 /// One Agent at 0 to 6 grid units from Side B: trip times measured against the table. Each is within the check's 15%
 /// of the table's; the loads are 50, and the bank gets them.
@@ -28,10 +31,10 @@ fn one_agent_trips_follow_the_table_at_every_distance() {
             "{distance} GU"
         );
         let gaps: Vec<Tick> = delivered.windows(2).map(|d| d[1].0 - d[0].0).collect();
-        // The first trip or two settle (the Agent comes from its start, and finds its spots); then every trip is
+        // The first trip or three settle (the Agent comes from its start, and finds its spots); then every trip is
         // the same.
         assert!(
-            gaps[2..].iter().all(|&gap| gap == trip),
+            gaps[3..].iter().all(|&gap| gap == trip),
             "{distance} GU: {gaps:?}, not {trip}"
         );
         let seconds = trip as f32 / 16.0;

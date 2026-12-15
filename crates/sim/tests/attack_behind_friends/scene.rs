@@ -82,11 +82,21 @@ pub(super) fn assault(
     }
     let mut t = builder.start();
     let units: Vec<ObjectId> = (FIRST..FIRST + n).map(id).collect();
+    let goal = if attack {
+        t.sim().object(id(1)).unwrap().pos
+    } else {
+        gu(19.6, 4.5)
+    };
     let order = if attack {
         OrderKind::Attack(id(1))
     } else {
-        OrderKind::AttackMove(gu(19.6, 4.5))
+        OrderKind::AttackMove(goal)
     };
+    // Facing their goal: how a standing walker turns round to one behind it is no part of this.
+    for &unit in &units {
+        let from = t.sim().object(unit).unwrap().pos;
+        t.face(unit.0, sc_sim::math::vector_angle(goal - from));
+    }
     t.order_at(2, P2, &units, order, false);
     while t.sim().tick() < ticks && t.sim().object(id(1)).is_some() {
         t.step();

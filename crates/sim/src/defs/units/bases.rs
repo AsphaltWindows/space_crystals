@@ -32,6 +32,8 @@ impl Domain {
 pub enum MovementModel {
     /// `systems/units.md > TurnRateMovement`.
     TurnRate,
+    /// `> StrideMovement`.
+    Stride,
     /// `> FixedTurnRadiusMovement`.
     FixedTurnRadius,
     /// `> SpeedTurnRadiusMovement`.
@@ -207,7 +209,7 @@ const LIGHT_INFANTRY: UnitBaseDef = UnitBaseDef {
     crushes: false,
     can_turn_in_place: true,
     can_reverse: false,
-    movement_model: MovementModel::TurnRate,
+    movement_model: MovementModel::Stride,
     contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,
@@ -226,7 +228,7 @@ const HEAVY_INFANTRY: UnitBaseDef = UnitBaseDef {
     crushes: false,
     can_turn_in_place: true,
     can_reverse: false,
-    movement_model: MovementModel::TurnRate,
+    movement_model: MovementModel::Stride,
     contact_step: ContactStep::Sideways,
     yields: true,
     separation_strength: None,

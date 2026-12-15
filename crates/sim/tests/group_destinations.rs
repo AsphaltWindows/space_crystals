@@ -11,7 +11,7 @@ const OCCUPIED_ARRIVAL_GU: f32 = sc_sim::tuning::movement::BUILTIN.occupied_arri
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick on average, in strides
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
@@ -151,7 +151,14 @@ fn a_line_clicked_on_itself_closes_up() {
     let line: Vec<(ObjectKind, Vec2)> = (0..5).map(|i| (PK, v(100.0 + 40.0 * i as f32, 300.0))).collect();
     // On the middle unit, which is there already.
     let click = v(180.0, 300.0);
-    let mut t = ordered(OPEN, &line, move_to(click));
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    for &(unit, at) in &line {
+        t.spawn_unit_at(1, unit, P1, at);
+    }
+    // The two east of the click face their way, as a line that walked there would: facing east, as they spawn, they
+    // walk their U-turn as a small loop (`TestSim::face`), and the near one goes round below, in the west one's place.
+    t.run(1).face(4, std::f32::consts::PI).face(5, std::f32::consts::PI);
+    t.order_at(2, P1, &ids(line.len()), move_to(click), false).run(1);
     assert!((1..=5).all(|id| slot(&t, id).is_none()));
     run_until_done(&mut t, line.len(), 200);
     assert_nobody_failed(&t);
@@ -168,8 +175,8 @@ fn a_line_clicked_on_itself_closes_up() {
         );
     }
     // Shoulder to shoulder with the middle unit: its neighbours touch it. With the contact step each goes round on
-    // its near side by a whole width (`docs/movement.md > 6.3`), and they end above and below it, at (182, 324) and
-    // (178, 276): the line has closed up into a column on the click.
+    // its near side by a whole width (`docs/movement.md > 6.3`), and they end above and below it, at (177, 324) and
+    // (183, 276): the line has closed up into a column on the click.
     for id in [2, 4] {
         let apart = (t.pos(id) - click).abs();
         assert!(
@@ -326,7 +333,8 @@ fn a_single_unit_goes_to_the_click_as_before() {
     let click = v(500.0, 100.0);
     let mut t = ordered(OPEN, &[(PK, v(100.0, 100.0))], move_to(click));
     assert_eq!(slot(&t, 1), None);
-    // 400 su at 4 su per tick, from tick 2 (as `unit_moves.rs` has it).
+    // 400 su in strides, 32 su a cycle of 8 ticks (`systems/units.md > StrideMovement`): 12 cycles and a half,
+    // ending on the half's last step, from tick 2 (as `unit_moves.rs` has it).
     let done = run_until_done(&mut t, 1, 200);
     assert_eq!((done[0], t.pos(1), t.status(1)), (1 + 100, click, MoveStatus::Arrived));
     // AttackMove and Patrol have no behaviour yet, so the orders are looked at in the queue, behind a move.

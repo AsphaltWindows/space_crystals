@@ -98,9 +98,11 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
 }
 
 /// `systems/combat.md > TailDisjointed`. The Gunner, whose Firing lasts 4 frames, attacks a Peacekeeper of player 2
-/// standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper sets off north at 4 su a frame.
-/// Walking all through Firing, it is 16 su off the spot when the shot lands, clear of it (its Silhouette reaches 12 su
-/// from its centre): a miss. Stopped after two frames, 8 su off, it still covers the spot, and is hit.
+/// standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper, turned north, sets off north in
+/// its strides (`systems/units.md > StrideMovement`): 6.40625, 6.390625, 1.609375 and 1.59375 su in its first four
+/// frames. Walking all through Firing, it is their 16 su off the spot when the shot lands, clear of it (its Silhouette
+/// reaches 12 su from its centre): a miss. Stopped after its first step, 6.40625 su off, it still covers the spot, and
+/// is hit (after its first two, 12.796875 su off, it would be clear).
 #[test]
 fn a_target_that_walks_off_the_spot_during_firing_dodges() {
     let peacekeeper = ObjectId(2);
@@ -112,6 +114,7 @@ fn a_target_that_walks_off_the_spot_during_firing_dodges() {
             .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, from + Vec2::new(24.0 + gu(3.0), 0.0))
             .order_at(2, MINE, &[GUNNER], OrderKind::Attack(peacekeeper), false);
         let (locked, at) = until_locked(&mut t);
+        t.face(peacekeeper.0, -std::f32::consts::FRAC_PI_2);
         let north = Target::Point(Vec2::new(at.x, 40.0));
         t.order_at(locked + 1, P2, &[peacekeeper], OrderKind::Move(north), false)
             .order_at(locked + 1 + walk, P2, &[peacekeeper], OrderKind::Stop, false)
@@ -130,7 +133,7 @@ fn a_target_that_walks_off_the_spot_during_firing_dodges() {
         (off, missed, hits_on(&t, peacekeeper))
     };
     assert_eq!(run(FIRING), (16.0, true, vec![]), "walking all the while: dodged");
-    assert_eq!(run(2), (8.0, false, vec![15.0]), "stopped on the spot: hit");
+    assert_eq!(run(1), (6.40625, false, vec![15.0]), "stopped on the spot: hit");
 }
 
 /// `factions/gdo/units/artillery_rig.md > AttackAttributes`, the GDO's Artillery Rig's TailDisjointed area attack. The

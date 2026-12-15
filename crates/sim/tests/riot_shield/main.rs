@@ -189,8 +189,19 @@ fn a_raised_shield_halves_the_speed() {
         t.step();
         steps.push(t.pos(1).distance(before));
     }
+    // Its strides (`systems/units.md > StrideMovement`): at half speed each quarter of its cycle takes four ticks,
+    // 3.2 su a tick in a long quarter and 0.8 in a short one, to a grain; from tick 12 + T − 1 on, full strides, half a
+    // tick out of step with the quarters (4 su across a long and a short one's boundary).
     let slow = (12 + T - 1 - 2) as usize;
-    assert_eq!(steps, [vec![2.0; slow], vec![4.0; 19 - slow]].concat());
+    let long_short = [3.203125, 3.203125, 0.796875, 0.796875];
+    let expected = [
+        &long_short[..],
+        &long_short,
+        &[3.203125, 3.203125, 0.796875, 0.8125, 0.796875, 0.796875, 3.203125],
+    ]
+    .concat();
+    assert_eq!(expected.len(), slow);
+    assert_eq!(steps, [expected, vec![6.390625, 4.0, 1.609375, 4.0]].concat());
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert_eq!(
         orders.current.map(|active| active.order.kind),

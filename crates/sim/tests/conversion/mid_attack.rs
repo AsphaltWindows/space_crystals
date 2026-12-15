@@ -138,17 +138,19 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
             Some(P2),
             SpawnAt::Tile(TilePos::new(14, 4)),
         );
+    // Spread round each building, two by its outer side and one by each other side, so that no two of them close on
+    // one spot of its edge.
     let near = [
-        (176.0, 300.0),
-        (176.0, 400.0),
-        (176.0, 480.0),
-        (592.0, 300.0),
-        (592.0, 420.0),
-        (816.0, 300.0),
-        (816.0, 420.0),
-        (1232.0, 300.0),
-        (1232.0, 400.0),
-        (1232.0, 480.0),
+        (176.0, 320.0),
+        (176.0, 448.0),
+        (384.0, 176.0),
+        (384.0, 592.0),
+        (592.0, 384.0),
+        (1232.0, 320.0),
+        (1232.0, 448.0),
+        (1024.0, 176.0),
+        (1024.0, 592.0),
+        (816.0, 384.0),
     ];
     for (x, y) in near {
         builder = builder.spawn(SABRE, Some(P1), point(x, y));
@@ -157,15 +159,17 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
     let sabres: Vec<u32> = (3..=12).collect();
     for (i, &n) in sabres.iter().enumerate() {
         let target = if i < 5 { 1 } else { 2 };
+        // Facing it: how a standing walker turns round to a target behind it is no part of this.
+        let (goal, from) = (
+            t.sim().object(id(target)).unwrap().pos,
+            t.sim().object(id(n)).unwrap().pos,
+        );
+        t.face(n, sc_sim::math::vector_angle(goal - from));
         t.order_at(2 + i as Tick, P1, &[id(n)], OrderKind::Attack(id(target)), false);
     }
     let struck = |t: &TestSim, n: u32| hits(t).iter().any(|&(_, attacker, _)| attacker == id(n));
-    // With automatic targeting on, and a long wait. The
-    // Sabres of one building all head for one point by its corner. The second there is stopped by the first, which
-    // strikes and doesn't yield; its contact step takes it a whole width round it on its near side, away from the
-    // building's face (`docs/movement.md > 6.3`). It then counts
-    // as arrived behind it, out of reach, and its Attack ends (`systems/controls/command_behaviors.md >
-    // AttackingObject > Failure`); idle, it takes the building up again by itself and gets to it.
+    // With automatic targeting on. Each Sabre closes on its own stretch of its building's edge: the test is about
+    // the conversion of Sabres fighting, not about a crowd at one corner.
     while !sabres.iter().all(|&n| struck(&t, n)) {
         assert!(t.sim().tick() < 240, "the Sabres should all fight by now");
         t.step();

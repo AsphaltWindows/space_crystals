@@ -67,12 +67,17 @@ fn the_type_switches_at_the_press() {
     );
     let slow = 12 + T - 2 - 3 + 1;
     let walked = 4.0 + 2.0 * slow as f32 + 4.0 * (20 - (12 + T - 2)) as f32;
-    assert_eq!(t.pos(1), Vec2::new(100.0 + walked, 300.0), "it walked on");
+    // Within 1/64 su: a stride's steps are rounded to it (`sc_sim::defs::STRIDE_STEP_GRAIN`), and the slow ticks
+    // leave it mid-cycle.
+    let off = t.pos(1) - Vec2::new(100.0 + walked, 300.0);
+    assert!(off.length() <= 1.0 / 64.0, "it walked on: {}", t.pos(1));
 }
 
 /// The slowdown and the ban on attacks while toggling (`> During the toggle`). A walking Peacekeeper raised in tick 3
-/// and lowered in tick 12 covers 2 su a tick from tick 3 to the end of the lowering, tick 12 + T − 1, and 4 from then
-/// on; it never fires. The gate takes no Attack order for it while it is a Peacekeeper (Shielded)
+/// and lowered in tick 12 walks at half speed from tick 3 to the end of the lowering, tick 12 + T − 1, and at full
+/// speed from then on; it never fires. Its strides (`systems/units.md > StrideMovement`) vary step by step: at half
+/// speed none is longer than half a long step, 3.203125 su; at full speed four ticks, half a cycle, cover 16 su,
+/// whatever its place in the cycle. The gate takes no Attack order for it while it is a Peacekeeper (Shielded)
 /// (`Reject::CannotAttack`), and takes one from the lowering on, its shield on its way down.
 #[test]
 fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
@@ -89,6 +94,7 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         .ability_at(12, P1, &ids(&[1]), LOWER)
         .run_until(2);
     let down = 12 + T - 1;
+    let mut fast = 0.0;
     for tick in 3..=down + 3 {
         let before = t.pos(1);
         t.run_until(tick);
@@ -96,10 +102,16 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         if tick < down {
             assert_ne!(shield(&t, 1), ShieldMode::Lowered, "tick {tick}");
         }
-        let speed = if tick < down { 2.0 } else { 4.0 };
+        let step = t.pos(1).distance(before);
+        if tick < down {
+            assert!(step > 0.0 && step <= 3.203125, "tick {tick}: {step}");
+        } else {
+            fast += step;
+        }
         let takes = if tick < 12 { Err(Reject::CannotAttack) } else { Ok(()) };
-        assert_eq!((t.pos(1).distance(before), attack), (speed, takes), "tick {tick}");
+        assert_eq!(attack, takes, "tick {tick}");
     }
+    assert!((fast - 16.0_f32).abs() <= 1.0 / 32.0, "{fast}");
     assert_eq!(attacks_by(&t, 1), Vec::<Tick>::new());
 }
 

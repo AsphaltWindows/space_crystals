@@ -6,6 +6,7 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, secs};
@@ -34,11 +35,11 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(96.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -137,11 +138,11 @@ mod tests {
         );
         let unit = agent.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
-        let movement = MovementAttrs::TurnRate {
-            turn_rate: PI,
-            acceleration: None,
-            deceleration: None,
+        let movement = MovementAttrs::Stride {
             max_speed: 6.0,
+            turn_rate: PI / 2.0,
+            stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
+            stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
         };
         assert_eq!(unit.movement, movement);
         assert_eq!(

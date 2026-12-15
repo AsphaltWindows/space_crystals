@@ -11,6 +11,7 @@ use glam::Vec2;
 use super::collide::{Moved, World};
 use super::drag::Terms;
 use super::model::Model;
+use super::stride;
 use super::{Chased, stand, stuck, turn_rate, wait, yielding};
 use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
@@ -183,7 +184,9 @@ fn follow(
     world.counters.steered += 1;
     // A vehicle whose Silhouette turns scrapes round walls at a creep that the stuck clock counts (`stuck::after_move`).
     let scrapes = matches!(model, Some(Model::Wheeled(_) | Model::Tracked(_)));
-    let step = movement.max_speed() * mover.speed_factor;
+    // A StrideMovement unit's step is its stride's for this tick, and the tick moves it on in its cycle, whatever of
+    // the step it gets to take: the rhythm runs on (`super::stride`).
+    let step = stride::take(movement, mover);
     let last_index = mover.path.len().saturating_sub(1);
     while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
         mover.next += 1;
@@ -216,6 +219,8 @@ fn follow(
         _ => (to, false),
     };
     let mut turning = false;
+    // A StrideMovement unit whose turn this tick falls short steps along its new facing: it walks the curve.
+    let mut walks_curve = None;
     // The locomotion a model drove by, where it isn't Moving.
     let mut locomotion = None;
     // A unit with momentum turns towards the step it takes, once the rules have given it (`Drag::drive`).
@@ -232,6 +237,10 @@ fn follow(
             *turned = math::wrap_angle(turn_made.facing - from).abs();
             creep_on(*pos, to, turn_made.blocker, mover, world, requests, chased);
             turning = true;
+        } else if !turn.done && matches!(movement, MovementAttrs::Stride { .. }) {
+            // `systems/units.md > StrideMovement > Rules`: turning, it always walks the curve.
+            walks_curve = Some(math::facing_vector(*facing));
+            turning = true;
         } else if !turn.done {
             // Turning in place for the whole tick.
             stand(mover);
@@ -246,7 +255,7 @@ fn follow(
     let reach = model.map_or(step, |model| {
         model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next)))
     });
-    let arriving = !looping && usize::from(mover.next) == last_index && dist <= reach;
+    let arriving = !looping && walks_curve.is_none() && usize::from(mover.next) == last_index && dist <= reach;
     // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
@@ -257,7 +266,23 @@ fn follow(
     };
     // It spins in place this tick: it stands to turn.
     let mut spinning = false;
-    let d = if dist > reach { to * (reach / dist) } else { to };
+    let d = match walks_curve {
+        // Its goal within this step: never past it along the way it faces, so that it doesn't circle round it. A goal
+        // further off, even its last waypoint, is walked to round the curve (a U-turn is a small loop).
+        Some(ahead) if usize::from(mover.next) == last_index && dist <= reach => {
+            ahead * reach.min(to.dot(ahead).max(0.0))
+        }
+        Some(ahead) => ahead * reach,
+        None if dist > reach => to * (reach / dist),
+        None => to,
+    };
+    // A step a rounding error long doesn't move it either.
+    if walks_curve.is_some() && d.length() <= 1e-3 {
+        // Its goal close behind it: it turns in place toward it.
+        stand(mover);
+        mover.orientation = Orientation::Turning(target);
+        return false;
+    }
     touched.clear();
     // (G) First a step towards a lane clear of the units it has to pass, if there are some ahead; else the rules
     // after the sweep (`docs/movement.md > 6.3`). The idle units it is about to walk into are asked to part.
@@ -282,7 +307,9 @@ fn follow(
         // A unit with momentum goes round a standing unit on the near side (`World::around`).
         let near_side = model.is_some();
         let snap = arriving.then_some(target);
-        world.resolve_for(*pos, d, reach, snap, mover, tick, touched, near_side)
+        // A walker closes to contact before it goes round (`World::resolve_for`).
+        let closes_first = matches!(movement, MovementAttrs::Stride { .. });
+        world.resolve_for(*pos, d, reach, snap, mover, tick, touched, near_side, closes_first)
     });
     let from = *pos;
     // The unit it heads for isn't in its way: it is where the unit is going.

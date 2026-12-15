@@ -134,7 +134,7 @@ fn every_movement_model_gets_the_metabolism_speed() {
             assert_eq!(faster.model(), unit.movement.model());
         }
         if unit.augmentable.is_some() {
-            assert!(matches!(unit.movement, MovementAttrs::TurnRate { .. }), "{kind:?}");
+            assert!(matches!(unit.movement, MovementAttrs::Stride { .. }), "{kind:?}");
         }
     }
 }

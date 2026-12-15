@@ -10,7 +10,9 @@ fn checked(change: &dyn Fn(&mut Ruleset)) -> Option<(&'static str, &'static str,
 
 fn max_speed(rules: &mut Ruleset, kind: ObjectKind) -> &mut f32 {
     match &mut rules.defs.get_mut(kind).unit.as_mut().expect("a unit").movement {
-        MovementAttrs::TurnRate { max_speed, .. } | MovementAttrs::SpeedTurnRadius { max_speed, .. } => max_speed,
+        MovementAttrs::TurnRate { max_speed, .. }
+        | MovementAttrs::Stride { max_speed, .. }
+        | MovementAttrs::SpeedTurnRadius { max_speed, .. } => max_speed,
         other => panic!("{kind:?} moves by {other:?}"),
     }
 }
@@ -1051,5 +1053,38 @@ fn a_leash_effect_names_kinds_on_a_leash() {
     assert_eq!(
         checked(&with_effects(tech, vec![leash(&[ObjectKind::OperatorDrone])])),
         None
+    );
+}
+
+/// A StridePattern (`systems/units.md > StrideMovement > StridePattern`) has some parts, each share above 0, the
+/// shares adding up to 1: six parts pass, and so does a sum a rounding off 1; no parts, a share of 0 and shares
+/// adding up to 1.1 are refused.
+#[test]
+fn a_stride_pattern_has_parts_with_positive_shares_adding_up_to_1() {
+    use crate::defs::StridePattern;
+    let pattern = |shares: &'static [f32]| {
+        move |r: &mut Ruleset| {
+            let unit = r.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().expect("a unit");
+            let MovementAttrs::Stride { stride_pattern, .. } = &mut unit.movement else {
+                panic!("a Peacekeeper strides");
+            };
+            *stride_pattern = StridePattern::new(shares);
+        }
+    };
+    assert_eq!(checked(&pattern(&[0.3, 0.1, 0.2, 0.1, 0.2, 0.1])), None);
+    assert_eq!(checked(&pattern(&[0.4, 0.1, 0.4, 0.10005])), None);
+    // A share of 0 is refused by its sign, as every number is, or by the pattern's own check.
+    let refused = |shares: &'static [f32]| checked(&pattern(shares)).map(|(entry, field, _)| (entry, field));
+    let bad: [&'static [f32]; 3] = [&[], &[0.5, 0.0, 0.4, 0.1], &[0.4, 0.1, 0.4, 0.2]];
+    for shares in bad {
+        assert_eq!(refused(shares), Some(("Peacekeeper", "stride_pattern")), "{shares:?}");
+    }
+    assert_eq!(
+        checked(&pattern(&[0.4, 0.1, 0.4, 0.2])),
+        Some(("Peacekeeper", "stride_pattern", "must have shares adding up to 1"))
+    );
+    assert_eq!(
+        checked(&pattern(&[])),
+        Some(("Peacekeeper", "stride_pattern", "must have a part"))
     );
 }

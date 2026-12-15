@@ -9,6 +9,7 @@ use crate::defs::{
     SpellDef,
 };
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, secs};
@@ -40,11 +41,11 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(80.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -125,16 +126,13 @@ mod tests {
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
-        let MovementAttrs::TurnRate {
-            turn_rate,
-            acceleration,
-            deceleration,
-            max_speed,
+        let MovementAttrs::Stride {
+            turn_rate, max_speed, ..
         } = unit.movement
         else {
-            panic!("{:?} is not TurnRateMovement", unit.movement);
+            panic!("{:?} is not StrideMovement", unit.movement);
         };
-        assert_eq!((turn_rate, acceleration, deceleration), (PI, None, None));
+        assert_eq!(turn_rate, PI / 2.0);
         assert_eq!(max_speed, 5.0);
         assert_eq!((unit.turret, unit.worker), (None, None));
         assert_eq!(

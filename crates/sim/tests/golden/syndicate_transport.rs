@@ -54,7 +54,7 @@ const BACK: Tick = 860;
 const OUT_AGAIN: Tick = 1180;
 const ATTACK: Tick = 1200;
 /// It dies in this tick, as the game played when it was made; the game ends 162 ticks after.
-const DIES: Tick = 1338;
+const DIES: Tick = 1339;
 const END: Tick = DIES + 162;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;

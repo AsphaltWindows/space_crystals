@@ -254,7 +254,10 @@ fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
 /// Constitution Militant and an Improved Metabolism Militant walk east along the south of the map while Enhanced
 /// Constitution Level 1 and then Improved Metabolism Level 1 complete; `TestSim`'s invariants, I3 (a unit moves at most
 /// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first 0.6 su
-/// a frame slower (3.4 to 2.8), the second 1.2 faster (5.2 to 6.4).
+/// a frame slower (3.4 to 2.8), the second 1.2 faster (5.2 to 6.4). A Militant walks in strides
+/// (`systems/units.md > StrideMovement`), its cycle played at its speed over its def's 4 su a tick: a tick's move is
+/// the stride's step from where the tick finds it in its cycle ([`stride_step`]), at the speed before in the tick a
+/// research completes and at the new one in the tick after.
 #[test]
 fn walking_units_take_their_new_speed_from_the_next_tick() {
     let (mut t, _) = staffed(6);
@@ -278,24 +281,51 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
     t.at(start + 1, P1, research(&[T1], IM1));
     let speed = |t: &TestSim, unit| t.sim().object(unit).unwrap().max_speed(t.sim().research());
     assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.4, 5.2));
-    let mut moved = Vec::new();
+    let (mut moved, mut phases) = (Vec::new(), Vec::new());
     while completed(&t).len() < 2 || moved.len() < 4 {
         assert!(t.sim().tick() < start + 400, "both done");
         let pos = |t: &TestSim, unit| t.sim().object(unit).unwrap().pos;
         let before = [pos(&t, constitution), pos(&t, metabolism)];
+        let phase = [t.mover(constitution.0).stride, t.mover(metabolism.0).stride];
         let done = completed(&t).len();
         step_checked(&mut t);
         if completed(&t).len() > done || moved.len() % 2 == 1 {
             let after = [pos(&t, constitution), pos(&t, metabolism)];
             moved.push([before[0].distance(after[0]), before[1].distance(after[1])]);
+            phases.push(phase);
         }
     }
     assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (2.8, 6.4));
     let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
+    let step = |tick: usize, unit: usize, speed: f32| stride_step(phases[tick][unit], speed / 4.0);
     // The tick Enhanced Constitution Level 1 completes, the moves are those of the speeds before; the tick after, the
-    // Enhanced Constitution Militant's is its new speed.
-    assert!(near(moved[0][0], 3.4) && near(moved[1][0], 2.8), "{moved:?}");
-    assert!(near(moved[2][1], 5.2) && near(moved[3][1], 6.4), "{moved:?}");
+    // Enhanced Constitution Militant's is its new speed, and the old one would have moved it otherwise.
+    assert!(
+        near(moved[0][0], step(0, 0, 3.4)) && near(moved[1][0], step(1, 0, 2.8)),
+        "{moved:?}"
+    );
+    assert!(!near(step(1, 0, 2.8), step(1, 0, 3.4)), "{phases:?}");
+    assert!(
+        near(moved[2][1], step(2, 1, 5.2)) && near(moved[3][1], step(3, 1, 6.4)),
+        "{moved:?}"
+    );
+    assert!(!near(step(3, 1, 6.4), step(3, 1, 5.2)), "{phases:?}");
+}
+
+/// A Militant's step from `phase` of its stride cycle played `factor` times its own pace: the default stride, 32 su a
+/// cycle of 8 ticks in four parts covering 40%, 10%, 40% and 10% of it (`systems/units.md > StrideMovement >
+/// Placeholder`), its distances from the cycle's start rounded to 1/64 su.
+fn stride_step(phase: f32, factor: f32) -> f32 {
+    const SHARES: [f32; 4] = [0.4, 0.1, 0.4, 0.1];
+    let reached = |p: f32| {
+        let at = p * 4.0;
+        let part = (at.floor() as usize).min(3);
+        let covered: f32 = SHARES[..part].iter().sum::<f32>() + SHARES[part] * (at - part as f32);
+        (32.0 * covered * 64.0).round() / 64.0
+    };
+    let end = phase + factor / 8.0;
+    let cycles = end.floor();
+    cycles * reached(1.0) + reached(end - cycles) - reached(phase)
 }
 
 /// The debug grant (`DebugCommand::CompleteResearch`) gives a technology as a completed research does, without a queue,

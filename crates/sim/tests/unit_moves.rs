@@ -10,12 +10,12 @@ use sc_sim::{
     TilePos, Vec2, nav,
 };
 
-const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
+pub(crate) const P1: PlayerId = PlayerId(1);
+pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
-const OPEN: &str = "
+pub(crate) const OPEN: &str = "
     ................
     ................
     ................
@@ -30,19 +30,19 @@ const OPEN: &str = "
     ................
 ";
 
-fn v(x: f32, y: f32) -> Vec2 {
+pub(crate) fn v(x: f32, y: f32) -> Vec2 {
     Vec2::new(x, y)
 }
 
-fn move_to(p: Vec2) -> OrderKind {
+pub(crate) fn move_to(p: Vec2) -> OrderKind {
     OrderKind::Move(Target::Point(p))
 }
 
-fn pos(t: &TestSim, id: u32) -> Vec2 {
+pub(crate) fn pos(t: &TestSim, id: u32) -> Vec2 {
     t.sim().object(ObjectId(id)).expect("exists").pos
 }
 
-fn mover(t: &TestSim, id: u32) -> Mover {
+pub(crate) fn mover(t: &TestSim, id: u32) -> Mover {
     t.sim()
         .object(ObjectId(id))
         .expect("exists")
@@ -72,7 +72,7 @@ fn assert_on_open_ground(sim: &Sim) {
 }
 
 /// Steps until unit `id` arrives, checking I2 every tick; the tick it arrives in.
-fn run_to_arrival(t: &mut TestSim, id: u32, max_ticks: u32) -> u32 {
+pub(crate) fn run_to_arrival(t: &mut TestSim, id: u32, max_ticks: u32) -> u32 {
     for _ in 0..max_ticks {
         t.step();
         assert_on_open_ground(t.sim());
@@ -83,8 +83,12 @@ fn run_to_arrival(t: &mut TestSim, id: u32, max_ticks: u32) -> u32 {
     panic!("#{id} didn't arrive within {max_ticks} ticks: {:?}", mover(t, id));
 }
 
-/// `docs/movement.md > 6.1`: a unit spawned in tick 1 and ordered in tick 2 moves in ticks 2, 3, …, at its top
-/// speed in a straight line, and stops exactly on the goal in tick 1 + ⌈d / speed⌉, facing the way it went.
+/// `docs/movement.md > 6.1`: a unit spawned in tick 1 and ordered in tick 2 moves in ticks 2, 3, …, in a straight
+/// line by its stride's steps (`systems/units.md > StrideMovement`: the default stride, 8 ticks covering 8 × MaxSpeed,
+/// each half of it in steps of 1.6, 1.6, 0.4 and 0.4 × MaxSpeed, each step the difference of the distances covered from
+/// the cycle's start rounded to 1/64 su: a Peacekeeper's 6.40625, 6.390625, 1.609375 and 1.59375 su), and stops
+/// exactly on the goal in the tick its steps first sum to the distance, facing the way it went. Each is turned toward
+/// its goal first ([`TestSim::face`]).
 #[test]
 fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -93,23 +97,32 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
         .spawn_unit_at(1, GUARD, P1, v(100.0, 300.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(pk_goal), false)
         .order_at(2, P1, &[ObjectId(2)], move_to(guard_goal), false);
-    t.run(2);
-    assert_eq!(pos(&t, 1), v(104.0, 100.0), "the order acts in its own tick");
-    assert_eq!(mover(&t, 1).velocity, v(4.0, 0.0));
-    // 400 su at 4 su per tick: 100 steps, the last in tick 101.
+    t.run(1);
+    t.face(2, libm::atan2f(233.0, 300.0)).run(1);
+    assert_eq!(
+        pos(&t, 1),
+        v(106.40625, 100.0),
+        "the order acts in its own tick, its stride's first step"
+    );
+    assert!((mover(&t, 1).velocity - v(6.40625, 0.0)).length() < 1e-4);
+    // 400 su in cycles of 32 su: 12 cycles in ticks 2 to 97, 384 su, then 6.40625, 6.390625, 1.609375 and the last
+    // 1.59375 in tick 101.
     t.run_until(100);
-    assert_eq!((pos(&t, 1), mover(&t, 1).status), (v(496.0, 100.0), MoveStatus::Moving));
+    assert!((pos(&t, 1) - v(498.40625, 100.0)).length() < 1e-3, "{}", pos(&t, 1));
+    assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     assert_eq!((pos(&t, 1), mover(&t, 1).status), (pk_goal, MoveStatus::Arrived));
     // Its order completes in the next tick's phase 5a.
     t.step();
     assert!(t.sim().object(ObjectId(1)).unwrap().orders.as_ref().unwrap().is_idle());
 
-    // The Guard: 379.85 su at 5 su per tick, 76 steps, the last in tick 77.
+    // The Guard: 379.85 su in cycles of 40 su (steps of 8, 8, 2, 2): 9 cycles in ticks 2 to 73, 360 su, then 8, 8, 2
+    // and the last 2 trimmed to 1.85 in tick 77.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, v(100.0, 300.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(guard_goal), false);
-    t.run_until(76);
+    t.run(1);
+    t.face(1, libm::atan2f(233.0, 300.0)).run_until(76);
     assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     let guard = t.sim().object(ObjectId(1)).unwrap();
@@ -117,8 +130,9 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
         (guard.pos, guard.mover.as_ref().unwrap().status),
         (guard_goal, MoveStatus::Arrived)
     );
+    // Facing the way of its last step, 1.85 su from where its float steps left it: within 1e-4 radians of the line.
     let expected = libm::atan2f(233.0, 300.0);
-    assert!((guard.facing - expected).abs() < 1e-5, "{} vs {expected}", guard.facing);
+    assert!((guard.facing - expected).abs() < 1e-4, "{} vs {expected}", guard.facing);
     t.run(20);
     assert_eq!(pos(&t, 1), guard_goal, "it stays");
 }
@@ -204,7 +218,7 @@ fn moves_climb_the_plateau_through_its_entrance() {
 }
 
 /// `systems/controls/commands.md > Unit Command`: Shift-queued moves are visited in order, each leg starting in the
-/// tick after the last one ended.
+/// tick after the last one ended, setting off at its stride's first step (`systems/units.md > StrideMovement`).
 #[test]
 fn queued_moves_are_visited_in_order() {
     let stops = [v(400.0, 100.0), v(400.0, 500.0), v(100.0, 500.0)];
@@ -231,8 +245,10 @@ fn queued_moves_are_visited_in_order() {
         previous = p;
     }
     assert_eq!(reached, [0, 1, 2]);
-    // 300 + 400 + 300 su at 4 su per tick, from tick 2.
-    assert_eq!(t.sim().tick(), 1 + 250);
+    // From tick 2, a Peacekeeper's strides, 32 su a cycle of 8 ticks (6.40625, 6.390625, 1.609375 and 1.59375 su,
+    // twice): 300 su in 9 cycles, 288 su, then 6.40625 and the last 5.59375, 74 ticks; 400 su in 12 cycles and a half,
+    // 100 ticks; 300 su in 74 again. 248 ticks, two fewer than at an even 4 su a tick.
+    assert_eq!(t.sim().tick(), 1 + 248);
 }
 
 /// `docs/movement.md > 6.4` (`systems/controls/commands.md > Group Destinations (Magic Box)`): units ordered

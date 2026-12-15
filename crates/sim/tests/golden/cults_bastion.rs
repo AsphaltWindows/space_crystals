@@ -21,7 +21,8 @@ const ENEMIES: [u32; 8] = [12, 13, 14, 15, 16, 17, 18, 19];
 /// Player 2's six Hands of Heaven (20 to 25), which bring the Bastion down: a blast on its centre takes its share of
 /// the damage by area (`systems/combat.md > AoEDamage`), about a tenth of its HP.
 const HANDS: [u32; 6] = [20, 21, 22, 23, 24, 25];
-const BASTION: ObjectId = ObjectId(5);
+/// The Bastion: the Recruit that goes into the Junkyard first.
+const BASTION: ObjectId = ObjectId(4);
 /// The Bastion is queued in this tick, and finished 480 frames on.
 const TRAIN: Tick = 150;
 /// The Bastion drives empty over the first Recruits; the riders are sent aboard; it drives west with auto-targeting

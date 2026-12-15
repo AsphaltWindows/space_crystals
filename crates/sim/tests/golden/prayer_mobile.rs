@@ -66,7 +66,7 @@ fn buffs(sim: &Sim, id: ObjectId) -> Vec<Buff> {
 }
 
 /// Player 1 (the Cults) has two Prayer-mobiles, [`NORTH`] and [`SOUTH`] (`factions/cults/units/prayer_mobile.md`),
-/// facing east as they came into the game; four Recruits in the west (2–5), which gather 2 tiles west of [`NORTH`]
+/// facing east as they came into the game; four Recruits in the west (2–5), which gather a tile west of [`NORTH`]
 /// in tick 1; and three Militants ahead of [`SOUTH`] (9–11). Player 2 (the Cults) has a Temple in the north-east
 /// ([`TEMPLE`]), a Storage east of it (7) and six Recruits at the eastern edge (12–17).
 ///
@@ -95,7 +95,10 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         builder = builder.spawn(ObjectKind::Recruit, Some(P2), at(27, y));
     }
     let commands = vec![
-        (1, order(P1, RECRUITS, OrderKind::Move(Target::Point(point(10, 3))))),
+        // A tile west of it, not two: walking in strides, the last of the four to reach the Temple's corner is boxed in
+        // by the others and is jammed and gives up its approach for a while, and from 2 tiles it punches
+        // once at most before Inspire ends.
+        (1, order(P1, RECRUITS, OrderKind::Move(Target::Point(point(11, 3))))),
         (INSPIRE, cast(NORTH, AreaAbility::Inspire, point(12, 3))),
         (INSPIRE, order(P1, RECRUITS, OrderKind::Attack(TEMPLE))),
         (CHARGE, order(P2, CHARGERS, OrderKind::AttackMove(point(9, 12)))),
@@ -134,6 +137,9 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                 } else {
                     4.0
                 };
+                // A Recruit walks in strides: a step up to the longest part's share of the cycle, give or take the grain.
+                let movement = &o.kind.def().unit.as_ref().expect("a unit").movement;
+                let top = top * movement.stride_peak() + movement.stride_grain();
                 assert!(step <= top + 1e-3, "tick {tick}: #{id} stepped {step}");
                 if tick > INSPIRE {
                     STRIDE.with_borrow_mut(|stride| *stride = stride.max(step));
@@ -176,7 +182,8 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         expect: |sim| {
             assert!(AFTER.with_borrow(|after| *after) > 0, "the fight went on");
             let stride = STRIDE.with_borrow(|stride| *stride);
-            assert!((stride - 5.0).abs() < 1e-3, "they walked inspired: {stride}");
+            // Inspired, the longest part of a Recruit's stride steps 1.6 times its top speed of 5.
+            assert!((stride - 8.0).abs() < 0.02, "they walked inspired: {stride}");
             // Every 10 ticks while inspired (the attack cycle of 12 ÷ 1.25, rounded; `systems/combat.md > AttackSpeed`), every 12 once it is over.
             let end = INSPIRE + INSPIRE_TICKS;
             PUNCHES.with_borrow(|punches| {

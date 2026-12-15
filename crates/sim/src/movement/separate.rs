@@ -29,6 +29,10 @@ use crate::ruleset::rules;
 
 /// One tick of an idle unit at rest (module docs): if its box overlaps another unit's, it takes a step off it.
 /// Returns whether it overlapped one, moved or not. `speed` is its own, space units per tick.
+///
+/// A StrideMovement unit's step off is one of its two moves outside its stride (the other, `yielding::sidestep`): at
+/// MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules`
+/// and `systems/units.md > Units that already overlap` leave open whether it strides or turns for it.
 pub(super) fn step(pos: &mut Vec2, mover: &mut Mover, speed: f32, world: &mut World, touched: &mut Vec<usize>) -> bool {
     let tuning = &rules().tuning.movement;
     let (Some(layer), me) = (world.layer, *world.body()) else {

@@ -6,6 +6,7 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, Tech, WeaponUpgrade};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, secs};
@@ -52,11 +53,11 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
     kind: ObjectKind::PeacekeeperShielded,
     name: "Peacekeeper (Shielded)",
     unit: Some(UnitDef {
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(32.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         ..PEACEKEEPER_UNIT
     }),
@@ -89,11 +90,11 @@ const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
 const PEACEKEEPER_UNIT: UnitDef = UnitDef {
     base: UnitBase::LightInfantry,
     // UnitBaseAttributes[LightInfantry]
-    movement: MovementAttrs::TurnRate {
-        turn_rate: per_sec(16.0 * PI),
-        acceleration: None,
-        deceleration: None,
+    movement: MovementAttrs::Stride {
         max_speed: per_sec(64.0),
+        turn_rate: per_sec(8.0 * PI),
+        stride_cycle: DEFAULT_STRIDE_CYCLE,
+        stride_pattern: DEFAULT_STRIDE_PATTERN,
     },
     rugged_terrain_defense_bonus: Some(0.5),
     turret: None,
@@ -138,17 +139,10 @@ mod tests {
         assert_eq!(peacekeeper.faction, Some(Faction::Gdo));
         let pk = peacekeeper.unit.as_ref().unwrap();
         assert_eq!(pk.base, UnitBase::LightInfantry);
-        let MovementAttrs::TurnRate {
-            turn_rate,
-            acceleration,
-            deceleration,
-            ..
-        } = pk.movement
-        else {
-            panic!("{:?} is not TurnRateMovement", pk.base);
+        let MovementAttrs::Stride { turn_rate, .. } = pk.movement else {
+            panic!("{:?} is not StrideMovement", pk.base);
         };
-        assert_eq!(turn_rate, PI);
-        assert_eq!((acceleration, deceleration), (None, None), "infinite");
+        assert_eq!(turn_rate, PI / 2.0);
         assert_eq!(pk.movement.max_speed(), 4.0);
         let attack = pk.attack.unwrap();
         assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 4.0, 12));

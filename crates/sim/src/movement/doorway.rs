@@ -7,7 +7,7 @@ use glam::Vec2;
 use super::collide::{Moved, World};
 use super::drag::Terms;
 use super::model::Model;
-use super::{Chased, stand, stuck, turn_rate, yielding};
+use super::{Chased, stand, stride, stuck, turn_rate, yielding};
 use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
@@ -82,6 +82,12 @@ pub(super) fn leave(
         mover.orientation = Orientation::Turning(out);
         return;
     }
+    // A unit that steps out steps its stride, the last step ending where it is out (`super::stride`).
+    let step = if model.is_none() {
+        stride::take(movement, mover)
+    } else {
+        step
+    };
     let d = if dist > step { to * (step / dist) } else { to };
     touched.clear();
     let moved = if world.clear(*pos, d, touched) {
@@ -137,8 +143,9 @@ pub(super) fn leave(
 /// side. Returns whether its move failed this tick.
 ///
 /// - **How it moves** is its movement model's: a unit that stops within the tick turns to its heading first and then
-///   steps its speed; a DragMovement unit (the Drone) turns as it goes and thrusts along the heading, its speed
-///   carried from tick to tick (`Drag::along`), and so does a wheeled one by its speed (`Wheeled::along`).
+///   steps its speed, a StrideMovement unit its stride (`super::stride`); a DragMovement unit (the Drone) turns as it
+///   goes and thrusts along the heading, its speed carried from tick to tick (`Drag::along`), and so does a wheeled
+///   one by its speed (`Wheeled::along`).
 /// - **Without a goal**, or while its path is still to come, it walks to where it is just clear of the footprint
 ///   ([`EnergyDoorway::outside`]) and stands there: the last step lands exactly on that point, a DragMovement unit
 ///   braking to rest on it ([`Model::approach`]). Once its path is there it doesn't stop at the edge: it keeps its
@@ -190,7 +197,7 @@ pub(super) fn emerge(
     let heading = portal.heading_of(*pos, mover.exit_heading);
     let out = portal.outside(*pos, heading, half);
     let dist = (out - *pos).length();
-    let step = movement.max_speed() * mover.speed_factor;
+    let mut step = movement.max_speed() * mover.speed_factor;
     // What is left of the way: to the end of its path, else to where it is clear of the footprint.
     let left = if on_its_way {
         stuck::remaining(*pos, &mover.path, usize::from(mover.next))
@@ -212,6 +219,8 @@ pub(super) fn emerge(
                 mover.orientation = Orientation::Turning(out);
                 return false;
             }
+            // A unit that steps out steps its stride (`super::stride`), its last step ending where it is clear.
+            step = stride::take(movement, mover);
             step.min(left)
         }
         Some(model) => {

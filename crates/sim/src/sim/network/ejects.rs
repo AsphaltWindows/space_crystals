@@ -22,6 +22,7 @@ use crate::defs::{ObjectKind, UnitBase};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::math;
+use crate::movement;
 use crate::network::{self, Eject, Paths, services};
 use crate::orders::{OrderKind, Target};
 use crate::progress::Progress;
@@ -119,11 +120,13 @@ impl Sim {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the first unit of `tunnel`'s ground lane ([`Sim::lane_front`])
     /// comes out, if the exit path's spot is clear for it: its box there overlaps no blocked tile, no blocking
     /// footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the map). Else the
-    /// lane waits: no other spot is tried. The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and gets its
-    /// order: its rally's, or, with no rally point, a short Move straight out of Side A to the path's end
+    /// lane waits: no other spot is tried. While it waits, an idle unit of its owner over the spot is asked to step off
+    /// it (`movement::clear_spot`): following units nudge idle ones aside, and the one held inside is the following
+    /// unit (`factions/syndicate/tunnel_menus.md`). The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and
+    /// gets its order: its rally's, or, with no rally point, a short Move straight out of Side A to the path's end
     /// (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear of the path
-    /// (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`), and it parks
-    /// round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand on it.
+    /// (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`), and it
+    /// parks round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand on it.
     ///
     /// Its box is the one it has where it appears ([`exit_half`]: Syndicate vehicles
     /// out of a Tier 2+ Tunnel's Side A exit path): a vehicle's Silhouette turned to face out of Side A, so that
@@ -153,8 +156,22 @@ impl Sim {
             self.remove_eject(tunnel, index);
             return;
         };
-        if !self.map.contains_point(stand) || self.check_unit_fits_facing(kind, stand, facing, None).is_err() {
+        if !self.map.contains_point(stand) {
             return;
+        }
+        match self.check_unit_fits_facing(kind, stand, facing, None) {
+            Ok(()) => {}
+            Err(Reject::Occupied(other)) => {
+                // An idle friend on the spot steps off it (`movement::clear_spot`); the unit comes out once it has.
+                let owner = self.held.get(&unit).and_then(|held| held.object.owner);
+                let half = Shape::silhouette(kind, stand, facing).bound_half();
+                let research = Research::new(&self.players);
+                if let Some(o) = self.objects.get_mut(&other) {
+                    movement::clear_spot(o, owner, stand, half, research);
+                }
+                return;
+            }
+            Err(_) => return,
         }
         self.remove_eject(tunnel, index);
         if !self.leave_network(unit, stand, paths.outward) {

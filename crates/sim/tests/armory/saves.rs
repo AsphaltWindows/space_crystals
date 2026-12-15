@@ -60,6 +60,9 @@ fn a_game_with_training_goes_on_alike_after_a_save_and_in_a_replay() {
     t.at(2, P1, enter(&recruits, A1));
     run_checked(&mut t, 2);
     fill(&mut t, A1, 8);
+    // The first one in is the one the first training reserves: which of the front row reaches the entrance first is
+    // decided by their walks (`systems/units.md > StrideMovement`), not by their ids.
+    let first = inside(&t, A1)[0];
     let mut game = Game { t, saves: Vec::new() };
     game.save(); // Inside, one augmented.
     let start = game.t.sim().tick() + 1;
@@ -75,12 +78,7 @@ fn a_game_with_training_goes_on_alike_after_a_save_and_in_a_replay() {
     game.save(); // Mid-training, one cancelled.
     game.t.at(start + 25, P1, eject_all(&[A1]));
     game.until(30, "a Militant ready", |t| t.sim().tick() == start + 31);
-    assert!(
-        game.t
-            .sim()
-            .held_unit(recruits[0])
-            .is_some_and(|held| held.leaving.is_some())
-    );
+    assert!(game.t.sim().held_unit(first).is_some_and(|held| held.leaving.is_some()));
     game.save(); // A trained Recruit waiting for the doorway, Eject All's stream under way.
     game.until(200, "the Militant out", |t| !produced(t).is_empty());
     game.save();

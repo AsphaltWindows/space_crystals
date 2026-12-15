@@ -28,7 +28,8 @@ fn walk_south(t: &mut TestSim, walker: ObjectId) -> (bool, u32) {
 }
 
 /// A lowered turret never blocks: its tile is open on the true grids, and its owner's Agent walks straight across it,
-/// 320 space units at 6 a tick. The turret stays down: its own units are no targets.
+/// 320 space units in strides of 9.61, 9.59, 2.41 and 2.39 su, 48 su a cycle of 8 ticks (`systems/units.md >
+/// StrideMovement`). The turret stays down: its own units are no targets.
 #[test]
 fn a_lowered_popup_is_walked_over() {
     let mut t = lowered(with_turret().spawn(AGENT, Some(P1), SpawnAt::Point(NORTH)));
@@ -36,7 +37,7 @@ fn a_lowered_popup_is_walked_over() {
     assert!(!blocked(&t));
     let (crossed, ticks) = walk_south(&mut t, walker);
     assert!(crossed, "straight across the tile");
-    assert_eq!(ticks, 54, "320 su at 6 su a tick, the order's tick first");
+    assert_eq!(ticks, 53, "six cycles and five strides, the order's tick first");
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED));
 }
 

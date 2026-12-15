@@ -51,6 +51,11 @@ fn in_a_corridor_the_units_behind_give_up_their_chase_once() {
     }
     let mut t = builder.start();
     let units = [id(3), id(4), id(5), id(6)];
+    // Facing west down the corridor: a walker facing away would walk its U-turn as a small loop, off the corridor's
+    // middle, and leave room beside the first to pass it (`TestSim::face`).
+    for unit in 3..=6 {
+        t.face(unit, std::f32::consts::PI);
+    }
     t.order_at(2, P2, &units, OrderKind::AttackMove(v(280.0, 224.0)), false)
         .run_until(2);
     let engaged_with = |t: &TestSim, n: u32| leg(t, n).and_then(|leg| leg.engaged).map(|pursuit| pursuit.target);

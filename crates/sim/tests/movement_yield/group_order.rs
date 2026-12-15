@@ -35,11 +35,13 @@ fn a_converging_group_settles_without_shuffling_or_re_routing() {
     // The farthest unit starts 108 su from the point: 27 ticks. A unit stopped by the blob takes the contact step round
     // the unit in its way, a whole width in six ticks, and walks at the point again: it never stands `JAMMED_TICKS` in
     // a row, so it has arrived when its stuck clock says so, `STUCK_TICKS` after it last got nearer, where a unit
-    // shuffling a step along its blocker would arrive sooner. The group has settled in tick 83: still without a
-    // re-route, nobody moving once arrived, all within the radius.
+    // shuffling a step along its blocker would arrive sooner. A walker closes to contact before it goes round
+    // (`systems/units.md > StrideMovement > Rules`), so each time it walks at the point again it gets a little nearer
+    // and its clock starts again: the group has settled in tick 164. Still without a re-route, nobody moving once
+    // arrived, all within the radius.
     while arrived_at.iter().any(Option::is_none) {
         assert!(
-            t.sim().tick() < 2 + 27 + 2 * STUCK_TICKS + 8,
+            t.sim().tick() < 2 + 27 + 6 * STUCK_TICKS,
             "not settled\n{}",
             t.ascii(None)
         );
@@ -73,7 +75,7 @@ fn a_converging_group_settles_without_shuffling_or_re_routing() {
 #[test]
 fn a_settled_group_steps_aside_for_another_unit_of_its_owner() {
     let mut t = converging();
-    run_until_done(&mut t, &ids(1..=12), 100);
+    run_until_done(&mut t, &ids(1..=12), 170);
     let settled: Vec<Vec2> = (1..=12).map(|id| t.pos(id)).collect();
     let goal = v(700.0, 260.0);
     let from = t.sim().tick() + 1;

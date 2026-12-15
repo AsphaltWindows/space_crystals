@@ -298,7 +298,10 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
             seen.slowed.entry(o.id).or_default().push(tick);
             if o.kind == PK {
                 let moved = o.pos.distance(o.prev_pos);
-                assert!(moved <= SLOWED_PK + 1e-3, "tick {tick}: {:?} moved {moved}", o.id);
+                // A Peacekeeper walks in strides: a step up to the longest part's share of the cycle, give or take the grain.
+                let movement = &o.kind.def().unit.as_ref().expect("a unit").movement;
+                let top = SLOWED_PK * movement.stride_peak() + movement.stride_grain();
+                assert!(moved <= top + 1e-3, "tick {tick}: {:?} moved {moved}", o.id);
             }
         }
         if o.kind == PK && (o.pos.y - SOUTH).abs() < 1.0 && !seen.arrived.contains_key(&o.id) {

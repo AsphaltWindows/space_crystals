@@ -197,8 +197,9 @@ pub(crate) fn movement_of(movement: MovementAttrs, increments: Increments) -> Mo
     }
 }
 
-/// `movement` with its top speed times `factor`, unrounded (`systems/combat.md > AttackSpeed`). Every augmentable
-/// kind moves by turn rate (`augmentation/tests.rs`). For the others, **Placeholder (not in the design: no such kind
+/// `movement` with its top speed times `factor`, unrounded (`systems/combat.md > AttackSpeed`); a stride its cycle
+/// shortened to match, its steps kept ([`quicker_stride`]). Every augmentable kind walks in strides
+/// (`augmentation/tests.rs`). For the others, **Placeholder (not in the design: no such kind
 /// can be augmented)**: the field that is their MaxSpeed, the forward one alone for a fixed turn radius, and for a
 /// model with momentum the thrust that balances its drag at the new top speed.
 #[inline(never)]
@@ -215,8 +216,22 @@ fn faster(movement: MovementAttrs, factor: SpeedFactor) -> MovementAttrs {
             drag_ratio,
             ..
         } => *forward_acceleration += extra * *drag_ratio,
+        MovementAttrs::Stride {
+            max_speed,
+            stride_cycle,
+            ..
+        } => quicker_stride(max_speed, stride_cycle, factor.of(*max_speed)),
     }
     movement
+}
+
+/// A StrideMovement unit's stride played faster or slower to `max_speed`: its cycle shortened or lengthened in
+/// proportion, its steps the same length (`systems/units.md > StrideMovement > Rules`).
+fn quicker_stride(max_speed: &mut f32, stride_cycle: &mut f32, to: f32) {
+    if to > 0.0 {
+        *stride_cycle *= *max_speed / to;
+    }
+    *max_speed = to;
 }
 
 /// `movement` with every top speed of its model times `factor` (`crate::patches::speed_factor`): forward and,
@@ -228,6 +243,11 @@ fn slower(movement: MovementAttrs, factor: f32) -> MovementAttrs {
     let mut movement = movement;
     match &mut movement {
         MovementAttrs::TurnRate { max_speed, .. } => *max_speed *= factor,
+        MovementAttrs::Stride {
+            max_speed,
+            stride_cycle,
+            ..
+        } => quicker_stride(max_speed, stride_cycle, *max_speed * factor),
         MovementAttrs::FixedTurnRadius {
             forward_max_speed,
             reverse_max_speed,

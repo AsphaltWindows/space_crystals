@@ -7,6 +7,7 @@ use crate::defs::structures::Recipe;
 use crate::defs::units::{AttackAttrs, AttackType, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, secs};
@@ -16,11 +17,11 @@ use crate::units::{per_sec, secs};
 pub(crate) const SLINGER_UNIT: UnitDef = UnitDef {
     base: UnitBase::HeavyInfantry,
     // UnitBaseAttributes[HeavyInfantry]
-    movement: MovementAttrs::TurnRate {
-        turn_rate: per_sec(16.0 * PI),
-        acceleration: None,
-        deceleration: None,
+    movement: MovementAttrs::Stride {
         max_speed: per_sec(72.0),
+        turn_rate: per_sec(8.0 * PI),
+        stride_cycle: DEFAULT_STRIDE_CYCLE,
+        stride_pattern: DEFAULT_STRIDE_PATTERN,
     },
     rugged_terrain_defense_bonus: None,
     turret: None,
@@ -121,7 +122,7 @@ mod tests {
                 (unit.base, unit.beacon_capacity_cost),
                 (UnitBase::HeavyInfantry, Some(2))
             );
-            assert!(matches!(unit.movement, MovementAttrs::TurnRate { max_speed, .. } if max_speed == 4.5));
+            assert!(matches!(unit.movement, MovementAttrs::Stride { max_speed, .. } if max_speed == 4.5));
             assert_eq!(unit.rugged_terrain_defense_bonus, None, "{kind:?}");
             let toggle = unit.mode_toggle.unwrap();
             assert_eq!(

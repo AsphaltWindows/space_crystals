@@ -302,7 +302,13 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
                 _ => 0.0,
             };
             assert!(
-                moved <= o.max_speed(sim.research()) + push + 1e-3,
+                // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or
+                // take its grain.
+                moved
+                    <= o.max_speed(sim.research()) * unit.movement.stride_peak()
+                        + unit.movement.stride_grain()
+                        + push
+                        + 1e-3,
                 "I3 in tick {tick}: {moved} su: {o:?}"
             );
             let mover = o.mover.as_ref().expect("units move");

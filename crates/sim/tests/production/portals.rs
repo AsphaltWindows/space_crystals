@@ -373,9 +373,10 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
     }
 }
 
-/// The Bio Portal's Sabre (100 Space Crystals, 160 frames), towards the rally point due east. A Sabre stops within the
-/// tick (TurnRateMovement, 5 su a tick): it steps 5 su along its heading every tick, and is clear of the portal (x
-/// 768..960) once its centre is past x 978, on its 23rd step, which takes it the rest of the way on along its heading.
+/// The Bio Portal's Sabre (100 Space Crystals, 160 frames), towards the rally point due east. A Sabre walks in strides
+/// (`systems/units.md > StrideMovement`, 40 su a cycle of 8 ticks): from a standing start it steps 8, 8, 2, 2, 8, 8, 2
+/// and 2 su along its heading, and is clear of the portal (x 768..960) once its centre is past x 978, 114 su out: on
+/// its 22nd step, two cycles and six steps, 116 su, which takes it the rest of the way on along its heading.
 #[test]
 fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -391,14 +392,14 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Move(Target::Point(point))));
     let unit = exits[0].unit;
     run_exits(&mut t, 163);
-    assert_eq!(t.pos(unit.0), BIO + Vec2::new(5.0, 0.0), "it acts from the next tick");
-    run_exits(&mut t, 184);
+    assert_eq!(t.pos(unit.0), BIO + Vec2::new(8.0, 0.0), "it acts from the next tick");
+    run_exits(&mut t, 183);
     assert_eq!(
         (t.pos(unit.0), exit_of(t.sim(), unit)),
-        (Vec2::new(974.0, 480.0), Some(PORTAL))
+        (Vec2::new(972.0, 480.0), Some(PORTAL))
     );
-    run_exits(&mut t, 185);
-    assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (Vec2::new(979.0, 480.0), None));
+    run_exits(&mut t, 184);
+    assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (Vec2::new(980.0, 480.0), None));
     t.run_until(300);
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }

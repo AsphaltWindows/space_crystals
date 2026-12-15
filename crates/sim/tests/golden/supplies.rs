@@ -274,12 +274,12 @@ pub(crate) fn gdo_supplies() -> Game {
                     assert!(down || took, "the landing in tick {tick}: down 16 frames on");
                 }
                 let paid = [
-                    (331, AGENT, TUNNEL, 1),
-                    (755, AGENT, TUNNEL, 1),
+                    (332, AGENT, TUNNEL, 1),
+                    (758, AGENT, TUNNEL, 1),
                     (1033, SECOND, TOWER_B, 2),
                     (1264, FIRST, TOWER_A, 4),
                     (1833, SECOND, TOWER_B, 3),
-                    (1869, AGENT, TUNNEL, 1),
+                    (1870, AGENT, TUNNEL, 1),
                     (2224, FIRST, TOWER_A, 4),
                 ];
                 assert_eq!(seen.paid, paid);

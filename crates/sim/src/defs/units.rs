@@ -20,7 +20,10 @@ pub use attack::{
     TargetDomain, TargetLockDef, TargetType, WeaponUpgrade,
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};
-pub use movement_attrs::{MovementAttrs, ReverseSpeed};
+pub use movement_attrs::{
+    DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN, MAX_STRIDE_PARTS, MovementAttrs, ReverseSpeed, STRIDE_STEP_GRAIN,
+    StridePattern,
+};
 pub use tanks::{FieldDef, FieldKind, PatchKind, SlowDef, TankDef, ToggleDef};
 pub use worker::{DropOffChoice, LoadDef, Nearest, RepairDef, RepairPayment, RepairTargets, Resource, WorkerDef};
 

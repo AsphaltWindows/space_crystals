@@ -8,15 +8,20 @@ use sc_sim::{BuildingOrientation, Target};
 use super::*;
 
 /// Ten Recruits right-clicking an Armory go in one after another, with no jam. A block of ten, two rows of five 32 su
-/// apart, about three grid units east of the entrance, ordered in together: each goes in as soon as it gets to the
-/// entry path, as into a Tunnel (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), one after another,
-/// the first after its walk of some 180 su (45 ticks at 4 su a tick), and the ten within 4.5 s of it (measured: ticks
-/// 45 to 107); none gives up.
+/// apart, about three grid units east of the entrance and facing it, ordered in together: each goes in as soon as it
+/// gets to the entry path, as into a Tunnel (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`), one after
+/// another, the first after its walk of some 180 su (45 ticks in strides of 32 su a cycle of 8 ticks,
+/// `systems/units.md > StrideMovement`), and the ten within 4.5 s of it (measured: ticks 44 to 115); none gives up.
 #[test]
 fn ten_recruits_file_in_one_after_another() {
     let mut t = base().start();
     t.without_auto_targeting();
     let recruits = block(&mut t, 1, 10, 5, Vec2::new(1150.0, 704.0));
+    run_checked(&mut t, 1);
+    // Facing the entrance, west, as if they had walked there: the point is the file, not the turn.
+    for r in &recruits {
+        t.face(r.0, std::f32::consts::PI);
+    }
     t.at(2, P1, enter(&recruits, A1));
     run_checked(&mut t, 2);
     while inside(&t, A1).len() < 10 {

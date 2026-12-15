@@ -4,14 +4,17 @@
 //! **The contact step ends it** (`docs/movement.md > 6.3`): a blocked Agent leaves its lane by a whole width (90°, one
 //! body width) instead of shuffling a step along the Agent in its way, and the pocket below it opens. In none of the 30
 //! layouts does the income stop any more ([`the_income_never_stops_and_no_agent_goes_a_minute_without_delivering`]). In
-//! six an Agent still goes a minute without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch is
-//! the player's job:
+//! ten an Agent may still go a minute without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch
+//! is the player's job:
 //! - **facing the hatch at 1 grid unit** (4, 5 and 6 Agents): two Agents mine and unload from one place each,
 //!   between the patch and the hatch square, and keep the hatch at 10.7 to 12.5 Space Crystals per second; the others
 //!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line and
 //!   get no turn;
-//! - **six Agents** at 1 and 3 grid units to the side and at 4 facing it: they take turns at a saturated hatch (11.6
-//!   to 12.5 per second, 17 to 30 loads each), and the longest wait for a turn is 66 to 76 seconds.
+//! - **six Agents** at 1 to 5 grid units to the side and at 2 and 4 facing it: they take turns at a saturated hatch
+//!   (10.8 to 12.5 per second), and the longest wait for a turn is up to 96 seconds. Walking in strides
+//!   (`systems/units.md > StrideMovement`), and closing to contact before stepping aside
+//!   (`systems/units.md > Ground Collision`), six to the side wait 55 to 96 seconds (60.3 at 5 grid units, 96 at 2),
+//!   and facing it 44 to 52, where at an even 6 su a tick they would wait under a minute.
 //!
 //! An Agent waits at the hatch only once it is within reach of it (`factions/syndicate/units/agent.md > Gathering >
 //! Gathering rules`, built in `orders::gather::legs::return_leg`); until then it keeps actively moving toward it.
@@ -65,13 +68,17 @@ type Layout = (bool, i32, u32);
 /// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 85% of its full rate of 12.5.
 const OVERSATURATED: f32 = 10.6;
 
-const WAITS: [Layout; 6] = [
+const WAITS: [Layout; 10] = [
     (false, 1, 4),
     (false, 1, 5),
     (false, 1, 6),
     (true, 1, 6),
     (true, 3, 6),
     (false, 4, 6),
+    (false, 2, 6),
+    (true, 2, 6),
+    (true, 4, 6),
+    (true, 5, 6),
 ];
 
 /// Tunnel 1 turned Side A south at tiles (6, 6) to (9, 9), its crystal hatch (6, 7) facing west, as player 1's in
@@ -166,7 +173,7 @@ fn four_agents_coming_along_the_wall_keep_delivering() {
 ///   side, the walk to the first load);
 /// - **no Agent goes 60 seconds without delivering**, in every layout but [`WAITS`];
 /// - **in the layouts of [`WAITS`]**: the income stays near the hatch's full rate of 12.5 Space Crystals per second,
-///   [`OVERSATURATED`] at least (10.7 to 12.5 measured), and no limit is set on an extra Agent's wait.
+///   [`OVERSATURATED`] at least (10.8 to 12.5 measured), and no limit is set on an extra Agent's wait.
 ///
 /// It prints the measurements of `docs/playtest/m4.md > Known issues`.
 #[test]

@@ -67,15 +67,14 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
         (unit.base, unit.beacon_capacity_cost),
         (UnitBase::HeavyInfantry, Some(2))
     );
-    // UnitBaseAttributes[HeavyInfantry]: TurnRate 180 degrees/frame, Acceleration and Deceleration infinite, MaxSpeed
-    // 5 space units/frame.
+    // `systems/units.md > StrideMovement`: the default stride.
     assert_eq!(
         unit.movement,
-        MovementAttrs::TurnRate {
-            turn_rate: PI,
-            acceleration: None,
-            deceleration: None,
+        MovementAttrs::Stride {
             max_speed: 5.0,
+            turn_rate: PI / 2.0,
+            stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
+            stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
         },
         "{kind:?}"
     );

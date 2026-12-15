@@ -5,6 +5,7 @@ use crate::defs::units::{Augmentable, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, Category, Footprint, MirageDef, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, ShroudDef, SpellDef,
 };
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec};
@@ -27,11 +28,11 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(64.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,

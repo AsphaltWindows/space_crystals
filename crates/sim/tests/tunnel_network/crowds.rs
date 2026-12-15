@@ -76,18 +76,19 @@ fn units_come_out_unhindered_while_others_go_in() {
     run_checked(&mut t, start + 200);
     // Those entering went in in the line's order, at about its pace (8 ticks a Guard): the two that came out here
     // walked 1 grid unit out and idle beside the line, and the first steps aside for the second (friendly yielding),
-    // which may brush the line once. Getting them out of the way is the player's job.
+    // which may brush the line: walking in strides, the second closes to contact before the first steps aside, and
+    // the line is held up twice (gaps of 18 and 20 ticks). Getting them out of the way is the player's job.
     let went_in: Vec<(Tick, ObjectId)> = entries(&t).into_iter().skip(4).collect();
     assert_eq!(went_in.iter().map(|&(_, unit)| unit).collect::<Vec<_>>(), line);
     let gaps: Vec<Tick> = went_in.windows(2).map(|w| w[1].0 - w[0].0).collect();
     assert!(gaps.iter().all(|&gap| (7..=20).contains(&gap)), "{gaps:?}");
-    assert!(gaps.iter().filter(|&&gap| gap > 9).count() <= 1, "{gaps:?}");
+    assert!(gaps.iter().filter(|&&gap| gap > 9).count() <= 2, "{gaps:?}");
     assert_eq!(gave_up(&t), []);
     // Those ejected came out at the exit path's pace, as with nobody going in: here in the tick of the command and
-    // 8 ticks later, at the far Tunnel alike, in the same ticks.
+    // 6 ticks later (`eject::ten_guards_stream_out_of_the_exit_path`), at the far Tunnel alike, in the same ticks.
     let (near, far) = (exits(&t, T1), exits(&t, id(2)));
-    assert_eq!(near, [(start, early[0]), (start + 8, early[1])]);
-    assert_eq!(far, [(start, early[2]), (start + 8, early[3])]);
+    assert_eq!(near, [(start, early[0]), (start + 6, early[1])]);
+    assert_eq!(far, [(start, early[2]), (start + 6, early[3])]);
     assert_eq!(inside(&t), line);
 }
 

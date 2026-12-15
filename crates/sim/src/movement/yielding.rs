@@ -226,33 +226,80 @@ pub(super) fn make_way(
     bodies: &[Body],
     requests: &mut Vec<Request>,
 ) {
-    let tuning = &rules().tuning.movement;
     // A unit listed in several of the footprint's cells is asked more than once: the first request wins ([`apply`]).
     ground.near(centre - half, centre + half, |index| {
         let other = &bodies[index as usize];
-        let (offset, reach) = (other.pos - centre, other.half + half);
-        let overlap = reach - offset.abs();
-        // Strictly over it, as the turret's own test (`paths::box_overlaps_rect`): touching is clear.
-        if overlap.x <= 0.0 || overlap.y <= 0.0 || !yields_to(other, owner, None) {
+        if !yields_to(other, owner, None) {
             return;
         }
-        let axis = usize::from(overlap.y < overlap.x);
-        let mut dir = Vec2::ZERO;
-        dir[axis] = if offset[axis] < 0.0 { -1.0 } else { 1.0 };
-        requests.push(Request {
-            yielder: index as usize,
-            dir,
-            dist: overlap[axis].max(tuning.yield_min_sidestep_su),
-            depth: 0,
-            for_group: None,
-        });
+        if let Some((dir, dist)) = off_box(centre, half, other.pos, other.half) {
+            requests.push(Request {
+                yielder: index as usize,
+                dir,
+                dist,
+                depth: 0,
+                for_group: None,
+            });
+        }
     });
+}
+
+/// The sidestep that takes a box `other_half` around `other` off the box `half` around `centre` ([`make_way`]), or
+/// `None` if it isn't over it.
+fn off_box(centre: Vec2, half: Vec2, other: Vec2, other_half: Vec2) -> Option<(Vec2, f32)> {
+    let (offset, reach) = (other - centre, other_half + half);
+    let overlap = reach - offset.abs();
+    // Strictly over it, as the turret's own test (`paths::box_overlaps_rect`): touching is clear.
+    if overlap.x <= 0.0 || overlap.y <= 0.0 {
+        return None;
+    }
+    let axis = usize::from(overlap.y < overlap.x);
+    let mut dir = Vec2::ZERO;
+    dir[axis] = if offset[axis] < 0.0 { -1.0 } else { 1.0 };
+    Some((dir, overlap[axis].max(rules().tuning.movement.yield_min_sidestep_su)))
+}
+
+/// `factions/syndicate/tunnel_menus.md` (ejected units come out single file; following units nudge idle ones
+/// aside) and `factions/syndicate/structures/README.md` (the exit queue): the unit due out of a Tunnel's exit path,
+/// owned by `owner`, its box the box `half` around `centre` (its spot), finds `o` over that spot. If `o` yields to it
+/// ([`can_yield`], its owner's: an idle unit), `o` takes a sidestep off the spot, as off a rising pop-up turret's
+/// footprint ([`make_way`]), whether or not it was asked: otherwise an idle friend that came to rest on the spot
+/// would hold the queue, and no unit held behind it could ever come out to nudge it.
+pub(crate) fn clear_spot(
+    o: &mut Object,
+    owner: Option<PlayerId>,
+    centre: Vec2,
+    half: Vec2,
+    research: Research,
+) -> bool {
+    if owner.is_none() || o.owner != owner {
+        return false;
+    }
+    let other_half = crate::shape::Shape::silhouette(o.kind, o.pos, o.facing).bound_half();
+    let Some((dir, dist)) = off_box(centre, half, o.pos, other_half) else {
+        return false;
+    };
+    let mut augmented = None;
+    let Some(movement) = o.movement_ref(research, &mut augmented).copied() else {
+        return false;
+    };
+    let free = o.mover.as_ref().is_some_and(|mover| can_yield(o, mover, &movement));
+    let Some(mover) = o.mover.as_mut().filter(|_| free) else {
+        return false;
+    };
+    let speed = movement.max_speed() * mover.speed_factor;
+    mover.sidestep = Some(Sidestep::new(dir, dist, speed, 0, None));
+    true
 }
 
 /// One tick of a yielding unit's sidestep (`systems/units.md > Friendly yielding`): up to its speed along the
 /// sidestep's direction, the whole step if it is free, else each axis as far as tiles and units allow. Its facing
 /// stays. An idle unit of its owner in its way is asked on, the same way (`Movement::yield_chain_depth`). The sidestep
 /// ends when its distance is done or its time is up; the unit stays where it got to, with no way back.
+///
+/// A StrideMovement unit's sidestep is one of its two moves outside its stride (the other, `separate::step`): at
+/// MaxSpeed times its speed factor, its facing kept. Placeholder (Q0275): `systems/units.md > StrideMovement > Rules`
+/// and `systems/units.md > Friendly yielding` leave open whether it strides or turns for it.
 pub(super) fn sidestep(
     pos: &mut Vec2,
     mover: &mut Mover,

@@ -330,7 +330,7 @@ fn rules_that_change_more_than_numbers_are_refused() {
         .as_mut()
         .expect("a unit");
     match &mut unit.movement {
-        MovementAttrs::TurnRate { max_speed, .. } => *max_speed = 0.0,
+        MovementAttrs::Stride { max_speed, .. } => *max_speed = 0.0,
         other => panic!("a Peacekeeper moves by {other:?}"),
     }
     let invalid = Reject::RulesInvalid {

@@ -97,7 +97,10 @@ fn w_is_refused_without_a_scrap_hangar() {
 /// Crystals, 960 frames and Unit Control 2.
 #[test]
 fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
-    let (mut t, recruits) = filled(true, 3);
+    let (mut t, _) = filled(true, 3);
+    // The two longest inside, whichever of the three walked in first.
+    let mut first_in: Vec<ObjectId> = t.sim().held_in(A1).iter().take(2).map(|held| held.object.id).collect();
+    first_in.sort();
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, w(RecruitKind::Plain));
     t.run_until(tick);
@@ -105,11 +108,7 @@ fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
     let reserved = &t.sim().object(A1).unwrap().production.as_ref().unwrap().reserved;
     let mut held = reserved[0].clone();
     held.sort();
-    assert_eq!(
-        (reserved.len(), held),
-        (1, vec![recruits[0], recruits[1]]),
-        "two Recruits"
-    );
+    assert_eq!((reserved.len(), held), (1, first_in), "two Recruits");
     assert_eq!(t.sim().pool_counts(A1), [1, 0, 0, 0]);
     assert_eq!(
         gate(&t, w(RecruitKind::Plain)),

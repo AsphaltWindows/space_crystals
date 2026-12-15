@@ -68,14 +68,16 @@ pub(crate) fn opening() -> Game {
 }
 
 /// The Colonists against the GDO (`Skirmish::versus_gdo`): player 1 plays the opening on, with eight Sabres, each
-/// converted to a Rifle Legionnaire, waiting east of its Bio Portal; player 2 trains ten Peacekeepers and sends them
-/// to player 1's field in two waves of AttackMove. The Colonists' Shields take hits, the Colonists hit back, and
-/// units die on either side; neither player is defeated by the end, 3:00.
+/// converted to a Rifle Legionnaire, waiting east of its Bio Portal; player 2 trains ten Peacekeepers and sends them to
+/// player 1's field in waves of two of AttackMove (the game's waves are five, and the Rifle Legionnaires at the
+/// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
+/// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; neither player is defeated by
+/// the end, 3:00.
 pub(crate) fn versus_gdo() -> Game {
     Game {
         scenario: scenario(VERSUS_CAMERA),
         commands: Vec::new(),
-        script: Some(Box::new(Players::new(Skirmish::versus_gdo()))),
+        script: Some(Box::new(Players::new(Skirmish::versus_gdo_in_waves(2)))),
         end: VERSUS_END,
         during: |_, sim| {
             assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
@@ -1366,9 +1368,11 @@ pub(crate) fn carrier() -> Game {
         (1880, order(P1, [14], OrderKind::Move(to(20, 8)))),
         (2150, order(P1, [6, 7, 15, 16], OrderKind::Move(to(20, 9)))),
         (2250, order(P1, [6, 7, 15, 16], OrderKind::Enter(ObjectId(14)))),
-        (2400, order(PlayerId(2), [10], OrderKind::Move(to(37, 6)))),
+        // 2395: setting off then, the Peacekeeper, walking in strides, is out of P1's sight between the stream's second
+        // Talon and its third; setting off at 2400, it would still be in sight for the third.
+        (2395, order(PlayerId(2), [10], OrderKind::Move(to(37, 6)))),
         (
-            2401,
+            2396,
             p2(Command::Order {
                 units: vec![ObjectId(10)],
                 kind: OrderKind::Move(to(37, 16)),

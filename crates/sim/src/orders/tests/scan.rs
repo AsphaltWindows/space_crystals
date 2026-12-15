@@ -237,10 +237,13 @@ fn a_structure_is_taken_from_the_reach_off_its_edge() {
 
 /// The ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition
 /// reach): the Guard on level 1, the Peacekeeper below on level 0, takes it from
-/// 6 − 1 grid units off its edge, 1 grid unit farther than on flat ground.
+/// 6 − 1 grid units off its edge, 1 grid unit farther than on flat ground. The Peacekeeper's west edge runs through
+/// tile (10, 3)'s centre: the Guard, which sets off toward it on taking it, still stands on level 1 at the scan of tick
+/// 3 after its first two strides, 16 su (`systems/units.md > StrideMovement`); from tile (11, 3) they would take it
+/// onto the ramp, where it lets go.
 #[test]
 fn high_ground_grows_the_sight_part() {
-    let edge = TilePos::new(11, 3).center();
+    let edge = TilePos::new(10, 3).center();
     let target = ObjectKind::Peacekeeper;
     takes_from_its_reach(
         &plateau(),

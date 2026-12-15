@@ -204,10 +204,22 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **Movement models** (`movement/follow.rs`, `movement/drag.rs`, `movement/wheeled.rs`, `movement/tracked.rs`;
   `docs/movement.md > 6.7`, `docs/movement.md > 6.11`, `docs/movement.md > 6.12`): path following, lane seeking, the
   rules after the sweep, yielding and the stuck clock are shared (`follow`), and a model (`movement/model.rs`,
-  `Model::of`) replaces only the direction-to-facing-and-velocity part. Four are built so: the units that stop within
-  the tick (every GDO unit and the Legionnaires: the step the rules give is their move), **DragMovement** (the Drone),
-  **FixedTurnRadiusMovement** and **SpeedTurnRadiusMovement** (below). **GliderMovement** (below) replaces the whole
-  tick.
+  `Model::of`) replaces only the direction-to-facing-and-velocity part. Five are built so: the units that stop within
+  the tick (**TurnRateMovement**, the Mech: the step the rules give is their move), **StrideMovement** (below: the
+  infantry), **DragMovement** (the Drone), **FixedTurnRadiusMovement** and **SpeedTurnRadiusMovement** (below).
+  **GliderMovement** (below) replaces the whole tick.
+  - **StrideMovement** (`movement/stride.rs`; `systems/units.md > StrideMovement`): a unit that stops within the tick,
+    whose step is its stride's (`stride::take`): the cycle's distance (MaxSpeed × StrideCycle) split over its
+    StridePattern's equal parts (`StridePattern`, up to `MAX_STRIDE_PARTS`; `Ruleset::check` refuses one without parts,
+    with a share not above 0 or with shares not adding up to 1), each tick taking the span of the cycle it plays
+    (`Mover::stride`, the phase, back to 0 when it stands; saved and hashed only while not 0). A tick's step is the
+    difference of the distance covered from the cycle's start before and after its span, each rounded to
+    `STRIDE_STEP_GRAIN` (1/64 su), so every step is a multiple of the grain and a whole cycle covers exactly its
+    distance. The phase moves on in every tick of walking, the step taken or not; a speed factor plays the cycle faster
+    or slower (`augmentation/stats.rs`), its steps kept. The TurnRate is the Placeholder's 1440 degrees a second (90 a
+    tick: `systems/units.md > StrideMovement`), so the unit turns and steps in the same tick, walking the turn as a
+    curve; near its goal its last step is trimmed to end there; its contact step and its walk out of a doorway are its
+    stride's. Its sidestep and its step off a unit it overlaps are at MaxSpeed (Placeholder (Q0275)).
   - **The integration scheme is fixed**: turn (at most TurnRate, towards the step the unit wants; it never stands to
     turn), drag (`v ← v × (1 − DragRatio)`, the ratio doubled while the tile under the unit's centre is Rugged), thrust
     (`v ← v + a`: OmniDirectionalAcceleration any way plus up to ForwardAcceleration along the facing, whichever brings

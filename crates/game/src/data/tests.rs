@@ -251,10 +251,10 @@ fn a_refusal_names_the_file_and_the_member() {
 /// the game is made for (`Ruleset::check`: a recipe's frames), pinned to its member.
 #[test]
 fn a_zero_speed_and_a_negative_cost_are_refused() {
-    let speed = r#"{"unit": {"movement": {"TurnRate": {"max_speed": 0}}}}"#;
+    let speed = r#"{"unit": {"movement": {"Stride": {"max_speed": 0}}}}"#;
     assert_eq!(
         refusal("zero_speed", "defs/gdo/units/peacekeeper.json", speed).to_string(),
-        "defs/gdo/units/peacekeeper.json: unit.movement.TurnRate.max_speed: must be positive"
+        "defs/gdo/units/peacekeeper.json: unit.movement.Stride.max_speed: must be positive"
     );
     // The Barracks' recipes, a list that a patch gives whole, with the first one's `member` at `value`.
     let recipes = |member: &str, value: Value| {

@@ -448,7 +448,11 @@ impl Invariants {
             };
             // A thrust's burst moves it by its step on top (`crate::thrust`).
             let burst = crate::thrust::burst_moved(o.kind, before.and_then(|b| b.thrust.as_ref()), o.thrust.as_ref());
-            let step = max_speed * if drag { 1.0 } else { mover.speed_factor }
+            // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
+            // its grain.
+            let peak = unit.movement.stride_peak();
+            let step = max_speed * peak * if drag { 1.0 } else { mover.speed_factor }
+                + unit.movement.stride_grain()
                 + gliders::push_allowance(o)
                 + burst.unwrap_or(0.0);
             let moved = o.pos.distance(o.prev_pos);

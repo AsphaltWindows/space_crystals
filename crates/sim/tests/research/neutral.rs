@@ -71,7 +71,10 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     run_checked(&mut t, gone);
     assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(gone));
     let moved = t.sim().object(walker).unwrap().pos.distance(was);
-    assert!((moved - 6.4).abs() < 1e-3, "it walked at its speed: {moved}");
+    // Its stride plays at its speed over its def's, 1.6 times, a fifth of its 32 su cycle a tick
+    // (`systems/units.md > StrideMovement`): this tick, the 11th of its walk, starts its third cycle and covers 0.32 of
+    // it, 655 sixty-fourths of a su. At its def's speed the tick would cover 0.05 of the cycle, 1.6 su.
+    assert_eq!(moved, 655.0 / 64.0, "it walked at its speed");
     for unit in [militant, walker] {
         let o = t.sim().object(unit).expect("on the map");
         assert_eq!(

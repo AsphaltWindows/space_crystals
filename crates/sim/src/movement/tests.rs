@@ -183,3 +183,53 @@ fn a_unit_without_progress_repaths_three_times_and_fails() {
     assert_eq!(failed_at, Some(137));
     assert_eq!((mover.status, mover.goal), (MoveStatus::Failed, MoveGoal::None));
 }
+
+/// `systems/units.md > StrideMovement > StridePattern`: a pattern of six parts, each a tick long (a StrideCycle of
+/// 6 ticks), walks its six parts' steps in turn: 24 su a cycle at 4 su a tick, split 0.3, 0.1, 0.2, 0.1, 0.2, 0.1.
+#[test]
+fn a_six_part_stride_walks_its_six_parts() {
+    use crate::defs::STRIDE_STEP_GRAIN;
+    let six = MovementAttrs::Stride {
+        max_speed: 4.0,
+        turn_rate: math::PI,
+        stride_cycle: 6.0 / crate::units::TICKS_PER_SECOND as f32,
+        stride_pattern: crate::defs::StridePattern::new(&[0.3, 0.1, 0.2, 0.1, 0.2, 0.1]),
+    };
+    let path = [Vec2::ZERO, Vec2::new(1000.0, 0.0)];
+    let mut mover = walking(&path);
+    let (mut pos, mut facing) = (path[0], 0.0);
+    let mut steps = Vec::new();
+    for t in 2..14 {
+        let from = pos;
+        tick(&mut pos, &mut facing, &mut mover, &six, t);
+        steps.push(pos.x - from.x);
+    }
+    let parts = [7.2, 2.4, 4.8, 2.4, 4.8, 2.4];
+    // Each step within the grain of its part's (its two ends rounded to it), a whole cycle exact.
+    for (i, step) in steps.iter().enumerate() {
+        assert!(
+            (step - parts[i % 6]).abs() <= STRIDE_STEP_GRAIN,
+            "tick {}: {steps:?}",
+            i + 2
+        );
+        assert_eq!(step % STRIDE_STEP_GRAIN, 0.0, "tick {}: {steps:?}", i + 2);
+    }
+    assert_eq!(pos.x, 48.0, "two cycles");
+}
+
+/// `systems/units.md > Mech > MovementModel - TurnRateMovement`: the Mech keeps TurnRateMovement, whose unit steps its
+/// MaxSpeed every tick, the same each tick, and has no stride.
+#[test]
+fn the_mech_steps_its_max_speed_every_tick() {
+    use crate::defs::{MovementModel, UnitBase};
+    assert_eq!(UnitBase::Mech.def().movement_model, MovementModel::TurnRate);
+    let path = [Vec2::ZERO, Vec2::new(1000.0, 0.0)];
+    let mut mover = walking(&path);
+    let (mut pos, mut facing) = (path[0], 0.0);
+    for t in 2..12 {
+        let from = pos;
+        tick(&mut pos, &mut facing, &mut mover, &WALKER, t);
+        assert_eq!(pos.x - from.x, 4.0, "tick {t}");
+        assert_eq!(mover.stride, 0.0);
+    }
+}

@@ -88,8 +88,8 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
     (
         "crates/sim/src/ruleset/check.rs",
         MOVEMENT,
-        1,
-        "a ruleset check of a kind's movement model (an acceleration effect's kinds), not a unit's stat",
+        2,
+        "a ruleset check of a kind's movement model (an acceleration effect's kinds, a stride's pattern): no stat",
     ),
     (
         "crates/sim/src/combat/occupants.rs",
@@ -150,8 +150,8 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
     (
         "crates/sim/src/testing/invariants.rs",
         MOVEMENT,
-        1,
-        "the movement model, which no Augmentation changes",
+        3,
+        "the movement model and a stride's pattern and grain, which no Augmentation changes (it changes the cycle)",
     ),
     (
         "crates/sim/src/testing/invariants/reloads.rs",

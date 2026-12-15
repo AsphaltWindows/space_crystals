@@ -45,9 +45,9 @@ fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
         [80, 160, 240, 320, 400],
         "the doorway is free again long before the next unit: production never pauses"
     );
-    // 12 su out at 4 su a tick, the last step already towards the rally point: clear of the footprint in the
-    // fourth tick after it appears.
-    assert_eq!(left_after, [4; 5]);
+    // 12 su out in strides of 6.40625 and 6.390625 su from a standing start (`systems/units.md > StrideMovement`), the
+    // second already towards the rally point: clear of the footprint in the second tick after it appears.
+    assert_eq!(left_after, [2; 5]);
     for (_, unit) in made {
         assert_eq!(t.status(unit.0), MoveStatus::Arrived, "#{}", unit.0);
         assert!(
@@ -342,9 +342,10 @@ fn destroyed_in() -> Tick {
     gone.expect("the Barracks is destroyed")
 }
 
-/// [`under_fire`], with a Peacekeeper trained so that it appears in the doorway two ticks before the Barracks goes,
+/// [`under_fire`], with a Peacekeeper trained so that it appears in the doorway the tick before the Barracks goes,
 /// rallied to `rally_point` if there is one: it is still walking out when the Barracks is destroyed, in combat, after
-/// the tick's movement (phase 5e). Runs the game to the end of that tick, and returns it with the unit.
+/// the tick's movement (phase 5e), its first stride, 6.40625 su, taken (`systems/units.md > StrideMovement`). Two
+/// strides take it the 12 su out. Runs the game to the end of that tick, and returns it with the unit.
 fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId, Tick) {
     let gone = destroyed_in();
     let mut t = under_fire();
@@ -353,18 +354,15 @@ fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId,
         rally(&mut t, 1, BARRACKS, point);
     }
     // 80 ticks in production.
-    t.at(gone - 81, P1, production(&[BARRACKS], ProductionCommand::Train(PK)));
+    t.at(gone - 80, P1, production(&[BARRACKS], ProductionCommand::Train(PK)));
     run_checked(&mut t, gone - 1);
     let made = produced(&t);
     assert_eq!(made.len(), 1);
     let (appeared, unit) = made[0];
-    assert_eq!(appeared, gone - 2);
+    assert_eq!(appeared, gone - 1);
     let mover = t.mover(unit.0);
     assert_eq!(mover.exit, Some(BARRACKS), "in the doorway");
-    assert!(
-        mover.locomotion == Locomotion::Moving && mover.velocity != Vec2::ZERO,
-        "walking out: {mover:?}"
-    );
+    assert_eq!(t.pos(unit.0), DOOR, "about to walk out");
     run_checked(&mut t, gone);
     assert!(t.sim().object(BARRACKS).is_none(), "destroyed in tick {gone}");
     (t, unit, gone)

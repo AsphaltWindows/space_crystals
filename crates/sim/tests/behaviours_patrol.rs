@@ -88,7 +88,7 @@ fn a_patrol_cycles_and_engages() {
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(b), false);
     let mut ends = Vec::new();
     t.run_until(2);
-    while t.sim().tick() < 2 + 6 * 100 {
+    while t.sim().tick() < 2 + 6 * 101 {
         t.step();
         let at = pos(&t, 1);
         if at == a || at == b {
@@ -96,9 +96,12 @@ fn a_patrol_cycles_and_engages() {
         }
         assert_eq!(current(&t, 1), Some(OrderKind::Patrol(b)));
     }
-    // 100 steps a leg, and the unit turns around in the tick after it arrives.
-    let expected: Vec<(Tick, Vec2)> = (1..=6)
-        .map(|leg| (1 + 100 * leg, if leg % 2 == 1 { b } else { a }))
+    // In strides (`systems/units.md > StrideMovement`): the first leg's 400 su are 12.5 cycles of 32 su, 100 ticks;
+    // every later leg starts facing away and walks its U-turn as a small loop, a little further, and arrives 101
+    // ticks after the leg before (the second, 102), as measured.
+    let expected: Vec<(Tick, Vec2)> = [101, 203, 304, 405, 506, 607]
+        .into_iter()
+        .zip([b, a, b, a, b, a])
         .collect();
     assert_eq!(ends, expected);
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::Patrol(p)) if p.origin == a && p.destination == b));
@@ -139,18 +142,21 @@ fn a_queued_patrol_starts_from_where_the_order_before_it_ended() {
     t.spawn_unit_at(1, PK, P1, start)
         .order_at(2, P1, &[id(1)], move_to(x), false)
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(y), true);
-    // 100 steps: the move ordered in tick 2 arrives in tick 101, and the Patrol starts in 102.
+    // 100 strides (12 cycles of 32 su and 4 steps, 16 su): the move ordered in tick 2 arrives in tick 101, and the
+    // Patrol starts in 102.
     t.run_until(101);
     assert_eq!((current(&t, 1), pos(&t, 1)), (Some(move_to(x)), x));
     let mut ends = Vec::new();
-    while t.sim().tick() < 101 + 500 {
+    // Five legs of 100 strides, and a tick or two more for each turn at an end (walked as a curve).
+    while t.sim().tick() < 101 + 520 {
         t.step();
         let at = pos(&t, 1);
         if at == x || at == y {
             ends.push(at);
         }
+        // Less a step's slack: its turn north at X may be walked as a curve, a fraction of a su back west.
         assert!(
-            at.distance(start) >= 400.0,
+            at.distance(start) >= 400.0 - 4.0,
             "it came back towards its original spot: {at}"
         );
     }
@@ -198,7 +204,8 @@ fn two_failed_patrol_legs_in_a_row_end_the_patrol() {
         .spawn_unit_at(176, GUARD, P1, v(1000.0, 96.0))
         .order_at(177, P1, &ids(2..=3), OrderKind::Hold, false);
     t.run_until(176);
-    assert_eq!(pos(&t, 1), v(100.0 + 4.0 * 175.0, 96.0));
+    // 175 strides: 21 cycles of 32 su and 7 steps (30.40625 su).
+    assert_eq!(pos(&t, 1), v(100.0 + 32.0 * 21.0 + 30.40625, 96.0));
     while !is_idle(&t, 1) {
         assert!(t.sim().tick() < 800, "the patrol never ends\n{}", t.ascii(None));
         t.step();

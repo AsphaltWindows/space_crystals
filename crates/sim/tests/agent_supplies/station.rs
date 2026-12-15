@@ -7,6 +7,7 @@
 //!   stay and resume when it refills.
 
 use super::*;
+use std::f32::consts::{FRAC_PI_2, PI};
 
 /// Player 1's Tunnel (1) on tiles (12, 6) to (15, 9), its Supplies hatch 5 grid units east of a station (2) of
 /// `supplies` on tiles (5, 7) to (6, 8), x 320..448 and y 448..576; and an Agent a tile off each of the station's
@@ -22,10 +23,13 @@ fn ringed(supplies: SpawnSettings) -> ScenarioBuilder {
 }
 
 /// Point 1: four Agents, one off each face of a station that holds plenty, all pick up in the same ticks, and none
-/// waits.
+/// waits. Each faces the station first, so that they all walk the same strides to it and none turns on the way.
 #[test]
 fn four_agents_pick_up_at_one_station_at_once() {
     let mut t = ringed(station_of(100)).start();
+    for (n, facing) in [(3, FRAC_PI_2), (4, PI), (5, -FRAC_PI_2), (6, 0.0)] {
+        t.face(n, facing);
+    }
     let all = agents(4);
     gather(&mut t, 1, &all, STATION);
     run_to(&mut t, &all, &[STATION], 60, "all four pick up at once", |t| {
@@ -45,11 +49,14 @@ fn four_agents_pick_up_at_one_station_at_once() {
 
 /// Point 1 with a crowd: six Agents sent together from one side, south of the station, each head for a spot of its
 /// own round it (`orders::gather::station::spot`), and at least four pick up at once. None waits for good: each
-/// delivers.
+/// delivers. They face north first, toward the station, so that the crowd's spread isn't their turns'.
 #[test]
 fn a_crowd_from_one_side_spreads_round_the_station() {
     let mut t = field(6, 3, station_of(100)).start();
     let all = agents(6);
+    for &n in &all {
+        t.face(n, -FRAC_PI_2);
+    }
     gather(&mut t, 1, &all, STATION);
     let mut most = 0;
     for _ in 0..1500 {

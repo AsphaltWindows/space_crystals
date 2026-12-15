@@ -19,6 +19,17 @@ pub enum MovementAttrs {
         /// Space units per tick.
         max_speed: f32,
     },
+    /// `systems/units.md > StrideMovement`: the unit walks in the steps of its stride (`movement::stride`).
+    Stride {
+        /// Space units per tick: the average over a whole cycle.
+        max_speed: f32,
+        /// Radians per tick.
+        turn_rate: f32,
+        /// StrideCycle, seconds.
+        stride_cycle: f32,
+        /// StridePattern: the share of the cycle's distance each of its equal parts covers.
+        stride_pattern: StridePattern,
+    },
     /// `systems/units.md > FixedTurnRadiusMovement`.
     FixedTurnRadius {
         /// Space units.
@@ -65,14 +76,42 @@ pub enum MovementAttrs {
     },
 }
 
+/// Space units: the grain a StrideMovement unit's step is a multiple of, the distance its stride covers from the
+/// cycle's start rounded to it at each end of the step, so a walk along an axis
+/// from a whole-numbered point stays exact in `f32`.
+pub const STRIDE_STEP_GRAIN: f32 = 1.0 / 64.0;
+
 impl MovementAttrs {
     pub fn model(&self) -> MovementModel {
         match self {
             MovementAttrs::TurnRate { .. } => MovementModel::TurnRate,
+            MovementAttrs::Stride { .. } => MovementModel::Stride,
             MovementAttrs::FixedTurnRadius { .. } => MovementModel::FixedTurnRadius,
             MovementAttrs::SpeedTurnRadius { .. } => MovementModel::SpeedTurnRadius,
             MovementAttrs::Drag { .. } => MovementModel::Drag,
             MovementAttrs::Glider { .. } => MovementModel::Glider,
+        }
+    }
+
+    /// How many times its MaxSpeed a tick's step may be: a StrideMovement unit's stride steps up to its longest
+    /// part's share of the cycle's distance in a tick, its MaxSpeed the average (`systems/units.md > StrideMovement`);
+    /// 1 for every other model.
+    pub fn stride_peak(&self) -> f32 {
+        match self {
+            MovementAttrs::Stride { stride_pattern, .. } => {
+                let shares = stride_pattern.shares();
+                shares.iter().copied().fold(0.0, f32::max) * shares.len() as f32
+            }
+            _ => 1.0,
+        }
+    }
+
+    /// How far a tick's step may be off its share of the cycle's distance, space units: a StrideMovement unit's steps
+    /// are multiples of [`STRIDE_STEP_GRAIN`] (each end of a step rounded to it); 0 for every other model.
+    pub fn stride_grain(&self) -> f32 {
+        match self {
+            MovementAttrs::Stride { .. } => STRIDE_STEP_GRAIN,
+            _ => 0.0,
         }
     }
 
@@ -81,6 +120,7 @@ impl MovementAttrs {
     pub fn max_speed(&self) -> f32 {
         match *self {
             MovementAttrs::TurnRate { max_speed, .. }
+            | MovementAttrs::Stride { max_speed, .. }
             | MovementAttrs::SpeedTurnRadius { max_speed, .. }
             | MovementAttrs::Glider { max_speed, .. } => max_speed,
             MovementAttrs::FixedTurnRadius { forward_max_speed, .. } => forward_max_speed,
@@ -98,7 +138,9 @@ impl MovementAttrs {
     /// their speed.
     pub fn turn_rate(&self) -> Option<f32> {
         match *self {
-            MovementAttrs::TurnRate { turn_rate, .. } | MovementAttrs::Drag { turn_rate, .. } => Some(turn_rate),
+            MovementAttrs::TurnRate { turn_rate, .. }
+            | MovementAttrs::Stride { turn_rate, .. }
+            | MovementAttrs::Drag { turn_rate, .. } => Some(turn_rate),
             MovementAttrs::FixedTurnRadius { .. }
             | MovementAttrs::SpeedTurnRadius { .. }
             | MovementAttrs::Glider { .. } => None,
@@ -127,7 +169,10 @@ impl MovementAttrs {
                 max_speed: reverse_max_speed,
                 acceleration,
             }),
-            MovementAttrs::TurnRate { .. } | MovementAttrs::Drag { .. } | MovementAttrs::Glider { .. } => None,
+            MovementAttrs::TurnRate { .. }
+            | MovementAttrs::Stride { .. }
+            | MovementAttrs::Drag { .. }
+            | MovementAttrs::Glider { .. } => None,
         }
     }
 
@@ -143,6 +188,64 @@ impl MovementAttrs {
         }
     }
 }
+
+/// The most equal parts a stride cycle has (`systems/units.md > StrideMovement > StridePattern`: any number).
+/// Placeholder (not in the design: a technical bound, which keeps the defs `Copy`).
+pub const MAX_STRIDE_PARTS: usize = 8;
+
+/// `systems/units.md > StrideMovement > StridePattern`: the share of the cycle's distance each of its equal parts
+/// covers, in order; a list of up to [`MAX_STRIDE_PARTS`], read and written as a list of its shares.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct StridePattern {
+    shares: [f32; MAX_STRIDE_PARTS],
+    parts: u8,
+}
+
+impl StridePattern {
+    /// The pattern of these shares. Panics with more than [`MAX_STRIDE_PARTS`] of them.
+    pub const fn new(shares: &[f32]) -> Self {
+        assert!(
+            shares.len() <= MAX_STRIDE_PARTS,
+            "a stride has at most MAX_STRIDE_PARTS parts"
+        );
+        let mut pattern = StridePattern {
+            shares: [0.0; MAX_STRIDE_PARTS],
+            parts: shares.len() as u8,
+        };
+        let mut i = 0;
+        while i < shares.len() {
+            pattern.shares[i] = shares[i];
+            i += 1;
+        }
+        pattern
+    }
+
+    /// The shares, one a part.
+    pub fn shares(&self) -> &[f32] {
+        &self.shares[..self.parts as usize]
+    }
+}
+
+impl Serialize for StridePattern {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.shares().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for StridePattern {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let shares = Vec::<f32>::deserialize(deserializer)?;
+        if shares.len() > MAX_STRIDE_PARTS {
+            return Err(serde::de::Error::invalid_length(shares.len(), &"at most 8 parts"));
+        }
+        Ok(StridePattern::new(&shares))
+    }
+}
+
+/// The stride every infantry type walks by, StrideCycle in seconds and StridePattern. Placeholder
+/// (`systems/units.md > StrideMovement`: the default stride, which every infantry type shares for now).
+pub const DEFAULT_STRIDE_CYCLE: f32 = 0.5;
+pub const DEFAULT_STRIDE_PATTERN: StridePattern = StridePattern::new(&[0.4, 0.1, 0.4, 0.1]);
 
 /// A model's numbers for backing up ([`MovementAttrs::reverse_speed`]).
 #[derive(Copy, Clone, Debug, PartialEq)]

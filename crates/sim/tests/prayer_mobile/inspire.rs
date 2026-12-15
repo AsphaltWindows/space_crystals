@@ -32,8 +32,10 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
 /// it (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 12 ticks
 /// (`factions/cults/units/recruit.md`: Aim 2, Firing 8, Cooldown 1, Reload 1). With its 75, at the end of tick 800, it
 /// casts Inspire in tick 801, and the two beside it walk east from then on: all three get the buff, until tick 961, the
-/// vehicle none. Each walker covers 5 su a tick, 4 × 1.25, to the end of tick 960, and 4 from tick 961; the third
-/// punches every 10 ticks, 12 ÷ 1.25 rounded, while the buff lasts, and every 12 again once it is over.
+/// vehicle none. Each walker walks in strides (`systems/units.md > StrideMovement`), its cycle of 32 su played 1.25
+/// times as fast to the end of tick 960, a cycle in 6.4 ticks: any 32 ticks then cover five cycles, 160 su, 5 su a
+/// tick; from tick 961, a cycle of 8 ticks again, 32 su, 4 su a tick. The third punches every 10 ticks, 12 ÷ 1.25
+/// rounded, while the buff lasts, and every 12 again once it is over.
 #[test]
 fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let mut t = versus(Faction::Cults, 40, 20)
@@ -70,13 +72,16 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
         }
     }
     let end = c + INSPIRE_TICKS;
-    for (tick, step) in steps {
-        let expected = match tick {
-            tick if tick < c + 2 => continue, // setting off
-            tick if tick < end => 5.0,
-            _ => 4.0,
-        };
-        assert_eq!(step, [expected; 2], "tick {tick}");
+    // What each walker covers in the `ticks` ticks from `from` on.
+    let walked = |from: Tick, ticks: Tick| {
+        let window = steps.iter().filter(|&&(tick, _)| (from..from + ticks).contains(&tick));
+        window.fold([0.0; 2], |sum, (_, step)| [sum[0] + step[0], sum[1] + step[1]])
+    };
+    for from in c..=end - 32 {
+        assert_eq!(walked(from, 32), [160.0; 2], "the 32 ticks from {from}: five cycles");
+    }
+    for from in end..=t.sim().tick() - 8 {
+        assert_eq!(walked(from, 8), [32.0; 2], "the 8 ticks from {from}: a cycle");
     }
     for unit in [walkers[0], walkers[1], puncher] {
         assert_eq!(buffs(&t, unit), [], "{unit:?}: over at {end}");

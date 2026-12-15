@@ -33,7 +33,7 @@ fn open() -> String {
 fn min_range_peacekeeper(mobile: bool) -> TestDef {
     TestDef::unit(ObjectKind::Peacekeeper, |unit| {
         unit.attack.as_mut().unwrap().min_range = MIN_RANGE_GU;
-        if !mobile && let MovementAttrs::TurnRate { max_speed, .. } = &mut unit.movement {
+        if !mobile && let MovementAttrs::Stride { max_speed, .. } = &mut unit.movement {
             *max_speed = 0.0;
         }
     })
@@ -214,7 +214,7 @@ fn auto_targeting_skips_enemies_inside_the_min_range() {
 #[test]
 fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
     let _rooted = TestDef::unit(ObjectKind::Gunner, |unit| {
-        if let MovementAttrs::TurnRate { max_speed, .. } = &mut unit.movement {
+        if let MovementAttrs::Stride { max_speed, .. } = &mut unit.movement {
             *max_speed = 0.0;
         }
     });
@@ -256,7 +256,7 @@ fn a_gunner_that_cant_move_fails_its_attack_on_a_target_too_close() {
 #[test]
 fn a_gunner_that_cant_move_fails_its_attack_ground_on_a_location_too_close() {
     let _rooted = TestDef::unit(ObjectKind::Gunner, |unit| {
-        if let MovementAttrs::TurnRate { max_speed, .. } = &mut unit.movement {
+        if let MovementAttrs::Stride { max_speed, .. } = &mut unit.movement {
             *max_speed = 0.0;
         }
     });

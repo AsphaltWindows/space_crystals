@@ -241,8 +241,8 @@ fn a_refused_file_shows_in_the_feedback_line_and_the_game_goes_on() {
         ),
         (
             PEACEKEEPER_FILE,
-            r#"{"unit": {"movement": {"TurnRate": {"max_speed": 0}}}}"#.to_owned(),
-            "defs/gdo/units/peacekeeper.json: unit.movement.TurnRate.max_speed: must be positive",
+            r#"{"unit": {"movement": {"Stride": {"max_speed": 0}}}}"#.to_owned(),
+            "defs/gdo/units/peacekeeper.json: unit.movement.Stride.max_speed: must be positive",
         ),
         (
             "defs/gdo/structures/barracks.json",

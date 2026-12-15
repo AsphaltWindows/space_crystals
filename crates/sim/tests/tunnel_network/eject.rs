@@ -92,9 +92,12 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
 }
 
 /// Ejecting 10 Guards: they stream out continuously, with no minimum gap. Each Guard appears on the exit spot as soon
-/// as the one before has walked off it: 36 su at 5 su a tick, 8 ticks, while the way out is free. With no rally point
+/// as the one before has walked off it: 36 su in strides of 8, 8, 2 and 2 su from a standing start (20 su a cycle of 4
+/// ticks, `systems/units.md > StrideMovement`), 6 ticks, while the way out is free. With no rally point
 /// the later ones find the earlier ones standing 1 GU out, which step aside for them (friendly yielding): the stream
-/// goes on, a little slower.
+/// goes on, slower. How much slower is the crowd's at that goal, which the design leaves to the player's rally point
+/// (`factions/syndicate/tunnel_menus.md`): a walker there closes to contact in strides before the one it meets steps
+/// aside, so a gap runs up to 18 ticks (20 allowed). The test's point is that all ten come out, none held.
 #[test]
 fn ten_guards_stream_out_of_the_exit_path() {
     let mut t = base().start();
@@ -114,9 +117,9 @@ fn ten_guards_stream_out_of_the_exit_path() {
     let ticks: Vec<Tick> = out.iter().map(|&(at, _)| at).collect();
     assert_eq!(ticks[0], tick, "the first at once");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
-    assert_eq!(gaps[0], 8, "as soon as the first is off the spot: {gaps:?}");
+    assert_eq!(gaps[0], 6, "as soon as the first is off the spot: {gaps:?}");
     assert!(
-        gaps.iter().all(|&gap| (8..=16).contains(&gap)),
+        gaps.iter().all(|&gap| (6..=20).contains(&gap)),
         "a stream, none held up: {gaps:?}"
     );
     // All of them on the exit spot, none anywhere else.
@@ -154,6 +157,39 @@ fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
     assert!(out[0].0 > tick + 81 && out[0].0 < tick + 100, "{out:?}");
     assert_eq!(t.pos(parked.0), Vec2::new(800.0, 621.0));
     assert!(t.sim().object(T1).unwrap().tunnel.as_ref().unwrap().eject.is_empty());
+}
+
+/// An idle unit of the owner on the exit spot doesn't hold the queue: the unit due out asks it to step off the spot,
+/// as a following unit nudges an idle one aside (`factions/syndicate/tunnel_menus.md`), and comes out once it has.
+/// One on Hold Position doesn't yield, and holds the queue as an enemy does.
+#[test]
+fn an_idle_friend_on_the_exit_spot_steps_off_it() {
+    for hold in [false, true] {
+        let mut t = base().start();
+        t.without_auto_targeting();
+        guards_inside(&mut t, 1);
+        let tick = t.sim().tick() + 1;
+        let friend = id(next_id(&t));
+        let on_spot = EXIT + Vec2::new(10.0, -8.0);
+        t.spawn_unit_at(tick, GUARD, P1, on_spot);
+        if hold {
+            t.order_at(tick + 1, P1, &[friend], OrderKind::Hold, false);
+        }
+        t.at(tick + 2, P1, eject(T1, GUARD));
+        run_checked(&mut t, tick + 40);
+        let out = exits(&t, T1);
+        if hold {
+            assert_eq!(out, [], "on Hold, it holds the queue");
+            assert_eq!(t.pos(friend.0), on_spot);
+            continue;
+        }
+        assert_eq!(out.len(), 1, "it came out");
+        assert!(out[0].0 <= tick + 2 + 12, "within a sidestep: {out:?}");
+        let moved = t.pos(friend.0) - on_spot;
+        // Off the spot the shortest way: across Side A, to the side it stood on.
+        assert!(moved.x > 0.0 && moved.y == 0.0, "it stepped off: {moved:?}");
+        assert!(t.sim().object(friend).unwrap().orders.as_ref().unwrap().is_idle());
+    }
 }
 
 /// With two Guards inside (one entered 30 s ago, one 5 s ago), ejecting a Guard brings out the one that entered first.

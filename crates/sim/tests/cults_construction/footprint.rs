@@ -191,12 +191,17 @@ fn a_recruit_holding_the_order_queued_holds_the_site_back_until_it_walks_off() {
 /// y 832..1088. Its Recruitment Area, 3 tiles further on every side, lies on the map.
 const HALL_WEST: TilePos = TilePos::new(16, 13);
 
-/// With 2 Recruits, Build a Storage, then Shift-place a Hall whose footprint
-/// covers one Recruit's work spot at the Storage. The Hall site waits, and starts once that Recruit leaves the
-/// footprint. #2 builds the Storage on [`SITE`] from its west face, and #3 from its north face at the west end; then
-/// both are given, with Shift, a Hall west of it, [`HALL_WEST`], whose footprint holds #2's spot and touches #3's.
-/// Once the Storage is built, #3 is soon beside the Hall while #2 still stands on its footprint, and the site waits
-/// for #2 to walk off to a spot of its own; then it starts. No failure, and each building paid once.
+/// With 2 Recruits, Build a Storage, then Shift-place a Hall whose footprint covers one Recruit's work spot at the
+/// Storage. The Hall site waits, and starts once that Recruit leaves the footprint. #2 builds the Storage on [`SITE`]
+/// from its west face, and #3 from its north face at the west end; then both are given, with Shift, a Hall west of it,
+/// [`HALL_WEST`], whose footprint holds #2's spot and touches #3's. Once the Storage is built, #3 is soon beside the
+/// Hall while #2 still stands on its footprint, and the site waits for #2 to walk off to a spot of its own; then it
+/// starts. #2's spot, east of the footprint, has its 24-su box touch the footprint's edge (x 1280), and #2 walks east
+/// to it in strides (`systems/units.md > StrideMovement`): from x 1284.9 a step of 6.4 su takes it to 1291.3, its box
+/// still 0.7 su over the edge, and the next ends the move at its spot,
+/// 1296. So it leaves the footprint by the step that ends its walk, and in the arrivals' step after it both walks are
+/// over within reach: the site starts at the holder with the lowest id, #2, after 28 ticks of waiting. No failure, and
+/// each building paid once.
 #[test]
 fn a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off() {
     let mut scenario = cults();
@@ -240,7 +245,7 @@ fn a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off() {
     });
     assert!(waited.get() > 0, "the site waits for #2");
     let (_, (site, by)) = started(&t)[1];
-    assert_eq!(by, id(3), "the first arrival");
+    assert_eq!(by, id(2), "#2, its walk over as it steps off, with the lower id");
     assert!(!on_footprint(&t, 2, HALL, HALL_WEST), "#2 has left the footprint");
     assert_eq!(building_at(&t, HALL_WEST), Some(site));
     assert!(failures(&t).is_empty() && refunds(&t).is_empty());

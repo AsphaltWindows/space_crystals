@@ -332,6 +332,9 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     if let Some(why) = second_weapon(def) {
         return invalid("second_attack", why);
     }
+    if let Some(why) = def.unit.as_ref().and_then(|unit| stride_pattern(&unit.movement)) {
+        return invalid("stride_pattern", why);
+    }
     // A Transport's target arrives in a tick after its cast's (`crate::transport`).
     let spells = def.unit.as_ref().map_or(&[][..], |unit| unit.spells);
     let transport = |spell: &crate::defs::SpellDef| spell.on_unit(crate::defs::OnUnitEffect::Transport).cloned();
@@ -591,6 +594,24 @@ fn attacks(def: &ObjectDef) -> impl Iterator<Item = &AttackAttrs> {
     let unit = unit.and_then(|unit| unit.attack.as_ref());
     let structure = def.structure.as_ref().and_then(|structure| structure.attack.as_ref());
     unit.into_iter().chain(second).chain(relay).chain(structure)
+}
+
+/// What a StrideMovement unit's StridePattern must be, if it isn't (`systems/units.md > StrideMovement >
+/// StridePattern`): some parts, each covering some of the cycle's distance, and together all of it.
+fn stride_pattern(movement: &crate::defs::MovementAttrs) -> Option<&'static str> {
+    let crate::defs::MovementAttrs::Stride { stride_pattern, .. } = movement else {
+        return None;
+    };
+    let shares = stride_pattern.shares();
+    if shares.is_empty() {
+        Some("must have a part")
+    } else if shares.iter().any(|share| share.is_nan() || *share <= 0.0) {
+        Some("must have every share positive")
+    } else if (shares.iter().sum::<f32>() - 1.0).abs() > 1e-4 {
+        Some("must have shares adding up to 1")
+    } else {
+        None
+    }
 }
 
 /// What a unit's second weapon (`UnitDef::second_attack`) must not be, if it is any

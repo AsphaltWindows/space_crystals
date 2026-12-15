@@ -8,6 +8,7 @@ use crate::defs::{
     SpellDef,
 };
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
+use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, secs};
@@ -36,11 +37,11 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
-        movement: MovementAttrs::TurnRate {
-            turn_rate: per_sec(16.0 * PI),
-            acceleration: None,
-            deceleration: None,
+        movement: MovementAttrs::Stride {
             max_speed: per_sec(80.0),
+            turn_rate: per_sec(8.0 * PI),
+            stride_cycle: DEFAULT_STRIDE_CYCLE,
+            stride_pattern: DEFAULT_STRIDE_PATTERN,
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -131,8 +132,8 @@ mod tests {
         }
     }
 
-    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 80, PointArmor 1, FullArmor 1, TurnRateMovement at 180°/tick
-    /// (every turn completes within a tick) and a MaxSpeed of 5, TunnelSpaceCost 1.
+    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 80, PointArmor 1, FullArmor 1, StrideMovement
+    /// with a MaxSpeed of 5, TunnelSpaceCost 1.
     #[test]
     fn the_guard_follows_the_design() {
         let guard = ObjectKind::Guard.def();
@@ -143,17 +144,10 @@ mod tests {
         assert_eq!(guard.faction, Some(Faction::Syndicate));
         let unit = guard.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
-        let MovementAttrs::TurnRate {
-            turn_rate,
-            acceleration,
-            deceleration,
-            ..
-        } = unit.movement
-        else {
-            panic!("{:?} is not TurnRateMovement", unit.base);
+        let MovementAttrs::Stride { turn_rate, .. } = unit.movement else {
+            panic!("{:?} is not StrideMovement", unit.base);
         };
-        assert_eq!(turn_rate, PI);
-        assert_eq!((acceleration, deceleration), (None, None), "infinite");
+        assert_eq!(turn_rate, PI / 2.0);
         assert_eq!(unit.movement.max_speed(), 5.0);
         let attack = unit.attack.unwrap();
         assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 3.0, 16));

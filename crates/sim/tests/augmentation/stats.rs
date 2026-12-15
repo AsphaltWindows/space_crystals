@@ -98,26 +98,36 @@ fn armed_infantry_get_only_the_max_hp_and_the_speed() {
 }
 
 /// Phase 5d moves a unit at its top speed with its Augmentations': a Recruit with Improved Metabolism at no research
-/// (+2 Metabolism increments) walks 5.2 space units a tick, a Plain one 4.
+/// (+2 Metabolism increments) walks 5.2 space units a tick, a Plain one 4. They walk in strides
+/// (`systems/units.md > StrideMovement`), each part of a cycle covering the same share of it, the faster in less time:
+/// measured over 40 ticks, five of a Plain one's cycles and six and a half of the other's (a whole number of their
+/// half cycles, which their patterns repeat), to a grain, each facing its goal from the start, clear of the row.
 #[test]
 fn a_recruit_with_improved_metabolism_walks_faster() {
     let mut t = infantry();
     augment(&mut t, RECRUIT, RecruitKind::Metabolism);
-    for (unit, y) in [(RECRUIT, 300.0), (PLAIN, 400.0)] {
-        let to = OrderKind::Move(Target::Point(Vec2::new(1000.0, y)));
-        t.order_at(next(&t), P1, &[unit], to, false);
+    // The Recruit, the faster, sets off from behind the other and away from it, clear of its lane.
+    for (unit, (x, y)) in [(RECRUIT, (600.0, 500.0)), (PLAIN, (1000.0, 400.0))] {
+        let (goal, from) = (Vec2::new(x, y), object(&t, unit).pos);
+        t.face(unit.0, sc_sim::math::vector_angle(goal - from));
+        t.order_at(next(&t), P1, &[unit], OrderKind::Move(Target::Point(goal)), false);
     }
-    let mut fastest = [0.0f32; 2];
-    for _ in 0..60 {
+    let start = object(&t, PLAIN).pos;
+    while object(&t, PLAIN).pos == start {
+        assert!(t.sim().tick() < 20, "it never set off");
         t.step();
-        for (most, unit) in fastest.iter_mut().zip([RECRUIT, PLAIN]) {
-            let o = object(&t, unit);
-            *most = most.max(o.pos.distance(o.prev_pos));
+    }
+    let mut walked = [RECRUIT, PLAIN].map(|unit| object(&t, unit).pos.distance(object(&t, unit).prev_pos));
+    for _ in 1..40 {
+        t.step();
+        for (sum, unit) in walked.iter_mut().zip([RECRUIT, PLAIN]) {
+            *sum += object(&t, unit).pos.distance(object(&t, unit).prev_pos);
         }
     }
+    let speeds = walked.map(|sum| sum / 40.0);
     assert!(
-        (fastest[0] - 5.2).abs() < 1e-3 && (fastest[1] - 4.0).abs() < 1e-3,
-        "{fastest:?}"
+        (speeds[0] - 5.2).abs() < 1e-2 && (speeds[1] - 4.0).abs() < 1e-3,
+        "{speeds:?}"
     );
 }
 

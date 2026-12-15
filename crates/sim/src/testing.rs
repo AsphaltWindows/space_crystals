@@ -253,6 +253,18 @@ impl TestSim {
             .unwrap_or_else(|| panic!("there is no object #{id}"))
     }
 
+    /// Turns unit `id` to `facing` (radians, [`Object::facing`]) at once, outside the game's rules: a test's stand-in
+    /// for a unit that walked to where it stands facing its way, since a unit spawns facing east and a walker sent
+    /// the other way walks its U-turn as a small loop (`systems/units.md > StrideMovement`, Turning). The replay
+    /// doesn't hold it: a test that turns a unit doesn't play its replay back.
+    pub fn face(&mut self, id: u32, facing: f32) -> &mut Self {
+        self.sim
+            .object_mut(ObjectId(id))
+            .unwrap_or_else(|| panic!("there is no object #{id}"))
+            .facing = facing;
+        self
+    }
+
     /// Everything run so far, ready to play back.
     pub fn replay(&self) -> &Replay {
         &self.replay

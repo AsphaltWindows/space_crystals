@@ -56,6 +56,7 @@ mod round;
 mod scratch;
 mod separate;
 mod space;
+mod stride;
 mod stuck;
 mod tracked;
 mod wheeled;
@@ -93,6 +94,7 @@ pub(crate) use scratch::{Chased, Scratch, Turns};
 use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;
+pub(crate) use yielding::clear_spot;
 
 /// The most a unit turns in one tick, radians: its TurnRate (`systems/combat.md >
 /// LocomotionOrientationConstraints[TurnRateMovement]`). None for a Glider: its flight alone turns it, by its
@@ -644,6 +646,8 @@ fn turn_while_sliding(
 /// The unit stands this tick.
 pub(crate) fn stand(mover: &mut Mover) {
     mover.velocity = Vec2::ZERO;
+    // A StrideMovement unit sets off again at its stride's first step.
+    mover.stride = 0.0;
     mover.locomotion = Locomotion::Stationary;
     mover.orientation = Orientation::Maintaining;
 }

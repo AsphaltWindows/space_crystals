@@ -113,15 +113,16 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
     while t.status(1) != MoveStatus::Arrived {
         assert!(t.sim().tick() < 400, "it never came back\n{}", t.ascii(None));
         t.step();
-        farthest = farthest.max(pos(&t, 1).distance(origin));
+        farthest = farthest.max((pos(&t, 1).x - origin.x).abs());
         if turned_at.is_none() && auto(&t, 1) == Auto::Returning {
             turned_at = Some(t.sim().tick());
             assert_eq!(target(&t, 1), None, "disengaged");
         }
     }
-    // 5 su a tick: 52 steps take it past 256 su, and the next tick turns it around.
-    assert_eq!(farthest, gu(IDLE_LEASH_GU) + 4.0);
-    assert_eq!(turned_at, Some(2 + 52));
+    // A Guard's strides, 8, 8, 2 and 2 su: 51 steps take it 258 su east, past 256 su, and the next tick turns it
+    // around. Measured east only: how it turns round (a curve or on the spot) is not this test's point.
+    assert_eq!(farthest, gu(IDLE_LEASH_GU) + 2.0);
+    assert_eq!(turned_at, Some(2 + 51));
     assert_eq!(pos(&t, 1), origin, "back on its IdleOrigin");
     // The tick that turns it around is its first step back.
     assert_eq!(t.sim().tick(), 2 + 52 + 51);

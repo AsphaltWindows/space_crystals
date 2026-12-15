@@ -185,8 +185,8 @@ fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
 /// for the spot resolved at the click: nothing recomputes it then (as a group of one, it would converge on the click).
 #[test]
 fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_line() {
-    // Peacekeepers (4 su per tick) and Guards (5): the box is x 88..358 (the second Guard reaches 18 su east of
-    // its centre), y 632..668, its centre (223, 650). Both clicks come in one tick.
+    // Peacekeepers (4 su per tick on average, in strides) and Guards (5): the box is x 88..358 (the second Guard
+    // reaches 18 su east of its centre), y 632..668, its centre (223, 650). Both clicks come in one tick.
     let line = line(true);
     let (north, back) = (v(223.0, 150.0), v(223.0, 650.0));
     let mut t = spawned(&line);
@@ -224,7 +224,9 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             t.ascii(None)
         );
     }
-    assert_eq!(t.sim().tick(), 252, "the Peacekeepers arrived last, in tick 251");
+    // A tick later than 500 su straight back would take: a walker turns round by walking the turn as a small loop
+    // (Placeholder (Q0276)), its first stride back taking it 6.4 su sideways.
+    assert_eq!(t.sim().tick(), 253, "the Peacekeepers arrived last, in tick 252");
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 

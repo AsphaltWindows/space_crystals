@@ -319,7 +319,8 @@ impl World<'_> {
     /// 2. A tile first: slide, the two axis components one after the other, the larger first, each as far as it
     ///    goes.
     /// 3. A unit moving the same way (`velocity · d > 0`): follow, up to contact, no detour.
-    /// 4. A unit standing or oncoming: go around it ([`World::around`]).
+    /// 4. A unit standing or oncoming: go around it ([`World::around`]). A walker (`closes_first`) first closes to
+    ///    contact, and goes around from there on a later tick.
     /// 5. All fail: up to contact, or stay.
     #[cfg(test)]
     pub(super) fn resolve(
@@ -331,12 +332,13 @@ impl World<'_> {
         tick: Tick,
         touched: &mut Vec<usize>,
     ) -> Moved {
-        self.resolve_for(pos, d, d.length(), snap, mover, tick, touched, false)
+        self.resolve_for(pos, d, d.length(), snap, mover, tick, touched, false, false)
     }
 
     /// [`World::resolve`] for a unit that goes round a standing unit on the **near side** if `near_side`
     /// ([`World::around`]): the units with momentum. `speed` is how far the unit moves in a tick: `d`
-    /// is shorter next to its steering target, and a contact step isn't.
+    /// is shorter next to its steering target, and a contact step isn't. A unit that walks in strides
+    /// (`closes_first`, `MovementAttrs::Stride`) closes to a standing or oncoming unit before it goes round.
     #[expect(
         clippy::too_many_arguments,
         reason = "one unit's move, and how its model goes round a blocker"
@@ -351,6 +353,7 @@ impl World<'_> {
         tick: Tick,
         touched: &mut Vec<usize>,
         near_side: bool,
+        closes_first: bool,
     ) -> Moved {
         if !self.tiles_free(pos, d) {
             let first = if d.x.abs() >= d.y.abs() { 0 } else { 1 };
@@ -377,7 +380,10 @@ impl World<'_> {
         };
         touched.push(hit.index);
         let blocker = Some(hit.index);
-        if self.bodies[hit.index].velocity.dot(d) > 0.0 {
+        // A walker doesn't follow a unit that only steps aside (it heads nowhere: a yielding unit's sidestep, asked
+        // again each tick while the walker presses on behind it): it goes round it, as round a standing unit.
+        let only_aside = closes_first && self.bodies[hit.index].heading == Vec2::ZERO;
+        if self.bodies[hit.index].velocity.dot(d) > 0.0 && !only_aside {
             let at = self.up_to(pos, d, hit);
             return Moved {
                 pos: at,
@@ -386,6 +392,23 @@ impl World<'_> {
                 aside: false,
                 slid: false,
             };
+        }
+        // `systems/units.md > UnitCollision > Collision Response` (item 3) and `> StrideMovement > Rules`
+        // (Collisions): a walker takes the free part of its step, up to contact, and drops only the blocked part; it
+        // goes round from contact, on a later tick. Other ground units go round from where they stand, up to a
+        // step short of contact (their steps are even, and mostly land on contact). A walker blocked in the tick before
+        // goes round at once, so it doesn't creep after a blocker that gets out of its way a little each tick.
+        if closes_first && mover.blocked_ticks == 0 {
+            let at = self.up_to(pos, d, hit);
+            if at != pos {
+                return Moved {
+                    pos: at,
+                    forward: false,
+                    blocker,
+                    aside: false,
+                    slid: false,
+                };
+            }
         }
         if let Some((at, forward)) = self.around(pos, d, speed, hit, mover, tick, touched, near_side) {
             return Moved {
