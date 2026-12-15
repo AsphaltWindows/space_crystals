@@ -13,7 +13,7 @@ from PIL import Image
 MODELS = [('gemini-3-pro-image', 'Nano Banana Pro'), ('gemini-3.1-flash-image', 'Nano Banana 2')]
 ROUNDS = [
     {
-        'id': 'r4', 'title': 'Round 4: wheel size', 'pick': 2,
+        'id': 'r4', 'title': 'Round 4: wheel size', 'pick': 1, 'pick_label': 'your pick',
         'ladder': [
             ('inputs/pick_r3_gunmetal_nb2.jpg', '1 · Current wheels (round 3 pick)'),
             ('t4/gemini-3-pro-image_1_0.jpg', '2 · Bigger · Nano Banana Pro'),
@@ -24,8 +24,8 @@ ROUNDS = [
             'The small wheels come from our block-out. The wheels are a fifth of the truck\'s length, but the body sits low over them, covering their top half, and they stand barely 1 su out from its sides. Every painting copied that.',
             'Here my round 3 pick is painted again with bigger wheels that stand further out from the body. Pro kept everything else as it was.',
             'At 64 px per tile, the four wheels read as separate wheels from 3 on. At 32 px per tile they are only a few dark pixels in all four, which is one more reason for 64.',
-            '<b>My pick: 3.</b> It looks fast and rugged, which suits the very fast Raptor, without becoming a monster truck. <b>4</b> is fun but toy-like, closer to the cartoon end than the darker tone you want.',
-            'Whichever size you pick, I will build the 3D model to it, within the Raptor\'s 48 by 32 su footprint.',
+            '<b>You chose 2, bigger</b>; I had suggested 3. Every painting in rounds 1 to 3 is now also painted with bigger wheels: compare them with the Wheels buttons at the top. <b>4</b> is fun but toy-like, closer to the cartoon end than the darker tone you want.',
+            'The 3D model gets this wheel size once the Raptor\'s size is settled with the Designer (question A0001).',
         ],
     },
     {
@@ -81,6 +81,39 @@ ROUNDS = [
 ]
 
 
+EXTRA_CSS = """
+.toolbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line) }
+.toolbar .tlabel { font: 600 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }
+.toolbar button { font: 500 .95rem var(--body); min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); cursor: pointer }
+.toolbar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg) }
+.toolbar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.toolbar .hint { color: var(--muted); font-size: .85rem }
+.v { display: grid; gap: 10px }
+main.wheels-big .v.orig, main:not(.wheels-big) .v.bigw { display: none }
+"""
+
+SCRIPT = """<script>
+(() => {
+  const main = document.querySelector('main');
+  const buttons = [...document.querySelectorAll('.toolbar button')];
+  const set = (w, save) => {
+    main.classList.toggle('wheels-big', w === 'big');
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
+    if (save) { try { localStorage.setItem('tone-wheels', w); } catch (e) {} }
+  };
+  let start = 'big';
+  try { start = localStorage.getItem('tone-wheels') || 'big'; } catch (e) {}
+  set(start, false);
+  buttons.forEach(b => b.addEventListener('click', () => set(b.dataset.w, true)));
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'w' || e.key === 'W') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      set(main.classList.contains('wheels-big') ? 'orig' : 'big', true);
+    }
+  });
+})();
+</script>"""
+
+
 def uri(img, fmt):
     b = io.BytesIO()
     if fmt == 'JPEG':
@@ -90,20 +123,37 @@ def uri(img, fmt):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
-def figure(path, label, pick=False):
+def variant(path, label):
     im = Image.open(path).convert('RGB')
     big = uri(im.resize((768, 768), Image.LANCZOS), 'JPEG')
     s64 = uri(im.resize((112, 112), Image.BOX), 'PNG')
     s32 = uri(im.resize((56, 56), Image.BOX), 'PNG')
-    cls, cap = ('card pick', f'{label} <b>· my pick</b>') if pick else ('card', label)
-    return f'''<figure class="{cls}">
-  <figcaption>{cap}</figcaption>
-  <img class="big" src="{big}" alt="{label}, full size" width="768" height="768">
+    return f'''<img class="big" src="{big}" alt="{label}, full size" width="768" height="768">
   <div class="small">
     <div><img src="{s64}" alt="{label} at 64 px per tile" width="112" height="112"><span>64 px per tile</span></div>
     <div><img src="{s32}" alt="{label} at 32 px per tile" width="56" height="56"><span>32 px per tile</span></div>
-  </div>
+  </div>'''
+
+
+def figure(path, label, pick=False, alt=None, pick_label='my pick'):
+    """A card: the painting, and under it the same image at game size. With `alt` (the same painting with bigger
+    wheels) the card holds both, and the page's Wheels switch shows one of them."""
+    cls, cap = ('card pick', f'{label} <b>· {pick_label}</b>') if pick else ('card', label)
+    if alt:
+        body = (f'<div class="v orig">{variant(path, label)}</div>\n'
+                f'  <div class="v bigw">{variant(alt, label + ", bigger wheels")}</div>')
+    else:
+        body = variant(path, label)
+    return f'''<figure class="{cls}">
+  <figcaption>{cap}</figcaption>
+  {body}
 </figure>'''
+
+
+def bigger(out, d, name):
+    """The same painting with bigger wheels (run_wheels.sh), if it has been made."""
+    p = os.path.join(out, d + 'w', name)
+    return p if os.path.exists(p) else None
 
 
 def main(out):
@@ -111,7 +161,8 @@ def main(out):
     for rd in ROUNDS:
         notes = ''.join(f'<li>{n}</li>' for n in rd['notes'])
         if 'ladder' in rd:
-            cards = ''.join(figure(os.path.join(out, path), label, i == rd.get('pick'))
+            cards = ''.join(figure(os.path.join(out, path), label, i == rd.get('pick'),
+                                   pick_label=rd.get('pick_label', 'my pick'))
                             for i, (path, label) in enumerate(rd['ladder']))
             blocks.append(f'''<section class="round" aria-labelledby="{rd['id']}">
   <h2 id="{rd['id']}">{rd['title']}</h2>
@@ -122,7 +173,8 @@ def main(out):
         ref = figure(os.path.join(out, 'inputs', rd['input']), rd['ref'])
         rows = []
         for t, title, desc in rd['tones']:
-            cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label, rd.get('pick') == (t, m))
+            cards = ''.join(figure(os.path.join(out, rd['dir'], f'{m}_{t}_0.jpg'), label, rd.get('pick') == (t, m),
+                                   alt=bigger(out, rd['dir'], f'{m}_{t}_0.jpg'))
                             for m, label in MODELS)
             rows.append(f'''<section class="tone" aria-labelledby="{rd['id']}t{t}">
   <div class="tonehead"><span class="letter">{t}</span><div><h3 id="{rd['id']}t{t}">{title}</h3><p>{desc}</p></div></div>
@@ -184,19 +236,26 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
 @media (max-width: 720px) {{ .refrow, .pair {{ grid-template-columns: minmax(0, 1fr) }} }}
-</style>
-<main>
+{EXTRA_CSS}</style>
+<main class="wheels-big">
   <div class="intro">
     <h1>Tone Concepts</h1>
     <p>Our GDO Raptor block-out, painted over by Google's image models (two versions side by side). Under each painting is the same image shrunk to the game's size, at 64 and at 32 pixels per tile, because that is what players will see: the mood and colours survive, fine detail doesn't.</p>
-    <p><b>Round 4</b> (first below): my round 3 pick with bigger wheels. <b>Round 3</b>: a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
-    <p class="ask"><b>To answer:</b> pick a wheel size from round 4 (1 to 4), and a paint scheme from round 3 if it isn't gunmetal grey. My picks are outlined: wheel size 3, and gunmetal grey (round 3, the right-hand picture in row 1).</p>
+    <p><b>Round 4</b> (first below): my round 3 pick with four wheel sizes. You chose <b>bigger</b>, and every earlier painting now has it too (Nano Banana Pro repainted each one). The <b>Wheels</b> buttons switch between the original and bigger wheels, and stay at the top as you scroll. <b>Round 3</b>: a more advanced, military version in three paint schemes, with the corporate edge kept to logos and stencils. <b>Round 2</b> tried the corporate white look, <b>round 1</b> three tones on the olive military look.</p>
+    <p class="ask"><b>To answer:</b> which design do you like best with bigger wheels? Mine is still outlined: gunmetal grey (round 3, the right-hand picture in row 1). The Raptor's size goes to the Designer first (question A0001), before I model it.</p>
+  </div>
+  <div class="toolbar" role="group" aria-label="Wheel size in the paintings">
+    <span class="tlabel">Wheels</span>
+    <button type="button" data-w="orig" aria-pressed="false">Original</button>
+    <button type="button" data-w="big" aria-pressed="true">Bigger</button>
+    <span class="hint">Press W to switch. The block-outs keep their small wheels until the model is rebuilt.</span>
   </div>
   {''.join(blocks)}
   <footer>
     <p>Concept images are reference only and never ship in the game. Made 2026-12-15 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code>; prompts and scripts in <code>art/studies/0004_tone/</code>; terms in <code>art/CREDITS.md</code>.</p>
   </footer>
 </main>
+{SCRIPT}
 '''
     path = os.path.join(out, 'tone_concepts.html')
     with open(path, 'w') as f:
