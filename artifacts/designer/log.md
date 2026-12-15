@@ -2923,3 +2923,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-14 — Infantry strides; sim-rate request (0671)
 - User wants Brood War-like stride movement for infantry, per-unit strides. Researched OpenBW (iscript move steps, 0–2 frame order delay, stop/turn rules; BW fastest ≈ 23.8 fps). Asked the Director (0671) to cost raising the sim rate to 24 or 32.
 - 2026-12-15: added the start-jitter concern and options (a) BW delay / (b) random stride phase to 0671.
+
+## 2026-12-15 — Session end
+- Waiting on the Director: 0670 (pursuit braking), 0671 (sim rate + start jitter). User will discuss the art workflow with the Director. Next with the user: visual descriptions; stride design after 0671 reply.
