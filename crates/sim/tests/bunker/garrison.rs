@@ -120,6 +120,61 @@ fn four_peacekeepers_go_in_through_the_door_and_a_fifth_and_a_guard_are_refused(
     assert!(idle(&t, units[4]));
 }
 
+/// `systems/controls/commands.md > Enter`: four Peacekeepers side by side, 64 su apart, 288 su west of the door, from
+/// 160 su north of it to 32 south, the northmost shielded, and an idle Field Engineer on the door's stand spot (the
+/// Bunker golden's spots), ordered in in one tick: all go in, none giving up, the Engineer making way.
+///
+/// Each one's tick is measured (in at 84, 104, 122 and 157, #8 first, #5 last) and bounded by its walk, checked by
+/// hand: straight from where it stands to where its box is within the entry reach of the door's spot
+/// (`Tunnel::entry_reach_su`), at its MaxSpeed from the order at tick 2: #7 and #8 270 su at 4 su a tick, 68 ticks; #6
+/// 284 su, 72; #5, shielded, 311 su at 2 su a tick, 156. None is in before its walk is over (two ticks' grace: its
+/// stride's first part runs ahead of its average speed). Each one ahead of it at the door, the Engineer on it and then
+/// each that goes in first, costs it at most 24 ticks: a step round it and back, two of its widths at 4 su a tick, with
+/// its turns; #5 has none, the others in before its walk is over, and two ticks' grace for its turn.
+#[test]
+fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
+    let mut t = bunker(false, |s| {
+        let s = s.spawn(ENGINEER, Some(P1), SpawnAt::Point(DOOR - Vec2::new(HALF.x, 0.0)));
+        (8..12).fold(s, |s, y| {
+            s.spawn(PEACEKEEPER, Some(P1), SpawnAt::Point(TilePos::new(7, y).center()))
+        })
+    });
+    let units = ids(5, 4);
+    // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
+    t.grant_at(2, P1, sc_sim::Tech::ShieldTraining)
+        .ability_at(2, P1, &units[..1], Ability::RiotShield { raise: true });
+    t.at(2, P1, enter(&units));
+    run_for(&mut t, 3);
+    step_until(&mut t, 300, "each one in, or standing", |t| {
+        (units.iter()).all(|&unit| t.sim().held_unit(unit).is_some() || idle(t, unit))
+    });
+    let went_in: Vec<(ObjectId, Tick)> = (t.events().iter())
+        .filter_map(|(tick, e)| match *e {
+            SimEvent::EnteredBuilding { unit, building } if building == B => Some((unit, *tick)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(failed(&t), [], "none gives up; in: {went_in:?}");
+    let short: Vec<_> = (units.iter())
+        .filter_map(|&unit| Some((unit, t.sim().object(unit)?.pos)))
+        .collect();
+    assert_eq!(short, [], "each one in; in: {went_in:?}");
+    // Each one's walk in ticks and the units ahead of it at the door (the test's doc).
+    for (unit, walk, ahead) in [
+        (units[3], 68, 1),
+        (units[2], 68, 2),
+        (units[1], 72, 3),
+        (units[0], 156, 0),
+    ] {
+        let bounds = walk..=2 + walk + 2 + 24 * ahead;
+        let tick = (went_in.iter()).find(|&&(u, _)| u == unit).map(|&(_, tick)| tick);
+        assert!(
+            tick.is_some_and(|tick| bounds.contains(&tick)),
+            "{unit:?} in at {tick:?}, not in {bounds:?}; in: {went_in:?}"
+        );
+    }
+}
+
 /// `> Garrison`, its entry rule: a shielded Peacekeeper lowers its shield as it goes in, by the normal toggle, fires
 /// from inside, and comes out unshielded.
 #[test]

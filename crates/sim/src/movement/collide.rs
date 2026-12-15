@@ -83,6 +83,17 @@ pub(super) struct Moved {
     pub slid: bool,
 }
 
+/// Whether `me` at `pos` overlaps no blocked tile of `grid` and stays on the map ([`World::fits`]).
+pub(super) fn on_free_tiles(grid: &NavGrid, me: &Body, pos: Vec2) -> bool {
+    // (G) In the open, a small box is clear of the tiles without a look at them. A turned Silhouette
+    // where its bounding box isn't: the shape itself decides (`Shape::clear_on`).
+    (me.half.max_element() <= SU_PER_GU && grid.open_around(pos))
+        || match me.oriented {
+            None => nav::box_clear(grid, me.half, pos),
+            Some(_) => me.shape_at(pos).clear_on(grid),
+        }
+}
+
 /// `(x, y)` turned 90° towards `side`. Right is clockwise on screen (+y is south), so units heading east step south.
 fn turned_90(d: Vec2, side: Side) -> Vec2 {
     match side {
@@ -181,19 +192,11 @@ impl World<'_> {
     /// turned some way ([`World::turn`]). The exceptions of `space::blocks` are read from `bodies[who]`, as its tick
     /// began.
     fn fits(&self, me: &Body, who: usize, pos: Vec2) -> bool {
-        // (G) In the open, a small box is clear of the tiles without a look at them. A turned Silhouette
-        // where its bounding box isn't: the shape itself decides (`Shape::clear_on`).
-        let clear = |grid: &NavGrid| {
-            (me.half.max_element() <= SU_PER_GU && grid.open_around(pos))
-                || match me.oriented {
-                    None => nav::box_clear(grid, me.half, pos),
-                    Some(_) => me.shape_at(pos).clear_on(grid),
-                }
-        };
         // The unit in a doorway is measured from where its tick began: never deeper in than that.
         let door = Some(who)
             .filter(|&who| who == self.me)
             .and_then(|_| self.door_free(me.half, me.pos, pos));
+        let clear = |grid: &NavGrid| on_free_tiles(grid, me, pos);
         if !pos.is_finite() || !door.unwrap_or_else(|| self.grid.is_none_or(clear)) {
             return false;
         }

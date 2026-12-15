@@ -338,3 +338,109 @@ fn an_idle_drone_making_way_slides_aside_without_a_stride() {
     assert!(moved && t.pos(2).y != start.y, "it made way: {}", t.pos(2));
     assert!(is_idle(&t, 2));
 }
+
+/// A Peacekeeper (unit 1) of player 1 at (300, `y`) ordered to (`to`, `y`) in `map`, an idle Peacekeeper of player 1
+/// (unit 2) at (400, `y`) in its way, and the `extra` ones idle: the sim at the tick unit 2 is first asked for a
+/// sidestep, and the sidestep.
+fn walk_past(map: &str, y: f32, to: f32, extra: &[Vec2]) -> (TestSim, sc_sim::mover::Sidestep) {
+    let mut t = ScenarioBuilder::new(map).start();
+    t.without_auto_targeting();
+    t.spawn_unit_at(1, PK, P1, v(300.0, y))
+        .spawn_unit_at(1, PK, P1, v(400.0, y));
+    for at in extra {
+        t.spawn_unit_at(1, PK, P1, *at);
+    }
+    t.order_at(2, P1, &[ObjectId(1)], move_to(v(to, y)), false).run(2);
+    while t.mover(2).sidestep.is_none() {
+        assert!(t.sim().tick() < 60, "never asked\n{}", t.ascii(None));
+        t.step();
+    }
+    let sidestep = t.mover(2).sidestep.unwrap();
+    (t, sidestep)
+}
+
+/// `UnitCollision > Friendly yielding`, a blocked step keeps the part along what blocks it: a unit asked beside a
+/// wall takes its step along the wall (the part into it dropped) rather than going nowhere.
+#[test]
+fn a_sidestep_into_a_wall_slides_along_it() {
+    let map = "
+    MMMMMMMMMMMMMMMM
+    ................
+    ................
+    ";
+    let (mut t, sidestep) = walk_past(map, 80.0, 700.0, &[]);
+    assert!((sidestep.dir - Vec2::X).length() < 1e-4, "{:?}", sidestep.dir);
+    assert!((sidestep.to.x - 400.0 - 16.97).abs() < 0.1, "{:?}", sidestep.to);
+    assert!((sidestep.to.y - 80.0).abs() < 1e-3, "{:?}", sidestep.to);
+    while t.mover(2).sidestep.is_some() {
+        t.step();
+    }
+    assert!(t.pos(2).distance(sidestep.to) < 1.0, "{}", t.pos(2));
+}
+
+/// A unit standing on the walker's goal steps off the goal's box rather than staying in it.
+#[test]
+fn a_unit_on_the_goal_steps_off_it() {
+    let (mut t, _) = walk_past(OPEN, 300.0, 400.0, &[]);
+    run_until_done(&mut t, &[ObjectId(1)], 150);
+    t.run(30);
+    assert_eq!(t.status(1), MoveStatus::Arrived);
+    let (a, b) = (t.pos(1), t.pos(2));
+    assert!((a.x - b.x).abs() >= 24.0 || (a.y - b.y).abs() >= 24.0, "{a} {b}");
+}
+
+/// `UnitCollision > Friendly yielding`, a request passed on: in a corridor one tile high, with a one-tile alcove above
+/// it, a walker (unit 1) east along its middle can't go round an idle unit (unit 2) standing 2 su north of its line
+/// below the alcove: the gaps it leaves are 18 and 22 su. Unit 2 is asked aside on its own side (north). Its first
+/// step, leaning a little west as the walker stands, runs into the walker's box after 6.78 su, and it goes that far
+/// (the last resort); the walker's next request has it step straight across, north, as far as unit 3's box lets it
+/// (it stands in the alcove 4 su over that spot): to y 131.73. Stopped there with 4 su left, it asks unit 3 on: the
+/// way it still goes, as far as it still goes and a hundredth more (depth 1). Unit 3 steps that far north, unit 2
+/// gets to its spot, and the walker gets through.
+#[test]
+fn a_unit_stopped_on_its_sidestep_by_an_idle_one_asks_that_one_on() {
+    let map = "
+    MMMMMMMMMMMMMMMM
+    MMMMMM.MMMMMMMMM
+    ................
+    MMMMMMMMMMMMMMMM
+    ";
+    let mut t = ScenarioBuilder::new(map).start();
+    t.without_auto_targeting();
+    t.spawn_unit_at(1, PK, P1, v(300.0, 160.0))
+        .spawn_unit_at(1, PK, P1, v(424.0, 158.0))
+        .spawn_unit_at(1, PK, P1, v(424.0, 116.0));
+    t.order_at(2, P1, &[ObjectId(1)], move_to(v(700.0, 160.0)), false)
+        .run(2);
+    let mut taken = Vec::new();
+    let mut last_to = None;
+    while t.mover(3).sidestep.is_none() {
+        assert!(t.sim().tick() < 100, "unit 3 never asked\n{}", t.ascii(None));
+        t.step();
+        if let Some(step) = t.mover(2).sidestep
+            && last_to != Some(step.to)
+        {
+            last_to = Some(step.to);
+            taken.push(step);
+        }
+    }
+    let second = t.mover(3).sidestep.unwrap();
+    // Unit 2's first request (tick 28) comes from the walker stopped against it, its step leaning a little west (the
+    // walker is not quite level): the step runs into the walker's box after 6.78 su, and the unit goes as far as it
+    // can (the last resort: as far along the first step as it is clear). The walker's next request (tick 35) is
+    // straight across, north to 4.01 su short of unit 3's box (16 su from its centre): 131.73.
+    assert_eq!(taken.len(), 2, "{taken:?}");
+    let (short, across) = (taken[0], taken[1]);
+    assert!(short.dir.y < -0.99 && short.dir.x < 0.0, "{short:?}");
+    assert!((short.left - 6.78).abs() < 0.05, "{short:?}");
+    assert_eq!(short.depth, 0);
+    assert!((across.dir - Vec2::NEG_Y).length() < 0.02, "{across:?}");
+    assert!(across.to.distance(v(424.25, 131.73)) < 0.05, "{across:?}");
+    assert_eq!(across.depth, 0);
+    assert!((second.dir - Vec2::NEG_Y).length() < 0.02, "{second:?}");
+    assert!(second.to.distance(v(424.14, 107.72)) < 0.05, "{second:?}");
+    assert_eq!(second.depth, 1);
+    run_until_done(&mut t, &[ObjectId(1)], 200);
+    assert_eq!(t.status(1), MoveStatus::Arrived);
+    assert!(t.pos(1).distance(v(700.0, 160.0)) < 1.0, "{}", t.pos(1));
+}

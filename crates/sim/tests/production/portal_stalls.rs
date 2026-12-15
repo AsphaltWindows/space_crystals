@@ -64,7 +64,10 @@ fn ringed(n: usize) -> TestSim {
 /// first moves away. The first Drone, rallied east, finds no free way out and leaves along the rally's direction all
 /// the same: it stops against the ring with its centre on the east side, its order failing in time, and stays there, in
 /// the doorway. The second is finished at tick 320 and waits. Two Peacekeepers taken away: the first walks on out, and
-/// the second appears at once.
+/// the second appears at once. It asks the first aside (`systems/units.md > UnitCollision > Ground Collision`,
+/// Friendly yielding): in the 48 su gap the two left, the first's sidestep north-east runs into the Peacekeeper at
+/// (1054, 474) and slides east along its box (`UnitCollision > Collision Response`), 25.46 su, to the gap's mouth;
+/// asked again, it steps north-east, clear of the ring, and the second comes out through the gap.
 #[test]
 fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     let mut t = ringed(2);

@@ -14,11 +14,11 @@ const INSIDE: [ObjectId; 4] = [ObjectId(2), ObjectId(3), ObjectId(4), ObjectId(5
 const BUNKER: ObjectId = ObjectId(11);
 /// Its footprint's top-left tile: tiles (8, 5) to (9, 6), its door on side B, west.
 const ORIGIN: TilePos = TilePos::new(8, 5);
-/// The four go in from this tick, one every 60 ticks (queued at its door, side by side they give up), the Bunker built;
-/// player 2's Agents attack from [`ATTACK`]; a debug command removes the Bunker at [`FALL`].
+/// The four go in from this tick, the Bunker built; player 2's Agents attack from [`ATTACK`]; a debug command removes
+/// the Bunker at [`FALL`].
 const ENTER: Tick = 420;
-const ATTACK: Tick = 820;
-const FALL: Tick = 1020;
+const ATTACK: Tick = 620;
+const FALL: Tick = 820;
 
 /// Player 1 plays the GDO, player 2 the Syndicate, with debug commands on: one gives player 1 the Bunker's price, so
 /// that the game is about the Bunker, not about mining.
@@ -30,11 +30,11 @@ fn gdo_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's Field Engineer (id 1) builds a Bunker (id 11) at [`ORIGIN`] from tick 2, inside its site, and comes out
-/// through the door. Its four Peacekeepers (ids 2–5) go in from [`ENTER`], 60 ticks apart; #2, its shield raised at
-/// tick 2 (Shield Training given first, by a debug command: the Riot Shield's Tech gate), lowers it as it enters. At
-/// [`ATTACK`] four Agents of player 2's (ids 6–9), 12 tiles east, AttackMove onto it, and the four shoot at them from
-/// its footprint. At [`FALL`] the Bunker is removed, and the four come out alive inside its footprint. Player 1's
-/// Generator (id 10), in the south-west corner, stands all game, so that the Bunker's fall doesn't defeat it
+/// through the door. Its four Peacekeepers (ids 2–5) go in at [`ENTER`]; #2, its shield raised at tick 2 (Shield
+/// Training given first, by a debug command: the Riot Shield's Tech gate), lowers it as
+/// it enters. At [`ATTACK`] four Agents of player 2's (ids 6–9), 12 tiles east, AttackMove onto it, and the four shoot
+/// at them from its footprint. At [`FALL`] the Bunker is removed, and the four come out alive inside its footprint.
+/// Player 1's Generator (id 10), in the south-west corner, stands all game, so that the Bunker's fall doesn't defeat it
 /// (`core/game_rules.md > Defeat Condition`).
 pub(crate) fn gdo_bunker() -> Game {
     let mut builder = ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::FieldEngineer, Some(P1), at(5, 9));
@@ -67,10 +67,7 @@ pub(crate) fn gdo_bunker() -> Game {
             (2, order(P1, [1], build)),
             (2, grant(P1, Tech::ShieldTraining)),
             (2, shield([2], true)),
-            (ENTER, order(P1, 2..=2, OrderKind::Enter(BUNKER))),
-            (ENTER + 60, order(P1, 3..=3, OrderKind::Enter(BUNKER))),
-            (ENTER + 120, order(P1, 4..=4, OrderKind::Enter(BUNKER))),
-            (ENTER + 180, order(P1, 5..=5, OrderKind::Enter(BUNKER))),
+            (ENTER, order(P1, 2..=5, OrderKind::Enter(BUNKER))),
             (ATTACK, order(P2, 6..=9, OrderKind::AttackMove(point(9, 6)))),
             (FALL, fall),
         ],

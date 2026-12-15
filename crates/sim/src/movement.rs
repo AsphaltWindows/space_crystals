@@ -555,7 +555,14 @@ pub(crate) fn step(
         let ground = &scratch.layers[0];
         yielding::make_way(owner, centre, half, ground, &scratch.bodies, &mut scratch.requests);
     }
-    yielding::apply(objects, &scratch.bodies, &mut scratch.requests, research);
+    yielding::apply(
+        objects,
+        &scratch.bodies,
+        &scratch.layers,
+        nav,
+        &mut scratch.requests,
+        research,
+    );
     // The air units keep apart, from where the moves left them.
     air::separate(objects, first_new, map, &mut scratch.air);
     crush::tell(objects, &scratch.bodies, &scratch.crushed, vision, events)

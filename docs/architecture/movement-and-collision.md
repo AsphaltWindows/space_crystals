@@ -70,16 +70,30 @@ The design is `docs/movement.md > 6` (binding), and the code is
   blocked its way to step aside. Requests are collected during the step and applied after it in the order made (the
   lowest id that asked wins); the unit then takes one short sidestep (`Mover::sidestep`, hashed state) in its own turn
   from the next tick on, through `World::is_free` like every move. `yielding::can_yield` is the one place that says who
-  yields (an owner, no order at all, no goal, not in an attack sequence, not in stasis (`crate::stasis`), `Mover::can_move`:
-  the hook for units that can't move in their mode), and `yields_to` to whom (its owner's units, but not the group order it arrived with). A
-  blocked sidestep passes the request on, at most `Movement::yield_chain_depth` deep. Moving units never yield or swap.
-  A lone unit squarely in the way steps at 45° to the mover's way; a unit that is only clipped, or stands in the way of
-  a mover walking between the units of a group, steps straight across it, and such a mover asks the units on both sides
-  of its gap two steps before it reaches them (`yielding::ask_ahead`): the group parts and isn't shoved along. **A
-  pop-up turret that wants to rise asks the same way** (`yielding::make_way`): after the units have moved, each lowered
-  turret kept down (`popup::is_blocked`) asks the units over its footprint that yield to its owner for a sidestep off
-  it, along the axis on which they are out soonest, to where their box touches its edge; the movers' requests come
-  first, and it asks again every tick it is kept down. No other unit is ever moved for it.
+  yields (an owner, no order at all, no goal, not in an attack sequence, not in stasis (`crate::stasis`),
+  `Mover::can_move`: the hook for units that can't move in their mode), and `yields_to` to whom (its owner's units, but
+  not the group order it arrived with). A blocked sidestep passes the request on, at most
+  `Movement::yield_chain_depth` deep: a walker on its sidestep that is stopped by an idle unit of its owner asks that
+  one along its way to its end (`(step.to - at)`, by the distance it still has to go and a hundredth more), other units
+  along the step's direction. A unit in a doorway (`Mover::exit` set) is never asked (`can_yield`). Moving units never
+  yield or swap. **The spot** (`yielding::spot`): the candidates in order are the asked step (the mover's way's side
+  first), the step straight across, the asked step slid along what blocks it (`slid`: its two axis parts taken one
+  after the other, the larger first, each kept where the unit is free: the tiles and the units that wouldn't yield to
+  the mover alike), the other side's asked step, and its straight-across step. Where none is clear, the last resort
+  is a bisection of the asked step (`step_halvings`) down to the farthest clear point along it, or, where that is
+  nowhere (the asked step runs into the wall the unit stands against), of the step slid along the tiles alone: the unit
+  goes along the wall, as its walk would. A spot is clear when the unit's box is on free tiles and clear of every unit
+  but those that would yield to it (they are asked in turn when it gets there); a unit taking its own sidestep in the
+  same tick counts where its sidestep ends (`apply`'s `leaving` list), not where it stands. **Out of the way** means
+  the spot's depth in the mover's goal box (`Request::goal`: the box at its goal point; the overlap on the shallower
+  axis) is 0 or less, or less than the depth where the unit stands now: a unit on the goal steps off it, one beside
+  never steps onto it. A lone unit squarely in the way steps at 45° to the mover's way; a unit that is only
+  clipped, or stands in the way of a mover walking between the units of a group, steps straight across it, and such a
+  mover asks the units on both sides of its gap two steps before it reaches them (`yielding::ask_ahead`): the group
+  parts and isn't shoved along. **A pop-up turret that wants to rise asks the same way** (`yielding::make_way`): after
+  the units have moved, each lowered turret kept down (`popup::is_blocked`) asks the units over its footprint that yield
+  to its owner for a sidestep off it, along the axis on which they are out soonest, to where their box touches its edge;
+  the movers' requests come first, and it asks again every tick it is kept down. No other unit is ever moved for it.
 - **Collision exceptions** between units go in `space::blocks(mover, other)` and nowhere else. The sweeps, lane seeking
   and `World::is_free` all ask it, so a unit ignored for a move is ignored for the whole of it. It is asked last, after
   the box test (few units near a move are in its way). Three exceptions (crushing), all read off the bodies each tick,

@@ -189,8 +189,11 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// Failure rule, its Attack completing in the next tick, and is idle from then on, rather than keeping its order and
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
-/// leaves (it is removed in tick 301): the idle ones within sight of the building walk up and fire, with no order,
-/// each once its next try has come; the last stays out of its reach and fires nothing.
+/// leaves (it is removed in tick 301): the idle ones walk up and fire, with no order, each once its next try has come.
+/// The last is still chasing then, and the ones ahead of it fire side by side; a contact step aside in ticks 295 to 298
+/// (`systems/units.md > UnitCollision > Ground Collision`) takes the last about 16 su east, beyond its reach for
+/// acquiring the building, so its chase drops in tick 299 and it stays idle
+/// (`systems/controls/behaviors.md > Active during Idle`): it never fires.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -209,11 +212,12 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
         let failed = story.failed.first().map(|&(tick, ..)| tick);
         let ended = story.order_ended();
         assert!(
-            // By tick 250: walking in strides, the last one's move fails in tick 238 (its make-way sidesteps and turns
-            // are walked too, so the line closes up later). A walker closes to contact before it goes round
+            // By tick 260: walking in strides, the last one's move fails in tick 251 (its make-way sidesteps and turns
+            // are walked too, so the line closes up later, and a unit asked to make way that has no clear spot out of
+            // the way, boxed in by the first and the wall, stands). A walker closes to contact before it goes round
             // (`systems/units.md > StrideMovement`, Rules: Collisions), so each time the line ahead of it closes up it
             // gets a little nearer and its stuck clock starts again.
-            failed.is_some_and(|failed| ended == Some(failed + 1) && failed < 250),
+            failed.is_some_and(|failed| ended == Some(failed + 1) && failed < 260),
             "#{unit} doesn't wait behind the first: its move fails, and then its Attack completes: {story:?}\n{}",
             t.ascii(None)
         );
@@ -236,15 +240,26 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             "#{unit} takes it up again by itself 32 ticks after it gave it up: {story:?}"
         );
         if unit == FIRST + 3 {
-            // It takes the building up again by itself like the others but, standing, turns in place to it
-            // (`systems/units.md > StrideMovement > Rules`, Turning) and never gets into reach: it fires nothing.
-            assert_eq!(story.shots, [], "#{unit} stays where it turned: {story:?}");
-            continue;
+            // The last: in ticks 295 to 298 a contact step aside takes it about 16 su east, beyond its reach for
+            // acquiring the building, so its chase drops in tick 299 and it stays idle where it stands
+            // (`systems/controls/behaviors.md > Active during Idle`: a target that leaves the acquisition reach). It
+            // never fires.
+            assert_eq!(
+                story.shots,
+                [],
+                "#{unit} is beyond its reach for acquiring the building: {story:?}"
+            );
+            assert_eq!(
+                story.flips.last().copied(),
+                Some((299, false, false)),
+                "#{unit}'s chase drops in tick 299: {story:?}"
+            );
+        } else {
+            assert!(
+                matches!(story.shots.first(), Some(&(tick, false)) if tick > gone),
+                "#{unit} fires by itself once there is room: {story:?}"
+            );
         }
-        assert!(
-            matches!(story.shots.first(), Some(&(tick, false)) if tick > gone),
-            "#{unit} fires by itself once there is room: {story:?}"
-        );
     }
 }
 

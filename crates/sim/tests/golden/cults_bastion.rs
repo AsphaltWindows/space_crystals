@@ -30,7 +30,7 @@ const TRAIN: Tick = 150;
 /// at it.
 const CRUSH: Tick = TRAIN + 510;
 const BOARD: Tick = CRUSH + 140;
-const DRIVE: Tick = BOARD + 240;
+const DRIVE: Tick = BOARD + 120;
 const BRING_DOWN: Tick = DRIVE + 90;
 const END: Tick = BRING_DOWN + 600;
 
