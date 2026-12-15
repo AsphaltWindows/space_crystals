@@ -159,7 +159,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/colonists/structures/skysling.md` | Anti-air defense: 5-missile homing salvo, air only (requires Exophysics Engine) |
 | `factions/colonists/structures/fusion_core.md` | Tech building; unlocks Plasma Turret; shield and energy weapon research, Plasma Drills, Power Cells, Stasis Shield |
 | `factions/colonists/structures/plasma_turret.md` | Anti-ground defense: instant plasma streak, single target (requires Fusion Core) |
-| `factions/colonists/structures/relay_array.md` | Communications tech building; Low-Latency Control (machine speed) |
+| `factions/colonists/structures/relay_array.md` | Communications tech building; Low-Latency Control (machine speed), Wideband Sensors (Observer sight) |
 | `factions/colonists/structures/navigation_spire.md` | Large-aircraft navigation tech building; Charge Accelerators, Hangar Fabricators (Carrier) |
 | `factions/colonists/structures/psionic_amplifier.md` | Psionic tech building; Psionic Resonance, Preservation (Psion) |
 | `factions/colonists/structures/structural_analyzer.md` | Materials-analysis tech building; armour research, Compact Storage |

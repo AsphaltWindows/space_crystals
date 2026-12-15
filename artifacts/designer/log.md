@@ -2907,3 +2907,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Stasis Shield research (0667)
 - User: Shield Battery's Stasis Shield unlocked by a Fusion Core one-off of the same name. Stasis Shield targets unchanged (any unit, ground or air).
+
+## 2026-12-14 — Wideband Sensors (0668)
+- User: Observer sight = detection, 7 base, 10 with Relay Array's Wideband Sensors.

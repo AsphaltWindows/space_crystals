@@ -27,7 +27,7 @@ Rules (designer proposal, confirmed by the user, 2026-12-03):
 - A **detector** has a **DetectionRadius**, measured like sight: from the detector's **centre** to the hidden object's **edge** (core/vision.md).
 - **Revealed**: a hidden enemy object inside an enemy detector's DetectionRadius becomes **visible and targetable** to the **detector's owner** (and to anyone who shares that player's vision; designer reading) for as long as it stays inside.
 - **Leaving the radius** hides it again: it can no longer be seen or targeted, and a unit attacking it loses its target (as for a target leaving vision: systems/controls/command_behaviors.md > AttackingObject > Target lost from vision). It is hidden **at once** on leaving (designer reading; no fog delay).
-- A detector's DetectionRadius is a parameter of its doc (the Observer's is slightly shorter than its sight, so whatever it reveals is also in its sight).
+- A detector's DetectionRadius is a parameter of its doc (the Observer's equals its sight, user 2026-12-14).
 
 ## Not yet designed
 - **Detectors of the other factions** (user, 2026-12-03: to be discussed later). Decided so far (user, 2026-12-13): GDO **Missile Turret** and **Radar Station Scan**; Colonists **Skysling**; Syndicate **Prism** satellites; Cults **Garrison** and **Bastion** (always, occupied or not). The Syndicate Null Chamber's exit buff makes its units detectors for the buff's duration (DetectionRadius 4, placeholder; factions/syndicate/structures/null_chamber.md). **Every faction now has detectors** (2026-12-13).

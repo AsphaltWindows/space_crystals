@@ -39,7 +39,7 @@ All Colonists research is split by weapon/defense technology. These are **increm
 | Fusion Core | **Shield Generators** (shield regeneration); **Energy Weapons** (beam/particle weapons, both Legionnaire weapons); Plasma Drills; Power Cells (Transporter, Shield Battery energy); Stasis Shield (unlocks the Shield Battery's) |
 | Exophysics Engine | **Antimatter Generators** (antimatter weapons: missiles; the Warden's torpedoes too); Field Catalysts |
 | Navigation Spire | **Charge Accelerators**, **Hangar Fabricators** (Carrier one-offs: faster charging, faster repair) |
-| Relay Array | **Low-Latency Control** (Observer, Transporter, Drone speed) |
+| Relay Array | **Low-Latency Control** (Observer, Transporter, Drone speed); **Wideband Sensors** (Observer sight and detection) |
 | Psionic Amplifier | **Psionic Resonance** (Psion max energy), **Preservation** (unlocks the Psion's Preservation) |
 | Structural Analyzer | All armor upgrades: **Adaptive Suits** (infantry), **Adaptive Plating** (vehicles), **Adaptive Spaceframes** (flying); Compact Storage |
 
