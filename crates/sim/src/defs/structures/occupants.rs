@@ -7,7 +7,7 @@ use crate::defs::ObjectKind;
 
 /// How the units a structure holds fire from it (`StructureDef::occupants_fire`): which kinds fire another kind's
 /// attack, and which get a Range bonus. Every unit inside fires (`combat::occupants`), with the attack
-/// [`OccupantFire::weapon_kind`] names and [`OccupantFire::range_bonus_gu`] added to its Range.
+/// [`OccupantFire::weapon_kind`] names and [`OccupantFire::range_bonus`] added to its Range.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct OccupantFire {
     /// The kinds inside that fire another kind's attack, each with that kind (`factions/cults/structures/garrison.md >
@@ -15,11 +15,11 @@ pub struct OccupantFire {
     /// kind without a stand-in or a weapon of its own fires nothing.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
     pub stand_in: &'static [(ObjectKind, ObjectKind)],
-    /// The Range bonus, grid units.
-    pub range_bonus_gu: f32,
-    /// The kinds inside that get it; Recruits (firing with the Militant's attack) don't.
+    /// The Range bonus of the kinds inside that have their own, grid units.
     #[serde(deserialize_with = "crate::defs::leak::slice")]
-    pub bonus_for: &'static [ObjectKind],
+    pub bonuses: &'static [(ObjectKind, f32)],
+    /// The Range bonus of any other kind inside, grid units.
+    pub other_bonus_gu: f32,
 }
 
 impl OccupantFire {
@@ -30,14 +30,12 @@ impl OccupantFire {
             .map_or(kind, |&(_, stand_in)| stand_in)
     }
 
-    /// The Range bonus a unit of `kind` inside gets, grid units: [`OccupantFire::range_bonus_gu`] for the kinds of
-    /// [`OccupantFire::bonus_for`], none for the others.
+    /// The Range bonus a unit of `kind` inside gets, grid units: its entry of [`OccupantFire::bonuses`], else
+    /// [`OccupantFire::other_bonus_gu`].
     pub fn range_bonus(&self, kind: ObjectKind) -> f32 {
-        if self.bonus_for.contains(&kind) {
-            self.range_bonus_gu
-        } else {
-            0.0
-        }
+        (self.bonuses.iter())
+            .find(|&&(unit, _)| unit == kind)
+            .map_or(self.other_bonus_gu, |&(_, bonus)| bonus)
     }
 
     /// Whether a unit of `kind` inside fires its own attack ([`OccupantFire::weapon_kind`] is its kind): the one its

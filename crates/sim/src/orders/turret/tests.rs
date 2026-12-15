@@ -26,10 +26,10 @@ const UNIT: ObjectId = ObjectId(1);
 /// An enemy to place: its kind, and where (or its offset from the turret unit).
 type Enemy = (ObjectKind, Vec2);
 
-/// The gap between objects `a` and `b` (`systems/combat.md > Range Measurement`).
-fn gap(t: &TestSim, a: ObjectId, b: ObjectId) -> f32 {
+/// From the centre of `a` to the shape of `b`, as a Range is measured (`systems/combat.md > Range Measurement`).
+fn distance(t: &TestSim, a: ObjectId, b: ObjectId) -> f32 {
     let shape = |id| Shape::of(t.sim().object(id).expect("exists"));
-    shape(a).gap(&shape(b))
+    shape(a).range_to(&shape(b))
 }
 
 /// What unit `id`'s base engages (`AttackState::target`).
@@ -152,7 +152,7 @@ fn a_turret_s_scan_measures_the_rotation_from_the_turret() {
     assert!((facing - 90.0).abs() < 1e-3, "the turret faces south: {facing}°");
     t.debug_at(15, DebugCommand::Remove { id: south }).step();
     assert_eq!(locked(&t, UNIT), Some(beside));
-    assert!(gap(&t, UNIT, ahead) < gap(&t, UNIT, beside));
+    assert!(distance(&t, UNIT, ahead) < distance(&t, UNIT, beside));
 }
 
 /// `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange` (`combat::inside_min_range`, through
@@ -168,8 +168,8 @@ fn a_turret_s_scan_skips_the_enemies_inside_its_min_range() {
         (ObjectKind::Drone, toward(at, 120.0, 200.0)),
     ];
     let mut t = field(16, at, &enemies);
-    assert!(inside_min_range(&gun, gap(&t, UNIT, near)));
-    assert!(!inside_min_range(&gun, gap(&t, UNIT, far)) && gap(&t, UNIT, far) <= gu(gun.range));
+    assert!(inside_min_range(&gun, distance(&t, UNIT, near)));
+    assert!(!inside_min_range(&gun, distance(&t, UNIT, far)) && distance(&t, UNIT, far) <= gu(gun.range));
     t.order_at(2, P1, &[UNIT], OrderKind::Hold, false).run_until(40);
     assert_eq!(locked(&t, UNIT), Some(far));
     let fired = shots(&t, UNIT);
@@ -183,9 +183,9 @@ fn a_turret_s_scan_skips_the_enemies_inside_its_min_range() {
     assert_eq!(t.pos(1), at, "it holds");
 }
 
-/// The A and B of the retention tests: a test turret unit with a 360° turret, a Drone due south (A, id 2, a gap of
-/// 114 su) and one 10° from it and nearer (B, id 3, a gap of about 43 su), on a field 32 tiles wide. A turret that
-/// scans from A's direction would take B: one rotation step, and nearer.
+/// The A and B of the retention tests: a test turret unit with a 360° turret, a Drone due south (A, id 2, its near edge
+/// 132 su from the unit's centre) and one 10° from it and nearer (B, id 3, about 61 su), on a field 32 tiles wide. A
+/// turret that scans from A's direction would take B: one rotation step, and nearer.
 fn a_and_b() -> (TestSim, ObjectId, ObjectId) {
     let at = Vec2::new(400.0, 300.0);
     let enemies = [
@@ -216,7 +216,7 @@ fn a_turret_keeps_its_target_through_an_order_without_one_and_then_scans() {
     let (mut at_a, mut released, mut started) = (0, None, false);
     while released.is_none() || shots(&t, UNIT).last().is_some_and(|&(_, target)| target != b) {
         assert!(t.sim().tick() < 100, "never at B: {:?}", shots(&t, UNIT));
-        let (a_in_reach, x) = (gap(&t, UNIT, a) <= reach, t.pos(1).x);
+        let (a_in_reach, x) = (distance(&t, UNIT, a) <= reach, t.pos(1).x);
         t.step();
         let tick = t.sim().tick();
         assert_eq!(current(&t, UNIT), Some(order), "tick {tick}");
@@ -329,7 +329,7 @@ fn a_turret_holding_position_scans_and_fires_while_its_base_stands() {
         fired.len() >= 5 && fired.iter().all(|&(_, target)| target == near),
         "{fired:?}"
     );
-    assert!(gap(&t, UNIT, far) > gu(GUN.range));
+    assert!(distance(&t, UNIT, far) > gu(GUN.range));
 }
 
 /// `systems/controls/command_behaviors.md > StoppingBehavior` 2: the lock is cleared and the turret falls
@@ -394,7 +394,10 @@ fn a_stop_drops_the_lock_a_move_kept_and_the_turret_scans_for_enemies() {
         let tick = t.sim().tick();
         assert_eq!(current(&t, UNIT), Some(order), "tick {tick}: on the move");
         assert_eq!(locked(&t, UNIT), Some(own), "tick {tick}: it keeps its own Drone");
-        assert!(gap(&t, UNIT, enemy) <= reach, "tick {tick}: the enemy is within reach");
+        assert!(
+            distance(&t, UNIT, enemy) <= reach,
+            "tick {tick}: the enemy is within reach"
+        );
     }
     assert!(t.pos(1).x > at.x + 50.0, "it drove on: {}", t.pos(1));
     let moving: Vec<_> = (shots(&t, UNIT).into_iter())

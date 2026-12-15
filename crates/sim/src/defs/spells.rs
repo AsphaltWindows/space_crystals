@@ -218,8 +218,8 @@ pub struct OnUnitDef {
     pub effect: OnUnitEffect,
     /// The energy it costs, paid at the cast.
     pub cost: CastCost,
-    /// How near the target the caster must be to cast, edge to edge as a weapon's Range, grid units; `None`: anywhere
-    /// on the map. A caster out of range moves until it is in range (`orders::cast_on`).
+    /// How near the target the caster must be to cast, from its centre as a weapon's Range, grid units; `None`:
+    /// anywhere on the map. A caster out of range moves until it is in range (`orders::cast_on`).
     pub range: Option<f32>,
     /// The units it may target.
     pub targets: CastTargets,
@@ -236,7 +236,7 @@ pub struct OnUnitDef {
     /// empty for a cast on a unit of any base.
     #[serde(deserialize_with = "super::leak::slice")]
     pub bases: &'static [UnitBase],
-    /// How far apart its caster and its target may get, edge to edge as [`OnUnitDef::range`], before its effect ends
+    /// How far apart its caster and its target may get, measured as [`OnUnitDef::range`], before its effect ends
     /// early, grid units: a Disable's leash (`crate::disable`); `None` for a cast without one.
     pub leash: Option<f32>,
     /// Whether it may be Shift-queued as an order (`systems/mechanics/energy_and_effects.md > Queueing`): a queued

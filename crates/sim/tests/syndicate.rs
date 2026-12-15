@@ -335,13 +335,13 @@ fn a_neutral_hideout_is_visible() {
 
 /// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 20 frames, Range 2 grid units, edge to
 /// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 3 frames, in tick 5, and
-/// then every 20 ticks, at a gap of 128 su; 1 su further, never.
+/// then every 20 ticks, at 128 su off the Peacekeeper's edge; 1 su further, never.
 #[test]
 fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
     let run = |gap: f32| {
         let mut t = syndicate(&flat(12, 3)).start();
         t.spawn_unit_at(1, AGENT, P1, Vec2::new(100.0, 96.0))
-            .spawn_unit_at(1, PK, P2, Vec2::new(100.0 + 18.0 + gap + 12.0, 96.0))
+            .spawn_unit_at(1, PK, P2, Vec2::new(100.0 + gap + 12.0, 96.0))
             .order_at(2, P1, &[ObjectId(1)], OrderKind::Hold, false)
             .order_at(2, P2, &[ObjectId(2)], OrderKind::Hold, false)
             .run_until(90);

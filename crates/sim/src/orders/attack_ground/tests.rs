@@ -10,7 +10,6 @@ use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::MoveStatus;
 use crate::orders::{OrderKind, Target};
-use crate::shape::Shape;
 use crate::sim::Reject;
 use crate::testing::{ScenarioBuilder, TestSim};
 use crate::units::{Tick, gu};
@@ -51,17 +50,19 @@ fn queued(t: &TestSim, id: ObjectId) -> Vec<OrderKind> {
     orders.queue.iter().map(|order| order.kind).collect()
 }
 
-/// The gap from the thrower's shape to `at`: what its Range is measured against.
+/// How far `at` is from the thrower's centre: what its Range is measured against (`systems/combat.md > Range
+/// Measurement`).
 fn reach(t: &TestSim, at: Vec2) -> f32 {
-    Shape::of(t.sim().object(THROWER).unwrap()).distance_to(at)
+    t.sim().object(THROWER).unwrap().pos.distance(at)
 }
 
-/// A thrower 600 su from the point clicked walks towards it (MovingToLocation), stops in range (4 grid units from its
-/// edge) and fires at the point itself. An Attack Ground keeps shelling until Stop
-/// (`systems/controls/command_behaviors.md > AttackingLocation`): it throws again every cycle (Aim 6, Firing 2,
-/// Cooldown 4 and Reload 28 ticks) at the same point, long after its first blast, its order current all along and the
-/// Move Shift-queued behind it still waiting (queued orders after an Attack Ground never start on their own). The Stop
-/// ends it: no grenade leaves after it, the one in the air lands, and the queued Move never starts.
+/// A thrower 600 su from the point clicked walks towards it (MovingToLocation), stops as it comes in range (4 grid
+/// units from its centre: less than its half-length, 18 su, inside it) and fires at the point itself. An Attack Ground
+/// keeps shelling until Stop (`systems/controls/command_behaviors.md > AttackingLocation`): it throws again every cycle
+/// (Aim 6, Firing 2, Cooldown 4 and Reload 28 ticks) at the same point, long after its first blast, its order current
+/// all along and the Move Shift-queued behind it still waiting (queued orders after an Attack Ground never start on
+/// their own). The Stop ends it: no grenade leaves after it, the one in the air lands, and the queued Move never
+/// starts.
 #[test]
 fn it_walks_into_range_and_keeps_shelling_until_stop() {
     let _grenadier = grenadier(GRENADE);
@@ -84,7 +85,7 @@ fn it_walks_into_range_and_keeps_shelling_until_stop() {
     };
     assert!(reach(&t, at) <= gu(GRENADE.range), "in range: {}", reach(&t, at));
     assert!(
-        from.x < at.x - gu(GRENADE.range),
+        from.distance(at) > gu(GRENADE.range) - 18.0,
         "it stopped well short of the point: {from}"
     );
     let cycle = GRENADE.aim_ticks + GRENADE.firing_ticks + GRENADE.cooldown_ticks + GRENADE.reload_ticks;

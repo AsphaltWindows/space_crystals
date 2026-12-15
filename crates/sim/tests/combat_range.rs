@@ -1,7 +1,6 @@
 //! What an attack reaches (`systems/combat.md > AttackAttributes`, `systems/combat.md > ValidTarget`): Range measured
-//! edge to edge, the gap between the attacker's shape and the target's (`systems/combat.md > Range Measurement`),
-//! MinRange, TargetDomain, and the ElevationModifier (`core/vision.md > ElevationModifier`) at the exact edge of a
-//! level.
+//! from the attacker's centre to the target's shape (`systems/combat.md > Range Measurement`), MinRange, TargetDomain,
+//! and the ElevationModifier (`core/vision.md > ElevationModifier`) at the exact edge of a level.
 //!
 //! Both units stand on Hold Position, so neither moves: the attacker engages what its weapon reaches from where it
 //! stands (`systems/controls/command_behaviors.md > HoldingPosition`), which is the range check alone.
@@ -60,39 +59,36 @@ fn can_attack_now(t: &TestSim) -> bool {
     )
 }
 
-/// Range is the gap between the two shapes. A Peacekeeper (Range 4 grid units, 256 su; 24 su wide) reaches a Guard (36
-/// su wide) when the gap between their edges is exactly 256 su, and not 1 su further.
+/// Range runs from the attacker's centre to the target's shape. A Peacekeeper (Range 4 grid units, 256 su) reaches a
+/// Guard (36 su wide) whose edge is exactly 256 su from its centre, and not 1 su further.
 #[test]
-fn range_is_the_gap_between_the_edges() {
+fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
     let flat = RAMP.split("\n\n").next().unwrap();
     let pk = (ObjectKind::Peacekeeper, Vec2::new(100.0, 96.0));
-    let guard_at = |gap: f32| (ObjectKind::Guard, Vec2::new(100.0 + 12.0 + gap + 18.0, 96.0));
+    let guard_at = |reach: f32| (ObjectKind::Guard, Vec2::new(100.0 + reach + 18.0, 96.0));
     let (t, ticks) = attacks(flat, pk, guard_at(256.0));
     assert!(can_attack_now(&t));
     assert_eq!(ticks, [4]);
     let (t, ticks) = attacks(flat, pk, guard_at(257.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0]);
-    // Diagonally, between the two nearest corners: 3-4-5.
+    // Diagonally, to the Guard's nearest corner: 3-4-5.
     let shape = |(kind, at): (ObjectKind, Vec2)| Shape::silhouette(kind, at, 0.0);
-    let diagonal = (
-        ObjectKind::Guard,
-        pk.1 + Vec2::new(12.0 + 153.6 + 18.0, 12.0 + 204.8 + 18.0),
-    );
-    assert!((shape(pk).gap(&shape(diagonal)) - 256.0).abs() < 1e-3);
+    let diagonal = (ObjectKind::Guard, pk.1 + Vec2::new(153.6 + 18.0, 204.8 + 18.0));
+    assert!((shape(pk).range_to(&shape(diagonal)) - 256.0).abs() < 1e-3);
 }
 
-/// As far as today's units go: an attacker's own body doesn't eat into its range. The wide Guard (Range 3, 36 su) and
-/// the narrow Peacekeeper (Range 4, 24 su) each start firing when the gap between the edges reaches their Range,
-/// whatever their own width. (The Guard aims for 4 ticks: its first hit lands in tick 6.)
+/// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 3, 36 su) starts
+/// firing when the target's edge comes within 192 su of its centre, as the narrow Peacekeeper (Range 4, 24 su) does
+/// at 256 su (above). (The Guard aims for 4 ticks: its first hit lands in tick 6.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();
     // The Guard attacks; the Peacekeeper on Hold would fire back, which changes nothing here.
     let guard = (ObjectKind::Guard, Vec2::new(100.0, 96.0));
-    let pk_at = |gap: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + 18.0 + gap + 12.0, 96.0));
+    let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + 12.0, 96.0));
     let (_, ticks) = attacks(flat, guard, pk_at(192.0));
-    assert_eq!(ticks, [6], "Range 3 from its edge");
+    assert_eq!(ticks, [6], "Range 3 from its centre");
     let (_, ticks) = attacks(flat, guard, pk_at(193.0));
     assert_eq!(ticks, [] as [Tick; 0]);
 }
@@ -143,8 +139,8 @@ fn target_domain() {
 
 /// `core/vision.md > ElevationModifier`: +1 grid unit from higher ground, −1 from lower ground, by elevation level,
 /// the height rounded down. A Peacekeeper one su below the top of the ramp (height 63/64, level 0) doesn't reach a
-/// Guard on level 0 across a gap of 275 su (4.3 grid units); at the top (height exactly 1, level 1) it does, and a
-/// step further too.
+/// Guard on level 0 whose edge is 287 su from its centre (4.5 grid units); at the top (height exactly 1, level 1) it
+/// does, and a step further too.
 #[test]
 fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
     let guard = (ObjectKind::Guard, Vec2::new(512.0 - 288.0 - 18.0, 96.0));
@@ -160,9 +156,9 @@ fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
     assert_eq!(ticks, [4]);
 }
 
-/// The other way round: a Guard (Range 3) on level 0 reaches a Peacekeeper across a gap of 141 su (2.2 grid units)
-/// on the ramp while it is on level 0, and not once it stands on level 1 (2 grid units). (Its hit lands after its Aim
-/// of 4 ticks.)
+/// The other way round: a Guard (Range 3) on level 0 reaches a Peacekeeper on the ramp, its edge 159 su (2.5 grid
+/// units) from the Guard's centre, while it is on level 0, and not once it stands on level 1 (2 grid units). (Its hit
+/// lands after its Aim of 4 ticks.)
 #[test]
 fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
     let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 160.0, 96.0));

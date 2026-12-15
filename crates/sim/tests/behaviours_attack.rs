@@ -79,22 +79,23 @@ fn approach(attacker: ObjectKind) -> TestSim {
     t
 }
 
-/// With today's units: an attacker walks up until the **gap between the edges** is its Range and stops there, not when
-/// its centre is that far from the target's centre or its edge; and a wider attacker's own body doesn't eat into its
-/// range. The Peacekeeper (Range 4) stops with a gap of 4 grid units to the Guard, the Guard (Range 3) with a gap of 3
-/// to its target. (Two Guards in range of each other trade hits of 17 until both fall, shortly before tick 200: tick
-/// 150 sees them fighting.)
+/// With today's units: an attacker walks up until its **centre is its Range from the target's edge** and stops there
+/// (`systems/combat.md > Range Measurement`): not when its own edge is, so a wider attacker's body adds nothing to its
+/// range. The Peacekeeper (Range 4) stops 4 grid units from the Guard's edge, the Guard (Range 3) 3 from its target's:
+/// the gap between the edges is that less its half-width. (Two Guards in range of each other trade hits of 17 until
+/// both fall, shortly before tick 200: tick 150 sees them fighting.)
 #[test]
-fn an_attacker_stops_when_the_gap_between_the_edges_is_its_range() {
+fn an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge() {
     for (attacker, range, speed) in [(PK, 4.0, 4.0), (GUARD, 3.0, 5.0)] {
         // Its longest step: 0.4 of its stride's cycle of 8 ticks in 2 ticks.
         let step = 1.6 * speed;
         let mut t = approach(attacker);
         t.run_until(150);
-        let stopped = gap(&t, 1, 2);
+        let half = t.sim().object(id(1)).unwrap().kind.def().half_extents().unwrap().x;
+        let stopped = gap(&t, 1, 2) + half;
         assert!(
             stopped <= gu(range) && stopped > gu(range) - step,
-            "{attacker:?} stopped at a gap of {stopped}"
+            "{attacker:?} stopped with its centre {stopped} from the edge"
         );
         assert_eq!(pos(&t, 1).y, 300.0, "straight at it");
         assert_eq!(t.status(1), MoveStatus::Idle, "it stands while it attacks");
@@ -103,14 +104,13 @@ fn an_attacker_stops_when_the_gap_between_the_edges_is_its_range() {
         assert!(!shots.is_empty(), "and attacks from there");
         // It aims in the tick it comes into range: the first hit lands its AimDuration after its last step (2 ticks
         // for the Peacekeeper, 4 for the Guard).
-        let arrival = stride_ticks(gap_at_start(attacker) - gu(range), speed) + 1;
+        let arrival = stride_ticks(reach_at_start() - gu(range), speed) + 1;
         let aim = attacker.def().unit.as_ref().unwrap().attack.unwrap().aim_ticks;
         assert_eq!(shots[0], arrival + Tick::from(aim), "{attacker:?}");
         assert_eq!(pos(&t, 2), v(900.0, 300.0), "the Guard on Hold never moved");
     }
 }
 
-/// The gap between the attacker of [`approach`] and the Guard when they are spawned.
 /// The ticks a walker of `speed` su a tick (its MaxSpeed) takes to walk `distance` su from the start of its stride
 /// (`systems/units.md > StrideMovement`, the default stride: a cycle of 8 ticks covering 8 × `speed`, its ticks
 /// 0.2, 0.2, 0.05, 0.05, 0.2, 0.2, 0.05 and 0.05 of it).
@@ -126,9 +126,9 @@ fn stride_ticks(distance: f32, speed: f32) -> Tick {
     panic!("{distance} su not walked in 10000 ticks");
 }
 
-fn gap_at_start(attacker: ObjectKind) -> f32 {
-    let half = attacker.def().half_extents().unwrap().x;
-    900.0 - 18.0 - (200.0 + half)
+/// How far the attacker's centre of [`approach`] is from the Guard's edge when they are spawned.
+fn reach_at_start() -> f32 {
+    900.0 - 18.0 - 200.0
 }
 
 /// `> AttackingObject` 4 and 5: the target moves out of range, and the unit goes after it, re-aiming its path as

@@ -31,9 +31,9 @@
 //!   [`Reject::Relaying`]). It takes Amplify only while the Prism it relays to has an active target ([`check_amplify`],
 //!   [`Reject::NoRelayTarget`]).
 //! - **Ranges**: a relaying unit's reach is its weapon's Range with its owner's research (`combat::cycling_weapon`;
-//!   research raising the Range raises the reach), measured edge to edge as that weapon's is (`systems/combat.md >
-//!   Range Measurement`), a Prism exempt from the ElevationModifier as it flies; it takes the nearest Prism, edge to
-//!   edge, that leads to the target. Prism to Prism is centre to centre, within both link ranges with their owner's
+//!   research raising the Range raises the reach), measured from its centre as that weapon's is (`systems/combat.md >
+//!   Range Measurement`), a Prism exempt from the ElevationModifier as it flies; it takes the nearest Prism, measured
+//!   so, that leads to the target. Prism to Prism is centre to centre, within both link ranges with their owner's
 //!   research (`tech_effects::link`: Precision Collimators, `factions/syndicate/structures/optics_lab.md > Research`,
 //!   from its completion). `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`.
 //! - **Cost**: [`step`] passes once over the objects. The search runs only for a group (an owner and a target) with a
@@ -140,7 +140,7 @@ fn has_target(o: &Object) -> bool {
 struct Node {
     id: ObjectId,
     pos: Vec2,
-    /// Its shape, which a relaying unit's reach is measured to, edge to edge.
+    /// Its shape, which a relaying unit's reach is measured to, from the unit's centre.
     shape: Shape,
     /// Its link range with its owner's research (`crate::tech_effects::link`), space units.
     link: f32,
@@ -208,16 +208,16 @@ impl Reach {
         })
     }
 
-    /// The gap from the unit to `node`, edge to edge, space units.
-    fn gap(&self, node: &Node) -> f32 {
-        self.shape.gap(&node.shape)
+    /// How far `node` is from the unit, as its weapon's Range measures (`combat::range_distance`), space units.
+    fn distance(&self, node: &Node) -> f32 {
+        crate::combat::range_distance(&self.attrs, &self.shape, &node.shape)
     }
 
     /// Whether `node` is within it, as its weapon's Range is measured (`systems/combat.md > Range Measurement`): a
     /// Prism flies, exempt from the ElevationModifier (`crate::elevation`).
     fn reaches(&self, node: &Node) -> bool {
         let exempt = Elevation::Exempt;
-        crate::combat::targeting::within_range(&self.attrs, self.gap(node), exempt, exempt)
+        crate::combat::targeting::within_range(&self.attrs, self.distance(node), exempt, exempt)
     }
 }
 
@@ -414,7 +414,7 @@ pub(crate) fn step(objects: &mut BTreeMap<ObjectId, Object>, first_new: ObjectId
                 None => vec![None; nodes.len()],
             });
             let reach = Reach::of(o, research);
-            let gap = |i: usize| reach.as_ref().map_or(f32::INFINITY, |reach| reach.gap(&nodes[i]));
+            let gap = |i: usize| reach.as_ref().map_or(f32::INFINITY, |reach| reach.distance(&nodes[i]));
             let nearest = within_reach(&reach, nodes)
                 .filter(|&i| toward[i].is_some())
                 .min_by(|&i, &j| gap(i).total_cmp(&gap(j)));

@@ -82,9 +82,10 @@ fn a_drone_in_flight_sees_2_farther_as_improved_communications_completes() {
     assert_eq!(farthest_east(&t, COLUMN, ROW - 4), 7, "from its tick");
 }
 
-/// With Improved Communications, a drone ordered 12 grid units east, edge to edge, flies past the old leash of 8 and
-/// falls past 10, exploding there: its blast's centre lies between 10 grid units and a tick's flight beyond them
-/// east of the operator's edge, a Silhouette's 24 su from its centre.
+/// With Improved Communications, a drone ordered 12 grid units east flies past the old leash of 8 and falls once its
+/// edge is past 10 from the operator's centre (`systems/combat.md > Range Measurement`: a leash range is measured as
+/// weapon Range is), exploding there: its blast's centre, less the drone's half-length (12 su), lies between 10 grid
+/// units and a tick's flight beyond them east of the operator's centre.
 #[test]
 fn with_improved_communications_the_drone_falls_past_10_grid_units() {
     let home = east_of(10, ROW, 0.0);
@@ -96,7 +97,7 @@ fn with_improved_communications_the_drone_falls_past_10_grid_units() {
     let [drone] = launched(&t)[..] else {
         panic!("one launch: {:?}", launched(&t));
     };
-    let far = home + Vec2::new(12.0 * SU_PER_GU + 24.0, 0.0);
+    let far = home + Vec2::new(12.0 * SU_PER_GU + 12.0, 0.0);
     t.at(
         3,
         P1,
@@ -119,11 +120,11 @@ fn with_improved_communications_the_drone_falls_past_10_grid_units() {
         panic!("one blast: {:?}", blasts(&t));
     };
     assert_eq!(attacker, Some(drone));
-    let out = centre.x - home.x - 24.0;
+    let out = centre.x - home.x - 12.0;
     let leash = 10.0 * SU_PER_GU;
     assert!(
         out > leash && out <= leash + 10.0,
-        "at the leash's edge, a tick's flight past it: {out}"
+        "its edge at the leash's, a tick's flight past it: {out}"
     );
 }
 

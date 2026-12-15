@@ -55,8 +55,9 @@ pub(crate) const BUNKER: ObjectDef = ObjectDef {
         }),
         fire: Some(OccupantFire {
             stand_in: &[],
-            range_bonus_gu: 0.0,
-            bonus_for: &[],
+            // `> Range bonus`: every occupant gets the same one.
+            bonuses: &[],
+            other_bonus_gu: 1.0,
         }),
         on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
@@ -114,7 +115,7 @@ mod tests {
         accepts.sort();
         assert_eq!(accepts, gdo_infantry);
         let fire = hold.fire.unwrap();
-        assert!(fire.stand_in.is_empty() && fire.range_bonus_gu == 0.0 && fire.bonus_for.is_empty());
+        assert!(fire.stand_in.is_empty() && fire.bonuses.is_empty() && fire.other_bonus_gu == 1.0);
         assert_eq!(hold.on_destroyed, OnDestroyed::EvacuateFootprint);
     }
 }

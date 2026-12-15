@@ -3,7 +3,7 @@
 
 use glam::Vec2;
 
-use crate::combat::{Weapons, inside_min_range, within_range};
+use crate::combat::{Weapons, inside_min_range, range_distance, within_range};
 use crate::defs::AttackAttrs;
 use crate::ids::ObjectId;
 use crate::mover::{MoveGoal, MoveStatus, Mover, PathState};
@@ -308,8 +308,8 @@ fn acquire<'w>(
 
 /// Whether the unit's attack reaches `target` from where the unit stands (`combat::within_range`).
 fn in_range(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World) -> bool {
-    let gap = unit.shape().gap(&target.shape);
-    within_range(attrs, gap, world.elevation(unit), target.elevation)
+    let distance = range_distance(attrs, &unit.shape(), &target.shape);
+    within_range(attrs, distance, world.elevation(unit), target.elevation)
 }
 
 /// The unit can't finish a chase of the enemy of `judged`: the rejection is kept ([`Leg::reject`]).
@@ -353,8 +353,8 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
         }
         return false;
     }
-    let gap = unit.shape().gap(&target.shape);
-    if inside_min_range(attrs, gap) {
+    let distance = range_distance(attrs, &unit.shape(), &target.shape);
+    if inside_min_range(attrs, distance) {
         return false;
     }
     if unit.glides() {
@@ -367,7 +367,7 @@ fn pursue(unit: &mut Unit, leg: &mut Leg, pursuit: &mut Pursuit, world: &World, 
             );
     }
     let version = world.knowledge_version(unit.owner);
-    if !within_range(attrs, gap, world.elevation(unit), target.elevation) {
+    if !within_range(attrs, distance, world.elevation(unit), target.elevation) {
         if !leg.chase.is_some_and(|judged| judged.stands(target, version, unit.pos)) {
             match reach::judge(unit, attrs, &leg.reference, target, world, reach) {
                 Verdict::Reachable => leg.chase = Some(Judged::of(target, version)),

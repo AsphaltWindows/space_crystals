@@ -27,15 +27,16 @@ const LINGER: Tick = 24;
 /// Disciple 2's circle vanishes in this tick, which splits the cloud; its buffer happens to be empty, released on its
 /// timer at tick 126 and nothing absorbed since.
 const SPLIT_GONE: Tick = SPLIT + LINGER;
-/// Disciple 2 channels again in this tick, which joins the two clouds again, both holding fire.
-const REJOIN: Tick = 148;
+/// Disciple 2 channels again in this tick, which joins the two clouds again, both holding fire: the buffers fill in
+/// bursts, and one holds fire at the start of this tick.
+const REJOIN: Tick = 149;
 /// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays 177 ticks of the drain, from tick 1
 /// (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`); their circles linger.
 const DRY: Tick = 178;
 /// 1's and 3's circles vanish in this tick, which leaves 2's cloud alone.
 const DRY_GONE: Tick = DRY + LINGER;
 /// 2 runs dry in this tick; its circle lingers.
-const DRY_2: Tick = 292;
+const DRY_2: Tick = 293;
 /// Militants 6, 7 and 9 AttackMove onto the Grenadier in this tick, which has stood out of their range, shooting
 /// Disciple 2.
 const FINISH: Tick = 310;
@@ -45,7 +46,7 @@ const FINISH: Tick = 310;
 const TURN: Tick = 241;
 /// 2's circle vanishes in this tick, its buffer holding fire.
 const DRY_2_GONE: Tick = DRY_2 + LINGER;
-/// The game's last tick: the Grenadier fell at 0:20.1 (tick 321; at 0:20.5, tick 328, before the linger).
+/// The game's last tick: the Grenadier falls at 0:20.1 (tick 322).
 const END: Tick = 336;
 
 thread_local! {
@@ -88,9 +89,9 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// which leaves 2's cloud, over the Militants behind; at [`DRY_2`] 2 runs dry, and its circle vanishes at
 /// [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of the ticks a cloud changes
 /// every buffer goes at once, over its cloud as it was. Two of the Guards fall while the clouds are up, and no unit of
-/// player 1's; in the open, the third Guard and the Grenadier kill two of the three Militants in front, 5 and 4: the
-/// Guard walks to 4 at [`TURN`], and falls; the Grenadier, the last, has stood out of the holding Militants' range,
-/// shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
+/// player 1's; in the open, the third Guard kills one of the three Militants in front, 4, and falls with it: the
+/// Guard, trading fire with 5, walks to 4 at [`TURN`]; the Grenadier, the last, has stood out of the holding
+/// Militants' range, shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
         .config(SimConfig::DEBUG)
@@ -109,7 +110,7 @@ pub(crate) fn cults_shroud() -> Game {
     }
     builder = builder.spawn(ObjectKind::Grenadier, Some(P2), at(12, 13));
     let shroud = |units| order(P1, units, OrderKind::Shroud);
-    // Militants 4 and 5 are Improved Metabolism ones, 10 MaxHP below a Plain Militant's 45: the two in front that fall
+    // Militants 4 and 5 are Improved Metabolism ones, 10 MaxHP below a Plain Militant's 45: the two in front that fight
     // in the open.
     let weaken = |id| PlayerCommand {
         player: P1,
@@ -190,8 +191,8 @@ pub(crate) fn cults_shroud() -> Game {
             assert_eq!(alive(&DISCIPLES), DISCIPLES, "the Disciples all stand");
             assert_eq!(
                 alive(&MILITANTS),
-                [6, 7, 8, 9],
-                "two of the three Militants in front fell in the open"
+                [5, 6, 7, 8, 9],
+                "one of the three Militants in front fell in the open: 4, with the third Guard; 5 stands at about 11 HP"
             );
         },
     }

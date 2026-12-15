@@ -5,7 +5,7 @@
 //!   Engineer inside, out of reach, the site from 10% HP; out through the Bunker's door or at the Tent's edge, idle;
 //!   out at the centre, the cost lost, when the site is destroyed, and with 75% back when it is cancelled;
 //! - `garrison`: four GDO infantry in through the door, no more and no other faction's; a shielded Peacekeeper lowers
-//!   its shield; the occupants' own weapons from the footprint, no bonus, no abilities; untargetable, counted, out alive
+//!   its shield; the occupants' own weapons with the range bonus, no abilities; untargetable, counted, out alive
 //!   when it falls; Eject All.
 //!
 //! The Tent's healing is `sc_sim`'s unit tests' (`sim/tests/healing.rs`). Every test runs under the invariants of

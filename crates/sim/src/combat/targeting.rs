@@ -116,22 +116,36 @@ pub fn max_range(attrs: &AttackAttrs, source: Elevation, target: Elevation) -> f
     gu(range)
 }
 
-/// Whether a target `distance` space units away (the gap between the two shapes, [`Shape::gap`]) is within the attack's Range and beyond its
+/// Whether a target `distance` space units away ([`range_distance`]) is within the attack's Range and beyond its
 /// MinRange (`systems/controls/command_behaviors.md > AttackingObject` 2). The ElevationModifier changes the Range
 /// only. Both bounds are inclusive: a placeholder reading, the design doesn't say.
 pub fn within_range(attrs: &AttackAttrs, distance: f32, source: Elevation, target: Elevation) -> bool {
     !inside_min_range(attrs, distance) && distance <= max_range(attrs, source, target)
 }
 
-/// Whether a target `distance` space units away (the gap between the two shapes) is inside the attack's MinRange, too
+/// Whether a target `distance` space units away ([`range_distance`]) is inside the attack's MinRange, too
 /// close to hit. A target exactly at MinRange isn't: [`within_range`] takes both bounds.
 pub fn inside_min_range(attrs: &AttackAttrs, distance: f32) -> bool {
     distance < gu(attrs.min_range)
 }
 
+/// `systems/combat.md > Range Measurement`: how far the shape `target` is from the shape `attacker` for an attack with
+/// `attrs`, space units, the distance its Range and MinRange are taken over: from the attacker's centre to the target's
+/// shape ([`Shape::range_to`]). A melee attack's reach is the gap between their edges ([`Shape::gap`]), the same as its
+/// radius plus the contact gap from its centre for a round attacker. Every check of an attack's Range measures so.
+pub fn range_distance(attrs: &AttackAttrs, attacker: &Shape, target: &Shape) -> f32 {
+    match attrs.attack_type {
+        AttackType::FullyConnected(FullyConnectedSubtype::Melee) => attacker.gap(target),
+        AttackType::FullyConnected(FullyConnectedSubtype::Ranged)
+        | AttackType::HeadDisjointed
+        | AttackType::TailDisjointed
+        | AttackType::DoublyDisjointed => attacker.range_to(target),
+    }
+}
+
 /// `systems/combat.md > AttackAttributes > Range Measurement`: whether an attack with `attrs`
-/// reaches from the shape `attacker` to the shape `target`: the gap between their edges is within Range and beyond
-/// MinRange, with the ElevationModifier between `source` and `target_elevation`. The one range check: the attack
+/// reaches from the shape `attacker` to the shape `target`: their distance ([`range_distance`]) is within Range and
+/// beyond MinRange, with the ElevationModifier between `source` and `target_elevation`. The one range check: the attack
 /// phases, [`can_attack_now`] and the behaviours all ask it.
 pub fn reaches(
     attrs: &AttackAttrs,
@@ -140,14 +154,14 @@ pub fn reaches(
     target: &Shape,
     target_elevation: Elevation,
 ) -> bool {
-    within_range(attrs, attacker.gap(target), source, target_elevation)
+    within_range(attrs, range_distance(attrs, attacker, target), source, target_elevation)
 }
 
 /// `systems/combat.md > Range Measurement`, ground-location targets: whether the attack reaches from the shape
-/// `attacker` to `point`, measured from the attacker's edge, with the ElevationModifier between `source` and the ground
-/// there.
+/// `attacker` to `point`, measured from the attacker's centre, with the ElevationModifier between `source` and the
+/// ground there.
 pub fn reaches_point(attrs: &AttackAttrs, attacker: &Shape, source: Elevation, point: Vec2, ground: Elevation) -> bool {
-    within_range(attrs, attacker.distance_to(point), source, ground)
+    within_range(attrs, attacker.centre().distance(point), source, ground)
 }
 
 /// Whether `attacker` could attack `target` where both stand now: it has an attack and may use it (its Riot Shield
@@ -289,36 +303,86 @@ impl Targets {
 mod tests {
     use super::*;
 
-    /// Range and MinRange are gaps between edges, on both sides.
+    /// An attack's reach starts at the attacker's centre and ends at the target's shape, a ground location's at its
+    /// point (`systems/combat.md > Range Measurement`): a Peacekeeper (24 su wide) reaches a Guard (36
+    /// su) whose near edge is 4 grid units from its centre, 12 su (its half-width) short of what the gap between their
+    /// edges once gave.
     #[test]
-    fn range_is_the_gap_between_the_edges() {
+    fn range_is_from_the_attackers_centre_to_the_targets_edge() {
         use crate::defs::ObjectKind;
         let attrs = ObjectKind::Peacekeeper.def().unit.as_ref().unwrap().attack.unwrap();
         let level = Elevation::Level(0);
         let pk = Shape::silhouette(ObjectKind::Peacekeeper, Vec2::new(100.0, 100.0), 0.0);
-        let guard = |gap: f32| Shape::silhouette(ObjectKind::Guard, Vec2::new(100.0 + 12.0 + gap + 18.0, 100.0), 0.0);
+        let guard = |d: f32| Shape::silhouette(ObjectKind::Guard, Vec2::new(100.0 + d + 18.0, 100.0), 0.0);
         assert!(reaches(&attrs, &pk, level, &guard(gu(4.0)), level));
         assert!(!reaches(&attrs, &pk, level, &guard(gu(4.0) + 1.0), level));
         assert!(reaches(&attrs, &pk, Elevation::Level(1), &guard(gu(5.0)), level));
-        // A ground location is measured from the attacker's edge.
-        assert!(reaches_point(
-            &attrs,
-            &pk,
-            level,
-            Vec2::new(112.0 + gu(4.0), 100.0),
-            level
-        ));
-        assert!(!reaches_point(
-            &attrs,
-            &pk,
-            level,
-            Vec2::new(113.0 + gu(4.0), 100.0),
-            level
-        ));
+        let ground = |d: f32| Vec2::new(100.0 + d, 100.0);
+        assert!(reaches_point(&attrs, &pk, level, ground(gu(4.0)), level));
+        assert!(!reaches_point(&attrs, &pk, level, ground(gu(4.0) + 1.0), level));
         let mut ranged = attrs;
         ranged.min_range = 1.0;
         assert!(!reaches(&ranged, &pk, level, &guard(gu(1.0) - 1.0), level));
         assert!(reaches(&ranged, &pk, level, &guard(gu(1.0)), level));
+    }
+
+    /// `systems/combat.md > Range Measurement`: the reach of a long vehicle doesn't depend on its heading. A Demolisher
+    /// (80 x 56 su, Range 8 grid units) reaches a Peacekeeper ahead whose near edge is 512 su from its centre, and not
+    /// one 1 su further, the same after it turns 90 degrees in place: its own length adds nothing.
+    #[test]
+    fn a_long_vehicle_reaches_as_far_whichever_way_it_faces() {
+        use crate::defs::ObjectKind;
+        let attrs = ObjectKind::Demolisher.def().unit.as_ref().unwrap().attack.unwrap();
+        let level = Elevation::Level(0);
+        let at = Vec2::new(1000.0, 1000.0);
+        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 12.0, 0.0), 0.0);
+        for facing in [0.0, std::f32::consts::FRAC_PI_2] {
+            let demolisher = Shape::silhouette(ObjectKind::Demolisher, at, facing);
+            assert!(
+                reaches(&attrs, &demolisher, level, &target(gu(8.0)), level),
+                "facing {facing}"
+            );
+            assert!(
+                !reaches(&attrs, &demolisher, level, &target(gu(8.0) + 1.0), level),
+                "facing {facing}"
+            );
+        }
+    }
+
+    /// `systems/combat.md > Range Measurement`: MinRange and a ground location are measured from the attacker's centre
+    /// too, whichever way it faces. A deployed Artillery Rig (64 x 48 su, Range 12 and MinRange 3 grid units) reaches a
+    /// Peacekeeper whose near edge is 192 su from its centre and not one 1 su nearer, and the ground 768 su off and not
+    /// 1 su further.
+    #[test]
+    fn min_range_and_a_ground_location_are_from_the_centre() {
+        use crate::defs::ObjectKind;
+        let attrs = ObjectKind::ArtilleryRigDeployed
+            .def()
+            .unit
+            .as_ref()
+            .unwrap()
+            .attack
+            .unwrap();
+        let level = Elevation::Level(0);
+        let at = Vec2::new(1000.0, 1000.0);
+        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 12.0, 0.0), 0.0);
+        let ground = |d: f32| at + Vec2::new(d, 0.0);
+        for facing in [0.0, std::f32::consts::FRAC_PI_2] {
+            let rig = Shape::silhouette(ObjectKind::ArtilleryRigDeployed, at, facing);
+            assert!(reaches(&attrs, &rig, level, &target(gu(3.0)), level), "facing {facing}");
+            assert!(
+                !reaches(&attrs, &rig, level, &target(gu(3.0) - 1.0), level),
+                "facing {facing}"
+            );
+            assert!(
+                reaches_point(&attrs, &rig, level, ground(gu(12.0)), level),
+                "facing {facing}"
+            );
+            assert!(
+                !reaches_point(&attrs, &rig, level, ground(gu(12.0) + 1.0), level),
+                "facing {facing}"
+            );
+        }
     }
 
     /// `systems/combat.md > AttackType`.

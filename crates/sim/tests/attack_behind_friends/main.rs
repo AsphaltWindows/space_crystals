@@ -25,17 +25,43 @@ fn four_peacekeepers_in_a_column_all_fire_under_an_attack_order() {
     assert_all_fire(PK, 4, Formation::Column, true, 120);
 }
 
-/// Guards are half as wide again and reach a grid unit less far, so their row is longer and nearer. Four in a
-/// column, and eight under an Attack. (Of eight Guards on an AttackMove the last one is still on its way round the
-/// row's far end when the building falls, in 1 of 12 layouts: there is no room nearer.) Measured: 143 and 188
-/// ticks at most.
+/// Guards in a column under an Attack: a Guard's range is measured from its centre (192 su), so the row each stops in
+/// is as long as the Guards are wide. Four: the first two fire in 5 and 14 ticks, and in none of the 12 layouts (how
+/// far apart they walk, and their row) does one of the other two miss its shot before 220 ticks end. Eight: in 6 of the
+/// 12 one of the six behind the first two has not fired when the building falls (by tick 320); never more than one, and
+/// each of the other seven fires.
 #[test]
-fn guards_in_a_column_all_fire_on_the_building() {
-    assert_all_fire(GUARD, 4, Formation::Column, false, 220);
-    assert_all_fire(GUARD, 4, Formation::Column, true, 220);
-    // Eight Guards under an Attack: all eight fire in each of the 12 layouts, going round the row by a whole width at
-    // a time (`docs/movement.md > 6.3`).
-    assert_all_fire(GUARD, 8, Formation::Column, true, 320);
+fn under_an_attack_at_most_one_guard_in_a_column_is_left_without_a_shot() {
+    let mut left_out = [0, 0];
+    for (i, (n, bound)) in [(4, 220), (8, 320)].into_iter().enumerate() {
+        for spacing in [36.0, 40.0, 64.0] {
+            for y in [288.0, 250.0, 200.0, 100.0] {
+                let t = assault(GUARD, n, Formation::Column, spacing, y, true, bound);
+                let shots = first_shots(&t, n);
+                let none = shots.iter().filter(|s| s.is_none()).count();
+                assert!(none <= 1, "{n} Guards, spacing {spacing}, y {y}: first shots {shots:?}");
+                assert!(shots[0].is_some() && shots[1].is_some());
+                left_out[i] += none;
+            }
+        }
+    }
+    assert_eq!(left_out, [0, 6]);
+}
+
+/// Four Guards in a column on an AttackMove, 40 su apart along y 100: the third is left behind the first, second and
+/// fourth, which stop at 192 su from their centres, and is still going round for the building's reach when the 220
+/// ticks end (the other 11 layouts all fire). It has not given its order up. Not a bound: a Guard's reach, from its
+/// centre, ends short of the spots its friends leave, and there is no room nearer.
+#[test]
+fn the_third_of_four_guards_in_a_column_is_still_going_round_after_220_ticks() {
+    assert_eq!(
+        not_all_fire(GUARD, 4, Formation::Column, false, 220),
+        [(40.0, 100.0, 220)]
+    );
+    let t = assault(GUARD, 4, Formation::Column, 40.0, 100.0, false, 220);
+    let third = t.sim().object(id(FIRST + 2)).unwrap();
+    assert!(!third.orders.as_ref().unwrap().is_idle());
+    assert_eq!(first_shots(&t, 4)[2], None);
 }
 
 /// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it.
@@ -44,7 +70,30 @@ fn a_line_of_units_fires_as_it_arrives() {
     for (kind, bound) in [(PK, 100), (GUARD, 180)] {
         assert_all_fire(kind, 4, Formation::Line, false, bound);
         assert_all_fire(kind, 8, Formation::Line, false, bound + 80);
-        assert_all_fire(kind, 8, Formation::Line, true, 60);
+    }
+    assert_all_fire(PK, 8, Formation::Line, true, 60);
+}
+
+/// Eight Guards in a line (36 su apart) under an Attack: the range is measured from a Guard's centre (192 su), so each
+/// stops and fires from 185 to 190 su off. The fifth is left behind its neighbours, which stop first, in a slot as wide
+/// as a Guard; it goes round the line's north end, far outside the 3 grid units from the target within which a blocked
+/// unit counts as arrived (`systems/controls/command_behaviors.md > AttackingObject`,
+/// `systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`). It is moving, not blocked: at
+/// tick 100 it still has its Attack (no give-up and re-acquire loop), and it never fires before the building falls. The
+/// other seven fire within 60 ticks.
+#[test]
+fn the_fifth_of_eight_guards_in_a_line_goes_round_and_keeps_its_attack() {
+    for y in [288.0, 250.0, 200.0, 100.0] {
+        let t = assault(GUARD, 8, Formation::Line, 36.0, y, true, 100);
+        let shots = first_shots(&t, 8);
+        for (i, shot) in shots.iter().enumerate() {
+            assert_eq!(shot.is_none(), i == 4, "y {y}: first shots {shots:?}");
+        }
+        let fifth = t.sim().object(id(FIRST + 4)).unwrap();
+        assert!(
+            !fifth.orders.as_ref().unwrap().is_idle(),
+            "y {y}: the fifth gave up its order"
+        );
     }
 }
 

@@ -25,7 +25,7 @@
 
 use glam::Vec2;
 
-use crate::combat::{inside_min_range, max_range, reaches, turret};
+use crate::combat::{inside_min_range, max_range, range_distance, reaches, turret};
 use crate::defs::{AttackAttrs, MovementAttrs, TurretAttrs, UnitDef};
 use crate::elevation::Elevation;
 use crate::ids::ObjectId;
@@ -262,7 +262,7 @@ fn keeps_braking(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World)
     let them = target.shape.at(target.shape.centre() + target.motion);
     let ticks = rules().tuning.orders.pursuit_margin_ticks as f32;
     let margin = unit.max_speed() * unit.mover.speed_factor * ticks;
-    me.gap(&them) <= max_range(attrs, world.elevation(unit), target.elevation) - margin
+    range_distance(attrs, &me, &them) <= max_range(attrs, world.elevation(unit), target.elevation) - margin
 }
 
 /// The parts of a behaviour's state that [`close_in`] works on: an Attack's ([`AttackOrder::closer`]), or a pursuit's
@@ -451,7 +451,7 @@ pub(super) fn attack(unit: &mut Unit, id: ObjectId, state: &mut AttackOrder, aut
         let from = TooNear {
             target: Some(id),
             pos: target.pos,
-            gap: unit.shape().gap(&target.shape),
+            distance: range_distance(attrs, &unit.shape(), &target.shape),
             elevation: target.elevation,
         };
         // A unit on its way to a spot to aim from (`close_in`) goes on there though its way pass inside
@@ -516,9 +516,9 @@ pub(super) struct TooNear {
     pub target: Option<ObjectId>,
     /// Where it is: the object's centre, or the location itself.
     pub pos: Vec2,
-    /// The gap from the unit's edge to it (`systems/combat.md > Range Measurement`): to the object's shape, or to the
-    /// point.
-    pub gap: f32,
+    /// How far it is from the unit, as Range measures (`systems/combat.md > Range Measurement`): from its centre to
+    /// the object's shape (`combat::range_distance`), or to the point.
+    pub distance: f32,
     /// The elevation there, for the ElevationModifier on the Range.
     pub elevation: Elevation,
 }
@@ -553,11 +553,11 @@ pub(super) fn too_close(
     from: TooNear,
     world: &World,
 ) -> Option<bool> {
-    if !inside_min_range(attrs, from.gap) {
+    if !inside_min_range(attrs, from.distance) {
         if state.backing_off.is_none() {
             return None;
         }
-        let within = from.gap <= max_range(attrs, world.elevation(unit), from.elevation);
+        let within = from.distance <= max_range(attrs, world.elevation(unit), from.elevation);
         if within && unit.mover.status == MoveStatus::Moving {
             // On to MinRange + 1 grid unit.
             return Some(false);
@@ -592,7 +592,7 @@ pub(super) fn too_close(
         }
     }
     if unit.may_move() {
-        let spot = back_off_spot(unit, attrs, from.pos, from.gap, from.elevation, world);
+        let spot = back_off_spot(unit, attrs, from.pos, from.distance, from.elevation, world);
         unit.mover.go_to(MoveGoal::Point(spot), None, world.tick);
         *state.backing_off = Some(from.pos);
         unit.engage(None);
@@ -600,12 +600,19 @@ pub(super) fn too_close(
     Some(false)
 }
 
-/// Where a unit backs off to from a target at `from` inside its MinRange, `gap` space units from it ([`too_close`], for
-/// an object or a location): straight away from it (straight back from one right on top of it), as far as to bring the
-/// gap between them to MinRange + `Orders::back_off_gu` (1 grid unit), never beyond Range (against a target at
-/// `elevation`), where the unit attacks once its back-off ends. Within the map; the path ends as near as the unit gets
-/// (`> MovingToLocation > Unreachable target location`).
-fn back_off_spot(unit: &Unit, attrs: &AttackAttrs, from: Vec2, gap: f32, elevation: Elevation, world: &World) -> Vec2 {
+/// Where a unit backs off to from a target at `from` inside its MinRange, `distance` space units from it as Range
+/// measures ([`too_close`], for an object or a location): straight away from it (straight back from one right on top of
+/// it), as far as to bring that distance to MinRange + `Orders::back_off_gu` (1 grid unit), never beyond Range (against
+/// a target at `elevation`), where the unit attacks once its back-off ends. Within the map; the path ends as near as
+/// the unit gets (`> MovingToLocation > Unreachable target location`).
+fn back_off_spot(
+    unit: &Unit,
+    attrs: &AttackAttrs,
+    from: Vec2,
+    distance: f32,
+    elevation: Elevation,
+    world: &World,
+) -> Vec2 {
     let near = gu(attrs.min_range);
     let far = max_range(attrs, world.elevation(unit), elevation).max(near);
     let to = (near + gu(rules().tuning.orders.back_off_gu)).min(far);
@@ -613,7 +620,7 @@ fn back_off_spot(unit: &Unit, attrs: &AttackAttrs, from: Vec2, gap: f32, elevati
         .try_normalize()
         .unwrap_or_else(|| -math::facing_vector(unit.facing));
     let size = Vec2::new(world.map.width() as f32, world.map.height() as f32) * SU_PER_GU;
-    (unit.pos + away * (to - gap).max(1.0)).clamp(Vec2::ZERO, size)
+    (unit.pos + away * (to - distance).max(1.0)).clamp(Vec2::ZERO, size)
 }
 
 /// `> HoldingPosition`, `> BaseAutoTargeting > Active during HoldPosition`: one tick. Locomotion stays Stationary:
@@ -763,7 +770,7 @@ pub(super) fn idle(unit: &mut Unit, auto: &mut Auto, world: &World) {
 /// wherever it stands: a ValidTarget for it (one it can hit, seen by its player), beyond its MinRange, which
 /// auto-targeting skips (`> Targets inside MinRange`).
 fn answers(unit: &Unit, attrs: &AttackAttrs, view: &View, world: &World) -> bool {
-    world.valid_target(unit, attrs, view) && !inside_min_range(attrs, unit.shape().gap(&view.shape))
+    world.valid_target(unit, attrs, view) && !inside_min_range(attrs, range_distance(attrs, &unit.shape(), &view.shape))
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject`: its start engages the target (`run::start`).

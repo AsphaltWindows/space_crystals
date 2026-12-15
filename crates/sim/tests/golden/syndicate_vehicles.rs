@@ -37,10 +37,12 @@ const RALLY: Vec2 = Vec2::new(928.0, 288.0);
 const SEND_ON: Tick = EJECT + 8;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 60;
-/// The first round lands in this tick, as the game played when it was made, and hits all four Guards.
-const FIRST_BLAST: Tick = 1375;
-/// The game's last tick: the last two Guards fell at 1:32.25 (tick 1476).
-const END: Tick = 1500;
+/// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
+/// hits all four Guards.
+const FIRST_BLAST: Tick = 1374;
+/// The game's last tick: the last two Guards fall at 1:35.19 (tick 1523), the blasts landing from the Bikes' Range
+/// measured from their centres.
+const END: Tick = 1530;
 
 /// The game's events of interest so far: the Bikes' exits, and the ticks with blasts, with how many landed and how
 /// many hits on Guards they made.

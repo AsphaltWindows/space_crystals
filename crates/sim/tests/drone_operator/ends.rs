@@ -4,14 +4,15 @@
 
 use super::*;
 
-/// Ordered 9 grid units out, edge to edge, the drone flies until it is past its leash of 8 and falls there, in that
-/// tick (`Fall::Leash`), exploding where it fell: its blast of 150 over 48 su on the ground units round it, player 1's
-/// own Peacekeeper (2) and player 2's (3) alike, each its share by the area rule ([`explosion_share`]), and nothing on
-/// player 2's beyond it (4). The operator is free again.
+/// Ordered 9 grid units out, the drone flies until its edge is past its leash of 8 grid units from the operator's
+/// centre (`systems/combat.md > Range Measurement`: a leash range is measured as weapon Range is) and falls there, in
+/// that tick (`Fall::Leash`), exploding where it fell: its blast of 150 over 48 su on the ground units round it, player
+/// 1's own Peacekeeper (2) and player 2's (3) alike, each its share by the area rule ([`explosion_share`]), and nothing
+/// on player 2's beyond it (4). The operator is free again.
 #[test]
 fn past_its_leash_the_drone_falls_and_explodes() {
-    // Centre to centre, the leash's edge is 536 su east of the operator: its 512 and a Silhouette's 24.
-    let edge = LEASH + 24.0;
+    // Centre to centre, the leash's edge is 524 su east of the operator: its 512 and the drone's half-length, 12.
+    let edge = LEASH + 12.0;
     let mut t = field(|builder| {
         builder
             .spawn(PK, Some(P1), SpawnAt::Point(from_home(edge + 6.0, 30.0)))
@@ -20,7 +21,7 @@ fn past_its_leash_the_drone_falls_and_explodes() {
     });
     let drone = 5;
     next(&mut t, P1, launch(&[1]));
-    next(&mut t, P1, move_to(&[drone], from_home(9.0 * SU_PER_GU + 24.0, 0.0)));
+    next(&mut t, P1, move_to(&[drone], from_home(9.0 * SU_PER_GU + 12.0, 0.0)));
     while falls(&t).is_empty() {
         assert!(t.sim().tick() < 200, "no fall\n{}", t.ascii(None));
         t.step();
@@ -33,10 +34,10 @@ fn past_its_leash_the_drone_falls_and_explodes() {
         panic!("one blast: {:?}", blasts(&t));
     };
     assert_eq!((tick, radius, attacker), (fell_at, RADIUS, Some(id(drone))));
-    let out = centre.x - HOME.x - 24.0;
+    let out = centre.x - HOME.x - 12.0;
     assert!(
         out > LEASH && out <= LEASH + 10.0,
-        "at the leash's edge, a tick's flight past it: {out}"
+        "its edge at the leash's, a tick's flight past it: {out}"
     );
     assert!((centre.y - HOME.y).abs() < 1.0, "{centre}");
     for n in [2, 3, 4] {

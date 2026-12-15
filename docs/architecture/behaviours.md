@@ -22,12 +22,14 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   SightRange measures from the unit's centre, as vision does (`systems/controls/behaviors.md > BaseAutoTargeting >
   Active during Idle`): a target is in reach when the nearest point of its shape lies within the unit's SightRange of
   the unit's centre (its type's, with the ElevationModifier; a sight buff widens vision only; `World::in_sight_range`);
-  MinRange and Range stay edge to edge. It skips enemies inside the unit's MinRange and picks one it can hit; the caller
-  may leave out more (`pick`'s `admit`: the AttackMove's leash). Enemy structures are ValidTargets too, so units attack
-  enemy bases on their own; the structures that can't attack come after the targets that shoot back (a Garrison is one
-  that can while a unit inside could attack the scanner's domain, `World::with_occupants`). The grid holds candidates by
-  their centres, so a scan looks as far as the unit's longest range with the modifier, plus its own half size and the
-  largest candidate's (`World::candidate_half`): a footprint in reach is found however far its centre lies.
+  the weapon part of the reach is the Range alone (`systems/combat.md > Range Measurement`: acquisition reach measured
+  as Range is, from the unit's centre to the target's shape); MinRange likewise. It skips enemies inside the unit's
+  MinRange and picks one it can hit; the caller may leave out more (`pick`'s `admit`: the AttackMove's leash). Enemy
+  structures are ValidTargets too, so units attack enemy bases on their own; the structures that can't attack come after
+  the targets that shoot back (a Garrison is one that can while a unit inside could attack the scanner's domain,
+  `World::with_occupants`). The grid holds candidates by their centres, so a scan looks as far as the unit's longest
+  range with the modifier, plus its own half size and the largest candidate's (`World::candidate_half`): a footprint in
+  reach is found however far its centre lies.
 - **AttackingObject** (`orders/engage.rs`): `close_in` is its core, shared by all fighting. In range (`combat::
   reaches`) the unit stops and phase 5e attacks, but for **pursuit braking** (`systems/controls/command_behaviors.md >
   AttackingObject > Algorithm` 4): every turret unit but a Glider (`engage::pursues`; the Hand of Heaven

@@ -125,7 +125,7 @@ Top five first. Each default is what this design implements until answered.
 | G4 | Repeated failure to make progress has no numbers. | **Answered by the design** with these numbers: stuck after 24 ticks without progress; at most 3 repaths per order after waits of 8, 16 and 32 ticks; then fail (about 7 s in total). The schedule is 5.6 |
 | G5 | Move target that cannot be reached (cliff, water, inside a structure, cut-off area), or whose point is occupied by a unit that won't move. | **Answered by the design**: go to the reachable point nearest the target and complete there; arrived when stuck within **3 GU** of the goal behind units that aren't moving (6.5, rule 1) |
 | G6 | Does the Silhouette rectangle rotate with facing? All specified ones are square. | **Answered by the design**: it rotates with the facing. **Built** for a Silhouette that isn't square (3, 6.3). `shape.rs` was the one place that changed for range and proximity, not for collision, which tested boxes of its own |
-| G7 | How are Range and "within proximity" measured for large targets? | **Answered by the design**: edge to edge, the gap between the two shapes (`shape::Shape::gap`), for Range, MinRange and proximity; proximity is a gap of 8 su. The default here was centre to nearest point |
+| G7 | How are Range and "within proximity" measured for large targets? | **Answered by the design** (`systems/combat.md > Range Measurement`): Range and MinRange from the attacker's centre to the target's shape (`shape::Shape::range_to`); proximity and melee edge to edge, the gap between the two shapes (`shape::Shape::gap`); proximity is a gap of 8 su. |
 | G8 | The attack target leaves the attacker's owner's vision during a chase. | **Answered by the design**, as proposed: go to its last seen position, then the order completes. A Follow of an enemy ends the same way. **Replaced by the design**: the Attack or Follow completes at once, where the unit stands |
 | G9 | Patrol: is the origin the position at issue or when a Shift-queued Patrol starts (`systems/controls/commands.md > Patrol` vs `systems/controls/command_behaviors.md > Patrolling` step 1)? What if a leg fails? | **Answered by the design**, as proposed: when it starts executing. A failed leg counts as arrived; two failed legs in a row end the Patrol |
 | G10 | Do map resources (patch, station) block ground units? "Structures" doesn't name them. | Yes, their footprints block |
@@ -617,24 +617,24 @@ moving (a unit that moved this tick or the last), progress is moving forward at 
 the unit, and the path is re-aimed as it moves, so its length says nothing; towards an object at rest it is the
 remaining path length, measured afresh from when it came to rest. A unit is **stuck** after
 `Movement::stuck_ticks` = 24 without it. Then, in order:
-1. **Occupied target** (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`): the
-   goal is a point within `Movement::occupied_arrival_gu` = 3 GU, and the unit in the way is stationary
-   and won't move for this unit → `Arrived`, with no repath. **Yielding comes first**: a blocker that yields to this
-   unit (6.6) has been asked to step aside, so the rule is for blockers that stay: units that arrived with its own group
-   order, units on Hold, busy units, enemies, units that can't move, and a yielding unit that found no room. **Timing**:
-   this rule alone doesn't wait for the stuck clock when the blocker has no goal of its own (it will never move on): the
-   unit has arrived once it found no way forward for `Movement::jammed_ticks` = 12 in a row. Behind a stationary unit
-   that has a goal (jammed for now) it applies when the unit is stuck, 8 ticks before the first repath. An earlier
-   stand-in, arriving at any distance behind a unit of its own order group after a repath, is gone: a unit shut out
-   farther than that from its destination re-routes and fails, a unit walled out of its magic-box spot by its own group
-   included (the design). For an object goal the rule is the same, the radius measured as the gap
-   between the unit's shape and the object's (and the design's blocked-near-the-target case; the same 3 GU).
-   What `Arrived` then means is the behaviour's: a static target completes the order, a followed unit is waited for
-   where the follower stands, until it moves. **Not on a leg that presses on** (`Mover::presses_on`;
-   `factions/syndicate/units/agent.md > Gathering > Gathering rules`; its rule for waiting at the hatch: an Agent waits
-   only once within reach of the hatch, until then never counts as arrived and keeps moving toward it, steering round
-   whatever is in its way, exempt from the blocked-near-the-target rule, and waits as long as it takes without giving
-   up).
+1. **Occupied target** (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`): the goal
+   is a point, or an object (from the unit's centre to its shape, as Range is: `systems/controls/command_behaviors.md >
+   MovingToObject > Blocked near the target`), within `Movement::occupied_arrival_gu` = 3 GU, and the unit in the way is
+   stationary and won't move for this unit → `Arrived`, with no repath. **Yielding comes first**: a blocker that yields
+   to this unit (6.6) has been asked to step aside, so the rule is for blockers that stay: units that arrived with its
+   own group order, units on Hold, busy units, enemies, units that can't move, and a yielding unit that found no room.
+   **Timing**: this rule alone doesn't wait for the stuck clock when the blocker has no goal of its own (it will never
+   move on): the unit has arrived once it found no way forward for `Movement::jammed_ticks` = 12 in a row. Behind a
+   stationary unit that has a goal (jammed for now) it applies when the unit is stuck, 8 ticks before the first repath.
+   An earlier stand-in, arriving at any distance behind a unit of its own order group after a repath, is gone: a unit
+   shut out farther than that from its destination re-routes and fails, a unit walled out of its magic-box spot by its
+   own group included (the design). For an object goal the rule is the same, the radius measured as the gap between the
+   unit's shape and the object's (and the design's blocked-near-the-target case; the same 3 GU). What `Arrived` then
+   means is the behaviour's: a static target completes the order, a followed unit is waited for where the follower
+   stands, until it moves. **Not on a leg that presses on** (`Mover::presses_on`; `factions/syndicate/units/agent.md >
+   Gathering > Gathering rules`; its rule for waiting at the hatch: an Agent waits only once within reach of the hatch,
+   until then never counts as arrived and keeps moving toward it, steering round whatever is in its way, exempt from the
+   blocked-near-the-target rule, and waits as long as it takes without giving up).
    - **A property of one leg**: the behaviour sets it after `Mover::go_to` (`Mover::press_on`), and the next leg
      begins without it. Only the Gather job's leg back to a hatch sets it (`orders::gather::legs::return_leg`): an
      Agent's leg to its patch, a Drone's and a Recruit's legs, and every other order's moves are as they were. It is

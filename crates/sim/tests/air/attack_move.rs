@@ -8,7 +8,8 @@ const LEASH: f32 = 6.0 * 64.0;
 
 /// Player 1's Sparrow (1), alone, attack-moves 1700 su east past player 2's idle Drone (2), 90 su south of its way:
 /// the Sparrow takes the Drone and makes strafing passes over it, firing, until it is destroyed; it flies on to its
-/// destination, where its AttackMove is over, and from then on it is idle and circles the destination: within 15 s at
+/// destination, where its AttackMove is over (some 62 s in: its reach is measured from its own centre,
+/// `systems/combat.md > Range Measurement`), and from then on it is idle and circles the destination: within 15 s at
 /// IdleSpeed on its idle circle, for good.
 ///
 /// Its leash is measured on the Drone (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement
@@ -27,7 +28,7 @@ fn on_an_attack_move_it_strafes_what_it_meets_and_circles_its_destination() {
     let off_way = |p: Vec2| (p.y - destination.y).abs();
     let (mut strafed, mut let_go, mut farthest) = (0, 0, 0.0f32);
     while t.sim().tick() < 2 || current(&t, 1).is_some() {
-        assert!(t.sim().tick() < 16 * 60, "still on its way at {}", t.pos(1));
+        assert!(t.sim().tick() < 16 * 70, "still on its way at {}", t.pos(1));
         let (before, strafing) = (hits(&t).len(), t.mover(1).strafe.is_some());
         t.step();
         let alive = t.sim().object(ObjectId(2)).is_some();

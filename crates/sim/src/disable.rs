@@ -17,8 +17,8 @@
 //!   holds it (`crate::disabled`):
 //!   - **its time**: at the end of its last tick (`Sim::step_disables`, in the economy phase);
 //!   - **the leash** ([`past_leash`]): its caster and its target farther apart than its caster's Disable's leash
-//!     (`OnUnitDef::leash`), edge to edge as the cast range, judged in the same step, after movement and the
-//!     Transports' arrivals, so that the caster walking away and the target Transported away both break it in their
+//!     (`OnUnitDef::leash`), from the caster's centre as the cast range, judged in the same step, after movement and
+//!     the Transports' arrivals, so that the caster walking away and the target Transported away both break it in their
 //!     tick;
 //!   - **its caster gone**: removed from the game or taken off the map, at its removal (`Sim::forget_references`);
 //!   - **stasis**: the target put in stasis, at the cast (`Sim::stasis`), which ends every source. The caster's
@@ -98,12 +98,12 @@ pub(crate) fn end(o: &Object, caster: Option<&Object>, map: &Map, tick: Tick) ->
     }
 }
 
-/// Whether `target` is beyond `caster`'s Disable's leash from it (module docs): the gap between their shapes where they
-/// count as being on `map` (`Shape::on_map`, as the cast range) longer than the leash. A caster of a type without the
-/// cast or without a leash (a hand-edited save's) holds it on no leash.
+/// Whether `target` is beyond `caster`'s Disable's leash from it (module docs): from the caster's centre to the
+/// target's shape where they count as being on `map` (`Shape::on_map`, `Shape::range_to`, as the cast range) longer
+/// than the leash. A caster of a type without the cast or without a leash (a hand-edited save's) holds it on no leash.
 pub fn past_leash(target: &Object, caster: &Object, map: &Map) -> bool {
     let leash = crate::sim::cast_on::def_of(caster.kind, OnUnitEffect::Disable).and_then(|def| def.leash);
-    leash.is_some_and(|leash| Shape::on_map(target, map).gap(&Shape::on_map(caster, map)) > gu(leash))
+    leash.is_some_and(|leash| Shape::on_map(caster, map).range_to(&Shape::on_map(target, map)) > gu(leash))
 }
 
 /// `Disabled::tether` as a capability (`crate::sim::capabilities`), hashed only while a tether holds, as the whole

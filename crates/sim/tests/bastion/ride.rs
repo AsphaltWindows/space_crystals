@@ -77,14 +77,16 @@ fn target(t: &mut TestSim, tick: Tick, centre: Vec2, offset: Vec2) -> ObjectId {
     id(first)
 }
 
-/// Range is from the hull's edge, each kind its weapon: a Recruit fires the Militant's (Range 4), a Militant and a
-/// Gunner theirs with 1 more (5 and 6), a Disciple nothing. Each target is alone in its own game, so that who fires
-/// at it is its range's, a Gunner's too close one aside: 3.9 grid units off the east edge, 4.9 off it, 4.1 off the
-/// north edge (28 su from the centre, not 36) and 6.1 off the east edge.
+/// Range is from the hull's centre to the target's edge, each kind its weapon and bonus
+/// (`factions/cults/units/bastion.md > Garrisoning > Weapons inside`): a Recruit fires the Militant's (Range 4) with 28
+/// su more, reaching 284 su; a Militant that with 64 more, 348 su; a Gunner (Range 5) with 92 su more, 412 su; a
+/// Disciple nothing. Each target is alone in its own game, so that who fires at it is its range's: 270 su off the
+/// centre (all three), 300 (the Militant and the Gunner, to the east and straight out of the side alike), 360 (the
+/// Gunner), 420 (none), and the Gunner's reach straight out of its side: 410 su, and not 414.
 #[test]
-fn its_occupants_fire_from_its_edge_each_with_its_own_weapon() {
-    let east = |gap: f32| Vec2::new(HALF_LEN + gap * GU + 12.0, 0.0);
-    let north = |gap: f32| Vec2::new(0.0, -(HALF_WID + gap * GU + 12.0));
+fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
+    let east = |d: f32| Vec2::new(d + 12.0, 0.0);
+    let north = |d: f32| Vec2::new(0.0, -(d + 12.0));
     let shooters = |offset: Vec2| {
         let (mut t, units, now) = loaded(&[RECRUIT, MILITANT, GUNNER, DISCIPLE]);
         let target = target(&mut t, now, START, offset);
@@ -100,15 +102,13 @@ fn its_occupants_fire_from_its_edge_each_with_its_own_weapon() {
         assert_eq!(aboard(&t, B1).len(), 4, "they fire from inside");
         named
     };
-    assert_eq!(shooters(east(3.9)), [RECRUIT, MILITANT, GUNNER], "all three in 4");
-    assert_eq!(shooters(east(4.9)), [MILITANT, GUNNER], "the bonus: 5");
-    assert_eq!(
-        shooters(north(4.1)),
-        [MILITANT, GUNNER],
-        "from the north edge, not 36 su in"
-    );
-    assert_eq!(shooters(east(6.1)), [], "6 is the Gunner's best");
-    assert_eq!(shooters(east(5.9)), [GUNNER]);
+    assert_eq!(shooters(east(270.0)), [RECRUIT, MILITANT, GUNNER], "all three");
+    assert_eq!(shooters(east(300.0)), [MILITANT, GUNNER], "past the Recruit's 284");
+    assert_eq!(shooters(north(300.0)), [MILITANT, GUNNER], "out of the side alike");
+    assert_eq!(shooters(east(360.0)), [GUNNER], "past the Militant's 348");
+    assert_eq!(shooters(east(420.0)), [], "past the Gunner's 412");
+    assert_eq!(shooters(north(410.0)), [GUNNER], "within 412 out of its side");
+    assert_eq!(shooters(north(414.0)), [], "just beyond it");
 }
 
 /// They fire while it moves, from where it is each tick: sent east past a line of enemy Recruits 3 grid units off its

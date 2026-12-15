@@ -29,8 +29,8 @@ const START: Vec2 = Vec2::new(2156.0, 576.0);
 const RALLY: (i32, i32) = (25, 9);
 /// The three Sparrows AttackMove onto player 2's infantry from this tick on.
 const ATTACK: Tick = 1080;
-/// The game's last tick: the last Sparrow fell at 1:34 (tick 1513).
-const END: Tick = 1520;
+/// The game's last tick: the last Sparrow falls at 1:35 (tick 1525).
+const END: Tick = 1530;
 
 /// The hits of the game so far: by the Sparrows on the Militant and on the Guard, and on the Sparrows by each.
 #[derive(Default)]
@@ -64,8 +64,8 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Crystals, 320 frames each), all its 225 Space Crystals. Each takes off at its tick of [`TAKEOFFS`], the Recruit
 /// inside the longest first, over the runway's B end at IdleSpeed, on its takeoff run, and flies along the runway, then
 /// to the rally point, where it circles. At [`ATTACK`] the three AttackMove onto player 2's Militant (id 5) and Guard
-/// (id 6) behind it, and strafe them: they kill the Militant, which outranges them (4 grid units to 3) and takes one of
-/// them with it, and hit the Guard, 80 HP behind PointArmor 1, which kills the other two.
+/// (id 6) behind it, and strafe them: they kill the Militant, which outranges them (4 grid units to 3) and hits them
+/// from the first, and hit the Guard, 80 HP behind PointArmor 1, which kills all three, the last at tick 1525.
 pub(crate) fn cults_air() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Airstrip, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));

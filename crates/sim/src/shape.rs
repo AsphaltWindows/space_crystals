@@ -2,9 +2,10 @@
 //! `systems/controls/command_behaviors.md > MovingToObject > Proximity` — and,
 //! the shape a unit whose Silhouette turns collides with.
 //!
-//! Range, MinRange and proximity are measured **edge to edge**: the shortest distance between two objects' shapes,
-//! the gap between them. A unit's shape is its Silhouette (`systems/units.md > Unit > Silhouette`), a structure's
-//! or map resource's its footprint.
+//! An attack's Range and MinRange start **at the attacker's centre** and end at the target's shape
+//! ([`Shape::range_to`]); proximity and a melee attack's reach **edge to edge**, the shortest distance between two
+//! objects' shapes, the gap between them ([`Shape::gap`]). A unit's shape is its Silhouette (`systems/units.md > Unit >
+//! Silhouette`), a structure's or map resource's its footprint.
 //!
 //! **Oriented Silhouettes** (`systems/units.md > UnitCollision > Silhouette Rotation`). A Silhouette that
 //! isn't square (`ObjectDef::silhouette_turns`: the Cults' vehicles) turns with its unit's facing: its length (`w`)
@@ -61,6 +62,12 @@ impl Shape {
             half,
             axis: None,
         }
+    }
+
+    /// Half its shorter side, space units: its Silhouette width's half, or a round attacker's radius
+    /// (`systems/mechanics/damage_by_distance.md > Point-blank`).
+    pub fn half_width(&self) -> f32 {
+        self.half.x.min(self.half.y)
     }
 
     /// A point, `at`: a rectangle of no size, as a turret aims at an Attack Ground's location
@@ -152,8 +159,9 @@ impl Shape {
         (self.axes_with(other).into_iter()).all(|n| between.dot(n).abs() < self.radius(n) + other.radius(n))
     }
 
-    /// `systems/combat.md > Range Measurement`: the shortest distance between this shape and `other`, the gap between
-    /// their edges. 0 when they touch or overlap. With an oriented shape: 0 if they overlap
+    /// `systems/controls/command_behaviors.md > Proximity`, and a melee attack's reach (`systems/combat.md > Range
+    /// Measurement`): the shortest distance between this shape and `other`, the gap between their edges. 0 when they
+    /// touch or overlap. With an oriented shape: 0 if they overlap
     /// ([`Shape::overlaps`]), else the least distance from a corner of either to the other ([`Shape::distance_to`]).
     pub fn gap(&self, other: &Shape) -> f32 {
         if self.axis.is_none() && other.axis.is_none() {
@@ -168,11 +176,19 @@ impl Shape {
         from_mine.into_iter().chain(from_theirs).fold(f32::INFINITY, f32::min)
     }
 
-    /// `systems/combat.md > Range Measurement` (ground-location targets): the shortest distance from this shape to
-    /// `point`; 0 inside it. An oriented shape measures `point` in its own frame, along its length and across.
+    /// `systems/combat.md > Range Measurement`: the shortest distance from this shape to `point`, a target's to an
+    /// attacker's centre ([`Shape::range_to`]); 0 inside it. An oriented shape measures `point` in its own frame, along
+    /// its length and across.
     pub fn distance_to(&self, point: Vec2) -> f32 {
         let apart = self.local(point).abs() - self.half;
         apart.max(Vec2::ZERO).length()
+    }
+
+    /// `systems/combat.md > Range Measurement`: how far `target` is for a Range measured from this shape, the
+    /// attacker's or the caster's: from its centre to `target`'s shape ([`Shape::distance_to`]), so its own size adds
+    /// nothing to its reach, whichever way it faces.
+    pub fn range_to(&self, target: &Shape) -> f32 {
+        target.distance_to(self.centre)
     }
 
     /// Whether this shape covers `point`, its edges half-open (from its low edge, not up to its high one, in its own
@@ -372,11 +388,6 @@ fn tiles_overlapped(lo: Vec2, hi: Vec2) -> (TilePos, TilePos) {
 pub fn bounding_half(half: Vec2, axis: Vec2) -> Vec2 {
     let (c, s) = (axis.x.abs(), axis.y.abs());
     Vec2::new(c * half.x + s * half.y, s * half.x + c * half.y)
-}
-
-/// `systems/combat.md > AttackAttributes > Range Measurement`: the gap between two shapes ([`Shape::gap`]).
-pub fn gap(a: &Shape, b: &Shape) -> f32 {
-    a.gap(b)
 }
 
 #[cfg(test)]

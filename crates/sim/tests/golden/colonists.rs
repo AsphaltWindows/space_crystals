@@ -426,10 +426,10 @@ pub(crate) fn slinger() -> Game {
 /// [`skysling`]'s last tick, 1:20.
 const SKYSLING_END: Tick = 1280;
 
-/// The Skysling (`factions/colonists/structures/skysling.md`): player 1, with 500 Space Crystals set by a debug command,
-/// has Beacon 1 warp in an Exophysics Engine in tick 2 and, once it stands, Beacon 2 warp in a Skysling in tick 700;
-/// player 2's Dragonfly (3) hovers within the Skysling's range. At the end the Skysling stands and the Dragonfly is
-/// shot down.
+/// The Skysling (`factions/colonists/structures/skysling.md`): player 1, with 500 Space Crystals set by a debug
+/// command, has Beacon 1 warp in an Exophysics Engine in tick 2 and, once it stands, Beacon 2 warp in a Skysling in
+/// tick 700; player 2's Dragonfly (3) hovers within the Skysling's range. At the end the Skysling stands and the
+/// Dragonfly is shot down.
 pub(crate) fn skysling() -> Game {
     use ObjectKind::{Dragonfly, ExophysicsEngine, Skysling};
     use sc_sim::testing::ScenarioBuilder;
@@ -490,8 +490,8 @@ const PLASMA_TURRET_END: Tick = 1440;
 
 /// The Plasma Turret (`factions/colonists/structures/plasma_turret.md`): player 1, with 500 Space Crystals set by a
 /// debug command, has Beacon 1 warp in a Fusion Core in tick 2 and, once it stands, Beacon 2 warp in a Plasma Turret in
-/// tick 700; in tick 1100, with the turret standing, player 2's Peacekeeper (3) is ordered to walk into its range. At the
-/// end the turret stands and the Peacekeeper is dead.
+/// tick 700; in tick 1100, with the turret standing, player 2's Peacekeeper (3) is ordered to walk into its range. At
+/// the end the turret stands and the Peacekeeper is dead.
 pub(crate) fn plasma_turret() -> Game {
     use ObjectKind::{FusionCore, Peacekeeper, PlasmaTurret};
     use sc_sim::testing::ScenarioBuilder;
@@ -844,11 +844,11 @@ pub(crate) fn transporter() -> Game {
 /// [`star_portal`]'s last tick, 2:42.
 const STAR_PORTAL_END: Tick = 2600;
 
-/// The Star Portal (`factions/colonists/structures/star_portal.md`) and the Talon (`factions/colonists/units/talon.md`):
-/// player 1, with 500 Space Crystals set by a debug command, has its Heavy Portal (1) upgrade in tick 3 and, once it is a
-/// Star Portal, train a Talon (4) in tick 700; in tick 1100 and every 80 frames after, with the Talon out, it is ordered to attack player 2's
-/// Dragonfly (3), which hovers east of the portal. At the end the Star Portal stands, the Talon is flying and the
-/// Dragonfly is shot down.
+/// The Star Portal (`factions/colonists/structures/star_portal.md`) and the Talon
+/// (`factions/colonists/units/talon.md`): player 1, with 500 Space Crystals set by a debug command, has its Heavy
+/// Portal (1) upgrade in tick 3 and, once it is a Star Portal, train a Talon (4) in tick 700; in tick 1100 and every 80
+/// frames after, with the Talon out, it is ordered to attack player 2's Dragonfly (3), which hovers east of the portal.
+/// At the end the Star Portal stands, the Talon is flying and the Dragonfly is shot down.
 pub(crate) fn star_portal() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, HeavyPortal, StarPortal, Talon};
     use sc_sim::testing::ScenarioBuilder;
@@ -916,11 +916,11 @@ pub(crate) fn star_portal() -> Game {
 /// [`demolisher`]'s last tick, 2:05.
 const DEMOLISHER_END: Tick = 2000;
 
-/// The Demolisher (`factions/colonists/units/demolisher.md`): player 1, with a Heavy Portal (1), a Structural Analyzer (3)
-/// and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in tick 640 east to
-/// within sight of player 2's Missile Turret (2) and in tick 1000 orders it to attack it, from beyond the turret's Range.
-/// A second turret (5) far off keeps player 2 in the game. At the end the Demolisher (6) stands whole and the turret is
-/// destroyed.
+/// The Demolisher (`factions/colonists/units/demolisher.md`): player 1, with a Heavy Portal (1), a Structural Analyzer
+/// (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in tick 640
+/// east to within sight of player 2's Missile Turret (2) and in tick 1000 orders it to attack it, from beyond the
+/// turret's Range. A second turret (5) far off keeps player 2 in the game. At the end the Demolisher (6) stands whole
+/// and the turret is destroyed.
 pub(crate) fn demolisher() -> Game {
     use ObjectKind::{Demolisher, EgressNode, HeavyPortal, MissileTurret, StructuralAnalyzer};
     use sc_sim::testing::ScenarioBuilder;
@@ -981,9 +981,10 @@ const WARDEN_END: Tick = 1800;
 
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
 /// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
-/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4), in tick 900 a
-/// Peacekeeper (5) and in tick 1200 the Peacekeeper beside it (6): the missiles shoot the aircraft down, and a
-/// torpedo's blast takes the two Peacekeepers together. A Missile Turret (7) far off keeps player 2 in the game. At the end the Warden (8) stands and the three are destroyed.
+/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4), in tick
+/// 900 a Peacekeeper (5) and in tick 1200 the Peacekeeper beside it (6): the missiles shoot the aircraft down, and a
+/// torpedo's blast takes the two Peacekeepers together. A Missile Turret (7) far off keeps player 2 in the game. At the
+/// end the Warden (8) stands and the three are destroyed.
 pub(crate) fn warden() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, HeavyPortal, MissileTurret, Peacekeeper, Warden};
     use sc_sim::testing::ScenarioBuilder;
@@ -1055,9 +1056,10 @@ const SHIELD_BATTERY_END: Tick = 3900;
 /// The Shield Battery (`factions/colonists/units/shield_battery.md`): player 1, with a Heavy Portal (1), a Fusion Core
 /// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals set by a debug command,
 /// trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the Battery is out it
-/// Overcharges the Lancer in tick 520; its Regeneration Field, passive, speeds the Shields round it throughout. In
-/// tick 3800 it holds player 2's other Peacekeeper (7) in stasis. A Missile Turret (8) far off keeps player 2 in the
-/// game.
+/// Overcharges the Lancer in tick 520; its Regeneration Field, passive, speeds the Shields round it throughout. In tick
+/// 3800 it holds player 2's other Peacekeeper (7) in stasis; that one stands 5 grid units south of the Heavy Portal,
+/// beyond the Lancer's reach (which runs from its centre), so the Lancer, done with the first, leaves it alive. A
+/// Missile Turret (8) far off keeps player 2 in the game.
 pub(crate) fn shield_battery() -> Game {
     use ObjectKind::{
         EgressNode, FusionCore, HeavyPortal, Lancer, MissileTurret, Peacekeeper, ShieldBattery, StructuralAnalyzer,
@@ -1075,7 +1077,7 @@ pub(crate) fn shield_battery() -> Game {
         .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
         .spawn(Lancer, Some(P1), SpawnAt::Point(TilePos::new(12, 9).center()))
         .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(16, 9).center()))
-        .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(10, 13).center()))
+        .spawn(Peacekeeper, gdo, SpawnAt::Point(TilePos::new(7, 14).center()))
         .spawn(MissileTurret, gdo, SpawnAt::Tile(TilePos::new(37, 17)));
     let player = |command| PlayerCommand { player: P1, command };
     let cast = |tick, spell, target| {
@@ -1466,46 +1468,55 @@ pub(crate) fn carrier() -> Game {
                         log.produced
                     );
                 }
-                // Boarding: Talons A and B Enter it; the re-entry: all four board again after the fight.
+                // Boarding: Talons A and B Enter it; the re-entry: all four board again after the fight, in the order
+                // their places leave them (each fought out where it stood, its Range measured from its centre).
                 let boarded = [
                     (1362, 15),
-                    (1446, 6),
-                    (1454, 7),
+                    (1465, 6),
+                    (1507, 7),
                     (1762, 16),
-                    (2275, 15),
-                    (2285, 6),
-                    (2304, 7),
-                    (2313, 16),
+                    (2258, 16),
+                    (2393, 6),
+                    (2396, 15),
+                    (2399, 7),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
-                // the re-entry 15, 7 and 16.
-                let charged = [(1490, 15), (1618, 6), (1746, 7), (2402, 15), (2658, 7), (2786, 16)];
+                // the re-entry 16, 6, 15 and 7.
+                let charged = [
+                    (1490, 15),
+                    (1618, 6),
+                    (1746, 7),
+                    (2385, 16),
+                    (2520, 6),
+                    (2648, 15),
+                    (2776, 7),
+                ];
                 assert_eq!(log.charged, charged);
                 // Repair aboard: 15, hit by the Raptor in tick 1883, loses only shield, never HP, so no repair aboard
                 // is seen.
                 assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
-                // overcharged and 16, mid-charge, not; on the Peacekeeper, 15 and 6, both Charged, and the stream stops
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 16 and 6, both Charged, and the stream stops
                 // as the Peacekeeper leaves P1's sight.
                 let launched = [
                     (1850, 15, true),
                     (1858, 6, true),
                     (1866, 7, true),
                     (1874, 16, false),
-                    (2522, 15, true),
+                    (2522, 16, true),
                     (2530, 6, true),
                 ];
                 assert_eq!(log.launched, launched);
-                // The stopped launch: 7 and 16 stay aboard; the Peacekeeper lives, out of P1's sight.
-                assert_eq!(log.stopped, Some((vec![7, 16], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 7 and 16,
+                // The stopped launch: 7 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
+                assert_eq!(log.stopped, Some((vec![7, 15], true, false)));
+                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 15 and 7,
                 // both Charged by then, so overcharged (`... > Destroyed`).
-                assert!(log.died.contains(&(2060, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(3135, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(3135, 7, true), (3135, 16, true)]);
+                assert!(log.died.contains(&(2043, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(3136, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(3136, 15, true), (3136, 7, true)]);
                 // The aura (`... > Shield Regeneration Aura`): 0.375 a tick inside it, the natural 0.25 outside.
-                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (0, 108, &[][..]));
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (83, 161, &[][..]));
             });
         },
     }

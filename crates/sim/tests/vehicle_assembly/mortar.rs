@@ -613,7 +613,8 @@ fn attacking_the_ground_right_beside_it_it_backs_off_before_firing() {
 /// Auto-targeting skips enemies inside MinRange, as for every weapon (`systems/combat.md > ValidTarget`;
 /// `factions/syndicate/units/assault_bike.md > Placeholder stats`: the mortar's MinRange of a grid unit). Player 1's
 /// idle Bike, auto-targeting on, faces east; player 2's Shadebringer, unarmed, stands straight ahead of it, in its arc
-/// and its range. 48 su off, edge to edge, inside its MinRange, the Bike never takes it for a target and stands where
+/// and its range. 48 su off (from its centre to the Shadebringer's edge, `systems/combat.md > Range
+/// Measurement`), inside its MinRange, the Bike never takes it for a target and stands where
 /// it is; 96 su off, beyond it, the Bike fires at it.
 #[test]
 fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
@@ -623,12 +624,12 @@ fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
             .faction(P2, Faction::Syndicate)
             .start();
         let (bike, from) = (id(1), Vec2::new(640.0, 1100.0));
-        // Their half lengths: 28 su each.
-        let at = from + Vec2::new(28.0 + gap + 28.0, 0.0);
+        // The Shadebringer's half length: 28 su.
+        let at = from + Vec2::new(gap + 28.0, 0.0);
         t.spawn_unit_at(1, BIKE, P1, from)
             .spawn_unit_at(1, ObjectKind::Shadebringer, P2, at);
         run_checked(&mut t, 1);
-        assert!((shape(&t, bike).gap(&shape(&t, id(2))) - gap).abs() < 1e-3);
+        assert!((shape(&t, bike).range_to(&shape(&t, id(2))) - gap).abs() < 1e-3);
         run_checked(&mut t, 200);
         assert_eq!(!launches(&t).is_empty(), fires, "{gap} su off");
         if !fires {

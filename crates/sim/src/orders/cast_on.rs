@@ -2,8 +2,8 @@
 //! Targeted unit cast`, `> Queueing`), given by a cast out of range or replacing a cast approach
 //! (`Ability::CastOn`, `Sim::casts_at_once`), or queued with Shift.
 //!
-//! - **The approach** ([`Behaviour::Approach`]): a cast with a range closes in on its target until the gap between
-//!   them, edge to edge, is within it (`defs::OnUnitDef::range`), as an Attack closes in to its weapon's Range
+//! - **The approach** ([`Behaviour::Approach`]): a cast with a range closes in on its target until the target, from
+//!   the caster's centre, is within it (`defs::OnUnitDef::range`), as an Attack closes in to its weapon's Range
 //!   (`orders::engage::close_in`), following a target that moves (`MoveGoal::Object`, whose path phase 5c keeps aimed
 //!   at it). A cast without a range doesn't move.
 //! - **The cast**: once in range, or at once without a range, or when its target is out of its owner's sight or gone,
@@ -74,7 +74,7 @@ fn approach_done(unit: &mut Unit, spell: OnUnitEffect, target: ObjectId, state: 
         unit.halt();
         return true;
     };
-    if unit.shape().gap(&view.shape) <= range * SU_PER_GU {
+    if unit.shape().range_to(&view.shape) <= range * SU_PER_GU {
         unit.halt();
         return true;
     }

@@ -239,15 +239,15 @@ impl<'a> Shooter<'a> {
     }
 
     /// The damage of its single-target hit on `t`: its surge's ([`Shooter::surge`]), else its attack's Damage, or with
-    /// a falloff its damage by distance across the gap to `t` now, as the hit is delivered ([`falloff_damage`]). Each
-    /// delivery of a multi-hit attack is a hit of its own, with its own gap, so a bonus to it applies once per damage
-    /// instance (`systems/mechanics/multi_hit_attacks.md`), after the falloff and before armour
+    /// a falloff its damage by distance across its distance to `t` now, as the hit is delivered ([`falloff_damage`]).
+    /// Each delivery of a multi-hit attack is a hit of its own, with its own distance, so a bonus to it applies once
+    /// per damage instance (`systems/mechanics/multi_hit_attacks.md`), after the falloff and before armour
     /// (`systems/mechanics/damage_by_distance.md`).
     pub(super) fn damage(&self, t: &TargetView) -> f32 {
         match (self.surge, self.attrs.falloff) {
             (Some(surge), _) => surge.damage,
             (None, None) => self.attrs.damage,
-            (None, Some(falloff)) => falloff_damage(self.attrs, falloff, self.gap(t)),
+            (None, Some(falloff)) => falloff_damage(self.attrs, falloff, self.shape.half_width(), self.distance(t)),
         }
     }
 
@@ -325,9 +325,9 @@ impl<'a> Shooter<'a> {
         self.can_target(t) && self.sees(t) && self.reaches(t)
     }
 
-    /// The gap between its shape and `t`'s (`systems/combat.md > Range Measurement`).
-    pub(super) fn gap(&self, t: &TargetView) -> f32 {
-        self.shape.gap(&t.shape)
+    /// How far `t` is from it, as its Range measures (`super::range_distance`).
+    pub(super) fn distance(&self, t: &TargetView) -> f32 {
+        super::range_distance(self.attrs, &self.shape, &t.shape)
     }
 
     /// Whether its attack can target `t` at all: not itself, and in a domain its TargetDomain allows

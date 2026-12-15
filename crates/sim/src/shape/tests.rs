@@ -17,7 +17,7 @@ fn the_gap_runs_between_the_nearest_edges() {
         unit(ObjectKind::Guard, 100.0, 0.0),
     );
     assert_eq!(pk.gap(&guard), 70.0);
-    assert_eq!(gap(&guard, &pk), 70.0, "the same from both sides");
+    assert_eq!(guard.gap(&pk), 70.0, "the same from both sides");
     // Past each other's corners: 3-4-5 between the corners.
     let diagonal = unit(ObjectKind::Guard, 30.0 + 30.0, 30.0 + 40.0);
     assert_eq!(pk.gap(&diagonal), 50.0);

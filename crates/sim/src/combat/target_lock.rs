@@ -13,8 +13,8 @@
 //!   (HeadDisjointed: `super::projectiles::Homing`), fired from anywhere within LockRange, even inside the normal
 //!   attack's MinRange, with its Damage, ProjectileSpeed and timings.
 //! - **The breaks**:
-//!   - the target leaves LockRange: measured as a Range is (`systems/combat.md > Range Measurement`: edge to edge), the
-//!     locked missiles' Range, LockRange;
+//!   - the target leaves LockRange: measured as a Range is (`systems/combat.md > Range Measurement`: from its centre),
+//!     the locked missiles' Range, LockRange;
 //!   - the target out of its owner's vision, as for every attack (`systems/combat.md >
 //!     ValidTarget` 2);
 //!   - the Rocketman is given any order: every order's start, in phase 5a (`orders::update`), a new Target Lock's too,

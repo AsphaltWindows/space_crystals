@@ -26,8 +26,8 @@
 //!   (`orders::engage`: it closes in, or its Attack completes and it stops where it is).
 //! - **Attacks from outside vision** (`core/vision.md`): each hit reveals its attacker to the
 //!   owner of the object hit, if that player didn't see it (`vision::reveal`), once the tick's hits are applied.
-//! - **Range** (`systems/combat.md > Range Measurement`): edge to edge, the gap of the two shapes (`shape`);
-//!   [`reaches`] is the one check.
+//! - **Range** (`systems/combat.md > Range Measurement`): from the attacker's centre to the target's shape, a melee
+//!   attack's edge to edge ([`range_distance`]); [`reaches`] is the one check.
 //!
 //! - **Riot Shield** (`factions/gdo/units/peacekeeper.md > Riot Shield`, `riot_shield`): only a Peacekeeper whose
 //!   shield is all the way down attacks (`toggle::allows_attack`): one whose shield is up or on its way, or
@@ -124,7 +124,7 @@ pub(crate) use step::step;
 pub use target_lock::TargetLock;
 pub use targeting::{
     can_attack_now, can_hit, can_target_ground, domain_allows, inside_min_range, kind_domain, max_range, object_box,
-    object_domain, reaches, reaches_point, takes_attack_orders, within_range,
+    object_domain, range_distance, reaches, reaches_point, takes_attack_orders, within_range,
 };
 pub use turret::{TurretState, turret_facing};
 pub use weapons::{Threat, WeaponSlots, Weapons};

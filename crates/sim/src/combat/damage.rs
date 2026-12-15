@@ -88,19 +88,24 @@ pub struct Taken {
     pub hp: f32,
 }
 
-/// Damage by distance (`systems/mechanics/damage_by_distance.md`): the damage before armour of a hit of `attrs`,
-/// whose falloff is `falloff`, across a gap of `gap` space units, edge to edge (`systems/combat.md > Range
-/// Measurement`). It falls linearly from the attack's Damage (its MaxDamage) at a gap of 0 to MinDamage at its base
-/// Range, the def's without the ElevationModifier, and is rounded down; beyond that Range it is MinDamage. A whole
-/// number that a gap computed in `f32` misses by a hair still counts as reached: 5.9999 rounds down to 6, not 5.
-pub fn falloff_damage(attrs: &AttackAttrs, falloff: Falloff, gap: f32) -> f32 {
-    /// A technical slack, far above the error of a gap in `f32` and far below a point of damage.
+/// Damage by distance (`systems/mechanics/damage_by_distance.md > Parameters, Smooth falloff, Point-blank`): the damage
+/// before armour of a hit of `attrs`, whose falloff is `falloff`, across `distance` space units, from the attacker's
+/// centre to the target's shape as its Range is measured (`systems/combat.md > Range Measurement`). It is the attack's
+/// Damage (its MaxDamage) at any distance up to `point_blank`, half the attacker's Silhouette width
+/// ([`crate::shape::Shape::half_width`]); from there on, linear, down to MinDamage at the base Range, the def's without
+/// the ElevationModifier, rounded down; beyond that Range it is MinDamage. A whole number that a distance computed in
+/// `f32` misses by a hair still counts as reached: 5.9999 rounds down to 6, not 5.
+pub fn falloff_damage(attrs: &AttackAttrs, falloff: Falloff, point_blank: f32, distance: f32) -> f32 {
+    /// A technical slack, far above the error of a distance in `f32` and far below a point of damage.
     const SLACK: f32 = 1e-3;
     let range = gu(attrs.range);
-    if gap >= range {
+    if distance >= range {
         return falloff.min_damage;
     }
-    let near = 1.0 - gap.max(0.0) / range;
+    if distance <= point_blank {
+        return attrs.damage;
+    }
+    let near = 1.0 - (distance - point_blank) / (range - point_blank);
     (falloff.min_damage + (attrs.damage - falloff.min_damage) * near + SLACK).floor()
 }
 

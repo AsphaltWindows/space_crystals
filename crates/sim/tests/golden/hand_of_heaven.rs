@@ -34,15 +34,16 @@ const OUT: Tick = TRAIN + 479;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.
 const ATTACK: Tick = 620;
 /// Its missiles leave in these ticks, one cycle apart (Aim 48 + Firing 2 + Cooldown 4 + Reload 96 = 150), and land
-/// in these, 131 ticks of flight later (1045.6 su at 8 su a tick), as the game played when it was made.
-const LAUNCHES: [Tick; 2] = [720, 870];
-const LANDINGS: [Tick; 2] = [851, 1001];
+/// in these, 127 ticks of flight later (1011.1 su at 8 su a tick: it stops with the Deployment Center in its Range, 14
+/// grid units, from its centre).
+const LAUNCHES: [Tick; 2] = [727, 877];
+const LANDINGS: [Tick; 2] = [854, 1004];
 /// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
 const SCOOT: Tick = LAUNCHES[1] + 1;
 /// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
 /// footprint, less its FullArmor 16 times the share of the footprint the circle covers (π × 96² / 256²).
 const BLAST_ON_IT: f32 = 600.0 - 16.0 * std::f32::consts::PI * 96.0 * 96.0 / (256.0 * 256.0);
-/// The game's last tick: the Deployment Center fell at 1:02.56 (tick 1001).
+/// The game's last tick: the Deployment Center falls at 1:02.75 (tick 1004).
 const END: Tick = 1100;
 
 thread_local! {

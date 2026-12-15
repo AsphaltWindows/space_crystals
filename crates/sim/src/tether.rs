@@ -14,7 +14,7 @@
 //!      drone with its operator, in the same call (`Sim::remove_objects`); the step catches an operator that has left
 //!      the map some other way.
 //!   2. **The leash** ([`Fall::Leash`]): its Silhouette more than its leash ([`leash`]: its type's, and what its
-//!      owner's research adds, read in every step so that a drone in flight follows it) from its operator's, edge to edge
+//!      owner's research adds, read in every step so that a drone in flight follows it) from its operator's centre,
 //!      like every range (`systems/combat.md > Range Measurement`), as phase 5d left them: it falls and explodes. Its
 //!      explosion, its attack's blast (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at
 //!      the leash's edge, give or take a tick's flight: on the ground units there, whoever owns them
@@ -122,14 +122,15 @@ pub fn leash(drone: &Object, effects: &TechEffects) -> Option<f32> {
     Some(def_of(drone.kind)?.leash + effects.leash(drone.owner, drone.kind))
 }
 
-/// Whether drone `drone` is beyond its leash from `operator`, edge to edge (module docs): the gap between their shapes
-/// as they lie (`Shape::gap`) longer than its [`leash`] with the players' research (`effects`). A drone of a type
-/// without one (a hand-edited save's) is on no leash.
+/// Whether drone `drone` is beyond its leash from `operator` (module docs): from the operator's centre to the drone's
+/// shape as it lies (`Shape::range_to`, as Range is measured) longer than its [`leash`] with the players' research
+/// (`effects`). A drone of a type without one (a hand-edited save's) is on no leash. A leash range is measured as
+/// weapon Range is (`systems/combat.md > Range Measurement`, `systems/mechanics/spawned_objects.md`).
 pub fn past_leash(drone: &Object, operator: &Object, effects: &TechEffects) -> bool {
     let Some(leash) = leash(drone, effects) else {
         return false;
     };
-    Shape::of(drone).gap(&Shape::of(operator)) > gu(leash)
+    Shape::of(operator).range_to(&Shape::of(drone)) > gu(leash)
 }
 
 impl StateHash for Tether {

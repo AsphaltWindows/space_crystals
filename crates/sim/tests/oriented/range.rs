@@ -58,14 +58,15 @@ fn attacks_on_a_seeker_facing_north(place: impl Fn(&Shape) -> Vec2) -> (TestSim,
     (t, ticks)
 }
 
-/// Where a Militant stands `gap` off `seeker`, on the line from its centre along `away`: found by halving, the gap
-/// between their shapes growing as the Militant goes out.
+/// Where a Militant stands `gap` off `seeker` (from its centre to the Seeker's shape, `systems/combat.md > Range
+/// Measurement`), on the line from its centre along `away`: found by halving, the distance
+/// growing as the Militant goes out.
 fn off(seeker: &Shape, away: Vec2, gap: f32) -> Vec2 {
     let at = |d: f32| AT + away * d;
     let (mut near, mut far) = (0.0, 2.0 * gu(4.0));
     for _ in 0..60 {
         let mid = (near + far) * 0.5;
-        if Shape::silhouette(ObjectKind::Militant, at(mid), 0.0).gap(seeker) < gap {
+        if Shape::silhouette(ObjectKind::Militant, at(mid), 0.0).range_to(seeker) < gap {
             near = mid;
         } else {
             far = mid;
@@ -74,11 +75,11 @@ fn off(seeker: &Shape, away: Vec2, gap: f32) -> Vec2 {
     at(far)
 }
 
-/// The gap between the Militant's shape and the Seeker's, and whether the Militant may attack it now.
+/// The distance from the Militant to the Seeker's shape, and whether the Militant may attack it now.
 fn measured(t: &TestSim) -> (f32, bool) {
     let sim = t.sim();
     let (militant, seeker) = (sim.object(MILITANT).unwrap(), sim.object(SEEKER).unwrap());
-    let gap = Shape::of(militant).gap(&Shape::of(seeker));
+    let gap = Shape::of(militant).range_to(&Shape::of(seeker));
     (gap, combat::can_attack_now(sim.map(), sim.vision(), militant, seeker))
 }
 
@@ -97,7 +98,7 @@ fn a_militant_fires_at_a_turned_seeker_from_4_grid_units_off_its_long_side() {
     let facing_east = Shape::rect(AT, Vec2::new(28.0, 20.0));
     let militant = Shape::of(t.sim().object(MILITANT).unwrap());
     assert!(
-        facing_east.gap(&militant) < gu(4.0),
+        militant.range_to(&facing_east) < gu(4.0),
         "the unturned box would be in range"
     );
     assert!(!may && ticks.is_empty(), "{ticks:?}");
@@ -115,7 +116,7 @@ fn a_militant_fires_at_a_turned_seeker_from_4_grid_units_off_its_short_side() {
     let facing_east = Shape::rect(AT, Vec2::new(28.0, 20.0));
     let militant = Shape::of(t.sim().object(MILITANT).unwrap());
     assert!(
-        facing_east.gap(&militant) > gu(4.0),
+        militant.range_to(&facing_east) > gu(4.0),
         "the unturned box would be out of range"
     );
     assert!(may && !ticks.is_empty(), "{ticks:?}");

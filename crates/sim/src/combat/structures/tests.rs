@@ -138,8 +138,8 @@ fn a_turret_kills_a_guard_in_four_shots() {
     assert!(t.sim().object(TURRET).is_some_and(|o| o.hp == o.max_hp()), "untouched");
 }
 
-/// The firing rate against armour 0 (a Guard given none, and HP enough to last): 10 shots of 24 in 240 ticks, 15
-/// seconds at 16 ticks a second.
+/// The firing rate against armour 0 (a Guard given none, and HP enough to last, at the far end of the turret's Range:
+/// its near edge 5 grid units from the turret's centre): 10 shots of 24 in 240 ticks, 15 seconds at 16 ticks a second.
 #[test]
 fn it_deals_16_damage_a_second_against_armour_0() {
     let _bare = TestDef::set(ObjectDef {
@@ -148,7 +148,7 @@ fn it_deals_16_damage_a_second_against_armour_0() {
         ..ObjectKind::Guard.def().clone()
     });
     let guard = ObjectId(2);
-    let mut t = field(&[(ObjectKind::Guard, Some(P2), east(ObjectKind::Guard, 5.0))]);
+    let mut t = field(&[(ObjectKind::Guard, Some(P2), east(ObjectKind::Guard, 4.5))]);
     t.run(300);
     let hits = hits_on(&t, guard);
     let first = hits.first().expect("hit").0;

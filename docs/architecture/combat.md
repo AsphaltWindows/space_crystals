@@ -11,37 +11,38 @@ ticks spent in it. Hashed and serialized like all state.
 - **Phases** (`combat/phases.rs`, its tests in `combat/phases/tests.rs`): Aiming → Firing → Cooldown → Reloading, each
   lasting exactly its duration in ticks (zero included). A sequence starts in 5e when none runs and the engaged target
   is valid and in range; the next one at the earliest in the tick after Reloading ends, so a cycle takes Aim + Firing +
-  Cooldown + Reload ticks (Peacekeeper 17, Guard 24: its laser rifle). Ordered in tick `t`, the
-  first hit lands at the end of tick `t + Aim + Firing − 1`.
-  Aiming turns the base towards the target at TurnRate (the attack writes `facing`) and lasts until it faces it
-  within `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order, or a target that is gone or out
-  of range, cancels an aim; a reload keeps counting. Firing and Cooldown run on whatever happens.
-  **A switch of weapon** (a unit with two, *The weapons in hand*) happens in 5e before a sequence starts or goes on
-  (`combat/step.rs`, `wanted`): when the engaged target needs the other weapon, `take_weapon` switches at once from
-  Aiming or Reloading, while a Firing or Cooldown runs to its end first, the unit keeping its target, lock or
+  Cooldown + Reload ticks (Peacekeeper 17, Guard 24: its laser rifle). Ordered in tick `t`, the first hit lands at the
+  end of tick `t + Aim + Firing − 1`. Aiming turns the base towards the target at TurnRate (the attack writes `facing`)
+  and lasts until it faces it within `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order,
+  or a target that is gone or out of range, cancels an aim; a reload keeps counting. Firing and Cooldown run on whatever
+  happens. **A switch of weapon** (a unit with two, *The weapons in hand*) happens in 5e before a sequence starts or
+  goes on (`combat/step.rs`, `wanted`): when the engaged target needs the other weapon, `take_weapon` switches at once
+  from Aiming or Reloading, while a Firing or Cooldown runs to its end first, the unit keeping its target, lock or
   location engaged meanwhile (`Shooter::holding`, `may_hold`). The new weapon starts with its own Aim, and fires once
-  its own reload is over.
-  **Multi-hit attacks** (`systems/mechanics/multi_hit_attacks.md`; `AttackAttrs::hit_count`, `hit_interval`, 1 and 0
-  for a single hit, which every built-in attack is): the Firing makes HitCount deliveries, the last at its end and the
-  others HitInterval ticks apart before it, each found off the Firing's own clock (`phases::delivers_early`: no state
-  of its own). A delivery (`phases::deliver`) is what the end of a single hit's Firing does for its AttackType, events
-  and a surge's damage included, and each is its own damage event; the cycle spends one ammo round and one surge's
-  charge, with its first delivery (`phases::opens_cycle`, off the same clock), so an aircraft's ammo counts salvos. One at a target since destroyed is wasted; one at a
-  locked spot, or a burst round the attacker, lands all the same; projectiles in flight fly on. `Ruleset::check`
-  refuses a Firing shorter than `(hit_count − 1) × hit_interval + 1` ticks, or a HitInterval of 0 for several hits.
-  Under AttackSpeed (`attack_speed::frames`) the HitInterval scales as the Firing does, rounded, at least 1 tick and at
-  most what keeps the hits in it, and the Firing keeps HitCount ticks at the least. Tests:
-  `combat/phases/tests/multi_hit.rs`.
-  **Damage by distance** (`systems/mechanics/damage_by_distance.md`; `AttackAttrs::falloff`, a `Falloff` holding
-  MinDamage, `None` for every built-in attack): the attack's Damage is its MaxDamage, and each single-target hit
+  its own reload is over. **Multi-hit attacks** (`systems/mechanics/multi_hit_attacks.md`; `AttackAttrs::hit_count`,
+  `hit_interval`, 1 and 0 for a single hit, which every built-in attack is): the Firing makes HitCount deliveries, the
+  last at its end and the others HitInterval ticks apart before it, each found off the Firing's own clock
+  (`phases::delivers_early`: no state of its own). A delivery (`phases::deliver`) is what the end of a single hit's
+  Firing does for its AttackType, events and a surge's damage included, and each is its own damage event; the cycle
+  spends one ammo round and one surge's charge, with its first delivery (`phases::opens_cycle`, off the same clock), so
+  an aircraft's ammo counts salvos. One at a target since destroyed is wasted; one at a locked spot, or a burst round
+  the attacker, lands all the same; projectiles in flight fly on. `Ruleset::check` refuses a Firing shorter than
+  `(hit_count − 1) × hit_interval + 1` ticks, or a HitInterval of 0 for several hits. Under AttackSpeed
+  (`attack_speed::frames`) the HitInterval scales as the Firing does, rounded, at least 1 tick and at most what keeps
+  the hits in it, and the Firing keeps HitCount ticks at the least. Tests: `combat/phases/tests/multi_hit.rs`. **Damage
+  by distance** (`systems/mechanics/damage_by_distance.md`; `AttackAttrs::falloff`, a `Falloff` holding MinDamage,
+  `None` for every built-in attack): the attack's Damage is its MaxDamage, and each single-target hit
   (`Shooter::damage`, from `effects::hit`, so a FullyConnected hit and a TailDisjointed one on the object at its spot)
-  takes the gap edge to edge between the shooter's shape and its target's as it is delivered, each delivery of a
-  multi-hit attack its own. `damage::falloff_damage` falls linearly from MaxDamage at 0 to MinDamage at the def's
-  Range (no ElevationModifier), rounded down with a slack of 0.001 so that a whole number a gap in `f32` misses by a
-  hair counts (6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum damage as
-  any other; a research bonus (**Weapon upgrades**, below) goes after the falloff and before armour, in the weapon's
-  copy that `combat::weapons` makes (`combat/upgrades.rs`). An attack without a falloff computes no gap. `Ruleset::check` refuses a falloff on a projectile,
-  area or surge attack, and a MinDamage above the Damage. Tests: `combat/phases/tests/damage_by_distance.rs`.
+  takes the distance from the shooter's centre to its target's shape as it is delivered (`Shape::range_to`;
+  `systems/combat.md > Range Measurement`, `systems/mechanics/damage_by_distance.md`; the damage is the MaxDamage up to
+  point-blank, half the attacker's Silhouette width, `Shape::half_width`), each delivery of a multi-hit attack its own.
+  `damage::falloff_damage` falls linearly from MaxDamage at point-blank (`falloff_damage`'s `point_blank`) to MinDamage
+  at the def's Range (no ElevationModifier), rounded down with a slack of 0.001 so that a whole number a gap in `f32`
+  misses by a hair counts (6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum
+  damage as any other; a research bonus (**Weapon upgrades**, below) goes after the falloff and before armour, in the
+  weapon's copy that `combat::weapons` makes (`combat/upgrades.rs`). An attack without a falloff computes no gap.
+  `Ruleset::check` refuses a falloff on a projectile, area or surge attack, and a MinDamage above the Damage. Tests:
+  `combat/phases/tests/damage_by_distance.rs`.
 
   **Damage ramp** (`systems/mechanics/damage_ramp.md`; `AttackAttrs::ramp`, a `RampDef` of RampTime in ticks and
   RampCap, `None` for every built-in attack; `combat::ramp`): `AttackState::ramp` holds the target and the tick of the
@@ -133,9 +134,13 @@ ticks spent in it. Hashed and serialized like all state.
   (`Shooter::turn_left`). Both turn through `math::turn_toward`. It matters in the tick a unit that moved comes into
   range and begins to aim. The record is transient: 5d writes it afresh and 5e of the same tick reads it, so it is
   neither hashed nor saved; it follows from the state the tick began with and the tick's inputs.
-- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **edge to edge**.
-  `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::gap` measures between two,
-  `Shape::distance_to` to a point (ground-location targets). A Silhouette that isn't square turns with its unit's facing
+- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **from the attacker's centre
+  to the target's shape**, so the attacker's own size adds nothing to its reach; acquisition reach, ground points, the
+  casts, the garrisons' occupants (their Range plus the garrison's bonus by kind, from the garrison's centre;
+  `systems/mechanics/garrisoning.md`), the relay and leashes (from the creator's centre) are measured the same way.
+  `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::range_to` measures from a
+  centre to a shape (`combat::range_distance`, `combat::reaches`), `Shape::gap` between two shapes (melee and Proximity,
+  unchanged), `Shape::distance_to` to a point. A Silhouette that isn't square turns with its unit's facing
   (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), and the gap is then the least distance from a
   corner of one shape to the other; square ones stay axis-aligned. Range and proximity changed in `shape.rs` alone.
   `combat::reaches(attrs, attacker shape, elevation, target shape, elevation)` is the one range check: within Range and
@@ -555,35 +560,37 @@ ticks spent in it. Hashed and serialized like all state.
   `turrets_perf` (`combat/turret/perf.rs`, 96 turret units passing each other) runs as `projectiles_perf` does.
 - **Units that fire from inside a building** (`combat/occupants.rs`; the Garrison;
   `factions/cults/structures/garrison.md > Garrisoning`): **`StructureDef::occupants_fire: Option<OccupantFire {
-  stand_in, range_bonus_gu, bonus_for }>`**, the Garrison's: the Recruit fires the Militant's AttackAttributes (the
-  design: Disciples and illusions don't fire from inside, so the Disciple, which has no weapon, has no stand-in either,
-  and a Garrison holding only Disciples and illusions fires nothing and is no threat), the Militant and the Gunner their
-  own (`combat::weapons`) with **+1 grid unit of Range** (`OccupantFire::weapon_kind`, `range_bonus`; `occupants::weapon`
-  returns the attack as fired, owned, so the stand-in's is the Militant's def as it is). In 5e, after every object's own
-  attack (`occupants::firing`, then `occupants::step`, a Garrison in operation from before the tick, its units by
-  `(building, since, id)`), each unit inside runs its own `AttackState` (it keeps the one it had; one whose type has
-  none would have one made for it, none since the design) with a **`Shooter::occupant`**: the Garrison's footprint,
-  elevation, owner and vision, firing any way as a structure does, its id the unit's (its hits and events name the
-  unit). Its target is **picked as a structure's** (`structures::pick`, the design's rule reused: kept while valid and
-  in range, threatening first, then the smallest gap, then the id; none while auto-targeting is off), so each picks its
-  own. Range and MinRange are measured from the footprint, as a structure's are (`targeting::reaches` on its shape), so
-  a Gunner's MinRange of 2 counts from the edge. **Its shots leave from the footprint's edge nearest the target**
-  (`Shooter::muzzle`: the target's point clamped into the footprint; a unit's or a structure's own is its centre):
-  `SimEvent::Attacked::from`, `Missed::from`, a projectile's start and the side directional armour is hit from. A hit's
-  reveal (`vision.reveal`) names the Garrison (`occupants::building_of`), which the victim then sees. **No spells from
-  inside**: only the attack runs. **It is a threat while manned** (`systems/controls/behaviors.md >
-  TurretAutonomousScanning > Target Selection Priority` 1; the Militant stand-in included):
-  **`combat::Threats::of(objects, held)`**, one pass over the held units as each snapshot is taken, gives each building
-  in operation whose units inside have an attack there the TargetDomain all of theirs cover (`occupants::domain_inside`:
-  `occupants::weapon`'s, as they fire; Ground with Air makes Universal, which no building's units can mix today), and
-  both snapshots add it to the building's own threat (`World::with_occupants` in 5a, `Targets::with_occupants` in 5e),
-  so a scan still reads one `threat` a target (tests: `combat/occupants/tests/threat.rs`, the design's Verification
-  among them, and `combat/structures/tests.rs`). Leaving clears the unit's attack (`Sim::put_on_map`, a made one gone).
-  Tests: `combat/occupants/tests.rs` (the weapons, the muzzle) and `tests/garrison/fire.rs`,
-  `tests/garrison/protection.rs` (range 5: 4.9 grid units off the footprint hit, 5.1 never; the stand-in at 4 with an
-  augmented Recruit's blow unchanged; the Gunner's band from the edge; no fire while empty; the design's Verification,
-  Disciples inside firing nothing and a Recruit with them the Militant's attack, illusions nothing,
-  `tests/mirage/garrison.rs`; each its own target; no damage inside, a Grenadier's blasts on the footprint included).
+  stand_in, bonuses, other_bonus_gu }>`** (a Range bonus by kind, and one for any other kind inside;
+  `OccupantFire::range_bonus`), the Garrison's: the Recruit fires the Militant's AttackAttributes (the design: Disciples
+  and illusions don't fire from inside, so the Disciple, which has no weapon, has no stand-in either, and a Garrison
+  holding only Disciples and illusions fires nothing and is no threat), the Militant and the Gunner their own
+  (`combat::weapons`) with the garrison's Range bonus (`systems/mechanics/garrisoning.md`; `OccupantFire::weapon_kind`,
+  `range_bonus`; measured from the Garrison's centre; `occupants::weapon` returns the attack as fired, owned, so the
+  stand-in's is the Militant's def as it is). In 5e, after every object's own attack (`occupants::firing`, then
+  `occupants::step`, a Garrison in operation from before the tick, its units by `(building, since, id)`), each unit
+  inside runs its own `AttackState` (it keeps the one it had; one whose type has none would have one made for it, none
+  since the design) with a **`Shooter::occupant`**: the Garrison's footprint, elevation, owner and vision, firing any
+  way as a structure does, its id the unit's (its hits and events name the unit). Its target is **picked as a
+  structure's** (`structures::pick`, the design's rule reused: kept while valid and in range, threatening first, then
+  the smallest gap, then the id; none while auto-targeting is off), so each picks its own. Range and MinRange are
+  measured from the footprint, as a structure's are (`targeting::reaches` on its shape), so a Gunner's MinRange of 2
+  counts from the edge. **Its shots leave from the footprint's edge nearest the target** (`Shooter::muzzle`: the
+  target's point clamped into the footprint; a unit's or a structure's own is its centre): `SimEvent::Attacked::from`,
+  `Missed::from`, a projectile's start and the side directional armour is hit from. A hit's reveal (`vision.reveal`)
+  names the Garrison (`occupants::building_of`), which the victim then sees. **No spells from inside**: only the attack
+  runs. **It is a threat while manned** (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection
+  Priority` 1; the Militant stand-in included): **`combat::Threats::of(objects, held)`**, one pass over the held units
+  as each snapshot is taken, gives each building in operation whose units inside have an attack there the TargetDomain
+  all of theirs cover (`occupants::domain_inside`: `occupants::weapon`'s, as they fire; Ground with Air makes Universal,
+  which no building's units can mix today), and both snapshots add it to the building's own threat
+  (`World::with_occupants` in 5a, `Targets::with_occupants` in 5e), so a scan still reads one `threat` a target (tests:
+  `combat/occupants/tests/threat.rs`, the design's Verification among them, and `combat/structures/tests.rs`). Leaving
+  clears the unit's attack (`Sim::put_on_map`, a made one gone). Tests: `combat/occupants/tests.rs` (the weapons, the
+  muzzle) and `tests/garrison/fire.rs`, `tests/garrison/protection.rs` (range 5: 4.9 grid units off the footprint hit,
+  5.1 never; the stand-in at 4 with an augmented Recruit's blow unchanged; the Gunner's band from the edge; no fire
+  while empty; the design's Verification, Disciples inside firing nothing and a Recruit with them the Militant's attack,
+  illusions nothing, `tests/mirage/garrison.rs`; each its own target; no damage inside, a Grenadier's blasts on the
+  footprint included).
   - **Measured** (`tests/garrisons_perf.rs`, ignored, release): ten full Garrisons, forty inside, under ten waves of
     30 Peacekeepers walking down the lane between their rows (all 300 killed, 5430 shots from inside): a mean of
     0.064 ms and a p99 of 0.12 ms a whole tick, the combat phase's 0.018 ms (0.007 ms and 0.003 ms with nothing in
@@ -672,44 +679,44 @@ ticks spent in it. Hashed and serialized like all state.
   greyed (`"Illusions can't cast"`), and every other player a
   Disciple (`crates/game/tests/commands/mirage.rs`; the computer players', `crates/ai/src/view/tests.rs`).
 - **Targeted unit casts** (`sim/cast_on.rs`; `orders/cast_on.rs`; `systems/mechanics/energy_and_effects.md > Cast
-  archetypes > Targeted unit cast`, `systems/mechanics/energy_and_effects.md > Queueing`): a unit type's **`SpellDef::OnUnit`** (`OnUnitDef`: its effect, which
-  also names it among its type's spells; its cost, `CastCost::Fixed` or `CastCost::PerCapacity`, so much a point of the
-  target's BeaconCapacityCost, or `CastCost::Free`, which a unit without an energy pool casts, no energy checked or
-  spent (`SpellDef::affordable`); its range, edge to edge in grid units, or none for anywhere on the map; its targets,
+  archetypes > Targeted unit cast`, `systems/mechanics/energy_and_effects.md > Queueing`): a unit type's
+  **`SpellDef::OnUnit`** (`OnUnitDef`: its effect, which also names it among its type's spells; its cost,
+  `CastCost::Fixed` or `CastCost::PerCapacity`, so much a point of the target's BeaconCapacityCost, or `CastCost::Free`,
+  which a unit without an energy pool casts, no energy checked or spent (`SpellDef::affordable`); its range in grid
+  units, from the caster's centre to the target's shape, or none for anywhere on the map; its targets,
   `CastTargets::Own` or `Any`). **`Ability::CastOn { spell, target }`**: the gate (`Sim::check_cast_on`) takes it from
   the first of the units in id order that may cast it (one cast a press), refusing a target the cast doesn't take
   (`Reject::InvalidCastTarget`: not a unit on the map, a building, an enemy for an own-only cast, an enemy its owner
   doesn't see, a hidden one undetected included), a caster whose cooldown of the cast is under way
   (`Reject::CoolingDown`, below) and a caster without the energy for that target (`Reject::NotEnoughEnergy`), nothing
-  spent. Within range, or without one, it casts at once in the commands phase
-  (`Sim::cast_on`: paid then, the effect and its `SimEvent::CastOn`), the caster's orders kept; out of range the gate
-  turns it into an **`OrderKind::CastOn`** given without Shift. Shift queues that order, its cooldown and energy judged
-  at its turn.
-  The order (`Behaviour::Approach`) closes in with `MoveGoal::Object` until the gap is within range, following a target
-  that moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
+  spent. Within range, or without one, it casts at once in the commands phase (`Sim::cast_on`: paid then, the effect and
+  its `SimEvent::CastOn`), the caster's orders kept; out of range the gate turns it into an **`OrderKind::CastOn`**
+  given without Shift. Shift queues that order, its cooldown and energy judged at its turn. The order
+  (`Behaviour::Approach`) closes in with `MoveGoal::Object` until the gap is within range, following a target that
+  moves, then stands in the plain state, and the step right after 5a (`Sim::step_casts`, one scan with the queued
   Mirages) casts it, or drops it with `SimEvent::OrderDropped` if the target is no longer valid (gone, out of sight, out
   of range after a failed move), the energy short or its cooldown under way. The order outlives its target
-  (`Order::outlives_target`) so that it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the event alone), `Transport`,
-  `Overcharge`, `Stasis` and `Disable` (below). `OnUnitDef::time` is an effect's time in ticks (the Transport's delay, the
-  Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests: `sim/cast_on/tests.rs`.
-  **Ability cooldowns** (`ability_cooldown.rs`, `sim/ability_cooldown.rs`; `systems/mechanics/ability_cooldowns.md`):
-  `OnUnitDef::cooldown`, ticks (0: none; `SpellDef::cooldown`; `Ruleset::check` refuses 0 for a `CastCost::Free` cast).
-  The cast (`Sim::cast_on`, at once or at its order's turn) starts the caster's timer of that spell
-  (`ability_cooldown::start`); a refused press or a dropped step starts none, and a new unit has none. The timers are
-  `Object::ability_cooldowns` (capability tag 44, saved and hashed only while one runs), sorted entries
-  `AbilityCooldown { spell, left }` keyed by `SpellKey` (`SpellDef::key`: the spell's kind and effect, never its place
-  in `UnitDef::spells`, so they stay right across `SetRules`). Each spell its own timer; `Sim::may_cast_on` refuses one
-  under way (`Reject::CoolingDown`). The economy phase (`ability_cooldown::step`, beside the Radar Station's
-  `cooldown::step`, at no Power's speed) takes a tick off each and drops it at 0, skipping a caster in stasis: cast in
-  tick `t` with a cooldown of `n`, cast again from `t + n`, and `t + n + s` across a stasis of `s` ticks. The units
-  held off the map (`Sim::held`: the Tunnel Network among others) wait too: `Sim::step` steps their timers right after
-  `economy::step` (`systems/mechanics/ability_cooldowns.md`); stasis is the only pause. The client's
-  query: `Sim::ability_cooldown(unit, spell) -> Option<(left, total)>`. Tests: `sim/ability_cooldown/tests.rs`.
-  **At once or an order** (`Sim::casts_at_once`, `systems/mechanics/energy_and_effects.md > Cast source (like a
-  turret)`): the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the
-  caster's orders kept, when it is aimed within the caster's CastArc (`ObjectDef::cast_arc`, a full turn but the
-  Prayer-mobile's 90°; `cast_on::within_cast_arc`), its target is within range (a direction cast has none), and the
-  caster isn't on a cast order (`CastOn` or `CastToward`); else it becomes the caster's order.
+  (`Order::outlives_target`) so that it is judged at its turn. Its effect (`OnUnitEffect`): `Mark` (a placeholder, the
+  event alone), `Transport`, `Overcharge`, `Stasis` and `Disable` (below). `OnUnitDef::time` is an effect's time in
+  ticks (the Transport's delay, the Overcharge's and the Stasis's durations), `OnUnitDef::amount` its amount. Tests:
+  `sim/cast_on/tests.rs`. **Ability cooldowns** (`ability_cooldown.rs`, `sim/ability_cooldown.rs`;
+  `systems/mechanics/ability_cooldowns.md`): `OnUnitDef::cooldown`, ticks (0: none; `SpellDef::cooldown`;
+  `Ruleset::check` refuses 0 for a `CastCost::Free` cast). The cast (`Sim::cast_on`, at once or at its order's turn)
+  starts the caster's timer of that spell (`ability_cooldown::start`); a refused press or a dropped step starts none,
+  and a new unit has none. The timers are `Object::ability_cooldowns` (capability tag 44, saved and hashed only while
+  one runs), sorted entries `AbilityCooldown { spell, left }` keyed by `SpellKey` (`SpellDef::key`: the spell's kind and
+  effect, never its place in `UnitDef::spells`, so they stay right across `SetRules`). Each spell its own timer;
+  `Sim::may_cast_on` refuses one under way (`Reject::CoolingDown`). The economy phase (`ability_cooldown::step`, beside
+  the Radar Station's `cooldown::step`, at no Power's speed) takes a tick off each and drops it at 0, skipping a caster
+  in stasis: cast in tick `t` with a cooldown of `n`, cast again from `t + n`, and `t + n + s` across a stasis of `s`
+  ticks. The units held off the map (`Sim::held`: the Tunnel Network among others) wait too: `Sim::step` steps their
+  timers right after `economy::step` (`systems/mechanics/ability_cooldowns.md`); stasis is the only pause. The client's
+  query: `Sim::ability_cooldown(unit, spell) -> Option<(left, total)>`. Tests: `sim/ability_cooldown/tests.rs`. **At
+  once or an order** (`Sim::casts_at_once`, `systems/mechanics/energy_and_effects.md > Cast source (like a turret)`):
+  the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the caster's orders
+  kept, when it is aimed within the caster's CastArc (`ObjectDef::cast_arc`, a full turn but the Prayer-mobile's 90°;
+  `cast_on::within_cast_arc`), its target is within range (a direction cast has none), and the caster isn't on a cast
+  order (`CastOn` or `CastToward`); else it becomes the caster's order.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
   `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's
@@ -829,22 +836,22 @@ ticks spent in it. Hashed and serialized like all state.
   `systems/mechanics/disable.md > Rules`): a tether, one source of the state above. `OnUnitEffect::Disable` (hash
   sub-tag 4), cast on another player's unit only (`CastTargets::Enemy`: not an own nor a neutral one), of the cast's
   unit bases (`OnUnitDef::bases`, empty for any), on the surface (`underground::below_ground`: a DrillUnit surfacing
-  included), not disabled already by any source (`disable::takes`, in `Sim::may_cast_on`; `Reject::TargetDisabled`)
-  and, as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash` (grid units, edge to
-  edge) and `OnUnitDef::queueable` (true: Shift-queued as an `OrderKind::CastOn` step, judged again at its turn by
+  included), not disabled already by any source (`disable::takes`, in `Sim::may_cast_on`; `Reject::TargetDisabled`) and,
+  as for every targeted cast, not in stasis; a building is no target. `OnUnitDef::leash` (grid units, edge to edge) and
+  `OnUnitDef::queueable` (true: Shift-queued as an `OrderKind::CastOn` step, judged again at its turn by
   `Sim::may_cast_on`, its cooldown included, and dropped with `SimEvent::OrderDropped` when refused then, nothing
-  started) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not longer than its range (or
-  with no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast (`Sim::disable`) sets the
-  state's tether (`Tether { caster, until }`, the cast's tick and the time), shuts the vehicle down
-  (`Sim::shut_down`), pushes `SimEvent::Disabled`, and starts the caster's cooldown. The economy phase's
-  `Sim::step_disables`, right after `Sim::step_transports` (so after 5d's moves and the Transports' arrivals), ends
-  the tether at the end of its last tick, or once its caster is farther from it than its caster's Disable's leash,
-  edge to edge on the map (`disable::end`, `disable::past_leash`; the caster walking away, the target Transported
-  away). It also ends when its caster leaves the map (`Sim::forget_references` sends the event,
-  `TetherCapability`'s `forget` clears it) and when the target is put in stasis (`Sim::stasis`); the caster's stasis
-  changes nothing. Each end pushes `SimEvent::DisableEnded { unit, why }` once (`DisableEnd::{Time, Leash,
-  CasterGone, Stasis}`, via `Sim::end_disable` but at a removal) and ends the tether only: a timed source still
-  running holds the vehicle on. The client's query: `Sim::tether_of` (the tether's line).
+  started) are its def's; `Ruleset::check` refuses a time of 0, no leash, and a leash not longer than its range (or with
+  no range), and, for every type, two casts of one effect (`SpellDef::key`). The cast (`Sim::disable`) sets the state's
+  tether (`Tether { caster, until }`, the cast's tick and the time), shuts the vehicle down (`Sim::shut_down`), pushes
+  `SimEvent::Disabled`, and starts the caster's cooldown. The economy phase's `Sim::step_disables`, right after
+  `Sim::step_transports` (so after 5d's moves and the Transports' arrivals), ends the tether at the end of its last
+  tick, or once its caster is farther from it than its caster's Disable's leash, from its centre to the target's shape
+  (`disable::end`, `disable::past_leash`; the caster walking away, the target Transported away). It also ends when its
+  caster leaves the map (`Sim::forget_references` sends the event, `TetherCapability`'s `forget` clears it) and when the
+  target is put in stasis (`Sim::stasis`); the caster's stasis changes nothing. Each end pushes `SimEvent::DisableEnded
+  { unit, why }` once (`DisableEnd::{Time, Leash, CasterGone, Stasis}`, via `Sim::end_disable` but at a removal) and
+  ends the tether only: a timed source still running holds the vehicle on. The client's query: `Sim::tether_of` (the
+  tether's line).
 - **Casts on itself** (`sim/cast_self.rs`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Instant cast`;
   `factions/colonists/units/psion.md > Preservation`): **`SpellDef::OnSelf(OnSelfDef { effect, cost, time, cooldown
   })`**, named by its effect (`OnSelfEffect`, one of each a type; `SpellKey::OnSelf`, hash sub-tag 1), its first effect
@@ -922,15 +929,15 @@ ticks spent in it. Hashed and serialized like all state.
   of that domain stands there). The Rocketman's Target Lock is an order, **`OrderKind::TargetLock`** (Shroud), which
   begins **`AttackState::target_lock`**: in 5e the lock counts LockOnDuration (48 ticks) while the unit stands, never
   yields and fires at nothing, then fires the unit's weapon at its target homing, from anywhere within LockRange (7 GU,
-  edge to edge) and inside its MinRange (`target_lock::attrs`). It breaks when its target leaves LockRange or its
-  owner's sight, at the start of an order given without Shift, or with its target, and the order completes in the next
-  5a; a Shift-queued order runs after the lock ends. Placeholders: no walk into range (a target
-  beyond LockRange or unseen breaks it at once); a locked missile whose Firing began is launched homing, whatever became
-  of the lock. The gate takes it for a unit whose type has one, on an enemy object the player sees (`Reject::NotAnEnemy`
-  otherwise). `TargetLock` and `Projectile::homing` are serialized and hashed only while set, so the goldens before them
-  are unchanged. Reading: the Rocketman's SightRange of 6 is shorter than its LockRange of 7, so without other eyes its
-  lock breaks on sight first; a strafing Sparrow's loop leaves the sight of a lone group of Rocketmen on every pass, and
-  none of their locks completes (`tests/rocketman/anti_air.rs`).
+  from the unit's centre to the target's shape) and inside its MinRange (`target_lock::attrs`). It breaks when its
+  target leaves LockRange or its owner's sight, at the start of an order given without Shift, or with its target, and
+  the order completes in the next 5a; a Shift-queued order runs after the lock ends. Placeholders: no walk into range (a
+  target beyond LockRange or unseen breaks it at once); a locked missile whose Firing began is launched homing, whatever
+  became of the lock. The gate takes it for a unit whose type has one, on an enemy object the player sees
+  (`Reject::NotAnEnemy` otherwise). `TargetLock` and `Projectile::homing` are serialized and hashed only while set, so
+  the goldens before them are unchanged. Reading: the Rocketman's SightRange of 6 is shorter than its LockRange of 7, so
+  without other eyes its lock breaks on sight first; a strafing Sparrow's loop leaves the sight of a lone group of
+  Rocketmen on every pass, and none of their locks completes (`tests/rocketman/anti_air.rs`).
 - **Surge attacks** (and its mechanic, `factions/syndicate/units/laser_battery.md > Attack: constant beam
   with surges`, `factions/syndicate/units/laser_battery.md > Battery`): an attack with `AttackAttrs::surge` (`SurgeDef { draw, constant }`) spends from its
   object's energy pool (`energy.rs`; the Laser Battery's 100, charging 5 a second in every mode) each time it hits. It
@@ -950,13 +957,13 @@ ticks spent in it. Hashed and serialized like all state.
 - **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
   only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
   Prism is reachable from each: a Prism within its reach, its deployed weapon's Range with its owner's research,
-  measured edge to edge as that weapon's is (`relay::Reach`, `combat::targeting::within_range`; `systems/combat.md >
-  Range Measurement`), then Prism to Prism within `RelayDef::link_range` with its owner's research (`Effect::Link`,
-  `tech_effects::link`: Precision Collimators, `factions/syndicate/structures/optics_lab.md > Research`), centre to
-  centre; a Prism in stasis is none of these. `relay::step`, right before 5e, locks each relaying unit to the nearest
-  Prism, edge to edge, with a route to the target (`Relay::Lock`), arms the target (`Relay::Armed`, an attack state from
-  `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`: its surge deals the sum of its units'
-  own, each at its owner's research, and spends each one's share (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still
-  there, linked and not in stasis, the last the target); a broken one re-locks the same way, the search run only for a
-  group with a broken lock. No chain left, the target gone or in stasis among them, ends the unit's order. Tests:
-  `tests/relay/`, `relay/tests.rs`.
+  measured from the Battery's centre as that weapon's is (`relay::Reach`, `combat::targeting::within_range`;
+  `systems/combat.md > Range Measurement`), then Prism to Prism within `RelayDef::link_range` with its owner's research
+  (`Effect::Link`, `tech_effects::link`: Precision Collimators, `factions/syndicate/structures/optics_lab.md >
+  Research`), centre to centre; a Prism in stasis is none of these. `relay::step`, right before 5e, locks each relaying
+  unit to the nearest Prism, by that same measure, with a route to the target (`Relay::Lock`), arms the target
+  (`Relay::Armed`, an attack state from `RelayDef::attack`, the Battery's cycle) and returns each armed Prism's `Feed`:
+  its surge deals the sum of its units' own, each at its owner's research, and spends each one's share
+  (`Volley::surges`). A lock is kept while it holds (`relay::holds`: each Prism still there, linked and not in stasis,
+  the last the target); a broken one re-locks the same way, the search run only for a group with a broken lock. No chain
+  left, the target gone or in stasis among them, ends the unit's order. Tests: `tests/relay/`, `relay/tests.rs`.

@@ -1,6 +1,6 @@
 //! A target scan's acquisition reach (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`,
 //! [`Acquisition`]): one radius per unit type, from the unit's centre to the nearest point of the target's shape, the
-//! larger of its SightRange less 1 grid unit and its weapon's Range plus half its Silhouette's shorter side; and the
+//! larger of its SightRange less 1 grid unit and its weapon's Range (from the centre, whatever its width); and the
 //! idle unit's target dropped once it leaves that reach or is no longer seen.
 
 use glam::Vec2;
@@ -28,6 +28,11 @@ const HIGH: Elevation = Elevation::Level(1);
 /// 16 × 10 open tiles, level 0.
 fn flat() -> String {
     "................\n".repeat(10)
+}
+
+/// 24 × 10 open tiles, level 0: room for a Hand of Heaven's Range.
+fn wide() -> String {
+    "........................\n".repeat(10)
 }
 
 /// [`flat`], but level 1 west of x = 448 su; tile 7 ramps down to level 0 eastwards, level 0 from x = 512 on.
@@ -113,22 +118,22 @@ fn radius(kind: ObjectKind, source: Elevation, target: Elevation) -> f32 {
     Acquisition::of(kind, weapons_of(kind).cycling().unwrap()).radius(source, target)
 }
 
-/// The radius, part by part: the Guard's sight part (5 − 1 grid units, over 3 + 18 su); the Militant's weapon part
-/// (4 grid units + 12 su, over 5 − 1); the Gunner's R + 12 su (Range = Sight = R, 24 su wide);
-/// the deployed Artillery Rig's 12 grid units + 24 su, half its width (48 su), not half its length (64). The
+/// The radius, part by part: the Guard's sight part (5 − 1 grid units, over its Range 3); the Militant's sight part
+/// (5 − 1, equal to its Range 4); the Gunner's Range (5, over 5 − 1); the deployed Artillery Rig's Range, 12 grid
+/// units, whatever its width: the weapon part is the Range alone, from the centre. The
 /// ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach):
-/// from high ground the Guard's sight part is 6 − 1 grid units, from low ground
-/// 4 − 1; the Gunner's ranged weapon part takes it too.
+/// from high ground the Guard's sight part is 5 grid units, from low ground
+/// 3; the Gunner's ranged weapon part takes it too.
 #[test]
 fn the_radius_is_the_larger_part_from_the_units_centre() {
     let gu = |n: f32| n * SU_PER_GU;
     assert_eq!(radius(ObjectKind::Guard, LOW, LOW), gu(4.0));
-    assert_eq!(radius(ObjectKind::Militant, LOW, LOW), gu(4.0) + 12.0);
-    assert_eq!(radius(ObjectKind::Gunner, LOW, LOW), gu(5.0) + 12.0);
-    assert_eq!(radius(ObjectKind::ArtilleryRigDeployed, LOW, LOW), gu(12.0) + 24.0);
+    assert_eq!(radius(ObjectKind::Militant, LOW, LOW), gu(4.0));
+    assert_eq!(radius(ObjectKind::Gunner, LOW, LOW), gu(5.0));
+    assert_eq!(radius(ObjectKind::ArtilleryRigDeployed, LOW, LOW), gu(12.0));
     assert_eq!(radius(ObjectKind::Guard, HIGH, LOW), gu(5.0));
     assert_eq!(radius(ObjectKind::Guard, LOW, HIGH), gu(3.0));
-    assert_eq!(radius(ObjectKind::Gunner, HIGH, LOW), gu(6.0) + 12.0);
+    assert_eq!(radius(ObjectKind::Gunner, HIGH, LOW), gu(6.0));
 }
 
 /// The weapon part reads the Range of the attrs it is given, the attack's current effective Range
@@ -142,8 +147,8 @@ fn a_range_bonus_moves_the_weapon_part() {
         attrs.range += bonus;
         Acquisition::of(kind, &attrs).radius(LOW, LOW)
     };
-    assert_eq!(raised(ObjectKind::Militant, 2.0), gu(6.0) + 12.0);
-    assert_eq!(raised(ObjectKind::Guard, 1.0), gu(4.0) + 18.0);
+    assert_eq!(raised(ObjectKind::Militant, 2.0), gu(6.0));
+    assert_eq!(raised(ObjectKind::Guard, 1.0), gu(4.0));
 }
 
 /// A lone Guard (36 su wide; SightRange 5, Range 3) and a Peacekeeper whose west edge runs through the sight point of
@@ -164,30 +169,12 @@ fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
     );
 }
 
-/// A Militant (SightRange 5, Range 4, 24 su wide) notices an enemy that nothing
-/// else sees once its edge is within its weapon part, 4 grid units + 12 su, farther than 5 − 1.
+/// A Gunner (Range = Sight = 5) acquires a spotted enemy whose edge is 5 grid units from its centre (its Range,
+/// beyond its own sight less 1), and not one just beyond.
 #[test]
-fn a_militant_notices_an_enemy_nothing_else_sees_from_its_weapon_part() {
+fn a_gunner_acquires_a_spotted_enemy_at_its_range_from_its_centre() {
     let edge = TilePos::new(11, 3).center();
-    let reach = 4.0 * SU_PER_GU + 12.0;
-    let target = ObjectKind::Peacekeeper;
-    takes_from_its_reach(
-        &flat(),
-        ObjectKind::Militant,
-        reach,
-        edge,
-        target,
-        peacekeeper_off(edge),
-        false,
-    );
-}
-
-/// A Gunner (24 su wide, Range = Sight = 5) acquires a spotted enemy whose edge is
-/// 5 grid units + 12 su from its centre, beyond its own sight, and not one just beyond.
-#[test]
-fn a_gunner_acquires_a_spotted_enemy_at_its_range_plus_its_half_width() {
-    let edge = TilePos::new(11, 3).center();
-    let reach = 5.0 * SU_PER_GU + 12.0;
+    let reach = 5.0 * SU_PER_GU;
     let target = ObjectKind::Peacekeeper;
     takes_from_its_reach(
         &flat(),
@@ -201,12 +188,12 @@ fn a_gunner_acquires_a_spotted_enemy_at_its_range_plus_its_half_width() {
 }
 
 /// The deployed Artillery Rig, 64 su long and 48 wide, facing east,
-/// takes a spotted enemy dead ahead from 12 grid units + 24 su off its edge, half its width, and no farther; from
-/// there it hits it without moving (12 grid units + 24 su less its half length is within its Range).
+/// takes a spotted enemy dead ahead from 12 grid units off its edge, its Range from the centre whatever its width, and
+/// no farther; from there it hits it without moving.
 #[test]
-fn a_long_vehicle_s_weapon_part_uses_half_its_width() {
+fn a_wide_vehicle_s_weapon_part_is_its_range_alone() {
     let edge = TilePos::new(13, 3).center();
-    let reach = 12.0 * SU_PER_GU + 24.0;
+    let reach = 12.0 * SU_PER_GU;
     let rig = ObjectKind::ArtilleryRigDeployed;
     takes_from_its_reach(
         &flat(),
@@ -257,12 +244,12 @@ fn high_ground_grows_the_sight_part() {
 }
 
 /// A Gunner just behind a line of Peacekeepers on Hold fires on an enemy of the
-/// second row, out of the line's Range, spotted by the line, within the Gunner's Range (edge to edge) but beyond its
-/// SightRange less 1 grid unit and its own sight.
+/// second row, out of the line's Range, spotted by the line, within the Gunner's Range (from its centre, 2 su inside
+/// it) but beyond its SightRange less 1 grid unit and its own sight.
 #[test]
 fn a_gunner_behind_a_firing_line_fires_on_the_second_row() {
     let at = TilePos::new(3, 3).center();
-    let edge = at + Vec2::new(5.0 * SU_PER_GU + 10.0, 0.0);
+    let edge = at + Vec2::new(5.0 * SU_PER_GU - 2.0, 0.0);
     let mut builder = ScenarioBuilder::new(&flat())
         .spawn(ObjectKind::Gunner, Some(P1), SpawnAt::Point(at))
         .spawn(ObjectKind::Peacekeeper, Some(P2), peacekeeper_off(edge));
@@ -302,6 +289,35 @@ fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {
     assert!(holds(&t), "acquired");
     t.run_until(120);
     assert!(fired(&t), "it fires");
+}
+
+/// An idle Hand of Heaven (64 su long and 40 wide; SightRange 7, Range 14) and an enemy that a Shadebringer beside it
+/// spots: the weapon part is the Range alone (`systems/controls/behaviors.md > Acquisition reach`), so the Hand of
+/// Heaven ignores the enemy whose edge lies 2 su beyond its Range from its centre, and stays where it stands; 2 su
+/// inside, it takes it and fires on it without moving.
+#[test]
+fn an_idle_artillery_piece_takes_only_what_it_can_hit_from_where_it_stands() {
+    let at = TilePos::new(1, 3).center();
+    for (inside, takes) in [(-2.0, false), (2.0, true)] {
+        let edge = at + Vec2::new(14.0 * SU_PER_GU - inside, 0.0);
+        let spotter = edge + Vec2::new(0.0, 2.0 * SU_PER_GU);
+        let mut t = scanned(
+            &wide(),
+            ObjectKind::HandOfHeaven,
+            at,
+            ObjectKind::Peacekeeper,
+            peacekeeper_off(edge),
+            Some(spotter),
+        );
+        assert_eq!(holds(&t), takes, "its edge {inside} su inside the Range");
+        t.run_until(120);
+        assert_eq!(fired(&t), takes, "its edge {inside} su inside the Range");
+        assert_eq!(
+            t.sim().object(SCANNER).unwrap().pos,
+            at,
+            "its edge {inside} su inside the Range: where it stands"
+        );
+    }
 }
 
 /// Dropping a target: a Guard holding a Peacekeeper 200 su off lets go of it once it stands 300

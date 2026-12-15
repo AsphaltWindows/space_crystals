@@ -17,9 +17,9 @@ const GARRISON: ObjectId = ObjectId(1);
 const DOOR: Vec2 = Vec2::new(768.0, 704.0);
 const EAST_EDGE: f32 = 896.0;
 
-/// A Gunner of player 1's, with `techs` granted to them, and an enemy Recruit `gap` grid units from its edge, a Recruit
-/// of player 1's beside it spotting it: the Gunner is ordered to attack it. Whether a hit lands within [`WITHIN`] ticks
-/// with the Gunner never having moved.
+/// A Gunner of player 1's, with `techs` granted to them, and an enemy Recruit `gap` grid units from its centre to the
+/// Recruit's edge, a Recruit of player 1's beside it spotting it: the Gunner is ordered to attack it. Whether a hit
+/// lands within [`WITHIN`] ticks with the Gunner never having moved.
 fn hits_from_where_it_stands(gap: f32, techs: &[Tech]) -> bool {
     let mut t = started(
         cults(&flat(40, 30))
@@ -31,7 +31,7 @@ fn hits_from_where_it_stands(gap: f32, techs: &[Tech]) -> bool {
         t.grant_at(t.sim().tick() + 1, P1, tech);
     }
     run_for(&mut t, 1);
-    let at = Vec2::new(SHOOTER_AT.x + 2.0 * HALF + gap * GU, SHOOTER_AT.y);
+    let at = Vec2::new(SHOOTER_AT.x + HALF + gap * GU, SHOOTER_AT.y);
     let target = spawn(&mut t, RECRUIT, P2, SpawnAt::Point(at));
     spawn(&mut t, RECRUIT, P1, SpawnAt::Point(Vec2::new(at.x, at.y + 64.0)));
     let now = t.sim().tick() + 1;
@@ -46,8 +46,8 @@ fn hits_from_where_it_stands(gap: f32, techs: &[Tech]) -> bool {
     t.sim().object(shooter).expect("the Gunner").pos == SHOOTER_AT
 }
 
-/// A Gunner (Range 5) and an enemy 5 grid units off, edge to edge: it fires from where it stands. At 6 it has to close
-/// in, until Long Barrels; at 7 it does still.
+/// A Gunner (Range 5) and an enemy 5 grid units off (from its centre to the enemy's edge): it fires from where it
+/// stands. At 6 it has to close in, until Long Barrels; at 7 it does still.
 #[test]
 fn long_barrels_let_a_gunner_fire_6_grid_units_off_from_where_it_stands() {
     assert!(hits_from_where_it_stands(5.0, &[]), "5, before");

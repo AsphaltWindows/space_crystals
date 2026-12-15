@@ -6,7 +6,7 @@ use super::*;
 
 /// An enemy at 2.5 GU can't be targeted (MinRange; `systems/controls/command_behaviors.md > AttackingObject > Target
 /// inside MinRange`): an Attack on a
-/// Peacekeeper 2.5 grid units from the deployed Rig, edge to edge, ends in its own tick with a
+/// Peacekeeper 2.5 grid units from the deployed Rig's centre to its edge, ends in its own tick with a
 /// `SimEvent::TargetTooClose`, and no shell is fired.
 #[test]
 fn an_attack_inside_min_range_fails_too_close() {
@@ -52,8 +52,8 @@ fn auto_targeting_never_picks_an_enemy_inside_min_range() {
     );
 }
 
-/// Player 2's Peacekeeper (2) `gap` grid units east of the deployed Rig, edge to edge, and, with `spotter`, player 1's
-/// Peacekeeper (3) 2 grid units south of it, which sees it.
+/// Player 2's Peacekeeper (2) `gap` grid units east of the deployed Rig's centre (to its edge), and, with `spotter`,
+/// player 1's Peacekeeper (3) 2 grid units south of it, which sees it.
 fn spotted(gap: f32, spotter: bool) -> TestSim {
     let there = east_of_rig(gap, half(PK), 0.0);
     field(DEPLOYED, |b| {
@@ -85,8 +85,8 @@ fn shells_the_peacekeeper(t: &mut TestSim) {
     assert_eq!(object(t, UNIT).pos, at, "from where it stands");
 }
 
-/// An enemy at 12 GU can be targeted: player 2's Peacekeeper at the Rig's Range of 12 grid units, edge to
-/// edge, seen by a spotter, takes a shell.
+/// An enemy at 12 GU can be targeted: player 2's Peacekeeper at the Rig's Range of 12 grid units, centre to
+/// its edge, seen by a spotter, takes a shell.
 #[test]
 fn an_enemy_at_range_12_is_hit() {
     let mut t = spotted(12.0, true);

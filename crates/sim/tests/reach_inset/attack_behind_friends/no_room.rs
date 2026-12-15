@@ -189,11 +189,13 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// Failure rule, its Attack completing in the next tick, and is idle from then on, rather than keeping its order and
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
-/// leaves (it is removed in tick 301): the idle ones walk up and fire, with no order, each once its next try has come.
-/// The last is still chasing then, and the ones ahead of it fire side by side; a contact step aside in ticks 295 to 298
-/// (`systems/units.md > UnitCollision > Ground Collision`) takes the last about 16 su east, beyond its reach for
-/// acquiring the building, so its chase drops in tick 299 and it stays idle
-/// (`systems/controls/behaviors.md > Active during Idle`): it never fires.
+/// leaves (it is removed in tick 301): the two ahead of the last, chasing it again by then, walk up and fire with no
+/// order. The last never fires. As it takes the building up again (tick 218), touching the two side by side ahead of
+/// it, the movement code's contact step (`movement/collide/contact.rs`) takes it along the face of the one ahead on
+/// its right, east, away from the building, as the one straight ahead shuts the way west: by tick 222 it has gone
+/// from x 559 to 582, its centre 326 su from the building's edge, beyond its reach for acquiring the building (here
+/// its SightRange, 320 su, from its centre: `systems/combat.md > Range Measurement`). So its chase drops in tick 223,
+/// and it stays idle (`systems/controls/behaviors.md > Active during Idle`).
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -212,9 +214,9 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
         let failed = story.failed.first().map(|&(tick, ..)| tick);
         let ended = story.order_ended();
         assert!(
-            // By tick 260: walking in strides, the last one's move fails in tick 251 (its make-way sidesteps and turns
-            // are walked too, so the line closes up later, and a unit asked to make way that has no clear spot out of
-            // the way, boxed in by the first and the wall, stands). A walker closes to contact before it goes round
+            // By tick 260: walking in strides, the three behind fail their moves in ticks 103, 121 and 185 (a unit
+            // asked to make way that has no clear spot out of the way, boxed in by the first and the wall, stands;
+            // its sidesteps and turns are walked too). A walker closes to contact before it goes round
             // (`systems/units.md > StrideMovement`, Rules: Collisions), so each time the line ahead of it closes up it
             // gets a little nearer and its stuck clock starts again.
             failed.is_some_and(|failed| ended == Some(failed + 1) && failed < 260),
@@ -240,10 +242,11 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             "#{unit} takes it up again by itself 32 ticks after it gave it up: {story:?}"
         );
         if unit == FIRST + 3 {
-            // The last: in ticks 295 to 298 a contact step aside takes it about 16 su east, beyond its reach for
-            // acquiring the building, so its chase drops in tick 299 and it stays idle where it stands
-            // (`systems/controls/behaviors.md > Active during Idle`: a target that leaves the acquisition reach). It
-            // never fires.
+            // The last: in ticks 218 to 222, as it takes the building up again, the contact step east (of its width,
+            // 24 su) takes it from x 559 to 582; the building's edge is at x 256, so its centre is then 326 su from
+            // it, beyond its reach for acquiring the building (320 su). Its chase drops in tick 223 and it stays idle
+            // where it stands (`systems/controls/behaviors.md > Active during Idle`: a target that leaves the
+            // acquisition reach). It never fires.
             assert_eq!(
                 story.shots,
                 [],
@@ -251,8 +254,8 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             );
             assert_eq!(
                 story.flips.last().copied(),
-                Some((299, false, false)),
-                "#{unit}'s chase drops in tick 299: {story:?}"
+                Some((223, false, false)),
+                "#{unit}'s chase drops in tick 223: {story:?}"
             );
         } else {
             assert!(
@@ -344,26 +347,37 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
     }
 }
 
-/// **A narrow passage**: the corridor two tiles wide ([`PASSAGE`]), and eight Peacekeepers on an AttackMove onto the
-/// building. The first row of five stops in range and fires; the three behind have no room in range and no way round.
-/// They give up their chases by the Failure rule, rather than wait until the building falls (in tick 427). Measured:
-/// they first gave up in ticks 168, 175 and 178.
+/// **A narrow passage**: the corridor two tiles wide ([`PASSAGE`]), and seven Peacekeepers on an AttackMove onto the
+/// building. The first row of five stops in range and fires; the two behind stand against it, out of range, with no
+/// way round, and farther than 3 grid units from the building (about 279 su from their centres). So they follow the
+/// Failure rule rather than wait until the building falls (in tick 432): each of them fails its move after its
+/// attempts at another route ([`assert_failure_rule`]) and gives up its chase in the next tick, in ticks 181 and 203:
+/// 229 ticks (14 s) before the building falls at the least, measured; the test asks for 2 s. Two behind, not three:
+/// once the two ahead of a third give up, they walk on along their AttackMove's leg, and their moves keep renewing its
+/// stuck clock (it takes over the progress of a blocker that is getting on: `movement/stuck.rs`), so it gives up only
+/// shortly before the building falls.
 #[test]
 fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 192.0));
-    let mut t = in_corridor(PASSAGE, PK, 8, (620.0, 192.0), 40.0, order);
-    let mut stories = vec![Story::default(); 8];
+    let mut t = in_corridor(PASSAGE, PK, 7, (620.0, 192.0), 40.0, order);
+    let mut stories = vec![Story::default(); 7];
     watch(&mut t, &mut stories, 900);
+    assert!(t.sim().object(id(1)).is_none(), "the building falls by tick 900");
+    let fell = t.sim().tick();
     let fired = stories.iter().filter(|story| !story.shots.is_empty()).count();
     assert_eq!(fired, 5, "five abreast are in range\n{}", t.ascii(None));
     for (unit, story) in (FIRST..).zip(&stories) {
         assert_failure_rule(unit, story);
         if story.shots.is_empty() {
+            let failed = story.failed.first().map(|&(tick, ..)| tick);
             assert!(
-                story.gave_up().first().is_some_and(|&first| first < 250),
-                "#{unit} gives up its chase: {story:?}"
+                failed.is_some_and(|failed| {
+                    story.gave_up().first() == Some(&(failed + 1)) && failed + 1 + sc_sim::secs(2.0) <= fell
+                }),
+                "#{unit}'s move fails, and it gives up its chase in the next tick, at least 2 s before the building \
+                 falls in tick {fell}: {story:?}"
             );
         }
     }

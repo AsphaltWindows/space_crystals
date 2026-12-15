@@ -182,8 +182,8 @@ impl Sim {
         !casting && in_range && within_cast_arc(o.kind, o.pos, o.facing, at)
     }
 
-    /// Whether `target` is within `caster`'s range for `spell`, edge to edge (`defs::OnUnitDef::range`): always for a
-    /// cast without one.
+    /// Whether `target` is within `caster`'s range for `spell`, from its centre (`defs::OnUnitDef::range`): always for
+    /// a cast without one.
     fn in_cast_range(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) -> bool {
         let (Some(o), Some(t)) = (self.objects.get(&caster), self.objects.get(&target)) else {
             return false;
@@ -191,10 +191,8 @@ impl Sim {
         let Some(def) = def_of(o.kind, spell) else {
             return false;
         };
-        def.range.is_none_or(|range| {
-            let gap = Shape::on_map(o, &self.map).gap(&Shape::on_map(t, &self.map));
-            gap <= range * SU_PER_GU
-        })
+        def.range
+            .is_none_or(|range| Shape::on_map(o, &self.map).range_to(&Shape::on_map(t, &self.map)) <= range * SU_PER_GU)
     }
 
     /// `caster` casts `spell` on `target`, if it may now and the target is within range (module docs): it pays the

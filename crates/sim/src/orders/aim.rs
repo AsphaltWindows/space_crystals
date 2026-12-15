@@ -83,7 +83,7 @@ impl Mark {
     }
 
     /// Whether an attack of `attrs` reaches it from the shape `from`, at `source`: in range, beyond MinRange
-    /// (`combat::reaches`; `combat::reaches_point` for a location, measured from the attacker's edge to the point).
+    /// (`combat::reaches`; `combat::reaches_point` for a location, measured from the attacker's centre to the point).
     fn reached(&self, attrs: &AttackAttrs, from: &Shape, source: Elevation) -> bool {
         match &self.shape {
             Some(shape) => reaches(attrs, from, source, shape, self.elevation),

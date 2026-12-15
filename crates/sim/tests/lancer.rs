@@ -7,6 +7,8 @@
 //! Player 1 is the Colonists, player 2 the Cults: a Recruit (PointArmor 0, 40 HP, no Shields) and a GDO Peacekeeper
 //! (PointArmor 1, no directional armour) take its hits. Units are spawned directly, with auto-targeting off.
 
+use sc_sim::combat::falloff_damage;
+use sc_sim::shape::Shape;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
@@ -20,6 +22,8 @@ const P2: PlayerId = PlayerId(2);
 /// The space between the centres of a Lancer facing the target and a Recruit when their edges touch: half the Lancer's
 /// 48 su length and half the Recruit's 24.
 const TOUCHING: f32 = 36.0;
+/// Half a Recruit's 24 su width: how far its edge is from its centre, and so from a Lancer whose centre is at it.
+const RECRUIT_HALF: f32 = 12.0;
 /// The Lancer's turret arc, ±15°, and its hull's TurnRate, 45° a frame, radians.
 const HALF_ARC: f32 = 15.0 * std::f32::consts::PI / 180.0;
 const HULL_TURN: f32 = 45.0 * std::f32::consts::PI / 180.0;
@@ -116,20 +120,43 @@ fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_240_frames() {
     assert_eq!(def.beacon_capacity_cost, Some(2));
 }
 
-/// Its hit is 9 point-blank, 6 at a gap of 2 grid units and 3 at 4, its Range; against PointArmor 1 one less each.
+/// Its hit falls with the distance from its centre to the target's edge (`systems/mechanics/damage_by_distance.md >
+/// Point-blank`, `factions/colonists/units/lancer.md`): a target touching its front, 24 su, takes 8 (9 less 6 x 8/240,
+/// rounded down from 8.8), one 136 su off, halfway between 16 su and its Range, 6 (exactly), and one at 4 grid units,
+/// its Range, 3; against PointArmor 1 one less each.
 #[test]
 fn its_hit_falls_from_9_to_3_over_its_range() {
-    for (target, expected) in [(Recruit, [9.0, 6.0, 3.0]), (Peacekeeper, [8.0, 5.0, 2.0])] {
+    for (target, expected) in [(Recruit, [8.0, 6.0, 3.0]), (Peacekeeper, [7.0, 5.0, 2.0])] {
         let half = 12.0;
-        for (gap, expected) in [0.0, 2.0, 4.0].into_iter().zip(expected) {
-            let mut t = duel(target, Vec2::new(200.0 + 24.0 + half + gap * SU_PER_GU, 320.0));
+        for (distance, expected) in [24.0, 136.0, 4.0 * SU_PER_GU].into_iter().zip(expected) {
+            let mut t = duel(target, Vec2::new(200.0 + half + distance, 320.0));
             attack(&mut t, 1, 2);
             t.run(20);
             let hits = hits_on(&t, 2);
-            let (_, damage) = *hits.first().unwrap_or_else(|| panic!("{target:?} at {gap}: no hit"));
-            assert_eq!(damage, expected, "{target:?} at a gap of {gap} grid units");
+            let (_, damage) = *hits
+                .first()
+                .unwrap_or_else(|| panic!("{target:?} at {distance}: no hit"));
+            assert_eq!(damage, expected, "{target:?} at a distance of {distance} su");
             assert_eq!(t.pos(1), Vec2::new(200.0, 320.0), "it fired from where it stood");
         }
+    }
+}
+
+/// Point-blank: its hit is the full 9 up to half its Silhouette width, 16 su, from its centre (a target touching its
+/// side; a hull that turns to its target never has one there in play, so the damage is computed for it), then 6 at
+/// 136 su (9 less 6 x (136 - 16)/240) and 3 at its Range, 256 su; beyond it, 3.
+#[test]
+fn its_hit_is_9_up_to_half_its_width_from_its_centre() {
+    let attack = Lancer.def().unit.as_ref().unwrap().attack.unwrap();
+    let half = Shape::silhouette(Lancer, Vec2::new(200.0, 320.0), 0.0).half_width();
+    assert_eq!(half, 16.0, "half its 32 su width");
+    let falloff = attack.falloff.expect("damage by distance");
+    for (distance, expected) in [(0.0, 9.0), (16.0, 9.0), (136.0, 6.0), (256.0, 3.0), (300.0, 3.0)] {
+        assert_eq!(
+            falloff_damage(&attack, falloff, half, distance),
+            expected,
+            "{distance} su"
+        );
     }
 }
 
@@ -161,7 +188,7 @@ fn it_refuses_an_aircraft_and_an_attack_ground() {
 /// until the target is in its ±15°, and fires.
 #[test]
 fn a_target_outside_its_arc_turns_its_hull_then_it_fires() {
-    let at = Vec2::new(200.0, 320.0 - 24.0 - 12.0 - 2.0 * SU_PER_GU);
+    let at = Vec2::new(200.0, 320.0 - RECRUIT_HALF - 2.0 * SU_PER_GU);
     let mut t = duel(Recruit, at);
     attack(&mut t, 1, 2);
     let start = t.pos(1);
@@ -256,11 +283,11 @@ fn its_top_speed_is_10_su_a_frame_and_half_that_on_rugged_ground() {
     }
 }
 
-/// A Lancer ordered to attack the Recruit from 8 grid units away, edge to edge, run until it has come to rest and hit it
-/// a few times: the gap where it rests, grid units, and the hits. A Drone of its own (4) beside the Recruit lets it see
-/// it from there.
+/// A Lancer ordered to attack the Recruit from 8 grid units away (its centre to the Recruit's edge), run until it has
+/// come to rest and hit it a few times: the gap where it rests, grid units, and the hits. A Drone of its own (4) beside
+/// the Recruit lets it see it from there.
 fn attack_from_afar() -> (f32, Vec<(Tick, f32)>) {
-    let at = Vec2::new(200.0 + TOUCHING + 8.0 * SU_PER_GU, 320.0);
+    let at = Vec2::new(200.0 + RECRUIT_HALF + 8.0 * SU_PER_GU, 320.0);
     let mut t = field(&open())
         .spawn(Lancer, Some(P1), point(200.0, 320.0))
         .spawn(Recruit, Some(P2), SpawnAt::Point(at))
@@ -271,17 +298,22 @@ fn attack_from_afar() -> (f32, Vec<(Tick, f32)>) {
     attack(&mut t, 1, 2);
     t.run_until(80);
     assert_eq!(t.mover(1).velocity, Vec2::ZERO, "at rest");
-    let gap = (t.pos(2).x - t.pos(1).x - TOUCHING) / SU_PER_GU;
+    let gap = (t.pos(2).x - t.pos(1).x - RECRUIT_HALF) / SU_PER_GU;
     (gap, hits_on(&t, 2))
 }
 
-/// Like every unit, an Attack from 8 grid units away stops it once its target is in Range: it hits for MinDamage, 3.
+/// Like every unit, an Attack from 8 grid units away stops it once its target is in Range: it hits for MinDamage, 3,
+/// then for 4 as it rests a little inside it.
 #[test]
 fn an_attack_from_afar_stops_in_range_and_hits_for_3() {
     let (gap, hits) = attack_from_afar();
-    assert!(gap < 4.0, "in range: a gap of {gap} grid units");
+    assert!(gap < 4.0, "in range: a distance of {gap} grid units");
     assert!(hits.len() >= 4, "{hits:?}");
-    assert!(hits.iter().all(|&(_, damage)| damage == 3.0), "{hits:?}");
+    assert_eq!(hits[0].1, 3.0, "the first, as it stops in Range: {hits:?}");
+    assert!(
+        hits[1..].iter().all(|&(_, damage)| damage == 4.0),
+        "then at rest 3.3 grid units off, 211 su: 9 less 6 x 195/240, rounded down: {hits:?}"
+    );
 }
 
 /// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest a little inside
@@ -289,14 +321,14 @@ fn an_attack_from_afar_stops_in_range_and_hits_for_3() {
 #[test]
 fn an_attack_from_afar_slides_to_rest_inside_its_range() {
     let (gap, _) = attack_from_afar();
-    assert!((3.2..3.5).contains(&gap), "a gap of {gap} grid units");
+    assert!((3.2..3.5).contains(&gap), "a distance of {gap} grid units");
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from
-/// where it stands, without backing off to its Range, for 8 or 9 a hit (9 at a gap of 0, rounded down).
+/// where it stands, without backing off to its Range, for 8 or 9 a hit (9 within 16 su, a little less beyond).
 #[test]
 fn moved_next_to_its_target_it_fires_from_there_for_9() {
-    let target = Vec2::new(200.0 + TOUCHING + 8.0 * SU_PER_GU, 320.0);
+    let target = Vec2::new(200.0 + RECRUIT_HALF + 8.0 * SU_PER_GU, 320.0);
     let mut t = duel(Recruit, target);
     let next_to = Vec2::new(target.x - TOUCHING - 4.0, 320.0);
     t.order_at(1, P1, &[id(1)], OrderKind::Move(Target::Point(next_to)), false);

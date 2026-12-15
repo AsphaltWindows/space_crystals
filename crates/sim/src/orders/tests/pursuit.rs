@@ -46,10 +46,9 @@ fn range(kind: ObjectKind) -> f32 {
 }
 
 /// The distance between the centres, along x, of `chaser` and the prey (both facing along x) at which the prey is a
-/// little beyond the chaser's Range, and still in its sight.
+/// little beyond the chaser's Range (from its centre to the prey's near edge), and still in its sight.
 fn beyond(chaser: ObjectKind) -> f32 {
-    let half = |kind: ObjectKind| kind.def().silhouette().expect("a unit").x / 2.0;
-    range(chaser) + half(chaser) + half(ObjectKind::Seeker) + 16.0
+    range(chaser) + ObjectKind::Seeker.def().silhouette().expect("a unit").x / 2.0 + 16.0
 }
 
 fn top_speed(kind: ObjectKind) -> f32 {
@@ -61,9 +60,11 @@ fn half_speed_of(chaser: ObjectKind) -> f32 {
     top_speed(chaser) / 2.0 / top_speed(ObjectKind::Seeker)
 }
 
-fn gap(sim: &Sim) -> f32 {
+/// From the chaser's centre to the prey's shape: what its Range and MinRange are measured over (`systems/combat.md >
+/// Range Measurement`).
+fn distance(sim: &Sim) -> f32 {
     let shape = |id| Shape::of(sim.object(id).expect("exists"));
-    shape(CHASER).gap(&shape(PREY))
+    shape(CHASER).range_to(&shape(PREY))
 }
 
 /// The prey keeps its speed factor and its HP.
@@ -117,7 +118,7 @@ fn flee_at(t: &mut TestSim, at: u32) {
 
 /// Steps until the prey is in the chaser's Range, at most 400 ticks.
 fn close(t: &mut TestSim, chaser: ObjectKind, factor: f32) {
-    while gap(t.sim()) > range(chaser) {
+    while distance(t.sim()) > range(chaser) {
         assert!(
             t.sim().tick() < 400,
             "{chaser:?} never came into Range\n{}",
@@ -168,7 +169,7 @@ fn caught_up(chaser: ObjectKind, centres: f32, spotters: &[Vec2]) -> TestSim {
         assert!(t.sim().tick() < 400, "{chaser:?} never caught up\n{}", t.ascii(None));
         let prey = t.pos(PREY.0);
         let (step, _) = tick(&mut t, half_speed_of(chaser));
-        if gap(t.sim()) <= range(chaser) && step >= t.pos(PREY.0).distance(prey) {
+        if distance(t.sim()) <= range(chaser) && step >= t.pos(PREY.0).distance(prey) {
             return t;
         }
     }
@@ -181,9 +182,9 @@ fn following(t: &mut TestSim, chaser: ObjectKind) -> usize {
     let at = t.sim().tick();
     assert!(step > 0.0, "{chaser:?} stopped at tick {at}");
     assert!(
-        gap(t.sim()) <= range(chaser),
+        distance(t.sim()) <= range(chaser),
         "the prey left the Range at tick {at}: {}",
-        gap(t.sim())
+        distance(t.sim())
     );
     fired
 }
@@ -276,7 +277,7 @@ fn out_of_arc(chaser: ObjectKind, centres: f32) -> bool {
         .run_until(2);
     let min = gu(attack(chaser).min_range);
     assert!(
-        gap(t.sim()) <= range(chaser) && gap(t.sim()) > min,
+        distance(t.sim()) <= range(chaser) && distance(t.sim()) > min,
         "in Range, beyond MinRange"
     );
     let mut went = false;
@@ -348,7 +349,7 @@ fn a_laser_battery_alongside_a_building_turns_its_hull_to_it_and_fires() {
         ),
         "out of its arc"
     );
-    assert!(gap(t.sim()) <= range(chaser), "in Range");
+    assert!(distance(t.sim()) <= range(chaser), "in Range");
     let mut shots = 0;
     while shots == 0 {
         assert!(t.sim().tick() < 300, "it never fired\n{}", t.ascii(None));
@@ -418,7 +419,7 @@ fn a_target_with_only_its_edge_in_the_arc_is_fired_at_with_no_hull_turn() {
     assert!(prey_in_arc(&t, chaser, false), "its near corners in the arc");
     assert!(!prey_in_arc(&t, chaser, true), "its centre out of it");
     assert!(
-        gap(t.sim()) <= range(chaser) && gap(t.sim()) > gu(attack(chaser).min_range),
+        distance(t.sim()) <= range(chaser) && distance(t.sim()) > gu(attack(chaser).min_range),
         "in Range"
     );
     fires_without_turning(&mut t, 200);
@@ -438,7 +439,7 @@ fn a_laser_battery_with_a_corner_of_a_building_in_its_arc_fires_with_no_turn() {
         .run_until(2);
     assert!(prey_in_arc(&t, chaser, false), "a corner of it in the arc");
     assert!(!prey_in_arc(&t, chaser, true), "its centre out of it");
-    assert!(gap(t.sim()) <= range(chaser), "in Range");
+    assert!(distance(t.sim()) <= range(chaser), "in Range");
     fires_without_turning(&mut t, 300);
 }
 
@@ -462,9 +463,9 @@ fn a_halted_seeker_sets_off_after_its_target_before_it_leaves_range() {
         let (step, _) = tick(&mut t, factor);
         let at = t.sim().tick();
         assert!(
-            gap(t.sim()) <= range(chaser),
+            distance(t.sim()) <= range(chaser),
             "the prey left the Range at tick {at}: {}",
-            gap(t.sim())
+            distance(t.sim())
         );
         if step > 0.0 && set_off.is_none() {
             set_off = Some(at);
@@ -488,9 +489,12 @@ fn a_seeker_stops_a_little_inside_its_range_of_a_standing_target() {
     let speed = top_speed(chaser);
     let margin = speed * rules().tuning.orders.pursuit_margin_ticks as f32;
     let braking = speed * (speed + 1.0) / 2.0;
-    let gap = gap(t.sim());
-    assert!(gap <= range(chaser), "out of Range: {gap}");
-    assert!(gap >= range(chaser) - margin - braking - speed, "too far in: {gap}");
+    let distance = distance(t.sim());
+    assert!(distance <= range(chaser), "out of Range: {distance}");
+    assert!(
+        distance >= range(chaser) - margin - braking - speed,
+        "too far in: {distance}"
+    );
 }
 
 /// A Seeker after a fleeing target that then stops coasts in and stops within its Range.
@@ -512,7 +516,11 @@ fn a_seeker_after_a_target_that_stops_stops_within_range() {
         "the prey arrived: {}",
         t.pos(PREY.0)
     );
-    assert!(gap(t.sim()) <= range(chaser), "out of Range: {}", gap(t.sim()));
+    assert!(
+        distance(t.sim()) <= range(chaser),
+        "out of Range: {}",
+        distance(t.sim())
+    );
 }
 
 /// A unit the rule leaves out, after a prey fleeing at half its top speed from `centres` away, stops once the prey
@@ -526,7 +534,7 @@ fn stops_in_range(chaser: ObjectKind, centres: f32) {
         let (step, _) = tick(&mut t, factor);
         assert!(!stopped || step == 0.0, "{chaser:?} set off at tick {}", t.sim().tick());
         stopped |= step == 0.0;
-        if gap(t.sim()) > range(chaser) {
+        if distance(t.sim()) > range(chaser) {
             assert!(stopped, "{chaser:?} never stopped in Range");
             return;
         }
@@ -557,7 +565,7 @@ fn a_pursuer_whose_way_bends_does_not_alternate_setting_off_and_halting() {
         .spawn_unit_at(1, ObjectKind::Seeker, P2, to)
         .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
         .run_until(20);
-    assert!(gap(t.sim()) <= range(chaser), "in Range across the wall");
+    assert!(distance(t.sim()) <= range(chaser), "in Range across the wall");
     assert_eq!(t.mover(CHASER.0).goal, MoveGoal::None, "halted");
     let away = Vec2::new(gu(38.0), 288.0);
     let fled = t.sim().tick() + 1;
@@ -634,5 +642,5 @@ fn a_unit_on_hold_never_sets_off_after_a_fleeing_target() {
         shots += fired;
     }
     assert!(shots > 0, "it never fired");
-    assert!(gap(t.sim()) > range(chaser), "the prey never left its Range");
+    assert!(distance(t.sim()) > range(chaser), "the prey never left its Range");
 }

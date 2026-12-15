@@ -31,8 +31,6 @@ const PK: ObjectKind = ObjectKind::Peacekeeper;
 const UNIT: ObjectId = ObjectId(1);
 /// Where [`field`]'s Rig stands, facing east: the centre of tile (10, 15).
 const HOME: Vec2 = Vec2::new(672.0, 992.0);
-/// Half the Rig's 64 su length.
-const RIG_HALF: f32 = 32.0;
 /// `factions/gdo/units/artillery_rig.md > Placeholder stats`: AimDuration and FiringDuration; Firing is the shell's
 /// flight, the gap in which a target can leave the locked area.
 const FIRING: Tick = 16;
@@ -52,10 +50,11 @@ fn from_home(dx: f32, dy: f32) -> Vec2 {
     HOME + Vec2::new(dx, dy)
 }
 
-/// Where a unit of half-width `half` stands `gap` grid units east of [`HOME`]'s Rig, edge to edge, along its length,
-/// and `dy` space units south.
+/// Where a unit of half-width `half` stands `gap` grid units east of [`HOME`]'s Rig, measured from the Rig's centre to
+/// the unit's edge (`systems/combat.md > Range Measurement`: the Rig's own size adds nothing to its reach), along its
+/// length, and `dy` space units south.
 fn east_of_rig(gap: f32, half: f32, dy: f32) -> Vec2 {
-    from_home(RIG_HALF + gu(gap) + half, dy)
+    from_home(gu(gap) + half, dy)
 }
 
 /// The half-width of a `kind` unit's Silhouette.

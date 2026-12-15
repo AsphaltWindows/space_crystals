@@ -30,8 +30,8 @@ const ATTACK: Tick = 760;
 /// Player 2's Guards both attack Seeker 5 in this tick, in their sight by then: each Guard's acquisition reach
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Seeker ahead of it.
 const FOCUS: Tick = 924;
-/// The game's last tick: the last Guard fell at 1:10 (tick 1131).
-const END: Tick = 1200;
+/// The game's last tick: the last Guard falls at 1:15 (tick 1204), the first at tick 1128, and Seeker 4 at tick 1051.
+const END: Tick = 1210;
 
 /// The hits of the game so far: by the Seekers on the Militants and on the Guards, those of them a Seeker fired while
 /// it drove, and on the Seekers by each.
@@ -186,8 +186,8 @@ pub(crate) fn cults_vehicles() -> Game {
             let p1: Vec<ObjectKind> = units_of(sim, P1).iter().map(|o| o.kind).collect();
             assert_eq!(
                 p1,
-                [ObjectKind::Junkyard, ObjectKind::Seeker, ObjectKind::Seeker],
-                "both Seekers outlived the Guards"
+                [ObjectKind::Junkyard, ObjectKind::Seeker],
+                "Seeker 4 fell to a Guard; the other outlived both"
             );
             HITS.with_borrow(|hits| {
                 assert!(hits.on_militants >= 28, "40 HP each, 3 a hit: {}", hits.on_militants);

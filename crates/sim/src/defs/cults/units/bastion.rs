@@ -64,8 +64,13 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
         // `> Garrisoning > Weapons inside`.
         fire: Some(OccupantFire {
             stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
-            range_bonus_gu: 1.0,
-            bonus_for: &[ObjectKind::Militant, ObjectKind::Gunner],
+            // `> Garrisoning > Weapons inside`, `Range`: 92 su for Militants and Gunners, 28 su for Recruits.
+            bonuses: &[
+                (ObjectKind::Militant, 1.4375),
+                (ObjectKind::Gunner, 1.4375),
+                (ObjectKind::Recruit, 0.4375),
+            ],
+            other_bonus_gu: 0.0,
         }),
         // `> Garrisoning > Destroyed`.
         on_destroyed: OnDestroyed::EvacuateWhereStood,
@@ -121,9 +126,9 @@ mod tests {
         assert_eq!(
             weapons,
             [
-                (ObjectKind::Militant, 0.0),
-                (ObjectKind::Militant, 1.0),
-                (ObjectKind::Gunner, 1.0),
+                (ObjectKind::Militant, 0.4375),
+                (ObjectKind::Militant, 1.4375),
+                (ObjectKind::Gunner, 1.4375),
                 (ObjectKind::Disciple, 0.0)
             ]
         );

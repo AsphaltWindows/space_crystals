@@ -168,20 +168,22 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **Stuck and recovery** (`stuck.rs`; the numbers, in `mover/schedule.rs`, are the design's placeholders of the design):
   progress is the remaining path length, beaten by half a step (by any amount for a wheeled or tracked vehicle sliding
   along tiles with no unit in its way, so that its creep round a wall counts); waiting behind a unit that is getting on
-  counts. A unit on its last waypoint within `ARRIVED_WITHIN` (0.001 su) of a point goal has arrived; so has a wheeled or tracked
-  vehicle within `BESIDE_GOAL_WITHIN` (1 su) of it whose step slid along tiles: a path ends where the Silhouette, unturned,
-  fits, and turned a little off square against a wall it can't get there (`follow.rs`). A unit is stuck after
-  `Movement::stuck_ticks` (24) without it (`Mover::is_stuck`); it then tries another route `Movement::max_repaths`
-  times, after waits of `Movement::repath_waits` (8, 16, 32; `Mover::recovery_due`), around the tile of a blocker that
-  stands, and gives up 24 ticks after the last: `MoveStatus::Failed` and `SimEvent::MoveFailed`,
+  counts. A unit on its last waypoint within `ARRIVED_WITHIN` (0.001 su) of a point goal has arrived; so has a wheeled
+  or tracked vehicle within `BESIDE_GOAL_WITHIN` (1 su) of it whose step slid along tiles: a path ends where the
+  Silhouette, unturned, fits, and turned a little off square against a wall it can't get there (`follow.rs`). A unit is
+  stuck after `Movement::stuck_ticks` (24) without it (`Mover::is_stuck`); it then tries another route
+  `Movement::max_repaths` times, after waits of `Movement::repath_waits` (8, 16, 32; `Mover::recovery_due`), around the
+  tile of a blocker that stands, and gives up 24 ticks after the last: `MoveStatus::Failed` and `SimEvent::MoveFailed`,
   `Movement::give_up_ticks()` (104) after its last progress. **Occupied target**: within `Movement::occupied_arrival_gu`
-  (3; 2 under the design) of its goal behind a stationary unit that won't yield to it, the unit has arrived instead,
-  without a repath: when stuck, or after `Movement::jammed_ticks` without a way forward if the blocker has no goal. That
-  covers a unit walled out of its magic-box spot by its own group's arrivals: arrived within the radius, given up beyond
-  it. Two moving units head-on in a passage too narrow to pass both fail. **The crowd sweep** is kept as the ignored
-  `movement_crowds.rs::crowd_sweep` (two blocks crossing head-on, 288 layouts, run in release): for the design it went
-  from 43 to 7 failed units of 5 856 for each owner count (Peacekeepers 8 → 0, Guards 20 → 4, Peacekeepers against
-  Guards 15 → 3).
+  (3; 2 under the design) of its goal (an object goal measured from the unit's centre to the object's shape, as Range
+  is: `systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`,
+  `systems/controls/command_behaviors.md > AttackingObject`) behind a stationary unit that won't yield to it, the unit
+  has arrived instead, without a repath: when stuck, or after `Movement::jammed_ticks` without a way forward if the
+  blocker has no goal. That covers a unit walled out of its magic-box spot by its own group's arrivals: arrived within
+  the radius, given up beyond it. Two moving units head-on in a passage too narrow to pass both fail. **The crowd
+  sweep** is kept as the ignored `movement_crowds.rs::crowd_sweep` (two blocks crossing head-on, 288 layouts, run in
+  release): for the design it went from 43 to 7 failed units of 5 856 for each owner count (Peacekeepers 8 → 0, Guards
+  20 → 4, Peacekeepers against Guards 15 → 3).
 - **Whose progress a waiting unit shares** (`stuck::leads`): a unit blocked by one that is on its way
   takes over that unit's `last_progress`, but only if that unit **has got on since its leg began**. `Mover::go_to`
   sets a unit's own clock to the tick of the order, and that is no progress: before this rule, a blocked unit whose
@@ -322,12 +324,14 @@ The design is `docs/movement.md > 6` (binding), and the code is
 - **GliderMovement** (`movement/glider.rs`; `Glider::fly`; `docs/movement.md > 6.9`): a Glider (the Sparrow) flies
   instead of following a path, and collides with nothing. Its speed is `Mover::momentum`'s length, always between
   IdleSpeed and MaxSpeed, its turn in a tick at most `MaxCentripetalAcceleration / v`, and its Locomotion always Moving.
-  Without a goal it circles its `Mover::orbit` at IdleSpeed on the type's own radius (`MovementAttrs::Glider::idle_circle_gu`, the Talon's 1.5 grid units) or, where it gives none, on 1 grid unit (`tuning::air::Air::idle_circle_gu`); with a
-  point it arrives within that circle and circles the point from then on; an Attack or an Attack Ground makes a strafing
-  run (`Mover::strafe`, `Pass`: toward the target, over it, on until out of range, back at full speed), set by
-  `orders::engage::close_in` and `orders::attack_ground`. **Where a pass ends** is the one range check measured at the
-  glider's edge against the target's **centre** (`Shape::distance_to`, `Strafe::range`): the loop's size doesn't depend
-  on the target, about 490 su for the Sparrow; firing and every other range check stay edge to edge. **A takeoff run**
+  Without a goal it circles its `Mover::orbit` at IdleSpeed on the type's own radius
+  (`MovementAttrs::Glider::idle_circle_gu`, the Talon's 1.5 grid units) or, where it gives none, on 1 grid unit
+  (`tuning::air::Air::idle_circle_gu`); with a point it arrives within that circle and circles the point from then on;
+  an Attack or an Attack Ground makes a strafing run (`Mover::strafe`, `Pass`: toward the target, over it, on until out
+  of range, back at full speed), set by `orders::engage::close_in` and `orders::attack_ground`. **Where a pass ends** is
+  the one range check measured at the glider's edge against the target's **centre** (`Shape::distance_to`,
+  `Strafe::range`): the loop's size doesn't depend on the target, about 490 su for the Sparrow; firing and every other
+  Range check run from the attacker's centre to the target's shape (`Shape::range_to`). **A takeoff run**
   (`Mover::takeoff`, `Takeoff`; hashed and saved only while set): an aircraft its building lets out flies straight along
   the runway, never turning, until its centre is past the runway's end (`Takeoff::is_over`); neither a new leg nor a
   stop ends it, so an order given meanwhile waits for the end (Placeholder (not in the design: a takeoff run cut

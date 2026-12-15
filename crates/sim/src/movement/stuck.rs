@@ -32,17 +32,19 @@ pub(super) fn remaining(pos: Vec2, path: &[Vec2], next: usize) -> f32 {
 const SCRAPE_GAIN: f32 = 0.001;
 
 /// Whether the units waiting behind a unit on its way share its progress clock ([`after_move`]): it **has
-/// got on since its leg began**. A new leg sets the unit's own clock to the tick it begins (`Mover::go_to`), which
-/// is right for the unit (it is stuck only `STUCK_TICKS` after it was sent) but is no progress: an order isn't.
-/// Until this rule, those behind it took that clock over all the same, so a unit whose legs kept beginning again
-/// without it ever moving on (a worker trying its patch again, a blocked unit the player keeps clicking on)
-/// renewed their clocks with every leg, and none of them ever looked for a way round it.
+/// got on since its leg began**, or it has been stuck on this leg. Progress is getting closer to the goal
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), and an order is none: a new leg sets the
+/// unit's own clock to the tick it begins (`Mover::go_to`), which is right for the unit (it is stuck only
+/// `STUCK_TICKS` after it was sent) but renews nothing for those behind it. So the units behind a unit whose legs keep
+/// beginning again without it moving on (a worker trying its patch again, a blocked unit the player keeps clicking
+/// on) keep their own clocks, and look for a way round it rather than wait behind it
+/// (`systems/controls/command_behaviors.md > AttackingObject > Blocked by its own side`, "Farther out").
 ///
 /// Read off the state, with no field of its own: on a leg without a counted repath, `last_repath` is the tick the
 /// leg began, and `last_progress` is later only if the unit got on, took over the clock of a unit ahead that did,
 /// or stood waiting for its path or its attack (`super::wait` runs the clock on; a path normally comes in the
-/// tick it is asked for, so that is rare, and it then counts as before this rule). After a counted repath the unit
-/// was stuck on this leg and its clock is old: it is shared as before.
+/// tick it is asked for, so a wait for one is rare). After a counted repath the unit was stuck on this leg: its
+/// clock is old, and sharing it renews nothing.
 pub(super) fn leads(mover: &Mover) -> bool {
     let tuning = &rules().tuning.movement;
     mover.repaths_left < tuning.max_repaths || mover.last_progress > mover.last_repath
@@ -132,9 +134,10 @@ fn avoid_group(pos: Vec2, mover: &mut Mover, bodies: &[Body], group: u32) {
 /// (its shape `shape` there), blocked by `blocker` this tick, counts as arrived. It is within
 /// `Movement::occupied_arrival_gu` (3 grid units) of its destination, and the unit in its way isn't moving and won't
 /// move for it.
-/// - **An object goal**: the same rule and radius, measured as the gap between the unit's shape and the object's
-///   (`chased`). What reaching it means is the behaviour's: a followed unit is waited for, a static target completes
-///   the order.
+/// - **An object goal**: the same rule and radius, measured as a Range: from the unit's centre to the object's shape
+///   (`chased`; `systems/combat.md > Range Measurement`, `systems/controls/command_behaviors.md > MovingToObject >
+///   Blocked near the target`, `systems/controls/command_behaviors.md > AttackingObject`). What reaching it means is
+///   the behaviour's: a followed unit is waited for, a static target completes the order.
 /// - **Yielding comes first**: a blocker that yields to this unit has been asked to step
 ///   aside, and a unit whose blocker steps aside isn't stuck. So the rule is for blockers that stay: units that
 ///   arrived with its own group order, units on Hold, busy units, enemies, units that can't move, and a
@@ -160,7 +163,7 @@ fn target_is_occupied(
     };
     let distance = match (mover.goal, chased) {
         (MoveGoal::Point(_), _) => pos.distance(mover.path.last().copied().unwrap_or(pos)),
-        (MoveGoal::Object { .. }, Some(chased)) => shape.gap(&chased.shape),
+        (MoveGoal::Object { .. }, Some(chased)) => shape.range_to(&chased.shape),
         (MoveGoal::Object { .. }, None) | (MoveGoal::None, _) => return false,
     };
     if !blocker.stationary || yields_to(blocker, owner, mover.group) || distance > gu(tuning.occupied_arrival_gu) {

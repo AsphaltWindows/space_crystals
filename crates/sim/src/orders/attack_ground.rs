@@ -83,7 +83,7 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
     let from = TooNear {
         target: None,
         pos: at,
-        gap: shape.distance_to(at),
+        distance: shape.centre().distance(at),
         elevation: ground,
     };
     // A unit on its way to a spot to aim from goes on there though its way pass inside MinRange: the spot

@@ -36,7 +36,7 @@ pub(super) fn fire(
 }
 
 /// The single-target hit of `shooter`'s attack on `t` (`systems/combat.md > SingleTargetDamage`): its damage
-/// ([`Shooter::damage`], by distance for an attack with a falloff, across the gap to `t` as it lands) against
+/// ([`Shooter::damage`], by distance for an attack with a falloff, across its distance to `t` as it lands) against
 /// `t`'s PointArmor, from the side the shooter stands on (`systems/units.md > UnitBase > DirectionalArmor`), where its
 /// shot leaves from (`Shooter::muzzle`). A damage ramp multiplies that damage, before armour (`super::super::ramp`).
 fn hit(shooter: &Shooter, t: &TargetView, holding: &mut Holding, hits: &mut Vec<Hit>) {

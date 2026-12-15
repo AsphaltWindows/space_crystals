@@ -145,9 +145,11 @@ fn pos(sim: &Sim, id: ObjectId) -> Vec2 {
     sim.object(id).unwrap().pos
 }
 
-fn gap(sim: &Sim, a: ObjectId, b: ObjectId) -> f32 {
+/// From `a`'s centre to `b`'s shape, space units, as a cast range is measured (`systems/combat.md > Range
+/// Measurement`).
+fn distance(sim: &Sim, a: ObjectId, b: ObjectId) -> f32 {
     let shape = |id| Shape::on_map(sim.object(id).unwrap(), &sim.map);
-    shape(a).gap(&shape(b))
+    shape(a).range_to(&shape(b))
 }
 
 /// Ticks until a cast, at most `limit`: its tick's index and events.
@@ -234,7 +236,7 @@ fn several_casters_make_one_cast() {
     assert_eq!(casts(&events), [(OTHER_CASTER, OWN)], "the first that has the energy");
 }
 
-/// Out of range, the caster closes in and casts on arrival, edge to edge within the range; a target that moves is
+/// Out of range, the caster closes in and casts on arrival, within the range from its centre; a target that moves is
 /// followed; without a range, the cast is at once across the map.
 #[test]
 fn out_of_range_the_caster_closes_in_and_follows() {
@@ -246,7 +248,7 @@ fn out_of_range_the_caster_closes_in_and_follows() {
     assert_eq!(energy_of(&sim, CASTER), energy::units(120.0), "not paid yet");
     let (_, events) = until_cast(&mut sim, 2000);
     assert_eq!(casts(&events), [(CASTER, FAR_OWN)]);
-    let at_cast = gap(&sim, CASTER, FAR_OWN);
+    let at_cast = distance(&sim, CASTER, FAR_OWN);
     assert!(at_cast <= range && at_cast > range - SU_PER_GU, "on arrival: {at_cast}");
     assert!(pos(&sim, CASTER).distance(start) > 500.0);
     assert_eq!(energy_of(&sim, CASTER), energy::units(70.0));
@@ -265,7 +267,7 @@ fn out_of_range_the_caster_closes_in_and_follows() {
     step(&mut sim, vec![cast(FAR_OWN), flee]);
     let (_, events) = until_cast(&mut sim, 3000);
     assert_eq!(casts(&events), [(CASTER, FAR_OWN)]);
-    assert!(gap(&sim, CASTER, FAR_OWN) <= range);
+    assert!(distance(&sim, CASTER, FAR_OWN) <= range);
     assert!(
         pos(&sim, FAR_OWN).distance(Vec2::new(1400.0, 700.0)) > 500.0,
         "it had walked off"
@@ -277,6 +279,25 @@ fn out_of_range_the_caster_closes_in_and_follows() {
     assert_eq!(casts(&events), [(CASTER, FAR_OWN)], "no range: at once");
     let orders = sim.object(CASTER).unwrap().orders.as_ref();
     assert!(orders.is_none_or(|orders| orders.current.is_none()), "no approach");
+}
+
+/// `systems/combat.md > Range Measurement`: a cast range is measured as weapon Range, from the caster's centre to the
+/// target's shape. After the first tick, in which the caster steps 8 su east toward the enemy in its sight, the
+/// caster's own Rifle Legionnaire is 94 su from its centre (76 su edge to edge): with a range of 94 su the cast lands
+/// at once; with 93 su the caster closes in first, and casts from within it.
+#[test]
+fn a_cast_range_is_from_the_casters_centre() {
+    for (range, at_once) in [(94.0, true), (93.0, false)] {
+        let spell = spell(CastCost::Fixed(50.0), Some(range / SU_PER_GU), CastTargets::Own);
+        let (_defs, mut sim) = game(spell, 120.0);
+        assert_eq!(distance(&sim, CASTER, OWN), 94.0);
+        let events = step(&mut sim, vec![cast(OWN)]);
+        assert_eq!(casts(&events).is_empty(), !at_once, "range {range} su");
+        if !at_once {
+            until_cast(&mut sim, 100);
+            assert!(distance(&sim, CASTER, OWN) <= range);
+        }
+    }
 }
 
 /// Queued between two Moves, the cast comes at its turn and the caster moves on; a step whose target died meanwhile,

@@ -264,34 +264,28 @@ fn a_sabre_legionnaire_takes_no_elevation_bonus() {
     );
 }
 
-/// `factions/colonists/units/legionnaire_rifle.md` (256 su) edge to edge, with the
-/// ElevationModifier (`core/vision.md > ElevationModifier`). On level ground it reaches a Peacekeeper across a gap of
-/// exactly 256 su and not 257; from the top of the ramp (level 1) across 275 su, which it doesn't from 1 su lower
-/// (level 0); and uphill not across 200 su (3 grid units).
+/// `factions/colonists/units/legionnaire_rifle.md` (256 su) from its centre to the target's edge (`systems/combat.md >
+/// Range Measurement`), with the ElevationModifier (`core/vision.md > ElevationModifier`). On level ground it reaches a
+/// Peacekeeper across a gap of exactly 256 su and not 257; from the top of the ramp (level 1) across 275 su, which it
+/// doesn't from 1 su lower (level 0); and uphill not across 200 su (3 grid units).
 #[test]
 fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
-    assert!(
-        !attacks(RIFLE, 400.0, 400.0 - 18.0 - 256.0 - 12.0).is_empty(),
-        "level, 256 su"
-    );
+    assert!(!attacks(RIFLE, 400.0, 400.0 - 256.0 - 12.0).is_empty(), "level, 256 su");
     assert_eq!(
-        attacks(RIFLE, 400.0, 400.0 - 18.0 - 257.0 - 12.0),
+        attacks(RIFLE, 400.0, 400.0 - 257.0 - 12.0),
         [] as [Tick; 0],
         "level, 257 su"
     );
-    let below = 512.0 - 18.0 - 275.0 - 12.0;
+    let below = 512.0 - 275.0 - 12.0;
     assert!(!attacks(RIFLE, 512.0, below).is_empty(), "from level 1, 275 su");
     assert_eq!(attacks(RIFLE, 511.0, below), [] as [Tick; 0], "from level 0, 274 su");
     let above = 520.0;
     assert_eq!(
-        attacks(RIFLE, above - 12.0 - 200.0 - 18.0, above),
+        attacks(RIFLE, above - 12.0 - 200.0, above),
         [] as [Tick; 0],
         "uphill, 200 su"
     );
-    assert!(
-        !attacks(RIFLE, 400.0, 400.0 - 18.0 - 200.0 - 12.0).is_empty(),
-        "level, 200 su"
-    );
+    assert!(!attacks(RIFLE, 400.0, 400.0 - 200.0 - 12.0).is_empty(), "level, 200 su");
 }
 
 /// `factions/colonists/units/drone.md`: it moves by DragMovement (`tests/movement_drag/` has the model's own tests).

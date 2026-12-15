@@ -245,7 +245,7 @@ fn an_interrupted_reload_keeps_counting() {
 fn a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it() {
     let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(350.0, 250.0));
     // A gap of 280 su: beyond its Range (256), still in its owner's sight.
-    let away = Vec2::new(200.0 + 12.0 + 280.0 + 18.0, 250.0);
+    let away = Vec2::new(200.0 + 280.0 + 18.0, 250.0);
     t.debug_at(3, DebugCommand::SetPosition { id: TARGET, pos: away });
     t.run_until(3);
     assert_eq!(phase(&t, ATTACKER), (None, 0), "the aim is cancelled");
@@ -273,7 +273,7 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
     let mut far = engage(
         ObjectKind::Peacekeeper,
         ObjectKind::Guard,
-        Vec2::new(200.0 + 12.0 + 270.0 + 18.0, 250.0),
+        Vec2::new(200.0 + 270.0 + 18.0, 250.0),
     );
     far.run_until(50);
     let unit = far.sim().object(ATTACKER).unwrap();

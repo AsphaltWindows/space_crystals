@@ -107,14 +107,15 @@ fn hits(t: &TestSim) -> Vec<(Tick, ObjectId, f32)> {
         .collect()
 }
 
-/// Two ground units in range and a third beyond 6 grid units: a hit lands every 20 frames, the first at the end of
-/// the first Firing (Aim 4, Firing 2), on the nearest, each for 20 less its PointArmor; when the nearest is dead it
-/// takes the next, and never the one out of range.
+/// Two ground units in range (6 grid units from the turret's centre, `systems/combat.md > Range Measurement`) and a
+/// third beyond: a hit lands every 20 frames, the first at the end of the first Firing (Aim 4, Firing 2), on the
+/// nearest, each for 20 less its PointArmor; when the nearest is dead it takes the next, and never the one out of
+/// range.
 #[test]
 fn it_hits_the_nearest_ground_unit_every_20_frames() {
     let mut t = turret()
-        .spawn(Peacekeeper, Some(P2), at(13, 6))
-        .spawn(Peacekeeper, Some(P2), at(15, 6))
+        .spawn(Peacekeeper, Some(P2), at(12, 6))
+        .spawn(Peacekeeper, Some(P2), at(14, 6))
         .spawn(Peacekeeper, Some(P2), at(27, 6))
         .start();
     t.run(110);
@@ -133,8 +134,8 @@ fn it_hits_the_nearest_ground_unit_every_20_frames() {
 #[test]
 fn it_keeps_its_target_while_a_nearer_one_comes() {
     let mut t = turret()
-        .spawn(Prospector, Some(P2), at(15, 6))
-        .spawn(Prospector, Some(P2), at(17, 6))
+        .spawn(Prospector, Some(P2), at(14, 6))
+        .spawn(Prospector, Some(P2), at(16, 6))
         .start();
     t.order_at(
         2,

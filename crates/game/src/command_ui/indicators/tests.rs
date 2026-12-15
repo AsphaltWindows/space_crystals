@@ -104,7 +104,7 @@ fn launched() -> sc_sim::testing::TestSim {
 
 /// The leash ring: a selected drone, or its selected operator, or both, show its leash once, round the operator;
 /// a Peacekeeper, or an operator whose drone is in stock, none, and another player's selection none. Every point of the
-/// ring is where the drone's Silhouette would be its leash from the operator's, 8 grid units edge to edge
+/// ring is where the drone's Silhouette would be its leash from the operator's centre, 8 grid units
 /// (`sc_sim::tether::past_leash`): just inside it the drone flies on, just outside it falls.
 #[test]
 fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
@@ -132,7 +132,14 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
 
     let ring = leash::ring(sim, held, 1.0, &TechEffects::NONE).expect("a leash");
     assert_eq!(ring.first(), ring.last(), "closed");
-    let (centre, half) = (sim.object(ObjectId(1)).expect("the operator").pos, Vec2::splat(24.0));
+    let centre = sim.object(ObjectId(1)).expect("the operator").pos;
+    let half = sim
+        .object(ObjectId(4))
+        .expect("out")
+        .kind
+        .def()
+        .half_extents()
+        .expect("a square");
     let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
     for &p in &ring {
         assert!((gap(p) - 512.0).abs() < 0.01, "{p}: {}", gap(p));
@@ -147,7 +154,8 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
 }
 
 /// The ring follows its owner's research: with a test effect lengthening the Operator Drone's leash by 2 grid units,
-/// every point lies 10 grid units from the operator's Silhouette edge to edge, where the drone falls with the effect.
+/// every point lies 10 grid units from the operator's centre to the drone's Silhouette, where the drone falls with the
+/// effect.
 #[test]
 fn the_leash_ring_follows_a_researched_leash() {
     use sc_sim::defs::Effect;
@@ -165,7 +173,14 @@ fn the_leash_ring_follows_a_researched_leash() {
         drone: ObjectId(4),
     };
     let ring = leash::ring(sim, held, 1.0, &effects).expect("a leash");
-    let (centre, half) = (sim.object(ObjectId(1)).expect("the operator").pos, Vec2::splat(24.0));
+    let centre = sim.object(ObjectId(1)).expect("the operator").pos;
+    let half = sim
+        .object(ObjectId(4))
+        .expect("out")
+        .kind
+        .def()
+        .half_extents()
+        .expect("a square");
     let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
     for &p in &ring {
         assert!((gap(p) - 640.0).abs() < 0.01, "{p}: {}", gap(p));

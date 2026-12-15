@@ -146,23 +146,23 @@ fn locked_missiles_ignore_min_range_and_reach_lock_range() {
     }
 }
 
-/// The target walks east, seen all the way by player 1's other unit; the lock holds while its gap to the Rocketman is
-/// at most LockRange, 7 GU edge to edge, and breaks in the first phase 5e it is beyond; the order completes in the next
-/// tick's phase 5a and the Rocketman stands idle.
+/// The target walks east, seen all the way by player 1's other unit; the lock holds while its near edge is at most
+/// LockRange, 7 GU, from the Rocketman's centre (`systems/combat.md > Range Measurement`), and breaks in the first
+/// phase 5e it is beyond; the order completes in the next tick's phase 5a and the Rocketman stands idle.
 #[test]
 fn the_lock_breaks_when_the_target_leaves_lock_range() {
     let mut t = scene(320.0, Some(Vec2::new(800.0, 512.0)));
     order_lock(&mut t, 2, TARGET);
     let away = OrderKind::Move(Target::Point(Vec2::new(900.0, 320.0)));
     t.order_at(2 + LOCK_ON + 10, P2, &[TARGET], away, false);
-    let gap = |t: &TestSim| (t.pos(2).x - 12.0) - (AT.x + 12.0);
+    let distance = |t: &TestSim| (t.pos(2).x - 12.0) - AT.x;
     t.run_until(2);
     while lock(&t).is_some() {
-        assert!(gap(&t) <= gu(7.0), "held beyond LockRange: {}", gap(&t));
+        assert!(distance(&t) <= gu(7.0), "held beyond LockRange: {}", distance(&t));
         assert!(t.sim().tick() < 400, "the lock never broke\n{}", t.ascii(None));
         t.step();
     }
-    assert!(gap(&t) > gu(7.0), "broke within LockRange: {}", gap(&t));
+    assert!(distance(&t) > gu(7.0), "broke within LockRange: {}", distance(&t));
     assert_eq!(
         current(&t),
         Some(OrderKind::TargetLock(TARGET)),

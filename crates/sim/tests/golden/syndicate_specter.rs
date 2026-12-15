@@ -15,11 +15,12 @@ const TARGET: ObjectId = ObjectId(5);
 /// The Move queued after the Attack.
 const MOVE_TO: Vec2 = Vec2::new(1700.0, 700.0);
 const ORDER: Tick = 2;
-/// The ticks the game pins: the bomb's release and landing, the entry into the network and the ejection.
-const RELEASED: Tick = 25;
-const LANDED: Tick = 49;
-const ENTERED: Tick = 269;
-const EJECT: Tick = 429;
+/// The ticks the game pins: the bomb's release and landing, the entry into the network and the ejection. The Specter's
+/// Range runs from its centre, so it flies 3 ticks farther before it releases; its flight home is then 2 ticks shorter.
+const RELEASED: Tick = 28;
+const LANDED: Tick = 52;
+const ENTERED: Tick = 267;
+const EJECT: Tick = 427;
 const END: Tick = EJECT + 40;
 
 #[derive(Default)]

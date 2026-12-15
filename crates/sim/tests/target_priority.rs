@@ -39,9 +39,9 @@ fn off(degrees: f32, d: f32) -> Vec2 {
     math::facing_vector(math::degrees_to_radians(degrees)) * d
 }
 
-/// Dead ahead, the gap between the two Peacekeepers exactly their Range.
+/// Dead ahead, the target's near edge exactly the unit's Range from its centre.
 fn at_max_range() -> Vec2 {
-    Vec2::new(gu(4.0) + 24.0, 0.0)
+    Vec2::new(gu(4.0) + 12.0, 0.0)
 }
 
 /// Enemy A at max range dead ahead, enemy B adjacent at 5°: the unit shoots B first. Enemy C adjacent at 60° vs A

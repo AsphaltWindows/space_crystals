@@ -7,7 +7,7 @@
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
-    Reject, SimEvent, SpawnAt, Tick, TilePos, Vec2,
+    Reject, Shape, SimEvent, SpawnAt, Tick, TilePos, Vec2,
 };
 
 use ObjectKind::{
@@ -291,6 +291,49 @@ fn its_hits_climb_with_the_time_held_and_fall_back_on_a_switch() {
     assert_eq!(switched.3, 6.0, "the ramp starts again");
 }
 
+/// `systems/combat.md > Range Measurement`: its Range is measured from its centre, as its SightRange is (8 grid units
+/// each), so alone on level ground it sees a target at the far end of its Range and keeps attacking it. Ordered to
+/// attack a Demolisher of player 2 whose near edge lies 512 su east of its centre (the tile there is seen: its centre
+/// is 512 su off), it fires from where it stands, every few ticks to the end of the run, and still sees it then. 1 su
+/// further the target is out of its Range: it closes in to fire.
+#[test]
+fn alone_on_level_ground_it_sees_a_target_at_the_far_end_of_its_range_and_keeps_attacking() {
+    // Its centre on the centre of tile (6, 7); the target faces east too, 40 su from its centre to its near edge.
+    let at = Vec2::new(416.0, 480.0);
+    for beyond in [0.0, 1.0] {
+        let mut t = field(&flat())
+            .spawn(Demolisher, Some(P1), SpawnAt::Point(at))
+            .spawn(Demolisher, Some(P2), point(at.x + 512.0 + beyond + 40.0, at.y))
+            .start();
+        t.without_auto_targeting();
+        t.order_at(1, P1, &[id(1)], OrderKind::Attack(id(2)), false);
+        let distance = |t: &TestSim| {
+            let shape = |n| {
+                let o = t.sim().object(id(n)).unwrap();
+                Shape::silhouette(o.kind, o.pos, o.facing)
+            };
+            shape(1).range_to(&shape(2))
+        };
+        assert_eq!(distance(&t), 512.0 + beyond, "placed");
+        t.run_until(200);
+        let shots: Vec<Tick> = (hits(&t).into_iter())
+            .filter(|&(_, attacker, target, _)| (attacker, target) == (1, 2))
+            .map(|(tick, ..)| tick)
+            .collect();
+        assert!(shots.len() > 5, "{beyond}: {shots:?}");
+        let moved = t.sim().object(id(1)).unwrap().pos != at;
+        if beyond == 0.0 {
+            assert!(!moved, "it fires from where it stands");
+            assert!(shots.windows(2).all(|w| w[1] - w[0] <= 16), "{shots:?}");
+            assert!(shots.last().unwrap() + 16 >= 200, "to the end: {shots:?}");
+            assert!(t.sim().vision().sees(P1, t.sim().object(id(2)).unwrap()));
+        } else {
+            assert!(moved, "it closes in");
+            assert!(distance(&t) <= 512.0);
+        }
+    }
+}
+
 /// 40 x 14 tiles; level 1 from tile 8 east, so the Demolisher stands low and the turret high.
 fn uphill() -> String {
     let level = vec![format!("{}{}", "0".repeat(8), "1".repeat(33)); 15].join("\n");
@@ -299,11 +342,12 @@ fn uphill() -> String {
 
 /// The open question of firing uphill (`artifacts/director/questions/`, the Demolisher firing uphill), pinned as built:
 /// from low ground the Demolisher's range against a Plasma Turret on high ground is the same as the turret's against
-/// it, so at 7 grid units (edge to edge, a turret on tile column 13) both fire and at 8 (column 14) neither does.
+/// it, so with a turret on tile column 12 (each measured from its own centre to the other's shape,
+/// `systems/combat.md > Range Measurement`) both fire and with one on column 13 neither does.
 /// Neither unit is ordered, so none moves. When the question is answered this is the test that changes.
 #[test]
 fn uphill_the_demolisher_and_a_plasma_turret_reach_each_other_alike() {
-    for (column, both_fire) in [(13, true), (14, false)] {
+    for (column, both_fire) in [(12, true), (13, false)] {
         let mut t = field(&uphill())
             .spawn(Demolisher, Some(P1), point(400.0, 448.0))
             .spawn(PlasmaTurret, Some(P2), SpawnAt::Tile(TilePos::new(column, 6)))

@@ -112,10 +112,11 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   the operator holds still (`tether::holds`): `combat::may_move` keeps it where it is, and the gate refuses it every
   order that would move it (`tether::allows`; `Reject::DroneOut` when no unit of the command takes it). **The tether's
   step**, right after 5d (`tether::ends`, `sim/drones.rs`), ends a drone, the first that applies (`tether::Fall`): its
-  operator gone (the removal path takes it along: no explosion), its Silhouette past its leash from the operator's, edge
-  to edge (`tether::past_leash`, `Shape::gap`; the leash `tether::leash`, its type's with what its owner's research
-  adds, `Effect::Leash` read through `TechEffects::leash`, at once, a drone in flight included:
-  `factions/gdo/structures/career_campus.md > Improved Communications`; the client's ring draws the same: its explosion dropped where it fell, `combat::Projectile::dropped`,
+  operator gone (the removal path takes it along: no explosion), its Silhouette past its leash from the operator's
+  centre to the drone's Silhouette (`tether::past_leash`, `Shape::range_to`; `systems/combat.md > Range Measurement`;
+  the leash `tether::leash`, its type's with what its owner's research adds, `Effect::Leash` read through
+  `TechEffects::leash`, at once, a drone in flight included: `factions/gdo/structures/career_campus.md > Improved
+  Communications`; the client's ring draws the same: its explosion dropped where it fell, `combat::Projectile::dropped`,
   landing in the tick's 5e), its battery spent (no explosion); each with a `SimEvent::DroneFell` and a `Died`. **Its
   attack is its explosion**: a melee FullyConnected area attack of 150 on the ground units within 48 su, whoever owns
   them, which a tethered attacker spends (`phases::Volley::spent`: it leaves with 5e's dead). `Ruleset::check` bounds a

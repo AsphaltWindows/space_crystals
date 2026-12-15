@@ -104,7 +104,7 @@ fn a_falloff_weapon_takes_its_bonus_after_the_falloff() {
         ..GUN
     };
     let up = raised(lancer, at(3));
-    let falloff = |attrs: &AttackAttrs, gap: f32| falloff_damage(attrs, attrs.falloff.unwrap(), gap);
+    let falloff = |attrs: &AttackAttrs, gap: f32| falloff_damage(attrs, attrs.falloff.unwrap(), 0.0, gap);
     let range = gu(lancer.range);
     for (gap, before) in [(0.0, 20.0), (range / 2.0, 14.0), (range, 8.0), (range * 2.0, 8.0)] {
         assert_eq!(falloff(&lancer, gap), before, "at {gap} su, without research");

@@ -79,14 +79,13 @@ fn died(t: &TestSim, id: ObjectId) -> bool {
         .any(|(_, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id))
 }
 
-/// A Garrison with 4 Militants fires at range 5. The Militant's Range of 4 grid
-/// units with the Garrison's bonus of 1 (`factions/cults/structures/garrison.md > Garrisoning > Range bonus`: the Militants
-/// and Gunners inside reach 1 grid unit further, measured from the Garrison's edge, its footprint): a target
-/// 4.9 grid units off it is hit, by the four, until it dies; one 5.1 grid units off it, which player 1 sees, never.
-/// Every shot leaves from the footprint's edge nearest its target, the east edge level with the
-/// first.
+/// A Garrison with 4 Militants fires 5 grid units off its footprint. The Militant's Range of 4 grid units with the
+/// Garrison's bonus of 2 (`factions/cults/structures/garrison.md > Range bonus`), measured from the Garrison's centre
+/// to the target's edge, which is 1 grid unit off the footprint: a target 4.9 grid units off the footprint (5.9 from
+/// the centre, within 6) is hit, by the four, until it dies; one 5.1 off it (6.1), which player 1 sees, never. Every
+/// shot leaves from the footprint's edge nearest its target, the east edge level with the first.
 #[test]
-fn a_garrison_with_four_militants_fires_at_range_5() {
+fn a_garrison_with_four_militants_fires_within_6_grid_units_of_its_centre() {
     let mut t = base().start();
     let militants = fill(&mut t, &[MILITANT; 4]);
     let now = t.sim().tick() + 1;
@@ -117,11 +116,31 @@ fn a_garrison_with_four_militants_fires_at_range_5() {
     assert_eq!(inside(&t, G1), militants, "they fire from inside");
 }
 
+/// A Militant inside reaches its Range plus 2 grid units from the Garrison's centre, to the target's edge: 6 grid
+/// units, 384 su (`factions/cults/structures/garrison.md > Range bonus`). Targets a hair inside, 4.99 grid units off
+/// the footprint (383.4 su from the centre, east), are hit; one a hair beyond, 5.01 off it (384.6, south), never.
+#[test]
+fn a_militant_inside_reaches_its_range_plus_2_from_the_centre_to_a_targets_edge() {
+    let mut t = base().start();
+    let [militant] = fill(&mut t, &[MILITANT])[..] else {
+        unreachable!()
+    };
+    let now = t.sim().tick() + 1;
+    let [near, far] = targets(&mut t, now, &[east(4.99), south(5.01)])[..] else {
+        unreachable!()
+    };
+    run_for(&mut t, 120);
+    let hits = hits_on(&t, near);
+    assert!(!hits.is_empty(), "just inside: shot");
+    assert!(hits.iter().all(|&(_, attacker, _)| attacker == militant));
+    assert_eq!(hits_on(&t, far), [], "just beyond: never");
+}
+
 /// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: a Recruit inside attacks with the Militant's
-/// AttackAttributes, at the Militant's normal Range of 4 grid units, no bonus, and augmentations don't change the
-/// borrowed attack: a Recruit with both augmentations deals the Militant's 4 a hit
-/// (its own blow is 3), a shot every 8 ticks (Aim 2, Firing 2, Cooldown 1, Reload 3), on a target 3.9 grid units off
-/// the footprint, and never on one 4.1 off it. No longer a Disciple, which fires nothing
+/// AttackAttributes, at the Militant's Range of 4 grid units with the Recruits' bonus of 1 (5 from the centre), and
+/// augmentations don't change the borrowed attack: a Recruit with both augmentations deals the Militant's 4 a hit (its
+/// own blow is 3), a shot every 8 ticks (Aim 2, Firing 2, Cooldown 1, Reload 3), on a target 3.9 grid units off the
+/// footprint (4.9 from the centre), and never on one 4.1 off it. No longer a Disciple, which fires nothing
 /// ([`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
 #[test]
 fn a_recruit_inside_fires_the_militants_attack_unchanged() {
@@ -236,10 +255,10 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
 
 /// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: Militants and Gunners use their own
 /// AttackAttributes, the Gunner's TailDisjointed shot
-/// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 6), measured from the Garrison's edge
-/// (its footprint), including a Gunner's MinRange: a target 5.9 grid units off the footprint is hit,
-/// 16 a shot, its shots leaving from the footprint's edge nearest it; one 1.9 grid units off it (too close) and one 6.1
-/// off it (too far), both seen, never.
+/// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 7), measured from the Garrison's
+/// centre (the footprint's edge is 1 grid unit off it), MinRange too: a target 5.9 grid units off the footprint (6.9
+/// off the centre) is hit, 16 a shot, its shots leaving from the footprint's edge nearest it; one 0.9 off the footprint
+/// (1.9 off the centre: too close) and one 6.1 off it (7.1: too far), both seen, never.
 #[test]
 fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
     let mut t = base().start();
@@ -247,7 +266,7 @@ fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
         unreachable!()
     };
     let now = t.sim().tick() + 1;
-    let [close, near, far] = targets(&mut t, now, &[north(1.9), east(5.9), south(6.1)])[..] else {
+    let [close, near, far] = targets(&mut t, now, &[north(0.9), east(5.9), south(6.1)])[..] else {
         unreachable!()
     };
     run_for(&mut t, 200);

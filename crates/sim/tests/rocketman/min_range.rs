@@ -25,13 +25,14 @@ fn launches(t: &TestSim, shooter: u32) -> Vec<(Vec2, Option<ObjectId>)> {
         .collect()
 }
 
-/// The gap, edge to edge, between two LightInfantry units whose centres are `a` and `b` (`systems/combat.md > Range
-/// Measurement`), side by side on a row.
+/// How far a LightInfantry unit at `b` is from one at `a` for the one at `a`'s Range (`systems/combat.md > Range
+/// Measurement`): from its centre to the other's edge, side by side on a row.
 fn gap(a: Vec2, b: Vec2) -> f32 {
-    a.distance(b) - 2.0 * HALF
+    a.distance(b) - HALF
 }
 
-/// Player 1's Rocketman (1) and player 2's Peacekeeper (2), 1 grid unit east of its edge: inside its MinRange.
+/// Player 1's Rocketman (1) and player 2's Peacekeeper (2), 1 grid unit east of its centre, to the
+/// Peacekeeper's edge: inside its MinRange.
 /// Auto-targeting off: the Peacekeeper doesn't fight back, and nobody moves but on orders.
 fn hugged() -> TestSim {
     let at = Vec2::new(400.0, 320.0);
@@ -40,7 +41,7 @@ fn hugged() -> TestSim {
         .spawn(
             ObjectKind::Peacekeeper,
             Some(P2),
-            SpawnAt::Point(at + Vec2::new(2.0 * HALF + gu(1.0), 0.0)),
+            SpawnAt::Point(at + Vec2::new(HALF + gu(1.0), 0.0)),
         )
         .start();
     t.without_auto_targeting();
@@ -95,9 +96,9 @@ fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands
 }
 
 /// Auto-targeting and MinRange: player 1's Rocketman (1) on Hold, which keeps it where it stands, and two Peacekeepers
-/// of player 2 on Hold, one (2) 1 grid unit east of its edge, inside its MinRange, the other (3) 5 grid units west of
-/// it, within its Range of 6 and beyond the Peacekeeper's of 4; auto-targeting on. The Rocketman fires only at the
-/// farther one, though the nearer one shoots it.
+/// of player 2 on Hold, one (2) 1 grid unit east of its centre (to its edge), inside its MinRange, the other (3) 5 grid
+/// units west of it, within its Range of 6 and beyond the Peacekeeper's of 4; auto-targeting on. The Rocketman fires
+/// only at the farther one, though the nearer one shoots it.
 #[test]
 fn auto_targeting_skips_an_enemy_inside_min_range() {
     let at = Vec2::new(600.0, 320.0);
@@ -106,7 +107,7 @@ fn auto_targeting_skips_an_enemy_inside_min_range() {
         .spawn(
             ObjectKind::Peacekeeper,
             Some(P2),
-            SpawnAt::Point(at + Vec2::new(2.0 * HALF + gu(1.0), 0.0)),
+            SpawnAt::Point(at + Vec2::new(HALF + gu(1.0), 0.0)),
         )
         .spawn(
             ObjectKind::Peacekeeper,

@@ -542,8 +542,8 @@ Drones, through one command flow.
   other units selected they take the command. The drone's grid (`templates/gdo/operator_drone.rs`,
   `InterfaceTemplate::OperatorDrone`) is Q Move, A Attack and X Stop, and the right-click the BasicCombatUnit's. **The
   leash ring** (`indicators/leash.rs`, placeholder look): while a launched drone of the local player's, or its operator,
-  is selected, a thin pale blue line on the terrain round the operator where the drone's Silhouette meets the leash edge
-  to edge, the operator's and the drone's square half extents rounded by the leash (`leash::ring`), each operator's
+  is selected, a thin pale blue line on the terrain round the operator where the drone's Silhouette meets the leash from
+  the operator's centre, the drone's square half extents rounded by the leash (`leash::ring`), each operator's
   once. The drone's explosion is drawn as a blast's ring on the ground (`combat_effects/blasts.rs`). The Barracks trains
   it in R, greyed `Requires a Career Campus` until one stands and `Not enough Supplies` while its owner has no Supply
   (`Refusal::Supplies`; the GDO starts with 1, and its Supply Tower brings more).

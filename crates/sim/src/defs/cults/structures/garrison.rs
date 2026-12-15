@@ -56,9 +56,14 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
             // illusion inside doesn't attack; Militants and Gunners use their own AttackAttributes: the Disciple, which
             // has no weapon of its own, has no stand-in either.
             stand_in: &[(ObjectKind::Recruit, ObjectKind::Militant)],
-            // `> Garrisoning > Range bonus`: Militants and Gunners inside get a range bonus on their attack.
-            range_bonus_gu: 1.0,
-            bonus_for: &[ObjectKind::Militant, ObjectKind::Gunner],
+            // `> Range bonus`: Militants and Gunners inside get a larger one than Recruits (which fire with the
+            // Militant's attack); a Disciple has no attack to raise.
+            bonuses: &[
+                (ObjectKind::Militant, 2.0),
+                (ObjectKind::Gunner, 2.0),
+                (ObjectKind::Recruit, 1.0),
+            ],
+            other_bonus_gu: 0.0,
         }),
         on_destroyed: OnDestroyed::EvacuateFootprint,
     }),
@@ -121,12 +126,12 @@ mod tests {
         assert_eq!(
             weapons,
             [
-                (ObjectKind::Militant, 0.0),
                 (ObjectKind::Militant, 1.0),
-                (ObjectKind::Gunner, 1.0),
+                (ObjectKind::Militant, 2.0),
+                (ObjectKind::Gunner, 2.0),
                 (ObjectKind::Disciple, 0.0)
             ],
-            "Recruits fire as Militants, without the bonus; Disciples with their own attack (0450)"
+            "Recruits fire as Militants with +1, Militants and Gunners +2; Disciples don't fire"
         );
         assert_eq!(
             ObjectKind::Disciple.def().unit.as_ref().and_then(|unit| unit.attack),

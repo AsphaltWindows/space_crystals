@@ -216,10 +216,12 @@ fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielde
     assert_eq!(shield_up(t.sim().object(pk).expect("out")), 0, "unshielded");
 }
 
-/// `> Garrison`, Weapons inside: each fires its own weapon, from the footprint, with no range bonus: four
-/// Peacekeepers shoot a target 3.9 grid units off the footprint and never one 4.1 off it.
+/// `> Garrison`, Weapons inside, Range bonus: each fires its own weapon from the Bunker's centre with 1 grid unit more
+/// than its Range: four Peacekeepers (Range 4) reach 5 grid units from the centre, 4 from the footprint's edge (it is
+/// 1 grid unit from the centre): they shoot a target 3.9 grid units off the footprint (4.9 from the centre to its
+/// edge) and never one 4.1 off it (5.1).
 #[test]
-fn the_occupants_fire_their_own_weapons_from_the_footprint_with_no_range_bonus() {
+fn the_occupants_fire_their_own_weapons_with_the_bunkers_range_bonus_from_its_centre() {
     let mut t = bunker(true, |s| column(s, 4));
     let units = ids(4, 4);
     fill(&mut t, &units);

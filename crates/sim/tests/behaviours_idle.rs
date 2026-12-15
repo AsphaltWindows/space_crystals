@@ -163,7 +163,7 @@ fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
 #[test]
 fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     let at = v(300.0, 500.0);
-    let enemy_at = |gap: f32| at + v(0.0, 12.0 + gap + 18.0);
+    let enemy_at = |reach: f32| at + v(0.0, reach + 18.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, at)
         .spawn_unit_at(1, GUARD, P2, enemy_at(270.0))
@@ -270,11 +270,11 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
         0
     );
 
-    // An enemy Guard holds 215 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough for the
+    // An enemy Guard holds 197 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough for the
     // Guard's hits of 17 land twice only: a third would kill the Peacekeeper.)
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(300.0, 500.0))
-        .spawn_unit_at(1, GUARD, P2, v(700.0, 715.0))
+        .spawn_unit_at(1, GUARD, P2, v(700.0, 697.0))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(v(890.0, 500.0))), false);
     t.run_until(2);
@@ -354,15 +354,15 @@ fn first_hit(t: &mut TestSim, attacker: u32, target: u32) -> Tick {
     t.sim().tick()
 }
 
-/// `> Responding to attack while idle` (and 2): a Peacekeeper on Hold Position hits an idle Guard from a gap of 250 su,
-/// within its Range (256 su) but beyond the Guard's acquisition reach (its edge 268 su from the Guard's centre, the
-/// reach 256). The hit is recorded until the Guard's next turn, whose scan acquires the Peacekeeper. The Guard charges,
-/// the Peacekeeper kept 250 su ahead of it, out of its Range, and it chases to IdleLeashDistance from where it stood,
-/// then walks back there.
+/// `> Responding to attack while idle` (and 2): a Peacekeeper on Hold Position hits an idle Guard whose edge is 252 su
+/// from its centre, within its Range (256 su) but beyond the Guard's acquisition reach (the Peacekeeper's edge 258 su
+/// from the Guard's centre, the reach 256). The hit is recorded until the Guard's next turn, whose scan acquires the
+/// Peacekeeper. The Guard charges, the Peacekeeper kept 252 su ahead of it, out of its Range, and it chases to
+/// IdleLeashDistance from where it stood, then walks back there.
 #[test]
 fn an_idle_guard_shot_from_beyond_its_reach_charges_within_its_leash_and_returns() {
     let origin = v(300.0, 500.0);
-    let ahead = |at: Vec2| at + v(18.0 + 250.0 + 12.0, 0.0);
+    let ahead = |at: Vec2| at + v(18.0 + 252.0, 0.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
         .spawn_unit_at(1, PK, P2, ahead(origin))
@@ -399,7 +399,7 @@ fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
         .spawn_unit_at(1, GUARD, P2, origin + v(18.0 + 100.0 + 18.0, 0.0))
-        .spawn_unit_at(1, PK, P2, origin - v(18.0 + 250.0 + 12.0, 0.0))
+        .spawn_unit_at(1, PK, P2, origin - v(18.0 + 252.0, 0.0))
         .order_at(2, P2, &[id(2), id(3)], OrderKind::Hold, false);
     first_hit(&mut t, 3, 1);
     assert_eq!(record(&t, 1), None, "engaged: no record");
@@ -415,7 +415,7 @@ fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     let origin = v(300.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, PK, P2, origin + v(18.0 + 250.0 + 12.0, 0.0))
+        .spawn_unit_at(1, PK, P2, origin + v(18.0 + 252.0, 0.0))
         .order_at(2, P1, &[id(1)], OrderKind::Hold, false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     first_hit(&mut t, 2, 1);
@@ -428,7 +428,7 @@ fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     let goal = v(2300.0, 900.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, v(2300.0, 100.0))
-        .spawn_unit_at(1, PK, P2, v(2300.0 - 18.0 - 245.0 - 12.0, 500.0))
+        .spawn_unit_at(1, PK, P2, v(2300.0 - 18.0 - 252.0, 500.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(goal), false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     // From the tick after its order: the Guard is spawned in tick 1 and ordered in tick 2.

@@ -50,10 +50,10 @@ fn attacks(t: &TestSim, attacker: ObjectId, target: ObjectId) -> Vec<Tick> {
     t.events().iter().filter_map(attack).collect()
 }
 
-/// The gap between two units, edge to edge (`systems/combat.md > Range Measurement`), both side by side on a row.
-fn gap(t: &TestSim, a: ObjectId, b: ObjectId) -> f32 {
+/// The distance from `a`'s centre to `b`'s edge (`systems/combat.md > Range Measurement`), both side by side on a row.
+fn distance(t: &TestSim, a: ObjectId, b: ObjectId) -> f32 {
     let pos = |id| t.sim().object(id).expect("alive").pos;
-    pos(a).distance(pos(b)) - 2.0 * HALF
+    pos(a).distance(pos(b)) - HALF
 }
 
 fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
@@ -72,14 +72,9 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
     let at = Vec2::new(300.0, 320.0);
     let mut t = ScenarioBuilder::new(&open()).start();
     t.spawn_unit_at(1, ObjectKind::Militant, P1, at)
-        .spawn_unit_at(
-            1,
-            ObjectKind::Peacekeeper,
-            P2,
-            at + Vec2::new(2.0 * HALF + gu(3.0), 0.0),
-        )
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, at + Vec2::new(HALF + gu(3.0), 0.0))
         .run_until(1);
-    assert_eq!(gap(&t, militant, peacekeeper), gu(3.0));
+    assert_eq!(distance(&t, militant, peacekeeper), gu(3.0));
     while t.sim().object(militant).is_some() && t.sim().object(peacekeeper).is_some() {
         assert!(t.sim().tick() < 200, "no result\n{}", t.ascii(None));
         t.step();
@@ -121,10 +116,10 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
         )
         .order_at(2, P1, &[gunner], OrderKind::Attack(target), false)
         .run_until(2);
-    assert!(gap(&t, gunner, target) < gu(MIN_RANGE_GU));
+    assert!(distance(&t, gunner, target) < gu(MIN_RANGE_GU));
     while attacks(&t, gunner, target).is_empty() {
         assert!(t.sim().tick() < 120, "it never fired\n{}", t.ascii(None));
-        let before = gap(&t, gunner, target);
+        let before = distance(&t, gunner, target);
         t.step();
         assert_eq!(
             current(&t, gunner),
@@ -137,7 +132,7 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
             assert!(x <= start.x, "tick {}: away from the Peacekeeper", t.sim().tick());
         }
     }
-    let fired = gap(&t, gunner, target);
+    let fired = distance(&t, gunner, target);
     assert!(
         (gu(MIN_RANGE_GU)..=gu(RANGE_GU)).contains(&fired),
         "fired across a gap of {fired}"
@@ -186,7 +181,7 @@ fn a_cornered_gunner_fails_its_attack_with_target_too_close() {
     assert_eq!(failed.len(), 1, "{failed:?}");
     assert_eq!(failed[0].1, SimEvent::TargetTooClose { unit: gunner, target });
     assert_eq!(current(&t, gunner), None, "the order ended");
-    assert!(gap(&t, gunner, target) < gu(MIN_RANGE_GU));
+    assert!(distance(&t, gunner, target) < gu(MIN_RANGE_GU));
     let stood = t.sim().object(gunner).unwrap().pos;
     assert!(
         stood.x < start.x && stood.y == start.y,
@@ -238,14 +233,14 @@ fn shots_at_the_ground(t: &TestSim, attacker: ObjectId, at: Vec2) -> Vec<Tick> {
     t.events().iter().filter_map(shot).collect()
 }
 
-/// The gap from a unit's edge to the point `at` (`systems/combat.md > Range Measurement`), both on a row.
+/// The distance from a unit's centre to the point `at` (`systems/combat.md > Range Measurement`).
 fn reach(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
-    at.distance(t.sim().object(id).expect("alive").pos) - HALF
+    at.distance(t.sim().object(id).expect("alive").pos)
 }
 
 /// `systems/controls/command_behaviors.md > AttackingLocation` is the same as AttackingObject, MinRange included
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, an Attack's own code). The
-/// Gunner ordered to attack the ground 40 su off its edge walks straight away from the point, never firing while it
+/// Gunner ordered to attack the ground 52 su off its centre walks straight away from the point, never firing while it
 /// does, its order running all the while; then it fires at the point from MinRange + 1 grid unit, 3 grid units off, and
 /// stands there firing again and again.
 #[test]

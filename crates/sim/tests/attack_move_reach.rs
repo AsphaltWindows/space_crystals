@@ -47,7 +47,7 @@ fn a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way() {
     let judged = rejection(&t, 1, 2).unwrap();
     assert_eq!(judged.at, centre(15, 5));
     assert!(
-        gap(&t, 1, 2) > 3.0 * 64.0 && gap(&t, 1, 2) <= 5.0 * 64.0,
+        range_distance(&t, 1, 2) > 3.0 * 64.0 && range_distance(&t, 1, 2) <= 5.0 * 64.0,
         "in sight, out of range"
     );
     let rest = walk(&mut t, 1000, |t| is_idle(t, 1));
@@ -101,19 +101,27 @@ fn two_drones_across_two_walls_are_judged_and_passed() {
 
 /// A rejected enemy that comes within weapon range. The Drone of
 /// [`a_guard_walks_on_past_a_drone_it_would_lose_sight_of_on_the_way`], rejected, steps up to the wall as the Guard
-/// passes it: 40 su, less than the distance that has it judged again, so the rejection stands. Now within the Guard's
+/// passes it: 48 su, less than the distance that has it judged again, so the rejection stands. Now within the Guard's
 /// Range across the wall, it is taken at once and shot.
 #[test]
 fn a_rejected_enemy_that_comes_within_weapon_range_is_taken() {
     let (mut t, to) = past_the_drone();
     walk(&mut t, 1000, |t| (pos(t, 1).x - centre(15, 5).x).abs() <= 5.0);
     assert!(rejection(&t, 1, 2).is_some() && engaged(&t, 1).is_none());
-    assert!(gap(&t, 1, 2) > 3.0 * 64.0, "out of range: {}", gap(&t, 1, 2));
-    let nearer = centre(15, 5) - v(0.0, 40.0);
+    assert!(
+        range_distance(&t, 1, 2) > 3.0 * 64.0,
+        "out of range: {}",
+        range_distance(&t, 1, 2)
+    );
+    let nearer = centre(15, 5) - v(0.0, 48.0);
     assert!(nearer.distance(centre(15, 5)) < REJUDGE_MOVE_SU);
     teleport(&mut t, 2, nearer);
     let seen = walk(&mut t, 3, |t| engaged(t, 1) == Some(id(2)));
-    assert!(gap(&t, 1, 2) <= 3.0 * 64.0, "within range: {}", gap(&t, 1, 2));
+    assert!(
+        range_distance(&t, 1, 2) <= 3.0 * 64.0,
+        "within range: {}",
+        range_distance(&t, 1, 2)
+    );
     assert_eq!(
         rejection(&t, 1, 2).map(|judged| judged.at),
         Some(centre(15, 5)),
@@ -254,7 +262,7 @@ fn a_unit_judges_a_bounded_number_of_enemies_per_tick() {
     let mut t = builder.start();
     for drone in 2..=7 {
         let from_centre = Shape::of(t.sim().object(id(drone)).unwrap()).distance_to(pos(&t, 1));
-        assert!(from_centre <= sc_sim::testing::acquisition_reach(GUARD) && gap(&t, 1, drone) > 3.0 * 64.0);
+        assert!(from_centre <= sc_sim::testing::acquisition_reach(GUARD) && range_distance(&t, 1, drone) > 3.0 * 64.0);
     }
     let to = centre(29, 1);
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)

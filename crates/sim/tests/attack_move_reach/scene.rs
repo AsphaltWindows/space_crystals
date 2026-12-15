@@ -30,9 +30,10 @@ pub(super) fn pos(t: &TestSim, n: u32) -> Vec2 {
     t.sim().object(id(n)).expect("exists").pos
 }
 
-pub(super) fn gap(t: &TestSim, a: u32, b: u32) -> f32 {
+/// How far `b` is from `a` for `a`'s Range: from its centre to `b`'s shape.
+pub(super) fn range_distance(t: &TestSim, a: u32, b: u32) -> f32 {
     let shape = |n| Shape::of(t.sim().object(id(n)).expect("exists"));
-    shape(a).gap(&shape(b))
+    shape(a).range_to(&shape(b))
 }
 
 pub(super) fn is_idle(t: &TestSim, n: u32) -> bool {

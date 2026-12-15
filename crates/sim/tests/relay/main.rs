@@ -141,19 +141,22 @@ fn lone(prisms: &[Vec2]) -> TestSim {
     t
 }
 
-/// A Battery reaches a Prism within its deployed weapon's Range, 8 grid units, edge to edge
+/// A Battery reaches a Prism within its deployed weapon's Range, 8 grid units, from its centre to the Prism's shape
 /// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`; `systems/combat.md >
-/// Range Measurement`). Its Silhouette is 64x44 and the Prism's 40x40: a Prism east of it whose centre is 8 GU and
-/// 42 su away is within 8 GU of it, edge to edge, however the Battery faces; one south whose centre is 8 GU and 58 su
-/// away is beyond.
+/// Range Measurement`). The Prism's Silhouette is 40x40: a Prism east of it whose centre is 8 GU and 14 su away has its
+/// near edge within 8 GU of the Battery's centre; one south whose centre is 8 GU and 58 su away is beyond.
 #[test]
-fn a_prism_within_8_gu_of_the_battery_edge_to_edge_is_in_reach_though_their_centres_are_farther() {
+fn a_prism_whose_edge_is_within_8_gu_of_the_battery_centre_is_in_reach_though_its_centre_is_farther() {
     let t = lone(&[
-        Vec2::new(640.0 + gu(8.0) + 42.0, Y),
+        Vec2::new(640.0 + gu(8.0) + 14.0, Y),
         Vec2::new(640.0, Y + gu(8.0) + 58.0),
     ]);
     let relay = |prism| order(&[A], OrderKind::Relay { prism });
-    assert_eq!(gate(&t, relay(ObjectId(2))), Ok(()), "within 8 GU, edge to edge");
+    assert_eq!(
+        gate(&t, relay(ObjectId(2))),
+        Ok(()),
+        "its edge within 8 GU of the centre"
+    );
     let far = ObjectId(3);
     assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "beyond 8 GU");
 }
@@ -161,8 +164,8 @@ fn a_prism_within_8_gu_of_the_battery_edge_to_edge_is_in_reach_though_their_cent
 /// Precision Collimators (`factions/syndicate/structures/optics_lab.md > Research`,
 /// `factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > Placeholder stats`): its researcher's
 /// Prisms link at 9 grid units, centre to centre, at once, but a Battery's reach is its weapon's Range still. The first
-/// Prism (2) 5 GU east of the Battery; one (3) 9 GU east of that, one (4) 9.5 GU south of it, and one (5) 9 GU from the
-/// Battery, edge to edge, north. The other player's research changes nothing.
+/// Prism (2) 5 GU east of the Battery; one (3) 9 GU east of that, one (4) 9.5 GU south of it, and one (5) 9 GU and 22
+/// su from the Battery's centre to its edge, north. The other player's research changes nothing.
 #[test]
 fn precision_collimators_link_prisms_at_9_gu_and_leave_the_battery_s_reach() {
     let first = Vec2::new(640.0 + gu(5.0), Y);

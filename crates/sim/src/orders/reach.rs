@@ -23,7 +23,7 @@
 
 use glam::Vec2;
 
-use crate::combat::within_range;
+use crate::combat::{range_distance, within_range};
 use crate::defs::AttackAttrs;
 use crate::elevation::Elevation;
 use crate::nav::Search;
@@ -271,8 +271,8 @@ fn finishes(unit: &Unit, attrs: &AttackAttrs, reference: &[Vec2], target: &View,
         if !World::in_sight_range(unit.kind, p, source, target) {
             return None;
         }
-        let gap = Shape::silhouette(unit.kind, p, unit.facing).gap(&target.shape);
-        Some(within_range(attrs, gap, source, target.elevation))
+        let distance = range_distance(attrs, &Shape::silhouette(unit.kind, p, unit.facing), &target.shape);
+        Some(within_range(attrs, distance, source, target.elevation))
     };
     // Whether a firing position lies between `from`, walked, and `to`, out of reach, in steps of [`REFINE_SU`]: a step
     // of [`SAMPLE_SU`] can pass over one, as off the edge of higher ground, where the unit's SightRange shrinks by the

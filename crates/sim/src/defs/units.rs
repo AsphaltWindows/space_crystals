@@ -569,7 +569,7 @@ pub enum PurchaseRule {
 /// uses once: using its attack destroys it (`crate::combat`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TetherDef {
-    /// Its leash range, grid units, edge to edge from its operator: past it, it falls and explodes.
+    /// Its leash range, grid units, from its operator's centre: past it, it falls and explodes.
     pub leash: f32,
     /// Its battery, frames: as it runs out, it falls without exploding.
     pub battery: u32,

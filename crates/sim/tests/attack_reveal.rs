@@ -37,7 +37,7 @@ const STEP: &str = "
 /// The objects of [`step`], by id.
 const SNIPER_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
 /// The sniper's edge this far inside the victim's acquisition reach.
-const INSIDE_SU: f32 = 12.0;
+const INSIDE_SU: f32 = 0.0;
 const VICTIM: u32 = 1;
 const SNIPER: u32 = 2;
 
@@ -169,13 +169,14 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
     assert!(t.sim().object(ObjectId(VICTIM)).unwrap().pos.x > from.x, "up the ramp");
 }
 
-/// A unit's auto-targeting can pick an attacker while it is revealed. Player 1's idle Gunner (24 × 24 su, Range
-/// and SightRange 5) stands with the sniper's edge 256 su from its centre, within its acquisition reach (its Range, 4
-/// grid units up to level 1, plus 12 su) but with the sniper's tile, 268 su off, beyond its sight there (4 grid units).
-/// It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
+/// A unit's auto-targeting can pick an attacker while it is revealed. Player 1's idle Gunner (24 × 24 su, Range and
+/// SightRange 5) stands with the sniper's edge 256 su from its centre, at its acquisition reach (its Range, 4 grid
+/// units up to level 1, from its centre, the boundary included) but with the sniper's tile, 268 su off, beyond its
+/// sight there (4 grid units). It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does,
+/// in the next tick.
 #[test]
 fn auto_targeting_picks_a_revealed_attacker() {
-    // The sniper's edge lies INSIDE_SU within the Gunner's reach up to level 1.
+    // The sniper's edge lies INSIDE_SU within the Gunner's reach (at it: its sight part ends there too) up to level 1.
     let reach = acquisition_reach_on(ObjectKind::Gunner, Elevation::Level(0), Elevation::Level(1));
     let sniper_edge = centre(14, 2).x - SNIPER_HALF;
     let mut t = step(

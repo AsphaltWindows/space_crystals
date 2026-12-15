@@ -33,15 +33,15 @@ pub fn at_reach(kind: ObjectKind, edge: Vec2, dir: Vec2, margin: f32) -> Vec2 {
 mod tests {
     use super::*;
 
-    /// A Guard's reach is its sight part (SightRange 5 less 1 grid unit), beyond its Range 3 plus 18 su; a
-    /// Peacekeeper's is its weapon part (Range 4 plus 12 su), its sight part 4 grid units; from higher ground both
+    /// A Guard's reach is its sight part (SightRange 5 less 1 grid unit), beyond its Range 3; a
+    /// Peacekeeper's is its Range 4, from its centre, equal to its sight part (4 grid units); from higher ground both
     /// parts gain the ElevationModifier.
     #[test]
     fn the_reach_is_the_sims() {
         assert_eq!(acquisition_reach(ObjectKind::Guard), 256.0);
-        assert_eq!(acquisition_reach(ObjectKind::Peacekeeper), 268.0);
+        assert_eq!(acquisition_reach(ObjectKind::Peacekeeper), 256.0);
         let (high, low) = (Elevation::Level(1), Elevation::Level(0));
-        assert_eq!(acquisition_reach_on(ObjectKind::Peacekeeper, high, low), 332.0);
+        assert_eq!(acquisition_reach_on(ObjectKind::Peacekeeper, high, low), 320.0);
         let at = at_reach(ObjectKind::Guard, Vec2::new(100.0, 50.0), Vec2::new(2.0, 0.0), 1.0);
         assert_eq!(at, Vec2::new(355.0, 50.0));
     }

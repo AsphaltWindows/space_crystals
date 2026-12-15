@@ -9,10 +9,10 @@ use crate::tech_effects::TechEffects;
 use crate::testing::ScenarioBuilder;
 use crate::units::SU_PER_GU;
 
-/// An operator (1) at (100, 100) and its drone (2), tethered to it, `gap` space units from it edge to edge along x,
-/// launched in tick 10.
-fn pair(gap: f32) -> BTreeMap<ObjectId, Object> {
-    // Both 24 × 24: centre to centre is the gap and a Silhouette's width.
+/// An operator (1) at (100, 100) and its drone (2), tethered to it, the drone's near edge `distance` space units from
+/// the operator's centre along x, as the leash is measured ([`past_leash`]), launched in tick 10.
+fn pair(distance: f32) -> BTreeMap<ObjectId, Object> {
+    // The drone is 24 × 24: its centre is half its width beyond its near edge.
     let builder = ScenarioBuilder::new(&"................\n".repeat(16))
         .spawn(
             ObjectKind::DroneOperator,
@@ -22,7 +22,7 @@ fn pair(gap: f32) -> BTreeMap<ObjectId, Object> {
         .spawn(
             ObjectKind::OperatorDrone,
             Some(PlayerId(1)),
-            SpawnAt::Point(Vec2::new(124.0 + gap, 100.0)),
+            SpawnAt::Point(Vec2::new(112.0 + distance, 100.0)),
         );
     let sim = Sim::new(&builder.build());
     let mut objects: BTreeMap<ObjectId, Object> = sim.objects().map(|o| (o.id, o.clone())).collect();
@@ -34,10 +34,10 @@ fn pair(gap: f32) -> BTreeMap<ObjectId, Object> {
     objects
 }
 
-/// The leash is measured edge to edge: at 8 grid units between the Silhouettes the drone is on
-/// it, a little more and it falls, and explodes; nothing ends before then.
+/// The leash is measured from the operator's centre to the drone's shape: its near edge 8 grid units from the
+/// operator's centre, the drone is on it, a little more and it falls, and explodes; nothing ends before then.
 #[test]
-fn the_leash_is_measured_edge_to_edge() {
+fn the_leash_is_measured_from_the_operators_centre() {
     let leash = 8.0 * SU_PER_GU;
     assert_eq!(def_of(ObjectKind::OperatorDrone).map(|def| def.leash), Some(8.0));
     assert_eq!(ends(&pair(leash), ObjectId(9), 11, &TechEffects::NONE), []);
@@ -55,8 +55,8 @@ fn longer_leash() -> TechEffects {
     TechEffects::from_effects([(PlayerId(1), leash)])
 }
 
-/// With the effect the leash is 8 + 2 grid units, still edge to edge: on it at 10, a little more and it falls; without
-/// it, past 8 (`the_leash_is_measured_edge_to_edge`).
+/// With the effect the leash is 8 + 2 grid units, still from the operator's centre: on it at 10, a little more and it
+/// falls; without it, past 8 (`the_leash_is_measured_from_the_operators_centre`).
 #[test]
 fn a_researched_leash_is_longer_by_its_grid_units() {
     let leash = 10.0 * SU_PER_GU;

@@ -55,7 +55,7 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
         );
         let named = (fire.stand_in.iter())
             .map(|&(unit, _)| unit)
-            .chain(fire.bonus_for.iter().copied());
+            .chain(fire.bonuses.iter().map(|&(unit, _)| unit));
         for kind in named {
             assert!(
                 holds.accepts.contains(&kind),
@@ -63,9 +63,8 @@ pub(super) fn holds_are_consistent(def: &ObjectDef, structure: &StructureDef) {
             );
         }
         assert!(
-            fire.range_bonus_gu >= 0.0,
-            "{name}: a range bonus of {}",
-            fire.range_bonus_gu
+            fire.other_bonus_gu >= 0.0 && fire.bonuses.iter().all(|&(_, bonus)| bonus >= 0.0),
+            "{name}: a negative range bonus"
         );
     }
     let Some(holds) = def.doors() else {

@@ -46,7 +46,7 @@ pub(super) fn pick(state: &mut AttackState, shooter: &Shooter, targets: &Targets
     let mut best: Option<(bool, f32, ObjectId)> = None;
     for t in targets.all().iter().filter(|t| valid(t)) {
         let harmless = !t.threat.hits(own);
-        let key = (harmless, shooter.gap(t), t.id);
+        let key = (harmless, shooter.distance(t), t.id);
         let better = best.is_none_or(|b| {
             (key.0.cmp(&b.0))
                 .then(key.1.total_cmp(&b.1))
