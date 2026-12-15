@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-aee642a624759b101/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## Why
 The Grease Pit researches **Blight Payload** (a one-off, 150 SC, 960 frames, nothing required beyond it). It lets the Hand of Heaven toggle between two missile payloads, **Smite** (today's missile, which every Hand of Heaven starts with) and **Blight**:
@@ -47,7 +47,8 @@ Design root: `/home/iv/dev/space_crystals/artifacts/designer/design/`: `systems/
 - `cargo test --workspace --test sim_game design_citations`.
 
 ## Running beside you
-RUNNING
+- **M14-E3**, giving three Colonists one-offs their effects: new `Job` variants and a new `Effect` variant in `crates/sim/src/defs/research.rs` (where `Tech::BlightPayload` goes too: keep to your own lines, the Director merges), the Carrier's service (`crates/sim/src/sim/holding/`, `crates/sim/src/service_aboard.rs`), `Object::movement_ref` (`crates/sim/src/augmentation/stats.rs`), the ruleset's check. If you both touch a docs file, keep to your own paragraphs.
+- The Director's merge gates, one build at a time beside you.
 
 ## Commit
 One commit, `M13-B1: the Blight Payload: the Hand of Heaven's toggle, blight patches, pickup and poisoning`, amended as you go. Its message ends with:
