@@ -18,7 +18,7 @@
 
 use crate::defs::{PoolDef, PoolStart, Refill};
 use crate::economy::RATIO_ONE;
-use crate::units::TICKS_PER_SECOND;
+use crate::units::per_sec;
 
 /// A point of a pool, in fixed point.
 pub const ONE: u32 = RATIO_ONE;
@@ -37,7 +37,7 @@ pub fn points(units: u32) -> f32 {
 /// What `per_second` points a second come to in a tick, in fixed point (per second × `RATIO_ONE` / 16): 0.5 a second
 /// is 2048, 0.25 is 1024.
 pub fn per_tick(per_second: f32) -> u32 {
-    units(per_second / TICKS_PER_SECOND as f32)
+    units(per_sec(per_second))
 }
 
 /// What a pool of `def` with a maximum of `max` (fixed point) holds as its object comes into the game, or becomes of

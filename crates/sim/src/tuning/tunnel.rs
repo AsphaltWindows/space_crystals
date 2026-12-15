@@ -5,7 +5,7 @@
 //! (`defs::UnitDef::air_door_ticks`). And the decay of the expansions a lost Tunnel leaves neutral
 //! (`factions/syndicate/tunnels.md > Losing Tunnels`, `sim/tunnels.rs`), and the regeneration of those it keeps.
 
-use crate::units::{SU_PER_GU, Tick};
+use crate::units::{SU_PER_GU, Tick, secs};
 
 tunables! {
     /// The tunables of tunnel (module docs).
@@ -47,7 +47,7 @@ tunables! {
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the ticks from one aircraft's coming out of a Tunnel's air
     /// exit door to the next's (`TunnelState::air_out`), and from one aircraft's descent into its air entry door to the
     /// next's (`TunnelState::air_in`). **Placeholder** (the design's).
-    air_door_interval_ticks: Tick = 8,
+    air_door_interval_ticks: Tick = secs(0.5),
 
     /// `factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`: how far beyond the end of the exit path,
     /// grid units, an ejected wheeled or tracked vehicle with no order drives (`network::Paths::vehicle_stop`).

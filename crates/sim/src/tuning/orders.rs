@@ -2,7 +2,7 @@
 //! auto-targeting's retries and priorities, and when the reach rule judges an enemy again (`crate::orders`).
 
 use crate::math;
-use crate::units::{SU_PER_GU, Tick};
+use crate::units::{SU_PER_GU, Tick, secs};
 
 tunables! {
     /// The tunables of orders (module docs).
@@ -28,7 +28,7 @@ tunables! {
     /// An idle unit that acquired an enemy by itself and couldn't get to it doesn't acquire that same enemy again for
     /// this many ticks, so that it doesn't set off for it again every tick: `systems/controls/behaviors.md >
     /// BaseAutoTargeting > Unreachable auto-targets`. 2 s.
-    give_up_retry_ticks: Tick = 32,
+    give_up_retry_ticks: Tick = secs(2.0),
 
     /// An enemy that has moved this far from where it was judged (a meaningful distance) is judged again, space units.
     /// A placeholder (the Director's): 1 grid unit.

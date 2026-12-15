@@ -4,7 +4,7 @@
 
 /// The army layer (`crate::army`): the staging point, the waves and the defense.
 pub mod army {
-    use sc_sim::Tick;
+    use sc_sim::{Tick, secs};
 
     /// Placeholder (Q0147 point 2): how far the army gathers from its start toward the map's centre, grid
     /// units, and at most halfway there ([`STAGING_SHARE`]).
@@ -28,7 +28,7 @@ pub mod army {
     /// Placeholder (not in the design: once units have waited at staging this long, they go as a wave however few they
     /// are, as once the fields run dry the wave fills slowly or never), ticks (2 minutes; two Barracks fill a wave of
     /// 32 in 80 seconds).
-    pub const WAVE_PATIENCE_TICKS: Tick = 1920;
+    pub const WAVE_PATIENCE_TICKS: Tick = secs(120.0);
     /// Placeholder (not in the design: a wave with nothing known to attack searches the patches this near an enemy's
     /// start, where its last buildings may stand unseen), grid units.
     pub const SEARCH_RADIUS_GU: f32 = 20.0;
@@ -43,18 +43,18 @@ pub mod army {
     pub const SEARCH_STEP_GU: f32 = 8.0;
     /// Placeholder (Q0147 point 2: "pulls its army home when its base is attacked"): how long the defense lasts after
     /// the last damage to one of its buildings, ticks (10 seconds).
-    pub const DEFENSE_TICKS: Tick = 160;
+    pub const DEFENSE_TICKS: Tick = secs(10.0);
     /// Placeholder (not in the design: a defense moves to the newly attacked building when it is this far from the
     /// last one), grid units.
     pub const DEFENSE_MOVE_GU: f32 = 4.0;
     /// Placeholder (not in the design: a unit at home that stands idle away from the staging point is sent back to it,
     /// at most this often), ticks (4 seconds).
-    pub const GATHER_RETRY_TICKS: Tick = 64;
+    pub const GATHER_RETRY_TICKS: Tick = secs(4.0);
 }
 
 /// The build layer (`crate::build`): where a building goes.
 pub mod build {
-    use sc_sim::Tick;
+    use sc_sim::{Tick, secs};
 
     /// Placeholder (not in the design: a free ring around each building keeps lanes open for the units), tiles.
     pub const MARGIN: i32 = 1;
@@ -62,7 +62,7 @@ pub mod build {
     /// costs little).
     pub const SPOT_CHECKS: usize = 400;
     /// Placeholder (not in the design: after a search finds no spot, the next waits this long), ticks (1 second).
-    pub const SPOT_RETRY_TICKS: Tick = 16;
+    pub const SPOT_RETRY_TICKS: Tick = secs(1.0);
     /// Placeholder (not in the design: a production building stands this share of the way from its constructor
     /// toward the staging point, so that its units leave toward it).
     pub const PRODUCER_SHARE: f32 = 0.5;
@@ -96,7 +96,7 @@ pub mod gdo {
 
 /// The Cults' computer player (`crate::factions::cults`).
 pub mod cults {
-    use sc_sim::Tick;
+    use sc_sim::{Tick, secs};
 
     /// Placeholder (not in the design: the field is the patches the start sees as its own): its starting field is the
     /// Space Crystals patches whose centres lie this near its start location, grid units. Every Skirmish Default map's
@@ -142,10 +142,10 @@ pub mod cults {
     pub const HALL_BUILDERS: usize = 4;
     /// Placeholder (not in the design: after a search finds no site for a building, the next waits this long), ticks
     /// (10 seconds): a field whose Storages all stand stays so until one is lost.
-    pub const SITE_RETRY_TICKS: Tick = 160;
+    pub const SITE_RETRY_TICKS: Tick = secs(10.0);
     /// Placeholder (not in the design: a Build whose site hasn't started this long after it was ordered is
     /// given up, its builders sent back to work, so that nothing waits for good), ticks (40 seconds).
-    pub const BUILD_PATIENCE_TICKS: Tick = 640;
+    pub const BUILD_PATIENCE_TICKS: Tick = secs(40.0);
     /// Placeholder (not in the design): once the bank holds more than this, Space Crystals, the crew stops growing and
     /// Recruits leave the field for the Armory ([`PULL_TICKS`]), until it holds less than [`BANK_LOW`]. Without it the
     /// bank piled up to 4,000 to 6,000 by 7 to 9 minutes on `maps/playtest.json`.
@@ -155,7 +155,7 @@ pub mod cults {
     /// Placeholder (not in the design: while the bank outruns the army, [`BANK_HIGH`]), ticks (1 second): a
     /// seated Recruit leaves the field for the Armory at most this often, which trains one every 2 seconds
     /// (`factions/cults/structures/armory.md > Training`).
-    pub const PULL_TICKS: Tick = 16;
+    pub const PULL_TICKS: Tick = secs(1.0);
     /// Placeholder (not in the design): the fewest Recruits left mining while the bank outruns the army
     /// ([`BANK_HIGH`]).
     pub const MIN_CREW: usize = 8;
@@ -170,7 +170,7 @@ pub mod cults {
 
 /// The Colonists' computer player (`crate::factions::colonists`, slice A2c).
 pub mod colonists {
-    use sc_sim::{ObjectKind, Tick};
+    use sc_sim::{ObjectKind, Tick, secs};
 
     /// Placeholder (not in the design: the field it saturates is the patches this near its Egress Node, where its
     /// Drones deliver), grid units: a Skirmish Default start's 8 patches lie within 6 of it.
@@ -223,10 +223,10 @@ pub mod colonists {
     pub const SITE_CHECKS: usize = 24;
     /// Placeholder (not in the design: a Drone sent to deploy that hasn't begun its deployment this long after its
     /// order is stopped, its Deploy failed), ticks (20 seconds: a walk across the Beacon sites' reach takes 10).
-    pub const DEPLOY_PATIENCE_TICKS: Tick = 320;
+    pub const DEPLOY_PATIENCE_TICKS: Tick = secs(20.0);
     /// Placeholder (not in the design: a Drone whose Deploy failed, and that Deploy's site, are left out of the next
     /// Deploys this long), ticks (1 minute).
-    pub const FAILED_DEPLOY_TICKS: Tick = 960;
+    pub const FAILED_DEPLOY_TICKS: Tick = secs(60.0);
     /// Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Legionnaires
     /// of the rush's first wave, Sabres its Bio Portal trains before the Robo Portal's Drones (half of them convert
     /// into Rifles, [`RIFLE_EVERY`]), which leave as soon as they wait at staging (`FactionAi::waves`). Smaller than
@@ -236,7 +236,7 @@ pub mod colonists {
 
 /// The Syndicate's computer player (`crate::factions::syndicate`).
 pub mod syndicate {
-    use sc_sim::{ObjectKind, Tick};
+    use sc_sim::{ObjectKind, Tick, secs};
 
     /// Placeholder (Q0147 point 2): the Agents that gather Space Crystals for each Tunnel on a field
     /// ([`FIELD_REACH_GU`]).
@@ -273,14 +273,14 @@ pub mod syndicate {
     /// Placeholder (not in the design: as `crate::tuning::army::WAVE_PATIENCE_TICKS`, once Guards have waited
     /// at staging this long, they go as a wave however few they are), ticks (4 minutes; at a crystal hatch's
     /// 12.5 Space Crystals a second, a wave of 20 Guards takes about 3 and a half).
-    pub const WAVE_PATIENCE_TICKS: Tick = 3840;
+    pub const WAVE_PATIENCE_TICKS: Tick = secs(240.0);
     /// Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Guards of the
     /// rush's first wave, which it trains before it wants a runner or builds a second Tunnel, and which leave as soon
     /// as they wait at staging (`FactionAi::waves`).
     pub const RUSH_WAVE: usize = 6;
     /// Placeholder (not in the design: an Agent standing idle is given a job again at most this often), ticks (2
     /// seconds).
-    pub const JOB_RETRY_TICKS: Tick = 32;
+    pub const JOB_RETRY_TICKS: Tick = secs(2.0);
     /// Placeholder (not in the design: a new Tunnel's site lies within this distance of where it is wanted), grid
     /// units.
     pub const SITE_REACH_GU: f32 = 16.0;
@@ -296,5 +296,5 @@ pub mod syndicate {
     pub const SITE_CHECKS: usize = 400;
     /// Placeholder (not in the design: after a search for a Tunnel's site finds none, the next waits this long), ticks
     /// (10 seconds).
-    pub const SITE_RETRY_TICKS: Tick = 160;
+    pub const SITE_RETRY_TICKS: Tick = secs(10.0);
 }

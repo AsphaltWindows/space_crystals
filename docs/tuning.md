@@ -55,6 +55,10 @@ export: an unchanged export changes nothing.
 Files that aren't `.json` are skipped, and so are names that start with `.` or `#` or end with `~`: an editor's
 backups and locks.
 
+A time in a data file is in ticks (`sc_sim::TICKS_PER_SECOND` a second), a speed in su a tick, an acceleration in su
+a tick², as the member's name says (`stuck_ticks`, `aim_ticks`). The Rust defaults write the same values in seconds
+(*Tunables* in `docs/architecture/tunables.md`).
+
 ## Play and reload
 
 ```sh
@@ -171,6 +175,7 @@ When a tuned value should become the game's:
 
 1. **Tell the Designer** the file, the member and the value, and why. The Designer records it in the design docs
    and publishes a change entry.
-2. **The Director bakes it in.** The value goes into the Rust default the file mirrors, with the change entry cited
-   in its doc comment. The Director then re-blesses the golden replays, giving the data diff as the reason.
+2. **The Director bakes it in.** The value goes into the Rust default the file mirrors, a time in seconds
+   (`secs(1.5)` for 24 ticks) and a speed a second, its doc comment citing the design location. The Director then
+   re-blesses the golden replays, giving the data diff as the reason.
 3. **Drop it from your directory.** The file now matches the built-in data, and the top bar no longer counts it.

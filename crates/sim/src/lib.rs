@@ -144,5 +144,5 @@ pub use symmetry::{EditableRegion, MapTransform, Orientation, Symmetry};
 pub use targets::TargetView;
 pub use toggle::ModeToggle;
 pub use transform::Transform;
-pub use units::{CornerPos, SU_PER_GU, TICKS_PER_SECOND, Tick, TilePos, gu, seconds};
+pub use units::{CornerPos, SU_PER_GU, TICKS_PER_SECOND, Tick, TilePos, gu, per_sec, per_sec2, seconds, secs};
 pub use vision::{VisibilityState, Vision};

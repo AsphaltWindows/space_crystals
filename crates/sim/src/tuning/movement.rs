@@ -3,7 +3,7 @@
 //! `systems/controls/command_behaviors.md > MovingToLocation`; the implementation's `docs/movement.md`, 5.6 to 6.6).
 //! Used by `crate::mover` and `crate::movement`.
 
-use crate::units::Tick;
+use crate::units::{Tick, per_sec, secs};
 
 tunables! {
     /// The tunables of movement (module docs).
@@ -14,17 +14,17 @@ tunables! {
     /// `docs/movement.md > 5.6`: a unit runs its staggered checks in the ticks where `(tick + id) % stagger == 0`.
     /// Placeholder (not in the design): the movement implementation's; a quarter of the units check in
     /// each tick, and each unit four times a second.
-    stagger: Tick = 4,
+    stagger: Tick = secs(0.25),
 
     /// `docs/movement.md > 6.3`: a unit that found no way forward for this many ticks in a row counts as stationary
     /// for the others. Placeholder (not in the design): the movement implementation's, three quarters of a
     /// second.
-    jammed_ticks: u16 = 12,
+    jammed_ticks: u16 = secs(0.75) as u16,
 
     /// `docs/movement.md > 6.3`, rule 4: a switch of `avoid_side` commits for this many ticks. Placeholder (not in the
     /// design): the movement implementation's, a second, so that a unit doesn't swap sides at every
     /// contact.
-    avoid_commit_ticks: Tick = 16,
+    avoid_commit_ticks: Tick = secs(1.0),
 
     /// `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`: a unit stuck within 3
     /// grid units of its destination, blocked by units that aren't moving, counts as arrived (`docs/movement.md > 6.5`,
@@ -43,7 +43,7 @@ tunables! {
 
     /// How fast an idle unit moves off a unit it overlaps, space units per tick. **Placeholder**, unspecified in the
     /// design.
-    separate_speed_su: f32 = 2.0,
+    separate_speed_su: f32 = per_sec(32.0),
 
     // Lane seeking (`docs/movement.md > 6.3`, `movement::collide::lanes`). The distances in the unit's own size
     // because a Guard among Guards needs more room than a Peacekeeper among Peacekeepers.
@@ -109,17 +109,17 @@ tunables! {
 
     /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 24 frames without
     /// progress (`docs/movement.md > 6.5`).
-    stuck_ticks: Tick = 24,
+    stuck_ticks: Tick = secs(1.5),
 
     /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a stuck unit waits before each attempt at
     /// another route (`docs/movement.md > 5.6`). An attempt after the third, if [`Movement::max_repaths`] allows more,
     /// waits as long as the third.
-    repath_waits: [Tick; 3] = [8, 16, 32],
+    repath_waits: [Tick; 3] = [secs(0.5), secs(1.0), secs(2.0)],
 
     /// `docs/movement.md > 6.5`: a stuck unit that isn't in contact with a unit this very tick waits this many ticks
     /// more to meet its blocker again before it recovers without knowing it. Placeholder (not in the design): the
     /// movement implementation's, half a second.
-    stuck_grace_ticks: Tick = 8,
+    stuck_grace_ticks: Tick = secs(0.5),
 
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a

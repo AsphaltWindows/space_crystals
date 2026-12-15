@@ -2,7 +2,7 @@
 //! tries again (`factions/colonists/units/drone.md > Gathering`; `factions/syndicate/units/agent.md > Gathering`;
 //! `crate::orders::gather`). The workers' loads, durations and reaches are their defs' (`defs::WorkerDef`).
 
-use crate::units::Tick;
+use crate::units::{Tick, secs};
 
 tunables! {
     /// The tunables of gathering (module docs).
@@ -18,7 +18,7 @@ tunables! {
     /// first got there went for the same patch: measured on the reference field, that cost 0.5 Space Crystals per
     /// second with 20 and 24 Drones, and up to 100 ticks of the worst gap between deliveries
     /// (`tests/gathering_soak.rs`).
-    recheck_ticks: Tick = 16,
+    recheck_ticks: Tick = secs(1.0),
 
     /// A worker whose leg back to its drop-off ended short of it stands for this many ticks before it tries again
     /// (`orders::gather`'s module docs), and it never gives up: the design says so for Agents (waiting at the hatch,
@@ -29,5 +29,5 @@ tunables! {
     /// rules`, Waiting at the hatch: out of reach it keeps moving toward the hatch): that leg doesn't end behind
     /// standing units, and begins again at once when the mover gives it up. For an Agent the interval is left only for
     /// a hatch it has no way to (`orders::gather::legs::return_leg`).
-    leg_retry_ticks: Tick = 32,
+    leg_retry_ticks: Tick = secs(2.0),
 }

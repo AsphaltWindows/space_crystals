@@ -2,6 +2,8 @@
 //! (`factions/colonists/economy.md > Warp In`, `> Beacon Deployment`; `crate::transform`), the GDO's construction
 //! (`crate::construction`). The costs and times are the defs' recipes (`defs::Recipe`).
 
+use crate::units::{Tick, secs};
+
 tunables! {
     /// The tunables of construction (module docs).
     Construction;
@@ -41,5 +43,5 @@ tunables! {
     /// that are multiples of this, a worker working from a spot beside a footprint whose walk is over out of reach of
     /// the footprint looks again for a free spot within reach, and walks there (`crate::spot_work`). The gatherers'
     /// re-check (`tuning::gathering::Gathering::recheck_ticks`).
-    respot_ticks: crate::units::Tick = 16,
+    respot_ticks: Tick = secs(1.0),
 }

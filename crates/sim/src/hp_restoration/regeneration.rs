@@ -8,7 +8,7 @@
 
 use crate::augmentation::Research;
 use crate::object::Object;
-use crate::units::TICKS_PER_SECOND;
+use crate::units::per_sec;
 
 /// How fast an object regenerates ([`regenerate`]), a second.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -27,8 +27,8 @@ pub(crate) fn regenerate(o: &mut Object, rate: Rate, research: Research) {
     };
     if hp < max {
         let gain = match rate {
-            Rate::Share(share_per_second) => max * (share_per_second / TICKS_PER_SECOND as f32),
-            Rate::Flat(per_second) => per_second / TICKS_PER_SECOND as f32,
+            Rate::Share(share_per_second) => max * per_sec(share_per_second),
+            Rate::Flat(per_second) => per_sec(per_second),
         };
         o.hp = Some((hp + gain).min(max));
     }

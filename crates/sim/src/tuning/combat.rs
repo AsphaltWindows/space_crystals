@@ -2,6 +2,7 @@
 //! own numbers are their defs' (`defs::AttackAttrs`). Used by `crate::combat`.
 
 use crate::math::PI;
+use crate::units::secs;
 
 tunables! {
     /// The tunables of combat (module docs).
@@ -30,9 +31,9 @@ tunables! {
 
     /// `systems/combat.md > AttackSpeed`: the fewest frames of FiringDuration that an attack-speed effect leaves
     /// (`crate::combat::attack_speed`).
-    min_firing_ticks: u32 = 2,
+    min_firing_ticks: u32 = secs(0.125),
 
     /// `systems/combat.md > AttackSpeed`: the fewest frames of Aim, Cooldown and Reload that an attack-speed effect
     /// leaves.
-    min_phase_ticks: u32 = 1,
+    min_phase_ticks: u32 = secs(0.0625),
 }

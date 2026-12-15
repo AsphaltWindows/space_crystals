@@ -3,7 +3,7 @@
 //! cost, illusions and offset, are its caster's def's (`defs::SpellDef`); the cloud's radius and linger, its field's
 //! (`defs::FieldKind::Cloud`).
 
-use crate::units::Tick;
+use crate::units::{Tick, secs};
 
 tunables! {
     /// The tunables of spells (module docs).
@@ -11,7 +11,7 @@ tunables! {
 
     /// `factions/cults/units/disciple.md > Spells > Shroud`: the ticks from a cloud's first absorbed hit to its
     /// release.
-    release_delay: Tick = 8,
+    release_delay: Tick = secs(0.5),
 
     /// The spacing of the square lattice on which a release's areas are counted, space units (`shroud::lattice`).
     lattice_step: f32 = 4.0,

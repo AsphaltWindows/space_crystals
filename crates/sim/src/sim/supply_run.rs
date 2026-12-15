@@ -17,13 +17,13 @@ use crate::landing;
 use crate::object::Object;
 use crate::orders::OrderKind;
 use crate::supply_run::{self, attached_to, chopper_def, due_in, is_tower, spot};
-use crate::units::TilePos;
+use crate::units::{TilePos, secs};
 
 /// The ticks a scheduled chopper leaves before its flight's estimate says it must (`Sim::step_schedules`), and a
 /// sixteenth of the flight more: what the estimate leaves out (`movement::flight_ticks`: the air units' separation)
 /// delays it by less, so that it is over the station in time, and waits there for the delivery
 /// (`Sim::step_supply_runs`). Technical: a margin for an estimate, not a rule of the design's.
-const SCHEDULE_MARGIN_TICKS: u32 = 4;
+const SCHEDULE_MARGIN_TICKS: u32 = secs(0.25);
 
 /// The kind of `o`'s current order, if it has one.
 fn current_order(o: &Object) -> Option<OrderKind> {

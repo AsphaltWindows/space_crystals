@@ -1,6 +1,8 @@
 //! Production (`crate::production`): what every producer's queue shares. The recipes and exits are the producers'
 //! defs' (`defs::ProductionDef`).
 
+use crate::units::secs;
+
 tunables! {
     /// The tunables of production (module docs).
     Production;
@@ -11,7 +13,7 @@ tunables! {
 
     /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`: a Release is very fast, 4
     /// frames (placeholder).
-    release_frames: u32 = 4,
+    release_frames: u32 = secs(0.25),
 
     /// **Placeholder (not in the design: how finely a released vehicle looks round its taken rally point)**, space
     /// units: the search for a free spot near the point (`core/entities.md > Entrance and exit >

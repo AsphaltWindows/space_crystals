@@ -81,6 +81,15 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
   bank that stops the crew growing; `colonists`: the Warp Ins, the Drones, Beacon Capacity's lead, the Beacon sites),
   each with its rush's (slice A2d). Each is `"Placeholder (point N)"` (2: how it plays; 3: build orders) or
   `"Placeholder (not in the design: why)"`: the behaviour is the Director's placeholder (*Computer players*).
+- **Times and rates are written in seconds** (`crates/sim/src/units.rs`; `core/scale.md > SimulationFrame >
+  FramesPerSecond`): a built-in value that is a duration reads `secs(1.5)`, a speed, turn rate or amount a second
+  `per_sec(32.0)`, an acceleration `per_sec2(32.0)`, each a `const fn` that converts it to ticks at
+  `TICKS_PER_SECOND`, so that a change of the rate changes one constant and the values follow. The field keeps its
+  tick type and name (`stuck_ticks: Tick`, `separate_speed_su`: su a tick), so a data file or a save holds ticks and
+  per-tick values. `secs` refuses a duration that isn't a whole number of ticks at the rate (a compile-time error in a
+  `const`), never rounding it; `seconds` rounds, for a time computed at run time; `pool::per_tick` gives a pool's rate
+  in fixed point. What is no time in the game stays in ticks: a computation's budget per tick, the replay and save
+  intervals.
 - Each tunable and constant has a doc comment: a design citation, or `"Placeholder (not in the design)"` and, where
   there is one, why it has its value. `docs/playtest/placeholders.md` lists every such mark, the tunables' (`name =
   value`), the constants' and the rest of the code's (*Client architecture*, generated docs).

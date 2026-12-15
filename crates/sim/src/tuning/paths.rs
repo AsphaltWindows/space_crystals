@@ -1,7 +1,7 @@
 //! Paths: the path server's budget and costs, what blocks a ground path, and when a chase is planned again (the
 //! implementation's `docs/movement.md > 5`; `crate::nav`, `crate::paths`).
 
-use crate::units::Tick;
+use crate::units::{Tick, secs};
 
 tunables! {
     /// The tunables of paths (module docs).
@@ -41,5 +41,5 @@ tunables! {
     /// `docs/movement.md > 5.6`: a chase is planned again at most this often, ticks. It doesn't count against the
     /// repath cap. Placeholder (not in the design), a multiple of
     /// [`Movement::stagger`](super::movement::Movement::stagger).
-    chase_replan_ticks: Tick = 8,
+    chase_replan_ticks: Tick = secs(0.5),
 }

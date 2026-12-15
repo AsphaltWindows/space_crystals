@@ -25,7 +25,7 @@ use crate::defs::{ObjectKind, RegenAuraDef, TargetDomain};
 use crate::field::Disc;
 use crate::ids::PlayerId;
 use crate::object::Object;
-use crate::units::{SU_PER_GU, TICKS_PER_SECOND};
+use crate::units::{SU_PER_GU, per_sec};
 
 /// The Shield Regeneration Aura of a unit of type `kind`, if its type has one.
 pub fn def_of(kind: ObjectKind) -> Option<&'static RegenAuraDef> {
@@ -67,7 +67,7 @@ impl Auras {
                     centre: o.pos,
                     radius: def.radius * SU_PER_GU,
                 },
-                bonus: def.bonus / TICKS_PER_SECOND as f32,
+                bonus: per_sec(def.bonus),
             })
         };
         Auras(objects.filter_map(aura).collect())

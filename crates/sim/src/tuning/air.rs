@@ -4,6 +4,8 @@
 //! a Glider's landing approach slows down. A type's own flight numbers (IdleSpeed, MaxSpeed, its accelerations, its
 //! MaxCentripetalAcceleration) and its SeparationRadius are its def's.
 
+use crate::units::per_sec;
+
 tunables! {
     /// The tunables of air (module docs).
     Air;
@@ -20,7 +22,7 @@ tunables! {
     /// Placeholder (Q0120 point 1: the design gives the radius, not the strength of the push). It is the full push, a
     /// HoverCraft's: each air base takes its share of it (`UnitBaseDef::separation_strength`), a Glider a third, two
     /// thirds of a space unit a tick.
-    separation_push_su: f32 = 2.0,
+    separation_push_su: f32 = per_sec(32.0),
 
     /// `factions/cults/units/sparrow.md > Placeholder stats`: how far past the middle of a runway's `toward` end, along
     /// the runway, the point lies that an aircraft out of it circles when its building has no rally point

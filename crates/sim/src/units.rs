@@ -27,6 +27,33 @@ pub fn seconds(s: f32) -> u32 {
     (s * TICKS_PER_SECOND as f32).round() as u32
 }
 
+/// A duration in seconds → whole ticks at [`TICKS_PER_SECOND`] (`core/scale.md > SimulationFrame >
+/// FramesPerSecond`). Panics on a duration that isn't a whole number of ticks at the current rate (or is negative),
+/// at compile time where it fills a `const`: a time in the rules is written in seconds and must land on a tick
+/// exactly, never rounded. [`seconds`] is the rounding conversion, for a computed time.
+pub const fn secs(s: f32) -> Tick {
+    let ticks = s * TICKS_PER_SECOND as f32;
+    let whole = ticks as Tick;
+    assert!(
+        whole as f32 == ticks,
+        "units::secs: not a whole number of ticks at TICKS_PER_SECOND"
+    );
+    whole
+}
+
+/// A rate per second (a speed in su a second, a turn rate in radians a second, an amount a second) → the same per
+/// tick at [`TICKS_PER_SECOND`] (`core/scale.md > SimulationFrame > FramesPerSecond`). The rate is a power of two, so
+/// the division is exact in `f32`.
+pub const fn per_sec(per_second: f32) -> f32 {
+    per_second / TICKS_PER_SECOND as f32
+}
+
+/// A rate per second squared (an acceleration in su a second²) → per tick² at [`TICKS_PER_SECOND`]
+/// (`core/scale.md > SimulationFrame > FramesPerSecond`); exact in `f32` as [`per_sec`] is.
+pub const fn per_sec2(per_second_squared: f32) -> f32 {
+    per_second_squared / (TICKS_PER_SECOND * TICKS_PER_SECOND) as f32
+}
+
 /// Integer tile (grid cell) coordinate. Tile `(0, 0)` is the map's top-left corner.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct TilePos {
@@ -96,4 +123,24 @@ impl CornerPos {
 pub fn clamp_to_map(p: Vec2, width: u32, height: u32) -> Vec2 {
     let end = |tiles: u32| (tiles as f32 * SU_PER_GU).next_down().max(0.0);
     Vec2::new(p.x.clamp(0.0, end(width)), p.y.clamp(0.0, end(height)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn time_units_at_16() {
+        assert_eq!(secs(0.25), 4);
+        assert_eq!(secs(1.0), 16);
+        assert_eq!(secs(0.0), 0);
+        assert_eq!(per_sec(80.0).to_bits(), 5.0f32.to_bits());
+        assert_eq!(per_sec2(32.0).to_bits(), 0.125f32.to_bits());
+    }
+
+    #[test]
+    #[should_panic(expected = "not a whole number of ticks")]
+    fn secs_refuses_a_fraction_of_a_tick() {
+        secs(std::hint::black_box(0.1));
+    }
 }

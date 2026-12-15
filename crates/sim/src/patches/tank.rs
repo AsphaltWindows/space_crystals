@@ -26,7 +26,7 @@ use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::pool::{self, Pool, Regen};
 use crate::sim::capabilities as cap;
-use crate::units::TICKS_PER_SECOND;
+use crate::units::per_sec;
 
 /// `Object::tanks` as a capability (`crate::sim::capabilities`): its type's tank, as it starts, its toggles off. No
 /// type of the design gains or loses a tank by a change of kind.
@@ -260,7 +260,7 @@ pub fn capacity(def: &TankDef) -> u32 {
 
 /// What the toggle `def` drains a tick while on, in fixed point: 10 per second, 40 960.
 pub fn drain(def: &ToggleDef) -> u32 {
-    fixed(def.drain / TICKS_PER_SECOND as f32)
+    fixed(per_sec(def.drain))
 }
 
 /// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 40 960 ([`pool::gain`]).

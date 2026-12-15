@@ -73,12 +73,12 @@ use crate::progress::Progress;
 use crate::ruleset::rules;
 use crate::sim::capabilities as cap;
 use crate::tunnel::{self, BASE_TIER, area};
-use crate::units::TICKS_PER_SECOND;
+use crate::units::secs;
 use crate::vision::Hiding;
 
 /// The length of the decay at 1% of the MaxHP a second, in ticks: the whole MaxHP in 100 seconds. A tick of decay
 /// counts `Tunnel::decay_percent_per_second` of them (module docs).
-pub(crate) const DECAY_TICKS: u32 = 100 * TICKS_PER_SECOND;
+pub(crate) const DECAY_TICKS: u32 = secs(100.0);
 
 /// A Tunnel the removal path takes ([`Sim::lost_tunnels`]), as it was before it went.
 #[derive(Copy, Clone, Debug)]

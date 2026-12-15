@@ -4,6 +4,7 @@
 use super::*;
 use crate::defs::ObjectKind;
 use crate::ids::{ObjectId, PlayerId};
+use crate::units::TICKS_PER_SECOND;
 
 /// The Hand of Heaven's Blight (`defs/cults/units/hand_of_heaven.rs`).
 const DEF: BlightDef = BlightDef {

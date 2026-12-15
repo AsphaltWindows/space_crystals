@@ -32,7 +32,7 @@ use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::shape::Shape;
 use crate::sim::capabilities as cap;
-use crate::units::{TICKS_PER_SECOND, Tick};
+use crate::units::{Tick, per_sec};
 
 /// A patch cell's side, space units (module docs).
 pub const CELL: f32 = 8.0;
@@ -312,7 +312,7 @@ pub fn poison(o: &mut Object) -> bool {
         return false;
     };
     let taken = timer.left.min(PARTS);
-    let lost = timer.damage_per_second / TICKS_PER_SECOND as f32 * taken as f32 / PARTS as f32;
+    let lost = per_sec(timer.damage_per_second) * taken as f32 / PARTS as f32;
     timer.left -= taken;
     if timer.left == 0 {
         o.blight = None;
