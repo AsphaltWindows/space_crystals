@@ -29,7 +29,7 @@ Your worktree starts at origin/master. Bring in the earlier phases' commit, seed
 - `cargo clippy --workspace --all-targets -- -D warnings`.
 
 ## Running beside you
-**M15-EN6** (the make-way sidestep's spot: the movement code, `orders/enter.rs`, the Bunker's test and goldens). Keep out of those. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`). Yours is Range's measure, the acquisition reach and the tests they move.
+**M15-EN6** (the make-way sidestep's spot: the movement code, `orders/enter.rs`, the Bunker's test and goldens). Keep out of those, but for the one doc comment in `movement/stuck.rs` above. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`). Yours is Range's measure, the acquisition reach and the tests they move.
 
 ## Commit
 The cherry-picked commit is yours: amend it; its subject stays `WIP M18-R1: Range from the attacker's centre; the garrisons' range bonuses`. Its message ends with:
