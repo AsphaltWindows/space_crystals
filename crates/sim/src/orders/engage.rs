@@ -13,6 +13,12 @@
 //! behavior), which is what its attack sequence fires at; its turret looks after itself the rest of the time
 //! (`orders::turret`).
 //!
+//! A unit with a turret fires on the move, so it doesn't stop for a fleeing target: in range of a target that moves,
+//! it follows it, braking only while braking keeps the target in range (Pursuit braking, [`close_in`]). One whose base
+//! turns in place turns its hull toward a target in range out of its arc (`combat::turret::turns_hull_to_aim`), and
+//! pursues it once it is in the arc; the Hand of Heaven alone never pursues (`combat::turret::never_pursues`) and
+//! stops in range, as infantry do.
+//!
 //! A Glider never stands in range: its [`close_in`] is a strafing run ([`strafe`]), and so every behaviour
 //! that closes in on a target (an Attack, an idle unit's engagement, an AttackMove's and a Patrol's fights) strafes
 //! it. Hold Position doesn't move a unit, and a Glider circles where it was put on Hold (`movement::glider`).
@@ -24,7 +30,9 @@ use crate::defs::{AttackAttrs, MovementAttrs, TurretAttrs, UnitDef};
 use crate::elevation::Elevation;
 use crate::ids::ObjectId;
 use crate::math;
-use crate::mover::{MoveGoal, MoveStatus};
+use crate::movement;
+use crate::mover::{MoveGoal, MoveStatus, Mover};
+use crate::shape::Shape;
 use crate::units::{SU_PER_GU, gu};
 
 use super::aim::{self, Leash, Mark};
@@ -51,13 +59,28 @@ pub(super) enum Closing {
 /// `> AttackingObject`, steps 1 to 4, one tick, against `target`, which the unit's owner sees.
 /// - **In range** (`combat::reaches`), and for a unit with a turret within its arc (`combat::turret::in_arc`):
 ///   Locomotion = Stopping. Phase 5e aims and fires (`combat::phases`). Out of its arc, it goes on as out of range, its
-///   move turning it toward the target. A unit that aims with its hull as well (`combat::turret::aims_by_hull`: the
-///   Hand of Heaven) stops and locks the target wherever it is (`Unit::takes_aim`), and asks phase 5d to turn its hull
-///   toward it (`Unit::aim_hull`: `factions/cults/units/hand_of_heaven.md > TurretAttributes`). A move would head where
-///   its path does, which at a building's corner can keep the target's centre out of so narrow an arc all the way in
-///   (design finding, reported; the literal step 4 kept for every other turret unit). A unit that can't turn in place,
-///   with a turret whose arc is less than a full turn (the Assault Bike), stops only once the target will still be in
-///   its arc where it comes to rest ([`rests_in_arc`]).
+///   move turning it toward the target. A unit that aims with its hull as well (`combat::turret::turns_hull_to_aim`: a
+///   turret unit whose base turns in place) stops and locks the target wherever it is (`Unit::takes_aim`), and asks
+///   phase 5d to turn its hull toward it (`Unit::aim_hull`: `factions/cults/units/hand_of_heaven.md >
+///   TurretAttributes`, `factions/colonists/units/lancer.md > TurretAttributes`). A move would head where its path
+///   does, which at a building's corner can keep the target's centre out of so narrow an arc all the way in (design
+///   finding, reported; the literal step 4 kept for every other turret unit). A unit that can't turn in place, with a
+///   turret whose arc is less than a full turn (the Assault Bike), stops only once the target will still be in its arc
+///   where it comes to rest ([`rests_in_arc`]).
+/// - **Pursuit braking** (`> AttackingObject > Algorithm` 4, Pursuit braking): a unit that [`pursues`] (a turret unit,
+///   neither a Glider nor the Hand of Heaven, `combat::turret::never_pursues`) and is on its straight approach to the
+///   target ([`steers_at`]), the target in range and in its arc, doesn't stop: it brakes this tick (`Mover::brake`, for
+///   phase 5d) only if, after a tick's braking (`movement::braking_step`), the target, gone on by the step it made in
+///   the last tick (`View::motion`), would still be within Range less the margin (`Orders::pursuit_margin_ticks` of its
+///   top speed: [`keeps_braking`]); else it drives on toward the target, its turret locked on it and firing. So it
+///   follows a fleeing target without stopping; at rest against a standing target it stands as above, having coasted in
+///   a little inside its Range.
+/// - **Halted, the target moving off**: a unit that pursues, standing in range of a target that moves, sets off after
+///   it once standing wouldn't keep the target within Range less the margin ([`keeps_braking`]), as long as its way
+///   is straight ([`straight_way`]: one leg, `World::straight_chase`, and no standing unit across it), so that it
+///   is a chaser on its straight approach from its first tick; a way that bends would halt it again at once. An idle
+///   unit's and an AttackMove's pursuits (`Pursuit`) set off so too, within their leash; Hold Position never does
+///   ([`hold`]).
 /// - **Out of range**: MovingToObject (`MoveGoal::Object`; phase 5c re-aims the path as the target moves), once the
 ///   attack sequence leaves the base free (`combat::may_move`).
 /// - **In range, unable to aim from where it stands** (`> Can't aim from where it stands`; [`aim::stuck`]): it moves to
@@ -99,6 +122,39 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
                 return Closing::GaveUp;
             }
         }
+    }
+    // Pursuit braking: a chaser on its approach brakes only while braking keeps the target, else drives on, its turret
+    // firing all the same.
+    if in_range && *state.chasing && unit.in_arc(target.pos) && pursues(unit) && steers_at(unit.mover, target.id) {
+        unit.lock(Some(target.id));
+        if !(rests_in_arc(unit, target.pos) && keeps_braking(unit, attrs, target, world)) {
+            return Closing::InRange;
+        }
+        // At rest, its target standing, it stands as any unit does, below.
+        if unit.mover.momentum != Vec2::ZERO || unit.mover.velocity != Vec2::ZERO || target.motion != Vec2::ZERO {
+            unit.mover.brake = true;
+            return Closing::InRange;
+        }
+    }
+    // The halted case: a pursuer standing against its target sets off after it once standing wouldn't keep it, as
+    // long as its way there is straight; the next tick it is a chaser on its approach, above.
+    if in_range
+        && !*state.chasing
+        && target.motion != Vec2::ZERO
+        && unit.may_move()
+        && unit.in_arc(target.pos)
+        && pursues(unit)
+        && !keeps_braking(unit, attrs, target, world)
+        && straight_way(unit, target, world)
+    {
+        unit.lock(Some(target.id));
+        let goal = MoveGoal::Object {
+            id: target.id,
+            reach: 0.0,
+        };
+        unit.mover.go_to(goal, None, world.tick);
+        *state.chasing = true;
+        return Closing::InRange;
     }
     if in_range && unit.takes_aim(target.pos) && rests_in_arc(unit, target.pos) {
         // A unit that aims with its hull, the target out of its arc and its turn cut where it stands, moves,
@@ -156,6 +212,57 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         *state.chasing = true;
     }
     Closing::Approaching
+}
+
+/// Whether the unit takes `> AttackingObject`, step 4's Pursuit braking ([`close_in`]): it has a turret
+/// (`combat::turret`), and neither glides nor is marked never to pursue (`combat::turret::never_pursues`).
+fn pursues(unit: &Unit) -> bool {
+    unit.turret().is_some() && !unit.glides() && !unit.unit_def().is_some_and(turret::never_pursues)
+}
+
+/// Whether the unit's move steers it straight at the object `id`: its approach to it, on the last leg of its path, not
+/// a detour round standing units (`Mover::detour_end`) nor a move to a spot.
+fn steers_at(mover: &Mover, id: ObjectId) -> bool {
+    matches!(mover.goal, MoveGoal::Object { id: goal, .. } if goal == id)
+        && mover.status == MoveStatus::Moving
+        && mover.detour_end == 0
+        && usize::from(mover.next) + 1 >= mover.path.len()
+}
+
+/// Whether a halted pursuer's way to `target` is straight, so that the move it would set off on steers it at the
+/// target ([`steers_at`]) from the start: its path would be one leg ([`World::straight_chase`]), and no unit standing
+/// in its domain lies across it (the cause of a detour, `movement::round`). Else it would halt again on its way, and
+/// set off again, from one tick to the next.
+fn straight_way(unit: &Unit, target: &View, world: &World) -> bool {
+    if !world.straight_chase(unit, target) {
+        return false;
+    }
+    let Some(domain) = world.get(unit.id).map(|me| me.domain) else {
+        return false;
+    };
+    let (me, way) = (unit.shape(), target.pos - unit.pos);
+    !world.units().any(|other| {
+        other.id != unit.id
+            && other.id != target.id
+            && other.domain == domain
+            && other.motion == Vec2::ZERO
+            && me.sweep(way, &other.shape).is_some()
+    })
+}
+
+/// `> AttackingObject`, step 4's Pursuit braking: whether the target, attacked with `attrs`, would still be within
+/// Range less the margin (`Orders::pursuit_margin_ticks` of the unit's top speed) after the unit braked for a tick
+/// (`movement::braking_step`), the target going on by the step it made in the last one (`View::motion`).
+fn keeps_braking(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World) -> bool {
+    let (Some(def), Some(movement)) = (unit.unit_def(), unit.movement()) else {
+        return true;
+    };
+    let step = movement::braking_step(def, movement, unit.mover, unit.pos, unit.facing, world.map);
+    let me = Shape::silhouette(unit.kind, unit.pos + step, unit.facing);
+    let them = target.shape.at(target.shape.centre() + target.motion);
+    let ticks = rules().tuning.orders.pursuit_margin_ticks as f32;
+    let margin = unit.max_speed() * unit.mover.speed_factor * ticks;
+    me.gap(&them) <= max_range(attrs, world.elevation(unit), target.elevation) - margin
 }
 
 /// The parts of a behaviour's state that [`close_in`] works on: an Attack's ([`AttackOrder::closer`]), or a pursuit's

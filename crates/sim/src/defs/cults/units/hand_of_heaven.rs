@@ -10,12 +10,12 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
-/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It
-/// aims by its hull (`crate::combat::turret::aims_by_hull`): a target outside the launcher's arc stops it, and phase 5d
-/// spins its hull toward the target until it is inside the arc (`crate::orders::engage`, `crate::movement`). Its base
-/// is free all through its attack sequence, as every turret unit's is (`crate::combat::base_is_free`). Its missile is
-/// an area attack, as the Grenadier's grenade is (`crate::combat::projectiles`, `crate::combat::area`); no attack
-/// targets a projectile, so nothing shoots it down. On Hold its launcher keeps to its arc
+/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It aims by its hull
+/// (`crate::combat::turret::turns_hull_to_aim`): a target outside the launcher's arc stops it, and phase 5d spins its
+/// hull toward the target until it is inside the arc (`crate::orders::engage`, `crate::movement`). Its base is free all
+/// through its attack sequence, as every turret unit's is (`crate::combat::base_is_free`). Its missile is an area
+/// attack, as the Grenadier's grenade is (`crate::combat::projectiles`, `crate::combat::area`); no attack targets a
+/// projectile, so nothing shoots it down. On Hold its launcher keeps to its arc
 /// (`systems/controls/command_behaviors.md > HoldingPosition` 2).
 pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     kind: ObjectKind::HandOfHeaven,
@@ -53,6 +53,8 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
             turn_angle: 20.0 * PI / 180.0,
             turn_rate: per_sec(64.0 * PI / 180.0),
         }),
+        // `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4.
+        aims_by_hull: true,
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,

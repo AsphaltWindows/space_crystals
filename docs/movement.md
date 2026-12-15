@@ -1064,10 +1064,11 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   notes what it turned plus the part of SpinRate its speed leaves no tread for (`tracked_turn_noted`): a stopped one
   whose attack is its base's aims by spinning its hull, and a moving one is left what the law leaves it, never less than
   nothing. The Hand of Heaven's attack is its launcher's, a turret's (`systems/combat.md > TurretSource`), which turns
-  20° in all, so its hull aims too (`factions/cults/units/hand_of_heaven.md`; `combat::turret::aims_by_hull`): with its
-  target in range but outside the arc, its behaviour stops it (`orders::engage::close_in`, `orders::attack_ground`) and
-  asks phase 5d to turn its hull toward the target (`Mover::turn_to`), which spins it in place at its SpinRate
-  (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher takes over: 90° in five
+  20° in all, so its hull aims too (`factions/cults/units/hand_of_heaven.md`; `combat::turret::turns_hull_to_aim`):
+  with its target in range but outside the arc, its behaviour stops it (`orders::engage::close_in`,
+  `orders::attack_ground`) and asks phase 5d to turn its hull toward the target (`Mover::turn_to`), which spins it in
+  place at its SpinRate (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher
+  takes over: 90° in five
   ticks, not a space unit moved (`tests/hand_of_heaven/hull.rs`). Its Silhouette turns only as far as it stays free
   (`World::turn`): a spin cut short backs off as a spin at rest on a path does, or else creeps one tick's Acceleration
   toward the target where the spin stopped (beside a wall, 6 su in 12 ticks, and it aims 10 ticks later than in the

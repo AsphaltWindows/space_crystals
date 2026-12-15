@@ -67,7 +67,7 @@ use glam::Vec2;
 
 use crate::augmentation::Research;
 use crate::combat;
-use crate::defs::{Domain, MovementAttrs};
+use crate::defs::{Domain, MovementAttrs, UnitBaseDef, UnitDef};
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::map::Map;
@@ -126,6 +126,33 @@ fn tracked_turn_noted(movement: &MovementAttrs, turned: f32, momentum: Vec2) -> 
         0.0
     };
     (turned + taken).min(spin)
+}
+
+/// What only DragMovement asks of a unit of `movement` whose base is `base`, at `pos` (`drag::Terms`).
+fn terms_at(movement: &MovementAttrs, base: &UnitBaseDef, pos: Vec2, map: &Map) -> drag::Terms {
+    drag::Terms {
+        rugged: matches!(*movement, MovementAttrs::Drag { .. })
+            && map
+                .tile_preset(TilePos::containing(pos))
+                .is_some_and(|preset| preset.rugged),
+        drag_only: base.brakes_by_drag,
+    }
+}
+
+/// The step a unit of the type `unit`, moving by `movement` (its Augmentations'), would make in its next tick if it
+/// braked (`Locomotion::Stopping`: its model's coast), before what blocks it: zero for one that stops within the tick.
+/// `orders::engage::close_in` asks it of a chaser (`systems/controls/command_behaviors.md > AttackingObject`, step 4's
+/// Pursuit braking).
+pub(crate) fn braking_step(
+    unit: &UnitDef,
+    movement: &MovementAttrs,
+    mover: &Mover,
+    pos: Vec2,
+    facing: f32,
+    map: &Map,
+) -> Vec2 {
+    let terms = terms_at(movement, unit.base_def(), pos, map);
+    Model::of(movement, mover, terms).map_or(Vec2::ZERO, |model| model.braked(mover.momentum, facing))
 }
 
 /// Phase 5d (`docs/movement.md > 4`): builds the spatial grids from **all** units, this tick's spawns included
@@ -210,6 +237,9 @@ pub(crate) fn step(
     // The bodies were pushed in this same order.
     let mut index = 0;
     for o in objects.values_mut() {
+        // The braking its behaviour asked of it in phase 5a, for this tick alone (`Mover::brake`): taken from every
+        // mover, so that none keeps it past the tick.
+        let brakes = o.mover.as_mut().is_some_and(|mover| std::mem::take(&mut mover.brake));
         let mut augmented = None;
         let Some((unit, movement, half)) = unit_of(o, research, &mut augmented) else {
             continue;
@@ -255,7 +285,7 @@ pub(crate) fn step(
         }
         // Whether its move this tick crushes (`crush::drives`): its own body says so, for its turn alone.
         // By its type's flag, its own over its base's (`UnitDef::crushes`).
-        let crushing = crush::drives(unit.crushes(), mover, held);
+        let crushing = crush::drives(unit.crushes(), mover, held || brakes);
         scratch.bodies[me].crushes = crushing;
         let mut world = World {
             grid: paths::unit_grid(nav, unit, half * 2.0),
@@ -272,13 +302,7 @@ pub(crate) fn step(
         // A unit with momentum brakes it off before anything else (`drag`), and its drag is doubled on
         // Rugged terrain: the tile under its centre (`systems/units.md > Which tile counts`).
         // An air HoverCraft brakes by its drag alone (`UnitBaseDef::brakes_by_drag`, `drag`).
-        let terms = drag::Terms {
-            rugged: matches!(*movement, MovementAttrs::Drag { .. })
-                && map
-                    .tile_preset(TilePos::containing(o.pos))
-                    .is_some_and(|preset| preset.rugged),
-            drag_only: base.brakes_by_drag,
-        };
+        let terms = terms_at(movement, base, o.pos, map);
         let coasting = mover.momentum != Vec2::ZERO;
         let failed = if let Some(glider) = Glider::of(movement) {
             if approach::stale(mover, ordered) {
@@ -309,8 +333,8 @@ pub(crate) fn step(
                 );
             }
             false
-        } else if held {
-            // A unit in an attack sequence is busy: it doesn't yield.
+        } else if held || brakes {
+            // A unit in an attack sequence is busy: it doesn't yield. So is a chaser braking for a tick.
             mover.sidestep = None;
             wait(mover, tick);
             if let Some(model) = Model::of(movement, mover, terms) {
@@ -533,7 +557,7 @@ pub(crate) fn step(
 }
 
 /// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: the hull
-/// aim of `combat::turret::aims_by_hull`: the vehicle stops and turns its hull toward them,
+/// aim of `combat::turret::turns_hull_to_aim`: the vehicle stops and turns its hull toward them,
 /// `factions/cults/units/hand_of_heaven.md > TurretAttributes`) turns toward it in place and does nothing else this
 /// tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or creeping out
 /// of a contact as its spin toward its way does), or by its TurnRate for another model ([`turn_rate`]), as far as its

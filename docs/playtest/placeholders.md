@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-386 marks.
+390 marks.
 
 ## GDO (6)
 
@@ -110,7 +110,7 @@ data files). Regenerate it before a playtest:
 
 - A unit cast's order closes in to its range and doesn't turn: every caster of one has a full CastArc. Placeholder (not in the design: no such caster with a narrower arc). (`crates/sim/src/sim/cast_on.rs`)
 
-### Combat (10)
+### Combat (12)
 
 - Placeholder (not in the design: what a missile fired at an object that left the game while it was being fired, in its Firing, keeps): it is launched at the spot alone (`AttackPhase::FiringAt`'s target is cleared then), as at the ground, a Ground blast. (`crates/sim/src/combat/area.rs`)
 - `percent` faster (slower for a negative one): +15 is 115/100. Placeholder (not in the design: a factor of 0 or less): never below 1/100. (`crates/sim/src/combat/attack_speed.rs`)
@@ -122,6 +122,8 @@ data files). Regenerate it before a playtest:
 - A target that leaves the game in flight, killed by another attack or taken off the map (`super::forget`). Placeholder (not in the design): the missile flies on to where its target last stood and lands there, hitting nothing, as a FullyConnected shot at a target destroyed before it lands hits nothing (`systems/combat.md > FullyConnected > Hit timing and overkill`). (`crates/sim/src/combat/projectiles/homing.rs`)
 - A single-target projectile (no type of the game fires one; the sim's tests' dart, `super::testing::DART`) hits the object at the spot where it lands (`Targets::at_the_spot`), or nothing. Placeholder (not in the design: which object, of those at the spot, a single-target projectile hits, and whether a structure counts): TailDisjointed's rule, whose words for the spot are DoublyDisjointed's. (`crates/sim/src/combat/projectiles.rs`)
 - Its own weapon's sequence under way, if any, runs on to its end meanwhile, and it starts none: it engages nothing until it is locked. Placeholder (not in the design): the count is the order's ticks, not the ticks it faces the target (the Rocketman turns 180° a frame: it faces its target from its first tick), and the lock is complete only once no shot of its own weapon is being fired. (`crates/sim/src/combat/target_lock.rs`)
+- **Q0273** Whether a unit of `unit`'s type turns its hull toward a target in range but out of its turret's arc (module docs): a turret unit whose base turns in place. Placeholder (Q0273): the design names the Hand of Heaven (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) and the Lancer (`factions/colonists/units/lancer.md > TurretAttributes`); every turret unit whose base turns in place does so here. (`crates/sim/src/combat/turret.rs`)
+- **Q0273** A turret unit its def marks so (`UnitDef::aims_by_hull`), the Hand of Heaven alone. Placeholder (Q0273): `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4 excepts the units that aim with their hull from Pursuit braking; the other turret units whose base turns in place pursue (`factions/colonists/units/lancer.md > How close it fights`). (`crates/sim/src/combat/turret.rs`)
 
 ### Construction and placement (8)
 
@@ -134,12 +136,13 @@ data files). Regenerate it before a playtest:
 - `hug_step_su = 4.0`: Placeholder (not in the design: how finely a builder looks along the wall for room), space units: the wall-hug (`placement::Wall::hug`) tries the points of the wall this far apart, from the part of the footprint closest to the builder, so that a builder stands within this of the room the one beside it keeps (`Construction::build_standoff_su`). (`crates/sim/src/tuning/construction.rs`)
 - `respot_ticks = secs(1.0)`: Placeholder (not in the design: how soon a builder that couldn't get within reach looks again): in the ticks that are multiples of this, a worker working from a spot beside a footprint whose walk is over out of reach of the footprint looks again for a free spot within reach, and walks there (`crate::spot_work`). (`crates/sim/src/tuning/construction.rs`)
 
-### Definitions (4)
+### Definitions (5)
 
 - This much for each point of the target's BeaconCapacityCost (`UnitDef::beacon_capacity_cost`): a unit without one isn't a target. Placeholder (not in the design: a unit without a BeaconCapacityCost). (`crates/sim/src/defs/spells.rs`)
 - Placeholder (not in the design: no user's effect yet): the cast's event (`SimEvent::CastOn`) is all it does. (`crates/sim/src/defs/spells.rs`)
 - **Q0189** `slot_offset_su: f32`: Placeholder (Q0189 point 4), the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su apart from the next. (`crates/sim/src/defs/structures.rs`)
 - `spot_offset_su: [f32; 2]`: Its one landing spot, from its centre, space units (`factions/gdo/economy.md > SupplyTower > SupplyTowerInstanceState`): Placeholder (not in the design: where on the tower a chopper lands), its centre. (`crates/sim/src/defs/supply_run.rs`)
+- **Q0273** `aims_by_hull: bool`: Whether it turns its hull to aim is its base's (`combat::turret::turns_hull_to_aim`). Placeholder (Q0273). (`crates/sim/src/defs/units.rs`)
 
 ### Economy (1)
 
@@ -205,7 +208,7 @@ data files). Regenerate it before a playtest:
 - With no room, the order ends as below, `full`, as at a full building: Placeholder (not in the design: a unit that gets to a full Transport). (`crates/sim/src/sim/network/entries.rs`)
 - A burst under way ends (`crate::thrust`): Placeholder (not in the design: a unit that goes in mid-burst). (`crates/sim/src/sim/network.rs`)
 
-### Orders (12)
+### Orders (13)
 
 - How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (the Assault Bike's 1 grid unit). Placeholder (not in the design: how a vehicle comes round onto a mark beyond its MinRange): coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark only the turn margin out it came to rest inside its MinRange, and backed off. (`crates/sim/src/orders/aim.rs`)
 - A unit with a fixed turn radius, which turns only while driving (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress), drives round on its turning circle: a leg to the point across that circle from it (`round_point`), on the side of the point, or the other side for a point inside that circle (from near its centre no point of the circle sees the point within its arc), a leg after another until the point is within its arc. Placeholder (not in the design: the circle's side). (`crates/sim/src/orders/cast_toward.rs`)
@@ -215,6 +218,7 @@ data files). Regenerate it before a playtest:
 - A walk that arrived as near as it gets goes after the carrier again if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`). Placeholder (not in the design: boarding within Proximity, from any side). (`crates/sim/src/orders/enter.rs`)
 - An illusion mirrors its parent's channel (`crate::mirage`): a channel that started in this phase gives the illusion a Shroud order of its own, in place of its orders, which ends when its parent channels no more (`super::shroud`), the parent, made before it, having had its turn. Placeholder (not in the design): an illusion made in the tick its parent starts channelling, which has no turn in it, doesn't mirror that channel. (`crates/sim/src/orders/run.rs`)
 - `descent: Option<Progress>`: A new order ends the Enter and its descent with it: Placeholder (not in the design: an order during the descent). (`crates/sim/src/orders/state.rs`)
+- `pursuit_margin_ticks = secs(0.0625)`: `systems/controls/command_behaviors.md > AttackingObject`, step 4's Pursuit braking: a chaser brakes only while its target would stay this far inside its Range, as the distance its top speed covers in this time, so that it is the same distance at any tick rate (`orders::engage::close_in`). Placeholder (the design's): a sixteenth of a second. (`crates/sim/src/tuning/orders.rs`)
 - `aim_spot_step_su = 16.0`: `systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`: a unit that must move to attack looks for a spot it can on rings round it this far apart, at points this far apart along each, space units (`orders::aim`). Placeholder (not in the design: how finely the unit looks for its spot). (`crates/sim/src/tuning/orders.rs`)
 - `aim_spot_radius_gu = 4.0`: How far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the design: how far the unit looks). (`crates/sim/src/tuning/orders.rs`)
 - `aim_turn_margin_su = SU_PER_GU`: A unit that can't turn in place, with a narrow turret (the Assault Bike, the Raptor), can't come round onto a target that lies inside either of the circles it turns on or less than this beyond their rims, space units (`orders::aim`, whose margin adds the weapon's MinRange). Placeholder (not in the design: how far out a wheeled vehicle needs a target to point it into its arc): 1 grid unit. (`crates/sim/src/tuning/orders.rs`)

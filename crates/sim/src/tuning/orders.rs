@@ -42,6 +42,12 @@ tunables! {
     /// (`systems/controls/behaviors.md > TurretAutonomousScanning > Target Selection Priority` 2).
     rotation_step: f32 = math::PI / 4.0,
 
+    /// `systems/controls/command_behaviors.md > AttackingObject`, step 4's Pursuit braking: a chaser brakes only while
+    /// its target would stay this far inside its Range, as the distance its top speed covers in this time, so that it
+    /// is the same distance at any tick rate (`orders::engage::close_in`). Placeholder (the design's): a sixteenth of a
+    /// second.
+    pursuit_margin_ticks: Tick = secs(0.0625),
+
     /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: how far beyond its MinRange
     /// a unit backs off from a target inside it, grid units (`orders::engage::too_close`).
     back_off_gu: f32 = 1.0,

@@ -1262,7 +1262,7 @@ struct CarrierLog {
     charged: Vec<(Tick, u32)>,
     /// The Talons Charged aboard in the last tick.
     charged_now: BTreeSet<u32>,
-    /// Whether Talon 16 has been hurt yet.
+    /// Whether Talon 15 has been hurt yet.
     hurt: bool,
     /// The first tick after that it is aboard at its MaxHP.
     repaired: Option<Tick>,
@@ -1272,7 +1272,8 @@ struct CarrierLog {
     inside: u32,
     /// Talon-ticks gaining the natural 0.25 outside it.
     outside: u32,
-    /// Any other gain under 1 by a Talon clear of the aura's edge: its tick, the Talon, the gain, the distance.
+    /// Any other gain under 1 by a Talon clear of the aura's edge, but the one that fills its Shields (the
+    /// regeneration's last tick, cut short at its MaxShields): its tick, the Talon, the gain, the distance.
     /// None.
     odd: Vec<(Tick, u32, f32, f32)>,
     /// The passengers at [`CARRIER_STOPPED`], and whether the Peacekeeper is alive and visible to P1.
@@ -1410,12 +1411,12 @@ pub(crate) fn carrier() -> Game {
                 log.charged
                     .extend(charged.difference(&log.charged_now).map(|&n| (tick, n)));
                 log.charged_now = charged;
-                log.hurt |= sim.object(ObjectId(16)).is_some_and(|o| o.hp < o.max_hp());
+                log.hurt |= sim.object(ObjectId(15)).is_some_and(|o| o.hp < o.max_hp());
                 if log.hurt
                     && log.repaired.is_none()
                     && aboard
                         .iter()
-                        .any(|h| h.object.id == ObjectId(16) && h.object.hp == h.object.max_hp())
+                        .any(|h| h.object.id == ObjectId(15) && h.object.hp == h.object.max_hp())
                 {
                     log.repaired = Some(tick);
                 }
@@ -1443,6 +1444,7 @@ pub(crate) fn carrier() -> Game {
                     match d < 5.5 {
                         true if (gain - 0.375).abs() < 1e-4 => log.inside += 1,
                         false if (gain - 0.25).abs() < 1e-4 => log.outside += 1,
+                        _ if o.max_shields().is_some_and(|max| (max - now).abs() < 1e-4) => {}
                         _ => log.odd.push((tick, o.id.0, gain, d)),
                     }
                 }
@@ -1466,20 +1468,28 @@ pub(crate) fn carrier() -> Game {
                     (1446, 6),
                     (1454, 7),
                     (1762, 16),
-                    (2370, 16),
-                    (2375, 7),
-                    (2380, 6),
-                    (2393, 15),
+                    (2252, 16),
+                    (2258, 7),
+                    (2362, 6),
+                    (2392, 15),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
-                // the re-entry 16, and 6 and 15 once 16 and 7 are launched.
-                let charged = [(1490, 15), (1618, 6), (1746, 7), (2497, 16), (2658, 6), (2786, 15)];
+                // the re-entry 16 and 7, and 6 and 15 once 16 and 7 are launched.
+                let charged = [
+                    (1490, 15),
+                    (1618, 6),
+                    (1746, 7),
+                    (2379, 16),
+                    (2507, 7),
+                    (2635, 6),
+                    (2763, 15),
+                ];
                 assert_eq!(log.charged, charged);
-                // Repair aboard: 16, hit by the Dragonfly, is back at its MaxHP.
-                assert_eq!(log.repaired, Some(2416));
+                // Repair aboard: 15, hit by the Dragonfly, is back at its MaxHP.
+                assert_eq!(log.repaired, Some(2438));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
-                // overcharged and 16, mid-charge, not; on the Peacekeeper, 16 (Charged) and 7, and the stream stops
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 16 and 7, both Charged, and the stream stops
                 // as the Peacekeeper leaves P1's sight.
                 let launched = [
                     (1850, 15, true),
@@ -1487,18 +1497,18 @@ pub(crate) fn carrier() -> Game {
                     (1866, 7, true),
                     (1874, 16, false),
                     (2522, 16, true),
-                    (2530, 7, false),
+                    (2530, 7, true),
                 ];
                 assert_eq!(log.launched, launched);
                 // The stopped launch: 6 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
                 assert_eq!(log.stopped, Some((vec![6, 15], true, false)));
                 // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 6 and 15,
                 // both Charged by then, so overcharged (`... > Destroyed`).
-                assert!(log.died.contains(&(2044, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(3121, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(3121, 6, true), (3121, 15, true)]);
+                assert!(log.died.contains(&(2036, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(3158, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(3158, 6, true), (3158, 15, true)]);
                 // The aura (`... > Shield Regeneration Aura`): 0.375 a tick inside it, the natural 0.25 outside.
-                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (41, 223, &[][..]));
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (27, 112, &[][..]));
             });
         },
     }

@@ -7,9 +7,9 @@
 //! - **In range** (`combat::reaches_point`), and for a unit with a turret within its arc (`combat::turret::in_arc`):
 //!   the unit stops, and phase 5e aims and fires. Its turret's LockedTarget stays as it was: the turret aims at the
 //!   location while the order runs (`combat::turret::step`). A unit that aims with its hull as well
-//!   (`combat::turret::aims_by_hull`) stops in range wherever the location is (`Unit::takes_aim`), and asks phase 5d to
-//!   turn its hull toward it (`Unit::aim_hull`), as for a target object (`engage::close_in`). A unit that can't turn in
-//!   place stops only where the location will be in its arc at rest (`engage::rests_in_arc`).
+//!   (`combat::turret::turns_hull_to_aim`) stops in range wherever the location is (`Unit::takes_aim`), and asks
+//!   phase 5d to turn its hull toward it (`Unit::aim_hull`), as for a target object (`engage::close_in`). A unit that
+//!   can't turn in place stops only where the location will be in its arc at rest (`engage::rests_in_arc`).
 //! - **Out of range**: MovingToLocation, to the point itself, once the attack sequence lets the unit move
 //!   (`combat::may_move`). A walk that ends out of range gives up, and the order completes
 //!   (`systems/controls/command_behaviors.md > Failure`).

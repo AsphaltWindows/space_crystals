@@ -89,11 +89,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
             mover: &mut mover,
             attack: None,
             weapons: crate::combat::Weapons::NONE,
-            max_speed: ObjectKind::Drone
-                .def()
-                .unit
-                .as_ref()
-                .map_or(0.0, |unit| unit.movement.max_speed()),
+            moves_by: ObjectKind::Drone.def().unit.as_ref().map(|unit| unit.movement),
             may_attack: true,
             converting: false,
             attacked_by: None,

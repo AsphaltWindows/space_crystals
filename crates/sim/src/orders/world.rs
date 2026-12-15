@@ -15,7 +15,7 @@ use glam::Vec2;
 use crate::aircraft::AircraftState;
 use crate::augmentation::Research;
 use crate::combat::{self, AttackState, Weapons, domain_allows, object_domain};
-use crate::defs::{AttackAttrs, Domain, ObjectKind, TurretAttrs, UnitDef};
+use crate::defs::{AttackAttrs, Domain, MovementAttrs, ObjectKind, TurretAttrs, UnitDef};
 use crate::economy::Worker;
 use crate::elevation::Elevation;
 use crate::ids::{ObjectId, PlayerId};
@@ -47,6 +47,9 @@ pub(crate) struct View {
     /// Its centre.
     pub pos: Vec2,
     pub shape: Shape,
+    /// Its step over the last tick, from where it stood a tick before (`Mover::velocity`): zero for an object that
+    /// isn't a unit, or one that has just appeared.
+    pub motion: Vec2,
     pub domain: Domain,
     pub elevation: Elevation,
     /// `systems/combat.md > ValidTarget` 1.
@@ -91,9 +94,10 @@ pub(crate) struct Unit<'a> {
     /// The weapons in hand (`combat::weapons`): its form's, which a Legionnaire whose conversion waits still fights
     /// with, as its Augmentations make them.
     pub weapons: Weapons<'a>,
-    /// Its top speed with its Augmentations' at its owner's levels, and its Inspire's
-    /// (`Object::max_speed`), before its mode's speed factor ([`Unit::max_speed`]).
-    pub max_speed: f32,
+    /// Its movement numbers with its Augmentations' at its owner's levels, and its Inspire's
+    /// (`Object::movement_ref`), before its mode's speed factor; read through [`Unit::movement`] and
+    /// [`Unit::max_speed`].
+    pub moves_by: Option<MovementAttrs>,
     /// Whether its mode lets it attack now: not while its Riot Shield is up (`toggle::allows_attack`), nor
     /// while it is an aircraft out of ammo (`aircraft::armed`).
     pub may_attack: bool,
@@ -137,7 +141,13 @@ impl<'a> Unit<'a> {
     /// Its top speed with its Augmentations' and its Inspire's (`Object::max_speed`), before its mode's
     /// speed factor.
     pub fn max_speed(&self) -> f32 {
-        self.max_speed
+        self.moves_by.map_or(0.0, |movement| movement.max_speed())
+    }
+
+    /// Its movement numbers with its Augmentations' and its Inspire's (`Object::movement_ref`), before its mode's
+    /// speed factor: what it moves and brakes by. `None` for a unit type without any.
+    pub fn movement(&self) -> Option<&MovementAttrs> {
+        self.moves_by.as_ref()
     }
 
     /// Its weapons, if it has an attack (`systems/combat.md > AttackAttributes`) and may use it now: the weapons in
@@ -234,11 +244,11 @@ impl<'a> Unit<'a> {
     }
 
     /// Whether, the point `at` in range, it takes it on from where it stands: within its turret's arc
-    /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::aims_by_hull`: the Hand of
-    /// Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle stops and turns its hull to
+    /// ([`Unit::in_arc`]), or outside it if it aims with its hull as well (`combat::turret::turns_hull_to_aim`: the
+    /// Hand of Heaven), whose hull then turns toward it ([`Unit::aim_hull`]): the vehicle stops and turns its hull to
     /// face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
     pub fn takes_aim(&self, at: Vec2) -> bool {
-        self.in_arc(at) || self.unit_def().is_some_and(combat::turret::aims_by_hull)
+        self.in_arc(at) || self.unit_def().is_some_and(combat::turret::turns_hull_to_aim)
     }
 
     /// Stopped to take on the point `at` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward `at`
@@ -246,7 +256,7 @@ impl<'a> Unit<'a> {
     /// `movement::turn_in_place`), as infantry turns toward its target (`systems/controls/command_behaviors.md >
     /// AttackingObject` 3). Within the arc, its turret turns the rest of the way.
     pub fn aim_hull(&mut self, at: Vec2) {
-        if !self.in_arc(at) && self.unit_def().is_some_and(combat::turret::aims_by_hull) {
+        if !self.in_arc(at) && self.unit_def().is_some_and(combat::turret::turns_hull_to_aim) {
             self.mover.turn_to = Some(at);
         }
     }
@@ -331,6 +341,7 @@ impl<'a> World<'a> {
                 // Where it counts as being: a Glider past the map's edge at the nearest edge tile.
                 pos: o.map_pos(map),
                 shape: Shape::on_map(o, map),
+                motion: o.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity),
                 domain: object_domain(o),
                 elevation: Elevation::of_object(map, o),
                 destructible: o.hp.is_some(),

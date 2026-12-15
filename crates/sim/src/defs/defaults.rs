@@ -59,6 +59,7 @@ impl UnitDef {
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
+        aims_by_hull: false,
         attack: None,
         unit_control_cost: None,
         tunnel_space_cost: None,

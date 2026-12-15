@@ -226,6 +226,21 @@ impl Drag {
         (speed, turned)
     }
 
+    /// The velocity of a tick's braking off `momentum`, facing `facing` ([`Drag::coast`] before what blocks it), and
+    /// whether it stops.
+    pub(super) fn braking(&self, momentum: Vec2, facing: f32) -> (Vec2, bool) {
+        let kept = momentum * self.keep;
+        let (thrust, stopped) = self.thrust(-kept, math::facing_vector(facing));
+        let velocity = if stopped {
+            Vec2::ZERO
+        } else if self.drag_only {
+            kept
+        } else {
+            kept + thrust
+        };
+        (velocity, stopped)
+    }
+
     /// Steps 2 to 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still has
     /// momentum: it brakes, thrusting against its motion, or by its drag alone (module docs), and moves by what is
     /// left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left, or when it
@@ -241,16 +256,8 @@ impl Drag {
         if mover.momentum == Vec2::ZERO {
             return;
         }
-        let kept = mover.momentum * self.keep;
-        let (thrust, stopped) = self.thrust(-kept, math::facing_vector(facing));
+        let (velocity, stopped) = self.braking(mover.momentum, facing);
         let from = *pos;
-        let velocity = if stopped {
-            Vec2::ZERO
-        } else if self.drag_only {
-            kept
-        } else {
-            kept + thrust
-        };
         if !stopped {
             touched.clear();
             *pos = world.shuffle(from, velocity, touched);

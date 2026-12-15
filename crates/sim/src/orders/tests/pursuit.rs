@@ -1,0 +1,506 @@
+//! Pursuit braking (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, step 4;
+//! `orders::engage::close_in`): a turreted vehicle follows a target fleeing at half its top speed without stopping,
+//! its turret firing, a Lancer and a Demolisher among them, whose bases turn in place; against a standing target it
+//! stops a little inside its Range; infantry, the Hand of Heaven and a unit on Hold stop in Range as before. A turret
+//! unit whose base turns in place turns its hull, standing, to a target in its Range out of its arc. The target is a
+//! Seeker of player 2 slowed by its `Mover::speed_factor`, its HP topped up each tick so that it lives through the
+//! chase; auto-targeting is off, so it doesn't fight back.
+
+use glam::Vec2;
+
+use crate::command::TickInputs;
+use crate::defs::{AttackAttrs, ObjectKind, UnitDef};
+use crate::events::SimEvent;
+use crate::ids::{ObjectId, PlayerId};
+use crate::mover::MoveGoal;
+use crate::orders::{OrderKind, Target};
+use crate::ruleset::rules;
+use crate::scenario::SpawnAt;
+use crate::shape::Shape;
+use crate::sim::Sim;
+use crate::testing::{ScenarioBuilder, TestSim};
+use crate::units::{TilePos, gu};
+
+const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
+const CHASER: ObjectId = ObjectId(1);
+const PREY: ObjectId = ObjectId(2);
+const START: Vec2 = Vec2::new(300.0, 384.0);
+
+/// 64 × 12 open tiles.
+fn open() -> String {
+    format!("{}\n", ".".repeat(64)).repeat(12)
+}
+
+fn unit_def(kind: ObjectKind) -> &'static UnitDef {
+    kind.def().unit.as_ref().expect("a unit")
+}
+
+fn attack(kind: ObjectKind) -> &'static AttackAttrs {
+    unit_def(kind).attack.as_ref().expect("it attacks")
+}
+
+fn range(kind: ObjectKind) -> f32 {
+    gu(attack(kind).range)
+}
+
+/// The distance between the centres, along x, of `chaser` and the prey (both facing along x) at which the prey is a
+/// little beyond the chaser's Range, and still in its sight.
+fn beyond(chaser: ObjectKind) -> f32 {
+    let half = |kind: ObjectKind| kind.def().silhouette().expect("a unit").x / 2.0;
+    range(chaser) + half(chaser) + half(ObjectKind::Seeker) + 16.0
+}
+
+fn top_speed(kind: ObjectKind) -> f32 {
+    unit_def(kind).movement.max_speed()
+}
+
+/// The prey's speed factor that has it go at half `chaser`'s top speed.
+fn half_speed_of(chaser: ObjectKind) -> f32 {
+    top_speed(chaser) / 2.0 / top_speed(ObjectKind::Seeker)
+}
+
+fn gap(sim: &Sim) -> f32 {
+    let shape = |id| Shape::of(sim.object(id).expect("exists"));
+    shape(CHASER).gap(&shape(PREY))
+}
+
+/// The prey keeps its speed factor and its HP.
+fn keep(sim: &mut Sim, factor: f32) {
+    let max = ObjectKind::Seeker.def().max_hp;
+    let prey = sim.object_mut(PREY).expect("the prey lives");
+    prey.hp = max;
+    prey.mover.as_mut().expect("a unit").speed_factor = factor;
+}
+
+/// One tick: the chaser's step, and its shots at the prey in it.
+fn tick(t: &mut TestSim, factor: f32) -> (f32, usize) {
+    keep(t.sim_mut(), factor);
+    let (before, events) = (t.pos(CHASER.0), t.events().len());
+    t.step();
+    let shots = t.events()[events..]
+        .iter()
+        .filter(|(_, e)| match e {
+            SimEvent::Attacked { attacker, target, .. } => *attacker == CHASER && *target == PREY,
+            SimEvent::ProjectileLaunched { shooter, target, .. } => *shooter == CHASER && *target == Some(PREY),
+            _ => false,
+        })
+        .count();
+    (t.pos(CHASER.0).distance(before), shots)
+}
+
+/// `chaser` of player 1 ordered at tick 2 to attack the prey, `centres` space units between their centres along x;
+/// with `flee`, the prey is ordered at tick 2 to drive off along x.
+fn chase(chaser: ObjectKind, centres: f32, flee: bool) -> TestSim {
+    chase_to(chaser, centres, flee.then_some(Vec2::new(gu(62.0), START.y)))
+}
+
+/// [`chase`], the prey ordered at tick 2 to drive to `to`.
+fn chase_to(chaser: ObjectKind, centres: f32, to: Option<Vec2>) -> TestSim {
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, chaser, P1, START)
+        .spawn_unit_at(1, ObjectKind::Seeker, P2, START + Vec2::new(centres, 0.0))
+        .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false);
+    if let Some(to) = to {
+        t.order_at(2, P2, &[PREY], OrderKind::Move(Target::Point(to)), false);
+    }
+    t.run_until(2);
+    t
+}
+
+fn flee_at(t: &mut TestSim, at: u32) {
+    let far = Vec2::new(gu(62.0), START.y);
+    t.order_at(at, P2, &[PREY], OrderKind::Move(Target::Point(far)), false);
+}
+
+/// Steps until the prey is in the chaser's Range, at most 400 ticks.
+fn close(t: &mut TestSim, chaser: ObjectKind, factor: f32) {
+    while gap(t.sim()) > range(chaser) {
+        assert!(
+            t.sim().tick() < 400,
+            "{chaser:?} never came into Range\n{}",
+            t.ascii(None)
+        );
+        tick(t, factor);
+    }
+}
+
+/// The shots `chaser` fires at the prey standing in its Range, it standing too, in `ticks` once it has begun.
+fn standing_shots(chaser: ObjectKind, ticks: u32) -> usize {
+    let mut t = chase(chaser, beyond(chaser) - range(chaser) / 2.0, false);
+    for _ in 0..30 {
+        tick(&mut t, 1.0);
+    }
+    (0..ticks).map(|_| tick(&mut t, 1.0).1).sum()
+}
+
+/// `chaser` after a prey fleeing at half its top speed, from out of Range: once in Range, and as fast as the prey
+/// (a slow starter is still behind it as it comes into Range), it never stops, the prey stays in Range, and its turret
+/// fires as often as at a standing target.
+fn follows(chaser: ObjectKind) {
+    follows_from(chaser, beyond(chaser), None);
+}
+
+/// [`follows`], the prey `centres` space units from `chaser`; with `spotter`, a Seeker of player 1 stands there from
+/// tick 3, its sight over the prey's way.
+fn follows_from(chaser: ObjectKind, centres: f32, spotter: Option<Vec2>) {
+    let factor = half_speed_of(chaser);
+    let mut t = chase(chaser, centres, true);
+    if let Some(at) = spotter {
+        t.spawn_unit_at(3, ObjectKind::Seeker, P1, at);
+    }
+    loop {
+        assert!(t.sim().tick() < 400, "{chaser:?} never caught up\n{}", t.ascii(None));
+        let prey = t.pos(PREY.0);
+        let (step, _) = tick(&mut t, factor);
+        if gap(t.sim()) <= range(chaser) && step >= t.pos(PREY.0).distance(prey) {
+            break;
+        }
+    }
+    let (ticks, mut shots) = (100, 0);
+    for _ in 0..ticks {
+        let (step, fired) = tick(&mut t, factor);
+        let at = t.sim().tick();
+        assert!(step > 0.0, "{chaser:?} stopped at tick {at}");
+        assert!(
+            gap(t.sim()) <= range(chaser),
+            "the prey left the Range at tick {at}: {}",
+            gap(t.sim())
+        );
+        shots += fired;
+    }
+    let standing = standing_shots(chaser, ticks);
+    assert!(
+        standing > 0 && shots + 1 >= standing,
+        "{chaser:?} fired {shots} shots in {ticks} ticks, {standing} standing"
+    );
+}
+
+#[test]
+fn a_seeker_follows_a_fleeing_target_without_stopping_its_turret_firing() {
+    follows(ObjectKind::Seeker);
+}
+
+#[test]
+fn a_raptor_follows_a_fleeing_target_without_stopping() {
+    follows(ObjectKind::Raptor);
+}
+
+/// The Lancer, a HoverVehicle braking by its thrust and drag, whose base turns in place and whose arc is narrow: it
+/// pursues a target in its arc, as every turret unit but the Hand of Heaven does.
+#[test]
+fn a_hover_follows_a_fleeing_target_without_stopping() {
+    follows(ObjectKind::Lancer);
+}
+
+/// The Demolisher, a TrackedVehicle, whose base turns in place: it pursues a target in its arc. It sees no
+/// farther than it shoots, from its centre: it starts with the prey in its Range and sight, and a spotter keeps the
+/// prey in its owner's sight as it follows near its Range.
+#[test]
+fn a_tracked_vehicle_follows_a_fleeing_target_without_stopping() {
+    let chaser = ObjectKind::Demolisher;
+    follows_from(chaser, range(chaser) - 16.0, Some(START + Vec2::new(700.0, 192.0)));
+}
+
+/// `chaser` attacking a standing prey `centres` space units away in its Range beyond its MinRange, but 135° off its
+/// facing, out of its arc: whether it went toward the prey (a move goal) while the prey was out of its arc, which it
+/// brings it into, and fires on it then.
+fn out_of_arc(chaser: ObjectKind, centres: f32) -> bool {
+    let attrs = unit_def(chaser).turret.expect("a turret");
+    assert!(
+        attrs.turn_angle / 2.0 < (135.0f32 - 10.0).to_radians(),
+        "out of its arc"
+    );
+    let at = START + Vec2::new(400.0, 0.0);
+    let off = Vec2::from_angle(135.0f32.to_radians()) * centres;
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, chaser, P1, at)
+        .spawn_unit_at(1, ObjectKind::Seeker, P2, at + off)
+        .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
+        .run_until(2);
+    let min = gu(attack(chaser).min_range);
+    assert!(
+        gap(t.sim()) <= range(chaser) && gap(t.sim()) > min,
+        "in Range, beyond MinRange"
+    );
+    let mut went = false;
+    loop {
+        assert!(
+            t.sim().tick() < 200,
+            "{chaser:?} never brought the prey into its arc\n{}",
+            t.ascii(None)
+        );
+        tick(&mut t, 1.0);
+        let unit = t.sim().object(CHASER).expect("it lives");
+        if crate::combat::turret::in_arc(&attrs, unit.facing, unit.pos, t.pos(PREY.0)) {
+            break;
+        }
+        went |= t.mover(CHASER.0).goal != MoveGoal::None;
+    }
+    let mut shots = 0;
+    while shots == 0 {
+        assert!(t.sim().tick() < 400, "{chaser:?} never fired\n{}", t.ascii(None));
+        shots += tick(&mut t, 1.0).1;
+    }
+    went
+}
+
+/// The Hand of Heaven attacking a prey in its Range out of its arc: it stands and turns its hull.
+#[test]
+fn the_hand_of_heaven_turns_its_hull_to_a_target_out_of_its_arc_standing() {
+    assert!(
+        !out_of_arc(ObjectKind::HandOfHeaven, 390.0),
+        "it went toward the target"
+    );
+}
+
+/// The Lancer, standing, attacking a prey in its Range out of its arc: it doesn't go toward it, but turns its hull to
+/// it, standing, as the Hand of Heaven does (`combat::turret::turns_hull_to_aim`;
+/// `factions/colonists/units/lancer.md > TurretAttributes`), and fires once the prey is in its arc.
+#[test]
+fn a_standing_lancer_turns_its_hull_to_a_target_in_range_out_of_its_arc() {
+    assert!(!out_of_arc(ObjectKind::Lancer, 200.0), "it went toward the target");
+}
+
+/// A Laser Battery, mobile (a TrackedVehicle, its turret's arc narrow), attacking a building it stands alongside, in
+/// its Range but out of its arc: it doesn't give the building up, but turns its hull to it, standing, and fires
+/// (`combat::turret::turns_hull_to_aim`).
+#[test]
+fn a_laser_battery_alongside_a_building_turns_its_hull_to_it_and_fires() {
+    let chaser = ObjectKind::LaserBattery;
+    let at = Vec2::new(640.0, 160.0);
+    let mut t = ScenarioBuilder::new(&open())
+        .spawn(chaser, Some(P1), SpawnAt::Point(at))
+        .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(9, 5)))
+        .start();
+    t.without_auto_targeting()
+        .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
+        .run_until(2);
+    let attrs = unit_def(chaser).turret.expect("a turret");
+    let unit = t.sim().object(CHASER).expect("it lives");
+    assert!(
+        !crate::combat::turret::in_arc(&attrs, unit.facing, unit.pos, t.pos(PREY.0)),
+        "out of its arc"
+    );
+    assert!(gap(t.sim()) <= range(chaser), "in Range");
+    let mut shots = 0;
+    while shots == 0 {
+        assert!(t.sim().tick() < 300, "it never fired\n{}", t.ascii(None));
+        let events = t.events().len();
+        t.step();
+        assert!(
+            t.pos(CHASER.0).distance(at) < 16.0,
+            "it went off at tick {}",
+            t.sim().tick()
+        );
+        shots += t.events()[events..]
+            .iter()
+            .filter(|(_, e)| {
+                matches!(e, SimEvent::Attacked { attacker, target, .. } if *attacker == CHASER && *target == PREY)
+            })
+            .count();
+    }
+}
+
+/// A Seeker halted against a standing target, in Range, sets off when the target flees at half its speed, before
+/// the target leaves its Range, which it never does.
+#[test]
+fn a_halted_seeker_sets_off_after_its_target_before_it_leaves_range() {
+    let chaser = ObjectKind::Seeker;
+    let factor = half_speed_of(chaser);
+    let mut t = chase(chaser, 200.0, false);
+    for _ in 0..30 {
+        tick(&mut t, factor);
+    }
+    let (step, _) = tick(&mut t, factor);
+    assert_eq!(step, 0.0, "halted");
+    assert_eq!(t.mover(CHASER.0).goal, MoveGoal::None, "halted");
+    let fled = t.sim().tick() + 1;
+    flee_at(&mut t, fled);
+    let mut set_off = None;
+    for _ in 0..150 {
+        let (step, _) = tick(&mut t, factor);
+        let at = t.sim().tick();
+        assert!(
+            gap(t.sim()) <= range(chaser),
+            "the prey left the Range at tick {at}: {}",
+            gap(t.sim())
+        );
+        if step > 0.0 && set_off.is_none() {
+            set_off = Some(at);
+        }
+    }
+    assert!(set_off.is_some(), "it never set off");
+}
+
+/// A Seeker after a standing target stops within its Range, a little inside it: at most the margin and its braking
+/// distance from its top speed, and a step.
+#[test]
+fn a_seeker_stops_a_little_inside_its_range_of_a_standing_target() {
+    let chaser = ObjectKind::Seeker;
+    let mut t = chase(chaser, beyond(chaser), false);
+    let mut still = 0;
+    while still < 10 {
+        assert!(t.sim().tick() < 300, "it never stopped\n{}", t.ascii(None));
+        let (step, _) = tick(&mut t, 1.0);
+        still = if step == 0.0 { still + 1 } else { 0 };
+    }
+    let speed = top_speed(chaser);
+    let margin = speed * rules().tuning.orders.pursuit_margin_ticks as f32;
+    let braking = speed * (speed + 1.0) / 2.0;
+    let gap = gap(t.sim());
+    assert!(gap <= range(chaser), "out of Range: {gap}");
+    assert!(gap >= range(chaser) - margin - braking - speed, "too far in: {gap}");
+}
+
+/// A Seeker after a fleeing target that then stops coasts in and stops within its Range.
+#[test]
+fn a_seeker_after_a_target_that_stops_stops_within_range() {
+    let chaser = ObjectKind::Seeker;
+    let factor = half_speed_of(chaser);
+    let there = START + Vec2::new(beyond(chaser) + 400.0, 0.0);
+    let mut t = chase_to(chaser, beyond(chaser), Some(there));
+    let mut still = 0;
+    while still < 10 {
+        assert!(t.sim().tick() < 500, "it never stopped\n{}", t.ascii(None));
+        let (step, _) = tick(&mut t, factor);
+        let prey_still = t.mover(PREY.0).velocity == Vec2::ZERO;
+        still = if step == 0.0 && prey_still { still + 1 } else { 0 };
+    }
+    assert!(
+        t.pos(PREY.0).distance(there) < 32.0,
+        "the prey arrived: {}",
+        t.pos(PREY.0)
+    );
+    assert!(gap(t.sim()) <= range(chaser), "out of Range: {}", gap(t.sim()));
+}
+
+/// A unit the rule leaves out, after a prey fleeing at half its top speed from `centres` away, stops once the prey
+/// is in its Range, and stands while it stays there, as before.
+fn stops_in_range(chaser: ObjectKind, centres: f32) {
+    let factor = half_speed_of(chaser);
+    let mut t = chase(chaser, centres, true);
+    close(&mut t, chaser, factor);
+    let mut stopped = false;
+    for _ in 0..100 {
+        let (step, _) = tick(&mut t, factor);
+        assert!(!stopped || step == 0.0, "{chaser:?} set off at tick {}", t.sim().tick());
+        stopped |= step == 0.0;
+        if gap(t.sim()) > range(chaser) {
+            assert!(stopped, "{chaser:?} never stopped in Range");
+            return;
+        }
+    }
+    assert!(stopped, "{chaser:?} never stopped in Range");
+}
+
+#[test]
+fn infantry_stop_in_range_of_a_fleeing_target() {
+    stops_in_range(ObjectKind::Peacekeeper, beyond(ObjectKind::Peacekeeper));
+}
+
+#[test]
+fn the_hand_of_heaven_stops_in_range_of_a_fleeing_target() {
+    // It sees less far than it shoots: it starts in Range, beyond its MinRange.
+    stops_in_range(ObjectKind::HandOfHeaven, 400.0);
+}
+
+/// A Seeker halted against a standing target across a wall, its way to it bending round the wall's end: when the
+/// target flees, it doesn't set off and halt from one tick to the next.
+#[test]
+fn a_pursuer_whose_way_bends_does_not_alternate_setting_off_and_halting() {
+    let mut map = String::new();
+    for row in 0..14 {
+        let wall = if row < 10 { "M" } else { "." };
+        map += &format!("{}{wall}{}\n", ".".repeat(12), ".".repeat(27));
+    }
+    let chaser = ObjectKind::Seeker;
+    let factor = half_speed_of(chaser);
+    let (from, to) = (Vec2::new(608.0, 288.0), Vec2::new(870.0, 288.0));
+    let mut t = ScenarioBuilder::new(&map).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, chaser, P1, from)
+        .spawn_unit_at(1, ObjectKind::Seeker, P2, to)
+        .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
+        .run_until(20);
+    assert!(gap(t.sim()) <= range(chaser), "in Range across the wall");
+    assert_eq!(t.mover(CHASER.0).goal, MoveGoal::None, "halted");
+    let away = Vec2::new(gu(38.0), 288.0);
+    let fled = t.sim().tick() + 1;
+    t.order_at(fled, P2, &[PREY], OrderKind::Move(Target::Point(away)), false);
+    let mut moving = false;
+    let mut changes: Vec<u32> = Vec::new();
+    for _ in 0..200 {
+        tick(&mut t, factor);
+        let now = t.mover(CHASER.0).goal != MoveGoal::None;
+        if now != moving {
+            changes.push(t.sim().tick());
+            moving = now;
+        }
+    }
+    assert!(
+        changes.windows(2).all(|w| w[1] - w[0] > 2),
+        "it set off and halted from one tick to the next: {changes:?}"
+    );
+    assert!(changes.len() <= 6, "{changes:?}");
+}
+
+/// A game saved and loaded in mid-chase plays on as without the save.
+#[test]
+fn a_save_in_mid_chase_plays_on_as_without_it() {
+    let chaser = ObjectKind::Seeker;
+    let factor = half_speed_of(chaser);
+    let mut t = chase(chaser, beyond(chaser), true);
+    close(&mut t, chaser, factor);
+    for _ in 0..10 {
+        tick(&mut t, factor);
+    }
+    let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
+    assert_eq!(loaded.state_hash(), t.sim().state_hash());
+    for _ in 0..60 {
+        tick(&mut t, factor);
+        keep(&mut loaded, factor);
+        loaded.step(&TickInputs::default());
+        let at = t.sim().tick();
+        assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {at}");
+        assert_eq!(loaded.object(CHASER), t.sim().object(CHASER), "tick {at}");
+    }
+}
+
+/// A Seeker on Hold Position fires at a target in its Range, and never sets off after it as it flees out of Range
+/// (`systems/controls/command_behaviors.md > HoldingPosition`). Auto-targeting is on: a unit on Hold takes its targets
+/// itself.
+#[test]
+fn a_unit_on_hold_never_sets_off_after_a_fleeing_target() {
+    let chaser = ObjectKind::Seeker;
+    let factor = half_speed_of(chaser);
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.spawn_unit_at(1, chaser, P1, START)
+        .spawn_unit_at(
+            1,
+            ObjectKind::Seeker,
+            P2,
+            START + Vec2::new(range(chaser) / 2.0 + 32.0, 0.0),
+        )
+        .order_at(2, P1, &[CHASER], OrderKind::Hold, false)
+        .order_at(
+            2,
+            P2,
+            &[PREY],
+            OrderKind::Move(Target::Point(Vec2::new(gu(62.0), START.y))),
+            false,
+        )
+        .run_until(2);
+    let mut shots = 0;
+    for _ in 0..300 {
+        let max = ObjectKind::Seeker.def().max_hp;
+        t.sim_mut().object_mut(CHASER).expect("it lives").hp = max;
+        let (step, fired) = tick(&mut t, factor);
+        assert_eq!(step, 0.0, "it set off at tick {}", t.sim().tick());
+        shots += fired;
+    }
+    assert!(shots > 0, "it never fired");
+    assert!(gap(t.sim()) > range(chaser), "the prey never left its Range");
+}

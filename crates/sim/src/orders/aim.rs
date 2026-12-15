@@ -7,8 +7,8 @@
 //!
 //! - **Who can't aim from where it stands** ([`stuck`]), its mark in range. Every other unit can: infantry turns on the
 //!   spot, and a turret that turns all the way round needs no turn of its base.
-//!   - **A unit that aims with its hull** (`combat::turret::aims_by_hull`: the Hand of Heaven) and has its mark out of
-//!     its turret's arc, when the turn that brings the mark into the arc, the shorter way (as its spin turns,
+//!   - **A unit that aims with its hull** (`combat::turret::turns_hull_to_aim`: the Hand of Heaven) and has its mark
+//!     out of its turret's arc, when the turn that brings the mark into the arc, the shorter way (as its spin turns,
 //!     `movement::tracked`), is cut by the tiles where it stands, and everywhere its spin's creep toward the mark would
 //!     take it: along the way to the mark, as far as the tiles let its Silhouette go, at most the half diagonal of its
 //!     Silhouette, the farthest its corners reach. A turn cut there that the creep frees isn't stuck: the spin does it
@@ -127,7 +127,7 @@ pub(super) fn stuck(unit: &Unit, attrs: &AttackAttrs, at: Vec2, world: &World) -
     let Some(def) = unit.unit_def() else {
         return false;
     };
-    if turret::aims_by_hull(def) {
+    if turret::turns_hull_to_aim(def) {
         return !unit.in_arc(at)
             && world
                 .plan_grid(unit)
@@ -145,7 +145,7 @@ pub(super) fn spot(unit: &Unit, attrs: &AttackAttrs, mark: Mark, leash: Leash, w
     let home = grid.component(grid.tile_of(unit.pos))?;
     let reachable = |spot: Vec2| grid.component(grid.tile_of(spot)) == Some(home);
     let farther = |aims: &dyn Fn(Vec2) -> bool| far(unit, grid, leash, |spot| reachable(spot) && aims(spot));
-    if turret::aims_by_hull(def) {
+    if turret::turns_hull_to_aim(def) {
         let half = unit.kind.def().half_extents()?;
         // Its attack reaches the mark from there, facing it.
         let aims = |spot: Vec2| {

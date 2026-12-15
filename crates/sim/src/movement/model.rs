@@ -11,6 +11,7 @@ use super::drag::{Drag, Terms};
 use super::tracked::Tracked;
 use super::wheeled::Wheeled;
 use crate::defs::MovementAttrs;
+use crate::math;
 use crate::mover::Mover;
 
 /// One unit's model with momentum for this tick.
@@ -48,6 +49,16 @@ impl Model {
             Model::Drag(drag) => drag.along(dir, want, facing, turn_rate, momentum),
             Model::Wheeled(wheeled) => wheeled.along(dir, want, facing, momentum),
             Model::Tracked(tracked) => tracked.along(dir, want, facing, momentum),
+        }
+    }
+
+    /// The velocity of a tick of [`Model::coast`] off `momentum`, facing `facing`, before what blocks it.
+    pub(super) fn braked(&self, momentum: Vec2, facing: f32) -> Vec2 {
+        let ahead = math::facing_vector(facing);
+        match self {
+            Model::Drag(drag) => drag.braking(momentum, facing).0,
+            Model::Wheeled(wheeled) => ahead * wheeled.braking(momentum, ahead),
+            Model::Tracked(tracked) => ahead * tracked.braking(momentum, ahead),
         }
     }
 

@@ -324,6 +324,17 @@ impl Wheeled {
         (speed, turn.angle)
     }
 
+    /// The speed along its facing `ahead` (a unit vector) after a tick's braking off `momentum` by Deceleration
+    /// ([`Self::coast`] before what blocks it).
+    pub(super) fn braking(&self, momentum: Vec2, ahead: Vec2) -> f32 {
+        let speed = speed_of(momentum, ahead);
+        if speed > 0.0 {
+            (speed - self.decel).max(0.0)
+        } else {
+            (speed + self.decel).min(0.0)
+        }
+    }
+
     /// Steps 1, 3 and 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still
     /// has momentum: it brakes by Deceleration along its facing, which stays as it is, and moves by what is left, as
     /// far as tiles and units allow. It stands once at rest, or when it meets a tile or a unit.
@@ -339,12 +350,7 @@ impl Wheeled {
             return;
         }
         let ahead = math::facing_vector(facing);
-        let speed = speed_of(mover.momentum, ahead);
-        let next = if speed > 0.0 {
-            (speed - self.decel).max(0.0)
-        } else {
-            (speed + self.decel).min(0.0)
-        };
+        let next = self.braking(mover.momentum, ahead);
         let from = *pos;
         let velocity = ahead * next;
         if next != 0.0 {

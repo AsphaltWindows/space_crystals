@@ -119,6 +119,8 @@ impl StateHash for Mover {
             turn_to: _,
             // A Field landing asked for: set in phase 5a and taken by the landing step of the same tick.
             field: _,
+            // A tick's braking: set in phase 5a and taken in 5d of the same tick.
+            brake: _,
         } = self;
         goal.hash(h);
         status.hash(h);

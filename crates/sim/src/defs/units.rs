@@ -140,6 +140,11 @@ pub struct UnitDef {
     pub rugged_terrain_defense_bonus: Option<f32>,
     /// `systems/units.md > TurretAttributes[UnitBase]`: `None` without a turret.
     pub turret: Option<TurretAttrs>,
+    /// The unit the design names as aiming with its hull (`systems/controls/command_behaviors.md > AttackingObject >
+    /// Algorithm` 4), the Hand of Heaven: it never pursues (`combat::turret::never_pursues`). Whether it turns its hull
+    /// to aim is its base's (`combat::turret::turns_hull_to_aim`). Placeholder (Q0273). Optional in files: false.
+    #[serde(default)]
+    pub aims_by_hull: bool,
     /// `systems/units.md > AttackAttributes`.
     pub attack: Option<AttackAttrs>,
     /// `factions/gdo/overview.md > Unit Control`, a unit's `UnitControlCost`. A Cults unit's cost is the Recruits

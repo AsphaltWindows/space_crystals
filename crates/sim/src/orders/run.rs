@@ -52,7 +52,7 @@ pub(crate) fn update(
         // Its weapon and its top speed, at its owner's levels, with its Inspire's.
         let mut slots = combat::WeaponSlots::default();
         let weapons = combat::weapons(o, world.research, &mut slots);
-        let max_speed = o.max_speed(world.research);
+        let movement = o.movement_ref(world.research, &mut None).copied();
         let converting = toggle::holds_still(o);
         let tethered = tether::holds(o);
         // Where it counts as being, as the snapshot has the others (`World::new`): a Glider past the map's edge
@@ -92,7 +92,7 @@ pub(crate) fn update(
             facing: o.facing,
             mover,
             weapons,
-            max_speed,
+            moves_by: movement,
             attack: o.attack.as_mut(),
             may_attack,
             converting,

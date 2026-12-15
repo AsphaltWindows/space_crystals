@@ -346,8 +346,8 @@ pub struct Mover {
     pub approach: Option<Approach>,
     /// A point its behaviour asks the unit to turn toward in place in this tick, standing: the OrientationChannel's
     /// Turning (`systems/controls/action_channels.md > OrientationChannel`). The hull aim of a unit whose turret's arc
-    /// is narrower than its targets need (`combat::turret::aims_by_hull`, the Hand of Heaven: the vehicle stops and
-    /// turns its hull toward them), which so turns toward its target as infantry does
+    /// is narrower than its targets need (`combat::turret::turns_hull_to_aim`, the Hand of Heaven: the vehicle stops
+    /// and turns its hull toward them), which so turns toward its target as infantry does
     /// (`systems/controls/command_behaviors.md > AttackingObject` 3), set by `orders::engage::close_in` and
     /// `orders::attack_ground` in phase 5a. Phase 5d takes it from every unit in the same tick, and turns a unit at
     /// rest with no goal (`movement::turn_in_place`), so it is never set between ticks: neither saved nor hashed
@@ -360,6 +360,12 @@ pub struct Mover {
     /// ticks: neither saved nor hashed (`mover/hash.rs`).
     #[serde(skip)]
     pub field: Option<Vec2>,
+    /// Its behaviour has it brake in this tick, its goal and path kept (`Locomotion::Stopping`: its model's coast): a
+    /// chaser's Pursuit braking (`orders::engage::close_in`; `systems/controls/command_behaviors.md > AttackingObject`,
+    /// step 4). Set in phase 5a and taken by phase 5d in the same tick, so it is never set between ticks: neither saved
+    /// nor hashed (`mover/hash.rs`).
+    #[serde(skip)]
+    pub brake: bool,
 }
 
 fn is_zero(v: &Vec2) -> bool {
@@ -416,6 +422,7 @@ impl Default for Mover {
             unfold: None,
             approach: None,
             turn_to: None,
+            brake: false,
             field: None,
         }
     }

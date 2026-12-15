@@ -29,7 +29,19 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   their centres, so a scan looks as far as the unit's longest range with the modifier, plus its own half size and the
   largest candidate's (`World::candidate_half`): a footprint in reach is found however far its centre lies.
 - **AttackingObject** (`orders/engage.rs`): `close_in` is its core, shared by all fighting. In range (`combat::
-  reaches`) the unit stops and phase 5e attacks; out of range it heads for the target with `MoveGoal::Object`, starting
+  reaches`) the unit stops and phase 5e attacks, but for **pursuit braking** (`systems/controls/command_behaviors.md >
+  AttackingObject > Algorithm` 4): a turret unit, neither a Glider nor the Hand of Heaven (`engage::pursues`;
+  `turret::never_pursues`, its def's mark, Placeholder (Q0273)), on its straight approach (`engage::steers_at`) with the
+  target in
+  range and arc, brakes a tick (`Mover::brake`, cleared for every mover at the top of 5d's loop, never saved nor
+  hashed) only if the target, gone on by its last tick's step (`View::motion`), would still be within Range less the
+  margin (`Orders::pursuit_margin_ticks` of its top speed, a placeholder) after a tick's braking
+  (`movement::braking_step`; `engage::keeps_braking`), and else drives on toward it, its turret firing: it follows a
+  fleeing target without stopping, and against one that stands it coasts to rest a little inside its Range. Halted in
+  range of a target that moves off, it sets off once standing wouldn't keep it, if its way is straight
+  (`engage::straight_way`: `World::straight_chase`, one leg checked by line of sight with no search, and no standing
+  unit of its domain across it), so that it never alternates setting off and halting; idle and AttackMove pursuits do so
+  within their leash, Hold Position never. Out of range it heads for the target with `MoveGoal::Object`, starting
   only while `combat::may_move` holds. An **Attack order** adds its ends: the target destroyed (the removal path
   completes the order); the target **lost from its owner's vision** (which replaced the design's walk to the last seen
   position): once its owner has seen it while the order ran (`AttackOrder::seen`), the order completes at once, as for a

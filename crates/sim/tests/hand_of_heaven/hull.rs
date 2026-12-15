@@ -1,7 +1,7 @@
 //! Aiming by the hull (`factions/cults/units/hand_of_heaven.md > TurretAttributes`): its attack comes from its
 //! launcher, a turret (`systems/combat.md > TurretSource`), whose sequence starts only at a target within its arc
 //! (`systems/controls/command_behaviors.md > AttackingObject` 2). In range but out of the arc it stands, and its
-//! behaviour asks the movement step, phase 5d, to turn its hull toward the target (`combat::turret::aims_by_hull`,
+//! behaviour asks the movement step, phase 5d, to turn its hull toward the target (`combat::turret::turns_hull_to_aim`,
 //! `Mover::turn_to`), which spins it by the SpinRate of a TrackedVehicle at rest
 //! (`systems/units.md > SpeedTurnRadiusMovement`), 1/3 radian a tick, as far as its Silhouette stays free: once the
 //! target is within ±10° of its heading, it aims. Out of range it drives into range as any attacker does (resume

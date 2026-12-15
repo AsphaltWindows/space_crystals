@@ -1,5 +1,6 @@
 //! What the behaviours read of path planning (`systems/controls/behaviors.md > PathKnowledge`): the version of
-//! what a unit's owner knows, and the path a chase would get, for AttackMove's reach rule (`orders::reach`).
+//! what a unit's owner knows, and the path a chase would get, for AttackMove's reach rule (`orders::reach`) and a
+//! halted chaser's set-off (`orders::engage::close_in`).
 
 use glam::Vec2;
 
@@ -37,6 +38,29 @@ impl<'a> World<'a> {
         let class = unit_def.nav_class()?;
         let (_, grid) = (self.nav).plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos)?;
         Some(grid)
+    }
+
+    /// Whether the path `unit` would plan after `target` ([`World::chase_path`]) is one straight leg: its box goes
+    /// straight from where it stands to the point nearest the target's centre that it can stand on, on the grid of
+    /// what its owner knows, so the path's smoothing keeps no waypoint between them (`nav::smooth`). Always for a
+    /// unit that walks on no grid; never where no grid holds it. No search.
+    pub(crate) fn straight_chase(&self, unit: &Unit, target: &View) -> bool {
+        let def = unit.kind.def();
+        let Some((unit_def, silhouette)) = def.unit.as_ref().zip(def.silhouette()) else {
+            return false;
+        };
+        let Some(class) = unit_def.nav_class() else {
+            return true;
+        };
+        let half = silhouette / 2.0;
+        let Some((_, grid)) = (self.nav).plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos) else {
+            return false;
+        };
+        let goal = grid
+            .component(grid.tile_of(unit.pos))
+            .and_then(|component| nav::reachable_point(grid, component, half, target.pos))
+            .unwrap_or(target.pos);
+        nav::los(grid, half, unit.pos, goal)
     }
 
     /// The path `unit` plans when it goes after `target` (`MoveGoal::Object`, as phase 5c serves it,

@@ -9,14 +9,16 @@
 //!   values are the phases); Aiming counts from then, lasts until the turret faces the target as well (within
 //!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
 //!   the range. An Attack Ground's location is aimed at the same way, its turret's arc included.
-//! - **A hull that aims too** ([`aims_by_hull`]): a unit whose base turns in place (a TrackedVehicle: the Hand of
-//!   Heaven, whose launcher turns 20° in all) stops where its target is in range, outside the arc as well
-//!   (`orders::engage`, `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`,
-//!   `Mover::turn_to`), which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette
-//!   stays free (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A
-//!   HoverVehicle (the Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum
-//!   not following its facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md >
-//!   TurretAttributes`). Only toward
+//! - **A hull that aims too** ([`turns_hull_to_aim`]): a unit whose base turns in place (a TrackedVehicle or a
+//!   HoverVehicle: the Hand of Heaven, whose launcher turns 20° in all, the Lancer, the Laser Battery, the Demolisher,
+//!   the Warden, the Artillery Rig) stops where its target is in range, outside the arc as well (`orders::engage`,
+//!   `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`, `Mover::turn_to`), which
+//!   spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette stays free
+//!   (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A HoverVehicle (the
+//!   Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum not following its
+//!   facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md > TurretAttributes`). Within the arc
+//!   it pursues as every other turret unit does (`orders::engage`), the Hand of Heaven alone excepted
+//!   ([`never_pursues`]; `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4). Only toward
 //!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
 //!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
 //!   `factions/cults/units/hand_of_heaven.md > TurretAttributes` (the launcher barely turns, so the vehicle turns its
@@ -79,11 +81,21 @@ pub(crate) fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
     kind.def().unit.as_ref()?.turret
 }
 
-/// Whether a unit of `unit`'s type aims with its hull as well as its turret (module docs): it has a turret, and its
-/// base turns in place. The Hand of Heaven's, today: the other turret units, the Seeker (a WheeledVehicle, whose turret
-/// turns all the way round anyway) and the Sparrow (a Glider), don't turn in place.
-pub(crate) fn aims_by_hull(unit: &UnitDef) -> bool {
+/// Whether a unit of `unit`'s type turns its hull toward a target in range but out of its turret's arc (module docs):
+/// a turret unit whose base turns in place. Placeholder (Q0273): the design names the Hand of Heaven
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) and the Lancer
+/// (`factions/colonists/units/lancer.md > TurretAttributes`); every turret unit whose base turns in place does so here.
+pub(crate) fn turns_hull_to_aim(unit: &UnitDef) -> bool {
     unit.has_turret() && unit.base_def().can_turn_in_place
+}
+
+/// Whether a unit of `unit`'s type never pursues (`orders::engage`'s Pursuit braking): it stops once its target is in
+/// range, as infantry do. A turret unit its def marks so (`UnitDef::aims_by_hull`), the Hand of Heaven alone.
+/// Placeholder (Q0273): `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4 excepts the units
+/// that aim with their hull from Pursuit braking; the other turret units whose base turns in place pursue
+/// (`factions/colonists/units/lancer.md > How close it fights`).
+pub(crate) fn never_pursues(unit: &UnitDef) -> bool {
+    unit.aims_by_hull && unit.has_turret()
 }
 
 /// Whether the arc of `attrs` is a full turn, which the turret turns round the shorter way (the Seeker's,

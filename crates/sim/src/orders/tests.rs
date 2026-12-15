@@ -19,6 +19,7 @@ mod air;
 mod leash;
 mod min_range;
 mod priority;
+mod pursuit;
 mod scan;
 
 fn order(kind: OrderKind) -> Order {
@@ -80,11 +81,7 @@ fn tick(orders: &mut Orders, mover: &mut Mover, attack: Option<&mut AttackState>
         mover,
         attack,
         weapons: crate::combat::weapons_of(ObjectKind::Peacekeeper),
-        max_speed: ObjectKind::Peacekeeper
-            .def()
-            .unit
-            .as_ref()
-            .map_or(0.0, |unit| unit.movement.max_speed()),
+        moves_by: ObjectKind::Peacekeeper.def().unit.as_ref().map(|unit| unit.movement),
         may_attack: true,
         converting: false,
         attacked_by: None,
@@ -203,11 +200,7 @@ fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'
         mover,
         attack,
         weapons: crate::combat::weapons_of(ObjectKind::Peacekeeper),
-        max_speed: ObjectKind::Peacekeeper
-            .def()
-            .unit
-            .as_ref()
-            .map_or(0.0, |unit| unit.movement.max_speed()),
+        moves_by: ObjectKind::Peacekeeper.def().unit.as_ref().map(|unit| unit.movement),
         may_attack: true,
         converting: false,
         attacked_by: None,
