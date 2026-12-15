@@ -11,6 +11,12 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - Short answers. Prefers that I propose and drive. When they asked "What do you want me to do?", they wanted a plain statement of what they need to do (often nothing but an OK).
 
+- **Art meta-principles: the RTS trilemma** (2026-12-15, the user's framing): RTS art straddles (1) **gameplay clarity**, easily recognizing objects, events and actions as cues that make play feel good; (2) **artistic clarity**, a cohesive look through which the player understands what is happening within the setting's logic; (3) a **vibe / realism** that ties the setting to the player's sense of reality. Sci-fi makes it hardest. The user's references:
+  - **StarCraft: Brood War** (best RTS ever, in their view): elite gameplay clarity, little artistic clarity (symbolic sprites, accepted in its era; a modern game can't rely on that). Pioneered **large symbolic ability effects** (Stasis, Psionic Storm, Plague) and **deaths that are short or look clearly different from the live unit**.
+  - **Age of Empires 2**: great gameplay clarity (unit-level recognition matters less), great artistic clarity and realism, fused by its historical setting, which also limits mechanics.
+  - **C&C3**: modern enough and sci-fi; a great art style and artistic clarity for its setting, but gameplay clarity suffers among effects and explosions.
+  - **Red Alert 3, Warcraft 3**: great on both clarities but cartoony; acceptable for fantasy, criticized for sci-fi (RA3, Stormgate).
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
@@ -27,7 +33,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 ## Open questions
 
+- **Answer to the trilemma** (proposed 2026-12-15, waiting for the user's reaction): the three human factions use real-world referents, so realism and artistic clarity coincide as in AoE2; symbols and glow are kept for the unfamiliar (crystals, Colonists, ability effects), as in Brood War; gameplay clarity comes from a brightness order (quiet ground, mid-tone units with strong team colour, bright effects), silhouette, motion and team colour, never from saturation everywhere or inflated proportions. Write it up as the style guide's opening once agreed. Research: Steam screenshots of C&C3, RA3, Stormgate, AoE2 DE, Tempest Rising; Brood War from Wikipedia; Blizzard kept every silhouette and animation for StarCraft Remastered.
 - **Native resolution** (study 0002, 2026-12-15): the user may want more than 32 px per tile. My recommendation: 64 (2x; 1 art pixel = 1 su; pixels still visible at 2560 and 3840, about 1:1 at 1920; 4x memory and render time; models need more detail). 96 is shrunk below 1:1 at 1920 and costs 9x. A change goes to the Designer (`core/art_direction.md > Native Pixel Scale`), then the Director's contract and client.
-- **Concept stage** (proposed 2026-12-15, not agreed yet): a concept sheet per faction before its roster; concepts for buildings, heroes and unusual assets; image-to-image paint-overs of block-out renders. The user offered an image-model API key: asked for it in a file outside the repo (`~/.config/space_crystals/image_api.env`, chmod 600), the provider's name, and OK on terms (concepts are reference only, never shipped; record provider and terms in `art/CREDITS.md`).
+- **Concept stage** (proposed 2026-12-15; the user said they'll get an image-model key later that day): a concept sheet per faction before its roster; concepts for buildings, heroes and unusual assets; image-to-image paint-overs of block-out renders. The user offered an image-model API key: asked for it in a file outside the repo (`~/.config/space_crystals/image_api.env`, chmod 600), the provider's name, and OK on terms (concepts are reference only, never shipped; record provider and terms in `art/CREDITS.md`).
 - Camera tilt (height factor 0.75 is provisional), render treatment (soft / crisp / cel), light direction: settle with the user after the faction picks.
 - Syndicate lasers are red by design, and red is also a common player colour; vision.md says shots are drawn in the shooter's player colour. Check how this reads once the effects are briefed.

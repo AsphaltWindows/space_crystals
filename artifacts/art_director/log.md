@@ -14,3 +14,9 @@
 - Review page: https://claude.ai/artifact/NAqPWpqxrMMjaG3C83hK5M (same on-screen size: "In game" on the viewer's monitor at 28 tiles across, or a 192 px-per-tile close-up; a table of scale factors at 1920/2560/3840 and costs).
 - The user asked whether to add a concept art stage and whether I'd want an image-model API key. Proposed a light concept stage (per faction, big or unusual assets, paint-overs of block-outs) and asked for the key in a file outside the repo; waiting on their answer.
 - Faction picks from study 0001 still pending.
+
+## 2026-12-15 (continued): detail study 0003, art meta-principles
+
+- The user: at higher resolution the models could carry more detail. Study 0003 (`art/studies/0003_detail/`): a detail layer for 64 px per tile on the GDO Raptor's three looks (side windows, head and tail lights, grille, bumpers, fender flares, running boards, door seams, badge, mirrors, hood vents and seam, bed rails and ribs, antenna, hub caps, pod sight). Black vents read as holes; changed to the seam colour. Rendered at 192 px per tile; checked: details read at 64 and 96, noise at 32. Not shown to the user yet.
+- The user will get an image-model key later today (concept stage).
+- Drafted style principles; the user asked for more abstract ones, then gave their meta-principles (the RTS trilemma, recorded in insights). Looked at Steam screenshots (C&C3, RA3, Stormgate, AoE2 DE, Tempest Rising) and two Brood War shots, and replied. Stormgate was not cancelled as far as I could find (online play ended April 2026; offline patch).
