@@ -2885,3 +2885,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-14 — Colonists upgrade stats and panels (0660)
 - User: Drone takes Adaptive Plating. Designer placeholders: per-unit Upgrades per level, Shield Generators +1/s per level (shared), research panels.
+- User confirmed Shield Generators as one shared bonus; +1 vs +2 per level undecided (numbers pass). Folded into 0660's docs (no new entry: value unchanged).
