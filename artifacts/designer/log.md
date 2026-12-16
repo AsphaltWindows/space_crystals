@@ -3109,3 +3109,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T18:40:00Z — Slinger missile 5
 - User: 5 per missile (15 per salvo). Change 0744.
+
+## 2026-12-16T18:55:00Z — Peacekeeper cycle 1 s
+- Looked up SC1 Dragoon (20 / 1.26 s) and Hydralisk (10 / 0.63 s) for the user. User: Peacekeeper whole cycle 1 s. Militant 0.625 s. Change 0745.
