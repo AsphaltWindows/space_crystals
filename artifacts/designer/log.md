@@ -3079,3 +3079,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-16T16:30:00Z — Q0289 A; damage settled; Q0290
 - Q0289: user chose A (slide toward the stepping side). Change 0733. Backward-step rule offered, not chosen (loose end).
 - User: damage-per-shot values settled. Q0290 answered from docs (note wording: round infantry). Change 0734.
+
+## 2026-12-16T17:00:00Z — Rocketman area damage
+- User: area weapons set per light infantry unit fully inside; Rocketman 20 to light at 32 su (≈112 total), then scaled down to 100 total (≈18 light, ≈41 heavy). Change 0735.
