@@ -38,7 +38,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - AttackType: FullyConnected (laser; instant hit, cannot miss)
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget
-- Damage: 18 (placeholder)
+- Damage: **7** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot) (was 18)
 - Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
 - AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, a little less damage per shot than it, far slower-firing than the Militant: user, 2026-12-15)
@@ -46,7 +46,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - CooldownDuration: 3 frames (placeholder)
 - ReloadDuration: 16 frames (placeholder)
 
-One shot every 24 frames (1.5 s) ≈ 12 damage per second, the same output as the earlier rapid-fire version (6 damage every 0.5 s); fewer, bigger hits make armor matter less against it.
+With the placeholder timings, one shot every 24 frames (1.5 s). **The timings no longer fit**: at Damage 7 this is under 5 damage per second, but the Guard needs **more overall DPS than the Legionnaire (Rifle)** (Attack feel); retune them in the numbers pass (attack rate).
 
 ## Sonic Grenade (ability)
 (user, 2026-12-15: **the Guard's and Grenadier's grenades were swapped**: the Grenadier had the Sonic Grenade and the Guard the EMP Grenade). A **targeted ability**: the Guard throws a **sonic grenade** at a spot; its burst **slows every infantry unit** in its area: their **movement speed and attack speed are lowered** for a time. (Effect: user, 2026-12-13, as the Grenadier's then.)

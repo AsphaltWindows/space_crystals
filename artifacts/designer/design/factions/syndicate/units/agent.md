@@ -34,7 +34,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - AttackType: FullyConnected (Ranged; instant hit)
 - TargetDomain: Ground
 - TargetType: SingleTarget
-- Damage: 5
+- Damage: **5** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
 - Range: 2 grid units (placeholder; **shorter than the Peacekeeper's and Militant's, longer than melee**: same tiers)
 - MinRange: 0
 - AimDuration: 3 frames (timings placeholders; **most of the cycle must be Reload**: user, 2026-12-15)
@@ -42,7 +42,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - CooldownDuration: 2 frames
 - ReloadDuration: 14 frames
 
-One shot every 20 frames (1.25 s) = 4 damage per second, a third of a Guard's.
+One shot every 20 frames (1.25 s) = 4 damage per second (placeholder timings).
 
 ## Gathering
 

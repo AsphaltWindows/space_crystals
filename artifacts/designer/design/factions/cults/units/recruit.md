@@ -31,7 +31,7 @@ The Recruit is the Cults' basic worker unit, automatically produced by Recruitme
 - AttackType: FullyConnected (Melee)
 - TargetDomain: Ground
 - TargetType: SingleTarget
-- Damage: 3
+- Damage: **3** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot); unaugmented (augmentation raises it: factions/cults/augmentation.md)
 - Range: melee (adjacent contact)
 - AimDuration: 2 frames
 - FiringDuration: 8 frames
