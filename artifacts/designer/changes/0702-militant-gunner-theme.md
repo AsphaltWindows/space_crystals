@@ -11,7 +11,7 @@ The user set the theme of both Cults rifle infantry:
 
 For gameplay, the user added that **a Gunner's effective DPS is lower than its paper DPS**:
 - **Overkill**: big shots are wasted on targets that are nearly dead.
-- **Re-aiming**: during its long Aim, targets regularly get away before it fires, so it has to aim again.
+- **Re-aiming**: during its long Aim, its targets regularly die (killed by others) and sometimes move out of range before it fires, so it has to aim again. (Corrected the same day: the user meant "die".)
 
 The Militant opens fire more readily. The numbers pass must account for this.
 
