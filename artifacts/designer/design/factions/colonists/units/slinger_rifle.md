@@ -6,6 +6,8 @@ The **ground form of the Slinger**: the same infantry as the Slinger (Missile), 
 
 **Why a rifle, not a sabre** (user, 2026-12-16; confirmed after weighing a sabre): the rifle is the Legionnaire's **weaker** option, and it doesn't make sense for Slingers to be given the Legionnaire's better weapon. (Discussed: the missile form's long range already puts the Slinger in the back line, and a rifle keeps it there in both forms, without adding to melee clogging.)
 
+**The same bulky rifle as the Legionnaire (Rifle)** (user, 2026-12-16; factions/colonists/units/legionnaire_rifle.md: thick, not too long, clunky). **Not a dedicated back-line ground unit** (user): dedicated back-line infantry for ground-against-ground fights would not be good for the Colonists, given how strong their **Shield regeneration** is in small, early engagements and how **fast** their infantry is. So its rifle stays the weaker, clunky option, not a strong ranged weapon (designer reading: the same feel as the Legionnaire's rifle).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry (user, 2026-12-15: all Colonists infantry)

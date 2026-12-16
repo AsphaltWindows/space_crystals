@@ -222,7 +222,7 @@ Considerations the user wants kept in mind (not rules):
 - **Early engagements must be balanced** ("if they're not there won't be late game"). Later, large armies favour **small units**: they pack more tightly without blocking each other's fire, so more of them fire at once.
 - **Costs aren't comparable across factions** (a Cults unit uses up a Recruit; GDO production is gated by building times, etc.), so balance is judged by **unit-against-unit interactions**.
 - **Faster and longer-ranged is a hard counter** (it can kite), unless the slower unit has a way to close: the faster unit's long Aim or Cooldown, a hard-to-hit projectile, or another mechanic.
-- **Colonists Shields** (continuous regeneration) give them a big advantage in **small** fights. Fine and expected.
+- **Colonists Shields** (continuous regeneration) give them a big advantage in **small** fights. Fine and expected. Together with their **fast infantry**, this is why the Colonists should **not** have a **dedicated back-line infantry for ground-against-ground fights** (user, 2026-12-16): their ranged ground options (the Legionnaire's and Slinger's rifle) stay the weaker, clunky ones.
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.

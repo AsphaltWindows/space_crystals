@@ -3044,3 +3044,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:14:15Z — Slinger rifle kept; Slinger look
 - User: Slinger keeps the rifle (Legionnaire's weaker weapon). Slinger look: Legionnaire-like armour + over-the-shoulder launcher protruding opposite the rifle hand. Legionnaire Rifle shows its sabre (handle on body, or sheathed at hip: open). slinger docs, legionnaire_sabre.md. Change 0721.
+
+## 2026-12-16T05:16:23Z — Slinger rifle
+- User: same bulky rifle as the Legionnaire; no dedicated Colonists back-line ground infantry (shields + speed). slinger_rifle.md, units.md. Change 0722. Open: Legionnaire sabre handle vs sheathed at hip.
