@@ -2,6 +2,8 @@
 
 The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares an identical physical profile with the Legionnaire (Rifle) and may convert into one at will (see Weapon Conversion below).
 
+**Gameplay uses** (user, 2026-12-16): convert to the **Rifle** **when melee is clogged**, or for **low-health Legionnaires that get pulled back**. (Designer reading: so the **Sabre** is the main fighting form, high DPS and very efficient in small engagements, and the Rifle lets Legionnaires keep contributing from behind.)
+
 **Sabre** (user, 2026-12-15): an **energy weapon** with **high overall DPS** (Sabres are very efficient in small engagements: systems/units.md > Infantry relationships). **Two-handed and curved** (user, 2026-12-16); its blade **turns off** (like a lightsaber) when the Legionnaire converts.
 
 **Look** (user, 2026-12-15): Legionnaires wear **combat suits**, sleek and form-fitting (the Colonists species: factions/colonists/overview.md > Look (species)). **Two separate weapons** (user, 2026-12-16): converting switches between the sabre (switched off) and the **holstered** gun (factions/colonists/units/legionnaire_rifle.md).

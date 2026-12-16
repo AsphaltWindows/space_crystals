@@ -3038,3 +3038,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:03:27Z — Colonists/Legionnaire look details
 - User: Colonists a little taller than humans (natural), mouth, eyes glow a bit, tail ~arm reach, clean with glowing veins, Zealot-like sleek suits, no recognisable branding; Legionnaire two weapons: curved two-handed energy sabre (switches off), bulky thick Covenant-launcher-like gun holstered. overview.md, legionnaire docs. Change 0719.
+
+## 2026-12-16T05:07:21Z — Legionnaire uses; A0001 part 2
+- User: Rifle when melee clogged or for pulled-back low-health Legionnaires. Accepted AD drawn-size rule (A0001 2a): core/art_direction.md > Drawn Size. Change 0720.

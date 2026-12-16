@@ -12,6 +12,13 @@ Sprites are **pre-rendered from 3D models**: each unit and building is modeled i
 - **NativePixelsPerTile - 32** (1 native pixel = 2 space units).
 - The camera shows 28 grid units across (core/camera.md > Zoom), so native art is scaled up on screen: about 2.1× at 1920 px wide, 2.9× at 2560 px, 4.3× at 3840 px. At every common resolution the pixels stay visible, which keeps the pixel-art look. (The scaling method is a technical choice.)
 
+## Drawn Size
+(user, 2026-12-16; A0001 part 2, the Art Director's recommendation) How a unit's drawing relates to its Silhouette (the shape that collides and that range is measured to):
+- **Vehicles**: the hull and the wheels or tracks **fill the Silhouette**; **thin parts** (barrels, antennas, launcher tubes) may **overhang it by up to 8 su**.
+- **Infantry and aircraft** are drawn **inside** their Silhouettes, except thin parts, which may overhang by up to 8 su the same way (e.g. a Colonists tail: factions/colonists/overview.md > Look (species)).
+- **Shadows** fall outside.
+So what the player sees matches what collides and where range is measured from.
+
 ## Building Orientations
 All placement orientations stay available to the player (core/entities.md > Structure Type: 4 rotations × flip, up to 8 for ABCD). Because sprites are rendered from 3D models, **each distinct orientation gets its own render**. A flip is rendered from the mirrored model, so lighting stays correct, and no orientation is restricted for art reasons.
 
