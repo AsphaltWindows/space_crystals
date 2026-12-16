@@ -4,6 +4,14 @@
 
 The Cults' spell caster (spells: Shroud, Mirage), trained from a single Recruit at the Cathedral. Ties into the Cults lore of figures who rise by consuming Space Crystals. Infantry — can be augmented at the Altar.
 
+**Role intent** (user, 2026-12-16): it is there to **help deliver your troops into battle safely**. It **protects them with the Shroud against heavy damage**.
+
+**Lore / theme** (user, 2026-12-16; **lore, not its gameplay use**):
+- **The player is the leader.** When playing the Cults, the player is the leader, and **Disciples are the leader's disciples**.
+- **How one becomes a Disciple**: by **communing with the leader** and **engaging in crystal consumption** (the Cults lore of figures who rise by consuming Space Crystals). Sometimes it happens **during the merger of two cults**; sometimes the leader **promotes a loyal, promising officer**. In play it is trained from one Recruit at the Cathedral (above).
+- **The substance**: Disciples **carry around a substance** which they use to create **illusions** (Mirage) and the **Shroud**, a **sandstorm-like phenomenon**. So the Shroud cloud reads as a sandstorm (designer reading of how the cloud looks, to confirm), and Mirage comes from the same substance.
+- **Look**: **concept art exists** (user, 2026-12-16), held by the Art Director (artifacts/art_director/style_guide.md: the hood and shawl in player colour).
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## Trained at - Cathedral (consumes 1 Recruit; Unit Control cost 1)
