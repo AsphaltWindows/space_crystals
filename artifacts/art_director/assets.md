@@ -9,7 +9,7 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 - **Vehicles wait; infantry first** (0695, answering A0001 part 1): vehicle and aircraft Silhouettes stay placeholders; don't start the Raptor's model.
 - **Drawn size** (0720, A0001 part 2, `core/art_direction.md > Drawn Size`): vehicles fill their Silhouette with hull and wheels or tracks; thin parts (barrels, antennas, launcher tubes, a Colonists tail) may overhang by up to 8 su; infantry and aircraft are drawn inside theirs; shadows fall outside.
 - **Infantry footprints are near-circles** (0683): light 27 su across, heavy 41 su (placeholders).
-- A0001 part 3 (native pixel scale) is still with the user.
+- Native pixel scale: the user chose 64 px per tile (2026-12-16; A0001 part 3), relayed to the Designer as A0002 for the design to record. Working infantry height 35 su (head top), to confirm.
 
 ## GDO
 

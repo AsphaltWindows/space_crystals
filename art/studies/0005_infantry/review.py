@@ -174,7 +174,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </div>
   <section aria-labelledby="lineup">
     <h2 id="lineup">Line-up at game size</h2>
-    <p class="muted">One tile per unit, shown about three times larger than a 1920 px screen would show it. The 32 px versions are drawn at the same size, so their pixels are twice as coarse, as in the game.</p>
+    <p class="muted">One tile per unit, enlarged to inspect: at full page width, about one and a half times the size a 1920 px wide screen shows. The 32 px versions are drawn at the same size, so their pixels are twice as coarse.</p>
     <div class="lineups">{rows}</div>
   </section>
   <section aria-labelledby="notes">

@@ -5,7 +5,7 @@ The detailed look of Space Crystals, consistent with `artifacts/designer/design/
 ## Global
 
 ### Camera and projection (provisional)
-- Oblique 3/4 view matching the client: the ground maps 1:1 (a tile is a 32x32 square), height is drawn up the screen at **0.75 px per px** (an orthographic camera at elevation 53.13° with 1.25:1 pixel aspect). The tilt is to be settled with the user.
+- Oblique 3/4 view matching the client: the ground maps 1:1 (a tile is a 64x64 square of native pixels: the user's choice, 2026-12-16, A0002; it was 32x32), height is drawn up the screen at **0.75 px per px** (an orthographic camera at elevation 53.13° with 1.25:1 pixel aspect). The tilt is to be settled with the user.
 
 ### Light (provisional)
 - One sun from the **front-left** (azimuth 215°, elevation 55°): tops brightest, west and south faces lit, shadows fall to the back-right. A soft uniform ambient so shaded faces keep their colour.

@@ -9,11 +9,13 @@ import sys
 
 from PIL import Image
 
-from review import MODELS, card, tile, uri
+from review import MODELS, tile, uri
 
 ROUND = 'r2'
 CLOSE = (128, 0, 896, 768)
 LADDER_MODEL = 'gemini-3.1-flash-image'  # its grounds came out the most even across the four builds
+PX = 64  # native pixels per tile: the user's choice, 2026-12-16 (A0001 part 3, A0002)
+TRUE = 1920 / 28 / PX  # on-screen scale at 1920 px wide, 28 tiles across (core/camera.md > Zoom): about 1.07
 
 UNITS = [
     ('peacekeeper', 'Peacekeeper', 'Basic infantry · armoured',
@@ -44,10 +46,11 @@ NOTES = [
     'At 64 px per tile each unit is told apart by one big shape: the Peacekeeper\'s shield, the Rocketman\'s '
     'launcher, the Field Engineer\'s blue toolbox and striped vest, the Drone Operator\'s drone pack. The drone '
     'reads least clearly; I\'d make its rotors stick out more.',
-    'At 32 px per tile the slim figures thin out to small dark shapes with blue shoulders, and only the launcher '
-    'still reads well. The 42 su build holds up best there.',
-    'My height pick: 35 su if the game uses 64 px per tile, the pixel scale I recommend (still open with you), and '
-    '42 su if it uses 32. Taller infantry also look bigger next to vehicles and buildings, whose sizes are still open.',
+    'You chose 64 px per tile, so this page shows only that scale: enlarged to inspect, and at true size, as a '
+    '1920 px wide screen shows it (28 tiles across).',
+    'Height: at 64 px per tile my pick is 35 su. It keeps the figures slim and about as present on screen as round '
+    '1\'s stocky ones. 42 su reads bigger still, but makes infantry look large next to vehicles and buildings, whose '
+    'sizes are still open.',
     'The Rocketman is the slimmest, as you said: both models gave him a thin vest and goggles and no plates.',
     'The gunmetal is still darker than the ground, as in round 1, so the blue does most of the work. Lighter armour '
     'would read better; that belongs to the GDO paint scheme, which is still open.',
@@ -59,21 +62,36 @@ def painting(out, rnd, model, unit):
     return Image.open(f[0]).convert('RGB') if f else None
 
 
-def ladder_col(im, label, sub, pick):
-    big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
-    s64, s32 = uri(tile(im, 64)), uri(tile(im, 32))
-    tag = '<span class="pick">my pick at 64 px</span>' if pick else ''
-    return f'''<figure class="rung{' picked' if pick else ''}">
-  <figcaption><b>{label}</b> · {sub} {tag}</figcaption>
-  <img class="big" src="{big}" alt="Peacekeeper, {label.lower()}, {sub}: close-up" width="480" height="480">
-  <div class="small">
-    <div><img src="{s64}" alt="Peacekeeper, {sub}, at 64 px per tile" width="64" height="64"><span>64 px per tile</span></div>
-    <div><img src="{s32}" alt="Peacekeeper, {sub}, at 32 px per tile" width="32" height="32"><span>32 px per tile</span></div>
-  </div>
+def views(im, alt):
+    """The tile at 64 px: enlarged with hard pixels, and at true size on a 1920 px wide screen."""
+    s = uri(tile(im, PX))
+    t = round(PX * TRUE)
+    return f'''<div class="small">
+    <div><img class="px" src="{s}" alt="{alt} at 64 px per tile, enlarged" width="{PX}" height="{PX}"><span>enlarged</span></div>
+    <div><img class="true" src="{s}" alt="{alt} at true size on a 1920 px wide screen" width="{t}" height="{t}"><span>true size</span></div>
+  </div>'''
+
+
+def card(im, label, title):
+    big = uri(im.crop(CLOSE).resize((768, 768), Image.LANCZOS), 'JPEG')
+    return f'''<figure class="card">
+  <figcaption>{label}</figcaption>
+  <img class="big" src="{big}" alt="{title}, {label}: close-up" width="768" height="768">
+  {views(im, f'{title}, {label},')}
 </figure>'''
 
 
-def lineup(out, model, label, px):
+def ladder_col(im, label, sub, pick):
+    big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
+    tag = '<span class="pick">my pick</span>' if pick else ''
+    return f'''<figure class="rung{' picked' if pick else ''}">
+  <figcaption><b>{label}</b> · {sub} {tag}</figcaption>
+  <img class="big" src="{big}" alt="Peacekeeper, {label.lower()}, {sub}: close-up" width="480" height="480">
+  {views(im, f'Peacekeeper, {sub},')}
+</figure>'''
+
+
+def lineup(out, model, label, px=PX):
     strip = Image.new('RGB', (px * len(UNITS), px))
     for i, (u, *_r) in enumerate(UNITS):
         im = painting(out, ROUND, model, u)
@@ -81,17 +99,21 @@ def lineup(out, model, label, px):
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
     spans = ''.join(f'<span>{t}</span>' for _, t, *_r in UNITS)
+    src = uri(strip)
+    tw = round(px * len(UNITS) * TRUE)
     return f'''<figure class="lineup">
-  <figcaption>{label} · {px} px per tile</figcaption>
-  <img src="{uri(strip)}" alt="{label} at {px} px per tile: {names}" width="{px * len(UNITS)}" height="{px}">
+  <figcaption>{label}</figcaption>
+  <img class="px" src="{src}" alt="{label} at 64 px per tile, enlarged: {names}" width="{px * len(UNITS)}" height="{px}">
   <div class="names" aria-hidden="true">{spans}</div>
+  <img class="true" src="{src}" alt="{label} at true size on a 1920 px wide screen: {names}" width="{tw}" height="{round(px * TRUE)}">
+  <span class="truelabel">true size</span>
 </figure>'''
 
 
 def main(out):
     rungs = ''.join(ladder_col(painting(out, rnd, LADDER_MODEL, u), label, sub, i == PICK)
                     for i, (rnd, u, label, sub) in enumerate(LADDER))
-    rows = ''.join(lineup(out, m, label, px) for px in (64, 32) for m, label in MODELS)
+    rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     units = []
     for key, title, role, desc in UNITS:
         cards = [card(Image.open(os.path.join(out, 'inputs_r2', f'{key}.png')).convert('RGB'), 'Our block-out', title)]
@@ -140,7 +162,9 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .pick {{ font: 500 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap }}
 .lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
 .lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
-.lineup img {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
+.lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
+.lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
+.truelabel {{ font: .75rem var(--mono); color: var(--muted) }}
 .lineup figcaption, .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
 .names {{ display: grid; grid-template-columns: repeat({len(UNITS)}, minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
 .names span {{ min-width: 0; overflow-wrap: anywhere }}
@@ -152,10 +176,10 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
-.small {{ display: flex; gap: 12px; flex-wrap: wrap }}
+.small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
 .small div {{ display: grid; gap: 4px; justify-items: start }}
-.small img {{ width: 96px; height: 96px; image-rendering: pixelated; border-radius: 2px }}
-.card .small img {{ width: 120px; height: 120px }}
+.small img {{ border-radius: 2px; display: block }}
+.small img.px {{ width: 128px; height: 128px; image-rendering: pixelated }}
 .small span {{ font: .75rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
@@ -165,8 +189,8 @@ code {{ font-family: var(--mono); font-size: .85em }}
   <div class="intro">
     <p class="eyebrow">Study 0005 · round 2 · GDO</p>
     <h1>GDO Infantry Concepts</h1>
-    <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 or 32 pixels per tile it is what players will see.</p>
-    <p class="ask"><b>To answer:</b> which height, and do the Field Engineer and Drone Operator look right? They are my proposals; the design describes only the Peacekeeper's and the Rocketman's look.</p>
+    <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
+    <p class="ask"><b>To answer:</b> is 35 su the right height, or would you rather have 42? And do the Field Engineer and Drone Operator look right? They are my proposals; the design describes only the Peacekeeper's and the Rocketman's look.</p>
   </div>
   <section aria-labelledby="height">
     <h2 id="height">How tall?</h2>
@@ -175,7 +199,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </section>
   <section aria-labelledby="lineup">
     <h2 id="lineup">The four at game size, 35 su tall</h2>
-    <p class="muted">One tile per unit, shown about three times larger than a 1920 px screen would show it. The 32 px versions are drawn at the same size, so their pixels are twice as coarse.</p>
+    <p class="muted">One tile per unit at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
     <div class="lineups">{rows}</div>
   </section>
   <section aria-labelledby="notes">
