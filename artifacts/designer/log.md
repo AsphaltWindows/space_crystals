@@ -3003,3 +3003,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:45:58Z — Militant purpose
 - User: anti-air; tankier/faster with augmentation; crystal-cheap Recruit-expensive all-rounder. militant.md, units.md. Change 0706.
+
+## 2026-12-16T03:50:36Z — Recruit purpose/theme; augmented looks
+- User: frail cult members → ferocious fighters with augmentation, still workers; 85 HP fully augmented; late-game complement to Militant; MaxHP 45 settled; augmented Cults infantry need different models (granularity open). recruit.md, augmentation.md, units.md. Change 0707.

@@ -2,12 +2,17 @@
 
 The Recruit is the Cults' basic worker unit, automatically produced by Recruitment Halls from the surrounding Recruitable population. Recruits gather Space Crystals, construct buildings from outside the site, assist in-progress construction, can enter an Armory to be trained into Militants or Gunners, can enter an Altar to be augmented, can enter a Cathedral to be trained into Disciples, staff research buildings such as the Temple, Gunworks, and Grease Pit (only Recruits can staff research), and power the Shrine by joining its ritual. Recruits have a melee attack for basic self-defense.
 
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships): a worker that **grows into a fighter with augmentation**. As augmentation research advances they become **more ferocious and vigorous fighters** who **remain capable workers**. With both augmentations at Level 3 (+4 Constitution / +4 Metabolism net) a Recruit has **85 MaxHP**, and is **considerably faster** with a **stronger, faster melee attack** (+60% speed and attack speed, melee Damage 3 → 7; factions/cults/augmentation.md). In the late game, augmented Recruits serve as a **complement to the Militant**.
+
+**Lore / theme** (user, 2026-12-15): Recruits **start off as frail-looking cult members**. As augmentations become more advanced they become more **ferocious and vigorous**.
+- **Augmented looks** (user): differently augmented Recruits need **different models** (factions/cults/augmentation.md > Augmented looks).
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - LightInfantry
 
 ## Silhouette - near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square)
-## MaxHP - 45 (user, 2026-12-14; was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
+## MaxHP - 45 (**settled**, user, 2026-12-15: "we have nailed down the starting 45 hp count for recruits"; set 2026-12-14, was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
 ## PointArmor - 0
 ## FullArmor - 0
 ## SightRange - 5 grid units
