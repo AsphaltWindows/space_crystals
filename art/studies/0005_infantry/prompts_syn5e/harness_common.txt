@@ -1,0 +1,7 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees. The unit belongs to the Syndicate, a faction of cyborgs in black jumpsuits with blue player-colour shoulders and sleeves and dark steel exoskeletons.
+
+The second image is a close-up of another Syndicate unit, only to show the torso gear wanted: no armour plate, the black jumpsuit's front with its zip showing, and a black webbing harness: two straps over the shoulders running down the chest, joined by a cross strap, and fastened to a wide utility belt with pouches.
+
+Edit only the torso, as described below. Keep everything else exactly as it is: the figure, its pose and size, the head and goggles, the blue shoulders and sleeves, the exoskeleton, the power pack, the weapon, the camera and framing, the colours, the lighting and the shadow. Add no other objects, no text, no frame and no interface.
+
+The change: remove the armour plate from the chest, so the black jumpsuit shows there instead, with a black webbing harness like the one in the second image.

@@ -1,0 +1,6 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees. The unit is a Syndicate Agent: a cyborg worker who mines crystals, in a black jumpsuit with blue player-colour shoulders and sleeves, a black webbing harness and a dark steel exoskeleton, holding a powered pickaxe in its right hand.
+
+The second image is a close-up of another painting's pickaxe, only to show the pickaxe wanted.
+
+Edit only the pickaxe, as described below. Keep everything else exactly as it is: the figure, its pose and size, the hand holding the pickaxe, the head and goggles, the harness, the exoskeleton, the power pack, the camera and framing, the colours, the lighting and the shadow (only the pickaxe's own shadow may change). Add no other objects, no text, no frame and no interface.
+

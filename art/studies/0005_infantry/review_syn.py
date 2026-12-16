@@ -59,21 +59,23 @@ NOTES = [
 # The latest options per unit (user, 2026-12-16: "Show me the latest options for each unit (3 panels with labeled
 # options and in-game size look)"): (unit, [(code, file in OUT_DIR, label)]). The player colour stays on the
 # jumpsuit (the user turned down the colour on the gear, S5-P-GR7/8, S5-N-GU3, S5-N-AG1: this page's version 4).
+# The picks (user, 2026-12-16): "green eye for everyone. Chest plate should be guard only. Grenadier and agent should
+# have something like what the agent in s5-p-ag has", then "S5-P-GR9 and S5-N-AG2 is what we went".
 PANELS = [
-    ('Agent', [('S5-N-AG', 'syn5/gemini-3.1-flash-image_agent_0.jpg', 'Your pickaxe pick'),
-               ('S5-P-AG', 'syn5/gemini-3-pro-image_agent_0.jpg', 'Pro\'s Agent')]),
-    ('Grenadier', [('S5-P-GR6', 'syn5e/S5-P-GR6.png', 'Your picks: clipped launcher, green eye')]),
-    ('Guard', [('S5-N-GU2', 'syn5e/S5-N-GU2.jpg', 'Your laser pick, amber eye'),
-               ('S5-N-GU4', 'syn5e/S5-N-GU4.png', 'The same, green eye')]),
+    ('Agent', [('S5-N-AG2', 'syn5e/S5-N-AG2.png', 'Harness, pickaxe, green eye')]),
+    ('Grenadier', [('S5-P-GR9', 'syn5e/S5-P-GR9.png', 'Harness, clipped launcher, green eye')]),
+    ('Guard', [('S5-N-GU4', 'syn5e/S5-N-GU4.png', 'Chest plate, larger laser, green eye')]),
 ]
 PANEL_NOTES = [
-    'S5-P-GR6 is S5-P-GR with the launcher clipped onto the end of the arm frame (Pro\'s edit, S5-P-GR3) and the '
-    'eyepiece lit green by me, at the strength you picked (S5-P-GR2).',
-    'S5-N-GU4 is S5-N-GU2 with its cybernetic eye lit green the same way; nothing else changed. S5-P-AG\'s goggles '
-    'show an amber light too, copied from the Guard; S5-N-AG\'s are dark.',
-    'At 64 px no eye light shows. The blue shoulders and sleeves carry the player colour, and the Guard\'s laser '
-    'reads by its red.',
-    'The holstered Guard (S5-N-GH, below) still has the old laser; once the Guard is settled it gets the new one.',
+    'S5-N-AG2: S5-N-AG with its chest plate swapped for S5-P-AG\'s harness (a Pro edit, given S5-P-AG\'s torso), its '
+    'pickaxe kept, its eye lit green by me.',
+    'S5-P-GR9: S5-P-GR with the launcher clipped onto the arm frame (S5-P-GR3), the chest plate swapped for the harness, '
+    'its eye lit green.',
+    'S5-N-GU4: S5-N-GU with the larger laser (S5-N-GU2) and its cybernetic eye lit green.',
+    'At 64 px the blue shoulders and sleeves carry the player colour, the amber packs show as points of light and the '
+    'Guard\'s laser reads by its red. The eye lights don\'t show at that size.',
+    'They are saved as the faction\'s concept references (previews/agent, grenadier, guard), and the style guide now '
+    'records the Syndicate look.',
 ]
 
 
@@ -157,7 +159,7 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .ref img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
 .ref figcaption {{ font-size: .8rem; color: var(--muted) }}
 .lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
-.panels {{ display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 16px; align-items: start }}
+.panels {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start }}
 .panel {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
 .opts {{ display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px }}
 .panel .card {{ border: 0; padding: 0; background: none }}
@@ -191,14 +193,14 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Syndicate · latest options</p>
+    <p class="eyebrow">Study 0005 · Syndicate · the picks</p>
     <h1>Syndicate Infantry Concepts</h1>
-    <p>The latest options for each unit, with your picks applied: the Grenadier's clipped launcher and green eye, the Guard's larger laser, the Agent's pickaxe. The player colour stays on the jumpsuit's shoulders and sleeves and the gear keeps its own dark steel, as you chose; the try with the colour on the gear is this page's version 4.</p>
+    <p>The Syndicate infantry as you picked them: S5-N-AG2, S5-P-GR9 and S5-N-GU4. A green eye light on all three, a chest plate on the Guard only and S5-P-AG's black webbing harness on the Agent and the Grenadier; the player colour stays on the jumpsuit's shoulders and sleeves. The options before this are in this page's version 5, the colour on the gear in version 4.</p>
     <p class="muted">Every image has a code in its corner, the same wherever it appears: S5-P-GU is round 5, Pro, Guard; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (S5-N-GU4).</p>
-    <p class="ask"><b>To answer:</b> which Agent, S5-N-AG or S5-P-AG? Should the Guard's cybernetic eye turn green like the Grenadier's (S5-N-GU4) or stay amber (S5-N-GU2)? And is the Grenadier, S5-P-GR6, done?</p>
+    <p class="ask"><b>Next:</b> the holstered Guard with the new laser, if you want that pose kept; then the Cults or the Colonists infantry, or the first 3D model.</p>
   </div>
   <section aria-labelledby="options">
-    <h2 id="options">Latest options</h2>
+    <h2 id="options">The picks</h2>
     <div class="panels">{panels}</div>
     <ul>{panel_notes}</ul>
   </section>

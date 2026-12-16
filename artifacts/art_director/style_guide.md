@@ -24,10 +24,18 @@ The detailed look of Space Crystals, consistent with `artifacts/designer/design/
 Study 0001 (2026-12-15) offers three directions per faction on its fast light vehicle; the user's picks will be recorded here.
 
 ### GDO
-*Not chosen yet.*
+*Vehicles not chosen yet.* Infantry concepts picked by the user 2026-12-16 (study 0005 rounds 2-5): `previews/{peacekeeper,rocketman,field_engineer,drone_operator}/concept.jpg`; the decisions are in `insights.md`.
 
 ### Syndicate
-*Not chosen yet.*
+Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and edits). References: `previews/{agent,grenadier,guard}/concept.jpg` (S5-N-AG2, S5-P-GR9, S5-N-GU4).
+- **People**: cyborg workers in sleek true-black jumpsuits; a close-fitting black hood, dark goggles and a rounded respirator with one filter. Every unit has one green-glowing eye light on its goggles.
+- **Exoskeleton**: machined dark steel, exposed and skeletal, lean, no heavy plates: a frame down the outside of each leg on a footplate and a curved leaf spring, a rigid belt across the hips joining the two, a segmented spine column, a collar and a shoulder yoke, struts with actuators along the arms.
+- **Torso**: a black webbing harness (two shoulder straps down the chest, a cross strap, a wide belt with pouches). A chest armour plate on the Guard only.
+- **Power**: a compact power pack on the back with amber-glowing cells; the Guard's is bigger, above its shoulders, feeding its laser.
+- **Weapons**: clipped to the end of the arm's exoskeleton strut along the right forearm, not held by a grip; they unclip into a holster in the right thigh frame. Lasers are red (the faction's rule). The Grenadier's is a short drum launcher; the Agent works with a powered pickaxe with an amber hub.
+- **Lights**: green for eyes, amber for cells, lamps and tools, red for lasers. No brass, copper or leather.
+- **Team colour**: the jumpsuit's shoulders and upper sleeves. Tried on the gear instead (the chest-plate straps, a band on the plate, the battery pack) and turned down by the user.
+- **At 64 px**: a dark figure on long legs, read by the blue shoulders and sleeves, the amber pack and the weapon; the red laser reads best. Eye lights don't show at that size.
 
 ### Cults
 *Not chosen yet.*
@@ -41,4 +49,5 @@ Study 0001 (2026-12-15) offers three directions per faction on its fast light ve
 - **0003 Detail for 64 px** (2026-12-15): `art/studies/0003_detail/`. A detail layer (windows, lights, flares, steps, seams, bed rails, antenna) on the GDO Raptor's three looks, at 32 to 96 px per tile. Status: rendered, not shown yet.
 - **0004 Tone concepts** (2026-12-15): `art/studies/0004_tone/`. The Raptor block-out painted over in three tones (A bright and playful, B darker with a touch of caricature, C grounded) with two Gemini image models, each also shrunk to game size. Round 2: the corporate white Raptor painted clean (1), in the field (2) and dark (3). Round 3: an advanced military version in gunmetal grey (1), desert tan (2) and slate green-grey (3). Round 4: the round 3 pick (gunmetal grey, Nano Banana 2) with four wheel sizes, from current to extreme. Status: shown to the user (https://claude.ai/artifact/GK37acJhtQZKMnreyq3sSQ).
 - **0005 Infantry concepts** (2026-12-16): `art/studies/0005_infantry/`. Clay block-outs of each faction's basic infantry plus the GDO Rocketman (one tile at 1024 px, facing 315°), painted over by both Gemini models, with a game-size line-up. Round 1 shown to the user: https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN
+  - Syndicate rounds 2-5 and edits (2026-12-16): from hand-built and primitive, to a black jumpsuit and a machined exoskeleton, to the picks above. Page: https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk. Every image carries a code (S5-N-AG2: Syndicate round 5, Nano Banana 2, Agent, second edit).
   - Round 2, GDO only (2026-12-16): the user found round 1 too thick and asked for thinner, a little more realistic figures, one faction at a time. `figures_r2.py`: a slim, athletic adult about 7 heads tall with real limb thickness and gear at its real size; the Rocketman slimmer still (no armour). Height ladder for the Peacekeeper at 28, 35 and 42 su; the four GDO infantry at 35 su. Prompts in `prompts_r2/`.
