@@ -174,3 +174,11 @@
 - **Open:** Q0260 (the throw's command indicator) and Q0261 (whether the glider's overshoot figure is a bound); 0608 waits on Q0261.
 - **Slips:** a merge check that counted master's intervening merges (MQ11a's 17 files were MQ11c's scripts; the patch-ids matched); a soak subset run without `--ignored`, which ran nothing.
 - **Next:** the user is designing with the Designer, so the Director waits for new change entries and the answers to Q0260 and Q0261.
+
+## 2026-12-15, late night (after a context compaction)
+- Merged: M18-R1 (`72b063d75`) with the planner M15-AP2 stacked on it (`2dac1ff81`), the joint gate's one failure (`augmentation::raw_reads` reading the planner's own field) fixed by renaming it `moves_by`; M15-TL1 (`2dfc2f75f`, a red test ignored with its finding); M18-PB1 (`a462da8f3`, point-blank up to the attacker's extent toward the target: finished by the Director after the context message: re-wraps, fmt, gate).
+- TL1's finding re-read by TL2: no back-off fault (the base turns in place before it drives); the one fault, the turret dropping its lock as the base backs off, fixed at WIP; TL2b finishing it.
+- Questions: Q0284 (the lock during a back-off: answered by 0705, A), Q0285 (gliders and the approach: answered by 0711, A), Q0286 (the turret during an Attack Ground's back-off: open).
+- Triaged 0703 to 0712: numbers-pass constraints queued (0703, 0704, 0706, 0708's speeds, 0709 superseded by 0710), the augmented looks for later (0707, 0708), 0712 (the grenade swap) queued as M20-GS.
+- Launched M15-CS1 (the contact step across the heading) and M15-TL2b; drafted M15-AP2b (the planner wired into the attack; after TL2b) and M20-GS (after CS1).
+- Caches: six merged worktrees' `target/` deleted (33% disk); the spare seed is TL1's worktree.
