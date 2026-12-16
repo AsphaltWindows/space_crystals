@@ -110,7 +110,8 @@ pub(crate) fn update(
         };
         reach.begin_unit();
         update_unit(orders, &mut unit, world, &mut claims, reach);
-        turret::run(&mut unit, world);
+        let backs_off = orders.current.as_ref().and_then(engage::backing_off_from);
+        turret::run(&mut unit, backs_off, world);
         dropped.extend(unit.dropped.drain(..).map(|kind| (unit.id, kind)));
         o.landing = unit.landing;
         channelling.extend(shroud::member(o));

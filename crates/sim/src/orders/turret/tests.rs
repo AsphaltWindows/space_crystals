@@ -14,7 +14,7 @@ use crate::combat::turret::testing::{
 use crate::command::DebugCommand;
 use crate::defs::{AttackAttrs, ObjectKind, TurretAttrs};
 use crate::ids::{ObjectId, PlayerId};
-use crate::orders::{OrderKind, Target};
+use crate::orders::{Behaviour, OrderKind, Target};
 use crate::shape::Shape;
 use crate::testing::{ScenarioBuilder, TestSim};
 use crate::units::{Tick, gu};
@@ -482,32 +482,121 @@ fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
     }
 }
 
-/// The same scene with an Attack on A, which the base holds: the lock stays on A inside MinRange, and the unit, backing
-/// off by the engagement's rule (`systems/controls/command_behaviors.md > AttackingObject`, Target inside MinRange),
-/// moves away from A. Ignored: the code as built engages nothing while it backs off (`orders::engage::too_close`), so
-/// the lock is no longer the base's and goes, in the tick after the one that ends with A inside MinRange.
+/// Whether the unit's Attack backs off from its target (`AttackOrder::backing_off`).
+fn backing_off(t: &TestSim) -> bool {
+    let orders = t.sim().object(UNIT).unwrap().orders.as_ref().unwrap();
+    let state = orders.current.as_ref().map(|active| &active.state);
+    matches!(state, Some(Behaviour::Attack(s)) if s.backing_off.is_some())
+}
+
+/// The same scene with an Attack on A (and no B), which the base holds, and C (id 3), a Drone spawned at (40, 180) at
+/// tick 2 and sent east along y = 180 at tick 7. As A walks inside MinRange the unit backs off from it
+/// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), and its turret keeps the lock
+/// on A through the back-off, ignoring C as C crosses its arc (360°) in reach and beyond MinRange
+/// (`systems/controls/commands.md > TurretCommandState > When a lock ends`); every shot is at A, from beyond MinRange,
+/// and the first after the back-off starts is from at most MinRange + 1 grid unit. By hand: A is 92.6 su off at tick
+/// 28's end, so the back-off starts in tick 29; the base turns in place (5° a tick) until tick 61 and then drives,
+/// while A walks on west round it; C is in reach from tick 31's end to tick 66's; A is clear of MinRange at tick 70's
+/// end (96.1 su) and the turret fires on it in that tick; the back-off ends in tick 74.
 #[test]
-#[ignore = "finding: a base backing off engages nothing, so its turret's lock is dropped inside MinRange"]
-fn an_attack_s_lock_is_kept_inside_min_range_and_the_base_backs_off() {
-    let a = ObjectId(2);
+fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_enemy_in_reach_is_ignored() {
+    let (a, c) = (ObjectId(2), ObjectId(3));
     let _def = turret_unit(turret(360.0, 12.0), AttackAttrs { min_range: 1.5, ..GUN });
-    let (mut t, gun) = min_range_scene(true, OrderKind::Attack(a));
-    let (mut inside, mut seen) = (None, false);
+    let (mut t, gun) = min_range_scene(false, OrderKind::Attack(a));
+    t.spawn_unit_at(2, ObjectKind::Drone, P2, Vec2::new(40.0, 180.0));
+    t.order_at(
+        7,
+        P2,
+        &[c],
+        OrderKind::Move(Target::Point(Vec2::new(1500.0, 180.0))),
+        false,
+    );
+    let (reach, min) = (gu(gun.range), gu(gun.min_range));
+    let (mut start, mut end, mut first_shot, mut c_in_reach) = (None, None, None, vec![]);
+    while t.sim().tick() < 100 {
+        let before = distance(&t, UNIT, a);
+        t.step();
+        let tick = t.sim().tick();
+        let lock = locked(&t, UNIT);
+        assert_ne!(lock, Some(c), "tick {tick}: C is never locked");
+        if (min..=reach).contains(&distance(&t, UNIT, c)) {
+            c_in_reach.push(tick);
+        }
+        if backing_off(&t) {
+            let &mut (first, from) = start.get_or_insert((tick, before));
+            assert!(
+                inside_min_range(&gun, from),
+                "tick {first}: the back-off starts with A {from} off"
+            );
+            assert_eq!(lock, Some(a), "tick {tick}: the turret keeps A through the back-off");
+            end = Some(tick);
+        } else {
+            assert!(
+                start.is_some() || !inside_min_range(&gun, before),
+                "tick {tick}: A {before} off"
+            );
+        }
+        let gap = distance(&t, UNIT, a);
+        if let Some(&(_, target)) = shots(&t, UNIT).iter().find(|&&(at, _)| at == tick) {
+            assert_eq!(target, a, "tick {tick}: every shot is at A");
+            assert!(!inside_min_range(&gun, gap), "tick {tick}: a shot at A {gap} off");
+            if start.is_some() {
+                first_shot.get_or_insert((tick, gap));
+            }
+        }
+    }
+    let ((first, from), last) = (start.expect("it backs off"), end.expect("it backs off"));
+    assert_eq!(first, 29, "the first tick that sees A inside MinRange");
+    assert!(
+        c_in_reach.first() > Some(&first) && c_in_reach.last() < Some(&last),
+        "C is in reach only during the back-off, ticks {first} to {last}: {c_in_reach:?}"
+    );
+    let (tick, gap) = first_shot.expect("it fires at A once clear");
+    assert!(
+        gap <= min + gu(1.0),
+        "tick {tick}: the first shot after the back-off starts, A {gap} off"
+    );
+    assert!(distance(&t, UNIT, a) > from, "it ends farther from A than {from}");
+}
+
+/// A standing Drone A (id 2) at (370, 320), 52 su from the unit's centre to its shape, inside MinRange from the start:
+/// on an Attack on A the unit backs off from the order's first tick, tick 2
+/// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), its turret locked on A from
+/// then (`systems/controls/commands.md > TurretCommandState > When a lock ends`). By hand: the base turns in place, 5°
+/// a tick, from east to west in ticks 2 to 37, then drives west at 5 su a tick, A 52 + 5 × (tick − 37) su off at each
+/// tick's end, up to (192, 320), 160 su off (MinRange + 1 grid unit), at tick 59's end; the back-off ends in tick 60. A
+/// is clear of MinRange in tick 46 (97 su; 92 at tick 45's end), and the turret fires on it in that tick (phase 5e runs
+/// after the tick's movement, and the gun has fired nothing yet), then every 4 ticks (`GUN`).
+#[test]
+fn a_unit_whose_attack_s_target_is_inside_min_range_from_the_start_backs_off_its_turret_locked_on_it() {
+    let a = ObjectId(2);
+    let gun = AttackAttrs { min_range: 1.5, ..GUN };
+    let _def = turret_unit(turret(360.0, 12.0), gun);
+    let mut t = field(
+        32,
+        Vec2::new(300.0, 320.0),
+        &[(ObjectKind::Drone, Vec2::new(370.0, 320.0))],
+    );
+    assert_eq!(distance(&t, UNIT, a), 52.0);
+    t.order_at(2, P1, &[UNIT], OrderKind::Attack(a), false);
     while t.sim().tick() < 70 {
         t.step();
         let tick = t.sim().tick();
-        seen |= locked(&t, UNIT) == Some(a);
-        if seen {
-            assert_eq!(locked(&t, UNIT), Some(a), "tick {tick}");
-        }
-        if inside.is_none() && inside_min_range(&gun, distance(&t, UNIT, a)) {
-            inside = Some((tick, t.pos(1)));
-        }
+        let driven = (5 * tick.saturating_sub(37)).min(108) as f32;
+        let facing = (5 * (tick - 1)).min(180) as f32;
+        assert_eq!(locked(&t, UNIT), Some(a), "tick {tick}");
+        assert_eq!(backing_off(&t), tick < 60, "tick {tick}");
+        let turned = facing_degrees(&t, UNIT);
+        assert!((turned - facing).abs() < 1e-3, "tick {tick}: facing {turned}°");
+        let at = t.pos(1);
+        assert!(
+            at.distance(Vec2::new(300.0 - driven, 320.0)) < 1e-3,
+            "tick {tick}: at {at}"
+        );
+        let gap = distance(&t, UNIT, a);
+        assert!((gap - (52.0 + driven)).abs() < 1e-3, "tick {tick}: A {gap} off");
+        assert_eq!(inside_min_range(&gun, gap), tick < 46, "tick {tick}: A {gap} off");
     }
-    let (tick, at) = inside.expect("A came inside MinRange");
-    assert!(
-        t.pos(1).x < at.x,
-        "it backed off from tick {tick}: {at} to {}",
-        t.pos(1)
-    );
+    let expected: Vec<(Tick, ObjectId)> = (46..=70).step_by(4).map(|tick| (tick, a)).collect();
+    assert_eq!(shots(&t, UNIT), expected);
 }

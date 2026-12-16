@@ -5,6 +5,7 @@
 use super::world::{Scan, Unit, View, World};
 use crate::combat::{domain_allows, turret};
 use crate::defs::{AttackAttrs, TurretAttrs};
+use crate::ids::ObjectId;
 
 /// One tick of the turret of `unit`, after its base's behaviour has set or left its LockedTarget
 /// (`systems/controls/commands.md > TurretCommandState`).
@@ -14,13 +15,18 @@ use crate::defs::{AttackAttrs, TurretAttrs};
 ///   other LockedTarget, one its scan locked or one an order before left it, it keeps while it can fire at it
 ///   ([`fireable`]): a Move keeps the lock an earlier Attack set (firing on the move). A Stop clears it, and the turret
 ///   scans in that tick (`orders::run::start`).
+/// - **A base backing off from its Attack's target** inside MinRange, `backs_off` (`orders::engage::backing_off_from`;
+///   `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), is still engaging it
+///   (`systems/controls/commands.md > TurretCommandState > When a lock ends`), though it engages nothing meanwhile so
+///   that phase 5e doesn't aim at the target (`orders::engage::too_close`, which locks it): the turret keeps that lock,
+///   scanning for nothing else, and phase 5e fires on the target the moment the unit is clear of its MinRange.
 /// - **With nothing locked it scans** (`systems/controls/behaviors.md > TurretAutonomousScanning`,
 ///   [`World::turret_pick`]) and locks what it finds. Nothing while auto-targeting is off
 ///   (`DebugCommand::SetAutoTargeting`).
 /// - **While an Attack Ground engages a location**, nothing: the turret fires at the location, not a unit
 ///   (`systems/controls/command_behaviors.md > AttackingLocation`).
 /// - **A unit that can't attack now** (its Riot Shield up, `Unit::weapons`) locks nothing.
-pub(super) fn run(unit: &mut Unit, world: &World) {
+pub(super) fn run(unit: &mut Unit, backs_off: Option<ObjectId>, world: &World) {
     let Some(turret) = unit.turret() else {
         return;
     };
@@ -39,6 +45,7 @@ pub(super) fn run(unit: &mut Unit, world: &World) {
     if let Some(id) = locked {
         // Each candidate by the weapon that would fire at it (`systems/mechanics/multiple_weapons.md > Rules`).
         let keeps = Some(id) == engaged
+            || Some(id) == backs_off
             || world.get(id).is_some_and(|t| {
                 (weapons.for_target(t.domain)).is_some_and(|attrs| fireable(unit, attrs, &turret, t, world))
             });

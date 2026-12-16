@@ -40,7 +40,7 @@ use super::state::{AttackGround, AttackOrder, Auto, Behaviour, Pursuit};
 use super::steps::{OrderGate, Run, Steps};
 use super::travel::{approach, walk_to_remembered};
 use super::world::{Known, Scan, Unit, View, World};
-use super::{Order, kinds};
+use super::{ActiveOrder, Order, OrderKind, kinds};
 use crate::ruleset::rules;
 use crate::sim::Reject;
 
@@ -509,6 +509,15 @@ impl AttackGround {
     }
 }
 
+/// The object that the order `active` backs off from ([`too_close`]): an Attack's target, while the unit backs off
+/// from it. Its turret keeps the lock on it meanwhile (`orders::turret::run`).
+pub(super) fn backing_off_from(active: &ActiveOrder) -> Option<ObjectId> {
+    match (active.order.kind, &active.state) {
+        (OrderKind::Attack(id), Behaviour::Attack(state)) => state.backing_off.map(|_| id),
+        _ => None,
+    }
+}
+
 /// What a unit backs off from ([`too_close`]): an Attack's target object, or an Attack Ground's location.
 #[derive(Copy, Clone, Debug)]
 pub(super) struct TooNear {
@@ -540,7 +549,8 @@ impl TooNear {
 /// - **Backing off**: the unit walks straight away from the target ([`back_off_spot`]) once its attack sequence lets it
 ///   move (`combat::may_move`), never beyond Range. **Meanwhile it engages nothing**, so that phase 5e doesn't aim at
 ///   the target the moment it is in the band, holding the unit there; it engages it again as the back-off ends, or as
-///   the target leaves its Range (the order goes after it, [`close_in`]).
+///   the target leaves its Range (the order goes after it, [`close_in`]). **Its turret**, if it has one, locks an
+///   object it backs off from, and keeps it through the back-off ([`backing_off_from`], `orders::turret::run`).
 /// - A back-off that ended with the target still inside starts again if the target moved meanwhile; if it didn't, the
 ///   unit is as far as it gets from it.
 /// - **A unit that can't move** (`Mover::can_move`) or can't back off fails the order with feedback. Behaviours don't
@@ -596,6 +606,9 @@ pub(super) fn too_close(
         unit.mover.go_to(MoveGoal::Point(spot), None, world.tick);
         *state.backing_off = Some(from.pos);
         unit.engage(None);
+        if from.target.is_some() {
+            unit.lock(from.target);
+        }
     }
     Some(false)
 }
