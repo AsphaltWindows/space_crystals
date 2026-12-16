@@ -3012,3 +3012,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:58:17Z — Range and speed chains
 - User summarised range (Rocketman > Gunner > Militant = Peacekeeper > Recruit) and speed (Militant = Peacekeeper = Recruit > Gunner = Rocketman). units.md chains. Change 0709.
+
+## 2026-12-16T04:07:11Z — Base tiers; Q0285
+- User set base range and speed tiers (before upgrades) for all batch infantry; Slinger (Missile) now longer-ranged than Rifle Legionnaire. units.md + 8 unit docs. Change 0710.
+- Q0285 answered from docs (A: gliders keep strafing runs). command_behaviors.md. Change 0711.

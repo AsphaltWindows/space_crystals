@@ -16,7 +16,7 @@ The **ground form of the Slinger**: the same infantry as the Slinger (Missile), 
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 10
-- Range: 4 grid units
+- Range: 4 grid units (placeholder; **the same tier as the Legionnaire (Rifle) and the Guard**, shorter than the Slinger (Missile)'s: user, 2026-12-15; systems/units.md > Infantry relationships > Base range and speed tiers)
 - MinRange: 0
 - AimDuration: 3 frames
 - FiringDuration: 2 frames

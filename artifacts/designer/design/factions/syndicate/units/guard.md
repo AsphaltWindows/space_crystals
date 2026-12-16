@@ -30,7 +30,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget
 - Damage: 18 (placeholder)
-- Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**, and shorter than the Rocketman's: numbers pass, 2026-12-15)
+- Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
 - AimDuration: 4 frames (placeholder)
 - FiringDuration: 1 frame (placeholder)

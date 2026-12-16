@@ -18,7 +18,7 @@
 ## TunnelSpaceCost - 1
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 5 space units/frame
+- MaxSpeed: 5 space units/frame (placeholder; **top speed tier**; tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 
@@ -29,7 +29,7 @@
 - CanTargetGround: true (derived)
 - Damage: 100 (total over the circle; systems/combat.md > AoEDamage: a heavy infantry (41 su circle) fully inside takes about 26 before armor)
 - AoE radius: 40 space units (0.625 grid units)
-- Range: 4 grid units
+- Range: 4 grid units (placeholder; **the Gunner's tier**: below the Slinger (Missile), above the Guard and Rifle Legionnaire: same tiers)
 - MinRange: 0
 - ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s, so moving units can step out of the blast) (ordering, user 2026-12-15: about as slow as the Rocketman's missile, maybe slower; the Grenadier moves faster instead: systems/units.md > Infantry relationships)
 - AimDuration: 6 frames; FiringDuration: 2 frames; CooldownDuration: 4 frames; ReloadDuration: 28 frames (one grenade per 40 frames, 2.5 s)
