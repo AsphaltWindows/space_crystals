@@ -2996,3 +2996,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:38:50Z — Peacekeeper purpose/theme
 - User: shoot-and-move attack (moderate rate, mostly Reload), no worker cost, slower/shorter-ranged than heavy generics, Riot Shield micro, no houses; theme hired operator, helmet/ergonomic weapon/shield. peacekeeper.md, units.md. Change 0703.
+
+## 2026-12-16T03:44:01Z — Militant speed/range; Q0284
+- User: Militant same speed and range as the Peacekeeper. militant.md, units.md. Change 0704.
+- Q0284 answered from docs (A: turret keeps the lock during back-off). commands.md clarified. Change 0705.
