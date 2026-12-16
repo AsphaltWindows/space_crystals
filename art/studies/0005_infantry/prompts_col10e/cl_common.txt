@@ -1,0 +1,9 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The second image is a crop from another painting of this same soldier: the reference for its colours and for its eyes.
+
+Make two changes, and keep everything else in the first image exactly as it is: the camera and framing; the figure's size, position and pose; its left hand raised under the launcher, steadying it; its right arm at its side; the launcher on its left shoulder, its shape, size and angle, and its three tube mouths glowing violet; the gun holstered at its right hip; the shape of the closed helmet; the slim tail; the direction of the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+1. Its pearl-white armour is warmer and creamier than in the second image. Paint the armour plates, the helmet and the launcher's pod in the cool, silvery pearl-grey of the second image's armour, with its soft lilac sheen, and the bodysuit in the second image's dark violet. Keep the bright blue of the shoulder pads, the chest panel and the launcher's band as it is.
+
+2. Its eyes glow more brightly than in the second image. Make them as in the second image: two small pale cyan eyes glowing in the dark visor, with only a faint glow around them.
+
+Take only the colours and the eyes from the second image: not the gun, the hands or anything else.
