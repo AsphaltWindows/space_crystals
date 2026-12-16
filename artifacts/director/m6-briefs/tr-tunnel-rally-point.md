@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from another worktree's and build, in the background:
-`cp -a --reflink=always SEED_WT/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a456fc73b1d095f68/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 - `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: the panel letters (C Set Rally Point); DefaultState commands (right-click ground or an object sets the rally point; Set Rally Point enters AwaitingTarget[SetRallyPoint]); **Rally point** (Coordinates, an object or none, none at first; set as a production building's; each unit ejected through the EjectMenu, once out, is given its default right-click command against it, as a newly produced unit is; not for units an expansion produces; shown with its line while the Tunnel is selected); EjectMenu (with no rally point, a unit walks about 1 grid unit straight out and idles).
@@ -31,7 +31,7 @@ Your worktree starts at origin/master. Seed your build cache from another worktr
 3. **The docs**: where `docs/` describes rally points or the Tunnel's eject (`grep -rn -i 'rally' docs/`), a Tunnel's rally point added, citing the design.
 
 ## Running beside you
-**M15-AP2** (the approach to a firing position: `orders/approach*`, `orders/engage.rs`, `orders/attack_ground.rs`, `mover*`, `movement/follow.rs`) and **M18-R2** (round infantry: `movement/space*`, `movement/collide*`, `movement/yielding*`, `shape.rs`, the defs, `sim/spot_work*`, test files across `crates/sim/tests/`) run on their own branches; **M15-CS1** (the contact step, the exit-stream test) is parked. Edit none of their files. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`).
+**M18-R2** (round infantry and the Recruit's reach: `movement/space*`, `movement/collide*`, `movement/yielding*`, `shape.rs`, the defs, `sim/spot_work*`, `orders/enter.rs`, `network/paths.rs`, `sim/network/entries.rs`, test files across `crates/sim/tests/`) runs on its own branch: leave its files; **M15-CS1** (the contact step, the exit-stream test) is parked. Edit none of their files. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`).
 
 ## Commit
 One commit, amended after each goal, subject `TR: a Tunnel's rally point for the units it ejects`. Its message ends with:
