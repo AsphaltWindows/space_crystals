@@ -1,0 +1,187 @@
+"""Study 0005 Cults review page: round 2, the Recruit (the base every other Cults infantry unit is trained from), in
+two variants of what it wears on head and shoulders, each painted by both image models, at game size beside the
+other factions' picks. Every image carries its code (review_r2.code): C2-P-RH = Cults round 2 (round 1 had the
+Militant), Pro, Recruit with the hood.
+
+python3 review_cul.py OUT_DIR   (OUT_DIR holds cul2/ and inputs_cul2/ from render.py --round cul2, make_inputs.py
+and run.sh; writes OUT_DIR/cults_infantry.html)
+"""
+import os
+import sys
+
+from PIL import Image
+
+from review import MODELS, tile, uri
+from review_r2 import PX, TRUE, card, code, painting
+
+ROUND = 'cul2'
+INPUTS = 'inputs_cul2'
+PREVIEWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'artifacts', 'art_director',
+                        'previews')
+
+UNITS = [
+    ('recruit', 'Recruit, head wrap', 'RE · player colour on the head wrap and scarf',
+     'A blue cloth head wrap with its loose end down the back, the face bare, and a blue scarf round the neck with '
+     'one end down the chest.'),
+    ('recruit_hood', 'Recruit, hood and shawl', 'RH · player colour on the hood and shawl',
+     'A hooded shawl of blue cloth: the hood shades the face, the shawl falls over the shoulders and upper arms to '
+     'mid-chest.'),
+]
+BODY = ('Both: a thin, tired, slightly stooped figure; a ragged, hip-length linen tunic belted with rope over a loose '
+        'shirt with rolled sleeves; baggy dark-brown trousers, ripped at the left knee and patched on the right shin, '
+        'bunched above cloth wraps at the ankles; sandals. A short shovel over the right shoulder, a cloth sack for '
+        'crystals at the left hip, a crystal shard on a cord.')
+# The other factions' picks at game size, beside the Recruits: (code, preview folder).
+OTHERS = [('G4-P-PK1', 'peacekeeper', 'Peacekeeper'), ('S5-N-AG2', 'agent', 'Agent'), ('S5-N-GU4', 'guard', 'Guard')]
+MY_PICK = ('gemini-3-pro-image', 'recruit_hood')
+NOTES = [
+    'All four kept the camera, the size and the shadow on the first try.',
+    'Your direction shows in all four: wide dark trousers bunched above cloth wraps, a frayed linen tunic, a ripped '
+    'knee and a red patch, sandals.',
+    '"Frail" (the design\'s word for the Recruit) came out as old in all four; C2-N-RE looks the youngest. If '
+    'Recruits should be younger, thin from hunger rather than age, I\'ll say so in the prompt.',
+    'The head wrap: Pro made it a turban (C2-P-RE), Nano Banana 2 a bandana with a tail (C2-N-RE). I\'d keep the '
+    'cult\'s look clear of real-world dress, so if you prefer the wrap, I\'d take Nano Banana 2\'s.',
+    'At 64 px the hood and shawl give the biggest patch of player colour, and from every side; the head wrap shows '
+    'as a blue dot over a thin scarf. The linen tunic is close to the dirt\'s colour at that size, so the dark '
+    'trousers and the blue carry the figure; a whiter linen would help.',
+    'The crystal token shows as a cyan point even at 64 px. Its colour is the game\'s current placeholder: the '
+    'crystals\' own look isn\'t chosen yet.',
+    'Pro\'s hooded Recruit (C2-P-RH) has glowing crystals in its sack. The design has a worker show its load when it '
+    'carries one, so that could become the carrying look, with a limp, empty sack otherwise.',
+    'This is the unaugmented Recruit. Its three augmented looks (Constitution, Metabolism, both) and the Militant, '
+    'Gunner and Disciple come after, as changes from this base.',
+]
+
+
+def strip(tiles, label, alt):
+    """A row of 64 px tiles with their names and codes, enlarged, and again at true size."""
+    px = PX
+    im = Image.new('RGB', (px * len(tiles), px))
+    for i, (t, _n, _c) in enumerate(tiles):
+        im.paste(t, (i * px, 0))
+    names = ', '.join(f'{n} ({c})' for _t, n, c in tiles)
+    spans = ''.join(f'<span>{n}<code>{c}</code></span>' for _t, n, c in tiles)
+    src = uri(im)
+    return f'''<figure class="lineup" style="--n: {len(tiles)}">
+  <figcaption>{label}</figcaption>
+  <img class="px" src="{src}" alt="{alt} at 64 px per tile, enlarged: {names}" width="{px * len(tiles)}" height="{px}">
+  <div class="names" aria-hidden="true">{spans}</div>
+  <img class="true" src="{src}" alt="{alt} at true size on a 1920 px wide screen: {names}" width="{round(px * len(tiles) * TRUE)}" height="{round(px * TRUE)}">
+  <span class="truelabel">true size</span>
+</figure>'''
+
+
+def main(out):
+    rows = []
+    for m, label in MODELS:
+        tiles = [(tile(painting(out, ROUND, m, u), PX), t.split(', ')[1], code(ROUND, m, u)) for u, t, *_r in UNITS]
+        rows.append(strip(tiles, label, f'The Recruit by {label}'))
+    beside = [(Image.open(os.path.join(PREVIEWS, f, 'concept_64px.png')).convert('RGB'), n, c) for c, f, n in OTHERS]
+    beside += [(tile(painting(out, ROUND, m, u), PX), 'Recruit', code(ROUND, m, u))
+               for u, *_r in UNITS for m, _l in MODELS]
+    rows.append(strip(beside, 'Beside the GDO and Syndicate picks', 'The Peacekeeper, Agent and Guard beside the four '
+                      'Recruits'))
+    units = []
+    for key, title, sub, desc in UNITS:
+        cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title,
+                      label_code=code(ROUND, None, key))]
+        for m, label in MODELS:
+            im = painting(out, ROUND, m, key)
+            if im:
+                cards.append(card(im, label + (' · my pick' if (m, key) == MY_PICK else ''), title,
+                                  label_code=code(ROUND, m, key)))
+        units.append(f'''<section class="unit" aria-labelledby="u-{key}">
+  <div class="unithead"><h3 id="u-{key}">{title}</h3><span class="size">{sub}</span></div>
+  <p class="desc">{desc}</p>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    notes = ''.join(f'<li>{n}</li>' for n in NOTES)
+    html = f'''<title>Cults Infantry Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* A review sheet like the Syndicate's: the ask on top, then one band per variant (block-out and the two
+   paintings), game size, notes. Every image carries its code in the corner. Warm sand accent for the Cults. */
+:root {{
+  --bg: #f1efea; --panel: #ffffff; --fg: #221f1a; --muted: #655e53; --line: #dcd6cb; --accent: #9a5a2a;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #1a1815; --panel: #24211d; --fg: #ebe6dd; --muted: #a59c8e; --line: #3a352e; --accent: #e09a62; color-scheme: dark }} }}
+:root[data-theme="dark"] {{ --bg: #1a1815; --panel: #24211d; --fg: #ebe6dd; --muted: #a59c8e; --line: #3a352e; --accent: #e09a62; color-scheme: dark }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
+main {{ max-width: 1400px; margin: 0 auto; display: grid; gap: 32px }}
+h1, h2, h3 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
+h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.5rem }} h3 {{ font-size: 1.25rem }}
+p {{ margin: 0; max-width: 70ch }}
+.intro {{ display: grid; gap: 10px }}
+.eyebrow {{ font: 500 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }}
+.ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
+section {{ display: grid; gap: 14px; min-width: 0 }}
+.muted {{ color: var(--muted) }}
+.lineups {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: 18px; align-items: start }}
+.lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
+.lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
+.lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
+.truelabel {{ font: .75rem var(--mono); color: var(--muted) }}
+.lineup figcaption, .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.names {{ display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
+.names span {{ min-width: 0; overflow-wrap: anywhere }}
+.names code {{ display: block; font: .68rem var(--mono); color: var(--muted) }}
+ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
+.unit {{ border-top: 1px solid var(--line); padding-top: 22px }}
+.unithead {{ display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline }}
+.size {{ font: .8rem var(--mono); color: var(--muted) }}
+.desc {{ color: var(--muted) }}
+.trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
+.card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
+.big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.shot {{ position: relative }}
+.code {{ position: absolute; top: 6px; left: 6px; font: 600 .72rem var(--mono); letter-spacing: .03em; color: #fff; background: rgba(14, 12, 10, .78); padding: 1px 6px; border-radius: 4px }}
+.small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
+.small div {{ display: grid; gap: 4px; justify-items: start }}
+.small img {{ border-radius: 2px; display: block }}
+.small img.px {{ width: 128px; height: 128px; image-rendering: pixelated }}
+.small span {{ font: .75rem var(--mono); color: var(--muted) }}
+footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
+code {{ font-family: var(--mono); font-size: .85em }}
+@media (max-width: 1000px) {{ .lineups {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} .lineups .lineup:last-child {{ grid-column: 1 / -1 }} }}
+@media (max-width: 860px) {{ .trio {{ grid-template-columns: minmax(0, 1fr) }} }}
+</style>
+<main>
+  <div class="intro">
+    <p class="eyebrow">Study 0005 · Cults · round 2 · the Recruit</p>
+    <h1>Cults Infantry Concepts</h1>
+    <p>The Cults start with the Recruit, the base every other Cults infantry unit is trained from. Your direction: baggy clothes, the trousers above all, a desert feel, rugged and sometimes ripped. The design adds a frail cult member and a worker who gathers crystals, builds and repairs. Two variants of what it wears on its head and shoulders, which is also where the player colour sits, each painted by both image models.</p>
+    <p class="muted">{BODY}</p>
+    <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out.</p>
+    <p class="ask"><b>To answer:</b> the head wrap (RE) or the hood and shawl (RH), and which painting? Anything to change before the Recruit is settled, such as its age? My pick: <b>C2-P-RH</b>: the most player colour at game size, the furthest from real-world dress, and crystals in the sack that could become its carrying look.</p>
+  </div>
+  {''.join(units)}
+  <section aria-labelledby="lineup" class="unit">
+    <h2 id="lineup">At game size</h2>
+    <p class="muted">One tile per image at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). On the right, the four beside the Peacekeeper, Agent and Guard you picked.</p>
+    <div class="lineups">{''.join(rows)}</div>
+  </section>
+  <section aria-labelledby="notes">
+    <h2 id="notes">What I saw</h2>
+    <ul>{notes}</ul>
+  </section>
+  <footer>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_cul2.py</code>, <code>prompts_cul2/</code>).</p>
+  </footer>
+</main>
+'''
+    path = os.path.join(out, 'cults_infantry.html')
+    with open(path, 'w') as f:
+        f.write(html)
+    print(path, len(html) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

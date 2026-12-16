@@ -123,6 +123,7 @@ UNIT_CODE = {
     'agent': ('S', 'AG'), 'grenadier': ('S', 'GR'), 'guard': ('S', 'GU'), 'guard_holstered': ('S', 'GH'),
     'agent_legs_strut': ('S', 'AS'), 'agent_legs_hock': ('S', 'AJ'),
     'militant': ('C', 'MI'), 'legionnaire': ('L', 'LE'),
+    'recruit': ('C', 'RE'), 'recruit_hood': ('C', 'RH'), 'gunner': ('C', 'GN'), 'disciple': ('C', 'DI'),
 }
 
 

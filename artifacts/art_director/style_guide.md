@@ -38,7 +38,7 @@ Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and
 - **At 64 px**: a dark figure on long legs, read by the blue shoulders and sleeves, the amber pack and the weapon; the red laser reads best. Eye lights don't show at that size.
 
 ### Cults
-*Not chosen yet.*
+*Not chosen yet.* Direction (user, 2026-12-16): baggy desert clothes, the trousers above all; rugged, sometimes ripped. The Recruit, the base every other Cults infantry unit is trained from, is settled first; the others follow as changes from it. Round 2 (the Recruit, two variants) is in review: https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N.
 
 ### Colonists
 *Not chosen yet.*
