@@ -3082,3 +3082,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:00:00Z — Rocketman area damage
 - User: area weapons set per light infantry unit fully inside; Rocketman 20 to light at 32 su (≈112 total), then scaled down to 100 total (≈18 light, ≈41 heavy). Change 0735.
+
+## 2026-12-16T17:15:00Z — Grenadier area damage
+- User: Grenadier 75 total over 48 su (≈6 light, ≈14 heavy). Change 0736.

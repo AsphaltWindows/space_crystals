@@ -35,8 +35,8 @@
 - TargetDomain: Ground
 - TargetType: AoE (moderate-high damage)
 - CanTargetGround: true (derived)
-- Damage: 100 (total over the circle; systems/combat.md > AoEDamage: a heavy infantry (41 su circle) fully inside takes about 26 before armor)
-- AoE radius: 40 space units (0.625 grid units)
+- Damage: **75** (user, 2026-12-16; total over the circle, systems/combat.md > AoEDamage: about **6** to a light infantry unit fully inside, about **14** to a heavy infantry unit, the **whole 75** to anything covering the blast, before armor; was 100, placeholder; systems/units.md > Infantry relationships > Area damage per shot)
+- AoE radius: **48 space units** (0.75 grid units; user, 2026-12-16; was 40, placeholder)
 - Range: 4 grid units (placeholder; **the Gunner's tier**: below the Slinger (Missile), above the Guard and Rifle Legionnaire: same tiers)
 - MinRange: 0
 - ProjectileSpeed: 8 space units/frame (a 4 GU throw takes 2 s, so moving units can step out of the blast) (ordering, user 2026-12-15: about as slow as the Rocketman's missile, maybe slower; the Grenadier moves faster instead: systems/units.md > Infantry relationships)
