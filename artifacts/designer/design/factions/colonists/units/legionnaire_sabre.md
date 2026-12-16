@@ -2,6 +2,10 @@
 
 The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares an identical physical profile with the Legionnaire (Rifle) and may convert into one at will (see Weapon Conversion below).
 
+**Sabre** (user, 2026-12-15): an **energy weapon** with **high overall DPS** (Sabres are very efficient in small engagements: systems/units.md > Infantry relationships).
+
+**Look** (user, 2026-12-15): Legionnaires wear **combat suits** (the Colonists species: factions/colonists/overview.md > Look).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry
@@ -30,7 +34,7 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 - TargetType: SingleTarget
 - Damage: 15
 - Range: melee (adjacent contact)
-- AimDuration: 3 frames
+- AimDuration: 3 frames (timings placeholders; **high overall DPS**: user, 2026-12-15)
 - FiringDuration: 3 frames
 - CooldownDuration: 1 frame
 - ReloadDuration: 5 frames

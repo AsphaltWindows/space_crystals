@@ -2,6 +2,10 @@
 
 The Colonists' basic ranged combat infantry. Shares an identical physical profile with the Legionnaire (Sabre) and may convert into one at will (see Weapon Conversion below). Not directly produced — reached only by converting a Legionnaire (Sabre).
 
+**Rifle** (user, 2026-12-15): **a bit clunky**: **more bursty than the Guard's** but **lower overall DPS**, with its cycle **skewed towards Aim and Cooldown** (the less control-friendly phases: systems/combat.md > AttackPhase). **Clunkier than the Guard and the Peacekeeper, less clunky than the Gunner.**
+
+**Look** (user, 2026-12-15): Legionnaires wear **combat suits** (the Colonists species: factions/colonists/overview.md > Look).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry
@@ -31,7 +35,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 - Damage: 10
 - Range: 4 grid units (placeholder; **must be longer than the Peacekeeper's**: tier with the Guard and Slinger (Rifle), below the Gunner and Grenadier (Base range and speed tiers); it is faster than the Peacekeeper too: systems/units.md > Infantry relationships > Kiters of the Peacekeeper; user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 3 frames
+- AimDuration: 3 frames (timings placeholders; **cycle skewed to Aim and Cooldown**, more damage per shot than the Guard, lower DPS than it: user, 2026-12-15)
 - FiringDuration: 2 frames
 - CooldownDuration: 7 frames
 - ReloadDuration: 4 frames

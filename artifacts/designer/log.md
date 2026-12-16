@@ -3032,3 +3032,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T04:45:35Z — Agent
 - User: Agent cyborg + exoskeleton worker, same chassis and speed as the Grenadier (deliver resources, scout Tunnel sites); very microable pistol (mostly Reload); reasonably tough. agent.md, grenadier.md, units.md. Change 0717.
+
+## 2026-12-16T04:54:12Z — Colonists look; Legionnaire weapons; phase principle
+- User: Colonists tailed aliens (Protoss / Frieza / Prometheus Engineers), pale bluish smooth skin; combat suits; Sabre energy weapon high DPS; Rifle clunky (bursty, lower DPS than Guard, Aim+Cooldown); phase friendliness Aim worst < Cooldown < Reload best; clunkiness Gunner > Leg Rifle > Guard > Peacekeeper. overview.md, legionnaire docs, combat.md, units.md. Change 0718.

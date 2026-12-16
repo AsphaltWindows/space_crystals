@@ -33,6 +33,8 @@ An attack whose damage depends on how close the target is: defined in **systems/
 ## AttackPhase
 An attack sequence consists of four phases executed in order. Each phase has a duration and determines what actions the attacking unit or turret may perform.
 
+**How control-friendly each phase is** (user, 2026-12-15; a tuning principle): a long **Aim** is the **worst** (the shot can be lost and must be re-aimed; the unit is committed before anything happens), a long **Cooldown** is **in the middle** (the unit is stuck after the shot), and a long **Reload** is the **most control-friendly** (the unit can move: Reloading). An attack weighted towards Aim and Cooldown is **clunky**; one weighted towards Reload is **microable**. (A very fast attack, like the Militant's, isn't clunky, but there is little to squeeze out of it with micro.) Infantry orderings: systems/units.md > Infantry relationships.
+
 ### Value - AttackPhaseEnum
 
 ## Aiming
