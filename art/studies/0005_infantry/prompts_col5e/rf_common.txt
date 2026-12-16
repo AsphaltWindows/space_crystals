@@ -1,0 +1,7 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Paint this same soldier in its other stance, its rifle form: it has put its sabre away and holds its gun instead. Change only its arms, hands and weapons, as described below. Keep everything else exactly as it is: the camera and framing; the figure's size and position; its legs and stance; the closed pearl helmet with its faceplate and the dark visor with the eyes glowing through it; the neck; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; the slim tail; the light and the ground; the shadow follows the new pose. Add no other objects or figures, no text, no frame and no interface.
+
+The gun: compact, short and thick but small, about as long as its forearm and a little thicker, with a short, blunt barrel, of dark metal, and a faint violet glow at the muzzle. It holds it in both hands at the ready, at waist height, pointing forward to the lower right, the way it faces.
+
+The sabre: sheathed in a pearl-white scabbard hanging at its right hip along the thigh, its dark hilt up by the hip; the blade's glow is hidden in the scabbard. No gun hangs at the hip any more: the gun is in its hands.

@@ -133,6 +133,7 @@ UNIT_CODE = {
     'legionnaire_slate': ('L', 'LS'), 'legionnaire_ridged': ('L', 'LR'), 'legionnaire_mottled': ('L', 'LM'),
     'legionnaire_bare': ('L', 'LB'), 'legionnaire_open': ('L', 'LO'), 'legionnaire_closed': ('L', 'LC'),
     'legionnaire_bare4': ('L', 'LB'), 'legionnaire_open4': ('L', 'LO'), 'legionnaire_closed4': ('L', 'LC'),
+    'legionnaire_rifle5': ('L', 'LG'),  # G: holding its gun
 }
 
 
