@@ -1,0 +1,7 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make these two changes, and keep everything else exactly as it is: the camera and framing; the figure's size, position and pose; both hands on the sabre's hilt; the sabre and its glowing blade, exactly as they are; the closed pearl helmet and its dark visor; the neck; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; the gun holstered at its right hip; the light and the ground. The shadow follows the changes. Add no other objects or figures, no text, no frame and no interface.
+
+1. The tail starts too high: it comes out from behind its back at the belt. Move its root down: it comes out from behind the seat, low on the hips, level with the tops of the thighs and well below the belt, and from there curves out behind the figure as it does now. Keep its slim, tapering shape, its thickness, its scaled grain and its length.
+
+2. The eyes glow more softly: a pale cyan glow inside the dark visor with only a faint halo, not spilling over the helmet.

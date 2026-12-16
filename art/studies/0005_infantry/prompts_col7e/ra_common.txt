@@ -1,0 +1,7 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make these two changes, and keep everything else exactly as it is: the camera and framing; the figure's size and position; its legs and stance; the closed pearl helmet with its faceplate and dark visor; the neck; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; the sheathed sabre at its right hip; the slim tail; the light and the ground. The shadow follows the new pose. Add no other objects or figures, no text, no frame and no interface.
+
+1. It fires its gun from the shoulder: it raises the gun to its right shoulder and aims it forward to the lower right, the way it faces, the back of the gun braced against the shoulder, the right hand on the grip, the left hand under the front. The gun itself stays exactly as it is: the same chunky, boxy, short and thick gun, the same size, shape and parts, with the blunt muzzle glowing violet. Do not make it longer.
+
+2. The eyes glow a bright pale cyan through the dark visor, not violet.

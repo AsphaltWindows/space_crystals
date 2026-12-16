@@ -1,0 +1,9 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The second image is a crop from another painting of this same soldier: the reference for its gun.
+
+Make these three changes, and keep everything else in the first image exactly as it is: the camera and framing; the figure's size, position and pose, with both hands holding the gun at its right shoulder, aimed forward; the closed pearl helmet with its faceplate and the dark visor with the eyes glowing through it; the neck; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; the light and the ground. The shadow follows the changes. Add no other objects or figures, no text, no frame and no interface.
+
+1. The gun: the rifle at its shoulder becomes the gun in the second image: the same chunky, boxy shape, short and thick, the same parts and proportions, the dark metal, and the blunt muzzle glowing violet. Keep it where the rifle is now and held the same way: the back of the gun braced against its right shoulder, aimed forward to the lower right, the right hand on the grip, the left hand under the front. Take only the gun from the second image: not the hands, the arms or anything else.
+
+2. The sheathed sabre: it is worn higher at the hip. Its dark hilt sits up at the waist, by the belt, and the pearl scabbard angles back from there behind the hip, so that its tip ends well above the knee instead of hanging down the leg. The blade's glow stays hidden in the scabbard.
+
+3. The tail: it starts lower on the body, from the base of the spine just above the seat, at the bottom of the hips, not from the small of the back at the waist. Keep its slim, tapering shape, its scaled grain and its length, curving out behind the figure.
