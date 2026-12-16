@@ -14,7 +14,6 @@ from PIL import Image
 
 from review import MODELS, tile, uri
 from review_r2 import PX, TRUE, card, code, painting, shot
-from review import tile as _tile
 
 ROUND = 'syn5'
 INPUTS = 'inputs_syn5'
@@ -57,52 +56,25 @@ NOTES = [
 ]
 
 
-# The user's notes on round 5 (2026-12-16), as edits of the paintings picked: (key, title, path, text, cards), each card
-# (code, file in OUT_DIR, label).
-EDITS = [
-    ('grenadier', 'Grenadier', 'S5-P-GR → S5-P-GR3 → S5-P-GR7, S5-P-GR8',
-     'S5-P-GR3, your pick: the launcher clipped onto the end of the arm frame like the laser, and the eyepiece lit '
-     'at the strength you picked (S5-P-GR2). Then the new colours, with the eyepiece in amber or in green.',
-     [('S5-P-GR3', 'syn5e/S5-P-GR3.png', 'Your pick'), ('S5-P-GR7', 'syn5e/S5-P-GR7.png', 'New colours · amber eye'),
-      ('S5-P-GR8', 'syn5e/S5-P-GR8.png', 'New colours · green eye')]),
-    ('guard', 'Guard', 'S5-N-GU → S5-N-GU2 → S5-N-GU3',
-     'S5-N-GU2, your pick for the laser: a little larger and more complex, with amber capacitor cells, cooling fins, '
-     'a ringed barrel and its red tube kept. Then the new colours.',
-     [('S5-N-GU2', 'syn5e/S5-N-GU2.jpg', 'Your pick'), ('S5-N-GU3', 'syn5e/S5-N-GU3.jpg', 'New colours')]),
-    ('agent', 'Agent', 'S5-N-AG → S5-N-AG1',
-     'S5-N-AG, whose pickaxe you liked, in the new colours.',
-     [('S5-N-AG', 'syn5/gemini-3.1-flash-image_agent_0.jpg', 'Round 5'), ('S5-N-AG1', 'syn5e/S5-N-AG1.jpg', 'New colours')]),
+# The latest options per unit (user, 2026-12-16: "Show me the latest options for each unit (3 panels with labeled
+# options and in-game size look)"): (unit, [(code, file in OUT_DIR, label)]). The player colour stays on the
+# jumpsuit (the user turned down the colour on the gear, S5-P-GR7/8, S5-N-GU3, S5-N-AG1: this page's version 4).
+PANELS = [
+    ('Agent', [('S5-N-AG', 'syn5/gemini-3.1-flash-image_agent_0.jpg', 'Your pickaxe pick'),
+               ('S5-P-AG', 'syn5/gemini-3-pro-image_agent_0.jpg', 'Pro\'s Agent')]),
+    ('Grenadier', [('S5-P-GR6', 'syn5e/S5-P-GR6.png', 'Your picks: clipped launcher, green eye')]),
+    ('Guard', [('S5-N-GU2', 'syn5e/S5-N-GU2.jpg', 'Your laser pick, amber eye'),
+               ('S5-N-GU4', 'syn5e/S5-N-GU4.png', 'The same, green eye')]),
 ]
-STRIP = [('S5-N-AG1', 'syn5e/S5-N-AG1.jpg', 'Agent'), ('S5-P-GR8', 'syn5e/S5-P-GR8.png', 'Grenadier'),
-         ('S5-N-GU3', 'syn5e/S5-N-GU3.jpg', 'Guard')]
-EDIT_NOTES = [
-    'The player colour now sits on the gear, not the clothes: the straps that hold the chest plate, a band across '
-    'part of the plate, and the battery pack\'s casing. The suits are all black.',
-    'At 64 px the blue is smaller than the blue shoulders and sleeves were: it reads on the pack and across the chest. '
-    'If it needs more, the pack could go all blue, or the band on the plate could widen.',
-    'The eyepiece: I lit the lens alone, so nothing else in the painting changed. Neither colour shows at 64 px. Green '
-    'would be the faction\'s only green light; its other lights are amber and its lasers red.',
-    'How the weapons got there: Pro clipped the launcher on, given a close-up of the laser\'s arm mount (S5-P-GR3; '
-    'S5-P-GR4 was a second try). Asked for a laser a third larger, Pro made both lasers half as long again or more '
-    '(S5-P-GU1, S5-N-GU1); asked for a quarter, it gave S5-N-GU2. Asked to shrink S5-P-GU1, it barely did (S5-P-GU3).',
+PANEL_NOTES = [
+    'S5-P-GR6 is S5-P-GR with the launcher clipped onto the end of the arm frame (Pro\'s edit, S5-P-GR3) and the '
+    'eyepiece lit green by me, at the strength you picked (S5-P-GR2).',
+    'S5-N-GU4 is S5-N-GU2 with its cybernetic eye lit green the same way; nothing else changed. S5-P-AG\'s goggles '
+    'show an amber light too, copied from the Guard; S5-N-AG\'s are dark.',
+    'At 64 px no eye light shows. The blue shoulders and sleeves carry the player colour, and the Guard\'s laser '
+    'reads by its red.',
+    'The holstered Guard (S5-N-GH, below) still has the old laser; once the Guard is settled it gets the new one.',
 ]
-
-
-def strip(out, items, label, px=PX):
-    """Picks side by side at 64 px per tile, enlarged and at true size, with their codes."""
-    s = Image.new('RGB', (px * len(items), px))
-    for i, (_c, f, _n) in enumerate(items):
-        s.paste(_tile(Image.open(os.path.join(out, f)).convert('RGB'), px), (i * px, 0))
-    names = ', '.join(f'{n} ({c})' for c, _f, n in items)
-    spans = ''.join(f'<span>{n}<code>{c}</code></span>' for c, _f, n in items)
-    src = uri(s)
-    return f'''<figure class="lineup" style="--n: {len(items)}">
-  <figcaption>{label}</figcaption>
-  <img class="px" src="{src}" alt="{label} at 64 px per tile, enlarged: {names}" width="{px * len(items)}" height="{px}">
-  <div class="names" aria-hidden="true">{spans}</div>
-  <img class="true" src="{src}" alt="{label} at true size on a 1920 px wide screen: {names}" width="{round(px * len(items) * TRUE)}" height="{round(px * TRUE)}">
-  <span class="truelabel">true size</span>
-</figure>'''
 
 
 def lineup(out, model, label, px=PX):
@@ -132,13 +104,11 @@ def main(out):
     legs = shot(legs, 'The legs reference, S3-P-GU: round 3\'s Guard by Pro, from the waist down: slim dark frames '
                 'on a curved leaf spring', 448, 'S3-P-GU')
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
-    picks = strip(out, STRIP, 'Your picks, in the new colours')
-    edit_rows = ''.join(f'''<section class="unit" aria-labelledby="e-{key}">
-  <div class="unithead"><h3 id="e-{key}">{title}</h3><span class="size">{path}</span></div>
-  <p class="desc">{text}</p>
-  <div class="trio">{''.join(card(Image.open(os.path.join(out, f)).convert('RGB'), label, title, label_code=c) for c, f, label in cards)}</div>
-</section>''' for key, title, path, text, cards in EDITS)
-    edit_notes = ''.join(f'<li>{n}</li>' for n in EDIT_NOTES)
+    panels = ''.join(f'''<section class="panel" aria-labelledby="p-{title.lower()}" style="--n: {len(opts)}">
+  <h3 id="p-{title.lower()}">{title}</h3>
+  <div class="opts">{''.join(card(Image.open(os.path.join(out, f)).convert('RGB'), label, title, label_code=c) for c, f, label in opts)}</div>
+</section>''' for title, opts in PANELS)
+    panel_notes = ''.join(f'<li>{n}</li>' for n in PANEL_NOTES)
     units = []
     for key, title, role, desc in UNITS:
         cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title,
@@ -172,7 +142,7 @@ def main(out):
 :root[data-theme="dark"] {{ --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }}
 body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
-main {{ max-width: 1120px; margin: 0 auto; display: grid; gap: 32px }}
+main {{ max-width: 1400px; margin: 0 auto; display: grid; gap: 32px }}
 h1, h2, h3 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
 h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.5rem }} h3 {{ font-size: 1.25rem }}
 p {{ margin: 0; max-width: 70ch }}
@@ -187,7 +157,10 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .ref img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
 .ref figcaption {{ font-size: .8rem; color: var(--muted) }}
 .lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
-.picks {{ max-width: 520px }}
+.panels {{ display: grid; grid-template-columns: 2fr 1fr 2fr; gap: 16px; align-items: start }}
+.panel {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
+.opts {{ display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px }}
+.panel .card {{ border: 0; padding: 0; background: none }}
 .lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
 .lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
 .lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
@@ -213,22 +186,22 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .small span {{ font: .75rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
+@media (max-width: 1100px) {{ .panels {{ grid-template-columns: minmax(0, 1fr) }} }}
 @media (max-width: 860px) {{ .trio, .lineups {{ grid-template-columns: minmax(0, 1fr) }} .introrow {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} .introtext {{ grid-column: 1 / -1 }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Syndicate · round 5, with your edits</p>
+    <p class="eyebrow">Study 0005 · Syndicate · latest options</p>
     <h1>Syndicate Infantry Concepts</h1>
-    <p>Your notes on round 5, applied as edits of the paintings you picked: S5-P-GR's launcher clipped onto the arm like the laser and its eyepiece lit brighter, S5-N-GU's laser a little larger and more complex, S5-N-AG's pickaxe kept. Then your last change: all-black clothes, with the player colour on the chest-plate straps, part of the chest plate and the battery pack.</p>
-    <p class="muted">Every image has a code in its corner, the same wherever it appears: S5-P-GU is round 5, Pro, Guard; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (S5-N-GU3).</p>
-    <p class="ask"><b>To answer:</b> amber or green for the Grenadier's eye, S5-P-GR7 or S5-P-GR8? Is the player colour on the gear right, and enough at game size? And are these three the Syndicate infantry now, or what's still off?</p>
+    <p>The latest options for each unit, with your picks applied: the Grenadier's clipped launcher and green eye, the Guard's larger laser, the Agent's pickaxe. The player colour stays on the jumpsuit's shoulders and sleeves and the gear keeps its own dark steel, as you chose; the try with the colour on the gear is this page's version 4.</p>
+    <p class="muted">Every image has a code in its corner, the same wherever it appears: S5-P-GU is round 5, Pro, Guard; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (S5-N-GU4).</p>
+    <p class="ask"><b>To answer:</b> which Agent, S5-N-AG or S5-P-AG? Should the Guard's cybernetic eye turn green like the Grenadier's (S5-N-GU4) or stay amber (S5-N-GU2)? And is the Grenadier, S5-P-GR6, done?</p>
   </div>
-  <section aria-labelledby="edits">
-    <h2 id="edits">Your picks, in the new colours</h2>
-    <div class="picks">{picks}</div>
-    <ul>{edit_notes}</ul>
+  <section aria-labelledby="options">
+    <h2 id="options">Latest options</h2>
+    <div class="panels">{panels}</div>
+    <ul>{panel_notes}</ul>
   </section>
-  {edit_rows}
   <section aria-labelledby="round5" class="unit">
     <h2 id="round5">Round 5</h2>
     <div class="introrow">
