@@ -165,14 +165,14 @@ ARMED_NOTES = [
 # edits moved the hands onto the rifle (prompts_cul5e/mil_*), and the Both Militant was rebuilt from C5-N-MM1 with
 # C3-P-RB2's body (prompts_cul5e/mb_*), as the Both Gunner was.
 LOOKS4 = [  # (unit, [(code, file, caption, picked by the user)])
-    ('Militant', [('C4-N-MI3', 'cul4e/C4-N-MI3.jpg', 'Unaugmented · my pick', False),
-                  ('C5-N-MC3', 'cul5e/C5-N-MC3.jpg', 'Constitution · my pick', False),
-                  ('C5-N-MM1', 'cul5e/C5-N-MM1.jpg', 'Metabolism · my pick', False),
-                  ('C5-N-MB5', 'cul5e/C5-N-MB5.jpg', 'Both · my pick', False)]),
+    ('Militant', [('C4-N-MI7', 'cul4e/C4-N-MI7.jpg', 'Unaugmented', True),
+                  ('C5-N-MC7', 'cul5e/C5-N-MC7.jpg', 'Constitution', True),
+                  ('C5-N-MM17', 'cul5e/C5-N-MM17.jpg', 'Metabolism · my pick', False),
+                  ('C5-N-MB19', 'cul5e/C5-N-MB19.jpg', 'Both · my pick', False)]),
     ('Gunner', [('C4-N-GS', 'cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg', 'Unaugmented', True),
-                ('C5-N-GC', 'cul5/gemini-3.1-flash-image_gunner_con_0.jpg', 'Constitution · my pick', False),
-                ('C5-N-GM', 'cul5/gemini-3.1-flash-image_gunner_met_0.jpg', 'Metabolism · my pick', False),
-                ('C5-N-GB2', 'cul5e/C5-N-GB2.jpg', 'Both · my pick', False)]),
+                ('C5-N-GC', 'cul5/gemini-3.1-flash-image_gunner_con_0.jpg', 'Constitution', True),
+                ('C5-N-GM', 'cul5/gemini-3.1-flash-image_gunner_met_0.jpg', 'Metabolism', True),
+                ('C5-N-GB2', 'cul5e/C5-N-GB2.jpg', 'Both', True)]),
 ]
 HANDS = [  # the Militant's hands before and after: (look, before code, before file, after code, after file)
     ('Unaugmented', 'C4-N-MI', 'cul4/gemini-3.1-flash-image_militant_0.jpg', 'C4-N-MI3', 'cul4e/C4-N-MI3.jpg'),
@@ -181,6 +181,35 @@ HANDS = [  # the Militant's hands before and after: (look, before code, before f
     ('Both', 'C5-N-MB', 'cul5/gemini-3.1-flash-image_militant_both_0.jpg', 'C5-N-MB5', 'cul5e/C5-N-MB5.jpg'),
 ]
 HAND_BOX = (400, 270, 720, 590)
+# Then the rifle recoloured to stand out from the dirt (prompts_cul5e/rc_*, edits 6, 7, 8 on each look); the user picked
+# 7, red wood. The Metabolism looks held it at the magazine: the right hand moved to the grip (prompts_cul5e/grip*_*,
+# with C4-N-MI7's grip as a reference), the Both look rebuilt from MM13 (mb_2), a pale blue ejection port darkened (port_*).
+GRIP = [  # (look, before code, before file, after code, after file)
+    ('Metabolism', 'C5-N-MM7', 'cul5e/C5-N-MM7.jpg', 'C5-N-MM17', 'cul5e/C5-N-MM17.jpg'),
+    ('Both', 'C5-N-MB7', 'cul5e/C5-N-MB7.jpg', 'C5-N-MB19', 'cul5e/C5-N-MB19.jpg'),
+]
+GRIP_BOX = (440, 360, 680, 600)
+RIFLE_LOOKS = [('Unaugmented', 'cul4e/C4-N-MI', 'C4-N-MI'), ('Constitution', 'cul5e/C5-N-MC', 'C5-N-MC'),
+               ('Metabolism', 'cul5e/C5-N-MM', 'C5-N-MM'), ('Both', 'cul5e/C5-N-MB', 'C5-N-MB')]
+RIFLE = [  # (name, the edit number on each look, picked by the user)
+    ('Brown, as it was', ('3', '3', '1', '5'), False),
+    ('6 · dark metal, the wood kept', ('6', '6', '6', '6'), False),
+    ('7 · red wood', ('7', '7', '7', '7'), True),
+    ('8 · all black', ('8', '8', '8', '8'), False),
+]
+NOW_NOTES = [
+    'The rifle in red wood, as you picked (7): its metal blackened and worn grey at the edges, its wood a reddish '
+    'varnish. It now shows against the dirt and the tunic even at true size, as a small red mark at the hip.',
+    'The Metabolism and Both Militants held it by the receiver, at the magazine, as you saw. Now their right hands are '
+    'behind it, wrapped round the grip where the stock joins the receiver, as in C4-N-MI7 and C5-N-MC7: before and '
+    'after below.',
+    'How: from C5-N-MM7, Pro edits in words alone kept the hand at the magazine (C5-N-MM9 to MM12, MM14 to MM16); with '
+    'C4-N-MI7\'s grip as a reference it moved (MM13). The Both Militant didn\'t move in six tries (MB9 to MB16), so '
+    'it is MM13 rebuilt with C3-P-RB2\'s body (MB18), as MB5 and the Both Gunner were. A last edit turned an ejection '
+    'port that had gone pale blue back to dark steel (MM17, MB19).',
+    'In the game these colours become the model\'s materials. The red wood is the only strong colour on the figure '
+    'besides the player colour; if it ever reads as a red or orange player\'s colour, the model can deepen it.',
+]
 LOOKS4_OTHERS = [  # (code, file, caption)
     ('C5-N-MC4', 'cul5e/C5-N-MC4.jpg', 'Militant, Constitution: C5-N-MC\'s left arm moved, another try'),
     ('C5-N-MB3', 'cul5e/C5-N-MB3.jpg', 'Militant, both: C5-N-MB\'s left arm moved'),
@@ -304,8 +333,24 @@ def main(out):
   {shot(hand(fb), f'The Militant, {n}, before: its hands ({cb})', 480, cb)}<span class="ba">before</span>
   {shot(hand(fa), f'The Militant, {n}, after: its hands ({ca})', 480, ca)}<span class="ba">after: both hands on the rifle</span>
 </figure>''' for n, cb, fb, ca, fa in HANDS)
-    hands_html = f'''<h4>The hands, before and after</h4>
-  <div class="quad hands">{hands}</div>'''
+    hands_html = f'''<details><summary>Both hands on the rifle, before and after</summary>
+  <div class="quad hands">{hands}</div></details>'''
+    def crop(f, box):
+        return uri(load(f).crop(box).resize((480, 480), Image.LANCZOS), 'JPEG')
+    grips = ''.join(f'''<figure class="handpair"><figcaption>{n}</figcaption>
+  {shot(crop(fb, GRIP_BOX), f'The Militant, {n}, before: its right hand ({cb})', 480, cb)}<span class="ba">before: at the magazine</span>
+  {shot(crop(fa, GRIP_BOX), f'The Militant, {n}, after: its right hand ({ca})', 480, ca)}<span class="ba">after: on the grip</span>
+</figure>''' for n, cb, fb, ca, fa in GRIP)
+    rifle_cards = ''.join(card(load(f'{RIFLE_LOOKS[0][1]}{ns[0]}.jpg'), name, 'Militant, unaugmented', pick=p,
+                               label_code=f'{RIFLE_LOOKS[0][2]}{ns[0]}') for name, ns, p in RIFLE)
+    rifle_rows = ''.join(strip([(tile(load(f'{path}{n}.jpg'), PX), look, f'{c}{n}') for (look, path, c), n in zip(RIFLE_LOOKS, ns)],
+                               name, f"The Militant's four looks, rifle {name}") for name, ns, _p in RIFLE)
+    now_notes = ''.join(f'<li>{n}</li>' for n in NOW_NOTES)
+    militant_extra = f'''<ul>{now_notes}</ul>
+  <h4>The right hand, before and after</h4>
+  <div class="quad hands">{grips}</div>
+  <details><summary>The rifle's colours we tried</summary><div class="quad">{rifle_cards}</div>{rifle_rows}</details>
+  {hands_html}'''
     looks4 = []
     for unit, opts in LOOKS4:
         ims = [(c, load(f), cap, p) for c, f, cap, p in opts]
@@ -316,7 +361,7 @@ def main(out):
   <div class="unithead"><h3 id="l4-{unit.lower()}">{unit}</h3><span class="size">unaugmented, Constitution, Metabolism, both</span></div>
   <div class="quad">{cards}</div>
   {row}
-  {hands_html if unit == 'Militant' else ''}
+  {militant_extra if unit == 'Militant' else ''}
 </section>''')
     looks4_notes = ''.join(f'<li>{n}</li>' for n in LOOKS4_NOTES)
     looks4_others = ''.join(card(load(f), cap, 'Cults infantry', label_code=c) for c, f, cap in LOOKS4_OTHERS)
@@ -421,9 +466,9 @@ code {{ font-family: var(--mono); font-size: .85em }}
   <div class="intro">
     <p class="eyebrow">Study 0005 · Cults · the Militant's and the Gunner's four looks</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Militant and the Gunner in all four looks: your picks, C4-N-MI and C4-N-GS, armed the same way on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2). The Militants now hold their rifles in both hands; their hands before and after are under them. Below: the weapons round, then the Recruit's four looks.</p>
+    <p>The Militant and the Gunner in all four looks. The Militant's rifle is in red wood, as you picked, and the Metabolism and Both Militants now hold it by the grip, not at the magazine: before and after under the Militant row. The Gunner's four looks are as you approved them. Below: the weapons round, then the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> do they hold their weapons now? My picks for the Militant: C4-N-MI3 (your C4-N-MI with both hands on, so it needs your approval again), C5-N-MC3, C5-N-MM1 and C5-N-MB5; for the Gunner: C5-N-GC, C5-N-GM and C5-N-GB2. Anything to change?</p>
+    <p class="ask"><b>To answer:</b> do C5-N-MM17 and C5-N-MB19 hold the rifle right now? With them, the Militant's four looks are done.</p>
   </div>
   <section aria-labelledby="looks4">
     <h2 id="looks4">The Militant's and the Gunner's four looks</h2>
