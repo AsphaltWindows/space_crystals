@@ -136,6 +136,7 @@ UNIT_CODE = {
     'legionnaire_rifle5': ('L', 'LG'),  # G: holding its gun
     'legionnaire_rifle6': ('L', 'LG'),  # round 6: the gun at the shoulder
     'slinger_missile10': ('L', 'SM'), 'slinger_rifle10': ('L', 'SR'),  # the Slinger's two forms
+    'slinger_missile11': ('L', 'SM'), 'slinger_rifle11': ('L', 'SR'),  # round 11: the launcher on a hinge
 }
 
 

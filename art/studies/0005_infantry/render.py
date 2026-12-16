@@ -1,10 +1,12 @@
 """Render study 0005's infantry block-outs as paint-over inputs: one tile across at 1024 px, facing 315 deg
 (towards the camera's lower right), in blue, plus a shadow pass.
 
-blender -b --factory-startup --python render.py -- OUT_DIR [--round r2] [unit ...]
+blender -b --factory-startup --python render.py -- OUT_DIR [--round r2] [--lift SU] [unit ...]
 Round 1 (figures.py) writes OUT_DIR/raw/<unit>/{obj,shadow}.png; round 2 (figures_r2.py, scaled to each unit's
 height) writes OUT_DIR/raw_r2/<unit>/. make_inputs.py composites them on dirt. Prints each figure's height and how
 far it reaches from its centre, to check against its Silhouette (core/art_direction.md > Drawn Size).
+--lift raises the camera's aim by SU space units, so the figure sits lower in the frame: headroom for a part
+standing up above the head (the Slinger's stowed launcher, round col11).
 """
 import importlib
 import math
@@ -26,6 +28,9 @@ out, rest = argv[0], argv[1:]
 rnd = 'r1'
 if rest[:1] == ['--round']:
     rnd, rest = rest[1], rest[2:]
+lift = 0.0
+if rest[:1] == ['--lift']:
+    lift, rest = float(rest[1]), rest[2:]
 only = rest
 figs = importlib.import_module('figures' if rnd == 'r1' else f'figures_{rnd}')
 raw = 'raw' if rnd == 'r1' else f'raw_{rnd}'
@@ -38,7 +43,7 @@ for entry in figs.UNITS:
     os.makedirs(d, exist_ok=True)
     stage.reset()
     stage.clear_mats()
-    sc = stage.setup_scene(frame_px=32, aim_h=0.06)
+    sc = stage.setup_scene(frame_px=32, aim_h=0.06 + lift / 64)
     sc.cycles.samples = 32 if rnd != 'r1' else 64
     sc.cycles.use_denoising = True
     root = stage.empty('Root')
