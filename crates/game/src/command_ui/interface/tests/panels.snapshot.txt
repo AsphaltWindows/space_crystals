@@ -954,11 +954,12 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, CastSelf(Refract)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Shadebringer
@@ -966,11 +967,11 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Toggle { lays: Sludge, on: true } [Sludge] "Sludge On" Common -> UseAbility(Toggle { lays: Sludge, on: true }, Sludge { on: true })
+  R CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
-  D CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
   F Toggle { lays: Smoke, on: true } [Cover] "Cover On" Common -> UseAbility(Toggle { lays: Smoke, on: true }, Cover { on: true })
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
+  C Toggle { lays: Sludge, on: true } [Sludge] "Sludge On" Common -> UseAbility(Toggle { lays: Sludge, on: true }, Sludge { on: true })
   offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, CastSelf(Refract), Toggle { lays: Sludge, on: false }, Toggle { lays: Sludge, on: true }, Toggle { lays: Smoke, on: false }, Toggle { lays: Smoke, on: true }]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
@@ -1026,11 +1027,12 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
-  D CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
+  D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, CastSelf(Refract)]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, CastSelf(Refract)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Specter
@@ -1038,12 +1040,13 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
+  R CastSelf(Refract) [Refr.] "Refract" Disabled why=Refused(RequiresTech(Refract)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   F ReturnToBase [Base] "Return to Base" Disabled why=Refused(NoNetworkBase) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, ReturnToBase]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, CastSelf(Refract), ReturnToBase]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == Prism

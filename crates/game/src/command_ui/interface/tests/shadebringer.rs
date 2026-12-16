@@ -13,7 +13,7 @@ use crate::command_ui::feedback::{TANK_EMPTY_TEXT, unavailable_text};
 const SHADEBRINGER: ObjectKind = ObjectKind::Shadebringer;
 const P1: PlayerId = PlayerId(1);
 const REFRACT: PanelCommand = PanelCommand::CastSelf(OnSelfEffect::Refract);
-/// R, switching the Sludge on, and off.
+/// C, switching the Sludge on, and off.
 const ON: PanelCommand = PanelCommand::Toggle {
     lays: PatchKind::Sludge,
     on: true,
@@ -52,10 +52,10 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// The Shadebringer's DefaultState is the BasicCombatUnit's without its attack commands (no A while no selected unit
-/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with R its Sludge's toggle, `Sludge`, and F its
-/// Cover's, `Cover`, by the same rule. R switches the Sludge on at once, an ability that keeps the orders and
+/// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with C its Sludge's toggle, `Sludge`, and F its
+/// Cover's, `Cover`, by the same rule. C switches the Sludge on at once, an ability that keeps the orders and
 /// that Shift changes nothing for, to every Shadebringer of the ActiveGroup, the Shadebringer being Groupable; beside a
-/// Guard, the Guard's A shows on the Shadebringers' panel too, and R is theirs alone, the Guard's panel showing none.
+/// Guard, the Guard's A shows on the Shadebringers' panel too, and C is theirs alone (R is the Guard's EMP Grenade).
 #[test]
 fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     use ButtonLook::{Common, Group};
@@ -64,23 +64,26 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     let one = Selection::new([(id(1), SHADEBRINGER)]);
     let start = panel_of(&t, &one);
     let c = PanelButton::Command;
-    let (r, f) = (slot(0, 3), slot(1, 3));
+    let (sludge, f) = (slot(2, 2), slot(1, 3));
     assert_eq!(
         shown(&start),
         [
             (slot(0, 0), c(Move), Common),
             (slot(0, 1), c(Reverse), Common),
             (slot(0, 2), c(HoldPosition), Common),
-            (r, c(ON), Common),
+            (slot(0, 3), c(REFRACT), ButtonLook::Disabled),
             (slot(1, 1), c(Patrol), Common),
-            (slot(1, 2), c(REFRACT), ButtonLook::Disabled),
             (f, c(COVER), Common),
             (slot(2, 1), c(Stop), Common),
+            (sludge, c(ON), Common),
         ]
     );
-    assert_eq!([r, f].map(|at| start.get(at).unwrap().label()), ["Sludge", "Cover"]);
     assert_eq!(
-        [r, f].map(|at| start.name(at)),
+        [sludge, f].map(|at| start.get(at).unwrap().label()),
+        ["Sludge", "Cover"]
+    );
+    assert_eq!(
+        [sludge, f].map(|at| start.name(at)),
         [Some("Sludge On".into()), Some("Cover On".into())]
     );
     assert_eq!(why(&start, f), None);
@@ -89,7 +92,7 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
         SlotPress::UseAbility(COVER, Ability::Cover { on: true })
     );
     assert_eq!(
-        press(&start, r),
+        press(&start, sludge),
         SlotPress::UseAbility(ON, Ability::Sludge { on: true })
     );
     assert!(!ON.queues() && !ON.needs_target() && !ON.instance_only());
@@ -99,7 +102,7 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     let mut mixed = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER), (id(3), GUARD)]);
     let emp = PanelButton::Command(PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade));
     if mixed.active().is_some_and(|active| active.kind == GUARD) {
-        let guards = panel_of(&t, &mixed).get(r).map(|s| s.button);
+        let guards = panel_of(&t, &mixed).get(slot(0, 3)).map(|s| s.button);
         assert_eq!(guards, Some(emp), "the Guard's panel: its EMP Grenade");
         mixed.cycle(true);
     }
@@ -110,12 +113,12 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
         Some((c(Attack), Common)),
         "the Guard's"
     );
-    assert_eq!(shown_mixed.get(r).map(|shown| shown.look), Some(Group));
+    assert_eq!(shown_mixed.get(sludge).map(|shown| shown.look), Some(Group));
     assert_eq!(recipients(&mixed, ON), [id(1), id(2)]);
     mixed.cycle(true);
     assert_eq!(mixed.active().map(|active| active.kind), Some(GUARD));
     assert_eq!(
-        panel_of(&t, &mixed).get(r).map(|s| s.button),
+        panel_of(&t, &mixed).get(slot(0, 3)).map(|s| s.button),
         Some(emp),
         "the Guard's panel: its EMP Grenade"
     );
@@ -125,10 +128,10 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     );
 }
 
-/// R's key shows the way a press switches the Sludge: on while one of its recipients has it off
+/// C's key shows the way a press switches the Sludge: on while one of its recipients has it off
 /// (`sc_sim::Ability::Sludge`), and off, `Sl.Off`, `Sludge Off`, once every one has it on, never greyed. Once the tank
-/// of the one switched on is empty, 20 s on, its toggle is off by itself, and its R is greyed, `Tank empty`
-/// (`sc_sim::Reject::TankEmpty`); beside the other one, whose tank is full, R switches on, the other taking it.
+/// of the one switched on is empty, 20 s on, its toggle is off by itself, and its C is greyed, `Tank empty`
+/// (`sc_sim::Reject::TankEmpty`); beside the other one, whose tank is full, C switches on, the other taking it.
 #[test]
 fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_the_tank_empty() {
     use ButtonLook::{Common, Disabled};
@@ -139,39 +142,45 @@ fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_t
     };
     t.at(2, P1, switch_on);
     t.run_until(2);
-    let r = slot(0, 3);
+    let sludge = slot(2, 2);
     let one = Selection::new([(id(1), SHADEBRINGER)]);
     let two = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER)]);
     let on = panel_of(&t, &one);
     assert_eq!(
-        on.get(r).map(|shown| (shown.button, shown.look)),
+        on.get(sludge).map(|shown| (shown.button, shown.look)),
         Some((PanelButton::Command(OFF), Common))
     );
     assert_eq!(
-        (on.get(r).unwrap().label(), on.name(r).as_deref()),
+        (on.get(sludge).unwrap().label(), on.name(sludge).as_deref()),
         ("Sl.Off", Some("Sludge Off"))
     );
-    assert_eq!(press(&on, r), SlotPress::UseAbility(OFF, Ability::Sludge { on: false }));
+    assert_eq!(
+        press(&on, sludge),
+        SlotPress::UseAbility(OFF, Ability::Sludge { on: false })
+    );
     let half = panel_of(&t, &two);
     assert_eq!(
-        half.get(r).map(|shown| shown.button),
+        half.get(sludge).map(|shown| shown.button),
         Some(PanelButton::Command(ON)),
         "one is off"
     );
-    assert_eq!(press(&half, r), SlotPress::UseAbility(ON, Ability::Sludge { on: true }));
+    assert_eq!(
+        press(&half, sludge),
+        SlotPress::UseAbility(ON, Ability::Sludge { on: true })
+    );
     t.run_until(2 + 320);
     let tanks = t.sim().object(id(1)).and_then(|o| o.tanks).expect("its tanks");
     assert!(!tanks.sludge.on, "off by itself");
     let empty = panel_of(&t, &one);
     assert_eq!(
-        empty.get(r).map(|shown| (shown.button, shown.look)),
+        empty.get(sludge).map(|shown| (shown.button, shown.look)),
         Some((PanelButton::Command(ON), Disabled))
     );
-    assert_eq!(why(&empty, r), Some(TANK_EMPTY_TEXT));
-    assert_eq!(press(&empty, r), SlotPress::Nothing);
+    assert_eq!(why(&empty, sludge), Some(TANK_EMPTY_TEXT));
+    assert_eq!(press(&empty, sludge), SlotPress::Nothing);
     let other = panel_of(&t, &two);
     assert_eq!(
-        other.get(r).map(|shown| shown.look),
+        other.get(sludge).map(|shown| shown.look),
         Some(Common),
         "the other one's tank is full"
     );

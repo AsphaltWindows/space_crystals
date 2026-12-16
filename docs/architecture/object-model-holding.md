@@ -347,7 +347,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (`pool.rs`: its capacity, start, refill and least charge), its drain, its patches' life and width and their slow,
   all def numbers) has them from the start, full (Placeholder), in
   fixed point (`RATIO_ONE` to a unit of charge: 100 is 6553600, a tick's drain 40960, a tick's refill 20480); the
-  Shadebringer's Sludge (R) and its Cover (F, which adds its smoke's `TankDef`). **The toggles** (`Ability::Sludge { on
+  Shadebringer's Sludge (C) and its Cover (F, which adds its smoke's `TankDef`). **The toggles** (`Ability::Sludge { on
   }`, `Ability::Cover { on }`, `patches::switch`): the mode-switch rule (`modes.rs`: applied in the commands phase, the
   orders kept, never queued), on with any charge left and refused with none (`Reject::TankEmpty`, `check_charged` in
   `gate/orders.rs`), off by itself once the tank is empty, and off as the unit goes into the network

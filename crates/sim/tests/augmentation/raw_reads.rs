@@ -55,12 +55,6 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "whether one of a kind's weapons can target the ground (its AttackType), for Attack Ground",
     ),
     (
-        "crates/game/src/command_ui/interface/templates/parts.rs",
-        WEAPONS_OF,
-        1,
-        "whether a kind can attack the ground (its D Attack Ground, not Refract), which no Augmentation changes",
-    ),
-    (
         "crates/game/src/command_ui/resolution.rs",
         WEAPONS_OF,
         1,

@@ -1,5 +1,5 @@
 //! The Shadebringer's Sludge in the client (`factions/syndicate/units/shadebringer.md > Sludge (toggle)`; `>
-//! Placeholder stats`): R switches it on, and once the sim has it on, R switches it off, the unit's Move kept; its
+//! Placeholder stats`): C switches it on, and once the sim has it on, C switches it off, the unit's Move kept; its
 //! trail shows on the ground under the units, and its tank's bar under its HP bar, lighter while it lays. The panels as
 //! plain data are the unit tests' (`command_ui/interface/tests/shadebringer.rs`), the trail's discs
 //! `patches_view/tests.rs`', the toggle and the trail the sim's (`crates/sim/tests/sludge`).
@@ -76,14 +76,14 @@ fn trail_shows(app: &mut App) -> bool {
 }
 
 #[test]
-fn r_switches_the_sludge_on_and_off_and_the_trail_shows_under_the_units() {
+fn c_switches_the_sludge_on_and_off_and_the_trail_shows_under_the_units() {
     let mut app = sludge_game();
     select_units(&mut app, &[SHADEBRINGER]);
     assert_eq!(tank_bars(&app), Some((1.0, false)), "full and off");
     assert!(!trail_shows(&mut app));
     let to = VIEW_CENTER + Vec2::new(300.0, 0.0);
     right_click(&mut app, to, &[]);
-    tap(&mut app, &[], KeyCode::KeyR);
+    tap(&mut app, &[], KeyCode::KeyC);
     let on = Ability::Sludge { on: true };
     assert_eq!(abilities(&app).last(), Some(&(P1, vec![SHADEBRINGER], on)));
     updates(&mut app, 24);
@@ -97,7 +97,7 @@ fn r_switches_the_sludge_on_and_off_and_the_trail_shows_under_the_units() {
     assert!(left < 1.0, "draining: {left}");
     let moving = current(&app);
     assert!(moving.is_some(), "still moving");
-    tap(&mut app, &[], KeyCode::KeyR);
+    tap(&mut app, &[], KeyCode::KeyC);
     let off = Ability::Sludge { on: false };
     assert_eq!(abilities(&app).last(), Some(&(P1, vec![SHADEBRINGER], off)));
     updates(&mut app, 2);
@@ -113,7 +113,7 @@ fn a_unit_the_sludge_slows_shows_its_mark() {
     let mut app = sludge_game();
     select_units(&mut app, &[SHADEBRINGER]);
     right_click(&mut app, VIEW_CENTER + Vec2::new(300.0, 0.0), &[]);
-    tap(&mut app, &[], KeyCode::KeyR);
+    tap(&mut app, &[], KeyCode::KeyC);
     updates(&mut app, 40);
     let first = {
         let sim = app.world().resource::<SimRes>();
@@ -134,17 +134,17 @@ fn a_unit_the_sludge_slows_shows_its_mark() {
     assert!(beside.x > 0.0 && beside.y < 0.0 && beside.length() < 64.0, "{beside}");
 }
 
-/// The sludge is a drain toggle (`systems/mechanics/energy_and_effects.md > Queueing`): Shift with R switches it at
-/// once, as R does, giving no order and keeping the tank's Move.
+/// The sludge is a drain toggle (`systems/mechanics/energy_and_effects.md > Queueing`): Shift with C switches it at
+/// once, as C does, giving no order and keeping the tank's Move.
 #[test]
-fn shift_r_switches_the_sludge_at_once() {
+fn shift_c_switches_the_sludge_at_once() {
     let mut app = sludge_game();
     select_units(&mut app, &[SHADEBRINGER]);
     right_click(&mut app, VIEW_CENTER + Vec2::new(300.0, 0.0), &[]);
     let given_before = orders(&app).len();
     updates(&mut app, 2);
     let moving = current(&app).map(|(order, _)| order);
-    tap(&mut app, &[KeyCode::ShiftLeft], KeyCode::KeyR);
+    tap(&mut app, &[KeyCode::ShiftLeft], KeyCode::KeyC);
     let on = Ability::Sludge { on: true };
     assert_eq!(abilities(&app).last(), Some(&(P1, vec![SHADEBRINGER], on)));
     assert_eq!(orders(&app).len(), given_before, "no order");

@@ -1,6 +1,7 @@
-//! Refract's key, D, on the Shadebringer's and the Phantom's panels (`factions/syndicate/units/shadebringer.md`,
-//! `factions/syndicate/units/phantom.md`; `systems/mechanics/refract.md > Rules`), read from a game: what it shows,
-//! what greys it (`core/tech_and_research.md > Research buttons`), and where a press goes.
+//! Refract's key, R, on the Assault Bike's, the Specter's, the Phantom's and the Shadebringer's panels
+//! (`factions/syndicate/units/{assault_bike,specter,phantom,shadebringer}.md`; `systems/mechanics/refract.md > Rules`),
+//! read from a game: what it shows, what greys it (`core/tech_and_research.md > Research buttons`), and where a press
+//! goes.
 
 use bevy::math::Vec2;
 use sc_sim::defs::{OnSelfEffect, OnUnitEffect, TRANSIT_DELAY_TICKS};
@@ -22,13 +23,13 @@ const CAST: Ability = Ability::CastSelf {
     spell: OnSelfEffect::Refract,
 };
 
-/// D.
-fn d() -> CommandSlot {
-    slot(1, 2)
+/// R.
+fn r() -> CommandSlot {
+    slot(0, 3)
 }
 
-/// Player 1's two Shadebringers (1, 2), Phantom (3) and Shield Battery (4), and player 2's Psion (5), on a flat map,
-/// auto-targeting off; tick 1 has run, without the Refract research.
+/// Player 1's two Shadebringers (1, 2), Phantom (3), Shield Battery (4), Assault Bike (6) and Specter (7), and player
+/// 2's Psion (5), on a flat map, auto-targeting off; tick 1 has run, without the Refract research.
 fn unresearched() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(32); 32].join("\n"))
         .faction(P1, Faction::Syndicate)
@@ -42,6 +43,12 @@ fn unresearched() -> TestSim {
             SpawnAt::Point(Vec2::new(600.0, 450.0)),
         )
         .spawn(ObjectKind::Psion, Some(P2), SpawnAt::Point(Vec2::new(792.0, 600.0)))
+        .spawn(
+            ObjectKind::AssaultBike,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(1400.0, 1400.0)),
+        )
+        .spawn(ObjectKind::Specter, Some(P1), SpawnAt::Point(Vec2::new(1600.0, 1600.0)))
         .start();
     t.without_auto_targeting();
     t.grant_at(1, P1, Tech::StasisShield);
@@ -63,52 +70,70 @@ fn panel_of(t: &TestSim, selection: &Selection) -> Panel {
     panel(selection, InterfaceState::DefaultState, &conditions)
 }
 
-/// Why the D of the Shadebringer (1) alone is greyed in `t`.
+/// Why the R of the Shadebringer (1) alone is greyed in `t`.
 fn shadebringers_d(t: &TestSim) -> Option<WhyUnavailable> {
     let one = Selection::new([(id(1), SHADEBRINGER)]);
-    panel_of(t, &one).get(d()).and_then(|shown| shown.why)
+    panel_of(t, &one).get(r()).and_then(|shown| shown.why)
 }
 
 fn refracted(t: &TestSim, unit: ObjectId) -> bool {
     t.sim().object(unit).is_some_and(refract::holds)
 }
 
-/// D is Refract on the Shadebringer's panel and on the Phantom's, `Refr.`, live once researched, casting at once; the
-/// Assault Bike's and the Specter's D stays their Attack Ground.
+/// R is Refract on the Assault Bike's, the Specter's, the Phantom's and the Shadebringer's panels, `Refr.`, live once
+/// researched, casting at once; D stays the Assault Bike's and the Specter's Attack Ground, is greyed on the Phantom
+/// (its laser can't target the ground) and empty on the Shadebringer; the Specter's F stays Return to Base.
 #[test]
-fn the_shadebringers_and_the_phantoms_d_is_refract() {
+fn r_is_refract_on_the_four_panels() {
     let t = field();
-    for (unit, kind) in [(1, SHADEBRINGER), (3, PHANTOM)] {
+    let d = slot(1, 2);
+    for (unit, kind) in [
+        (1, SHADEBRINGER),
+        (3, PHANTOM),
+        (6, ObjectKind::AssaultBike),
+        (7, ObjectKind::Specter),
+    ] {
         let one = Selection::new([(id(unit), kind)]);
         let now = panel_of(&t, &one);
-        let shown = now.get(d()).expect("its D");
+        let shown = now.get(r()).expect("its R");
         assert_eq!(
             (shown.button, shown.look, shown.why),
             (PanelButton::Command(REFRACT), ButtonLook::Common, None),
             "{kind:?}"
         );
-        assert_eq!((shown.label(), now.name(d()).as_deref()), ("Refr.", Some("Refract")));
-        assert_eq!(press(&now, d()), SlotPress::UseAbility(REFRACT, CAST));
+        assert_eq!((shown.label(), now.name(r()).as_deref()), ("Refr.", Some("Refract")));
+        assert_eq!(press(&now, r()), SlotPress::UseAbility(REFRACT, CAST));
+        let at_d = now.get(d).map(|shown| (shown.button, shown.why));
+        let attack_ground = PanelButton::Command(PanelCommand::AttackGround);
+        match kind {
+            SHADEBRINGER => assert_eq!(at_d, None, "{kind:?}"),
+            PHANTOM => assert_eq!(
+                at_d,
+                Some((attack_ground, Some(WhyUnavailable::NotForThisType))),
+                "{kind:?}"
+            ),
+            _ => assert_eq!(at_d, Some((attack_ground, None)), "{kind:?}"),
+        }
     }
     assert!(!REFRACT.needs_target() && !REFRACT.instance_only());
-    for kind in [ObjectKind::AssaultBike, ObjectKind::Specter] {
-        assert_eq!(templates::grid(kind)[6], Some(PanelCommand::AttackGround), "{kind:?}");
-    }
+    let specter = Selection::new([(id(7), ObjectKind::Specter)]);
+    let f = panel_of(&t, &specter).get(slot(1, 3)).map(|shown| shown.button);
+    assert_eq!(f, Some(PanelButton::Command(PanelCommand::ReturnToBase)));
 }
 
-/// Before its research, D is greyed `Requires Refract`; once researched, it is live.
+/// Before its research, R is greyed `Requires Refract`; once researched, it is live.
 #[test]
-fn d_is_greyed_until_refract_is_researched() {
+fn r_is_greyed_until_refract_is_researched() {
     let gated = WhyUnavailable::Refused(Reject::RequiresTech(Tech::Refract));
     assert_eq!(shadebringers_d(&unresearched()), Some(gated));
     assert_eq!(unavailable_text(gated), "Requires Refract");
     assert_eq!(shadebringers_d(&field()), None);
 }
 
-/// Disabled by player 2's Psion, the Shadebringer's D is greyed `Cannot act while disabled`; beside the other one, it
+/// Disabled by player 2's Psion, the Shadebringer's R is greyed `Cannot act while disabled`; beside the other one, it
 /// is live, the other casting.
 #[test]
-fn d_is_greyed_while_disabled() {
+fn r_is_greyed_while_disabled() {
     let mut t = field();
     let disable = Ability::CastOn {
         spell: OnUnitEffect::Disable,
@@ -120,13 +145,13 @@ fn d_is_greyed_while_disabled() {
     assert_eq!(why, WhyUnavailable::Refused(Reject::Disabled));
     assert_eq!(unavailable_text(why), "Cannot act while disabled");
     let two = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER)]);
-    assert_eq!(panel_of(&t, &two).get(d()).and_then(|shown| shown.why), None);
+    assert_eq!(panel_of(&t, &two).get(r()).and_then(|shown| shown.why), None);
 }
 
-/// Held in stasis by player 1's Shield Battery (its energy full by tick 1100), the Shadebringer's D is greyed `Cannot
+/// Held in stasis by player 1's Shield Battery (its energy full by tick 1100), the Shadebringer's R is greyed `Cannot
 /// act in stasis`.
 #[test]
-fn d_is_greyed_in_stasis() {
+fn r_is_greyed_in_stasis() {
     let mut t = field();
     let shield = Ability::CastOn {
         spell: OnUnitEffect::Stasis,
@@ -145,8 +170,8 @@ fn a_press_refracts_every_selected_unit_at_once() {
     let mut t = field();
     let three = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER), (id(3), PHANTOM)]);
     let now = panel_of(&t, &three);
-    assert_eq!(now.get(d()).map(|shown| shown.look), Some(ButtonLook::Common));
-    assert_eq!(press(&now, d()), SlotPress::UseAbility(REFRACT, CAST));
+    assert_eq!(now.get(r()).map(|shown| shown.look), Some(ButtonLook::Common));
+    assert_eq!(press(&now, r()), SlotPress::UseAbility(REFRACT, CAST));
     let units = recipients(&three, REFRACT);
     assert_eq!(units, [id(1), id(2), id(3)]);
     t.at(3, P1, Command::Ability { units, ability: CAST }).run_until(3);
@@ -156,11 +181,11 @@ fn a_press_refracts_every_selected_unit_at_once() {
     );
 }
 
-/// Player 1's Phantom (2), granted Refract, sent into player 1's Tier 3 Tunnel (1) and ejected: its D is greyed
+/// Player 1's Phantom (2), granted Refract, sent into player 1's Tier 3 Tunnel (1) and ejected: its R is greyed
 /// `Cannot cast at an air door` while it descends into the air entry door and while it rises out of the exit door, and
 /// live once it flies.
 #[test]
-fn the_phantoms_d_is_greyed_at_the_air_doors() {
+fn the_phantoms_r_is_greyed_at_the_air_doors() {
     let (tunnel, craft) = (id(1), id(2));
     let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 24].join("\n"))
         .faction(P1, Faction::Syndicate)
@@ -173,7 +198,7 @@ fn the_phantoms_d_is_greyed_at_the_air_doors() {
     t.order_at(2, P1, &[craft], sc_sim::OrderKind::Enter(tunnel), false);
     t.run_until(2);
     let one = Selection::new([(craft, PHANTOM)]);
-    let why = |t: &TestSim| panel_of(t, &one).get(d()).and_then(|shown| shown.why);
+    let why = |t: &TestSim| panel_of(t, &one).get(r()).and_then(|shown| shown.why);
     let at_door = |t: &TestSim| t.sim().object(craft).is_some_and(|o| door_lift(o).is_some());
     let air_door = WhyUnavailable::Refused(Reject::AtAirDoor);
     let at_air_door = Some(air_door);

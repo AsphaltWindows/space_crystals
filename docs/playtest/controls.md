@@ -510,6 +510,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
+| R | Refr. | Refract | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues |
@@ -522,11 +523,11 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
 | E | Hold | Hold Position | Shift queues |
-| R | Sludge | Sludge On |  |
+| R | Refr. | Refract | Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | Refr. | Refract | Shift queues |
 | F | Cover | Cover On |  |
 | X | Stop | Stop | Shift queues |
+| C | Sludge | Sludge On |  |
 
 #### Laser Battery (LB)
 
@@ -582,9 +583,10 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
+| R | Refr. | Refract | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
-| D | Refr. | Refract | Shift queues |
+| D | AtkGnd | Attack Ground | click a target; Shift queues; greyed: "Not available for this unit" |
 | X | Stop | Stop | Shift queues |
 
 #### Specter (SPR)
@@ -594,6 +596,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues; greyed: "Not available for this unit" |
 | E | Hold | Hold Position | Shift queues |
+| R | Refr. | Refract | Shift queues |
 | A | Attack | Attack | click a target; Shift queues |
 | S | Patrol | Patrol | click a target; Shift queues |
 | D | AtkGnd | Attack Ground | click a target; Shift queues |

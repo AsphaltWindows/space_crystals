@@ -233,11 +233,11 @@ pub enum PanelCommand {
     /// The Psion's F while its anchor flies: the teleport to it (`sc_sim::Ability::PhaseShift`), at once, by the one
     /// Psion of the ActiveGroup. Greyed while the gate would refuse it.
     PhaseShift,
-    /// A unit's cast on itself (`sc_sim::defs::SpellDef::OnSelf`), in D: at once (`sc_sim::Ability::CastSelf`); Shift
-    /// changes nothing. The Psion's Preservation (`factions/colonists/units/psion.md > Placeholder stats`) goes to the
-    /// one unit of the ActiveGroup; the Shadebringer's and the Phantom's Refract (`systems/mechanics/refract.md >
-    /// Rules`) to every selected unit that has it while all of them have it, else to the ActiveGroup's. Greyed while
-    /// the gate would refuse it.
+    /// A unit's cast on itself (`sc_sim::defs::SpellDef::OnSelf`), in R (the Psion's in D): at once
+    /// (`sc_sim::Ability::CastSelf`); Shift changes nothing. The Psion's Preservation
+    /// (`factions/colonists/units/psion.md > Placeholder stats`) goes to the one unit of the ActiveGroup; Refract
+    /// (`systems/mechanics/refract.md > Rules`) to every selected unit that has it while all of them have it, else to
+    /// the ActiveGroup's. Greyed while the gate would refuse it.
     CastSelf(OnSelfEffect),
     /// The Rocketman's R (`factions/gdo/units/rocketman.md > Placeholder stats`): awaits its target, where a left-click
     /// on an enemy unit or structure that the player sees now gives a Target Lock order on it
