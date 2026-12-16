@@ -58,3 +58,4 @@
 - The user picked C3-P-RB2 for Both ("RB2 and yeah the rest looks good"), and I took that as confirming C2-N-RE5 as the base. The Recruit's four looks are settled and saved; the Cults page's version 5. Next: the weapons.
 - Round 4: the Militant and the Gunner on the base Recruit (figures_cul4.py, prompts_cul4/, both models with C2-N-RE5 as the look reference). Self-review: the Militant's rifle held low was lost against the trousers at 64 px, so I added a variant with it across the chest (C4-x-MP). My picks C4-P-MP and C4-P-GN; the Cults page's version 6.
 - The user: "Big gun should go over the shoulder by default I think". The Gunner rebuilt with the rifle on its right shoulder, barrel back and up (C4-x-GS, muzzle at 37 su); my pick C4-N-GS. The Cults page's version 7.
+- The user picked C4-N-MI for the Militant (the rifle low at the hip) and C4-N-GS for the Gunner (over the shoulder). Previews saved; next, the same weapons on the three augmented bodies.
