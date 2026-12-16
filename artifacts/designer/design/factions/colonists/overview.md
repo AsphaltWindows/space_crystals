@@ -3,6 +3,9 @@
 ## Colonists
 The Colonists are a psionic faction with a deep refining economy. Buildings are warped in from abroad onto Beacons placed by Drones. Army size is limited by Beacon Capacity, which must be built up through Beacon placement. The Colonists have no building tech tree — any building can be Warped In at any time (the one exception is the portal upgrade line: the Heavy Portal and Star Portal are upgrade stages of a Bio Portal); progression is gated by the cost of advanced buildings in refined resources, which Drones must physically carry through a chain of refineries. Resources only enter the player's pool when delivered to an Egress Node.
 
+### Shields are modest
+(user, 2026-12-16) **Don't just hand out a lot of Shields** to any Colonists unit (or building): they regenerate continuously, so a small MaxShields already adds a lot (systems/combat.md > Shields).
+
 ### Look (species)
 (user, 2026-12-15; the user's references) The Colonists are aliens **with a tail**: a hybrid of the **Protoss** (StarCraft), **Frieza's final form** (Dragon Ball Z) and the **"Architects"** of the Prometheus / Alien films (the user's term; called the Engineers in the films). **Pale, bluish skin, mostly smooth.** Their infantry wear **combat suits** (e.g. factions/colonists/units/legionnaire_sabre.md).
 - **Height** (user, 2026-12-16): **a little taller than humans**, by their **natural size**: their combat armour doesn't enhance their size much. (Syndicate infantry are also taller than humans, but through cybernetics and exoskeletons.)

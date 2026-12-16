@@ -198,6 +198,7 @@ Every hit deals at least a minimum amount of damage, regardless of armor. HP is 
 A Colonists-only stat. Every Colonists unit and building has a MaxShields value in addition to MaxHP.
 
 ### MaxShields - number (Colonists units/buildings only; defined per-entity alongside MaxHP)
+**Keep Shields modest** (user, 2026-12-16; **for all of the Colonists**): don't just hand out a lot of Shields. Their continuous regeneration makes them worth far more than their number, so MaxShields stays small next to MaxHP (e.g. the Legionnaire and Slinger: 80 HP, 15 Shields). Applies to every Colonists unit, and to their buildings (designer reading of "all of the Colonists").
 
 ### Display
 (user, 2026-11-24) On the map, a **shield bar sits directly above the HP bar** of every object with Shields. The InfoPanel shows **"Shields current/max"** next to the HP line. (Colours and styling: HUD pass.)

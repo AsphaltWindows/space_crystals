@@ -3059,3 +3059,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:30:01Z — HP and Shields
 - User: Peacekeeper 75, Agent/Grenadier 100, Guard 120, Legionnaire/Slinger 80 HP + 15 Shields (no lavish shields). units.md + 7 unit docs. Change 0726.
+
+## 2026-12-16T05:31:22Z — Shields modest
+- User: keep Shields modest for all Colonists. combat.md, colonists overview, units.md. Change 0727.
