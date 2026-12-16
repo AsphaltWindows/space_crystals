@@ -26,7 +26,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 ## UnitBaseAttributes[HeavyInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: 5 space units/frame
+- MaxSpeed: **176 su/s** (2.75 grid units per second; tier 2, as the Sabre form and the Slinger) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 
 ## TurretAttributes - None
 

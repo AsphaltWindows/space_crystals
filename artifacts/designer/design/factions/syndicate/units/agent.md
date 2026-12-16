@@ -23,7 +23,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 ## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 6 space units/frame (placeholder; **top speed tier, the same as the Grenadier's**; tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- MaxSpeed: **192 su/s** (3 grid units per second; tier 1, tied with the Grenadier) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 

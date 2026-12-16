@@ -29,7 +29,7 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: 4 space units/frame (placeholder; **the same as the Peacekeeper's**: user, 2026-12-15; systems/units.md > Infantry relationships)
+- MaxSpeed: **144 su/s** (2.25 grid units per second; tier 3, the Peacekeeper's) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers); Metabolism increments change it (factions/cults/augmentation.md)
 - RuggedTerrainDefenseBonus: 50%
 
 ## TurretAttributes - None

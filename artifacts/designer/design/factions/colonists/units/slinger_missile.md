@@ -18,7 +18,7 @@ Colonists infantry (HeavyInfantry, as all Colonists infantry) produced at the Bi
 **Placeholder stats** (designer, 2026-11-29, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage per missile (Antimatter Generators; 15 → 18 per salvo; factions/colonists/structures/exophysics_engine.md > Research); +1 / +1 armour (Adaptive Suits, both forms; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was 36x36, before that 28x28); MaxHP **80**; MaxShields **15** (**settled**, user, 2026-12-16: the same as the Legionnaire's, "we should not just be randomly giving units a bunch of shields"; was 40 + 20); PointArmor 0, FullArmor 0 (**settled**, user, 2026-12-16); SightRange 5 grid units; Groupable true; **BeaconCapacityCost 2**.
-- UnitBaseAttributes[HeavyInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **4.5 su/frame** (Legionnaires 5). Not crushable; no rugged-terrain defence bonus (HeavyInfantry; was 50% as LightInfantry).
+- UnitBaseAttributes[HeavyInfantry]: TurnRate 90°/frame and the default stride (systems/units.md > StrideMovement; 2026-12-15); MaxSpeed **176 su/s** (2.75 grid units per second; tier 2, the same as the Legionnaire's; both forms) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers). Not crushable; no rugged-terrain defence bonus (HeavyInfantry; was 50% as LightInfantry).
 - Cost: Bio Portal, **125 Space Crystals, 192 frames (12 s)**.
 
 ## AttackAttributes (user, 2026-11-29; air only from 2026-12-06):

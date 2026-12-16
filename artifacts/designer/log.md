@@ -3139,3 +3139,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T20:35:00Z — Phase splits (first four)
 - User: Rocketman moderate Aim/short Cooldown/longer Reload; Sabre and Recruit half Cooldown, rest even; Grenadier half Reload, rest mostly Cooldown; Firing short for all. Change 0754.
+
+## 2026-12-16T21:00:00Z — Infantry speeds
+- Looked up SC:BW Marine and RA3 War Bear/Imperial Warrior speed per own width (RA3 sizes from mod XMLs on GitHub). User: tiers 192/176/144/128 su/s; Guard 144. Change 0755. Q0291 noted (non-blocking).

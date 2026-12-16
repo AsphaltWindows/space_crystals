@@ -31,7 +31,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: 4 space units/frame
+- MaxSpeed: **144 su/s** (2.25 grid units per second; tier 3) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 - RuggedTerrainDefenseBonus: 50%
 
 ## TurretAttributes - None
@@ -60,7 +60,7 @@ The Peacekeeper carries a riot shield that can be raised or lowered (toggle).
 - The Barracks produces the unshielded Peacekeeper. Cost and Unit Control are the same for both types.
 
 While the shield is **up**:
-- MaxSpeed is halved (4 → 2 space units/frame).
+- MaxSpeed is halved (144 → 72 su/s).
 - The Peacekeeper **cannot attack**.
 - Incoming damage is halved — a 50% **pre-armor** reduction (step 1 of systems/combat.md > DamageModifierOrder), multiplying with other pre-armor reductions. The reduction applies to damage from **all directions**.
 - Attack orders are not possible: the player must lower the shield before ordering an attack. The Peacekeeper does not auto-target enemies while the shield is up.

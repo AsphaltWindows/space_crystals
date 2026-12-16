@@ -26,7 +26,7 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 ## UnitBaseAttributes[HeavyInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: 5 space units/frame (placeholder; **top speed tier**, as the Rifle form; tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- MaxSpeed: **176 su/s** (2.75 grid units per second; tier 2, as the Rifle form and the Slinger) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 
 ## TurretAttributes - None
 

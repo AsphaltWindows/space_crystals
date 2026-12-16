@@ -26,7 +26,7 @@
 ## TunnelSpaceCost - 1
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 5 space units/frame (placeholder; **the fastest infantry**, tied with the Agent (user, 2026-12-15, revised the same day); tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- MaxSpeed: **192 su/s** (3 grid units per second; tier 1, the fastest infantry, tied with the Agent) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 

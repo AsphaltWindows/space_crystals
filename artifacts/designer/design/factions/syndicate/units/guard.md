@@ -28,7 +28,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 5 space units/frame (placeholder; **the Peacekeeper's speed tier**, a little slower than the other heavy infantry: user, 2026-12-15; systems/units.md > Infantry relationships > Base range and speed tiers)
+- MaxSpeed: **144 su/s** (2.25 grid units per second; tier 3, the Peacekeeper's, a little slower than the other heavy infantry) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 
