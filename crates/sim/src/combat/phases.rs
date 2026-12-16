@@ -239,15 +239,20 @@ impl<'a> Shooter<'a> {
     }
 
     /// The damage of its single-target hit on `t`: its surge's ([`Shooter::surge`]), else its attack's Damage, or with
-    /// a falloff its damage by distance across its distance to `t` now, as the hit is delivered ([`falloff_damage`]).
-    /// Each delivery of a multi-hit attack is a hit of its own, with its own distance, so a bonus to it applies once
-    /// per damage instance (`systems/mechanics/multi_hit_attacks.md`), after the falloff and before armour
+    /// a falloff its damage by distance across its distance to `t` now, as the hit is delivered ([`falloff_damage`]),
+    /// point-blank up to its own extent along the line from its centre to `t`'s point nearest it
+    /// ([`Shape::extent_toward`]): the full damage exactly where that point lies within its Silhouette, touching it or
+    /// inside it. Each delivery of a multi-hit attack is a hit of its own, with its own distance, so a bonus to it
+    /// applies once per damage instance (`systems/mechanics/multi_hit_attacks.md`), after the falloff and before armour
     /// (`systems/mechanics/damage_by_distance.md`).
     pub(super) fn damage(&self, t: &TargetView) -> f32 {
         match (self.surge, self.attrs.falloff) {
             (Some(surge), _) => surge.damage,
             (None, None) => self.attrs.damage,
-            (None, Some(falloff)) => falloff_damage(self.attrs, falloff, self.shape.half_width(), self.distance(t)),
+            (None, Some(falloff)) => {
+                let point_blank = self.shape.extent_toward(t.shape.nearest_point(self.shape.centre()));
+                falloff_damage(self.attrs, falloff, point_blank, self.distance(t))
+            }
         }
     }
 

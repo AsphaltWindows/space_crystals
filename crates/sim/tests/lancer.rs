@@ -120,13 +120,14 @@ fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_240_frames() {
     assert_eq!(def.beacon_capacity_cost, Some(2));
 }
 
-/// Its hit falls with the distance from its centre to the target's edge (`systems/mechanics/damage_by_distance.md >
-/// Point-blank`, `factions/colonists/units/lancer.md`): a target touching its front, 24 su, takes 8 (9 less 6 x 8/240,
-/// rounded down from 8.8), one 136 su off, halfway between 16 su and its Range, 6 (exactly), and one at 4 grid units,
-/// its Range, 3; against PointArmor 1 one less each.
+/// Its hit falls with the distance from its centre to the target's edge
+/// (`systems/mechanics/damage_by_distance.md > Point-blank, The gap`, `factions/colonists/units/lancer.md`): a target
+/// touching its front, 24 su from its centre, its own extent straight ahead, takes the full 9; one 136 su off, 6 (9
+/// less 6 x 112/232, rounded down from 6.10); and one at 4 grid units, its Range, 3; against PointArmor 1 one less
+/// each.
 #[test]
-fn its_hit_falls_from_9_to_3_over_its_range() {
-    for (target, expected) in [(Recruit, [8.0, 6.0, 3.0]), (Peacekeeper, [7.0, 5.0, 2.0])] {
+fn a_target_touching_its_front_takes_9_and_one_at_its_range_3() {
+    for (target, expected) in [(Recruit, [9.0, 6.0, 3.0]), (Peacekeeper, [8.0, 5.0, 2.0])] {
         let half = 12.0;
         for (distance, expected) in [24.0, 136.0, 4.0 * SU_PER_GU].into_iter().zip(expected) {
             let mut t = duel(target, Vec2::new(200.0 + half + distance, 320.0));
@@ -142,20 +143,40 @@ fn its_hit_falls_from_9_to_3_over_its_range() {
     }
 }
 
-/// Point-blank: its hit is the full 9 up to half its Silhouette width, 16 su, from its centre (a target touching its
-/// side; a hull that turns to its target never has one there in play, so the damage is computed for it), then 6 at
-/// 136 su (9 less 6 x (136 - 16)/240) and 3 at its Range, 256 su; beyond it, 3.
+/// Point-blank (`systems/mechanics/damage_by_distance.md > Point-blank`): its hit is the full 9 up to its own extent
+/// from its centre toward the target, 24 su straight ahead (half its 48 su length) and 16 su straight out of a side
+/// (half its 32 su width: a target touching its side, which its hull, turning to the target, can't turn into, so the
+/// damage is computed for it); a su beyond, 8 (rounded down from 8.97); then 6 at 136 su, straight ahead (9 less
+/// 6 x 112/232, rounded down from 6.10) or out of a side (9 less 6 x 120/240, exactly); 3 at its Range, 256 su, and
+/// beyond it.
 #[test]
-fn its_hit_is_9_up_to_half_its_width_from_its_centre() {
+fn its_hit_is_9_up_to_its_extent_toward_the_target_24_su_ahead_and_16_su_aside() {
     let attack = Lancer.def().unit.as_ref().unwrap().attack.unwrap();
-    let half = Shape::silhouette(Lancer, Vec2::new(200.0, 320.0), 0.0).half_width();
-    assert_eq!(half, 16.0, "half its 32 su width");
+    let lancer = Shape::silhouette(Lancer, Vec2::new(200.0, 320.0), 0.0);
+    let ahead = lancer.extent_toward(Vec2::new(500.0, 320.0));
+    let aside = lancer.extent_toward(Vec2::new(200.0, 500.0));
+    assert_eq!(
+        (ahead, aside),
+        (24.0, 16.0),
+        "half its 48 su length, half its 32 su width"
+    );
     let falloff = attack.falloff.expect("damage by distance");
-    for (distance, expected) in [(0.0, 9.0), (16.0, 9.0), (136.0, 6.0), (256.0, 3.0), (300.0, 3.0)] {
+    for (point_blank, distance, expected) in [
+        (ahead, 0.0, 9.0),
+        (ahead, 24.0, 9.0),
+        (ahead, 25.0, 8.0),
+        (ahead, 136.0, 6.0),
+        (ahead, 256.0, 3.0),
+        (ahead, 300.0, 3.0),
+        (aside, 16.0, 9.0),
+        (aside, 17.0, 8.0),
+        (aside, 136.0, 6.0),
+        (aside, 256.0, 3.0),
+    ] {
         assert_eq!(
-            falloff_damage(&attack, falloff, half, distance),
+            falloff_damage(&attack, falloff, point_blank, distance),
             expected,
-            "{distance} su"
+            "{distance} su, point-blank up to {point_blank} su"
         );
     }
 }
@@ -312,7 +333,7 @@ fn an_attack_from_afar_stops_in_range_and_hits_for_3() {
     assert_eq!(hits[0].1, 3.0, "the first, as it stops in Range: {hits:?}");
     assert!(
         hits[1..].iter().all(|&(_, damage)| damage == 4.0),
-        "then at rest 3.3 grid units off, 211 su: 9 less 6 x 195/240, rounded down: {hits:?}"
+        "then at rest 3.3 grid units off, 211 su: 9 less 6 x 187/232, rounded down: {hits:?}"
     );
 }
 
@@ -325,7 +346,8 @@ fn an_attack_from_afar_slides_to_rest_inside_its_range() {
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from
-/// where it stands, without backing off to its Range, for 8 or 9 a hit (9 within 16 su, a little less beyond).
+/// where it stands, without backing off to its Range, for 8 or 9 a hit (9 up to 24 su straight ahead, touching its
+/// front, a little less beyond).
 #[test]
 fn moved_next_to_its_target_it_fires_from_there_for_9() {
     let target = Vec2::new(200.0 + RECRUIT_HALF + 8.0 * SU_PER_GU, 320.0);

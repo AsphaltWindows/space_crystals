@@ -64,12 +64,6 @@ impl Shape {
         }
     }
 
-    /// Half its shorter side, space units: its Silhouette width's half, or a round attacker's radius
-    /// (`systems/mechanics/damage_by_distance.md > Point-blank`).
-    pub fn half_width(&self) -> f32 {
-        self.half.x.min(self.half.y)
-    }
-
     /// A point, `at`: a rectangle of no size, as a turret aims at an Attack Ground's location
     /// (`combat::turret::in_arc`).
     pub fn point(at: Vec2) -> Self {
@@ -204,6 +198,29 @@ impl Shape {
         let local = self.local(point).clamp(-self.half, self.half);
         let (u, v) = self.edges();
         self.centre + u * local.x + v * local.y
+    }
+
+    /// `systems/mechanics/damage_by_distance.md > Point-blank`: how far its edge is from its centre along the line to
+    /// `point`, space units: the nearer of the two edges the line crosses, its end or its side, so half its length for
+    /// a line along its axis and half its width for one square to it. At its centre, where no line is drawn, half its
+    /// shorter side.
+    pub fn extent_toward(&self, point: Vec2) -> f32 {
+        let local = self.local(point);
+        let length = local.length();
+        if length == 0.0 {
+            return self.half.x.min(self.half.y);
+        }
+        // Along the line's direction, `local / length`, the edge across its length is crossed at its half length over
+        // the direction's part along it, the edge along its length at its half width over the part across it; a line
+        // parallel to an edge never crosses it.
+        let crossing = |half: f32, part: f32| {
+            if part == 0.0 {
+                f32::INFINITY
+            } else {
+                half * length / part.abs()
+            }
+        };
+        crossing(self.half.x, local.x).min(crossing(self.half.y, local.y))
     }
 
     /// The point of this shape nearest to `other`, the one [`Shape::gap`] measures from: apart, the nearer end of the

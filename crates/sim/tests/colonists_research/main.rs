@@ -226,8 +226,9 @@ fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_21_at_full_ramp() {
     assert_eq!(after, (7.0 - point, 21.0 - point), "the Demolisher made before it");
 }
 
-/// A Lancer's hit, with its target touching it (24 su from its centre to the target's edge, rounded down from 8.8)
-/// and at its Range of 4 grid units, gains 1 with Energy Weapons 1: 8 and 3 become 9 and 4.
+/// A Lancer's hit, with its target touching its front (24 su from its centre to the target's edge, its full 9: see
+/// `systems/mechanics/damage_by_distance.md > Point-blank`) and at its Range of 4 grid units, gains 1 with Energy
+/// Weapons 1: 9 and 3 become 10 and 4.
 #[test]
 fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distances() {
     let mut hits = Vec::new();
@@ -245,7 +246,7 @@ fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distance
             hits.push(hits_on(&t, victim).first().expect("a hit").1);
         }
     }
-    assert_eq!(hits, [8.0, 3.0, 9.0, 4.0]);
+    assert_eq!(hits, [9.0, 3.0, 10.0, 4.0]);
 }
 
 /// A Warden's torpedo deals 10 more with each level of Antimatter Generators (the blast's hits on the target, in the

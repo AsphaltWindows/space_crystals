@@ -35,12 +35,15 @@ ticks spent in it. Hashed and serialized like all state.
   (`Shooter::damage`, from `effects::hit`, so a FullyConnected hit and a TailDisjointed one on the object at its spot)
   takes the distance from the shooter's centre to its target's shape as it is delivered (`Shape::range_to`;
   `systems/combat.md > Range Measurement`, `systems/mechanics/damage_by_distance.md`; the damage is the MaxDamage up to
-  point-blank, half the attacker's Silhouette width, `Shape::half_width`), each delivery of a multi-hit attack its own.
+  point-blank, the attacker's own extent along the line from its centre to the target's point nearest it,
+  `Shape::extent_toward`: half its length along its axis, half its width square to it, the nearer edge the line crosses
+  between; so a target touching it on any side takes the MaxDamage), each delivery of a multi-hit attack its own.
   `damage::falloff_damage` falls linearly from MaxDamage at point-blank (`falloff_damage`'s `point_blank`) to MinDamage
-  at the def's Range (no ElevationModifier), rounded down with a slack of 0.001 so that a whole number a gap in `f32`
-  misses by a hair counts (6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum
-  damage as any other; a research bonus (**Weapon upgrades**, below) goes after the falloff and before armour, in the
-  weapon's copy that `combat::weapons` makes (`combat/upgrades.rs`). An attack without a falloff computes no gap.
+  at the def's Range (no ElevationModifier), rounded down; the point-blank and the rounding both keep a slack of 0.001,
+  so that a touch or a whole number a distance in `f32` misses by a hair counts (a touching target takes the MaxDamage;
+  6 at half the Range, not 5); MinDamage beyond it. The hit then takes armour and the minimum damage as any other; a
+  research bonus (**Weapon upgrades**, below) goes after the falloff and before armour, in the weapon's copy that
+  `combat::weapons` makes (`combat/upgrades.rs`). An attack without a falloff computes no gap.
   `Ruleset::check` refuses a falloff on a projectile, area or surge attack, and a MinDamage above the Damage. Tests:
   `combat/phases/tests/damage_by_distance.rs`.
 

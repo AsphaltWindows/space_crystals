@@ -91,18 +91,19 @@ pub struct Taken {
 /// Damage by distance (`systems/mechanics/damage_by_distance.md > Parameters, Smooth falloff, Point-blank`): the damage
 /// before armour of a hit of `attrs`, whose falloff is `falloff`, across `distance` space units, from the attacker's
 /// centre to the target's shape as its Range is measured (`systems/combat.md > Range Measurement`). It is the attack's
-/// Damage (its MaxDamage) at any distance up to `point_blank`, half the attacker's Silhouette width
-/// ([`crate::shape::Shape::half_width`]); from there on, linear, down to MinDamage at the base Range, the def's without
-/// the ElevationModifier, rounded down; beyond that Range it is MinDamage. A whole number that a distance computed in
-/// `f32` misses by a hair still counts as reached: 5.9999 rounds down to 6, not 5.
+/// Damage (its MaxDamage) at any distance up to `point_blank`, the attacker's own extent toward the target
+/// ([`crate::shape::Shape::extent_toward`]); from there on, linear, down to MinDamage at the base Range, the def's
+/// without the ElevationModifier, rounded down; beyond that Range it is MinDamage. A distance computed in `f32` that
+/// misses by a hair still counts as reached: a target touching the attacker takes its MaxDamage, and 5.9999 rounds down
+/// to 6, not 5.
 pub fn falloff_damage(attrs: &AttackAttrs, falloff: Falloff, point_blank: f32, distance: f32) -> f32 {
-    /// A technical slack, far above the error of a distance in `f32` and far below a point of damage.
+    /// A technical slack, far above the error of a distance in `f32` and far below a space unit or a point of damage.
     const SLACK: f32 = 1e-3;
     let range = gu(attrs.range);
     if distance >= range {
         return falloff.min_damage;
     }
-    if distance <= point_blank {
+    if distance <= point_blank + SLACK {
         return attrs.damage;
     }
     let near = 1.0 - (distance - point_blank) / (range - point_blank);

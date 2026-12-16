@@ -302,3 +302,56 @@ fn the_nearest_point_lies_on_the_edge_facing_the_other_shape() {
     assert!(near.x == 128.0 && (0.0..=128.0).contains(&near.y), "{near}");
     assert!((turned.distance_to(near) - turned.gap(&wall)).abs() < 1e-3);
 }
+
+/// `systems/mechanics/damage_by_distance.md > Point-blank`: a 48x32 rectangle's (the Lancer's) extent from its centre
+/// toward a point is half its length straight ahead or behind, half its width straight out of a side, the nearer edge's
+/// crossing between, its half diagonal toward a corner; at its centre, half its shorter side.
+#[test]
+fn the_extent_toward_a_point_runs_from_the_centre_to_the_edge_on_the_line_to_it() {
+    let c = Vec2::new(100.0, 100.0);
+    let a = Shape::rect(c, Vec2::new(24.0, 16.0));
+    assert_eq!(a.extent_toward(c + Vec2::new(100.0, 0.0)), 24.0, "straight ahead");
+    assert_eq!(a.extent_toward(c - Vec2::new(80.0, 0.0)), 24.0, "straight behind");
+    assert_eq!(
+        a.extent_toward(c - Vec2::new(0.0, 50.0)),
+        16.0,
+        "straight out of a side"
+    );
+    // At 45°, the line leaves through the long side, 16 su across: 16√2 from the centre.
+    let diagonal = a.extent_toward(c + Vec2::new(30.0, 30.0));
+    assert!(near(diagonal, 16.0 * std::f32::consts::SQRT_2), "at 45°: {diagonal}");
+    let corner = a.extent_toward(c + Vec2::new(72.0, -48.0));
+    assert!(
+        near(corner, Vec2::new(24.0, 16.0).length()),
+        "toward a corner: {corner}"
+    );
+    assert_eq!(a.extent_toward(c), 16.0, "at its centre");
+    // A point on the line inside it is measured the same as one beyond it.
+    assert_eq!(a.extent_toward(c + Vec2::new(5.0, 0.0)), 24.0, "a point inside it");
+}
+
+/// The same for a turned 56x40 rectangle (the Seeker's Silhouette facing 30°), measured in its own frame: 28 su along
+/// its facing, 20 su across it, 20√2 at 45° between, its half diagonal toward a corner, 20 at its centre. The edge lies
+/// on the line at that extent: the shape reaches that point and no farther.
+#[test]
+fn a_turned_shapes_extent_is_measured_along_its_facing_and_across_it() {
+    let at = Vec2::new(500.0, 500.0);
+    let a = seeker(at, 30.0);
+    let (along, across) = frame(30.0);
+    let corner = Vec2::new(28.0, 20.0).length();
+    for (point, expected, what) in [
+        (at + along * 100.0, 28.0, "straight ahead"),
+        (at - along * 60.0, 28.0, "straight behind"),
+        (at + across * 100.0, 20.0, "straight out of its right"),
+        (at - across * 40.0, 20.0, "straight out of its left"),
+        (at + (along + across) * 50.0, 20.0 * std::f32::consts::SQRT_2, "at 45°"),
+        (at + (along * 28.0 - across * 20.0) * 2.0, corner, "toward a corner"),
+    ] {
+        let extent = a.extent_toward(point);
+        assert!(near(extent, expected), "{what}: {extent}, not {expected}");
+        let line = (point - at).normalize();
+        assert!(a.distance_to(at + line * extent) < 1e-3, "{what}: its edge at {extent}");
+        assert!(a.distance_to(at + line * (extent + 1.0)) > 0.5, "{what}: past its edge");
+    }
+    assert_eq!(a.extent_toward(at), 20.0, "at its centre");
+}
