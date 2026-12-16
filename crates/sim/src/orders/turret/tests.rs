@@ -422,3 +422,92 @@ fn a_stop_drops_the_lock_a_move_kept_and_the_turret_scans_for_enemies() {
     );
     assert_eq!(t.pos(1), stood, "it stands");
 }
+
+/// The scene of the MinRange drops: a test turret unit with a 360° turret and a gun of Range 3 (192 su) and MinRange
+/// 1.5 (96 su) at (300, 320), A (id 2) a Drone 300 su east that walks west along the unit's road, and, with `with_b`,
+/// B (id 3) a Drone standing at (590, 400): out of the gun's reach until the unit has driven east some way. The unit
+/// is given `order` at tick 2 and A its walk.
+fn min_range_scene(with_b: bool, order: OrderKind) -> (TestSim, AttackAttrs) {
+    let gun = AttackAttrs { min_range: 1.5, ..GUN };
+    let mut enemies = vec![(ObjectKind::Drone, Vec2::new(600.0, 320.0))];
+    if with_b {
+        enemies.push((ObjectKind::Drone, Vec2::new(590.0, 400.0)));
+    }
+    let mut t = field(32, Vec2::new(300.0, 320.0), &enemies);
+    t.order_at(2, P1, &[UNIT], order, false).order_at(
+        2,
+        P2,
+        &[ObjectId(2)],
+        OrderKind::Move(Target::Point(Vec2::new(100.0, 320.0))),
+        false,
+    );
+    (t, gun)
+}
+
+/// A turret's own lock is dropped inside MinRange (`systems/controls/behaviors.md > TurretAutonomousScanning`;
+/// `systems/controls/commands.md > TurretCommandState > When a lock ends`). The unit drives east on a Move, its scan
+/// locks A as A walks into its reach (a 360° turret, so every enemy is in the arc), and A walks on into its MinRange.
+/// A tick's scan sees the positions the previous tick ended with, so the lock goes in the tick after the one that
+/// ends with A inside MinRange (tick 23: A is 101 su off at tick 21's end, 93 at 22's); in that tick the turret locks
+/// B if there is one (in reach and beyond MinRange: by hand, about 180 su off at tick 22's end), and nothing if not.
+#[test]
+fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
+    let order = OrderKind::Move(Target::Point(Vec2::new(1500.0, 320.0)));
+    let (a, b) = (ObjectId(2), ObjectId(3));
+    for with_b in [true, false] {
+        let _def = turret_unit(turret(360.0, 12.0), AttackAttrs { min_range: 1.5, ..GUN });
+        let (mut t, gun) = min_range_scene(with_b, order);
+        let (reach, mut locked_a, mut dropped) = (gu(gun.range), false, None);
+        while t.sim().tick() < 30 {
+            let before = distance(&t, UNIT, a);
+            t.step();
+            let tick = t.sim().tick();
+            let lock = locked(&t, UNIT);
+            if with_b && lock == Some(b) {
+                let d = distance(&t, UNIT, b);
+                assert!(d <= reach + 5.0 && d > gu(gun.min_range), "tick {tick}: B at {d}");
+            }
+            if dropped.is_none() && !inside_min_range(&gun, before) {
+                assert_ne!(lock, Some(b), "tick {tick}: B was out of reach");
+                locked_a |= lock == Some(a);
+                assert_eq!(lock == Some(a), locked_a, "tick {tick}: {lock:?} at {before}");
+            } else {
+                dropped.get_or_insert(tick);
+                assert_eq!(lock, with_b.then_some(b), "tick {tick}: A was {before} off");
+            }
+        }
+        assert!(locked_a);
+        assert_eq!(dropped, Some(23), "with_b {with_b}");
+        assert_eq!(current(&t, UNIT), Some(order), "the base drives on");
+    }
+}
+
+/// The same scene with an Attack on A, which the base holds: the lock stays on A inside MinRange, and the unit, backing
+/// off by the engagement's rule (`systems/controls/command_behaviors.md > AttackingObject`, Target inside MinRange),
+/// moves away from A. Ignored: the code as built engages nothing while it backs off (`orders::engage::too_close`), so
+/// the lock is no longer the base's and goes, in the tick after the one that ends with A inside MinRange.
+#[test]
+#[ignore = "finding: a base backing off engages nothing, so its turret's lock is dropped inside MinRange"]
+fn an_attack_s_lock_is_kept_inside_min_range_and_the_base_backs_off() {
+    let a = ObjectId(2);
+    let _def = turret_unit(turret(360.0, 12.0), AttackAttrs { min_range: 1.5, ..GUN });
+    let (mut t, gun) = min_range_scene(true, OrderKind::Attack(a));
+    let (mut inside, mut seen) = (None, false);
+    while t.sim().tick() < 70 {
+        t.step();
+        let tick = t.sim().tick();
+        seen |= locked(&t, UNIT) == Some(a);
+        if seen {
+            assert_eq!(locked(&t, UNIT), Some(a), "tick {tick}");
+        }
+        if inside.is_none() && inside_min_range(&gun, distance(&t, UNIT, a)) {
+            inside = Some((tick, t.pos(1)));
+        }
+    }
+    let (tick, at) = inside.expect("A came inside MinRange");
+    assert!(
+        t.pos(1).x < at.x,
+        "it backed off from tick {tick}: {at} to {}",
+        t.pos(1)
+    );
+}

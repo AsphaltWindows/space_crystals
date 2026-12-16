@@ -1,5 +1,6 @@
 //! The sim's tests of the behaviours, combat and vision: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
 
+mod assault_bike_min_range;
 #[path = "attack_behind_friends/main.rs"]
 mod attack_behind_friends;
 mod attack_move_leash;
