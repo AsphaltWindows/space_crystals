@@ -27,6 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0294 (open, not blocking; Director proceeds on A)**: in a 1-tile gap, a mining Recruit and a dropping-off Recruit can't stand opposite each other (27 su circles); the Recruit note's 'one lane in, one lane out' is in question. Raise after the Psion.
 - **Q0292 (open, not blocking)**: the Assault Bike's own blast hits it at MinRange 1 (now measured from centre). Options: A 1.25 GU, B 1.5 GU, C accept, D own blast never hurts the firer. Bring it with the Bike's range (0761).
 - **A0002–A0004 (Art Director, unread)**: pixel scale 64, Syndicate forearm weapons/exoskeleton, Colonists species look/helmet. Read and handle after the ranges thread.
 - **A0001 (Art Director)**: (1) vehicle sizes **deferred** (0695); (2) drawn size **answered** (0720, AD's option a); (3) native pixel scale: **the user is settling it directly with the Art Director** (2026-12-16) — don't raise it; when decided, update core/art_direction.md > Native Pixel Scale (I'm its sole writer) and close A0001.
