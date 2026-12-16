@@ -4,6 +4,12 @@
 
 The Militant is the Cults' basic combat infantry, trained from a Recruit at the Armory. A light infantry unit with a fully connected attack effective against both ground and air targets.
 
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
+- **Crystal-cheap, Recruit-expensive all-rounders**: little Space Crystals, but each uses up a Recruit.
+- **Anti-air**: it provides the Cults' infantry anti-air attack (the Gunner can't shoot air).
+- **Grows with augmentation**: **tankier with Enhanced Constitution**, **faster with Improved Metabolism** (factions/cults/augmentation.md); unaugmented it can be kited (same speed and range as the Peacekeeper).
+- Its attack is **low damage, high frequency**: poor against high armour (the Gunner covers that), but it **opens fire readily** (factions/cults/units/gunner.md).
+
 **Lore / theme** (user, 2026-12-15): a **generic grunt fighter**. Militants are given the **cheapest available equipment that still works**, and have **no particular purpose other than to man the ranks**.
 - **Look** (designer reading, to confirm): a crowd fighter with cheap, mismatched, improvised kit and a light automatic weapon; it should read as numerous and expendable, plainer than the Gunner.
 

@@ -3000,3 +3000,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-16T03:44:01Z — Militant speed/range; Q0284
 - User: Militant same speed and range as the Peacekeeper. militant.md, units.md. Change 0704.
 - Q0284 answered from docs (A: turret keeps the lock during back-off). commands.md clarified. Change 0705.
+
+## 2026-12-16T03:45:58Z — Militant purpose
+- User: anti-air; tankier/faster with augmentation; crystal-cheap Recruit-expensive all-rounder. militant.md, units.md. Change 0706.
